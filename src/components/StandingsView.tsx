@@ -104,7 +104,11 @@ import {
 import { getClubSectorRatings } from '../utils/clubRatingsEngine';
 import { CupDrawModal } from './CupDrawModal';
 import { DRAWABLE_SHUFFLED_COMPETITIONS } from '../utils/tournamentDrawEngine';
-import { isEuropeanCup, EUROPEAN_CUP_IDS } from '../utils/europeanCupsEngine';
+import {
+  isEuropeanCup,
+  EUROPEAN_CUP_IDS,
+  computeEuropeanCupGroupStandings,
+} from '../utils/europeanCupsEngine';
 import { isSouthAmericanCup, SOUTH_AMERICAN_CUP_IDS } from '../utils/southAmericanCupsEngine';
 import { isWorldCup, SPLIT_YEAR_WORLD_CUP_IDS } from '../utils/worldCupsEngine';
 
@@ -216,9 +220,10 @@ export const EUROPE_COUNTRY_FOLDERS: EuropeCountryFolder[] = [
       'eng_community_shield',
       'eng_fa_cup',
       'eng_efl_cup',
+      'eng_efl_trophy',
     ],
     description:
-      'Premier League, EFL Championship, League One, League Two, FA Cup, Carabao Cup & Supercopa (7 competições)',
+      'Premier League, EFL Championship, League One, League Two, FA Cup, Carabao Cup, EFL Trophy & Supercopa (8 competições)',
   },
   {
     id: 'ESP',
@@ -344,6 +349,7 @@ export const EUROPE_COUNTRY_FOLDERS: EuropeCountryFolder[] = [
       'eng_community_shield',
       'eng_fa_cup',
       'eng_efl_cup',
+      'eng_efl_trophy',
       'esp_laliga',
       'esp_laliga2',
       'esp_copa_del_rey',
@@ -642,7 +648,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     comp === 'eng_community_shield' ||
     comp === 'eng_fa_cup' ||
     comp === 'eng_efl_cup' ||
-    isEuropeanCup(comp) ||
+    (isEuropeanCup(comp) &&
+      !(fixturesEuropeanCups?.[comp as EuropeanCupId] || []).some(
+        (f) => f.cupPhase === 'Fase de Grupos'
+      )) ||
     isSouthAmericanCup(comp) ||
     isWorldCup(comp);
 
@@ -931,8 +940,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     currentStandings = standingsEurope[selectedComp] || [];
     currentFixtures = fixturesEurope[selectedComp] || [];
   } else if (isEuropeanCup(selectedComp)) {
-    currentStandings = [];
     currentFixtures = (fixturesEuropeanCups && fixturesEuropeanCups[selectedComp as EuropeanCupId]) || [];
+    currentStandings = computeEuropeanCupGroupStandings(currentFixtures);
   } else if (isSouthAmericanCup(selectedComp)) {
     currentStandings = [];
     currentFixtures = (fixturesSouthAmericanCups && fixturesSouthAmericanCups[selectedComp as SouthAmericanCupId]) || [];
@@ -2937,6 +2946,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             selectedComp === 'afc_champions' ||
             (selectedComp === 'super_mundial_clubes' && currentStandings.length > 0) ||
             selectedComp === 'estadual' ||
+            (isEuropeanCup(selectedComp) && currentStandings.length > 0) ||
             (isUefaContinental(selectedComp) &&
               currentStandings.some((s) => (s.group || '').startsWith('Grupo ')))) ? (
             (() => {
@@ -3031,7 +3041,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       ? 1
                       : isCne4Groups || isCv4Groups
                       ? 2
-                      : selectedComp === 'serie_d' ||
+                      : selectedComp === 'den_dbu_pokalen' ||
+                        selectedComp === 'serie_d' ||
                         selectedComp === 'copa_nordeste' ||
                         selectedComp === 'copa_verde'
                       ? 4
@@ -3039,6 +3050,12 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   const qLabel =
                     selectedComp === 'afc_champions'
                       ? '16 clubes · 8 rodadas (4C/4F) · Top 8 avançam às Oitavas'
+                      : selectedComp === 'den_dbu_pokalen'
+                      ? '6 clubes (3 da 1ª + 3 da 2ª) · 5 rodadas · Top 4 avançam às Oitavas (Ida e Volta)'
+                      : selectedComp === 'eng_efl_trophy'
+                      ? '3 clubes · 4 jogos/clube (Turno e Returno) · Top 2 avançam aos 16-avos (Ida e Volta)'
+                      : selectedComp === 'sui_schweizer_cup' || selectedComp === 'sco_scottish_cup'
+                      ? '4 clubes · 6 rodadas (Turno e Returno) · Top 2 avançam às Quartas (Ida e Volta)'
                       : selectedComp === 'libertadores'
                       ? '4 clubes · 1º–2º Oitavas · 3º Playoff Sul-Americana'
                       : selectedComp === 'sulamericana'
@@ -6310,7 +6327,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 ? bracketPool.filter((f) => f.id.startsWith('ita_serie_b_playoff_'))
                 : isPureKnockoutComp(selectedComp)
                 ? bracketPool
-                : bracketPool.filter((f) => !(f.cupPhase || '').includes('Rodada '));
+                : bracketPool.filter(
+                    (f) =>
+                      !(f.cupPhase || '').includes('Rodada ') &&
+                      f.cupPhase !== 'Fase de Grupos'
+                  );
             const phases = Array.from(
               new Set(bracketSource.map((f) => f.cupPhase || 'Fase Eliminatória'))
             );
@@ -6358,6 +6379,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           ? `Supercopa da UEFA · Campo Neutro (${formatEuropeanSeason(europeSeasonYear ?? seasonYear)})`
                           : selectedComp === 'eng_efl_cup'
                           ? `Carabao Cup (EFL Cup) · Chaveamento Oficial ${seasonYear}`
+                          : selectedComp === 'eng_efl_trophy'
+                          ? `Copa EFL Trophy · Mata-Mata Oficial (Final em Wembley) ${seasonYear}`
                           : selectedComp === 'eng_fa_cup'
                           ? `Emirates FA Cup · Chaveamento Oficial ${seasonYear}`
                           : selectedComp === 'afc_champions'

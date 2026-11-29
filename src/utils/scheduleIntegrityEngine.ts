@@ -62,6 +62,7 @@ import { addDays } from './calendarUtils';
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const EUROPEAN_CUP_MIN_COUNTS: Record<EuropeanCupId, number> = {
+  eng_efl_trophy: 157,
   esp_copa_del_rey: 133,
   esp_supercopa: 3,
   ger_dfb_pokal: 125,
@@ -77,20 +78,20 @@ const EUROPEAN_CUP_MIN_COUNTS: Record<EuropeanCupId, number> = {
   ned_johan_cruyff: 1,
   bel_croky_cup: 61,
   bel_supercup: 1,
-  tur_turkiye_kupasi: 17,
+  tur_turkiye_kupasi: 61,
   tur_super_kupa: 1,
-  gre_kypello_elladas: 15,
-  nor_nm_cup: 15,
-  den_dbu_pokalen: 13,
-  sui_schweizer_cup: 11,
-  swe_svenska_cupen: 15,
-  sco_scottish_cup: 11,
+  gre_kypello_elladas: 30,
+  nor_nm_cup: 62,
+  den_dbu_pokalen: 90,
+  sui_schweizer_cup: 62,
+  swe_svenska_cupen: 62,
+  sco_scottish_cup: 62,
   eu_sp1_cup: 15,
   eu_sp2_cup: 15,
 };
 
 const SA_CUP_MIN_COUNTS: Record<SouthAmericanCupId, number> = {
-  sa_copa_argentina: 15,
+  sa_copa_argentina: 126,
   sa_supercopa_argentina: 1,
   sa_copa_colombia: 17,
   sa_superliga_colombia: 1,

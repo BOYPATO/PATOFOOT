@@ -393,7 +393,11 @@ export function getBaselineClubSectorTarget(
   } else if (club.division === 'EST') {
     base = club.reputation >= 2 ? 56 : 53;
   } else if (club.division === 'SA') {
-    base = club.reputation >= 5 ? 80 : club.reputation === 4 ? 75 : club.reputation === 3 ? 70 : 65;
+    if (club.id.startsWith('sa_arg2_')) {
+      base = club.reputation >= 3 ? 65 : 61;
+    } else {
+      base = club.reputation >= 5 ? 80 : club.reputation === 4 ? 75 : club.reputation === 3 ? 70 : 65;
+    }
   } else if (club.division === 'EU') {
     if (club.id.startsWith('eu_eng5_')) {
       base = club.reputation >= 2 ? 56 : 51;
@@ -404,7 +408,14 @@ export function getBaselineClubSectorTarget(
       club.id.startsWith('eu_ger3_') ||
       club.id.startsWith('eu_por2_') ||
       club.id.startsWith('eu_ned2_') ||
-      club.id.startsWith('eu_bel2_')
+      club.id.startsWith('eu_bel2_') ||
+      club.id.startsWith('eu_tur2_') ||
+      club.id.startsWith('eu_gre2_') ||
+      club.id.startsWith('eu_nor2_') ||
+      club.id.startsWith('eu_den2_') ||
+      club.id.startsWith('eu_sui2_') ||
+      club.id.startsWith('eu_swe2_') ||
+      club.id.startsWith('eu_sco2_')
     ) {
       base = club.reputation >= 3 ? 66 : 62;
     } else if (club.europeanLeagueId === 'eng_league_two') {
@@ -791,7 +802,14 @@ export function calibrateClubSquadRealism(
             club.id.startsWith('eu_ger3_') ||
             club.id.startsWith('eu_por2_') ||
             club.id.startsWith('eu_ned2_') ||
-            club.id.startsWith('eu_bel2_')
+            club.id.startsWith('eu_bel2_') ||
+            club.id.startsWith('eu_tur2_') ||
+            club.id.startsWith('eu_gre2_') ||
+            club.id.startsWith('eu_nor2_') ||
+            club.id.startsWith('eu_den2_') ||
+            club.id.startsWith('eu_sui2_') ||
+            club.id.startsWith('eu_swe2_') ||
+            club.id.startsWith('eu_sco2_')
           ? 52
           : club.europeanLeagueId === 'eng_league_two'
           ? 52
@@ -809,7 +827,9 @@ export function calibrateClubSquadRealism(
         : club.division === 'A'
         ? 65
         : club.division === 'SA'
-        ? 64
+        ? club.id.startsWith('sa_arg2_')
+          ? 54
+          : 64
         : club.division === 'B'
         ? 59
         : club.division === 'C'
@@ -834,7 +854,14 @@ export function calibrateClubSquadRealism(
             club.id.startsWith('eu_ger3_') ||
             club.id.startsWith('eu_por2_') ||
             club.id.startsWith('eu_ned2_') ||
-            club.id.startsWith('eu_bel2_')
+            club.id.startsWith('eu_bel2_') ||
+            club.id.startsWith('eu_tur2_') ||
+            club.id.startsWith('eu_gre2_') ||
+            club.id.startsWith('eu_nor2_') ||
+            club.id.startsWith('eu_den2_') ||
+            club.id.startsWith('eu_sui2_') ||
+            club.id.startsWith('eu_swe2_') ||
+            club.id.startsWith('eu_sco2_')
           ? 73
           : club.europeanLeagueId === 'eng_league_two'
           ? 68
@@ -852,7 +879,9 @@ export function calibrateClubSquadRealism(
         : club.division === 'A'
         ? 85
         : club.division === 'SA'
-        ? 84
+        ? club.id.startsWith('sa_arg2_')
+          ? 73
+          : 84
         : club.division === 'B'
         ? 76
         : club.division === 'C'

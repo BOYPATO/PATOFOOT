@@ -1121,6 +1121,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       comp === 'copa_verde' ||
       comp === 'eng_fa_cup' ||
       comp === 'eng_efl_cup' ||
+      comp === 'eng_efl_trophy' ||
       comp.startsWith('eu_cup_') ||
       comp.startsWith('sa_cup_') ||
       comp.startsWith('wl_cup_');

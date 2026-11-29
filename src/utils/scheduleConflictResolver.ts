@@ -105,6 +105,7 @@ const EU_LEAGUE_TO_SCOPE: Record<string, string> = {
 };
 
 const EU_CUP_TO_SCOPE: Record<string, string> = {
+  eng_efl_trophy: 'ENG',
   esp_copa_del_rey: 'ESP',
   esp_supercopa: 'ESP',
   ger_dfb_pokal: 'GER',
@@ -767,7 +768,13 @@ function getRecordPoolMeta(poolKey: RecordFixturePoolKey, recordKey: string): Po
       const scope = EU_CUP_TO_SCOPE[recordKey] || 'EU';
       const isSuper = isDomesticSupercupKey(recordKey);
       meta = {
-        priority: isSuper ? 84 : recordKey === 'por_taca_liga' ? 74 : 75,
+        priority: isSuper
+          ? 84
+          : recordKey === 'eng_efl_trophy'
+          ? 73
+          : recordKey === 'por_taca_liga'
+          ? 74
+          : 75,
         region: 'europe',
         calendarKind: 'eu',
         scopes: [scope],

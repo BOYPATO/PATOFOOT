@@ -844,7 +844,14 @@ export function getClubEuropeanLeagueId(club?: Club | null): EuropeanLeagueId | 
     club.id.startsWith('eu_eng5_') ||
     club.id.startsWith('eu_por2_') ||
     club.id.startsWith('eu_ned2_') ||
-    club.id.startsWith('eu_bel2_')
+    club.id.startsWith('eu_bel2_') ||
+    club.id.startsWith('eu_tur2_') ||
+    club.id.startsWith('eu_gre2_') ||
+    club.id.startsWith('eu_nor2_') ||
+    club.id.startsWith('eu_den2_') ||
+    club.id.startsWith('eu_sui2_') ||
+    club.id.startsWith('eu_swe2_') ||
+    club.id.startsWith('eu_sco2_')
   ) {
     return null; // Participantes exclusivos continentais UEFA ou copas nacionais (divisões inferiores)
   }

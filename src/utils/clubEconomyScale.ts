@@ -63,7 +63,14 @@ function resolveEuLeagueId(club?: ClubEconomyContext | null): EuropeanLeagueId |
     club.id?.startsWith('eu_eng5_') ||
     club.id?.startsWith('eu_por2_') ||
     club.id?.startsWith('eu_ned2_') ||
-    club.id?.startsWith('eu_bel2_')
+    club.id?.startsWith('eu_bel2_') ||
+    club.id?.startsWith('eu_tur2_') ||
+    club.id?.startsWith('eu_gre2_') ||
+    club.id?.startsWith('eu_nor2_') ||
+    club.id?.startsWith('eu_den2_') ||
+    club.id?.startsWith('eu_sui2_') ||
+    club.id?.startsWith('eu_swe2_') ||
+    club.id?.startsWith('eu_sco2_')
   ) {
     return null;
   }
@@ -75,6 +82,7 @@ function resolveEuLeagueId(club?: ClubEconomyContext | null): EuropeanLeagueId |
 
 function resolveSaLeagueId(club?: ClubEconomyContext | null): SouthAmericanLeagueId | null {
   if (!club || club.division !== 'SA') return null;
+  if (club.id?.startsWith('sa_arg2_')) return null;
   if (club.southAmericanLeagueId) return club.southAmericanLeagueId;
   return SA_COUNTRY_TO_LEAGUE[(club.country || '').trim()] || null;
 }
@@ -715,11 +723,20 @@ export function resolveClubEconomyTier(club?: ClubEconomyContext | null): Econom
       club.id?.startsWith('eu_ger3_') ||
       club.id?.startsWith('eu_por2_') ||
       club.id?.startsWith('eu_ned2_') ||
-      club.id?.startsWith('eu_bel2_')
+      club.id?.startsWith('eu_bel2_') ||
+      club.id?.startsWith('eu_tur2_') ||
+      club.id?.startsWith('eu_gre2_') ||
+      club.id?.startsWith('eu_nor2_') ||
+      club.id?.startsWith('eu_den2_') ||
+      club.id?.startsWith('eu_sui2_') ||
+      club.id?.startsWith('eu_swe2_') ||
+      club.id?.startsWith('eu_sco2_')
       ? 'EU_3'
       : 'EU_2';
   }
-  if (club.division === 'SA') return 'SA_MID';
+  if (club.division === 'SA') {
+    return club.id?.startsWith('sa_arg2_') ? 'TIER_LOWER_PRO' : 'SA_MID';
+  }
   if (club.division === 'WL') return 'WL_HIGH';
   return 'BR_A';
 }
@@ -847,6 +864,62 @@ export function getClubEconomyProfile(club?: ClubEconomyContext | null): ClubEco
     return {
       ...base,
       tierLabel: 'Challenger Pro League (2ª BEL)',
+    };
+  }
+
+  if (club?.id?.startsWith('eu_tur2_')) {
+    return {
+      ...base,
+      tierLabel: 'TFF 1. Lig / 2. Lig (2ª TUR)',
+    };
+  }
+
+  if (club?.id?.startsWith('eu_gre2_')) {
+    return {
+      ...base,
+      tierLabel: 'Super League 2 (2ª GRE)',
+    };
+  }
+
+  if (club?.id?.startsWith('eu_nor2_')) {
+    return {
+      ...base,
+      tierLabel: 'OBOS-ligaen (2ª NOR)',
+    };
+  }
+
+  if (club?.id?.startsWith('eu_den2_')) {
+    return {
+      ...base,
+      tierLabel: '1. Division (2ª DIN)',
+    };
+  }
+
+  if (club?.id?.startsWith('eu_sui2_')) {
+    return {
+      ...base,
+      tierLabel: 'Challenge League (2ª SUI)',
+    };
+  }
+
+  if (club?.id?.startsWith('eu_swe2_')) {
+    return {
+      ...base,
+      tierLabel: 'Superettan (2ª SUE)',
+    };
+  }
+
+  if (club?.id?.startsWith('eu_sco2_')) {
+    return {
+      ...base,
+      tierLabel: 'Scottish Championship (2ª ESC)',
+    };
+  }
+
+  if (club?.id?.startsWith('sa_arg2_')) {
+    return {
+      ...base,
+      tierLabel: 'Primera Nacional (2ª ARG)',
     };
   }
 

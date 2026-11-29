@@ -43,6 +43,10 @@ export interface InstantMatchExecutionResult {
 }
 
 function isKnockoutCompetitionFixture(fix: Fixture): boolean {
+  const phase = (fix.cupPhase || '').toLowerCase();
+  if (phase.includes('fase de grupos') || phase.includes('grupo')) {
+    return false;
+  }
   const comp = fix.competition;
   if (
     comp === 'copa_brasil' ||
@@ -60,7 +64,6 @@ function isKnockoutCompetitionFixture(fix: Fixture): boolean {
   ) {
     return true;
   }
-  const phase = (fix.cupPhase || '').toLowerCase();
   return (
     phase.includes('playoff') ||
     phase.includes('1ª fase') ||

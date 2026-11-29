@@ -72,6 +72,7 @@ export type EnglishCupId =
   | 'eng_efl_cup';
 
 export type EuropeanCupId =
+  | 'eng_efl_trophy'
   | 'esp_copa_del_rey'
   | 'esp_supercopa'
   | 'ger_dfb_pokal'

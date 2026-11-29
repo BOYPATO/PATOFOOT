@@ -52,98 +52,278 @@ function pseudoShuffle<T>(arr: T[], seedSalt: number = 42): T[] {
 }
 
 // ==========================================
-// 1. ARGENTINA: Copa Argentina & Supercopa Argentina
+// 1. ARGENTINA: Copa Argentina (64 clubes — 30 Primera División + 34 Primera Nacional) & Supercopa Argentina
+// Mata-mata completo em jogos de Ida e Volta em todas as 6 fases (1ª Fase, 2ª Fase, Oitavas, Quartas, Semifinal e Final).
+// Regra: clubes da 1ª Divisão não podem se enfrentar na 1ª Fase.
 // ==========================================
 export function generateCopaArgentinaFixtures(
   clubs: Club[],
   seasonYear: number = 2026,
   leagueFixtures: Fixture[] = []
 ): Fixture[] {
-  const argClubs = getClubsForSouthAmericanLeague(clubs, 'liga_arg');
-  const pool = pseudoShuffle(argClubs, seasonYear + 11).slice(0, 16);
-  while (pool.length < 16) {
-    pool.push({ id: `arg_dummy_${pool.length}` } as Club);
-  }
+  const argTop = pseudoShuffle(
+    getClubsForSouthAmericanLeague(clubs, 'liga_arg'),
+    seasonYear * 67 + 1
+  );
+  const argLower = pseudoShuffle(
+    clubs.filter((c) => c.id.startsWith('sa_arg2_')),
+    seasonYear * 67 + 2
+  );
 
   const cal = structureSouthAmericanCupCalendar('sa_copa_argentina', seasonYear, leagueFixtures);
-  const oitavas = cal.datesByPhase.oitavas || [`${seasonYear}-03-11`, `${seasonYear}-03-18`, `${seasonYear}-03-25`];
-  const quartas = cal.datesByPhase.quartas || [`${seasonYear}-05-13`, `${seasonYear}-05-20`];
-  const semi = cal.datesByPhase.semifinal || [`${seasonYear}-09-09`, `${seasonYear}-09-16`];
-  const finalDate = cal.datesByPhase.final?.[0] || `${seasonYear}-11-04`;
+  const dR64Ida = cal.datesByPhase.r64_ida?.[0] || `${seasonYear}-02-11`;
+  const dR64Volta = cal.datesByPhase.r64_volta?.[0] || `${seasonYear}-03-04`;
+  const dR32Ida = cal.datesByPhase.r32_ida?.[0] || `${seasonYear}-03-25`;
+  const dR32Volta = cal.datesByPhase.r32_volta?.[0] || `${seasonYear}-04-15`;
+  const dR16Ida = cal.datesByPhase.r16_ida?.[0] || `${seasonYear}-05-06`;
+  const dR16Volta = cal.datesByPhase.r16_volta?.[0] || `${seasonYear}-05-27`;
+  const dQfIda = cal.datesByPhase.qf_ida?.[0] || `${seasonYear}-07-22`;
+  const dQfVolta = cal.datesByPhase.qf_volta?.[0] || `${seasonYear}-08-12`;
+  const dSfIda = cal.datesByPhase.sf_ida?.[0] || `${seasonYear}-09-09`;
+  const dSfVolta = cal.datesByPhase.sf_volta?.[0] || `${seasonYear}-09-30`;
+  const dFinalIda = cal.datesByPhase.final_ida?.[0] || `${seasonYear}-10-28`;
+  const dFinalVolta = cal.datesByPhase.final_volta?.[0] || `${seasonYear}-11-18`;
 
   const fixtures: Fixture[] = [];
 
-  // Oitavas de Final (8 jogos em jogo único)
+  // 1) 1ª Fase (32-avos de Final) — 64 clubes (32 confrontos em Ida e Volta):
+  // 30 confrontos 2ª Divisão (Ida) x 1ª Divisão (Volta) + 2 confrontos entre os 4 restantes da 2ª Divisão.
+  // Garante 100% que clubes da 1ª Divisão nunca se enfrentam na 1ª Fase.
+  const round1Pairs: Array<[Club | undefined, Club | undefined]> = [];
+  const topPairsCount = Math.min(30, argTop.length, argLower.length);
+  for (let i = 0; i < topPairsCount; i++) {
+    round1Pairs.push([argLower[i], argTop[i]]);
+  }
+  const remainingLower = argLower.slice(topPairsCount);
+  for (let i = 0; i + 1 < remainingLower.length && round1Pairs.length < 32; i += 2) {
+    round1Pairs.push([remainingLower[i], remainingLower[i + 1]]);
+  }
+
+  for (let i = 0; i < 32; i++) {
+    const [homeIda, homeVolta] = round1Pairs[i] || [undefined, undefined];
+    fixtures.push(
+      {
+        id: `sa_c_arg_r64_m${i}_ida`,
+        round: 1,
+        competition: 'sa_copa_argentina',
+        cupPhase: '1ª Fase (Ida)',
+        groupName: 'Copa Argentina · 1ª Fase (Ida)',
+        homeTeamId: homeIda?.id || 'tbd',
+        awayTeamId: homeVolta?.id || 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: dR64Ida,
+        time: i % 2 === 0 ? '19:30' : '21:30',
+        stadiumName: homeIda?.stadium?.name || getClubStadiumName(homeIda),
+        leg: 1,
+      },
+      {
+        id: `sa_c_arg_r64_m${i}_volta`,
+        round: 2,
+        competition: 'sa_copa_argentina',
+        cupPhase: '1ª Fase (Volta)',
+        groupName: 'Copa Argentina · 1ª Fase (Volta)',
+        homeTeamId: homeVolta?.id || 'tbd',
+        awayTeamId: homeIda?.id || 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: dR64Volta,
+        time: i % 2 === 0 ? '19:30' : '21:30',
+        stadiumName: homeVolta?.stadium?.name || getClubStadiumName(homeVolta),
+        leg: 2,
+      }
+    );
+  }
+
+  // 2) 2ª Fase (16-avos de Final) — 32 clubes (16 confrontos em Ida e Volta)
+  for (let i = 0; i < 16; i++) {
+    fixtures.push(
+      {
+        id: `sa_c_arg_r32_m${i}_ida`,
+        round: 3,
+        competition: 'sa_copa_argentina',
+        cupPhase: '2ª Fase (Ida)',
+        groupName: 'Copa Argentina · 2ª Fase (Ida)',
+        homeTeamId: 'TBD_ARG_R64',
+        awayTeamId: 'TBD_ARG_R64',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: dR32Ida,
+        time: i % 2 === 0 ? '19:30' : '21:30',
+        stadiumName: 'Estádio a definir',
+        leg: 1,
+      },
+      {
+        id: `sa_c_arg_r32_m${i}_volta`,
+        round: 4,
+        competition: 'sa_copa_argentina',
+        cupPhase: '2ª Fase (Volta)',
+        groupName: 'Copa Argentina · 2ª Fase (Volta)',
+        homeTeamId: 'TBD_ARG_R64',
+        awayTeamId: 'TBD_ARG_R64',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: dR32Volta,
+        time: i % 2 === 0 ? '19:30' : '21:30',
+        stadiumName: 'Estádio a definir',
+        leg: 2,
+      }
+    );
+  }
+
+  // 3) Oitavas de Final — 16 clubes (8 confrontos em Ida e Volta)
   for (let i = 0; i < 8; i++) {
-    const h = pool[i];
-    const a = pool[15 - i];
-    fixtures.push({
-      id: `sa_c_arg_r16_m${i}`,
-      round: 1,
-      competition: 'sa_copa_argentina',
-      cupPhase: 'Oitavas de Final',
-      homeTeamId: h.id,
-      awayTeamId: a.id,
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: oitavas[i % oitavas.length],
-      time: i % 2 === 0 ? '19:30' : '21:30',
-      stadiumName: h.stadium?.name || getClubStadiumName(h),
-    });
+    fixtures.push(
+      {
+        id: `sa_c_arg_r16_m${i}_ida`,
+        round: 5,
+        competition: 'sa_copa_argentina',
+        cupPhase: 'Oitavas de Final (Ida)',
+        groupName: 'Copa Argentina · Oitavas de Final (Ida)',
+        homeTeamId: 'TBD_ARG_R32',
+        awayTeamId: 'TBD_ARG_R32',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: dR16Ida,
+        time: i % 2 === 0 ? '19:30' : '21:30',
+        stadiumName: 'Estádio a definir',
+        leg: 1,
+      },
+      {
+        id: `sa_c_arg_r16_m${i}_volta`,
+        round: 6,
+        competition: 'sa_copa_argentina',
+        cupPhase: 'Oitavas de Final (Volta)',
+        groupName: 'Copa Argentina · Oitavas de Final (Volta)',
+        homeTeamId: 'TBD_ARG_R32',
+        awayTeamId: 'TBD_ARG_R32',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: dR16Volta,
+        time: i % 2 === 0 ? '19:30' : '21:30',
+        stadiumName: 'Estádio a definir',
+        leg: 2,
+      }
+    );
   }
 
-  // Quartas de Final (4 jogos em jogo único)
+  // 4) Quartas de Final — 8 clubes (4 confrontos em Ida e Volta)
   for (let i = 0; i < 4; i++) {
-    fixtures.push({
-      id: `sa_c_arg_qf_m${i}`,
-      round: 2,
-      competition: 'sa_copa_argentina',
-      cupPhase: 'Quartas de Final',
-      homeTeamId: 'tbd',
-      awayTeamId: 'tbd',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: quartas[i % quartas.length],
-      time: i % 2 === 0 ? '19:30' : '21:30',
-      stadiumName: 'A definir',
-    });
+    fixtures.push(
+      {
+        id: `sa_c_arg_qf_m${i}_ida`,
+        round: 7,
+        competition: 'sa_copa_argentina',
+        cupPhase: 'Quartas de Final (Ida)',
+        groupName: 'Copa Argentina · Quartas de Final (Ida)',
+        homeTeamId: 'TBD_ARG_R16',
+        awayTeamId: 'TBD_ARG_R16',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: dQfIda,
+        time: i % 2 === 0 ? '19:30' : '21:30',
+        stadiumName: 'Estádio a definir',
+        leg: 1,
+      },
+      {
+        id: `sa_c_arg_qf_m${i}_volta`,
+        round: 8,
+        competition: 'sa_copa_argentina',
+        cupPhase: 'Quartas de Final (Volta)',
+        groupName: 'Copa Argentina · Quartas de Final (Volta)',
+        homeTeamId: 'TBD_ARG_R16',
+        awayTeamId: 'TBD_ARG_R16',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: dQfVolta,
+        time: i % 2 === 0 ? '19:30' : '21:30',
+        stadiumName: 'Estádio a definir',
+        leg: 2,
+      }
+    );
   }
 
-  // Semifinais (2 jogos em jogo único)
+  // 5) Semifinais — 4 clubes (2 confrontos em Ida e Volta)
   for (let i = 0; i < 2; i++) {
-    fixtures.push({
-      id: `sa_c_arg_sf_m${i}`,
-      round: 3,
+    fixtures.push(
+      {
+        id: `sa_c_arg_sf_m${i}_ida`,
+        round: 9,
+        competition: 'sa_copa_argentina',
+        cupPhase: 'Semifinal (Ida)',
+        groupName: 'Copa Argentina · Semifinal (Ida)',
+        homeTeamId: 'TBD_ARG_QF',
+        awayTeamId: 'TBD_ARG_QF',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: dSfIda,
+        time: '21:00',
+        stadiumName: 'Estádio a definir',
+        leg: 1,
+      },
+      {
+        id: `sa_c_arg_sf_m${i}_volta`,
+        round: 10,
+        competition: 'sa_copa_argentina',
+        cupPhase: 'Semifinal (Volta)',
+        groupName: 'Copa Argentina · Semifinal (Volta)',
+        homeTeamId: 'TBD_ARG_QF',
+        awayTeamId: 'TBD_ARG_QF',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: dSfVolta,
+        time: '21:00',
+        stadiumName: 'Estádio a definir',
+        leg: 2,
+      }
+    );
+  }
+
+  // 6) Grande Final — 2 clubes (decisão em 2 jogos: Ida e Volta)
+  fixtures.push(
+    {
+      id: 'sa_c_arg_final_ida',
+      round: 11,
       competition: 'sa_copa_argentina',
-      cupPhase: 'Semifinal',
-      homeTeamId: 'tbd',
-      awayTeamId: 'tbd',
+      cupPhase: 'Grande Final (Ida)',
+      groupName: 'Copa Argentina · Grande Final (Ida)',
+      homeTeamId: 'TBD_ARG_SF0',
+      awayTeamId: 'TBD_ARG_SF1',
       homeScore: null,
       awayScore: null,
       played: false,
-      date: semi[i % semi.length],
-      time: '21:00',
-      stadiumName: 'A definir (Campo Neutro)',
-    });
-  }
-
-  // Grande Final (Jogo único em campo neutro em Córdoba)
-  fixtures.push({
-    id: 'sa_c_arg_final',
-    round: 4,
-    competition: 'sa_copa_argentina',
-    cupPhase: 'Grande Final',
-    homeTeamId: 'tbd',
-    awayTeamId: 'tbd',
-    homeScore: null,
-    awayScore: null,
-    played: false,
-    date: finalDate,
-    time: '21:30',
-    stadiumName: 'Estadio Mario Alberto Kempes (Córdoba)',
-  });
+      date: dFinalIda,
+      time: '21:30',
+      stadiumName: 'Estádio a definir',
+      leg: 1,
+    },
+    {
+      id: 'sa_c_arg_final_volta',
+      round: 12,
+      competition: 'sa_copa_argentina',
+      cupPhase: 'Grande Final (Volta)',
+      groupName: 'Copa Argentina · Grande Final (Volta)',
+      homeTeamId: 'TBD_ARG_SF1',
+      awayTeamId: 'TBD_ARG_SF0',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: dFinalVolta,
+      time: '21:30',
+      stadiumName: 'Estádio a definir',
+      leg: 2,
+    }
+  );
 
   return fixtures;
 }
@@ -1412,8 +1592,89 @@ export function syncSouthAmericanCupsKnockoutBrackets(params: {
     result[cupKey] = fix;
   };
 
-  // 1. Argentina
-  syncStandard16Bracket('sa_copa_argentina', 'sa_c_arg', false);
+  // 1. Argentina (64 clubes · Mata-mata completo Ida e Volta em todas as 6 fases)
+  if (result.sa_copa_argentina) {
+    let arg = [...result.sa_copa_argentina];
+    const has64TwoLegFormat = arg.some((f) => f.id === 'sa_c_arg_r64_m0_ida');
+    if (has64TwoLegFormat) {
+      // 1ª Fase (R64) -> 2ª Fase (R32)
+      for (let i = 0; i < 16; i++) {
+        const w0 = resolveTieWinner(
+          getFix(arg, `sa_c_arg_r64_m${i * 2}_ida`),
+          getFix(arg, `sa_c_arg_r64_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(arg, `sa_c_arg_r64_m${i * 2 + 1}_ida`),
+          getFix(arg, `sa_c_arg_r64_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          arg = assignTwoLeggedSlots(arg, `sa_c_arg_r32_m${i}_ida`, `sa_c_arg_r32_m${i}_volta`, w0, w1);
+          arg = updateStadiumIfKnown(arg, `sa_c_arg_r32_m${i}_ida`, w0);
+          arg = updateStadiumIfKnown(arg, `sa_c_arg_r32_m${i}_volta`, w1);
+        }
+      }
+      // 2ª Fase (R32) -> Oitavas (R16)
+      for (let i = 0; i < 8; i++) {
+        const w0 = resolveTieWinner(
+          getFix(arg, `sa_c_arg_r32_m${i * 2}_ida`),
+          getFix(arg, `sa_c_arg_r32_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(arg, `sa_c_arg_r32_m${i * 2 + 1}_ida`),
+          getFix(arg, `sa_c_arg_r32_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          arg = assignTwoLeggedSlots(arg, `sa_c_arg_r16_m${i}_ida`, `sa_c_arg_r16_m${i}_volta`, w0, w1);
+          arg = updateStadiumIfKnown(arg, `sa_c_arg_r16_m${i}_ida`, w0);
+          arg = updateStadiumIfKnown(arg, `sa_c_arg_r16_m${i}_volta`, w1);
+        }
+      }
+      // Oitavas (R16) -> Quartas (QF)
+      for (let i = 0; i < 4; i++) {
+        const w0 = resolveTieWinner(
+          getFix(arg, `sa_c_arg_r16_m${i * 2}_ida`),
+          getFix(arg, `sa_c_arg_r16_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(arg, `sa_c_arg_r16_m${i * 2 + 1}_ida`),
+          getFix(arg, `sa_c_arg_r16_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          arg = assignTwoLeggedSlots(arg, `sa_c_arg_qf_m${i}_ida`, `sa_c_arg_qf_m${i}_volta`, w0, w1);
+          arg = updateStadiumIfKnown(arg, `sa_c_arg_qf_m${i}_ida`, w0);
+          arg = updateStadiumIfKnown(arg, `sa_c_arg_qf_m${i}_volta`, w1);
+        }
+      }
+      // Quartas (QF) -> Semifinais (SF)
+      for (let i = 0; i < 2; i++) {
+        const w0 = resolveTieWinner(
+          getFix(arg, `sa_c_arg_qf_m${i * 2}_ida`),
+          getFix(arg, `sa_c_arg_qf_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(arg, `sa_c_arg_qf_m${i * 2 + 1}_ida`),
+          getFix(arg, `sa_c_arg_qf_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          arg = assignTwoLeggedSlots(arg, `sa_c_arg_sf_m${i}_ida`, `sa_c_arg_sf_m${i}_volta`, w0, w1);
+          arg = updateStadiumIfKnown(arg, `sa_c_arg_sf_m${i}_ida`, w0);
+          arg = updateStadiumIfKnown(arg, `sa_c_arg_sf_m${i}_volta`, w1);
+        }
+      }
+      // Semifinais (SF) -> Grande Final (Ida e Volta)
+      const sf0W = resolveTieWinner(getFix(arg, 'sa_c_arg_sf_m0_ida'), getFix(arg, 'sa_c_arg_sf_m0_volta'));
+      const sf1W = resolveTieWinner(getFix(arg, 'sa_c_arg_sf_m1_ida'), getFix(arg, 'sa_c_arg_sf_m1_volta'));
+      if (sf0W || sf1W) {
+        arg = assignTwoLeggedSlots(arg, 'sa_c_arg_final_ida', 'sa_c_arg_final_volta', sf0W, sf1W);
+        arg = updateStadiumIfKnown(arg, 'sa_c_arg_final_ida', sf0W);
+        arg = updateStadiumIfKnown(arg, 'sa_c_arg_final_volta', sf1W);
+      }
+      result.sa_copa_argentina = arg;
+    } else {
+      // Compatibilidade com saves legados (16 clubes jogo único)
+      syncStandard16Bracket('sa_copa_argentina', 'sa_c_arg', false);
+    }
+  }
 
   // 2. Colômbia
   syncStandard16Bracket('sa_copa_colombia', 'sa_c_col', true);

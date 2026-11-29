@@ -510,6 +510,39 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
     runnerUpPrize: 12000000,
   },
 
+  // Copa EFL Trophy (48 clubes — League One & League Two · 16 Grupos de 3 + Mata-mata 32 clubes Ida/Volta + Final Única em Wembley)
+  {
+    competition: 'eng_efl_trophy',
+    phaseMatchString: '16-avos',
+    phaseDisplayName: 'Classificação às Oitavas de Final da Copa EFL Trophy',
+    winnerPrize: 500000,
+  },
+  {
+    competition: 'eng_efl_trophy',
+    phaseMatchString: 'oitavas',
+    phaseDisplayName: 'Classificação às Quartas de Final da Copa EFL Trophy',
+    winnerPrize: 1000000,
+  },
+  {
+    competition: 'eng_efl_trophy',
+    phaseMatchString: 'quartas',
+    phaseDisplayName: 'Classificação às Semifinais da Copa EFL Trophy',
+    winnerPrize: 2000000,
+  },
+  {
+    competition: 'eng_efl_trophy',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Grande Final em Wembley da Copa EFL Trophy',
+    winnerPrize: 4000000,
+  },
+  {
+    competition: 'eng_efl_trophy',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Copa EFL Trophy em Wembley Stadium',
+    winnerPrize: 10000000,
+    runnerUpPrize: 4500000,
+  },
+
   // Emirates FA Cup (Copa da Inglaterra)
   {
     competition: 'eng_fa_cup',
@@ -791,6 +824,24 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
   // Turquia: Türkiye Kupası & Turkcell Süper Kupa
   {
     competition: 'tur_turkiye_kupasi',
+    phaseMatchString: '1ª fase',
+    phaseDisplayName: 'Classificação às Oitavas de Final da Ziraat Türkiye Kupası',
+    winnerPrize: 1400000,
+  },
+  {
+    competition: 'tur_turkiye_kupasi',
+    phaseMatchString: 'oitavas',
+    phaseDisplayName: 'Classificação às Quartas de Final da Ziraat Türkiye Kupası',
+    winnerPrize: 2800000,
+  },
+  {
+    competition: 'tur_turkiye_kupasi',
+    phaseMatchString: 'quartas',
+    phaseDisplayName: 'Classificação à Semifinal da Ziraat Türkiye Kupası',
+    winnerPrize: 5000000,
+  },
+  {
+    competition: 'tur_turkiye_kupasi',
     phaseMatchString: 'semi',
     phaseDisplayName: 'Classificação à Grande Final da Ziraat Türkiye Kupası',
     winnerPrize: 9000000,
@@ -810,7 +861,19 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
     runnerUpPrize: 5000000,
   },
 
-  // Grécia: Betsson Kypello Elladas
+  // Grécia: Betsson Kypello Elladas (16 clubes · Oitavas, Quartas, Semifinal e Final em Ida e Volta)
+  {
+    competition: 'gre_kypello_elladas',
+    phaseMatchString: 'oitavas',
+    phaseDisplayName: 'Classificação às Quartas de Final da Copa da Grécia',
+    winnerPrize: 2500000,
+  },
+  {
+    competition: 'gre_kypello_elladas',
+    phaseMatchString: 'quartas',
+    phaseDisplayName: 'Classificação às Semifinais da Copa da Grécia',
+    winnerPrize: 4500000,
+  },
   {
     competition: 'gre_kypello_elladas',
     phaseMatchString: 'semi',
@@ -825,52 +888,106 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
     runnerUpPrize: 9000000,
   },
 
-  // Noruega: NM Cupen
+  // Noruega: NM Cupen (32 clubes · 1ª Fase, Oitavas, Quartas, Semifinal e Final em Ida e Volta)
+  {
+    competition: 'nor_nm_cup',
+    phaseMatchString: '1ª fase',
+    phaseDisplayName: 'Classificação às Oitavas de Final da Copa da Noruega',
+    winnerPrize: 1200000,
+  },
+  {
+    competition: 'nor_nm_cup',
+    phaseMatchString: 'oitavas',
+    phaseDisplayName: 'Classificação às Quartas de Final da Copa da Noruega',
+    winnerPrize: 2200000,
+  },
+  {
+    competition: 'nor_nm_cup',
+    phaseMatchString: 'quartas',
+    phaseDisplayName: 'Classificação às Semifinais da Copa da Noruega',
+    winnerPrize: 4000000,
+  },
   {
     competition: 'nor_nm_cup',
     phaseMatchString: 'semi',
-    phaseDisplayName: 'Classificação à Grande Final da NM Cupen em Ullevaal',
+    phaseDisplayName: 'Classificação à Grande Final da Copa da Noruega',
     winnerPrize: 6000000,
   },
   {
     competition: 'nor_nm_cup',
     phaseMatchString: 'final',
-    phaseDisplayName: 'Título da NM Cupen no Ullevaal Stadion',
+    phaseDisplayName: 'Título da NM Cupen (Copa da Noruega)',
     winnerPrize: 20000000,
     runnerUpPrize: 8000000,
   },
 
-  // Dinamarca: Oddset Pokalen
+  // Dinamarca: Oddset Pokalen (24 clubes · 4 Grupos de 6 + Oitavas, Quartas, Semifinal e Final em Ida e Volta)
+  {
+    competition: 'den_dbu_pokalen',
+    phaseMatchString: 'oitavas',
+    phaseDisplayName: 'Classificação às Quartas de Final da Copa da Dinamarca',
+    winnerPrize: 2200000,
+  },
+  {
+    competition: 'den_dbu_pokalen',
+    phaseMatchString: 'quartas',
+    phaseDisplayName: 'Classificação às Semifinais da Copa da Dinamarca',
+    winnerPrize: 4000000,
+  },
   {
     competition: 'den_dbu_pokalen',
     phaseMatchString: 'semi',
-    phaseDisplayName: 'Classificação à Grande Final da DBU Pokalen no Parken',
+    phaseDisplayName: 'Classificação à Grande Final da Copa da Dinamarca',
     winnerPrize: 6000000,
   },
   {
     competition: 'den_dbu_pokalen',
     phaseMatchString: 'final',
-    phaseDisplayName: 'Título da Oddset Pokalen (DBU) no Parken Stadion',
+    phaseDisplayName: 'Título da Oddset Pokalen (Copa da Dinamarca)',
     winnerPrize: 20000000,
     runnerUpPrize: 8000000,
   },
 
-  // Suíça: Schweizer Cup
+  // Suíça: Schweizer Cup (16 clubes · 4 Grupos de 4 Turno e Returno + Quartas, Semifinal e Final em Ida e Volta)
+  {
+    competition: 'sui_schweizer_cup',
+    phaseMatchString: 'quartas',
+    phaseDisplayName: 'Classificação às Semifinais da Copa da Suíça',
+    winnerPrize: 4200000,
+  },
   {
     competition: 'sui_schweizer_cup',
     phaseMatchString: 'semi',
-    phaseDisplayName: 'Classificação à Grande Final da Schweizer Cup no Wankdorf',
+    phaseDisplayName: 'Classificação à Grande Final da Copa da Suíça',
     winnerPrize: 7000000,
   },
   {
     competition: 'sui_schweizer_cup',
     phaseMatchString: 'final',
-    phaseDisplayName: 'Título da Schweizer Cup no Stadion Wankdorf',
+    phaseDisplayName: 'Título da Schweizer Cup (Copa da Suíça)',
     winnerPrize: 22000000,
     runnerUpPrize: 9000000,
   },
 
-  // Suécia: Svenska Cupen
+  // Suécia: Svenska Cupen (32 clubes · 1ª Fase, Oitavas, Quartas, Semifinal e Final em Ida e Volta)
+  {
+    competition: 'swe_svenska_cupen',
+    phaseMatchString: '1ª fase',
+    phaseDisplayName: 'Classificação às Oitavas de Final da Copa da Suécia',
+    winnerPrize: 1200000,
+  },
+  {
+    competition: 'swe_svenska_cupen',
+    phaseMatchString: 'oitavas',
+    phaseDisplayName: 'Classificação às Quartas de Final da Copa da Suécia',
+    winnerPrize: 2200000,
+  },
+  {
+    competition: 'swe_svenska_cupen',
+    phaseMatchString: 'quartas',
+    phaseDisplayName: 'Classificação às Semifinais da Copa da Suécia',
+    winnerPrize: 4000000,
+  },
   {
     competition: 'swe_svenska_cupen',
     phaseMatchString: 'semi',
@@ -880,22 +997,28 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
   {
     competition: 'swe_svenska_cupen',
     phaseMatchString: 'final',
-    phaseDisplayName: 'Título da Svenska Cupen',
+    phaseDisplayName: 'Título da Svenska Cupen (Copa da Suécia)',
     winnerPrize: 20000000,
     runnerUpPrize: 8000000,
   },
 
-  // Escócia: Scottish Cup
+  // Escócia: Scottish Cup (16 clubes · 4 Grupos de 4 Turno e Returno + Quartas, Semifinal e Final em Ida e Volta)
+  {
+    competition: 'sco_scottish_cup',
+    phaseMatchString: 'quartas',
+    phaseDisplayName: 'Classificação às Semifinais da Copa da Escócia',
+    winnerPrize: 4500000,
+  },
   {
     competition: 'sco_scottish_cup',
     phaseMatchString: 'semi',
-    phaseDisplayName: 'Classificação à Grande Final da Scottish Cup no Hampden Park',
+    phaseDisplayName: 'Classificação à Grande Final da Scottish Cup',
     winnerPrize: 7000000,
   },
   {
     competition: 'sco_scottish_cup',
     phaseMatchString: 'final',
-    phaseDisplayName: 'Título da Scottish Cup em Hampden Park',
+    phaseDisplayName: 'Título da Scottish Cup (Copa da Escócia)',
     winnerPrize: 24000000,
     runnerUpPrize: 10000000,
   },
@@ -930,6 +1053,18 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
 
   // Copas Nacionais da América do Sul (18 Copas e Supercopas)
   // Argentina
+  {
+    competition: 'sa_copa_argentina',
+    phaseMatchString: '1ª fase',
+    phaseDisplayName: 'Classificação à 2ª Fase da Copa Argentina',
+    winnerPrize: 1500000,
+  },
+  {
+    competition: 'sa_copa_argentina',
+    phaseMatchString: '2ª fase',
+    phaseDisplayName: 'Classificação às Oitavas da Copa Argentina',
+    winnerPrize: 2500000,
+  },
   {
     competition: 'sa_copa_argentina',
     phaseMatchString: 'oitavas',

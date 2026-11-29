@@ -1,4 +1,4 @@
-import { Club, Fixture, EuropeanCupId, EuropeanLeagueId } from '../types/game';
+import { Club, Fixture, EuropeanCupId, EuropeanLeagueId, Standing } from '../types/game';
 import { getClubEuropeanLeagueId, getClubsForEuropeanLeague } from './europeLeaguesEngine';
 import {
   getEuropeanLeagueScheduleDates,
@@ -10,6 +10,7 @@ import { assignSingleLegSlots, assignTwoLeggedSlots, resolveTieWinner } from './
 import { getClubStadiumName } from './englishCupsEngine';
 
 export const EUROPEAN_CUP_IDS: EuropeanCupId[] = [
+  'eng_efl_trophy',
   'esp_copa_del_rey',
   'esp_supercopa',
   'ger_dfb_pokal',
@@ -2781,93 +2782,204 @@ export function generateBelgianSupercupFixtures(clubs: Club[], seasonYear: numbe
 
 export function generateTurkiyeKupasiFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
   const nextYear = seasonYear + 1;
-  const tur = getClubsForEuropeanLeague(clubs, 'tur_super_lig');
-  const shuffled = pseudoShuffle(tur, seasonYear * 61);
+  const turDiv1 = getClubsForEuropeanLeague(clubs, 'tur_super_lig').slice(0, 18);
+  const turDiv2 = clubs.filter((c) => c.id.startsWith('eu_tur2_')).slice(0, 14);
   const fixtures: Fixture[] = [];
 
-  const directR16 = shuffled.slice(0, 16);
+  // Regra da 1ª Fase: clubes da 1ª Divisão (Süper Lig) não se enfrentam na 1ª fase.
+  // Emparelha todos os 14 clubes das divisões inferiores contra os 14 principais clubes da 1ª Divisão
+  // (maior reputação/força primeiro), minimizando ao máximo qualquer confronto entre equipes da 1ª Divisão
+  // (restam apenas os 4 clubes de menor ranking da 1ª Divisão em 2 chaves, pois 18 > 16).
+  const avgSquadOvr = (c: Club) =>
+    c.squad && c.squad.length > 0
+      ? c.squad.reduce((acc, p) => acc + (p.overall || 0), 0) / c.squad.length
+      : 0;
+  const sortedDiv1 = [...turDiv1].sort(
+    (a, b) =>
+      (b.reputation || 0) - (a.reputation || 0) ||
+      avgSquadOvr(b) - avgSquadOvr(a) ||
+      a.id.localeCompare(b.id)
+  );
+  const crossCount = Math.min(sortedDiv1.length, turDiv2.length);
+  const potDiv1 = pseudoShuffle(sortedDiv1.slice(0, crossCount), seasonYear * 61 + 7);
+  const potDiv2 = pseudoShuffle(turDiv2.slice(0, crossCount), seasonYear * 61 + 19);
+  const remainingClubs = pseudoShuffle(
+    [...sortedDiv1.slice(crossCount), ...turDiv2.slice(crossCount)],
+    seasonYear * 61 + 31
+  );
 
-  for (let i = 0; i < 8; i++) {
-    const home = directR16[i * 2];
-    const away = directR16[i * 2 + 1];
+  const rawPairs: Array<[Club | undefined, Club | undefined]> = [];
+  for (let i = 0; i < crossCount; i++) {
+    // Clube de divisão inferior manda a ida; clube da 1ª Divisão decide em casa na volta
+    rawPairs.push([potDiv2[i], potDiv1[i]]);
+  }
+  for (let i = 0; i + 1 < remainingClubs.length && rawPairs.length < 16; i += 2) {
+    rawPairs.push([remainingClubs[i], remainingClubs[i + 1]]);
+  }
+  const r32Pairs = pseudoShuffle(rawPairs, seasonYear * 61 + 47);
+
+  // 1ª FASE (16avos de Final) - 32 clubes, 16 confrontos em IDA E VOLTA (32 jogos)
+  const r32IdaDates = [`${seasonYear}-10-27`, `${seasonYear}-10-28`, `${seasonYear}-10-29`];
+  const r32VoltaDates = [`${seasonYear}-11-10`, `${seasonYear}-11-11`, `${seasonYear}-11-12`];
+  for (let i = 0; i < 16; i++) {
+    const [home, away] = r32Pairs[i] || [undefined, undefined];
+    const idaDate = r32IdaDates[i % r32IdaDates.length];
+    const voltaDate = r32VoltaDates[i % r32VoltaDates.length];
     fixtures.push({
-      id: `tur_tk_r16_m${i}`,
+      id: `tur_tk_r32_m${i}_ida`,
       round: 1,
+      leg: 1,
       competition: 'tur_turkiye_kupasi',
       homeTeamId: home?.id || 'tbd',
       awayTeamId: away?.id || 'tbd',
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${nextYear}-01-13`,
-      time: '20:30',
+      date: idaDate,
+      time: i % 2 === 0 ? '19:30' : '20:45',
       stadiumName: getClubStadiumName(home),
-      cupPhase: 'Oitavas de Final',
-      groupName: 'Türkiye Kupası · Oitavas de Final em Jogo Único',
+      cupPhase: '1ª Fase - Ida',
+      groupName: 'Türkiye Kupası · 1ª Fase (Ida)',
     });
-  }
-
-  for (let i = 0; i < 4; i++) {
     fixtures.push({
-      id: `tur_tk_qf_m${i}`,
+      id: `tur_tk_r32_m${i}_volta`,
       round: 2,
+      leg: 2,
       competition: 'tur_turkiye_kupasi',
-      homeTeamId: 'TBD_TK_R16',
-      awayTeamId: 'TBD_TK_R16',
+      homeTeamId: away?.id || 'tbd',
+      awayTeamId: home?.id || 'tbd',
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${nextYear}-02-10`,
-      time: '20:30',
-      stadiumName: 'Estádio a definir',
-      cupPhase: 'Quartas de Final',
-      groupName: 'Türkiye Kupası · Quartas de Final em Jogo Único',
+      date: voltaDate,
+      time: i % 2 === 0 ? '19:30' : '20:45',
+      stadiumName: getClubStadiumName(away),
+      cupPhase: '1ª Fase - Volta',
+      groupName: 'Türkiye Kupası · 1ª Fase (Volta)',
     });
   }
 
-  for (let i = 0; i < 2; i++) {
-    fixtures.push(
-      {
-        id: `tur_tk_sf_m${i}_ida`,
-        round: 3,
-        competition: 'tur_turkiye_kupasi',
-        homeTeamId: 'TBD_TK_QF',
-        awayTeamId: 'TBD_TK_QF',
-        homeScore: null,
-        awayScore: null,
-        played: false,
-        date: `${nextYear}-03-03`,
-        time: '20:30',
-        stadiumName: 'Estádio a definir',
-        cupPhase: 'Semifinal (Ida)',
-        groupName: 'Türkiye Kupası · Semifinal Ida',
-        leg: 1,
-      },
-      {
-        id: `tur_tk_sf_m${i}_volta`,
-        round: 4,
-        competition: 'tur_turkiye_kupasi',
-        homeTeamId: 'TBD_TK_QF',
-        awayTeamId: 'TBD_TK_QF',
-        homeScore: null,
-        awayScore: null,
-        played: false,
-        date: `${nextYear}-04-21`,
-        time: '20:30',
-        stadiumName: 'Estádio a definir',
-        cupPhase: 'Semifinal (Volta)',
-        groupName: 'Türkiye Kupası · Semifinal Volta',
-        leg: 2,
-      }
-    );
+  // OITAVAS DE FINAL - 8 confrontos em IDA E VOLTA (16 jogos)
+  const r16IdaDates = [`${seasonYear}-12-15`, `${seasonYear}-12-16`];
+  const r16VoltaDates = [`${nextYear}-01-12`, `${nextYear}-01-13`];
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `tur_tk_r16_m${i}_ida`,
+      round: 3,
+      leg: 1,
+      competition: 'tur_turkiye_kupasi',
+      homeTeamId: `TBD_TK_R32_W${i * 2}`,
+      awayTeamId: `TBD_TK_R32_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r16IdaDates[i % r16IdaDates.length],
+      time: '20:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas de Final - Ida',
+      groupName: 'Türkiye Kupası · Oitavas de Final (Ida)',
+    });
+    fixtures.push({
+      id: `tur_tk_r16_m${i}_volta`,
+      round: 4,
+      leg: 2,
+      competition: 'tur_turkiye_kupasi',
+      homeTeamId: `TBD_TK_R32_W${i * 2 + 1}`,
+      awayTeamId: `TBD_TK_R32_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r16VoltaDates[i % r16VoltaDates.length],
+      time: '20:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas de Final - Volta',
+      groupName: 'Türkiye Kupası · Oitavas de Final (Volta)',
+    });
   }
 
+  // QUARTAS DE FINAL - 4 confrontos em IDA E VOLTA (8 jogos)
+  const qfIdaDates = [`${nextYear}-02-02`, `${nextYear}-02-03`];
+  const qfVoltaDates = [`${nextYear}-02-17`, `${nextYear}-02-18`];
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `tur_tk_qf_m${i}_ida`,
+      round: 5,
+      leg: 1,
+      competition: 'tur_turkiye_kupasi',
+      homeTeamId: `TBD_TK_R16_W${i * 2}`,
+      awayTeamId: `TBD_TK_R16_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: qfIdaDates[i % qfIdaDates.length],
+      time: '20:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final - Ida',
+      groupName: 'Türkiye Kupası · Quartas de Final (Ida)',
+    });
+    fixtures.push({
+      id: `tur_tk_qf_m${i}_volta`,
+      round: 6,
+      leg: 2,
+      competition: 'tur_turkiye_kupasi',
+      homeTeamId: `TBD_TK_R16_W${i * 2 + 1}`,
+      awayTeamId: `TBD_TK_R16_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: qfVoltaDates[i % qfVoltaDates.length],
+      time: '20:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final - Volta',
+      groupName: 'Türkiye Kupası · Quartas de Final (Volta)',
+    });
+  }
+
+  // SEMIFINAL - 2 confrontos em IDA E VOLTA (4 jogos)
+  const sfIdaDates = [`${nextYear}-03-03`, `${nextYear}-03-04`];
+  const sfVoltaDates = [`${nextYear}-04-06`, `${nextYear}-04-07`];
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `tur_tk_sf_m${i}_ida`,
+      round: 7,
+      leg: 1,
+      competition: 'tur_turkiye_kupasi',
+      homeTeamId: `TBD_TK_QF_W${i * 2}`,
+      awayTeamId: `TBD_TK_QF_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: sfIdaDates[i % sfIdaDates.length],
+      time: '20:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal - Ida',
+      groupName: 'Türkiye Kupası · Semifinal (Ida)',
+    });
+    fixtures.push({
+      id: `tur_tk_sf_m${i}_volta`,
+      round: 8,
+      leg: 2,
+      competition: 'tur_turkiye_kupasi',
+      homeTeamId: `TBD_TK_QF_W${i * 2 + 1}`,
+      awayTeamId: `TBD_TK_QF_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: sfVoltaDates[i % sfVoltaDates.length],
+      time: '20:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal - Volta',
+      groupName: 'Türkiye Kupası · Semifinal (Volta)',
+    });
+  }
+
+  // GRANDE FINAL - JOGO ÚNICO NO ATATÜRK OLYMPIC STADIUM (1 jogo)
   fixtures.push({
     id: 'tur_tk_final',
-    round: 5,
+    round: 9,
     competition: 'tur_turkiye_kupasi',
-    homeTeamId: 'TBD_TK_SF0',
-    awayTeamId: 'TBD_TK_SF1',
+    homeTeamId: 'TBD_TK_SF_W0',
+    awayTeamId: 'TBD_TK_SF_W1',
     homeScore: null,
     awayScore: null,
     played: false,
@@ -2875,7 +2987,7 @@ export function generateTurkiyeKupasiFixtures(clubs: Club[], seasonYear: number 
     time: '20:45',
     stadiumName: 'Atatürk Olympic Stadium (Istambul)',
     cupPhase: 'Grande Final',
-    groupName: 'Türkiye Kupası · Decisão no Atatürk Stadium',
+    groupName: 'Türkiye Kupası · Final Única no Atatürk Stadium',
   });
 
   return fixtures;
@@ -2906,567 +3018,1283 @@ export function generateTurkishSupercupFixtures(clubs: Club[], seasonYear: numbe
 }
 
 // ==========================================
-// 9. GRÉCIA: Kypello Elladas
+// ==========================================
+// 9. GRÉCIA: Kypello Elladas (Copa da Grécia — 16 clubes · Mata-mata Ida e Volta em TODAS as fases, incluindo Final em 2 jogos)
 // ==========================================
 
 export function generateKypelloElladasFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
   const nextYear = seasonYear + 1;
-  const gre = getClubsForEuropeanLeague(clubs, 'gre_super_league');
-  const shuffled = pseudoShuffle(gre, seasonYear * 67);
+  const greTop = getClubsForEuropeanLeague(clubs, 'gre_super_league');
+  const greLower = clubs.filter((c) => c.id.startsWith('eu_gre2_'));
+  const all16 = [...greTop, ...greLower];
+
+  // Garante 16 clubes únicos (14 da Super League + AEL Larissa e Athens Kallithea)
+  const seen = new Set<string>();
+  const unique16: Club[] = [];
+  for (const c of all16) {
+    if (!seen.has(c.id)) {
+      seen.add(c.id);
+      unique16.push(c);
+    }
+  }
+  const entrants = pseudoShuffle(unique16, seasonYear * 67 + 16).slice(0, 16);
   const fixtures: Fixture[] = [];
 
-  // 14 clubes: 12 jogam a 1ª Fase (6 confrontos) -> 6 avançam; 2 cabeças entram direto nas Quartas (8 clubes).
-  const directQf = shuffled.slice(0, 2);
-  const r1Clubs = shuffled.slice(2, 14);
-
-  for (let i = 0; i < 6; i++) {
-    const home = r1Clubs[i * 2];
-    const away = r1Clubs[i * 2 + 1];
-    fixtures.push({
-      id: `gre_ke_r1_m${i}`,
-      round: 1,
-      competition: 'gre_kypello_elladas',
-      homeTeamId: home?.id || 'tbd',
-      awayTeamId: away?.id || 'tbd',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: `${seasonYear}-12-02`,
-      time: '19:30',
-      stadiumName: getClubStadiumName(home),
-      cupPhase: '1ª Fase',
-      groupName: 'Kypello Elladas · 1ª Fase em Jogo Único',
-    });
+  // 1) Oitavas de Final — 16 clubes (8 confrontos em ida e volta)
+  for (let i = 0; i < 8; i++) {
+    const clubA = entrants[i * 2];
+    const clubB = entrants[i * 2 + 1];
+    fixtures.push(
+      {
+        id: `gre_ke_r16_m${i}_ida`,
+        round: 1,
+        competition: 'gre_kypello_elladas',
+        homeTeamId: clubA?.id || 'tbd',
+        awayTeamId: clubB?.id || 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${seasonYear}-10-28`,
+        time: '19:30',
+        stadiumName: getClubStadiumName(clubA),
+        cupPhase: 'Oitavas de Final (Ida)',
+        groupName: 'Kypello Elladas · Oitavas de Final (Ida)',
+        leg: 1,
+      },
+      {
+        id: `gre_ke_r16_m${i}_volta`,
+        round: 2,
+        competition: 'gre_kypello_elladas',
+        homeTeamId: clubB?.id || 'tbd',
+        awayTeamId: clubA?.id || 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${seasonYear}-11-25`,
+        time: '19:30',
+        stadiumName: getClubStadiumName(clubB),
+        cupPhase: 'Oitavas de Final (Volta)',
+        groupName: 'Kypello Elladas · Oitavas de Final (Volta)',
+        leg: 2,
+      }
+    );
   }
 
-  // Quartas de Final: 4 confrontos
+  // 2) Quartas de Final — 8 clubes (4 confrontos em ida e volta)
   for (let i = 0; i < 4; i++) {
-    const homeId = i < 2 ? directQf[i]?.id || 'tbd' : 'TBD_KE_R1';
-    fixtures.push({
-      id: `gre_ke_qf_m${i}`,
-      round: 2,
-      competition: 'gre_kypello_elladas',
-      homeTeamId: homeId,
-      awayTeamId: 'TBD_KE_R1',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: `${nextYear}-01-13`,
-      time: '19:30',
-      stadiumName: 'Estádio a definir',
-      cupPhase: 'Quartas de Final',
-      groupName: 'Kypello Elladas · Quartas de Final',
-    });
+    fixtures.push(
+      {
+        id: `gre_ke_qf_m${i}_ida`,
+        round: 3,
+        competition: 'gre_kypello_elladas',
+        homeTeamId: 'TBD_KE_R16',
+        awayTeamId: 'TBD_KE_R16',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${seasonYear}-12-16`,
+        time: '19:30',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Quartas de Final (Ida)',
+        groupName: 'Kypello Elladas · Quartas de Final (Ida)',
+        leg: 1,
+      },
+      {
+        id: `gre_ke_qf_m${i}_volta`,
+        round: 4,
+        competition: 'gre_kypello_elladas',
+        homeTeamId: 'TBD_KE_R16',
+        awayTeamId: 'TBD_KE_R16',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-01-13`,
+        time: '19:30',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Quartas de Final (Volta)',
+        groupName: 'Kypello Elladas · Quartas de Final (Volta)',
+        leg: 2,
+      }
+    );
   }
 
+  // 3) Semifinais — 4 clubes (2 confrontos em ida e volta)
   for (let i = 0; i < 2; i++) {
     fixtures.push(
       {
         id: `gre_ke_sf_m${i}_ida`,
-        round: 3,
+        round: 5,
         competition: 'gre_kypello_elladas',
         homeTeamId: 'TBD_KE_QF',
         awayTeamId: 'TBD_KE_QF',
         homeScore: null,
         awayScore: null,
         played: false,
-        date: `${nextYear}-03-03`,
+        date: `${nextYear}-02-10`,
         time: '20:00',
         stadiumName: 'Estádio a definir',
         cupPhase: 'Semifinal (Ida)',
-        groupName: 'Kypello Elladas · Semifinal Ida',
+        groupName: 'Kypello Elladas · Semifinal (Ida)',
         leg: 1,
       },
       {
         id: `gre_ke_sf_m${i}_volta`,
-        round: 4,
+        round: 6,
         competition: 'gre_kypello_elladas',
         homeTeamId: 'TBD_KE_QF',
         awayTeamId: 'TBD_KE_QF',
         homeScore: null,
         awayScore: null,
         played: false,
-        date: `${nextYear}-04-21`,
+        date: `${nextYear}-03-03`,
         time: '20:00',
         stadiumName: 'Estádio a definir',
         cupPhase: 'Semifinal (Volta)',
-        groupName: 'Kypello Elladas · Semifinal Volta',
+        groupName: 'Kypello Elladas · Semifinal (Volta)',
         leg: 2,
       }
     );
   }
 
-  fixtures.push({
-    id: 'gre_ke_final',
-    round: 5,
-    competition: 'gre_kypello_elladas',
-    homeTeamId: 'TBD_KE_SF0',
-    awayTeamId: 'TBD_KE_SF1',
-    homeScore: null,
-    awayScore: null,
-    played: false,
-    date: `${nextYear}-05-22`,
-    time: '20:30',
-    stadiumName: 'OAKA Olympic Stadium (Atenas)',
-    cupPhase: 'Grande Final',
-    groupName: 'Kypello Elladas · Final no Estádio Olímpico de Atenas',
-  });
+  // 4) Grande Final — 2 clubes (decisão em 2 jogos: Ida e Volta)
+  fixtures.push(
+    {
+      id: 'gre_ke_final_ida',
+      round: 7,
+      competition: 'gre_kypello_elladas',
+      homeTeamId: 'TBD_KE_SF0',
+      awayTeamId: 'TBD_KE_SF1',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-05-05`,
+      time: '20:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Grande Final (Ida)',
+      groupName: 'Kypello Elladas · Grande Final (Ida)',
+      leg: 1,
+    },
+    {
+      id: 'gre_ke_final_volta',
+      round: 8,
+      competition: 'gre_kypello_elladas',
+      homeTeamId: 'TBD_KE_SF1',
+      awayTeamId: 'TBD_KE_SF0',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-05-19`,
+      time: '20:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Grande Final (Volta)',
+      groupName: 'Kypello Elladas · Grande Final (Volta)',
+      leg: 2,
+    }
+  );
 
   return fixtures;
 }
 
 // ==========================================
-// 10. NORUEGA: NM Cupen (Copa da Noruega)
+// 10. NORUEGA: NM Cupen (Copa da Noruega — 32 clubes · Mata-mata Ida e Volta em TODAS as fases, incluindo Final em 2 jogos)
+// Regra: clubes da 1ª Divisão (Eliteserien) não podem se enfrentar na 1ª Fase.
 // ==========================================
 
 export function generateNmCupFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
   const nextYear = seasonYear + 1;
-  const nor = getClubsForEuropeanLeague(clubs, 'nor_eliteserien');
-  const shuffled = pseudoShuffle(nor, seasonYear * 71);
+  const norTop = pseudoShuffle(
+    getClubsForEuropeanLeague(clubs, 'nor_eliteserien'),
+    seasonYear * 71 + 1
+  );
+  const norLower = pseudoShuffle(
+    clubs.filter((c) => c.id.startsWith('eu_nor2_')),
+    seasonYear * 71 + 2
+  );
   const fixtures: Fixture[] = [];
 
-  for (let i = 0; i < 8; i++) {
-    const home = shuffled[i * 2];
-    const away = shuffled[i * 2 + 1];
-    fixtures.push({
-      id: `nor_nm_r16_m${i}`,
-      round: 1,
-      competition: 'nor_nm_cup',
-      homeTeamId: home?.id || 'tbd',
-      awayTeamId: away?.id || 'tbd',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: `${nextYear}-01-13`,
-      time: '19:00',
-      stadiumName: getClubStadiumName(home),
-      cupPhase: 'Oitavas de Final',
-      groupName: 'NM Cupen · Oitavas de Final',
-    });
-  }
-
-  for (let i = 0; i < 4; i++) {
-    fixtures.push({
-      id: `nor_nm_qf_m${i}`,
-      round: 2,
-      competition: 'nor_nm_cup',
-      homeTeamId: 'TBD_NM_R16',
-      awayTeamId: 'TBD_NM_R16',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: `${nextYear}-02-10`,
-      time: '19:00',
-      stadiumName: 'Estádio a definir',
-      cupPhase: 'Quartas de Final',
-      groupName: 'NM Cupen · Quartas de Final',
-    });
-  }
-
-  for (let i = 0; i < 2; i++) {
-    fixtures.push({
-      id: `nor_nm_sf_m${i}`,
-      round: 3,
-      competition: 'nor_nm_cup',
-      homeTeamId: 'TBD_NM_QF',
-      awayTeamId: 'TBD_NM_QF',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: `${nextYear}-04-07`,
-      time: '19:00',
-      stadiumName: 'Estádio a definir',
-      cupPhase: 'Semifinal',
-      groupName: 'NM Cupen · Semifinal',
-    });
-  }
-
-  fixtures.push({
-    id: 'nor_nm_final',
-    round: 4,
-    competition: 'nor_nm_cup',
-    homeTeamId: 'TBD_NM_SF0',
-    awayTeamId: 'TBD_NM_SF1',
-    homeScore: null,
-    awayScore: null,
-    played: false,
-    date: `${nextYear}-05-15`,
-    time: '16:00',
-    stadiumName: 'Ullevaal Stadion (Oslo)',
-    cupPhase: 'Grande Final',
-    groupName: 'NM Cupen · Final no Ullevaal Stadion',
-  });
-
-  return fixtures;
-}
-
-// ==========================================
-// 11. DINAMARCA: DBU Pokalen
-// ==========================================
-
-export function generateDbuPokalenFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
-  const nextYear = seasonYear + 1;
-  const den = getClubsForEuropeanLeague(clubs, 'den_superliga');
-  const shuffled = pseudoShuffle(den, seasonYear * 73);
-  const fixtures: Fixture[] = [];
-
-  const directQf = shuffled.slice(0, 4);
-  const r1Clubs = shuffled.slice(4, 12);
-
-  for (let i = 0; i < 4; i++) {
-    const home = r1Clubs[i * 2];
-    const away = r1Clubs[i * 2 + 1];
-    fixtures.push({
-      id: `den_dp_r1_m${i}`,
-      round: 1,
-      competition: 'den_dbu_pokalen',
-      homeTeamId: home?.id || 'tbd',
-      awayTeamId: away?.id || 'tbd',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: `${seasonYear}-12-02`,
-      time: '19:00',
-      stadiumName: getClubStadiumName(home),
-      cupPhase: '1ª Fase',
-      groupName: 'DBU Pokalen · 1ª Fase',
-    });
-  }
-
-  for (let i = 0; i < 4; i++) {
-    const home = directQf[i];
-    fixtures.push({
-      id: `den_dp_qf_m${i}`,
-      round: 2,
-      competition: 'den_dbu_pokalen',
-      homeTeamId: home?.id || 'tbd',
-      awayTeamId: 'TBD_DP_R1',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: `${nextYear}-02-10`,
-      time: '19:00',
-      stadiumName: getClubStadiumName(home),
-      cupPhase: 'Quartas de Final',
-      groupName: 'DBU Pokalen · Quartas de Final',
-    });
-  }
-
-  for (let i = 0; i < 2; i++) {
+  // 1) 1ª Fase (16-avos de Final) — 32 clubes: 16 da 2ª Divisão x 16 da 1ª Divisão (Ida e Volta)
+  // Garante 100% que clubes da 1ª Divisão (Eliteserien) nunca se enfrentam na 1ª Fase.
+  const tiesCount = Math.min(16, norTop.length, norLower.length);
+  for (let i = 0; i < tiesCount; i++) {
+    const lowerClub = norLower[i];
+    const topClub = norTop[i];
     fixtures.push(
       {
-        id: `den_dp_sf_m${i}_ida`,
-        round: 3,
-        competition: 'den_dbu_pokalen',
-        homeTeamId: 'TBD_DP_QF',
-        awayTeamId: 'TBD_DP_QF',
+        id: `nor_nm_r32_m${i}_ida`,
+        round: 1,
+        competition: 'nor_nm_cup',
+        homeTeamId: lowerClub?.id || 'tbd',
+        awayTeamId: topClub?.id || 'tbd',
         homeScore: null,
         awayScore: null,
         played: false,
-        date: `${nextYear}-03-03`,
+        date: `${seasonYear}-09-23`,
         time: '19:00',
-        stadiumName: 'Estádio a definir',
-        cupPhase: 'Semifinal (Ida)',
-        groupName: 'DBU Pokalen · Semifinal Ida',
+        stadiumName: getClubStadiumName(lowerClub),
+        cupPhase: '1ª Fase (Ida)',
+        groupName: 'NM Cupen · 1ª Fase (Ida)',
         leg: 1,
       },
       {
-        id: `den_dp_sf_m${i}_volta`,
-        round: 4,
-        competition: 'den_dbu_pokalen',
-        homeTeamId: 'TBD_DP_QF',
-        awayTeamId: 'TBD_DP_QF',
+        id: `nor_nm_r32_m${i}_volta`,
+        round: 2,
+        competition: 'nor_nm_cup',
+        homeTeamId: topClub?.id || 'tbd',
+        awayTeamId: lowerClub?.id || 'tbd',
         homeScore: null,
         awayScore: null,
         played: false,
-        date: `${nextYear}-04-21`,
+        date: `${seasonYear}-10-21`,
         time: '19:00',
-        stadiumName: 'Estádio a definir',
-        cupPhase: 'Semifinal (Volta)',
-        groupName: 'DBU Pokalen · Semifinal Volta',
+        stadiumName: getClubStadiumName(topClub),
+        cupPhase: '1ª Fase (Volta)',
+        groupName: 'NM Cupen · 1ª Fase (Volta)',
         leg: 2,
       }
     );
   }
 
-  fixtures.push({
-    id: 'den_dp_final',
-    round: 5,
-    competition: 'den_dbu_pokalen',
-    homeTeamId: 'TBD_DP_SF0',
-    awayTeamId: 'TBD_DP_SF1',
-    homeScore: null,
-    awayScore: null,
-    played: false,
-    date: `${nextYear}-05-13`,
-    time: '17:00',
-    stadiumName: 'Parken Stadium (Copenhague)',
-    cupPhase: 'Grande Final',
-    groupName: 'DBU Pokalen · Final no Parken',
-  });
+  // 2) Oitavas de Final — 16 clubes (8 confrontos em ida e volta)
+  for (let i = 0; i < 8; i++) {
+    fixtures.push(
+      {
+        id: `nor_nm_r16_m${i}_ida`,
+        round: 3,
+        competition: 'nor_nm_cup',
+        homeTeamId: 'TBD_NM_R32',
+        awayTeamId: 'TBD_NM_R32',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${seasonYear}-11-18`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Oitavas de Final (Ida)',
+        groupName: 'NM Cupen · Oitavas de Final (Ida)',
+        leg: 1,
+      },
+      {
+        id: `nor_nm_r16_m${i}_volta`,
+        round: 4,
+        competition: 'nor_nm_cup',
+        homeTeamId: 'TBD_NM_R32',
+        awayTeamId: 'TBD_NM_R32',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${seasonYear}-12-09`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Oitavas de Final (Volta)',
+        groupName: 'NM Cupen · Oitavas de Final (Volta)',
+        leg: 2,
+      }
+    );
+  }
+
+  // 3) Quartas de Final — 8 clubes (4 confrontos em ida e volta)
+  for (let i = 0; i < 4; i++) {
+    fixtures.push(
+      {
+        id: `nor_nm_qf_m${i}_ida`,
+        round: 5,
+        competition: 'nor_nm_cup',
+        homeTeamId: 'TBD_NM_R16',
+        awayTeamId: 'TBD_NM_R16',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-01-20`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Quartas de Final (Ida)',
+        groupName: 'NM Cupen · Quartas de Final (Ida)',
+        leg: 1,
+      },
+      {
+        id: `nor_nm_qf_m${i}_volta`,
+        round: 6,
+        competition: 'nor_nm_cup',
+        homeTeamId: 'TBD_NM_R16',
+        awayTeamId: 'TBD_NM_R16',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-02-10`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Quartas de Final (Volta)',
+        groupName: 'NM Cupen · Quartas de Final (Volta)',
+        leg: 2,
+      }
+    );
+  }
+
+  // 4) Semifinais — 4 clubes (2 confrontos em ida e volta)
+  for (let i = 0; i < 2; i++) {
+    fixtures.push(
+      {
+        id: `nor_nm_sf_m${i}_ida`,
+        round: 7,
+        competition: 'nor_nm_cup',
+        homeTeamId: 'TBD_NM_QF',
+        awayTeamId: 'TBD_NM_QF',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-03-17`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Semifinal (Ida)',
+        groupName: 'NM Cupen · Semifinal (Ida)',
+        leg: 1,
+      },
+      {
+        id: `nor_nm_sf_m${i}_volta`,
+        round: 8,
+        competition: 'nor_nm_cup',
+        homeTeamId: 'TBD_NM_QF',
+        awayTeamId: 'TBD_NM_QF',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-04-14`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Semifinal (Volta)',
+        groupName: 'NM Cupen · Semifinal (Volta)',
+        leg: 2,
+      }
+    );
+  }
+
+  // 5) Grande Final — 2 clubes (decisão em 2 jogos: Ida e Volta)
+  fixtures.push(
+    {
+      id: 'nor_nm_final_ida',
+      round: 9,
+      competition: 'nor_nm_cup',
+      homeTeamId: 'TBD_NM_SF0',
+      awayTeamId: 'TBD_NM_SF1',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-05-06`,
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Grande Final (Ida)',
+      groupName: 'NM Cupen · Grande Final (Ida)',
+      leg: 1,
+    },
+    {
+      id: 'nor_nm_final_volta',
+      round: 10,
+      competition: 'nor_nm_cup',
+      homeTeamId: 'TBD_NM_SF1',
+      awayTeamId: 'TBD_NM_SF0',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-05-20`,
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Grande Final (Volta)',
+      groupName: 'NM Cupen · Grande Final (Volta)',
+      leg: 2,
+    }
+  );
 
   return fixtures;
 }
 
 // ==========================================
-// 12. SUÍÇA: Schweizer Cup
+// 11. DINAMARCA: DBU Pokalen (Copa da Dinamarca — 24 clubes)
+// Fase de Grupos: 4 grupos de 6 times (3 da 1ª Divisão + 3 da 2ª Divisão em cada grupo), 5 rodadas.
+// Top 4 de cada grupo (16 clubes) avançam às Oitavas de Final.
+// Mata-mata (Oitavas, Quartas, Semifinal e Final) em jogos de Ida e Volta.
+// ==========================================
+
+export function computeEuropeanCupGroupStandings(fixtures: Fixture[] = []): Standing[] {
+  const groupFixtures = fixtures.filter(
+    (f) => f.cupPhase === 'Fase de Grupos' && Boolean(f.groupName)
+  );
+  if (groupFixtures.length === 0) return [];
+
+  const rowMap = new Map<string, Standing>();
+  const ensureRow = (teamId: string, groupName: string): Standing => {
+    const key = `${groupName}__${teamId}`;
+    let row = rowMap.get(key);
+    if (!row) {
+      row = {
+        teamId,
+        group: groupName,
+        played: 0,
+        won: 0,
+        drawn: 0,
+        lost: 0,
+        goalsFor: 0,
+        goalsAgainst: 0,
+        goalDifference: 0,
+        points: 0,
+        form: [],
+      };
+      rowMap.set(key, row);
+    }
+    return row;
+  };
+
+  const ordered = [...groupFixtures].sort(
+    (a, b) => a.round - b.round || (a.date || '').localeCompare(b.date || '')
+  );
+  for (const f of ordered) {
+    const gName = f.groupName || 'Grupo A';
+    if (!f.homeTeamId || f.homeTeamId.startsWith('TBD') || f.homeTeamId === 'tbd') continue;
+    if (!f.awayTeamId || f.awayTeamId.startsWith('TBD') || f.awayTeamId === 'tbd') continue;
+    const home = ensureRow(f.homeTeamId, gName);
+    const away = ensureRow(f.awayTeamId, gName);
+    if (!f.played || f.homeScore === null || f.awayScore === null) continue;
+
+    home.played += 1;
+    away.played += 1;
+    home.goalsFor += f.homeScore;
+    home.goalsAgainst += f.awayScore;
+    away.goalsFor += f.awayScore;
+    away.goalsAgainst += f.homeScore;
+    home.goalDifference = home.goalsFor - home.goalsAgainst;
+    away.goalDifference = away.goalsFor - away.goalsAgainst;
+
+    if (f.homeScore > f.awayScore) {
+      home.won += 1;
+      home.points += 3;
+      away.lost += 1;
+      home.form.push('V');
+      away.form.push('D');
+    } else if (f.homeScore < f.awayScore) {
+      away.won += 1;
+      away.points += 3;
+      home.lost += 1;
+      away.form.push('V');
+      home.form.push('D');
+    } else {
+      home.drawn += 1;
+      away.drawn += 1;
+      home.points += 1;
+      away.points += 1;
+      home.form.push('E');
+      away.form.push('E');
+    }
+  }
+
+  for (const row of rowMap.values()) {
+    if (row.form.length > 5) row.form = row.form.slice(-5);
+  }
+
+  return Array.from(rowMap.values()).sort((a, b) => {
+    const gCmp = (a.group || '').localeCompare(b.group || '');
+    if (gCmp !== 0) return gCmp;
+    if (b.points !== a.points) return b.points - a.points;
+    if (b.won !== a.won) return b.won - a.won;
+    if (b.goalDifference !== a.goalDifference) return b.goalDifference - a.goalDifference;
+    if (b.goalsFor !== a.goalsFor) return b.goalsFor - a.goalsFor;
+    return a.teamId.localeCompare(b.teamId);
+  });
+}
+
+export function generateDbuPokalenFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
+  const nextYear = seasonYear + 1;
+  const denTop = pseudoShuffle(
+    getClubsForEuropeanLeague(clubs, 'den_superliga'),
+    seasonYear * 73 + 1
+  );
+  const denLower = pseudoShuffle(
+    clubs.filter((c) => c.id.startsWith('eu_den2_')),
+    seasonYear * 73 + 2
+  );
+  const fixtures: Fixture[] = [];
+
+  // 1) FASE DE GRUPOS — 4 Grupos (A, B, C, D) de 6 clubes (3 da 1ª Divisão + 3 da 2ª Divisão em cada grupo), 5 rodadas
+  const groupLetters = ['A', 'B', 'C', 'D'] as const;
+  const groupRoundDates = [
+    `${seasonYear}-09-09`,
+    `${seasonYear}-09-23`,
+    `${seasonYear}-10-07`,
+    `${seasonYear}-10-28`,
+    `${seasonYear}-11-11`,
+  ];
+
+  // Tabela circular padrão para 6 times (5 rodadas, 3 jogos por rodada, mandos equilibrados 2-3 jogos em casa)
+  const rr6Pairings: ReadonlyArray<ReadonlyArray<[number, number]>> = [
+    [[0, 5], [1, 4], [2, 3]],
+    [[5, 3], [4, 2], [0, 1]],
+    [[1, 5], [2, 0], [3, 4]],
+    [[5, 4], [0, 3], [1, 2]],
+    [[2, 5], [3, 1], [4, 0]],
+  ];
+
+  groupLetters.forEach((letter, gIdx) => {
+    const groupTop3 = denTop.slice(gIdx * 3, gIdx * 3 + 3);
+    const groupLow3 = denLower.slice(gIdx * 3, gIdx * 3 + 3);
+    // Intercala 1ª e 2ª divisão no grupo para confrontos equilibrados desde a 1ª rodada
+    const groupTeams: Club[] = [
+      groupTop3[0],
+      groupLow3[0],
+      groupTop3[1],
+      groupLow3[1],
+      groupTop3[2],
+      groupLow3[2],
+    ].filter(Boolean);
+
+    rr6Pairings.forEach((roundMatches, rIdx) => {
+      roundMatches.forEach(([homePos, awayPos], mIdx) => {
+        const home = groupTeams[homePos];
+        const away = groupTeams[awayPos];
+        fixtures.push({
+          id: `den_dp_grp_${letter.toLowerCase()}_r${rIdx + 1}_m${mIdx}`,
+          round: rIdx + 1,
+          competition: 'den_dbu_pokalen',
+          homeTeamId: home?.id || 'tbd',
+          awayTeamId: away?.id || 'tbd',
+          homeScore: null,
+          awayScore: null,
+          played: false,
+          date: groupRoundDates[rIdx],
+          time: '19:00',
+          stadiumName: getClubStadiumName(home),
+          cupPhase: 'Fase de Grupos',
+          groupName: `Grupo ${letter}`,
+        });
+      });
+    });
+  });
+
+  // 2) OITAVAS DE FINAL — 16 classificados (Top 4 de cada grupo), 8 confrontos em Ida e Volta
+  for (let i = 0; i < 8; i++) {
+    fixtures.push(
+      {
+        id: `den_dp_r16_m${i}_ida`,
+        round: 6,
+        competition: 'den_dbu_pokalen',
+        homeTeamId: 'TBD_DP_GRP',
+        awayTeamId: 'TBD_DP_GRP',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${seasonYear}-11-25`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Oitavas de Final (Ida)',
+        groupName: 'DBU Pokalen · Oitavas de Final (Ida)',
+        leg: 1,
+      },
+      {
+        id: `den_dp_r16_m${i}_volta`,
+        round: 7,
+        competition: 'den_dbu_pokalen',
+        homeTeamId: 'TBD_DP_GRP',
+        awayTeamId: 'TBD_DP_GRP',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${seasonYear}-12-09`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Oitavas de Final (Volta)',
+        groupName: 'DBU Pokalen · Oitavas de Final (Volta)',
+        leg: 2,
+      }
+    );
+  }
+
+  // 3) QUARTAS DE FINAL — 8 clubes, 4 confrontos em Ida e Volta
+  for (let i = 0; i < 4; i++) {
+    fixtures.push(
+      {
+        id: `den_dp_qf_m${i}_ida`,
+        round: 8,
+        competition: 'den_dbu_pokalen',
+        homeTeamId: 'TBD_DP_R16',
+        awayTeamId: 'TBD_DP_R16',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-02-10`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Quartas de Final (Ida)',
+        groupName: 'DBU Pokalen · Quartas de Final (Ida)',
+        leg: 1,
+      },
+      {
+        id: `den_dp_qf_m${i}_volta`,
+        round: 9,
+        competition: 'den_dbu_pokalen',
+        homeTeamId: 'TBD_DP_R16',
+        awayTeamId: 'TBD_DP_R16',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-02-24`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Quartas de Final (Volta)',
+        groupName: 'DBU Pokalen · Quartas de Final (Volta)',
+        leg: 2,
+      }
+    );
+  }
+
+  // 4) SEMIFINAIS — 4 clubes, 2 confrontos em Ida e Volta
+  for (let i = 0; i < 2; i++) {
+    fixtures.push(
+      {
+        id: `den_dp_sf_m${i}_ida`,
+        round: 10,
+        competition: 'den_dbu_pokalen',
+        homeTeamId: 'TBD_DP_QF',
+        awayTeamId: 'TBD_DP_QF',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-03-17`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Semifinal (Ida)',
+        groupName: 'DBU Pokalen · Semifinal (Ida)',
+        leg: 1,
+      },
+      {
+        id: `den_dp_sf_m${i}_volta`,
+        round: 11,
+        competition: 'den_dbu_pokalen',
+        homeTeamId: 'TBD_DP_QF',
+        awayTeamId: 'TBD_DP_QF',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-04-14`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Semifinal (Volta)',
+        groupName: 'DBU Pokalen · Semifinal (Volta)',
+        leg: 2,
+      }
+    );
+  }
+
+  // 5) GRANDE FINAL — 2 clubes (decisão em 2 jogos: Ida e Volta)
+  fixtures.push(
+    {
+      id: 'den_dp_final_ida',
+      round: 12,
+      competition: 'den_dbu_pokalen',
+      homeTeamId: 'TBD_DP_SF0',
+      awayTeamId: 'TBD_DP_SF1',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-05-05`,
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Grande Final (Ida)',
+      groupName: 'DBU Pokalen · Grande Final (Ida)',
+      leg: 1,
+    },
+    {
+      id: 'den_dp_final_volta',
+      round: 13,
+      competition: 'den_dbu_pokalen',
+      homeTeamId: 'TBD_DP_SF1',
+      awayTeamId: 'TBD_DP_SF0',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-05-19`,
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Grande Final (Volta)',
+      groupName: 'DBU Pokalen · Grande Final (Volta)',
+      leg: 2,
+    }
+  );
+
+  return fixtures;
+}
+
+// ==========================================
+// 12. SUÍÇA: Schweizer Cup (Copa da Suíça — 16 clubes)
+// Fase de Grupos: 4 grupos de 4 times em Turno e Returno (6 rodadas, 48 jogos).
+// Top 2 de cada grupo (8 clubes) avançam às Quartas de Final.
+// Mata-mata (Quartas, Semifinal e Final) em jogos de Ida e Volta.
 // ==========================================
 
 export function generateSchweizerCupFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
   const nextYear = seasonYear + 1;
-  const sui = getClubsForEuropeanLeague(clubs, 'sui_super_league');
-  const shuffled = pseudoShuffle(sui, seasonYear * 79);
+  const suiTop = pseudoShuffle(
+    getClubsForEuropeanLeague(clubs, 'sui_super_league'),
+    seasonYear * 79 + 1
+  );
+  const suiLower = pseudoShuffle(
+    clubs.filter((c) => c.id.startsWith('eu_sui2_')),
+    seasonYear * 79 + 2
+  );
   const fixtures: Fixture[] = [];
 
-  const directQf = shuffled.slice(0, 4);
-  const r1Clubs = shuffled.slice(4, 12);
+  // 1) FASE DE GRUPOS — 4 Grupos (A, B, C, D) de 4 clubes (3 Super League + 1 Challenge League por grupo), Turno e Returno (6 rodadas)
+  const groupLetters = ['A', 'B', 'C', 'D'] as const;
+  const groupRoundDates = [
+    `${seasonYear}-09-09`,
+    `${seasonYear}-09-23`,
+    `${seasonYear}-10-07`,
+    `${seasonYear}-10-28`,
+    `${seasonYear}-11-11`,
+    `${seasonYear}-11-25`,
+  ];
 
-  for (let i = 0; i < 4; i++) {
-    const home = r1Clubs[i * 2];
-    const away = r1Clubs[i * 2 + 1];
-    fixtures.push({
-      id: `sui_sc_r1_m${i}`,
-      round: 1,
-      competition: 'sui_schweizer_cup',
-      homeTeamId: home?.id || 'tbd',
-      awayTeamId: away?.id || 'tbd',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: `${seasonYear}-12-02`,
-      time: '20:15',
-      stadiumName: getClubStadiumName(home),
-      cupPhase: '1ª Fase',
-      groupName: 'Schweizer Cup · 1ª Fase',
+  // Turno (rodadas 1–3) + Returno com mandos invertidos (rodadas 4–6) para 4 clubes
+  const doubleRr4Pairings: ReadonlyArray<ReadonlyArray<[number, number]>> = [
+    [[0, 3], [1, 2]],
+    [[3, 2], [0, 1]],
+    [[1, 3], [2, 0]],
+    [[3, 0], [2, 1]],
+    [[2, 3], [1, 0]],
+    [[3, 1], [0, 2]],
+  ];
+
+  groupLetters.forEach((letter, gIdx) => {
+    const groupTop3 = suiTop.slice(gIdx * 3, gIdx * 3 + 3);
+    const groupLow1 = suiLower[gIdx];
+    const groupTeams: Club[] = [...groupTop3, ...(groupLow1 ? [groupLow1] : [])];
+
+    doubleRr4Pairings.forEach((roundMatches, rIdx) => {
+      roundMatches.forEach(([homePos, awayPos], mIdx) => {
+        const home = groupTeams[homePos];
+        const away = groupTeams[awayPos];
+        fixtures.push({
+          id: `sui_sc_grp_${letter.toLowerCase()}_r${rIdx + 1}_m${mIdx}`,
+          round: rIdx + 1,
+          competition: 'sui_schweizer_cup',
+          homeTeamId: home?.id || 'tbd',
+          awayTeamId: away?.id || 'tbd',
+          homeScore: null,
+          awayScore: null,
+          played: false,
+          date: groupRoundDates[rIdx],
+          time: '20:15',
+          stadiumName: getClubStadiumName(home),
+          cupPhase: 'Fase de Grupos',
+          groupName: `Grupo ${letter}`,
+        });
+      });
     });
+  });
+
+  // 2) QUARTAS DE FINAL — 8 classificados (Top 2 de cada grupo), 4 confrontos em Ida e Volta
+  for (let i = 0; i < 4; i++) {
+    fixtures.push(
+      {
+        id: `sui_sc_qf_m${i}_ida`,
+        round: 7,
+        competition: 'sui_schweizer_cup',
+        homeTeamId: 'TBD_SC_GRP',
+        awayTeamId: 'TBD_SC_GRP',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${seasonYear}-12-16`,
+        time: '20:15',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Quartas de Final (Ida)',
+        groupName: 'Schweizer Cup · Quartas de Final (Ida)',
+        leg: 1,
+      },
+      {
+        id: `sui_sc_qf_m${i}_volta`,
+        round: 8,
+        competition: 'sui_schweizer_cup',
+        homeTeamId: 'TBD_SC_GRP',
+        awayTeamId: 'TBD_SC_GRP',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-02-10`,
+        time: '20:15',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Quartas de Final (Volta)',
+        groupName: 'Schweizer Cup · Quartas de Final (Volta)',
+        leg: 2,
+      }
+    );
   }
 
-  for (let i = 0; i < 4; i++) {
-    const home = directQf[i];
-    fixtures.push({
-      id: `sui_sc_qf_m${i}`,
-      round: 2,
-      competition: 'sui_schweizer_cup',
-      homeTeamId: home?.id || 'tbd',
-      awayTeamId: 'TBD_SC_R1',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: `${nextYear}-02-10`,
-      time: '20:15',
-      stadiumName: getClubStadiumName(home),
-      cupPhase: 'Quartas de Final',
-      groupName: 'Schweizer Cup · Quartas de Final',
-    });
-  }
-
+  // 3) SEMIFINAIS — 4 clubes, 2 confrontos em Ida e Volta
   for (let i = 0; i < 2; i++) {
-    fixtures.push({
-      id: `sui_sc_sf_m${i}`,
-      round: 3,
+    fixtures.push(
+      {
+        id: `sui_sc_sf_m${i}_ida`,
+        round: 9,
+        competition: 'sui_schweizer_cup',
+        homeTeamId: 'TBD_SC_QF',
+        awayTeamId: 'TBD_SC_QF',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-03-17`,
+        time: '20:15',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Semifinal (Ida)',
+        groupName: 'Schweizer Cup · Semifinal (Ida)',
+        leg: 1,
+      },
+      {
+        id: `sui_sc_sf_m${i}_volta`,
+        round: 10,
+        competition: 'sui_schweizer_cup',
+        homeTeamId: 'TBD_SC_QF',
+        awayTeamId: 'TBD_SC_QF',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-04-14`,
+        time: '20:15',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Semifinal (Volta)',
+        groupName: 'Schweizer Cup · Semifinal (Volta)',
+        leg: 2,
+      }
+    );
+  }
+
+  // 4) GRANDE FINAL — 2 clubes (decisão em 2 jogos: Ida e Volta)
+  fixtures.push(
+    {
+      id: 'sui_sc_final_ida',
+      round: 11,
       competition: 'sui_schweizer_cup',
-      homeTeamId: 'TBD_SC_QF',
-      awayTeamId: 'TBD_SC_QF',
+      homeTeamId: 'TBD_SC_SF0',
+      awayTeamId: 'TBD_SC_SF1',
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${nextYear}-04-07`,
+      date: `${nextYear}-05-05`,
       time: '20:15',
       stadiumName: 'Estádio a definir',
-      cupPhase: 'Semifinal',
-      groupName: 'Schweizer Cup · Semifinal',
-    });
-  }
-
-  fixtures.push({
-    id: 'sui_sc_final',
-    round: 4,
-    competition: 'sui_schweizer_cup',
-    homeTeamId: 'TBD_SC_SF0',
-    awayTeamId: 'TBD_SC_SF1',
-    homeScore: null,
-    awayScore: null,
-    played: false,
-    date: `${nextYear}-05-16`,
-    time: '16:30',
-    stadiumName: 'Stadion Wankdorf (Berna)',
-    cupPhase: 'Grande Final',
-    groupName: 'Schweizer Cup · Final no Wankdorf',
-  });
+      cupPhase: 'Grande Final (Ida)',
+      groupName: 'Schweizer Cup · Grande Final (Ida)',
+      leg: 1,
+    },
+    {
+      id: 'sui_sc_final_volta',
+      round: 12,
+      competition: 'sui_schweizer_cup',
+      homeTeamId: 'TBD_SC_SF1',
+      awayTeamId: 'TBD_SC_SF0',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-05-19`,
+      time: '20:15',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Grande Final (Volta)',
+      groupName: 'Schweizer Cup · Grande Final (Volta)',
+      leg: 2,
+    }
+  );
 
   return fixtures;
 }
 
 // ==========================================
-// 13. SUÉCIA: Svenska Cupen
+// 13. SUÉCIA: Svenska Cupen (Copa da Suécia — 32 clubes)
+// 1ª Fase (16-avos): 16 clubes da Superettan x 16 clubes da Allsvenskan (1ª Divisão não se enfrenta na 1ª fase)
+// Todo o mata-mata (1ª Fase, Oitavas, Quartas, Semifinais e Grande Final) em jogos de Ida e Volta.
 // ==========================================
 
 export function generateSvenskaCupenFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
   const nextYear = seasonYear + 1;
-  const swe = getClubsForEuropeanLeague(clubs, 'swe_allsvenskan');
-  const shuffled = pseudoShuffle(swe, seasonYear * 83);
+  const sweTop = pseudoShuffle(
+    getClubsForEuropeanLeague(clubs, 'swe_allsvenskan'),
+    seasonYear * 83 + 1
+  );
+  const sweLower = pseudoShuffle(
+    clubs.filter((c) => c.id.startsWith('eu_swe2_')),
+    seasonYear * 83 + 2
+  );
   const fixtures: Fixture[] = [];
 
+  // 1) 1ª Fase (16-avos de Final) — 32 clubes: 16 da 2ª Divisão x 16 da 1ª Divisão (Ida e Volta)
+  // Garante 100% que clubes da 1ª Divisão (Allsvenskan) nunca se enfrentam na 1ª Fase.
+  const tiesCount = Math.min(16, sweTop.length, sweLower.length);
+  for (let i = 0; i < tiesCount; i++) {
+    const lowerClub = sweLower[i];
+    const topClub = sweTop[i];
+    fixtures.push(
+      {
+        id: `swe_svc_r32_m${i}_ida`,
+        round: 1,
+        competition: 'swe_svenska_cupen',
+        homeTeamId: lowerClub?.id || 'tbd',
+        awayTeamId: topClub?.id || 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${seasonYear}-09-23`,
+        time: '19:00',
+        stadiumName: getClubStadiumName(lowerClub),
+        cupPhase: '1ª Fase (Ida)',
+        groupName: 'Svenska Cupen · 1ª Fase (Ida)',
+        leg: 1,
+      },
+      {
+        id: `swe_svc_r32_m${i}_volta`,
+        round: 2,
+        competition: 'swe_svenska_cupen',
+        homeTeamId: topClub?.id || 'tbd',
+        awayTeamId: lowerClub?.id || 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${seasonYear}-10-21`,
+        time: '19:00',
+        stadiumName: getClubStadiumName(topClub),
+        cupPhase: '1ª Fase (Volta)',
+        groupName: 'Svenska Cupen · 1ª Fase (Volta)',
+        leg: 2,
+      }
+    );
+  }
+
+  // 2) Oitavas de Final — 16 clubes (8 confrontos em ida e volta)
   for (let i = 0; i < 8; i++) {
-    const home = shuffled[i * 2];
-    const away = shuffled[i * 2 + 1];
-    fixtures.push({
-      id: `swe_svc_r16_m${i}`,
-      round: 1,
-      competition: 'swe_svenska_cupen',
-      homeTeamId: home?.id || 'tbd',
-      awayTeamId: away?.id || 'tbd',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: `${nextYear}-01-13`,
-      time: '19:00',
-      stadiumName: getClubStadiumName(home),
-      cupPhase: 'Oitavas de Final',
-      groupName: 'Svenska Cupen · Oitavas de Final',
-    });
+    fixtures.push(
+      {
+        id: `swe_svc_r16_m${i}_ida`,
+        round: 3,
+        competition: 'swe_svenska_cupen',
+        homeTeamId: 'TBD_SVC_R32',
+        awayTeamId: 'TBD_SVC_R32',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${seasonYear}-11-18`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Oitavas de Final (Ida)',
+        groupName: 'Svenska Cupen · Oitavas de Final (Ida)',
+        leg: 1,
+      },
+      {
+        id: `swe_svc_r16_m${i}_volta`,
+        round: 4,
+        competition: 'swe_svenska_cupen',
+        homeTeamId: 'TBD_SVC_R32',
+        awayTeamId: 'TBD_SVC_R32',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${seasonYear}-12-09`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Oitavas de Final (Volta)',
+        groupName: 'Svenska Cupen · Oitavas de Final (Volta)',
+        leg: 2,
+      }
+    );
   }
 
+  // 3) Quartas de Final — 8 clubes (4 confrontos em ida e volta)
   for (let i = 0; i < 4; i++) {
-    fixtures.push({
-      id: `swe_svc_qf_m${i}`,
-      round: 2,
-      competition: 'swe_svenska_cupen',
-      homeTeamId: 'TBD_SVC_R16',
-      awayTeamId: 'TBD_SVC_R16',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: `${nextYear}-02-10`,
-      time: '19:00',
-      stadiumName: 'Estádio a definir',
-      cupPhase: 'Quartas de Final',
-      groupName: 'Svenska Cupen · Quartas de Final',
-    });
+    fixtures.push(
+      {
+        id: `swe_svc_qf_m${i}_ida`,
+        round: 5,
+        competition: 'swe_svenska_cupen',
+        homeTeamId: 'TBD_SVC_R16',
+        awayTeamId: 'TBD_SVC_R16',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-01-20`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Quartas de Final (Ida)',
+        groupName: 'Svenska Cupen · Quartas de Final (Ida)',
+        leg: 1,
+      },
+      {
+        id: `swe_svc_qf_m${i}_volta`,
+        round: 6,
+        competition: 'swe_svenska_cupen',
+        homeTeamId: 'TBD_SVC_R16',
+        awayTeamId: 'TBD_SVC_R16',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-02-10`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Quartas de Final (Volta)',
+        groupName: 'Svenska Cupen · Quartas de Final (Volta)',
+        leg: 2,
+      }
+    );
   }
 
+  // 4) Semifinais — 4 clubes (2 confrontos em ida e volta)
   for (let i = 0; i < 2; i++) {
-    fixtures.push({
-      id: `swe_svc_sf_m${i}`,
-      round: 3,
+    fixtures.push(
+      {
+        id: `swe_svc_sf_m${i}_ida`,
+        round: 7,
+        competition: 'swe_svenska_cupen',
+        homeTeamId: 'TBD_SVC_QF',
+        awayTeamId: 'TBD_SVC_QF',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-03-17`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Semifinal (Ida)',
+        groupName: 'Svenska Cupen · Semifinal (Ida)',
+        leg: 1,
+      },
+      {
+        id: `swe_svc_sf_m${i}_volta`,
+        round: 8,
+        competition: 'swe_svenska_cupen',
+        homeTeamId: 'TBD_SVC_QF',
+        awayTeamId: 'TBD_SVC_QF',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-04-14`,
+        time: '19:00',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Semifinal (Volta)',
+        groupName: 'Svenska Cupen · Semifinal (Volta)',
+        leg: 2,
+      }
+    );
+  }
+
+  // 5) Grande Final — 2 clubes (decisão em 2 jogos: Ida e Volta)
+  fixtures.push(
+    {
+      id: 'swe_svc_final_ida',
+      round: 9,
       competition: 'swe_svenska_cupen',
-      homeTeamId: 'TBD_SVC_QF',
-      awayTeamId: 'TBD_SVC_QF',
+      homeTeamId: 'TBD_SVC_SF0',
+      awayTeamId: 'TBD_SVC_SF1',
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${nextYear}-04-07`,
+      date: `${nextYear}-05-06`,
       time: '19:00',
       stadiumName: 'Estádio a definir',
-      cupPhase: 'Semifinal',
-      groupName: 'Svenska Cupen · Semifinal',
-    });
-  }
-
-  fixtures.push({
-    id: 'swe_svc_final',
-    round: 4,
-    competition: 'swe_svenska_cupen',
-    homeTeamId: 'TBD_SVC_SF0',
-    awayTeamId: 'TBD_SVC_SF1',
-    homeScore: null,
-    awayScore: null,
-    played: false,
-    date: `${nextYear}-05-20`,
-    time: '18:00',
-    stadiumName: 'Friends Arena (Estocolmo)',
-    cupPhase: 'Grande Final',
-    groupName: 'Svenska Cupen · Final na Friends Arena',
-  });
+      cupPhase: 'Grande Final (Ida)',
+      groupName: 'Svenska Cupen · Grande Final (Ida)',
+      leg: 1,
+    },
+    {
+      id: 'swe_svc_final_volta',
+      round: 10,
+      competition: 'swe_svenska_cupen',
+      homeTeamId: 'TBD_SVC_SF1',
+      awayTeamId: 'TBD_SVC_SF0',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-05-20`,
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Grande Final (Volta)',
+      groupName: 'Svenska Cupen · Grande Final (Volta)',
+      leg: 2,
+    }
+  );
 
   return fixtures;
 }
 
 // ==========================================
-// 14. ESCÓCIA: Scottish Cup
+// 14. ESCÓCIA: Scottish Cup (Copa da Escócia — 16 clubes)
+// Fase de Grupos: 4 grupos de 4 clubes (3 da Premiership + 1 das divisões de acesso por grupo), Turno e Returno (6 rodadas).
+// Top 2 de cada grupo (8 clubes) avançam às Quartas de Final.
+// Mata-mata (Quartas, Semifinal e Final) em jogos de Ida e Volta.
 // ==========================================
 
 export function generateScottishCupFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
   const nextYear = seasonYear + 1;
-  const sco = getClubsForEuropeanLeague(clubs, 'sco_premiership');
-  const shuffled = pseudoShuffle(sco, seasonYear * 89);
+  const scoTop = pseudoShuffle(
+    getClubsForEuropeanLeague(clubs, 'sco_premiership'),
+    seasonYear * 89 + 1
+  );
+  const scoLower = pseudoShuffle(
+    clubs.filter((c) => c.id.startsWith('eu_sco2_')),
+    seasonYear * 89 + 2
+  );
   const fixtures: Fixture[] = [];
 
-  const directQf = shuffled.slice(0, 4);
-  const r1Clubs = shuffled.slice(4, 12);
+  // 1) FASE DE GRUPOS — 4 Grupos (A, B, C, D) de 4 clubes (3 Premiership + 1 Acesso por grupo), Turno e Returno (6 rodadas)
+  const groupLetters = ['A', 'B', 'C', 'D'] as const;
+  const groupRoundDates = [
+    `${seasonYear}-09-09`,
+    `${seasonYear}-09-23`,
+    `${seasonYear}-10-07`,
+    `${seasonYear}-10-28`,
+    `${seasonYear}-11-11`,
+    `${seasonYear}-11-25`,
+  ];
 
-  for (let i = 0; i < 4; i++) {
-    const home = r1Clubs[i * 2];
-    const away = r1Clubs[i * 2 + 1];
-    fixtures.push({
-      id: `sco_sc_r1_m${i}`,
-      round: 1,
-      competition: 'sco_scottish_cup',
-      homeTeamId: home?.id || 'tbd',
-      awayTeamId: away?.id || 'tbd',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: `${seasonYear}-12-02`,
-      time: '19:45',
-      stadiumName: getClubStadiumName(home),
-      cupPhase: '1ª Fase',
-      groupName: 'Scottish Cup · 1ª Fase',
+  // Turno (rodadas 1–3) + Returno com mandos invertidos (rodadas 4–6) para 4 clubes
+  const doubleRr4Pairings: ReadonlyArray<ReadonlyArray<[number, number]>> = [
+    [[0, 3], [1, 2]],
+    [[3, 2], [0, 1]],
+    [[1, 3], [2, 0]],
+    [[3, 0], [2, 1]],
+    [[2, 3], [1, 0]],
+    [[3, 1], [0, 2]],
+  ];
+
+  groupLetters.forEach((letter, gIdx) => {
+    const groupTop3 = scoTop.slice(gIdx * 3, gIdx * 3 + 3);
+    const groupLow1 = scoLower[gIdx];
+    const groupTeams: Club[] = [...groupTop3, ...(groupLow1 ? [groupLow1] : [])];
+
+    doubleRr4Pairings.forEach((roundMatches, rIdx) => {
+      roundMatches.forEach(([homePos, awayPos], mIdx) => {
+        const home = groupTeams[homePos];
+        const away = groupTeams[awayPos];
+        fixtures.push({
+          id: `sco_sc_grp_${letter.toLowerCase()}_r${rIdx + 1}_m${mIdx}`,
+          round: rIdx + 1,
+          competition: 'sco_scottish_cup',
+          homeTeamId: home?.id || 'tbd',
+          awayTeamId: away?.id || 'tbd',
+          homeScore: null,
+          awayScore: null,
+          played: false,
+          date: groupRoundDates[rIdx],
+          time: '19:45',
+          stadiumName: getClubStadiumName(home),
+          cupPhase: 'Fase de Grupos',
+          groupName: `Grupo ${letter}`,
+        });
+      });
     });
-  }
-
-  for (let i = 0; i < 4; i++) {
-    const home = directQf[i];
-    fixtures.push({
-      id: `sco_sc_qf_m${i}`,
-      round: 2,
-      competition: 'sco_scottish_cup',
-      homeTeamId: home?.id || 'tbd',
-      awayTeamId: 'TBD_SCO_R1',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: `${nextYear}-02-10`,
-      time: '19:45',
-      stadiumName: getClubStadiumName(home),
-      cupPhase: 'Quartas de Final',
-      groupName: 'Scottish Cup · Quartas de Final',
-    });
-  }
-
-  for (let i = 0; i < 2; i++) {
-    fixtures.push({
-      id: `sco_sc_sf_m${i}`,
-      round: 3,
-      competition: 'sco_scottish_cup',
-      homeTeamId: 'TBD_SCO_QF',
-      awayTeamId: 'TBD_SCO_QF',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: `${nextYear}-04-14`,
-      time: '15:00',
-      stadiumName: 'Hampden Park (Glasgow)',
-      cupPhase: 'Semifinal',
-      groupName: 'Scottish Cup · Semifinal em Hampden Park',
-    });
-  }
-
-  fixtures.push({
-    id: 'sco_sc_final',
-    round: 4,
-    competition: 'sco_scottish_cup',
-    homeTeamId: 'TBD_SCO_SF0',
-    awayTeamId: 'TBD_SCO_SF1',
-    homeScore: null,
-    awayScore: null,
-    played: false,
-    date: `${nextYear}-05-22`,
-    time: '15:00',
-    stadiumName: 'Hampden Park (Glasgow)',
-    cupPhase: 'Grande Final',
-    groupName: 'Scottish Cup · Grande Decisão em Hampden Park',
   });
+
+  // 2) QUARTAS DE FINAL — 8 classificados (Top 2 de cada grupo), 4 confrontos em Ida e Volta
+  for (let i = 0; i < 4; i++) {
+    fixtures.push(
+      {
+        id: `sco_sc_qf_m${i}_ida`,
+        round: 7,
+        competition: 'sco_scottish_cup',
+        homeTeamId: 'TBD_SCO_GRP',
+        awayTeamId: 'TBD_SCO_GRP',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${seasonYear}-12-16`,
+        time: '19:45',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Quartas de Final (Ida)',
+        groupName: 'Scottish Cup · Quartas de Final (Ida)',
+        leg: 1,
+      },
+      {
+        id: `sco_sc_qf_m${i}_volta`,
+        round: 8,
+        competition: 'sco_scottish_cup',
+        homeTeamId: 'TBD_SCO_GRP',
+        awayTeamId: 'TBD_SCO_GRP',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-02-10`,
+        time: '19:45',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Quartas de Final (Volta)',
+        groupName: 'Scottish Cup · Quartas de Final (Volta)',
+        leg: 2,
+      }
+    );
+  }
+
+  // 3) SEMIFINAIS — 4 clubes, 2 confrontos em Ida e Volta
+  for (let i = 0; i < 2; i++) {
+    fixtures.push(
+      {
+        id: `sco_sc_sf_m${i}_ida`,
+        round: 9,
+        competition: 'sco_scottish_cup',
+        homeTeamId: 'TBD_SCO_QF',
+        awayTeamId: 'TBD_SCO_QF',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-03-17`,
+        time: '19:45',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Semifinal (Ida)',
+        groupName: 'Scottish Cup · Semifinal (Ida)',
+        leg: 1,
+      },
+      {
+        id: `sco_sc_sf_m${i}_volta`,
+        round: 10,
+        competition: 'sco_scottish_cup',
+        homeTeamId: 'TBD_SCO_QF',
+        awayTeamId: 'TBD_SCO_QF',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-04-14`,
+        time: '19:45',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Semifinal (Volta)',
+        groupName: 'Scottish Cup · Semifinal (Volta)',
+        leg: 2,
+      }
+    );
+  }
+
+  // 4) GRANDE FINAL — 2 clubes (decisão em 2 jogos: Ida e Volta)
+  fixtures.push(
+    {
+      id: 'sco_sc_final_ida',
+      round: 11,
+      competition: 'sco_scottish_cup',
+      homeTeamId: 'TBD_SCO_SF0',
+      awayTeamId: 'TBD_SCO_SF1',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-05-06`,
+      time: '19:45',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Grande Final (Ida)',
+      groupName: 'Scottish Cup · Grande Final (Ida)',
+      leg: 1,
+    },
+    {
+      id: 'sco_sc_final_volta',
+      round: 12,
+      competition: 'sco_scottish_cup',
+      homeTeamId: 'TBD_SCO_SF1',
+      awayTeamId: 'TBD_SCO_SF0',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-05-22`,
+      time: '15:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Grande Final (Volta)',
+      groupName: 'Scottish Cup · Grande Final (Volta)',
+      leg: 2,
+    }
+  );
 
   return fixtures;
 }
@@ -3638,10 +4466,252 @@ export function generateSpecial2CupFixtures(clubs: Club[], seasonYear: number = 
 }
 
 // ==========================================
+// 0. INGLATERRA: Copa EFL Trophy (48 clubes — 24 League One + 24 League Two)
+// Fase de Grupos: 16 grupos de 3 clubes (Turno e Returno — 4 jogos por clube em 6 datas).
+// Top 2 de cada grupo (32 clubes) avançam ao Mata-Mata:
+// 16-avos, Oitavas, Quartas e Semifinais em Ida e Volta; Grande Final em Jogo Único (Wembley).
+// ==========================================
+
+export function generateEflTrophyFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
+  const nextYear = seasonYear + 1;
+  const l1 = pseudoShuffle(
+    getClubsForEuropeanLeague(clubs, 'eng_league_one'),
+    seasonYear * 97 + 1
+  );
+  const l2 = pseudoShuffle(
+    getClubsForEuropeanLeague(clubs, 'eng_league_two'),
+    seasonYear * 97 + 2
+  );
+  const fixtures: Fixture[] = [];
+
+  // 1) FASE DE GRUPOS — 16 Grupos (A–P) de 3 clubes (8 grupos 2 L1 + 1 L2; 8 grupos 1 L1 + 2 L2)
+  // Turno e Returno: cada clube disputa 4 jogos (2C/2F) ao longo de 6 rodadas/datas (1 folga por rodada em cada grupo).
+  const groupLetters = [
+    'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H',
+    'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P',
+  ] as const;
+  const groupRoundDates = [
+    `${seasonYear}-08-25`,
+    `${seasonYear}-09-15`,
+    `${seasonYear}-10-06`,
+    `${seasonYear}-10-20`,
+    `${seasonYear}-11-03`,
+    `${seasonYear}-11-17`,
+  ];
+  const doubleRr3Pairings: ReadonlyArray<[number, number]> = [
+    [0, 1],
+    [2, 0],
+    [1, 2],
+    [1, 0],
+    [0, 2],
+    [2, 1],
+  ];
+
+  groupLetters.forEach((letter, gIdx) => {
+    const groupTeams: Club[] =
+      gIdx < 8
+        ? [l1[gIdx * 2], l1[gIdx * 2 + 1], l2[gIdx]].filter(Boolean)
+        : [l1[16 + (gIdx - 8)], l2[8 + (gIdx - 8) * 2], l2[8 + (gIdx - 8) * 2 + 1]].filter(Boolean);
+
+    doubleRr3Pairings.forEach(([homePos, awayPos], rIdx) => {
+      const home = groupTeams[homePos];
+      const away = groupTeams[awayPos];
+      fixtures.push({
+        id: `eng_eflt_grp_${letter.toLowerCase()}_r${rIdx + 1}`,
+        round: rIdx + 1,
+        competition: 'eng_efl_trophy',
+        homeTeamId: home?.id || 'tbd',
+        awayTeamId: away?.id || 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: groupRoundDates[rIdx],
+        time: '19:45',
+        stadiumName: getClubStadiumName(home),
+        cupPhase: 'Fase de Grupos',
+        groupName: `Grupo ${letter}`,
+      });
+    });
+  });
+
+  // 2) 16-AVOS DE FINAL — 32 classificados (Top 2 de cada grupo), 16 confrontos em Ida e Volta
+  for (let i = 0; i < 16; i++) {
+    fixtures.push(
+      {
+        id: `eng_eflt_r32_m${i}_ida`,
+        round: 7,
+        competition: 'eng_efl_trophy',
+        homeTeamId: 'TBD_EFLT_GRP',
+        awayTeamId: 'TBD_EFLT_GRP',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${seasonYear}-12-08`,
+        time: '19:45',
+        stadiumName: 'Estádio a definir',
+        cupPhase: '16-avos de Final (Ida)',
+        groupName: 'EFL Trophy · 16-avos de Final (Ida)',
+        leg: 1,
+      },
+      {
+        id: `eng_eflt_r32_m${i}_volta`,
+        round: 8,
+        competition: 'eng_efl_trophy',
+        homeTeamId: 'TBD_EFLT_GRP',
+        awayTeamId: 'TBD_EFLT_GRP',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${seasonYear}-12-22`,
+        time: '19:45',
+        stadiumName: 'Estádio a definir',
+        cupPhase: '16-avos de Final (Volta)',
+        groupName: 'EFL Trophy · 16-avos de Final (Volta)',
+        leg: 2,
+      }
+    );
+  }
+
+  // 3) OITAVAS DE FINAL — 16 clubes, 8 confrontos em Ida e Volta
+  for (let i = 0; i < 8; i++) {
+    fixtures.push(
+      {
+        id: `eng_eflt_r16_m${i}_ida`,
+        round: 9,
+        competition: 'eng_efl_trophy',
+        homeTeamId: 'TBD_EFLT_R32',
+        awayTeamId: 'TBD_EFLT_R32',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-01-12`,
+        time: '19:45',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Oitavas de Final (Ida)',
+        groupName: 'EFL Trophy · Oitavas de Final (Ida)',
+        leg: 1,
+      },
+      {
+        id: `eng_eflt_r16_m${i}_volta`,
+        round: 10,
+        competition: 'eng_efl_trophy',
+        homeTeamId: 'TBD_EFLT_R32',
+        awayTeamId: 'TBD_EFLT_R32',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-01-26`,
+        time: '19:45',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Oitavas de Final (Volta)',
+        groupName: 'EFL Trophy · Oitavas de Final (Volta)',
+        leg: 2,
+      }
+    );
+  }
+
+  // 4) QUARTAS DE FINAL — 8 clubes, 4 confrontos em Ida e Volta
+  for (let i = 0; i < 4; i++) {
+    fixtures.push(
+      {
+        id: `eng_eflt_qf_m${i}_ida`,
+        round: 11,
+        competition: 'eng_efl_trophy',
+        homeTeamId: 'TBD_EFLT_R16',
+        awayTeamId: 'TBD_EFLT_R16',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-02-09`,
+        time: '19:45',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Quartas de Final (Ida)',
+        groupName: 'EFL Trophy · Quartas de Final (Ida)',
+        leg: 1,
+      },
+      {
+        id: `eng_eflt_qf_m${i}_volta`,
+        round: 12,
+        competition: 'eng_efl_trophy',
+        homeTeamId: 'TBD_EFLT_R16',
+        awayTeamId: 'TBD_EFLT_R16',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-02-23`,
+        time: '19:45',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Quartas de Final (Volta)',
+        groupName: 'EFL Trophy · Quartas de Final (Volta)',
+        leg: 2,
+      }
+    );
+  }
+
+  // 5) SEMIFINAIS — 4 clubes, 2 confrontos em Ida e Volta
+  for (let i = 0; i < 2; i++) {
+    fixtures.push(
+      {
+        id: `eng_eflt_sf_m${i}_ida`,
+        round: 13,
+        competition: 'eng_efl_trophy',
+        homeTeamId: 'TBD_EFLT_QF',
+        awayTeamId: 'TBD_EFLT_QF',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-03-09`,
+        time: '19:45',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Semifinal (Ida)',
+        groupName: 'EFL Trophy · Semifinal (Ida)',
+        leg: 1,
+      },
+      {
+        id: `eng_eflt_sf_m${i}_volta`,
+        round: 14,
+        competition: 'eng_efl_trophy',
+        homeTeamId: 'TBD_EFLT_QF',
+        awayTeamId: 'TBD_EFLT_QF',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${nextYear}-03-23`,
+        time: '19:45',
+        stadiumName: 'Estádio a definir',
+        cupPhase: 'Semifinal (Volta)',
+        groupName: 'EFL Trophy · Semifinal (Volta)',
+        leg: 2,
+      }
+    );
+  }
+
+  // 6) GRANDE FINAL — Jogo Único em Wembley
+  fixtures.push({
+    id: 'eng_eflt_final',
+    round: 15,
+    competition: 'eng_efl_trophy',
+    homeTeamId: 'TBD_EFLT_SF0',
+    awayTeamId: 'TBD_EFLT_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${nextYear}-04-11`,
+    time: '15:00',
+    stadiumName: 'Wembley Stadium (Londres)',
+    cupPhase: 'Grande Final',
+    groupName: 'EFL Trophy · Grande Final em Wembley',
+  });
+
+  return fixtures;
+}
+
+// ==========================================
 // GERADOR UNIFICADO DE TODAS AS COPAS EUROPEIAS
 // ==========================================
 
 const CUP_TO_EUROPEAN_LEAGUE: Record<EuropeanCupId, EuropeanLeagueId> = {
+  eng_efl_trophy: 'eng_league_one',
   esp_copa_del_rey: 'esp_laliga',
   esp_supercopa: 'esp_laliga',
   ger_dfb_pokal: 'ger_bundesliga',
@@ -3707,6 +4777,7 @@ export function resolveEuropeanCupsMapConflicts(
   const cupsByLeague = new Map<EuropeanLeagueId, EuropeanCupId[]>();
   const order: EuropeanCupId[] = [
     // Supercups first, then main domestic cups
+    'eng_efl_trophy',
     'esp_supercopa', 'esp_copa_del_rey',
     'ger_supercup', 'ger_dfb_pokal',
     'fra_trophee_champions', 'fra_coupe_de_france',
@@ -3778,6 +4849,7 @@ export function generateAllEuropeanCupsFixtures(
   }
 ): Record<EuropeanCupId, Fixture[]> {
   const rawMap: Record<EuropeanCupId, Fixture[]> = {
+    eng_efl_trophy: generateEflTrophyFixtures(clubs, seasonYear),
     esp_copa_del_rey: generateCopaDelReyFixtures(clubs, seasonYear),
     esp_supercopa: generateSpanishSupercupFixtures(clubs, seasonYear),
     ger_dfb_pokal: generateDfbPokalFixtures(clubs, seasonYear),
@@ -4722,178 +5794,613 @@ export function syncEuropeanCupsKnockoutBrackets(params: {
     result.bel_croky_cup = cc;
   }
 
-  // 9. TURQUIA - Türkiye Kupası
+  // 9. TURQUIA - Türkiye Kupası (32 clubes ida e volta + final única; com suporte ao formato legado 16 clubes)
   if (result.tur_turkiye_kupasi) {
     let tk = [...result.tur_turkiye_kupasi];
-    for (let i = 0; i < 4; i++) {
-      const w0 = resolveTieWinner(undefined, getFix(tk, `tur_tk_r16_m${i * 2}`));
-      const w1 = resolveTieWinner(undefined, getFix(tk, `tur_tk_r16_m${i * 2 + 1}`));
-      if (w0 || w1) {
-        tk = assignSingleLegSlots(tk, `tur_tk_qf_m${i}`, w0, w1);
-        tk = updateStadiumIfKnown(tk, `tur_tk_qf_m${i}`, w0);
+    const has32TwoLegFormat = tk.some((f) => f.id === 'tur_tk_r32_m0_ida');
+    if (has32TwoLegFormat) {
+      // 1ª Fase (16 confrontos ida e volta) -> Oitavas de Final (8 confrontos ida e volta)
+      for (let i = 0; i < 8; i++) {
+        const w0 = resolveTieWinner(
+          getFix(tk, `tur_tk_r32_m${i * 2}_ida`),
+          getFix(tk, `tur_tk_r32_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(tk, `tur_tk_r32_m${i * 2 + 1}_ida`),
+          getFix(tk, `tur_tk_r32_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          tk = assignTwoLeggedSlots(tk, `tur_tk_r16_m${i}_ida`, `tur_tk_r16_m${i}_volta`, w0, w1);
+          tk = updateStadiumIfKnown(tk, `tur_tk_r16_m${i}_ida`, w0);
+          tk = updateStadiumIfKnown(tk, `tur_tk_r16_m${i}_volta`, w1);
+        }
       }
-    }
-    for (let i = 0; i < 2; i++) {
-      const w0 = resolveTieWinner(undefined, getFix(tk, `tur_tk_qf_m${i * 2}`));
-      const w1 = resolveTieWinner(undefined, getFix(tk, `tur_tk_qf_m${i * 2 + 1}`));
-      if (w0 || w1) {
-        tk = assignTwoLeggedSlots(tk, `tur_tk_sf_m${i}_ida`, `tur_tk_sf_m${i}_volta`, w0, w1);
-        tk = updateStadiumIfKnown(tk, `tur_tk_sf_m${i}_ida`, w0);
-        tk = updateStadiumIfKnown(tk, `tur_tk_sf_m${i}_volta`, w1);
+      // Oitavas de Final (8 confrontos ida e volta) -> Quartas de Final (4 confrontos ida e volta)
+      for (let i = 0; i < 4; i++) {
+        const w0 = resolveTieWinner(
+          getFix(tk, `tur_tk_r16_m${i * 2}_ida`),
+          getFix(tk, `tur_tk_r16_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(tk, `tur_tk_r16_m${i * 2 + 1}_ida`),
+          getFix(tk, `tur_tk_r16_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          tk = assignTwoLeggedSlots(tk, `tur_tk_qf_m${i}_ida`, `tur_tk_qf_m${i}_volta`, w0, w1);
+          tk = updateStadiumIfKnown(tk, `tur_tk_qf_m${i}_ida`, w0);
+          tk = updateStadiumIfKnown(tk, `tur_tk_qf_m${i}_volta`, w1);
+        }
       }
-    }
-    const sf0W = resolveTieWinner(getFix(tk, 'tur_tk_sf_m0_ida'), getFix(tk, 'tur_tk_sf_m0_volta'));
-    const sf1W = resolveTieWinner(getFix(tk, 'tur_tk_sf_m1_ida'), getFix(tk, 'tur_tk_sf_m1_volta'));
-    if (sf0W || sf1W) {
-      tk = assignSingleLegSlots(tk, 'tur_tk_final', sf0W, sf1W);
+      // Quartas de Final (4 confrontos ida e volta) -> Semifinal (2 confrontos ida e volta)
+      for (let i = 0; i < 2; i++) {
+        const w0 = resolveTieWinner(
+          getFix(tk, `tur_tk_qf_m${i * 2}_ida`),
+          getFix(tk, `tur_tk_qf_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(tk, `tur_tk_qf_m${i * 2 + 1}_ida`),
+          getFix(tk, `tur_tk_qf_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          tk = assignTwoLeggedSlots(tk, `tur_tk_sf_m${i}_ida`, `tur_tk_sf_m${i}_volta`, w0, w1);
+          tk = updateStadiumIfKnown(tk, `tur_tk_sf_m${i}_ida`, w0);
+          tk = updateStadiumIfKnown(tk, `tur_tk_sf_m${i}_volta`, w1);
+        }
+      }
+      // Semifinal (ida e volta) -> Grande Final (jogo único em Istambul)
+      const sf0W = resolveTieWinner(getFix(tk, 'tur_tk_sf_m0_ida'), getFix(tk, 'tur_tk_sf_m0_volta'));
+      const sf1W = resolveTieWinner(getFix(tk, 'tur_tk_sf_m1_ida'), getFix(tk, 'tur_tk_sf_m1_volta'));
+      if (sf0W || sf1W) {
+        tk = assignSingleLegSlots(tk, 'tur_tk_final', sf0W, sf1W);
+      }
+    } else {
+      for (let i = 0; i < 4; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(tk, `tur_tk_r16_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(tk, `tur_tk_r16_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          tk = assignSingleLegSlots(tk, `tur_tk_qf_m${i}`, w0, w1);
+          tk = updateStadiumIfKnown(tk, `tur_tk_qf_m${i}`, w0);
+        }
+      }
+      for (let i = 0; i < 2; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(tk, `tur_tk_qf_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(tk, `tur_tk_qf_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          tk = assignTwoLeggedSlots(tk, `tur_tk_sf_m${i}_ida`, `tur_tk_sf_m${i}_volta`, w0, w1);
+          tk = updateStadiumIfKnown(tk, `tur_tk_sf_m${i}_ida`, w0);
+          tk = updateStadiumIfKnown(tk, `tur_tk_sf_m${i}_volta`, w1);
+        }
+      }
+      const sf0W = resolveTieWinner(getFix(tk, 'tur_tk_sf_m0_ida'), getFix(tk, 'tur_tk_sf_m0_volta'));
+      const sf1W = resolveTieWinner(getFix(tk, 'tur_tk_sf_m1_ida'), getFix(tk, 'tur_tk_sf_m1_volta'));
+      if (sf0W || sf1W) {
+        tk = assignSingleLegSlots(tk, 'tur_tk_final', sf0W, sf1W);
+      }
     }
     result.tur_turkiye_kupasi = tk;
   }
 
-  // 10. GRÉCIA - Kypello Elladas
+  // 10. GRÉCIA - Kypello Elladas (16 clubes · Mata-mata Ida e Volta em todas as fases, incluindo Final em 2 jogos)
   if (result.gre_kypello_elladas) {
     let ke = [...result.gre_kypello_elladas];
-    for (let i = 0; i < 4; i++) {
-      const w0 = resolveTieWinner(undefined, getFix(ke, `gre_ke_r1_m${i}`));
-      const w1 = resolveTieWinner(undefined, getFix(ke, `gre_ke_r1_m${i + 2}`));
-      if (i >= 2 && (w0 || w1)) {
-        ke = assignSingleLegSlots(ke, `gre_ke_qf_m${i}`, w0, w1);
-      } else if (i < 2 && w0) {
-        ke = assignSingleLegSlots(ke, `gre_ke_qf_m${i}`, undefined, w0);
+    const has16AllTwoLegFormat = ke.some((f) => f.id === 'gre_ke_r16_m0_ida');
+    if (has16AllTwoLegFormat) {
+      // Oitavas (Ida e Volta) -> Quartas (Ida e Volta)
+      for (let i = 0; i < 4; i++) {
+        const w0 = resolveTieWinner(
+          getFix(ke, `gre_ke_r16_m${i * 2}_ida`),
+          getFix(ke, `gre_ke_r16_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(ke, `gre_ke_r16_m${i * 2 + 1}_ida`),
+          getFix(ke, `gre_ke_r16_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          ke = assignTwoLeggedSlots(ke, `gre_ke_qf_m${i}_ida`, `gre_ke_qf_m${i}_volta`, w0, w1);
+          ke = updateStadiumIfKnown(ke, `gre_ke_qf_m${i}_ida`, w0);
+          ke = updateStadiumIfKnown(ke, `gre_ke_qf_m${i}_volta`, w1);
+        }
       }
-    }
-    for (let i = 0; i < 2; i++) {
-      const w0 = resolveTieWinner(undefined, getFix(ke, `gre_ke_qf_m${i * 2}`));
-      const w1 = resolveTieWinner(undefined, getFix(ke, `gre_ke_qf_m${i * 2 + 1}`));
-      if (w0 || w1) {
-        ke = assignTwoLeggedSlots(ke, `gre_ke_sf_m${i}_ida`, `gre_ke_sf_m${i}_volta`, w0, w1);
+      // Quartas (Ida e Volta) -> Semifinais (Ida e Volta)
+      for (let i = 0; i < 2; i++) {
+        const w0 = resolveTieWinner(
+          getFix(ke, `gre_ke_qf_m${i * 2}_ida`),
+          getFix(ke, `gre_ke_qf_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(ke, `gre_ke_qf_m${i * 2 + 1}_ida`),
+          getFix(ke, `gre_ke_qf_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          ke = assignTwoLeggedSlots(ke, `gre_ke_sf_m${i}_ida`, `gre_ke_sf_m${i}_volta`, w0, w1);
+          ke = updateStadiumIfKnown(ke, `gre_ke_sf_m${i}_ida`, w0);
+          ke = updateStadiumIfKnown(ke, `gre_ke_sf_m${i}_volta`, w1);
+        }
       }
-    }
-    const sf0W = resolveTieWinner(getFix(ke, 'gre_ke_sf_m0_ida'), getFix(ke, 'gre_ke_sf_m0_volta'));
-    const sf1W = resolveTieWinner(getFix(ke, 'gre_ke_sf_m1_ida'), getFix(ke, 'gre_ke_sf_m1_volta'));
-    if (sf0W || sf1W) {
-      ke = assignSingleLegSlots(ke, 'gre_ke_final', sf0W, sf1W);
+      // Semifinais (Ida e Volta) -> Grande Final (Ida e Volta)
+      const sf0W = resolveTieWinner(getFix(ke, 'gre_ke_sf_m0_ida'), getFix(ke, 'gre_ke_sf_m0_volta'));
+      const sf1W = resolveTieWinner(getFix(ke, 'gre_ke_sf_m1_ida'), getFix(ke, 'gre_ke_sf_m1_volta'));
+      if (sf0W || sf1W) {
+        ke = assignTwoLeggedSlots(ke, 'gre_ke_final_ida', 'gre_ke_final_volta', sf0W, sf1W);
+        ke = updateStadiumIfKnown(ke, 'gre_ke_final_ida', sf0W);
+        ke = updateStadiumIfKnown(ke, 'gre_ke_final_volta', sf1W);
+      }
+    } else {
+      // Compatibilidade com saves legados (14 clubes com final única)
+      for (let i = 0; i < 4; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(ke, `gre_ke_r1_m${i}`));
+        const w1 = resolveTieWinner(undefined, getFix(ke, `gre_ke_r1_m${i + 2}`));
+        if (i >= 2 && (w0 || w1)) {
+          ke = assignSingleLegSlots(ke, `gre_ke_qf_m${i}`, w0, w1);
+        } else if (i < 2 && w0) {
+          ke = assignSingleLegSlots(ke, `gre_ke_qf_m${i}`, undefined, w0);
+        }
+      }
+      for (let i = 0; i < 2; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(ke, `gre_ke_qf_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(ke, `gre_ke_qf_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          ke = assignTwoLeggedSlots(ke, `gre_ke_sf_m${i}_ida`, `gre_ke_sf_m${i}_volta`, w0, w1);
+        }
+      }
+      const sf0W = resolveTieWinner(getFix(ke, 'gre_ke_sf_m0_ida'), getFix(ke, 'gre_ke_sf_m0_volta'));
+      const sf1W = resolveTieWinner(getFix(ke, 'gre_ke_sf_m1_ida'), getFix(ke, 'gre_ke_sf_m1_volta'));
+      if (sf0W || sf1W) {
+        ke = assignSingleLegSlots(ke, 'gre_ke_final', sf0W, sf1W);
+      }
     }
     result.gre_kypello_elladas = ke;
   }
 
-  // 11. NORUEGA - NM Cup
+  // 11. NORUEGA - NM Cup (32 clubes · Mata-mata Ida e Volta em todas as fases, incluindo Final em 2 jogos)
   if (result.nor_nm_cup) {
     let nor = [...result.nor_nm_cup];
-    for (let i = 0; i < 4; i++) {
-      const w0 = resolveTieWinner(undefined, getFix(nor, `nor_nm_r16_m${i * 2}`));
-      const w1 = resolveTieWinner(undefined, getFix(nor, `nor_nm_r16_m${i * 2 + 1}`));
-      if (w0 || w1) {
-        nor = assignSingleLegSlots(nor, `nor_nm_qf_m${i}`, w0, w1);
-        nor = updateStadiumIfKnown(nor, `nor_nm_qf_m${i}`, w0);
+    const has32AllTwoLegFormat = nor.some((f) => f.id === 'nor_nm_r32_m0_ida');
+    if (has32AllTwoLegFormat) {
+      // 1ª Fase (Ida e Volta) -> Oitavas (Ida e Volta)
+      for (let i = 0; i < 8; i++) {
+        const w0 = resolveTieWinner(
+          getFix(nor, `nor_nm_r32_m${i * 2}_ida`),
+          getFix(nor, `nor_nm_r32_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(nor, `nor_nm_r32_m${i * 2 + 1}_ida`),
+          getFix(nor, `nor_nm_r32_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          nor = assignTwoLeggedSlots(nor, `nor_nm_r16_m${i}_ida`, `nor_nm_r16_m${i}_volta`, w0, w1);
+          nor = updateStadiumIfKnown(nor, `nor_nm_r16_m${i}_ida`, w0);
+          nor = updateStadiumIfKnown(nor, `nor_nm_r16_m${i}_volta`, w1);
+        }
       }
-    }
-    for (let i = 0; i < 2; i++) {
-      const w0 = resolveTieWinner(undefined, getFix(nor, `nor_nm_qf_m${i * 2}`));
-      const w1 = resolveTieWinner(undefined, getFix(nor, `nor_nm_qf_m${i * 2 + 1}`));
-      if (w0 || w1) {
-        nor = assignSingleLegSlots(nor, `nor_nm_sf_m${i}`, w0, w1);
-        nor = updateStadiumIfKnown(nor, `nor_nm_sf_m${i}`, w0);
+      // Oitavas (Ida e Volta) -> Quartas (Ida e Volta)
+      for (let i = 0; i < 4; i++) {
+        const w0 = resolveTieWinner(
+          getFix(nor, `nor_nm_r16_m${i * 2}_ida`),
+          getFix(nor, `nor_nm_r16_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(nor, `nor_nm_r16_m${i * 2 + 1}_ida`),
+          getFix(nor, `nor_nm_r16_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          nor = assignTwoLeggedSlots(nor, `nor_nm_qf_m${i}_ida`, `nor_nm_qf_m${i}_volta`, w0, w1);
+          nor = updateStadiumIfKnown(nor, `nor_nm_qf_m${i}_ida`, w0);
+          nor = updateStadiumIfKnown(nor, `nor_nm_qf_m${i}_volta`, w1);
+        }
       }
-    }
-    const sf0W = resolveTieWinner(undefined, getFix(nor, 'nor_nm_sf_m0'));
-    const sf1W = resolveTieWinner(undefined, getFix(nor, 'nor_nm_sf_m1'));
-    if (sf0W || sf1W) {
-      nor = assignSingleLegSlots(nor, 'nor_nm_final', sf0W, sf1W);
+      // Quartas (Ida e Volta) -> Semifinais (Ida e Volta)
+      for (let i = 0; i < 2; i++) {
+        const w0 = resolveTieWinner(
+          getFix(nor, `nor_nm_qf_m${i * 2}_ida`),
+          getFix(nor, `nor_nm_qf_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(nor, `nor_nm_qf_m${i * 2 + 1}_ida`),
+          getFix(nor, `nor_nm_qf_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          nor = assignTwoLeggedSlots(nor, `nor_nm_sf_m${i}_ida`, `nor_nm_sf_m${i}_volta`, w0, w1);
+          nor = updateStadiumIfKnown(nor, `nor_nm_sf_m${i}_ida`, w0);
+          nor = updateStadiumIfKnown(nor, `nor_nm_sf_m${i}_volta`, w1);
+        }
+      }
+      // Semifinais (Ida e Volta) -> Grande Final (Ida e Volta)
+      const sf0W = resolveTieWinner(getFix(nor, 'nor_nm_sf_m0_ida'), getFix(nor, 'nor_nm_sf_m0_volta'));
+      const sf1W = resolveTieWinner(getFix(nor, 'nor_nm_sf_m1_ida'), getFix(nor, 'nor_nm_sf_m1_volta'));
+      if (sf0W || sf1W) {
+        nor = assignTwoLeggedSlots(nor, 'nor_nm_final_ida', 'nor_nm_final_volta', sf0W, sf1W);
+        nor = updateStadiumIfKnown(nor, 'nor_nm_final_ida', sf0W);
+        nor = updateStadiumIfKnown(nor, 'nor_nm_final_volta', sf1W);
+      }
+    } else {
+      // Compatibilidade com saves legados (16 clubes jogo único)
+      for (let i = 0; i < 4; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(nor, `nor_nm_r16_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(nor, `nor_nm_r16_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          nor = assignSingleLegSlots(nor, `nor_nm_qf_m${i}`, w0, w1);
+          nor = updateStadiumIfKnown(nor, `nor_nm_qf_m${i}`, w0);
+        }
+      }
+      for (let i = 0; i < 2; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(nor, `nor_nm_qf_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(nor, `nor_nm_qf_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          nor = assignSingleLegSlots(nor, `nor_nm_sf_m${i}`, w0, w1);
+          nor = updateStadiumIfKnown(nor, `nor_nm_sf_m${i}`, w0);
+        }
+      }
+      const sf0W = resolveTieWinner(undefined, getFix(nor, 'nor_nm_sf_m0'));
+      const sf1W = resolveTieWinner(undefined, getFix(nor, 'nor_nm_sf_m1'));
+      if (sf0W || sf1W) {
+        nor = assignSingleLegSlots(nor, 'nor_nm_final', sf0W, sf1W);
+      }
     }
     result.nor_nm_cup = nor;
   }
 
-  // 12. DINAMARCA - DBU Pokalen
+  // 12. DINAMARCA - DBU Pokalen (24 clubes · 4 Grupos de 6 -> Top 4 às Oitavas · Mata-mata Ida e Volta incl. Final)
   if (result.den_dbu_pokalen) {
     let dp = [...result.den_dbu_pokalen];
-    for (let i = 0; i < 4; i++) {
-      const w = resolveTieWinner(undefined, getFix(dp, `den_dp_r1_m${i}`));
-      if (w) dp = assignSingleLegSlots(dp, `den_dp_qf_m${i}`, undefined, w);
-    }
-    for (let i = 0; i < 2; i++) {
-      const w0 = resolveTieWinner(undefined, getFix(dp, `den_dp_qf_m${i * 2}`));
-      const w1 = resolveTieWinner(undefined, getFix(dp, `den_dp_qf_m${i * 2 + 1}`));
-      if (w0 || w1) {
-        dp = assignTwoLeggedSlots(dp, `den_dp_sf_m${i}_ida`, `den_dp_sf_m${i}_volta`, w0, w1);
+    const has24GroupFormat = dp.some((f) => f.id === 'den_dp_r16_m0_ida');
+    if (has24GroupFormat) {
+      // Fase de Grupos (4 grupos de 6 · 5 rodadas = 15 jogos/grupo) -> Top 4 de cada grupo às Oitavas (Ida e Volta)
+      const groupStandings = computeEuropeanCupGroupStandings(dp);
+      const getCompletedGroupTop4 = (groupLabel: string): string[] | null => {
+        const gMatches = dp.filter(
+          (f) => f.cupPhase === 'Fase de Grupos' && f.groupName === groupLabel
+        );
+        if (gMatches.length === 0 || !gMatches.every((f) => f.played)) return null;
+        return groupStandings
+          .filter((s) => s.group === groupLabel)
+          .slice(0, 4)
+          .map((s) => s.teamId);
+      };
+
+      const topA = getCompletedGroupTop4('Grupo A');
+      const topB = getCompletedGroupTop4('Grupo B');
+      const topC = getCompletedGroupTop4('Grupo C');
+      const topD = getCompletedGroupTop4('Grupo D');
+
+      // Cruzamento oficial sem reencontro imediato do mesmo grupo (melhor campanha decide a Volta em casa)
+      const r16Pairings: Array<[string | undefined, string | undefined]> = [
+        [topB?.[3], topA?.[0]], // 4º B (Ida) x 1º A (Volta)
+        [topC?.[2], topD?.[1]], // 3º C (Ida) x 2º D (Volta)
+        [topD?.[3], topC?.[0]], // 4º D (Ida) x 1º C (Volta)
+        [topA?.[2], topB?.[1]], // 3º A (Ida) x 2º B (Volta)
+        [topA?.[3], topB?.[0]], // 4º A (Ida) x 1º B (Volta)
+        [topD?.[2], topC?.[1]], // 3º D (Ida) x 2º C (Volta)
+        [topC?.[3], topD?.[0]], // 4º C (Ida) x 1º D (Volta)
+        [topB?.[2], topA?.[1]], // 3º B (Ida) x 2º A (Volta)
+      ];
+      r16Pairings.forEach(([homeIda, homeVolta], i) => {
+        if (homeIda || homeVolta) {
+          dp = assignTwoLeggedSlots(dp, `den_dp_r16_m${i}_ida`, `den_dp_r16_m${i}_volta`, homeIda, homeVolta);
+          dp = updateStadiumIfKnown(dp, `den_dp_r16_m${i}_ida`, homeIda);
+          dp = updateStadiumIfKnown(dp, `den_dp_r16_m${i}_volta`, homeVolta);
+        }
+      });
+
+      // Oitavas (Ida e Volta) -> Quartas (Ida e Volta)
+      for (let i = 0; i < 4; i++) {
+        const w0 = resolveTieWinner(
+          getFix(dp, `den_dp_r16_m${i * 2}_ida`),
+          getFix(dp, `den_dp_r16_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(dp, `den_dp_r16_m${i * 2 + 1}_ida`),
+          getFix(dp, `den_dp_r16_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          dp = assignTwoLeggedSlots(dp, `den_dp_qf_m${i}_ida`, `den_dp_qf_m${i}_volta`, w0, w1);
+          dp = updateStadiumIfKnown(dp, `den_dp_qf_m${i}_ida`, w0);
+          dp = updateStadiumIfKnown(dp, `den_dp_qf_m${i}_volta`, w1);
+        }
       }
-    }
-    const sf0W = resolveTieWinner(getFix(dp, 'den_dp_sf_m0_ida'), getFix(dp, 'den_dp_sf_m0_volta'));
-    const sf1W = resolveTieWinner(getFix(dp, 'den_dp_sf_m1_ida'), getFix(dp, 'den_dp_sf_m1_volta'));
-    if (sf0W || sf1W) {
-      dp = assignSingleLegSlots(dp, 'den_dp_final', sf0W, sf1W);
+
+      // Quartas (Ida e Volta) -> Semifinais (Ida e Volta)
+      for (let i = 0; i < 2; i++) {
+        const w0 = resolveTieWinner(
+          getFix(dp, `den_dp_qf_m${i * 2}_ida`),
+          getFix(dp, `den_dp_qf_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(dp, `den_dp_qf_m${i * 2 + 1}_ida`),
+          getFix(dp, `den_dp_qf_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          dp = assignTwoLeggedSlots(dp, `den_dp_sf_m${i}_ida`, `den_dp_sf_m${i}_volta`, w0, w1);
+          dp = updateStadiumIfKnown(dp, `den_dp_sf_m${i}_ida`, w0);
+          dp = updateStadiumIfKnown(dp, `den_dp_sf_m${i}_volta`, w1);
+        }
+      }
+
+      // Semifinais (Ida e Volta) -> Grande Final (Ida e Volta)
+      const sf0W = resolveTieWinner(getFix(dp, 'den_dp_sf_m0_ida'), getFix(dp, 'den_dp_sf_m0_volta'));
+      const sf1W = resolveTieWinner(getFix(dp, 'den_dp_sf_m1_ida'), getFix(dp, 'den_dp_sf_m1_volta'));
+      if (sf0W || sf1W) {
+        dp = assignTwoLeggedSlots(dp, 'den_dp_final_ida', 'den_dp_final_volta', sf0W, sf1W);
+        dp = updateStadiumIfKnown(dp, 'den_dp_final_ida', sf0W);
+        dp = updateStadiumIfKnown(dp, 'den_dp_final_volta', sf1W);
+      }
+    } else {
+      // Compatibilidade com saves legados (12 clubes com final única)
+      for (let i = 0; i < 4; i++) {
+        const w = resolveTieWinner(undefined, getFix(dp, `den_dp_r1_m${i}`));
+        if (w) dp = assignSingleLegSlots(dp, `den_dp_qf_m${i}`, undefined, w);
+      }
+      for (let i = 0; i < 2; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(dp, `den_dp_qf_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(dp, `den_dp_qf_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          dp = assignTwoLeggedSlots(dp, `den_dp_sf_m${i}_ida`, `den_dp_sf_m${i}_volta`, w0, w1);
+        }
+      }
+      const sf0W = resolveTieWinner(getFix(dp, 'den_dp_sf_m0_ida'), getFix(dp, 'den_dp_sf_m0_volta'));
+      const sf1W = resolveTieWinner(getFix(dp, 'den_dp_sf_m1_ida'), getFix(dp, 'den_dp_sf_m1_volta'));
+      if (sf0W || sf1W) {
+        dp = assignSingleLegSlots(dp, 'den_dp_final', sf0W, sf1W);
+      }
     }
     result.den_dbu_pokalen = dp;
   }
 
-  // 13. SUÍÇA - Schweizer Cup
+  // 13. SUÍÇA - Schweizer Cup (16 clubes · 4 Grupos de 4 Turno e Returno -> Top 2 às Quartas · Mata-mata Ida e Volta)
   if (result.sui_schweizer_cup) {
     let sc = [...result.sui_schweizer_cup];
-    for (let i = 0; i < 4; i++) {
-      const w = resolveTieWinner(undefined, getFix(sc, `sui_sc_r1_m${i}`));
-      if (w) sc = assignSingleLegSlots(sc, `sui_sc_qf_m${i}`, undefined, w);
-    }
-    for (let i = 0; i < 2; i++) {
-      const w0 = resolveTieWinner(undefined, getFix(sc, `sui_sc_qf_m${i * 2}`));
-      const w1 = resolveTieWinner(undefined, getFix(sc, `sui_sc_qf_m${i * 2 + 1}`));
-      if (w0 || w1) {
-        sc = assignSingleLegSlots(sc, `sui_sc_sf_m${i}`, w0, w1);
-        sc = updateStadiumIfKnown(sc, `sui_sc_sf_m${i}`, w0);
+    const has16GroupFormat = sc.some((f) => f.id === 'sui_sc_qf_m0_ida');
+    if (has16GroupFormat) {
+      // Fase de Grupos (4 grupos de 4 · 6 rodadas = 12 jogos/grupo) -> Top 2 de cada grupo às Quartas (Ida e Volta)
+      const groupStandings = computeEuropeanCupGroupStandings(sc);
+      const getCompletedGroupTop2 = (groupLabel: string): string[] | null => {
+        const gMatches = sc.filter(
+          (f) => f.cupPhase === 'Fase de Grupos' && f.groupName === groupLabel
+        );
+        if (gMatches.length === 0 || !gMatches.every((f) => f.played)) return null;
+        return groupStandings
+          .filter((s) => s.group === groupLabel)
+          .slice(0, 2)
+          .map((s) => s.teamId);
+      };
+
+      const topA = getCompletedGroupTop2('Grupo A');
+      const topB = getCompletedGroupTop2('Grupo B');
+      const topC = getCompletedGroupTop2('Grupo C');
+      const topD = getCompletedGroupTop2('Grupo D');
+
+      // Cruzamento oficial sem reencontro imediato do mesmo grupo (líder do grupo decide a Volta em casa)
+      const qfPairings: Array<[string | undefined, string | undefined]> = [
+        [topB?.[1], topA?.[0]], // 2º B (Ida) x 1º A (Volta)
+        [topD?.[1], topC?.[0]], // 2º D (Ida) x 1º C (Volta)
+        [topA?.[1], topB?.[0]], // 2º A (Ida) x 1º B (Volta)
+        [topC?.[1], topD?.[0]], // 2º C (Ida) x 1º D (Volta)
+      ];
+      qfPairings.forEach(([homeIda, homeVolta], i) => {
+        if (homeIda || homeVolta) {
+          sc = assignTwoLeggedSlots(sc, `sui_sc_qf_m${i}_ida`, `sui_sc_qf_m${i}_volta`, homeIda, homeVolta);
+          sc = updateStadiumIfKnown(sc, `sui_sc_qf_m${i}_ida`, homeIda);
+          sc = updateStadiumIfKnown(sc, `sui_sc_qf_m${i}_volta`, homeVolta);
+        }
+      });
+
+      // Quartas (Ida e Volta) -> Semifinais (Ida e Volta)
+      for (let i = 0; i < 2; i++) {
+        const w0 = resolveTieWinner(
+          getFix(sc, `sui_sc_qf_m${i * 2}_ida`),
+          getFix(sc, `sui_sc_qf_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(sc, `sui_sc_qf_m${i * 2 + 1}_ida`),
+          getFix(sc, `sui_sc_qf_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          sc = assignTwoLeggedSlots(sc, `sui_sc_sf_m${i}_ida`, `sui_sc_sf_m${i}_volta`, w0, w1);
+          sc = updateStadiumIfKnown(sc, `sui_sc_sf_m${i}_ida`, w0);
+          sc = updateStadiumIfKnown(sc, `sui_sc_sf_m${i}_volta`, w1);
+        }
       }
-    }
-    const sf0W = resolveTieWinner(undefined, getFix(sc, 'sui_sc_sf_m0'));
-    const sf1W = resolveTieWinner(undefined, getFix(sc, 'sui_sc_sf_m1'));
-    if (sf0W || sf1W) {
-      sc = assignSingleLegSlots(sc, 'sui_sc_final', sf0W, sf1W);
+
+      // Semifinais (Ida e Volta) -> Grande Final (Ida e Volta)
+      const sf0W = resolveTieWinner(getFix(sc, 'sui_sc_sf_m0_ida'), getFix(sc, 'sui_sc_sf_m0_volta'));
+      const sf1W = resolveTieWinner(getFix(sc, 'sui_sc_sf_m1_ida'), getFix(sc, 'sui_sc_sf_m1_volta'));
+      if (sf0W || sf1W) {
+        sc = assignTwoLeggedSlots(sc, 'sui_sc_final_ida', 'sui_sc_final_volta', sf0W, sf1W);
+        sc = updateStadiumIfKnown(sc, 'sui_sc_final_ida', sf0W);
+        sc = updateStadiumIfKnown(sc, 'sui_sc_final_volta', sf1W);
+      }
+    } else {
+      // Compatibilidade com saves legados (12 clubes jogo único)
+      for (let i = 0; i < 4; i++) {
+        const w = resolveTieWinner(undefined, getFix(sc, `sui_sc_r1_m${i}`));
+        if (w) sc = assignSingleLegSlots(sc, `sui_sc_qf_m${i}`, undefined, w);
+      }
+      for (let i = 0; i < 2; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(sc, `sui_sc_qf_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(sc, `sui_sc_qf_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          sc = assignSingleLegSlots(sc, `sui_sc_sf_m${i}`, w0, w1);
+          sc = updateStadiumIfKnown(sc, `sui_sc_sf_m${i}`, w0);
+        }
+      }
+      const sf0W = resolveTieWinner(undefined, getFix(sc, 'sui_sc_sf_m0'));
+      const sf1W = resolveTieWinner(undefined, getFix(sc, 'sui_sc_sf_m1'));
+      if (sf0W || sf1W) {
+        sc = assignSingleLegSlots(sc, 'sui_sc_final', sf0W, sf1W);
+      }
     }
     result.sui_schweizer_cup = sc;
   }
 
-  // 14. SUÉCIA - Svenska Cupen
+  // 14. SUÉCIA - Svenska Cupen (32 clubes · Mata-mata Ida e Volta em todas as fases, incluindo Final em 2 jogos)
   if (result.swe_svenska_cupen) {
     let swe = [...result.swe_svenska_cupen];
-    for (let i = 0; i < 4; i++) {
-      const w0 = resolveTieWinner(undefined, getFix(swe, `swe_svc_r16_m${i * 2}`));
-      const w1 = resolveTieWinner(undefined, getFix(swe, `swe_svc_r16_m${i * 2 + 1}`));
-      if (w0 || w1) {
-        swe = assignSingleLegSlots(swe, `swe_svc_qf_m${i}`, w0, w1);
-        swe = updateStadiumIfKnown(swe, `swe_svc_qf_m${i}`, w0);
+    const has32AllTwoLegFormat = swe.some((f) => f.id === 'swe_svc_r32_m0_ida');
+    if (has32AllTwoLegFormat) {
+      // 1ª Fase (Ida e Volta) -> Oitavas (Ida e Volta)
+      for (let i = 0; i < 8; i++) {
+        const w0 = resolveTieWinner(
+          getFix(swe, `swe_svc_r32_m${i * 2}_ida`),
+          getFix(swe, `swe_svc_r32_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(swe, `swe_svc_r32_m${i * 2 + 1}_ida`),
+          getFix(swe, `swe_svc_r32_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          swe = assignTwoLeggedSlots(swe, `swe_svc_r16_m${i}_ida`, `swe_svc_r16_m${i}_volta`, w0, w1);
+          swe = updateStadiumIfKnown(swe, `swe_svc_r16_m${i}_ida`, w0);
+          swe = updateStadiumIfKnown(swe, `swe_svc_r16_m${i}_volta`, w1);
+        }
       }
-    }
-    for (let i = 0; i < 2; i++) {
-      const w0 = resolveTieWinner(undefined, getFix(swe, `swe_svc_qf_m${i * 2}`));
-      const w1 = resolveTieWinner(undefined, getFix(swe, `swe_svc_qf_m${i * 2 + 1}`));
-      if (w0 || w1) {
-        swe = assignSingleLegSlots(swe, `swe_svc_sf_m${i}`, w0, w1);
-        swe = updateStadiumIfKnown(swe, `swe_svc_sf_m${i}`, w0);
+      // Oitavas (Ida e Volta) -> Quartas (Ida e Volta)
+      for (let i = 0; i < 4; i++) {
+        const w0 = resolveTieWinner(
+          getFix(swe, `swe_svc_r16_m${i * 2}_ida`),
+          getFix(swe, `swe_svc_r16_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(swe, `swe_svc_r16_m${i * 2 + 1}_ida`),
+          getFix(swe, `swe_svc_r16_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          swe = assignTwoLeggedSlots(swe, `swe_svc_qf_m${i}_ida`, `swe_svc_qf_m${i}_volta`, w0, w1);
+          swe = updateStadiumIfKnown(swe, `swe_svc_qf_m${i}_ida`, w0);
+          swe = updateStadiumIfKnown(swe, `swe_svc_qf_m${i}_volta`, w1);
+        }
       }
-    }
-    const sf0W = resolveTieWinner(undefined, getFix(swe, 'swe_svc_sf_m0'));
-    const sf1W = resolveTieWinner(undefined, getFix(swe, 'swe_svc_sf_m1'));
-    if (sf0W || sf1W) {
-      swe = assignSingleLegSlots(swe, 'swe_svc_final', sf0W, sf1W);
+      // Quartas (Ida e Volta) -> Semifinais (Ida e Volta)
+      for (let i = 0; i < 2; i++) {
+        const w0 = resolveTieWinner(
+          getFix(swe, `swe_svc_qf_m${i * 2}_ida`),
+          getFix(swe, `swe_svc_qf_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(swe, `swe_svc_qf_m${i * 2 + 1}_ida`),
+          getFix(swe, `swe_svc_qf_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          swe = assignTwoLeggedSlots(swe, `swe_svc_sf_m${i}_ida`, `swe_svc_sf_m${i}_volta`, w0, w1);
+          swe = updateStadiumIfKnown(swe, `swe_svc_sf_m${i}_ida`, w0);
+          swe = updateStadiumIfKnown(swe, `swe_svc_sf_m${i}_volta`, w1);
+        }
+      }
+      // Semifinais (Ida e Volta) -> Grande Final (Ida e Volta)
+      const sf0W = resolveTieWinner(getFix(swe, 'swe_svc_sf_m0_ida'), getFix(swe, 'swe_svc_sf_m0_volta'));
+      const sf1W = resolveTieWinner(getFix(swe, 'swe_svc_sf_m1_ida'), getFix(swe, 'swe_svc_sf_m1_volta'));
+      if (sf0W || sf1W) {
+        swe = assignTwoLeggedSlots(swe, 'swe_svc_final_ida', 'swe_svc_final_volta', sf0W, sf1W);
+        swe = updateStadiumIfKnown(swe, 'swe_svc_final_ida', sf0W);
+        swe = updateStadiumIfKnown(swe, 'swe_svc_final_volta', sf1W);
+      }
+    } else {
+      // Compatibilidade com saves legados (16 clubes jogo único)
+      for (let i = 0; i < 4; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(swe, `swe_svc_r16_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(swe, `swe_svc_r16_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          swe = assignSingleLegSlots(swe, `swe_svc_qf_m${i}`, w0, w1);
+          swe = updateStadiumIfKnown(swe, `swe_svc_qf_m${i}`, w0);
+        }
+      }
+      for (let i = 0; i < 2; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(swe, `swe_svc_qf_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(swe, `swe_svc_qf_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          swe = assignSingleLegSlots(swe, `swe_svc_sf_m${i}`, w0, w1);
+          swe = updateStadiumIfKnown(swe, `swe_svc_sf_m${i}`, w0);
+        }
+      }
+      const sf0W = resolveTieWinner(undefined, getFix(swe, 'swe_svc_sf_m0'));
+      const sf1W = resolveTieWinner(undefined, getFix(swe, 'swe_svc_sf_m1'));
+      if (sf0W || sf1W) {
+        swe = assignSingleLegSlots(swe, 'swe_svc_final', sf0W, sf1W);
+      }
     }
     result.swe_svenska_cupen = swe;
   }
 
-  // 15. ESCÓCIA - Scottish Cup
+  // 15. ESCÓCIA - Scottish Cup (16 clubes · 4 Grupos de 4 Turno e Returno -> Top 2 às Quartas · Mata-mata Ida e Volta)
   if (result.sco_scottish_cup) {
     let sco = [...result.sco_scottish_cup];
-    for (let i = 0; i < 4; i++) {
-      const w = resolveTieWinner(undefined, getFix(sco, `sco_sc_r1_m${i}`));
-      if (w) sco = assignSingleLegSlots(sco, `sco_sc_qf_m${i}`, undefined, w);
-    }
-    for (let i = 0; i < 2; i++) {
-      const w0 = resolveTieWinner(undefined, getFix(sco, `sco_sc_qf_m${i * 2}`));
-      const w1 = resolveTieWinner(undefined, getFix(sco, `sco_sc_qf_m${i * 2 + 1}`));
-      if (w0 || w1) {
-        sco = assignSingleLegSlots(sco, `sco_sc_sf_m${i}`, w0, w1);
+    const has16GroupFormat = sco.some((f) => f.id === 'sco_sc_qf_m0_ida');
+    if (has16GroupFormat) {
+      // Fase de Grupos (4 grupos de 4 · 6 rodadas = 12 jogos/grupo) -> Top 2 de cada grupo às Quartas (Ida e Volta)
+      const groupStandings = computeEuropeanCupGroupStandings(sco);
+      const getCompletedGroupTop2 = (groupLabel: string): string[] | null => {
+        const gMatches = sco.filter(
+          (f) => f.cupPhase === 'Fase de Grupos' && f.groupName === groupLabel
+        );
+        if (gMatches.length === 0 || !gMatches.every((f) => f.played)) return null;
+        return groupStandings
+          .filter((s) => s.group === groupLabel)
+          .slice(0, 2)
+          .map((s) => s.teamId);
+      };
+
+      const topA = getCompletedGroupTop2('Grupo A');
+      const topB = getCompletedGroupTop2('Grupo B');
+      const topC = getCompletedGroupTop2('Grupo C');
+      const topD = getCompletedGroupTop2('Grupo D');
+
+      // Cruzamento oficial sem reencontro imediato do mesmo grupo (líder do grupo decide a Volta em casa)
+      const qfPairings: Array<[string | undefined, string | undefined]> = [
+        [topB?.[1], topA?.[0]], // 2º B (Ida) x 1º A (Volta)
+        [topD?.[1], topC?.[0]], // 2º D (Ida) x 1º C (Volta)
+        [topA?.[1], topB?.[0]], // 2º A (Ida) x 1º B (Volta)
+        [topC?.[1], topD?.[0]], // 2º C (Ida) x 1º D (Volta)
+      ];
+      qfPairings.forEach(([homeIda, homeVolta], i) => {
+        if (homeIda || homeVolta) {
+          sco = assignTwoLeggedSlots(sco, `sco_sc_qf_m${i}_ida`, `sco_sc_qf_m${i}_volta`, homeIda, homeVolta);
+          sco = updateStadiumIfKnown(sco, `sco_sc_qf_m${i}_ida`, homeIda);
+          sco = updateStadiumIfKnown(sco, `sco_sc_qf_m${i}_volta`, homeVolta);
+        }
+      });
+
+      // Quartas (Ida e Volta) -> Semifinais (Ida e Volta)
+      for (let i = 0; i < 2; i++) {
+        const w0 = resolveTieWinner(
+          getFix(sco, `sco_sc_qf_m${i * 2}_ida`),
+          getFix(sco, `sco_sc_qf_m${i * 2}_volta`)
+        );
+        const w1 = resolveTieWinner(
+          getFix(sco, `sco_sc_qf_m${i * 2 + 1}_ida`),
+          getFix(sco, `sco_sc_qf_m${i * 2 + 1}_volta`)
+        );
+        if (w0 || w1) {
+          sco = assignTwoLeggedSlots(sco, `sco_sc_sf_m${i}_ida`, `sco_sc_sf_m${i}_volta`, w0, w1);
+          sco = updateStadiumIfKnown(sco, `sco_sc_sf_m${i}_ida`, w0);
+          sco = updateStadiumIfKnown(sco, `sco_sc_sf_m${i}_volta`, w1);
+        }
       }
-    }
-    const sf0W = resolveTieWinner(undefined, getFix(sco, 'sco_sc_sf_m0'));
-    const sf1W = resolveTieWinner(undefined, getFix(sco, 'sco_sc_sf_m1'));
-    if (sf0W || sf1W) {
-      sco = assignSingleLegSlots(sco, 'sco_sc_final', sf0W, sf1W);
+
+      // Semifinais (Ida e Volta) -> Grande Final (Ida e Volta)
+      const sf0W = resolveTieWinner(getFix(sco, 'sco_sc_sf_m0_ida'), getFix(sco, 'sco_sc_sf_m0_volta'));
+      const sf1W = resolveTieWinner(getFix(sco, 'sco_sc_sf_m1_ida'), getFix(sco, 'sco_sc_sf_m1_volta'));
+      if (sf0W || sf1W) {
+        sco = assignTwoLeggedSlots(sco, 'sco_sc_final_ida', 'sco_sc_final_volta', sf0W, sf1W);
+        sco = updateStadiumIfKnown(sco, 'sco_sc_final_ida', sf0W);
+        sco = updateStadiumIfKnown(sco, 'sco_sc_final_volta', sf1W);
+      }
+    } else {
+      // Compatibilidade com saves legados (12 clubes jogo único)
+      for (let i = 0; i < 4; i++) {
+        const w = resolveTieWinner(undefined, getFix(sco, `sco_sc_r1_m${i}`));
+        if (w) sco = assignSingleLegSlots(sco, `sco_sc_qf_m${i}`, undefined, w);
+      }
+      for (let i = 0; i < 2; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(sco, `sco_sc_qf_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(sco, `sco_sc_qf_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          sco = assignSingleLegSlots(sco, `sco_sc_sf_m${i}`, w0, w1);
+        }
+      }
+      const sf0W = resolveTieWinner(undefined, getFix(sco, 'sco_sc_sf_m0'));
+      const sf1W = resolveTieWinner(undefined, getFix(sco, 'sco_sc_sf_m1'));
+      if (sf0W || sf1W) {
+        sco = assignSingleLegSlots(sco, 'sco_sc_final', sf0W, sf1W);
+      }
     }
     result.sco_scottish_cup = sco;
   }
@@ -4949,6 +6456,122 @@ export function syncEuropeanCupsKnockoutBrackets(params: {
       sp2 = assignSingleLegSlots(sp2, 'sp2_cup_final', sf0W, sf1W);
     }
     result.eu_sp2_cup = sp2;
+  }
+
+  // 17. INGLATERRA - Copa EFL Trophy (48 clubes · 16 Grupos de 3 Turno e Returno -> Top 2 aos 16-avos · Mata-mata Ida e Volta · Final Única em Wembley)
+  if (result.eng_efl_trophy) {
+    let eflt = [...result.eng_efl_trophy];
+    const groupStandings = computeEuropeanCupGroupStandings(eflt);
+    const getCompletedGroupTop2 = (groupLabel: string): string[] | null => {
+      const gMatches = eflt.filter(
+        (f) => f.cupPhase === 'Fase de Grupos' && f.groupName === groupLabel
+      );
+      if (gMatches.length === 0 || !gMatches.every((f) => f.played)) return null;
+      return groupStandings
+        .filter((s) => s.group === groupLabel)
+        .slice(0, 2)
+        .map((s) => s.teamId);
+    };
+
+    const groupLetters = [
+      'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H',
+      'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P',
+    ] as const;
+    const tops: Record<string, string[] | null> = {};
+    for (const letter of groupLetters) {
+      tops[letter] = getCompletedGroupTop2(`Grupo ${letter}`);
+    }
+
+    // Cruzamento dos 16-avos: 1º decide a Volta em casa contra 2º de outro grupo;
+    // clubes do mesmo grupo ficam em lados opostos da chave (só podem se reencontrar na Final em Wembley).
+    const r32Pairings: Array<[string | undefined, string | undefined]> = [
+      // Chave Esquerda (m0..m7)
+      [tops.B?.[1], tops.A?.[0]],
+      [tops.D?.[1], tops.C?.[0]],
+      [tops.F?.[1], tops.E?.[0]],
+      [tops.H?.[1], tops.G?.[0]],
+      [tops.J?.[1], tops.I?.[0]],
+      [tops.L?.[1], tops.K?.[0]],
+      [tops.N?.[1], tops.M?.[0]],
+      [tops.P?.[1], tops.O?.[0]],
+      // Chave Direita (m8..m15)
+      [tops.A?.[1], tops.B?.[0]],
+      [tops.C?.[1], tops.D?.[0]],
+      [tops.E?.[1], tops.F?.[0]],
+      [tops.G?.[1], tops.H?.[0]],
+      [tops.I?.[1], tops.J?.[0]],
+      [tops.K?.[1], tops.L?.[0]],
+      [tops.M?.[1], tops.N?.[0]],
+      [tops.O?.[1], tops.P?.[0]],
+    ];
+
+    r32Pairings.forEach(([homeIda, homeVolta], i) => {
+      if (homeIda || homeVolta) {
+        eflt = assignTwoLeggedSlots(eflt, `eng_eflt_r32_m${i}_ida`, `eng_eflt_r32_m${i}_volta`, homeIda, homeVolta);
+        eflt = updateStadiumIfKnown(eflt, `eng_eflt_r32_m${i}_ida`, homeIda);
+        eflt = updateStadiumIfKnown(eflt, `eng_eflt_r32_m${i}_volta`, homeVolta);
+      }
+    });
+
+    // 16-avos (Ida e Volta) -> Oitavas (Ida e Volta)
+    for (let i = 0; i < 8; i++) {
+      const w0 = resolveTieWinner(
+        getFix(eflt, `eng_eflt_r32_m${i * 2}_ida`),
+        getFix(eflt, `eng_eflt_r32_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(eflt, `eng_eflt_r32_m${i * 2 + 1}_ida`),
+        getFix(eflt, `eng_eflt_r32_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        eflt = assignTwoLeggedSlots(eflt, `eng_eflt_r16_m${i}_ida`, `eng_eflt_r16_m${i}_volta`, w0, w1);
+        eflt = updateStadiumIfKnown(eflt, `eng_eflt_r16_m${i}_ida`, w0);
+        eflt = updateStadiumIfKnown(eflt, `eng_eflt_r16_m${i}_volta`, w1);
+      }
+    }
+
+    // Oitavas (Ida e Volta) -> Quartas (Ida e Volta)
+    for (let i = 0; i < 4; i++) {
+      const w0 = resolveTieWinner(
+        getFix(eflt, `eng_eflt_r16_m${i * 2}_ida`),
+        getFix(eflt, `eng_eflt_r16_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(eflt, `eng_eflt_r16_m${i * 2 + 1}_ida`),
+        getFix(eflt, `eng_eflt_r16_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        eflt = assignTwoLeggedSlots(eflt, `eng_eflt_qf_m${i}_ida`, `eng_eflt_qf_m${i}_volta`, w0, w1);
+        eflt = updateStadiumIfKnown(eflt, `eng_eflt_qf_m${i}_ida`, w0);
+        eflt = updateStadiumIfKnown(eflt, `eng_eflt_qf_m${i}_volta`, w1);
+      }
+    }
+
+    // Quartas (Ida e Volta) -> Semifinais (Ida e Volta)
+    for (let i = 0; i < 2; i++) {
+      const w0 = resolveTieWinner(
+        getFix(eflt, `eng_eflt_qf_m${i * 2}_ida`),
+        getFix(eflt, `eng_eflt_qf_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(eflt, `eng_eflt_qf_m${i * 2 + 1}_ida`),
+        getFix(eflt, `eng_eflt_qf_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        eflt = assignTwoLeggedSlots(eflt, `eng_eflt_sf_m${i}_ida`, `eng_eflt_sf_m${i}_volta`, w0, w1);
+        eflt = updateStadiumIfKnown(eflt, `eng_eflt_sf_m${i}_ida`, w0);
+        eflt = updateStadiumIfKnown(eflt, `eng_eflt_sf_m${i}_volta`, w1);
+      }
+    }
+
+    // Semifinais (Ida e Volta) -> Grande Final (Jogo Único em Wembley)
+    const sf0W = resolveTieWinner(getFix(eflt, 'eng_eflt_sf_m0_ida'), getFix(eflt, 'eng_eflt_sf_m0_volta'));
+    const sf1W = resolveTieWinner(getFix(eflt, 'eng_eflt_sf_m1_ida'), getFix(eflt, 'eng_eflt_sf_m1_volta'));
+    if (sf0W || sf1W) {
+      eflt = assignSingleLegSlots(eflt, 'eng_eflt_final', sf0W, sf1W);
+    }
+
+    result.eng_efl_trophy = eflt;
   }
 
   return result;

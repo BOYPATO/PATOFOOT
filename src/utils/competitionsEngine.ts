@@ -552,6 +552,21 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     formatSummary:
       '92 clubes · Preliminar + 1ª/2ª/3ª/4ª Rodadas + Quartas (jogo único) · Semifinais Ida/Volta · Final em Wembley (21/03)',
   },
+  eng_efl_trophy: {
+    id: 'eng_efl_trophy',
+    name: 'Copa EFL Trophy',
+    shortName: 'EFL Trophy',
+    description:
+      'A copa exclusiva dos 48 clubes da EFL League One (24) e EFL League Two (24)! 16 grupos de 3 times em turno e returno (4 jogos por clube), com os 2 melhores de cada grupo avançando ao mata-mata de 32 clubes em ida e volta até a Grande Final em jogo único no Wembley Stadium.',
+    badgeEmoji: '🏅',
+    primaryColor: '#0284c7',
+    secondaryColor: '#1e3a8a',
+    isCup: true,
+    category: 'europe',
+    officialClubsCount: 48,
+    formatSummary:
+      '48 clubes (League One & League Two) · 16 Grupos de 3 (Turno e Returno · Top 2) · Mata-mata 32 clubes Ida/Volta · Final Única em Wembley',
+  },
   eng_fa_cup: {
     id: 'eng_fa_cup',
     name: 'Emirates FA Cup (Copa da Inglaterra)',
@@ -1049,14 +1064,14 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Türkiye Kupası (Copa da Turquia)',
     shortName: 'Türkiye Kupası',
     description:
-      'A Copa da Turquia com os grandes clubes de Istambul e de toda a Süper Lig.',
+      'A Copa da Turquia com 32 clubes em mata-mata de ida e volta e final única no Atatürk Olympic Stadium em Istambul.',
     badgeEmoji: '🇹🇷',
     primaryColor: '#e11d48',
     secondaryColor: '#ffffff',
     isCup: true,
     category: 'europe',
-    officialClubsCount: 16,
-    formatSummary: '16 clubes · Semifinais Ida e Volta · Final no Atatürk Stadium',
+    officialClubsCount: 32,
+    formatSummary: '32 clubes · Mata-mata em ida e volta · Final única no Atatürk Stadium',
   },
   tur_super_kupa: {
     id: 'tur_super_kupa',
@@ -1076,84 +1091,84 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Kypello Elladas (Copa da Grécia)',
     shortName: 'Copa da Grécia',
     description:
-      'A Copa da Grécia com os 14 clubes da Super League grega e final no Estádio Olímpico de Atenas.',
+      'A Copa da Grécia com 16 clubes (14 da Super League + AEL Larissa e Athens Kallithea) em mata-mata com jogos de ida e volta em todas as fases, inclusive na Grande Final.',
     badgeEmoji: '🇬🇷',
     primaryColor: '#0284c7',
     secondaryColor: '#ffffff',
     isCup: true,
     category: 'europe',
-    officialClubsCount: 14,
-    formatSummary: '14 clubes · Mata-mata com Semis Ida e Volta · Final em Atenas',
+    officialClubsCount: 16,
+    formatSummary: '16 clubes · Mata-mata em ida e volta · Final em dois jogos',
   },
   nor_nm_cup: {
     id: 'nor_nm_cup',
     name: 'NM Cupen (Copa da Noruega)',
     shortName: 'Copa da Noruega',
     description:
-      'Norgesmesterskapet: o torneio eliminatório da Noruega com final no Ullevaal Stadion em Oslo.',
+      'Norgesmesterskapet: 32 clubes (16 da Eliteserien + 16 da OBOS-ligaen) em mata-mata com jogos de ida e volta em todas as fases, inclusive na Grande Final. Times da 1ª Divisão não se enfrentam na 1ª Fase.',
     badgeEmoji: '🇳🇴',
     primaryColor: '#dc2626',
     secondaryColor: '#1e3a8a',
     isCup: true,
     category: 'europe',
-    officialClubsCount: 16,
-    formatSummary: '16 clubes · Mata-mata direto · Final no Ullevaal Stadion em Oslo',
+    officialClubsCount: 32,
+    formatSummary: '32 clubes · Mata-mata em ida e volta · Final em dois jogos',
   },
   den_dbu_pokalen: {
     id: 'den_dbu_pokalen',
     name: 'DBU Pokalen (Copa da Dinamarca)',
     shortName: 'Copa Dinamarca',
     description:
-      'A Copa da Dinamarca com semifinais em ida e volta e grande final no Parken Stadium em Copenhague.',
+      '24 clubes (12 da Superliga + 12 da 1. Division) divididos em 4 grupos de 6 (3 da 1ª e 3 da 2ª por grupo) em 5 rodadas. Os 4 melhores de cada grupo avançam ao mata-mata em jogos de ida e volta até a Grande Final (também em 2 jogos).',
     badgeEmoji: '🇩🇰',
     primaryColor: '#b91c1c',
     secondaryColor: '#ffffff',
     isCup: true,
     category: 'europe',
-    officialClubsCount: 12,
-    formatSummary: '12 clubes · Semifinais Ida e Volta · Final no Parken em Copenhague',
+    officialClubsCount: 24,
+    formatSummary: '24 clubes · 4 Grupos de 6 (Top 4) · Mata-mata e Final em Ida e Volta',
   },
   sui_schweizer_cup: {
     id: 'sui_schweizer_cup',
     name: 'Schweizer Cup (Copa da Suíça)',
     shortName: 'Copa da Suíça',
     description:
-      'A Copa da Suíça com os clubes da Super League helvética e decisão no Wankdorf em Berna.',
+      '16 clubes divididos em 4 grupos de 4 em turno e returno (6 rodadas). Os 2 melhores de cada grupo avançam às Quartas de Final, com todo o mata-mata disputado em jogos de ida e volta.',
     badgeEmoji: '🇨🇭',
     primaryColor: '#e11d48',
     secondaryColor: '#ffffff',
     isCup: true,
     category: 'europe',
-    officialClubsCount: 12,
-    formatSummary: '12 clubes · Mata-mata direto · Final no Wankdorf em Berna',
+    officialClubsCount: 16,
+    formatSummary: '16 clubes · 4 Grupos de 4 (Turno e Returno · Top 2) · Mata-mata Ida e Volta',
   },
   swe_svenska_cupen: {
     id: 'swe_svenska_cupen',
     name: 'Svenska Cupen (Copa da Suécia)',
     shortName: 'Copa da Suécia',
     description:
-      'A Copa da Suécia com os clubes da Allsvenskan e final na Friends Arena em Estocolmo.',
+      '32 clubes (16 da Allsvenskan e 16 da Superettan) em mata-mata com jogos de ida e volta em todas as fases, incluindo a Grande Final. Na 1ª Fase os clubes da 1ª Divisão não se enfrentam.',
     badgeEmoji: '🇸🇪',
     primaryColor: '#eab308',
     secondaryColor: '#0284c7',
     isCup: true,
     category: 'europe',
-    officialClubsCount: 16,
-    formatSummary: '16 clubes · Oitavas, Quartas, Semis e Final na Friends Arena',
+    officialClubsCount: 32,
+    formatSummary: '32 clubes · 1ª Fase (1ª Div. separada), Oitavas, Quartas, Semis e Final em Ida e Volta',
   },
   sco_scottish_cup: {
     id: 'sco_scottish_cup',
     name: 'Scottish Cup (Copa da Escócia)',
     shortName: 'Scottish Cup',
     description:
-      'O segundo torneio de futebol mais antigo do mundo com Semifinais e Final no sagrado Hampden Park em Glasgow.',
+      '16 clubes divididos em 4 grupos de 4 em turno e returno (6 rodadas). Os 2 melhores de cada grupo avançam às Quartas de Final, com todo o mata-mata disputado em jogos de ida e volta.',
     badgeEmoji: '🏴󠁧󠁢󠁳󠁣󠁴󠁿',
     primaryColor: '#1e3a8a',
     secondaryColor: '#ffffff',
     isCup: true,
     category: 'europe',
-    officialClubsCount: 12,
-    formatSummary: '12 clubes · Semifinais e Grande Final no sagrado Hampden Park',
+    officialClubsCount: 16,
+    formatSummary: '16 clubes · 4 Grupos de 4 (Turno e Returno · Top 2) · Mata-mata Ida e Volta',
   },
   eu_sp1_cup: {
     id: 'eu_sp1_cup',
@@ -1186,14 +1201,14 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Copa Argentina (AFA)',
     shortName: 'Copa Argentina',
     description:
-      'A tradicional Copa Argentina! Mata-mata eliminatório com 16 clubes da Liga Profesional, decisão em campo neutro no Mario Alberto Kempes e vaga direta para o campeão na CONMEBOL Libertadores.',
+      'A tradicional Copa Argentina com 64 clubes (30 da Primera División e 34 da Primera Nacional)! Mata-mata completo em jogos de ida e volta em todas as fases, sem confrontos diretos entre clubes da 1ª Divisão na 1ª Fase, e vaga direta para o campeão na CONMEBOL Libertadores.',
     badgeEmoji: '🇦🇷',
     primaryColor: '#38bdf8',
     secondaryColor: '#ffffff',
     isCup: true,
     category: 'south_america',
-    officialClubsCount: 16,
-    formatSummary: '16 clubes · Mata-mata direto · Campeão vai à Libertadores',
+    officialClubsCount: 64,
+    formatSummary: '64 clubes · Mata-mata Ida e Volta (1ª Div. separada na estreia) · Campeão vai à Libertadores',
   },
   sa_supercopa_argentina: {
     id: 'sa_supercopa_argentina',
@@ -5434,81 +5449,32 @@ export function structureSouthAmericanCupCalendar(
       break;
     }
     case 'sa_copa_argentina': {
-      const r16_1 = findNonCollidingMidweekDate({
-        seasonYear,
-        targetMonth: 3,
-        startDayOfMonth: 10,
-        preferredDayOfWeek: 3,
-        leagueOccupiedDates,
-        blockedDates,
-      });
-      blockedDates.add(r16_1);
-      const r16_2 = findNonCollidingMidweekDate({
-        seasonYear,
-        targetMonth: 3,
-        startDayOfMonth: 17,
-        preferredDayOfWeek: 3,
-        leagueOccupiedDates,
-        blockedDates,
-      });
-      blockedDates.add(r16_2);
-      const r16_3 = findNonCollidingMidweekDate({
-        seasonYear,
-        targetMonth: 3,
-        startDayOfMonth: 24,
-        preferredDayOfWeek: 3,
-        leagueOccupiedDates,
-        blockedDates,
-      });
-      registerPhaseDates('oitavas', [r16_1, r16_2, r16_3]);
-
-      const qf_1 = findNonCollidingMidweekDate({
-        seasonYear,
-        targetMonth: 5,
-        startDayOfMonth: 12,
-        preferredDayOfWeek: 3,
-        leagueOccupiedDates,
-        blockedDates,
-      });
-      blockedDates.add(qf_1);
-      const qf_2 = findNonCollidingMidweekDate({
-        seasonYear,
-        targetMonth: 5,
-        startDayOfMonth: 19,
-        preferredDayOfWeek: 3,
-        leagueOccupiedDates,
-        blockedDates,
-      });
-      registerPhaseDates('quartas', [qf_1, qf_2]);
-
-      const sf_1 = findNonCollidingMidweekDate({
-        seasonYear,
-        targetMonth: 9,
-        startDayOfMonth: 9,
-        preferredDayOfWeek: 3,
-        leagueOccupiedDates,
-        blockedDates,
-      });
-      blockedDates.add(sf_1);
-      const sf_2 = findNonCollidingMidweekDate({
-        seasonYear,
-        targetMonth: 9,
-        startDayOfMonth: 16,
-        preferredDayOfWeek: 3,
-        leagueOccupiedDates,
-        blockedDates,
-      });
-      registerPhaseDates('semifinal', [sf_1, sf_2]);
-
-      const finalDate = findNonCollidingMidweekDate({
-        seasonYear,
-        targetMonth: 11,
-        startDayOfMonth: 4,
-        preferredDayOfWeek: 3,
-        leagueOccupiedDates,
-        blockedDates,
-      });
-      registerPhaseDates('final', [finalDate]);
+      const argPhaseTargets: Array<[string, number, number]> = [
+        ['r64_ida', 2, 11],
+        ['r64_volta', 2, 18],
+        ['r32_ida', 3, 25],
+        ['r32_volta', 4, 15],
+        ['r16_ida', 5, 6],
+        ['r16_volta', 5, 27],
+        ['qf_ida', 7, 22],
+        ['qf_volta', 8, 12],
+        ['sf_ida', 9, 9],
+        ['sf_volta', 9, 30],
+        ['final_ida', 10, 28],
+        ['final_volta', 11, 18],
+      ];
+      for (const [phaseKey, targetMonth, startDayOfMonth] of argPhaseTargets) {
+        const d = findNonCollidingMidweekDate({
+          seasonYear,
+          targetMonth,
+          startDayOfMonth,
+          preferredDayOfWeek: 3,
+          leagueOccupiedDates,
+          blockedDates,
+        });
+        blockedDates.add(d);
+        registerPhaseDates(phaseKey, [d]);
+      }
       break;
     }
 

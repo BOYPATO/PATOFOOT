@@ -70,6 +70,14 @@ import { ENGLAND_FACUP_EXTRA_2026 } from './englandFaCupExtra2026';
 import { PORTUGAL_COPA_EXTRA_2026 } from './portugalCopaExtra2026';
 import { NETHERLANDS_COPA_EXTRA_2026 } from './netherlandsCopaExtra2026';
 import { BELGIUM_COPA_EXTRA_2026 } from './belgiumCopaExtra2026';
+import { TURKEY_COPA_EXTRA_2026 } from './turkeyCopaExtra2026';
+import { GREECE_COPA_EXTRA_2026 } from './greeceCopaExtra2026';
+import { NORWAY_COPA_EXTRA_2026 } from './norwayCopaExtra2026';
+import { DENMARK_COPA_EXTRA_2026 } from './denmarkCopaExtra2026';
+import { SWITZERLAND_COPA_EXTRA_2026 } from './switzerlandCopaExtra2026';
+import { SWEDEN_COPA_EXTRA_2026 } from './swedenCopaExtra2026';
+import { SCOTLAND_COPA_EXTRA_2026 } from './scotlandCopaExtra2026';
+import { ARGENTINA_COPA_EXTRA_2026 } from './argentinaCopaExtra2026';
 import {
   FREE_AGENTS_2026_SPECS,
   CURRENT_FREE_AGENTS_2026_VERSION,
@@ -1566,7 +1574,201 @@ function buildAllEuropeanClubs(): Club[] {
     );
   }
 
+  // 14 clubes turcos de divisões inferiores (TFF 1. Lig / 2. Lig) exclusivos da Türkiye Kupası (32 clubes)
+  for (const c of TURKEY_COPA_EXTRA_2026) {
+    euClubs.push(
+      buildEuClub({
+        id: c.id,
+        name: c.name,
+        shortName: c.shortName,
+        country: 'Turquia',
+        state: 'TUR',
+        reputation: c.reputation,
+        primaryColor: c.primaryColor,
+        managerName: c.managerName,
+        stadiumName: c.stadiumName,
+        tuples: c.players,
+        tag: 'tur2_26',
+      })
+    );
+  }
+
+  // 2 clubes gregos da Super League 2 exclusivos da Copa da Grécia (Kypello Elladas — 16 clubes)
+  for (const c of GREECE_COPA_EXTRA_2026) {
+    euClubs.push(
+      buildEuClub({
+        id: c.id,
+        name: c.name,
+        shortName: c.shortName,
+        country: 'Grécia',
+        state: 'GRE',
+        reputation: c.reputation,
+        primaryColor: c.primaryColor,
+        managerName: c.managerName,
+        stadiumName: c.stadiumName,
+        tuples: c.players,
+        tag: 'gre2_26',
+      })
+    );
+  }
+
+  // 16 clubes noruegueses da OBOS-ligaen exclusivos da Copa da Noruega (NM Cupen — 32 clubes)
+  for (const c of NORWAY_COPA_EXTRA_2026) {
+    euClubs.push(
+      buildEuClub({
+        id: c.id,
+        name: c.name,
+        shortName: c.shortName,
+        country: 'Noruega',
+        state: 'NOR',
+        reputation: c.reputation,
+        primaryColor: c.primaryColor,
+        managerName: c.managerName,
+        stadiumName: c.stadiumName,
+        tuples: c.players,
+        tag: 'nor2_26',
+      })
+    );
+  }
+
+  // 12 clubes dinamarqueses da 1. Division exclusivos da Copa da Dinamarca (DBU Pokalen — 24 clubes)
+  for (const c of DENMARK_COPA_EXTRA_2026) {
+    euClubs.push(
+      buildEuClub({
+        id: c.id,
+        name: c.name,
+        shortName: c.shortName,
+        country: 'Dinamarca',
+        state: 'DEN',
+        reputation: c.reputation,
+        primaryColor: c.primaryColor,
+        managerName: c.managerName,
+        stadiumName: c.stadiumName,
+        tuples: c.players,
+        tag: 'den2_26',
+      })
+    );
+  }
+
+  // 4 clubes suíços da Challenge League exclusivos da Copa da Suíça (Schweizer Cup — 16 clubes)
+  for (const c of SWITZERLAND_COPA_EXTRA_2026) {
+    euClubs.push(
+      buildEuClub({
+        id: c.id,
+        name: c.name,
+        shortName: c.shortName,
+        country: 'Suíça',
+        state: 'SUI',
+        reputation: c.reputation,
+        primaryColor: c.primaryColor,
+        managerName: c.managerName,
+        stadiumName: c.stadiumName,
+        tuples: c.players,
+        tag: 'sui2_26',
+      })
+    );
+  }
+
+  // 16 clubes suecos da Superettan exclusivos da Copa da Suécia (Svenska Cupen — 32 clubes)
+  for (const c of SWEDEN_COPA_EXTRA_2026) {
+    euClubs.push(
+      buildEuClub({
+        id: c.id,
+        name: c.name,
+        shortName: c.shortName,
+        country: 'Suécia',
+        state: 'SWE',
+        reputation: c.reputation,
+        primaryColor: c.primaryColor,
+        managerName: c.managerName,
+        stadiumName: c.stadiumName,
+        tuples: c.players,
+        tag: 'swe2_26',
+      })
+    );
+  }
+
+  // 4 clubes escoceses das divisões de acesso exclusivos da Copa da Escócia (Scottish Cup — 16 clubes)
+  for (const c of SCOTLAND_COPA_EXTRA_2026) {
+    euClubs.push(
+      buildEuClub({
+        id: c.id,
+        name: c.name,
+        shortName: c.shortName,
+        country: 'Escócia',
+        state: 'SCO',
+        reputation: c.reputation,
+        primaryColor: c.primaryColor,
+        managerName: c.managerName,
+        stadiumName: c.stadiumName,
+        tuples: c.players,
+        tag: 'sco2_26',
+      })
+    );
+  }
+
   return euClubs;
+}
+
+function buildSouthAmericanCopaExtraClubs(): Club[] {
+  const saExtra: Club[] = [];
+  for (const c of ARGENTINA_COPA_EXTRA_2026) {
+    const clubContext = {
+      id: c.id,
+      division: 'SA' as Division,
+      reputation: c.reputation,
+      country: 'Argentina',
+    };
+    const finalTuples: CuratedPlayerTuple[] = c.players.map((t) => [
+      t[0],
+      t[1],
+      t[2],
+      t[3],
+      t[4],
+      t[5],
+    ]);
+    const squad = buildCuratedPlayersForClub(c.id, 'arg2_26', finalTuples, clubContext);
+    const econ = getClubEconomyProfile(clubContext);
+    const seed = stableHash(c.id);
+    const capacity = 9_000 + c.reputation * 4_500 + (seed % 5_000);
+    const finances = buildInitialClubFinances({
+      ...clubContext,
+      stadiumCapacity: capacity,
+      squad,
+    });
+    const text = contrastTextForHex(c.primaryColor);
+    const secondary = text === '#ffffff' ? '#ffffff' : '#111111';
+
+    saExtra.push({
+      id: c.id,
+      name: c.name,
+      shortName: c.shortName,
+      initials: makeShortInitials(c.shortName),
+      state: 'ARG',
+      division: 'SA',
+      reputation: c.reputation,
+      country: 'Argentina',
+      southAmericanLeagueId: undefined,
+      rivals: getDefaultClubRivals(c.id),
+      colors: {
+        primary: c.primaryColor,
+        secondary,
+        text,
+      },
+      stadium: {
+        name: c.stadiumName,
+        capacity,
+        ticketPrice: econ.refTicket,
+        level: finances.stadiumLevel,
+      },
+      finances,
+      tactics: buildDefaultTactics(squad),
+      squad,
+      isUser: false,
+      managerName: c.managerName,
+    });
+  }
+  return saExtra;
 }
 
 // === PUBLIC CLUB GENERATORS ===
@@ -1578,6 +1780,7 @@ export function generateInitialClubs(): Club[] {
     ...BRAZIL_SERIE_D_META.map(buildNonEuClubFromMeta),
     ...BRAZIL_ESTADUAIS_EXTRA_META.map(buildNonEuClubFromMeta),
     ...SOUTH_AMERICA_CLUBS_META.map(buildNonEuClubFromMeta),
+    ...buildSouthAmericanCopaExtraClubs(),
     ...WORLD_LEAGUES_CLUBS_META.map(buildNonEuClubFromMeta),
     ...buildAllEuropeanClubs(),
   ];

@@ -172,7 +172,9 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
 
   // Knockout match checks & Leg 1 tie resolution
   const matchPhaseLower = (userFixture?.cupPhase || '').toLowerCase();
-  const isKnockoutMatch = Boolean(
+  const isGroupPhaseMatch =
+    matchPhaseLower.includes('fase de grupos') || matchPhaseLower.includes('grupo');
+  const isKnockoutMatch = !isGroupPhaseMatch && Boolean(
     userFixture?.competition === 'copa_brasil' ||
     userFixture?.competition === 'supercopa_brasil' ||
     userFixture?.competition === 'recopa_sulamericana' ||

@@ -352,9 +352,10 @@ export function getSouthAmericanLeagueByCountry(country?: string | null): SouthA
 }
 
 export function getClubSouthAmericanLeagueId(
-  club?: Pick<Club, 'division' | 'country'> | null
+  club?: (Pick<Club, 'division' | 'country'> & { id?: string }) | null
 ): SouthAmericanLeagueId | null {
   if (!club || club.division !== 'SA') return null;
+  if (club.id?.startsWith('sa_arg2_')) return null;
   return getSouthAmericanLeagueByCountry(club.country);
 }
 
@@ -365,7 +366,12 @@ export function getClubSouthAmericanLeagueId(
 export function getClubsForSouthAmericanLeague(clubs: Club[], leagueId: SouthAmericanLeagueId): Club[] {
   const meta = SOUTH_AMERICAN_LEAGUES_META[leagueId];
   const matching = clubs
-    .filter((c) => c.division === 'SA' && getSouthAmericanLeagueByCountry(c.country) === leagueId)
+    .filter(
+      (c) =>
+        c.division === 'SA' &&
+        !c.id.startsWith('sa_arg2_') &&
+        getSouthAmericanLeagueByCountry(c.country) === leagueId
+    )
     .sort((a, b) => {
       if (a.isUser && !b.isUser) return -1;
       if (!a.isUser && b.isUser) return 1;

@@ -578,6 +578,7 @@ function getCupReferenceTitlePrize(compId: string, fallback: number): number {
 const DOMESTIC_CUP_DISPLAY_NAMES: Record<string, string> = {
   eng_fa_cup: 'Emirates FA Cup',
   eng_efl_cup: 'Carabao Cup (EFL Cup)',
+  eng_efl_trophy: 'Copa EFL Trophy',
   esp_copa_del_rey: 'Copa del Rey',
   ita_coppa_italia: 'Coppa Italia',
   ger_dfb_pokal: 'DFB-Pokal',
