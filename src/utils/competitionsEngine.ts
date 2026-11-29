@@ -2020,31 +2020,42 @@ export function generateUefaSupercupFixtures(
 
 /**
  * Generates Recopa Sul-Americana (2 clubes — Ida e Volta in February)
- * 2026 Official Matchup: Lanús (Campeão Sul-Americana) x Flamengo (Campeão Libertadores)
+ * 2027 Official Matchup: Boca Juniors (Ida na Argentina - 17/02) x Palmeiras (Volta no Brasil - 24/02)
  */
 export function generateRecopaFixtures(
   clubs: Club[],
-  year: number = 2026,
+  year: number = 2027,
   libertadoresChampId?: string,
   sulamericanaChampId?: string
 ): Fixture[] {
-  const clubIds = new Set(clubs.map((c) => c.id));
-  const defaultLibChamp = clubIds.has('fla') ? 'fla' : clubs.find((c) => c.division === 'A')?.id || clubs[0].id;
-  const defaultSulaChamp = clubIds.has('lan')
+  const clubsById = new Map(clubs.map((c) => [c.id, c]));
+  const defaultLibChamp = clubsById.has('pal')
+    ? 'pal'
+    : clubs.find((c) => c.division === 'A')?.id || clubs[0].id;
+  const defaultSulaChamp = clubsById.has('boc')
+    ? 'boc'
+    : clubsById.has('lan')
     ? 'lan'
-    : clubIds.has('rac')
-    ? 'rac'
     : clubs.find((c) => c.division === 'SA' && c.id !== defaultLibChamp)?.id || clubs[1].id;
 
-  const libChamp = libertadoresChampId && clubIds.has(libertadoresChampId) ? libertadoresChampId : defaultLibChamp;
-  let sulaChamp = sulamericanaChampId && clubIds.has(sulamericanaChampId) ? sulamericanaChampId : defaultSulaChamp;
+  const libChamp =
+    libertadoresChampId && clubsById.has(libertadoresChampId)
+      ? libertadoresChampId
+      : defaultLibChamp;
+  let sulaChamp =
+    sulamericanaChampId && clubsById.has(sulamericanaChampId)
+      ? sulamericanaChampId
+      : defaultSulaChamp;
 
   if (sulaChamp === libChamp) {
     sulaChamp =
-      clubs.find((c) => (c.division === 'SA' || c.division === 'A') && c.id !== libChamp)?.id || defaultSulaChamp;
+      clubs.find((c) => (c.division === 'SA' || c.division === 'A') && c.id !== libChamp)?.id ||
+      defaultSulaChamp;
   }
 
   const [idaDate, voltaDate] = getRecopaDates(year);
+  const idaStadium = clubsById.get(sulaChamp)?.stadium?.name;
+  const voltaStadium = clubsById.get(libChamp)?.stadium?.name;
 
   return [
     {
@@ -2060,6 +2071,7 @@ export function generateRecopaFixtures(
       played: false,
       date: idaDate,
       time: '21:30',
+      ...(idaStadium ? { stadiumName: idaStadium } : {}),
     },
     {
       id: `recopa_${year}_volta`,
@@ -2074,6 +2086,7 @@ export function generateRecopaFixtures(
       played: false,
       date: voltaDate,
       time: '21:30',
+      ...(voltaStadium ? { stadiumName: voltaStadium } : {}),
     },
   ];
 }

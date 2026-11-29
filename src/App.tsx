@@ -1783,7 +1783,17 @@ function sanitizeSave(save: GameSave): GameSave {
   const fixturesCopaVerde = hasSavedCopaVerde ? save.fixturesCopaVerde! : cvData.fixtures;
   const standingsCopaVerde = hasSavedCopaVerde ? save.standingsCopaVerde! : cvData.standings;
   const fixturesSupercopa = mergeCupTemplateWithPlayed(supercopaTemplate, save.fixturesSupercopa);
-  const fixturesRecopa = mergeCupTemplateWithPlayed(recopaTemplate, save.fixturesRecopa);
+  const fixturesRecopa =
+    saSeasonYear === 2027 &&
+    !(save.fixturesRecopa || []).some((f) => f.played) &&
+    !(
+      save.fixturesRecopa?.[0]?.homeTeamId === 'boc' &&
+      save.fixturesRecopa?.[0]?.awayTeamId === 'pal' &&
+      save.fixturesRecopa?.[0]?.date === '2027-02-17' &&
+      save.fixturesRecopa?.[1]?.date === '2027-02-24'
+    )
+      ? recopaTemplate
+      : mergeCupTemplateWithPlayed(recopaTemplate, save.fixturesRecopa);
   const fixturesEstadual =
     needsCalendarMigration || !hasAll27EstaduaisInSave
       ? (() => {

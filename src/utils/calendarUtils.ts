@@ -123,9 +123,12 @@ export function getSupercopaDate(year: number = 2026): string {
 }
 
 /**
- * Recopa Sul-Americana two-legged dates (CBF 2026: 18/02 e 25/02)
+ * Recopa Sul-Americana two-legged dates (2027: 17/02 e 24/02; 2026: 18/02 e 25/02)
  */
-export function getRecopaDates(year: number = 2026): [string, string] {
+export function getRecopaDates(year: number = 2027): [string, string] {
+  if (year === 2027) {
+    return ['2027-02-17', '2027-02-24'];
+  }
   if (year === 2026) {
     return ['2026-02-18', '2026-02-25'];
   }
