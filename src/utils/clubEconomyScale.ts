@@ -717,7 +717,9 @@ export function resolveClubEconomyTier(club?: ClubEconomyContext | null): Econom
   if (club.division === 'B') return 'BR_B';
   if (club.division === 'EU') {
     if (club.id?.startsWith('eu_eng5_')) return 'EU_4';
-    return club.id?.startsWith('eu_esp3_') ||
+    return club.id === 'eu_ibe' ||
+      club.id === 'eu_ucr' ||
+      club.id?.startsWith('eu_esp3_') ||
       club.id?.startsWith('eu_ita3_') ||
       club.id?.startsWith('eu_fra3_') ||
       club.id?.startsWith('eu_ger3_') ||

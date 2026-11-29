@@ -290,6 +290,8 @@ export const EUROPE_SECTOR_TARGETS: Record<string, EuropeSectorTarget> = {
   'eu_sp2_kup': { def: 71, mei: 72, ata: 68 },
   'eu_sp2_zal': { def: 70, mei: 70, ata: 69 },
   'eu_sp2_esc': { def: 68, mei: 68, ata: 68 },
+  'eu_ibe': { def: 70, mei: 71, ata: 70 },
+  'eu_ucr': { def: 73, mei: 74, ata: 73 },
   'eu_whu': { def: 78, mei: 78, ata: 80 },
   'eu_wol': { def: 78, mei: 79, ata: 77 },
   'eu_mid': { def: 76, mei: 76, ata: 77 },

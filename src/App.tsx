@@ -1465,6 +1465,8 @@ function sanitizeSave(save: GameSave): GameSave {
       country: clubCountry,
       europeanLeagueId:
         clubWorking.id === 'eu_sp1_cel' ||
+        clubWorking.id === 'eu_ibe' ||
+        clubWorking.id === 'eu_ucr' ||
         clubWorking.id.startsWith('eu_esp3_') ||
         clubWorking.id.startsWith('eu_ita3_') ||
         clubWorking.id.startsWith('eu_fra3_') ||
@@ -1828,10 +1830,7 @@ function sanitizeSave(save: GameSave): GameSave {
   const needsUefa36Migration =
     (save.standingsChampionsLeague || []).length < 36 ||
     (save.standingsEuropaLeague || []).length < 36 ||
-    (save.standingsConferenceLeague || []).length < 36 ||
-    needsUclClubsUpdate ||
-    needsUelClubsUpdate ||
-    needsUeclClubsUpdate;
+    (save.standingsConferenceLeague || []).length < 36;
   const fixturesChampionsLeague =
     needsCalendarMigration || needsUefa36Migration || needsUclClubsUpdate
       ? uclData.fixtures
@@ -2566,15 +2565,15 @@ function sanitizeSave(save: GameSave): GameSave {
     standingsEurope,
     standingsWorldLeagues,
     standingsChampionsLeague:
-      needsCalendarMigration || needsUefa36Migration
+      needsCalendarMigration || needsUefa36Migration || needsUclClubsUpdate
         ? uclData.standings
         : save.standingsChampionsLeague || uclData.standings,
     standingsEuropaLeague:
-      needsCalendarMigration || needsUefa36Migration
+      needsCalendarMigration || needsUefa36Migration || needsUelClubsUpdate
         ? uelData.standings
         : save.standingsEuropaLeague || uelData.standings,
     standingsConferenceLeague:
-      needsCalendarMigration || needsUefa36Migration
+      needsCalendarMigration || needsUefa36Migration || needsUeclClubsUpdate
         ? ueclData.standings
         : save.standingsConferenceLeague || ueclData.standings,
     standingsCopaInternacional,

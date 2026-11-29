@@ -77,6 +77,7 @@ import { DENMARK_COPA_EXTRA_2026 } from './denmarkCopaExtra2026';
 import { SWITZERLAND_COPA_EXTRA_2026 } from './switzerlandCopaExtra2026';
 import { SWEDEN_COPA_EXTRA_2026 } from './swedenCopaExtra2026';
 import { SCOTLAND_COPA_EXTRA_2026 } from './scotlandCopaExtra2026';
+import { UEFA_CONFERENCE_EXTRA_2026 } from './uefaConferenceExtra2026';
 import { ARGENTINA_COPA_EXTRA_2026 } from './argentinaCopaExtra2026';
 import {
   FREE_AGENTS_2026_SPECS,
@@ -1395,7 +1396,7 @@ function buildAllEuropeanClubs(): Club[] {
           reputation: c.reputation,
           primaryColor: c.primaryColor,
           managerName: c.managerName,
-          europeanLeagueId,
+          europeanLeagueId: c.id === 'eu_sp1_cel' ? undefined : europeanLeagueId,
           tuples: c.players,
         })
       );
@@ -1703,6 +1704,25 @@ function buildAllEuropeanClubs(): Club[] {
         stadiumName: c.stadiumName,
         tuples: c.players,
         tag: 'sco2_26',
+      })
+    );
+  }
+
+  // 2 clubes europeus extras exclusivos da UEFA Conference League 2026/27 (FC Iberia 1999 Tbilisi e Universitatea Craiova)
+  for (const c of UEFA_CONFERENCE_EXTRA_2026) {
+    euClubs.push(
+      buildEuClub({
+        id: c.id,
+        name: c.name,
+        shortName: c.shortName,
+        country: c.country,
+        state: c.stateCode,
+        reputation: c.reputation,
+        primaryColor: c.primaryColor,
+        managerName: c.managerName,
+        stadiumName: c.stadiumName,
+        tuples: c.players,
+        tag: 'uecl26',
       })
     );
   }
