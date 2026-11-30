@@ -1590,6 +1590,36 @@ function sanitizeSave(save: GameSave): GameSave {
   const serieBClubs = sanitizedClubs.filter((c) => c.division === 'B').map((c) => c.id);
   const serieCClubs = sanitizedClubs.filter((c) => c.division === 'C').map((c) => c.id);
 
+  const hasAnyPlayedBr2027Match = [
+    ...(save.fixturesA || []),
+    ...(save.fixturesB || []),
+    ...(save.fixturesC || []),
+    ...(save.fixturesD || []),
+    ...(save.fixturesCopaBrasil || []),
+    ...(save.fixturesSupercopa || []),
+    ...(save.fixturesCopaNordeste || []),
+    ...(save.fixturesCopaVerde || []),
+    ...(save.fixturesEstadual || []),
+    ...(save.fixturesLibertadores || []),
+    ...(save.fixturesSulamericana || []),
+  ].some((f) => f.played);
+  const hasCbf2027FullCalendar =
+    (save.fixturesCopaBrasil || []).some(
+      (f) => f.id === 'cdb_f1_m15' && f.date === '2027-01-06'
+    ) &&
+    (save.fixturesCopaBrasil || []).some(
+      (f) => f.id === 'cdb_f4_m0' && f.date === '2027-03-17'
+    ) &&
+    (save.fixturesCopaBrasil || []).some(
+      (f) => (f.id === 'cdb_final_unica' || f.id === 'cdb_final') && f.date === '2027-12-05'
+    ) &&
+    (save.fixturesSupercopa || []).some((f) => f.date === '2027-01-24') &&
+    !(save.fixturesA || []).some(
+      (f) => Boolean(f.date) && f.date! >= '2027-06-17' && f.date! <= '2027-07-28'
+    );
+  const needsCbf2027CalendarSync =
+    saSeasonYear === 2027 && !hasAnyPlayedBr2027Match && !hasCbf2027FullCalendar;
+
   const hasPlayedSerieBMatches = (save.fixturesB || []).some((f) => f.played);
   const remapSerieB2027ClubId = (id: string): string => {
     if (id === 'pon') return 'mga';
@@ -1599,11 +1629,12 @@ function sanitizeSave(save: GameSave): GameSave {
     return id;
   };
   const fixturesA =
-    needsCalendarMigration || (save.standingsA || []).length < 20
+    needsCalendarMigration || needsCbf2027CalendarSync || (save.standingsA || []).length < 20
       ? generateLeagueSchedule(serieAClubs, 'serie_a', saSeasonYear)
       : sanitizeLeagueFixtures(save.fixturesA, 'serie_a');
   const rawFixturesB =
     needsCalendarMigration ||
+    needsCbf2027CalendarSync ||
     (save.standingsB || []).length < 20 ||
     (needsSerieC2027FormatMigration && !hasPlayedSerieBMatches)
       ? generateLeagueSchedule(serieBClubs, 'serie_b', saSeasonYear)
@@ -1631,6 +1662,7 @@ function sanitizeSave(save: GameSave): GameSave {
   };
   const fixturesC =
     needsCalendarMigration ||
+    needsCbf2027CalendarSync ||
     needsSerieC2027FormatMigration ||
     (save.standingsC || []).length < 24 ||
     !hasSerieCPlayoffFinal ||
@@ -1652,11 +1684,12 @@ function sanitizeSave(save: GameSave): GameSave {
 
   const serieDTemplate = generateSerieDFixturesAndStandings(sanitizedClubs, saSeasonYear);
   const hasGroupedSerieD = Boolean((save.standingsD || [])[0]?.group);
-  const fixturesD = needsSerieD2027ParticipantsMigration
-    ? serieDTemplate.fixtures
-    : needsCalendarMigration || !hasGroupedSerieD
-    ? mergeCupTemplateWithPlayed(serieDTemplate.fixtures, save.fixturesD)
-    : save.fixturesD || serieDTemplate.fixtures;
+  const fixturesD =
+    needsSerieD2027ParticipantsMigration || needsCbf2027CalendarSync
+      ? serieDTemplate.fixtures
+      : needsCalendarMigration || !hasGroupedSerieD
+      ? mergeCupTemplateWithPlayed(serieDTemplate.fixtures, save.fixturesD)
+      : save.fixturesD || serieDTemplate.fixtures;
 
   const standingsA =
     needsCalendarMigration || (save.standingsA || []).length < 20
@@ -1743,6 +1776,7 @@ function sanitizeSave(save: GameSave): GameSave {
       12;
   const hasSavedCopaNordeste =
     !needsCalendarMigration &&
+    !needsCbf2027CalendarSync &&
     !needsEstaduais2026Migration &&
     Array.isArray(save.fixturesCopaNordeste) &&
     save.fixturesCopaNordeste.length > 0 &&
@@ -1751,6 +1785,7 @@ function sanitizeSave(save: GameSave): GameSave {
       save.fixturesCopaNordeste.some((f) => f.played));
   const hasSavedCopaVerde =
     !needsCalendarMigration &&
+    !needsCbf2027CalendarSync &&
     !needsEstaduais2026Migration &&
     Array.isArray(save.fixturesCopaVerde) &&
     save.fixturesCopaVerde.length > 0 &&
@@ -1758,24 +1793,29 @@ function sanitizeSave(save: GameSave): GameSave {
     (save.standingsCopaVerde.length >= 24 ||
       save.fixturesCopaVerde.some((f) => f.played));
 
-  const fixturesLibertadores = mergeCupTemplateWithPlayed(libData.fixtures, save.fixturesLibertadores);
+  const fixturesLibertadores = needsCbf2027CalendarSync
+    ? libData.fixtures
+    : mergeCupTemplateWithPlayed(libData.fixtures, save.fixturesLibertadores);
   const savedSulaList = save.fixturesSulamericana || [];
   const savedSulaHasPlayoffs = savedSulaList.some((f) => f.id === 'sula_playoffs_m0_ida');
   const savedSulaOitavasPlayed = savedSulaList.some(
     (f) => f.id.startsWith('sula_oitavas_') && f.played
   );
-  const fixturesSulamericana =
-    !needsCalendarMigration && !savedSulaHasPlayoffs && savedSulaOitavasPlayed
-      ? savedSulaList
-      : mergeCupTemplateWithPlayed(sulaData.fixtures, save.fixturesSulamericana).map((f) => {
-          if (!savedSulaHasPlayoffs && !f.played && f.id.startsWith('sula_oitavas_')) {
-            return { ...f, homeTeamId: 'tbd', awayTeamId: 'tbd' };
-          }
-          return f;
-        });
-  const fixturesCopaBrasil = needsEstaduais2026Migration && !(save.fixturesCopaBrasil || []).some((f) => f.played)
-    ? cdbTemplate
-    : mergeCupTemplateWithPlayed(cdbTemplate, save.fixturesCopaBrasil);
+  const fixturesSulamericana = needsCbf2027CalendarSync
+    ? sulaData.fixtures
+    : !needsCalendarMigration && !savedSulaHasPlayoffs && savedSulaOitavasPlayed
+    ? savedSulaList
+    : mergeCupTemplateWithPlayed(sulaData.fixtures, save.fixturesSulamericana).map((f) => {
+        if (!savedSulaHasPlayoffs && !f.played && f.id.startsWith('sula_oitavas_')) {
+          return { ...f, homeTeamId: 'tbd', awayTeamId: 'tbd' };
+        }
+        return f;
+      });
+  const fixturesCopaBrasil =
+    needsCbf2027CalendarSync ||
+    (needsEstaduais2026Migration && !(save.fixturesCopaBrasil || []).some((f) => f.played))
+      ? cdbTemplate
+      : mergeCupTemplateWithPlayed(cdbTemplate, save.fixturesCopaBrasil);
   const fixturesCopaNordeste = hasSavedCopaNordeste
     ? save.fixturesCopaNordeste!
     : cneData.fixtures;
@@ -1784,7 +1824,9 @@ function sanitizeSave(save: GameSave): GameSave {
     : cneData.standings;
   const fixturesCopaVerde = hasSavedCopaVerde ? save.fixturesCopaVerde! : cvData.fixtures;
   const standingsCopaVerde = hasSavedCopaVerde ? save.standingsCopaVerde! : cvData.standings;
-  const fixturesSupercopa = mergeCupTemplateWithPlayed(supercopaTemplate, save.fixturesSupercopa);
+  const fixturesSupercopa = needsCbf2027CalendarSync
+    ? supercopaTemplate
+    : mergeCupTemplateWithPlayed(supercopaTemplate, save.fixturesSupercopa);
   const fixturesRecopa =
     saSeasonYear === 2027 &&
     !(save.fixturesRecopa || []).some((f) => f.played) &&
@@ -1814,6 +1856,9 @@ function sanitizeSave(save: GameSave): GameSave {
         f.homeTeamId === 'sp_juv' &&
         f.awayTeamId === 'sbe' &&
         f.date === '2027-01-10'
+    ) &&
+    savedPaulistaoFixtures.some(
+      (f) => f.id === 'est_final_paulistao' && f.date === '2027-03-07'
     );
   const needsPaulistao2027Update =
     saSeasonYear === 2027 && !savedPaulistaoPlayed && !hasOfficialPaulistao2027;
@@ -1854,8 +1899,12 @@ function sanitizeSave(save: GameSave): GameSave {
   const hasUpdatedMineiro2027 =
     ['cam', 'pou', 'mg_nor', 'tom', 'bet', 'vnm'].every((id) => savedMineiroGroupA.has(id)) &&
     ['cru', 'ame', 'urt', 'ube', 'itb', 'mg_dsl'].every((id) => savedMineiroGroupB.has(id)) &&
-    savedMineiroFixtures.some((f) => f.id === 'est_qf_mineiro_m0_ida' && f.date === `${saSeasonYear}-01-31`) &&
-    savedMineiroFixtures.some((f) => f.id === 'est_final_mineiro_volta' && f.date === `${saSeasonYear}-03-07`);
+    savedMineiroFixtures.some(
+      (f) => f.id === 'est_mineiro_r1_m0' && f.date === `${saSeasonYear}-01-10`
+    ) &&
+    savedMineiroFixtures.some(
+      (f) => f.id === 'est_final_mineiro_volta' && f.date === `${saSeasonYear}-03-07`
+    );
   const needsMineiro2027Update = !savedMineiroPlayed && !hasUpdatedMineiro2027;
 
   const savedCapixabaFixtures = (save.fixturesEstadual || []).filter(
@@ -1884,7 +1933,9 @@ function sanitizeSave(save: GameSave): GameSave {
       (f) => f.id === 'est_capixaba_r1_m0' && f.date === `${saSeasonYear}-01-13`
     ) &&
     savedCapixabaFixtures.some(
-      (f) => f.id === 'est_final_capixaba_volta' && f.date === `${saSeasonYear}-03-28`
+      (f) =>
+        f.id === 'est_final_capixaba_volta' &&
+        f.date === (saSeasonYear === 2027 ? '2027-03-21' : `${saSeasonYear}-03-28`)
     );
   const needsCapixaba2027Update = !savedCapixabaPlayed && !hasUpdatedCapixaba2027;
 
@@ -1908,8 +1959,135 @@ function sanitizeSave(save: GameSave): GameSave {
     savedGauchoFixtures.some((f) => f.id === 'est_releg_gaucho_r6_m1');
   const needsGaucho2027Update = !savedGauchoPlayed && !hasUpdatedGaucho2027;
 
+  const savedParanaenseFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Paranaense'
+  );
+  const savedParanaensePlayed = savedParanaenseFixtures.some((f) => f.played);
+  const savedParanaenseStandings = (save.standingsEstadual || []).filter(
+    (s) => s.group === 'Campeonato Paranaense'
+  );
+  const savedPrGroupA = new Set(
+    savedParanaenseStandings.filter((s) => s.subGroup === 'Grupo A').map((s) => s.teamId)
+  );
+  const savedPrGroupB = new Set(
+    savedParanaenseStandings.filter((s) => s.subGroup === 'Grupo B').map((s) => s.teamId)
+  );
+  const hasUpdatedParanaense2027 =
+    ['cap', 'cia', 'lon', 'mga', 'prc', 'sjs'].every((id) => savedPrGroupA.has(id)) &&
+    ['azu', 'cas', 'cfc', 'pr_foz', 'ope', 'pr_pva'].every((id) => savedPrGroupB.has(id)) &&
+    savedParanaenseFixtures.some(
+      (f) => f.id === 'est_paranaense_r1_m0' && f.date === `${saSeasonYear}-01-10`
+    ) &&
+    savedParanaenseFixtures.some((f) => f.id === 'est_releg_paranaense_m1_volta');
+  const needsParanaense2027Update = !savedParanaensePlayed && !hasUpdatedParanaense2027;
+
+  const savedCatarinenseFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Catarinense'
+  );
+  const savedCatarinensePlayed = savedCatarinenseFixtures.some((f) => f.played);
+  const savedCatarinenseStandings = (save.standingsEstadual || []).filter(
+    (s) => s.group === 'Campeonato Catarinense'
+  );
+  const savedScTeamIds = new Set(savedCatarinenseStandings.map((s) => s.teamId));
+  const hasUpdatedCatarinense2027 =
+    savedCatarinenseStandings.length === 10 &&
+    ['ava', 'bar', 'bru', 'cvg', 'cha', 'ccd', 'cri', 'hlu', 'mdi', 'sca'].every((id) =>
+      savedScTeamIds.has(id)
+    ) &&
+    savedCatarinenseFixtures.some(
+      (f) => f.id === 'est_catarinense_r1_m0' && f.date === `${saSeasonYear}-01-10`
+    ) &&
+    savedCatarinenseFixtures.some((f) => f.id === 'est_3rd_catarinense_volta');
+  const needsCatarinense2027Update = !savedCatarinensePlayed && !hasUpdatedCatarinense2027;
+
+  const savedGoianoFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Goiano'
+  );
+  const savedGoianoPlayed = savedGoianoFixtures.some((f) => f.played);
+  const savedGoianoStandings = (save.standingsEstadual || []).filter(
+    (s) => s.group === 'Campeonato Goiano'
+  );
+  const savedGoGroupA = new Set(
+    savedGoianoStandings.filter((s) => s.subGroup === 'Grupo A').map((s) => s.teamId)
+  );
+  const savedGoGroupB = new Set(
+    savedGoianoStandings.filter((s) => s.subGroup === 'Grupo B').map((s) => s.teamId)
+  );
+  const hasUpdatedGoiano2027 =
+    ['vil', 'acg', 'ana', 'apa', 'abe', 'go_rve'].every((id) => savedGoGroupA.has(id)) &&
+    ['goi', 'gtb', 'anp', 'cra', 'jat', 'go_gne'].every((id) => savedGoGroupB.has(id)) &&
+    savedGoianoFixtures.some((f) => f.id === 'est_goiano_r5_m0') &&
+    !savedGoianoFixtures.some((f) => f.id === 'est_goiano_r6_m0') &&
+    savedGoianoFixtures.some((f) => f.id === 'est_qf_goiano_m0_ida') &&
+    savedGoianoFixtures.some((f) => f.id === 'est_final_goiano_volta');
+  const needsGoiano2027Update = !savedGoianoPlayed && !hasUpdatedGoiano2027;
+
+  const savedBrasilienseFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Brasiliense'
+  );
+  const savedBrasiliensePlayed = savedBrasilienseFixtures.some((f) => f.played);
+  const savedDfTeamIds = new Set(
+    (save.standingsEstadual || [])
+      .filter((s) => s.group === 'Campeonato Brasiliense')
+      .map((s) => s.teamId)
+  );
+  const hasUpdatedBrasiliense2027 =
+    [
+      'gam',
+      'bsb',
+      'est_df_cap',
+      'cei',
+      'est_df_sob',
+      'est_df_sam',
+      'est_df_par',
+      'est_df_rea',
+      'df_can',
+      'df_tag',
+    ].every((id) => savedDfTeamIds.has(id)) &&
+    savedBrasilienseFixtures.some(
+      (f) => f.id === 'est_brasiliense_r1_m0' && f.date === `${saSeasonYear}-01-09`
+    ) &&
+    savedBrasilienseFixtures.some(
+      (f) =>
+        f.id === 'est_final_brasiliense' &&
+        f.date === `${saSeasonYear}-03-20` &&
+        f.time === '15:30'
+    );
+  const needsBrasiliense2027Update = !savedBrasiliensePlayed && !hasUpdatedBrasiliense2027;
+
+  const savedMatogrossenseFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Mato-Grossense'
+  );
+  const savedMatogrossensePlayed = savedMatogrossenseFixtures.some((f) => f.played);
+  const savedMtTeamIds = new Set(
+    (save.standingsEstadual || [])
+      .filter((s) => s.group === 'Campeonato Mato-Grossense')
+      .map((s) => s.teamId)
+  );
+  const hasUpdatedMatogrossense2027 =
+    [
+      'mix',
+      'cui',
+      'luv',
+      'est_mt_cei',
+      'est_mt_uoo',
+      'est_mt_nov',
+      'mt_ssi',
+      'mt_cha',
+      'est_mt_sin',
+      'mt_cac',
+    ].every((id) => savedMtTeamIds.has(id)) &&
+    savedMatogrossenseFixtures.some(
+      (f) => f.id === 'est_matogrossense_r1_m0' && f.date === `${saSeasonYear}-01-09`
+    ) &&
+    savedMatogrossenseFixtures.some((f) => f.id === 'est_qf_matogrossense_m0') &&
+    savedMatogrossenseFixtures.some(
+      (f) => f.id === 'est_final_matogrossense_volta' && f.date === `${saSeasonYear}-03-14`
+    );
+  const needsMatogrossense2027Update = !savedMatogrossensePlayed && !hasUpdatedMatogrossense2027;
+
   const fixturesEstadual =
-    needsCalendarMigration || !hasAll27EstaduaisInSave
+    needsCalendarMigration || needsCbf2027CalendarSync || !hasAll27EstaduaisInSave
       ? (() => {
           const savedPlayedById = new Map<string, Fixture>(
             (save.fixturesEstadual || []).filter((f) => f.played).map((f) => [f.id, f])
@@ -1920,7 +2098,12 @@ function sanitizeSave(save: GameSave): GameSave {
         needsCarioca2027Update ||
         needsMineiro2027Update ||
         needsCapixaba2027Update ||
-        needsGaucho2027Update
+        needsGaucho2027Update ||
+        needsParanaense2027Update ||
+        needsCatarinense2027Update ||
+        needsGoiano2027Update ||
+        needsBrasiliense2027Update ||
+        needsMatogrossense2027Update
       ? [
           ...(save.fixturesEstadual || []).filter(
             (f) =>
@@ -1928,7 +2111,12 @@ function sanitizeSave(save: GameSave): GameSave {
               !(needsCarioca2027Update && f.groupName === 'Campeonato Carioca') &&
               !(needsMineiro2027Update && f.groupName === 'Campeonato Mineiro') &&
               !(needsCapixaba2027Update && f.groupName === 'Campeonato Capixaba') &&
-              !(needsGaucho2027Update && f.groupName === 'Campeonato Gaúcho')
+              !(needsGaucho2027Update && f.groupName === 'Campeonato Gaúcho') &&
+              !(needsParanaense2027Update && f.groupName === 'Campeonato Paranaense') &&
+              !(needsCatarinense2027Update && f.groupName === 'Campeonato Catarinense') &&
+              !(needsGoiano2027Update && f.groupName === 'Campeonato Goiano') &&
+              !(needsBrasiliense2027Update && f.groupName === 'Campeonato Brasiliense') &&
+              !(needsMatogrossense2027Update && f.groupName === 'Campeonato Mato-Grossense')
           ),
           ...(needsPaulistao2027Update
             ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Paulista')
@@ -1944,6 +2132,21 @@ function sanitizeSave(save: GameSave): GameSave {
             : []),
           ...(needsGaucho2027Update
             ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Gaúcho')
+            : []),
+          ...(needsParanaense2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Paranaense')
+            : []),
+          ...(needsCatarinense2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Catarinense')
+            : []),
+          ...(needsGoiano2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Goiano')
+            : []),
+          ...(needsBrasiliense2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Brasiliense')
+            : []),
+          ...(needsMatogrossense2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Mato-Grossense')
             : []),
         ]
       : save.fixturesEstadual || estData.fixtures;
@@ -2488,12 +2691,18 @@ function sanitizeSave(save: GameSave): GameSave {
     .map((f) => f.date as string)
     .sort()[0];
 
-  const currentDate = needsCalendarMigration
-    ? isUserEu &&
-      (!save.currentDate || save.currentDate < defaultStartDate)
-      ? defaultStartDate
-      : save.currentDate || earliestUnplayedUserDate || defaultStartDate
-    : save.currentDate || defaultStartDate;
+  const isUserBrazilianClub = Boolean(
+    resolvedUserForCal && ['A', 'B', 'C', 'D', 'EST'].includes(resolvedUserForCal.division)
+  );
+  const currentDate =
+    needsCbf2027CalendarSync && isUserBrazilianClub
+      ? `${saSeasonYear}-01-06`
+      : needsCalendarMigration
+      ? isUserEu &&
+        (!save.currentDate || save.currentDate < defaultStartDate)
+        ? defaultStartDate
+        : save.currentDate || earliestUnplayedUserDate || defaultStartDate
+      : save.currentDate || defaultStartDate;
 
   const baseScoutingNetwork =
     save.scoutingNetwork ||
@@ -2704,7 +2913,12 @@ function sanitizeSave(save: GameSave): GameSave {
           needsCarioca2027Update ||
           needsMineiro2027Update ||
           needsCapixaba2027Update ||
-          needsGaucho2027Update
+          needsGaucho2027Update ||
+          needsParanaense2027Update ||
+          needsCatarinense2027Update ||
+          needsGoiano2027Update ||
+          needsBrasiliense2027Update ||
+          needsMatogrossense2027Update
         ? [
             ...(save.standingsEstadual || []).filter(
               (s) =>
@@ -2712,7 +2926,12 @@ function sanitizeSave(save: GameSave): GameSave {
                 !(needsCarioca2027Update && s.group === 'Campeonato Carioca') &&
                 !(needsMineiro2027Update && s.group === 'Campeonato Mineiro') &&
                 !(needsCapixaba2027Update && s.group === 'Campeonato Capixaba') &&
-                !(needsGaucho2027Update && s.group === 'Campeonato Gaúcho')
+                !(needsGaucho2027Update && s.group === 'Campeonato Gaúcho') &&
+                !(needsParanaense2027Update && s.group === 'Campeonato Paranaense') &&
+                !(needsCatarinense2027Update && s.group === 'Campeonato Catarinense') &&
+                !(needsGoiano2027Update && s.group === 'Campeonato Goiano') &&
+                !(needsBrasiliense2027Update && s.group === 'Campeonato Brasiliense') &&
+                !(needsMatogrossense2027Update && s.group === 'Campeonato Mato-Grossense')
             ),
             ...(needsPaulistao2027Update
               ? estData.standings.filter((s) => s.group === 'Campeonato Paulista')
@@ -2728,6 +2947,21 @@ function sanitizeSave(save: GameSave): GameSave {
               : []),
             ...(needsGaucho2027Update
               ? estData.standings.filter((s) => s.group === 'Campeonato Gaúcho')
+              : []),
+            ...(needsParanaense2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Paranaense')
+              : []),
+            ...(needsCatarinense2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Catarinense')
+              : []),
+            ...(needsGoiano2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Goiano')
+              : []),
+            ...(needsBrasiliense2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Brasiliense')
+              : []),
+            ...(needsMatogrossense2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Mato-Grossense')
               : []),
           ]
         : save.standingsEstadual || estData.standings,
@@ -4169,9 +4403,10 @@ export default function App() {
     const seasonYear = isUserEu ? europeSeasonYear : saSeasonYear;
     const startDate = isUserEu
       ? getSplitSeasonStartDate(europeSeasonYear, isUserRussia)
-      : selectedClubPreview?.state === 'MG' &&
-        ['A', 'B', 'C', 'D', 'EST'].includes(selectedClubPreview.division)
-      ? `${saSeasonYear}-01-06`
+      : selectedClubPreview &&
+        ['A', 'B', 'C', 'D', 'EST'].includes(selectedClubPreview.division) &&
+        saSeasonYear === 2027
+      ? `${saSeasonYear}-01-06` // Abertura oficial do calendário brasileiro 2027 (Copa do Brasil)
       : getSeasonStartDate(saSeasonYear); // 2027-01-10
     const startDateDisplay = `${startDate.slice(8, 10)}/${startDate.slice(5, 7)}/${startDate.slice(0, 4)}`;
 
@@ -5592,7 +5827,7 @@ export default function App() {
             player.overall
           })${sellerClub ? ` junto ao ${sellerClub.name}` : ' (livre no mercado)'}${
             swapOutPlayer ? `, incluindo ${swapOutPlayer.name} na troca` : ''
-          }, com vínculo de ${yearsLabel}. Como a Janela de Transferências está fechada fora de Jan–03/03 e 20/07–11/09, o atleta se apresentará oficialmente ao elenco em ${
+          }, com vínculo de ${yearsLabel}. Como a Janela de Transferências está fechada fora de 04/01–02/03 e 19/07–10/09, o atleta se apresentará oficialmente ao elenco em ${
             winStatus.nextOpenDisplay
           }!`,
           date: prev.currentDate,
@@ -9586,8 +9821,7 @@ export default function App() {
       const activeEuYear = completedPrev.europeSeasonYear ?? curSaYear;
       const nextUserPreview = completedPrev.clubs.find((c) => c.id === completedPrev.userClubId);
       const nextSeasonStartDate =
-        nextUserPreview?.state === 'MG' &&
-        ['A', 'B', 'C', 'D', 'EST'].includes(nextUserPreview.division)
+        nextUserPreview && ['A', 'B', 'C', 'D', 'EST'].includes(nextUserPreview.division)
           ? `${nextYear}-01-06`
           : getSeasonStartDate(nextYear);
 
@@ -9927,7 +10161,7 @@ export default function App() {
             spChampClub ? ` (SP: ${spChampClub.shortName}` : ''
           }${rjChampClub ? `, RJ: ${rjChampClub.shortName}` : ''}${
             potiguarChampClub ? `, RN: ${potiguarChampClub.shortName})` : spChampClub ? ')' : ''
-          }, foram distribuídas oficialmente (critério RNF/CBF com repasse automático por mérito) as ${allEstClass.allCopaBrasilQualifiedIds.length} vagas estaduais da Copa do Brasil (126 clubes), ${allEstClass.allSerieDQualifiedIds.length} vagas estaduais da Série D (96 clubes), ${allEstClass.allCopaNordesteQualifiedIds.length} vagas da Copa do Nordeste, ${allEstClass.allCopaVerdeQualifiedIds.length} vagas da Copa Verde e ${allEstClass.allCopaSulSudesteQualifiedIds.length} vagas da Copa Sul-Sudeste ${nextYear}!`,
+          }, foram distribuídas oficialmente (critério RNF/CBF com repasse automático por mérito) as ${allEstClass.allCopaBrasilQualifiedIds.length} vagas estaduais da Copa do Brasil (128 clubes), ${allEstClass.allSerieDQualifiedIds.length} vagas estaduais da Série D (96 clubes), ${allEstClass.allCopaNordesteQualifiedIds.length} vagas da Copa do Nordeste, ${allEstClass.allCopaVerdeQualifiedIds.length} vagas da Copa Verde e ${allEstClass.allCopaSulSudesteQualifiedIds.length} vagas da Copa Sul-Sudeste ${nextYear}!`,
           date: nextSeasonStartDisplay,
           round: 1,
           read: false,

@@ -1891,6 +1891,20 @@ export function generateLeagueSchedule(
     (_, idx) => getScheduleSlotInfo(idx + 1)
   );
 
+  const isPinned2027BrLeague =
+    seasonYear === 2027 &&
+    (competition === 'serie_a' || competition === 'serie_b' || competition === 'serie_c');
+  const getPinned2027BrTime = (dateStr: string, mIdx: number, isFinalRound: boolean): string => {
+    const dow = new Date(`${dateStr}T12:00:00Z`).getUTCDay();
+    if (dow === 0 || dow === 6) {
+      return isFinalRound ? '16:00' : mIdx % 2 === 0 ? '16:00' : '18:30';
+    }
+    if (dow === 4 || dow === 5) {
+      return '19:00';
+    }
+    return isFinalRound ? '19:30' : mIdx % 2 === 0 ? '19:30' : '20:30';
+  };
+
   // Push Turno fixtures
   turnoPairsByRound.forEach((pairs, rIdx) => {
     const roundNum = rIdx + 1;
@@ -1898,21 +1912,26 @@ export function generateLeagueSchedule(
     const prevBase = roundNum > 1 ? roundBaseSlots[roundNum - 2]?.date : undefined;
     const nextBase = roundNum < totalRounds ? roundBaseSlots[roundNum]?.date : undefined;
     pairs.forEach(([homeId, awayId], mIdx) => {
-      const slot = assignVariedMatchDaySlot(
-        baseSlot.date,
-        mIdx,
-        roundNum,
-        totalRounds,
-        `${competition}_${seasonYear}`,
-        {
-          minDate: minSeasonDate,
-          maxDate: maxSeasonDate,
-          prevRoundBaseDate: prevBase,
-          nextRoundBaseDate: nextBase,
-          region: 'south_america',
-          fallbackTime: baseSlot.time,
-        }
-      );
+      const slot = isPinned2027BrLeague
+        ? {
+            date: baseSlot.date,
+            time: getPinned2027BrTime(baseSlot.date, mIdx, roundNum === totalRounds),
+          }
+        : assignVariedMatchDaySlot(
+            baseSlot.date,
+            mIdx,
+            roundNum,
+            totalRounds,
+            `${competition}_${seasonYear}`,
+            {
+              minDate: minSeasonDate,
+              maxDate: maxSeasonDate,
+              prevRoundBaseDate: prevBase,
+              nextRoundBaseDate: nextBase,
+              region: 'south_america',
+              fallbackTime: baseSlot.time,
+            }
+          );
       fixtures.push({
         id: `${competition}_${seasonYear}_r${roundNum}_m${mIdx + 1}`,
         round: roundNum,
@@ -1936,21 +1955,26 @@ export function generateLeagueSchedule(
     const prevBase = roundNum > 1 ? roundBaseSlots[roundNum - 2]?.date : undefined;
     const nextBase = roundNum < totalRounds ? roundBaseSlots[roundNum]?.date : undefined;
     pairs.forEach(([homeId, awayId], mIdx) => {
-      const slot = assignVariedMatchDaySlot(
-        baseSlot.date,
-        mIdx,
-        roundNum,
-        totalRounds,
-        `${competition}_${seasonYear}`,
-        {
-          minDate: minSeasonDate,
-          maxDate: maxSeasonDate,
-          prevRoundBaseDate: prevBase,
-          nextRoundBaseDate: nextBase,
-          region: 'south_america',
-          fallbackTime: baseSlot.time,
-        }
-      );
+      const slot = isPinned2027BrLeague
+        ? {
+            date: baseSlot.date,
+            time: getPinned2027BrTime(baseSlot.date, mIdx, roundNum === totalRounds),
+          }
+        : assignVariedMatchDaySlot(
+            baseSlot.date,
+            mIdx,
+            roundNum,
+            totalRounds,
+            `${competition}_${seasonYear}`,
+            {
+              minDate: minSeasonDate,
+              maxDate: maxSeasonDate,
+              prevRoundBaseDate: prevBase,
+              nextRoundBaseDate: nextBase,
+              region: 'south_america',
+              fallbackTime: baseSlot.time,
+            }
+          );
       fixtures.push({
         id: `${competition}_${seasonYear}_r${roundNum}_m${mIdx + 1}`,
         round: roundNum,
@@ -1967,18 +1991,19 @@ export function generateLeagueSchedule(
     });
   });
 
-  // Série C (24 clubes · 46 rodadas): Playoff de Acesso (4º x 7º e 5º x 6º Ida/Volta + Final Jogo Único em Novembro)
+  // Série C (24 clubes · 46 rodadas): Playoff de Acesso (4º x 7º e 5º x 6º Ida/Volta + Final Jogo Único)
   if (competition === 'serie_c' && serieCPlayoffDates) {
     const semiIdaRound = totalRounds + 1;
     const semiVoltaRound = totalRounds + 2;
     const finalRound = totalRounds + 3;
+    const is2027Playoff = seasonYear === 2027;
 
     fixtures.push(
       {
         id: 'serie_c_playoff_semi1_ida',
         round: semiIdaRound,
         date: serieCPlayoffDates.semiIdaDate,
-        time: '19:30',
+        time: is2027Playoff ? '16:00' : '19:30',
         homeTeamId: 'TBD_SC_7TH',
         awayTeamId: 'TBD_SC_4TH',
         homeScore: null,
@@ -1993,7 +2018,7 @@ export function generateLeagueSchedule(
         id: 'serie_c_playoff_semi1_volta',
         round: semiVoltaRound,
         date: serieCPlayoffDates.semiVoltaDate,
-        time: '16:00',
+        time: is2027Playoff ? '19:00' : '16:00',
         homeTeamId: 'TBD_SC_4TH',
         awayTeamId: 'TBD_SC_7TH',
         homeScore: null,
@@ -2008,7 +2033,7 @@ export function generateLeagueSchedule(
         id: 'serie_c_playoff_semi2_ida',
         round: semiIdaRound,
         date: serieCPlayoffDates.semiIdaDate,
-        time: '21:30',
+        time: is2027Playoff ? '18:30' : '21:30',
         homeTeamId: 'TBD_SC_6TH',
         awayTeamId: 'TBD_SC_5TH',
         homeScore: null,
@@ -2023,7 +2048,7 @@ export function generateLeagueSchedule(
         id: 'serie_c_playoff_semi2_volta',
         round: semiVoltaRound,
         date: serieCPlayoffDates.semiVoltaDate,
-        time: '18:30',
+        time: is2027Playoff ? '19:00' : '18:30',
         homeTeamId: 'TBD_SC_5TH',
         awayTeamId: 'TBD_SC_6TH',
         homeScore: null,
@@ -2106,7 +2131,7 @@ export function buildSerieBPlayoffFixtures(
       id: 'serie_b_playoff_2_ida',
       round: idaRound,
       date: dates.playoffIdaDate,
-      time: '21:30',
+      time: seasonYear === 2027 ? '21:00' : '21:30',
       homeTeamId: 'TBD_SB_5TH',
       awayTeamId: 'TBD_SB_4TH',
       homeScore: null,

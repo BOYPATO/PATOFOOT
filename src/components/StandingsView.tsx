@@ -2991,6 +2991,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       ? 'Top 4 avançam às Quartas · 6º Rebaixado (Módulo II)'
                       : estCfg.uf === 'RS'
                       ? 'Top 4 avançam às Quartas · 5º e 6º no Quadrangular da Queda'
+                      : estCfg.uf === 'PR'
+                      ? 'Top 4 avançam às Quartas · 5º e 6º nos Playoffs de Descenso'
+                      : estCfg.uf === 'GO'
+                      ? 'Top 4 avançam às Quartas (Ida e Volta) · 6º Rebaixado (2 últimos)'
                       : 'Top 4 do grupo avançam às Quartas de Final';
 
                   for (const sName of subNames) {
@@ -3029,6 +3033,14 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas (4C/4F) · Top 8 Quartas · 15º–16º Rebaixados A2`
                       : estCfg.uf === 'ES'
                       ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · Top 8 Quartas · 9º–10º Rebaixados Série B`
+                      : estCfg.uf === 'SC'
+                      ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · Top 4 Semifinais · 9º–10º Rebaixados Série B`
+                      : estCfg.uf === 'GO'
+                      ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas (2 grupos de 6) · Top 4/grupo Quartas · 11º–12º Rebaixados`
+                      : estCfg.uf === 'DF'
+                      ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas (até 28/02) · Top 4 Semifinais · Final Mané Garrincha · 9º–10º Rebaixados`
+                      : estCfg.uf === 'MT'
+                      ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · 1º–2º Semifinal, 3º–6º Quartas (jogo único) · 9º–10º Rebaixados`
                       : `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · Top ${overallQualify} avançam ao Mata-Mata`;
                   tablePanels.push({
                     panelKey: groupName,
@@ -3108,8 +3120,20 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         selectedComp === 'estadual' && panel.title.startsWith('Mineiro ·');
                       const isGauchoSubGroup =
                         selectedComp === 'estadual' && panel.title.startsWith('Gauchão ·');
+                      const isParanaenseSubGroup =
+                        selectedComp === 'estadual' && panel.title.startsWith('Paranaense ·');
                       const isCapixaba =
                         selectedComp === 'estadual' && panel.title === 'Campeonato Capixaba';
+                      const isCatarinense =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Catarinense';
+                      const isGoianoSubGroup =
+                        selectedComp === 'estadual' && panel.title.startsWith('Goianão ·');
+                      const isGoianoOverall =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Goiano';
+                      const isBrasiliense =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Brasiliense';
+                      const isMatogrossense =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Mato-Grossense';
                       return (
                         <div
                           key={panel.panelKey}
@@ -3151,8 +3175,19 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                     isMineiroSubGroup && panel.rows.length >= 6 && pos === panel.rows.length;
                                   const isGauchoQuadrangular =
                                     isGauchoSubGroup && panel.rows.length >= 6 && pos >= 5;
+                                  const isParanaenseRelegPlayoff =
+                                    isParanaenseSubGroup && panel.rows.length >= 6 && pos >= 5;
                                   const isCapixabaRelegated =
                                     isCapixaba && panel.rows.length >= 10 && pos >= panel.rows.length - 1;
+                                  const isCatarinenseRelegated =
+                                    isCatarinense && panel.rows.length >= 10 && pos >= panel.rows.length - 1;
+                                  const isGoianoRelegated =
+                                    (isGoianoSubGroup && panel.rows.length >= 6 && pos === panel.rows.length) ||
+                                    (isGoianoOverall && panel.rows.length >= 12 && pos >= panel.rows.length - 1);
+                                  const isBrasilienseRelegated =
+                                    isBrasiliense && panel.rows.length >= 10 && pos >= panel.rows.length - 1;
+                                  const isMatogrossenseRelegated =
+                                    isMatogrossense && panel.rows.length >= 10 && pos >= panel.rows.length - 1;
                                   const isLibPlayoffSula = selectedComp === 'libertadores' && pos === 3;
                                   const isSulaPlayoff = selectedComp === 'sulamericana' && pos === 2;
                                   const posBadgeClass = isPotiguar
@@ -3165,9 +3200,9 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                       : 'text-slate-500'
                                     : isQualified
                                     ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                                    : isPaulistaoRelegated || isMineiroRelegated || isCapixabaRelegated
+                                    : isPaulistaoRelegated || isMineiroRelegated || isCapixabaRelegated || isCatarinenseRelegated || isGoianoRelegated || isBrasilienseRelegated || isMatogrossenseRelegated
                                     ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
-                                    : isGauchoQuadrangular
+                                    : isGauchoQuadrangular || isParanaenseRelegPlayoff
                                     ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                                     : isLibPlayoffSula
                                     ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
@@ -3179,9 +3214,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                       ? 'border-b-2 border-emerald-500/40'
                                       : isPaulistao && panel.rows.length >= 16 && pos === panel.rows.length - 2
                                       ? 'border-b-2 border-rose-500/40'
-                                      : isMineiroSubGroup && panel.rows.length >= 6 && pos === panel.rows.length - 1
+                                      : (isMineiroSubGroup || isGoianoSubGroup) && panel.rows.length >= 6 && pos === panel.rows.length - 1
                                       ? 'border-b-2 border-rose-500/40'
-                                      : isCapixaba && panel.rows.length >= 10 && pos === panel.rows.length - 2
+                                      : (isCapixaba || isCatarinense || isBrasiliense || isMatogrossense) && panel.rows.length >= 10 && pos === panel.rows.length - 2
+                                      ? 'border-b-2 border-rose-500/40'
+                                      : isGoianoOverall && panel.rows.length >= 12 && pos === panel.rows.length - 2
                                       ? 'border-b-2 border-rose-500/40'
                                       : isLibPlayoffSula && pos < panel.rows.length
                                       ? 'border-b-2 border-cyan-500/40'
@@ -3265,9 +3302,19 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                               · Quadrangular da Queda
                                             </span>
                                           )}
+                                          {isParanaenseRelegPlayoff && (
+                                            <span className="hidden sm:inline text-[10px] font-semibold text-amber-300/90 shrink-0">
+                                              · Playoff de Descenso
+                                            </span>
+                                          )}
                                           {isCapixabaRelegated && (
                                             <span className="hidden sm:inline text-[10px] font-semibold text-rose-400/90 shrink-0">
                                               · Z-2 Série B ES
+                                            </span>
+                                          )}
+                                          {isCatarinenseRelegated && (
+                                            <span className="hidden sm:inline text-[10px] font-semibold text-rose-400/90 shrink-0">
+                                              · Z-2 Série B SC
                                             </span>
                                           )}
                                           {isLibPlayoffSula && (
@@ -3458,6 +3505,93 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                             {renderFarrTie('Semifinal 1 (Ida e Volta)', 'est_farr_gaucho_semi_m0_ida', 'est_farr_gaucho_semi_m0_volta')}
                             {renderFarrTie('Semifinal 2 (Ida e Volta)', 'est_farr_gaucho_semi_m1_ida', 'est_farr_gaucho_semi_m1_volta')}
                             {renderFarrTie('Final da Taça Farroupilha (Vaga CdB)', 'est_farr_gaucho_final_ida', 'est_farr_gaucho_final_volta')}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {selectedComp === 'estadual' && activeEstadualGroup === 'Campeonato Paranaense' && (() => {
+                    const prRelegFix = fixturesEstadual.filter((f) =>
+                      f.id.startsWith('est_releg_paranaense_')
+                    );
+                    if (prRelegFix.length === 0) return null;
+                    const renderPrTie = (label: string, mIdx: number) => {
+                      const ida = prRelegFix.find((f) => f.id === `est_releg_paranaense_m${mIdx}_ida`);
+                      const volta = prRelegFix.find((f) => f.id === `est_releg_paranaense_m${mIdx}_volta`);
+                      const hId = volta?.homeTeamId && volta.homeTeamId !== 'tbd' ? volta.homeTeamId : ida?.awayTeamId;
+                      const aId = volta?.awayTeamId && volta.awayTeamId !== 'tbd' ? volta.awayTeamId : ida?.homeTeamId;
+                      const cH = hId && hId !== 'tbd' ? clubs.find((c) => c.id === hId) : undefined;
+                      const cA = aId && aId !== 'tbd' ? clubs.find((c) => c.id === aId) : undefined;
+                      const scoreIda = ida?.played ? `${ida.homeScore}–${ida.awayScore}` : '—';
+                      const scoreVolta = volta?.played ? `${volta.homeScore}–${volta.awayScore}` : '—';
+                      return (
+                        <div key={mIdx} className="p-3 rounded-xl bg-slate-900/70 border border-slate-800/80 flex items-center justify-between gap-2 text-xs">
+                          <div className="min-w-0">
+                            <div className="text-[10px] font-bold uppercase text-rose-400/90 mb-1">{label}</div>
+                            <div className="font-bold text-white truncate">
+                              {cH ? cH.shortName : 'A definir'} <span className="text-slate-500 font-normal">×</span> {cA ? cA.shortName : 'A definir'}
+                            </div>
+                          </div>
+                          <div className="text-right font-mono text-[11px] text-slate-300 shrink-0 tabular-nums">
+                            <div>Ida: <span className="text-white font-bold">{scoreIda}</span></div>
+                            <div>Volta: <span className="text-white font-bold">{scoreVolta}</span></div>
+                          </div>
+                        </div>
+                      );
+                    };
+                    return (
+                      <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                        <div className="p-3 bg-black border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-extrabold text-white text-xs">
+                            Playoffs de Descenso · Paranaense
+                          </span>
+                          <span className="text-[10px] text-rose-400 font-mono">
+                            4 piores campanhas em Ida e Volta · 2 perdedores caem à 2ª Divisão
+                          </span>
+                        </div>
+                        <div className="p-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {renderPrTie('Confronto 1 (Ida e Volta · Perdedor Rebaixado)', 0)}
+                          {renderPrTie('Confronto 2 (Ida e Volta · Perdedor Rebaixado)', 1)}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {selectedComp === 'estadual' && activeEstadualGroup === 'Campeonato Catarinense' && (() => {
+                    const ida = fixturesEstadual.find((f) => f.id === 'est_3rd_catarinense_ida');
+                    const volta = fixturesEstadual.find((f) => f.id === 'est_3rd_catarinense_volta');
+                    if (!ida && !volta) return null;
+                    const hId = volta?.homeTeamId && volta.homeTeamId !== 'tbd' ? volta.homeTeamId : ida?.awayTeamId;
+                    const aId = volta?.awayTeamId && volta.awayTeamId !== 'tbd' ? volta.awayTeamId : ida?.homeTeamId;
+                    const cH = hId && hId !== 'tbd' ? clubs.find((c) => c.id === hId) : undefined;
+                    const cA = aId && aId !== 'tbd' ? clubs.find((c) => c.id === aId) : undefined;
+                    const scoreIda = ida?.played ? `${ida.homeScore}–${ida.awayScore}` : '—';
+                    const scoreVolta = volta?.played ? `${volta.homeScore}–${volta.awayScore}` : '—';
+                    return (
+                      <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                        <div className="p-3 bg-black border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-extrabold text-white text-xs">
+                            Disputa de 3º Lugar · Catarinense
+                          </span>
+                          <span className="text-[10px] text-amber-300 font-mono">
+                            Perdedores das Semifinais · Ida e Volta
+                          </span>
+                        </div>
+                        <div className="p-3">
+                          <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800/80 flex items-center justify-between gap-2 text-xs">
+                            <div className="min-w-0">
+                              <div className="text-[10px] font-bold uppercase text-amber-400/90 mb-1">
+                                Decisão do 3º Lugar (Ida e Volta)
+                              </div>
+                              <div className="font-bold text-white truncate">
+                                {cH ? cH.shortName : 'A definir'} <span className="text-slate-500 font-normal">×</span> {cA ? cA.shortName : 'A definir'}
+                              </div>
+                            </div>
+                            <div className="text-right font-mono text-[11px] text-slate-300 shrink-0 tabular-nums">
+                              <div>Ida: <span className="text-white font-bold">{scoreIda}</span></div>
+                              <div>Volta: <span className="text-white font-bold">{scoreVolta}</span></div>
+                            </div>
                           </div>
                         </div>
                       </div>

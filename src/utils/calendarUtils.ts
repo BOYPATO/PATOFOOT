@@ -116,9 +116,12 @@ export function getMidweekCupDate(weekIdx: number, year: number = 2026): string 
 }
 
 /**
- * Supercopa do Brasil single-match date (1st Sunday of February -> 2026-02-01)
+ * Supercopa Rei / Supercopa do Brasil single-match date
+ * - 2027 CBF official: 24/01/2027 (Domingo)
+ * - 2026 & other years: 1st Sunday of February
  */
 export function getSupercopaDate(year: number = 2026): string {
+  if (year === 2027) return '2027-01-24';
   return getFirstSundayOfFebruary(year);
 }
 
@@ -167,13 +170,85 @@ export function getEstadualTournamentScheduleDates(
   firstPhaseRounds: number = 8,
   qfLegs: 0 | 1 | 2 = 1,
   sfLegs: 1 | 2 = 2,
-  finalLegs: 1 | 2 = 2
+  finalLegs: 1 | 2 = 2,
+  options?: { tier?: 'serie_a' | 'serie_b' | 'other' }
 ): {
   groupDates: string[];
   qfDates: string[];
   sfDates: string[];
   finalDates: string[];
 } {
+  const safeFirstRounds = Math.max(1, Math.min(12, firstPhaseRounds));
+  const totalSlotsNeeded = safeFirstRounds + qfLegs + sfLegs + finalLegs;
+
+  // Calendário Oficial CBF 2027 (Zero conflito com Copa do Brasil, Supercopa, Série A, Série B e Recopa):
+  // - Estaduais com clubes da Série A: 10/01 a 07/03/2027
+  // - Estaduais com clubes da Série B (sem Série A): 10/01 a 13/03/2027 (7 dias antes da Série B em 20/03)
+  // - Demais Estaduais (sem Série A/B): 10/01 até 21/03/2027 (antes das Copas Regionais em 24/03)
+  if (year === 2027) {
+    const tier = options?.tier ?? 'other';
+    const clean11SerieA = [
+      '2027-01-10', '2027-01-13', '2027-01-17', '2027-01-20', '2027-01-23',
+      '2027-01-31', '2027-02-07', '2027-02-14', '2027-02-21', '2027-02-28',
+      '2027-03-07',
+    ];
+    const clean10NoJan23 = [
+      '2027-01-10', '2027-01-13', '2027-01-17', '2027-01-20',
+      '2027-01-31', '2027-02-07', '2027-02-14', '2027-02-21', '2027-02-28',
+      '2027-03-07',
+    ];
+    const clean13SerieA = [
+      '2027-01-10', '2027-01-13', '2027-01-17', '2027-01-20', '2027-01-23',
+      '2027-01-31', '2027-02-07', '2027-02-14', '2027-02-18', '2027-02-21',
+      '2027-02-25', '2027-02-28', '2027-03-07',
+    ];
+    const clean15SerieB = [
+      '2027-01-10', '2027-01-13', '2027-01-17', '2027-01-20', '2027-01-23',
+      '2027-01-31', '2027-02-04', '2027-02-07', '2027-02-14', '2027-02-18',
+      '2027-02-21', '2027-02-25', '2027-02-28', '2027-03-07', '2027-03-13',
+    ];
+    const clean17Other = [
+      '2027-01-10', '2027-01-13', '2027-01-17', '2027-01-20', '2027-01-23',
+      '2027-01-31', '2027-02-04', '2027-02-07', '2027-02-14', '2027-02-18',
+      '2027-02-21', '2027-02-25', '2027-02-28', '2027-03-04', '2027-03-07',
+      '2027-03-13', '2027-03-21',
+    ];
+
+    let chosen2027: string[];
+    if (totalSlotsNeeded <= 10) {
+      const trim = 10 - totalSlotsNeeded;
+      chosen2027 = [clean10NoJan23[0], ...clean10NoJan23.slice(1 + trim)];
+    } else if (totalSlotsNeeded === 11) {
+      chosen2027 = [...clean11SerieA];
+    } else if (tier === 'serie_a') {
+      if (totalSlotsNeeded === 12) {
+        chosen2027 = [
+          '2027-01-10', '2027-01-13', '2027-01-17', '2027-01-20', '2027-01-23',
+          '2027-01-31', '2027-02-07', '2027-02-14', '2027-02-18', '2027-02-21',
+          '2027-02-28', '2027-03-07',
+        ];
+      } else {
+        chosen2027 = clean13SerieA.slice(0, totalSlotsNeeded);
+      }
+    } else if (tier === 'serie_b') {
+      const trim = Math.max(0, clean15SerieB.length - totalSlotsNeeded);
+      chosen2027 = [clean15SerieB[0], ...clean15SerieB.slice(1 + trim)];
+    } else {
+      const trim = Math.max(0, clean17Other.length - totalSlotsNeeded);
+      chosen2027 = [clean17Other[0], ...clean17Other.slice(1 + trim)];
+    }
+
+    let cursor27 = 0;
+    const groupDates = chosen2027.slice(cursor27, cursor27 + safeFirstRounds);
+    cursor27 += safeFirstRounds;
+    const qfDates = qfLegs > 0 ? chosen2027.slice(cursor27, cursor27 + qfLegs) : [];
+    cursor27 += qfLegs;
+    const sfDates = chosen2027.slice(cursor27, cursor27 + sfLegs);
+    cursor27 += sfLegs;
+    const finalDates = chosen2027.slice(cursor27, cursor27 + finalLegs);
+    return { groupDates, qfDates, sfDates, finalDates };
+  }
+
   const start = getSeasonStartDate(year); // 2026-01-11
 
   // 11 Datas Oficiais CBF dos Estaduais (offset exato a partir de 11/01/2026: +0,+3,+7,+10,+14,+21,+28,+34,+42,+49,+56)
@@ -212,9 +287,6 @@ export function getEstadualTournamentScheduleDates(
     addDays(start, 62),  // 14/03 (Sáb)
     addDays(start, 69),  // 21/03 (Sáb)
   ];
-
-  const safeFirstRounds = Math.max(1, Math.min(12, firstPhaseRounds));
-  const totalSlotsNeeded = safeFirstRounds + qfLegs + sfLegs + finalLegs;
 
   let chosenTimeline: string[];
   if (totalSlotsNeeded <= 11) {
@@ -309,31 +381,47 @@ export function getCopaNordesteScheduleDates(year: number = 2026): {
     };
   }
 
-  const firstTueFeb = addDays(getFirstSundayOfFebruary(year), 16);
-  const startMar25 = getNthWeekdayOfMonth(year, 2, 3, 4); // 4th Wed of March
+  if (year === 2027) {
+    // Copas Regionais CBF 2027: 24/03 a 13/06 (10 datas oficiais, zero conflito com Estaduais/Série A/B/CDB/CONMEBOL)
+    return {
+      groupDates: [
+        '2027-03-24',
+        '2027-03-28',
+        '2027-04-07',
+        '2027-04-14',
+        '2027-04-28',
+      ],
+      qfIdaDate: '2027-05-05',
+      qfVoltaDate: '2027-05-05',
+      semiIdaDate: '2027-05-19',
+      semiVoltaDate: '2027-05-26',
+      finalIdaDate: '2027-06-09',
+      finalVoltaDate: '2027-06-13',
+    };
+  }
+
+  const startMar = getNthWeekdayOfMonth(year, 2, 3, 4); // 4th Wed of March
   return {
     groupDates: [
-      firstTueFeb,
-      addDays(firstTueFeb, 14),
-      addDays(firstTueFeb, 21),
-      startMar25,
-      addDays(startMar25, 4),
-      addDays(startMar25, 14),
-      addDays(startMar25, 21),
+      startMar,
+      addDays(startMar, 4),
+      addDays(startMar, 14),
+      addDays(startMar, 21),
+      addDays(startMar, 35),
     ],
-    qfIdaDate: addDays(startMar25, 35),
-    qfVoltaDate: addDays(startMar25, 42),
-    semiIdaDate: addDays(startMar25, 56),
-    semiVoltaDate: addDays(startMar25, 63),
-    finalIdaDate: addDays(startMar25, 70),
-    finalVoltaDate: addDays(startMar25, 74),
+    qfIdaDate: addDays(startMar, 42),
+    qfVoltaDate: addDays(startMar, 42),
+    semiIdaDate: addDays(startMar, 56),
+    semiVoltaDate: addDays(startMar, 63),
+    finalIdaDate: addDays(startMar, 77),
+    finalVoltaDate: addDays(startMar, 81),
   };
 }
 
 /**
- * Copa do Nordeste (Novo formato 20 clubes):
- * 4 grupos de 5 times em turno e returno (10 rodadas de grupos, 8 jogos por time)
- * + Quartas de Final, Semifinal e Final todas em Ida e Volta (6 datas de mata-mata).
+ * Copa do Nordeste (20 clubes):
+ * - 2026: 10 rodadas de grupos + Quartas/Semi/Final em Ida e Volta.
+ * - 2027+: Calendário Oficial Copas Regionais CBF (24/03 a 13/06 — 10 datas: 5 rodadas de grupos + Quartas Jogo Único + Semi e Final Ida/Volta).
  */
 export function getCopaNordeste20ScheduleDates(year: number = 2026): {
   groupDates: string[];
@@ -367,28 +455,7 @@ export function getCopaNordeste20ScheduleDates(year: number = 2026): {
     };
   }
 
-  const startWedJan = getNthWeekdayOfMonth(year, 0, 3, 3); // 3rd Wed of Jan
-  const qfIda = addDays(startWedJan, 98);
-  return {
-    groupDates: [
-      startWedJan,
-      addDays(startWedJan, 7),
-      addDays(startWedJan, 14),
-      addDays(startWedJan, 28),
-      addDays(startWedJan, 35),
-      addDays(startWedJan, 42),
-      addDays(startWedJan, 56),
-      addDays(startWedJan, 63),
-      addDays(startWedJan, 77),
-      addDays(startWedJan, 84),
-    ],
-    qfIdaDate: qfIda,
-    qfVoltaDate: addDays(qfIda, 7),
-    semiIdaDate: addDays(qfIda, 21),
-    semiVoltaDate: addDays(qfIda, 28),
-    finalIdaDate: addDays(qfIda, 35),
-    finalVoltaDate: addDays(qfIda, 39),
-  };
+  return getCopaNordesteScheduleDates(year);
 }
 
 /**
@@ -403,6 +470,12 @@ export function getContinentalFinalDates(year: number = 2026): {
     return {
       sulamericanaFinalDate: '2026-11-21',
       libertadoresFinalDate: '2026-11-28',
+    };
+  }
+  if (year === 2027) {
+    return {
+      sulamericanaFinalDate: '2027-11-20',
+      libertadoresFinalDate: '2027-11-28',
     };
   }
   const lastSatNov = getLastWeekdayOfMonth(year, 10, 6);
@@ -447,6 +520,29 @@ export function getConmebolContinentalScheduleDates(year: number = 2026): {
       quartasVoltaDate: '2026-09-16',
       semiIdaDate: '2026-10-14',
       semiVoltaDate: '2026-10-21',
+      ...finals,
+    };
+  }
+  if (year === 2027) {
+    // Todas as datas CONMEBOL em 2027 sincronizadas às quintas (e quartas nos playoffs durante a pausa da Série A)
+    // sem qualquer colisão com Copas Regionais (quartas), Copa do Brasil (quartas) ou Brasileirão Série A/B/C/D.
+    return {
+      groupDates: [
+        '2027-04-08',
+        '2027-04-15',
+        '2027-04-29',
+        '2027-05-06',
+        '2027-05-20',
+        '2027-05-27',
+      ],
+      playoffIdaDate: '2027-07-14',
+      playoffVoltaDate: '2027-07-21',
+      oitavasIdaDate: '2027-08-12',
+      oitavasVoltaDate: '2027-08-19',
+      quartasIdaDate: '2027-09-09',
+      quartasVoltaDate: '2027-09-16',
+      semiIdaDate: '2027-10-14',
+      semiVoltaDate: '2027-10-21',
       ...finals,
     };
   }
@@ -509,6 +605,24 @@ export function getCopaBrasilScheduleDates(year: number = 2026): {
       semiIdaDate: '2026-11-01',
       semiVoltaDate: '2026-11-08',
       finalDate: '2026-12-06',
+    };
+  }
+  if (year === 2027) {
+    // Calendário Oficial CBF 2027: Copa do Brasil de 06/01/2027 a 05/12/2027 (128 clubes, Final Única)
+    return {
+      f1Date: '2027-01-06',
+      f2Date: '2027-01-28',
+      f3Date: '2027-02-11',
+      f4Date: '2027-03-17',
+      f5IdaDate: '2027-04-21',
+      f5VoltaDate: '2027-05-12',
+      oitavasIdaDate: '2027-08-04',
+      oitavasVoltaDate: '2027-08-25',
+      quartasIdaDate: '2027-09-01',
+      quartasVoltaDate: '2027-10-06',
+      semiIdaDate: '2027-10-27',
+      semiVoltaDate: '2027-11-03',
+      finalDate: '2027-12-05',
     };
   }
 
@@ -1108,6 +1222,47 @@ const SERIE_B_2026_DATES: string[] = [
   '2026-09-15', '2026-09-19', '2026-09-26', '2026-10-03', '2026-10-06', '2026-10-10', '2026-10-17', '2026-10-24', '2026-10-31', '2026-11-07', '2026-11-10', '2026-11-14', '2026-11-21', '2026-11-28',
 ];
 
+/**
+ * Exact CBF 2027 Brasileirão Série A 38 matchday dates:
+ * - Início: 27/01/2027 | Término: 01/12/2027
+ * - Paralisação oficial de 41 dias entre 17/06/2027 e 28/07/2027 (Copa do Mundo Feminina 2027)
+ * - Zero conflito com Estaduais, Copa do Brasil, Copas Regionais e CONMEBOL!
+ */
+const SERIE_A_2027_DATES: string[] = [
+  '2027-01-27', '2027-02-03', '2027-02-10', '2027-03-03', '2027-03-10', '2027-03-14', '2027-03-20',
+  '2027-03-31', '2027-04-04', '2027-04-11', '2027-04-18', '2027-04-25', '2027-05-02', '2027-05-09', '2027-05-16',
+  '2027-05-23', '2027-05-30', '2027-06-02', '2027-06-06', '2027-06-16',
+  // Paralisação de 41 dias (17/06 a 28/07)
+  '2027-07-29', '2027-08-01', '2027-08-08', '2027-08-15', '2027-08-22', '2027-08-29', '2027-09-05', '2027-09-12',
+  '2027-09-19', '2027-10-10', '2027-10-13', '2027-10-17', '2027-10-24', '2027-10-31', '2027-11-07', '2027-11-17',
+  '2027-11-24', '2027-12-01',
+];
+
+/**
+ * Exact CBF 2027 Brasileirão Série B 38 regular matchday dates (20/03/2027 a 19/11/2027)
+ * + Playoffs de Acesso em 23/11/2027 (Ida) e 27/11/2027 (Volta).
+ */
+const SERIE_B_2027_DATES: string[] = [
+  '2027-03-20', '2027-04-03', '2027-04-10', '2027-04-17', '2027-04-24', '2027-05-01', '2027-05-08', '2027-05-15',
+  '2027-05-22', '2027-05-29', '2027-06-05', '2027-06-19', '2027-06-22', '2027-06-26', '2027-06-29', '2027-07-03',
+  '2027-07-06', '2027-07-10', '2027-07-17', '2027-07-24', '2027-07-27', '2027-07-31', '2027-08-07', '2027-08-14',
+  '2027-08-21', '2027-08-28', '2027-09-04', '2027-09-11', '2027-09-18', '2027-09-25', '2027-10-02', '2027-10-09',
+  '2027-10-16', '2027-10-23', '2027-10-30', '2027-11-06', '2027-11-13', '2027-11-19',
+];
+
+/**
+ * Exact CBF 2027 Brasileirão Série C 46 regular matchday dates (04/04/2027 a 20/10/2027)
+ * + Playoffs de Acesso (24/10, 28/10 e Final 31/10/2027).
+ */
+const SERIE_C_2027_DATES: string[] = [
+  '2027-04-04', '2027-04-11', '2027-04-18', '2027-04-25', '2027-05-02', '2027-05-09', '2027-05-16', '2027-05-23',
+  '2027-05-30', '2027-06-02', '2027-06-06', '2027-06-16', '2027-06-20', '2027-06-23', '2027-06-27', '2027-06-30',
+  '2027-07-04', '2027-07-07', '2027-07-11', '2027-07-15', '2027-07-18', '2027-07-22', '2027-07-25', '2027-07-29',
+  '2027-08-01', '2027-08-05', '2027-08-08', '2027-08-11', '2027-08-15', '2027-08-18', '2027-08-22', '2027-08-26',
+  '2027-08-29', '2027-09-05', '2027-09-08', '2027-09-12', '2027-09-15', '2027-09-19', '2027-09-22', '2027-09-26',
+  '2027-09-29', '2027-10-03', '2027-10-10', '2027-10-13', '2027-10-17', '2027-10-20',
+];
+
 function buildDayTimeInfo(dateStr: string, round: number, totalRounds: number = 38): {
   date: string;
   time: string;
@@ -1120,9 +1275,15 @@ function buildDayTimeInfo(dateStr: string, round: number, totalRounds: number = 
 
   let time = '16:00';
   if (round === totalRounds) {
-    time = '16:00';
-  } else if (dayOfWeekIndex === 3 || dayOfWeekIndex === 4 || dayOfWeekIndex === 2) {
-    time = round % 4 === 0 ? '21:30' : '19:30';
+    time = dayOfWeekIndex === 3 || dayOfWeekIndex === 4 ? '19:30' : '16:00';
+  } else if (dayOfWeekIndex === 4) {
+    // Quinta-feira: 19:00 garante >= 69h de descanso antes de domingo 16:00
+    time = '19:00';
+  } else if (dayOfWeekIndex === 3 || dayOfWeekIndex === 2) {
+    // Terça/Quarta: 19:30 garante >= 68.5h antes de sábado 16:00
+    time = '19:30';
+  } else if (dayOfWeekIndex === 5) {
+    time = '19:00';
   } else if (dayOfWeekIndex === 6) {
     time = round % 2 === 0 ? '18:30' : '16:30';
   } else if (dayOfWeekIndex === 0) {
@@ -1135,16 +1296,17 @@ function buildDayTimeInfo(dateStr: string, round: number, totalRounds: number = 
 /**
  * Calculates authentic date and kickoff time for Brasileirão Série A & South American league rounds (1..38).
  * - 2026: Uses exact official CBF 2026 Série A schedule (28/01 to 02/12, Copa pause 01/06–20/07).
- * - 2027+: Dynamically obeys the quadrennial mid-year tournament rule:
- *   · 2027, 2031, 2035... (year % 4 === 3): NO Copa pause — continuous calendar!
- *   · 2028, 2032, 2036... (year % 4 === 0): Pause for Copa América & Euro!
- *   · 2029, 2033, 2037... (year % 4 === 1): Pause for Super Mundial de Clubes!
- *   · 2030, 2034, 2038... (year % 4 === 2): Pause for Copa do Mundo!
+ * - 2027: Uses exact official CBF 2027 Série A schedule (27/01 to 01/12, 41-day pause 17/06–28/07).
+ * - 2028+: Dynamically obeys the quadrennial mid-year tournament rule.
  */
 export function getRoundDate(round: number, baseYear: number = 2026): { date: string; time: string; dayOfWeek: string } {
   if (baseYear === 2026) {
     const idx = Math.max(0, Math.min(37, round - 1));
     return buildDayTimeInfo(SERIE_A_2026_DATES[idx], round);
+  }
+  if (baseYear === 2027) {
+    const idx = Math.max(0, Math.min(37, round - 1));
+    return buildDayTimeInfo(SERIE_A_2027_DATES[idx], round);
   }
 
   const seasonStart = getSeasonStartDate(baseYear); // 2nd Sun Jan
@@ -1265,6 +1427,12 @@ export function getSerieBRoundDate(round: number, baseYear: number = 2026): { da
     const idx = Math.max(0, Math.min(37, round - 1));
     return buildDayTimeInfo(SERIE_B_2026_DATES[idx], round, 38);
   }
+  if (baseYear === 2027) {
+    if (round === 39) return buildDayTimeInfo('2027-11-23', 39, 40);
+    if (round >= 40) return buildDayTimeInfo('2027-11-27', 40, 40);
+    const idx = Math.max(0, Math.min(37, round - 1));
+    return buildDayTimeInfo(SERIE_B_2027_DATES[idx], round, 38);
+  }
 
   const startSat = getNthWeekdayOfMonth(baseYear, 2, 6, 3); // 3rd Saturday of March
   const endSat = getLastWeekdayOfMonth(baseYear, 10, 6); // Last Saturday of November
@@ -1339,6 +1507,13 @@ export function getSerieBPlayoffDates(baseYear: number = 2026): {
   playoffIdaDate: string;
   playoffVoltaDate: string;
 } {
+  if (baseYear === 2027) {
+    return {
+      regularEndDate: '2027-11-19',
+      playoffIdaDate: '2027-11-23',
+      playoffVoltaDate: '2027-11-27',
+    };
+  }
   const regularEndDate =
     baseYear === 2026
       ? SERIE_B_2026_DATES[37]
@@ -1349,8 +1524,8 @@ export function getSerieBPlayoffDates(baseYear: number = 2026): {
 }
 
 /**
- * Datas dos Playoffs de Acesso da Série C (4º x 7º e 5º x 6º em Ida e Volta; Final em Jogo Único),
- * encerrando a competição em novembro.
+ * Datas dos Playoffs de Acesso da Série C (4º x 7º e 5º x 6º em Ida e Volta; Final em Jogo Único):
+ * - 2027 CBF oficial: Fase regular 04/04 a 20/10 · Playoffs 24/10, 28/10 e Final 31/10/2027.
  */
 export function getSerieCPlayoffDates(baseYear: number = 2027): {
   regularEndDate: string;
@@ -1358,6 +1533,14 @@ export function getSerieCPlayoffDates(baseYear: number = 2027): {
   semiVoltaDate: string;
   finalDate: string;
 } {
+  if (baseYear === 2027) {
+    return {
+      regularEndDate: '2027-10-20',
+      semiIdaDate: '2027-10-24',
+      semiVoltaDate: '2027-10-28',
+      finalDate: '2027-10-31',
+    };
+  }
   // 2º domingo de novembro (entre 08/11 e 14/11) encerra as 46 rodadas da fase regular
   const regularEndDate = getNthWeekdayOfMonth(baseYear, 10, 0, 2);
   // Semifinais Ida (Quinta, +4d) e Volta (Domingo, +7d) -> Final Jogo Único no último domingo de Nov (+14d, entre 22/11 e 28/11)
@@ -1369,8 +1552,7 @@ export function getSerieCPlayoffDates(baseYear: number = 2027): {
 
 /**
  * Brasileirão Série C 2027+ schedule:
- * 24 clubes em turno e returno = 46 rodadas (início no 1º domingo de abril até 2º domingo de novembro),
- * seguidas pelos Playoffs de Acesso (4º–7º) encerrando em novembro.
+ * - 2027 CBF oficial: 04/04/2027 a 31/10/2027 (46 rodadas + Playoffs 24/10, 28/10 e Final 31/10).
  */
 export function getSerieCRoundDate(
   round: number,
@@ -1380,6 +1562,11 @@ export function getSerieCRoundDate(
   if (round === 47) return buildDayTimeInfo(playoffDates.semiIdaDate, 47, 49);
   if (round === 48) return buildDayTimeInfo(playoffDates.semiVoltaDate, 48, 49);
   if (round >= 49) return buildDayTimeInfo(playoffDates.finalDate, 49, 49);
+
+  if (baseYear === 2027) {
+    const idx = Math.max(0, Math.min(SERIE_C_2027_DATES.length - 1, round - 1));
+    return buildDayTimeInfo(SERIE_C_2027_DATES[idx], round, 46);
+  }
 
   const startSun = getNthWeekdayOfMonth(baseYear, 3, 0, 1);
   const endSun = playoffDates.regularEndDate;

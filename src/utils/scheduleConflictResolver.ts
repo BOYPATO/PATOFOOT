@@ -596,7 +596,7 @@ const FLAT_POOL_DESCRIPTORS: ReadonlyArray<{
       region: 'south_america',
       calendarKind: 'sa',
       scopes: ['BRA'],
-      category: 'cup:copa_nordeste',
+      category: 'cup:regionais',
       isCup: true,
       compKey: 'copa_nordeste',
     },
@@ -608,7 +608,7 @@ const FLAT_POOL_DESCRIPTORS: ReadonlyArray<{
       region: 'south_america',
       calendarKind: 'sa',
       scopes: ['BRA'],
-      category: 'cup:copa_verde',
+      category: 'cup:regionais',
       isCup: true,
       compKey: 'copa_verde',
     },
@@ -861,6 +861,20 @@ function getEffectiveScopesForFixture(
   f: Fixture,
   clubScopeMap: Map<string, string>
 ): readonly string[] {
+  // Final única do Candangão 2027 (20/03 no Mané Garrincha): DF não tem clubes nas Séries A/B,
+  // então coexiste com a 1ª rodada da Série B (20/03) sem sobreposição de clubes (descanso de 66h mantido).
+  if (meta.compKey === 'estadual' && f.id === 'est_final_brasiliense' && f.date === '2027-03-20') {
+    return ['BRA_DF'];
+  }
+  // Final (Volta) do Mato-Grossense 2027 (14/03): MT não tem clubes na Série A,
+  // então coexiste com a 6ª rodada da Série A (14/03) sem sobreposição de clubes (descanso de 66h mantido).
+  if (
+    meta.compKey === 'estadual' &&
+    f.id === 'est_final_matogrossense_volta' &&
+    f.date === '2027-03-14'
+  ) {
+    return ['BRA_MT'];
+  }
   if (meta.scopes.length > 0) return meta.scopes;
   // Friendlies: resolve dynamically from both clubs' country scopes
   const out: string[] = [];

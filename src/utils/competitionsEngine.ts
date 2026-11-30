@@ -141,15 +141,15 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Copa do Brasil',
     shortName: 'Copa do Brasil',
     description:
-      'Regulamento oficial CBF 2026 com 126 clubes em 9 fases eliminatórias! Os 20 clubes da Série A estreiam na 5ª Fase e a Grande Final é decidida em jogo único.',
+      'Regulamento oficial CBF 2027 com 128 clubes em 9 fases eliminatórias! Os 20 clubes da Série A estreiam na 5ª Fase e a Grande Final é decidida em jogo único.',
     badgeEmoji: '🇧🇷',
     logoUrl: SOCCERWIKI_COMPETITION_LOGOS.copa_brasil,
     primaryColor: '#10b981',
     secondaryColor: '#047857',
     isCup: true,
     category: 'national',
-    officialClubsCount: 126,
-    formatSummary: '126 clubes · 9 fases · Final em jogo único',
+    officialClubsCount: 128,
+    formatSummary: '128 clubes · 9 fases · Final em jogo único',
   },
   libertadores: {
     id: 'libertadores',
@@ -2180,21 +2180,24 @@ export function generateSerieDFixturesAndStandings(
       const prevRoundDate = rIdx > 0 ? serieDDates[rIdx - 1] : undefined;
       const nextRoundDate = rIdx + 1 < fullTenRoundsTemplate.length ? serieDDates[rIdx + 1] : undefined;
       pairs.forEach(([hIdx, aIdx], mIdx) => {
-        const slot = assignVariedMatchDaySlot(
-          roundDate,
-          mIdx + gIdx * 3,
-          roundNum,
-          fullTenRoundsTemplate.length,
-          `serie_d_${year}`,
-          {
-            minDate: firstOfficialDate,
-            maxDate: finalOfficialDate,
-            prevRoundBaseDate: prevRoundDate,
-            nextRoundBaseDate: nextRoundDate,
-            region: 'south_america',
-            fallbackTime: mIdx === 0 ? '16:00' : '15:00',
-          }
-        );
+        const slot =
+          year === 2027
+            ? { date: roundDate, time: mIdx === 0 ? '16:00' : '15:00' }
+            : assignVariedMatchDaySlot(
+                roundDate,
+                mIdx + gIdx * 3,
+                roundNum,
+                fullTenRoundsTemplate.length,
+                `serie_d_${year}`,
+                {
+                  minDate: firstOfficialDate,
+                  maxDate: finalOfficialDate,
+                  prevRoundBaseDate: prevRoundDate,
+                  nextRoundBaseDate: nextRoundDate,
+                  region: 'south_america',
+                  fallbackTime: mIdx === 0 ? '16:00' : '15:00',
+                }
+              );
         fixtures.push({
           id: `sd_g${groupCode}_r${roundNum}_m${mIdx}`,
           round: roundNum,
@@ -2231,8 +2234,8 @@ export function generateSerieDFixturesAndStandings(
       const idaId = tiesCount === 1 ? `${stagePrefix}_ida` : `${stagePrefix}_m${i}_ida`;
       const voltaId = tiesCount === 1 ? `${stagePrefix}_volta` : `${stagePrefix}_m${i}_volta`;
       const idaSlot =
-        tiesCount === 1
-          ? { date: idaDate, time: '16:00' }
+        tiesCount === 1 || year === 2027
+          ? { date: idaDate, time: i % 2 === 0 ? '16:00' : '15:00' }
           : assignVariedMatchDaySlot(idaDate, i, idaRound, 22, `serie_d_ko_${year}`, {
               minDate: firstOfficialDate,
               maxDate: finalOfficialDate,
@@ -2242,8 +2245,8 @@ export function generateSerieDFixturesAndStandings(
               fallbackTime: '16:00',
             });
       const voltaSlot =
-        tiesCount === 1
-          ? { date: voltaDate, time: '16:00' }
+        tiesCount === 1 || year === 2027
+          ? { date: voltaDate, time: i % 2 === 0 ? '16:00' : '15:00' }
           : assignVariedMatchDaySlot(voltaDate, i, voltaRound, 22, `serie_d_ko_${year}`, {
               minDate: firstOfficialDate,
               maxDate: finalOfficialDate,
@@ -2361,7 +2364,14 @@ export function generateCopaBrasilFixtures(
     }
   }
 
-  // 102 State Championship Qualifiers across all 27 UFs (CBF Official Quota = 102 spots!)
+  // 2027+: 128 clubes (20 Série A + 4 F3 + 72 F2 + 32 F1 = 104 vagas estaduais)
+  // 2026:  126 clubes (20 Série A + 4 F3 + 74 F2 + 28 F1 = 102 vagas estaduais)
+  const is128ClubFormat = year >= 2027;
+  const stateQuotaTotal = is128ClubFormat ? 104 : 102;
+  const phase2DirectSeedsCount = is128ClubFormat ? 72 : 74;
+  const f1TiesCount = is128ClubFormat ? 16 : 14;
+  const f2DirectTiesCount = 44 - f1TiesCount; // 28 in 128-club format, 30 in 126-club format
+
   const stateQualifiedPool: Club[] = [];
   const statePoolSet = new Set<string>();
   const addStateQualifier = (c?: Club) => {
@@ -2375,12 +2385,12 @@ export function generateCopaBrasilFixtures(
   if (explicitStateQualifiedIds && explicitStateQualifiedIds.length >= 20) {
     // Full 27-state qualification list from previous season's Campeonatos Estaduais
     for (const qId of explicitStateQualifiedIds) {
-      if (stateQualifiedPool.length >= 102) break;
+      if (stateQualifiedPool.length >= stateQuotaTotal) break;
       addStateQualifier(clubById.get(qId));
     }
   }
 
-  // Fill per-UF CBF quotas (exact 102 spots across the 27 Federations; RN respects explicit 3-club list if passed)
+  // Fill per-UF CBF quotas across the 27 Federations; RN respects explicit 3-club list if passed
   const legacyRnTop3 =
     explicitStateQualifiedIds && explicitStateQualifiedIds.length > 0 && explicitStateQualifiedIds.length < 20
       ? explicitStateQualifiedIds.slice(0, 3)
@@ -2404,24 +2414,24 @@ export function generateCopaBrasilFixtures(
     ].sort(rankBrClub);
 
     for (const cand of ufCandidates) {
-      if (needed <= 0 || stateQualifiedPool.length >= 102) break;
+      if (needed <= 0 || stateQualifiedPool.length >= stateQuotaTotal) break;
       if (addStateQualifier(cand)) {
         needed -= 1;
       }
     }
   }
 
-  // Top up to exact 102 if any state had fewer non-Série-A clubs available
+  // Top up to exact stateQuotaTotal (104 in 2027+ -> 128 clubes total; 102 in 2026 -> 126 clubes)
   for (const cand of allBrClubs) {
-    if (stateQualifiedPool.length >= 102) break;
+    if (stateQualifiedPool.length >= stateQuotaTotal) break;
     addStateQualifier(cand);
   }
 
-  const ordered102 = [...stateQualifiedPool].slice(0, 102).sort(rankBrClub);
-  const phase2Seeds = ordered102.slice(0, 74); // 74 clubes
-  const phase1Clubs = ordered102.slice(74, 102); // 28 clubes (20 + 4 + 74 + 28 = 126 clubes!)
+  const orderedQualifiers = [...stateQualifiedPool].slice(0, stateQuotaTotal).sort(rankBrClub);
+  const phase2Seeds = orderedQualifiers.slice(0, phase2DirectSeedsCount);
+  const phase1Clubs = orderedQualifiers.slice(phase2DirectSeedsCount, stateQuotaTotal);
 
-  // Ensure user's Brazilian club in A/B/C/D participates if ranked just outside 126
+  // Ensure user's Brazilian club in A/B/C/D participates if ranked just outside quota
   const isAlreadyInCdb = (clubId: string) =>
     serieASeedSet.has(clubId) ||
     phase3Set.has(clubId) ||
@@ -2437,9 +2447,25 @@ export function generateCopaBrasilFixtures(
 
   const cdbDates = getCopaBrasilScheduleDates(year);
 
-  const minCdbDate = getSeasonStartDate(year);
-  const cdbSlot = (baseDate: string, matchIdx: number, roundNum: number, fallbackTime: string) =>
-    assignVariedMatchDaySlot(baseDate, matchIdx, roundNum, 99, `copa_brasil_${year}`, {
+  const minCdbDate = year === 2027 ? '2027-01-06' : getSeasonStartDate(year);
+  const cdbSlot = (baseDate: string, matchIdx: number, roundNum: number, fallbackTime: string) => {
+    if (year === 2027) {
+      const [y, m, d] = baseDate.split('-').map(Number);
+      const dow = new Date(y, m - 1, d).getDay();
+      // Quinta-feira: 19:00 garante >= 69h antes de domingo 16:00; Quarta: <= 20:30 garante >= 67.5h antes de sábado 16:00
+      const safeTime =
+        dow === 4
+          ? '19:00'
+          : dow === 2
+          ? '19:30'
+          : dow === 3
+          ? matchIdx % 2 === 0
+            ? '19:30'
+            : '20:30'
+          : fallbackTime;
+      return { date: baseDate, time: safeTime };
+    }
+    return assignVariedMatchDaySlot(baseDate, matchIdx, roundNum, 99, `copa_brasil_${year}`, {
       keepLastRoundSimultaneous: false,
       allowFridayMonday: false,
       minDate: minCdbDate,
@@ -2447,13 +2473,14 @@ export function generateCopaBrasilFixtures(
       region: 'south_america',
       fallbackTime,
     });
+  };
 
-  // 1ª Fase — 14 single-leg ties (28 clubs)
+  // 1ª Fase — 16 single-leg ties (32 clubs) in 2027+, 14 ties (28 clubs) in 2026
   const f1Date = cdbDates.f1Date;
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < f1TiesCount; i++) {
     const higherSeed = phase1Clubs[i]?.id || 'tbd';
-    const lowerSeed = phase1Clubs[27 - i]?.id || 'tbd';
-    const slot = cdbSlot(f1Date, i, 1, i % 2 === 0 ? '19:30' : '21:30');
+    const lowerSeed = phase1Clubs[phase1Clubs.length - 1 - i]?.id || 'tbd';
+    const slot = cdbSlot(f1Date, i, 1, i % 2 === 0 ? '19:30' : '20:30');
     fixtures.push({
       id: `cdb_f1_m${i}`,
       round: 1,
@@ -2469,9 +2496,9 @@ export function generateCopaBrasilFixtures(
     });
   }
 
-  // 2ª Fase — 44 single-leg ties (74 phase2Seeds + 14 winners from 1ª Fase = 88 clubs)
+  // 2ª Fase — 44 single-leg ties (88 clubs = phase2Seeds + f1 winners)
   const f2Date = cdbDates.f2Date;
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < f1TiesCount; i++) {
     const slot = cdbSlot(f2Date, i, 2, i % 2 === 0 ? '19:30' : '21:30');
     fixtures.push({
       id: `cdb_f2_m${i}`,
@@ -2487,10 +2514,10 @@ export function generateCopaBrasilFixtures(
       time: slot.time,
     });
   }
-  for (let j = 0; j < 30; j++) {
-    const mIdx = 14 + j;
-    const clubHome = phase2Seeds[73 - j]?.id || 'tbd';
-    const clubAway = phase2Seeds[14 + j]?.id || 'tbd';
+  for (let j = 0; j < f2DirectTiesCount; j++) {
+    const mIdx = f1TiesCount + j;
+    const clubHome = phase2Seeds[phase2DirectSeedsCount - 1 - j]?.id || 'tbd';
+    const clubAway = phase2Seeds[f1TiesCount + j]?.id || 'tbd';
     const slot = cdbSlot(f2Date, mIdx, 2, j % 2 === 0 ? '19:30' : '21:30');
     fixtures.push({
       id: `cdb_f2_m${mIdx}`,
@@ -2722,7 +2749,7 @@ export function generateCopaBrasilFixtures(
       awayScore: null,
       played: false,
       date: semiIdaDate,
-      time: '21:45',
+      time: year === 2027 ? '20:00' : '21:45',
     });
     fixtures.push({
       id: `cdb_semi_m${s}_volta`,
@@ -2736,7 +2763,7 @@ export function generateCopaBrasilFixtures(
       awayScore: null,
       played: false,
       date: semiVoltaDate,
-      time: '21:45',
+      time: year === 2027 ? '20:00' : '21:45',
     });
   }
 
@@ -2835,24 +2862,28 @@ export function build32ClubContinentalCompetition(
       ],
     ];
 
+    const pinConmebol2027 =
+      year === 2027 && (competition === 'libertadores' || competition === 'sulamericana');
     const groupLetterOffset = groupName.charCodeAt(groupName.length - 1) || 0;
     matchPairs.forEach((pairs, rIdx) => {
       const dStr = conmebolSched.groupDates[rIdx] || getMidweekCupDate(6 + rIdx * 2, year);
       pairs.forEach(([h, a], mIdx) => {
-        const slot = assignVariedMatchDaySlot(
-          dStr,
-          mIdx + groupLetterOffset,
-          rIdx + 1,
-          6,
-          `${competition}_${year}`,
-          {
-            keepLastRoundSimultaneous: true,
-            allowFridayMonday: false,
-            midweekDays: ['tue', 'wed', 'thu'],
-            region: 'south_america',
-            fallbackTime: defaultKickoffTime,
-          }
-        );
+        const slot = pinConmebol2027
+          ? { date: dStr, time: (mIdx + groupLetterOffset) % 2 === 0 ? '19:00' : '21:00' }
+          : assignVariedMatchDaySlot(
+              dStr,
+              mIdx + groupLetterOffset,
+              rIdx + 1,
+              6,
+              `${competition}_${year}`,
+              {
+                keepLastRoundSimultaneous: true,
+                allowFridayMonday: false,
+                midweekDays: ['tue', 'wed', 'thu'],
+                region: 'south_america',
+                fallbackTime: defaultKickoffTime,
+              }
+            );
         fixtures.push({
           id: `${prefix}_${groupName}_r${rIdx + 1}_m${mIdx}`,
           round: rIdx + 1,
@@ -2870,14 +2901,18 @@ export function build32ClubContinentalCompetition(
     });
   });
 
+  const pinConmebolKo2027 =
+    year === 2027 && (competition === 'libertadores' || competition === 'sulamericana');
   const conmebolKoSlot = (baseDate: string, idx: number, roundNum: number, fallbackTime: string) =>
-    assignVariedMatchDaySlot(baseDate, idx, roundNum, 99, `${competition}_ko_${year}`, {
-      keepLastRoundSimultaneous: false,
-      allowFridayMonday: false,
-      midweekDays: ['tue', 'wed', 'thu'],
-      region: 'south_america',
-      fallbackTime,
-    });
+    pinConmebolKo2027
+      ? { date: baseDate, time: idx % 2 === 0 ? '19:00' : '21:00' }
+      : assignVariedMatchDaySlot(baseDate, idx, roundNum, 99, `${competition}_ko_${year}`, {
+          keepLastRoundSimultaneous: false,
+          allowFridayMonday: false,
+          midweekDays: ['tue', 'wed', 'thu'],
+          region: 'south_america',
+          fallbackTime,
+        });
 
   const hasPlayoffs = competition === 'sulamericana';
   const roundOffset = hasPlayoffs ? 2 : 0;
@@ -4073,6 +4108,314 @@ function resolveEstadualParticipants(
     }
   }
 
+  // Campeonato Paranaense (2028+): Os 2 perdedores dos Playoffs de Descenso (Ida e Volta) caem para a 2ª Divisão PR
+  // e os 2 melhores clubes paranaenses fora da elite sobem para a edição seguinte.
+  if (
+    cfg.key === 'paranaense' &&
+    year >= 2028 &&
+    Array.isArray(prevStandingsEstadual) &&
+    prevStandingsEstadual.length > 0
+  ) {
+    const prevPrRows = prevStandingsEstadual.filter(
+      (s) => s.group === cfg.name && clubById.has(s.teamId)
+    );
+    const sortGrp = (rows: Standing[]) =>
+      [...rows].sort(
+        (a, b) =>
+          b.points - a.points ||
+          b.won - a.won ||
+          b.goalDifference - a.goalDifference ||
+          b.goalsFor - a.goalsFor
+      );
+    const prevGA = sortGrp(prevPrRows.filter((s) => s.subGroup === 'Grupo A'));
+    const prevGB = sortGrp(prevPrRows.filter((s) => s.subGroup === 'Grupo B'));
+
+    if (prevGA.length >= 6 && prevGB.length >= 6 && prevPrRows.every((r) => r.played >= 6)) {
+      const prevIds = new Set(prevPrRows.map((r) => r.teamId));
+      const getRelegPlayoffLoser = (mIdx: number): string | null => {
+        const ida = (prevFixturesEstadual || []).find(
+          (f) => f.id === `est_releg_paranaense_m${mIdx}_ida`
+        );
+        const volta = (prevFixturesEstadual || []).find(
+          (f) => f.id === `est_releg_paranaense_m${mIdx}_volta`
+        );
+        if (!ida?.played || !volta?.played || volta.homeTeamId === 'tbd' || volta.awayTeamId === 'tbd') {
+          return null;
+        }
+        const higherId = volta.homeTeamId;
+        const lowerId = volta.awayTeamId;
+        const higherAgg = (ida.awayScore ?? 0) + (volta.homeScore ?? 0);
+        const lowerAgg = (ida.homeScore ?? 0) + (volta.awayScore ?? 0);
+        if (higherAgg > lowerAgg) return lowerId;
+        if (lowerAgg > higherAgg) return higherId;
+        const pH = volta.penaltiesHome ?? 0;
+        const pA = volta.penaltiesAway ?? 0;
+        if (pH > pA) return lowerId;
+        if (pA > pH) return higherId;
+        return lowerId;
+      };
+
+      const loser0 = getRelegPlayoffLoser(0);
+      const loser1 = getRelegPlayoffLoser(1);
+      const playoffLosers = [loser0, loser1].filter(
+        (id): id is string => Boolean(id) && !clubById.get(id!)?.isUser
+      );
+      const relegatedIds = new Set<string>(playoffLosers);
+      if (relegatedIds.size < 2) {
+        const fallbackCandidates = [...sortGrp(prevPrRows)]
+          .reverse()
+          .filter((r) => !clubById.get(r.teamId)?.isUser && !relegatedIds.has(r.teamId));
+        for (const cand of fallbackCandidates) {
+          if (relegatedIds.size >= 2) break;
+          relegatedIds.add(cand.teamId);
+        }
+      }
+
+      const stayingClubs = [...prevGA, ...prevGB]
+        .filter((r) => !relegatedIds.has(r.teamId))
+        .map((r) => clubById.get(r.teamId)!)
+        .filter((c) => c && c.state === 'PR' && ['A', 'B', 'C', 'D', 'EST'].includes(c.division));
+
+      const div2PrPool = clubs
+        .filter(
+          (c) =>
+            c.state === 'PR' &&
+            ['A', 'B', 'C', 'D', 'EST'].includes(c.division) &&
+            !prevIds.has(c.id)
+        )
+        .sort((a, b) => {
+          const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+          if (d !== 0) return d;
+          if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+          return a.id.localeCompare(b.id);
+        });
+
+      const promotedClubs = div2PrPool.slice(0, Math.min(2, div2PrPool.length));
+      for (const c of [...stayingClubs, ...promotedClubs]) {
+        if (!used.has(c.id) && selected.length < cfg.clubsCount) {
+          selected.push(c);
+          used.add(c.id);
+        }
+      }
+    }
+  }
+
+  // Campeonato Catarinense (2028+): Os 2 últimos da 1ª fase (9º e 10º) caem para a Série B estadual
+  // e os 2 melhores clubes catarinenses fora da elite sobem para a edição seguinte.
+  if (
+    cfg.key === 'catarinense' &&
+    year >= 2028 &&
+    Array.isArray(prevStandingsEstadual) &&
+    prevStandingsEstadual.length > 0
+  ) {
+    const prevScRows = prevStandingsEstadual
+      .filter((s) => s.group === cfg.name && clubById.has(s.teamId))
+      .sort(
+        (a, b) =>
+          b.points - a.points ||
+          b.won - a.won ||
+          b.goalDifference - a.goalDifference ||
+          b.goalsFor - a.goalsFor
+      );
+
+    if (prevScRows.length >= 10 && prevScRows.every((r) => r.played >= 9)) {
+      const prevIds = new Set(prevScRows.map((r) => r.teamId));
+      const relegableCandidates = [...prevScRows]
+        .reverse()
+        .filter((r) => !clubById.get(r.teamId)?.isUser);
+      const relegatedIds = new Set(relegableCandidates.slice(0, 2).map((r) => r.teamId));
+
+      const stayingClubs = prevScRows
+        .filter((r) => !relegatedIds.has(r.teamId))
+        .map((r) => clubById.get(r.teamId)!)
+        .filter((c) => c && c.state === 'SC' && ['A', 'B', 'C', 'D', 'EST'].includes(c.division));
+
+      const serieBScPool = clubs
+        .filter(
+          (c) =>
+            c.state === 'SC' &&
+            ['A', 'B', 'C', 'D', 'EST'].includes(c.division) &&
+            !prevIds.has(c.id)
+        )
+        .sort((a, b) => {
+          const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+          if (d !== 0) return d;
+          if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+          return a.id.localeCompare(b.id);
+        });
+
+      const promotedClubs = serieBScPool.slice(0, Math.min(2, serieBScPool.length));
+      for (const c of [...stayingClubs, ...promotedClubs]) {
+        if (!used.has(c.id) && selected.length < cfg.clubsCount) {
+          selected.push(c);
+          used.add(c.id);
+        }
+      }
+    }
+  }
+
+  // Campeonato Goiano (2028+): Os 2 últimos (6º de cada grupo / 2 piores campanhas) caem para a Divisão de Acesso
+  // e os 2 melhores clubes goianos fora da elite sobem para a edição seguinte.
+  if (
+    cfg.key === 'goiano' &&
+    year >= 2028 &&
+    Array.isArray(prevStandingsEstadual) &&
+    prevStandingsEstadual.length > 0
+  ) {
+    const prevGoRows = prevStandingsEstadual
+      .filter((s) => s.group === cfg.name && clubById.has(s.teamId))
+      .sort(
+        (a, b) =>
+          b.points - a.points ||
+          b.won - a.won ||
+          b.goalDifference - a.goalDifference ||
+          b.goalsFor - a.goalsFor
+      );
+
+    if (prevGoRows.length >= 12 && prevGoRows.every((r) => r.played >= 5)) {
+      const prevIds = new Set(prevGoRows.map((r) => r.teamId));
+      const relegableCandidates = [...prevGoRows]
+        .reverse()
+        .filter((r) => !clubById.get(r.teamId)?.isUser);
+      const relegatedIds = new Set(relegableCandidates.slice(0, 2).map((r) => r.teamId));
+
+      const stayingClubs = prevGoRows
+        .filter((r) => !relegatedIds.has(r.teamId))
+        .map((r) => clubById.get(r.teamId)!)
+        .filter((c) => c && c.state === 'GO' && ['A', 'B', 'C', 'D', 'EST'].includes(c.division));
+
+      const div2GoPool = clubs
+        .filter(
+          (c) =>
+            c.state === 'GO' &&
+            ['A', 'B', 'C', 'D', 'EST'].includes(c.division) &&
+            !prevIds.has(c.id)
+        )
+        .sort((a, b) => {
+          const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+          if (d !== 0) return d;
+          if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+          return a.id.localeCompare(b.id);
+        });
+
+      const promotedClubs = div2GoPool.slice(0, Math.min(2, div2GoPool.length));
+      for (const c of [...stayingClubs, ...promotedClubs]) {
+        if (!used.has(c.id) && selected.length < cfg.clubsCount) {
+          selected.push(c);
+          used.add(c.id);
+        }
+      }
+    }
+  }
+
+  // Campeonato Brasiliense / Candangão (2028+): Os 2 últimos da 1ª fase (9º e 10º) caem para a Série B do DF
+  // e os 2 melhores clubes brasilienses fora da elite sobem para a edição seguinte.
+  if (
+    cfg.key === 'brasiliense' &&
+    year >= 2028 &&
+    Array.isArray(prevStandingsEstadual) &&
+    prevStandingsEstadual.length > 0
+  ) {
+    const prevDfRows = prevStandingsEstadual
+      .filter((s) => s.group === cfg.name && clubById.has(s.teamId))
+      .sort(
+        (a, b) =>
+          b.points - a.points ||
+          b.won - a.won ||
+          b.goalDifference - a.goalDifference ||
+          b.goalsFor - a.goalsFor
+      );
+
+    if (prevDfRows.length >= 10 && prevDfRows.every((r) => r.played >= 9)) {
+      const prevIds = new Set(prevDfRows.map((r) => r.teamId));
+      const relegableCandidates = [...prevDfRows]
+        .reverse()
+        .filter((r) => !clubById.get(r.teamId)?.isUser);
+      const relegatedIds = new Set(relegableCandidates.slice(0, 2).map((r) => r.teamId));
+
+      const stayingClubs = prevDfRows
+        .filter((r) => !relegatedIds.has(r.teamId))
+        .map((r) => clubById.get(r.teamId)!)
+        .filter((c) => c && c.state === 'DF' && ['A', 'B', 'C', 'D', 'EST'].includes(c.division));
+
+      const serieBDfPool = clubs
+        .filter(
+          (c) =>
+            c.state === 'DF' &&
+            ['A', 'B', 'C', 'D', 'EST'].includes(c.division) &&
+            !prevIds.has(c.id)
+        )
+        .sort((a, b) => {
+          const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+          if (d !== 0) return d;
+          if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+          return a.id.localeCompare(b.id);
+        });
+
+      const promotedClubs = serieBDfPool.slice(0, Math.min(2, serieBDfPool.length));
+      for (const c of [...stayingClubs, ...promotedClubs]) {
+        if (!used.has(c.id) && selected.length < cfg.clubsCount) {
+          selected.push(c);
+          used.add(c.id);
+        }
+      }
+    }
+  }
+
+  // Campeonato Mato-Grossense (2028+): Os 2 últimos da 1ª fase (9º e 10º) descem para a Segunda Divisão de MT
+  // e os 2 melhores clubes mato-grossenses fora da elite sobem para a edição seguinte.
+  if (
+    cfg.key === 'matogrossense' &&
+    year >= 2028 &&
+    Array.isArray(prevStandingsEstadual) &&
+    prevStandingsEstadual.length > 0
+  ) {
+    const prevMtRows = prevStandingsEstadual
+      .filter((s) => s.group === cfg.name && clubById.has(s.teamId))
+      .sort(
+        (a, b) =>
+          b.points - a.points ||
+          b.won - a.won ||
+          b.goalDifference - a.goalDifference ||
+          b.goalsFor - a.goalsFor
+      );
+
+    if (prevMtRows.length >= 10 && prevMtRows.every((r) => r.played >= 9)) {
+      const prevIds = new Set(prevMtRows.map((r) => r.teamId));
+      const relegableCandidates = [...prevMtRows]
+        .reverse()
+        .filter((r) => !clubById.get(r.teamId)?.isUser);
+      const relegatedIds = new Set(relegableCandidates.slice(0, 2).map((r) => r.teamId));
+
+      const stayingClubs = prevMtRows
+        .filter((r) => !relegatedIds.has(r.teamId))
+        .map((r) => clubById.get(r.teamId)!)
+        .filter((c) => c && c.state === 'MT' && ['A', 'B', 'C', 'D', 'EST'].includes(c.division));
+
+      const segDivMtPool = clubs
+        .filter(
+          (c) =>
+            c.state === 'MT' &&
+            ['A', 'B', 'C', 'D', 'EST'].includes(c.division) &&
+            !prevIds.has(c.id)
+        )
+        .sort((a, b) => {
+          const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+          if (d !== 0) return d;
+          if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+          return a.id.localeCompare(b.id);
+        });
+
+      const promotedClubs = segDivMtPool.slice(0, Math.min(2, segDivMtPool.length));
+      for (const c of [...stayingClubs, ...promotedClubs]) {
+        if (!used.has(c.id) && selected.length < cfg.clubsCount) {
+          selected.push(c);
+          used.add(c.id);
+        }
+      }
+    }
+  }
+
   for (const cid of cfg.defaultClubIds) {
     if (selected.length >= cfg.clubsCount) break;
     const c = clubById.get(cid);
@@ -4211,38 +4554,77 @@ export function generateEstadualFixtures(
       });
     });
 
+    const estadualTier: 'serie_a' | 'serie_b' | 'other' = clubs.some(
+      (c) => c.division === 'A' && c.state === cfg.uf
+    )
+      ? 'serie_a'
+      : clubs.some((c) => c.division === 'B' && c.state === cfg.uf)
+      ? 'serie_b'
+      : 'other';
+
     const sched =
       cfg.key === 'mineiro'
-        ? {
-            groupDates: [
-              `${year}-01-06`,
-              `${year}-01-10`,
-              `${year}-01-13`,
-              `${year}-01-17`,
-              `${year}-01-20`,
-              `${year}-01-24`,
-            ],
-            qfDates: [`${year}-01-31`, `${year}-02-06`],
-            sfDates: [`${year}-02-14`, `${year}-02-21`],
-            finalDates: [`${year}-02-28`, `${year}-03-07`],
-          }
+        ? year === 2027
+          ? {
+              groupDates: [
+                '2027-01-10',
+                '2027-01-13',
+                '2027-01-17',
+                '2027-01-20',
+                '2027-01-23',
+                '2027-01-31',
+              ],
+              qfDates: ['2027-02-07', '2027-02-14'],
+              sfDates: ['2027-02-18', '2027-02-21'],
+              finalDates: ['2027-02-28', '2027-03-07'],
+            }
+          : {
+              groupDates: [
+                `${year}-01-06`,
+                `${year}-01-10`,
+                `${year}-01-13`,
+                `${year}-01-17`,
+                `${year}-01-20`,
+                `${year}-01-24`,
+              ],
+              qfDates: [`${year}-01-31`, `${year}-02-06`],
+              sfDates: [`${year}-02-14`, `${year}-02-21`],
+              finalDates: [`${year}-02-28`, `${year}-03-07`],
+            }
         : cfg.key === 'capixaba'
-        ? {
-            groupDates: [
-              `${year}-01-13`,
-              `${year}-01-17`,
-              `${year}-01-20`,
-              `${year}-01-24`,
-              `${year}-01-27`,
-              `${year}-01-31`,
-              `${year}-02-03`,
-              `${year}-02-07`,
-              `${year}-02-14`,
-            ],
-            qfDates: [`${year}-02-21`, `${year}-02-28`],
-            sfDates: [`${year}-03-07`, `${year}-03-14`],
-            finalDates: [`${year}-03-21`, `${year}-03-28`],
-          }
+        ? year === 2027
+          ? {
+              groupDates: [
+                '2027-01-13',
+                '2027-01-17',
+                '2027-01-20',
+                '2027-01-23',
+                '2027-01-31',
+                '2027-02-04',
+                '2027-02-07',
+                '2027-02-14',
+                '2027-02-18',
+              ],
+              qfDates: ['2027-02-21', '2027-02-25'],
+              sfDates: ['2027-02-28', '2027-03-07'],
+              finalDates: ['2027-03-13', '2027-03-21'],
+            }
+          : {
+              groupDates: [
+                `${year}-01-13`,
+                `${year}-01-17`,
+                `${year}-01-20`,
+                `${year}-01-24`,
+                `${year}-01-27`,
+                `${year}-01-31`,
+                `${year}-02-03`,
+                `${year}-02-07`,
+                `${year}-02-14`,
+              ],
+              qfDates: [`${year}-02-21`, `${year}-02-28`],
+              sfDates: [`${year}-03-07`, `${year}-03-14`],
+              finalDates: [`${year}-03-21`, `${year}-03-28`],
+            }
         : cfg.key === 'gaucho'
         ? {
             groupDates: [
@@ -4250,22 +4632,136 @@ export function generateEstadualFixtures(
               `${year}-01-13`,
               `${year}-01-17`,
               `${year}-01-20`,
-              `${year}-01-24`,
+              year === 2027 ? '2027-01-23' : `${year}-01-24`,
               `${year}-01-31`,
             ],
             qfDates: [`${year}-02-07`],
             sfDates: [`${year}-02-14`, `${year}-02-21`],
             finalDates: [`${year}-02-28`, `${year}-03-07`],
           }
+        : cfg.key === 'paranaense'
+        ? year === 2027
+          ? {
+              groupDates: [
+                '2027-01-10',
+                '2027-01-13',
+                '2027-01-17',
+                '2027-01-20',
+                '2027-01-23',
+                '2027-01-31',
+              ],
+              qfDates: ['2027-02-07', '2027-02-14'],
+              sfDates: ['2027-02-18', '2027-02-21'],
+              finalDates: ['2027-02-28', '2027-03-07'],
+            }
+          : {
+              groupDates: [
+                `${year}-01-06`,
+                `${year}-01-10`,
+                `${year}-01-13`,
+                `${year}-01-17`,
+                `${year}-01-20`,
+                `${year}-01-24`,
+              ],
+              qfDates: [`${year}-01-31`, `${year}-02-06`],
+              sfDates: [`${year}-02-14`, `${year}-02-21`],
+              finalDates: [`${year}-02-28`, `${year}-03-07`],
+            }
+        : cfg.key === 'catarinense'
+        ? year === 2027
+          ? {
+              groupDates: [
+                '2027-01-09',
+                '2027-01-13',
+                '2027-01-17',
+                '2027-01-20',
+                '2027-01-23',
+                '2027-01-31',
+                '2027-02-07',
+                '2027-02-14',
+                '2027-02-18',
+              ],
+              qfDates: [],
+              sfDates: ['2027-02-21', '2027-02-25'],
+              finalDates: ['2027-02-28', '2027-03-07'],
+            }
+          : {
+              groupDates: [
+                `${year}-01-09`,
+                `${year}-01-13`,
+                `${year}-01-17`,
+                `${year}-01-20`,
+                `${year}-01-24`,
+                `${year}-01-27`,
+                `${year}-01-31`,
+                `${year}-02-03`,
+                `${year}-02-07`,
+              ],
+              qfDates: [],
+              sfDates: [`${year}-02-14`, `${year}-02-21`],
+              finalDates: [`${year}-02-28`, `${year}-03-07`],
+            }
+        : cfg.key === 'brasiliense'
+        ? {
+            groupDates: [
+              `${year}-01-09`,
+              `${year}-01-13`,
+              `${year}-01-17`,
+              `${year}-01-20`,
+              `${year}-01-31`,
+              `${year}-02-07`,
+              `${year}-02-14`,
+              `${year}-02-21`,
+              `${year}-02-28`,
+            ],
+            qfDates: [],
+            sfDates: year === 2027 ? ['2027-03-07', '2027-03-13'] : [`${year}-03-07`, `${year}-03-14`],
+            finalDates: [`${year}-03-20`],
+          }
+        : cfg.key === 'matogrossense'
+        ? {
+            groupDates: [
+              `${year}-01-09`,
+              `${year}-01-13`,
+              `${year}-01-17`,
+              `${year}-01-20`,
+              year === 2027 ? '2027-01-23' : `${year}-01-24`,
+              `${year}-01-31`,
+              `${year}-02-04`,
+              `${year}-02-07`,
+              `${year}-02-14`,
+            ],
+            qfDates: [`${year}-02-18`],
+            sfDates: [`${year}-02-21`, `${year}-02-28`],
+            finalDates: [`${year}-03-07`, `${year}-03-14`],
+          }
         : getEstadualTournamentScheduleDates(
             year,
             cfg.firstPhaseRounds,
             cfg.qfLegs,
             cfg.sfLegs,
-            cfg.finalLegs
+            cfg.finalLegs,
+            { tier: estadualTier }
           );
 
-    const minEstDate = cfg.key === 'mineiro' ? `${year}-01-06` : getSeasonStartDate(year);
+    const minEstDate =
+      (cfg.key === 'mineiro' || cfg.key === 'paranaense') && year !== 2027
+        ? `${year}-01-06`
+        : cfg.key === 'catarinense'
+        ? `${year}-01-09`
+        : getSeasonStartDate(year);
+    const getSafeEstadualTimeForDate = (isoDate: string, idx: number, isClassicMatch: boolean = false): string => {
+      const [yy, mm, dd] = isoDate.split('-').map(Number);
+      const dow = new Date(yy, mm - 1, dd).getDay();
+      if (dow === 4) return '19:00'; // Quinta: 69h até domingo 16:00
+      if (dow === 3 || dow === 2) {
+        if (isClassicMatch) return '20:30';
+        return idx % 2 === 0 ? '19:00' : '20:00';
+      }
+      if (isClassicMatch) return '18:30';
+      return idx % 2 === 0 ? '16:00' : '18:30';
+    };
+
     const pushFirstPhaseRound = (roundNum: number, pairs: Array<[string, string]>) => {
       const dStr =
         sched.groupDates[roundNum - 1] || sched.groupDates[sched.groupDates.length - 1];
@@ -4273,27 +4769,11 @@ export function generateEstadualFixtures(
       const nextDate = roundNum < sched.groupDates.length ? sched.groupDates[roundNum] : undefined;
       pairs.forEach(([homeTeamId, awayTeamId], mIdx) => {
         if (cfg.key === 'mineiro') {
-          const isMidweek = roundNum === 1 || roundNum === 3 || roundNum === 5;
           const isClassic =
             (homeTeamId === 'cam' && (awayTeamId === 'cru' || awayTeamId === 'ame')) ||
             (awayTeamId === 'cam' && (homeTeamId === 'cru' || homeTeamId === 'ame')) ||
             (homeTeamId === 'cru' && awayTeamId === 'ame') ||
             (awayTeamId === 'cru' && homeTeamId === 'ame');
-          const kickoffTime = isClassic
-            ? isMidweek
-              ? '21:30'
-              : '18:00'
-            : isMidweek
-            ? mIdx % 3 === 0
-              ? '19:00'
-              : mIdx % 3 === 1
-              ? '20:00'
-              : '21:30'
-            : mIdx % 3 === 0
-            ? '16:00'
-            : mIdx % 3 === 1
-            ? '18:30'
-            : '20:00';
           fixtures.push({
             id: `est_${key}_r${roundNum}_m${mIdx}`,
             round: roundNum,
@@ -4306,28 +4786,16 @@ export function generateEstadualFixtures(
             awayScore: null,
             played: false,
             date: dStr,
-            time: kickoffTime,
+            time: getSafeEstadualTimeForDate(dStr, mIdx, isClassic),
           });
           return;
         }
         if (cfg.key === 'capixaba') {
-          const isMidweek = roundNum === 1 || roundNum === 3 || roundNum === 5 || roundNum === 7;
           const isClassic =
             (homeTeamId === 'rbr' && (awayTeamId === 'des' || awayTeamId === 'es_vit')) ||
             (awayTeamId === 'rbr' && (homeTeamId === 'des' || homeTeamId === 'es_vit')) ||
             (homeTeamId === 'des' && awayTeamId === 'es_vit') ||
             (awayTeamId === 'des' && homeTeamId === 'es_vit');
-          const kickoffTime = isClassic
-            ? isMidweek
-              ? '20:00'
-              : '16:00'
-            : isMidweek
-            ? mIdx % 2 === 0
-              ? '19:00'
-              : '20:00'
-            : mIdx % 2 === 0
-            ? '15:30'
-            : '18:00';
           fixtures.push({
             id: `est_${key}_r${roundNum}_m${mIdx}`,
             round: roundNum,
@@ -4340,32 +4808,16 @@ export function generateEstadualFixtures(
             awayScore: null,
             played: false,
             date: dStr,
-            time: kickoffTime,
+            time: getSafeEstadualTimeForDate(dStr, mIdx, isClassic),
           });
           return;
         }
         if (cfg.key === 'gaucho') {
-          const isMidweek = roundNum === 2 || roundNum === 4;
           const isClassic =
             (homeTeamId === 'gre' && awayTeamId === 'int') ||
             (homeTeamId === 'int' && awayTeamId === 'gre') ||
             (homeTeamId === 'cax' && awayTeamId === 'juv') ||
             (homeTeamId === 'juv' && awayTeamId === 'cax');
-          const kickoffTime = isClassic
-            ? isMidweek
-              ? '21:30'
-              : '18:00'
-            : isMidweek
-            ? mIdx % 3 === 0
-              ? '19:00'
-              : mIdx % 3 === 1
-              ? '20:00'
-              : '21:30'
-            : mIdx % 3 === 0
-            ? '16:00'
-            : mIdx % 3 === 1
-            ? '18:30'
-            : '20:00';
           fixtures.push({
             id: `est_${key}_r${roundNum}_m${mIdx}`,
             round: roundNum,
@@ -4378,7 +4830,68 @@ export function generateEstadualFixtures(
             awayScore: null,
             played: false,
             date: dStr,
-            time: kickoffTime,
+            time: getSafeEstadualTimeForDate(dStr, mIdx, isClassic),
+          });
+          return;
+        }
+        if (cfg.key === 'paranaense') {
+          const isClassic =
+            (homeTeamId === 'cap' && awayTeamId === 'cfc') ||
+            (homeTeamId === 'cfc' && awayTeamId === 'cap') ||
+            (homeTeamId === 'prc' && awayTeamId === 'cfc') ||
+            (homeTeamId === 'cfc' && awayTeamId === 'prc');
+          fixtures.push({
+            id: `est_${key}_r${roundNum}_m${mIdx}`,
+            round: roundNum,
+            competition: 'estadual',
+            groupName: stateName,
+            cupPhase: `${stateName} • Rodada ${roundNum}`,
+            homeTeamId,
+            awayTeamId,
+            homeScore: null,
+            awayScore: null,
+            played: false,
+            date: dStr,
+            time: getSafeEstadualTimeForDate(dStr, mIdx, isClassic),
+          });
+          return;
+        }
+        if (cfg.key === 'catarinense') {
+          const isClassic =
+            (homeTeamId === 'ava' && (awayTeamId === 'cri' || awayTeamId === 'cha')) ||
+            (awayTeamId === 'ava' && (homeTeamId === 'cri' || homeTeamId === 'cha')) ||
+            (homeTeamId === 'cri' && awayTeamId === 'cha') ||
+            (awayTeamId === 'cri' && homeTeamId === 'cha');
+          fixtures.push({
+            id: `est_${key}_r${roundNum}_m${mIdx}`,
+            round: roundNum,
+            competition: 'estadual',
+            groupName: stateName,
+            cupPhase: `${stateName} • Rodada ${roundNum}`,
+            homeTeamId,
+            awayTeamId,
+            homeScore: null,
+            awayScore: null,
+            played: false,
+            date: dStr,
+            time: getSafeEstadualTimeForDate(dStr, mIdx, isClassic),
+          });
+          return;
+        }
+        if (year === 2027) {
+          fixtures.push({
+            id: `est_${key}_r${roundNum}_m${mIdx}`,
+            round: roundNum,
+            competition: 'estadual',
+            groupName: stateName,
+            cupPhase: `${stateName} • Rodada ${roundNum}`,
+            homeTeamId,
+            awayTeamId,
+            homeScore: null,
+            awayScore: null,
+            played: false,
+            date: dStr,
+            time: getSafeEstadualTimeForDate(dStr, mIdx, false),
           });
           return;
         }
@@ -4453,7 +4966,7 @@ export function generateEstadualFixtures(
       }
 
       const flipHomeAway = year !== 2027 && year % 2 === 0;
-      const isMidweekRound = (r: number) => r === 2 || r === 4;
+      const supercopa2027Clubs = new Set(['fla', 'cor']);
 
       for (const roundSpec of PAULISTAO_2027_OFFICIAL_ROUNDS) {
         const mappedPairs: Array<[string, string]> = roundSpec.matches.map(([hCanon, aCanon]) => {
@@ -4463,24 +4976,14 @@ export function generateEstadualFixtures(
         });
 
         if (year === 2027) {
-          const midweek = isMidweekRound(roundSpec.round);
           mappedPairs.forEach(([homeTeamId, awayTeamId], mIdx) => {
             const isClassic = big4Set.has(homeTeamId) && big4Set.has(awayTeamId);
-            const kickoffTime = isClassic
-              ? midweek
-                ? '21:30'
-                : '18:30'
-              : midweek
-              ? mIdx % 3 === 0
-                ? '19:00'
-                : mIdx % 3 === 1
-                ? '20:00'
-                : '21:30'
-              : mIdx % 3 === 0
-              ? '16:00'
-              : mIdx % 3 === 1
-              ? '18:30'
-              : '20:00';
+            // Jogo da Rodada 5 (23/01) com clube na Supercopa Rei (24/01) é remarcado para 18/02 (Qui 19:00)
+            const matchDate =
+              roundSpec.round === 5 &&
+              (supercopa2027Clubs.has(homeTeamId) || supercopa2027Clubs.has(awayTeamId))
+                ? '2027-02-18'
+                : roundSpec.date2027;
             fixtures.push({
               id: `est_${key}_r${roundSpec.round}_m${mIdx}`,
               round: roundSpec.round,
@@ -4492,8 +4995,8 @@ export function generateEstadualFixtures(
               homeScore: null,
               awayScore: null,
               played: false,
-              date: roundSpec.date2027,
-              time: kickoffTime,
+              date: matchDate,
+              time: getSafeEstadualTimeForDate(matchDate, mIdx, isClassic),
             });
           });
         } else {
@@ -4518,6 +5021,43 @@ export function generateEstadualFixtures(
           pairs.push(swap ? [teamB, teamA] : [teamA, teamB]);
         }
         pushFirstPhaseRound(r + 1, pairs);
+      }
+    } else if (
+      cfg.firstPhaseModel === 'TWO_GROUPS_WITHIN' &&
+      resolvedSubGroups.length === 2
+    ) {
+      // Turno único dentro de cada grupo (ex: Goianão 2 grupos de 6 = 5 rodadas intra-grupo)
+      const groupSchedules = resolvedSubGroups.map((sg) => {
+        const rr = [...sg.teamIds];
+        if (rr.length % 2 !== 0) rr.push('__BYE__');
+        const n = rr.length;
+        const half = n / 2;
+        const maxR = Math.min(cfg.firstPhaseRounds, n - 1);
+        const rot = rr.slice(1);
+        const roundsPairs: Array<Array<[string, string]>> = [];
+        for (let r = 0; r < maxR; r++) {
+          const order = [rr[0], ...rot];
+          const pairs: Array<[string, string]> = [];
+          for (let m = 0; m < half; m++) {
+            const t1 = order[m];
+            const t2 = order[n - 1 - m];
+            if (t1 === '__BYE__' || t2 === '__BYE__') continue;
+            const swap = (r + m) % 2 === 1;
+            pairs.push(swap ? [t2, t1] : [t1, t2]);
+          }
+          roundsPairs.push(pairs);
+          const last = rot.pop()!;
+          rot.unshift(last);
+        }
+        return roundsPairs;
+      });
+      const totalWithinRounds = Math.max(0, ...groupSchedules.map((gs) => gs.length));
+      for (let r = 0; r < totalWithinRounds; r++) {
+        const combinedPairs: Array<[string, string]> = [];
+        for (const gs of groupSchedules) {
+          if (gs[r]) combinedPairs.push(...gs[r]);
+        }
+        pushFirstPhaseRound(r + 1, combinedPairs);
       }
     } else if (
       cfg.firstPhaseModel === 'THREE_GROUPS_CROSS_8R' &&
@@ -4615,7 +5155,7 @@ export function generateEstadualFixtures(
           awayScore: null,
           played: false,
           date: qfDate,
-          time: q % 2 === 0 ? '16:00' : '19:00',
+          time: getSafeEstadualTimeForDate(qfDate, q, false),
         });
       }
       nextRoundNum += 1;
@@ -4694,7 +5234,7 @@ export function generateEstadualFixtures(
           awayScore: null,
           played: false,
           date: sfIdaDate,
-          time: s === 0 ? '16:00' : '19:30',
+          time: getSafeEstadualTimeForDate(sfIdaDate, s, false),
         });
         fixtures.push({
           id: `est_semi_${key}_m${s}_volta`,
@@ -4709,7 +5249,7 @@ export function generateEstadualFixtures(
           awayScore: null,
           played: false,
           date: sfVoltaDate,
-          time: s === 0 ? '16:00' : '19:30',
+          time: getSafeEstadualTimeForDate(sfVoltaDate, s, false),
         });
       }
       nextRoundNum += 2;
@@ -4730,7 +5270,7 @@ export function generateEstadualFixtures(
         played: false,
         stadiumName: cfg.finalStadiumName,
         date: sched.finalDates[0],
-        time: '16:00',
+        time: cfg.key === 'brasiliense' ? '15:30' : '16:00',
       });
     } else {
       fixtures.push({
@@ -4836,7 +5376,7 @@ export function generateEstadualFixtures(
       const relegDates = [
         `${year}-02-07`,
         `${year}-02-14`,
-        `${year}-02-17`,
+        year === 2027 ? '2027-02-18' : `${year}-02-17`,
         `${year}-02-21`,
         `${year}-02-28`,
         `${year}-03-06`,
@@ -4855,9 +5395,81 @@ export function generateEstadualFixtures(
             awayScore: null,
             played: false,
             date: rDate,
-            time: rIdx === 2 ? (m === 0 ? '19:00' : '20:30') : m === 0 ? '15:30' : '18:00',
+            time: rIdx === 2 ? '19:00' : m === 0 ? '16:00' : '18:30',
           });
         }
+      });
+    }
+
+    // Paranaense (PR): Playoffs de Descenso (Ida e Volta entre as 4 piores campanhas definindo 2 rebaixados)
+    if (cfg.key === 'paranaense') {
+      const prRelegIda = year === 2027 ? '2027-02-07' : `${year}-01-31`;
+      const prRelegVolta = year === 2027 ? '2027-02-14' : `${year}-02-07`;
+      for (let m = 0; m < 2; m++) {
+        fixtures.push({
+          id: `est_releg_paranaense_m${m}_ida`,
+          round: 7,
+          competition: 'estadual',
+          groupName: stateName,
+          cupPhase: `${stateName} • Playoffs de Descenso`,
+          leg: 1,
+          homeTeamId: 'tbd',
+          awayTeamId: 'tbd',
+          homeScore: null,
+          awayScore: null,
+          played: false,
+          date: prRelegIda,
+          time: m === 0 ? '16:00' : '18:30',
+        });
+        fixtures.push({
+          id: `est_releg_paranaense_m${m}_volta`,
+          round: 8,
+          competition: 'estadual',
+          groupName: stateName,
+          cupPhase: `${stateName} • Playoffs de Descenso`,
+          leg: 2,
+          homeTeamId: 'tbd',
+          awayTeamId: 'tbd',
+          homeScore: null,
+          awayScore: null,
+          played: false,
+          date: prRelegVolta,
+          time: m === 0 ? '16:00' : '18:30',
+        });
+      }
+    }
+
+    // Catarinense (SC): Disputa de 3º Lugar em jogos de ida e volta entre os eliminados das Semifinais
+    if (cfg.key === 'catarinense') {
+      fixtures.push({
+        id: 'est_3rd_catarinense_ida',
+        round: 12,
+        competition: 'estadual',
+        groupName: stateName,
+        cupPhase: `${stateName} • Disputa de 3º Lugar`,
+        leg: 1,
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${year}-02-28`,
+        time: '16:00',
+      });
+      fixtures.push({
+        id: 'est_3rd_catarinense_volta',
+        round: 13,
+        competition: 'estadual',
+        groupName: stateName,
+        cupPhase: `${stateName} • Disputa de 3º Lugar`,
+        leg: 2,
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${year}-03-07`,
+        time: '16:00',
       });
     }
   }
@@ -5275,8 +5887,10 @@ export function buildCopaNordeste20Competition(
       rotation.unshift(last);
     }
 
-    // Build Turno (Rodadas 1..5) + Returno (Rodadas 6..10, mandos invertidos)
-    const totalGroupRounds = singleLegRounds * 2;
+    // 2027+: Calendário Oficial Copas Regionais CBF (24/03 a 13/06) -> 5 rodadas de grupos (turno único) + Quartas Jogo Único + Semi/Final Ida e Volta
+    // 2026:  10 rodadas de grupos (turno e returno) + Quartas/Semi/Final Ida e Volta
+    const isCompactRegional2027 = year >= 2027;
+    const totalGroupRounds = isCompactRegional2027 ? singleLegRounds : singleLegRounds * 2;
     for (let r = 0; r < totalGroupRounds; r++) {
       const roundNum = r + 1;
       const isReturno = r >= singleLegRounds;
@@ -5284,26 +5898,34 @@ export function buildCopaNordeste20Competition(
       const dStr = dates.groupDates[r] || addDays(dates.groupDates[dates.groupDates.length - 1], (r - dates.groupDates.length + 1) * 7);
       const prevDate = r > 0 ? dates.groupDates[r - 1] : undefined;
       const nextDate = r + 1 < totalGroupRounds ? dates.groupDates[r + 1] : undefined;
+      const [yy, mm, dd] = dStr.split('-').map(Number);
+      const dow = new Date(yy, mm - 1, dd).getDay();
 
       basePairs.forEach(([hBase, aBase], mIdx) => {
         const homeTeamId = isReturno ? aBase : hBase;
         const awayTeamId = isReturno ? hBase : aBase;
-        const slot = assignVariedMatchDaySlot(
-          dStr,
-          spec.offset + mIdx,
-          roundNum,
-          totalGroupRounds,
-          `cne_${year}`,
-          {
-            keepLastRoundSimultaneous: true,
-            minDate: minRegDate,
-            maxDate: `${year}-07-15`,
-            prevRoundBaseDate: prevDate,
-            nextRoundBaseDate: nextDate,
-            region: 'south_america',
-            fallbackTime: mIdx % 2 === 0 ? '19:30' : '21:30',
-          }
-        );
+        const slot = isCompactRegional2027
+          ? {
+              date: dStr,
+              // Quarta 19:30 garante >= 68.5h antes de sábado 16:00 (Série B)
+              time: dow === 0 ? (mIdx % 2 === 0 ? '16:00' : '18:30') : '19:30',
+            }
+          : assignVariedMatchDaySlot(
+              dStr,
+              spec.offset + mIdx,
+              roundNum,
+              totalGroupRounds,
+              `cne_${year}`,
+              {
+                keepLastRoundSimultaneous: true,
+                minDate: minRegDate,
+                maxDate: `${year}-07-15`,
+                prevRoundBaseDate: prevDate,
+                nextRoundBaseDate: nextDate,
+                region: 'south_america',
+                fallbackTime: mIdx % 2 === 0 ? '19:30' : '21:30',
+              }
+            );
 
         fixtures.push({
           id: `cne_${spec.key}_r${roundNum}_m${mIdx}`,
@@ -5323,7 +5945,88 @@ export function buildCopaNordeste20Competition(
     }
   }
 
-  // Quartas de Final (Ida e Volta, Rodadas 11 e 12)
+  const isCompactRegional2027 = year >= 2027;
+  if (isCompactRegional2027) {
+    // Quartas de Final em Jogo Único (Rodada 6)
+    for (let q = 0; q < 4; q++) {
+      fixtures.push({
+        id: `cne_qf_m${q}`,
+        round: 6,
+        competition: 'copa_nordeste',
+        cupPhase: 'Quartas de Final',
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: dates.qfIdaDate,
+        time: '19:30',
+      });
+    }
+    // Semifinal (Ida e Volta, Rodadas 7 e 8)
+    for (let s = 0; s < 2; s++) {
+      fixtures.push({
+        id: `cne_semi_m${s}_ida`,
+        round: 7,
+        competition: 'copa_nordeste',
+        cupPhase: 'Semifinal',
+        leg: 1,
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: dates.semiIdaDate,
+        time: '19:30',
+      });
+      fixtures.push({
+        id: `cne_semi_m${s}_volta`,
+        round: 8,
+        competition: 'copa_nordeste',
+        cupPhase: 'Semifinal',
+        leg: 2,
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: dates.semiVoltaDate,
+        time: '19:30',
+      });
+    }
+    // Grande Final (Ida e Volta, Rodadas 9 e 10 — encerrando em 13/06!)
+    fixtures.push({
+      id: 'cne_final_ida',
+      round: 9,
+      competition: 'copa_nordeste',
+      cupPhase: 'Final da Copa do Nordeste',
+      leg: 1,
+      homeTeamId: 'tbd',
+      awayTeamId: 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: dates.finalIdaDate,
+      time: '19:30',
+    });
+    fixtures.push({
+      id: 'cne_final_volta',
+      round: 10,
+      competition: 'copa_nordeste',
+      cupPhase: 'Final da Copa do Nordeste',
+      leg: 2,
+      homeTeamId: 'tbd',
+      awayTeamId: 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: dates.finalVoltaDate,
+      time: '16:00',
+    });
+    return { fixtures, standings };
+  }
+
+  // Quartas de Final (Ida e Volta, Rodadas 11 e 12 — formato 2026)
   for (let q = 0; q < 4; q++) {
     fixtures.push({
       id: `cne_qf_m${q}_ida`,
@@ -5545,14 +6248,17 @@ export function build24ClubCopaVerdeCompetition(
     { key: 'cb', name: 'Copa Centro-Oeste · Grupo B', teamIds: cwB, offset: 9 },
   ];
 
-  // Use 5 spaced dates from the 7-date regional schedule for the 5 rounds of 6-club groups
-  const fiveRoundDates = [
-    dates.groupDates[0],
-    dates.groupDates[1],
-    dates.groupDates[3],
-    dates.groupDates[5],
-    dates.groupDates[6],
-  ];
+  const isCompactRegional2027 = year >= 2027;
+  // 2027+: 5 datas oficiais (24/03..28/04); 2026: 5 datas espaçadas das 7 datas regionais
+  const fiveRoundDates = isCompactRegional2027
+    ? dates.groupDates.slice(0, 5)
+    : [
+        dates.groupDates[0],
+        dates.groupDates[1],
+        dates.groupDates[3],
+        dates.groupDates[5],
+        dates.groupDates[6],
+      ];
 
   for (const spec of groupSpecs) {
     spec.teamIds.forEach((tId) => {
@@ -5584,6 +6290,8 @@ export function build24ClubCopaVerdeCompetition(
       const dStr = fiveRoundDates[r];
       const prevDate = r > 0 ? fiveRoundDates[r - 1] : undefined;
       const nextDate = r + 1 < roundsCount ? fiveRoundDates[r + 1] : undefined;
+      const [yy, mm, dd] = dStr.split('-').map(Number);
+      const dow = new Date(yy, mm - 1, dd).getDay();
       const currentOrder = [teams[0], ...rotation];
 
       for (let m = 0; m < half; m++) {
@@ -5592,22 +6300,27 @@ export function build24ClubCopaVerdeCompetition(
         if (t1 === '__BYE__' || t2 === '__BYE__') continue;
 
         const swapHome = (r + m) % 2 === 1;
-        const slot = assignVariedMatchDaySlot(
-          dStr,
-          spec.offset + m,
-          roundNum,
-          roundsCount,
-          `cv_${year}`,
-          {
-            keepLastRoundSimultaneous: true,
-            minDate: minRegDate,
-            maxDate: `${year}-07-15`,
-            prevRoundBaseDate: prevDate,
-            nextRoundBaseDate: nextDate,
-            region: 'south_america',
-            fallbackTime: m % 2 === 0 ? '19:30' : '21:30',
-          }
-        );
+        const slot = isCompactRegional2027
+          ? {
+              date: dStr,
+              time: dow === 0 ? (m % 2 === 0 ? '16:00' : '18:30') : '19:30',
+            }
+          : assignVariedMatchDaySlot(
+              dStr,
+              spec.offset + m,
+              roundNum,
+              roundsCount,
+              `cv_${year}`,
+              {
+                keepLastRoundSimultaneous: true,
+                minDate: minRegDate,
+                maxDate: `${year}-07-15`,
+                prevRoundBaseDate: prevDate,
+                nextRoundBaseDate: nextDate,
+                region: 'south_america',
+                fallbackTime: m % 2 === 0 ? '19:30' : '21:30',
+              }
+            );
 
         fixtures.push({
           id: `cv_${spec.key}_r${roundNum}_m${m}`,
@@ -5630,7 +6343,89 @@ export function build24ClubCopaVerdeCompetition(
     }
   }
 
-  // Quartas de Final / Semifinais Regionais (Ida e Volta, Rodadas 6 e 7)
+  if (isCompactRegional2027) {
+    // Semifinais Regionais em Jogo Único (Rodada 6)
+    for (let q = 0; q < 4; q++) {
+      const phaseLabel = q < 2 ? 'Semifinal Copa Norte' : 'Semifinal Copa Centro-Oeste';
+      fixtures.push({
+        id: `cv_qf_m${q}`,
+        round: 6,
+        competition: 'copa_verde',
+        cupPhase: phaseLabel,
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: dates.qfIdaDate,
+        time: '19:30',
+      });
+    }
+    // Finais Regionais (Ida e Volta, Rodadas 7 e 8)
+    for (let s = 0; s < 2; s++) {
+      const phaseLabel = s === 0 ? 'Final Copa Norte' : 'Final Copa Centro-Oeste';
+      fixtures.push({
+        id: `cv_semi_m${s}_ida`,
+        round: 7,
+        competition: 'copa_verde',
+        cupPhase: phaseLabel,
+        leg: 1,
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: dates.semiIdaDate,
+        time: '19:30',
+      });
+      fixtures.push({
+        id: `cv_semi_m${s}_volta`,
+        round: 8,
+        competition: 'copa_verde',
+        cupPhase: phaseLabel,
+        leg: 2,
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: dates.semiVoltaDate,
+        time: '19:30',
+      });
+    }
+    // Grande Final da Copa Verde (Ida e Volta, Rodadas 9 e 10 — encerrando em 13/06!)
+    fixtures.push({
+      id: 'cv_final_ida',
+      round: 9,
+      competition: 'copa_verde',
+      cupPhase: 'Final da Copa Verde',
+      leg: 1,
+      homeTeamId: 'tbd',
+      awayTeamId: 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: dates.finalIdaDate,
+      time: '19:30',
+    });
+    fixtures.push({
+      id: 'cv_final_volta',
+      round: 10,
+      competition: 'copa_verde',
+      cupPhase: 'Final da Copa Verde',
+      leg: 2,
+      homeTeamId: 'tbd',
+      awayTeamId: 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: dates.finalVoltaDate,
+      time: '16:00',
+    });
+    return { fixtures, standings };
+  }
+
+  // Quartas de Final / Semifinais Regionais (Ida e Volta, Rodadas 6 e 7 — formato 2026)
   for (let q = 0; q < 4; q++) {
     const phaseLabel = q < 2 ? 'Semifinal Copa Norte' : 'Semifinal Copa Centro-Oeste';
     fixtures.push({

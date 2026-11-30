@@ -155,7 +155,8 @@ export function isStandingsFixture(fixture: Fixture): boolean {
     phase.includes('final') ||
     phase.includes('decisão') ||
     phase.includes('taça farroupilha') ||
-    phase.includes('quadrangular')
+    phase.includes('quadrangular') ||
+    phase.includes('3º lugar')
   ) {
     return false;
   }
@@ -981,6 +982,19 @@ export function resolveEstadualClassificationForConfig(
 
   pushUnique(championId);
   pushUnique(runnerUpId);
+  if (cfg.key === 'catarinense') {
+    const thirdIda = getFix('est_3rd_catarinense_ida');
+    const thirdVolta = getFix('est_3rd_catarinense_volta');
+    if (thirdVolta?.played) {
+      const thirdWinner = resolveTieWinner(thirdIda, thirdVolta) || undefined;
+      if (thirdWinner && thirdWinner !== 'tbd') {
+        const fourthTeam =
+          thirdVolta.homeTeamId === thirdWinner ? thirdVolta.awayTeamId : thirdVolta.homeTeamId;
+        pushUnique(thirdWinner);
+        if (fourthTeam && fourthTeam !== 'tbd') pushUnique(fourthTeam);
+      }
+    }
+  }
   sortByFirstPhase(Array.from(semiParticipants)).forEach(pushUnique);
   sortByFirstPhase(Array.from(qfParticipants)).forEach(pushUnique);
   firstPhaseOrdered.forEach((s) => pushUnique(s.teamId));
@@ -3019,8 +3033,9 @@ export function syncDynamicKnockoutBrackets(state: {
   const has2026Phases = cdb.some((f) => f.id === 'cdb_f1_m0');
 
   if (has2026Phases) {
-    // 1ª Fase (14) -> 2ª Fase (m0..m13 awayTeamId)
-    for (let i = 0; i < 14; i++) {
+    // 1ª Fase (14 em 2026 / 16 em 2027+ com 128 clubes) -> 2ª Fase (m0..m{f1Count-1} awayTeamId)
+    const f1Count = cdb.filter((f) => f.id.startsWith('cdb_f1_m')).length;
+    for (let i = 0; i < f1Count; i++) {
       const w = resolveTieWinner(undefined, getFix(cdb, `cdb_f1_m${i}`));
       if (w) {
         cdb = assignSingleLegSlots(cdb, `cdb_f2_m${i}`, undefined, w);
@@ -3532,6 +3547,57 @@ export function syncDynamicKnockoutBrackets(state: {
         }
       }
     }
+
+    // Paranaense (PR): Playoffs de Descenso (4 piores campanhas: 5º e 6º de cada grupo em Ida e Volta; 2 perdedores caem)
+    if (cfg.key === 'paranaense' && est.some((f) => f.id === 'est_releg_paranaense_m0_ida')) {
+      const gA = ordered.filter((s) => s.subGroup === 'Grupo A');
+      const gB = ordered.filter((s) => s.subGroup === 'Grupo B');
+      if (gA.length >= 6 && gB.length >= 6) {
+        const relegPool = [gA[4].teamId, gA[5].teamId, gB[4].teamId, gB[5].teamId].sort(
+          (a, b) => (seedIdx.get(a) ?? 99) - (seedIdx.get(b) ?? 99)
+        );
+        est = assignTwoLeggedSlots(
+          est,
+          'est_releg_paranaense_m0_ida',
+          'est_releg_paranaense_m0_volta',
+          relegPool[3],
+          relegPool[0]
+        );
+        est = assignTwoLeggedSlots(
+          est,
+          'est_releg_paranaense_m1_ida',
+          'est_releg_paranaense_m1_volta',
+          relegPool[2],
+          relegPool[1]
+        );
+      }
+    }
+
+    // Catarinense (SC): Disputa de 3º Lugar em Ida e Volta entre os 2 eliminados das Semifinais
+    if (cfg.key === 'catarinense' && est.some((f) => f.id === 'est_3rd_catarinense_ida')) {
+      const semiLosers: string[] = [];
+      for (let s = 0; s < 2; s++) {
+        const sIda = getFix(est, `est_semi_catarinense_m${s}_ida`);
+        const sVolta = getFix(est, `est_semi_catarinense_m${s}_volta`);
+        const winner = resolveTieWinner(sIda, sVolta);
+        if (sVolta && winner && sVolta.homeTeamId !== 'tbd' && sVolta.awayTeamId !== 'tbd') {
+          const loser = sVolta.homeTeamId === winner ? sVolta.awayTeamId : sVolta.homeTeamId;
+          if (loser && loser !== 'tbd' && !semiLosers.includes(loser)) {
+            semiLosers.push(loser);
+          }
+        }
+      }
+      if (semiLosers.length === 2) {
+        const [thirdH, thirdL] = orderHigherFirst(semiLosers[0], semiLosers[1]);
+        est = assignTwoLeggedSlots(
+          est,
+          'est_3rd_catarinense_ida',
+          'est_3rd_catarinense_volta',
+          thirdL,
+          thirdH
+        );
+      }
+    }
   });
 
   const syncRegional16Cup = (
@@ -3590,17 +3656,35 @@ export function syncDynamicKnockoutBrackets(state: {
     const grpA = cupStandings.filter((s) => s.group === 'Grupo A');
     const grpB = cupStandings.filter((s) => s.group === 'Grupo B');
     if (grpA.length >= 2 && grpB.length >= 2 && grpC.length >= 2 && grpD.length >= 2) {
-      // Top 2 de cada grupo: 1º colocado decide o jogo da volta em casa!
+      // Top 2 de cada grupo: 1º colocado tem o mando (jogo único em 2027+ ou volta em casa em 2026)
       // Chave 1: (1º A x 2º B) vs (1º C x 2º D) | Chave 2: (1º B x 2º A) vs (1º D x 2º C)
-      list = assignTwoLeggedSlots(list, 'cne_qf_m0_ida', 'cne_qf_m0_volta', grpB[1].teamId, grpA[0].teamId);
-      list = assignTwoLeggedSlots(list, 'cne_qf_m1_ida', 'cne_qf_m1_volta', grpD[1].teamId, grpC[0].teamId);
-      list = assignTwoLeggedSlots(list, 'cne_qf_m2_ida', 'cne_qf_m2_volta', grpA[1].teamId, grpB[0].teamId);
-      list = assignTwoLeggedSlots(list, 'cne_qf_m3_ida', 'cne_qf_m3_volta', grpC[1].teamId, grpD[0].teamId);
+      const isSingleLegQf = list.some((f) => f.id === 'cne_qf_m0');
+      let qf0: string | null = null;
+      let qf1: string | null = null;
+      let qf2: string | null = null;
+      let qf3: string | null = null;
 
-      const qf0 = resolveTieWinner(getFix(list, 'cne_qf_m0_ida'), getFix(list, 'cne_qf_m0_volta'));
-      const qf1 = resolveTieWinner(getFix(list, 'cne_qf_m1_ida'), getFix(list, 'cne_qf_m1_volta'));
-      const qf2 = resolveTieWinner(getFix(list, 'cne_qf_m2_ida'), getFix(list, 'cne_qf_m2_volta'));
-      const qf3 = resolveTieWinner(getFix(list, 'cne_qf_m3_ida'), getFix(list, 'cne_qf_m3_volta'));
+      if (isSingleLegQf) {
+        list = assignSingleLegSlots(list, 'cne_qf_m0', grpA[0].teamId, grpB[1].teamId);
+        list = assignSingleLegSlots(list, 'cne_qf_m1', grpC[0].teamId, grpD[1].teamId);
+        list = assignSingleLegSlots(list, 'cne_qf_m2', grpB[0].teamId, grpA[1].teamId);
+        list = assignSingleLegSlots(list, 'cne_qf_m3', grpD[0].teamId, grpC[1].teamId);
+
+        qf0 = resolveTieWinner(undefined, getFix(list, 'cne_qf_m0'));
+        qf1 = resolveTieWinner(undefined, getFix(list, 'cne_qf_m1'));
+        qf2 = resolveTieWinner(undefined, getFix(list, 'cne_qf_m2'));
+        qf3 = resolveTieWinner(undefined, getFix(list, 'cne_qf_m3'));
+      } else {
+        list = assignTwoLeggedSlots(list, 'cne_qf_m0_ida', 'cne_qf_m0_volta', grpB[1].teamId, grpA[0].teamId);
+        list = assignTwoLeggedSlots(list, 'cne_qf_m1_ida', 'cne_qf_m1_volta', grpD[1].teamId, grpC[0].teamId);
+        list = assignTwoLeggedSlots(list, 'cne_qf_m2_ida', 'cne_qf_m2_volta', grpA[1].teamId, grpB[0].teamId);
+        list = assignTwoLeggedSlots(list, 'cne_qf_m3_ida', 'cne_qf_m3_volta', grpC[1].teamId, grpD[0].teamId);
+
+        qf0 = resolveTieWinner(getFix(list, 'cne_qf_m0_ida'), getFix(list, 'cne_qf_m0_volta'));
+        qf1 = resolveTieWinner(getFix(list, 'cne_qf_m1_ida'), getFix(list, 'cne_qf_m1_volta'));
+        qf2 = resolveTieWinner(getFix(list, 'cne_qf_m2_ida'), getFix(list, 'cne_qf_m2_volta'));
+        qf3 = resolveTieWinner(getFix(list, 'cne_qf_m3_ida'), getFix(list, 'cne_qf_m3_volta'));
+      }
 
       list = assignTwoLeggedSlots(list, 'cne_semi_m0_ida', 'cne_semi_m0_volta', qf1, qf0);
       list = assignTwoLeggedSlots(list, 'cne_semi_m1_ida', 'cne_semi_m1_volta', qf3, qf2);
@@ -3632,17 +3716,36 @@ export function syncDynamicKnockoutBrackets(state: {
     if (!grpDone) return list;
 
     if (northA.length >= 2 && northB.length >= 2 && cwA.length >= 2 && cwB.length >= 2) {
-      // Semifinais Copa Norte: (1º Norte A x 2º Norte B) e (1º Norte B x 2º Norte A)
-      list = assignTwoLeggedSlots(list, 'cv_qf_m0_ida', 'cv_qf_m0_volta', northB[1].teamId, northA[0].teamId);
-      list = assignTwoLeggedSlots(list, 'cv_qf_m1_ida', 'cv_qf_m1_volta', northA[1].teamId, northB[0].teamId);
-      // Semifinais Copa Centro-Oeste: (1º C-O A x 2º C-O B) e (1º C-O B x 2º C-O A)
-      list = assignTwoLeggedSlots(list, 'cv_qf_m2_ida', 'cv_qf_m2_volta', cwB[1].teamId, cwA[0].teamId);
-      list = assignTwoLeggedSlots(list, 'cv_qf_m3_ida', 'cv_qf_m3_volta', cwA[1].teamId, cwB[0].teamId);
+      const isSingleLegQf = list.some((f) => f.id === 'cv_qf_m0');
+      let qf0: string | null = null;
+      let qf1: string | null = null;
+      let qf2: string | null = null;
+      let qf3: string | null = null;
 
-      const qf0 = resolveTieWinner(getFix(list, 'cv_qf_m0_ida'), getFix(list, 'cv_qf_m0_volta'));
-      const qf1 = resolveTieWinner(getFix(list, 'cv_qf_m1_ida'), getFix(list, 'cv_qf_m1_volta'));
-      const qf2 = resolveTieWinner(getFix(list, 'cv_qf_m2_ida'), getFix(list, 'cv_qf_m2_volta'));
-      const qf3 = resolveTieWinner(getFix(list, 'cv_qf_m3_ida'), getFix(list, 'cv_qf_m3_volta'));
+      if (isSingleLegQf) {
+        // Semifinais Regionais em jogo único (2027+): 1º colocado tem o mando
+        list = assignSingleLegSlots(list, 'cv_qf_m0', northA[0].teamId, northB[1].teamId);
+        list = assignSingleLegSlots(list, 'cv_qf_m1', northB[0].teamId, northA[1].teamId);
+        list = assignSingleLegSlots(list, 'cv_qf_m2', cwA[0].teamId, cwB[1].teamId);
+        list = assignSingleLegSlots(list, 'cv_qf_m3', cwB[0].teamId, cwA[1].teamId);
+
+        qf0 = resolveTieWinner(undefined, getFix(list, 'cv_qf_m0'));
+        qf1 = resolveTieWinner(undefined, getFix(list, 'cv_qf_m1'));
+        qf2 = resolveTieWinner(undefined, getFix(list, 'cv_qf_m2'));
+        qf3 = resolveTieWinner(undefined, getFix(list, 'cv_qf_m3'));
+      } else {
+        // Semifinais Copa Norte: (1º Norte A x 2º Norte B) e (1º Norte B x 2º Norte A)
+        list = assignTwoLeggedSlots(list, 'cv_qf_m0_ida', 'cv_qf_m0_volta', northB[1].teamId, northA[0].teamId);
+        list = assignTwoLeggedSlots(list, 'cv_qf_m1_ida', 'cv_qf_m1_volta', northA[1].teamId, northB[0].teamId);
+        // Semifinais Copa Centro-Oeste: (1º C-O A x 2º C-O B) e (1º C-O B x 2º C-O A)
+        list = assignTwoLeggedSlots(list, 'cv_qf_m2_ida', 'cv_qf_m2_volta', cwB[1].teamId, cwA[0].teamId);
+        list = assignTwoLeggedSlots(list, 'cv_qf_m3_ida', 'cv_qf_m3_volta', cwA[1].teamId, cwB[0].teamId);
+
+        qf0 = resolveTieWinner(getFix(list, 'cv_qf_m0_ida'), getFix(list, 'cv_qf_m0_volta'));
+        qf1 = resolveTieWinner(getFix(list, 'cv_qf_m1_ida'), getFix(list, 'cv_qf_m1_volta'));
+        qf2 = resolveTieWinner(getFix(list, 'cv_qf_m2_ida'), getFix(list, 'cv_qf_m2_volta'));
+        qf3 = resolveTieWinner(getFix(list, 'cv_qf_m3_ida'), getFix(list, 'cv_qf_m3_volta'));
+      }
 
       // Finais Regionais: Final Copa Norte (semi_m0) & Final Copa Centro-Oeste (semi_m1)
       list = assignTwoLeggedSlots(list, 'cv_semi_m0_ida', 'cv_semi_m0_volta', qf1, qf0);

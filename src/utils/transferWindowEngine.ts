@@ -67,18 +67,18 @@ export interface TransferWindowStatus {
  *   - FECHADA: 01/02 até 30/06 -> reabre em 01/07 do mesmo ano
  *   - 2ª Janela ABERTA: 01/07 até 31/08
  *   - FECHADA: 01/09 até 31/12 -> reabre em 01/01 do ano seguinte
- * - Brasil / Padrão CBF:
- *   - 1ª Janela ABERTA: 05/01 (01/01 internamente para abertura) até 03/03
- *   - FECHADA: 04/03 até 19/07 -> reabre em 20/07 do mesmo ano
- *   - 2ª Janela ABERTA: 20/07 até 11/09
- *   - FECHADA: 12/09 até 31/12 -> reabre em 05/01 do ano seguinte
+ * - Brasil / Padrão CBF 2027:
+ *   - 1ª Janela ABERTA: 04/01 até 02/03
+ *   - FECHADA: 03/03 até 18/07 -> reabre em 19/07 do mesmo ano
+ *   - 2ª Janela ABERTA: 19/07 até 10/09
+ *   - FECHADA: 11/09 até 03/01 -> reabre em 04/01 do ano seguinte
  */
 export function getTransferWindowStatus(
   dateStr?: string,
   clubOrDivision?: Pick<Club, 'division'> | Club['division']
 ): TransferWindowStatus {
   const safeDate =
-    dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr : '2026-01-11';
+    dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr : '2027-01-06';
   const [year, month, day] = safeDate.split('-').map(Number);
 
   const isEurope =
@@ -169,19 +169,38 @@ export function getTransferWindowStatus(
     };
   }
 
-  // 1ª Janela: Janeiro até 03/03 (inclui 01/01..03/03 para abertura imediata dos estaduais)
-  if (month === 1 || month === 2 || (month === 3 && day <= 3)) {
-    const closesOnDate = `${year}-03-03`;
-    const closesOnDisplay = `03/03/${year}`;
+  // Fechada pré-abertura: 01/01 até 03/01 -> abre em 04/01 do mesmo ano
+  if (month === 1 && day < 4) {
+    const nextOpenDate = `${year}-01-04`;
+    const nextOpenDisplay = `04/01/${year}`;
+    const daysUntil = Math.max(1, daysBetween(safeDate, nextOpenDate));
+
+    return {
+      isOpen: false,
+      windowCode: 'CLOSED_SEP_DEC',
+      windowTitle: `Janela Fechada (Abre em 04/01/${year})`,
+      shortBadge: `Janela Fechada · Abre 04/01/${year}`,
+      nextOpenDate,
+      nextOpenDisplay,
+      nextWindowLabel: `04/01/${year} (1ª Janela · 04/01 a 02/03)`,
+      daysUntilChange: daysUntil,
+      isDeadlineWeek: false,
+    };
+  }
+
+  // 1ª Janela CBF: 04/01 até 02/03
+  if ((month === 1 && day >= 4) || month === 2 || (month === 3 && day <= 2)) {
+    const closesOnDate = `${year}-03-02`;
+    const closesOnDisplay = `02/03/${year}`;
     const daysLeft = Math.max(0, daysBetween(safeDate, closesOnDate));
     const isDeadlineWeek =
-      (month === 2 && day >= 25) || (month === 3 && day <= 3);
+      (month === 2 && day >= 24) || (month === 3 && day <= 2);
 
     return {
       isOpen: true,
       windowCode: 'JAN_FEB',
-      windowTitle: '1ª Janela Aberta (Jan a 03/03)',
-      shortBadge: '1ª Janela Aberta (até 03/03)',
+      windowTitle: '1ª Janela Aberta (04/01 a 02/03)',
+      shortBadge: '1ª Janela Aberta (até 02/03)',
       closesOnDate,
       closesOnDisplay,
       nextOpenDate: safeDate,
@@ -192,18 +211,18 @@ export function getTransferWindowStatus(
     };
   }
 
-  // 2ª Janela: 20/07 até 11/09
-  if ((month === 7 && day >= 20) || month === 8 || (month === 9 && day <= 11)) {
-    const closesOnDate = `${year}-09-11`;
-    const closesOnDisplay = `11/09/${year}`;
+  // 2ª Janela CBF: 19/07 até 10/09
+  if ((month === 7 && day >= 19) || month === 8 || (month === 9 && day <= 10)) {
+    const closesOnDate = `${year}-09-10`;
+    const closesOnDisplay = `10/09/${year}`;
     const daysLeft = Math.max(0, daysBetween(safeDate, closesOnDate));
-    const isDeadlineWeek = month === 9 && day >= 4 && day <= 11;
+    const isDeadlineWeek = month === 9 && day >= 3 && day <= 10;
 
     return {
       isOpen: true,
       windowCode: 'JUL_AUG',
-      windowTitle: '2ª Janela Aberta (20/07 a 11/09)',
-      shortBadge: '2ª Janela Aberta (20/07–11/09)',
+      windowTitle: '2ª Janela Aberta (19/07 a 10/09)',
+      shortBadge: '2ª Janela Aberta (19/07–10/09)',
       closesOnDate,
       closesOnDisplay,
       nextOpenDate: safeDate,
@@ -214,40 +233,40 @@ export function getTransferWindowStatus(
     };
   }
 
-  // Fechada: 04/03 até 19/07 (reabre em 20/07 do mesmo ano)
-  if ((month === 3 && day >= 4) || (month >= 4 && month <= 6) || (month === 7 && day < 20)) {
-    const nextOpenDate = `${year}-07-20`;
-    const nextOpenDisplay = `20/07/${year}`;
+  // Fechada: 03/03 até 18/07 (reabre em 19/07 do mesmo ano)
+  if ((month === 3 && day >= 3) || (month >= 4 && month <= 6) || (month === 7 && day < 19)) {
+    const nextOpenDate = `${year}-07-19`;
+    const nextOpenDisplay = `19/07/${year}`;
     const daysUntil = Math.max(1, daysBetween(safeDate, nextOpenDate));
 
     return {
       isOpen: false,
       windowCode: 'CLOSED_MAR_JUN',
-      windowTitle: 'Janela Fechada (Reabre em 20/07)',
-      shortBadge: 'Janela Fechada · Abre 20/07',
+      windowTitle: 'Janela Fechada (Reabre em 19/07)',
+      shortBadge: 'Janela Fechada · Abre 19/07',
       nextOpenDate,
       nextOpenDisplay,
-      nextWindowLabel: `20/07/${year} (2ª Janela · 20/07 a 11/09)`,
+      nextWindowLabel: `19/07/${year} (2ª Janela · 19/07 a 10/09)`,
       daysUntilChange: daysUntil,
       isDeadlineWeek: false,
     };
   }
 
-  // Fechada: 12/09 até 31/12 (reabre em 05/01 do ano seguinte; apresentação na abertura da temporada)
+  // Fechada: 11/09 até 31/12 (reabre em 04/01 do ano seguinte)
   const nextYear = year + 1;
-  const nextOpenDate = `${nextYear}-01-05`;
+  const nextOpenDate = `${nextYear}-01-04`;
   const seasonOpenRefDate = getSeasonStartDate(nextYear);
-  const nextOpenDisplay = `05/01/${nextYear}`;
+  const nextOpenDisplay = `04/01/${nextYear}`;
   const daysUntil = Math.max(1, daysBetween(safeDate, seasonOpenRefDate));
 
   return {
     isOpen: false,
     windowCode: 'CLOSED_SEP_DEC',
-    windowTitle: `Janela Fechada (Reabre em 05/01/${nextYear})`,
-    shortBadge: `Janela Fechada · Abre 05/01/${nextYear}`,
+    windowTitle: `Janela Fechada (Reabre em 04/01/${nextYear})`,
+    shortBadge: `Janela Fechada · Abre 04/01/${nextYear}`,
     nextOpenDate,
     nextOpenDisplay,
-    nextWindowLabel: `05/01/${nextYear} (1ª Janela · Jan a 03/03)`,
+    nextWindowLabel: `04/01/${nextYear} (1ª Janela · 04/01 a 02/03)`,
     daysUntilChange: daysUntil,
     isDeadlineWeek: false,
   };
