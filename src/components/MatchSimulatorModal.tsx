@@ -106,6 +106,26 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
   );
   const [matchMedicalMessages, setMatchMedicalMessages] = useState<InboxMessage[]>([]);
 
+  const managedTimersRef = useRef<Set<number>>(new Set());
+  const matchFinishedOnceRef = useRef<boolean>(false);
+
+  const scheduleSafeTimeout = (fn: () => void, delayMs: number) => {
+    const id = window.setTimeout(() => {
+      managedTimersRef.current.delete(id);
+      fn();
+    }, delayMs);
+    managedTimersRef.current.add(id);
+    return id;
+  };
+
+  useEffect(() => {
+    const timers = managedTimersRef.current;
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.clear();
+    };
+  }, []);
+
   // Find user's match in this round
   const userFixture = currentRoundFixtures.find(
     (f) => f.homeTeamId === userClub.id || f.awayTeamId === userClub.id
@@ -184,6 +204,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     userFixture?.competition === 'eng_community_shield' ||
     userFixture?.competition === 'eng_fa_cup' ||
     userFixture?.competition === 'eng_efl_cup' ||
+    userFixture?.competition === 'eng_efl_trophy' ||
     (userFixture?.competition && isEuropeanCup(userFixture.competition)) ||
     (userFixture?.competition && isSouthAmericanCup(userFixture.competition)) ||
     (userFixture?.competition && isWorldCup(userFixture.competition)) ||
@@ -280,6 +301,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       userFixture.competition === 'eng_community_shield' ||
       userFixture.competition === 'eng_fa_cup' ||
       userFixture.competition === 'eng_efl_cup' ||
+      userFixture.competition === 'eng_efl_trophy' ||
       isEuropeanCup(userFixture.competition) ||
       isSouthAmericanCup(userFixture.competition) ||
       isWorldCup(userFixture.competition);
@@ -1369,6 +1391,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
             particleCount: 50,
             spread: 60,
             origin: { y: 0.6 },
+            disableForReducedMotion: true,
           });
         }
 
@@ -1387,7 +1410,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           targetPos: goalBallPos,
         });
         setActiveGoalNetShake(targetGoal);
-        setTimeout(() => {
+        scheduleSafeTimeout(() => {
           setActiveShot(null);
           setActiveGoalNetShake(null);
         }, 1200);
@@ -1436,11 +1459,11 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
         });
 
         // Glove slap sound
-        setTimeout(() => {
+        scheduleSafeTimeout(() => {
           soundEngine.playGoalkeeperSave();
         }, 180);
 
-        setTimeout(() => {
+        scheduleSafeTimeout(() => {
           setActiveKeeperDive(null);
           setActiveShot(null);
         }, 1200);
@@ -1479,12 +1502,12 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           targetPos: woodPos,
         });
 
-        setTimeout(() => {
+        scheduleSafeTimeout(() => {
           soundEngine.playWoodworkHit();
           setActiveWoodworkFlash({ x: woodX, y: woodworkPostY });
         }, 160);
 
-        setTimeout(() => {
+        scheduleSafeTimeout(() => {
           setActiveWoodworkFlash(null);
           setActiveShot(null);
         }, 1100);
@@ -1541,7 +1564,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           else setAwayScore((s) => s + 1);
 
           setActiveGoalNetShake(targetGoal);
-          setTimeout(() => setActiveGoalNetShake(null), 1100);
+          scheduleSafeTimeout(() => setActiveGoalNetShake(null), 1100);
 
           addEvent({
             id: `ev_pen_goal_${currentMin}_${Date.now()}`,
@@ -1560,7 +1583,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
             targetY: 43,
             angle: -35,
           });
-          setTimeout(() => setActiveKeeperDive(null), 1100);
+          scheduleSafeTimeout(() => setActiveKeeperDive(null), 1100);
 
           addEvent({
             id: `ev_pen_miss_${currentMin}_${Date.now()}`,
@@ -1604,7 +1627,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           }));
 
           setActiveGoalNetShake(targetGoal);
-          setTimeout(() => setActiveGoalNetShake(null), 1100);
+          scheduleSafeTimeout(() => setActiveGoalNetShake(null), 1100);
 
           addEvent({
             id: `ev_fk_goal_${currentMin}_${Date.now()}`,
@@ -2569,6 +2592,9 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     finalAwayScore = awayScore, 
     finalEvents = events
   ) => {
+    if (matchFinishedOnceRef.current) return;
+    matchFinishedOnceRef.current = true;
+
     setIsFinished(true);
     setIsPlaying(false);
     soundEngine.playDoubleWhistle();
@@ -2582,7 +2608,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     );
 
     if (willGoToPenalties && !penaltyResult) {
-      setTimeout(() => {
+      scheduleSafeTimeout(() => {
         setIsPenaltyShootoutActive(true);
       }, 950);
       return;
@@ -2600,6 +2626,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           particleCount: 100,
           spread: 80,
           origin: { y: 0.5 },
+          disableForReducedMotion: true,
         });
       }
     }
@@ -2637,11 +2664,14 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
 
     if (winnerClubId === userClub.id) {
       soundEngine.playFanfare();
-      confetti({
-        particleCount: 160,
-        spread: 90,
-        origin: { y: 0.5 },
-      });
+      if (gameSettings.enableConfetti) {
+        confetti({
+          particleCount: 160,
+          spread: 90,
+          origin: { y: 0.5 },
+          disableForReducedMotion: true,
+        });
+      }
     }
   };
 
@@ -2882,7 +2912,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
 
     if (healthyBench.length === 0) {
       setQuickSubToast('Sem reservas de linha disponíveis no banco.');
-      setTimeout(() => setQuickSubToast(null), 3000);
+      scheduleSafeTimeout(() => setQuickSubToast(null), 3000);
       return;
     }
 
@@ -2952,7 +2982,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
 
     if (pairs.length === 0) {
       setQuickSubToast('Nenhuma substituição rápida disponível no momento.');
-      setTimeout(() => setQuickSubToast(null), 3000);
+      scheduleSafeTimeout(() => setQuickSubToast(null), 3000);
       return;
     }
 
@@ -2961,7 +2991,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       .map((pair) => `${pair.inPlayer.name.split(' ')[0]} ⇄ ${pair.outPlayer.name.split(' ')[0]}`)
       .join(' · ');
     setQuickSubToast(`Troca Rápida (${pairs.length}): ${summary}`);
-    setTimeout(() => setQuickSubToast(null), 4000);
+    scheduleSafeTimeout(() => setQuickSubToast(null), 4000);
   };
 
   // In-Match Keyboard Shortcuts: Space (Play/Pause/2nd Half), 1/2/3 (Speed 1x/2x/4x), S (Substitutions)
@@ -3197,7 +3227,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
   const revenue = matchTicketRevenue;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-1.5 sm:p-3 pt-[max(0.375rem,env(safe-area-inset-top))] pb-[max(0.375rem,env(safe-area-inset-bottom))] overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-slate-950/94 flex items-center justify-center p-1.5 sm:p-3 pt-[max(0.375rem,env(safe-area-inset-top))] pb-[max(0.375rem,env(safe-area-inset-bottom))] overflow-hidden">
       <div className="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-[1440px] h-[96dvh] max-h-[96dvh] shadow-2xl overflow-hidden flex flex-col">
         {/* Modal Top Bar: Competition & Round */}
         <div className="bg-black px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 border-b border-slate-900 shrink-0">

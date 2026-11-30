@@ -263,11 +263,12 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
     let lastTime = performance.now();
     let sampleAccum = 0;
     let paintAccum = 0;
+    let isDisposed = false;
 
     const loop = (now: number) => {
+      if (isDisposed) return;
       if (typeof document !== 'undefined' && document.hidden) {
-        lastTime = now;
-        rafId = requestAnimationFrame(loop);
+        rafId = null;
         return;
       }
 
@@ -311,7 +312,7 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
         const isLite =
           typeof document !== 'undefined' &&
           document.documentElement.dataset.perf === 'lite';
-        const targetFrameInterval = isLite ? 0.033 : 0.021;
+        const targetFrameInterval = isLite ? 0.033 : 0.024;
         paintAccum += rawDt;
         if (paintAccum >= targetFrameInterval) {
           paintAccum = 0;
@@ -322,8 +323,35 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
       rafId = requestAnimationFrame(loop);
     };
 
-    rafId = requestAnimationFrame(loop);
+    const startLoop = () => {
+      if (isDisposed || rafId !== null) return;
+      if (typeof document !== 'undefined' && document.hidden) return;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(loop);
+    };
+
+    const handleVisibilityChange = () => {
+      if (typeof document === 'undefined') return;
+      if (document.hidden) {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      } else {
+        startLoop();
+      }
+    };
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+    startLoop();
+
     return () => {
+      isDisposed = true;
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, [isLoopActive]);
@@ -390,7 +418,7 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
               onSelectStarterOnPitch(player);
             }
           }}
-          className={`absolute flex flex-col items-center group will-change-transform ${
+          className={`absolute flex flex-col items-center group ${
             isUser ? 'cursor-pointer' : 'cursor-default'
           } ${
             isDivingGk
@@ -499,6 +527,7 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
     <div
       className="relative w-full aspect-[2.1/1] rounded-2xl overflow-hidden border-2 border-slate-800 shadow-2xl select-none"
       style={{
+        contain: 'layout paint',
         backgroundColor: '#071d16',
         backgroundImage:
           'radial-gradient(ellipse at 50% 50%, rgba(16, 68, 49, 0.45) 0%, rgba(4, 15, 12, 0.85) 100%)',
@@ -772,7 +801,7 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
             top: `${ball.y.toFixed(2)}%`,
             transform: `translate3d(-50%, calc(-50% + ${ballShadowOffset.toFixed(1)}px), 0)`,
           }}
-          className="absolute z-28 w-3.5 h-2 rounded-full bg-black/55 blur-[1px] pointer-events-none"
+          className="absolute z-28 w-3.5 h-2 rounded-full bg-black/45 pointer-events-none"
         />
       )}
 
@@ -783,7 +812,7 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
           top: `${ball.y.toFixed(2)}%`,
           transform: `translate3d(-50%, calc(-50% - ${(ball.z * 11).toFixed(1)}px), 0) scale(${ballScale.toFixed(2)})`,
         }}
-        className={`absolute z-30 rounded-full flex items-center justify-center pointer-events-none will-change-transform ${
+        className={`absolute z-30 rounded-full flex items-center justify-center pointer-events-none ${
           activeShot?.type === 'GOL'
             ? 'w-4.5 h-4.5 bg-amber-300 shadow-[0_0_22px_rgba(251,191,36,1)] border-2 border-white'
             : activeShot?.type === 'DEFESAÇA'

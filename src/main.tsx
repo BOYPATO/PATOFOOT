@@ -27,10 +27,29 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   }
   ogUrlMeta.content = canonicalUrl;
 
-  // Register PWA Service Worker for offline caching and native app installability
+  // Guard against stale code-split chunks after a deploy without causing reload loops
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault();
+    try {
+      const key = 'patofoot_chunk_reload_ts';
+      const now = Date.now();
+      const last = Number(sessionStorage.getItem(key) || '0');
+      if (!Number.isFinite(last) || now - last > 60_000) {
+        sessionStorage.setItem(key, String(now));
+        window.location.reload();
+      }
+    } catch {
+      // Ignore storage restrictions in sandboxed iframes
+    }
+  });
+
+  // Register PWA Service Worker for offline caching without interrupting active gameplay
   try {
     registerSW({
       immediate: true,
+      onNeedRefresh() {
+        // Defer applying new Service Worker until next natural reload/visit so gameplay never flickers or reloads mid-match
+      },
       onRegisterError() {
         // Ignore service worker registration errors in restricted iframe sandboxes
       },

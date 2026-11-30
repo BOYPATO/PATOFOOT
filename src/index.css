@@ -156,6 +156,13 @@
   background: #38bdf8;
 }
 
+/* Prevent Chromium/WebKit GPU compositor surface eviction (screen going dark/black and flashing back)
+   caused by full-viewport fixed backdrop-filter blur layers stacked over animated game UI */
+.fixed.inset-0[class*="backdrop-blur"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 /* Performance / Lite Mode (auto-enabled on mobile/low-spec devices or manually in Settings):
    Removes costly GPU backdrop-filter passes and heavy blur shadows for silky-smooth scrolling & battery life */
 html[data-perf="lite"] [class*="backdrop-blur"] {

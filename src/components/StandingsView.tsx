@@ -2987,6 +2987,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       ? 'Líder avança à Semifinal (+ melhor 2º geral)'
                       : estCfg.knockoutModel === 'TWO_GROUPS_TOP1_BYE_2TO3_QF'
                       ? 'Top 3 avançam (1º na Semi, 2º e 3º nas Quartas)'
+                      : estCfg.uf === 'MG'
+                      ? 'Top 4 avançam às Quartas · 6º Rebaixado (Módulo II)'
+                      : estCfg.uf === 'RS'
+                      ? 'Top 4 avançam às Quartas · 5º e 6º no Quadrangular da Queda'
                       : 'Top 4 do grupo avançam às Quartas de Final';
 
                   for (const sName of subNames) {
@@ -3021,6 +3025,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   const overallLabel =
                     estCfg.uf === 'RN'
                       ? '12 clubes · 11 rodadas · Top 8 Quartas (Ida e Volta) · Top 2 Série D & Nordestão · Top 3 CdB'
+                      : estCfg.uf === 'SP'
+                      ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas (4C/4F) · Top 8 Quartas · 15º–16º Rebaixados A2`
+                      : estCfg.uf === 'ES'
+                      ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · Top 8 Quartas · 9º–10º Rebaixados Série B`
                       : `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · Top ${overallQualify} avançam ao Mata-Mata`;
                   tablePanels.push({
                     panelKey: groupName,
@@ -3094,6 +3102,14 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                     {tablePanels.map((panel) => {
                       const isPotiguar =
                         selectedComp === 'estadual' && panel.title === 'Campeonato Potiguar (RN)';
+                      const isPaulistao =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Paulista';
+                      const isMineiroSubGroup =
+                        selectedComp === 'estadual' && panel.title.startsWith('Mineiro ·');
+                      const isGauchoSubGroup =
+                        selectedComp === 'estadual' && panel.title.startsWith('Gauchão ·');
+                      const isCapixaba =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Capixaba';
                       return (
                         <div
                           key={panel.panelKey}
@@ -3129,6 +3145,14 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                   if (!club) return null;
                                   const pos = idx + 1;
                                   const isQualified = idx < panel.qualifyCount;
+                                  const isPaulistaoRelegated =
+                                    isPaulistao && panel.rows.length >= 16 && pos >= panel.rows.length - 1;
+                                  const isMineiroRelegated =
+                                    isMineiroSubGroup && panel.rows.length >= 6 && pos === panel.rows.length;
+                                  const isGauchoQuadrangular =
+                                    isGauchoSubGroup && panel.rows.length >= 6 && pos >= 5;
+                                  const isCapixabaRelegated =
+                                    isCapixaba && panel.rows.length >= 10 && pos >= panel.rows.length - 1;
                                   const isLibPlayoffSula = selectedComp === 'libertadores' && pos === 3;
                                   const isSulaPlayoff = selectedComp === 'sulamericana' && pos === 2;
                                   const posBadgeClass = isPotiguar
@@ -3141,6 +3165,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                       : 'text-slate-500'
                                     : isQualified
                                     ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                                    : isPaulistaoRelegated || isMineiroRelegated || isCapixabaRelegated
+                                    ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                                    : isGauchoQuadrangular
+                                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                                     : isLibPlayoffSula
                                     ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
                                     : isSulaPlayoff
@@ -3149,6 +3177,12 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                   const cutoffBorder =
                                     pos === panel.qualifyCount && pos < panel.rows.length
                                       ? 'border-b-2 border-emerald-500/40'
+                                      : isPaulistao && panel.rows.length >= 16 && pos === panel.rows.length - 2
+                                      ? 'border-b-2 border-rose-500/40'
+                                      : isMineiroSubGroup && panel.rows.length >= 6 && pos === panel.rows.length - 1
+                                      ? 'border-b-2 border-rose-500/40'
+                                      : isCapixaba && panel.rows.length >= 10 && pos === panel.rows.length - 2
+                                      ? 'border-b-2 border-rose-500/40'
                                       : isLibPlayoffSula && pos < panel.rows.length
                                       ? 'border-b-2 border-cyan-500/40'
                                       : isSulaPlayoff && pos < panel.rows.length
@@ -3216,6 +3250,26 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                               · G-3 Copa do Brasil
                                             </span>
                                           )}
+                                          {isPaulistaoRelegated && (
+                                            <span className="hidden sm:inline text-[10px] font-semibold text-rose-400/90 shrink-0">
+                                              · Z-2 Série A2
+                                            </span>
+                                          )}
+                                          {isMineiroRelegated && (
+                                            <span className="hidden sm:inline text-[10px] font-semibold text-rose-400/90 shrink-0">
+                                              · Z-1 Módulo II
+                                            </span>
+                                          )}
+                                          {isGauchoQuadrangular && (
+                                            <span className="hidden sm:inline text-[10px] font-semibold text-amber-300/90 shrink-0">
+                                              · Quadrangular da Queda
+                                            </span>
+                                          )}
+                                          {isCapixabaRelegated && (
+                                            <span className="hidden sm:inline text-[10px] font-semibold text-rose-400/90 shrink-0">
+                                              · Z-2 Série B ES
+                                            </span>
+                                          )}
                                           {isLibPlayoffSula && (
                                             <span className="hidden sm:inline text-[10px] font-semibold text-cyan-300/90 shrink-0">
                                               · Playoff Sul-Americana
@@ -3266,6 +3320,149 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       );
                     })}
                   </div>
+
+                  {selectedComp === 'estadual' && activeEstadualGroup === 'Campeonato Gaúcho' && (() => {
+                    const relegFix = fixturesEstadual.filter((f) => f.id.startsWith('est_releg_gaucho_'));
+                    const farrFix = fixturesEstadual.filter((f) => f.id.startsWith('est_farr_gaucho_'));
+                    if (relegFix.length === 0 && farrFix.length === 0) return null;
+
+                    const qTeams = Array.from(
+                      new Set(
+                        relegFix
+                          .flatMap((f) => [f.homeTeamId, f.awayTeamId])
+                          .filter((id) => id && id !== 'tbd')
+                      )
+                    );
+                    const qRows = qTeams
+                      .map((tid) => {
+                        let pts = 0, p = 0, w = 0, d = 0, l = 0, gf = 0, ga = 0;
+                        for (const f of relegFix) {
+                          if (!f.played || f.homeScore === null || f.awayScore === null) continue;
+                          if (f.homeTeamId === tid) {
+                            p++; gf += f.homeScore; ga += f.awayScore;
+                            if (f.homeScore > f.awayScore) { w++; pts += 3; }
+                            else if (f.homeScore === f.awayScore) { d++; pts += 1; }
+                            else { l++; }
+                          } else if (f.awayTeamId === tid) {
+                            p++; gf += f.awayScore; ga += f.homeScore;
+                            if (f.awayScore > f.homeScore) { w++; pts += 3; }
+                            else if (f.awayScore === f.homeScore) { d++; pts += 1; }
+                            else { l++; }
+                          }
+                        }
+                        return { teamId: tid, points: pts, played: p, won: w, drawn: d, lost: l, gd: gf - ga, gf };
+                      })
+                      .sort((a, b) => b.points - a.points || b.won - a.won || b.gd - a.gd || b.gf - a.gf);
+
+                    const renderFarrTie = (label: string, idaId: string, voltaId: string) => {
+                      const ida = farrFix.find((f) => f.id === idaId);
+                      const volta = farrFix.find((f) => f.id === voltaId);
+                      if (!ida && !volta) return null;
+                      const hId = volta?.homeTeamId && volta.homeTeamId !== 'tbd' ? volta.homeTeamId : ida?.awayTeamId;
+                      const aId = volta?.awayTeamId && volta.awayTeamId !== 'tbd' ? volta.awayTeamId : ida?.homeTeamId;
+                      const cH = hId && hId !== 'tbd' ? clubs.find((c) => c.id === hId) : undefined;
+                      const cA = aId && aId !== 'tbd' ? clubs.find((c) => c.id === aId) : undefined;
+                      const scoreIda = ida?.played ? `${ida.homeScore}–${ida.awayScore}` : '—';
+                      const scoreVolta = volta?.played ? `${volta.homeScore}–${volta.awayScore}` : '—';
+                      return (
+                        <div key={idaId} className="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800/80 flex items-center justify-between gap-2 text-xs">
+                          <div className="min-w-0">
+                            <div className="text-[10px] font-bold uppercase text-amber-400/90 mb-1">{label}</div>
+                            <div className="font-bold text-white truncate">
+                              {cH ? cH.shortName : 'A definir'} <span className="text-slate-500 font-normal">×</span> {cA ? cA.shortName : 'A definir'}
+                            </div>
+                          </div>
+                          <div className="text-right font-mono text-[11px] text-slate-300 shrink-0 tabular-nums">
+                            <div>Ida: <span className="text-white font-bold">{scoreIda}</span></div>
+                            <div>Volta: <span className="text-white font-bold">{scoreVolta}</span></div>
+                          </div>
+                        </div>
+                      );
+                    };
+
+                    return (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                          <div className="p-3 bg-black border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-extrabold text-white text-xs">
+                              Quadrangular da Queda · Gauchão
+                            </span>
+                            <span className="text-[10px] text-rose-400 font-mono">
+                              5º e 6º dos Grupos A e B · 3º e 4º caem à Série A2
+                            </span>
+                          </div>
+                          {qRows.length === 0 ? (
+                            <div className="p-4 text-xs text-slate-400">
+                              Definido ao fim da 1ª Fase com os dois últimos colocados de cada grupo em turno e returno (6 rodadas).
+                            </div>
+                          ) : (
+                            <div className="overflow-x-auto">
+                              <table className="w-full text-left text-xs">
+                                <thead className="bg-black/60 text-slate-400 text-[10px] uppercase font-bold border-b border-slate-800/80">
+                                  <tr>
+                                    <th className="py-2 px-3 w-8 text-center">#</th>
+                                    <th className="py-2 px-3">Clube</th>
+                                    <th className="py-2 px-2 text-center text-sky-400 font-black">P</th>
+                                    <th className="py-2 px-2 text-center">J</th>
+                                    <th className="py-2 px-2 text-center">V</th>
+                                    <th className="py-2 px-2 text-center">SG</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-800/50">
+                                  {qRows.map((row, rIdx) => {
+                                    const c = clubs.find((x) => x.id === row.teamId);
+                                    if (!c) return null;
+                                    const pos = rIdx + 1;
+                                    const isDrop = pos >= 3;
+                                    return (
+                                      <tr key={row.teamId} className={pos === 2 ? 'border-b-2 border-rose-500/40' : ''}>
+                                        <td className="py-2 px-3 text-center font-bold">
+                                          <span className={`inline-flex w-5 h-5 rounded-md items-center justify-center text-[10px] font-black tabular-nums ${isDrop ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}`}>
+                                            {pos}
+                                          </span>
+                                        </td>
+                                        <td className="py-2 px-3">
+                                          <div className="flex items-center gap-2">
+                                            <ClubCrest club={c} size="xs" rounded="md" />
+                                            <span className="font-bold text-white truncate">{c.shortName}</span>
+                                            {isDrop && (
+                                              <span className="hidden sm:inline text-[10px] font-semibold text-rose-400/90 shrink-0">
+                                                · Z-2 Série A2
+                                              </span>
+                                            )}
+                                          </div>
+                                        </td>
+                                        <td className="py-2 px-2 text-center font-black text-sky-400 font-mono tabular-nums">{row.points}</td>
+                                        <td className="py-2 px-2 text-center font-mono tabular-nums text-slate-300">{row.played}</td>
+                                        <td className="py-2 px-2 text-center font-mono tabular-nums text-slate-400">{row.won}</td>
+                                        <td className="py-2 px-2 text-center font-mono tabular-nums text-slate-300">{row.gd > 0 ? `+${row.gd}` : row.gd}</td>
+                                      </tr>
+                                    );
+                                  })}
+                                </tbody>
+                              </table>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                          <div className="p-3 bg-black border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-extrabold text-white text-xs">
+                              Taça Farroupilha · Vaga Copa do Brasil
+                            </span>
+                            <span className="text-[10px] text-amber-300 font-mono">
+                              Eliminados nas Quartas · Ida e Volta
+                            </span>
+                          </div>
+                          <div className="p-3 space-y-2.5">
+                            {renderFarrTie('Semifinal 1 (Ida e Volta)', 'est_farr_gaucho_semi_m0_ida', 'est_farr_gaucho_semi_m0_volta')}
+                            {renderFarrTie('Semifinal 2 (Ida e Volta)', 'est_farr_gaucho_semi_m1_ida', 'est_farr_gaucho_semi_m1_volta')}
+                            {renderFarrTie('Final da Taça Farroupilha (Vaga CdB)', 'est_farr_gaucho_final_ida', 'est_farr_gaucho_final_volta')}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {selectedComp === 'libertadores' && (
                     <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5 text-xs text-slate-300 space-y-2.5">

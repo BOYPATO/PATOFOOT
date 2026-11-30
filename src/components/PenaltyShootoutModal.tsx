@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Club, Fixture, Player, MatchEvent, PenaltyTargetZone, PenaltyKickStyle, PenaltyKeeperDive, PenaltyKickRecord } from '../types/game';
 import { soundEngine } from '../services/soundEngine';
 import confetti from 'canvas-confetti';
@@ -41,6 +41,27 @@ export const PenaltyShootoutModal: React.FC<PenaltyShootoutModalProps> = ({
   onCompleteShootout,
 }) => {
   const isUserHome = homeClub.id === userClub.id;
+  const managedTimersRef = useRef<Set<number>>(new Set());
+
+  const clearManagedTimers = () => {
+    managedTimersRef.current.forEach((id) => window.clearTimeout(id));
+    managedTimersRef.current.clear();
+  };
+
+  const scheduleSafeTimeout = (fn: () => void, delayMs: number) => {
+    const id = window.setTimeout(() => {
+      managedTimersRef.current.delete(id);
+      fn();
+    }, delayMs);
+    managedTimersRef.current.add(id);
+    return id;
+  };
+
+  useEffect(() => {
+    return () => {
+      clearManagedTimers();
+    };
+  }, []);
 
   const buildOrderedKickers = (club: Club): Player[] => {
     const starters = club.squad.filter((p) => p.isStarter);
@@ -239,7 +260,7 @@ export const PenaltyShootoutModal: React.FC<PenaltyShootoutModalProps> = ({
     });
 
     // Sound and Banner reaction timing
-    setTimeout(() => {
+    scheduleSafeTimeout(() => {
       let bannerText = 'GOOOL!';
       let bannerSub = 'Bateu com maestria no fundo da rede!';
       if (outcome === 'GOL') {
@@ -271,7 +292,7 @@ export const PenaltyShootoutModal: React.FC<PenaltyShootoutModalProps> = ({
     }, 450);
 
     // Finalize kick and advance turn
-    setTimeout(() => {
+    scheduleSafeTimeout(() => {
       const newHomeKicks = isHomeKicking ? [...homeKicks, outcome] : homeKicks;
       const newAwayKicks = !isHomeKicking ? [...awayKicks, outcome] : awayKicks;
 
@@ -333,6 +354,7 @@ export const PenaltyShootoutModal: React.FC<PenaltyShootoutModalProps> = ({
             particleCount: 150,
             spread: 90,
             origin: { y: 0.4 },
+            disableForReducedMotion: true,
           });
         }
       } else {
@@ -381,6 +403,13 @@ export const PenaltyShootoutModal: React.FC<PenaltyShootoutModalProps> = ({
   // Quick Instant Sim Remaining Penalties
   const handleFastSimRemaining = () => {
     if (isDecided) return;
+    clearManagedTimers();
+    setKickState({
+      isShooting: false,
+      ballPos: null,
+      keeperPos: null,
+      outcomeBanner: null,
+    });
     soundEngine.playClick();
 
     let curHScore = homeScore;
@@ -444,7 +473,7 @@ export const PenaltyShootoutModal: React.FC<PenaltyShootoutModalProps> = ({
 
         if (winner.id === userClub.id) {
           soundEngine.playFanfare();
-          confetti({ particleCount: 150, spread: 90 });
+          confetti({ particleCount: 150, spread: 90, disableForReducedMotion: true });
         }
         break;
       }
@@ -470,7 +499,7 @@ export const PenaltyShootoutModal: React.FC<PenaltyShootoutModalProps> = ({
   const roundIndices = Array.from({ length: totalRoundsToShow }, (_, i) => i);
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-lg flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-slate-950/95 flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
       <div className="bg-slate-900 border-2 border-amber-500/60 rounded-3xl w-full max-w-4xl shadow-2xl my-auto overflow-y-auto flex flex-col max-h-[94vh]">
         {/* Header: Tension & Stakes */}
         <div className="bg-gradient-to-r from-black via-slate-950 to-black px-6 py-3.5 border-b border-amber-500/30 flex items-center justify-between">

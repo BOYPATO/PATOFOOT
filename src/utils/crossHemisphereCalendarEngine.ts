@@ -748,7 +748,12 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
       libertadoresChampId,
       sulamericanaChampId
     );
-    const estData = generateEstadualFixtures(updatedClubs, nextSaYear);
+    const estData = generateEstadualFixtures(
+      updatedClubs,
+      nextSaYear,
+      state.standingsEstadual,
+      state.fixturesEstadual
+    );
     const intercontFixtures = generateIntercontinentalFixtures(
       nextSaYear,
       undefined,

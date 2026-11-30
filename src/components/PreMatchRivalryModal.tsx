@@ -57,7 +57,7 @@ export const PreMatchRivalryModal: React.FC<PreMatchRivalryModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-black/92 flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
       <div className="bg-slate-950 border border-amber-500/40 rounded-2xl w-full max-w-2xl shadow-2xl p-6 sm:p-7 my-auto flex flex-col">
         {/* Top Bar */}
         <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-800">

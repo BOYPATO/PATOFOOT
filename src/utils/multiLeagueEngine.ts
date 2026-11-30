@@ -153,7 +153,9 @@ export function isStandingsFixture(fixture: Fixture): boolean {
     phase.includes('quartas') ||
     phase.includes('semifinal') ||
     phase.includes('final') ||
-    phase.includes('decisão')
+    phase.includes('decisão') ||
+    phase.includes('taça farroupilha') ||
+    phase.includes('quadrangular')
   ) {
     return false;
   }
@@ -1026,9 +1028,31 @@ export function resolveEstadualClassificationForConfig(
   }
 
   // 2. Vagas da Copa do Brasil (102 vagas estaduais): pula clubes da Série A e campeões nacionais/regionais já garantidos, repassando ao próximo melhor colocado!
+  // No Gauchão (RS), o campeão da Taça Farroupilha garante vaga direta na Copa do Brasil do ano seguinte!
   const copaBrasilIds: string[] = [];
+  const farroupilhaChampId =
+    cfg.key === 'gaucho'
+      ? resolveTieWinner(
+          getFix('est_farr_gaucho_final_ida'),
+          getFix('est_farr_gaucho_final_volta')
+        )
+      : null;
+
+  const isCdbEligibleViaEstadual = (cid: string): boolean => {
+    const club = clubsById.get(cid);
+    return !((club && club.division === 'A') || Boolean(meritCtx?.copaBrasilMeritIds?.has(cid)));
+  };
+
+  const reserveFarroupilhaSlot = Boolean(
+    farroupilhaChampId &&
+      farroupilhaChampId !== 'tbd' &&
+      isCdbEligibleViaEstadual(farroupilhaChampId) &&
+      cfg.copaBrasilSpots >= 2
+  );
+  const directRankLimit = reserveFarroupilhaSlot ? cfg.copaBrasilSpots - 1 : cfg.copaBrasilSpots;
+
   for (const cid of rankedClubIds) {
-    if (copaBrasilIds.length >= cfg.copaBrasilSpots) break;
+    if (copaBrasilIds.length >= directRankLimit) break;
     const club = clubsById.get(cid);
     const hasCdbMerit = (club && club.division === 'A') || Boolean(meritCtx?.copaBrasilMeritIds?.has(cid));
     if (hasCdbMerit) {
@@ -1042,6 +1066,22 @@ export function resolveEstadualClassificationForConfig(
       continue;
     }
     copaBrasilIds.push(cid);
+  }
+  if (
+    reserveFarroupilhaSlot &&
+    farroupilhaChampId &&
+    !copaBrasilIds.includes(farroupilhaChampId) &&
+    copaBrasilIds.length < cfg.copaBrasilSpots
+  ) {
+    copaBrasilIds.push(farroupilhaChampId);
+  }
+  if (copaBrasilIds.length < cfg.copaBrasilSpots) {
+    for (const cid of rankedClubIds) {
+      if (copaBrasilIds.length >= cfg.copaBrasilSpots) break;
+      const club = clubsById.get(cid);
+      const hasCdbMerit = (club && club.division === 'A') || Boolean(meritCtx?.copaBrasilMeritIds?.has(cid));
+      if (!hasCdbMerit && !copaBrasilIds.includes(cid)) copaBrasilIds.push(cid);
+    }
   }
   if (copaBrasilIds.length < cfg.copaBrasilSpots) {
     for (const cid of rankedClubIds) {
@@ -3422,6 +3462,76 @@ export function syncDynamicKnockoutBrackets(state: {
     const semiW1 = getEstStageWinner('semi', 1, sfLegs);
     const [finH, finL] = orderHigherFirst(semiW0, semiW1);
     assignEstStage('final', null, finLegs, finH, finL);
+
+    // Gauchão (RS): Quadrangular da Queda (5º e 6º de cada grupo) + Taça Farroupilha (4 eliminados das Quartas)
+    if (cfg.key === 'gaucho') {
+      const gA = ordered.filter((s) => s.subGroup === 'Grupo A');
+      const gB = ordered.filter((s) => s.subGroup === 'Grupo B');
+      if (gA.length >= 6 && gB.length >= 6 && est.some((f) => f.id === 'est_releg_gaucho_r1_m0')) {
+        const qTeams = [gA[4].teamId, gA[5].teamId, gB[4].teamId, gB[5].teamId];
+        const qSchedule: Array<[number, number, number, number]> = [
+          [0, 1, 2, 3],
+          [0, 2, 3, 1],
+          [0, 3, 1, 2],
+          [1, 0, 3, 2],
+          [2, 0, 1, 3],
+          [3, 0, 2, 1],
+        ];
+        qSchedule.forEach(([h0, a0, h1, a1], rIdx) => {
+          est = assignSingleLegSlots(est, `est_releg_gaucho_r${rIdx + 1}_m0`, qTeams[h0], qTeams[a0]);
+          est = assignSingleLegSlots(est, `est_releg_gaucho_r${rIdx + 1}_m1`, qTeams[h1], qTeams[a1]);
+        });
+      }
+
+      if (est.some((f) => f.id === 'est_farr_gaucho_semi_m0_ida')) {
+        const qfLosers: string[] = [];
+        for (let q = 0; q < 4; q++) {
+          const qfFix = getFix(est, `est_qf_gaucho_m${q}`);
+          const winner = resolveTieWinner(undefined, qfFix);
+          if (qfFix && winner && qfFix.homeTeamId !== 'tbd' && qfFix.awayTeamId !== 'tbd') {
+            const loser = qfFix.homeTeamId === winner ? qfFix.awayTeamId : qfFix.homeTeamId;
+            if (loser && loser !== 'tbd' && !qfLosers.includes(loser)) {
+              qfLosers.push(loser);
+            }
+          }
+        }
+        if (qfLosers.length === 4) {
+          const seededLosers = [...qfLosers].sort(
+            (a, b) => (seedIdx.get(a) ?? 99) - (seedIdx.get(b) ?? 99)
+          );
+          est = assignTwoLeggedSlots(
+            est,
+            'est_farr_gaucho_semi_m0_ida',
+            'est_farr_gaucho_semi_m0_volta',
+            seededLosers[3],
+            seededLosers[0]
+          );
+          est = assignTwoLeggedSlots(
+            est,
+            'est_farr_gaucho_semi_m1_ida',
+            'est_farr_gaucho_semi_m1_volta',
+            seededLosers[2],
+            seededLosers[1]
+          );
+          const farrW0 = resolveTieWinner(
+            getFix(est, 'est_farr_gaucho_semi_m0_ida'),
+            getFix(est, 'est_farr_gaucho_semi_m0_volta')
+          );
+          const farrW1 = resolveTieWinner(
+            getFix(est, 'est_farr_gaucho_semi_m1_ida'),
+            getFix(est, 'est_farr_gaucho_semi_m1_volta')
+          );
+          const [farrFinH, farrFinL] = orderHigherFirst(farrW0, farrW1);
+          est = assignTwoLeggedSlots(
+            est,
+            'est_farr_gaucho_final_ida',
+            'est_farr_gaucho_final_volta',
+            farrFinL,
+            farrFinH
+          );
+        }
+      }
+    }
   });
 
   const syncRegional16Cup = (

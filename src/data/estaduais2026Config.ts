@@ -106,6 +106,151 @@ export interface EstadualCompetitionConfig {
   copaSulSudesteSpots: number;
 }
 
+export const PAULISTAO_2027_OFFICIAL_CLUB_IDS: string[] = [
+  'pal',
+  'cor',
+  'sao',
+  'san',
+  'rbb',
+  'mir',
+  'nov',
+  'bsp',
+  'sbe',
+  'afe',
+  'gua',
+  'por',
+  'sp_cap',
+  'sp_pri',
+  'sp_nor',
+  'sp_juv',
+];
+
+export interface PaulistaoOfficialRoundSpec {
+  round: number;
+  date2027: string;
+  matches: Array<[string, string]>;
+}
+
+/**
+ * Tabela oficial do Paulistão Sil 2027 (FPF, divulgada em 25/11/2026):
+ * 16 clubes em tabela única, 8 rodadas (4 mandante / 4 visitante por equipe),
+ * garantindo todos os clássicos entre Palmeiras, Corinthians, São Paulo e Santos.
+ */
+export const PAULISTAO_2027_OFFICIAL_ROUNDS: PaulistaoOfficialRoundSpec[] = [
+  {
+    round: 1,
+    date2027: '2027-01-10',
+    matches: [
+      ['sp_juv', 'sbe'],
+      ['sp_cap', 'pal'],
+      ['cor', 'nov'],
+      ['sp_pri', 'bsp'],
+      ['afe', 'por'],
+      ['rbb', 'sp_nor'],
+      ['san', 'gua'],
+      ['sao', 'mir'],
+    ],
+  },
+  {
+    round: 2,
+    date2027: '2027-01-13',
+    matches: [
+      ['bsp', 'sp_juv'],
+      ['sp_nor', 'cor'],
+      ['gua', 'rbb'],
+      ['mir', 'afe'],
+      ['nov', 'sp_cap'],
+      ['pal', 'san'],
+      ['por', 'sao'],
+      ['sbe', 'sp_pri'],
+    ],
+  },
+  {
+    round: 3,
+    date2027: '2027-01-17',
+    matches: [
+      ['bsp', 'gua'],
+      ['sp_cap', 'sbe'],
+      ['sp_pri', 'pal'],
+      ['afe', 'sp_nor'],
+      ['nov', 'rbb'],
+      ['por', 'mir'],
+      ['san', 'sp_juv'],
+      ['sao', 'cor'],
+    ],
+  },
+  {
+    round: 4,
+    date2027: '2027-01-20',
+    matches: [
+      ['sp_juv', 'afe'],
+      ['cor', 'sp_cap'],
+      ['sp_nor', 'sp_pri'],
+      ['gua', 'pal'],
+      ['mir', 'bsp'],
+      ['rbb', 'por'],
+      ['san', 'sao'],
+      ['sbe', 'nov'],
+    ],
+  },
+  {
+    round: 5,
+    date2027: '2027-01-24',
+    matches: [
+      ['bsp', 'nov'],
+      ['sp_cap', 'rbb'],
+      ['cor', 'san'],
+      ['gua', 'sp_nor'],
+      ['mir', 'sp_pri'],
+      ['pal', 'afe'],
+      ['por', 'sp_juv'],
+      ['sbe', 'sao'],
+    ],
+  },
+  {
+    round: 6,
+    date2027: '2027-01-31',
+    matches: [
+      ['sp_juv', 'mir'],
+      ['sp_nor', 'sbe'],
+      ['sp_pri', 'sp_cap'],
+      ['afe', 'gua'],
+      ['nov', 'por'],
+      ['pal', 'cor'],
+      ['rbb', 'san'],
+      ['sao', 'bsp'],
+    ],
+  },
+  {
+    round: 7,
+    date2027: '2027-02-06',
+    matches: [
+      ['sp_juv', 'nov'],
+      ['sp_cap', 'sp_nor'],
+      ['cor', 'sp_pri'],
+      ['gua', 'mir'],
+      ['rbb', 'afe'],
+      ['san', 'por'],
+      ['sbe', 'bsp'],
+      ['sao', 'pal'],
+    ],
+  },
+  {
+    round: 8,
+    date2027: '2027-02-14',
+    matches: [
+      ['bsp', 'cor'],
+      ['sp_nor', 'sp_juv'],
+      ['sp_pri', 'gua'],
+      ['afe', 'sbe'],
+      ['mir', 'san'],
+      ['nov', 'sao'],
+      ['pal', 'rbb'],
+      ['por', 'sp_cap'],
+    ],
+  },
+];
+
 export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
   {
     key: 'paulistao',
@@ -122,13 +267,9 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
     sfLegs: 1,
     finalLegs: 2,
     finalStadiumName: 'Estádio do Pacaembu (São Paulo)',
-    defaultClubIds: [
-      'pal', 'cor', 'sao', 'san', 'rbb', 'mir',
-      'nov', 'pon', 'bsp', 'sbe',
-      'gua', 'afe', 'itu', 'lim',
-      'por', 'ags',
-    ],
-    formatSummary: '16 clubes · 8 rodadas · Top 8 Quartas (Jogo Único) · Semifinal (Jogo Único) · Final Ida e Volta',
+    defaultClubIds: [...PAULISTAO_2027_OFFICIAL_CLUB_IDS],
+    formatSummary:
+      '16 clubes · Tabela única (8 rodadas · 4C/4F) · Top 8 Quartas (Jogo Único) · Semifinal (Jogo Único) · Final Ida e Volta · 2 rebaixados (Série A2)',
     championPrize: 5_000_000,
     runnerUpPrize: 2_200_000,
     rnfRank: 1,
@@ -151,15 +292,16 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
     knockoutModel: 'TOP4_PER_GROUP_QF',
     crossGroupQuarterfinals: false,
     groups: [
-      { groupLabel: 'Grupo A', clubIds: ['fla', 'vas', 'vre', 'nig', 'mad', 'rj_ban'] },
-      { groupLabel: 'Grupo B', clubIds: ['bot', 'flu', 'prj', 'boa', 'mrc', 'srj'] },
+      { groupLabel: 'Grupo A', clubIds: ['fla', 'vas', 'rj_ban', 'vre', 'srj', 'nig'] },
+      { groupLabel: 'Grupo B', clubIds: ['flu', 'bot', 'mad', 'prj', 'boa', 'rj_ame'] },
     ],
     qfLegs: 1,
-    sfLegs: 2,
+    sfLegs: 1,
     finalLegs: 1,
     finalStadiumName: 'Estádio do Maracanã (Rio de Janeiro)',
-    defaultClubIds: ['fla', 'bot', 'flu', 'vas', 'vre', 'nig', 'prj', 'mad', 'boa', 'rj_ban', 'mrc', 'srj'],
-    formatSummary: '12 clubes em 2 grupos cruzados (6 rodadas) · Quartas (Jogo Único) · Semifinal (Ida e Volta) · Final no Maracanã',
+    defaultClubIds: ['fla', 'vas', 'rj_ban', 'vre', 'srj', 'nig', 'flu', 'bot', 'mad', 'prj', 'boa', 'rj_ame'],
+    formatSummary:
+      '12 clubes em 2 grupos cruzados (6 rodadas) · Top 4 por grupo · Quartas, Semifinal e Final em Jogo Único',
     championPrize: 4_500_000,
     runnerUpPrize: 2_000_000,
     rnfRank: 2,
@@ -177,20 +319,21 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
     federation: 'FMF',
     region: 'Sudeste',
     clubsCount: 12,
-    firstPhaseRounds: 8,
-    firstPhaseModel: 'THREE_GROUPS_CROSS_8R',
-    knockoutModel: 'THREE_GROUPS_BEST2_SF',
+    firstPhaseRounds: 6,
+    firstPhaseModel: 'TWO_GROUPS_CROSS',
+    knockoutModel: 'TOP4_PER_GROUP_QF',
+    crossGroupQuarterfinals: false,
     groups: [
-      { groupLabel: 'Grupo A', clubIds: ['cam', 'ath', 'tom', 'itb'] },
-      { groupLabel: 'Grupo B', clubIds: ['cru', 'pou', 'ube', 'bet'] },
-      { groupLabel: 'Grupo C', clubIds: ['ame', 'vnm', 'dgv', 'urt'] },
+      { groupLabel: 'Grupo A', clubIds: ['cam', 'pou', 'mg_nor', 'tom', 'bet', 'vnm'] },
+      { groupLabel: 'Grupo B', clubIds: ['cru', 'ame', 'urt', 'ube', 'itb', 'mg_dsl'] },
     ],
-    qfLegs: 0,
+    qfLegs: 2,
     sfLegs: 2,
-    finalLegs: 1,
+    finalLegs: 2,
     finalStadiumName: 'Estádio do Mineirão (Belo Horizonte)',
-    defaultClubIds: ['cam', 'cru', 'ame', 'ath', 'tom', 'pou', 'ube', 'vnm', 'dgv', 'bet', 'itb', 'urt'],
-    formatSummary: '12 clubes em 3 grupos cruzados (8 rodadas) · Líderes + melhor 2º nas Semifinais · Final no Mineirão',
+    defaultClubIds: ['cam', 'pou', 'mg_nor', 'tom', 'bet', 'vnm', 'cru', 'ame', 'urt', 'ube', 'itb', 'mg_dsl'],
+    formatSummary:
+      '12 clubes em 2 grupos cruzados (6 rodadas) · Top 4 por grupo · Quartas (intra-grupo), Semifinal e Final em Ida e Volta · Último de cada grupo rebaixado',
     championPrize: 3_800_000,
     runnerUpPrize: 1_700_000,
     rnfRank: 3,
@@ -213,14 +356,14 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
     knockoutModel: 'TOP4_PER_GROUP_QF',
     crossGroupQuarterfinals: true,
     groups: [
-      { groupLabel: 'Grupo A', clubIds: ['gre', 'juv', 'ypi', 'sjr', 'pel', 'rs_slu'] },
-      { groupLabel: 'Grupo B', clubIds: ['int', 'cax', 'bpe', 'ave', 'nha', 'gba'] },
+      { groupLabel: 'Grupo A', clubIds: ['gre', 'cax', 'gba', 'rs_paf', 'rs_mon', 'sjr'] },
+      { groupLabel: 'Grupo B', clubIds: ['int', 'juv', 'bpe', 'ypi', 'nha', 'rs_slu'] },
     ],
     qfLegs: 1,
     sfLegs: 2,
     finalLegs: 2,
-    defaultClubIds: ['gre', 'int', 'juv', 'cax', 'ypi', 'bpe', 'sjr', 'ave', 'pel', 'nha', 'rs_slu', 'gba'],
-    formatSummary: '12 clubes em 2 grupos cruzados (6 rodadas) · Quartas (Jogo Único) · Semifinal e Final em Ida e Volta',
+    defaultClubIds: ['gre', 'int', 'cax', 'juv', 'gba', 'bpe', 'rs_paf', 'ypi', 'rs_mon', 'nha', 'sjr', 'rs_slu'],
+    formatSummary: '12 clubes em 2 grupos cruzados (6 rodadas · 09/01 a 07/03) · Quartas (Jogo Único) · Semi/Final Ida e Volta · Taça Farroupilha (CdB) · Quadrangular da Queda (Z-2 A2)',
     championPrize: 3_500_000,
     runnerUpPrize: 1_600_000,
     rnfRank: 4,
@@ -691,10 +834,10 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
     sfLegs: 2,
     finalLegs: 2,
     defaultClubIds: [
-      'rbr', 'des',
-      'est_es_ser', 'est_es_pno', 'est_es_cap', 'est_es_nov', 'est_es_rea', 'est_es_vil', 'est_es_est', 'est_es_lin',
+      'est_es_pno', 'est_es_ser', 'est_es_vil', 'es_vit', 'est_es_rea',
+      'es_for', 'des', 'rbr', 'est_es_est', 'es_lin',
     ],
-    formatSummary: '10 clubes · Turno único (9 rodadas) · Top 8 Quartas, Semifinal e Final Ida e Volta',
+    formatSummary: '10 clubes · Turno único (9 rodadas · 13/01 a 28/03) · Top 8 Quartas, Semi e Final Ida/Volta · Z-2 Série B ES',
     championPrize: 1_050_000,
     runnerUpPrize: 480_000,
     rnfRank: 21,

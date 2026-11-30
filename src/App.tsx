@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspens
 import { setErrorLogGameContext } from './services/errorLoggerService';
 import { ScrollableTabStrip } from './components/ScrollableTabStrip';
 import { QuickTabsRibbon } from './components/QuickTabsRibbon';
-import { TabErrorBoundary } from './components/TabErrorBoundary';
+import { TabErrorBoundary, ModalErrorBoundary } from './components/TabErrorBoundary';
 import { 
   Club, 
   CompetitionType,
@@ -1796,6 +1796,118 @@ function sanitizeSave(save: GameSave): GameSave {
     )
       ? recopaTemplate
       : mergeCupTemplateWithPlayed(recopaTemplate, save.fixturesRecopa);
+  const savedPaulistaoFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Paulista'
+  );
+  const savedPaulistaoPlayed = savedPaulistaoFixtures.some((f) => f.played);
+  const savedPaulistaoTeamIds = new Set(
+    (save.standingsEstadual || [])
+      .filter((s) => s.group === 'Campeonato Paulista')
+      .map((s) => s.teamId)
+  );
+  const hasOfficialPaulistao2027 =
+    saSeasonYear === 2027 &&
+    ['sp_juv', 'sp_nor', 'sp_cap', 'sp_pri'].every((id) => savedPaulistaoTeamIds.has(id)) &&
+    savedPaulistaoFixtures.some(
+      (f) =>
+        f.id === 'est_paulistao_r1_m0' &&
+        f.homeTeamId === 'sp_juv' &&
+        f.awayTeamId === 'sbe' &&
+        f.date === '2027-01-10'
+    );
+  const needsPaulistao2027Update =
+    saSeasonYear === 2027 && !savedPaulistaoPlayed && !hasOfficialPaulistao2027;
+
+  const savedCariocaFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Carioca'
+  );
+  const savedCariocaPlayed = savedCariocaFixtures.some((f) => f.played);
+  const savedCariocaStandings = (save.standingsEstadual || []).filter(
+    (s) => s.group === 'Campeonato Carioca'
+  );
+  const savedCariocaGroupA = new Set(
+    savedCariocaStandings.filter((s) => s.subGroup === 'Grupo A').map((s) => s.teamId)
+  );
+  const savedCariocaGroupB = new Set(
+    savedCariocaStandings.filter((s) => s.subGroup === 'Grupo B').map((s) => s.teamId)
+  );
+  const hasUpdatedCariocaFormat =
+    ['fla', 'vas', 'rj_ban', 'vre', 'srj', 'nig'].every((id) => savedCariocaGroupA.has(id)) &&
+    ['flu', 'bot', 'mad', 'prj', 'boa', 'rj_ame'].every((id) => savedCariocaGroupB.has(id)) &&
+    savedCariocaFixtures.some((f) => f.id === 'est_semi_carioca_m0') &&
+    !savedCariocaFixtures.some((f) => f.id === 'est_semi_carioca_m0_ida');
+  const needsCarioca2027Update = !savedCariocaPlayed && !hasUpdatedCariocaFormat;
+
+  const savedMineiroFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Mineiro'
+  );
+  const savedMineiroPlayed = savedMineiroFixtures.some((f) => f.played);
+  const savedMineiroStandings = (save.standingsEstadual || []).filter(
+    (s) => s.group === 'Campeonato Mineiro'
+  );
+  const savedMineiroGroupA = new Set(
+    savedMineiroStandings.filter((s) => s.subGroup === 'Grupo A').map((s) => s.teamId)
+  );
+  const savedMineiroGroupB = new Set(
+    savedMineiroStandings.filter((s) => s.subGroup === 'Grupo B').map((s) => s.teamId)
+  );
+  const hasUpdatedMineiro2027 =
+    ['cam', 'pou', 'mg_nor', 'tom', 'bet', 'vnm'].every((id) => savedMineiroGroupA.has(id)) &&
+    ['cru', 'ame', 'urt', 'ube', 'itb', 'mg_dsl'].every((id) => savedMineiroGroupB.has(id)) &&
+    savedMineiroFixtures.some((f) => f.id === 'est_qf_mineiro_m0_ida' && f.date === `${saSeasonYear}-01-31`) &&
+    savedMineiroFixtures.some((f) => f.id === 'est_final_mineiro_volta' && f.date === `${saSeasonYear}-03-07`);
+  const needsMineiro2027Update = !savedMineiroPlayed && !hasUpdatedMineiro2027;
+
+  const savedCapixabaFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Capixaba'
+  );
+  const savedCapixabaPlayed = savedCapixabaFixtures.some((f) => f.played);
+  const savedCapixabaTeamIds = new Set(
+    (save.standingsEstadual || [])
+      .filter((s) => s.group === 'Campeonato Capixaba')
+      .map((s) => s.teamId)
+  );
+  const hasUpdatedCapixaba2027 =
+    [
+      'est_es_pno',
+      'est_es_ser',
+      'est_es_vil',
+      'es_vit',
+      'est_es_rea',
+      'es_for',
+      'des',
+      'rbr',
+      'est_es_est',
+      'es_lin',
+    ].every((id) => savedCapixabaTeamIds.has(id)) &&
+    savedCapixabaFixtures.some(
+      (f) => f.id === 'est_capixaba_r1_m0' && f.date === `${saSeasonYear}-01-13`
+    ) &&
+    savedCapixabaFixtures.some(
+      (f) => f.id === 'est_final_capixaba_volta' && f.date === `${saSeasonYear}-03-28`
+    );
+  const needsCapixaba2027Update = !savedCapixabaPlayed && !hasUpdatedCapixaba2027;
+
+  const savedGauchoFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Gaúcho'
+  );
+  const savedGauchoPlayed = savedGauchoFixtures.some((f) => f.played);
+  const savedGauchoStandings = (save.standingsEstadual || []).filter(
+    (s) => s.group === 'Campeonato Gaúcho'
+  );
+  const savedGauchoGroupA = new Set(
+    savedGauchoStandings.filter((s) => s.subGroup === 'Grupo A').map((s) => s.teamId)
+  );
+  const savedGauchoGroupB = new Set(
+    savedGauchoStandings.filter((s) => s.subGroup === 'Grupo B').map((s) => s.teamId)
+  );
+  const hasUpdatedGaucho2027 =
+    ['gre', 'cax', 'gba', 'rs_paf', 'rs_mon', 'sjr'].every((id) => savedGauchoGroupA.has(id)) &&
+    ['int', 'juv', 'bpe', 'ypi', 'nha', 'rs_slu'].every((id) => savedGauchoGroupB.has(id)) &&
+    savedGauchoFixtures.some((f) => f.id === 'est_farr_gaucho_final_volta') &&
+    savedGauchoFixtures.some((f) => f.id === 'est_releg_gaucho_r6_m1');
+  const needsGaucho2027Update = !savedGauchoPlayed && !hasUpdatedGaucho2027;
+
   const fixturesEstadual =
     needsCalendarMigration || !hasAll27EstaduaisInSave
       ? (() => {
@@ -1804,6 +1916,36 @@ function sanitizeSave(save: GameSave): GameSave {
           );
           return estData.fixtures.map((tmpl) => savedPlayedById.get(tmpl.id) || tmpl);
         })()
+      : needsPaulistao2027Update ||
+        needsCarioca2027Update ||
+        needsMineiro2027Update ||
+        needsCapixaba2027Update ||
+        needsGaucho2027Update
+      ? [
+          ...(save.fixturesEstadual || []).filter(
+            (f) =>
+              !(needsPaulistao2027Update && f.groupName === 'Campeonato Paulista') &&
+              !(needsCarioca2027Update && f.groupName === 'Campeonato Carioca') &&
+              !(needsMineiro2027Update && f.groupName === 'Campeonato Mineiro') &&
+              !(needsCapixaba2027Update && f.groupName === 'Campeonato Capixaba') &&
+              !(needsGaucho2027Update && f.groupName === 'Campeonato Gaúcho')
+          ),
+          ...(needsPaulistao2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Paulista')
+            : []),
+          ...(needsCarioca2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Carioca')
+            : []),
+          ...(needsMineiro2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Mineiro')
+            : []),
+          ...(needsCapixaba2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Capixaba')
+            : []),
+          ...(needsGaucho2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Gaúcho')
+            : []),
+        ]
       : save.fixturesEstadual || estData.fixtures;
 
   const uclData = generateChampionsLeagueFixtures(sanitizedClubs, europeSeasonYear);
@@ -2558,6 +2700,36 @@ function sanitizeSave(save: GameSave): GameSave {
             standingsCopaNordeste,
             standingsCopaVerde,
           }).standingsEstadual
+        : needsPaulistao2027Update ||
+          needsCarioca2027Update ||
+          needsMineiro2027Update ||
+          needsCapixaba2027Update ||
+          needsGaucho2027Update
+        ? [
+            ...(save.standingsEstadual || []).filter(
+              (s) =>
+                !(needsPaulistao2027Update && s.group === 'Campeonato Paulista') &&
+                !(needsCarioca2027Update && s.group === 'Campeonato Carioca') &&
+                !(needsMineiro2027Update && s.group === 'Campeonato Mineiro') &&
+                !(needsCapixaba2027Update && s.group === 'Campeonato Capixaba') &&
+                !(needsGaucho2027Update && s.group === 'Campeonato Gaúcho')
+            ),
+            ...(needsPaulistao2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Paulista')
+              : []),
+            ...(needsCarioca2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Carioca')
+              : []),
+            ...(needsMineiro2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Mineiro')
+              : []),
+            ...(needsCapixaba2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Capixaba')
+              : []),
+            ...(needsGaucho2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Gaúcho')
+              : []),
+          ]
         : save.standingsEstadual || estData.standings,
     standingsCopaNordeste,
     standingsCopaVerde,
@@ -3997,6 +4169,9 @@ export default function App() {
     const seasonYear = isUserEu ? europeSeasonYear : saSeasonYear;
     const startDate = isUserEu
       ? getSplitSeasonStartDate(europeSeasonYear, isUserRussia)
+      : selectedClubPreview?.state === 'MG' &&
+        ['A', 'B', 'C', 'D', 'EST'].includes(selectedClubPreview.division)
+      ? `${saSeasonYear}-01-06`
       : getSeasonStartDate(saSeasonYear); // 2027-01-10
     const startDateDisplay = `${startDate.slice(8, 10)}/${startDate.slice(5, 7)}/${startDate.slice(0, 4)}`;
 
@@ -4629,8 +4804,17 @@ export default function App() {
     []
   );
 
+  const bootSplashFallback = (
+    <div className="min-h-screen bg-[#070c16] text-slate-200 flex flex-col items-center justify-center gap-3 select-none">
+      <div className="w-9 h-9 rounded-full border-2 border-sky-400/25 border-t-sky-400 animate-spin" />
+      <span className="text-xs font-bold uppercase tracking-[0.22em] text-slate-400">
+        PATOFOOT
+      </span>
+    </div>
+  );
+
   if (isHydratingSave) {
-    return <div className="min-h-screen bg-black" />;
+    return bootSplashFallback;
   }
 
   if (showOfficialSite) {
@@ -4644,7 +4828,7 @@ export default function App() {
         language={gameSettings.language || 'pt-BR'}
         onChangeLanguage={handleChangeLanguage}
       >
-        <Suspense fallback={<div className="min-h-screen bg-[#020617]" />}>
+        <Suspense fallback={bootSplashFallback}>
           <OfficialWebsiteView
             hasSavedCareer={hasAnySlotSave}
             savedClubName={savedClubName}
@@ -4677,7 +4861,7 @@ export default function App() {
         language={gameSettings.language || 'pt-BR'}
         onChangeLanguage={handleChangeLanguage}
       >
-        <Suspense fallback={<div className="min-h-screen bg-black" />}>
+        <Suspense fallback={bootSplashFallback}>
           <TitleScreen
             clubs={titleInitialClubs}
             savedCareer={gameState}
@@ -9400,7 +9584,12 @@ export default function App() {
 
       const nextYear = curSaYear + 1;
       const activeEuYear = completedPrev.europeSeasonYear ?? curSaYear;
-      const nextSeasonStartDate = getSeasonStartDate(nextYear); // `${nextYear}-01-15`
+      const nextUserPreview = completedPrev.clubs.find((c) => c.id === completedPrev.userClubId);
+      const nextSeasonStartDate =
+        nextUserPreview?.state === 'MG' &&
+        ['A', 'B', 'C', 'D', 'EST'].includes(nextUserPreview.division)
+          ? `${nextYear}-01-06`
+          : getSeasonStartDate(nextYear);
 
       // Extract real champions from the completed SA/BR season for February's Supercopa & Recopa!
       const serieAChampId = completedPrev.standingsA[0]?.teamId;
@@ -9707,7 +9896,12 @@ export default function App() {
         libertadoresChampId,
         sulamericanaChampId
       );
-      const estData = generateEstadualFixtures(updatedClubs, nextYear);
+      const estData = generateEstadualFixtures(
+        updatedClubs,
+        nextYear,
+        completedPrev.standingsEstadual,
+        completedPrev.fixturesEstadual
+      );
       const intercontFixtures = generateIntercontinentalFixtures(
         nextYear,
         undefined,
@@ -12248,6 +12442,24 @@ export default function App() {
         </main>
       </div>
 
+      <ModalErrorBoundary
+        onDismissModal={() => {
+          setIsRivalryAlertOpen(false);
+          setIsMatchModalOpen(false);
+          setIsDeadlineDayModalOpen(false);
+          setIsFirstRunTourOpen(false);
+          setInstantMatchSummary(null);
+          setIsSaveModalOpen(false);
+          setIsLeaderboardModalOpen(false);
+          setIsSettingsModalOpen(false);
+          setIsGuideModalOpen(false);
+          setIsGlobalSearchOpen(false);
+          setSeasonEndModal(null);
+          setInspectedGlobalPlayer(null);
+          setComparingGlobalPlayer(null);
+          setCelebrationQueue([]);
+        }}
+      >
       <Suspense fallback={null}>
 
       {/* Pre-Match Special Rivalry Alert Modal */}
@@ -12599,7 +12811,7 @@ export default function App() {
 
       {/* Fiscal Audit Judgment, STJD Punishments & Manager Dismissal Modal */}
       {financialAuditModal && gameState.managerCareer && (
-        <div className="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-slate-950/94 flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
           <div className="bg-[#0c1424] border border-rose-500/50 rounded-3xl w-full max-w-2xl shadow-2xl p-6 sm:p-8 my-auto">
             <div className="text-center pb-5 border-b border-slate-800">
               <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-500/15 text-rose-400 border border-rose-500/40 flex items-center justify-center mb-3">
@@ -12737,7 +12949,7 @@ export default function App() {
 
       {/* Board Dismissal & Immediate Next-Club Selection Modal */}
       {sackedModal && gameState.managerCareer && (
-        <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-slate-950/94 flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
           <div className="bg-slate-900 border border-rose-500/40 rounded-3xl w-full max-w-2xl shadow-2xl p-6 sm:p-8 my-auto">
             <div className="text-center pb-5 border-b border-slate-800">
               <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-500/15 text-rose-400 border border-rose-500/40 flex items-center justify-center mb-3">
@@ -12885,7 +13097,7 @@ export default function App() {
       {!sackedModal &&
         gameState.nationalTeam?.lastDismissal &&
         !gameState.nationalTeam.lastDismissal.acknowledged && (
-          <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+          <div className="fixed inset-0 z-50 bg-slate-950/94 flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
             <div className="bg-slate-900 border border-rose-500/40 rounded-3xl w-full max-w-2xl shadow-2xl p-6 sm:p-8 my-auto">
               <div className="text-center pb-5 border-b border-slate-800">
                 <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-500/15 text-rose-400 border border-rose-500/40 flex items-center justify-center mb-3">
@@ -13084,6 +13296,7 @@ export default function App() {
         />
       )}
       </Suspense>
+      </ModalErrorBoundary>
       <MobileBottomNav
         activeTab={activeTab}
         setActiveTab={setActiveTab}

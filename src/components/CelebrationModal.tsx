@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Club, TrophyRecord, WorldBallonDorAward } from '../types/game';
 import { ClubCrest } from './ClubCrest';
 import { soundEngine } from '../services/soundEngine';
@@ -94,9 +94,25 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({
   onClose,
 }) => {
   const [shareStatus, setShareStatus] = useState<string | null>(null);
+  const shareTimerRef = useRef<number | null>(null);
+
+  const scheduleClearShareStatus = () => {
+    if (shareTimerRef.current !== null) {
+      window.clearTimeout(shareTimerRef.current);
+    }
+    shareTimerRef.current = window.setTimeout(() => {
+      shareTimerRef.current = null;
+      setShareStatus(null);
+    }, 3500);
+  };
 
   useEffect(() => {
     soundEngine.playFanfare();
+    return () => {
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
+    };
   }, []);
 
   const handleShareBallonDor = async () => {
@@ -128,7 +144,7 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({
         ? 'Imagem PNG salva no dispositivo!'
         : 'Não foi possível gerar o card.'
     );
-    setTimeout(() => setShareStatus(null), 3500);
+    scheduleClearShareStatus();
   };
 
   const handleShareTrophy = async () => {
@@ -161,14 +177,14 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({
         ? 'Imagem PNG salva no dispositivo!'
         : 'Não foi possível gerar o card.'
     );
-    setTimeout(() => setShareStatus(null), 3500);
+    scheduleClearShareStatus();
   };
 
   if (celebration.kind === 'BALLON_DOR' && celebration.ballonDor) {
     const bd = celebration.ballonDor;
     const winner = bd.winner;
     return (
-      <div className="fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+      <div className="fixed inset-0 z-[70] bg-slate-950/92 flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
         <div className="relative w-full max-w-lg rounded-3xl border border-amber-400/50 bg-[#090f1d] shadow-2xl overflow-hidden my-auto">
           <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-amber-500/25 via-yellow-500/10 to-transparent pointer-events-none" />
 
@@ -271,7 +287,7 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({
   const tier = getCelebrationTier(trophy.competition);
 
   return (
-    <div className="fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-[70] bg-slate-950/92 flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
       <div
         className={`relative w-full max-w-lg rounded-3xl border ${tier.accentBorder} bg-[#090f1d] shadow-2xl overflow-hidden my-auto`}
       >

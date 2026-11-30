@@ -346,15 +346,22 @@ export const BRAZIL_ESTADUAIS_EXTRA_META: NonEuClubMetaTuple[] = [
   ['est_es_nov', 'Nova Venécia FC', 'Nova Venécia', 'NVN', 'ES', 'EST', null, 1, 'Brasil', '#facc15', '#15803d', '#0f172a', 'Zenor Pedrosa', 2000, 'Cássio Barros'],
   ['est_es_rea', 'Real Noroeste', 'Real Noroeste', 'RNO', 'ES', 'EST', null, 1, 'Brasil', '#0284c7', '#facc15', '#ffffff', 'José Olímpio', 3500, 'Duzinho Reis'],
   ['est_es_vil', 'Vilavelhense FC', 'Vilavelhense', 'VLV', 'ES', 'EST', null, 1, 'Brasil', '#1d4ed8', '#ffffff', '#ffffff', 'Kleber Andrade', 21000, 'Zé Humberto'],
-  ['est_es_est', 'Estrela do Norte', 'Estrela-ES', 'EST', 'ES', 'EST', null, 1, 'Brasil', '#111111', '#ffffff', '#ffffff', 'Sumaré', 6000, 'Vladimir'],
+  ['est_es_est', 'Estrela do Norte', 'Estrela do Norte', 'EST', 'ES', 'EST', null, 1, 'Brasil', '#111111', '#ffffff', '#ffffff', 'Sumaré', 6000, 'Vladimir'],
+  ['es_vit', 'Vitória FC-ES', 'Vitória-ES', 'VES', 'ES', 'EST', null, 2, 'Brasil', '#1d4ed8', '#ffffff', '#ffffff', 'Salvador Costa', 3000, 'Rafael Jaques'],
+  ['es_for', 'Forte Rio Bananal FC', 'Forte FC', 'FOR', 'ES', 'EST', null, 1, 'Brasil', '#15803d', '#facc15', '#ffffff', 'Virgílio Grassi', 2500, 'Charles de Almeida'],
+  ['es_lin', 'Linhares FC', 'Linhares FC', 'LNH', 'ES', 'EST', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Joaquim Calmon', 2000, 'Paulo Foiani'],
 
   // === MINAS GERAIS / RIO DE JANEIRO / SÃO PAULO ===
   ['vnm', 'Villa Nova AC', 'Villa Nova-MG', 'VNM', 'MG', 'EST', null, 1, 'Brasil', '#dc2626', '#ffffff', '#ffffff', 'Castor Cifuentes', 5160, 'Ricardo Drubscky'],
   ['dgv', 'EC Democrata', 'Democrata-GV', 'DGV', 'MG', 'EST', null, 1, 'Brasil', '#111111', '#ffffff', '#ffffff', 'Mamudão', 8674, 'Wladimir Araújo'],
+  ['mg_dsl', 'Democrata FC', 'Democrata SL', 'DSL', 'MG', 'EST', null, 2, 'Brasil', '#dc2626', '#ffffff', '#ffffff', 'Arena do Jacaré', 18870, 'Toninho Pesso'],
   ['itb', 'Itabirito FC', 'Itabirito', 'ITB', 'MG', 'EST', null, 1, 'Brasil', '#1e3a8a', '#facc15', '#ffffff', 'Independência', 23018, 'Cícero Júnior'],
   ['mrc', 'Maricá FC', 'Maricá', 'MRC', 'RJ', 'EST', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'João Saldanha', 3000, 'Reinaldo'],
   ['srj', 'Sampaio Corrêa-RJ', 'Sampaio-RJ', 'SRJ', 'RJ', 'EST', null, 1, 'Brasil', '#0284c7', '#facc15', '#ffffff', 'Lourival Gomes', 1800, 'Alfredo Sampaio'],
+  ['rj_ame', 'Americano FC', 'Americano', 'AMR', 'RJ', 'EST', null, 2, 'Brasil', '#111111', '#ffffff', '#ffffff', 'Ferreirão', 8000, 'Josué Teixeira'],
   ['ags', 'EC Água Santa', 'Água Santa', 'AGS', 'SP', 'EST', null, 2, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Distrital do Inamar', 10000, 'Pintado'],
+  ['sp_juv', 'CA Juventus', 'Juventus-SP', 'CAJ', 'SP', 'EST', null, 2, 'Brasil', '#7f1d1d', '#ffffff', '#ffffff', 'Rua Javari', 4000, 'Sérgio Soares'],
+  ['sp_nor', 'EC Noroeste', 'Noroeste', 'NOR', 'SP', 'EST', null, 2, 'Brasil', '#dc2626', '#ffffff', '#ffffff', 'Alfredo de Castilho', 15420, 'Paulo Comelli'],
 
   // === PARANÁ / SANTA CATARINA / RIO GRANDE DO SUL ===
   ['prc', 'Paraná Clube', 'Paraná', 'PRC', 'PR', 'EST', null, 2, 'Brasil', '#dc2626', '#1d4ed8', '#ffffff', 'Vila Capanema', 20083, 'Argel Fuchs'],
@@ -364,6 +371,8 @@ export const BRAZIL_ESTADUAIS_EXTRA_META: NonEuClubMetaTuple[] = [
   ['ccd', 'Concórdia AC', 'Concórdia', 'CCD', 'SC', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Domingos Machado', 5000, 'Jailson Zatta'],
   ['ave', 'EC Avenida', 'Avenida', 'AVE', 'RS', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Eucaliptos', 3600, 'Gabriel Dutra'],
   ['pel', 'EC Pelotas', 'Pelotas', 'PEL', 'RS', 'EST', null, 1, 'Brasil', '#facc15', '#1d4ed8', '#0f172a', 'Boca do Lobo', 23336, 'Ariel Lanzini'],
+  ['rs_paf', 'EC Passo Fundo', 'Passo Fundo', 'PAF', 'RS', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Vermelhão da Serra', 18000, 'Leandro Machado'],
+  ['rs_mon', 'Monsoon FC', 'Monsoon', 'MON', 'RS', 'EST', null, 1, 'Brasil', '#0284c7', '#111111', '#ffffff', 'Estádio do Vale', 5196, 'Guilherme Weisheimer'],
 
   // === TOCANTINS ===
   ['est_to_arc', 'Araguaína FR', 'Araguaína', 'ARA', 'TO', 'EST', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Mirandão', 10000, 'Célio Ivan'],
