@@ -264,15 +264,16 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
           },
         ]
       : [];
+    // 2027 Intercontinental starts completely TBD; every berth is earned via 2026/27 & 2027 continental championships
     const nextIntercont2027 = generateIntercontinentalFixtures(
       2027,
       undefined,
-      settled.reigningUclChampId,
+      undefined,
       settled.clubs,
-      settled.standingsWorldLeagues,
       undefined,
       undefined,
-      settled.reigningAfcChampId || resolveCupChampionId(settled.fixturesAfcChampions)
+      undefined,
+      undefined
     );
     state = {
       ...settled,
@@ -818,15 +819,16 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
       state.standingsEstadual,
       state.fixturesEstadual
     );
+    // New year's Intercontinental starts completely TBD until that year's continental champions are crowned
     const intercontFixtures = generateIntercontinentalFixtures(
       nextSaYear,
       undefined,
-      state.reigningUclChampId,
       undefined,
       undefined,
       undefined,
       undefined,
-      stateWithBallonDor.reigningAfcChampId || resolveCupChampionId(stateWithBallonDor.fixturesAfcChampions)
+      undefined,
+      undefined
     );
 
     // Ensure South American & World League standings keys are preserved cleanly

@@ -3057,6 +3057,12 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       ? `Barezão Sicredi · ${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · 1º–2º Semifinais, 3º–6º Playoffs (vantagem 3º/4º) · Final Única · 8º Rebaixado`
                       : estCfg.uf === 'CE'
                       ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas (05/01 a 14/02) · Top 4 Semifinal e 3º Lugar (jogo único) · Final Ida e Volta · 9º–10º Rebaixados`
+                      : estCfg.uf === 'MA'
+                      ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas (09/01 a 13/03) · Top 4 Semifinal e Final Ida e Volta · 8º Rebaixado · Supercopa MA (27/12/2026): IAPE × Olímpia`
+                      : estCfg.uf === 'PI'
+                      ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas (09/01 a 20/03) · Top 4 Semifinal e Final Ida e Volta · 7º–8º Rebaixados`
+                      : estCfg.uf === 'PB'
+                      ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas (início 16/01) · Top 4 Semifinais Ida e Volta · Final Única (renda dividida) · 9º–10º Rebaixados`
                       : `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · Top ${overallQualify} avançam ao Mata-Mata`;
                   tablePanels.push({
                     panelKey: groupName,
@@ -3166,6 +3172,12 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         selectedComp === 'estadual' && panel.title === 'Campeonato Amazonense';
                       const isCearense =
                         selectedComp === 'estadual' && panel.title === 'Campeonato Cearense';
+                      const isMaranhense =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Maranhense';
+                      const isPiauiense =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Piauiense';
+                      const isParaibano =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Paraibano';
                       return (
                         <div
                           key={panel.panelKey}
@@ -3236,6 +3248,12 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                     isAmazonense && panel.rows.length >= 8 && pos === panel.rows.length;
                                   const isCearenseRelegated =
                                     isCearense && panel.rows.length >= 10 && pos >= panel.rows.length - 1;
+                                  const isMaranhenseRelegated =
+                                    isMaranhense && panel.rows.length >= 8 && pos === panel.rows.length;
+                                  const isPiauienseRelegated =
+                                    isPiauiense && panel.rows.length >= 8 && pos >= panel.rows.length - 1;
+                                  const isParaibanoRelegated =
+                                    isParaibano && panel.rows.length >= 10 && pos >= panel.rows.length - 1;
                                   const isLibPlayoffSula = selectedComp === 'libertadores' && pos === 3;
                                   const isSulaPlayoff = selectedComp === 'sulamericana' && pos === 2;
                                   const posBadgeClass = isPotiguar
@@ -3248,7 +3266,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                       : 'text-slate-500'
                                     : isQualified
                                     ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                                    : isPaulistaoRelegated || isMineiroRelegated || isCapixabaRelegated || isCatarinenseRelegated || isGoianoRelegated || isBrasilienseRelegated || isMatogrossenseRelegated || isSulmatogrossenseRelegated || isRondonienseRelegated || isRoraimenseRelegated || isAcreanoRelegated || isAmapaenseRelegated || isTocantinenseRelegated || isAmazonenseRelegated || isCearenseRelegated
+                                    : isPaulistaoRelegated || isMineiroRelegated || isCapixabaRelegated || isCatarinenseRelegated || isGoianoRelegated || isBrasilienseRelegated || isMatogrossenseRelegated || isSulmatogrossenseRelegated || isRondonienseRelegated || isRoraimenseRelegated || isAcreanoRelegated || isAmapaenseRelegated || isTocantinenseRelegated || isAmazonenseRelegated || isCearenseRelegated || isMaranhenseRelegated || isPiauienseRelegated || isParaibanoRelegated
                                     ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
                                     : isGauchoQuadrangular || isParanaenseRelegPlayoff
                                     ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
@@ -3264,11 +3282,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                       ? 'border-b-2 border-rose-500/40'
                                       : (isMineiroSubGroup || isGoianoSubGroup) && panel.rows.length >= 6 && pos === panel.rows.length - 1
                                       ? 'border-b-2 border-rose-500/40'
-                                      : (isRondoniense || isRoraimense || isAmazonense) && panel.rows.length >= 8 && pos === panel.rows.length - 1
+                                      : (isRondoniense || isRoraimense || isAmazonense || isMaranhense) && panel.rows.length >= 8 && pos === panel.rows.length - 1
                                       ? 'border-b-2 border-rose-500/40'
-                                      : (isAcreano || isAmapaense || isTocantinense) && panel.rows.length >= 8 && pos === panel.rows.length - 2
+                                      : (isAcreano || isAmapaense || isTocantinense || isPiauiense) && panel.rows.length >= 8 && pos === panel.rows.length - 2
                                       ? 'border-b-2 border-rose-500/40'
-                                      : (isCapixaba || isCatarinense || isBrasiliense || isMatogrossense || isSulmatogrossense || isCearense) && panel.rows.length >= 10 && pos === panel.rows.length - 2
+                                      : (isCapixaba || isCatarinense || isBrasiliense || isMatogrossense || isSulmatogrossense || isCearense || isParaibano) && panel.rows.length >= 10 && pos === panel.rows.length - 2
                                       ? 'border-b-2 border-rose-500/40'
                                       : isGoianoOverall && panel.rows.length >= 12 && pos === panel.rows.length - 2
                                       ? 'border-b-2 border-rose-500/40'
@@ -5886,52 +5904,53 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 const icQ2 = fixturesIntercontinental.find((f) => f.id.includes('_q2_'));
                 const icPo = fixturesIntercontinental.find((f) => f.id.includes('_po_'));
                 const isIc2026 = Boolean(icFinal && icFinal.id === 'intercont_final_2026');
+                const icYearMatch = icFinal?.id.match(/_(\d{4})$/);
+                const icYear = icYearMatch ? Number(icYearMatch[1]) : seasonYear;
+                const splitSeasonLbl = `${icYear - 1}–${String(icYear).slice(2)}`;
                 return [
                   {
                     slotKey: 'UEFA',
                     region: 'UEFA (Final · 16/12)',
-                    origin: isIc2026 ? 'Campeão UEFA Champions 2025–26' : 'Campeão UEFA Champions League',
-                    clubId: isIc2026
-                      ? icFinal?.homeTeamId
-                      : worldReport.uclChampId || icFinal?.homeTeamId,
+                    origin: isIc2026
+                      ? 'Campeão UEFA Champions 2025–26'
+                      : `Campeão UEFA Champions ${splitSeasonLbl}`,
+                    clubId: icFinal?.homeTeamId,
                   },
                   {
                     slotKey: 'CONMEBOL',
                     region: 'CONMEBOL (Dérbi · 09/12)',
-                    origin: isIc2026 ? 'Campeão Libertadores 2026' : 'Campeão CONMEBOL Libertadores',
-                    clubId: isIc2026 ? icQ1?.homeTeamId : worldReport.libChampId,
+                    origin: `Campeão Libertadores ${icYear}`,
+                    clubId: icQ1?.homeTeamId,
                   },
                   {
                     slotKey: 'CONCACAF',
                     region: 'CONCACAF (Dérbi · 09/12)',
-                    origin: isIc2026
-                      ? 'Campeão CONCACAF 2026'
-                      : worldReport.hasOfficialConcacafChampion
-                      ? 'Campeão Copa dos Campeões da CONCACAF'
-                      : 'Campeão Copa dos Campeões CONCACAF (Projeção)',
-                    clubId: isIc2026 ? icQ1?.awayTeamId : worldReport.concacafChampionId,
+                    origin: `Campeão CONCACAF ${icYear}`,
+                    clubId: icQ1?.awayTeamId,
                   },
                   {
                     slotKey: 'CAF',
-                    region: 'CAF (Copa Challenger · 12/12)',
-                    origin: isIc2026 ? 'Campeão CAF Champions 2025–26' : 'Campeão África (Egito / Marrocos)',
-                    clubId: isIc2026 ? icQ2?.homeTeamId : worldReport.africaChampionId,
+                    region: isIc2026
+                      ? 'CAF (Copa Challenger · 12/12)'
+                      : 'CAF (2ª Fase · 19/09)',
+                    origin: isIc2026
+                      ? 'Campeão CAF Champions 2025–26'
+                      : `Campeão CAF Champions ${splitSeasonLbl}`,
+                    clubId: icQ2?.homeTeamId,
                   },
                   {
                     slotKey: 'AFC',
                     region: isIc2026 ? 'AFC (Eliminado 2ª Fase)' : 'AFC (Playoff · 26/08)',
                     origin: isIc2026
                       ? 'Campeão AFC Elite 2025–26'
-                      : worldReport.hasOfficialAfcChampion
-                      ? 'Campeão Liga dos Campeões da AFC'
-                      : 'Campeão AFC Champions / Arábia / Japão / Rússia',
-                    clubId: isIc2026 ? icPo?.homeTeamId : worldReport.asiaRussiaChampionId,
+                      : `Campeão AFC Elite ${splitSeasonLbl}`,
+                    clubId: icPo?.homeTeamId,
                   },
                   {
                     slotKey: 'OFC',
                     region: isIc2026 ? 'OFC (Eliminado 1ª Fase)' : 'OFC (Playoff · 26/08)',
-                    origin: isIc2026 ? 'Campeão OFC Pro League 2026' : 'Campeão OFC Oceania',
-                    clubId: icPo?.awayTeamId || 'guest_auckland',
+                    origin: `Campeão OFC Pro League ${icYear}`,
+                    clubId: icPo?.awayTeamId,
                   },
                 ];
               })().map((berth) => {

@@ -2308,6 +2308,70 @@ function sanitizeSave(save: GameSave): GameSave {
     );
   const needsCearense2027Update = !savedCearensePlayed && !hasUpdatedCearense2027;
 
+  const savedMaranhenseFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Maranhense'
+  );
+  const savedMaranhensePlayed = savedMaranhenseFixtures.some((f) => f.played);
+  const savedMaStandings = (save.standingsEstadual || []).filter(
+    (s) => s.group === 'Campeonato Maranhense'
+  );
+  const savedMaTeamIds = new Set(savedMaStandings.map((s) => s.teamId));
+  const hasUpdatedMaranhense2027 =
+    ['est_ma_iad', 'mar', 'sam', 'est_ma_imp', 'est_ma_mot', 'ma_lum', 'ma_ara', 'ma_lgv'].every(
+      (id) => savedMaTeamIds.has(id)
+    ) &&
+    savedMaranhenseFixtures.length === 34 &&
+    savedMaranhenseFixtures.some(
+      (f) => f.id === 'est_maranhense_r1_m0' && f.date === `${saSeasonYear}-01-09`
+    ) &&
+    savedMaranhenseFixtures.some(
+      (f) => f.id === 'est_final_maranhense_volta' && f.date === `${saSeasonYear}-03-13`
+    );
+  const needsMaranhense2027Update = !savedMaranhensePlayed && !hasUpdatedMaranhense2027;
+
+  const savedPiauienseFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Piauiense'
+  );
+  const savedPiauiensePlayed = savedPiauienseFixtures.some((f) => f.played);
+  const savedPiStandings = (save.standingsEstadual || []).filter(
+    (s) => s.group === 'Campeonato Piauiense'
+  );
+  const savedPiTeamIds = new Set(savedPiStandings.map((s) => s.teamId));
+  const hasUpdatedPiauiense2027 =
+    ['alt', 'est_pi_cap', 'pi_flu', 'pi_pia', 'est_pi_riv', 'est_pi_fla', 'est_pi_oec', 'pi_ter'].every(
+      (id) => savedPiTeamIds.has(id)
+    ) &&
+    savedPiauienseFixtures.length === 34 &&
+    savedPiauienseFixtures.some(
+      (f) => f.id === 'est_piauiense_r1_m0' && f.date === `${saSeasonYear}-01-09`
+    ) &&
+    savedPiauienseFixtures.some(
+      (f) => f.id === 'est_final_piauiense_volta' && f.date === `${saSeasonYear}-03-20`
+    );
+  const needsPiauiense2027Update = !savedPiauiensePlayed && !hasUpdatedPiauiense2027;
+
+  const savedParaibanoFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Paraibano'
+  );
+  const savedParaibanoPlayed = savedParaibanoFixtures.some((f) => f.played);
+  const savedPbStandings = (save.standingsEstadual || []).filter(
+    (s) => s.group === 'Campeonato Paraibano'
+  );
+  const savedPbTeamIds = new Set(savedPbStandings.map((s) => s.teamId));
+  const hasUpdatedParaibano2027 =
+    [
+      'bpb', 'sou', 'cmp', 'est_pb_ser', 'est_pb_nac',
+      'trz', 'est_pb_atp', 'est_pb_esp', 'pb_asr', 'pb_cru',
+    ].every((id) => savedPbTeamIds.has(id)) &&
+    savedParaibanoFixtures.length === 50 &&
+    savedParaibanoFixtures.some(
+      (f) => f.id === 'est_paraibano_r1_m0' && f.date === `${saSeasonYear}-01-16`
+    ) &&
+    savedParaibanoFixtures.some(
+      (f) => f.id === 'est_final_paraibano' && f.date === `${saSeasonYear}-03-14`
+    );
+  const needsParaibano2027Update = !savedParaibanoPlayed && !hasUpdatedParaibano2027;
+
   const fixturesEstadual =
     needsCalendarMigration || needsCbf2027CalendarSync || !hasAll27EstaduaisInSave
       ? (() => {
@@ -2333,7 +2397,10 @@ function sanitizeSave(save: GameSave): GameSave {
         needsAmapaense2027Update ||
         needsTocantinense2027Update ||
         needsAmazonense2027Update ||
-        needsCearense2027Update
+        needsCearense2027Update ||
+        needsMaranhense2027Update ||
+        needsPiauiense2027Update ||
+        needsParaibano2027Update
       ? [
           ...(save.fixturesEstadual || []).filter(
             (f) =>
@@ -2357,7 +2424,10 @@ function sanitizeSave(save: GameSave): GameSave {
               !(needsAmapaense2027Update && f.groupName === 'Campeonato Amapaense') &&
               !(needsTocantinense2027Update && f.groupName === 'Campeonato Tocantinense') &&
               !(needsAmazonense2027Update && f.groupName === 'Campeonato Amazonense') &&
-              !(needsCearense2027Update && f.groupName === 'Campeonato Cearense')
+              !(needsCearense2027Update && f.groupName === 'Campeonato Cearense') &&
+              !(needsMaranhense2027Update && f.groupName === 'Campeonato Maranhense') &&
+              !(needsPiauiense2027Update && f.groupName === 'Campeonato Piauiense') &&
+              !(needsParaibano2027Update && f.groupName === 'Campeonato Paraibano')
           ),
           ...(needsPaulistao2027Update
             ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Paulista')
@@ -2412,6 +2482,15 @@ function sanitizeSave(save: GameSave): GameSave {
             : []),
           ...(needsCearense2027Update
             ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Cearense')
+            : []),
+          ...(needsMaranhense2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Maranhense')
+            : []),
+          ...(needsPiauiense2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Piauiense')
+            : []),
+          ...(needsParaibano2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Paraibano')
             : []),
         ]
       : save.fixturesEstadual || estData.fixtures;
@@ -2634,18 +2713,46 @@ function sanitizeSave(save: GameSave): GameSave {
     uefaSupercupTemplate,
     save.fixturesUefaSupercup
   );
-  const resolvedAfcChampForIntercont =
-    resolveCupChampionId(fixturesAfcChampions) || knownAfcChamp;
   const intercontSeasonYear =
     (resolvedPreDate || '') <= '2026-12-31' ? 2026 : saSeasonYear;
+  const uclFinalForIntercont = fixturesChampionsLeague.find((f) => f.id.includes('ucl_final'));
+  const hasEarnedCurrentUclChamp =
+    intercontSeasonYear >= 2027 &&
+    ((Boolean(uclFinalForIntercont?.played) &&
+      (!uclFinalForIntercont?.date ||
+        uclFinalForIntercont.date.slice(0, 4) === String(intercontSeasonYear))) ||
+      (europeSeasonYear >= intercontSeasonYear && Boolean(save.reigningUclChampId)));
+  const earnedUclChampForIntercont =
+    intercontSeasonYear === 2026
+      ? knownUclChamp
+      : hasEarnedCurrentUclChamp
+      ? resolveCupChampionId(fixturesChampionsLeague) || save.reigningUclChampId
+      : undefined;
+
+  const afcFinalForIntercont = fixturesAfcChampions.find(
+    (f) => f.id.includes('afc_final') || f.cupPhase === 'Final'
+  );
+  const hasEarnedCurrentAfcChamp =
+    intercontSeasonYear >= 2027 &&
+    ((Boolean(afcFinalForIntercont?.played) &&
+      (!afcFinalForIntercont?.date ||
+        afcFinalForIntercont.date.slice(0, 4) === String(intercontSeasonYear))) ||
+      (europeSeasonYear >= intercontSeasonYear && Boolean(save.reigningAfcChampId)));
+  const resolvedAfcChampForIntercont =
+    intercontSeasonYear === 2026
+      ? resolveCupChampionId(fixturesAfcChampions) || knownAfcChamp
+      : hasEarnedCurrentAfcChamp
+      ? resolveCupChampionId(fixturesAfcChampions) || save.reigningAfcChampId
+      : undefined;
+
   const intercontTemplate = generateIntercontinentalFixtures(
     intercontSeasonYear,
-    knownLibChamp,
-    knownUclChamp,
+    intercontSeasonYear === 2026 ? knownLibChamp : resolveCupChampionId(fixturesLibertadores),
+    earnedUclChampForIntercont,
     sanitizedClubs,
-    standingsWorldLeagues,
-    knownCintChamp,
-    knownConcacafChamp,
+    intercontSeasonYear === 2026 ? standingsWorldLeagues : undefined,
+    intercontSeasonYear === 2026 ? knownCintChamp : resolveCupChampionId(fixturesCopaInternacional),
+    intercontSeasonYear === 2026 ? knownConcacafChamp : resolveCupChampionId(fixturesConcacafChampions),
     resolvedAfcChampForIntercont
   );
   const savedIntercontList = save.fixturesIntercontinental || [];
@@ -2675,10 +2782,24 @@ function sanitizeSave(save: GameSave): GameSave {
   );
   const needsIntercont2026Migration =
     intercontSeasonYear === 2026 && !hasUpdatedIntercont2026 && !hasPlayedDec2026Intercont;
+  const savedFinal2027Plus = savedIntercontList.find((f) => f.id.startsWith('intercont_final_'));
+  const savedPo2027Plus = savedIntercontList.find((f) => f.id.startsWith('intercont_po_'));
+  const hasPremature2027IntercontClubs =
+    intercontSeasonYear >= 2027 &&
+    !savedIntercontList.some((f) => f.played) &&
+    ((Boolean(savedFinal2027Plus) &&
+      !savedFinal2027Plus!.homeTeamId.toUpperCase().startsWith('TBD') &&
+      !earnedUclChampForIntercont) ||
+      (Boolean(savedPo2027Plus) &&
+        !savedPo2027Plus!.homeTeamId.toUpperCase().startsWith('TBD') &&
+        !resolvedAfcChampForIntercont) ||
+      (Boolean(savedPo2027Plus) &&
+        !savedPo2027Plus!.awayTeamId.toUpperCase().startsWith('TBD') &&
+        (resolvedPreDate || '') < `${intercontSeasonYear}-08-01`));
   const needsIntercont5Migration =
     intercontSeasonYear >= 2027 &&
-    savedIntercontList.length < 5 &&
-    !savedIntercontList.some((f) => f.played);
+    !savedIntercontList.some((f) => f.played) &&
+    (savedIntercontList.length < 5 || hasPremature2027IntercontClubs);
   const fixturesIntercontinental =
     needsIntercont2026Migration || needsIntercont5Migration
       ? intercontTemplate
@@ -3222,7 +3343,10 @@ function sanitizeSave(save: GameSave): GameSave {
           needsAmapaense2027Update ||
           needsTocantinense2027Update ||
           needsAmazonense2027Update ||
-          needsCearense2027Update
+          needsCearense2027Update ||
+          needsMaranhense2027Update ||
+          needsPiauiense2027Update ||
+          needsParaibano2027Update
         ? [
             ...(save.standingsEstadual || []).filter(
               (s) =>
@@ -3246,7 +3370,10 @@ function sanitizeSave(save: GameSave): GameSave {
                 !(needsAmapaense2027Update && s.group === 'Campeonato Amapaense') &&
                 !(needsTocantinense2027Update && s.group === 'Campeonato Tocantinense') &&
                 !(needsAmazonense2027Update && s.group === 'Campeonato Amazonense') &&
-                !(needsCearense2027Update && s.group === 'Campeonato Cearense')
+                !(needsCearense2027Update && s.group === 'Campeonato Cearense') &&
+                !(needsMaranhense2027Update && s.group === 'Campeonato Maranhense') &&
+                !(needsPiauiense2027Update && s.group === 'Campeonato Piauiense') &&
+                !(needsParaibano2027Update && s.group === 'Campeonato Paraibano')
             ),
             ...(needsPaulistao2027Update
               ? estData.standings.filter((s) => s.group === 'Campeonato Paulista')
@@ -3301,6 +3428,15 @@ function sanitizeSave(save: GameSave): GameSave {
               : []),
             ...(needsCearense2027Update
               ? estData.standings.filter((s) => s.group === 'Campeonato Cearense')
+              : []),
+            ...(needsMaranhense2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Maranhense')
+              : []),
+            ...(needsPiauiense2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Piauiense')
+              : []),
+            ...(needsParaibano2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Paraibano')
               : []),
           ]
         : save.standingsEstadual || estData.standings,
@@ -4835,12 +4971,12 @@ export default function App() {
     const intercontinentalFixtures = generateIntercontinentalFixtures(
       intercontInitialYear,
       undefined,
-      'eu_psg',
+      intercontInitialYear === 2026 ? 'eu_psg' : undefined,
       updatedClubs,
       undefined,
       undefined,
       undefined,
-      'wl_sau_ahl'
+      intercontInitialYear === 2026 ? 'wl_sau_ahl' : undefined
     );
 
     const freeAgents = generateFreeAgents().map((p) => ensurePlayerContractFields(p));
@@ -10489,12 +10625,12 @@ export default function App() {
       const intercontFixtures = generateIntercontinentalFixtures(
         nextYear,
         undefined,
-        completedPrev.reigningUclChampId,
+        undefined,
         updatedClubs,
         undefined,
         undefined,
         undefined,
-        completedPrev.reigningAfcChampId || resolveCupChampionId(completedPrev.fixturesAfcChampions)
+        undefined
       );
 
       const [, nextStartM, nextStartD] = nextSeasonStartDate.split('-');

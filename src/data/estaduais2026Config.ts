@@ -636,12 +636,14 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
     knockoutModel: 'TOP4_OVERALL_SF',
     qfLegs: 0,
     sfLegs: 2,
-    finalLegs: 2,
+    finalLegs: 1,
+    // Ordem oficial dos mandos 2027 (campanha 2026): 5 primeiros fazem 5 jogos em casa; 5 últimos fazem 4 em casa
     defaultClubIds: [
-      'bpb', 'trz', 'sou', 'cmp',
-      'est_pb_nac', 'est_pb_atp', 'est_pb_ser', 'est_pb_pob', 'est_pb_aut', 'est_pb_esp',
+      'bpb', 'sou', 'cmp', 'est_pb_ser', 'est_pb_nac',
+      'trz', 'est_pb_atp', 'est_pb_esp', 'pb_asr', 'pb_cru',
     ],
-    formatSummary: '10 clubes · Turno único (9 rodadas) · Top 4 Semifinal e Final Ida e Volta',
+    formatSummary:
+      '10 clubes · Turno único (9 rodadas, início 16/01) · 5 mandos (Botafogo-PB/Sousa/Campinense/Serra Branca/Nacional) · Top 4 Semifinais Ida e Volta · Final Única (melhor campanha geral, renda dividida) · 2 rebaixados',
     championPrize: 1_200_000,
     runnerUpPrize: 550_000,
     rnfRank: 16,
@@ -693,8 +695,13 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
     qfLegs: 0,
     sfLegs: 2,
     finalLegs: 2,
-    defaultClubIds: ['mar', 'sam', 'est_ma_mot', 'est_ma_imp', 'est_ma_cor', 'est_ma_pnh', 'est_ma_iad', 'est_ma_tnt'],
-    formatSummary: '8 clubes · Turno único (7 rodadas) · Top 4 Semifinal e Final Ida e Volta',
+    // Ordem oficial dos mandos 2027: 4 primeiros fazem 4 jogos em casa (IAPE, MAC, Sampaio, Imperatriz); 4 últimos fazem 3 em casa (Moto Club, Luminense, Araioses/Olímpia, Lago Verde)
+    defaultClubIds: [
+      'est_ma_iad', 'mar', 'sam', 'est_ma_imp',
+      'est_ma_mot', 'ma_lum', 'ma_ara', 'ma_lgv',
+    ],
+    formatSummary:
+      '8 clubes · Turno único (7 rodadas, 09/01 a 13/03) · 4 mandos (IAPE/MAC/Sampaio/Imperatriz) · Top 4 Semifinal e Final Ida e Volta · 1 rebaixado · Supercopa MA (27/12/2026): IAPE × Olímpia (Nhozinho Santos)',
     championPrize: 1_100_000,
     runnerUpPrize: 500_000,
     rnfRank: 17,
@@ -718,8 +725,12 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
     qfLegs: 0,
     sfLegs: 2,
     finalLegs: 2,
-    defaultClubIds: ['alt', 'est_pi_riv', 'est_pi_par', 'est_pi_fla', 'est_pi_4de', 'est_pi_oec', 'est_pi_cap', 'est_pi_cor'],
-    formatSummary: '8 clubes · Turno único (7 rodadas) · Top 4 Semifinal e Final Ida e Volta',
+    defaultClubIds: [
+      'alt', 'est_pi_cap', 'pi_flu', 'pi_pia',
+      'est_pi_riv', 'est_pi_fla', 'est_pi_oec', 'pi_ter',
+    ],
+    formatSummary:
+      '8 clubes · Turno único (7 rodadas, 09/01 a 20/03) · Top 4 Semifinal e Final Ida e Volta · 2 rebaixados para a Série B',
     championPrize: 950_000,
     runnerUpPrize: 450_000,
     rnfRank: 20,

@@ -823,6 +823,8 @@ export function executeInstantUserMatch(params: {
     const updatedSquad = applyPostMatchRatingsToSquad(updatedSquadRaw, liveRatingsMap);
 
     const matchDateStr = userFixture.date || new Date().toISOString().slice(0, 10);
+    const isSharedGateFinal = userFixture.id === 'est_final_paraibano';
+    const clubTicketShare = isSharedGateFinal ? Math.round(ticketRevenue * 0.5) : ticketRevenue;
     let finances = { ...club.finances };
     if (isClubHome) {
       if (club.id === userClub.id) {
@@ -830,8 +832,10 @@ export function executeInstantUserMatch(params: {
           date: matchDateStr,
           category: 'TICKETS',
           type: 'INCOME',
-          amount: ticketRevenue,
-          description: `Bilheteria (${attendance.toLocaleString('pt-BR')} pagantes · ${currentHomeClub.shortName} x ${currentAwayClub.shortName}) + Matchday`,
+          amount: clubTicketShare,
+          description: isSharedGateFinal
+            ? `Bilheteria 50% — Renda Dividida (${attendance.toLocaleString('pt-BR')} pagantes · Final Paraibano)`
+            : `Bilheteria (${attendance.toLocaleString('pt-BR')} pagantes · ${currentHomeClub.shortName} x ${currentAwayClub.shortName}) + Matchday`,
           applyToBalance: true,
         });
         finances = recordFinanceLedgerMutation(finances, {
@@ -843,19 +847,36 @@ export function executeInstantUserMatch(params: {
           applyToBalance: true,
         });
       } else {
-        finances.balance += ticketRevenue - matchEcon.homeMatchOpsCost;
-        finances.totalIncomeSeason += ticketRevenue;
+        finances.balance += clubTicketShare - matchEcon.homeMatchOpsCost;
+        finances.totalIncomeSeason += clubTicketShare;
         finances.totalExpensesSeason += matchEcon.homeMatchOpsCost;
       }
-    } else if (club.id === userClub.id) {
-      finances = recordFinanceLedgerMutation(finances, {
-        date: matchDateStr,
-        category: 'MATCHDAY_OPS',
-        type: 'EXPENSE',
-        amount: matchEcon.awayTravelCost,
-        description: `Logística & Viagem (vs ${currentHomeClub.shortName})`,
-        applyToBalance: true,
-      });
+    } else {
+      if (isSharedGateFinal) {
+        if (club.id === userClub.id) {
+          finances = recordFinanceLedgerMutation(finances, {
+            date: matchDateStr,
+            category: 'TICKETS',
+            type: 'INCOME',
+            amount: clubTicketShare,
+            description: `Bilheteria 50% — Renda Dividida (${attendance.toLocaleString('pt-BR')} pagantes · Final Paraibano)`,
+            applyToBalance: true,
+          });
+        } else {
+          finances.balance += clubTicketShare;
+          finances.totalIncomeSeason += clubTicketShare;
+        }
+      }
+      if (club.id === userClub.id) {
+        finances = recordFinanceLedgerMutation(finances, {
+          date: matchDateStr,
+          category: 'MATCHDAY_OPS',
+          type: 'EXPENSE',
+          amount: matchEcon.awayTravelCost,
+          description: `Logística & Viagem (vs ${currentHomeClub.shortName})`,
+          applyToBalance: true,
+        });
+      }
     }
 
     return {

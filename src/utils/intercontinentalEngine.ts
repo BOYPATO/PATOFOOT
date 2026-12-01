@@ -284,14 +284,18 @@ export const WORLD_GUEST_CLUB_IDS = new Set<string>([
  */
 export function getIntercontinentalSlotLabel(slotId: string): string {
   switch (slotId) {
+    case 'TBD_UCL_CHAMP':
+      return 'Campeão UEFA Champions League';
     case 'TBD_LIB_CHAMP':
       return 'Campeão CONMEBOL Libertadores';
     case 'TBD_CONCACAF_CHAMP':
-      return 'Campeão América do Norte (EUA/MEX/CAN)';
+      return 'Campeão Copa dos Campeões CONCACAF';
     case 'TBD_CINT_CHAMP':
-      return 'Campeão Champions Internacional';
+      return 'Campeão AFC Champions Elite';
     case 'TBD_CAF_CHAMP':
-      return 'Campeão África (Egito/Marrocos)';
+      return 'Campeão CAF Champions (África)';
+    case 'TBD_OFC_CHAMP':
+      return 'Campeão OFC (Oceania)';
     case 'TBD_INTERCONT_PO':
       return 'Vencedor Playoff África–Ásia–Pacífico';
     case 'TBD_INTERCONT_Q1':
@@ -560,9 +564,8 @@ export function generateIntercontinentalFixtures(
     ];
   }
 
-  const { defaultEuropeanChampId } = pickSeasonWorldRepresentatives(seasonYear);
   const libChampSlot = knownLibertadoresChampionId || 'TBD_LIB_CHAMP';
-  const finalHomeId = knownChampionsLeagueChampionId || defaultEuropeanChampId;
+  const finalHomeId = knownChampionsLeagueChampionId || 'TBD_UCL_CHAMP';
 
   const hasFinishedWorldLeagues = Boolean(
     standingsWorldLeagues &&
@@ -596,7 +599,7 @@ export function generateIntercontinentalFixtures(
       competition: 'intercontinental',
       cupPhase: '1ª Fase (Playoff África–Ásia–Pacífico)',
       homeTeamId: cintOrAsiaSlot,
-      awayTeamId: 'guest_auckland',
+      awayTeamId: 'TBD_OFC_CHAMP',
       homeScore: null,
       awayScore: null,
       played: false,

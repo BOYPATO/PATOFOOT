@@ -289,6 +289,8 @@ export const BRAZIL_ESTADUAIS_EXTRA_META: NonEuClubMetaTuple[] = [
   ['est_pb_pob', 'Pombal EC', 'Pombal', 'POM', 'PB', 'EST', null, 1, 'Brasil', '#dc2626', '#ffffff', '#ffffff', 'Pereirão', 3000, 'Adriano Souza'],
   ['est_pb_aut', 'Auto Esporte Clube', 'Auto Esporte', 'AUT', 'PB', 'EST', null, 1, 'Brasil', '#dc2626', '#ffffff', '#ffffff', 'Almeidão', 25770, 'Ramiro Souza'],
   ['est_pb_esp', 'Esporte de Patos', 'Esporte-PB', 'ESP', 'PB', 'EST', null, 1, 'Brasil', '#dc2626', '#111111', '#ffffff', 'José Cavalcanti', 5170, 'Júlio Cesar'],
+  ['pb_asr', 'Atlético Santa Rita', 'Atlético Santa Rita', 'ASR', 'PB', 'EST', null, 1, 'Brasil', '#dc2626', '#ffffff', '#ffffff', 'Teixeirão', 4000, 'Júnior Mineiro'],
+  ['pb_cru', 'Cruzeiro-PB', 'Cruzeiro-PB', 'CRU', 'PB', 'EST', null, 1, 'Brasil', '#1d4ed8', '#ffffff', '#ffffff', 'Zezão', 4000, 'Hélio Cabral'],
 
   // === SERGIPE ===
   ['est_se_lag', 'Lagarto FC', 'Lagarto', 'LGT', 'SE', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Barretão-SE', 8000, 'Alan Dotti'],
@@ -301,6 +303,9 @@ export const BRAZIL_ESTADUAIS_EXTRA_META: NonEuClubMetaTuple[] = [
 
   // === MARANHÃO ===
   ['est_ma_mot', 'Moto Club de São Luís', 'Moto Club', 'MOT', 'MA', 'EST', null, 2, 'Brasil', '#dc2626', '#111111', '#ffffff', 'Castelão-MA', 40149, 'Zé Augusto'],
+  ['ma_lum', 'Luminense AC', 'Luminense', 'LUM', 'MA', 'EST', null, 1, 'Brasil', '#0284c7', '#facc15', '#ffffff', 'Nhozinho Santos', 12891, 'Danilo Brito'],
+  ['ma_ara', 'Araioses FC (Olímpia)', 'Araioses (Olímpia)', 'ARA', 'MA', 'EST', null, 1, 'Brasil', '#15803d', '#facc15', '#ffffff', 'Cardosão', 4000, 'Marlon Cutrim'],
+  ['ma_lgv', 'Lago Verde EC', 'Lago Verde', 'LGV', 'MA', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Municipal de Lago Verde', 3000, 'Vagner'],
   ['est_ma_cor', 'Cordino EC', 'Cordino', 'CRD', 'MA', 'EST', null, 1, 'Brasil', '#facc15', '#15803d', '#0f172a', 'Leandrão', 3000, 'Marlon Cutrim'],
   ['est_ma_pnh', 'Pinheiro AC', 'Pinheiro', 'PIN', 'MA', 'EST', null, 1, 'Brasil', '#facc15', '#111111', '#0f172a', 'Costa Rodrigues', 5000, 'Vagner'],
   ['est_ma_tnt', 'Tuntum EC', 'Tuntum', 'TNT', 'MA', 'EST', null, 1, 'Brasil', '#dc2626', '#111111', '#ffffff', 'Rafael Seabra', 3000, 'Danilo Brito'],
@@ -312,6 +317,7 @@ export const BRAZIL_ESTADUAIS_EXTRA_META: NonEuClubMetaTuple[] = [
   ['est_pi_4de', '4 de Julho EC', '4 de Julho', '4DJ', 'PI', 'EST', null, 1, 'Brasil', '#dc2626', '#ffffff', '#ffffff', 'Ytacoatiara', 8500, 'Emanoel Sacramento'],
   ['est_pi_oec', 'Oeirense', 'Oeirense', 'OEI', 'PI', 'EST', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Gerson Campos', 4000, 'Carlos Alberto'],
   ['est_pi_cor', 'AA Corisabbá', 'Corisabbá', 'CSB', 'PI', 'EST', null, 1, 'Brasil', '#111111', '#ffffff', '#ffffff', 'Tibério Nunes', 5000, 'Toninho Pesso'],
+  ['pi_ter', 'Teresina EC', 'Teresina', 'TER', 'PI', 'EST', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Lindolfo Monteiro', 5000, 'Paulo Júnior'],
 
   // === MATO GROSSO ===
   ['est_mt_uoo', 'União Rondonópolis', 'União-MT', 'UNI', 'MT', 'EST', null, 2, 'Brasil', '#dc2626', '#ffffff', '#ffffff', 'Luthero Lopes', 18000, 'Leandro Sena'],

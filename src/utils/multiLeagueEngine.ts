@@ -556,8 +556,14 @@ export function creditCpuPlayersFromFixtures(
     const redsByPlayer = new Map<string, number>();
 
     clubFixtures.forEach((fix) => {
-      if (fix.homeTeamId === club.id && fix.ticketRevenue) {
-        addedRevenue += fix.ticketRevenue;
+      if (fix.ticketRevenue) {
+        if (fix.id === 'est_final_paraibano') {
+          if (fix.homeTeamId === club.id || fix.awayTeamId === club.id) {
+            addedRevenue += Math.round(fix.ticketRevenue * 0.5);
+          }
+        } else if (fix.homeTeamId === club.id) {
+          addedRevenue += fix.ticketRevenue;
+        }
       }
       (fix.events || []).forEach((ev) => {
         if (ev.teamId !== club.id) return;
@@ -3487,16 +3493,25 @@ export function syncDynamicKnockoutBrackets(state: {
     const semiW0 = getEstStageWinner('semi', 0, sfLegs);
     const semiW1 = getEstStageWinner('semi', 1, sfLegs);
     let [finH, finL] = orderHigherFirst(semiW0, semiW1);
-    if (cfg.key === 'cearense' && semiW0 && semiW1) {
-      // Cearense (CE): melhor campanha acumulada (1ª Fase + Semifinal) manda a partida decisiva (Volta)
-      const calcCeAccum = (teamId: string) => {
+    if ((cfg.key === 'cearense' || cfg.key === 'paraibano') && semiW0 && semiW1) {
+      // Cearense (CE) e Paraibano (PB): melhor campanha geral acumulada (1ª Fase + Semifinal) manda a decisão
+      const calcAccum = (teamId: string) => {
         const base = ordered.find((s) => s.teamId === teamId);
         let pts = base?.points ?? 0;
         let won = base?.won ?? 0;
         let gd = base?.goalDifference ?? 0;
         let gf = base?.goalsFor ?? 0;
-        for (let s = 0; s < 2; s++) {
-          const sf = getFix(est, `est_semi_cearense_m${s}`);
+        const sfFixIds =
+          cfg.key === 'cearense'
+            ? ['est_semi_cearense_m0', 'est_semi_cearense_m1']
+            : [
+                'est_semi_paraibano_m0_ida',
+                'est_semi_paraibano_m0_volta',
+                'est_semi_paraibano_m1_ida',
+                'est_semi_paraibano_m1_volta',
+              ];
+        for (const sfId of sfFixIds) {
+          const sf = getFix(est, sfId);
           if (sf?.played && (sf.homeTeamId === teamId || sf.awayTeamId === teamId)) {
             const isHome = sf.homeTeamId === teamId;
             const tGoals = (isHome ? sf.homeScore : sf.awayScore) ?? 0;
@@ -3513,8 +3528,8 @@ export function syncDynamicKnockoutBrackets(state: {
         }
         return { pts, won, gd, gf, seed: seedIdx.get(teamId) ?? 99 };
       };
-      const a0 = calcCeAccum(semiW0);
-      const a1 = calcCeAccum(semiW1);
+      const a0 = calcAccum(semiW0);
+      const a1 = calcAccum(semiW1);
       const cmp =
         a0.pts - a1.pts ||
         a0.won - a1.won ||
@@ -3989,6 +4004,8 @@ export function syncDynamicKnockoutBrackets(state: {
               isTbdSlot(f.homeTeamId) && asiaOrCintChampId && !isTbdSlot(asiaOrCintChampId)
                 ? asiaOrCintChampId
                 : f.homeTeamId,
+            awayTeamId:
+              isTbdSlot(f.awayTeamId) && isPoWindowReached ? 'guest_auckland' : f.awayTeamId,
           };
         });
         const poPlayed = intercont.find((f) => f.id.startsWith('intercont_po'));
@@ -4060,17 +4077,25 @@ export function syncDynamicKnockoutBrackets(state: {
 
     const uclFinalFix = getFix(ucl, 'ucl_final');
     const intercontFinalFix = intercont.find((f) => f.id.startsWith('intercont_final'));
-    const uclChampId = resolveTieWinner(undefined, uclFinalFix);
+    const uclChampId = uclFinalFix?.played ? resolveTieWinner(undefined, uclFinalFix) : null;
+    const uclSameEditionYear = Boolean(
+      uclFinalFix?.date &&
+        intercontFinalFix?.date &&
+        uclFinalFix.date.slice(0, 4) === intercontFinalFix.date.slice(0, 4)
+    );
     if (
       !isLocked2026Edition &&
       uclChampId &&
       !isTbdSlot(uclChampId) &&
-      (!uclFinalFix?.date ||
-        !intercontFinalFix?.date ||
-        uclFinalFix.date <= intercontFinalFix.date)
+      (uclSameEditionYear ||
+        (!uclFinalFix?.date ||
+          !intercontFinalFix?.date ||
+          uclFinalFix.date <= intercontFinalFix.date))
     ) {
       intercont = intercont.map((f) =>
-        f.id.startsWith('intercont_final') && !f.played ? { ...f, homeTeamId: uclChampId } : f
+        f.id.startsWith('intercont_final') && !f.played && (isTbdSlot(f.homeTeamId) || uclSameEditionYear)
+          ? { ...f, homeTeamId: uclChampId }
+          : f
       );
     }
 

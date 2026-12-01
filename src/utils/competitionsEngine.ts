@@ -4837,6 +4837,116 @@ function resolveEstadualParticipants(
     }
   }
 
+  // Campeonato Maranhense (MA) 2028+: apenas o último colocado (8º) cai para a Série B do Maranhense
+  // e 1 clube da Série B MA (fora da elite da temporada anterior) sobe à Série A estadual.
+  if (cfg.key === 'maranhense' && year > 2027 && prevStandingsEstadual && prevStandingsEstadual.length > 0) {
+    const prevMaRows = prevStandingsEstadual.filter((s) => s.group === cfg.name);
+    if (prevMaRows.length >= 8) {
+      const prevMaIds = new Set(prevMaRows.map((r) => r.teamId));
+      const relegatedIds = new Set(prevMaRows.slice(-1).map((r) => r.teamId));
+      const stayingClubs = prevMaRows
+        .filter((r) => !relegatedIds.has(r.teamId))
+        .map((r) => clubById.get(r.teamId))
+        .filter((c): c is Club => Boolean(c));
+
+      const serieBMaPool = clubs
+        .filter(
+          (c) =>
+            c.state === 'MA' &&
+            ['A', 'B', 'C', 'D', 'EST'].includes(c.division) &&
+            !prevMaIds.has(c.id)
+        )
+        .sort((a, b) => {
+          const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+          if (d !== 0) return d;
+          if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+          return a.id.localeCompare(b.id);
+        });
+
+      const promotedClubs = serieBMaPool.slice(0, Math.min(1, serieBMaPool.length));
+      // Mantém os 4 melhores posicionados primeiro para receberem os 4 mandos na 1ª fase
+      const nextMaElite = [...stayingClubs, ...promotedClubs];
+      for (const c of nextMaElite) {
+        if (!used.has(c.id) && selected.length < cfg.clubsCount) {
+          selected.push(c);
+          used.add(c.id);
+        }
+      }
+    }
+  }
+
+  // Campeonato Piauiense (PI) 2028+: os 2 últimos colocados (7º e 8º) descem para a Série B do Piauiense
+  // e 2 clubes da Série B PI (fora da elite da temporada anterior) sobem à Série A estadual.
+  if (cfg.key === 'piauiense' && year > 2027 && prevStandingsEstadual && prevStandingsEstadual.length > 0) {
+    const prevPiRows = prevStandingsEstadual.filter((s) => s.group === cfg.name);
+    if (prevPiRows.length >= 8) {
+      const prevPiIds = new Set(prevPiRows.map((r) => r.teamId));
+      const relegatedIds = new Set(prevPiRows.slice(-2).map((r) => r.teamId));
+      const stayingClubs = prevPiRows
+        .filter((r) => !relegatedIds.has(r.teamId))
+        .map((r) => clubById.get(r.teamId))
+        .filter((c): c is Club => Boolean(c));
+
+      const serieBPiPool = clubs
+        .filter(
+          (c) =>
+            c.state === 'PI' &&
+            ['A', 'B', 'C', 'D', 'EST'].includes(c.division) &&
+            !prevPiIds.has(c.id)
+        )
+        .sort((a, b) => {
+          const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+          if (d !== 0) return d;
+          if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+          return a.id.localeCompare(b.id);
+        });
+
+      const promotedClubs = serieBPiPool.slice(0, Math.min(2, serieBPiPool.length));
+      for (const c of [...stayingClubs, ...promotedClubs]) {
+        if (!used.has(c.id) && selected.length < cfg.clubsCount) {
+          selected.push(c);
+          used.add(c.id);
+        }
+      }
+    }
+  }
+
+  // Campeonato Paraibano (PB) 2028+: os 2 últimos colocados (9º e 10º) descem para a 2ª divisão
+  // e 2 clubes da 2ª divisão PB sobem; os 5 melhores da temporada anterior ficam primeiro para receber 5 mandos na 1ª fase.
+  if (cfg.key === 'paraibano' && year > 2027 && prevStandingsEstadual && prevStandingsEstadual.length > 0) {
+    const prevPbRows = prevStandingsEstadual.filter((s) => s.group === cfg.name);
+    if (prevPbRows.length >= 10) {
+      const prevPbIds = new Set(prevPbRows.map((r) => r.teamId));
+      const relegatedIds = new Set(prevPbRows.slice(-2).map((r) => r.teamId));
+      const stayingClubs = prevPbRows
+        .filter((r) => !relegatedIds.has(r.teamId))
+        .map((r) => clubById.get(r.teamId))
+        .filter((c): c is Club => Boolean(c));
+
+      const serieBPbPool = clubs
+        .filter(
+          (c) =>
+            c.state === 'PB' &&
+            ['A', 'B', 'C', 'D', 'EST'].includes(c.division) &&
+            !prevPbIds.has(c.id)
+        )
+        .sort((a, b) => {
+          const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+          if (d !== 0) return d;
+          if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+          return a.id.localeCompare(b.id);
+        });
+
+      const promotedClubs = serieBPbPool.slice(0, Math.min(2, serieBPbPool.length));
+      for (const c of [...stayingClubs, ...promotedClubs]) {
+        if (!used.has(c.id) && selected.length < cfg.clubsCount) {
+          selected.push(c);
+          used.add(c.id);
+        }
+      }
+    }
+  }
+
   for (const cid of cfg.defaultClubIds) {
     if (selected.length >= cfg.clubsCount) break;
     const c = clubById.get(cid);
@@ -5266,6 +5376,53 @@ export function generateEstadualFixtures(
             sfDates: [`${year}-02-21`],
             finalDates: [`${year}-02-28`, `${year}-03-07`],
           }
+        : cfg.key === 'maranhense'
+        ? {
+            groupDates: [
+              `${year}-01-09`,
+              `${year}-01-17`,
+              year === 2027 ? '2027-01-23' : `${year}-01-24`,
+              `${year}-01-31`,
+              `${year}-02-07`,
+              `${year}-02-14`,
+              `${year}-02-21`,
+            ],
+            qfDates: [],
+            sfDates: [`${year}-02-28`, `${year}-03-04`],
+            finalDates: [`${year}-03-07`, `${year}-03-13`],
+          }
+        : cfg.key === 'piauiense'
+        ? {
+            groupDates: [
+              `${year}-01-09`,
+              `${year}-01-17`,
+              year === 2027 ? '2027-01-23' : `${year}-01-24`,
+              `${year}-01-31`,
+              `${year}-02-07`,
+              `${year}-02-14`,
+              `${year}-02-21`,
+            ],
+            qfDates: [],
+            sfDates: [`${year}-02-28`, `${year}-03-07`],
+            finalDates: [`${year}-03-13`, `${year}-03-20`],
+          }
+        : cfg.key === 'paraibano'
+        ? {
+            groupDates: [
+              `${year}-01-16`,
+              `${year}-01-20`,
+              year === 2027 ? '2027-01-23' : `${year}-01-24`,
+              `${year}-01-31`,
+              `${year}-02-04`,
+              `${year}-02-07`,
+              `${year}-02-14`,
+              `${year}-02-20`,
+              `${year}-02-24`,
+            ],
+            qfDates: [],
+            sfDates: [`${year}-02-28`, `${year}-03-07`],
+            finalDates: [`${year}-03-14`],
+          }
         : getEstadualTournamentScheduleDates(
             year,
             cfg.firstPhaseRounds,
@@ -5280,7 +5437,7 @@ export function generateEstadualFixtures(
         ? `${year}-01-05`
         : cfg.key === 'paranaense' || (cfg.key === 'mineiro' && year !== 2027)
         ? `${year}-01-06`
-        : cfg.key === 'catarinense'
+        : cfg.key === 'catarinense' || cfg.key === 'maranhense' || cfg.key === 'piauiense'
         ? `${year}-01-09`
         : getSeasonStartDate(year);
     const getSafeEstadualTimeForDate = (isoDate: string, idx: number, isClassicMatch: boolean = false): string => {
@@ -5673,10 +5830,10 @@ export function generateEstadualFixtures(
       }
     } else {
       // Berger Round-Robin (covers SINGLE_ROUND_ROBIN, SINGLE_TABLE_POT_8R, TWO_GROUPS_FULL_7R)
-      // No Cearense (10 clubes), índices pares (0,2,4,6,8) na tabela de Berger fazem 5 jogos como mandantes e ímpares fazem 4;
-      // intercalamos os 5 melhores no ranking da FCF nas posições pares para que todos façam 5 mandos.
+      // No Cearense/Paraibano (10 clubes) e Maranhense (8 clubes), índices pares na tabela de Berger fazem 1 mando a mais;
+      // intercalamos os cabeças de mando nas posições pares (5H/4H no CE e PB; 4H/3H no MA).
       const rrTeams =
-        cfg.key === 'cearense' && participantIds.length === 10
+        (cfg.key === 'cearense' || cfg.key === 'paraibano') && participantIds.length === 10
           ? [
               participantIds[0],
               participantIds[5],
@@ -5688,6 +5845,17 @@ export function generateEstadualFixtures(
               participantIds[8],
               participantIds[4],
               participantIds[9],
+            ]
+          : cfg.key === 'maranhense' && participantIds.length === 8
+          ? [
+              participantIds[0],
+              participantIds[4],
+              participantIds[1],
+              participantIds[5],
+              participantIds[2],
+              participantIds[6],
+              participantIds[3],
+              participantIds[7],
             ]
           : [...participantIds];
       if (rrTeams.length % 2 !== 0) {
