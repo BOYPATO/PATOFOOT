@@ -2985,6 +2985,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   const perSubLabel =
                     estCfg.knockoutModel === 'THREE_GROUPS_BEST2_SF'
                       ? 'Líder avança à Semifinal (+ melhor 2º geral)'
+                      : estCfg.uf === 'SE'
+                      ? '1º na Semifinal · 2º x 3º na Repescagem (jogo único) · 2 piores no geral caem'
                       : estCfg.knockoutModel === 'TWO_GROUPS_TOP1_BYE_2TO3_QF'
                       ? 'Top 3 avançam (1º na Semi, 2º e 3º nas Quartas)'
                       : estCfg.uf === 'MG'
@@ -3063,6 +3065,14 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas (09/01 a 20/03) · Top 4 Semifinal e Final Ida e Volta · 7º–8º Rebaixados`
                       : estCfg.uf === 'PB'
                       ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas (início 16/01) · Top 4 Semifinais Ida e Volta · Final Única (renda dividida) · 9º–10º Rebaixados`
+                      : estCfg.uf === 'PE'
+                      ? `${groupSts.length} clubes · 15 datas (início 09/01) · 9 rodadas · 1º–2º Semifinais, 3º–6º Quartas (Ida e Volta) · Final Ida e Volta · 10º Rebaixado`
+                      : estCfg.uf === 'AL'
+                      ? `${groupSts.length} clubes · 11 datas (09/01 a 07/03) · 7 rodadas · Top 4 Semifinais e Final Ida e Volta · 8º Rebaixado`
+                      : estCfg.uf === 'SE'
+                      ? `${groupSts.length} clubes (2 grupos de 5) · 15 datas (09/01 a 21/03) · 10 rodadas cruzadas (Ida e Volta) · 1º Semi, 2º–3º Repescagem · 9º–10º Rebaixados`
+                      : estCfg.uf === 'BA'
+                      ? `${groupSts.length} clubes · 11 datas (09/01 a 07/03) · 9 rodadas (Ba-Vi na 5ª) · Top 4 Semifinal e Final (jogo único, pênaltis) · 9º–10º Rebaixados`
                       : `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · Top ${overallQualify} avançam ao Mata-Mata`;
                   tablePanels.push({
                     panelKey: groupName,
@@ -3178,6 +3188,14 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         selectedComp === 'estadual' && panel.title === 'Campeonato Piauiense';
                       const isParaibano =
                         selectedComp === 'estadual' && panel.title === 'Campeonato Paraibano';
+                      const isPernambucano =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Pernambucano';
+                      const isAlagoano =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Alagoano';
+                      const isSergipanoOverall =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Sergipano';
+                      const isBaiano =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Baiano';
                       return (
                         <div
                           key={panel.panelKey}
@@ -3209,7 +3227,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               </thead>
                               <tbody className="divide-y divide-slate-800/50">
                                 {panel.rows.map((st, idx) => {
-                                  const club = clubs.find((c) => c.id === st.teamId);
+                                  const club = clubsByIdMap.get(st.teamId);
                                   if (!club) return null;
                                   const pos = idx + 1;
                                   const isQualified = idx < panel.qualifyCount;
@@ -3254,6 +3272,14 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                     isPiauiense && panel.rows.length >= 8 && pos >= panel.rows.length - 1;
                                   const isParaibanoRelegated =
                                     isParaibano && panel.rows.length >= 10 && pos >= panel.rows.length - 1;
+                                  const isPernambucanoRelegated =
+                                    isPernambucano && panel.rows.length >= 10 && pos === panel.rows.length;
+                                  const isAlagoanoRelegated =
+                                    isAlagoano && panel.rows.length >= 8 && pos === panel.rows.length;
+                                  const isSergipanoRelegated =
+                                    isSergipanoOverall && panel.rows.length >= 10 && pos >= panel.rows.length - 1;
+                                  const isBaianoRelegated =
+                                    isBaiano && panel.rows.length >= 10 && pos >= panel.rows.length - 1;
                                   const isLibPlayoffSula = selectedComp === 'libertadores' && pos === 3;
                                   const isSulaPlayoff = selectedComp === 'sulamericana' && pos === 2;
                                   const posBadgeClass = isPotiguar
@@ -3266,7 +3292,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                       : 'text-slate-500'
                                     : isQualified
                                     ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                                    : isPaulistaoRelegated || isMineiroRelegated || isCapixabaRelegated || isCatarinenseRelegated || isGoianoRelegated || isBrasilienseRelegated || isMatogrossenseRelegated || isSulmatogrossenseRelegated || isRondonienseRelegated || isRoraimenseRelegated || isAcreanoRelegated || isAmapaenseRelegated || isTocantinenseRelegated || isAmazonenseRelegated || isCearenseRelegated || isMaranhenseRelegated || isPiauienseRelegated || isParaibanoRelegated
+                                    : isPaulistaoRelegated || isMineiroRelegated || isCapixabaRelegated || isCatarinenseRelegated || isGoianoRelegated || isBrasilienseRelegated || isMatogrossenseRelegated || isSulmatogrossenseRelegated || isRondonienseRelegated || isRoraimenseRelegated || isAcreanoRelegated || isAmapaenseRelegated || isTocantinenseRelegated || isAmazonenseRelegated || isCearenseRelegated || isMaranhenseRelegated || isPiauienseRelegated || isParaibanoRelegated || isPernambucanoRelegated || isAlagoanoRelegated || isSergipanoRelegated || isBaianoRelegated
                                     ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
                                     : isGauchoQuadrangular || isParanaenseRelegPlayoff
                                     ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
@@ -3282,11 +3308,13 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                       ? 'border-b-2 border-rose-500/40'
                                       : (isMineiroSubGroup || isGoianoSubGroup) && panel.rows.length >= 6 && pos === panel.rows.length - 1
                                       ? 'border-b-2 border-rose-500/40'
-                                      : (isRondoniense || isRoraimense || isAmazonense || isMaranhense) && panel.rows.length >= 8 && pos === panel.rows.length - 1
+                                      : (isRondoniense || isRoraimense || isAmazonense || isMaranhense || isAlagoano) && panel.rows.length >= 8 && pos === panel.rows.length - 1
                                       ? 'border-b-2 border-rose-500/40'
                                       : (isAcreano || isAmapaense || isTocantinense || isPiauiense) && panel.rows.length >= 8 && pos === panel.rows.length - 2
                                       ? 'border-b-2 border-rose-500/40'
-                                      : (isCapixaba || isCatarinense || isBrasiliense || isMatogrossense || isSulmatogrossense || isCearense || isParaibano) && panel.rows.length >= 10 && pos === panel.rows.length - 2
+                                      : isPernambucano && panel.rows.length >= 10 && pos === panel.rows.length - 1
+                                      ? 'border-b-2 border-rose-500/40'
+                                      : (isCapixaba || isCatarinense || isBrasiliense || isMatogrossense || isSulmatogrossense || isCearense || isParaibano || isSergipanoOverall || isBaiano) && panel.rows.length >= 10 && pos === panel.rows.length - 2
                                       ? 'border-b-2 border-rose-500/40'
                                       : isGoianoOverall && panel.rows.length >= 12 && pos === panel.rows.length - 2
                                       ? 'border-b-2 border-rose-500/40'
@@ -3477,8 +3505,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       if (!ida && !volta) return null;
                       const hId = volta?.homeTeamId && volta.homeTeamId !== 'tbd' ? volta.homeTeamId : ida?.awayTeamId;
                       const aId = volta?.awayTeamId && volta.awayTeamId !== 'tbd' ? volta.awayTeamId : ida?.homeTeamId;
-                      const cH = hId && hId !== 'tbd' ? clubs.find((c) => c.id === hId) : undefined;
-                      const cA = aId && aId !== 'tbd' ? clubs.find((c) => c.id === aId) : undefined;
+                      const cH = hId && hId !== 'tbd' ? clubsByIdMap.get(hId) : undefined;
+                      const cA = aId && aId !== 'tbd' ? clubsByIdMap.get(aId) : undefined;
                       const scoreIda = ida?.played ? `${ida.homeScore}–${ida.awayScore}` : '—';
                       const scoreVolta = volta?.played ? `${volta.homeScore}–${volta.awayScore}` : '—';
                       return (
@@ -3527,7 +3555,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                 </thead>
                                 <tbody className="divide-y divide-slate-800/50">
                                   {qRows.map((row, rIdx) => {
-                                    const c = clubs.find((x) => x.id === row.teamId);
+                                    const c = clubsByIdMap.get(row.teamId);
                                     if (!c) return null;
                                     const pos = rIdx + 1;
                                     const isDrop = pos >= 3;
@@ -3591,8 +3619,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       const volta = prRelegFix.find((f) => f.id === `est_releg_paranaense_m${mIdx}_volta`);
                       const hId = volta?.homeTeamId && volta.homeTeamId !== 'tbd' ? volta.homeTeamId : ida?.awayTeamId;
                       const aId = volta?.awayTeamId && volta.awayTeamId !== 'tbd' ? volta.awayTeamId : ida?.homeTeamId;
-                      const cH = hId && hId !== 'tbd' ? clubs.find((c) => c.id === hId) : undefined;
-                      const cA = aId && aId !== 'tbd' ? clubs.find((c) => c.id === aId) : undefined;
+                      const cH = hId && hId !== 'tbd' ? clubsByIdMap.get(hId) : undefined;
+                      const cA = aId && aId !== 'tbd' ? clubsByIdMap.get(aId) : undefined;
                       const scoreIda = ida?.played ? `${ida.homeScore}–${ida.awayScore}` : '—';
                       const scoreVolta = volta?.played ? `${volta.homeScore}–${volta.awayScore}` : '—';
                       return (
@@ -3634,8 +3662,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                     if (!ida && !volta) return null;
                     const hId = volta?.homeTeamId && volta.homeTeamId !== 'tbd' ? volta.homeTeamId : ida?.awayTeamId;
                     const aId = volta?.awayTeamId && volta.awayTeamId !== 'tbd' ? volta.awayTeamId : ida?.homeTeamId;
-                    const cH = hId && hId !== 'tbd' ? clubs.find((c) => c.id === hId) : undefined;
-                    const cA = aId && aId !== 'tbd' ? clubs.find((c) => c.id === aId) : undefined;
+                    const cH = hId && hId !== 'tbd' ? clubsByIdMap.get(hId) : undefined;
+                    const cA = aId && aId !== 'tbd' ? clubsByIdMap.get(aId) : undefined;
                     const scoreIda = ida?.played ? `${ida.homeScore}–${ida.awayScore}` : '—';
                     const scoreVolta = volta?.played ? `${volta.homeScore}–${volta.awayScore}` : '—';
                     return (
@@ -4087,7 +4115,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       </thead>
                       <tbody className="divide-y divide-slate-800/60">
                         {superMundialProjected.map((q, idx) => {
-                          const club = clubs.find((c) => c.id === q.clubId);
+                          const club = clubsByIdMap.get(q.clubId);
                           if (!club) return null;
                           const sec = getClubSectorRatings(club);
                           const isUser = club.id === userClub.id;
@@ -4211,7 +4239,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       </thead>
                       <tbody className="divide-y divide-slate-800/60 font-medium">
                         {rows.map((st, idx) => {
-                          const club = clubs.find((c) => c.id === st.teamId);
+                          const club = clubsByIdMap.get(st.teamId);
                           if (!club) return null;
                           const pos = idx + 1;
                           const isUser = club.id === userClub.id;
@@ -4861,7 +4889,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       </thead>
                       <tbody className="divide-y divide-slate-800/60 font-medium">
                         {orderedTableStandings.map((st, index) => {
-                          const club = clubs.find((c) => c.id === st.teamId);
+                          const club = clubsByIdMap.get(st.teamId);
                           if (!club) return null;
 
                           const pos = index + 1;
@@ -5956,7 +5984,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               })().map((berth) => {
                 const repClub =
                   berth.clubId && !berth.clubId.toUpperCase().startsWith('TBD')
-                    ? clubs.find((c) => c.id === berth.clubId)
+                    ? clubsByIdMap.get(berth.clubId)
                     : undefined;
                 return (
                   <div
@@ -6059,7 +6087,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
                       {qualIds.map((clubId, idx) => {
-                        const cObj = clubs.find((x) => x.id === clubId);
+                        const cObj = clubsByIdMap.get(clubId);
                         if (!cObj) return null;
                         const isLeader = clubId === leagueEntry?.championId;
                         return (
@@ -6190,7 +6218,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         Champions ({leagueSummary.uclIds.length})
                       </div>
                       {leagueSummary.uclIds.map((clubId, idx) => {
-                        const cObj = clubs.find((x) => x.id === clubId);
+                        const cObj = clubsByIdMap.get(clubId);
                         if (!cObj) return null;
                         return (
                           <button
@@ -6221,7 +6249,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         Europa League ({leagueSummary.uelIds.length})
                       </div>
                       {leagueSummary.uelIds.map((clubId) => {
-                        const cObj = clubs.find((x) => x.id === clubId);
+                        const cObj = clubsByIdMap.get(clubId);
                         if (!cObj) return null;
                         const isCupChamp = leagueSummary.uelCupChampionId === clubId;
                         return (
@@ -6258,7 +6286,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         Conference ({leagueSummary.ueclIds.length})
                       </div>
                       {leagueSummary.ueclIds.map((clubId) => {
-                        const cObj = clubs.find((x) => x.id === clubId);
+                        const cObj = clubsByIdMap.get(clubId);
                         if (!cObj) return null;
                         return (
                           <button
@@ -6543,7 +6571,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
                           <div className="space-y-1">
                             {countrySummary.libertadoresClubs.map((entry) => {
-                              const cObj = clubs.find((x) => x.id === entry.clubId);
+                              const cObj = clubsByIdMap.get(entry.clubId);
                               if (!cObj) return null;
                               return (
                                 <button
@@ -6622,7 +6650,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
                           <div className="space-y-1">
                             {countrySummary.sulamericanaClubs.map((entry) => {
-                              const cObj = clubs.find((x) => x.id === entry.clubId);
+                              const cObj = clubsByIdMap.get(entry.clubId);
                               if (!cObj) return null;
                               return (
                                 <button
@@ -6688,7 +6716,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                     {conmebolReport.preLibertadoresPhase3EliminatedIds.map((cid) => {
-                      const cObj = clubs.find((c) => c.id === cid);
+                      const cObj = clubsByIdMap.get(cid);
                       if (!cObj) return null;
                       return (
                         <div
@@ -7066,11 +7094,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           {phaseFixtures.map((fix) => {
                             const home =
                               !fix.homeTeamId.toUpperCase().startsWith('TBD')
-                                ? clubs.find((c) => c.id === fix.homeTeamId)
+                                ? clubsByIdMap.get(fix.homeTeamId)
                                 : undefined;
                             const away =
                               !fix.awayTeamId.toUpperCase().startsWith('TBD')
-                                ? clubs.find((c) => c.id === fix.awayTeamId)
+                                ? clubsByIdMap.get(fix.awayTeamId)
                                 : undefined;
                             const homeLabel = home
                               ? home.shortName
@@ -7766,11 +7794,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             {roundFixtures.map((fix) => {
               const home =
                 !fix.homeTeamId.toUpperCase().startsWith('TBD')
-                  ? clubs.find((c) => c.id === fix.homeTeamId)
+                  ? clubsByIdMap.get(fix.homeTeamId)
                   : undefined;
               const away =
                 !fix.awayTeamId.toUpperCase().startsWith('TBD')
-                  ? clubs.find((c) => c.id === fix.awayTeamId)
+                  ? clubsByIdMap.get(fix.awayTeamId)
                   : undefined;
               const homeName = home
                 ? home.name

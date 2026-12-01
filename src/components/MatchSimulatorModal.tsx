@@ -126,13 +126,18 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     };
   }, []);
 
+  const clubsById = useMemo(
+    () => new Map<string, Club>(allClubs.map((c) => [c.id, c])),
+    [allClubs]
+  );
+
   // Find user's match in this round
   const userFixture = currentRoundFixtures.find(
     (f) => f.homeTeamId === userClub.id || f.awayTeamId === userClub.id
   );
 
-  const homeClub = allClubs.find((c) => c.id === userFixture?.homeTeamId) || userClub;
-  const awayClub = allClubs.find((c) => c.id === userFixture?.awayTeamId) || userClub;
+  const homeClub = (userFixture ? clubsById.get(userFixture.homeTeamId) : undefined) || userClub;
+  const awayClub = (userFixture ? clubsById.get(userFixture.awayTeamId) : undefined) || userClub;
   const isUserHome = homeClub.id === userClub.id;
 
   const rivalryInfo = useMemo(
@@ -479,11 +484,6 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
   const [otherMatches, setOtherMatches] = useState<Fixture[]>([]);
   const [showInlineRoundPanel, setShowInlineRoundPanel] = useState<boolean>(true);
 
-  const clubsById = useMemo(
-    () => new Map<string, Club>(allClubs.map((c) => [c.id, c])),
-    [allClubs]
-  );
-
   // Build the list of matches ONLY from the same competition/league & round currently being played
   const sameLeagueRoundEntries = useMemo(() => {
     if (!userFixture) return [];
@@ -784,8 +784,8 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       (f) => f.id !== userFixture?.id
     );
     const simulatedOthers = otherFixtures.map((f) => {
-      const h = allClubs.find((c) => c.id === f.homeTeamId);
-      const a = allClubs.find((c) => c.id === f.awayTeamId);
+      const h = clubsById.get(f.homeTeamId);
+      const a = clubsById.get(f.awayTeamId);
       if (h && a) {
         const leg1 =
           f.leg === 2

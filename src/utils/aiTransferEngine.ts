@@ -1480,14 +1480,20 @@ export function processRoundAiTransferMarket(
         !findPendingTransferForPlayer(state.pendingTransfers, p.id)
     );
 
-    // Stratify selection across OVR tiers so lower, mid, and elite free agents all receive offers
-    const topBand = eligibleFreeAgents.filter((p) => p.overall >= 74);
-    const midBand = eligibleFreeAgents.filter((p) => p.overall >= 66 && p.overall < 74);
-    const lowBand = eligibleFreeAgents.filter((p) => p.overall < 66);
+    // Stratify selection across OVR tiers + dedicated Youth Prospects band so clubs of ALL tiers actively sign young market talents
+    const youthBand = eligibleFreeAgents.filter(
+      (p) => p.age <= 20 && (p.potential || p.overall) >= 72
+    );
+    const nonYouthEligible = eligibleFreeAgents.filter((p) => p.age > 20);
+    const topBand = nonYouthEligible.filter((p) => p.overall >= 74);
+    const midBand = nonYouthEligible.filter((p) => p.overall >= 66 && p.overall < 74);
+    const lowBand = nonYouthEligible.filter((p) => p.overall < 66);
+    const youthTargetCount = youthBand.length > 0 ? Math.max(1, Math.ceil(newFreeAgentBidsTarget * 0.4)) : 0;
     const chosenFreeCandidates: Player[] = [
-      ...sampleSubset(topBand, Math.max(1, Math.ceil(newFreeAgentBidsTarget * 0.35))),
-      ...sampleSubset(midBand, Math.max(1, Math.ceil(newFreeAgentBidsTarget * 0.4))),
-      ...sampleSubset(lowBand, Math.max(1, Math.ceil(newFreeAgentBidsTarget * 0.35))),
+      ...sampleSubset(youthBand, youthTargetCount),
+      ...sampleSubset(topBand, Math.max(1, Math.ceil(newFreeAgentBidsTarget * 0.25))),
+      ...sampleSubset(midBand, Math.max(1, Math.ceil(newFreeAgentBidsTarget * 0.25))),
+      ...sampleSubset(lowBand, Math.max(1, Math.ceil(newFreeAgentBidsTarget * 0.2))),
     ].slice(0, newFreeAgentBidsTarget);
 
     const allCpuSnaps = cpuSnapshotsList().filter(
@@ -1498,6 +1504,13 @@ export function processRoundAiTransferMarket(
     const sameDivSnaps = allCpuSnaps.filter((s) => s.club.division === userDivision);
 
     for (const faPlayer of chosenFreeCandidates) {
+      const isYoungProspect = faPlayer.age <= 20;
+      const effectiveEvalOvr = isYoungProspect
+        ? Math.max(
+            faPlayer.overall,
+            Math.round(faPlayer.overall * 0.62 + (faPlayer.potential || faPlayer.overall) * 0.38)
+          )
+        : faPlayer.overall;
       const probePool = [
         ...sampleSubset(sameDivSnaps, 16),
         ...sampleSubset(allCpuSnaps, 44),
@@ -1513,9 +1526,9 @@ export function processRoundAiTransferMarket(
         if (snap.club.squad.length >= MAX_SQUAD_SIZE) continue;
         if (faPlayer.position === 'GK' && snap.gkCount >= 3) continue;
 
-        // Enforce realistic club level match (neither too high nor way too low!)
-        const minClubFloor = Math.round(snap.clubLevelOvr) - 5;
-        if (faPlayer.overall < minClubFloor) continue;
+        // Enforce realistic club level match (young prospects evaluated with potential upside!)
+        const minClubFloor = Math.round(snap.clubLevelOvr) - (isYoungProspect ? 7 : 5);
+        if (effectiveEvalOvr < minClubFloor) continue;
         if (
           !evaluatePlayerClubWillingness(snap.club, faPlayer, { dealType: 'FREE_AGENT' }).willing
         ) {
@@ -1524,12 +1537,12 @@ export function processRoundAiTransferMarket(
 
         const roleStats = snap.diag.roleStats[faPlayer.detailedRole];
         const roleStarterAvg = roleStats?.starterAvgOvr || snap.diag.avgStarterOverall - 2;
-        const ovrDiff = faPlayer.overall - roleStarterAvg;
+        const ovrDiff = effectiveEvalOvr - roleStarterAvg;
         const needsRole =
           snap.diag.weakestRole === faPlayer.detailedRole ||
           snap.diag.shortageRoles.includes(faPlayer.detailedRole);
 
-        if (!needsRole && ovrDiff < -1) continue;
+        if (!needsRole && ovrDiff < (isYoungProspect ? -4 : -1)) continue;
 
         const wageStep = faPlayer.wage < 15_000 ? 500 : 1_000;
         const rawWage = Math.round(
@@ -1543,11 +1556,15 @@ export function processRoundAiTransferMarket(
             offeredWage <= snap.economy.playerWageFloor * 8);
         if (!canCoverWage) continue;
 
-        const levelTightness = Math.max(0, 12 - Math.abs(faPlayer.overall - snap.clubLevelOvr) * 2);
+        const levelTightness = Math.max(0, 12 - Math.abs(effectiveEvalOvr - snap.clubLevelOvr) * 2);
+        const youthUpsideBonus = isYoungProspect
+          ? Math.min(16, Math.max(4, ((faPlayer.potential || faPlayer.overall) - faPlayer.overall)))
+          : 0;
         const fitScore =
           40 +
           levelTightness +
           ovrDiff * 4 +
+          youthUpsideBonus +
           (snap.diag.weakestRole === faPlayer.detailedRole ? 18 : 0) +
           (snap.diag.shortageRoles.includes(faPlayer.detailedRole) ? 12 : 0);
 
@@ -1555,15 +1572,27 @@ export function processRoundAiTransferMarket(
       }
 
       clubMatches.sort((a, b) => b.fitScore - a.fitScore);
-      // 1 club normally, or 2 competing clubs (~30% chance) for hot free agents!
+      // 1 club normally, or 2 competing clubs (~32-45% chance for hot free agents & wonderkids!)
+      const multiBidProb = isYoungProspect && (faPlayer.potential || 0) >= 82 ? 0.45 : 0.32;
       const biddersToCreate =
-        clubMatches.length >= 2 && Math.random() < 0.32
+        clubMatches.length >= 2 && Math.random() < multiBidProb
           ? clubMatches.slice(0, 2)
           : clubMatches.slice(0, 1);
 
       for (const match of biddersToCreate) {
-        const contractYears =
-          faPlayer.age >= 34 ? 1 : faPlayer.age >= 30 ? (Math.random() < 0.55 ? 1 : 2) : Math.random() < 0.5 ? 2 : 3;
+        const contractYears = isYoungProspect
+          ? Math.random() < 0.55
+            ? 4
+            : 3
+          : faPlayer.age >= 34
+          ? 1
+          : faPlayer.age >= 30
+          ? Math.random() < 0.55
+            ? 1
+            : 2
+          : Math.random() < 0.5
+          ? 2
+          : 3;
         const decisionDays = 3 + Math.floor(Math.random() * 4);
         const bid: FreeAgentMarketBid = {
           id: `fab_${match.snap.club.id}_${faPlayer.id}_${Date.now()}_${Math.floor(Math.random() * 999)}`,

@@ -103,9 +103,7 @@ export function ensurePlayerContractFields(
   }
 
   const retiringAtSeasonEnd =
-    player.retiringAtSeasonEnd !== undefined
-      ? player.retiringAtSeasonEnd
-      : player.age >= 37 && h % 2 === 0;
+    player.retiringAtSeasonEnd !== undefined ? player.retiringAtSeasonEnd : false;
 
   return {
     ...player,
@@ -114,6 +112,387 @@ export function ensurePlayerContractFields(
     releaseClause: computeDefaultReleaseClause(player),
     retiringAtSeasonEnd,
   };
+}
+
+/**
+ * Computes an organic annual retirement probability for players aged 35+.
+ * The game dynamically decides each veteran's retirement age (35, 36, 37, 38, 39, 40, 41, 42+),
+ * allowing goalkeepers and high-performing stars to play longer while fringe veterans hang up their boots earlier.
+ */
+export function computePlayerRetirementProbability(
+  player: Pick<Player, 'age' | 'position' | 'overall' | 'matches' | 'ratingAverage'>,
+  isFreeAgent: boolean = false
+): number {
+  if (player.age < 35) return 0;
+
+  const isGk = player.position === 'GK';
+  if (isGk && player.age >= 46) return 1;
+  if (!isGk && player.age >= 45) return 1;
+
+  // Base retirement curve by age (35 -> 44+)
+  const outfieldCurve: Record<number, number> = {
+    35: 0.14,
+    36: 0.22,
+    37: 0.33,
+    38: 0.46,
+    39: 0.60,
+    40: 0.74,
+    41: 0.85,
+    42: 0.92,
+    43: 0.96,
+    44: 0.98,
+  };
+  const gkCurve: Record<number, number> = {
+    35: 0.06,
+    36: 0.11,
+    37: 0.18,
+    38: 0.28,
+    39: 0.40,
+    40: 0.54,
+    41: 0.68,
+    42: 0.80,
+    43: 0.89,
+    44: 0.95,
+    45: 0.98,
+  };
+
+  let prob = isGk ? (gkCurve[player.age] ?? 0.95) : (outfieldCurve[player.age] ?? 0.96);
+
+  // Elite / active veterans tend to prolong their careers into 38–42+
+  if (player.overall >= 80) prob -= 0.08;
+  else if (player.overall >= 75) prob -= 0.04;
+  else if (player.overall <= 66) prob += 0.10;
+
+  const matchesPlayed = player.matches || 0;
+  const avgRating = player.ratingAverage || 0;
+  if (!isFreeAgent && matchesPlayed >= 25 && avgRating >= 7.1) {
+    prob -= 0.06;
+  } else if (!isFreeAgent && matchesPlayed > 0 && matchesPlayed <= 4) {
+    prob += 0.07;
+  }
+
+  if (isFreeAgent) {
+    prob += 0.10;
+  }
+
+  return Math.max(0.04, Math.min(1, prob));
+}
+
+/**
+ * Evaluates whether a veteran (age >= 35) retires at the end of a given season.
+ */
+export function shouldPlayerRetireThisSeason(
+  player: Player,
+  seasonYear: number,
+  isFreeAgent: boolean = false
+): boolean {
+  if (player.age < 35) return false;
+  if (player.retiringAtSeasonEnd) return true;
+  const prob = computePlayerRetirementProbability(player, isFreeAgent);
+  if (prob >= 1) return true;
+  const roll = (hashPlayerId(`${player.id}_retire_${seasonYear}_${player.age}`) % 1000) / 1000;
+  return roll < prob;
+}
+
+/**
+ * Mid-season farewell announcement (~55% of players who are set to retire at season end
+ * announce it around Round 20 so the club can prepare a replacement).
+ */
+export function shouldAnnounceMidSeasonRetirement(player: Player, seasonYear: number): boolean {
+  if (player.age < 35 || player.retiringAtSeasonEnd) return false;
+  if (!shouldPlayerRetireThisSeason(player, seasonYear, false)) return false;
+  const announceRoll = hashPlayerId(`${player.id}_retire_early_${seasonYear}`) % 100;
+  return announceRoll < 55;
+}
+
+interface YouthRegionPool {
+  country: string;
+  weight: number;
+  firstNames: string[];
+  lastNames: string[];
+}
+
+const ANNUAL_YOUTH_MARKET_POOLS: YouthRegionPool[] = [
+  {
+    country: 'Brasil',
+    weight: 36,
+    firstNames: [
+      'Kauã', 'Breno', 'Estêvão', 'Ryan', 'Vitor', 'Riquelme', 'Matheus', 'Arthur',
+      'Luighi', 'Lorran', 'Davi', 'Caio', 'Enzo', 'Gabriel', 'Heitor', 'Bernardo',
+      'Thales', 'Pedro', 'Luan', 'Yago', 'Guilherme', 'João', 'Vinícius', 'Lucas',
+    ],
+    lastNames: [
+      'Conceição', 'Almeida', 'Teixeira', 'Nogueira', 'Santana', 'Borges', 'Gomes',
+      'Pacheco', 'Menezes', 'Ferreira', 'Monteiro', 'Rezende', 'Cardoso', 'Ribeiro',
+      'Machado', 'Freitas', 'Moura', 'Cavalcante', 'Tavares', 'Siqueira', 'Barros', 'Rocha',
+    ],
+  },
+  {
+    country: 'Argentina',
+    weight: 10,
+    firstNames: ['Thiago', 'Mateo', 'Santino', 'Valentín', 'Bautista', 'Franco', 'Benjamín', 'Lautaro', 'Tomás', 'Julián'],
+    lastNames: ['Almada', 'Echeverri', 'Paz', 'Mastantuono', 'Domínguez', 'Barco', 'Quiroga', 'Ledesma', 'Ferreyra', 'Pereyra'],
+  },
+  {
+    country: 'Uruguai',
+    weight: 4,
+    firstNames: ['Facundo', 'Joaquín', 'Rodrigo', 'Ignacio', 'Nicolás', 'Agustín', 'Luciano', 'Santiago'],
+    lastNames: ['Bentancur', 'Olivera', 'Silvera', 'Méndez', 'Cabrera', 'Ríos', 'Da Silva', 'Sosa'],
+  },
+  {
+    country: 'Colômbia',
+    weight: 4,
+    firstNames: ['Yaser', 'Jhon', 'Andrés', 'Camilo', 'Juan', 'Sebastián', 'Brayan', 'Kevin'],
+    lastNames: ['Asprilla', 'Mosquera', 'Castaño', 'Cortés', 'Rentería', 'Palacios', 'Hinestroza', 'Vargas'],
+  },
+  {
+    country: 'Equador',
+    weight: 3,
+    firstNames: ['Kendry', 'Nilson', 'Jeremy', 'Óscar', 'Patrik', 'Allen', 'Justin'],
+    lastNames: ['Páez', 'Angulo', 'Obando', 'Zambrano', 'Mercado', 'Minda', 'Caicedo'],
+  },
+  {
+    country: 'Paraguai',
+    weight: 2,
+    firstNames: ['Julio', 'Diego', 'Enso', 'Matías', 'Rubén', 'Alexis'],
+    lastNames: ['Enciso', 'Gómez', 'González', 'Bobadilla', 'Villasanti', 'Benítez'],
+  },
+  {
+    country: 'Espanha',
+    weight: 6,
+    firstNames: ['Marc', 'Pau', 'Iker', 'Hugo', 'Álvaro', 'Daniel', 'Raúl', 'Unai', 'Adrián', 'Javier'],
+    lastNames: ['Navarro', 'Serrano', 'Casado', 'Morales', 'Iglesias', 'Delgado', 'Vidal', 'Blanco', 'Peña', 'Cano'],
+  },
+  {
+    country: 'França',
+    weight: 6,
+    firstNames: ['Mathys', 'Leny', 'Désiré', 'Rayane', 'Noah', 'Enzo', 'Sacha', 'Kylian', 'Théo', 'Ibrahim'],
+    lastNames: ['Moreau', 'Laurent', 'Diallo', 'Konaté', 'Bamba', 'Chevalier', 'Mercier', 'Gauthier', 'Camara', 'Toure'],
+  },
+  {
+    country: 'Inglaterra',
+    weight: 5,
+    firstNames: ['Jude', 'Ethan', 'Kobbie', 'Archie', 'Oliver', 'Callum', 'Harry', 'Myles', 'Finley', 'Tyler'],
+    lastNames: ['Bennett', 'Fletcher', 'Ward', 'Clarke', 'Brooks', 'Palmer', 'Harrison', 'Foster', 'Lewis', 'Grant'],
+  },
+  {
+    country: 'Alemanha',
+    weight: 4,
+    firstNames: ['Florian', 'Paul', 'Noah', 'Tom', 'Linus', 'Jonas', 'Lukas', 'Max', 'Tim'],
+    lastNames: ['Weber', 'Keller', 'Bauer', 'Hoffmann', 'Richter', 'Schäfer', 'Brandt', 'Krüger', 'Neumann'],
+  },
+  {
+    country: 'Portugal',
+    weight: 4,
+    firstNames: ['Rodrigo', 'João', 'Geovany', 'Martim', 'Gonçalo', 'Diogo', 'Tiago', 'Afonso'],
+    lastNames: ['Mora', 'Quenda', 'Fernandes', 'Ribeiro', 'Pinheiro', 'Antunes', 'Nogueira', 'Lopes'],
+  },
+  {
+    country: 'Itália',
+    weight: 4,
+    firstNames: ['Francesco', 'Mattia', 'Lorenzo', 'Simone', 'Tommaso', 'Niccolò', 'Federico', 'Alessandro'],
+    lastNames: ['Camarda', 'Pafundi', 'Conti', 'Esposito', 'Moretti', 'Bellini', 'Marchetti', 'Rinaldi'],
+  },
+  {
+    country: 'Holanda',
+    weight: 3,
+    firstNames: ['Jorrel', 'Kees', 'Sami', 'Daan', 'Sem', 'Thijs', 'Bram', 'Milan'],
+    lastNames: ['Hato', 'Smit', 'Bakker', 'De Vries', 'Jansen', 'Meijer', 'Visser', 'Van Dijk'],
+  },
+  {
+    country: 'Japão',
+    weight: 3,
+    firstNames: ['Rento', 'Kuryu', 'Shio', 'Yuto', 'Haruto', 'Sota', 'Kaito', 'Ren'],
+    lastNames: ['Matsuki', 'Takahashi', 'Sato', 'Nakamura', 'Kobayashi', 'Tanaka', 'Watanabe', 'Ito'],
+  },
+  {
+    country: 'México',
+    weight: 2,
+    firstNames: ['Gilberto', 'Obed', 'Yael', 'Rodrigo', 'Mateo', 'Emilio'],
+    lastNames: ['Mora', 'Vargas', 'Padilla', 'Huescas', 'Chávez', 'Lozano'],
+  },
+  {
+    country: 'Nigéria',
+    weight: 2,
+    firstNames: ['Samuel', 'Chukwudi', 'Victor', 'Ibrahim', 'Daniel', 'Sadiq'],
+    lastNames: ['Okafor', 'Adeyemi', 'Nwosu', 'Bello', 'Eze', 'Musa'],
+  },
+  {
+    country: 'Marrocos',
+    weight: 2,
+    firstNames: ['Bilal', 'Eliesse', 'Youssef', 'Amine', 'Adam', 'Ayoub'],
+    lastNames: ['El Khannouss', 'Ben Seghir', 'Hakimi', 'Ziyech', 'Bounou', 'Rahimi'],
+  },
+];
+
+const YOUTH_MARKET_ROLES_TEMPLATE: Array<{ role: Player['detailedRole']; pos: Player['position'] }> = [
+  { role: 'GOL', pos: 'GK' },
+  { role: 'GOL', pos: 'GK' },
+  { role: 'GOL', pos: 'GK' },
+  { role: 'GOL', pos: 'GK' },
+  { role: 'GOL', pos: 'GK' },
+  { role: 'LAT', pos: 'DF' },
+  { role: 'LAT', pos: 'DF' },
+  { role: 'LAT', pos: 'DF' },
+  { role: 'LAT', pos: 'DF' },
+  { role: 'LAT', pos: 'DF' },
+  { role: 'LAT', pos: 'DF' },
+  { role: 'LAT', pos: 'DF' },
+  { role: 'ZAG', pos: 'DF' },
+  { role: 'ZAG', pos: 'DF' },
+  { role: 'ZAG', pos: 'DF' },
+  { role: 'ZAG', pos: 'DF' },
+  { role: 'ZAG', pos: 'DF' },
+  { role: 'ZAG', pos: 'DF' },
+  { role: 'ZAG', pos: 'DF' },
+  { role: 'ZAG', pos: 'DF' },
+  { role: 'VOL', pos: 'MF' },
+  { role: 'VOL', pos: 'MF' },
+  { role: 'VOL', pos: 'MF' },
+  { role: 'VOL', pos: 'MF' },
+  { role: 'VOL', pos: 'MF' },
+  { role: 'VOL', pos: 'MF' },
+  { role: 'VOL', pos: 'MF' },
+  { role: 'MEI', pos: 'MF' },
+  { role: 'MEI', pos: 'MF' },
+  { role: 'MEI', pos: 'MF' },
+  { role: 'MEI', pos: 'MF' },
+  { role: 'MEI', pos: 'MF' },
+  { role: 'MEI', pos: 'MF' },
+  { role: 'MEI', pos: 'MF' },
+  { role: 'ATA', pos: 'FW' },
+  { role: 'ATA', pos: 'FW' },
+  { role: 'ATA', pos: 'FW' },
+  { role: 'ATA', pos: 'FW' },
+  { role: 'ATA', pos: 'FW' },
+  { role: 'ATA', pos: 'FW' },
+  { role: 'ATA', pos: 'FW' },
+  { role: 'ATA', pos: 'FW' },
+];
+
+/**
+ * Generates an annual global class of young free-agent prospects (16–20 years old)
+ * available in the Transfer Market for ANY club in the game (user or AI) to sign,
+ * keeping the football ecosystem thriving indefinitely across decades of gameplay.
+ */
+export function generateAnnualYouthMarketClass(
+  seasonYear: number,
+  existingIds?: Set<string>,
+  count: number = 42
+): Player[] {
+  const totalWeight = ANNUAL_YOUTH_MARKET_POOLS.reduce((sum, p) => sum + p.weight, 0);
+  const pickPool = (seed: number): YouthRegionPool => {
+    let ticket = seed % totalWeight;
+    for (const pool of ANNUAL_YOUTH_MARKET_POOLS) {
+      if (ticket < pool.weight) return pool;
+      ticket -= pool.weight;
+    }
+    return ANNUAL_YOUTH_MARKET_POOLS[0];
+  };
+
+  const generated: Player[] = [];
+  const usedNames = new Set<string>();
+  const usedIds = new Set<string>(existingIds ? Array.from(existingIds) : []);
+
+  for (let i = 0; i < count; i++) {
+    const id = `youth_market_${seasonYear}_${i + 1}`;
+    if (usedIds.has(id)) continue;
+
+    const slot = YOUTH_MARKET_ROLES_TEMPLATE[i % YOUTH_MARKET_ROLES_TEMPLATE.length];
+    const h = hashPlayerId(`ym_class_${seasonYear}_slot_${i}_${slot.role}`);
+    const pool = pickPool(h);
+
+    let fullName = '';
+    for (let attempt = 0; attempt < 16; attempt++) {
+      const f = pool.firstNames[(h + attempt * 5) % pool.firstNames.length];
+      const l = pool.lastNames[((h >> 4) + attempt * 7) % pool.lastNames.length];
+      const cand = `${f} ${l}`;
+      if (!usedNames.has(cand) || attempt === 15) {
+        fullName = cand;
+        usedNames.add(cand);
+        break;
+      }
+    }
+
+    // Tier distribution so clubs of ALL divisions (Série D to Champions League) find exciting prospects:
+    // ~12% Wonderkids (OVR 71-78, POT 86-95)
+    // ~28% Elite Prospects (OVR 66-73, POT 80-88)
+    // ~36% Solid Talents (OVR 61-68, POT 74-83)
+    // ~24% Developing Youth (OVR 56-63, POT 69-78)
+    const tierRoll = i % 25;
+    let ovr: number;
+    let potential: number;
+    let age: number;
+    let specialSkill: string;
+    let econDiv: Club['division'];
+
+    if (tierRoll < 3) {
+      age = 16 + (h % 4); // 16-19
+      ovr = 71 + ((h >> 3) % 8); // 71-78
+      potential = Math.min(95, Math.max(ovr + 10, 86 + ((h >> 6) % 10))); // 86-95
+      specialSkill = `Joia Mundial · Safra ${seasonYear}`;
+      econDiv = 'A';
+    } else if (tierRoll < 10) {
+      age = 17 + (h % 4); // 17-20
+      ovr = 66 + ((h >> 3) % 8); // 66-73
+      potential = Math.min(89, Math.max(ovr + 8, 80 + ((h >> 6) % 9))); // 80-88
+      specialSkill = `Promessa · Safra ${seasonYear}`;
+      econDiv = 'B';
+    } else if (tierRoll < 19) {
+      age = 16 + (h % 5); // 16-20
+      ovr = 61 + ((h >> 3) % 8); // 61-68
+      potential = Math.min(84, Math.max(ovr + 8, 74 + ((h >> 6) % 10))); // 74-83
+      specialSkill = `Revelação · Safra ${seasonYear}`;
+      econDiv = 'C';
+    } else {
+      age = 16 + (h % 5); // 16-20
+      ovr = 56 + ((h >> 3) % 8); // 56-63
+      potential = Math.min(79, Math.max(ovr + 8, 69 + ((h >> 6) % 10))); // 69-78
+      specialSkill = `Jovem Livre · Safra ${seasonYear}`;
+      econDiv = 'D';
+    }
+
+    const econ = recalculatePlayerEconomics(ovr, age, econDiv);
+    // Keep free-agent youth wages accessible so even lower-tier clubs can sign them
+    const youthWage = Math.max(2_500, Math.round((econ.wage * 0.72) / 500) * 500);
+
+    const player: Player = ensurePlayerContractFields(
+      {
+        id,
+        name: fullName,
+        nationality: pool.country,
+        position: slot.pos,
+        detailedRole: slot.role,
+        overall: ovr,
+        potential,
+        age,
+        condition: 100,
+        morale: 'Excelente',
+        wage: youthWage,
+        marketValue: econ.marketValue,
+        contractYears: 3,
+        preferredFoot: h % 4 === 0 ? 'Canhoto' : 'Destro',
+        specialSkill,
+        matches: 0,
+        goals: 0,
+        assists: 0,
+        yellowCards: 0,
+        redCards: 0,
+        isSuspended: false,
+        injuryWeeks: 0,
+        isStarter: false,
+        isSubstitute: false,
+        squadNumber: 20 + (i % 70),
+        ratingAverage: 0,
+      },
+      pool.country
+    );
+
+    usedIds.add(id);
+    generated.push(player);
+  }
+
+  return generated.sort((a, b) => b.overall - a.overall || (b.potential || 0) - (a.potential || 0));
 }
 
 export interface RenewalExpectations {
@@ -854,17 +1233,13 @@ export function processMidSeasonContractEvents(
     }
   }
 
-  // 2. Round 20: Veteran Retirement Announcements (age >= 35)
+  // 2. Round 20: Dynamic Veteran Retirement Announcements (age >= 35; game decides organically at 35, 36, 37, 38, 39, 40+)
   if (previousRound < 20 && state.currentRound >= 20) {
     const userRetiringNames: string[] = [];
     updatedClubs = updatedClubs.map((club) => {
       const nextSquad = club.squad.map((p) => {
         if (p.retiringAtSeasonEnd) return p;
-        const shouldAnnounce =
-          p.age >= 37 || (p.age === 36 && hashPlayerId(p.id + state.currentSeasonYear) % 2 === 0) ||
-          (p.age === 35 && hashPlayerId(p.id + state.currentSeasonYear) % 4 === 0);
-
-        if (shouldAnnounce) {
+        if (shouldAnnounceMidSeasonRetirement(p, state.currentSeasonYear)) {
           if (club.id === state.userClubId) {
             userRetiringNames.push(`${p.name} (${p.age} anos, ${p.detailedRole})`);
           }
@@ -1027,6 +1402,7 @@ export function processAnnualSquadLifecycle(
 } {
   const userRetired: string[] = [];
   const leagueNotableRetired: string[] = [];
+  let totalWorldRetirements = 0;
   const newlyMintedCoaches: RealCoachProfile[] = [];
   const coachFormations: FormationType[] = ['4-3-3', '4-2-3-1', '4-4-2', '3-5-2', '4-1-4-1'];
   const coachMentalities: TacticalMentality[] = ['Ofensivo', 'Equilibrado', 'Pressão Total', 'Defensivo'];
@@ -1043,7 +1419,7 @@ export function processAnnualSquadLifecycle(
   const incomingPreContractsByClub = new Map<string, Player[]>();
   const newlyReleasedFreeAgents: Player[] = [];
 
-  // Step 1 & 2: Process each club's squad (retirements, aging, pre-contract departures, contract expirations)
+  // Step 1 & 2: Process each club's squad (dynamic age 35+ retirements, aging, pre-contract departures, contract expirations)
   const intermediateClubs = clubs.map((club) => {
     const isUser = club.id === userClubId;
 
@@ -1059,18 +1435,17 @@ export function processAnnualSquadLifecycle(
 
     for (const rawPlayer of club.squad) {
       const isProtectedPending = Boolean(protectedPendingPlayerIds?.has(rawPlayer.id));
-      // Return loaned players on season turn if loan ended, or keep if active
+      // Organic dynamic retirement evaluation: players aged 35+ may retire at 35, 36, 37, 38, 39, 40+
       const willRetire =
         !isProtectedPending &&
-        (rawPlayer.retiringAtSeasonEnd ||
-          rawPlayer.age >= 38 ||
-          (rawPlayer.age >= 36 && hashPlayerId(rawPlayer.id + endingYear) % 3 === 0));
+        shouldPlayerRetireThisSeason(rawPlayer, endingYear, false);
 
       if (willRetire && !rawPlayer.isLoan) {
+        totalWorldRetirements += 1;
         if (isUser) {
           userRetired.push(`${rawPlayer.name} (${rawPlayer.detailedRole}, ${rawPlayer.age} anos)`);
-        } else if (rawPlayer.overall >= 79) {
-          leagueNotableRetired.push(`${rawPlayer.name} (${club.shortName})`);
+        } else if (rawPlayer.overall >= 78 || rawPlayer.age >= 40) {
+          leagueNotableRetired.push(`${rawPlayer.name} (${club.shortName}, ${rawPlayer.age} anos)`);
         }
 
         // Notable retiring veterans earn their coaching license and join the Coaching Carousel!
@@ -1295,7 +1670,7 @@ export function processAnnualSquadLifecycle(
 
   // Step 3: Deliver incoming Pre-Contract players & enforce strict positional minimums via Free Agents + Academy Newgens
   const availableFreeAgentsPool: Player[] = [...newlyReleasedFreeAgents, ...freeAgents]
-    .filter((p) => p.age < 36 && !p.retiringAtSeasonEnd)
+    .filter((p) => !shouldPlayerRetireThisSeason(p, endingYear, true))
     .sort((a, b) => b.overall - a.overall);
   const takenFreeAgentIds = new Set<string>();
 
@@ -1344,8 +1719,8 @@ export function processAnnualSquadLifecycle(
           ensurePlayerContractFields(
             {
               ...fa,
-              age: Math.min(35, fa.age + 1),
-              contractYears: fa.age >= 32 ? 1 : 2,
+              age: fa.age + 1,
+              contractYears: fa.age <= 20 ? 3 : fa.age >= 33 ? 1 : 2,
               condition: 100,
               matches: 0,
               goals: 0,
@@ -1405,28 +1780,74 @@ export function processAnnualSquadLifecycle(
     };
   });
 
-  // Step 4: Age & clean up Free Agents pool (exclude players just recruited by AI clubs)
-  const agedExistingFreeAgents = freeAgents
-    .filter((p) => !takenFreeAgentIds.has(p.id) && p.age < 36 && !p.retiringAtSeasonEnd)
-    .map((p) =>
-      ensurePlayerContractFields({
-        ...p,
-        age: p.age + 1,
-        condition: 100,
-        matches: 0,
-        goals: 0,
-        assists: 0,
-      })
+  // Step 4: Age & clean up Free Agents pool (applying dynamic age 35+ retirement) + spawn new Annual Youth Market Class!
+  const nextYear = endingYear + 1;
+  const agedExistingFreeAgents: Player[] = [];
+  for (const p of freeAgents) {
+    if (takenFreeAgentIds.has(p.id)) continue;
+    if (shouldPlayerRetireThisSeason(p, endingYear, true)) {
+      totalWorldRetirements += 1;
+      if (p.overall >= 78 || p.age >= 40) {
+        leagueNotableRetired.push(`${p.name} (Sem Clube, ${p.age} anos)`);
+      }
+      continue;
+    }
+    const nextAge = p.age + 1;
+    const nextOvr =
+      nextAge >= 36
+        ? Math.max(55, p.overall - 1)
+        : nextAge <= 20 && (p.potential || p.overall) > p.overall
+        ? Math.min(p.potential || p.overall, p.overall + 1)
+        : p.overall;
+    agedExistingFreeAgents.push(
+      ensurePlayerContractFields(
+        {
+          ...p,
+          age: nextAge,
+          overall: nextOvr,
+          condition: 100,
+          matches: 0,
+          goals: 0,
+          assists: 0,
+        },
+        p.nationality || 'Brasil'
+      )
     );
+  }
 
-  const remainingReleased = newlyReleasedFreeAgents.filter((p) => !takenFreeAgentIds.has(p.id));
-  const updatedFreeAgents = [...remainingReleased, ...agedExistingFreeAgents]
-    .sort((a, b) => b.overall - a.overall)
-    .slice(0, 55);
+  const remainingReleased = newlyReleasedFreeAgents.filter(
+    (p) => !takenFreeAgentIds.has(p.id) && !shouldPlayerRetireThisSeason(p, endingYear, true)
+  );
+  const existingMarketAndClubIds = new Set<string>();
+  for (const c of updatedClubs) {
+    for (const pl of c.squad) existingMarketAndClubIds.add(pl.id);
+  }
+  for (const p of agedExistingFreeAgents) existingMarketAndClubIds.add(p.id);
+  for (const p of remainingReleased) existingMarketAndClubIds.add(p.id);
+
+  // Spawn 42 brand-new young prospects (16–20 years old) into the open Transfer Market every year!
+  const annualYouthMarketClass = generateAnnualYouthMarketClass(
+    nextYear,
+    existingMarketAndClubIds,
+    42
+  );
+
+  // Preserve the entire new annual youth class + up to 68 top/younger veteran free agents (total ~110 players)
+  const existingPoolRetained = [...remainingReleased, ...agedExistingFreeAgents]
+    .sort((a, b) => {
+      const aYoung = a.age <= 22 ? 1 : 0;
+      const bYoung = b.age <= 22 ? 1 : 0;
+      if (b.overall !== a.overall) return b.overall - a.overall;
+      return bYoung - aYoung;
+    })
+    .slice(0, 68);
+
+  const updatedFreeAgents = [...annualYouthMarketClass, ...existingPoolRetained].sort(
+    (a, b) => b.overall - a.overall || (b.potential || 0) - (a.potential || 0)
+  );
 
   // Step 5: Compose informative Inbox summary for the user
   const lifecycleInboxMessages: InboxMessage[] = [];
-  const nextYear = endingYear + 1;
   const isAugustTurn = nextSeasonStartDate.slice(5, 7) === '08';
   const seasonDisplayLabel = isAugustTurn
     ? `${nextYear}/${String(nextYear + 1).slice(-2)}`
@@ -1447,10 +1868,29 @@ export function processAnnualSquadLifecycle(
     });
   }
 
+  if (annualYouthMarketClass.length > 0) {
+    const topProspectsPreview = annualYouthMarketClass
+      .slice(0, 4)
+      .map(
+        (p) =>
+          `${p.name} (${p.detailedRole}, ${p.age}a, ${p.nationality || 'Brasil'}, OVR ${p.overall}/POT ${p.potential || p.overall})`
+      )
+      .join(', ');
+    lifecycleInboxMessages.push({
+      id: `annual_youth_market_${nextYear}`,
+      title: `🌟 Nova Safra de ${annualYouthMarketClass.length} Jovens no Mercado (${seasonDisplayLabel})!`,
+      message: `${annualYouthMarketClass.length} jovens promessas de 16 a 20 anos de todo o mundo acabam de chegar livres ao Mercado de Transferências e já podem ser contratadas por qualquer clube! Destaques da safra: ${topProspectsPreview}. Acesse Mercado > Jogadores Livres > Jovens Promessas Sub-20 antes que rivais façam propostas!`,
+      date: dateFormatted,
+      round: 1,
+      read: false,
+      type: 'TRANSFER',
+    });
+  }
+
   if (userRetired.length > 0 || userExpiredDepartures.length > 0 || userPreContractDepartures.length > 0) {
     const parts: string[] = [];
     if (userRetired.length > 0) {
-      parts.push(`Aposentadorias confirmadas: ${userRetired.join(', ')}.`);
+      parts.push(`Aposentadorias confirmadas no elenco: ${userRetired.join(', ')}.`);
     }
     if (userPreContractDepartures.length > 0) {
       parts.push(`Saídas por pré-contrato: ${userPreContractDepartures.join(', ')}.`);
@@ -1458,21 +1898,28 @@ export function processAnnualSquadLifecycle(
     if (userExpiredDepartures.length > 0) {
       parts.push(`Vínculos encerrados (livres no mercado): ${userExpiredDepartures.join(', ')}.`);
     }
+    if (totalWorldRetirements > 0) {
+      parts.push(`No futebol mundial, ${totalWorldRetirements} veteranos encerraram a carreira nesta virada.`);
+    }
 
     lifecycleInboxMessages.push({
       id: `squad_turnover_${nextYear}`,
-      title: `📋 Balanço de Virada de Elenco e Contratos (${seasonDisplayLabel})`,
+      title: `📋 Balanço de Virada de Elenco e Aposentadorias (${seasonDisplayLabel})`,
       message: `${parts.join(' ')} Todos os atletas do elenco completaram mais um ano de carreira e tiveram 1 temporada descontada de seus contratos.`,
       date: dateFormatted,
       round: 1,
       read: false,
       type: 'BOARD',
     });
-  } else if (leagueNotableRetired.length > 0) {
+  } else if (leagueNotableRetired.length > 0 || totalWorldRetirements > 0) {
+    const notableStr =
+      leagueNotableRetired.length > 0
+        ? ` entre eles nomes conhecidos como ${leagueNotableRetired.slice(0, 5).join(', ')}`
+        : '';
     lifecycleInboxMessages.push({
       id: `league_retirements_${nextYear}`,
-      title: `👟 Veteranos Penduram as Chuteiras para ${seasonDisplayLabel}`,
-      message: `A virada de temporada marcou a despedida dos gramados de nomes conhecidos como ${leagueNotableRetired.slice(0, 5).join(', ')}. Verifique a duração dos contratos do seu elenco em Escalação > Contratos & Multas (${dateFormatted}).`,
+      title: `👟 ${totalWorldRetirements} Veteranos Penduram as Chuteiras para ${seasonDisplayLabel}`,
+      message: `A virada de temporada marcou a aposentadoria de ${totalWorldRetirements} atletas experientes (35+ anos) pelo mundo${notableStr}. Verifique a duração dos contratos do seu elenco em Escalação > Contratos & Multas (${dateFormatted}).`,
       date: dateFormatted,
       round: 1,
       read: false,

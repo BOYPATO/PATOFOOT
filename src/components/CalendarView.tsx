@@ -227,6 +227,19 @@ export const OFFICIAL_FIFA_SCHEDULE_2026_2030: OfficialFifaScheduleItem[] = [
 
   // 2027
   {
+    id: 'bra_supercopa_2027',
+    season: 'Temporada 2027',
+    periodLabel: '24 de janeiro de 2027 (domingo)',
+    name: 'Supercopa do Brasil 2027 (Estádio Castelão)',
+    badge: 'Supercopa do Brasil',
+    startDate: '2027-01-24',
+    endDate: '2027-01-24',
+    matchesNote: 'Flamengo × Palmeiras · Estádio Castelão, em Fortaleza (jogo único)',
+    description: '24 de janeiro de 2027: Decisão da Supercopa do Brasil entre Flamengo e Palmeiras no Estádio Castelão, em Fortaleza.',
+    region: 'CONMEBOL',
+    isSupercup: true,
+  },
+  {
     id: 'esp_supercup_2027',
     season: 'Temporada 2027',
     periodLabel: '2 a 7 de fevereiro de 2027',
@@ -238,6 +251,18 @@ export const OFFICIAL_FIFA_SCHEDULE_2026_2030: OfficialFifaScheduleItem[] = [
     description: '2 a 7 de fevereiro de 2027: Supercopa da Espanha com semifinais nos dias 2 e 3 e Grande Final em 6 de fevereiro de 2027.',
     region: 'UEFA',
     isSupercup: true,
+  },
+  {
+    id: 'bra_copas_regionais_2027',
+    season: 'Temporada 2027',
+    periodLabel: '24 de março a 13 de junho de 2027',
+    name: 'Copas Regionais 2027 · Copa do Nordeste & Copa Verde',
+    badge: 'Copas Regionais CBF',
+    startDate: '2027-03-24',
+    endDate: '2027-06-13',
+    matchesNote: 'Copa do Nordeste (20 clubes) e Copa Verde (24 clubes) · 10 datas oficiais de 24/03 até as Finais em 13/06',
+    description: '24 de março a 13 de junho de 2027: Disputa oficial da Copa do Nordeste e da Copa Verde pelo calendário CBF 2027.',
+    region: 'CONMEBOL',
   },
   {
     id: 'fifa_guide_2027_mar',
@@ -836,6 +861,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   onFinishSeason,
   onScheduleFriendlyTour,
 }) => {
+  const clubById = useMemo(
+    () => new Map<string, Club>(allClubs.map((c) => [c.id, c])),
+    [allClubs]
+  );
   const windowStatus = useMemo(
     () => getTransferWindowStatus(currentDate, userClub),
     [currentDate, userClub]
@@ -1083,8 +1112,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       nextUserFixture.homeTeamId === userClub.id
         ? nextUserFixture.awayTeamId
         : nextUserFixture.homeTeamId;
-    return allClubs.find((c) => c.id === oppId);
-  }, [nextUserFixture, userClub.id, allClubs]);
+    return clubById.get(oppId);
+  }, [nextUserFixture, userClub.id, clubById]);
 
   const nextMatchRivalry = useMemo(
     () => getMatchRivalryInfo(userClub, nextOpponent),
@@ -2111,13 +2140,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   const hasOtherClubMatches = clubMatchesOnDay.length > 0;
 
                   const oppClub = userMatch
-                    ? allClubs.find(
-                        (c) =>
-                          c.id ===
-                          (userMatch.homeTeamId === userClub.id
-                            ? userMatch.awayTeamId
-                            : userMatch.homeTeamId)
-                      )
+                    ? clubById.get(
+                        userMatch.homeTeamId === userClub.id
+                          ? userMatch.awayTeamId
+                          : userMatch.homeTeamId
+                      ) ?? null
                     : null;
 
                   const isHomeClubMatch = userMatch?.homeTeamId === userClub.id;
@@ -2739,8 +2766,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
                 if (entry.kind === 'club') {
                   const fix = entry.fix;
-                  const home = allClubs.find((c) => c.id === fix.homeTeamId);
-                  const away = allClubs.find((c) => c.id === fix.awayTeamId);
+                  const home = clubById.get(fix.homeTeamId);
+                  const away = clubById.get(fix.awayTeamId);
                   const isUserGame =
                     fix.homeTeamId === userClub.id || fix.awayTeamId === userClub.id;
                   const isCurrentGameDay = fix.date === currentDate;
@@ -3381,8 +3408,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   </div>
 
                   {(() => {
-                    const home = allClubs.find((c) => c.id === selectedUserFixture.homeTeamId);
-                    const away = allClubs.find((c) => c.id === selectedUserFixture.awayTeamId);
+                    const home = clubById.get(selectedUserFixture.homeTeamId);
+                    const away = clubById.get(selectedUserFixture.awayTeamId);
                     const selectedRivalry = getMatchRivalryInfo(home, away);
 
                     return (
@@ -3455,7 +3482,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       {selectedUserFixture.stadiumName ||
                         (selectedUserFixture.homeTeamId === userClub.id
                           ? userClub.stadium.name
-                          : allClubs.find((c) => c.id === selectedUserFixture.homeTeamId)?.stadium
+                          : clubById.get(selectedUserFixture.homeTeamId)?.stadium
                               .name || 'Local a Definir')}
                     </span>
                   </div>
@@ -3577,8 +3604,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   {selectedDateClubFixtures
                     .filter((f) => f.id !== selectedUserFixture?.id)
                     .map((m) => {
-                      const h = allClubs.find((c) => c.id === m.homeTeamId);
-                      const a = allClubs.find((c) => c.id === m.awayTeamId);
+                      const h = clubById.get(m.homeTeamId);
+                      const a = clubById.get(m.awayTeamId);
                       const mCompInfo = getCompetitionDisplayInfo(m);
 
                       return (

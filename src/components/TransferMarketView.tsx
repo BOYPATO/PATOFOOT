@@ -257,6 +257,10 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
   onDismissNationalitySyncFeedback,
 }) => {
   const inspection = usePlayerInspection();
+  const clubById = useMemo(
+    () => new Map<string, Club>(allClubs.map((c) => [c.id, c])),
+    [allClubs]
+  );
   const [activeTab, setActiveTab] = useState<
     | 'ai_director'
     | 'rumors'
@@ -312,6 +316,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
   >('ALL');
   const [confirmClearWatchlist, setConfirmClearWatchlist] = useState<boolean>(false);
   const [freeOnlyWithBids, setFreeOnlyWithBids] = useState<boolean>(false);
+  const [freeOnlyYouth, setFreeOnlyYouth] = useState<boolean>(false);
   const [historyFilter, setHistoryFilter] = useState<
     'ALL' | 'MY_CLUB' | 'CPU_WORLD' | 'SIGNINGS' | 'SALES' | 'LOANS' | 'FREE_AGENTS'
   >('ALL');
@@ -611,6 +616,10 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     () => freeAgents.filter((p) => (freeAgentBidsByPlayerId.get(p.id)?.length || 0) > 0).length,
     [freeAgents, freeAgentBidsByPlayerId]
   );
+  const freeAgentsYouthCount = useMemo(
+    () => freeAgents.filter((p) => p.age <= 20).length,
+    [freeAgents]
+  );
 
   // Current season completed negotiations (includes both active hemisphere years so global CPU deals always appear)
   const activeSeasonYearsSet = useMemo(() => {
@@ -771,6 +780,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     .filter((p) => {
       if (onlyWatchlisted && !watchlistIdSet.has(p.id)) return false;
       if (freeOnlyWithBids && (freeAgentBidsByPlayerId.get(p.id)?.length || 0) === 0) return false;
+      if (freeOnlyYouth && p.age > 20) return false;
       const pNat = resolvePlayerNationality(p, 'Brasil');
       if (selectedRole !== 'ALL' && p.detailedRole !== selectedRole) return false;
       if (!matchesNationalityFilter(p, 'Brasil')) return false;
@@ -1350,7 +1360,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       return;
     }
 
-    const targetClub = allClubs.find((c) => c.id === selectedTargetClubId);
+    const targetClub = clubById.get(selectedTargetClubId);
     if (!targetClub) return;
 
     const effectiveBuyout =
@@ -2965,7 +2975,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {pendingOffers.map((offer) => {
-                  const buyerClub = allClubs.find((c) => c.id === offer.fromClubId);
+                  const buyerClub = clubById.get(offer.fromClubId);
                   const squadPlayer = userClub.squad.find((p) => p.id === offer.playerId);
                   const pName = offer.playerName || squadPlayer?.name || 'Atleta';
                   const pRole = offer.playerRole || squadPlayer?.detailedRole || 'MEI';
@@ -3583,7 +3593,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                               <>
                                 <span className="text-slate-600">·</span>
                                 <span className="text-amber-400 font-semibold">
-                                  Emprestado ({allClubs.find((c) => c.id === player.loanParentClubId)?.shortName || 'Clube de Origem'})
+                                  Emprestado ({(player.loanParentClubId ? clubById.get(player.loanParentClubId)?.shortName : undefined) || 'Clube de Origem'})
                                 </span>
                               </>
                             )}
@@ -3892,10 +3902,24 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 <span>Mercado de Jogadores Livres — Contratação Imediata o Ano Todo</span>
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Atletas sem contrato podem ser inscritos imediatamente mesmo fora da janela e recebem propostas reais de clubes do seu nível durante toda a temporada.
+                Atletas sem contrato e a safra anual de jovens promessas (16–20 anos) ficam livres para contratação imediata por qualquer clube durante toda a temporada.
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setFreeOnlyYouth((prev) => !prev);
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums border ${
+                  freeOnlyYouth
+                    ? 'bg-emerald-400 text-slate-950 border-emerald-300'
+                    : 'bg-slate-900 text-emerald-300 border-emerald-500/35 hover:bg-slate-800'
+                }`}
+              >
+                Jovens Promessas Sub-20 ({freeAgentsYouthCount})
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -3947,9 +3971,23 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                             <span>{player.age} anos</span>
                             <span>·</span>
                             <span className="text-slate-300">{formatPlayerNationalityFull(player)}</span>
-                            <span>·</span>
-                            <span>Sem Contrato</span>
+                            {player.age <= 20 && player.potential && player.potential > player.overall ? (
+                              <>
+                                <span>·</span>
+                                <span className="text-sky-300 font-bold">POT {player.potential}</span>
+                              </>
+                            ) : (
+                              <>
+                                <span>·</span>
+                                <span>Sem Contrato</span>
+                              </>
+                            )}
                           </p>
+                          {player.age <= 20 && player.specialSkill && (
+                            <p className="text-[10px] font-semibold text-emerald-300/90 mt-0.5 truncate">
+                              {player.specialSkill}
+                            </p>
+                          )}
                         </div>
                       </div>
                       <span className="w-8 h-8 rounded-lg bg-emerald-950 border border-emerald-800 text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">
@@ -3986,7 +4024,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                           </span>
                         </div>
                         {activeBids.map((bid) => {
-                          const bidClub = allClubs.find((c) => c.id === bid.clubId);
+                          const bidClub = clubById.get(bid.clubId);
                           return (
                             <div
                               key={bid.id}
@@ -4377,7 +4415,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {borrowedPlayers.map((player) => {
-                  const parentClub = allClubs.find((c) => c.id === player.loanParentClubId);
+                  const parentClub = player.loanParentClubId ? clubById.get(player.loanParentClubId) : undefined;
                   return (
                     <div
                       key={player.id}
@@ -4984,9 +5022,9 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                   <tbody className="divide-y divide-slate-800/70">
                     {filteredSeasonHistory.map((item) => {
                       const fromClubObj = item.fromClubId
-                        ? allClubs.find((c) => c.id === item.fromClubId)
+                        ? clubById.get(item.fromClubId)
                         : undefined;
-                      const toClubObj = allClubs.find((c) => c.id === item.toClubId);
+                      const toClubObj = clubById.get(item.toClubId);
                       const involvesUser =
                         item.fromClubId === userClub.id || item.toClubId === userClub.id;
                       const isUserArrival = item.toClubId === userClub.id;
@@ -5347,10 +5385,8 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
           {!isLoadingRumors && filteredRumors.length > 0 && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {filteredRumors.map((rumor) => {
-                const currentClubObj = allClubs.find((c) => c.id === rumor.currentClubId);
-                const interestedClubObj = allClubs.find(
-                  (c) => c.id === rumor.interestedClubId
-                );
+                const currentClubObj = clubById.get(rumor.currentClubId);
+                const interestedClubObj = clubById.get(rumor.interestedClubId);
                 const livePlayer =
                   currentClubObj?.squad.find((p) => p.id === rumor.playerId) ||
                   allClubs

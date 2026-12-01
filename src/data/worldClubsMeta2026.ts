@@ -261,6 +261,7 @@ export const BRAZIL_ESTADUAIS_EXTRA_META: NonEuClubMetaTuple[] = [
   ['est_al_cse', 'CSE', 'CSE', 'CSE', 'AL', 'EST', null, 1, 'Brasil', '#dc2626', '#15803d', '#ffffff', 'Juca Sampaio', 7000, 'Paranhos'],
   ['est_al_cor', 'AA Coruripe', 'Coruripe', 'COR', 'AL', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Gerson Amaral', 7000, 'Gilmar Batista'],
   ['est_al_ceo', 'CEO', 'CEO', 'CEO', 'AL', 'EST', null, 1, 'Brasil', '#dc2626', '#111111', '#ffffff', 'Edson Matias', 3500, 'Ewerton Silva'],
+  ['al_spt', 'Sporting Teotônio', 'Sp. Teotônio', 'SPT', 'AL', 'EST', null, 1, 'Brasil', '#15803d', '#facc15', '#ffffff', 'Teotônio Vilela', 3500, 'Carlos Eduardo'],
 
   // === AMAZONAS ===
   ['am_fas', 'Nacional Fast Clube', 'Fast Clube', 'FAS', 'AM', 'EST', null, 1, 'Brasil', '#1d4ed8', '#dc2626', '#ffffff', 'Ismael Benigno', 10451, 'João Carlos Cavalo'],
@@ -275,13 +276,17 @@ export const BRAZIL_ESTADUAIS_EXTRA_META: NonEuClubMetaTuple[] = [
   ['pet', 'Petrolina SFC', 'Petrolina', 'PET', 'PE', 'EST', null, 1, 'Brasil', '#dc2626', '#111111', '#ffffff', 'Paulo Coelho', 5000, 'Rui Scarpino'],
   ['afo', 'Afogados / América-PE', 'América-PE', 'AFO', 'PE', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Vianão', 3000, 'Pedro Manta'],
   ['sal', 'Salgueiro AC', 'Salgueiro', 'SAL', 'PE', 'EST', null, 1, 'Brasil', '#15803d', '#dc2626', '#ffffff', 'Cornélio de Barros', 12070, 'Daniel Neri'],
+  ['pe_ibi', 'Íbis SC', 'Íbis', 'IBI', 'PE', 'EST', null, 1, 'Brasil', '#dc2626', '#111111', '#ffffff', 'Ademir Cunha', 12000, 'Rafael Santiago'],
+  ['pe_vit', 'Vitória das Tabocas', 'Vitória-PE', 'VIT', 'PE', 'EST', null, 1, 'Brasil', '#15803d', '#dc2626', '#ffffff', 'Carneirão', 10911, 'Fernando Lins'],
 
   // === BAHIA ===
   ['aal', 'Atlético de Alagoinhas', 'Atlético-BA', 'AAL', 'BA', 'EST', null, 1, 'Brasil', '#dc2626', '#111111', '#ffffff', 'Carneirão', 16000, 'Agnaldo Liz'],
   ['bfe', 'Fluminense de Feira', 'Flu de Feira', 'BFE', 'BA', 'EST', null, 1, 'Brasil', '#7f1d1d', '#15803d', '#ffffff', 'Joia da Princesa', 16274, 'Paulo Sales'],
   ['bil', 'Galícia EC', 'Galícia', 'BIL', 'BA', 'EST', null, 1, 'Brasil', '#1d4ed8', '#ffffff', '#ffffff', 'Pituaçu', 32157, 'Sérgio Araújo'],
-  ['pba', 'Porto BA / Ypiranga', 'Porto-BA', 'PBA', 'BA', 'EST', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Agnaldo Bento', 3000, 'Sandro Duarte'],
+  ['pba', 'Porto Sport Club', 'Porto-BA', 'PBA', 'BA', 'EST', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Agnaldo Bento', 3000, 'Sandro Duarte'],
   ['vco', 'ECPP Vitória da Conquista', 'Vit. da Conquista', 'VCO', 'BA', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Lomanto Júnior', 12500, 'Guilherme Silva'],
+  ['ba_bar', 'Barcelona de Ilhéus', 'Barcelona-BA', 'BAR', 'BA', 'EST', null, 1, 'Brasil', '#facc15', '#111111', '#0f172a', 'Mário Pessoa', 7000, 'Adriano Souza'],
+  ['ba_ssa', 'SSA FC', 'SSA', 'SSA', 'BA', 'EST', null, 1, 'Brasil', '#1e3a8a', '#facc15', '#ffffff', 'Pituaçu', 32157, 'Paulo Salles'],
 
   // === PARAÍBA ===
   ['est_pb_nac', 'Nacional de Patos', 'Nacional-PB', 'NAP', 'PB', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'José Cavalcanti', 5170, 'Michel Lima'],
@@ -300,6 +305,8 @@ export const BRAZIL_ESTADUAIS_EXTRA_META: NonEuClubMetaTuple[] = [
   ['est_se_gua', 'AA Guarany-SE', 'Guarany-SE', 'GSE', 'SE', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Caio Feitosa', 3000, 'Givanildo'],
   ['est_se_atl', 'AD Atlético Gloriense', 'Gloriense', 'GLO', 'SE', 'EST', null, 1, 'Brasil', '#dc2626', '#111111', '#ffffff', 'Editon Oliveira', 3000, 'Ewerton'],
   ['est_se_car', 'Carmópolis SE', 'Carmópolis', 'CRM', 'SE', 'EST', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Batistão', 15575, 'Paulo Henrique'],
+  ['se_mar', 'CS Maruinense', 'Maruinense', 'MAR', 'SE', 'EST', null, 1, 'Brasil', '#111111', '#ffffff', '#ffffff', 'Vavazão', 5000, 'Júnior Baiano'],
+  ['se_frp', 'AD FreiPaulistano', 'FreiPaulistano', 'FRP', 'SE', 'EST', null, 1, 'Brasil', '#1d4ed8', '#facc15', '#ffffff', 'Titão', 5000, 'Betinho'],
 
   // === MARANHÃO ===
   ['est_ma_mot', 'Moto Club de São Luís', 'Moto Club', 'MOT', 'MA', 'EST', null, 2, 'Brasil', '#dc2626', '#111111', '#ffffff', 'Castelão-MA', 40149, 'Zé Augusto'],

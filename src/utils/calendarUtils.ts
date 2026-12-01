@@ -336,15 +336,26 @@ export function getPotiguarScheduleDates(year: number = 2026): {
   finalIdaDate: string;
   finalVoltaDate: string;
 } {
-  const sched = getEstadualTournamentScheduleDates(year, 11, 2, 2, 2);
   return {
-    groupDates: sched.groupDates,
-    qfIdaDate: sched.qfDates[0],
-    qfVoltaDate: sched.qfDates[1],
-    semiIdaDate: sched.sfDates[0],
-    semiVoltaDate: sched.sfDates[1],
-    finalIdaDate: sched.finalDates[0],
-    finalVoltaDate: sched.finalDates[1],
+    groupDates: [
+      `${year}-01-09`,
+      `${year}-01-13`,
+      `${year}-01-16`,
+      `${year}-01-20`,
+      `${year}-01-23`,
+      `${year}-01-27`,
+      `${year}-01-30`,
+      `${year}-02-02`,
+      `${year}-02-05`,
+      `${year}-02-09`,
+      `${year}-02-12`,
+    ],
+    qfIdaDate: `${year}-02-20`,
+    qfVoltaDate: `${year}-02-27`,
+    semiIdaDate: `${year}-03-03`,
+    semiVoltaDate: `${year}-03-06`,
+    finalIdaDate: `${year}-03-14`,
+    finalVoltaDate: `${year}-03-21`,
   };
 }
 
@@ -969,13 +980,21 @@ export const OFFICIAL_FIFA_PAUSES_2026_2030: FifaPauseWindow[] = [
  * - year % 4 === 0 (2032, 2036...): Copa América & UEFA Euro
  * - year % 4 === 1 (2033, 2037...): Super Mundial de Clubes FIFA (32 clubes)
  */
+const _dynamicFifaPausesCache = new Map<number, FifaPauseWindow[]>();
+const _dateInFifaPauseCache = new Map<string, boolean>();
+
 function buildDynamicFifaPausesForYear(yr: number): FifaPauseWindow[] {
+  const cached = _dynamicFifaPausesCache.get(yr);
+  if (cached) return cached;
+
   if (yr <= 2030) {
-    return OFFICIAL_FIFA_PAUSES_2026_2030.filter((w) => {
+    const res = OFFICIAL_FIFA_PAUSES_2026_2030.filter((w) => {
       const sY = parseInt(w.startDate.slice(0, 4), 10);
       const eY = parseInt(w.endDate.slice(0, 4), 10);
       return yr >= sY && yr <= eY;
     });
+    _dynamicFifaPausesCache.set(yr, res);
+    return res;
   }
 
   const dates = getFifaWindowDatesForYear(yr);
@@ -1089,6 +1108,7 @@ function buildDynamicFifaPausesForYear(yr: number): FifaPauseWindow[] {
     }
   );
 
+  _dynamicFifaPausesCache.set(yr, windows);
   return windows;
 }
 
@@ -1165,12 +1185,17 @@ export function isDateInFifaPause(
   dateStr: string,
   region: 'europe' | 'south_america' | 'all' = 'all'
 ): boolean {
+  const cacheKey = `${region}|${dateStr}`;
+  const cached = _dateInFifaPauseCache.get(cacheKey);
+  if (cached !== undefined) return cached;
   const yr = parseInt(dateStr.slice(0, 4), 10) || 2026;
-  return buildDynamicFifaPausesForYear(yr).some((w) => {
+  const result = buildDynamicFifaPausesForYear(yr).some((w) => {
     if (region === 'europe' && w.region === 'south_america') return false;
     if (region === 'south_america' && w.region === 'europe') return false;
     return dateStr >= w.startDate && dateStr <= w.endDate;
   });
+  _dateInFifaPauseCache.set(cacheKey, result);
+  return result;
 }
 
 /**
@@ -1686,36 +1711,70 @@ export function formatShortDate(dateStr: string): string {
   return `${weekday}, ${dd}/${mm}`;
 }
 
+const _isoToDayIndexCache = new Map<string, number>();
+const _dayIndexToIsoCache = new Map<number, string>();
+
+function isoToDayIndex(dateStr: string): number {
+  const cached = _isoToDayIndexCache.get(dateStr);
+  if (cached !== undefined) return cached;
+  let y: number;
+  let m: number;
+  let d: number;
+  if (dateStr.length === 10 && dateStr.charCodeAt(4) === 45 && dateStr.charCodeAt(7) === 45) {
+    y =
+      (dateStr.charCodeAt(0) - 48) * 1000 +
+      (dateStr.charCodeAt(1) - 48) * 100 +
+      (dateStr.charCodeAt(2) - 48) * 10 +
+      (dateStr.charCodeAt(3) - 48);
+    m = (dateStr.charCodeAt(5) - 48) * 10 + (dateStr.charCodeAt(6) - 48);
+    d = (dateStr.charCodeAt(8) - 48) * 10 + (dateStr.charCodeAt(9) - 48);
+  } else {
+    const parts = dateStr.split('-').map(Number);
+    y = parts[0];
+    m = parts[1];
+    d = parts[2];
+  }
+  const idx = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+  if (_isoToDayIndexCache.size < 16384) {
+    _isoToDayIndexCache.set(dateStr, idx);
+  }
+  return idx;
+}
+
+function dayIndexToIso(dayIdx: number): string {
+  const cached = _dayIndexToIsoCache.get(dayIdx);
+  if (cached !== undefined) return cached;
+  const dt = new Date(dayIdx * 86400000);
+  const nextY = dt.getUTCFullYear();
+  const nextM = dt.getUTCMonth() + 1;
+  const nextD = dt.getUTCDate();
+  const iso = `${nextY}-${nextM < 10 ? '0' : ''}${nextM}-${nextD < 10 ? '0' : ''}${nextD}`;
+  if (_dayIndexToIsoCache.size < 16384) {
+    _dayIndexToIsoCache.set(dayIdx, iso);
+  }
+  return iso;
+}
+
 /**
  * Adds N days to YYYY-MM-DD and returns new YYYY-MM-DD
  */
 export function addDays(dateStr: string, days: number): string {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const dt = new Date(y, m - 1, d);
-  dt.setDate(dt.getDate() + days);
-  const nextY = dt.getFullYear();
-  const nextM = String(dt.getMonth() + 1).padStart(2, '0');
-  const nextD = String(dt.getDate()).padStart(2, '0');
-  return `${nextY}-${nextM}-${nextD}`;
+  if (days === 0) return dateStr;
+  return dayIndexToIso(isoToDayIndex(dateStr) + days);
 }
 
 /**
  * Compares two dates: negative if d1 < d2, 0 if equal, positive if d1 > d2
  */
 export function compareDates(d1: string, d2: string): number {
-  return d1.localeCompare(d2);
+  return d1 < d2 ? -1 : d1 > d2 ? 1 : 0;
 }
 
 /**
  * Calculates days between two YYYY-MM-DD dates (d2 - d1)
  */
 export function daysBetween(d1: string, d2: string): number {
-  const [y1, m1, day1] = d1.split('-').map(Number);
-  const [y2, m2, day2] = d2.split('-').map(Number);
-  const dt1 = new Date(y1, m1 - 1, day1);
-  const dt2 = new Date(y2, m2 - 1, day2);
-  const diffTime = dt2.getTime() - dt1.getTime();
-  return Math.round(diffTime / (1000 * 60 * 60 * 24));
+  return isoToDayIndex(d2) - isoToDayIndex(d1);
 }
 
 /**
@@ -2893,11 +2952,7 @@ export function getUefaBlockedDatesSet(seasonStartYear: number): Set<string> {
 }
 
 function diffDaysIso(dateA: string, dateB: string): number {
-  const [ya, ma, da] = dateA.split('-').map(Number);
-  const [yb, mb, db] = dateB.split('-').map(Number);
-  const msA = Date.UTC(ya, ma - 1, da);
-  const msB = Date.UTC(yb, mb - 1, db);
-  return Math.round((msA - msB) / 86400000);
+  return isoToDayIndex(dateA) - isoToDayIndex(dateB);
 }
 
 /**
@@ -3048,8 +3103,8 @@ export function assignVariedMatchDaySlot(
   const roll = mix % 20;
   const timePick = (arr: string[]) => arr[(mix >>> 3) % arr.length];
 
-  const [y, m, d] = baseDate.split('-').map(Number);
-  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0=Sun..6=Sat
+  const baseDayIdx = isoToDayIndex(baseDate);
+  const dow = (((baseDayIdx + 4) % 7) + 7) % 7; // 0=Sun..6=Sat (1970-01-01 was Thursday=4)
 
   const baseInFifa = options?.region ? isDateInFifaPause(baseDate, options.region) : false;
   const isSafeDate = (cand: string): boolean => {

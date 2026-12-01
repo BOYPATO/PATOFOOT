@@ -3461,16 +3461,32 @@ export function syncDynamicKnockoutBrackets(state: {
       assignEstStage('semi', 0, sfLegs, ordered[0].teamId, w0);
       assignEstStage('semi', 1, sfLegs, ordered[1].teamId, w1);
     } else if (cfg.knockoutModel === 'TWO_GROUPS_TOP1_BYE_2TO3_QF' && qfLegs > 0) {
-      // CE / AM: Líderes A1 e B1 direto na Semifinal; m0 = 2ºB x 3ºA, m1 = 2ºA x 3ºB
       const gA = ordered.filter((s) => s.subGroup === 'Grupo A');
       const gB = ordered.filter((s) => s.subGroup === 'Grupo B');
       if (gA.length >= 3 && gB.length >= 3) {
-        assignEstStage('qf', 0, qfLegs, gB[1].teamId, gA[2].teamId);
-        assignEstStage('qf', 1, qfLegs, gA[1].teamId, gB[2].teamId);
-        const w0 = getEstStageWinner('qf', 0, qfLegs);
-        const w1 = getEstStageWinner('qf', 1, qfLegs);
-        assignEstStage('semi', 0, sfLegs, gA[0].teamId, w0);
-        assignEstStage('semi', 1, sfLegs, gB[0].teamId, w1);
+        if (cfg.key === 'sergipano') {
+          // Sergipano (SE): Líderes A1 e B1 direto na Semifinal; Repescagem intra-grupo (2ºA x 3ºA, 2ºB x 3ºB);
+          // Semifinais definidas pela classificação geral dos 4 classificados (1º x 4º e 2º x 3º)
+          assignEstStage('qf', 0, qfLegs, gA[1].teamId, gA[2].teamId);
+          assignEstStage('qf', 1, qfLegs, gB[1].teamId, gB[2].teamId);
+          const w0 = getEstStageWinner('qf', 0, qfLegs);
+          const w1 = getEstStageWinner('qf', 1, qfLegs);
+          if (w0 && w1) {
+            const ranked4 = [gA[0].teamId, gB[0].teamId, w0, w1].sort(
+              (a, b) => (seedIdx.get(a) ?? 99) - (seedIdx.get(b) ?? 99)
+            );
+            assignEstStage('semi', 0, sfLegs, ranked4[0], ranked4[3]);
+            assignEstStage('semi', 1, sfLegs, ranked4[1], ranked4[2]);
+          }
+        } else {
+          // Padrão cruzado: Líderes A1 e B1 direto na Semifinal; m0 = 2ºB x 3ºA, m1 = 2ºA x 3ºB
+          assignEstStage('qf', 0, qfLegs, gB[1].teamId, gA[2].teamId);
+          assignEstStage('qf', 1, qfLegs, gA[1].teamId, gB[2].teamId);
+          const w0 = getEstStageWinner('qf', 0, qfLegs);
+          const w1 = getEstStageWinner('qf', 1, qfLegs);
+          assignEstStage('semi', 0, sfLegs, gA[0].teamId, w0);
+          assignEstStage('semi', 1, sfLegs, gB[0].teamId, w1);
+        }
       }
     } else if (cfg.knockoutModel === 'TOP1_BYE_2TO7_QF' && ordered.length >= 7 && qfLegs > 0) {
       // SE: 1º geral direto na Semifinal; m0 = 4ºx5º, m1 = 2ºx7º, m2 = 3ºx6º
@@ -3493,29 +3509,49 @@ export function syncDynamicKnockoutBrackets(state: {
     const semiW0 = getEstStageWinner('semi', 0, sfLegs);
     const semiW1 = getEstStageWinner('semi', 1, sfLegs);
     let [finH, finL] = orderHigherFirst(semiW0, semiW1);
-    if ((cfg.key === 'cearense' || cfg.key === 'paraibano') && semiW0 && semiW1) {
-      // Cearense (CE) e Paraibano (PB): melhor campanha geral acumulada (1ª Fase + Semifinal) manda a decisão
+    if (
+      (cfg.key === 'cearense' ||
+        cfg.key === 'paraibano' ||
+        cfg.key === 'pernambucano' ||
+        cfg.key === 'baiano') &&
+      semiW0 &&
+      semiW1
+    ) {
+      // Cearense (CE), Paraibano (PB), Pernambucano (PE) e Baiano (BA): melhor campanha geral acumulada manda a decisão
       const calcAccum = (teamId: string) => {
         const base = ordered.find((s) => s.teamId === teamId);
         let pts = base?.points ?? 0;
         let won = base?.won ?? 0;
         let gd = base?.goalDifference ?? 0;
         let gf = base?.goalsFor ?? 0;
-        const sfFixIds =
+        const koFixIds =
           cfg.key === 'cearense'
             ? ['est_semi_cearense_m0', 'est_semi_cearense_m1']
-            : [
+            : cfg.key === 'baiano'
+            ? ['est_semi_baiano_m0', 'est_semi_baiano_m1']
+            : cfg.key === 'paraibano'
+            ? [
                 'est_semi_paraibano_m0_ida',
                 'est_semi_paraibano_m0_volta',
                 'est_semi_paraibano_m1_ida',
                 'est_semi_paraibano_m1_volta',
+              ]
+            : [
+                'est_qf_pernambucano_m0_ida',
+                'est_qf_pernambucano_m0_volta',
+                'est_qf_pernambucano_m1_ida',
+                'est_qf_pernambucano_m1_volta',
+                'est_semi_pernambucano_m0_ida',
+                'est_semi_pernambucano_m0_volta',
+                'est_semi_pernambucano_m1_ida',
+                'est_semi_pernambucano_m1_volta',
               ];
-        for (const sfId of sfFixIds) {
-          const sf = getFix(est, sfId);
-          if (sf?.played && (sf.homeTeamId === teamId || sf.awayTeamId === teamId)) {
-            const isHome = sf.homeTeamId === teamId;
-            const tGoals = (isHome ? sf.homeScore : sf.awayScore) ?? 0;
-            const oGoals = (isHome ? sf.awayScore : sf.homeScore) ?? 0;
+        for (const koId of koFixIds) {
+          const ko = getFix(est, koId);
+          if (ko?.played && (ko.homeTeamId === teamId || ko.awayTeamId === teamId)) {
+            const isHome = ko.homeTeamId === teamId;
+            const tGoals = (isHome ? ko.homeScore : ko.awayScore) ?? 0;
+            const oGoals = (isHome ? ko.awayScore : ko.homeScore) ?? 0;
             gf += tGoals;
             gd += tGoals - oGoals;
             if (tGoals > oGoals) {

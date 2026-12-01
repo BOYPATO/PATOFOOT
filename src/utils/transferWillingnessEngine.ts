@@ -127,6 +127,8 @@ export function evaluatePlayerClubWillingness(
   let maxGapAboveClub = 7;
   if (dealType === 'LOAN' && player.age <= 23) {
     maxGapAboveClub += 2;
+  } else if (dealType === 'FREE_AGENT' && player.age <= 20) {
+    maxGapAboveClub += 3;
   } else if (dealType === 'FREE_AGENT' && player.age >= 32) {
     maxGapAboveClub += 2;
   } else if (dealType === 'SCOUT' && player.age <= 20) {

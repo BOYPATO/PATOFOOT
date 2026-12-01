@@ -3585,8 +3585,8 @@ const OVERSEAS_KEY_STARS: Record<
   { name: string; role: DetailedRole; ovr: number; age: number; club: string }[]
 > = {
   nt_bra: [
-    { name: 'Alisson Becker', role: 'GOL', ovr: 89, age: 33, club: 'Liverpool' },
-    { name: 'Ederson Moraes', role: 'GOL', ovr: 87, age: 32, club: 'Man. City' },
+    { name: 'Alisson', role: 'GOL', ovr: 89, age: 33, club: 'Liverpool' },
+    { name: 'Ederson', role: 'GOL', ovr: 87, age: 32, club: 'Man. City' },
     { name: 'Marquinhos', role: 'ZAG', ovr: 87, age: 31, club: 'PSG' },
     { name: 'Gabriel Magalhães', role: 'ZAG', ovr: 87, age: 28, club: 'Arsenal' },
     { name: 'Éder Militão', role: 'ZAG', ovr: 86, age: 28, club: 'Real Madrid' },
@@ -4117,7 +4117,7 @@ const CONFED_NAME_POOLS: Record<
 > = {
   CONMEBOL: {
     first: ['Mateo', 'Nicolás', 'Diego', 'Sebastián', 'Lucas', 'Martín', 'Facundo', 'Joaquín', 'Tomás', 'Gonzalo', 'Arturo', 'Brayan'],
-    last: ['Rojas', 'Gómez', 'Vargas', 'Mendoza', 'Cáceres', 'Giménez', 'castillo', 'Paredes', 'Medina', 'Herrera', 'Quintero', 'Salazar'],
+    last: ['Rojas', 'Gómez', 'Vargas', 'Mendoza', 'Cáceres', 'Giménez', 'Castillo', 'Paredes', 'Medina', 'Herrera', 'Quintero', 'Salazar'],
     clubs: ['River Plate', 'Villarreal', 'Benfica', 'Sporting', 'Bologna', 'Girona', 'Porto', 'Feyenoord'],
   },
   UEFA: {
@@ -4192,22 +4192,22 @@ const OFC_NATION_POOLS: Record<
     clubs: ['Hienghène Sport', 'Tiga Sport', 'AS Magenta', 'Gaïtcha FCN', 'AS Lössi'],
   },
   nt_sol: {
-    first: ['Junior', 'Don', 'Gideon', 'Hadyn', 'Bobby', 'Tigi', 'hudson', 'Prince', 'Allen', 'Molis', 'Alwin', 'Stanton'],
+    first: ['Junior', 'Don', 'Gideon', 'Hadyn', 'Bobby', 'Tigi', 'Hudson', 'Prince', 'Allen', 'Molis', 'Alwin', 'Stanton'],
     last: ['David', 'Keana', 'Suluia', 'Ramofafia', 'Leslie', 'Molea', 'Felani', 'Tahunipue', 'Peter', 'Gagame', 'Hou', 'Aengari'],
     clubs: ['Central Coast FC', 'Solomon Warriors', 'Waneagu United', 'Henderson Eels', 'Kossa FC'],
   },
   nt_png: {
-    first: ['Kolu', 'Daniel', 'Nigel', 'Solomon', 'Kenneth', 'Jacob', 'Oberth', 'Rani', 'Mathew', 'Rex', 'stahl', 'Nathaniel'],
+    first: ['Kolu', 'Daniel', 'Nigel', 'Solomon', 'Kenneth', 'Jacob', 'Oberth', 'Rani', 'Mathew', 'Rex', 'Stahl', 'Nathaniel'],
     last: ['Kepo', 'Aisa', 'Dabinyaba', 'Rani', 'Airem', 'Sabua', 'Simon', 'Upaiga', 'David', 'Naime', 'Gubag', 'Lepani'],
     clubs: ['Hekari United', 'Lae City', 'Gulf Komara', 'Port Moresby Strikers', 'Madang FC'],
   },
   nt_van: {
-    first: ['Ronaldo', 'Azariah', 'Claude', 'Jason', 'Michel', 'Godine', 'tony', 'Lency', 'Benoit', 'Tasso', 'Barry', 'Alick'],
+    first: ['Ronaldo', 'Azariah', 'Claude', 'Jason', 'Michel', 'Godine', 'Tony', 'Lency', 'Benoit', 'Tasso', 'Barry', 'Alick'],
     last: ['Wilkins', 'Soromon', 'Aru', 'Thomas', 'Coulon', 'Tenene', 'Kaltack', 'Philip', 'Kalsarap', 'Jeffrey', 'Mansale', 'Worworbu'],
     clubs: ['Ifira Black Bird', 'ABM Galaxy', 'Classic FC', 'Yatel FC', 'Tafea FC'],
   },
   nt_sam: {
-    first: ['Va’a', 'Luki', 'George', 'Falaniko', 'johnny', 'Vito', 'Tauati', 'Kitiona', 'Paulo', 'Lapalapa', 'Alatina', 'Ethel'],
+    first: ['Va’a', 'Luki', 'George', 'Falaniko', 'Johnny', 'Vito', 'Tauati', 'Kitiona', 'Paulo', 'Lapalapa', 'Alatina', 'Ethel'],
     last: ['Taualai', 'Gosche', 'Konise', 'Saofaiga', 'Hall', 'Laloata', 'Toleafoa', 'Nauer', 'Scanlan', 'Toni', 'Talilai', 'Malo'],
     clubs: ['Lupe o le Soaga', 'Vaivase-Tai', 'Vaipuna SC', 'Kiwi FC', 'Moaula United'],
   },
@@ -4223,7 +4223,7 @@ const OFC_NATION_POOLS: Record<
   },
   nt_asa: {
     first: ['Tala', 'Rambo', 'Kaleopa', 'Savaliga', 'Milo', 'Tino', 'Liatama', 'Pita', 'Tafea', 'Darryl', 'Petueli', 'Iosefa'],
-    last: ['Fa’alava’au', 'Tapui', 'Silao', 'Faga', 'Amisone', 'Lutu', 'Tali', 'Ott', 'Misa', 'nanumea', 'Tupa’i', 'Satele'],
+    last: ['Fa’alava’au', 'Tapui', 'Silao', 'Faga', 'Amisone', 'Lutu', 'Tali', 'Ott', 'Misa', 'Nanumea', 'Tupa’i', 'Satele'],
     clubs: ['Pago Youth', 'Utulei Youth', 'Ilaoa & Toʻomata', 'PanSa East', 'Royal Puma'],
   },
 };
@@ -4238,6 +4238,15 @@ export function generateInitialVirtualPlayers(): NationalVirtualPlayer[] {
     'MEI', 'MEI', 'MEI', 'MEI', 'MEI',
     'ATA', 'ATA', 'ATA', 'ATA', 'ATA', 'ATA',
   ];
+
+  const maxForRoleMap: Record<DetailedRole, number> = {
+    GOL: 4,
+    LAT: 6,
+    ZAG: 6,
+    VOL: 5,
+    MEI: 5,
+    ATA: 6,
+  };
 
   for (const nt of NATIONAL_TEAMS_CATALOG) {
     const presetStars = OVERSEAS_KEY_STARS[nt.id] || [];
@@ -4269,23 +4278,28 @@ export function generateInitialVirtualPlayers(): NationalVirtualPlayer[] {
       });
     });
 
-    // Ensure every nation has ample Observatory depth (>= 31 players) for 26-man call-ups
+    // Ensure every nation has ample Observatory depth (>= 31 players) for 26-man call-ups.
+    // Brasil (nt_bra) já possui milhares de atletas reais cadastrados nos clubes e não deve gerar jogadores fictícios genéricos da CONMEBOL.
     const targetVirtualCount =
-      nt.confederation === 'CONMEBOL' ? Math.max(presetStars.length, 15) : 31;
+      nt.id === 'nt_bra'
+        ? presetStars.length
+        : nt.confederation === 'CONMEBOL'
+        ? Math.max(presetStars.length, 15)
+        : 31;
     const pool = OFC_NATION_POOLS[nt.id] || CONFED_NAME_POOLS[nt.confederation];
 
+    let teamVirtualCount = presetStars.length;
     let slotIdx = 0;
     while (
-      list.filter((p) => p.teamId === nt.id).length < targetVirtualCount &&
+      teamVirtualCount < targetVirtualCount &&
       slotIdx < roleBlueprint.length
     ) {
       const role = roleBlueprint[slotIdx];
       slotIdx++;
-      const currentForRole = usedRolesCount[role];
-      const maxForRole = roleBlueprint.filter((r) => r === role).length;
-      if (currentForRole >= maxForRole) continue;
+      if (usedRolesCount[role] >= maxForRoleMap[role]) continue;
 
       usedRolesCount[role] += 1;
+      teamVirtualCount += 1;
       const h = deterministicHash(`${nt.id}_gen_${slotIdx}_${role}`);
       let fullName = '';
       for (let attempt = 0; attempt < 24; attempt++) {
@@ -4324,14 +4338,36 @@ export function generateInitialVirtualPlayers(): NationalVirtualPlayer[] {
   return list;
 }
 
+function isLegacyGenericBraVirtualPlayer(p: NationalVirtualPlayer): boolean {
+  return (
+    p.teamId === 'nt_bra' &&
+    (/^vnt_nt_bra_\d+$/.test(p.id) ||
+      p.name === 'Joaquín Paredes' ||
+      p.name === 'Joaquin Paredes' ||
+      p.name === 'Mateo Paredes' ||
+      p.name === 'Arturo Rojas')
+  );
+}
+
 function ensureVirtualPlayersDepthFor26(
   existingVirtual?: NationalVirtualPlayer[]
 ): NationalVirtualPlayer[] {
   const freshAll = generateInitialVirtualPlayers();
   if (!existingVirtual || existingVirtual.length === 0) return freshAll;
 
-  const existingIds = new Set(existingVirtual.map((p) => p.id));
-  const merged = [...existingVirtual];
+  const cleanedExisting = existingVirtual
+    .filter((p) => !isLegacyGenericBraVirtualPlayer(p))
+    .map((p) => {
+      if (p.id === 'vnt_nt_bra_star_0' && p.name === 'Alisson Becker') {
+        return { ...p, name: 'Alisson' };
+      }
+      if (p.id === 'vnt_nt_bra_star_1' && p.name === 'Ederson Moraes') {
+        return { ...p, name: 'Ederson' };
+      }
+      return p;
+    });
+  const existingIds = new Set(cleanedExisting.map((p) => p.id));
+  const merged = [...cleanedExisting];
   for (const fp of freshAll) {
     if (!existingIds.has(fp.id)) {
       merged.push(fp);
@@ -4340,6 +4376,17 @@ function ensureVirtualPlayersDepthFor26(
   }
   return merged;
 }
+
+const GENERIC_VIRTUAL_PLAYER_ID_RE = /^vnt_nt_[a-z]+_\d+$/;
+
+const MIN_REAL_DEPTH_PER_ROLE: Record<DetailedRole, number> = {
+  GOL: 3,
+  LAT: 4,
+  ZAG: 4,
+  VOL: 4,
+  MEI: 4,
+  ATA: 4,
+};
 
 export function resolveNationalTeamPlayerPool(
   clubs: Club[],
@@ -4351,6 +4398,14 @@ export function resolveNationalTeamPlayerPool(
   const vList = virtualPlayers || [];
   const results: ResolvedNationalPlayer[] = [];
   const seenNames = new Set<string>();
+  const roleCounts: Record<DetailedRole, number> = {
+    GOL: 0,
+    LAT: 0,
+    ZAG: 0,
+    VOL: 0,
+    MEI: 0,
+    ATA: 0,
+  };
 
   // 1. Real club players matching this nation's true player nationality across all leagues
   const targetCountry = team.countryMatch || team.name;
@@ -4362,6 +4417,7 @@ export function resolveNationalTeamPlayerPool(
       const isInjured = p.injuryWeeks > 0 || Boolean(p.injuryDetails);
       if (isInjured) continue;
       seenNames.add(normalizePlayerKey(p.name));
+      roleCounts[p.detailedRole] = (roleCounts[p.detailedRole] || 0) + 1;
       results.push({
         id: p.id,
         name: p.name,
@@ -4383,10 +4439,11 @@ export function resolveNationalTeamPlayerPool(
     }
   }
 
-  // 2. Virtual international stars for this Seleção
-  for (const vp of vList) {
-    if (vp.teamId !== teamId) continue;
-    if (seenNames.has(normalizePlayerKey(vp.name))) continue;
+  const pushVirtual = (vp: NationalVirtualPlayer) => {
+    const key = normalizePlayerKey(vp.name);
+    if (seenNames.has(key)) return;
+    seenNames.add(key);
+    roleCounts[vp.detailedRole] = (roleCounts[vp.detailedRole] || 0) + 1;
     const rawVal = Math.round(Math.pow(vp.overall / 10, 3.8) * 14000 / 100000) * 100000;
     results.push({
       id: vp.id,
@@ -4405,6 +4462,36 @@ export function resolveNationalTeamPlayerPool(
       isUserClubPlayer: false,
       isVirtual: true,
     });
+  };
+
+  // 2. Curated real overseas stars (always merged unless already present in a loaded club)
+  const genericCandidates: NationalVirtualPlayer[] = [];
+  for (const vp of vList) {
+    if (vp.teamId !== teamId) continue;
+    if (isLegacyGenericBraVirtualPlayer(vp)) continue;
+    if (GENERIC_VIRTUAL_PLAYER_ID_RE.test(vp.id)) {
+      genericCandidates.push(vp);
+    } else {
+      pushVirtual(vp);
+    }
+  }
+
+  // 3. Generic filler players are ONLY added when a nation lacks real club/star depth
+  //    (prevents high-OVR generic generated players from displacing real club stars in France, Spain, England, etc.)
+  if (genericCandidates.length > 0) {
+    const needsTotalDepth = results.length < 30;
+    const hasPositionalShortage = (
+      Object.keys(MIN_REAL_DEPTH_PER_ROLE) as DetailedRole[]
+    ).some((r) => roleCounts[r] < MIN_REAL_DEPTH_PER_ROLE[r]);
+
+    if (needsTotalDepth || hasPositionalShortage) {
+      for (const vp of genericCandidates) {
+        const needThisRole = roleCounts[vp.detailedRole] < MIN_REAL_DEPTH_PER_ROLE[vp.detailedRole];
+        const stillNeedTotal = results.length < 30;
+        if (!needThisRole && !stillNeedTotal) continue;
+        pushVirtual(vp);
+      }
+    }
   }
 
   return results.sort((a, b) => b.overall - a.overall || b.caps - a.caps);
@@ -10197,8 +10284,27 @@ export function ensureUpgradedNationalTeamState(
   const existingOfcContGroups = new Set(
     (existing.continentalQualifiers?.tracks?.OFC?.standings || []).map((r) => r.group || 'Grupo A')
   ).size;
+  const hasLegacyBraGenericVirtuals = (existing.virtualPlayers || []).some(
+    (p) =>
+      isLegacyGenericBraVirtualPlayer(p) ||
+      (p.id === 'vnt_nt_bra_star_0' && p.name === 'Alisson Becker') ||
+      (p.id === 'vnt_nt_bra_star_1' && p.name === 'Ederson Moraes')
+  );
+  const focusTeamCheckId = existing.userTeamId ?? (existing.isUserCoach ? 'nt_bra' : 'nt_bra');
+  const hasStaleGenericInCalledUp =
+    (existing.calledUpPlayerIds || []).some((id) => GENERIC_VIRTUAL_PLAYER_ID_RE.test(id)) &&
+    (() => {
+      const validIds = new Set(
+        resolveNationalTeamPlayerPool(clubs, existing.virtualPlayers, focusTeamCheckId).map((p) => p.id)
+      );
+      return (existing.calledUpPlayerIds || []).some(
+        (id) => GENERIC_VIRTUAL_PLAYER_ID_RE.test(id) && !validIds.has(id)
+      );
+    })();
   if (
     existing.systemVersion === 17 &&
+    !hasLegacyBraGenericVirtuals &&
+    !hasStaleGenericInCalledUp &&
     existing.qualifiers &&
     (existing.qualifiers.otherConfedStandings?.OFC?.length || 0) >= 11 &&
     existingOfcWcGroups === 1 &&

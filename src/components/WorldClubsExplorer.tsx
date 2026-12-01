@@ -517,9 +517,14 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
     return formatCurrency(val);
   };
 
+  const clubById = useMemo(
+    () => new Map<string, Club>(allClubs.map((c) => [c.id, c])),
+    [allClubs]
+  );
+
   // Pick a sensible default club to inspect (a top rival or top Série A club other than userClub)
   const defaultOtherClubId = useMemo(() => {
-    if (initialClubId && allClubs.some((c) => c.id === initialClubId)) {
+    if (initialClubId && clubById.has(initialClubId)) {
       return initialClubId;
     }
     const directRival = allClubs.find(
@@ -528,7 +533,7 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
     if (directRival) return directRival.id;
     const otherClub = allClubs.find((c) => c.id !== userClub.id);
     return otherClub ? otherClub.id : userClub.id;
-  }, [allClubs, initialClubId, userClub]);
+  }, [allClubs, clubById, initialClubId, userClub]);
 
   const [selectedClubId, setSelectedClubId] = useState<string>(defaultOtherClubId);
   const [categoryFilter, setCategoryFilter] = useState<ClubCategoryFilter>('ALL');
@@ -581,7 +586,7 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
       setSelectedClubId(initialClubId);
 
       if (initialPlayerId) {
-        const targetClub = allClubs.find((c) => c.id === initialClubId);
+        const targetClub = clubById.get(initialClubId);
         const targetPlayer = targetClub?.squad.find((p) => p.id === initialPlayerId);
         if (targetPlayer) {
           const baseMarket = Math.max(
@@ -3128,8 +3133,8 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
                 ) : (
                   <div className="max-h-96 overflow-y-auto divide-y divide-slate-900">
                     {clubFixtures.map((fix) => {
-                      const home = allClubs.find((c) => c.id === fix.homeTeamId);
-                      const away = allClubs.find((c) => c.id === fix.awayTeamId);
+                      const home = clubById.get(fix.homeTeamId);
+                      const away = clubById.get(fix.awayTeamId);
                       const compMeta = COMPETITIONS_CATALOG[fix.competition];
                       const opponent =
                         fix.homeTeamId === selectedClub.id ? away : home;
