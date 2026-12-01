@@ -28,7 +28,7 @@ export const CAREER_CHALLENGES: CareerChallengeDefinition[] = [
     shortLabel: 'Livre',
     difficultyLabel: 'Padrão',
     description:
-      'Escolha qualquer um dos 930+ clubes mundiais e escreva sua própria história sem restrições.',
+      'Escolha qualquer um dos 1.284 clubes mundiais e escreva sua própria história sem restrições.',
     targetDescription: 'Conquiste títulos, evolua sua reputação e chegue ao topo do futebol mundial.',
     rulesSummary: [
       'Orçamento e metas fiéis ao clube escolhido',
@@ -119,6 +119,46 @@ export const CAREER_CHALLENGES: CareerChallengeDefinition[] = [
     initialManagerReputation: 25,
     recommendedDivisions: ['EST', 'D'],
     recommendedClubFilter: (c) => (c.division === 'EST' || c.division === 'D') && c.reputation <= 2,
+  },
+  {
+    id: 'GLORIA_EUROPA',
+    title: 'Conquistar a Europa',
+    shortLabel: 'Glória Europeia',
+    difficultyLabel: 'Difícil',
+    description:
+      'Assuma um clube emergente do futebol europeu e leve a equipe ao topo continental na Champions ou Europa League.',
+    targetDescription: 'Conquiste um título continental europeu (Champions, Europa ou Conference League).',
+    rulesSummary: [
+      'Clube competitivo da Europa com sede de título continental',
+      'Orçamento equilibrado para montar um elenco letal',
+      'Calendário europeu completo com ligas e copas da UEFA',
+    ],
+    budgetMultiplier: 1.0,
+    initialBoardConfidence: 74,
+    initialFanConfidence: 76,
+    initialManagerReputation: 58,
+    recommendedDivisions: ['EU'],
+    recommendedClubFilter: (c) => c.division === 'EU' && c.reputation >= 3 && c.reputation <= 4,
+  },
+  {
+    id: 'RUMO_AO_MUNDIAL',
+    title: 'Rumo à Copa do Mundo',
+    shortLabel: 'Rumo à Copa',
+    difficultyLabel: 'Difícil',
+    description:
+      'Comece em um gigante com prestígio alto para receber convite de Seleção e buscar o título da Copa do Mundo.',
+    targetDescription: 'Assuma uma Seleção Nacional e conquiste um torneio internacional ou a Copa do Mundo.',
+    rulesSummary: [
+      'Reputação inicial de treinador elevada (72/100) para atrair Seleções',
+      'Comande clube e Seleção simultaneamente nas Datas FIFA',
+      'Ciclo completo de Copa do Mundo com 48 seleções',
+    ],
+    budgetMultiplier: 1.05,
+    initialBoardConfidence: 78,
+    initialFanConfidence: 78,
+    initialManagerReputation: 72,
+    recommendedDivisions: ['A', 'EU'],
+    recommendedClubFilter: (c) => (c.division === 'A' || c.division === 'EU') && c.reputation >= 4,
   },
 ];
 
@@ -221,6 +261,41 @@ export function evaluateChallengeStatus(save: GameSave): {
       active: ch,
       completedNow,
       progressText: `Reputação: ${rep}/75 · Divisão atual: ${userClub?.division || 'EST'}`,
+    };
+  }
+
+  if (ch.id === 'GLORIA_EUROPA') {
+    const euroContinentalTitle = (save.trophyHistory || []).some(
+      (t) =>
+        t.userWon &&
+        /champions|europa league|conference league/i.test(t.competition || '')
+    );
+    return {
+      active: ch,
+      completedNow: euroContinentalTitle,
+      progressText: euroContinentalTitle
+        ? 'Taça continental europeia conquistada!'
+        : `Clube: ${userClub?.shortName || 'Europa'} · Meta: Título UEFA`,
+    };
+  }
+
+  if (ch.id === 'RUMO_AO_MUNDIAL') {
+    const nationalTitle = (save.trophyHistory || []).some(
+      (t) =>
+        t.userWon &&
+        /copa do mundo|copa américa|eurocopa|nations league|copa africana|copa da ásia|copa ouro|finalíssima/i.test(
+          t.competition || ''
+        )
+    );
+    const hasSelecao = Boolean(save.nationalTeam?.isUserCoach);
+    return {
+      active: ch,
+      completedNow: nationalTitle,
+      progressText: nationalTitle
+        ? 'Título internacional de Seleções conquistado!'
+        : hasSelecao
+        ? `No comando da Seleção · Rep. ${rep}/100`
+        : `Reputação: ${rep}/100 · Aguardando convite da Seleção`,
     };
   }
 

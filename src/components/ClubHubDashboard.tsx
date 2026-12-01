@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { lazy, Suspense, useMemo, useState } from 'react';
 import {
   Club,
   Fixture,
@@ -16,9 +16,14 @@ import {
 } from '../utils/quickLineupEngine';
 import { getManagerSpecialtyProfile } from '../utils/managerSpecialtyEngine';
 import { evaluateChallengeStatus } from '../utils/careerChallengesEngine';
-import { DirectorAdvicePanel } from './DirectorAdvicePanel';
-import { ManagementTipsPanel } from './ManagementTipsPanel';
 import { CoachTipsBar } from './CoachTipsBar';
+
+const DirectorAdvicePanel = lazy(() =>
+  import('./DirectorAdvicePanel').then((m) => ({ default: m.DirectorAdvicePanel }))
+);
+const ManagementTipsPanel = lazy(() =>
+  import('./ManagementTipsPanel').then((m) => ({ default: m.ManagementTipsPanel }))
+);
 import { CoachTipActionTarget } from '../utils/coachTipsEngine';
 import { ClubCrest, CompetitionCrest } from './ClubCrest';
 import { soundEngine } from '../services/soundEngine';
@@ -1756,27 +1761,35 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
 
         {showExtraPanels && (
           <div className="p-4 sm:p-5 pt-2 border-t border-slate-800/80 space-y-5">
-            <ManagementTipsPanel
-              userClub={userClub}
-              gameState={gameState}
-              onNavigateTab={onNavigateTab}
-              onOpenContracts={onOpenContracts}
-              onOpenMarketTarget={onOpenMarketTarget}
-            />
-            <DirectorAdvicePanel
-              userClub={userClub}
-              gameState={gameState}
-              upcomingFixture={upcomingFixture}
-              upcomingOpponent={upcomingOpponent}
-              onUpdateTactics={onUpdateTactics}
-              onApplyAssistantLineup={onApplyAssistantLineup}
-              onInspectClubPlayer={onInspectClubPlayer}
-              onOpenMarketTarget={onOpenMarketTarget}
-              onToggleWatchlistPlayer={onToggleWatchlistPlayer}
-              onOpenContracts={onOpenContracts}
-              onOpenTacticsTab={() => onNavigateTab('tactics')}
-              onOpenSquadTab={() => onNavigateTab('squad')}
-            />
+            <Suspense
+              fallback={
+                <div className="py-8 text-center text-xs text-slate-400">
+                  Carregando análises do diretor...
+                </div>
+              }
+            >
+              <ManagementTipsPanel
+                userClub={userClub}
+                gameState={gameState}
+                onNavigateTab={onNavigateTab}
+                onOpenContracts={onOpenContracts}
+                onOpenMarketTarget={onOpenMarketTarget}
+              />
+              <DirectorAdvicePanel
+                userClub={userClub}
+                gameState={gameState}
+                upcomingFixture={upcomingFixture}
+                upcomingOpponent={upcomingOpponent}
+                onUpdateTactics={onUpdateTactics}
+                onApplyAssistantLineup={onApplyAssistantLineup}
+                onInspectClubPlayer={onInspectClubPlayer}
+                onOpenMarketTarget={onOpenMarketTarget}
+                onToggleWatchlistPlayer={onToggleWatchlistPlayer}
+                onOpenContracts={onOpenContracts}
+                onOpenTacticsTab={() => onNavigateTab('tactics')}
+                onOpenSquadTab={() => onNavigateTab('squad')}
+              />
+            </Suspense>
           </div>
         )}
       </section>

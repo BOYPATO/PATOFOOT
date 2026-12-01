@@ -83,6 +83,22 @@ export const TrophyCabinetView: React.FC<TrophyCabinetViewProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<'ALL' | IndividualAwardCategory>('ALL');
   const [selectedYear, setSelectedYear] = useState<string>('ALL');
   const [onlyMyClub, setOnlyMyClub] = useState<boolean>(false);
+  const [shareFeedbackKey, setShareFeedbackKey] = useState<{ key: string; text: string } | null>(
+    null
+  );
+
+  const showShareFeedback = (key: string, result: 'shared' | 'downloaded' | 'error') => {
+    const text =
+      result === 'shared'
+        ? 'Card compartilhado!'
+        : result === 'downloaded'
+        ? 'Imagem PNG salva!'
+        : 'Erro ao gerar card';
+    setShareFeedbackKey({ key, text });
+    window.setTimeout(() => {
+      setShareFeedbackKey((curr) => (curr?.key === key ? null : curr));
+    }, 3200);
+  };
 
   useEffect(() => {
     setActiveSubTab(initialSubTab);
@@ -354,18 +370,65 @@ export const TrophyCabinetView: React.FC<TrophyCabinetViewProps> = ({
 
           {/* Won Trophies Cabinet */}
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
-            <div className="flex items-center justify-between gap-4 mb-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
               <h3 className="font-bold text-white flex items-center gap-2">
                 <Award className="w-5 h-5 text-amber-400" />
                 Galeria de Títulos Conquistados ({userTrophies.length})
               </h3>
-              <button
-                type="button"
-                onClick={() => setActiveSubTab('honors')}
-                className="text-xs font-semibold text-sky-400 hover:text-sky-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Ver Honrarias Individuais →
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {userTrophies.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      soundEngine.playClick();
+                      const spec = getManagerSpecialtyProfile(gameState.managerSpecialty);
+                      const latest = userTrophies[userTrophies.length - 1];
+                      const res = await generateAndShareAchievementCard({
+                        kind: 'CABINET',
+                        clubName: userClub.name,
+                        clubInitials: userClub.initials,
+                        primaryColor: userClub.colors.primary,
+                        secondaryColor: userClub.colors.secondary,
+                        textColor: userClub.colors.text,
+                        managerName,
+                        specialtyLabel: spec.title,
+                        headline: `${userTrophies.length} ${
+                          userTrophies.length === 1 ? 'TÍTULO OFICIAL' : 'TÍTULOS OFICIAIS'
+                        }`,
+                        subtitle: `Sala de Troféus · ${userClub.name}`,
+                        yearLabel: String(seasonYear),
+                        stats: [
+                          { label: 'Taças Conquistadas', value: String(userTrophies.length) },
+                          { label: 'Prêmios Indiv.', value: String(userIndividualWins.length) },
+                          {
+                            label: 'Reputação',
+                            value: `${gameState.managerCareer?.managerReputation ?? 50}/100`,
+                          },
+                        ],
+                        highlightLine: latest
+                          ? `Última conquista: ${latest.competition} (${latest.seasonLabel || latest.year})`
+                          : undefined,
+                      });
+                      showShareFeedback('cabinet', res);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-xs font-bold text-sky-200 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Share2 className="w-3.5 h-3.5 text-sky-300" />
+                    <span>
+                      {shareFeedbackKey?.key === 'cabinet'
+                        ? shareFeedbackKey.text
+                        : 'Compartilhar Galeria (PNG)'}
+                    </span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setActiveSubTab('honors')}
+                  className="text-xs font-semibold text-sky-400 hover:text-sky-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Ver Honrarias Individuais →
+                </button>
+              </div>
             </div>
 
             {trophyHistory.length === 0 ? (
@@ -417,10 +480,10 @@ export const TrophyCabinetView: React.FC<TrophyCabinetViewProps> = ({
                     {trophy.userWon && (
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={async () => {
                           soundEngine.playClick();
                           const spec = getManagerSpecialtyProfile(gameState.managerSpecialty);
-                          void generateAndShareAchievementCard({
+                          const res = await generateAndShareAchievementCard({
                             kind: 'TROPHY',
                             clubName: trophy.championTeamName,
                             clubInitials: userClub.initials,
@@ -440,11 +503,20 @@ export const TrophyCabinetView: React.FC<TrophyCabinetViewProps> = ({
                               ? `Vice-campeão: ${trophy.runnerUpTeamName}`
                               : undefined,
                           });
+                          showShareFeedback(
+                            `trophy_${trophy.year}_${trophy.competition}_${idx}`,
+                            res
+                          );
                         }}
                         className="mt-3 w-full py-1.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-sky-300 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                       >
                         <Share2 className="w-3.5 h-3.5" />
-                        <span>Compartilhar Card (PNG)</span>
+                        <span>
+                          {shareFeedbackKey?.key ===
+                          `trophy_${trophy.year}_${trophy.competition}_${idx}`
+                            ? shareFeedbackKey.text
+                            : 'Compartilhar Card (PNG)'}
+                        </span>
                       </button>
                     )}
                   </div>

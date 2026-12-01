@@ -152,6 +152,7 @@ import { Header } from './components/Header';
 import { GameSidebar } from './components/GameSidebar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAUpdatePrompt } from './components/PWAUpdatePrompt';
 import { PlayerInspectionProvider } from './context/PlayerInspectionContext';
 import { LanguageProvider } from './i18n/LanguageContext';
 import type { RecentUpdatedClubItem } from './components/Oct2026GlobalSyncModal';
@@ -3967,6 +3968,26 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, [activeTab, hasActiveCareer, showOfficialSite]);
+
+  // Idle-prefetch core gameplay views once a career is active for snappier tab & match transitions on mobile/4G
+  useEffect(() => {
+    if (!hasActiveCareer || typeof window === 'undefined') return undefined;
+    const prefetchCoreChunks = () => {
+      void import('./components/MatchSimulatorModal').catch(() => {});
+      void import('./components/StandingsView').catch(() => {});
+      void import('./components/TransferMarketView').catch(() => {});
+    };
+    const idleApi = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof idleApi.requestIdleCallback === 'function') {
+      const id = idleApi.requestIdleCallback(prefetchCoreChunks, { timeout: 2500 });
+      return () => idleApi.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(prefetchCoreChunks, 1200);
+    return () => window.clearTimeout(timer);
+  }, [hasActiveCareer]);
   const [isGuideModalOpen, setIsGuideModalOpen] = useState<boolean>(false);
   const [guideInitialTab, setGuideInitialTab] = useState<GameGuideTab>('guide');
   const [isMuted, setIsMuted] = useState<boolean>(() => soundEngine.getMuted());
@@ -5801,6 +5822,7 @@ export default function App() {
           />
         </Suspense>
         <OfflineIndicator />
+        <PWAUpdatePrompt />
       </LanguageProvider>
     );
   }
@@ -5922,6 +5944,7 @@ export default function App() {
         )}
         </Suspense>
         <OfflineIndicator />
+        <PWAUpdatePrompt />
       </LanguageProvider>
     );
   }
@@ -14261,6 +14284,11 @@ export default function App() {
         badgeCount={unreadMessagesCount + pendingTransferOffersCount + selecaoActionCount}
       />
       <OfflineIndicator />
+      <PWAUpdatePrompt
+        suppressed={
+          isMatchModalOpen || celebrationQueue.length > 0 || Boolean(seasonEndModal)
+        }
+      />
     </div>
     </PlayerInspectionProvider>
     </LanguageProvider>

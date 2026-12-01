@@ -1,5 +1,5 @@
 export interface ShareCardPayload {
-  kind: 'TROPHY' | 'SEASON' | 'BALLON_DOR';
+  kind: 'TROPHY' | 'SEASON' | 'BALLON_DOR' | 'CABINET';
   clubName: string;
   clubInitials: string;
   primaryColor: string;
@@ -105,6 +105,8 @@ export async function generateAndShareAchievementCard(
         ? 'GALA FIFA · BOLA DE OURO'
         : payload.kind === 'SEASON'
         ? `RESUMO OFICIAL DA TEMPORADA · ${payload.yearLabel}`
+        : payload.kind === 'CABINET'
+        ? `GALERIA DE CONQUISTAS · CARREIRA ${payload.yearLabel}`
         : `CONQUISTA OFICIAL · ${payload.yearLabel}`,
       W / 2,
       154
@@ -232,10 +234,23 @@ export async function generateAndShareAchievementCard(
       : payload.managerName;
     ctx.fillText(mgrLine, W / 2, H - 98);
 
+    const publicHost =
+      typeof window !== 'undefined' &&
+      window.location.hostname &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1'
+        ? window.location.host
+        : '';
+    const publicShareUrl =
+      typeof window !== 'undefined' && publicHost ? window.location.origin : '';
+
     ctx.fillStyle = '#64748b';
     ctx.font = '600 18px system-ui, -apple-system, sans-serif';
     ctx.fillText(
-      payload.footerNote || 'Gerado no PATOFOOT · Futebol Manager',
+      payload.footerNote ||
+        (publicHost
+          ? `Jogue grátis no PATOFOOT · ${publicHost}`
+          : 'Gerado no PATOFOOT · Futebol Manager Mundial'),
       W / 2,
       H - 62
     );
@@ -251,17 +266,20 @@ export async function generateAndShareAchievementCard(
       .replace(/[^a-z0-9_]+/g, '_');
     const filename = `patofoot_${safeSlug}_card.png`;
 
-    // Try native mobile share sheet first when supported
+    // Try native mobile share sheet first when supported (WhatsApp, Instagram, Telegram, etc.)
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         const file = new File([blob], filename, { type: 'image/png' });
+        const shareText = publicShareUrl
+          ? `${payload.headline} — ${payload.clubName} (${payload.subtitle}) no PATOFOOT! Jogue também: ${publicShareUrl}`
+          : `${payload.headline} — ${payload.clubName} (${payload.subtitle}) no PATOFOOT!`;
         if (
           typeof navigator.canShare === 'function' &&
           navigator.canShare({ files: [file] })
         ) {
           await navigator.share({
             title: `${payload.headline} — ${payload.clubName}`,
-            text: `${payload.subtitle} (${payload.yearLabel}) no PATOFOOT!`,
+            text: shareText,
             files: [file],
           });
           return 'shared';

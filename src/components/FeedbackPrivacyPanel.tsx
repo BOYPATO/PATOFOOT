@@ -271,7 +271,7 @@ export const FeedbackPrivacyPanel: React.FC<FeedbackPrivacyPanelProps> = ({
               <h4 className="text-sm font-bold text-white">
                 Política de Privacidade &amp; Termos de Uso · PATOFOOT
               </h4>
-              <p className="text-[11px] text-slate-400">Última atualização: Novembro de 2026</p>
+              <p className="text-[11px] text-slate-400">Última atualização: Dezembro de 2026 · Edição 2027</p>
             </div>
           </div>
 

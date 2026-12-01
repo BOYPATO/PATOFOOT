@@ -2035,7 +2035,9 @@ export type CareerChallengeId =
   | 'OPERACAO_SALVACAO'
   | 'SERIE_D_LIBERTADORES'
   | 'ORCAMENTO_CURTO'
-  | 'SEM_CLUBE_ZERO';
+  | 'SEM_CLUBE_ZERO'
+  | 'GLORIA_EUROPA'
+  | 'RUMO_AO_MUNDIAL';
 
 export interface ActiveCareerChallenge {
   id: CareerChallengeId;

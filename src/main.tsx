@@ -4,6 +4,7 @@ import App from './App.tsx';
 import { FirebaseErrorBoundary } from './components/FirebaseErrorBoundary.tsx';
 import { installGlobalErrorMonitoring } from './services/errorLoggerService.ts';
 import { installHorizontalScrollEnhancer } from './utils/horizontalScrollEnhancer.ts';
+import { notifyPwaUpdateAvailable } from './services/pwaUpdateService.ts';
 import './index.css';
 
 installGlobalErrorMonitoring();
@@ -43,12 +44,12 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     }
   });
 
-  // Register PWA Service Worker for offline caching without interrupting active gameplay
+  // Register PWA Service Worker for offline caching and notify UI gracefully when a fresh build is ready
   try {
-    registerSW({
+    const updateSW = registerSW({
       immediate: true,
       onNeedRefresh() {
-        // Defer applying new Service Worker until next natural reload/visit so gameplay never flickers or reloads mid-match
+        notifyPwaUpdateAvailable(updateSW);
       },
       onRegisterError() {
         // Ignore service worker registration errors in restricted iframe sandboxes

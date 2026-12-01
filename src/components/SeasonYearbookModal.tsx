@@ -267,6 +267,7 @@ export const SeasonYearbookModal: React.FC<SeasonYearbookModalProps> = ({
   onStartNextSeason,
 }) => {
   const [activeTab, setActiveTab] = useState<RetrospectiveTab>('board');
+  const [shareStatus, setShareStatus] = useState<string | null>(null);
 
   const userDiv =
     userClub.division === 'B' ||
@@ -1276,13 +1277,14 @@ export const SeasonYearbookModal: React.FC<SeasonYearbookModalProps> = ({
             )}
             <button
               type="button"
-              onClick={() => {
+              onClick={async () => {
                 soundEngine.playClick();
+                setShareStatus('Gerando card...');
                 const userTitlesInYear = championsSummary
                   .filter((c) => c.isUser)
                   .map((c) => c.competition);
                 const topScorerClub = [...userClub.squad].sort((a, b) => b.goals - a.goals)[0];
-                void generateAndShareAchievementCard({
+                const res = await generateAndShareAchievementCard({
                   kind: 'SEASON',
                   clubName: userClub.name,
                   clubInitials: userClub.initials,
@@ -1314,11 +1316,19 @@ export const SeasonYearbookModal: React.FC<SeasonYearbookModalProps> = ({
                     ? `Chuteira de Ouro: ${goldenBoot.playerName} (${goldenBoot.goals} gols)`
                     : undefined,
                 });
+                setShareStatus(
+                  res === 'shared'
+                    ? 'Card compartilhado!'
+                    : res === 'downloaded'
+                    ? 'Card PNG salvo!'
+                    : 'Erro ao gerar card'
+                );
+                window.setTimeout(() => setShareStatus(null), 3200);
               }}
               className="px-4 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 font-bold text-xs flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Share2 className="w-3.5 h-3.5 text-sky-300" />
-              <span>Baixar Card PNG</span>
+              <span>{shareStatus || 'Compartilhar Card PNG'}</span>
             </button>
             <button
               type="button"

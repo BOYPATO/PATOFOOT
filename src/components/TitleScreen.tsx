@@ -401,7 +401,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
   }, [authMode]);
 
   const [managerName, setManagerName] = useState<string>(
-    savedCareer?.managerName || authSession?.displayName || 'Alex Dantas'
+    savedCareer?.managerName || authSession?.displayName || 'Treinador'
   );
   const [selectedDivision, setSelectedDivision] = useState<CareerPickerRegion>('A');
   const [selectedEstadualUf, setSelectedEstadualUf] = useState<BrazilianStateUF | 'ALL'>('ALL');
@@ -436,7 +436,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
     setPendingQuickChallengeId(null);
     const recommended = pickRecommendedClubForChallenge(challengeId, clubs) || clubs[0];
     if (!recommended) return;
-    const chosenManager = (authSession?.displayName || managerName || 'Alex Dantas').trim();
+    const chosenManager = (authSession?.displayName || managerName || 'Treinador').trim();
     const chosenSlot = findFirstAvailableSlotSync();
     onStartCareer(recommended.id, chosenManager, chosenSlot, {
       managerSpecialty: selectedSpecialty,
@@ -461,7 +461,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
   );
 
   const quickLaunchChallenges = useMemo(
-    () => CAREER_CHALLENGES.filter((c) => c.id !== 'LIVRE').slice(0, 4),
+    () => CAREER_CHALLENGES.filter((c) => c.id !== 'LIVRE').slice(0, 6),
     []
   );
 
@@ -656,7 +656,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
   useEffect(() => {
     if (authSession) {
       setManagerName((prev) =>
-        !prev || prev === 'Alex Dantas' ? authSession.displayName : prev
+        !prev || prev === 'Treinador' || prev === 'Alex Dantas'
+          ? authSession.displayName
+          : prev
       );
       if (authSession.favoriteClubId) {
         const favClub = clubCatalogIndex.clubById.get(authSession.favoriteClubId);
@@ -1344,7 +1346,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                               setRecoverLoginInput(e.target.value);
                               if (authError) setAuthError(null);
                             }}
-                            placeholder="Ex: Alex Dantas"
+                            placeholder="Ex: Carlos Silva"
                             className="w-full bg-slate-950 border border-slate-700/90 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold placeholder-slate-500 focus:outline-none transition-colors"
                           />
                         </div>
@@ -1650,7 +1652,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                         setLoginNameInput(e.target.value);
                         if (authError) setAuthError(null);
                       }}
-                      placeholder="Ex: Alex Dantas"
+                      placeholder="Ex: Carlos Silva"
                       className="w-full bg-slate-950 border border-slate-700/90 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold placeholder-slate-500 focus:outline-none transition-colors"
                     />
                   </div>
@@ -2131,7 +2133,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {quickLaunchChallenges.map((ch) => {
                   const isLaunching = pendingQuickChallengeId === ch.id;
                   return (
@@ -2722,7 +2724,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                   type="text"
                   value={managerName}
                   onChange={(e) => setManagerName(e.target.value)}
-                  placeholder="Ex: Alex Dantas"
+                  placeholder="Ex: Carlos Silva"
                   className="w-full sm:w-48 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-semibold placeholder-slate-500 focus:outline-none focus:border-sky-400"
                 />
                 <div className="relative flex-1 min-w-[200px] max-w-xs">
@@ -2731,7 +2733,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                     type="text"
                     value={clubSearchQuery}
                     onChange={(e) => setClubSearchQuery(e.target.value)}
-                    placeholder="Buscar em todos os 930+ clubes..."
+                    placeholder="Buscar em todos os 1.284 clubes..."
                     className="w-full bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-3 py-2 text-sm text-white font-semibold placeholder-slate-500 focus:outline-none focus:border-sky-400"
                   />
                 </div>
