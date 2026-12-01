@@ -49,7 +49,7 @@ import {
   SPLIT_YEAR_WORLD_LEAGUE_IDS,
   WORLD_LEAGUE_IDS,
 } from './worldLeaguesEngine';
-import { generateIntercontinentalFixtures } from './intercontinentalEngine';
+import { generateIntercontinentalFixtures, withWorldGuestClubs } from './intercontinentalEngine';
 import { generateConcacafChampionsFixtures } from './concacafChampionsEngine';
 import {
   CURRENT_AFC_CHAMPIONS_2026_VERSION,
@@ -222,6 +222,64 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
 
   const calYear = Number(state.currentDate.slice(0, 4));
   const isUserSplit = isSplitCalendarClub(userClub);
+
+  // Intercontinental 2026 -> 2027 transition: once calendar enters 2027, archive the finished 2026 FIFA Intercontinental Cup trophy and generate the 2027 edition
+  if (
+    calYear >= 2027 &&
+    (state.fixturesIntercontinental || []).some((f) => f.id === 'intercont_final_2026')
+  ) {
+    let settled = state;
+    const final2026Check = (settled.fixturesIntercontinental || []).find(
+      (f) => f.id === 'intercont_final_2026'
+    );
+    if (final2026Check && !final2026Check.played) {
+      settled = simulateCpuFixturesUpToDate(settled, '2026-12-31', true);
+    }
+    const final2026 = (settled.fixturesIntercontinental || []).find(
+      (f) => f.id === 'intercont_final_2026'
+    );
+    const champ2026Id = resolveCupChampionId(settled.fixturesIntercontinental);
+    const allClubsWithGuests = withWorldGuestClubs(settled.clubs);
+    const champ2026 = champ2026Id
+      ? allClubsWithGuests.find((c) => c.id === champ2026Id)
+      : undefined;
+    const runner2026Id =
+      final2026 && champ2026Id
+        ? final2026.homeTeamId === champ2026Id
+          ? final2026.awayTeamId
+          : final2026.homeTeamId
+        : undefined;
+    const runner2026 = runner2026Id
+      ? allClubsWithGuests.find((c) => c.id === runner2026Id)
+      : undefined;
+    const trophy2026: TrophyRecord[] = champ2026
+      ? [
+          {
+            year: 2026,
+            seasonLabel: '2026',
+            competition: 'Copa Intercontinental de Clubes',
+            championTeamName: champ2026.name,
+            runnerUpTeamName: runner2026?.name || 'Vice-Campeão',
+            userWon: champ2026.id === settled.userClubId,
+          },
+        ]
+      : [];
+    const nextIntercont2027 = generateIntercontinentalFixtures(
+      2027,
+      undefined,
+      settled.reigningUclChampId,
+      settled.clubs,
+      settled.standingsWorldLeagues,
+      undefined,
+      undefined,
+      settled.reigningAfcChampId || resolveCupChampionId(settled.fixturesAfcChampions)
+    );
+    state = {
+      ...settled,
+      fixturesIntercontinental: nextIntercont2027,
+      trophyHistory: mergeUniqueTrophies(settled.trophyHistory, trophy2026),
+    };
+  }
 
   // CASE A: Calendar crosses August 1 while `europeSeasonYear < calYear` -> Roll over Europe & Asia/Russia (`sau_pro`, `jpn_j1`, `rus_premier`, `afc_champions`) to `calYear / (calYear + 1)`
   // (Runs unconditionally for Jan-Dec managers, and also for Split-Calendar managers if prior season user fixtures are all finished)
@@ -402,11 +460,17 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
       // Lock May's newly crowned UCL & AFC champions into December's Intercontinental!
       const effectiveReigningUcl = uclChampId || state.reigningUclChampId;
       const effectiveReigningAfc = afcChampId || state.reigningAfcChampId;
+      const hasPoMatch = (state.fixturesIntercontinental || []).some((f) =>
+        f.id.startsWith('intercont_po')
+      );
       const updatedIntercontinental = (state.fixturesIntercontinental || []).map((f) => {
         if (f.id.startsWith('intercont_final') && !f.played && effectiveReigningUcl) {
           return { ...f, homeTeamId: effectiveReigningUcl };
         }
-        if (f.id.startsWith('intercont_q2') && !f.played && effectiveReigningAfc) {
+        if (f.id.startsWith('intercont_po') && !f.played && effectiveReigningAfc) {
+          return { ...f, homeTeamId: effectiveReigningAfc };
+        }
+        if (f.id.startsWith('intercont_q2') && !f.played && effectiveReigningAfc && !hasPoMatch) {
           return { ...f, homeTeamId: effectiveReigningAfc };
         }
         return f;

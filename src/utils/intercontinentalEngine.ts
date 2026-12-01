@@ -213,6 +213,58 @@ export const WORLD_GUEST_CLUBS: Club[] = [
       { name: 'Allan Saint-Maximin', role: 'ATA', pos: 'FW', ovr: 80, age: 29, num: 97, skill: 'Um Contra Um' },
     ],
   }),
+  createWorldGuestClub({
+    id: 'guest_mamelodi',
+    name: 'Mamelodi Sundowns',
+    shortName: 'Mamelodi Sundowns',
+    initials: 'SUN',
+    country: 'África do Sul',
+    managerName: 'Miguel Cardoso',
+    primary: '#facc15',
+    secondary: '#15803d',
+    text: '#0f172a',
+    stadiumName: 'Estádio Loftus Versfeld',
+    benchOvr: 75,
+    starters: [
+      { name: 'Ronwen Williams', role: 'GOL', pos: 'GK', ovr: 81, age: 34, num: 30, skill: 'Pegador de Pênaltis' },
+      { name: 'Khuliso Mudau', role: 'LAT', pos: 'DF', ovr: 78, age: 31, num: 25, skill: 'Apoio Lateral Veloz' },
+      { name: 'Grant Kekana', role: 'ZAG', pos: 'DF', ovr: 77, age: 33, num: 20, skill: 'Saída Qualificada' },
+      { name: 'Mothobi Mvala', role: 'ZAG', pos: 'DF', ovr: 77, age: 32, num: 34, skill: 'Jogo Aéreo Firme' },
+      { name: 'Aubrey Modiba', role: 'LAT', pos: 'DF', ovr: 77, age: 31, num: 17, skill: 'Cruzamento Preciso' },
+      { name: 'Teboho Mokoena', role: 'VOL', pos: 'MF', ovr: 80, age: 29, num: 4, skill: 'Chute de Longa Distância' },
+      { name: 'Marcelo Allende', role: 'MEI', pos: 'MF', ovr: 79, age: 27, num: 11, skill: 'Passe Vertical' },
+      { name: 'Themba Zwane', role: 'MEI', pos: 'MF', ovr: 79, age: 36, num: 18, skill: 'Maestro Experiente' },
+      { name: 'Lucas Ribeiro Costa', role: 'ATA', pos: 'FW', ovr: 80, age: 27, num: 10, skill: 'Drible e Finalização' },
+      { name: 'Peter Shalulile', role: 'ATA', pos: 'FW', ovr: 79, age: 32, num: 38, skill: 'Artilheiro de Área' },
+      { name: 'Iqraam Rayners', role: 'ATA', pos: 'FW', ovr: 78, age: 30, num: 13, skill: 'Velocidade em Profundidade' },
+    ],
+  }),
+  createWorldGuestClub({
+    id: 'guest_auckland',
+    name: 'Auckland FC',
+    shortName: 'Auckland FC',
+    initials: 'AKL',
+    country: 'Nova Zelândia',
+    managerName: 'Steve Corica',
+    primary: '#1d4ed8',
+    secondary: '#111111',
+    text: '#ffffff',
+    stadiumName: 'Go Media Stadium',
+    benchOvr: 67,
+    starters: [
+      { name: 'Alex Paulsen', role: 'GOL', pos: 'GK', ovr: 73, age: 24, num: 12, skill: 'Reflexo Ágil' },
+      { name: 'Hiroki Sakai', role: 'LAT', pos: 'DF', ovr: 74, age: 36, num: 2, skill: 'Experiência Internacional' },
+      { name: 'Dan Hall', role: 'ZAG', pos: 'DF', ovr: 71, age: 27, num: 23, skill: 'Marcação Firme' },
+      { name: 'Nando Pijnaker', role: 'ZAG', pos: 'DF', ovr: 72, age: 27, num: 4, skill: 'Jogo Aéreo' },
+      { name: 'Francis de Vries', role: 'LAT', pos: 'DF', ovr: 71, age: 31, num: 15, skill: 'Bola Parada' },
+      { name: 'Louis Verstraete', role: 'VOL', pos: 'MF', ovr: 72, age: 27, num: 6, skill: 'Dinâmica de Meio' },
+      { name: 'Jake Brimmer', role: 'MEI', pos: 'MF', ovr: 73, age: 28, num: 22, skill: 'Passe Curto' },
+      { name: 'Felipe Gallegos', role: 'MEI', pos: 'MF', ovr: 72, age: 34, num: 8, skill: 'Controle de Ritmo' },
+      { name: 'Logan Rogerson', role: 'ATA', pos: 'FW', ovr: 71, age: 28, num: 14, skill: 'Arrancada pela Ponta' },
+      { name: 'Guillermo May', role: 'ATA', pos: 'FW', ovr: 73, age: 28, num: 10, skill: 'Finalização Rápida' },
+      { name: 'Neyder Moreno', role: 'ATA', pos: 'FW', ovr: 72, age: 29, num: 25, skill: 'Drible em Velocidade' },
+    ],
+  }),
 ];
 
 export const ALL_WORLD_GUEST_CLUBS: Club[] = [
@@ -240,10 +292,14 @@ export function getIntercontinentalSlotLabel(slotId: string): string {
       return 'Campeão Champions Internacional';
     case 'TBD_CAF_CHAMP':
       return 'Campeão África (Egito/Marrocos)';
+    case 'TBD_INTERCONT_PO':
+      return 'Vencedor Playoff África–Ásia–Pacífico';
     case 'TBD_INTERCONT_Q1':
       return 'Vencedor Dérbi das Américas';
     case 'TBD_INTERCONT_Q2':
-      return 'Vencedor Copa África-Ásia';
+      return 'Vencedor Copa África–Ásia–Pacífico';
+    case 'TBD_INTERCONT_SEMI':
+      return 'Vencedor Copa Challenger FIFA';
     case 'TBD_CH_3RD':
       return '3º Colocado (Championship)';
     case 'TBD_CH_4TH':
@@ -405,11 +461,19 @@ export function pickSeasonWorldRepresentatives(seasonYear: number): {
 }
 
 /**
- * Generates the December Copa Intercontinental FIFA (Mundial de Clubes) 4-match bracket:
- * - Quartas 1 (09/12 — Dérbi das Américas): Campeão CONMEBOL Libertadores vs Campeão América do Norte (EUA/México)
- * - Quartas 2 (10/12 — Copa África-Ásia-Eurásia): Campeão Champions Internacional / Ásia-Rússia vs Campeão África (Egito/Marrocos)
- * - Semifinal (13/12 — Copa Challenger FIFA): Vencedor Dérbi das Américas vs Vencedor Copa África-Ásia-Eurásia
- * - Grande Final Mundial (16/12 — Estádio Lusail): Campeão UEFA Champions League vs Vencedor Copa Challenger FIFA
+ * Generates the official FIFA Intercontinental Cup (Copa Intercontinental da FIFA) 5-match bracket:
+ * - 1ª Fase (26/08 — Playoff África–Ásia–Pacífico): Campeão AFC vs Campeão OFC
+ * - 2ª Fase (19/09 — Copa África–Ásia–Pacífico): Campeão CAF vs Vencedor Playoff
+ * - 2ª Fase (09/12 — Dérbi das Américas · Catar): Campeão CONMEBOL vs Campeão CONCACAF (14:00)
+ * - Semifinal (12/12 — Copa Challenger FIFA · Catar): Campeão Copa África–Ásia–Pacífico vs Vencedor Dérbi das Américas (14:00)
+ * - Final (16/12 — Estádio Ahmad bin Ali · Catar): Campeão UEFA vs Vencedor Copa Challenger FIFA (13:00)
+ *
+ * For 2026, includes the exact official participants and completed early-round results:
+ * - 26/08/2026: Al-Ahli (KSA) 1–0 Auckland FC (NZL) — Cidade dos Esportes Rei Abdullah (Gidá)
+ * - 19/09/2026: Mamelodi Sundowns (RSA) 2–1 Al-Ahli (KSA) — Estádio Loftus Versfeld (Pretória)
+ * - 09/12/2026: Palmeiras (BRA) x Toluca (MEX) — Estádio Jassim bin Hamad (Doha / Al-Rayyan), 14:00
+ * - 12/12/2026: Mamelodi Sundowns (RSA) x Vencedor Dérbi das Américas — Estádio Jassim bin Hamad, 14:00
+ * - 16/12/2026: Paris Saint-Germain (FRA) x Vencedor Copa Challenger — Estádio Ahmad bin Ali, 13:00
  */
 export function generateIntercontinentalFixtures(
   seasonYear: number = 2026,
@@ -421,6 +485,81 @@ export function generateIntercontinentalFixtures(
   knownConcacafChampionId?: string,
   knownAfcChampionId?: string
 ): Fixture[] {
+  if (seasonYear === 2026) {
+    return [
+      {
+        id: 'intercont_po_2026',
+        round: 38,
+        competition: 'intercontinental',
+        cupPhase: '1ª Fase (Playoff África–Ásia–Pacífico)',
+        homeTeamId: 'wl_sau_ahl',
+        awayTeamId: 'guest_auckland',
+        homeScore: 1,
+        awayScore: 0,
+        played: true,
+        date: '2026-08-26',
+        time: '14:00',
+        stadiumName: 'Cidade dos Esportes Rei Abdullah (Gidá)',
+      },
+      {
+        id: 'intercont_q2_2026',
+        round: 38,
+        competition: 'intercontinental',
+        cupPhase: '2ª Fase (Copa África–Ásia–Pacífico)',
+        homeTeamId: 'guest_mamelodi',
+        awayTeamId: 'wl_sau_ahl',
+        homeScore: 2,
+        awayScore: 1,
+        played: true,
+        date: '2026-09-19',
+        time: '14:00',
+        stadiumName: 'Estádio Loftus Versfeld (Pretória)',
+      },
+      {
+        id: 'intercont_q1_2026',
+        round: 39,
+        competition: 'intercontinental',
+        cupPhase: '2ª Fase (Dérbi das Américas)',
+        homeTeamId: 'pal',
+        awayTeamId: 'wl_mex_tol',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: '2026-12-09',
+        time: '14:00',
+        stadiumName: 'Estádio Jassim bin Hamad (Doha / Al-Rayyan)',
+      },
+      {
+        id: 'intercont_semi_2026',
+        round: 39,
+        competition: 'intercontinental',
+        cupPhase: 'Semifinal (Copa Challenger FIFA)',
+        homeTeamId: 'guest_mamelodi',
+        awayTeamId: 'TBD_INTERCONT_Q1',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: '2026-12-12',
+        time: '14:00',
+        stadiumName: 'Estádio Jassim bin Hamad (Doha / Al-Rayyan)',
+      },
+      {
+        id: 'intercont_final_2026',
+        round: 40,
+        competition: 'intercontinental',
+        cupPhase: 'Final da Copa Intercontinental FIFA',
+        homeTeamId: 'eu_psg',
+        awayTeamId: 'TBD_INTERCONT_SEMI',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: '2026-12-16',
+        time: '13:00',
+        stadiumName: 'Estádio Ahmad bin Ali (Al-Rayyan / Doha)',
+      },
+    ];
+  }
+
   const { defaultEuropeanChampId } = pickSeasonWorldRepresentatives(seasonYear);
   const libChampSlot = knownLibertadoresChampionId || 'TBD_LIB_CHAMP';
   const finalHomeId = knownChampionsLeagueChampionId || defaultEuropeanChampId;
@@ -444,65 +583,82 @@ export function generateIntercontinentalFixtures(
   const concacafSlot =
     knownConcacafChampionId || qualifiers?.concacafChampionId || 'TBD_CONCACAF_CHAMP';
   const cintOrAsiaSlot =
-    knownAfcChampionId || knownCopaInternacionalChampionId || qualifiers?.asiaRussiaChampionId || 'TBD_CINT_CHAMP';
+    knownAfcChampionId ||
+    knownCopaInternacionalChampionId ||
+    qualifiers?.asiaRussiaChampionId ||
+    'TBD_CINT_CHAMP';
   const africaSlot = qualifiers?.africaChampionId || 'TBD_CAF_CHAMP';
 
   return [
     {
+      id: `intercont_po_${seasonYear}`,
+      round: 38,
+      competition: 'intercontinental',
+      cupPhase: '1ª Fase (Playoff África–Ásia–Pacífico)',
+      homeTeamId: cintOrAsiaSlot,
+      awayTeamId: 'guest_auckland',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-08-26`,
+      time: '14:00',
+      stadiumName: 'Cidade dos Esportes Rei Abdullah (Gidá)',
+    },
+    {
+      id: `intercont_q2_${seasonYear}`,
+      round: 38,
+      competition: 'intercontinental',
+      cupPhase: '2ª Fase (Copa África–Ásia–Pacífico)',
+      homeTeamId: africaSlot,
+      awayTeamId: 'TBD_INTERCONT_PO',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-09-19`,
+      time: '14:00',
+      stadiumName: 'Estádio Loftus Versfeld (Pretória)',
+    },
+    {
       id: `intercont_q1_${seasonYear}`,
       round: 39,
       competition: 'intercontinental',
-      cupPhase: 'Quartas Mundial (Dérbi das Américas)',
+      cupPhase: '2ª Fase (Dérbi das Américas)',
       homeTeamId: libChampSlot,
       awayTeamId: concacafSlot,
       homeScore: null,
       awayScore: null,
       played: false,
       date: `${seasonYear}-12-09`,
-      time: '16:00',
-      stadiumName: 'Estádio 974 (Doha)',
-    },
-    {
-      id: `intercont_q2_${seasonYear}`,
-      round: 39,
-      competition: 'intercontinental',
-      cupPhase: 'Quartas Mundial (Copa África-Ásia)',
-      homeTeamId: cintOrAsiaSlot,
-      awayTeamId: africaSlot,
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: `${seasonYear}-12-10`,
-      time: '16:00',
-      stadiumName: 'Estádio Al Thumama (Doha)',
+      time: '14:00',
+      stadiumName: 'Estádio Jassim bin Hamad (Doha / Al-Rayyan)',
     },
     {
       id: `intercont_semi_${seasonYear}`,
       round: 39,
       competition: 'intercontinental',
-      cupPhase: 'Semifinal Mundial (Copa Challenger)',
-      homeTeamId: 'TBD_INTERCONT_Q1',
-      awayTeamId: 'TBD_INTERCONT_Q2',
+      cupPhase: 'Semifinal (Copa Challenger FIFA)',
+      homeTeamId: 'TBD_INTERCONT_Q2',
+      awayTeamId: 'TBD_INTERCONT_Q1',
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-12-13`,
-      time: '16:00',
-      stadiumName: 'Estádio Education City (Al Rayyan)',
+      date: `${seasonYear}-12-12`,
+      time: '14:00',
+      stadiumName: 'Estádio Jassim bin Hamad (Doha / Al-Rayyan)',
     },
     {
       id: `intercont_final_${seasonYear}`,
       round: 40,
       competition: 'intercontinental',
-      cupPhase: 'Grande Final do Mundial de Clubes',
+      cupPhase: 'Final da Copa Intercontinental FIFA',
       homeTeamId: finalHomeId,
       awayTeamId: 'TBD_INTERCONT_SEMI',
       homeScore: null,
       awayScore: null,
       played: false,
       date: `${seasonYear}-12-16`,
-      time: '16:00',
-      stadiumName: 'Estádio Lusail (Catar)',
+      time: '13:00',
+      stadiumName: 'Estádio Ahmad bin Ali (Al-Rayyan / Doha)',
     },
   ];
 }

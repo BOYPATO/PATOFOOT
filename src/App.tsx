@@ -1443,18 +1443,42 @@ function sanitizeSave(save: GameSave): GameSave {
         (shouldSyncSerieD2027Division &&
           templateClub &&
           (clubWorking.id === 'abe' || clubWorking.id === 'bpe')) ||
-        shouldSyncGoiatubaMeta
+        shouldSyncGoiatubaMeta ||
+        (templateClub &&
+          ((clubWorking.id === 'pve' && clubWorking.name === 'Porto Velho EC') ||
+            (clubWorking.id === 'est_ro_bar' && clubWorking.name === 'Barcelona de Rondônia') ||
+            (clubWorking.id === 'est_ro_gaz' && clubWorking.name === 'Gazin Porto Velho')))
           ? templateClub!.name
           : clubWorking.name,
       shortName:
         (shouldSyncSerieD2027Division &&
           templateClub &&
           (clubWorking.id === 'abe' || clubWorking.id === 'bpe')) ||
-        shouldSyncGoiatubaMeta
+        shouldSyncGoiatubaMeta ||
+        (templateClub &&
+          ((clubWorking.id === 'pve' && clubWorking.shortName === 'Porto Velho') ||
+            (clubWorking.id === 'est_ro_gaz' && clubWorking.shortName === 'Gazin PVH')))
           ? templateClub!.shortName
           : clubWorking.shortName,
       colors: shouldSyncGoiatubaMeta && templateClub?.colors ? templateClub.colors : clubWorking.colors,
-      stadium: shouldSyncGoiatubaMeta && templateClub?.stadium ? templateClub.stadium : clubWorking.stadium,
+      stadium:
+        shouldSyncGoiatubaMeta && templateClub?.stadium
+          ? templateClub.stadium
+          : templateClub?.stadium &&
+            ((clubWorking.id === 'ms_bat' && clubWorking.stadium?.name === 'João de Souza') ||
+              ((clubWorking.id === 'oms' || clubWorking.id === 'est_ms_cem') &&
+                clubWorking.stadium?.name === 'Morenão') ||
+              (clubWorking.id === 'est_ro_bar' && clubWorking.stadium?.name === 'Aluizão') ||
+              (clubWorking.id === 'est_ro_gaz' && clubWorking.stadium?.name === 'Aluizão'))
+          ? {
+              ...clubWorking.stadium,
+              name: templateClub.stadium.name,
+              capacity:
+                (clubWorking.stadium?.level ?? 1) <= 1
+                  ? templateClub.stadium.capacity
+                  : clubWorking.stadium.capacity,
+            }
+          : clubWorking.stadium,
       managerName:
         (!save.coachingCarousel || shouldSyncGoiatubaMeta) &&
         clubWorking.id !== resolvedSaveUserClubId &&
@@ -1976,9 +2000,14 @@ function sanitizeSave(save: GameSave): GameSave {
     ['cap', 'cia', 'lon', 'mga', 'prc', 'sjs'].every((id) => savedPrGroupA.has(id)) &&
     ['azu', 'cas', 'cfc', 'pr_foz', 'ope', 'pr_pva'].every((id) => savedPrGroupB.has(id)) &&
     savedParanaenseFixtures.some(
-      (f) => f.id === 'est_paranaense_r1_m0' && f.date === `${saSeasonYear}-01-10`
+      (f) => f.id === 'est_paranaense_r1_m0' && f.date === `${saSeasonYear}-01-06`
     ) &&
-    savedParanaenseFixtures.some((f) => f.id === 'est_releg_paranaense_m1_volta');
+    savedParanaenseFixtures.some(
+      (f) => f.id === 'est_qf_paranaense_m0_volta' && f.date === `${saSeasonYear}-02-06`
+    ) &&
+    savedParanaenseFixtures.some(
+      (f) => f.id === 'est_releg_paranaense_m1_volta' && f.date === `${saSeasonYear}-02-06`
+    );
   const needsParanaense2027Update = !savedParanaensePlayed && !hasUpdatedParanaense2027;
 
   const savedCatarinenseFixtures = (save.fixturesEstadual || []).filter(
@@ -2086,6 +2115,199 @@ function sanitizeSave(save: GameSave): GameSave {
     );
   const needsMatogrossense2027Update = !savedMatogrossensePlayed && !hasUpdatedMatogrossense2027;
 
+  const savedSulmatogrossenseFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Sul-Mato-Grossense'
+  );
+  const savedSulmatogrossensePlayed = savedSulmatogrossenseFixtures.some((f) => f.played);
+  const savedMsTeamIds = new Set(
+    (save.standingsEstadual || [])
+      .filter((s) => s.group === 'Campeonato Sul-Mato-Grossense')
+      .map((s) => s.teamId)
+  );
+  const hasUpdatedSulmatogrossense2027 =
+    [
+      'ms_bat',
+      'est_ms_cem',
+      'oms',
+      'ms_pan',
+      'est_ms_cor',
+      'ms_cra',
+      'est_ms_dou',
+      'est_ms_ivr',
+      'ms_mis',
+      'est_ms_nav',
+    ].every((id) => savedMsTeamIds.has(id)) &&
+    savedSulmatogrossenseFixtures.some(
+      (f) => f.id === 'est_sulmatogrossense_r1_m0' && f.date === `${saSeasonYear}-01-16`
+    ) &&
+    savedSulmatogrossenseFixtures.filter((f) => f.id.startsWith('est_qf_sulmatogrossense_')).length ===
+      4 &&
+    savedSulmatogrossenseFixtures.some(
+      (f) => f.id === 'est_final_sulmatogrossense_volta' && f.date === `${saSeasonYear}-03-21`
+    );
+  const needsSulmatogrossense2027Update =
+    !savedSulmatogrossensePlayed && !hasUpdatedSulmatogrossense2027;
+
+  const savedRondonienseFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Rondoniense'
+  );
+  const savedRondoniensePlayed = savedRondonienseFixtures.some((f) => f.played);
+  const savedRoTeamIds = new Set(
+    (save.standingsEstadual || [])
+      .filter((s) => s.group === 'Campeonato Rondoniense')
+      .map((s) => s.teamId)
+  );
+  const hasUpdatedRondoniense2027 =
+    ['pve', 'est_ro_gua', 'est_ro_ari', 'est_ro_ji', 'ro_gen', 'ro_vec', 'est_ro_bar', 'ro_rmo'].every(
+      (id) => savedRoTeamIds.has(id)
+    ) &&
+    savedRondonienseFixtures.some(
+      (f) => f.id === 'est_rondoniense_r1_m0' && f.date === `${saSeasonYear}-01-16`
+    ) &&
+    savedRondonienseFixtures.some(
+      (f) => f.id === 'est_final_rondoniense_volta' && f.date === `${saSeasonYear}-03-13`
+    );
+  const needsRondoniense2027Update = !savedRondoniensePlayed && !hasUpdatedRondoniense2027;
+
+  const savedRoraimenseFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Roraimense'
+  );
+  const savedRoraimensePlayed = savedRoraimenseFixtures.some((f) => f.played);
+  const savedRrTeamIds = new Set(
+    (save.standingsEstadual || [])
+      .filter((s) => s.group === 'Campeonato Roraimense')
+      .map((s) => s.teamId)
+  );
+  const hasUpdatedRoraimense2027 =
+    ['srr', 'est_rr_mon', 'est_rr_gas', 'est_rr_bar', 'rr_riv', 'rr_pro', 'est_rr_rio', 'est_rr_nau'].every(
+      (id) => savedRrTeamIds.has(id)
+    ) &&
+    savedRoraimenseFixtures.some(
+      (f) => f.id === 'est_roraimense_r1_m0' && f.date === `${saSeasonYear}-01-16`
+    ) &&
+    savedRoraimenseFixtures.some(
+      (f) => f.id === 'est_final_roraimense_volta' && f.date === `${saSeasonYear}-03-14`
+    );
+  const needsRoraimense2027Update = !savedRoraimensePlayed && !hasUpdatedRoraimense2027;
+
+  const savedAcreanoFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Acreano'
+  );
+  const savedAcreanoPlayed = savedAcreanoFixtures.some((f) => f.played);
+  const savedAcTeamIds = new Set(
+    (save.standingsEstadual || [])
+      .filter((s) => s.group === 'Campeonato Acreano')
+      .map((s) => s.teamId)
+  );
+  const hasUpdatedAcreano2027 =
+    ['ac_ade', 'cpo', 'est_ac_gal', 'est_ac_hum', 'est_ac_ind', 'est_ac_pld', 'rba', 'ac_scr'].every(
+      (id) => savedAcTeamIds.has(id)
+    ) &&
+    savedAcreanoFixtures.length === 34 &&
+    savedAcreanoFixtures.some(
+      (f) => f.id === 'est_acreano_r1_m0' && f.date === `${saSeasonYear}-01-09`
+    ) &&
+    savedAcreanoFixtures.some((f) => f.id === 'est_3rd_acreano') &&
+    savedAcreanoFixtures.some(
+      (f) => f.id === 'est_final_acreano' && f.date === `${saSeasonYear}-03-13`
+    );
+  const needsAcreano2027Update = !savedAcreanoPlayed && !hasUpdatedAcreano2027;
+
+  const savedAmapaenseFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Amapaense'
+  );
+  const savedAmapaensePlayed = savedAmapaenseFixtures.some((f) => f.played);
+  const savedApTeamIds = new Set(
+    (save.standingsEstadual || [])
+      .filter((s) => s.group === 'Campeonato Amapaense')
+      .map((s) => s.teamId)
+  );
+  const hasUpdatedAmapaense2027 =
+    ['est_ap_ind', 'est_ap_ora', 'est_ap_por', 'ap_rno', 'est_ap_san', 'ap_sjo', 'est_ap_tre', 'est_ap_ypi'].every(
+      (id) => savedApTeamIds.has(id)
+    ) &&
+    savedAmapaenseFixtures.length === 33 &&
+    savedAmapaenseFixtures.some(
+      (f) => f.id === 'est_amapaense_r1_m0' && f.date === `${saSeasonYear}-01-23`
+    ) &&
+    savedAmapaenseFixtures.some(
+      (f) => f.id === 'est_final_amapaense' && f.date === `${saSeasonYear}-03-27`
+    );
+  const needsAmapaense2027Update = !savedAmapaensePlayed && !hasUpdatedAmapaense2027;
+
+  const savedTocantinenseFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Tocantinense'
+  );
+  const savedTocantinensePlayed = savedTocantinenseFixtures.some((f) => f.played);
+  const savedToTeamIds = new Set(
+    (save.standingsEstadual || [])
+      .filter((s) => s.group === 'Campeonato Tocantinense')
+      .map((s) => s.teamId)
+  );
+  const hasUpdatedTocantinense2027 =
+    ['est_to_arc', 'est_to_bat', 'est_to_bel', 'est_to_cap', 'to_gua', 'est_to_gup', 'toc', 'est_to_uni'].every(
+      (id) => savedToTeamIds.has(id)
+    ) &&
+    savedTocantinenseFixtures.length === 34 &&
+    savedTocantinenseFixtures.some(
+      (f) => f.id === 'est_tocantinense_r1_m0' && f.date === `${saSeasonYear}-01-16`
+    ) &&
+    savedTocantinenseFixtures.some(
+      (f) => f.id === 'est_final_tocantinense_volta' && f.date === `${saSeasonYear}-03-21`
+    );
+  const needsTocantinense2027Update = !savedTocantinensePlayed && !hasUpdatedTocantinense2027;
+
+  const savedAmazonenseFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Amazonense'
+  );
+  const savedAmazonensePlayed = savedAmazonenseFixtures.some((f) => f.played);
+  const savedAmTeamIds = new Set(
+    (save.standingsEstadual || [])
+      .filter((s) => s.group === 'Campeonato Amazonense')
+      .map((s) => s.teamId)
+  );
+  const hasUpdatedAmazonense2027 =
+    ['ama', 'am_fas', 'am_ita', 'est_am_pri', 'man', 'nam', 'am_par', 'tap'].every((id) =>
+      savedAmTeamIds.has(id)
+    ) &&
+    savedAmazonenseFixtures.length === 37 &&
+    savedAmazonenseFixtures.some(
+      (f) => f.id === 'est_amazonense_r1_m0' && f.date === `${saSeasonYear}-01-09`
+    ) &&
+    savedAmazonenseFixtures.some(
+      (f) => f.id === 'est_qf_amazonense_m0_volta' && f.date === `${saSeasonYear}-03-04`
+    ) &&
+    savedAmazonenseFixtures.some(
+      (f) => f.id === 'est_final_amazonense' && f.date === `${saSeasonYear}-03-21`
+    );
+  const needsAmazonense2027Update = !savedAmazonensePlayed && !hasUpdatedAmazonense2027;
+
+  const savedCearenseFixtures = (save.fixturesEstadual || []).filter(
+    (f) => f.groupName === 'Campeonato Cearense'
+  );
+  const savedCearensePlayed = savedCearenseFixtures.some((f) => f.played);
+  const savedCeStandings = (save.standingsEstadual || []).filter(
+    (s) => s.group === 'Campeonato Cearense'
+  );
+  const savedCeTeamIds = new Set(savedCeStandings.map((s) => s.teamId));
+  const hasUpdatedCearense2027 =
+    ['for', 'cea', 'flo', 'fer', 'igu', 'est_ce_mar', 'est_ce_hcr', 'ce_mgp', 'ce_ica', 'ce_ita'].every(
+      (id) => savedCeTeamIds.has(id)
+    ) &&
+    savedCeStandings.every((s) => !s.subGroup) &&
+    savedCearenseFixtures.length === 50 &&
+    savedCearenseFixtures.some(
+      (f) => f.id === 'est_cearense_r1_m0' && f.date === `${saSeasonYear}-01-05`
+    ) &&
+    savedCearenseFixtures.some(
+      (f) => f.id === 'est_semi_cearense_m0' && f.date === `${saSeasonYear}-02-21`
+    ) &&
+    savedCearenseFixtures.some((f) => f.id === 'est_3rd_cearense') &&
+    savedCearenseFixtures.some(
+      (f) => f.id === 'est_final_cearense_volta' && f.date === `${saSeasonYear}-03-07`
+    );
+  const needsCearense2027Update = !savedCearensePlayed && !hasUpdatedCearense2027;
+
   const fixturesEstadual =
     needsCalendarMigration || needsCbf2027CalendarSync || !hasAll27EstaduaisInSave
       ? (() => {
@@ -2103,7 +2325,15 @@ function sanitizeSave(save: GameSave): GameSave {
         needsCatarinense2027Update ||
         needsGoiano2027Update ||
         needsBrasiliense2027Update ||
-        needsMatogrossense2027Update
+        needsMatogrossense2027Update ||
+        needsSulmatogrossense2027Update ||
+        needsRondoniense2027Update ||
+        needsRoraimense2027Update ||
+        needsAcreano2027Update ||
+        needsAmapaense2027Update ||
+        needsTocantinense2027Update ||
+        needsAmazonense2027Update ||
+        needsCearense2027Update
       ? [
           ...(save.fixturesEstadual || []).filter(
             (f) =>
@@ -2116,7 +2346,18 @@ function sanitizeSave(save: GameSave): GameSave {
               !(needsCatarinense2027Update && f.groupName === 'Campeonato Catarinense') &&
               !(needsGoiano2027Update && f.groupName === 'Campeonato Goiano') &&
               !(needsBrasiliense2027Update && f.groupName === 'Campeonato Brasiliense') &&
-              !(needsMatogrossense2027Update && f.groupName === 'Campeonato Mato-Grossense')
+              !(needsMatogrossense2027Update && f.groupName === 'Campeonato Mato-Grossense') &&
+              !(
+                needsSulmatogrossense2027Update &&
+                f.groupName === 'Campeonato Sul-Mato-Grossense'
+              ) &&
+              !(needsRondoniense2027Update && f.groupName === 'Campeonato Rondoniense') &&
+              !(needsRoraimense2027Update && f.groupName === 'Campeonato Roraimense') &&
+              !(needsAcreano2027Update && f.groupName === 'Campeonato Acreano') &&
+              !(needsAmapaense2027Update && f.groupName === 'Campeonato Amapaense') &&
+              !(needsTocantinense2027Update && f.groupName === 'Campeonato Tocantinense') &&
+              !(needsAmazonense2027Update && f.groupName === 'Campeonato Amazonense') &&
+              !(needsCearense2027Update && f.groupName === 'Campeonato Cearense')
           ),
           ...(needsPaulistao2027Update
             ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Paulista')
@@ -2147,6 +2388,30 @@ function sanitizeSave(save: GameSave): GameSave {
             : []),
           ...(needsMatogrossense2027Update
             ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Mato-Grossense')
+            : []),
+          ...(needsSulmatogrossense2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Sul-Mato-Grossense')
+            : []),
+          ...(needsRondoniense2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Rondoniense')
+            : []),
+          ...(needsRoraimense2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Roraimense')
+            : []),
+          ...(needsAcreano2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Acreano')
+            : []),
+          ...(needsAmapaense2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Amapaense')
+            : []),
+          ...(needsTocantinense2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Tocantinense')
+            : []),
+          ...(needsAmazonense2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Amazonense')
+            : []),
+          ...(needsCearense2027Update
+            ? estData.fixtures.filter((f) => f.groupName === 'Campeonato Cearense')
             : []),
         ]
       : save.fixturesEstadual || estData.fixtures;
@@ -2371,8 +2636,10 @@ function sanitizeSave(save: GameSave): GameSave {
   );
   const resolvedAfcChampForIntercont =
     resolveCupChampionId(fixturesAfcChampions) || knownAfcChamp;
+  const intercontSeasonYear =
+    (resolvedPreDate || '') <= '2026-12-31' ? 2026 : saSeasonYear;
   const intercontTemplate = generateIntercontinentalFixtures(
-    saSeasonYear,
+    intercontSeasonYear,
     knownLibChamp,
     knownUclChamp,
     sanitizedClubs,
@@ -2381,12 +2648,41 @@ function sanitizeSave(save: GameSave): GameSave {
     knownConcacafChamp,
     resolvedAfcChampForIntercont
   );
-  const needsIntercont4Migration =
-    (save.fixturesIntercontinental || []).length < 4 &&
-    !(save.fixturesIntercontinental || []).some((f) => f.played);
-  const fixturesIntercontinental = needsIntercont4Migration
-    ? intercontTemplate
-    : mergeCupTemplateWithPlayed(intercontTemplate, save.fixturesIntercontinental);
+  const savedIntercontList = save.fixturesIntercontinental || [];
+  const hasUpdatedIntercont2026 =
+    savedIntercontList.length === 5 &&
+    savedIntercontList.some(
+      (f) => f.id === 'intercont_po_2026' && f.homeTeamId === 'wl_sau_ahl' && f.awayTeamId === 'guest_auckland'
+    ) &&
+    savedIntercontList.some(
+      (f) => f.id === 'intercont_q2_2026' && f.homeTeamId === 'guest_mamelodi' && f.awayTeamId === 'wl_sau_ahl'
+    ) &&
+    savedIntercontList.some(
+      (f) => f.id === 'intercont_q1_2026' && f.homeTeamId === 'pal' && f.awayTeamId === 'wl_mex_tol' && f.date === '2026-12-09'
+    ) &&
+    savedIntercontList.some(
+      (f) => f.id === 'intercont_semi_2026' && f.homeTeamId === 'guest_mamelodi' && f.date === '2026-12-12'
+    ) &&
+    savedIntercontList.some(
+      (f) => f.id === 'intercont_final_2026' && f.homeTeamId === 'eu_psg' && f.date === '2026-12-16'
+    );
+  const hasPlayedDec2026Intercont = savedIntercontList.some(
+    (f) =>
+      f.played &&
+      (f.id === 'intercont_q1_2026' ||
+        f.id === 'intercont_semi_2026' ||
+        f.id === 'intercont_final_2026')
+  );
+  const needsIntercont2026Migration =
+    intercontSeasonYear === 2026 && !hasUpdatedIntercont2026 && !hasPlayedDec2026Intercont;
+  const needsIntercont5Migration =
+    intercontSeasonYear >= 2027 &&
+    savedIntercontList.length < 5 &&
+    !savedIntercontList.some((f) => f.played);
+  const fixturesIntercontinental =
+    needsIntercont2026Migration || needsIntercont5Migration
+      ? intercontTemplate
+      : mergeCupTemplateWithPlayed(intercontTemplate, save.fixturesIntercontinental);
 
   const saTemplate = generateAllSouthAmericanLeagues(sanitizedClubs, saSeasonYear);
   const fixturesSouthAmerica: Partial<Record<SouthAmericanLeagueId, Fixture[]>> = {};
@@ -2918,7 +3214,15 @@ function sanitizeSave(save: GameSave): GameSave {
           needsCatarinense2027Update ||
           needsGoiano2027Update ||
           needsBrasiliense2027Update ||
-          needsMatogrossense2027Update
+          needsMatogrossense2027Update ||
+          needsSulmatogrossense2027Update ||
+          needsRondoniense2027Update ||
+          needsRoraimense2027Update ||
+          needsAcreano2027Update ||
+          needsAmapaense2027Update ||
+          needsTocantinense2027Update ||
+          needsAmazonense2027Update ||
+          needsCearense2027Update
         ? [
             ...(save.standingsEstadual || []).filter(
               (s) =>
@@ -2931,7 +3235,18 @@ function sanitizeSave(save: GameSave): GameSave {
                 !(needsCatarinense2027Update && s.group === 'Campeonato Catarinense') &&
                 !(needsGoiano2027Update && s.group === 'Campeonato Goiano') &&
                 !(needsBrasiliense2027Update && s.group === 'Campeonato Brasiliense') &&
-                !(needsMatogrossense2027Update && s.group === 'Campeonato Mato-Grossense')
+                !(needsMatogrossense2027Update && s.group === 'Campeonato Mato-Grossense') &&
+                !(
+                  needsSulmatogrossense2027Update &&
+                  s.group === 'Campeonato Sul-Mato-Grossense'
+                ) &&
+                !(needsRondoniense2027Update && s.group === 'Campeonato Rondoniense') &&
+                !(needsRoraimense2027Update && s.group === 'Campeonato Roraimense') &&
+                !(needsAcreano2027Update && s.group === 'Campeonato Acreano') &&
+                !(needsAmapaense2027Update && s.group === 'Campeonato Amapaense') &&
+                !(needsTocantinense2027Update && s.group === 'Campeonato Tocantinense') &&
+                !(needsAmazonense2027Update && s.group === 'Campeonato Amazonense') &&
+                !(needsCearense2027Update && s.group === 'Campeonato Cearense')
             ),
             ...(needsPaulistao2027Update
               ? estData.standings.filter((s) => s.group === 'Campeonato Paulista')
@@ -2962,6 +3277,30 @@ function sanitizeSave(save: GameSave): GameSave {
               : []),
             ...(needsMatogrossense2027Update
               ? estData.standings.filter((s) => s.group === 'Campeonato Mato-Grossense')
+              : []),
+            ...(needsSulmatogrossense2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Sul-Mato-Grossense')
+              : []),
+            ...(needsRondoniense2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Rondoniense')
+              : []),
+            ...(needsRoraimense2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Roraimense')
+              : []),
+            ...(needsAcreano2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Acreano')
+              : []),
+            ...(needsAmapaense2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Amapaense')
+              : []),
+            ...(needsTocantinense2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Tocantinense')
+              : []),
+            ...(needsAmazonense2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Amazonense')
+              : []),
+            ...(needsCearense2027Update
+              ? estData.standings.filter((s) => s.group === 'Campeonato Cearense')
               : []),
           ]
         : save.standingsEstadual || estData.standings,
@@ -4398,11 +4737,15 @@ export default function App() {
     const isUserSplitAsiaRussia = Boolean(selectedWlId && isSplitYearWorldLeague(selectedWlId));
 
     // SA / North America / Africa start in Jan 2027; Europe + Asia/Russia start in Jul/Aug 2026 (2026/27 season ending in May 2027)
+    // Palmeiras (CONMEBOL) and Toluca (CONCACAF) start Dec 1, 2026 to play the 2026 FIFA Intercontinental Cup final phase in Qatar (Dec 9-16)!
     const saSeasonYear = 2027;
     const europeSeasonYear = 2026;
+    const isIntercont2026Club = selectedClubId === 'pal' || selectedClubId === 'wl_mex_tol';
     const seasonYear = isUserEu ? europeSeasonYear : saSeasonYear;
     const startDate = isUserEu
       ? getSplitSeasonStartDate(europeSeasonYear, isUserRussia)
+      : isIntercont2026Club && saSeasonYear === 2027
+      ? '2026-12-01'
       : selectedClubPreview &&
         ['A', 'B', 'C', 'D', 'EST'].includes(selectedClubPreview.division) &&
         saSeasonYear === 2027
@@ -4488,8 +4831,9 @@ export default function App() {
       fixturesAfcChampions: afcData.fixtures,
       fixturesCopaInternacional: cintData.fixtures,
     });
+    const intercontInitialYear = isUserEu || isIntercont2026Club ? 2026 : saSeasonYear;
     const intercontinentalFixtures = generateIntercontinentalFixtures(
-      saSeasonYear,
+      intercontInitialYear,
       undefined,
       'eu_psg',
       updatedClubs,
@@ -9572,11 +9916,17 @@ export default function App() {
 
         const effectiveReigningUcl = uclChampId || completedPrev.reigningUclChampId;
         const effectiveReigningAfc = afcChampId || completedPrev.reigningAfcChampId;
+        const hasPoMatchPrev = (completedPrev.fixturesIntercontinental || []).some((f) =>
+          f.id.startsWith('intercont_po')
+        );
         const updatedIntercont = (completedPrev.fixturesIntercontinental || []).map((f) => {
           if (f.id.startsWith('intercont_final') && !f.played && effectiveReigningUcl) {
             return { ...f, homeTeamId: effectiveReigningUcl };
           }
-          if (f.id.startsWith('intercont_q2') && !f.played && effectiveReigningAfc) {
+          if (f.id.startsWith('intercont_po') && !f.played && effectiveReigningAfc) {
+            return { ...f, homeTeamId: effectiveReigningAfc };
+          }
+          if (f.id.startsWith('intercont_q2') && !f.played && effectiveReigningAfc && !hasPoMatchPrev) {
             return { ...f, homeTeamId: effectiveReigningAfc };
           }
           return f;

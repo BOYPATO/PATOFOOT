@@ -98,7 +98,7 @@ export const BRAZIL_SERIE_D_META: NonEuClubMetaTuple[] = [
   ['ac_scr', 'Santa Cruz EC-AC', 'Santa Cruz-AC', 'SCA', 'AC', 'D', null, 1, 'Brasil', '#dc2626', '#111111', '#ffffff', 'Arena da Floresta', 13700, 'Sandro Resende'],
   // Rondônia (3)
   ['est_ro_gua', 'Guaporé FC', 'Guaporé', 'GUA', 'RO', 'D', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Cassolão', 3000, 'Carlos'],
-  ['pve', 'Porto Velho EC', 'Porto Velho', 'PVE', 'RO', 'D', null, 1, 'Brasil', '#facc15', '#15803d', '#0f172a', 'Aluizão', 7000, 'Paulo Eduardo'],
+  ['pve', 'Gazin Porto Velho', 'Gazin Porto Velho', 'PVE', 'RO', 'D', null, 1, 'Brasil', '#facc15', '#15803d', '#0f172a', 'Aluizão', 7000, 'Paulo Eduardo'],
   ['est_ro_ari', 'Rondoniense SC', 'Rondoniense', 'RON', 'RO', 'D', null, 1, 'Brasil', '#0284c7', '#15803d', '#ffffff', 'Aluizão', 7000, 'Luciano'],
   // Amazonas (2)
   ['est_am_pri', 'Manauara EC', 'Manauara', 'MNR', 'AM', 'D', null, 2, 'Brasil', '#ea580c', '#111111', '#ffffff', 'Ismael Benigno', 10451, 'Marcelo Vilar'],
@@ -118,7 +118,7 @@ export const BRAZIL_SERIE_D_META: NonEuClubMetaTuple[] = [
   ['tun', 'Tuna Luso Brasileira', 'Tuna Luso', 'TUN', 'PA', 'D', null, 2, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Souza', 6000, 'Ignácio Neto'],
   // Tocantins (2)
   ['toc', 'Tocantinópolis EC', 'Tocantinópolis', 'TOC', 'TO', 'D', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Ribeirão', 8000, 'Jairo Nascimento'],
-  ['est_to_uni', 'União Carmolandense', 'União-TO', 'UTO', 'TO', 'D', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Mirandão', 10000, 'Léo Goiano'],
+  ['est_to_uni', 'União Atlético Clube', 'União Atlético', 'UAC', 'TO', 'D', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Mirandão', 10000, 'Léo Goiano'],
 
   // === NORDESTE (29 clubes oficiais CBF 2027) ===
   // Maranhão (3)
@@ -176,9 +176,9 @@ export const BRAZIL_SERIE_D_META: NonEuClubMetaTuple[] = [
   ['cra', 'CRAC', 'CRAC', 'CRA', 'GO', 'D', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Genervino da Fonseca', 8500, 'Alexandre Lopes'],
   ['jat', 'AE Jataiense', 'Jataiense', 'JAT', 'GO', 'D', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Arapucão', 12000, 'Augusto Fassina'],
   // Mato Grosso do Sul (3)
-  ['ms_bat', 'AA Bataguassu', 'Bataguassu', 'BAT', 'MS', 'D', null, 1, 'Brasil', '#1d4ed8', '#ffffff', '#ffffff', 'João de Souza', 3500, 'Fábio Giuntini'],
+  ['ms_bat', 'AA Bataguassu', 'Bataguassu', 'BAT', 'MS', 'D', null, 1, 'Brasil', '#1d4ed8', '#ffffff', '#ffffff', 'Pereirão', 3500, 'Fábio Giuntini'],
   ['est_ms_ivr', 'Ivinhema FC', 'Ivinhema', 'IVI', 'MS', 'D', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Saraivão', 5000, 'Douglas'],
-  ['oms', 'Operário FC-MS', 'Operário-MS', 'OMS', 'MS', 'D', null, 1, 'Brasil', '#111111', '#ffffff', '#ffffff', 'Morenão', 24000, 'Leocir Dall Astra'],
+  ['oms', 'Operário FC-MS', 'Operário-MS', 'OMS', 'MS', 'D', null, 1, 'Brasil', '#111111', '#ffffff', '#ffffff', 'Estádio das Moreninhas', 4500, 'Leocir Dall Astra'],
 
   // === SUDESTE (18 clubes) ===
   // Espírito Santo (2)
@@ -239,6 +239,9 @@ export const BRAZIL_ESTADUAIS_EXTRA_META: NonEuClubMetaTuple[] = [
   ['rn_mos', 'Mossoró EC', 'Mossoró EC', 'MEC', 'RN', 'EST', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Nogueirão', 4000, 'Edson Souza'],
 
   // === CEARÁ ===
+  ['ce_mgp', 'Maranguape FC', 'Maranguape', 'MGP', 'CE', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Moraisão', 5000, 'Reginaldo França'],
+  ['ce_ica', 'ADRC Icasa', 'Icasa', 'ICA', 'CE', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Arena Romeirão', 17230, 'Leandro Sena'],
+  ['ce_ita', 'Itapipoca EC', 'Itapipoca', 'ITA', 'CE', 'EST', null, 1, 'Brasil', '#15803d', '#facc15', '#ffffff', 'Perilão', 5000, 'Gerson Sodré'],
   ['est_ce_cau', 'Caucaia EC', 'Caucaia', 'CAU', 'CE', 'EST', null, 1, 'Brasil', '#dc2626', '#111111', '#ffffff', 'Raimundão', 10000, 'Roberto Carlos'],
   ['est_ce_qui', 'Quixadá FC', 'Quixadá', 'QUI', 'CE', 'EST', null, 1, 'Brasil', '#facc15', '#111111', '#0f172a', 'Abilhão', 5000, 'Juranilson'],
   ['est_ce_tir', 'AE Tiradentes', 'Tiradentes-CE', 'TIR', 'CE', 'EST', null, 1, 'Brasil', '#facc15', '#111111', '#0f172a', 'Presidente Vargas', 20262, 'Danilo Augusto'],
@@ -264,6 +267,8 @@ export const BRAZIL_ESTADUAIS_EXTRA_META: NonEuClubMetaTuple[] = [
   ['tap', 'Princesa do Solimões', 'Princesa-AM', 'TAP', 'AM', 'EST', null, 1, 'Brasil', '#dc2626', '#ffffff', '#ffffff', 'Gilbertão', 15000, 'Maurinho Fonseca'],
   ['srs', 'Penarol AC', 'Penarol-AM', 'SRS', 'AM', 'EST', null, 1, 'Brasil', '#1d4ed8', '#facc15', '#ffffff', 'Floro de Mendonça', 5000, 'Igor Cearense'],
   ['est_am_rni', 'Atlético Rio Negro', 'Rio Negro-AM', 'RNM', 'AM', 'EST', null, 1, 'Brasil', '#111111', '#ffffff', '#ffffff', 'Ismael Benigno', 10451, 'Sidney Bento'],
+  ['am_ita', 'Itacoatiara FC', 'Itacoatiara', 'ITA', 'AM', 'EST', null, 1, 'Brasil', '#15803d', '#facc15', '#ffffff', 'Floro de Mendonça', 5000, 'Paulo'],
+  ['am_par', 'Parintins FC', 'Parintins', 'PAR', 'AM', 'EST', null, 1, 'Brasil', '#dc2626', '#1d4ed8', '#ffffff', 'Francisco Garcia', 5000, 'Maurinho'],
 
   // === PERNAMBUCO ===
   ['cen', 'Central SC', 'Central-PE', 'CEN', 'PE', 'EST', null, 1, 'Brasil', '#111111', '#ffffff', '#ffffff', 'Lacerdão', 19478, 'Rafael Jaques'],
@@ -343,7 +348,10 @@ export const BRAZIL_ESTADUAIS_EXTRA_META: NonEuClubMetaTuple[] = [
   ['est_ms_nav', 'CE Naviraiense', 'Naviraiense', 'NAV', 'MS', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Virotão', 4000, 'Paulo'],
   ['est_ms_ppr', 'Aquidauanense FC', 'Aquidauanense', 'AQU', 'MS', 'EST', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Noroeste', 5000, 'Mauro Marino'],
   ['est_ms_cra', 'Coxim AC', 'Coxim', 'COX', 'MS', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'André Borges', 3500, 'Edmilson'],
-  ['est_ms_cem', 'EC Comercial-MS', 'Comercial-MS', 'CMS', 'MS', 'EST', null, 1, 'Brasil', '#dc2626', '#ffffff', '#ffffff', 'Morenão', 24000, 'Tiago'],
+  ['est_ms_cem', 'EC Comercial-MS', 'Comercial-MS', 'CMS', 'MS', 'EST', null, 1, 'Brasil', '#dc2626', '#ffffff', '#ffffff', 'Estádio das Moreninhas', 4500, 'Tiago'],
+  ['ms_pan', 'FC Pantanal', 'Pantanal', 'PAN', 'MS', 'EST', null, 1, 'Brasil', '#15803d', '#dc2626', '#ffffff', 'Estádio das Moreninhas', 4500, 'Glauber Caldas'],
+  ['ms_cra', 'CR Aquidauana', 'CRA', 'CRA', 'MS', 'EST', null, 1, 'Brasil', '#dc2626', '#111111', '#ffffff', 'Noroeste', 5000, 'Mauro Marino'],
+  ['ms_mis', 'Misto EC', 'Misto-MS', 'MIS', 'MS', 'EST', null, 1, 'Brasil', '#111111', '#eab308', '#ffffff', 'Madrugadão', 8000, 'José Carlos'],
 
   // === ESPÍRITO SANTO ===
   ['rbr', 'Rio Branco AC-ES', 'Rio Branco-ES', 'RBR', 'ES', 'EST', null, 1, 'Brasil', '#111111', '#ffffff', '#ffffff', 'Kleber Andrade', 21000, 'Rodrigo Fonseca'],
@@ -389,6 +397,8 @@ export const BRAZIL_ESTADUAIS_EXTRA_META: NonEuClubMetaTuple[] = [
   ['est_to_cap', 'Capital FC-TO', 'Capital-TO', 'CTO', 'TO', 'EST', null, 1, 'Brasil', '#111111', '#facc15', '#ffffff', 'Nilton Santos-TO', 12000, 'Fabricio'],
   ['est_to_bel', 'Bela Vista-TO', 'Bela Vista', 'BVI', 'TO', 'EST', null, 1, 'Brasil', '#dc2626', '#ffffff', '#ffffff', 'Batistão-TO', 3000, 'Eder'],
   ['est_to_bat', 'Batalhão FC', 'Batalhão', 'BAT', 'TO', 'EST', null, 1, 'Brasil', '#1e3a8a', '#ffffff', '#ffffff', 'Nilton Santos-TO', 12000, 'Marcos'],
+  ['to_gua', 'SC Guaraí', 'Guaraí', 'GUA', 'TO', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Delfinão', 3500, 'Paulo'],
+  ['to_int', 'Interporto FC', 'Interporto', 'INT', 'TO', 'EST', null, 1, 'Brasil', '#1e3a8a', '#facc15', '#ffffff', 'General Sampaio', 4000, 'Roberto'],
 
   // === ACRE ===
   ['cpo', 'Atlético Acreano', 'Atlético-AC', 'CPO', 'AC', 'EST', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Arena da Floresta', 13700, 'Álvaro Miguéis'],
@@ -397,13 +407,17 @@ export const BRAZIL_ESTADUAIS_EXTRA_META: NonEuClubMetaTuple[] = [
   ['est_ac_pld', 'Plácido de Castro FC', 'Plácido', 'PLA', 'AC', 'EST', null, 1, 'Brasil', '#dc2626', '#15803d', '#ffffff', 'Ferreirão-AC', 3000, 'Célio'],
   ['est_ac_naq', 'Náuas EC', 'Náuas', 'NAU', 'AC', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Arena Juruá', 4000, 'Sandro'],
   ['est_ac_sao', 'São Francisco-AC', 'São Francisco-AC', 'SFA', 'AC', 'EST', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Arena da Floresta', 13700, 'Erick'],
+  ['ac_ade', 'AD Senador Guiomard', 'Adesg', 'ADE', 'AC', 'EST', null, 1, 'Brasil', '#facc15', '#1d4ed8', '#0f172a', 'Naborzão', 4000, 'Zé Marco'],
 
   // === RONDÔNIA ===
-  ['est_ro_gaz', 'Gazin Porto Velho', 'Gazin PVH', 'GPV', 'RO', 'EST', null, 1, 'Brasil', '#1d4ed8', '#ffffff', '#ffffff', 'Aluizão', 7000, 'Márcio Parreiras'],
+  ['est_ro_gaz', 'União Cacoalense', 'União Cacoalense', 'UCA', 'RO', 'EST', null, 1, 'Brasil', '#1d4ed8', '#ffffff', '#ffffff', 'Aglair Tonelli', 4000, 'Márcio Parreiras'],
   ['est_ro_pvh', 'Real Ariquemes', 'Real Ariquemes', 'RAQ', 'RO', 'EST', null, 1, 'Brasil', '#dc2626', '#111111', '#ffffff', 'Gentil Valério', 5000, 'Tiago Batizoco'],
   ['est_ro_ji', 'Ji-Paraná FC', 'Ji-Paraná', 'JPR', 'RO', 'EST', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Biancão', 5000, 'Omar Feitosa'],
-  ['est_ro_bar', 'Barcelona de Rondônia', 'Barcelona-RO', 'BRO', 'RO', 'EST', null, 1, 'Brasil', '#dc2626', '#1d4ed8', '#ffffff', 'Aluizão', 7000, 'Christian'],
+  ['est_ro_bar', 'Barcelona de Vilhena', 'Barcelona-RO', 'BRO', 'RO', 'EST', null, 1, 'Brasil', '#dc2626', '#1d4ed8', '#ffffff', 'Portal da Amazônia', 5000, 'Christian'],
   ['est_ro_vil', 'Vilhenense', 'Vilhenense', 'VLH', 'RO', 'EST', null, 1, 'Brasil', '#facc15', '#15803d', '#0f172a', 'Portal da Amazônia', 5000, 'Felipe'],
+  ['ro_gen', 'Sport Club Genus', 'Genus', 'GEN', 'RO', 'EST', null, 1, 'Brasil', '#facc15', '#111111', '#0f172a', 'Aluizão', 7000, 'Ocimar'],
+  ['ro_vec', 'Vilhena EC', 'Vilhena (VEC)', 'VEC', 'RO', 'EST', null, 1, 'Brasil', '#1d4ed8', '#ffffff', '#ffffff', 'Portal da Amazônia', 5000, 'Tiago'],
+  ['ro_rmo', 'Rolim de Moura EC', 'Rolim de Moura', 'RMO', 'RO', 'EST', null, 1, 'Brasil', '#1d4ed8', '#facc15', '#ffffff', 'Cassolão', 4000, 'Bruno'],
 
   // === RORAIMA ===
   ['est_rr_mon', 'Monte Roraima FC', 'Monte Roraima', 'MRR', 'RR', 'EST', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Canarinho', 4556, 'Paulo Morgado'],
@@ -411,6 +425,8 @@ export const BRAZIL_ESTADUAIS_EXTRA_META: NonEuClubMetaTuple[] = [
   ['est_rr_atl', 'Atlético Roraima', 'Atlético-RR', 'ARR', 'RR', 'EST', null, 1, 'Brasil', '#1d4ed8', '#dc2626', '#ffffff', 'Canarinho', 4556, 'Rodrigo'],
   ['est_rr_rio', 'Rio Negro-RR', 'Rio Negro-RR', 'RNR', 'RR', 'EST', null, 1, 'Brasil', '#111111', '#ffffff', '#ffffff', 'Canarinho', 4556, 'Jonas'],
   ['est_rr_nau', 'Náutico-RR', 'Náutico-RR', 'NRR', 'RR', 'EST', null, 1, 'Brasil', '#dc2626', '#ffffff', '#ffffff', 'Canarinho', 4556, 'Marcelo'],
+  ['rr_riv', 'River EC-RR', 'River-RR', 'RVR', 'RR', 'EST', null, 1, 'Brasil', '#dc2626', '#111111', '#ffffff', 'Canarinho', 4556, 'Marcelo'],
+  ['rr_pro', 'AA Progresso', 'Progresso-RR', 'PRG', 'RR', 'EST', null, 1, 'Brasil', '#15803d', '#facc15', '#ffffff', 'Canarinho', 4556, 'Raimundo'],
 
   // === AMAPÁ ===
   ['est_ap_ind', 'Independente EC', 'Independente-AP', 'IAP', 'AP', 'EST', null, 1, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Zerão', 13680, 'Carlos'],
@@ -419,6 +435,7 @@ export const BRAZIL_ESTADUAIS_EXTRA_META: NonEuClubMetaTuple[] = [
   ['est_ap_ypi', 'Ypiranga Clube', 'Ypiranga-AP', 'YAP', 'AP', 'EST', null, 1, 'Brasil', '#1d4ed8', '#111111', '#ffffff', 'Zerão', 13680, 'Vitor'],
   ['est_ap_cri', 'Cristal AC', 'Cristal', 'CRI', 'AP', 'EST', null, 1, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Zerão', 13680, 'Anderson'],
   ['est_ap_por', 'Portuguesa-AP', 'Portuguesa-AP', 'PAP', 'AP', 'EST', null, 1, 'Brasil', '#dc2626', '#15803d', '#ffffff', 'Zerão', 13680, 'Lucas'],
+  ['ap_rno', 'Rio Norte FC', 'Rio Norte', 'RNO', 'AP', 'EST', null, 1, 'Brasil', '#1d4ed8', '#facc15', '#ffffff', 'Zerão', 13680, 'Marcelo'],
 ];
 
 export const SOUTH_AMERICA_CLUBS_META: NonEuClubMetaTuple[] = [

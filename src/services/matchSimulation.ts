@@ -320,6 +320,7 @@ export function simulateQuickMatch(
     fixture.competition === 'supercopa_brasil' ||
     fixture.competition === 'recopa_sulamericana' ||
     fixture.competition === 'uefa_supercup' ||
+    fixture.competition === 'intercontinental' ||
     fixture.competition === 'concacaf_champions' ||
     (fixture.competition === 'afc_champions' && (fixture.leg !== undefined || fixture.round >= 9)) ||
     (fixture.competition === 'usa_mls' && fixture.id.includes('_po_')) ||
@@ -339,7 +340,8 @@ export function simulateQuickMatch(
     phaseLower.includes('semifinal') ||
     phaseLower.includes('oitavas') ||
     phaseLower.includes('quartas') ||
-    phaseLower.includes('decisão')
+    phaseLower.includes('decisão') ||
+    phaseLower.includes('3º lugar')
   );
 
   let needsPenalties = false;
@@ -372,6 +374,13 @@ export function simulateQuickMatch(
       } else {
         needsPenalties = true;
       }
+    } else if (
+      fixture.id.startsWith('est_semi_acreano_') ||
+      fixture.id.startsWith('est_semi_amapaense_') ||
+      fixture.id.startsWith('est_qf_amazonense_')
+    ) {
+      // Acreano/Amapaense (Semifinais) & Amazonense (Playoffs): melhor campanha (mandante da volta) tem vantagem do empate no agregado
+      aggregateWinnerId = homeClub.id;
     } else {
       needsPenalties = true;
     }

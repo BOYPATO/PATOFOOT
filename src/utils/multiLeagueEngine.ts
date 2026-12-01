@@ -994,6 +994,17 @@ export function resolveEstadualClassificationForConfig(
         if (fourthTeam && fourthTeam !== 'tbd') pushUnique(fourthTeam);
       }
     }
+  } else if (cfg.key === 'acreano' || cfg.key === 'cearense') {
+    const thirdSingle = getFix(`est_3rd_${cfg.key}`);
+    if (thirdSingle?.played) {
+      const thirdWinner = resolveTieWinner(undefined, thirdSingle) || undefined;
+      if (thirdWinner && thirdWinner !== 'tbd') {
+        const fourthTeam =
+          thirdSingle.homeTeamId === thirdWinner ? thirdSingle.awayTeamId : thirdSingle.homeTeamId;
+        pushUnique(thirdWinner);
+        if (fourthTeam && fourthTeam !== 'tbd') pushUnique(fourthTeam);
+      }
+    }
   }
   sortByFirstPhase(Array.from(semiParticipants)).forEach(pushUnique);
   sortByFirstPhase(Array.from(qfParticipants)).forEach(pushUnique);
@@ -3475,7 +3486,43 @@ export function syncDynamicKnockoutBrackets(state: {
     // Semifinal -> Grande Final
     const semiW0 = getEstStageWinner('semi', 0, sfLegs);
     const semiW1 = getEstStageWinner('semi', 1, sfLegs);
-    const [finH, finL] = orderHigherFirst(semiW0, semiW1);
+    let [finH, finL] = orderHigherFirst(semiW0, semiW1);
+    if (cfg.key === 'cearense' && semiW0 && semiW1) {
+      // Cearense (CE): melhor campanha acumulada (1ª Fase + Semifinal) manda a partida decisiva (Volta)
+      const calcCeAccum = (teamId: string) => {
+        const base = ordered.find((s) => s.teamId === teamId);
+        let pts = base?.points ?? 0;
+        let won = base?.won ?? 0;
+        let gd = base?.goalDifference ?? 0;
+        let gf = base?.goalsFor ?? 0;
+        for (let s = 0; s < 2; s++) {
+          const sf = getFix(est, `est_semi_cearense_m${s}`);
+          if (sf?.played && (sf.homeTeamId === teamId || sf.awayTeamId === teamId)) {
+            const isHome = sf.homeTeamId === teamId;
+            const tGoals = (isHome ? sf.homeScore : sf.awayScore) ?? 0;
+            const oGoals = (isHome ? sf.awayScore : sf.homeScore) ?? 0;
+            gf += tGoals;
+            gd += tGoals - oGoals;
+            if (tGoals > oGoals) {
+              pts += 3;
+              won += 1;
+            } else if (tGoals === oGoals) {
+              pts += 1;
+            }
+          }
+        }
+        return { pts, won, gd, gf, seed: seedIdx.get(teamId) ?? 99 };
+      };
+      const a0 = calcCeAccum(semiW0);
+      const a1 = calcCeAccum(semiW1);
+      const cmp =
+        a0.pts - a1.pts ||
+        a0.won - a1.won ||
+        a0.gd - a1.gd ||
+        a0.gf - a1.gf ||
+        a1.seed - a0.seed;
+      [finH, finL] = cmp >= 0 ? [semiW0, semiW1] : [semiW1, semiW0];
+    }
     assignEstStage('final', null, finLegs, finH, finL);
 
     // Gauchão (RS): Quadrangular da Queda (5º e 6º de cada grupo) + Taça Farroupilha (4 eliminados das Quartas)
@@ -3596,6 +3643,45 @@ export function syncDynamicKnockoutBrackets(state: {
           thirdL,
           thirdH
         );
+      }
+    }
+
+    // Acreano (AC): Disputa de 3º Lugar em jogo único entre os 2 eliminados das Semifinais (define 3ª vaga na Copa do Brasil)
+    if (cfg.key === 'acreano' && est.some((f) => f.id === 'est_3rd_acreano')) {
+      const semiLosers: string[] = [];
+      for (let s = 0; s < 2; s++) {
+        const sIda = getFix(est, `est_semi_acreano_m${s}_ida`);
+        const sVolta = getFix(est, `est_semi_acreano_m${s}_volta`);
+        const winner = resolveTieWinner(sIda, sVolta);
+        if (sVolta && winner && sVolta.homeTeamId !== 'tbd' && sVolta.awayTeamId !== 'tbd') {
+          const loser = sVolta.homeTeamId === winner ? sVolta.awayTeamId : sVolta.homeTeamId;
+          if (loser && loser !== 'tbd' && !semiLosers.includes(loser)) {
+            semiLosers.push(loser);
+          }
+        }
+      }
+      if (semiLosers.length === 2) {
+        const [thirdH, thirdL] = orderHigherFirst(semiLosers[0], semiLosers[1]);
+        est = assignSingleLegSlots(est, 'est_3rd_acreano', thirdH, thirdL);
+      }
+    }
+
+    // Cearense (CE): Disputa de 3º Lugar em jogo único entre os 2 eliminados das Semifinais
+    if (cfg.key === 'cearense' && est.some((f) => f.id === 'est_3rd_cearense')) {
+      const semiLosers: string[] = [];
+      for (let s = 0; s < 2; s++) {
+        const sFix = getFix(est, `est_semi_cearense_m${s}`);
+        const winner = resolveTieWinner(undefined, sFix);
+        if (sFix && winner && sFix.homeTeamId !== 'tbd' && sFix.awayTeamId !== 'tbd') {
+          const loser = sFix.homeTeamId === winner ? sFix.awayTeamId : sFix.homeTeamId;
+          if (loser && loser !== 'tbd' && !semiLosers.includes(loser)) {
+            semiLosers.push(loser);
+          }
+        }
+      }
+      if (semiLosers.length === 2) {
+        const [thirdH, thirdL] = orderHigherFirst(semiLosers[0], semiLosers[1]);
+        est = assignSingleLegSlots(est, 'est_3rd_cearense', thirdH, thirdL);
       }
     }
   });
@@ -3813,7 +3899,7 @@ export function syncDynamicKnockoutBrackets(state: {
     clubsMapWithGuests
   );
 
-  // 7. Copa Intercontinental FIFA / Mundial de Clubes (Dezembro: CONMEBOL, CONCACAF, Champions Internacional/Ásia-Rússia, África e UEFA)
+  // 7. Copa Intercontinental FIFA (Playoff África–Ásia–Pacífico, Copa África–Ásia–Pacífico, Dérbi das Américas, Copa Challenger e Final)
   let intercont = [...(state.fixturesIntercontinental || [])];
   if (intercont.length > 0) {
     const libChampId = resolveTieWinner(undefined, getFix(lib, 'lib_grande_final'));
@@ -3821,11 +3907,22 @@ export function syncDynamicKnockoutBrackets(state: {
     const concacafCupChampId = resolveCupChampionId(concacaf);
     const afcCupChampId = resolveCupChampionId(afc);
     const has4MatchBracket = intercont.some((f) => f.id.startsWith('intercont_q1'));
+    const hasPoMatch = intercont.some((f) => f.id.startsWith('intercont_po'));
 
+    const poFix = intercont.find((f) => f.id.startsWith('intercont_po'));
+    const q2Fix = intercont.find((f) => f.id.startsWith('intercont_q2'));
     const q1Fix = intercont.find((f) => f.id.startsWith('intercont_q1'));
+    const isPoWindowReached = Boolean(
+      state.currentDate && poFix?.date && state.currentDate >= poFix.date.slice(0, 7) + '-01'
+    );
+    const isQ2WindowReached = Boolean(
+      state.currentDate && q2Fix?.date && state.currentDate >= q2Fix.date.slice(0, 7) + '-01'
+    );
     const isDecemberReached = Boolean(
       state.currentDate && q1Fix?.date && state.currentDate >= q1Fix.date.slice(0, 7) + '-01'
     );
+    const isLocked2026Edition = intercont.some((f) => f.id === 'intercont_final_2026');
+    const isTbdSlot = (id?: string) => !id || id === 'tbd' || id.toUpperCase().startsWith('TBD');
 
     const isLeagueDone = (lid: WorldLeagueId) => {
       const fxs = state.fixturesWorldLeagues?.[lid] || [];
@@ -3846,7 +3943,7 @@ export function syncDynamicKnockoutBrackets(state: {
         : undefined;
 
     if (has4MatchBracket) {
-      // Quartas 1 (Dérbi das Américas): Campeão CONMEBOL Libertadores vs Campeão Concacaf Champions Cup (ou campeão América do Norte)
+      // Dérbi das Américas: Campeão CONMEBOL Libertadores vs Campeão Concacaf Champions Cup
       const concacafReady =
         (isLeagueDone('usa_mls') &&
           isLeagueDone('mex_ligamx') &&
@@ -3860,39 +3957,75 @@ export function syncDynamicKnockoutBrackets(state: {
         return {
           ...f,
           homeTeamId:
-            libChampId && !libChampId.startsWith('TBD') ? libChampId : f.homeTeamId,
+            isTbdSlot(f.homeTeamId) && libChampId && !isTbdSlot(libChampId)
+              ? libChampId
+              : f.homeTeamId,
           awayTeamId:
-            concacafChampId && !concacafChampId.startsWith('TBD')
+            isTbdSlot(f.awayTeamId) && concacafChampId && !isTbdSlot(concacafChampId)
               ? concacafChampId
               : f.awayTeamId,
         };
       });
 
-      // Quartas 2 (Copa África-Ásia-Eurásia): Campeão AFC Champions League Elite / Champions Internacional vs Campeão África (Egito/Marrocos)
+      // Playoff África–Ásia–Pacífico & Copa África–Ásia–Pacífico
       const africaReady =
-        (isLeagueDone('egy_premier') && isLeagueDone('mar_botola')) || isDecemberReached;
+        (isLeagueDone('egy_premier') && isLeagueDone('mar_botola')) ||
+        isQ2WindowReached ||
+        isDecemberReached;
       const africaChampId = africaReady ? qualifiers?.africaChampionId : undefined;
       const asiaOrCintChampId =
         afcCupChampId ||
         cintChampId ||
-        (isDecemberReached ? qualifiers?.asiaRussiaChampionId : undefined);
+        (isPoWindowReached || isQ2WindowReached || isDecemberReached
+          ? qualifiers?.asiaRussiaChampionId
+          : undefined);
 
-      intercont = intercont.map((f) => {
-        if (!f.id.startsWith('intercont_q2') || f.played) return f;
-        return {
-          ...f,
-          homeTeamId:
-            asiaOrCintChampId && !asiaOrCintChampId.startsWith('TBD')
-              ? asiaOrCintChampId
-              : f.homeTeamId,
-          awayTeamId:
-            africaChampId && !africaChampId.startsWith('TBD')
-              ? africaChampId
-              : f.awayTeamId,
-        };
-      });
+      if (hasPoMatch) {
+        intercont = intercont.map((f) => {
+          if (!f.id.startsWith('intercont_po') || f.played) return f;
+          return {
+            ...f,
+            homeTeamId:
+              isTbdSlot(f.homeTeamId) && asiaOrCintChampId && !isTbdSlot(asiaOrCintChampId)
+                ? asiaOrCintChampId
+                : f.homeTeamId,
+          };
+        });
+        const poPlayed = intercont.find((f) => f.id.startsWith('intercont_po'));
+        const poWinnerId = poPlayed?.played ? resolveTieWinner(undefined, poPlayed) : null;
 
-      // Quartas 1 & 2 -> Semifinal (Copa Challenger FIFA)
+        intercont = intercont.map((f) => {
+          if (!f.id.startsWith('intercont_q2') || f.played) return f;
+          return {
+            ...f,
+            homeTeamId:
+              isTbdSlot(f.homeTeamId) && africaChampId && !isTbdSlot(africaChampId)
+                ? africaChampId
+                : f.homeTeamId,
+            awayTeamId:
+              isTbdSlot(f.awayTeamId) && poWinnerId && !isTbdSlot(poWinnerId)
+                ? poWinnerId
+                : f.awayTeamId,
+          };
+        });
+      } else {
+        intercont = intercont.map((f) => {
+          if (!f.id.startsWith('intercont_q2') || f.played) return f;
+          return {
+            ...f,
+            homeTeamId:
+              isTbdSlot(f.homeTeamId) && asiaOrCintChampId && !isTbdSlot(asiaOrCintChampId)
+                ? asiaOrCintChampId
+                : f.homeTeamId,
+            awayTeamId:
+              isTbdSlot(f.awayTeamId) && africaChampId && !isTbdSlot(africaChampId)
+                ? africaChampId
+                : f.awayTeamId,
+          };
+        });
+      }
+
+      // 2ª Fase (Dérbi das Américas & Copa África–Ásia–Pacífico) -> Semifinal (Copa Challenger FIFA)
       const q1Played = intercont.find((f) => f.id.startsWith('intercont_q1'));
       const q2Played = intercont.find((f) => f.id.startsWith('intercont_q2'));
       const q1WinnerId = q1Played?.played ? resolveTieWinner(undefined, q1Played) : null;
@@ -3900,15 +4033,25 @@ export function syncDynamicKnockoutBrackets(state: {
 
       intercont = intercont.map((f) => {
         if (!f.id.startsWith('intercont_semi') || f.played) return f;
+        let nextHome = f.homeTeamId;
+        let nextAway = f.awayTeamId;
+        if (nextHome === 'TBD_INTERCONT_Q2' && q2WinnerId && !isTbdSlot(q2WinnerId)) {
+          nextHome = q2WinnerId;
+        } else if (nextHome === 'TBD_INTERCONT_Q1' && q1WinnerId && !isTbdSlot(q1WinnerId)) {
+          nextHome = q1WinnerId;
+        }
+        if (nextAway === 'TBD_INTERCONT_Q1' && q1WinnerId && !isTbdSlot(q1WinnerId)) {
+          nextAway = q1WinnerId;
+        } else if (nextAway === 'TBD_INTERCONT_Q2' && q2WinnerId && !isTbdSlot(q2WinnerId)) {
+          nextAway = q2WinnerId;
+        }
         return {
           ...f,
-          homeTeamId:
-            q1WinnerId && !q1WinnerId.startsWith('TBD') ? q1WinnerId : f.homeTeamId,
-          awayTeamId:
-            q2WinnerId && !q2WinnerId.startsWith('TBD') ? q2WinnerId : f.awayTeamId,
+          homeTeamId: nextHome,
+          awayTeamId: nextAway,
         };
       });
-    } else if (libChampId && !libChampId.startsWith('TBD')) {
+    } else if (libChampId && !isTbdSlot(libChampId)) {
       // Legacy 2-match bracket compatibility
       intercont = intercont.map((f) =>
         f.id.startsWith('intercont_semi') && !f.played ? { ...f, homeTeamId: libChampId } : f
@@ -3919,8 +4062,9 @@ export function syncDynamicKnockoutBrackets(state: {
     const intercontFinalFix = intercont.find((f) => f.id.startsWith('intercont_final'));
     const uclChampId = resolveTieWinner(undefined, uclFinalFix);
     if (
+      !isLocked2026Edition &&
       uclChampId &&
-      !uclChampId.startsWith('TBD') &&
+      !isTbdSlot(uclChampId) &&
       (!uclFinalFix?.date ||
         !intercontFinalFix?.date ||
         uclFinalFix.date <= intercontFinalFix.date)
@@ -3933,7 +4077,7 @@ export function syncDynamicKnockoutBrackets(state: {
     const semiFix = intercont.find((f) => f.id.startsWith('intercont_semi'));
     if (semiFix && semiFix.played) {
       const semiWinnerId = resolveTieWinner(undefined, semiFix);
-      if (semiWinnerId && !semiWinnerId.startsWith('TBD')) {
+      if (semiWinnerId && !isTbdSlot(semiWinnerId)) {
         intercont = intercont.map((f) =>
           f.id.startsWith('intercont_final') && !f.played ? { ...f, awayTeamId: semiWinnerId } : f
         );

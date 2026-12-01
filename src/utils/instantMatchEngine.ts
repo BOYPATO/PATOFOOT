@@ -81,6 +81,7 @@ function isKnockoutCompetitionFixture(fix: Fixture): boolean {
     phase.includes('semi') ||
     phase.includes('final') ||
     phase.includes('decisão') ||
+    phase.includes('3º lugar') ||
     phase.includes('derby') ||
     phase.includes('challenger')
   );
@@ -601,6 +602,24 @@ export function executeInstantUserMatch(params: {
       aggregateWinnerId = currentHomeClub.id;
     } else if (aggregateAwayScore > aggregateHomeScore) {
       aggregateWinnerId = currentAwayClub.id;
+    } else if (
+      userFixture.id.startsWith('est_semi_acreano_') ||
+      userFixture.id.startsWith('est_semi_amapaense_') ||
+      userFixture.id.startsWith('est_qf_amazonense_')
+    ) {
+      // Acreano/Amapaense (Semifinais) & Amazonense (Playoffs): melhor campanha (mandante da volta) tem vantagem do empate no agregado
+      aggregateWinnerId = currentHomeClub.id;
+      const isAmPlayoff = userFixture.id.startsWith('est_qf_amazonense_');
+      const isApSemi = userFixture.id.startsWith('est_semi_amapaense_');
+      events.push({
+        id: `inst_adv_${isAmPlayoff ? 'am' : isApSemi ? 'ap' : 'ac'}_${Date.now()}`,
+        minute: 90,
+        type: 'FIM_JOGO',
+        teamId: aggregateWinnerId,
+        playerName: 'Regulamento (Vantagem)',
+        description: `🏆 Empate no agregado (${aggregateHomeScore}x${aggregateAwayScore}): ${currentHomeClub.shortName} avança ${isAmPlayoff ? 'às semifinais' : 'à final'} pela vantagem de melhor campanha!`,
+        isHomeTeam: true,
+      });
     } else {
       penaltiesHome = 4;
       penaltiesAway = 4;

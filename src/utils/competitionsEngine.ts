@@ -258,14 +258,14 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Copa Intercontinental FIFA (Mundial de Clubes)',
     shortName: 'Mundial de Clubes',
     description:
-      'Decisão mundial em Dezembro no Catar reunindo os campeões de todos os continentes! Quartas de Final (Dérbi das Américas entre CONMEBOL e CONCACAF + Copa África-Ásia-Eurásia), Semifinal (Copa Challenger FIFA) e Grande Final em Lusail contra o Campeão da UEFA Champions League.',
+      'Decisão mundial oficial da FIFA reunindo os 6 campeões continentais (UEFA, CONMEBOL, CONCACAF, CAF, AFC e OFC)! Playoff e Copa África–Ásia–Pacífico, Dérbi das Américas e Copa Challenger no Estádio Jassim bin Hamad e Grande Final no Estádio Ahmad bin Ali (Catar) contra o Campeão da UEFA Champions League.',
     badgeEmoji: '🌍',
     primaryColor: '#38bdf8',
     secondaryColor: '#f59e0b',
     isCup: true,
     category: 'world',
-    officialClubsCount: 5,
-    formatSummary: '5 campeões continentais · Quartas + Copa Challenger + Final em Lusail',
+    officialClubsCount: 6,
+    formatSummary: '6 campeões continentais · Playoff + Copa África–Ásia–Pacífico + Dérbi das Américas + Copa Challenger + Final (Catar)',
   },
   super_mundial_clubes: {
     id: 'super_mundial_clubes',
@@ -4416,6 +4416,427 @@ function resolveEstadualParticipants(
     }
   }
 
+  // Campeonato Sul-Mato-Grossense (2028+): Os 2 últimos da 1ª fase (9º e 10º) caem para a Série B de MS
+  // e os 2 melhores clubes sul-mato-grossenses fora da elite sobem para a edição seguinte.
+  if (
+    cfg.key === 'sulmatogrossense' &&
+    year >= 2028 &&
+    Array.isArray(prevStandingsEstadual) &&
+    prevStandingsEstadual.length > 0
+  ) {
+    const prevMsRows = prevStandingsEstadual
+      .filter((s) => s.group === cfg.name && clubById.has(s.teamId))
+      .sort(
+        (a, b) =>
+          b.points - a.points ||
+          b.won - a.won ||
+          b.goalDifference - a.goalDifference ||
+          b.goalsFor - a.goalsFor
+      );
+
+    if (prevMsRows.length >= 10 && prevMsRows.every((r) => r.played >= 9)) {
+      const prevIds = new Set(prevMsRows.map((r) => r.teamId));
+      const relegableCandidates = [...prevMsRows]
+        .reverse()
+        .filter((r) => !clubById.get(r.teamId)?.isUser);
+      const relegatedIds = new Set(relegableCandidates.slice(0, 2).map((r) => r.teamId));
+
+      const stayingClubs = prevMsRows
+        .filter((r) => !relegatedIds.has(r.teamId))
+        .map((r) => clubById.get(r.teamId)!)
+        .filter((c) => c && c.state === 'MS' && ['A', 'B', 'C', 'D', 'EST'].includes(c.division));
+
+      const serieBMsPool = clubs
+        .filter(
+          (c) =>
+            c.state === 'MS' &&
+            ['A', 'B', 'C', 'D', 'EST'].includes(c.division) &&
+            !prevIds.has(c.id)
+        )
+        .sort((a, b) => {
+          const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+          if (d !== 0) return d;
+          if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+          return a.id.localeCompare(b.id);
+        });
+
+      const promotedClubs = serieBMsPool.slice(0, Math.min(2, serieBMsPool.length));
+      for (const c of [...stayingClubs, ...promotedClubs]) {
+        if (!used.has(c.id) && selected.length < cfg.clubsCount) {
+          selected.push(c);
+          used.add(c.id);
+        }
+      }
+    }
+  }
+
+  // Campeonato Rondoniense (2028+): O último colocado da 1ª fase (8º) cai para a Série B de RO
+  // e o melhor clube rondoniense fora da elite sobe para a edição seguinte.
+  if (
+    cfg.key === 'rondoniense' &&
+    year >= 2028 &&
+    Array.isArray(prevStandingsEstadual) &&
+    prevStandingsEstadual.length > 0
+  ) {
+    const prevRoRows = prevStandingsEstadual
+      .filter((s) => s.group === cfg.name && clubById.has(s.teamId))
+      .sort(
+        (a, b) =>
+          b.points - a.points ||
+          b.won - a.won ||
+          b.goalDifference - a.goalDifference ||
+          b.goalsFor - a.goalsFor
+      );
+
+    if (prevRoRows.length >= 8 && prevRoRows.every((r) => r.played >= 7)) {
+      const prevIds = new Set(prevRoRows.map((r) => r.teamId));
+      const relegableCandidates = [...prevRoRows]
+        .reverse()
+        .filter((r) => !clubById.get(r.teamId)?.isUser);
+      const relegatedIds = new Set(relegableCandidates.slice(0, 1).map((r) => r.teamId));
+
+      const stayingClubs = prevRoRows
+        .filter((r) => !relegatedIds.has(r.teamId))
+        .map((r) => clubById.get(r.teamId)!)
+        .filter((c) => c && c.state === 'RO' && ['A', 'B', 'C', 'D', 'EST'].includes(c.division));
+
+      const serieBRoPool = clubs
+        .filter(
+          (c) =>
+            c.state === 'RO' &&
+            ['A', 'B', 'C', 'D', 'EST'].includes(c.division) &&
+            !prevIds.has(c.id)
+        )
+        .sort((a, b) => {
+          const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+          if (d !== 0) return d;
+          if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+          return a.id.localeCompare(b.id);
+        });
+
+      const promotedClubs = serieBRoPool.slice(0, Math.min(1, serieBRoPool.length));
+      for (const c of [...stayingClubs, ...promotedClubs]) {
+        if (!used.has(c.id) && selected.length < cfg.clubsCount) {
+          selected.push(c);
+          used.add(c.id);
+        }
+      }
+    }
+  }
+
+  // Campeonato Roraimense (2028+): O último colocado da 1ª fase (8º) cai para a divisão de acesso de RR
+  // e o melhor clube roraimense fora da elite sobe para a edição seguinte.
+  if (
+    cfg.key === 'roraimense' &&
+    year >= 2028 &&
+    Array.isArray(prevStandingsEstadual) &&
+    prevStandingsEstadual.length > 0
+  ) {
+    const prevRrRows = prevStandingsEstadual
+      .filter((s) => s.group === cfg.name && clubById.has(s.teamId))
+      .sort(
+        (a, b) =>
+          b.points - a.points ||
+          b.won - a.won ||
+          b.goalDifference - a.goalDifference ||
+          b.goalsFor - a.goalsFor
+      );
+
+    if (prevRrRows.length >= 8 && prevRrRows.every((r) => r.played >= 7)) {
+      const prevIds = new Set(prevRrRows.map((r) => r.teamId));
+      const relegableCandidates = [...prevRrRows]
+        .reverse()
+        .filter((r) => !clubById.get(r.teamId)?.isUser);
+      const relegatedIds = new Set(relegableCandidates.slice(0, 1).map((r) => r.teamId));
+
+      const stayingClubs = prevRrRows
+        .filter((r) => !relegatedIds.has(r.teamId))
+        .map((r) => clubById.get(r.teamId)!)
+        .filter((c) => c && c.state === 'RR' && ['A', 'B', 'C', 'D', 'EST'].includes(c.division));
+
+      const serieBRrPool = clubs
+        .filter(
+          (c) =>
+            c.state === 'RR' &&
+            ['A', 'B', 'C', 'D', 'EST'].includes(c.division) &&
+            !prevIds.has(c.id)
+        )
+        .sort((a, b) => {
+          const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+          if (d !== 0) return d;
+          if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+          return a.id.localeCompare(b.id);
+        });
+
+      const promotedClubs = serieBRrPool.slice(0, Math.min(1, serieBRrPool.length));
+      for (const c of [...stayingClubs, ...promotedClubs]) {
+        if (!used.has(c.id) && selected.length < cfg.clubsCount) {
+          selected.push(c);
+          used.add(c.id);
+        }
+      }
+    }
+  }
+
+  // Campeonato Acreano (2028+): Os 2 últimos da 1ª fase (7º e 8º) caem para a Série B do Acre
+  // e os 2 melhores clubes acreanos fora da elite sobem para a edição seguinte.
+  if (
+    cfg.key === 'acreano' &&
+    year >= 2028 &&
+    Array.isArray(prevStandingsEstadual) &&
+    prevStandingsEstadual.length > 0
+  ) {
+    const prevAcRows = prevStandingsEstadual
+      .filter((s) => s.group === cfg.name && clubById.has(s.teamId))
+      .sort(
+        (a, b) =>
+          b.points - a.points ||
+          b.won - a.won ||
+          b.goalDifference - a.goalDifference ||
+          b.goalsFor - a.goalsFor
+      );
+
+    if (prevAcRows.length >= 8 && prevAcRows.every((r) => r.played >= 7)) {
+      const prevIds = new Set(prevAcRows.map((r) => r.teamId));
+      const relegableCandidates = [...prevAcRows]
+        .reverse()
+        .filter((r) => !clubById.get(r.teamId)?.isUser);
+      const relegatedIds = new Set(relegableCandidates.slice(0, 2).map((r) => r.teamId));
+
+      const stayingClubs = prevAcRows
+        .filter((r) => !relegatedIds.has(r.teamId))
+        .map((r) => clubById.get(r.teamId)!)
+        .filter((c) => c && c.state === 'AC' && ['A', 'B', 'C', 'D', 'EST'].includes(c.division));
+
+      const serieBAcPool = clubs
+        .filter(
+          (c) =>
+            c.state === 'AC' &&
+            ['A', 'B', 'C', 'D', 'EST'].includes(c.division) &&
+            !prevIds.has(c.id)
+        )
+        .sort((a, b) => {
+          const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+          if (d !== 0) return d;
+          if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+          return a.id.localeCompare(b.id);
+        });
+
+      const promotedClubs = serieBAcPool.slice(0, Math.min(2, serieBAcPool.length));
+      for (const c of [...stayingClubs, ...promotedClubs]) {
+        if (!used.has(c.id) && selected.length < cfg.clubsCount) {
+          selected.push(c);
+          used.add(c.id);
+        }
+      }
+    }
+  }
+
+  // Campeonato Amapaense (2028+): Os 2 últimos da 1ª fase (7º e 8º) caem para a Série B do Amapá
+  // e os 2 melhores clubes amapaenses fora da elite sobem para a edição seguinte.
+  if (
+    cfg.key === 'amapaense' &&
+    year >= 2028 &&
+    Array.isArray(prevStandingsEstadual) &&
+    prevStandingsEstadual.length > 0
+  ) {
+    const prevApRows = prevStandingsEstadual
+      .filter((s) => s.group === cfg.name && clubById.has(s.teamId))
+      .sort(
+        (a, b) =>
+          b.points - a.points ||
+          b.won - a.won ||
+          b.goalDifference - a.goalDifference ||
+          b.goalsFor - a.goalsFor
+      );
+
+    if (prevApRows.length >= 8 && prevApRows.every((r) => r.played >= 7)) {
+      const prevIds = new Set(prevApRows.map((r) => r.teamId));
+      const relegableCandidates = [...prevApRows]
+        .reverse()
+        .filter((r) => !clubById.get(r.teamId)?.isUser);
+      const relegatedIds = new Set(relegableCandidates.slice(0, 2).map((r) => r.teamId));
+
+      const stayingClubs = prevApRows
+        .filter((r) => !relegatedIds.has(r.teamId))
+        .map((r) => clubById.get(r.teamId)!)
+        .filter((c) => c && c.state === 'AP' && ['A', 'B', 'C', 'D', 'EST'].includes(c.division));
+
+      const serieBApPool = clubs
+        .filter(
+          (c) =>
+            c.state === 'AP' &&
+            ['A', 'B', 'C', 'D', 'EST'].includes(c.division) &&
+            !prevIds.has(c.id)
+        )
+        .sort((a, b) => {
+          const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+          if (d !== 0) return d;
+          if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+          return a.id.localeCompare(b.id);
+        });
+
+      const promotedClubs = serieBApPool.slice(0, Math.min(2, serieBApPool.length));
+      for (const c of [...stayingClubs, ...promotedClubs]) {
+        if (!used.has(c.id) && selected.length < cfg.clubsCount) {
+          selected.push(c);
+          used.add(c.id);
+        }
+      }
+    }
+  }
+
+  // Campeonato Tocantinense (2028+): Os 2 últimos da 1ª fase (7º e 8º) caem para a 2ª Divisão do Tocantins
+  // e os 2 melhores clubes tocantinenses fora da elite sobem para a edição seguinte.
+  if (
+    cfg.key === 'tocantinense' &&
+    year >= 2028 &&
+    Array.isArray(prevStandingsEstadual) &&
+    prevStandingsEstadual.length > 0
+  ) {
+    const prevToRows = prevStandingsEstadual
+      .filter((s) => s.group === cfg.name && clubById.has(s.teamId))
+      .sort(
+        (a, b) =>
+          b.points - a.points ||
+          b.won - a.won ||
+          b.goalDifference - a.goalDifference ||
+          b.goalsFor - a.goalsFor
+      );
+
+    if (prevToRows.length >= 8 && prevToRows.every((r) => r.played >= 7)) {
+      const prevIds = new Set(prevToRows.map((r) => r.teamId));
+      const relegableCandidates = [...prevToRows]
+        .reverse()
+        .filter((r) => !clubById.get(r.teamId)?.isUser);
+      const relegatedIds = new Set(relegableCandidates.slice(0, 2).map((r) => r.teamId));
+
+      const stayingClubs = prevToRows
+        .filter((r) => !relegatedIds.has(r.teamId))
+        .map((r) => clubById.get(r.teamId)!)
+        .filter((c) => c && c.state === 'TO' && ['A', 'B', 'C', 'D', 'EST'].includes(c.division));
+
+      const serieBToPool = clubs
+        .filter(
+          (c) =>
+            c.state === 'TO' &&
+            ['A', 'B', 'C', 'D', 'EST'].includes(c.division) &&
+            !prevIds.has(c.id)
+        )
+        .sort((a, b) => {
+          const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+          if (d !== 0) return d;
+          if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+          return a.id.localeCompare(b.id);
+        });
+
+      const promotedClubs = serieBToPool.slice(0, Math.min(2, serieBToPool.length));
+      for (const c of [...stayingClubs, ...promotedClubs]) {
+        if (!used.has(c.id) && selected.length < cfg.clubsCount) {
+          selected.push(c);
+          used.add(c.id);
+        }
+      }
+    }
+  }
+
+  // Campeonato Amazonense (2028+): Apenas o 8º colocado da 1ª fase cai para a Série B do Amazonas
+  // e o melhor clube amazonense fora da elite sobe para a edição seguinte.
+  if (
+    cfg.key === 'amazonense' &&
+    year >= 2028 &&
+    Array.isArray(prevStandingsEstadual) &&
+    prevStandingsEstadual.length > 0
+  ) {
+    const prevAmRows = prevStandingsEstadual
+      .filter((s) => s.group === cfg.name && clubById.has(s.teamId))
+      .sort(
+        (a, b) =>
+          b.points - a.points ||
+          b.won - a.won ||
+          b.goalDifference - a.goalDifference ||
+          b.goalsFor - a.goalsFor
+      );
+
+    if (prevAmRows.length >= 8 && prevAmRows.every((r) => r.played >= 7)) {
+      const prevIds = new Set(prevAmRows.map((r) => r.teamId));
+      const relegableCandidates = [...prevAmRows]
+        .reverse()
+        .filter((r) => !clubById.get(r.teamId)?.isUser);
+      const relegatedIds = new Set(relegableCandidates.slice(0, 1).map((r) => r.teamId));
+
+      const stayingClubs = prevAmRows
+        .filter((r) => !relegatedIds.has(r.teamId))
+        .map((r) => clubById.get(r.teamId)!)
+        .filter((c) => c && c.state === 'AM' && ['A', 'B', 'C', 'D', 'EST'].includes(c.division));
+
+      const serieBAmPool = clubs
+        .filter(
+          (c) =>
+            c.state === 'AM' &&
+            ['A', 'B', 'C', 'D', 'EST'].includes(c.division) &&
+            !prevIds.has(c.id)
+        )
+        .sort((a, b) => {
+          const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+          if (d !== 0) return d;
+          if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+          return a.id.localeCompare(b.id);
+        });
+
+      const promotedClubs = serieBAmPool.slice(0, Math.min(1, serieBAmPool.length));
+      for (const c of [...stayingClubs, ...promotedClubs]) {
+        if (!used.has(c.id) && selected.length < cfg.clubsCount) {
+          selected.push(c);
+          used.add(c.id);
+        }
+      }
+    }
+  }
+
+  // Campeonato Cearense (CE) 2028+: os 2 últimos colocados (9º e 10º) descem para a Série B do Cearense
+  // e 2 clubes da Série B CE (fora da elite da temporada anterior) sobem à Série A estadual.
+  if (cfg.key === 'cearense' && year > 2027 && prevStandingsEstadual && prevStandingsEstadual.length > 0) {
+    const prevCeRows = prevStandingsEstadual.filter((s) => s.group === cfg.name);
+    if (prevCeRows.length >= 10) {
+      const prevCeIds = new Set(prevCeRows.map((r) => r.teamId));
+      const relegatedIds = new Set(prevCeRows.slice(-2).map((r) => r.teamId));
+      const stayingClubs = prevCeRows
+        .filter((r) => !relegatedIds.has(r.teamId))
+        .map((r) => clubById.get(r.teamId))
+        .filter((c): c is Club => Boolean(c));
+
+      const serieBCePool = clubs
+        .filter(
+          (c) =>
+            c.state === 'CE' &&
+            ['A', 'B', 'C', 'D', 'EST'].includes(c.division) &&
+            !prevCeIds.has(c.id)
+        )
+        .sort((a, b) => {
+          const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+          if (d !== 0) return d;
+          if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+          return a.id.localeCompare(b.id);
+        });
+
+      const promotedClubs = serieBCePool.slice(0, Math.min(2, serieBCePool.length));
+      // Mantém ordenação pelo ranking FCF (divisão nacional / reputação) para distribuir os 5 mandos de campo
+      const nextCeElite = [...stayingClubs, ...promotedClubs].sort((a, b) => {
+        const d = (divOrder[a.division] || 6) - (divOrder[b.division] || 6);
+        if (d !== 0) return d;
+        if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+        return a.id.localeCompare(b.id);
+      });
+      for (const c of nextCeElite) {
+        if (!used.has(c.id) && selected.length < cfg.clubsCount) {
+          selected.push(c);
+          used.add(c.id);
+        }
+      }
+    }
+  }
+
   for (const cid of cfg.defaultClubIds) {
     if (selected.length >= cfg.clubsCount) break;
     const c = clubById.get(cid);
@@ -4640,33 +5061,19 @@ export function generateEstadualFixtures(
             finalDates: [`${year}-02-28`, `${year}-03-07`],
           }
         : cfg.key === 'paranaense'
-        ? year === 2027
-          ? {
-              groupDates: [
-                '2027-01-10',
-                '2027-01-13',
-                '2027-01-17',
-                '2027-01-20',
-                '2027-01-23',
-                '2027-01-31',
-              ],
-              qfDates: ['2027-02-07', '2027-02-14'],
-              sfDates: ['2027-02-18', '2027-02-21'],
-              finalDates: ['2027-02-28', '2027-03-07'],
-            }
-          : {
-              groupDates: [
-                `${year}-01-06`,
-                `${year}-01-10`,
-                `${year}-01-13`,
-                `${year}-01-17`,
-                `${year}-01-20`,
-                `${year}-01-24`,
-              ],
-              qfDates: [`${year}-01-31`, `${year}-02-06`],
-              sfDates: [`${year}-02-14`, `${year}-02-21`],
-              finalDates: [`${year}-02-28`, `${year}-03-07`],
-            }
+        ? {
+            groupDates: [
+              `${year}-01-06`,
+              `${year}-01-09`,
+              `${year}-01-13`,
+              `${year}-01-16`,
+              `${year}-01-20`,
+              `${year}-01-23`,
+            ],
+            qfDates: [`${year}-01-31`, `${year}-02-06`],
+            sfDates: [`${year}-02-14`, `${year}-02-21`],
+            finalDates: [`${year}-02-28`, `${year}-03-07`],
+          }
         : cfg.key === 'catarinense'
         ? year === 2027
           ? {
@@ -4735,6 +5142,130 @@ export function generateEstadualFixtures(
             sfDates: [`${year}-02-21`, `${year}-02-28`],
             finalDates: [`${year}-03-07`, `${year}-03-14`],
           }
+        : cfg.key === 'sulmatogrossense'
+        ? {
+            groupDates: [
+              `${year}-01-16`,
+              `${year}-01-20`,
+              year === 2027 ? '2027-01-23' : `${year}-01-24`,
+              `${year}-01-31`,
+              `${year}-02-04`,
+              `${year}-02-07`,
+              `${year}-02-14`,
+              `${year}-02-20`,
+              `${year}-02-24`,
+            ],
+            qfDates: [`${year}-02-27`, `${year}-03-03`],
+            sfDates: [`${year}-03-06`, `${year}-03-10`],
+            finalDates: [`${year}-03-13`, `${year}-03-21`],
+          }
+        : cfg.key === 'rondoniense'
+        ? {
+            groupDates: [
+              `${year}-01-16`,
+              `${year}-01-20`,
+              year === 2027 ? '2027-01-23' : `${year}-01-24`,
+              `${year}-01-31`,
+              `${year}-02-07`,
+              `${year}-02-14`,
+              `${year}-02-21`,
+            ],
+            qfDates: [],
+            sfDates: [`${year}-02-28`, `${year}-03-04`],
+            finalDates: [`${year}-03-07`, `${year}-03-13`],
+          }
+        : cfg.key === 'roraimense'
+        ? {
+            groupDates: [
+              `${year}-01-16`,
+              `${year}-01-20`,
+              year === 2027 ? '2027-01-23' : `${year}-01-24`,
+              `${year}-01-31`,
+              `${year}-02-07`,
+              `${year}-02-14`,
+              `${year}-02-21`,
+            ],
+            qfDates: [],
+            sfDates: [`${year}-02-28`, `${year}-03-04`],
+            finalDates: [`${year}-03-07`, `${year}-03-14`],
+          }
+        : cfg.key === 'acreano'
+        ? {
+            groupDates: [
+              `${year}-01-09`,
+              `${year}-01-17`,
+              year === 2027 ? '2027-01-23' : `${year}-01-24`,
+              `${year}-01-31`,
+              `${year}-02-07`,
+              `${year}-02-14`,
+              `${year}-02-27`,
+            ],
+            qfDates: [],
+            sfDates: [`${year}-03-04`, `${year}-03-07`],
+            finalDates: [`${year}-03-13`],
+          }
+        : cfg.key === 'amapaense'
+        ? {
+            groupDates: [
+              `${year}-01-23`,
+              `${year}-01-31`,
+              `${year}-02-07`,
+              `${year}-02-14`,
+              `${year}-02-21`,
+              `${year}-02-28`,
+              `${year}-03-07`,
+            ],
+            qfDates: [],
+            sfDates: [`${year}-03-13`, `${year}-03-18`],
+            finalDates: [`${year}-03-27`],
+          }
+        : cfg.key === 'tocantinense'
+        ? {
+            groupDates: [
+              `${year}-01-16`,
+              `${year}-01-20`,
+              year === 2027 ? '2027-01-23' : `${year}-01-24`,
+              `${year}-01-31`,
+              `${year}-02-07`,
+              `${year}-02-14`,
+              `${year}-02-21`,
+            ],
+            qfDates: [],
+            sfDates: [`${year}-02-28`, `${year}-03-07`],
+            finalDates: [`${year}-03-13`, `${year}-03-21`],
+          }
+        : cfg.key === 'amazonense'
+        ? {
+            groupDates: [
+              `${year}-01-09`,
+              `${year}-01-17`,
+              year === 2027 ? '2027-01-23' : `${year}-01-24`,
+              `${year}-01-31`,
+              `${year}-02-07`,
+              `${year}-02-14`,
+              `${year}-02-21`,
+            ],
+            qfDates: [`${year}-02-28`, `${year}-03-04`],
+            sfDates: [`${year}-03-07`, `${year}-03-13`],
+            finalDates: [`${year}-03-21`],
+          }
+        : cfg.key === 'cearense'
+        ? {
+            groupDates: [
+              `${year}-01-05`,
+              `${year}-01-10`,
+              `${year}-01-13`,
+              `${year}-01-17`,
+              `${year}-01-20`,
+              year === 2027 ? '2027-01-23' : `${year}-01-24`,
+              `${year}-01-31`,
+              `${year}-02-07`,
+              `${year}-02-14`,
+            ],
+            qfDates: [],
+            sfDates: [`${year}-02-21`],
+            finalDates: [`${year}-02-28`, `${year}-03-07`],
+          }
         : getEstadualTournamentScheduleDates(
             year,
             cfg.firstPhaseRounds,
@@ -4745,7 +5276,9 @@ export function generateEstadualFixtures(
           );
 
     const minEstDate =
-      (cfg.key === 'mineiro' || cfg.key === 'paranaense') && year !== 2027
+      cfg.key === 'cearense'
+        ? `${year}-01-05`
+        : cfg.key === 'paranaense' || (cfg.key === 'mineiro' && year !== 2027)
         ? `${year}-01-06`
         : cfg.key === 'catarinense'
         ? `${year}-01-09`
@@ -4875,6 +5408,35 @@ export function generateEstadualFixtures(
             played: false,
             date: dStr,
             time: getSafeEstadualTimeForDate(dStr, mIdx, isClassic),
+          });
+          return;
+        }
+        if (cfg.key === 'cearense') {
+          const isClassic =
+            (homeTeamId === 'for' && (awayTeamId === 'cea' || awayTeamId === 'fer')) ||
+            (awayTeamId === 'for' && (homeTeamId === 'cea' || homeTeamId === 'fer')) ||
+            (homeTeamId === 'cea' && awayTeamId === 'fer') ||
+            (awayTeamId === 'cea' && homeTeamId === 'fer');
+          // Em 2027 o Horizonte disputa a 1ª Fase da Copa do Brasil em 06/01; adia-se sua estreia da R1 para 04/02 (janela livre).
+          const matchDate =
+            year === 2027 &&
+            roundNum === 1 &&
+            (homeTeamId === 'est_ce_hcr' || awayTeamId === 'est_ce_hcr')
+              ? '2027-02-04'
+              : dStr;
+          fixtures.push({
+            id: `est_${key}_r${roundNum}_m${mIdx}`,
+            round: roundNum,
+            competition: 'estadual',
+            groupName: stateName,
+            cupPhase: `${stateName} • Rodada ${roundNum}`,
+            homeTeamId,
+            awayTeamId,
+            homeScore: null,
+            awayScore: null,
+            played: false,
+            date: matchDate,
+            time: getSafeEstadualTimeForDate(matchDate, mIdx, isClassic),
           });
           return;
         }
@@ -5111,7 +5673,23 @@ export function generateEstadualFixtures(
       }
     } else {
       // Berger Round-Robin (covers SINGLE_ROUND_ROBIN, SINGLE_TABLE_POT_8R, TWO_GROUPS_FULL_7R)
-      const rrTeams = [...participantIds];
+      // No Cearense (10 clubes), índices pares (0,2,4,6,8) na tabela de Berger fazem 5 jogos como mandantes e ímpares fazem 4;
+      // intercalamos os 5 melhores no ranking da FCF nas posições pares para que todos façam 5 mandos.
+      const rrTeams =
+        cfg.key === 'cearense' && participantIds.length === 10
+          ? [
+              participantIds[0],
+              participantIds[5],
+              participantIds[1],
+              participantIds[6],
+              participantIds[2],
+              participantIds[7],
+              participantIds[3],
+              participantIds[8],
+              participantIds[4],
+              participantIds[9],
+            ]
+          : [...participantIds];
       if (rrTeams.length % 2 !== 0) {
         rrTeams.push('__BYE__');
       }
@@ -5128,7 +5706,7 @@ export function generateEstadualFixtures(
           const t1 = currentOrder[m];
           const t2 = currentOrder[n - 1 - m];
           if (t1 === '__BYE__' || t2 === '__BYE__') continue;
-          const swapHome = (r + m) % 2 === 1;
+          const swapHome = m === 0 ? r % 2 === 1 : m % 2 === 1;
           pairs.push(swapHome ? [t2, t1] : [t1, t2]);
         }
         pushFirstPhaseRound(r + 1, pairs);
@@ -5163,12 +5741,18 @@ export function generateEstadualFixtures(
       const qfIdaDate = sched.qfDates[0];
       const qfVoltaDate = sched.qfDates[1] || sched.qfDates[0];
       for (let q = 0; q < qfTiesCount; q++) {
+        const qfPhaseLabel =
+          cfg.key === 'sulmatogrossense'
+            ? `${stateName} • 2ª Fase (Quartas)`
+            : cfg.key === 'amazonense'
+            ? `${stateName} • Playoffs`
+            : `${stateName} • Quartas de Final`;
         fixtures.push({
           id: `est_qf_${key}_m${q}_ida`,
           round: nextRoundNum,
           competition: 'estadual',
           groupName: stateName,
-          cupPhase: `${stateName} • Quartas de Final`,
+          cupPhase: qfPhaseLabel,
           leg: 1,
           homeTeamId: 'tbd',
           awayTeamId: 'tbd',
@@ -5176,14 +5760,19 @@ export function generateEstadualFixtures(
           awayScore: null,
           played: false,
           date: qfIdaDate,
-          time: q % 2 === 0 ? '16:00' : '19:00',
+          time:
+            cfg.key === 'sulmatogrossense' || cfg.key === 'amazonense'
+              ? getSafeEstadualTimeForDate(qfIdaDate, q, false)
+              : q % 2 === 0
+              ? '16:00'
+              : '19:00',
         });
         fixtures.push({
           id: `est_qf_${key}_m${q}_volta`,
           round: nextRoundNum + 1,
           competition: 'estadual',
           groupName: stateName,
-          cupPhase: `${stateName} • Quartas de Final`,
+          cupPhase: qfPhaseLabel,
           leg: 2,
           homeTeamId: 'tbd',
           awayTeamId: 'tbd',
@@ -5191,7 +5780,16 @@ export function generateEstadualFixtures(
           awayScore: null,
           played: false,
           date: qfVoltaDate,
-          time: q % 2 === 0 ? '16:00' : '19:00',
+          time:
+            cfg.key === 'sulmatogrossense' || cfg.key === 'amazonense'
+              ? getSafeEstadualTimeForDate(qfVoltaDate, q, false)
+              : cfg.key === 'paranaense'
+              ? q % 2 === 0
+                ? '18:30'
+                : '20:00'
+              : q % 2 === 0
+              ? '16:00'
+              : '19:00',
         });
       }
       nextRoundNum += 2;
@@ -5403,8 +6001,8 @@ export function generateEstadualFixtures(
 
     // Paranaense (PR): Playoffs de Descenso (Ida e Volta entre as 4 piores campanhas definindo 2 rebaixados)
     if (cfg.key === 'paranaense') {
-      const prRelegIda = year === 2027 ? '2027-02-07' : `${year}-01-31`;
-      const prRelegVolta = year === 2027 ? '2027-02-14' : `${year}-02-07`;
+      const prRelegIda = `${year}-01-31`;
+      const prRelegVolta = `${year}-02-06`;
       for (let m = 0; m < 2; m++) {
         fixtures.push({
           id: `est_releg_paranaense_m${m}_ida`,
@@ -5434,7 +6032,7 @@ export function generateEstadualFixtures(
           awayScore: null,
           played: false,
           date: prRelegVolta,
-          time: m === 0 ? '16:00' : '18:30',
+          time: m === 0 ? '18:30' : '20:00',
         });
       }
     }
@@ -5469,6 +6067,43 @@ export function generateEstadualFixtures(
         awayScore: null,
         played: false,
         date: `${year}-03-07`,
+        time: '16:00',
+      });
+    }
+
+    // Acreano (AC): Disputa de 3º Lugar em jogo único entre os eliminados das Semifinais (define 3ª vaga na Copa do Brasil)
+    if (cfg.key === 'acreano') {
+      fixtures.push({
+        id: 'est_3rd_acreano',
+        round: nextRoundNum,
+        competition: 'estadual',
+        groupName: stateName,
+        cupPhase: `${stateName} • Disputa de 3º Lugar`,
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        stadiumName: cfg.finalStadiumName,
+        date: `${year}-03-11`,
+        time: '19:00',
+      });
+    }
+
+    // Cearense (CE): Disputa de 3º Lugar em partida única entre os eliminados das Semifinais (pênaltis em caso de empate)
+    if (cfg.key === 'cearense') {
+      fixtures.push({
+        id: 'est_3rd_cearense',
+        round: nextRoundNum,
+        competition: 'estadual',
+        groupName: stateName,
+        cupPhase: `${stateName} • Disputa de 3º Lugar`,
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: `${year}-02-28`,
         time: '16:00',
       });
     }

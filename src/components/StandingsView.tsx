@@ -2992,7 +2992,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       : estCfg.uf === 'RS'
                       ? 'Top 4 avançam às Quartas · 5º e 6º no Quadrangular da Queda'
                       : estCfg.uf === 'PR'
-                      ? 'Top 4 avançam às Quartas · 5º e 6º nos Playoffs de Descenso'
+                      ? 'Desafio de Vídeo (desde R1) · Top 4 avançam às Quartas · 5º e 6º nos Playoffs de Descenso'
                       : estCfg.uf === 'GO'
                       ? 'Top 4 avançam às Quartas (Ida e Volta) · 6º Rebaixado (2 últimos)'
                       : 'Top 4 do grupo avançam às Quartas de Final';
@@ -3041,6 +3041,22 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas (até 28/02) · Top 4 Semifinais · Final Mané Garrincha · 9º–10º Rebaixados`
                       : estCfg.uf === 'MT'
                       ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · 1º–2º Semifinal, 3º–6º Quartas (jogo único) · 9º–10º Rebaixados`
+                      : estCfg.uf === 'MS'
+                      ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · 1º–2º Semifinal, 3º–6º 2ª Fase (Ida e Volta) · 9º–10º Rebaixados`
+                      : estCfg.uf === 'RO'
+                      ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · Top 4 Semifinais · 8º Rebaixado Série B`
+                      : estCfg.uf === 'RR'
+                      ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · Top 4 Semifinais · 8º Rebaixado`
+                      : estCfg.uf === 'AC'
+                      ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas (até 27/02) · Top 4 Semifinais · 3º Lugar (CdB) · Final Única · 7º–8º Rebaixados`
+                      : estCfg.uf === 'AP'
+                      ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · Top 4 Semifinais (vantagem 1º/2º) · Final Única (27/03) · 7º–8º Rebaixados`
+                      : estCfg.uf === 'TO'
+                      ? `Taça Otoniel Andrade · ${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · Top 4 Semifinais e Final Ida e Volta · 7º–8º Rebaixados`
+                      : estCfg.uf === 'AM'
+                      ? `Barezão Sicredi · ${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · 1º–2º Semifinais, 3º–6º Playoffs (vantagem 3º/4º) · Final Única · 8º Rebaixado`
+                      : estCfg.uf === 'CE'
+                      ? `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas (05/01 a 14/02) · Top 4 Semifinal e 3º Lugar (jogo único) · Final Ida e Volta · 9º–10º Rebaixados`
                       : `${groupSts.length} clubes · ${estCfg.firstPhaseRounds} rodadas · Top ${overallQualify} avançam ao Mata-Mata`;
                   tablePanels.push({
                     panelKey: groupName,
@@ -3134,6 +3150,22 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         selectedComp === 'estadual' && panel.title === 'Campeonato Brasiliense';
                       const isMatogrossense =
                         selectedComp === 'estadual' && panel.title === 'Campeonato Mato-Grossense';
+                      const isSulmatogrossense =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Sul-Mato-Grossense';
+                      const isRondoniense =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Rondoniense';
+                      const isRoraimense =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Roraimense';
+                      const isAcreano =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Acreano';
+                      const isAmapaense =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Amapaense';
+                      const isTocantinense =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Tocantinense';
+                      const isAmazonense =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Amazonense';
+                      const isCearense =
+                        selectedComp === 'estadual' && panel.title === 'Campeonato Cearense';
                       return (
                         <div
                           key={panel.panelKey}
@@ -3188,6 +3220,22 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                     isBrasiliense && panel.rows.length >= 10 && pos >= panel.rows.length - 1;
                                   const isMatogrossenseRelegated =
                                     isMatogrossense && panel.rows.length >= 10 && pos >= panel.rows.length - 1;
+                                  const isSulmatogrossenseRelegated =
+                                    isSulmatogrossense && panel.rows.length >= 10 && pos >= panel.rows.length - 1;
+                                  const isRondonienseRelegated =
+                                    isRondoniense && panel.rows.length >= 8 && pos === panel.rows.length;
+                                  const isRoraimenseRelegated =
+                                    isRoraimense && panel.rows.length >= 8 && pos === panel.rows.length;
+                                  const isAcreanoRelegated =
+                                    isAcreano && panel.rows.length >= 8 && pos >= panel.rows.length - 1;
+                                  const isAmapaenseRelegated =
+                                    isAmapaense && panel.rows.length >= 8 && pos >= panel.rows.length - 1;
+                                  const isTocantinenseRelegated =
+                                    isTocantinense && panel.rows.length >= 8 && pos >= panel.rows.length - 1;
+                                  const isAmazonenseRelegated =
+                                    isAmazonense && panel.rows.length >= 8 && pos === panel.rows.length;
+                                  const isCearenseRelegated =
+                                    isCearense && panel.rows.length >= 10 && pos >= panel.rows.length - 1;
                                   const isLibPlayoffSula = selectedComp === 'libertadores' && pos === 3;
                                   const isSulaPlayoff = selectedComp === 'sulamericana' && pos === 2;
                                   const posBadgeClass = isPotiguar
@@ -3200,7 +3248,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                       : 'text-slate-500'
                                     : isQualified
                                     ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                                    : isPaulistaoRelegated || isMineiroRelegated || isCapixabaRelegated || isCatarinenseRelegated || isGoianoRelegated || isBrasilienseRelegated || isMatogrossenseRelegated
+                                    : isPaulistaoRelegated || isMineiroRelegated || isCapixabaRelegated || isCatarinenseRelegated || isGoianoRelegated || isBrasilienseRelegated || isMatogrossenseRelegated || isSulmatogrossenseRelegated || isRondonienseRelegated || isRoraimenseRelegated || isAcreanoRelegated || isAmapaenseRelegated || isTocantinenseRelegated || isAmazonenseRelegated || isCearenseRelegated
                                     ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
                                     : isGauchoQuadrangular || isParanaenseRelegPlayoff
                                     ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
@@ -3216,7 +3264,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                       ? 'border-b-2 border-rose-500/40'
                                       : (isMineiroSubGroup || isGoianoSubGroup) && panel.rows.length >= 6 && pos === panel.rows.length - 1
                                       ? 'border-b-2 border-rose-500/40'
-                                      : (isCapixaba || isCatarinense || isBrasiliense || isMatogrossense) && panel.rows.length >= 10 && pos === panel.rows.length - 2
+                                      : (isRondoniense || isRoraimense || isAmazonense) && panel.rows.length >= 8 && pos === panel.rows.length - 1
+                                      ? 'border-b-2 border-rose-500/40'
+                                      : (isAcreano || isAmapaense || isTocantinense) && panel.rows.length >= 8 && pos === panel.rows.length - 2
+                                      ? 'border-b-2 border-rose-500/40'
+                                      : (isCapixaba || isCatarinense || isBrasiliense || isMatogrossense || isSulmatogrossense || isCearense) && panel.rows.length >= 10 && pos === panel.rows.length - 2
                                       ? 'border-b-2 border-rose-500/40'
                                       : isGoianoOverall && panel.rows.length >= 12 && pos === panel.rows.length - 2
                                       ? 'border-b-2 border-rose-500/40'
@@ -5816,54 +5868,73 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             </div>
           </div>
 
-          {/* Mundial de Clubes / Copa Intercontinental 5 Continental Berths */}
+          {/* Mundial de Clubes / Copa Intercontinental 6 Continental Berths */}
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-black text-white">
-                Representantes do Mundial de Clubes FIFA (Dezembro · Catar)
+                Representantes da Copa Intercontinental FIFA (Catar)
               </h3>
               <span className="text-xs font-mono tabular-nums text-amber-300">
-                Quartas (Dérbi das Américas & África-Ásia) → Semifinal → Final Mundial
+                Playoff + Copa África–Ásia–Pacífico + Dérbi das Américas → Copa Challenger → Final
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              {[
-                {
-                  slotKey: 'UEFA',
-                  region: 'Europa (Finalista Direto)',
-                  origin: 'Campeão UEFA Champions League',
-                  clubId: worldReport.uclChampId || fixturesIntercontinental.find((f) => f.id.includes('_final_'))?.homeTeamId,
-                },
-                {
-                  slotKey: 'CONMEBOL',
-                  region: 'América do Sul (Dérbi Américas)',
-                  origin: 'Campeão CONMEBOL Libertadores',
-                  clubId: worldReport.libChampId,
-                },
-                {
-                  slotKey: 'CONCACAF',
-                  region: 'América do Norte (Dérbi Américas)',
-                  origin: worldReport.hasOfficialConcacafChampion
-                    ? 'Campeão Copa dos Campeões da CONCACAF'
-                    : 'Campeão Copa dos Campeões CONCACAF (Projeção)',
-                  clubId: worldReport.concacafChampionId,
-                },
-                {
-                  slotKey: 'ASIA_RUSSIA',
-                  region: 'Ásia & Eurásia (Copa África-Ásia)',
-                  origin: worldReport.hasOfficialAfcChampion
-                    ? 'Campeão Liga dos Campeões da AFC'
-                    : 'Campeão AFC Champions / Arábia / Japão / Rússia',
-                  clubId: worldReport.asiaRussiaChampionId,
-                },
-                {
-                  slotKey: 'CAF',
-                  region: 'África (Copa África-Ásia)',
-                  origin: 'Melhor Campeão Egito / Marrocos',
-                  clubId: worldReport.africaChampionId,
-                },
-              ].map((berth) => {
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+              {(() => {
+                const icFinal = fixturesIntercontinental.find((f) => f.id.includes('_final_'));
+                const icQ1 = fixturesIntercontinental.find((f) => f.id.includes('_q1_'));
+                const icQ2 = fixturesIntercontinental.find((f) => f.id.includes('_q2_'));
+                const icPo = fixturesIntercontinental.find((f) => f.id.includes('_po_'));
+                const isIc2026 = Boolean(icFinal && icFinal.id === 'intercont_final_2026');
+                return [
+                  {
+                    slotKey: 'UEFA',
+                    region: 'UEFA (Final · 16/12)',
+                    origin: isIc2026 ? 'Campeão UEFA Champions 2025–26' : 'Campeão UEFA Champions League',
+                    clubId: isIc2026
+                      ? icFinal?.homeTeamId
+                      : worldReport.uclChampId || icFinal?.homeTeamId,
+                  },
+                  {
+                    slotKey: 'CONMEBOL',
+                    region: 'CONMEBOL (Dérbi · 09/12)',
+                    origin: isIc2026 ? 'Campeão Libertadores 2026' : 'Campeão CONMEBOL Libertadores',
+                    clubId: isIc2026 ? icQ1?.homeTeamId : worldReport.libChampId,
+                  },
+                  {
+                    slotKey: 'CONCACAF',
+                    region: 'CONCACAF (Dérbi · 09/12)',
+                    origin: isIc2026
+                      ? 'Campeão CONCACAF 2026'
+                      : worldReport.hasOfficialConcacafChampion
+                      ? 'Campeão Copa dos Campeões da CONCACAF'
+                      : 'Campeão Copa dos Campeões CONCACAF (Projeção)',
+                    clubId: isIc2026 ? icQ1?.awayTeamId : worldReport.concacafChampionId,
+                  },
+                  {
+                    slotKey: 'CAF',
+                    region: 'CAF (Copa Challenger · 12/12)',
+                    origin: isIc2026 ? 'Campeão CAF Champions 2025–26' : 'Campeão África (Egito / Marrocos)',
+                    clubId: isIc2026 ? icQ2?.homeTeamId : worldReport.africaChampionId,
+                  },
+                  {
+                    slotKey: 'AFC',
+                    region: isIc2026 ? 'AFC (Eliminado 2ª Fase)' : 'AFC (Playoff · 26/08)',
+                    origin: isIc2026
+                      ? 'Campeão AFC Elite 2025–26'
+                      : worldReport.hasOfficialAfcChampion
+                      ? 'Campeão Liga dos Campeões da AFC'
+                      : 'Campeão AFC Champions / Arábia / Japão / Rússia',
+                    clubId: isIc2026 ? icPo?.homeTeamId : worldReport.asiaRussiaChampionId,
+                  },
+                  {
+                    slotKey: 'OFC',
+                    region: isIc2026 ? 'OFC (Eliminado 1ª Fase)' : 'OFC (Playoff · 26/08)',
+                    origin: isIc2026 ? 'Campeão OFC Pro League 2026' : 'Campeão OFC Oceania',
+                    clubId: icPo?.awayTeamId || 'guest_auckland',
+                  },
+                ];
+              })().map((berth) => {
                 const repClub =
                   berth.clubId && !berth.clubId.toUpperCase().startsWith('TBD')
                     ? clubs.find((c) => c.id === berth.clubId)
@@ -6876,6 +6947,41 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         Os 8 líderes de grupo entram direto nas Oitavas de Final (decidindo a volta em casa). Nos Playoffs (Ida e Volta), os 8 segundos colocados da Sul-Americana enfrentam os 8 terceiros colocados dos grupos da Libertadores — os 8 vencedores completam as Oitavas de Final.
                       </p>
                     </div>
+                  </div>
+                )}
+
+                {selectedComp === 'intercontinental' && (
+                  <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5 text-xs text-amber-100/90 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-black text-amber-300">
+                        🌍 Copa Intercontinental da FIFA{' '}
+                        {fixturesIntercontinental.some((f) => f.id === 'intercont_final_2026')
+                          ? '2026 · Fase Final no Catar (09 a 16/12)'
+                          : `${saSeasonYear ?? seasonYear} · 6 Campeões Continentais`}
+                      </div>
+                      <span className="text-[10px] font-mono text-amber-200/80">
+                        Doha / Al-Rayyan (Catar) · Horário de Brasília
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-300">
+                      {fixturesIntercontinental.some((f) => f.id === 'intercont_final_2026')
+                        ? '6 campeões continentais: Paris Saint-Germain (UEFA · Final 16/12), Palmeiras (CONMEBOL · Dérbi das Américas 09/12), Toluca (CONCACAF · Dérbi das Américas 09/12), Mamelodi Sundowns (CAF · Copa Challenger 12/12), Al-Ahli (AFC · eliminado na 2ª fase) e Auckland FC (OFC · eliminado na 1ª fase).'
+                        : 'Formato oficial FIFA com os 6 campeões continentais: Playoff África–Ásia–Pacífico (26/08), Copa África–Ásia–Pacífico (19/09), Dérbi das Américas (09/12, 14h · Jassim bin Hamad), Copa Challenger (12/12, 14h · Jassim bin Hamad) e Grande Final (16/12, 13h · Estádio Ahmad bin Ali).'}
+                    </p>
+                    {!fixturesIntercontinental.some((f) => f.id === 'intercont_final_2026') && (
+                      <div className="rounded-lg bg-slate-950/70 border border-slate-800/90 p-2.5 space-y-1.5 text-[11px]">
+                        <div className="font-bold text-sky-300">
+                          Edição 2026 (Catar · 09–16/12/2026) — Classificados e Jogos Oficiais:
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-1 text-slate-300">
+                          <div>• 26/08 (Playoff · Gidá): <span className="text-white font-semibold">Al-Ahli 1–0 Auckland FC</span></div>
+                          <div>• 19/09 (África–Ásia–Pacífico · Pretória): <span className="text-white font-semibold">Mamelodi Sundowns 2–1 Al-Ahli</span></div>
+                          <div>• 09/12 14h (Dérbi das Américas · Jassim bin Hamad): <span className="text-white font-semibold">Palmeiras × Toluca</span></div>
+                          <div>• 12/12 14h (Copa Challenger · Jassim bin Hamad): <span className="text-white font-semibold">Mamelodi Sundowns × Venc. PAL/TOL</span></div>
+                          <div className="md:col-span-2">• 16/12 13h (Final · Ahmad bin Ali): <span className="text-white font-semibold">Paris Saint-Germain × Venc. Copa Challenger</span></div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 

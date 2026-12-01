@@ -228,7 +228,8 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     matchPhaseLower.includes('semifinal') ||
     matchPhaseLower.includes('oitavas') ||
     matchPhaseLower.includes('quartas') ||
-    matchPhaseLower.includes('decisão')
+    matchPhaseLower.includes('decisão') ||
+    matchPhaseLower.includes('3º lugar')
   );
 
   const leg1Fixture = useMemo(() => {
@@ -258,11 +259,18 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
 
   const usesAwayGoalsTiebreak =
     userFixture?.competition === 'concacaf_champions' && userFixture?.leg === 2;
+  const usesHomeAdvantageTiebreak = Boolean(
+    (userFixture?.id?.startsWith('est_semi_acreano_') ||
+      userFixture?.id?.startsWith('est_semi_amapaense_') ||
+      userFixture?.id?.startsWith('est_qf_amazonense_')) &&
+      userFixture?.leg === 2
+  );
 
   const isTiedKnockout = useMemo(() => {
     if (!isKnockoutMatch || userFixture?.leg === 1) return false;
     if (userFixture?.leg === 2 && aggregateHomeScore !== undefined && aggregateAwayScore !== undefined) {
       if (aggregateHomeScore !== aggregateAwayScore) return false;
+      if (usesHomeAdvantageTiebreak) return false;
       if (usesAwayGoalsTiebreak) {
         return leg1HomeGoals === awayScore;
       }
@@ -277,6 +285,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     aggregateHomeScore,
     aggregateAwayScore,
     usesAwayGoalsTiebreak,
+    usesHomeAdvantageTiebreak,
     leg1HomeGoals,
   ]);
 
@@ -2600,9 +2609,12 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     soundEngine.playDoubleWhistle();
 
     // Check if this knockout tie must be decided by penalty shootout
+    const finalAggHome = userFixture?.leg === 2 ? finalHomeScore + leg1HomeGoals : finalHomeScore;
+    const finalAggAway = userFixture?.leg === 2 ? finalAwayScore + leg1AwayGoals : finalAwayScore;
     const willGoToPenalties = isKnockoutMatch && userFixture?.leg !== 1 && (
       userFixture?.leg === 2
-        ? ((finalHomeScore + leg1HomeGoals) === (finalAwayScore + leg1AwayGoals) &&
+        ? (finalAggHome === finalAggAway &&
+            !usesHomeAdvantageTiebreak &&
             (!usesAwayGoalsTiebreak || leg1HomeGoals === finalAwayScore))
         : (finalHomeScore === finalAwayScore)
     );
@@ -2614,10 +2626,32 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       return;
     }
 
-    // Check if user won
-    const userWon = isUserHome 
-      ? finalHomeScore > finalAwayScore 
-      : finalAwayScore > finalHomeScore;
+    if (usesHomeAdvantageTiebreak && finalAggHome === finalAggAway) {
+      const isAmPlayoff = Boolean(userFixture?.id?.startsWith('est_qf_amazonense_'));
+      const isApSemi = Boolean(userFixture?.id?.startsWith('est_semi_amapaense_'));
+      const advEvent: MatchEvent = {
+        id: `ev_adv_${isAmPlayoff ? 'am' : isApSemi ? 'ap' : 'ac'}_${Date.now()}`,
+        minute: 90,
+        type: 'FIM_JOGO',
+        teamId: homeClub.id,
+        playerName: isAmPlayoff
+          ? 'Regulamento Amazonense'
+          : isApSemi
+          ? 'Regulamento Amapaense'
+          : 'Regulamento Acreano',
+        description: `📋 VANTAGEM DO REGULAMENTO! Empate no placar agregado (${finalAggHome} x ${finalAggAway}). Pela melhor campanha na 1ª fase, o ${homeClub.shortName} avança ${isAmPlayoff ? 'às semifinais' : 'à final'}!`,
+        isHomeTeam: true,
+      };
+      setEvents((prev) => [...prev, advEvent]);
+    }
+
+    // Check if user won (or advanced on tiebreak advantage)
+    const userWon =
+      usesHomeAdvantageTiebreak && finalAggHome === finalAggAway
+        ? isUserHome
+        : isUserHome
+          ? finalHomeScore > finalAwayScore
+          : finalAwayScore > finalHomeScore;
 
     if (userWon) {
       soundEngine.playFanfare();
@@ -3083,7 +3117,19 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       events,
       penaltiesHome: penaltyResult?.penaltiesHome,
       penaltiesAway: penaltyResult?.penaltiesAway,
-      aggregateWinnerId: penaltyResult?.winnerId,
+      aggregateWinnerId:
+        penaltyResult?.winnerId ||
+        (userFixture?.leg === 2 &&
+        aggregateHomeScore !== undefined &&
+        aggregateAwayScore !== undefined
+          ? aggregateHomeScore > aggregateAwayScore
+            ? homeClub.id
+            : aggregateAwayScore > aggregateHomeScore
+              ? awayClub.id
+              : usesHomeAdvantageTiebreak
+                ? homeClub.id
+                : undefined
+          : undefined),
       aggregateHomeScore,
       aggregateAwayScore,
       penaltyKicks: penaltyResult?.penaltyKicks,

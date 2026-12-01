@@ -875,6 +875,33 @@ function getEffectiveScopesForFixture(
   ) {
     return ['BRA_MT'];
   }
+  // Sul-Mato-Grossense 2027 (24/02 R9, 03/03 2ª Fase Volta, 10/03 Semifinal Volta): MS não tem clubes na Série A ou Recopa,
+  // então coexiste nessas datas sem sobreposição de clubes (descanso mínimo de 66h por clube mantido).
+  if (
+    meta.compKey === 'estadual' &&
+    f.groupName === 'Campeonato Sul-Mato-Grossense' &&
+    (f.date === '2027-02-24' || f.date === '2027-03-03' || f.date === '2027-03-10')
+  ) {
+    return ['BRA_MS'];
+  }
+  // Final (Volta) do Roraimense 2027 (14/03): RR não tem clubes na Série A,
+  // então coexiste com a 6ª rodada da Série A (14/03) sem sobreposição de clubes (descanso de 66h mantido).
+  if (
+    meta.compKey === 'estadual' &&
+    f.id === 'est_final_roraimense_volta' &&
+    f.date === '2027-03-14'
+  ) {
+    return ['BRA_RR'];
+  }
+  // 1ª rodada do Paranaense 2027 (06/01): nenhum clube paranaense joga a 1ª Fase da Copa do Brasil (06/01),
+  // então coexiste sem sobreposição de clubes (descanso mínimo de 66h mantido).
+  if (
+    meta.compKey === 'estadual' &&
+    f.groupName === 'Campeonato Paranaense' &&
+    f.date === '2027-01-06'
+  ) {
+    return ['BRA_PR'];
+  }
   if (meta.scopes.length > 0) return meta.scopes;
   // Friendlies: resolve dynamically from both clubs' country scopes
   const out: string[] = [];
