@@ -1,18 +1,25 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
+  CalendarDays,
   Check,
   ChevronDown,
   Copy,
+  Dices,
   Download,
+  Flame,
   Globe,
   Laptop,
   MessageCircle,
   Play,
+  RefreshCw,
   Share2,
   ShieldCheck,
   Smartphone,
+  Sparkles,
+  Trophy,
   WifiOff,
+  Zap,
 } from 'lucide-react';
 import heroMatchnightImg from '../assets/images/site_hero_matchnight_1795960684468.jpg';
 import dugoutMatchImg from '../assets/images/site_match_dugout_1795960684887.jpg';
@@ -33,10 +40,13 @@ interface OfficialWebsiteViewProps {
 }
 
 type PlatformTab = 'android' | 'ios' | 'desktop' | 'web';
-type HeroScenarioId = 'brasil' | 'europa' | 'mundial';
+type HeroScenarioId = 'brasil' | 'europa' | 'mundial' | 'geracoes';
 type ExperienceTabId = 'tatica' | 'mercado' | 'calendario' | 'conta';
-type FormationDemoId = '4-3-3' | '4-2-3-1' | '3-5-2';
+type FormationDemoId = '4-3-3' | '4-2-3-1' | '3-5-2' | '4-4-2';
+type MentalityDemoId = 'defensiva' | 'equilibrada' | 'ofensiva';
 type RegionAtlasId = 'brasil' | 'americasul' | 'europa' | 'mundo';
+type CalendarMilestoneId = 'jan' | 'mar' | 'abr' | 'fifa';
+type ChallengeFilterId = 'todos' | 'brasil' | 'europa' | 'selecao';
 
 function detectPreferredPlatform(isIOS: boolean): PlatformTab {
   if (isIOS) return 'ios';
@@ -59,35 +69,43 @@ const HERO_SCENARIOS: Record<
   }
 > = {
   brasil: {
-    label: 'Brasil & América',
-    eyebrow: 'Temporada 2027 · América do Sul',
-    title: 'Dos 27 Estaduais à Glória da Libertadores',
+    label: 'Brasil 2027',
+    eyebrow: 'Temporada 2027 · Calendário Oficial Atualizado',
+    title: 'Dos 27 Estaduais à Supercopa e Libertadores',
     detail:
-      'Séries A, B, C e D, Copa do Brasil, Copa do Nordeste, Copa Verde e a nova Copa Argentina com 64 clubes em mata-mata ida e volta.',
-    metrics: '27 Estaduais · 9 Ligas Sul-Americanas · 18 Copas',
+      'Supercopa Rei em 24 de janeiro (Flamengo x Palmeiras no Castelão), Estaduais 2027 com novos regulamentos, Copa do Nordeste, Copa Verde e Brasileirão Séries A, B, C e D.',
+    metrics: '27 Estaduais · Copa do Nordeste & Verde (24/03–13/06) · Libertadores',
   },
   europa: {
     label: 'Europa & Copas',
-    eyebrow: 'Temporada 2026/27 · Europa',
+    eyebrow: 'Temporada 2026/27 · Europa Completa',
     title: 'Pirâmide Inglesa, Top-5 e Copas Nacionais Reais',
     detail:
-      'Premier League à League Two, FA Cup, EFL Cup, EFL Trophy de 48 clubes e copas atualizadas de 14 países rumo à Champions League.',
-    metrics: '4 Divisões na Inglaterra · Champions, Europa e Conference',
+      'Premier League à League Two, La Liga, Serie A, Bundesliga, Ligue 1, FA Cup, EFL Trophy de 48 clubes e copas de 14 países rumo à UEFA Champions League.',
+    metrics: '4 Divisões na Inglaterra · Champions, Europa e Conference League',
   },
   mundial: {
-    label: 'Copa do Mundo',
-    eyebrow: 'Ciclos 2027–2038 · Seleções',
-    title: 'Comando de Clube e Seleção em 48 Países',
+    label: 'Seleções & Copa',
+    eyebrow: 'Ciclos 2027–2038 · 48 Seleções',
+    title: 'Comando Duplo de Clube e Seleção Nacional',
     detail:
-      'Convoque atletas reais em Data FIFA sincronizada, dispute Eliminatórias, Copa América, Eurocopa e leve seu país ao título mundial.',
+      'Convoque jogadores reais em Datas FIFA sincronizadas, dispute Eliminatórias, Copa América, Eurocopa e leve sua seleção ao título da Copa do Mundo.',
     metrics: '48 Seleções · Mundial de Clubes · 55 Países',
+  },
+  geracoes: {
+    label: 'Carreiras Infinitas',
+    eyebrow: 'Novo Sistema de Gerações · Longo Prazo',
+    title: 'Novos Jovens Todo Ano e Aposentadoria Realista',
+    detail:
+      'A cada temporada, 42 novas promessas Sub-20 entram no mercado livre para qualquer clube contratar, enquanto veteranos 35+ se aposentam de forma natural e imprevisível.',
+    metrics: '+42 Promessas Sub-20/ano · Aposentadoria 35–42+ · Carreiras sem fim',
   },
 };
 
 interface TacticalNode {
   role: string;
-  x: number; // percentage 0..100
-  y: number; // percentage 0..100
+  x: number;
+  y: number;
   sector: 'GK' | 'DEF' | 'MEI' | 'ATA';
 }
 
@@ -166,7 +184,245 @@ const FORMATION_DEMOS: Record<
       { role: 'CA', x: 62, y: 19, sector: 'ATA' },
     ],
   },
+  '4-4-2': {
+    name: '4-4-2 Clássico',
+    mentality: 'Duas linhas compactas e contra-ataque vertical com dois centroavantes',
+    summary: 'Forte para defender em bloco médio e castigar espaços nas costas da zaga.',
+    def: 82,
+    mei: 81,
+    ata: 86,
+    nodes: [
+      { role: 'GOL', x: 50, y: 90, sector: 'GK' },
+      { role: 'LE', x: 16, y: 74, sector: 'DEF' },
+      { role: 'ZAG', x: 38, y: 77, sector: 'DEF' },
+      { role: 'ZAG', x: 62, y: 77, sector: 'DEF' },
+      { role: 'LD', x: 84, y: 74, sector: 'DEF' },
+      { role: 'ME', x: 18, y: 48, sector: 'MEI' },
+      { role: 'VOL', x: 40, y: 54, sector: 'MEI' },
+      { role: 'MC', x: 60, y: 54, sector: 'MEI' },
+      { role: 'MD', x: 82, y: 48, sector: 'MEI' },
+      { role: 'CA', x: 38, y: 20, sector: 'ATA' },
+      { role: 'CA', x: 62, y: 20, sector: 'ATA' },
+    ],
+  },
 };
+
+const MENTALITY_MODIFIERS: Record<
+  MentalityDemoId,
+  { label: string; yShift: number; defDelta: number; meiDelta: number; ataDelta: number }
+> = {
+  defensiva: { label: 'Retranca', yShift: 5, defDelta: 4, meiDelta: 1, ataDelta: -3 },
+  equilibrada: { label: 'Equilibrada', yShift: 0, defDelta: 0, meiDelta: 0, ataDelta: 0 },
+  ofensiva: { label: 'Pressão Total', yShift: -6, defDelta: -3, meiDelta: 1, ataDelta: 4 },
+};
+
+interface SampleProspect {
+  name: string;
+  role: string;
+  age: number;
+  country: string;
+  ovr: number;
+  pot: number;
+  tier: string;
+  fee: string;
+}
+
+const YOUTH_PROSPECT_CLASSES: Record<number, SampleProspect[]> = {
+  2027: [
+    { name: 'Cauã Nogueira', role: 'PE', age: 17, country: 'Brasil', ovr: 69, pot: 89, tier: 'Joia Rara', fee: 'Livre (Safra 2027)' },
+    { name: 'Thiago Almada Jr.', role: 'MEI', age: 18, country: 'Argentina', ovr: 71, pot: 87, tier: 'Alta Projeção', fee: 'Livre (Safra 2027)' },
+    { name: 'Matteo Bellini', role: 'ZAG', age: 19, country: 'Itália', ovr: 70, pot: 85, tier: 'Promessa', fee: 'Livre (Safra 2027)' },
+    { name: 'Enzo Salles', role: 'GOL', age: 18, country: 'Brasil', ovr: 68, pot: 86, tier: 'Alta Projeção', fee: 'Livre (Safra 2027)' },
+  ],
+  2028: [
+    { name: 'Luka Novak', role: 'MC', age: 17, country: 'Croácia', ovr: 70, pot: 90, tier: 'Joia Rara', fee: 'Livre (Safra 2028)' },
+    { name: 'Gabriel Peixoto', role: 'CA', age: 18, country: 'Brasil', ovr: 72, pot: 88, tier: 'Joia Rara', fee: 'Livre (Safra 2028)' },
+    { name: 'Iker Morales', role: 'LD', age: 19, country: 'Espanha', ovr: 69, pot: 84, tier: 'Promessa', fee: 'Livre (Safra 2028)' },
+    { name: 'Youssouf Diallo', role: 'VOL', age: 18, country: 'França', ovr: 71, pot: 86, tier: 'Alta Projeção', fee: 'Livre (Safra 2028)' },
+  ],
+  2029: [
+    { name: 'Rafael Bastos', role: 'PD', age: 16, country: 'Brasil', ovr: 67, pot: 91, tier: 'Prodígio Sub-17', fee: 'Livre (Safra 2029)' },
+    { name: 'Santiago Rojas', role: 'CA', age: 18, country: 'Colômbia', ovr: 72, pot: 87, tier: 'Alta Projeção', fee: 'Livre (Safra 2029)' },
+    { name: 'Noah van Dijk', role: 'ZAG', age: 19, country: 'Holanda', ovr: 71, pot: 86, tier: 'Alta Projeção', fee: 'Livre (Safra 2029)' },
+    { name: 'Kenji Takahashi', role: 'MEI', age: 18, country: 'Japão', ovr: 70, pot: 85, tier: 'Promessa', fee: 'Livre (Safra 2029)' },
+  ],
+};
+
+const CALENDAR_MILESTONES: Record<
+  CalendarMilestoneId,
+  {
+    short: string;
+    period: string;
+    title: string;
+    bullets: string[];
+    badge: string;
+  }
+> = {
+  jan: {
+    short: 'Jan · Abertura',
+    period: '09 Jan – 21 Mar 2027',
+    title: 'Estaduais 2027 & Supercopa Rei no Castelão',
+    bullets: [
+      '09/01: Abertura dos 27 Estaduais (Alagoano, Sergipano, Baiano, Potiguar e todos os estados)',
+      '24/01: Supercopa Rei — Flamengo x Palmeiras no Estádio Castelão',
+      'Finais estaduais em março com formatos reais (jogo único ou ida e volta)',
+    ],
+    badge: 'Zero conflito de datas',
+  },
+  mar: {
+    short: 'Mar · Regionais',
+    period: '24 Mar – 13 Jun 2027',
+    title: 'Copa do Nordeste, Copa Verde & Copa do Brasil',
+    bullets: [
+      '24/03 a 13/06: Copa do Nordeste (20 clubes) e Copa Verde em calendário oficial',
+      'Fases eliminatórias da Copa do Brasil sem choques com datas continentais',
+      'Regra real de 66 horas mínimas de descanso entre partidas oficiais',
+    ],
+    badge: 'Descanso mínimo 66h',
+  },
+  abr: {
+    short: 'Abr–Dez · Ligas',
+    period: 'Abr – Dez 2027',
+    title: 'Brasileirão A/B/C/D, Libertadores & Champions',
+    bullets: [
+      '38 rodadas no Brasileirão, playoffs de acesso na Série B e mata-mata na C e D',
+      'Fases de grupos e oitavas até a final da Libertadores, Sul-Americana e Champions',
+      'Encerramento com Retrospectiva, Premiações, Aposentadorias 35+ e nova Safra Sub-20',
+    ],
+    badge: '118 Competições',
+  },
+  fifa: {
+    short: 'Datas FIFA',
+    period: 'Ciclos 2027–2038',
+    title: 'Seleções Nacionais, Eliminatórias & Copa do Mundo',
+    bullets: [
+      'Pausas globais sincronizadas para convocação real nas 48 seleções',
+      'Copa América, Eurocopa, Nations League, Eliminatórias e Copa do Mundo',
+      'Comande seu clube e uma Seleção Nacional ao mesmo tempo na mesma carreira',
+    ],
+    badge: '48 Seleções',
+  },
+};
+
+interface CareerChallengeShowcase {
+  id: string;
+  category: Exclude<ChallengeFilterId, 'todos'>;
+  tag: string;
+  difficulty: 'Padrão' | 'Difícil' | 'Extremo';
+  title: string;
+  goal: string;
+  sampleClub: string;
+  sampleLeague: string;
+  clubColor: string;
+  initials: string;
+  ovr: number;
+}
+
+const CHALLENGE_SHOWCASES: CareerChallengeShowcase[] = [
+  {
+    id: 'serie-d',
+    category: 'brasil',
+    tag: 'Série D → América',
+    difficulty: 'Extremo',
+    title: 'Da Série D à Libertadores',
+    goal: 'Suba degrau por degrau desde a 4ª divisão até conquistar uma vaga na Libertadores.',
+    sampleClub: 'América-RN / Santa Cruz',
+    sampleLeague: 'Brasileirão Série D',
+    clubColor: '#dc2626',
+    initials: 'SÉR',
+    ovr: 65,
+  },
+  {
+    id: 'salvacao',
+    category: 'brasil',
+    tag: 'Salvação Z-4',
+    difficulty: 'Difícil',
+    title: 'Operação Salvação',
+    goal: 'Assuma com caixa enxuto e pressão máxima da diretoria para escapar do rebaixamento.',
+    sampleClub: 'Clube em alerta no Z-4',
+    sampleLeague: 'Brasileirão Série A / B',
+    clubColor: '#f59e0b',
+    initials: 'Z-4',
+    ovr: 72,
+  },
+  {
+    id: 'reconstrucao',
+    category: 'brasil',
+    tag: 'Orçamento Curto',
+    difficulty: 'Difícil',
+    title: 'Gigante em Reconstrução',
+    goal: 'Com apenas 35% do caixa base, aposte na base, jovens Sub-20 e Lei Bosman para ser campeão.',
+    sampleClub: 'Clube Tradicional',
+    sampleLeague: 'Série A · América do Sul',
+    clubColor: '#0284c7',
+    initials: 'REC',
+    ovr: 76,
+  },
+  {
+    id: 'europa',
+    category: 'europa',
+    tag: 'Glória Europeia',
+    difficulty: 'Difícil',
+    title: 'Conquistar a Europa',
+    goal: 'Pegue um clube emergente fora da elite tradicional e leve a taça da Champions ou Europa League.',
+    sampleClub: 'Aston Villa / Benfica / Atalanta',
+    sampleLeague: 'Ligas Europeias · UEFA',
+    clubColor: '#6366f1',
+    initials: 'EUR',
+    ovr: 79,
+  },
+  {
+    id: 'do-zero',
+    category: 'europa',
+    tag: 'Do Zero',
+    difficulty: 'Extremo',
+    title: 'Começar do Zero (Raiz)',
+    goal: 'Inicie com reputação 25/100 em time pequeno até receber convites dos gigantes mundiais.',
+    sampleClub: 'Clube Estadual / League Two',
+    sampleLeague: 'Divisões de Acesso',
+    clubColor: '#10b981',
+    initials: 'RAIZ',
+    ovr: 62,
+  },
+  {
+    id: 'mundial',
+    category: 'selecao',
+    tag: 'Rumo à Copa',
+    difficulty: 'Difícil',
+    title: 'Rumo à Copa do Mundo',
+    goal: 'Construa prestígio rápido, aceite o convite da Seleção e conquiste o título mundial de 48 países.',
+    sampleClub: 'Gigante + Seleção Nacional',
+    sampleLeague: 'Clube + Datas FIFA',
+    clubColor: '#eab308',
+    initials: 'COPA',
+    ovr: 83,
+  },
+];
+
+interface MysteryClub {
+  name: string;
+  country: string;
+  league: string;
+  ovr: number;
+  budget: string;
+  pitch: string;
+  color: string;
+  initials: string;
+}
+
+const MYSTERY_CLUBS: MysteryClub[] = [
+  { name: 'Flamengo', country: 'Brasil', league: 'Série A · Libertadores', ovr: 82, budget: 'Alto', pitch: 'Favorito à Supercopa 2027, Brasileirão e América.', color: '#dc2626', initials: 'FLA' },
+  { name: 'Palmeiras', country: 'Brasil', league: 'Série A · Libertadores', ovr: 82, budget: 'Alto', pitch: 'Elenco pronto para brigar por todas as taças em 2027.', color: '#15803d', initials: 'PAL' },
+  { name: 'Bahia', country: 'Brasil', league: 'Série A · Baiano', ovr: 77, budget: 'Médio-Alto', pitch: 'Projeto ambicioso para dominar o Nordeste e surpreender na Série A.', color: '#2563eb', initials: 'BAH' },
+  { name: 'ABC', country: 'Brasil', league: 'Série C · Potiguar', ovr: 67, budget: 'Enxuto', pitch: 'Reerga a maior torcida do RN de volta às elites nacionais.', color: '#334155', initials: 'ABC' },
+  { name: 'CRB', country: 'Brasil', league: 'Série B · Alagoano', ovr: 70, budget: 'Moderado', pitch: 'Busque o título alagoano 2027 e o acesso inédito à Série A.', color: '#b91c1c', initials: 'CRB' },
+  { name: 'Confiança', country: 'Brasil', league: 'Série C · Sergipano', ovr: 66, budget: 'Enxuto', pitch: 'Encare a nova fórmula do Sergipano 2027 e suba para a Série B.', color: '#1d4ed8', initials: 'CON' },
+  { name: 'Boca Juniors', country: 'Argentina', league: 'Primera División', ovr: 78, budget: 'Médio-Alto', pitch: 'Lute pela Copa Argentina de 64 clubes e volte ao topo da Libertadores.', color: '#1e3a8a', initials: 'BOC' },
+  { name: 'Arsenal', country: 'Inglaterra', league: 'Premier League', ovr: 85, budget: 'Muito Alto', pitch: 'Quebre o jejum na Premier League e conquiste a Champions.', color: '#dc2626', initials: 'ARS' },
+  { name: 'Wrexham', country: 'Inglaterra', league: 'Championship / Pirâmide', ovr: 71, budget: 'Moderado', pitch: 'Leve o conto de fadas galês até a Premier League e Wembley.', color: '#e11d48', initials: 'WRX' },
+  { name: 'Benfica', country: 'Portugal', league: 'Liga Portugal · UEFA', ovr: 80, budget: 'Médio-Alto', pitch: 'Revele craques Sub-20, lucre no mercado e surpreenda na Champions.', color: '#b91c1c', initials: 'SLB' },
+  { name: 'Inter Miami', country: 'EUA', league: 'MLS · Concacaf', ovr: 76, budget: 'Alto', pitch: 'Domine a MLS e leve a Concacaf Champions até o Mundial de Clubes.', color: '#ec4899', initials: 'MIA' },
+];
 
 const EXPERIENCE_TABS: Array<{
   id: ExperienceTabId;
@@ -180,62 +436,62 @@ const EXPERIENCE_TABS: Array<{
   {
     id: 'tatica',
     index: '01.',
-    shortLabel: 'Tática & Partida 2D',
-    title: 'Prancheta livre, leitura ao vivo e ajustes no calor do jogo',
+    shortLabel: 'Tática & Lance 2D',
+    title: 'Prancheta livre, postura ao vivo e simulação 2D interativa',
     description:
-      'Monte seu esquema com liberdade total no gramado, aproveite atletas versáteis no mesmo setor sem perder rendimento e comande substituições, postura e bolas paradas durante a simulação 2D em tempo real.',
+      'Teste agora ao lado: mude o esquema, ajuste a mentalidade da equipe e simule um lance no gramado 2D. No jogo, você controla substituições, bolas paradas e ajustes em tempo real.',
     highlights: [
-      '7 formações base e 27 zonas táticas personalizáveis',
-      'Versatilidade inteligente por setor (ZAG↔LAT, VOL↔MC, Ponta↔ME/MD/CA)',
-      'Batedores de pênalti, falta e escanteio definidos por você',
-      'Placar agregado, prorrogação e disputa por pênaltis em mata-matas',
+      'Formações personalizáveis com posicionamento livre em 27 zonas',
+      'Mentalidade tática altera posicionamento em campo e força de cada setor',
+      'Batedores de pênalti, falta e escanteio definidos pelo treinador',
+      'Placar agregado, prorrogação e disputa de pênaltis em mata-matas',
     ],
     metaLine: 'Motor de partida 2D · Substituições ao vivo · Estatísticas detalhadas',
   },
   {
     id: 'mercado',
     index: '02.',
-    shortLabel: 'Mercado & Finanças',
-    title: 'Negociações reais, 200+ jogadores livres e gestão de estádio',
+    shortLabel: 'Mercado & Jovens',
+    title: 'Safras anuais de jovens Sub-20, aposentadorias e mercado vivo',
     description:
-      'Explore mais de 32.300 jogadores em atividade e 200+ agentes livres reais. Negocie compras definitivas, trocas, empréstimos com opção de compra e pré-contratos pela Lei Bosman enquanto equilibra caixa, patrocínios e reformas.',
+      'Além de 32.384 jogadores reais e 200+ agentes livres, todo início de temporada gera 42 novas promessas Sub-20 disponíveis para qualquer clube — enquanto veteranos 35+ encerram a carreira naturalmente.',
     highlights: [
-      'Janelas internacionais sincronizadas e Lei Bosman para fim de contrato',
-      'Sócio-torcedor, patrocínio máster, Naming Rights e bilheteria dinâmica',
-      'Premiações oficiais pagas por fase e posição final direto no caixa',
-      'Ampliação de estádio, centro de treinamento, DM e categorias de base',
+      'Nova Safra Sub-20 todo ano (16–20 anos) com filtro exclusivo no Mercado',
+      'Sistema orgânico de aposentadoria a partir dos 35 anos (35 a 42+ anos)',
+      'Compras, trocas, empréstimos com opção de compra e pré-contratos Bosman',
+      'Gestão completa de sócio-torcedor, patrocínios, Naming Rights e estádio',
     ],
-    metaLine: 'Fair Play Financeiro · 32.384 jogadores · Categorias de base ativas',
+    metaLine: 'Carreiras infinitas · Fair Play Financeiro · IA ativa no mercado',
   },
   {
     id: 'calendario',
     index: '03.',
-    shortLabel: 'Calendário & Seleções',
-    title: 'Temporadas realistas com descanso mínimo e Copa do Mundo',
+    shortLabel: 'Calendário 2027',
+    title: 'Datas reais de 2027, descanso de 66h e Copa do Mundo',
     description:
-      'Um calendário integrado que evita jogos em dias consecutivos, respeita o descanso mínimo de 66 horas, sincroniza as Datas FIFA entre América e Europa e permite comandar clube e seleção ao mesmo tempo.',
+      'Calendário profissional sem choques entre estaduais, copas regionais e torneios continentais, respeitando descanso mínimo de 66 horas e Datas FIFA globais.',
     highlights: [
-      'Regra profissional de descanso mínimo de 66 horas entre partidas oficiais',
-      'Suspensões por competição, cartões acumulados e departamento médico',
-      'Copa do Mundo com 48 seleções em ciclos completos de 2027 a 2038',
-      'Eliminatórias continentais, Copa América, Eurocopa e amistosos oficiais',
+      'Supercopa Rei (24/01 · Flamengo x Palmeiras no Castelão) e 27 Estaduais 2027',
+      'Copa do Nordeste e Copa Verde sincronizadas de 24 de março a 13 de junho',
+      'Novos regulamentos 2027 de Alagoano, Sergipano, Baiano e Potiguar',
+      'Copa do Mundo de 48 seleções com comando simultâneo de clube e país',
     ],
-    metaLine: 'Sem conflitos de data · Data FIFA global · Comando duplo clube + seleção',
+    metaLine: 'Zero conflitos de data · Data FIFA global · Ciclos 2027–2038',
   },
   {
     id: 'conta',
     index: '04.',
-    shortLabel: 'Conta & App Offline',
-    title: 'Carreiras privadas, 5 espaços de save e aplicativo leve',
+    shortLabel: 'Cards, Ranking & App',
+    title: 'Compartilhe títulos em PNG, suba no Ranking e jogue offline',
     description:
-      'Cada jogador cria seu próprio login com recuperação de senha, gerencia até 5 carreiras independentes e joga no celular ou computador com rolagem suave, salvamento automático e modo offline.',
+      'Cada conquista gera um Card PNG pronto para WhatsApp e redes sociais. Crie sua conta gratuita com 5 espaços de carreira, Ranking Global de Treinadores e app leve com atualização automática.',
     highlights: [
-      '5 espaços independentes de carreira por conta com autosave configurável',
-      'Funciona offline após instalar como app no Android, iPhone, PC ou Mac',
-      'Exportação e importação de backup .json para levar seu save onde quiser',
-      'Disponível em 6 idiomas: Português, Inglês, Espanhol, Francês, Italiano e Alemão',
+      'Cards PNG compartilháveis de Títulos, Bola de Ouro, Retrospectiva e Galeria',
+      'Ranking Global de Treinadores + Sala de Troféus e Almanaque completo',
+      '5 espaços independentes de save, backup .json e sincronização em nuvem',
+      'App instalável offline com aviso discreto sempre que sair nova versão',
     ],
-    metaLine: '100% gratuito · Sem paywall · Login próprio e backup portátil',
+    metaLine: '100% gratuito · Sem paywall · 6 idiomas disponíveis',
   },
 ];
 
@@ -253,23 +509,23 @@ const REGION_ATLAS: Record<
 > = {
   brasil: {
     label: 'Brasil',
-    headline: 'A pirâmide brasileira mais completa em um manager',
-    summaryLine: '27 Estaduais · Séries A, B, C e D · 4 Copas e Supercopa',
+    headline: 'A pirâmide brasileira mais completa e atualizada para 2027',
+    summaryLine: '27 Estaduais 2027 · Séries A, B, C e D · 4 Copas e Supercopa',
     columns: [
       {
-        heading: 'Campeonatos Nacionais & Estaduais',
+        heading: 'Campeonatos Nacionais & Estaduais 2027',
         entries: [
           'Brasileirão Séries A, B, C e D com acesso, rebaixamento e playoffs reais',
-          'Todos os 27 Campeonatos Estaduais com clubes e estádios de todo o país',
-          'Premiações oficiais por posição final e cota de participação no caixa',
+          '27 Estaduais atualizados (incluindo novos formatos 2027 de Alagoano, Sergipano, Baiano e Potiguar)',
+          'Premiações oficiais por fase e posição final pagas direto no caixa',
         ],
       },
       {
         heading: 'Copas do Brasil e Regionais',
         entries: [
+          'Supercopa Rei (24/01 · Flamengo x Palmeiras no Estádio Castelão)',
+          'Copa do Nordeste e Copa Verde disputadas de 24 de março a 13 de junho',
           'Copa do Brasil em formato completo com chaveamento eliminatório',
-          'Copa do Nordeste (20 clubes, fase de grupos + mata-mata) e Copa Verde',
-          'Supercopa Rei abrindo o calendário nacional entre os campeões',
         ],
       },
     ],
@@ -282,7 +538,7 @@ const REGION_ATLAS: Record<
       {
         heading: 'Ligas & Copas Nacionais',
         entries: [
-          'Argentina (30 clubes na Primera División) + nova Copa Argentina de 64 clubes em ida e volta',
+          'Argentina (30 clubes na Primera División) + Copa Argentina de 64 clubes em ida e volta',
           'Colômbia, Uruguai, Chile, Equador, Paraguai, Peru, Bolívia e Venezuela',
           '18 copas e supercopas nacionais com classificação continental integrada',
         ],
@@ -291,7 +547,7 @@ const REGION_ATLAS: Record<
         heading: 'Torneios CONMEBOL',
         entries: [
           'Copa Libertadores da América com 32 clubes, grupos e mata-mata',
-          'Copa Sul-Americana e Recopa Sul-Americana com premiação em dólar/real',
+          'Copa Sul-Americana e Recopa Sul-Americana sem conflitos com estaduais',
           'Vagas distribuídas pelas ligas nacionais e campeões das copas domésticas',
         ],
       },
@@ -300,7 +556,7 @@ const REGION_ATLAS: Record<
   europa: {
     label: 'Europa',
     headline: 'Da 4ª divisão inglesa às noites de Champions League',
-    summaryLine: '4 Divisões Inglesas · Top-5 + 9 Ligas · Copas Nacionais Atualizadas',
+    summaryLine: '4 Divisões Inglesas · Top-5 + 9 Ligas · Copas Nacionais Reais',
     columns: [
       {
         heading: 'Ligas & Pirâmides Europeias',
@@ -313,7 +569,7 @@ const REGION_ATLAS: Record<
       {
         heading: 'Copas Nacionais & UEFA',
         entries: [
-          'FA Cup, EFL Cup e o novo EFL Trophy (48 clubes em 16 grupos + final em Wembley)',
+          'FA Cup, EFL Cup e EFL Trophy (48 clubes em 16 grupos + final em Wembley)',
           'Copas atualizadas da Bélgica, Turquia, Grécia, Noruega, Dinamarca, Suíça, Suécia e Escócia',
           'UEFA Champions League, Europa League, Conference League e Supercopa',
         ],
@@ -330,7 +586,7 @@ const REGION_ATLAS: Record<
         entries: [
           'MLS (Estados Unidos), Liga MX (México), Canadá, Arábia Saudita e Japão',
           'Rússia, Egito e Marrocos com clubes oficiais e disputas continentais',
-          'Champions da Concacaf, AFC Champions League e Mundial de Clubes',
+          'Champions da Concacaf, AFC Champions League e Super Mundial de Clubes',
         ],
       },
       {
@@ -338,7 +594,7 @@ const REGION_ATLAS: Record<
         entries: [
           'Copa do Mundo de 48 seleções com fases de grupos e mata-mata completos',
           'Copa América, Eurocopa, Eliminatórias e amistosos em Data FIFA',
-          'Convocação real dos atletas do universo do jogo e comando simultâneo',
+          'Convocação real dos atletas do universo do jogo (sem jogadores fictícios fora da seleção)',
         ],
       },
     ],
@@ -348,23 +604,23 @@ const REGION_ATLAS: Record<
 const FAQ_ITEMS: Array<{ q: string; a: string }> = [
   {
     q: 'Se eu compartilhar o link do site com meus amigos, eles entram no meu save?',
-    a: 'Não. O link oficial (/site) abre esta página pública de apresentação e download. Cada amigo cria o próprio login e senha no próprio celular ou computador e começa sua carreira do zero, com 5 espaços de save independentes. O seu progresso fica privado na sua conta e no seu dispositivo.',
+    a: 'Não. O link oficial (/site) abre esta página pública de apresentação e download. Cada amigo cria o próprio login no próprio celular ou computador e começa sua carreira do zero, com 5 espaços de save independentes. O seu progresso permanece privado.',
   },
   {
-    q: 'Como baixar e instalar o PATOFOOT no celular Android, iPhone ou PC?',
-    a: 'No Android (Chrome ou Edge) e no PC/Mac (Chrome, Edge ou Brave), basta clicar em "Baixar / Instalar App" nesta página para instalar o jogo em tela cheia com ícone oficial. No iPhone ou iPad (Safari), toque em Compartilhar e selecione "Adicionar à Tela de Início".',
+    q: 'O que acontece quando passam muitos anos na mesma carreira?',
+    a: 'O universo do PATOFOOT se renova sozinho: todo início de temporada surgem 42 novos jovens promessas Sub-20 livres no mercado para qualquer clube contratar, e jogadores a partir dos 35 anos podem se aposentar de forma natural ao fim da temporada (entre 35 e 42+ anos).',
   },
   {
-    q: 'O jogo é realmente gratuito e funciona sem internet depois de instalado?',
-    a: 'Sim. Todos os 1.284 clubes, 32.384 jogadores, 118 ligas e copas oficiais, 200+ agentes livres reais e a Copa do Mundo de 48 seleções são 100% gratuitos. Após o primeiro acesso ou instalação, o app funciona offline e sincroniza na nuvem quando voltar a ter internet.',
+    q: 'Como baixar e instalar o PATOFOOT no Android, iPhone ou PC?',
+    a: 'No Android (Chrome ou Edge) e no PC/Mac (Chrome, Edge ou Brave), basta clicar em "Baixar / Instalar App" nesta página para instalar em tela cheia com ícone oficial e atualizações automáticas. No iPhone/iPad (Safari), toque em Compartilhar e escolha "Adicionar à Tela de Início".',
   },
   {
-    q: 'E se eu esquecer minha senha ou login depois de criar minha conta?',
-    a: 'Na tela de entrada do jogo existe a opção "Esqueci minha senha ou login", permitindo recuperar seu nome de acesso pelo e-mail cadastrado ou redefinir sua senha com segurança.',
+    q: 'O jogo é realmente gratuito e funciona sem internet?',
+    a: 'Sim. Todos os 1.284 clubes, 32.384 jogadores, 118 competições, 6 desafios rápidos e a Copa do Mundo de 48 seleções são 100% gratuitos. Após o primeiro acesso ou instalação, o app funciona offline e sincroniza na nuvem quando reconectar.',
   },
   {
-    q: 'Quantas carreiras posso manter ao mesmo tempo?',
-    a: 'Cada jogador conta com 5 espaços independentes de carreira, salvamento automático configurável (a cada 10, 30 ou 60 minutos), backup em arquivo .json e suporte a 6 idiomas.',
+    q: 'Posso compartilhar meus títulos e campanhas com amigos?',
+    a: 'Sim! Ao conquistar um troféu, encerrar a temporada ou abrir sua Sala de Troféus, você pode gerar com 1 clique um Card PNG pronto para enviar no WhatsApp, Instagram ou baixar no dispositivo.',
   },
 ];
 
@@ -383,6 +639,14 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
   const [heroScenario, setHeroScenario] = useState<HeroScenarioId>('brasil');
   const [experienceTab, setExperienceTab] = useState<ExperienceTabId>('tatica');
   const [formationDemo, setFormationDemo] = useState<FormationDemoId>('4-3-3');
+  const [mentalityDemo, setMentalityDemo] = useState<MentalityDemoId>('equilibrada');
+  const [simPlayStep, setSimPlayStep] = useState<number | null>(null);
+  const [simPlayResult, setSimPlayResult] = useState<string | null>(null);
+  const [prospectYear, setProspectYear] = useState<number>(2027);
+  const [calendarMilestone, setCalendarMilestone] = useState<CalendarMilestoneId>('jan');
+  const [challengeFilter, setChallengeFilter] = useState<ChallengeFilterId>('todos');
+  const [mysteryClubIndex, setMysteryClubIndex] = useState<number>(0);
+  const [isSpinningClub, setIsSpinningClub] = useState(false);
   const [regionAtlas, setRegionAtlas] = useState<RegionAtlasId>('brasil');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -394,6 +658,17 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
   const [dugoutImgFailed, setDugoutImgFailed] = useState(false);
   const [tunnelImgFailed, setTunnelImgFailed] = useState(false);
   const [trophyImgFailed, setTrophyImgFailed] = useState(false);
+
+  const timersRef = useRef<number[]>([]);
+
+  const clearScheduledTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  };
+
+  useEffect(() => {
+    return () => clearScheduledTimers();
+  }, []);
 
   useEffect(() => {
     if (isIOS) {
@@ -419,8 +694,104 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
   const publicSiteUrl = `${baseOrigin}/site`;
   const directDownloadUrl = `${baseOrigin}/baixar`;
 
-  const inviteMessage = `Venha jogar PATOFOOT! Futebol Manager grátis com 1.284 clubes, 118 competições (27 estaduais, Libertadores, Champions, Copa Argentina 64 clubes, EFL Trophy), simulação 2D ao vivo e Copa do Mundo de 48 seleções. Baixe o app ou jogue no navegador: ${publicSiteUrl}`;
+  const inviteMessage = `Venha jogar PATOFOOT 2027! Futebol Manager grátis com 1.284 clubes, 118 competições (27 estaduais 2027, Supercopa, Libertadores, Champions e Copa do Mundo de 48 seleções), safras anuais de jovens Sub-20 e simulação 2D ao vivo. Baixe o app ou jogue no navegador: ${publicSiteUrl}`;
   const whatsappShareHref = `https://wa.me/?text=${encodeURIComponent(inviteMessage)}`;
+
+  const activeScenario = HERO_SCENARIOS[heroScenario];
+  const activeExperience =
+    EXPERIENCE_TABS.find((t) => t.id === experienceTab) || EXPERIENCE_TABS[0];
+  const activeFormation = FORMATION_DEMOS[formationDemo];
+  const activeMentality = MENTALITY_MODIFIERS[mentalityDemo];
+  const activeRegion = REGION_ATLAS[regionAtlas];
+  const activeCalendar = CALENDAR_MILESTONES[calendarMilestone];
+  const activeProspects = YOUTH_PROSPECT_CLASSES[prospectYear] || YOUTH_PROSPECT_CLASSES[2027];
+  const mysteryClub = MYSTERY_CLUBS[mysteryClubIndex] || MYSTERY_CLUBS[0];
+
+  const adjustedNodes = activeFormation.nodes.map((node) => ({
+    ...node,
+    y:
+      node.sector === 'GK'
+        ? node.y
+        : Math.max(12, Math.min(82, node.y + activeMentality.yShift)),
+  }));
+
+  const liveDef = activeFormation.def + activeMentality.defDelta;
+  const liveMei = activeFormation.mei + activeMentality.meiDelta;
+  const liveAta = activeFormation.ata + activeMentality.ataDelta;
+
+  const ballWaypoints = [
+    { x: adjustedNodes[2]?.x ?? 38, y: adjustedNodes[2]?.y ?? 75 },
+    { x: adjustedNodes[6]?.x ?? 35, y: adjustedNodes[6]?.y ?? 48 },
+    { x: adjustedNodes[8]?.x ?? 20, y: adjustedNodes[8]?.y ?? 26 },
+    { x: adjustedNodes[9]?.x ?? 50, y: adjustedNodes[9]?.y ?? 17 },
+    { x: 50, y: 6.5 },
+  ];
+
+  const handleSimulatePitchPlay = () => {
+    soundEngine.playClick();
+    clearScheduledTimers();
+    setSimPlayStep(0);
+    setSimPlayResult('Construindo desde a defesa com passes curtos...');
+
+    const outcomes = [
+      "78' · GOLAÇO! Infiltração rápida e finalização colocada no ângulo!",
+      "64' · GOOOL! Cruzamento preciso e cabeceio firme sem chances para o goleiro!",
+      "89' · UUUH! Bomba de fora da área que explode no travessão!",
+      "52' · GOLAÇO DE CONTRA-ATAQUE! Toque de primeira na saída do goleiro!",
+    ];
+    const finalMsg = outcomes[Math.floor(Math.random() * outcomes.length)];
+
+    const stepMessages = [
+      'Saída limpa pela zaga quebrando a primeira linha...',
+      'Passe vertical pelo meio encontrando o meia livre...',
+      'Aceleração pelos lados abrindo a defesa adversária...',
+      'Finalização limpa dentro da área!',
+      finalMsg,
+    ];
+
+    stepMessages.forEach((msg, index) => {
+      const id = window.setTimeout(() => {
+        setSimPlayStep(index);
+        setSimPlayResult(msg);
+        if (index === stepMessages.length - 1) {
+          if (msg.includes('GOL')) {
+            soundEngine.playGoalRoar();
+          } else if (msg.includes('travessão')) {
+            soundEngine.playWoodworkHit();
+          }
+        }
+      }, index * 520);
+      timersRef.current.push(id);
+    });
+
+    const resetId = window.setTimeout(() => {
+      setSimPlayStep(null);
+    }, 4800);
+    timersRef.current.push(resetId);
+  };
+
+  const handleCycleProspectYear = () => {
+    soundEngine.playClick();
+    setProspectYear((prev) => (prev >= 2029 ? 2027 : prev + 1));
+  };
+
+  const handleSpinMysteryClub = () => {
+    soundEngine.playClick();
+    if (isSpinningClub) return;
+    setIsSpinningClub(true);
+    let ticks = 0;
+    const step = () => {
+      ticks += 1;
+      setMysteryClubIndex((prev) => (prev + 1 + Math.floor(Math.random() * 2)) % MYSTERY_CLUBS.length);
+      if (ticks < 7) {
+        const id = window.setTimeout(step, 70 + ticks * 18);
+        timersRef.current.push(id);
+      } else {
+        setIsSpinningClub(false);
+      }
+    };
+    step();
+  };
 
   const handleInstallAction = async () => {
     soundEngine.playClick();
@@ -483,8 +854,8 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: 'PATOFOOT – Futebol Manager Mundial',
-          text: 'Baixe o app ou jogue PATOFOOT grátis: 1.284 clubes, 118 ligas e copas, simulação 2D ao vivo e Copa do Mundo de 48 seleções.',
+          title: 'PATOFOOT 2027 – Futebol Manager Mundial',
+          text: 'Baixe o app ou jogue PATOFOOT grátis: 1.284 clubes, 118 ligas e copas 2027, jovens Sub-20 todo ano, simulação 2D e Copa do Mundo de 48 seleções.',
           url: publicSiteUrl,
         });
         return;
@@ -503,15 +874,14 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
     }
   };
 
-  const activeScenario = HERO_SCENARIOS[heroScenario];
-  const activeExperience =
-    EXPERIENCE_TABS.find((t) => t.id === experienceTab) || EXPERIENCE_TABS[0];
-  const activeFormation = FORMATION_DEMOS[formationDemo];
-  const activeRegion = REGION_ATLAS[regionAtlas];
+  const filteredChallenges =
+    challengeFilter === 'todos'
+      ? CHALLENGE_SHOWCASES
+      : CHALLENGE_SHOWCASES.filter((c) => c.category === challengeFilter);
 
   return (
     <div className="min-h-[100dvh] overflow-x-clip bg-[#030712] text-slate-100 selection:bg-emerald-400/30 selection:text-white">
-      {/* Top Bar: Strict 3-zone contract */}
+      {/* Top Bar: Clean 3-Zone Navigation */}
       <header className="sticky top-0 z-40 bg-[#030712]/90 backdrop-blur-md border-b border-slate-800/80 pt-[env(safe-area-inset-top)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
           <a
@@ -541,6 +911,13 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
             </button>
             <button
               type="button"
+              onClick={() => scrollToSection('desafios')}
+              className="hover:text-white hover:underline underline-offset-8 decoration-emerald-400/70 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Desafios
+            </button>
+            <button
+              type="button"
               onClick={() => scrollToSection('competicoes')}
               className="hover:text-white hover:underline underline-offset-8 decoration-emerald-400/70 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
@@ -552,13 +929,6 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
               className="hover:text-white hover:underline underline-offset-8 decoration-emerald-400/70 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Baixar App
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('compartilhar')}
-              className="hover:text-white hover:underline underline-offset-8 decoration-emerald-400/70 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Convidar
             </button>
           </nav>
 
@@ -579,16 +949,16 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
       </header>
 
       <main>
-        {/* 1. Hero Section — Stadium Atmosphere + Interactive Scenario Frame */}
+        {/* 1. Hero Section — Edição 2027 + Interactive Matchnight Switcher */}
         <section
           id="inicio"
-          className="relative overflow-hidden border-b border-slate-800/70 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(56,189,248,0.08),transparent_50%)]"
+          className="relative overflow-hidden border-b border-slate-800/70 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.13),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(56,189,248,0.09),transparent_50%)]"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-12 sm:pb-16">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
               <div className="lg:col-span-6 flex flex-col justify-center">
-                <p className="text-xs sm:text-sm font-medium text-slate-400 mb-4">
-                  Site Oficial PATOFOOT · Android, iPhone, PC e Web
+                <p className="text-xs sm:text-sm font-medium text-emerald-400 mb-4">
+                  Edição 2027 Atualizada · Android, iPhone, PC e Web
                 </p>
 
                 <h1
@@ -598,15 +968,15 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                     textWrap: 'balance',
                   }}
                 >
-                  Comande qualquer clube do planeta e faça história no gramado.
+                  Comande qualquer clube do planeta e construa sua dinastia.
                 </h1>
 
                 <p className="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
-                  PATOFOOT reúne <strong className="text-white font-semibold">1.284 clubes</strong>,{' '}
+                  <strong className="text-white font-semibold">1.284 clubes</strong>,{' '}
                   <strong className="text-white font-semibold">32.384 jogadores</strong> e{' '}
-                  <strong className="text-white font-semibold">118 competições oficiais</strong> —
-                  dos 27 estaduais brasileiros às maiores ligas e copas da América, Europa e Copa do
-                  Mundo, com simulação 2D ao vivo e acesso gratuito.
+                  <strong className="text-white font-semibold">118 competições oficiais</strong> com
+                  calendário 2027, novas safras de jovens Sub-20 todo ano, aposentadorias naturais,
+                  simulação 2D ao vivo e Copa do Mundo de 48 seleções — 100% gratuito.
                 </p>
 
                 <div className="mt-8 flex flex-wrap items-center gap-3.5">
@@ -673,13 +1043,13 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                 )}
               </div>
 
-              {/* Right Column: Cinematic Stadium Frame + Interactive Matchnight Switcher */}
+              {/* Right Column: Cinematic Stadium Frame + Interactive 4-Pillar Switcher */}
               <div className="lg:col-span-6">
-                <div className="relative h-full min-h-[340px] sm:min-h-[430px] rounded-2xl overflow-hidden border border-slate-800 bg-[#0b1220] flex flex-col justify-end">
+                <div className="relative h-full min-h-[360px] sm:min-h-[450px] rounded-2xl overflow-hidden border border-slate-800 bg-[#0b1220] flex flex-col justify-end">
                   {!heroImgFailed ? (
                     <img
                       src={heroMatchnightImg}
-                      alt="Estádio lotado à noite sob refletores para a temporada mundial do PATOFOOT"
+                      alt="Estádio lotado à noite sob refletores para a temporada 2027 do PATOFOOT"
                       referrerPolicy="no-referrer"
                       onError={() => setHeroImgFailed(true)}
                       className="absolute inset-0 w-full h-full object-cover"
@@ -690,15 +1060,13 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                     </div>
                   )}
 
-                  {/* Measured Contrast Scrim */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#030712] via-[#030712]/65 to-[#030712]/15" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#030712] via-[#030712]/70 to-[#030712]/15" />
 
                   <div className="relative z-10 p-5 sm:p-7 flex flex-col gap-4">
-                    {/* Interactive Scenario Tabs */}
                     <div
                       role="tablist"
-                      aria-label="Destaques da temporada"
-                      className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#030712]/80 backdrop-blur-sm border border-slate-700/70 self-start"
+                      aria-label="Novidades e destaques da temporada 2027"
+                      className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#030712]/85 backdrop-blur-sm border border-slate-700/70 self-start"
                     >
                       {(Object.keys(HERO_SCENARIOS) as HeroScenarioId[]).map((id) => (
                         <button
@@ -740,48 +1108,48 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
               </div>
             </div>
 
-            {/* Full-width 4-Column Quantified Editorial Strip */}
+            {/* Quantified Proof Strip */}
             <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 border-y border-slate-800/90 divide-y lg:divide-y-0 lg:divide-x divide-slate-800/90 tabular-nums">
               <div className="py-5 px-2 sm:px-6">
                 <div className="font-mono text-2xl sm:text-4xl font-bold text-white">1.284</div>
                 <div className="text-xs sm:text-sm text-slate-400 mt-1.5">
-                  Clubes jogáveis com elencos e estádios próprios
+                  Clubes jogáveis em 55 países com elencos próprios
                 </div>
               </div>
               <div className="py-5 px-2 sm:px-6">
                 <div className="font-mono text-2xl sm:text-4xl font-bold text-white">32.384</div>
                 <div className="text-xs sm:text-sm text-slate-400 mt-1.5">
-                  Jogadores cadastrados + 200 agentes livres reais
+                  Jogadores + 42 novas promessas Sub-20 toda temporada
                 </div>
               </div>
               <div className="py-5 px-2 sm:px-6">
                 <div className="font-mono text-2xl sm:text-4xl font-bold text-emerald-400">118</div>
                 <div className="text-xs sm:text-sm text-slate-400 mt-1.5">
-                  Ligas nacionais, estaduais, copas e continentais
+                  Competições oficiais: 27 estaduais, ligas e copas
                 </div>
               </div>
               <div className="py-5 px-2 sm:px-6">
-                <div className="font-mono text-2xl sm:text-4xl font-bold text-white">55</div>
+                <div className="font-mono text-2xl sm:text-4xl font-bold text-white">48</div>
                 <div className="text-xs sm:text-sm text-slate-400 mt-1.5">
-                  Países representados e Copa do Mundo de 48 seleções
+                  Seleções na Copa do Mundo em ciclos até 2038+
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 2. Interactive Experience Stage — "Por Dentro do Comando" */}
+        {/* 2. Interactive Experience Stage — Testar Tática, Lance 2D, Safras Sub-20 e Calendário 2027 */}
         <section id="experiencia" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
             <div className="max-w-2xl">
               <p className="text-xs sm:text-sm font-medium text-emerald-400 mb-2">
-                Por dentro da gestão
+                Experimente antes de entrar em campo
               </p>
               <h2
                 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-white"
                 style={{ textWrap: 'balance' }}
               >
-                Teste a prancheta e conheça cada pilar da carreira
+                Teste a prancheta, o mercado de jovens e o calendário 2027
               </h2>
             </div>
 
@@ -855,14 +1223,15 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
             {/* Interactive Visual Stage */}
             <div className="lg:col-span-7 rounded-2xl border border-slate-800 bg-[#0b1220] overflow-hidden flex flex-col">
               {experienceTab === 'tatica' ? (
-                <div className="flex-1 p-5 sm:p-7 flex flex-col justify-between gap-5">
+                <div className="flex-1 p-5 sm:p-7 flex flex-col justify-between gap-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <p className="text-xs text-slate-400">
-                        Simulação interativa de esquema · Clique para reposicionar o time
+                        Prancheta interativa · Mude esquema, postura e simule um lance
                       </p>
                       <h4 className="font-display text-lg sm:text-xl font-bold text-white mt-0.5">
-                        {activeFormation.name}
+                        {activeFormation.name} ·{' '}
+                        <span className="text-emerald-400">{activeMentality.label}</span>
                       </h4>
                     </div>
 
@@ -881,7 +1250,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                             soundEngine.playClick();
                             setFormationDemo(fId);
                           }}
-                          className={`px-3 py-1.5 rounded-md font-mono text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                          className={`px-2.5 py-1.5 rounded-md font-mono text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                             formationDemo === fId
                               ? 'bg-emerald-400 text-slate-950'
                               : 'text-slate-400 hover:text-white'
@@ -893,6 +1262,38 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                     </div>
                   </div>
 
+                  {/* Mentality Bar + Simulate Play Trigger */}
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-950/90 border border-slate-800">
+                      {(Object.keys(MENTALITY_MODIFIERS) as MentalityDemoId[]).map((mId) => (
+                        <button
+                          key={mId}
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            setMentalityDemo(mId);
+                          }}
+                          className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
+                            mentalityDemo === mId
+                              ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40'
+                              : 'text-slate-400 hover:text-white border border-transparent'
+                          }`}
+                        >
+                          {MENTALITY_MODIFIERS[mId].label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleSimulatePitchPlay}
+                      className="px-3.5 py-1.5 rounded-lg bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-400/40 text-emerald-300 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <Zap className="w-3.5 h-3.5 shrink-0" />
+                      <span>{simPlayStep !== null ? 'Simulando lance...' : 'Simular Lance 2D'}</span>
+                    </button>
+                  </div>
+
                   {/* Interactive 2D Pitch Board */}
                   <div className="relative w-full aspect-[16/10] min-h-[240px] rounded-xl overflow-hidden border border-emerald-900/70 bg-gradient-to-b from-[#0a3622] via-[#0d462b] to-[#082d1c]">
                     <svg
@@ -901,13 +1302,11 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                       role="img"
                       aria-label={`Prancheta tática na formação ${activeFormation.name}`}
                     >
-                      {/* Turf Stripes */}
                       <rect x="0" y="0" width="160" height="12.5" fill="rgba(255,255,255,0.035)" />
                       <rect x="0" y="25" width="160" height="12.5" fill="rgba(255,255,255,0.035)" />
                       <rect x="0" y="50" width="160" height="12.5" fill="rgba(255,255,255,0.035)" />
                       <rect x="0" y="75" width="160" height="12.5" fill="rgba(255,255,255,0.035)" />
 
-                      {/* Pitch Markings */}
                       <rect
                         x="6"
                         y="5"
@@ -944,6 +1343,15 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                         strokeWidth="0.7"
                       />
                       <rect
+                        x="66"
+                        y="2.5"
+                        width="28"
+                        height="2.5"
+                        fill="rgba(255,255,255,0.18)"
+                        stroke="rgba(255,255,255,0.5)"
+                        strokeWidth="0.5"
+                      />
+                      <rect
                         x="46"
                         y="79"
                         width="68"
@@ -953,8 +1361,22 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                         strokeWidth="0.7"
                       />
 
-                      {/* 11 Compositor-Animated Tactical Nodes */}
-                      {activeFormation.nodes.map((node, idx) => {
+                      {/* Pass trail during live mini-play */}
+                      {simPlayStep !== null && simPlayStep > 0 && (
+                        <polyline
+                          points={ballWaypoints
+                            .slice(0, simPlayStep + 1)
+                            .map((pt) => `${(pt.x / 100) * 160},${(pt.y / 100) * 100}`)
+                            .join(' ')}
+                          fill="none"
+                          stroke="#fde047"
+                          strokeWidth="1.2"
+                          strokeDasharray="2.5 2"
+                          strokeLinecap="round"
+                        />
+                      )}
+
+                      {adjustedNodes.map((node, idx) => {
                         const tx = (node.x / 100) * 160;
                         const ty = (node.y / 100) * 100;
                         const fill =
@@ -978,7 +1400,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                             key={`slot-${idx}`}
                             style={{
                               transform: `translate(${tx}px, ${ty}px)`,
-                              transition: 'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
+                              transition: 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1)',
                             }}
                           >
                             <circle
@@ -1003,7 +1425,32 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                           </g>
                         );
                       })}
+
+                      {/* Animated 2D Ball during live mini-play */}
+                      {simPlayStep !== null && (() => {
+                        const wp = ballWaypoints[Math.min(simPlayStep, ballWaypoints.length - 1)];
+                        const bx = (wp.x / 100) * 160;
+                        const by = (wp.y / 100) * 100;
+                        return (
+                          <g
+                            style={{
+                              transform: `translate(${bx}px, ${by}px)`,
+                              transition: 'transform 460ms cubic-bezier(0.22, 1, 0.36, 1)',
+                            }}
+                          >
+                            <circle cx="0" cy="0" r="3.4" fill="rgba(250,204,21,0.35)" />
+                            <circle cx="0" cy="0" r="2.1" fill="#ffffff" stroke="#0f172a" strokeWidth="0.7" />
+                          </g>
+                        );
+                      })()}
                     </svg>
+
+                    {simPlayResult && (
+                      <div className="absolute inset-x-3 bottom-3 px-3.5 py-2 rounded-lg bg-[#030712]/90 backdrop-blur-sm border border-emerald-400/40 text-xs font-semibold text-white flex items-center justify-between gap-2">
+                        <span className="truncate">{simPlayResult}</span>
+                        <span className="text-[10px] font-mono text-emerald-400 shrink-0">AO VIVO 2D</span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Formation Tactical Readout */}
@@ -1017,97 +1464,175 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                     <div className="sm:col-span-5 grid grid-cols-3 divide-x divide-slate-800 border border-slate-800 rounded-xl bg-slate-950/70 py-2 text-center font-mono tabular-nums">
                       <div>
                         <div className="text-[11px] text-slate-400">DEF</div>
-                        <div className="text-base font-bold text-sky-400">
-                          {activeFormation.def}
-                        </div>
+                        <div className="text-base font-bold text-sky-400">{liveDef}</div>
                       </div>
                       <div>
                         <div className="text-[11px] text-slate-400">MEI</div>
-                        <div className="text-base font-bold text-emerald-400">
-                          {activeFormation.mei}
-                        </div>
+                        <div className="text-base font-bold text-emerald-400">{liveMei}</div>
                       </div>
                       <div>
                         <div className="text-[11px] text-slate-400">ATA</div>
-                        <div className="text-base font-bold text-white">
-                          {activeFormation.ata}
-                        </div>
+                        <div className="text-base font-bold text-white">{liveAta}</div>
                       </div>
                     </div>
                   </div>
                 </div>
               ) : experienceTab === 'mercado' ? (
-                <div className="relative flex-1 min-h-[360px] flex flex-col justify-end">
+                <div className="relative flex-1 min-h-[380px] flex flex-col justify-between p-5 sm:p-7">
                   {!warroomImgFailed ? (
                     <img
                       src={transferWarroomImg}
                       alt="Sala de diretoria e mercado da bola com vista para o estádio iluminado"
                       referrerPolicy="no-referrer"
                       onError={() => setWarroomImgFailed(true)}
-                      className="absolute inset-0 w-full h-full object-cover"
+                      className="absolute inset-0 w-full h-full object-cover opacity-30"
                     />
                   ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-slate-900 to-emerald-950/40" />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#030712] via-[#030712]/55 to-transparent" />
-                  <div className="relative z-10 p-6 sm:p-8 grid grid-cols-3 gap-4 border-t border-slate-800/70 bg-[#030712]/60 backdrop-blur-sm font-mono tabular-nums">
+                  <div className="absolute inset-0 bg-gradient-to-b from-[#0b1220]/90 via-[#0b1220]/80 to-[#030712]/95" />
+
+                  <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <div className="text-xl sm:text-2xl font-bold text-white">200+</div>
-                      <div className="font-sans text-xs text-slate-300 mt-0.5">
-                        Agentes livres reais
-                      </div>
+                      <p className="text-xs font-medium text-emerald-400 flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Prévia interativa · Renovação anual do mercado</span>
+                      </p>
+                      <h4 className="font-display text-lg sm:text-xl font-bold text-white mt-0.5">
+                        Safra de Jovens Promessas Sub-20 · {prospectYear}
+                      </h4>
                     </div>
-                    <div>
-                      <div className="text-xl sm:text-2xl font-bold text-emerald-400">Bosman</div>
-                      <div className="font-sans text-xs text-slate-300 mt-0.5">
-                        Pré-contrato e empréstimos
+
+                    <button
+                      type="button"
+                      onClick={handleCycleProspectYear}
+                      className="px-3.5 py-2 rounded-lg bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-400/40 text-emerald-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      <span>Simular Safra {prospectYear >= 2029 ? 2027 : prospectYear + 1}</span>
+                    </button>
+                  </div>
+
+                  <div className="relative z-10 my-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {activeProspects.map((p) => (
+                      <div
+                        key={`${prospectYear}_${p.name}`}
+                        className="p-3.5 rounded-xl bg-[#030712]/80 border border-slate-800 hover:border-emerald-500/40 transition-colors"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-bold text-white truncate">{p.name}</span>
+                          <span className="font-mono text-[11px] font-bold text-sky-300">
+                            {p.role} · {p.age}a
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-400 mt-0.5">
+                          {p.country} · {p.tier}
+                        </div>
+                        <div className="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono tabular-nums">
+                          <span className="text-slate-300">
+                            OVR <strong className="text-white">{p.ovr}</strong> → POT{' '}
+                            <strong className="text-emerald-400">{p.pot}</strong>
+                          </span>
+                          <span className="text-[11px] font-sans text-emerald-300">{p.fee}</span>
+                        </div>
                       </div>
-                    </div>
-                    <div>
-                      <div className="text-xl sm:text-2xl font-bold text-white">100%</div>
-                      <div className="font-sans text-xs text-slate-300 mt-0.5">
-                        Premiações no caixa
-                      </div>
-                    </div>
+                    ))}
+                  </div>
+
+                  <div className="relative z-10 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300">
+                    <span>
+                      +42 jovens gerados por temporada · Aposentadoria orgânica a partir dos 35 anos
+                    </span>
+                    <span className="font-mono text-emerald-400">IA também disputa contratações</span>
                   </div>
                 </div>
               ) : experienceTab === 'calendario' ? (
-                <div className="relative flex-1 min-h-[360px] flex flex-col justify-end">
+                <div className="relative flex-1 min-h-[380px] flex flex-col justify-between p-5 sm:p-7">
                   {!dugoutImgFailed ? (
                     <img
                       src={dugoutMatchImg}
                       alt="Treinador à beira do gramado comandando a equipe sob refletores"
                       referrerPolicy="no-referrer"
                       onError={() => setDugoutImgFailed(true)}
-                      className="absolute inset-0 w-full h-full object-cover"
+                      className="absolute inset-0 w-full h-full object-cover opacity-35"
                     />
                   ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-slate-900 to-sky-950/40" />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#030712] via-[#030712]/55 to-transparent" />
-                  <div className="relative z-10 p-6 sm:p-8 grid grid-cols-3 gap-4 border-t border-slate-800/70 bg-[#030712]/60 backdrop-blur-sm font-mono tabular-nums">
-                    <div>
-                      <div className="text-xl sm:text-2xl font-bold text-white">66h</div>
-                      <div className="font-sans text-xs text-slate-300 mt-0.5">
-                        Descanso mínimo real
+                  <div className="absolute inset-0 bg-gradient-to-b from-[#0b1220]/85 via-[#0b1220]/80 to-[#030712]/95" />
+
+                  <div className="relative z-10 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-medium text-sky-300 inline-flex items-center gap-1.5">
+                        <CalendarDays className="w-3.5 h-3.5" />
+                        <span>Linha do Tempo Interativa · Temporada 2027</span>
+                      </span>
+                      <span className="font-mono text-xs text-emerald-400">
+                        {activeCalendar.badge}
+                      </span>
+                    </div>
+
+                    <div
+                      role="tablist"
+                      aria-label="Fases do calendário 2027"
+                      className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#030712]/90 border border-slate-800"
+                    >
+                      {(Object.keys(CALENDAR_MILESTONES) as CalendarMilestoneId[]).map((mId) => (
+                        <button
+                          key={mId}
+                          type="button"
+                          role="tab"
+                          aria-selected={calendarMilestone === mId}
+                          onClick={() => {
+                            soundEngine.playClick();
+                            setCalendarMilestone(mId);
+                          }}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                            calendarMilestone === mId
+                              ? 'bg-emerald-400 text-slate-950'
+                              : 'text-slate-300 hover:text-white'
+                          }`}
+                        >
+                          {CALENDAR_MILESTONES[mId].short}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="p-5 rounded-xl bg-[#030712]/80 border border-slate-800 space-y-3">
+                      <div className="font-mono text-xs text-emerald-400">
+                        {activeCalendar.period}
                       </div>
+                      <h4 className="font-display text-lg sm:text-xl font-bold text-white">
+                        {activeCalendar.title}
+                      </h4>
+                      <ul className="space-y-2 text-xs sm:text-sm text-slate-300">
+                        {activeCalendar.bullets.map((b) => (
+                          <li key={b} className="flex items-start gap-2 leading-relaxed">
+                            <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="relative z-10 mt-5 pt-4 border-t border-slate-800/80 grid grid-cols-3 gap-4 font-mono tabular-nums">
+                    <div>
+                      <div className="text-lg sm:text-xl font-bold text-white">66h</div>
+                      <div className="font-sans text-xs text-slate-400">Descanso mínimo</div>
                     </div>
                     <div>
-                      <div className="text-xl sm:text-2xl font-bold text-emerald-400">48</div>
-                      <div className="font-sans text-xs text-slate-300 mt-0.5">
-                        Seleções na Copa
-                      </div>
+                      <div className="text-lg sm:text-xl font-bold text-emerald-400">48</div>
+                      <div className="font-sans text-xs text-slate-400">Seleções na Copa</div>
                     </div>
                     <div>
-                      <div className="text-xl sm:text-2xl font-bold text-white">2027–38</div>
-                      <div className="font-sans text-xs text-slate-300 mt-0.5">
-                        Ciclos internacionais
-                      </div>
+                      <div className="text-lg sm:text-xl font-bold text-white">2027–38</div>
+                      <div className="font-sans text-xs text-slate-400">Ciclos completos</div>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="relative flex-1 min-h-[360px] flex flex-col justify-end">
+                <div className="relative flex-1 min-h-[380px] flex flex-col justify-end">
                   {!tunnelImgFailed ? (
                     <img
                       src={tunnelPitchImg}
@@ -1119,24 +1644,38 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                   ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-slate-900 to-slate-800" />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#030712] via-[#030712]/55 to-transparent" />
-                  <div className="relative z-10 p-6 sm:p-8 grid grid-cols-3 gap-4 border-t border-slate-800/70 bg-[#030712]/60 backdrop-blur-sm font-mono tabular-nums">
-                    <div>
-                      <div className="text-xl sm:text-2xl font-bold text-white">5</div>
-                      <div className="font-sans text-xs text-slate-300 mt-0.5">
-                        Espaços de save
-                      </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#030712] via-[#030712]/60 to-transparent" />
+                  <div className="relative z-10 p-6 sm:p-8 space-y-5">
+                    <div className="max-w-md">
+                      <p className="text-xs font-medium text-emerald-300">
+                        Cards PNG · Ranking Global · App Offline
+                      </p>
+                      <h4 className="font-display text-xl sm:text-2xl font-bold text-white mt-1">
+                        Seu legado salvo e pronto para compartilhar
+                      </h4>
+                      <p className="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+                        Gere cartões PNG dos seus títulos e da galeria de conquistas para mandar no
+                        WhatsApp, publique sua carreira no Ranking Global e jogue offline no celular.
+                      </p>
                     </div>
-                    <div>
-                      <div className="text-xl sm:text-2xl font-bold text-emerald-400">Offline</div>
-                      <div className="font-sans text-xs text-slate-300 mt-0.5">
-                        App instalável leve
+                    <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-700/60 font-mono tabular-nums">
+                      <div>
+                        <div className="text-xl sm:text-2xl font-bold text-white">5</div>
+                        <div className="font-sans text-xs text-slate-300 mt-0.5">
+                          Espaços de save
+                        </div>
                       </div>
-                    </div>
-                    <div>
-                      <div className="text-xl sm:text-2xl font-bold text-white">6</div>
-                      <div className="font-sans text-xs text-slate-300 mt-0.5">
-                        Idiomas disponíveis
+                      <div>
+                        <div className="text-xl sm:text-2xl font-bold text-emerald-400">PNG</div>
+                        <div className="font-sans text-xs text-slate-300 mt-0.5">
+                          Cards de conquista
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-xl sm:text-2xl font-bold text-white">6</div>
+                        <div className="font-sans text-xs text-slate-300 mt-0.5">
+                          Idiomas no jogo
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1146,7 +1685,205 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
           </div>
         </section>
 
-        {/* 3. World Competitions Atlas + Trophy Stage Proof */}
+        {/* 3. Interactive Career Challenges + Mystery Club Spinner */}
+        <section
+          id="desafios"
+          className="border-t border-slate-800/80 bg-[#050b16] py-16 sm:py-24"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+              <div className="max-w-2xl">
+                <p className="text-xs sm:text-sm font-medium text-amber-400 mb-2">
+                  Comece do seu jeito
+                </p>
+                <h2
+                  className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-white"
+                  style={{ textWrap: 'balance' }}
+                >
+                  6 Desafios Prontos ou Sorteie seu Próximo Clube
+                </h2>
+                <p className="mt-3 text-sm sm:text-base text-slate-400 leading-relaxed">
+                  Não sabe por qual clube começar? Filtre os desafios oficiais disponíveis em 1
+                  clique na tela inicial ou gire a roleta abaixo para descobrir seu próximo destino.
+                </p>
+              </div>
+
+              <div
+                role="tablist"
+                aria-label="Filtrar desafios de carreira"
+                className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#0b1220] border border-slate-800 self-start"
+              >
+                {(
+                  [
+                    { id: 'todos', label: 'Todos (6)' },
+                    { id: 'brasil', label: 'Brasil' },
+                    { id: 'europa', label: 'Europa & Raiz' },
+                    { id: 'selecao', label: 'Copa do Mundo' },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={challengeFilter === item.id}
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setChallengeFilter(item.id);
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                      challengeFilter === item.id
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              {/* Challenges Bento Grid */}
+              <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {filteredChallenges.map((ch) => (
+                  <div
+                    key={ch.id}
+                    className="rounded-2xl border border-slate-800 bg-[#0b1220] hover:border-slate-700 p-5 flex flex-col justify-between gap-4 transition-colors"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-amber-300">{ch.tag}</span>
+                        <span
+                          className={`font-mono text-[11px] font-bold ${
+                            ch.difficulty === 'Extremo' ? 'text-rose-400' : 'text-sky-300'
+                          }`}
+                        >
+                          {ch.difficulty}
+                        </span>
+                      </div>
+                      <h3 className="font-display text-lg font-bold text-white mt-1.5">
+                        {ch.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
+                        {ch.goal}
+                      </p>
+                    </div>
+
+                    <div className="pt-3.5 border-t border-slate-800/80 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className="w-8 h-8 rounded-lg flex items-center justify-center font-mono text-[10px] font-black text-white shrink-0"
+                          style={{ backgroundColor: ch.clubColor }}
+                        >
+                          {ch.initials}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-slate-200 truncate">
+                            {ch.sampleClub}
+                          </div>
+                          <div className="text-[11px] text-slate-500 truncate">
+                            {ch.sampleLeague}
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          onStartNewCareerDirect();
+                        }}
+                        className="text-xs font-bold text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        <span>Jogar</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Interactive Mystery Club Spinner Card */}
+              <div className="lg:col-span-4 rounded-2xl border border-slate-800 bg-[#0b1220] p-6 flex flex-col justify-between gap-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-emerald-400 inline-flex items-center gap-1.5">
+                      <Flame className="w-3.5 h-3.5" />
+                      <span>Roleta de Destino</span>
+                    </span>
+                    <span className="font-mono text-xs text-slate-400 tabular-nums">
+                      1.284 opções no jogo
+                    </span>
+                  </div>
+                  <h3 className="font-display text-xl font-bold text-white mt-2">
+                    Qual clube você deve treinar hoje?
+                  </h3>
+
+                  <div className="mt-5 p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-4">
+                    <div className="flex items-center gap-3.5">
+                      <div
+                        className={`w-14 h-14 rounded-xl flex items-center justify-center font-mono text-base font-black text-white shadow-lg shrink-0 transition-transform ${
+                          isSpinningClub ? 'scale-95 opacity-80' : 'scale-100'
+                        }`}
+                        style={{ backgroundColor: mysteryClub.color }}
+                      >
+                        {mysteryClub.initials}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-display text-lg font-extrabold text-white truncate">
+                          {mysteryClub.name}
+                        </div>
+                        <div className="text-xs text-slate-400 truncate">
+                          {mysteryClub.country} · {mysteryClub.league}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 divide-x divide-slate-800 border border-slate-800/90 rounded-lg py-2 text-center font-mono tabular-nums">
+                      <div>
+                        <div className="text-[10px] text-slate-400">FORÇA OVR</div>
+                        <div className="text-sm font-bold text-emerald-400">{mysteryClub.ovr}</div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-slate-400">ORÇAMENTO</div>
+                        <div className="text-sm font-bold text-white">{mysteryClub.budget}</div>
+                      </div>
+                    </div>
+
+                    <p className="text-xs text-slate-300 leading-relaxed min-h-[2.5rem]">
+                      {mysteryClub.pitch}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-2.5">
+                  <button
+                    type="button"
+                    onClick={handleSpinMysteryClub}
+                    disabled={isSpinningClub}
+                    className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    <Dices className={`w-4 h-4 text-amber-400 ${isSpinningClub ? 'animate-spin' : ''}`} />
+                    <span>{isSpinningClub ? 'Sorteando clube...' : 'Sortear Outro Clube'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      onStartNewCareerDirect();
+                    }}
+                    className="w-full py-3 px-4 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <Trophy className="w-4 h-4 shrink-0" />
+                    <span>Aceitar e Abrir no Jogo</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. World Competitions Atlas + Trophy Stage Proof */}
         <section
           id="competicoes"
           className="border-y border-slate-800/80 bg-[#060c18] py-16 sm:py-24"
@@ -1197,7 +1934,6 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-              {/* Active Region Details */}
               <div className="lg:col-span-7 rounded-2xl border border-slate-800 bg-[#0b1220] p-6 sm:p-8 flex flex-col justify-between">
                 <div>
                   <p className="font-mono text-xs text-slate-400">{activeRegion.summaryLine}</p>
@@ -1259,19 +1995,19 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
 
                 <div className="relative z-10 p-6 sm:p-7">
                   <p className="text-xs font-medium text-amber-300">
-                    Galeria de conquistas & histórico por temporada
+                    Sala de Troféus · Cards PNG · Ranking Global
                   </p>
                   <h3 className="mt-1 font-display text-xl sm:text-2xl font-bold text-white">
                     Cada taça fica gravada no seu anuário
                   </h3>
                   <p className="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    Acompanhe artilheiros, campanhas, sala de troféus e convites de clubes maiores
-                    conforme sua reputação como treinador cresce no mundo todo.
+                    Acompanhe artilheiros, Bola de Ouro FIFA, sala de troféus compartilhável em PNG
+                    e suba no Ranking Global de Treinadores conforme sua reputação cresce.
                   </p>
                   <div className="mt-4 pt-4 border-t border-slate-700/60 flex items-center justify-between text-xs text-slate-300 font-mono tabular-nums">
                     <span>Série D ao Mundial</span>
                     <span>·</span>
-                    <span>Tríplice Coroa</span>
+                    <span>Cards PNG</span>
                     <span>·</span>
                     <span>Copa do Mundo</span>
                   </div>
@@ -1281,7 +2017,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
           </div>
         </section>
 
-        {/* 4. Download Hub & Share With Friends */}
+        {/* 5. Download Hub & Share With Friends */}
         <section id="baixar-app" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
             <div className="max-w-2xl">
@@ -1293,7 +2029,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
               </h2>
               <p className="mt-3 text-sm sm:text-base text-slate-400 leading-relaxed">
                 Escolha seu dispositivo abaixo para instalar o aplicativo oficial em tela cheia com
-                funcionamento offline, ou jogue instantaneamente pelo navegador.
+                modo offline e atualizações automáticas, ou jogue agora pelo navegador.
               </p>
             </div>
 
@@ -1343,8 +2079,8 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                   </h3>
                   <p className="mt-2.5 text-sm text-slate-300 leading-relaxed">
                     Instale o PATOFOOT direto na tela inicial do seu celular Android sem ocupar
-                    memória pesada de loja. O jogo abre em modo app (tela cheia sem barra do
-                    navegador), com ícone oficial e modo offline automático.
+                    espaço pesado de loja. Abre em tela cheia com ícone oficial, modo offline e
+                    aviso automático de novas versões.
                   </p>
                   <ol className="mt-5 space-y-2.5 text-sm text-slate-300 list-decimal list-inside">
                     <li>Abra este site oficial no Google Chrome ou Microsoft Edge do celular.</li>
@@ -1484,7 +2220,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                   <ul className="mt-5 space-y-2.5 text-sm text-slate-300">
                     <li className="flex items-start gap-2.5">
                       <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                      <span>Criação de conta individual com login, senha e recuperação</span>
+                      <span>Criação de conta individual com login, senha ou conta Google</span>
                     </li>
                     <li className="flex items-start gap-2.5">
                       <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
@@ -1632,7 +2368,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
           </div>
         </section>
 
-        {/* 5. FAQ Accordion & Final Cinematic Conversion Stage */}
+        {/* 6. FAQ Accordion & Final Conversion Banner */}
         <section
           id="perguntas"
           className="border-t border-slate-800/80 bg-[#060c18] py-16 sm:py-24"
@@ -1689,7 +2425,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
               <div className="relative z-10 p-8 sm:p-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                 <div className="max-w-xl">
                   <p className="text-xs sm:text-sm font-medium text-emerald-400">
-                    1.284 clubes · 118 competições · Acesso gratuito
+                    Edição 2027 · 1.284 clubes · 118 competições · Acesso gratuito
                   </p>
                   <h3
                     className="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-white"
@@ -1726,7 +2462,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="inline-flex items-center gap-2 font-display font-bold text-slate-300">
             <PatoLogo size={24} className="border border-sky-400/35" />
-            <span>PATOFOOT · Futebol Manager Mundial</span>
+            <span>PATOFOOT · Futebol Manager Mundial · Edição 2027</span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-5">
             <button
@@ -1735,6 +2471,13 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
               className="hover:text-slate-300 transition-colors cursor-pointer"
             >
               Experiência
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('desafios')}
+              className="hover:text-slate-300 transition-colors cursor-pointer"
+            >
+              Desafios
             </button>
             <button
               type="button"
@@ -1749,13 +2492,6 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
               className="hover:text-slate-300 transition-colors cursor-pointer"
             >
               Baixar App
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('compartilhar')}
-              className="hover:text-slate-300 transition-colors cursor-pointer"
-            >
-              Convidar
             </button>
             <button
               type="button"
