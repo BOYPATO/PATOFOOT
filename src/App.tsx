@@ -3797,6 +3797,7 @@ export default function App() {
     hasAnySavedCareerSlotSync()
   );
   const [openClubPickerOnTitle, setOpenClubPickerOnTitle] = useState<boolean>(false);
+  const [openCreateClubOnTitle, setOpenCreateClubOnTitle] = useState<boolean>(false);
   const [isTitleCatalogRequested, setIsTitleCatalogRequested] = useState<boolean>(false);
   const [titleSlotsRefreshKey, setTitleSlotsRefreshKey] = useState<number>(0);
   const getOfficialSiteRouteState = useCallback((): {
@@ -5713,7 +5714,7 @@ export default function App() {
 
   const needsTitleCatalog =
     isShowingTitleScreen &&
-    (isTitleCatalogRequested || openClubPickerOnTitle || isOct2026ModalOpen);
+    (isTitleCatalogRequested || openClubPickerOnTitle || openCreateClubOnTitle || isOct2026ModalOpen);
 
   const titleInitialClubs = useMemo(() => {
     if (!needsTitleCatalog) return [];
@@ -5781,7 +5782,10 @@ export default function App() {
     setIsTitleCatalogRequested(true);
     setIsOct2026ModalOpen(true);
   }, []);
-  const handleConsumeTitlePicker = useCallback(() => setOpenClubPickerOnTitle(false), []);
+  const handleConsumeTitlePicker = useCallback(() => {
+    setOpenClubPickerOnTitle(false);
+    setOpenCreateClubOnTitle(false);
+  }, []);
   const handleInspectPlayerGlobal = useCallback(
     (player: Player, club?: Club | null) => {
       setInspectedGlobalPlayer({ player, club: club ?? null });
@@ -5823,6 +5827,10 @@ export default function App() {
               handleExitOfficialSiteToGame(true);
               setOpenClubPickerOnTitle(true);
             }}
+            onStartCreateClubDirect={() => {
+              handleExitOfficialSiteToGame(true);
+              setOpenCreateClubOnTitle(true);
+            }}
             onResumeCareerDirect={
               gameState
                 ? () => {
@@ -5854,6 +5862,7 @@ export default function App() {
             hasAnySlotSave={hasAnySlotSave}
             slotsRefreshKey={titleSlotsRefreshKey}
             initialOpenClubPicker={openClubPickerOnTitle}
+            initialOpenCreateClub={openCreateClubOnTitle}
             onConsumeInitialPicker={handleConsumeTitlePicker}
             onRequestClubsCatalog={handleRequestTitleClubsCatalog}
             onStartCareer={handleStartCareer}

@@ -106,6 +106,7 @@ interface TitleScreenProps {
   hasAnySlotSave?: boolean;
   slotsRefreshKey?: number;
   initialOpenClubPicker?: boolean;
+  initialOpenCreateClub?: boolean;
   onConsumeInitialPicker?: () => void;
   onRequestClubsCatalog?: () => void;
   onStartCareer: (
@@ -358,6 +359,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
   hasAnySlotSave = false,
   slotsRefreshKey = 0,
   initialOpenClubPicker = false,
+  initialOpenCreateClub = false,
   onConsumeInitialPicker,
   onRequestClubsCatalog,
   onStartCareer,
@@ -689,19 +691,32 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
   }, [authSession, clubCatalogIndex]);
 
   useEffect(() => {
+    if (initialOpenCreateClub && authSession) {
+      onRequestClubsCatalog?.();
+      setTargetCareerSlot(findFirstAvailableSlotSync());
+      setShowCreateClubModal(true);
+      onConsumeInitialPicker?.();
+      return;
+    }
     if (initialOpenClubPicker && authSession) {
       onRequestClubsCatalog?.();
       setTargetCareerSlot(findFirstAvailableSlotSync());
       setShowClubPicker(true);
       onConsumeInitialPicker?.();
     }
-  }, [initialOpenClubPicker, authSession, onConsumeInitialPicker, onRequestClubsCatalog]);
+  }, [
+    initialOpenClubPicker,
+    initialOpenCreateClub,
+    authSession,
+    onConsumeInitialPicker,
+    onRequestClubsCatalog,
+  ]);
 
   useEffect(() => {
-    if (showClubPicker && clubs.length === 0) {
+    if ((showClubPicker || showCreateClubModal) && clubs.length === 0) {
       onRequestClubsCatalog?.();
     }
-  }, [showClubPicker, clubs.length, onRequestClubsCatalog]);
+  }, [showClubPicker, showCreateClubModal, clubs.length, onRequestClubsCatalog]);
 
   useEffect(() => {
     setVisibleClubsLimit(PICKER_INITIAL_BATCH);
