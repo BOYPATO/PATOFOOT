@@ -224,6 +224,7 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
                   clubPrimaryColor={effectiveClub?.colors.primary}
                   clubTextColor={effectiveClub?.colors.text}
                   size="xl"
+                  showNumberFallback={false}
                   disableInspection
                   className="ring-2 ring-slate-700"
                 />

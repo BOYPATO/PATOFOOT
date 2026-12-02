@@ -22,8 +22,8 @@ import {
   getClubSquadAvgOverall,
 } from './boardCareerEngine';
 import { recordFinanceLedgerMutation } from './financialFairPlayEngine';
-import { resolveSoccerWikiManagerPhoto } from './soccerWikiBrazilEngine';
-import { resolveSoccerWikiEnglandManagerPhoto } from './soccerWikiEnglandEngine';
+import { resolveSoccerWikiManagerId } from './soccerWikiBrazilEngine';
+import { resolveSoccerWikiEnglandManagerId } from './soccerWikiEnglandEngine';
 import { getClubEconomyProfile } from './clubEconomyScale';
 import {
   EUROPEAN_LEAGUES_META,
@@ -39,8 +39,15 @@ import {
 } from './worldLeaguesEngine';
 import { getClubEstadualConfig } from '../data/estaduais2026Config';
 
-function resolveAnySoccerWikiCoachPhoto(name: string) {
-  return resolveSoccerWikiManagerPhoto(name) || resolveSoccerWikiEnglandManagerPhoto(name);
+function resolveAnySoccerWikiCoachId(name: string) {
+  return resolveSoccerWikiManagerId(name) || resolveSoccerWikiEnglandManagerId(name);
+}
+
+function stripLegacyCoachPhoto(coach: RealCoachProfile): RealCoachProfile {
+  const raw = coach as RealCoachProfile & { photoUrl?: unknown };
+  if (!('photoUrl' in raw)) return coach;
+  const { photoUrl: _p, ...clean } = raw;
+  return clean;
 }
 
 // Catálogo de treinadores reais livres no mercado (Temporada 2026)
@@ -1175,17 +1182,17 @@ export function buildRealCoachProfileFromName(
     (c) => c.name.toLowerCase() === cleanName.toLowerCase()
   );
   if (fromFreePool) {
-    const swFree = resolveAnySoccerWikiCoachPhoto(fromFreePool.name);
+    const swFree = resolveAnySoccerWikiCoachId(fromFreePool.name);
+    const cleanFree = stripLegacyCoachPhoto(fromFreePool);
     return swFree
       ? {
-          ...fromFreePool,
-          photoUrl: fromFreePool.photoUrl || swFree.photoUrl,
-          soccerWikiId: fromFreePool.soccerWikiId ?? swFree.soccerWikiId,
+          ...cleanFree,
+          soccerWikiId: cleanFree.soccerWikiId ?? swFree.soccerWikiId,
         }
-      : { ...fromFreePool };
+      : { ...cleanFree };
   }
 
-  const swCoach = resolveAnySoccerWikiCoachPhoto(cleanName);
+  const swCoach = resolveAnySoccerWikiCoachId(cleanName);
   const known = KNOWN_EMPLOYED_COACH_PROFILES[cleanName];
   if (known) {
     const monthlySalaryDemand = Math.round((known.prestige * 13_500) / 10_000) * 10_000;
@@ -1201,7 +1208,6 @@ export function buildRealCoachProfileFromName(
       styleLabel: known.styleLabel,
       monthlySalaryDemand,
       signingFee: monthlySalaryDemand * 2,
-      photoUrl: swCoach?.photoUrl,
       soccerWikiId: swCoach?.soccerWikiId,
     };
   }
@@ -1251,7 +1257,6 @@ export function buildRealCoachProfileFromName(
     styleLabel: styles[hash % styles.length],
     monthlySalaryDemand: salary,
     signingFee: salary * 2,
-    photoUrl: swCoach?.photoUrl,
     soccerWikiId: swCoach?.soccerWikiId,
   };
 }
@@ -1268,14 +1273,14 @@ export function createInitialCoachingCarousel(clubs: Club[]): CoachingCarouselSt
   const freeAgentCoaches = INITIAL_FREE_AGENT_REAL_COACHES.filter(
     (coach) => !employedNames.has(coach.name.trim().toLowerCase())
   ).map((coach) => {
-    const sw = resolveAnySoccerWikiCoachPhoto(coach.name);
+    const cleanCoach = stripLegacyCoachPhoto(coach);
+    const sw = resolveAnySoccerWikiCoachId(cleanCoach.name);
     return sw
       ? {
-          ...coach,
-          photoUrl: coach.photoUrl || sw.photoUrl,
-          soccerWikiId: coach.soccerWikiId ?? sw.soccerWikiId,
+          ...cleanCoach,
+          soccerWikiId: cleanCoach.soccerWikiId ?? sw.soccerWikiId,
         }
-      : coach;
+      : cleanCoach;
   });
 
   return {
@@ -1319,9 +1324,10 @@ export function ensureCoachingCarouselState(state: GameSave): CoachingCarouselSt
   return {
     clubCoachSecurity: nextSecurity,
     freeAgentCoaches: cleanedFree.map((coach) => {
-      if (coach.photoUrl) return coach;
-      const sw = resolveAnySoccerWikiCoachPhoto(coach.name);
-      return sw ? { ...coach, photoUrl: sw.photoUrl, soccerWikiId: sw.soccerWikiId } : coach;
+      const cleanCoach = stripLegacyCoachPhoto(coach);
+      if (cleanCoach.soccerWikiId) return cleanCoach;
+      const sw = resolveAnySoccerWikiCoachId(cleanCoach.name);
+      return sw ? { ...cleanCoach, soccerWikiId: sw.soccerWikiId } : cleanCoach;
     }),
     movementHistory: (existing.movementHistory || []).slice(0, 80),
   };

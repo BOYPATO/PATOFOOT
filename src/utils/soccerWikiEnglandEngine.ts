@@ -8,7 +8,6 @@ import {
   SoccerWikiInternationalEntry,
   SoccerWikiManagerEntry,
   SoccerWikiPlayerEntry,
-  SoccerWikiPlayerImageExtra,
   SoccerWikiStadiumEntry,
 } from './soccerWikiBrazilEngine';
 
@@ -22,7 +21,6 @@ interface SoccerWikiEnglandPack {
   StadiumData: SoccerWikiStadiumEntry[];
   ManagerData: SoccerWikiManagerEntry[];
   InternationalData: SoccerWikiInternationalEntry[];
-  PlayerImages?: Record<string, SoccerWikiPlayerImageExtra>;
 }
 
 const pack = soccerWikiEnglandRaw as unknown as SoccerWikiEnglandPack;
@@ -274,21 +272,16 @@ export function resolveSoccerWikiEnglandClubData(
   };
 }
 
-let managerPhotoMap: Map<string, { id: number; photoUrl?: string }> | null = null;
+let managerIdMap: Map<string, number> | null = null;
 
 function ensureManagerIndex() {
-  if (managerPhotoMap) return;
-  managerPhotoMap = new Map<string, { id: number; photoUrl?: string }>();
+  if (managerIdMap) return;
+  managerIdMap = new Map<string, number>();
 
   const put = (key: string, entry: SoccerWikiManagerEntry) => {
     if (!key) return;
-    const prev = managerPhotoMap!.get(key);
-    const hasImg = Boolean(entry.ImageURL && entry.ImageURL.trim());
-    if (!prev || (!prev.photoUrl && hasImg)) {
-      managerPhotoMap!.set(key, {
-        id: entry.ID,
-        photoUrl: hasImg ? entry.ImageURL.trim() : undefined,
-      });
+    if (!managerIdMap!.has(key)) {
+      managerIdMap!.set(key, entry.ID);
     }
   };
 
@@ -300,57 +293,39 @@ function ensureManagerIndex() {
   }
 }
 
-export function resolveSoccerWikiEnglandManagerPhoto(
+export function resolveSoccerWikiEnglandManagerId(
   managerName?: string
-): { soccerWikiId: number; photoUrl?: string } | null {
+): { soccerWikiId: number } | null {
   if (!managerName) return null;
   ensureManagerIndex();
-  const hit = managerPhotoMap!.get(normKey(managerName));
-  if (hit && hit.photoUrl) {
-    return { soccerWikiId: hit.id, photoUrl: hit.photoUrl };
+  const hit = managerIdMap!.get(normKey(managerName));
+  if (hit !== undefined) {
+    return { soccerWikiId: hit };
   }
   const asPlayer = resolveSoccerWikiEnglandPlayerMedia(managerName, 'Inglaterra');
-  if (asPlayer?.photoUrl) {
-    return { soccerWikiId: asPlayer.soccerWikiId, photoUrl: asPlayer.photoUrl };
-  }
-  if (hit) {
-    return { soccerWikiId: hit.id, photoUrl: hit.photoUrl };
+  if (asPlayer) {
+    return { soccerWikiId: asPlayer.soccerWikiId };
   }
   return null;
 }
 
 let exactPlayerMap: Map<string, SoccerWikiPlayerEntry> | null = null;
-let fillerPoolWithPhotos: PickedSoccerWikiPlayer[] | null = null;
 let fillerPoolAll: PickedSoccerWikiPlayer[] | null = null;
 const reservedEnglandPlayerKeys = new Set<string>();
-
-function resolveActionPhotoUrl(playerId: number): string | undefined {
-  const extra = pack.PlayerImages?.[String(playerId)];
-  const rel = extra?.ImageActionURL || extra?.ImageActionPeakURL;
-  if (!rel || !rel.trim()) return undefined;
-  return rel.startsWith('http')
-    ? rel.trim()
-    : `https://cdn.soccerwiki.org/images/player/${rel.trim()}`;
-}
 
 function preferBetterPlayerEntry(
   existing: SoccerWikiPlayerEntry | undefined,
   candidate: SoccerWikiPlayerEntry
 ): SoccerWikiPlayerEntry {
   if (!existing) return candidate;
-  const existingHasImg = Boolean(existing.ImageURL && existing.ImageURL.trim());
-  const candidateHasImg = Boolean(candidate.ImageURL && candidate.ImageURL.trim());
-  if (!existingHasImg && candidateHasImg) return candidate;
-  if (existingHasImg && !candidateHasImg) return existing;
   return candidate.ID > existing.ID ? candidate : existing;
 }
 
 function ensurePlayerIndex() {
-  if (exactPlayerMap && fillerPoolWithPhotos && fillerPoolAll) return;
+  if (exactPlayerMap && fillerPoolAll) return;
 
   exactPlayerMap = new Map<string, SoccerWikiPlayerEntry>();
-  const withPhotoList: PickedSoccerWikiPlayer[] = [];
-  const withoutPhotoList: PickedSoccerWikiPlayer[] = [];
+  const playerList: PickedSoccerWikiPlayer[] = [];
   const seenDisplayKeys = new Set<string>();
 
   for (const p of pack.PlayerData || []) {
@@ -367,32 +342,22 @@ function ensurePlayerIndex() {
 
     if (display && displayKey && !seenDisplayKeys.has(displayKey)) {
       seenDisplayKeys.add(displayKey);
-      const photoUrl = p.ImageURL && p.ImageURL.trim() ? p.ImageURL.trim() : undefined;
-      const item: PickedSoccerWikiPlayer = {
+      playerList.push({
         name: display,
         soccerWikiId: p.ID,
-        photoUrl,
-        actionPhotoUrl: resolveActionPhotoUrl(p.ID),
-      };
-      if (photoUrl) {
-        withPhotoList.push(item);
-      } else {
-        withoutPhotoList.push(item);
-      }
+      });
     }
   }
 
   // Prefer prime-age / modern EFL & Premier League players (IDs ~70,000–145,000 first, then rest)
-  withPhotoList.sort((a, b) => {
+  playerList.sort((a, b) => {
     const aPrime = a.soccerWikiId >= 70000 && a.soccerWikiId <= 148000 ? 1 : 0;
     const bPrime = b.soccerWikiId >= 70000 && b.soccerWikiId <= 148000 ? 1 : 0;
     if (aPrime !== bPrime) return bPrime - aPrime;
     return b.soccerWikiId - a.soccerWikiId;
   });
-  withoutPhotoList.sort((a, b) => b.soccerWikiId - a.soccerWikiId);
 
-  fillerPoolWithPhotos = withPhotoList;
-  fillerPoolAll = [...withPhotoList, ...withoutPhotoList];
+  fillerPoolAll = playerList;
 }
 
 const CURATED_ENGLAND_PLAYER_ALIASES: Record<string, string[]> = {
@@ -449,16 +414,13 @@ export function resolveSoccerWikiEnglandPlayerMedia(
 
   if (!hit) return null;
 
-  const photoUrl = hit.ImageURL && hit.ImageURL.trim() ? hit.ImageURL.trim() : undefined;
   return {
     soccerWikiId: hit.ID,
-    photoUrl,
-    actionPhotoUrl: resolveActionPhotoUrl(hit.ID),
   };
 }
 
 /**
- * Seleciona de forma determinística um jogador inglês real e com retrato oficial
+ * Seleciona de forma determinística um jogador inglês real
  * do banco SoccerWiki Inglaterra para compor os elencos da Premier League,
  * Championship, League One e League Two sem duplicatas entre clubes.
  */
@@ -469,10 +431,7 @@ export function pickSoccerWikiEnglishPlayer(
   globalUsedIds?: Set<number>
 ): PickedSoccerWikiPlayer {
   ensurePlayerIndex();
-  const pool =
-    fillerPoolWithPhotos && fillerPoolWithPhotos.length > 0
-      ? fillerPoolWithPhotos
-      : fillerPoolAll || [];
+  const pool = fillerPoolAll || [];
 
   if (pool.length === 0) {
     return { name: `Player ${slotIdx + 1}`, soccerWikiId: 0 };
@@ -499,43 +458,53 @@ export function pickSoccerWikiEnglishPlayer(
   return pool[(clubHash + slotIdx) % pool.length];
 }
 
+function stripLegacyPlayerPhotos(player: Player): Player {
+  const raw = player as Player & { photoUrl?: unknown; actionPhotoUrl?: unknown };
+  if (!('photoUrl' in raw) && !('actionPhotoUrl' in raw)) return player;
+  const { photoUrl: _p, actionPhotoUrl: _a, ...clean } = raw;
+  return clean;
+}
+
+function stripLegacyClubManagerPhoto(club: Club): Club {
+  const raw = club as Club & { managerPhotoUrl?: unknown };
+  if (!('managerPhotoUrl' in raw)) return club;
+  const { managerPhotoUrl: _m, ...clean } = raw;
+  return clean;
+}
+
 export function enrichPlayerWithSoccerWikiEnglandMedia(
   player: Player,
   fallbackCountry: string = 'Inglaterra'
 ): Player {
-  const nat = player.nationality || fallbackCountry;
-  if (nat !== 'Inglaterra') return player;
-  if (player.photoUrl && player.soccerWikiId) return player;
+  const sanitized = stripLegacyPlayerPhotos(player);
+  const nat = sanitized.nationality || fallbackCountry;
+  if (nat !== 'Inglaterra') return sanitized;
+  if (sanitized.soccerWikiId) return sanitized;
 
-  const media = resolveSoccerWikiEnglandPlayerMedia(player.name, 'Inglaterra');
-  if (!media) return player;
+  const media = resolveSoccerWikiEnglandPlayerMedia(sanitized.name, 'Inglaterra');
+  if (!media) return sanitized;
 
   return {
-    ...player,
-    soccerWikiId: player.soccerWikiId ?? media.soccerWikiId,
-    photoUrl: player.photoUrl || media.photoUrl,
-    actionPhotoUrl: player.actionPhotoUrl || media.actionPhotoUrl,
+    ...sanitized,
+    soccerWikiId: sanitized.soccerWikiId ?? media.soccerWikiId,
   };
 }
 
 export function enrichClubWithSoccerWikiEngland(club: Club): Club {
-  const isEngPyramid = isEnglishPyramidClub(club);
+  const cleanClub = stripLegacyClubManagerPhoto(club);
+  const isEngPyramid = isEnglishPyramidClub(cleanClub);
   const resolvedClub = isEngPyramid
-    ? resolveSoccerWikiEnglandClubData(club.id, club.name, club.shortName)
-    : null;
-  const resolvedMgr = isEngPyramid
-    ? resolveSoccerWikiEnglandManagerPhoto(club.managerName)
+    ? resolveSoccerWikiEnglandClubData(cleanClub.id, cleanClub.name, cleanClub.shortName)
     : null;
 
-  const enrichedSquad = (club.squad || []).map((p) =>
-    enrichPlayerWithSoccerWikiEnglandMedia(p, club.country || 'Estrangeiro')
+  const enrichedSquad = (cleanClub.squad || []).map((p) =>
+    enrichPlayerWithSoccerWikiEnglandMedia(p, cleanClub.country || 'Estrangeiro')
   );
 
   return {
-    ...club,
-    soccerWikiId: club.soccerWikiId ?? resolvedClub?.soccerWikiId,
-    logoUrl: club.logoUrl || resolvedClub?.logoUrl,
-    managerPhotoUrl: club.managerPhotoUrl || resolvedMgr?.photoUrl,
+    ...cleanClub,
+    soccerWikiId: cleanClub.soccerWikiId ?? resolvedClub?.soccerWikiId,
+    logoUrl: cleanClub.logoUrl || resolvedClub?.logoUrl,
     squad: enrichedSquad,
   };
 }
@@ -612,12 +581,10 @@ export function upgradeSaveWithSoccerWikiEngland(
           );
           usedClubNames.add(picked.name.toLowerCase());
           return {
-            ...p,
+            ...stripLegacyPlayerPhotos(p),
             name: picked.name,
             nationality: 'Inglaterra',
             soccerWikiId: picked.soccerWikiId || p.soccerWikiId,
-            photoUrl: picked.photoUrl || p.photoUrl,
-            actionPhotoUrl: picked.actionPhotoUrl || p.actionPhotoUrl,
           };
         });
       }

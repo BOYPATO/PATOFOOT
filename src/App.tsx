@@ -5075,6 +5075,7 @@ export default function App() {
     options?: {
       managerSpecialty?: ManagerSpecialtyId;
       challengeId?: CareerChallengeId;
+      customClub?: Club;
     }
   ) => {
     setIsOct2026ModalOpen(false);
@@ -5102,23 +5103,27 @@ export default function App() {
       ),
       getCachedOct2026SquadProfiles()
     );
-    const updatedClubs = clubs.map((c) => ({
-      ...c,
-      isUser: c.id === selectedClubId,
-      managerName: c.id === selectedClubId ? managerName : c.managerName,
-      finances:
-        c.id === selectedClubId
-          ? {
-              ...c.finances,
-              balance: Math.round(c.finances.balance * budgetMultiplier),
-              youthAcademyLevel:
-                chosenChallenge.id === 'SERIE_D_LIBERTADORES'
-                  ? Math.min(5, (c.finances.youthAcademyLevel || 1) + 1)
-                  : c.finances.youthAcademyLevel,
-            }
-          : c.finances,
-      squad: c.squad.map((p) => ensurePlayerContractFields(p, c.country || 'Brasil')),
-    }));
+    const customClub = options?.customClub;
+    const updatedClubs = clubs.map((baseClub) => {
+      const c = customClub && baseClub.id === customClub.id ? customClub : baseClub;
+      return {
+        ...c,
+        isUser: c.id === selectedClubId,
+        managerName: c.id === selectedClubId ? managerName : c.managerName,
+        finances:
+          c.id === selectedClubId
+            ? {
+                ...c.finances,
+                balance: Math.round(c.finances.balance * budgetMultiplier),
+                youthAcademyLevel:
+                  chosenChallenge.id === 'SERIE_D_LIBERTADORES'
+                    ? Math.min(5, (c.finances.youthAcademyLevel || 1) + 1)
+                    : c.finances.youthAcademyLevel,
+              }
+            : c.finances,
+        squad: c.squad.map((p) => ensurePlayerContractFields(p, c.country || 'Brasil')),
+      };
+    });
 
     const serieAClubs = updatedClubs.filter((c) => c.division === 'A').map((c) => c.id);
     const serieBClubs = updatedClubs.filter((c) => c.division === 'B').map((c) => c.id);

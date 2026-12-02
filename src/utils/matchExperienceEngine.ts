@@ -95,6 +95,22 @@ export const TOUCHLINE_SHOUTS: TouchlineShoutConfig[] = [
       }`,
   },
   {
+    id: 'EXPLORAR_PONTAS',
+    label: 'Explorar Pontas',
+    shortDesc: 'Abre o campo pelos corredores laterais (+cruzamentos e escanteios)',
+    durationMinutes: 12,
+    cooldownMinutes: 14,
+    userChanceDelta: 0.015,
+    oppChanceDelta: 0.002,
+    conversionDelta: 0.03,
+    possessionDelta: 0.03,
+    moraleStep: 0,
+    commentaryTemplate: (managerName, clubShortName, captainName) =>
+      `🪽 Grito da Área Técnica: ${managerName} manda o ${clubShortName} abrir o jogo pelas pontas e abusar dos cruzamentos! ${
+        captainName ? `${captainName} aciona os laterais imediatamente.` : 'Os pontas atacam a linha de fundo!'
+      }`,
+  },
+  {
     id: 'TUDO_OU_NADA',
     label: 'Tudo ou Nada',
     shortDesc: 'Máxima agressividade pelo gol (expõe contra-ataques)',

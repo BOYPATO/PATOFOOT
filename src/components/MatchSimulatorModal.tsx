@@ -1,5 +1,22 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Club, CompetitionType, Fixture, ManagerSpecialtyId, MatchAttackZones, MatchEvent, MatchPlayerRatingSummary, MatchStats, Player, InboxMessage, InGameTacticOrder, HalftimeTalkTone, PreMatchDerbyPosture, TouchlineShoutType } from '../types/game';
+import {
+  ActiveVarReview,
+  Club,
+  CompetitionType,
+  Fixture,
+  ManagerSpecialtyId,
+  MatchAttackZones,
+  MatchEvent,
+  MatchPlayerRatingSummary,
+  MatchShotRecord,
+  MatchStats,
+  Player,
+  InboxMessage,
+  InGameTacticOrder,
+  HalftimeTalkTone,
+  PreMatchDerbyPosture,
+  TouchlineShoutType,
+} from '../types/game';
 import { getManagerSpecialtyProfile } from '../utils/managerSpecialtyEngine';
 import { soundEngine } from '../services/soundEngine';
 import { COMMENTARY_TEMPLATES, simulateQuickMatch } from '../services/matchSimulation';
@@ -23,6 +40,7 @@ import {
   AlertTriangle,
   HeartPulse,
   Flag,
+  Crosshair,
 } from 'lucide-react';
 import { calculatePitchSlots } from '../utils/matchPitchLayout';
 import { getClubSectorRatings } from '../utils/clubRatingsEngine';
@@ -78,6 +96,13 @@ import {
   resolveActiveTakersOnPitch,
   shiftPlayerMoraleStep,
 } from '../utils/matchExperienceEngine';
+import { generateMatchWeather, getWeatherBadgeColors } from '../utils/matchWeatherVarEngine';
+import {
+  advanceClubMentorships,
+  evaluateClubChemistry,
+  recordMatchStarterChemistry,
+} from '../utils/chemistryMentorshipEngine';
+import { PostMatchAnalysisPanel } from './PostMatchAnalysisPanel';
 
 interface MatchSimulatorModalProps {
   userClub: Club;
@@ -184,12 +209,91 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
   const matchAttendance = matchEcon.attendance;
   const matchTicketRevenue = matchEcon.totalMatchIncome;
 
+  const matchWeather = useMemo(
+    () => generateMatchWeather(homeClub, awayClub, userFixture?.date, userFixture?.competition),
+    [homeClub, awayClub, userFixture?.date, userFixture?.competition]
+  );
+  const homeChemistryReport = useMemo(() => evaluateClubChemistry(homeClub), [homeClub]);
+  const awayChemistryReport = useMemo(() => evaluateClubChemistry(awayClub), [awayClub]);
+
   // Match Simulation State
   const [minute, setMinute] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [isHalftime, setIsHalftime] = useState<boolean>(false);
   const [speed, setSpeed] = useState<number>(gameSettings.defaultMatchSpeed); // 1 = 1x, 2 = 2x, 4 = 4x
   const [isFinished, setIsFinished] = useState<boolean>(false);
+  const [shotRecords, setShotRecords] = useState<MatchShotRecord[]>([]);
+  const [showPostMatchAnalysis, setShowPostMatchAnalysis] = useState<boolean>(false);
+  const [activeVarReview, setActiveVarReview] = useState<ActiveVarReview | null>(null);
+  const varChecksDoneRef = useRef<number>(0);
+  const varFinishCallbackRef = useRef<(() => void) | null>(null);
+
+  const recordShot = (params: {
+    minute: number;
+    teamSide: 'home' | 'away';
+    playerName: string;
+    outcome: 'GOAL' | 'SAVE' | 'WOODWORK' | 'MISS';
+    xg: number;
+    isSetPiece?: boolean;
+  }) => {
+    const isHome = params.teamSide === 'home';
+    // Normalized coordinates: Home attacks right (74..94), Away attacks left (6..26)
+    const distFromGoal = params.isSetPiece
+      ? 9 + Math.random() * 14
+      : params.outcome === 'GOAL'
+      ? 6 + Math.random() * 12
+      : 8 + Math.random() * 19;
+    const x = isHome ? Math.min(95, Math.max(66, 97 - distFromGoal)) : Math.max(5, Math.min(34, 3 + distFromGoal));
+    const y = Math.min(82, Math.max(18, 50 + (Math.random() - 0.5) * 44));
+    setShotRecords((prev) => [
+      ...prev,
+      {
+        id: `shot_${params.minute}_${prev.length}_${Date.now()}`,
+        minute: params.minute,
+        teamSide: params.teamSide,
+        playerName: params.playerName,
+        x,
+        y,
+        outcome: params.outcome,
+        xg: Number(params.xg.toFixed(2)),
+        isSetPiece: params.isSetPiece,
+      },
+    ]);
+  };
+
+  const handleSkipVarReview = () => {
+    const cb = varFinishCallbackRef.current;
+    varFinishCallbackRef.current = null;
+    setActiveVarReview(null);
+    if (cb) cb();
+  };
+
+  const triggerVarReview = (
+    review: Omit<ActiveVarReview, 'stage'>,
+    onResolve: () => void
+  ) => {
+    varChecksDoneRef.current += 1;
+    soundEngine.playWhistle(false);
+    setActiveVarReview({ ...review, stage: 'CHECKING' });
+    varFinishCallbackRef.current = onResolve;
+
+    scheduleSafeTimeout(() => {
+      setActiveVarReview((prev) =>
+        prev && prev.id === review.id ? { ...prev, stage: 'VERDICT' } : prev
+      );
+      soundEngine.playWhistle(false);
+    }, 1550);
+
+    scheduleSafeTimeout(() => {
+      setActiveVarReview((prev) => {
+        if (!prev || prev.id !== review.id) return prev;
+        const cb = varFinishCallbackRef.current;
+        varFinishCallbackRef.current = null;
+        if (cb) cb();
+        return null;
+      });
+    }, 3150);
+  };
   const [halftimePepTalk, setHalftimePepTalk] = useState<HalftimePepTalkOutcome | null>(null);
   const [showSectorOverlay, setShowSectorOverlay] = useState<boolean>(
     gameSettings.defaultShowSectorMap
@@ -899,7 +1003,12 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       taker = atkSpec.cornerTaker || atkStarters[0];
       takerSkill = atkSpec.cornerSkill || taker?.overall || 76;
       sideLabel = spotY < 50 ? 'Esquerda' : 'Direita';
-      defaultDecision = 'CORNER_FAR_POST';
+      defaultDecision =
+        atkClub.tactics.cornerRoutine === 'PRIMEIRO_PAU'
+          ? 'CORNER_NEAR_POST'
+          : atkClub.tactics.cornerRoutine === 'CURTO_ENSAIADO'
+          ? 'CORNER_SHORT'
+          : 'CORNER_FAR_POST';
       options = [
         {
           id: 'CORNER_NEAR_POST',
@@ -931,7 +1040,14 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       takerSkill = atkSpec.freekickSkill || taker?.overall || 76;
       const goalX = (isHomeAtk ? homeDefendsLeft : !homeDefendsLeft) ? 97 : 3;
       distanceMeters = Math.round(Math.max(17, Math.min(31, Math.hypot(goalX - spotX, 50 - spotY) * 1.05)));
-      defaultDecision = distanceMeters <= 24 ? 'FK_DIRECT_SHOT' : 'FK_BOX_CROSS';
+      defaultDecision =
+        atkClub.tactics.freekickRoutine === 'CHUVEIRO_AREA'
+          ? 'FK_BOX_CROSS'
+          : atkClub.tactics.freekickRoutine === 'JOGADA_ENSAIADA'
+          ? 'FK_SHORT_ROUTINE'
+          : distanceMeters <= 24
+          ? 'FK_DIRECT_SHOT'
+          : 'FK_BOX_CROSS';
       options = [
         {
           id: 'FK_DIRECT_SHOT',
@@ -986,6 +1102,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     lastInteractivePromptMinRef.current = currentMin;
     soundEngine.playWhistle(false);
 
+    const boxAssign = atkClub.tactics.setPieceAssignments;
     setStagedSetPiece({
       id: promptId,
       kind,
@@ -994,6 +1111,9 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       spotY,
       takerId: taker.id,
       waitingForUser: true,
+      boxAttackersIds: boxAssign?.boxAttackersIds || atkClub.tactics.aerialTargetIds,
+      edgeOfBoxIds: boxAssign?.edgeOfBoxIds,
+      stayBackIds: boxAssign?.stayBackIds,
     });
     setActiveSetPiecePrompt({
       id: promptId,
@@ -1026,15 +1146,23 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     const keeper = defStarters.find((p) => p.position === 'GK') || defStarters[0];
 
     const attackersPool = atkStarters.filter((p) => p.id !== prompt.taker.id && p.position !== 'GK');
-    const aerialPool = attackersPool.filter(
-      (p) => p.position === 'FW' || p.detailedRole === 'ZAG' || p.position === 'MF'
+    const customBoxIds = new Set(
+      atkClub.tactics.setPieceAssignments?.boxAttackersIds || atkClub.tactics.aerialTargetIds || []
     );
+    const customBoxPool = attackersPool.filter((p) => customBoxIds.has(p.id));
+    const aerialPool =
+      customBoxPool.length > 0
+        ? customBoxPool
+        : attackersPool.filter(
+            (p) => p.position === 'FW' || p.detailedRole === 'ZAG' || p.position === 'MF'
+          );
     const receiver =
       aerialPool[Math.floor(Math.random() * aerialPool.length)] ||
       attackersPool[Math.floor(Math.random() * attackersPool.length)] ||
       prompt.taker;
 
-    const skillBonus = (prompt.takerSkill - 75) * 0.006;
+    const customBoxBonus = customBoxPool.length >= 2 ? 0.03 : 0;
+    const skillBonus = (prompt.takerSkill - 75) * 0.006 + customBoxBonus;
     const atkAttacksRight = isHomeAtk ? homeDefendsLeft : !homeDefendsLeft;
     const targetGoalSide: 'left' | 'right' = atkAttacksRight ? 'right' : 'left';
     const targetGoalY = Math.round((43.5 + Math.random() * 13) * 10) / 10;
@@ -1143,6 +1271,24 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     const isDirect = decision === 'FK_DIRECT_SHOT' || decision === 'CORNER_OLYMPIC';
     const scorer = isDirect ? prompt.taker : receiver;
     const assister = isDirect ? undefined : prompt.taker;
+
+    if (createsShot) {
+      recordShot({
+        minute: prompt.minute,
+        teamSide: prompt.attackingTeam,
+        playerName: scorer.name,
+        outcome:
+          outcome === 'GOAL'
+            ? 'GOAL'
+            : outcome === 'SAVE'
+            ? 'SAVE'
+            : outcome === 'WOODWORK'
+            ? 'WOODWORK'
+            : 'MISS',
+        xg: xgAdd,
+        isSetPiece: true,
+      });
+    }
 
     const routinePhraseMap: Record<SetPieceDecisionId, string> = {
       CORNER_NEAR_POST: 'cobrança rápida no 1º pau',
@@ -1415,6 +1561,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       isHalftime ||
       isSubModalOpen ||
       Boolean(activeSetPiecePrompt) ||
+      Boolean(activeVarReview) ||
       Boolean(pendingInjuryStoppage) ||
       Boolean(noSubsInjuryAlert)
     ) {
@@ -1469,6 +1616,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     isHalftime,
     isSubModalOpen,
     activeSetPiecePrompt,
+    activeVarReview,
     pendingInjuryStoppage,
     noSubsInjuryAlert,
     minute,
@@ -1981,72 +2129,141 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       soundEngine.playBallKick();
       soundEngine.pulseStadiumAmbience(1.55);
 
-      // Outcome 1: GOAL!
+      // Outcome 1: GOAL! (with authentic VAR offside review on tight calls)
       if (shotOutcomeRoll < goalThreshold) {
-        if ((isAttackingHome && isUserHome) || (!isAttackingHome && !isUserHome)) {
-          soundEngine.playGoalRoar();
-        } else {
-          soundEngine.playOpponentGoalGroan();
-        }
+        const shouldTriggerVarGoal =
+          !isCornerPlay &&
+          currentMin >= 10 &&
+          currentMin <= 88 &&
+          varChecksDoneRef.current < 2 &&
+          !activeVarReview &&
+          Math.random() < 0.18;
 
-        // Confetti if user scored and confetti setting is enabled
-        if (
-          gameSettings.enableConfetti &&
-          ((isAttackingHome && isUserHome) || (!isAttackingHome && !isUserHome))
-        ) {
-          confetti({
-            particleCount: 50,
-            spread: 60,
-            origin: { y: 0.6 },
-            disableForReducedMotion: true,
+        const commitConfirmedGoal = () => {
+          if ((isAttackingHome && isUserHome) || (!isAttackingHome && !isUserHome)) {
+            soundEngine.playGoalRoar();
+          } else {
+            soundEngine.playOpponentGoalGroan();
+          }
+
+          if (
+            gameSettings.enableConfetti &&
+            ((isAttackingHome && isUserHome) || (!isAttackingHome && !isUserHome))
+          ) {
+            confetti({
+              particleCount: 50,
+              spread: 60,
+              origin: { y: 0.6 },
+              disableForReducedMotion: true,
+            });
+          }
+
+          if (isAttackingHome) {
+            setHomeScore((s) => s + 1);
+          } else {
+            setAwayScore((s) => s + 1);
+          }
+
+          recordShot({
+            minute: currentMin,
+            teamSide: isAttackingHome ? 'home' : 'away',
+            playerName: shooter?.name || 'Atacante',
+            outcome: 'GOAL',
+            xg: isCornerPlay ? 0.16 : 0.34,
+            isSetPiece: isCornerPlay,
           });
-        }
 
-        if (isAttackingHome) {
-          setHomeScore((s) => s + 1);
+          const netX = attackerAttacksRight ? 98.2 : 1.8;
+          const goalBallPos = { x: netX, y: targetGoalY };
+          setActiveShot({
+            type: 'GOL',
+            shooterName: shooter?.name || 'Atacante',
+            targetPos: goalBallPos,
+          });
+          setActiveGoalNetShake(targetGoal);
+          scheduleSafeTimeout(() => {
+            setActiveShot(null);
+            setActiveGoalNetShake(null);
+          }, 1200);
+
+          setStats((prev) => ({
+            ...prev,
+            homeShotsOnTarget: isAttackingHome ? prev.homeShotsOnTarget + 1 : prev.homeShotsOnTarget,
+            awayShotsOnTarget: !isAttackingHome ? prev.awayShotsOnTarget + 1 : prev.awayShotsOnTarget,
+          }));
+
+          const commentaryText =
+            isCornerPlay && assister
+              ? `⚽ GOL DE ESCANTEIO DO ${attackingClub.shortName}! ${assister.name} cobra na medida na área e ${shooter?.name || 'Atacante'} testa firme para o fundo da rede!`
+              : COMMENTARY_TEMPLATES.goal[
+                  Math.floor(Math.random() * COMMENTARY_TEMPLATES.goal.length)
+                ](shooter?.name || 'Atacante', attackingClub.shortName, assister?.name);
+
+          addEvent({
+            id: `ev_goal_${currentMin}_${Date.now()}`,
+            minute: currentMin,
+            type: 'GOL',
+            teamId: attackingClub.id,
+            playerId: shooter?.id,
+            playerName: shooter?.name || 'Jogador',
+            description: commentaryText,
+            assistPlayerId: assister?.id,
+            assistPlayerName: assister?.name,
+            isHomeTeam: isAttackingHome,
+          });
+        };
+
+        if (shouldTriggerVarGoal) {
+          const overturned = Math.random() < 0.36;
+          triggerVarReview(
+            {
+              id: `var_goal_${currentMin}_${Date.now()}`,
+              kind: 'GOL_IMPEDIMENTO',
+              minute: currentMin,
+              teamSide: isAttackingHome ? 'home' : 'away',
+              teamShortName: attackingClub.shortName,
+              playerName: shooter?.name || 'Atacante',
+              overturned,
+              headline: `Checagem de possível impedimento no gol de ${shooter?.name || 'Atacante'}`,
+              verdictText: overturned
+                ? '🚩 GOL ANULADO PELO VAR — IMPEDIMENTO!'
+                : '✅ GOL CONFIRMADO PELO VAR — POSIÇÃO LEGAL!',
+            },
+            () => {
+              if (overturned) {
+                setStats((prev) => ({
+                  ...prev,
+                  homeOffsides: isAttackingHome ? (prev.homeOffsides || 0) + 1 : prev.homeOffsides || 0,
+                  awayOffsides: !isAttackingHome ? (prev.awayOffsides || 0) + 1 : prev.awayOffsides || 0,
+                }));
+                addEvent({
+                  id: `ev_var_off_${currentMin}_${Date.now()}`,
+                  minute: currentMin,
+                  type: 'VAR_CHECK',
+                  teamId: attackingClub.id,
+                  playerId: shooter?.id,
+                  playerName: shooter?.name || 'Atacante',
+                  description: `📺 VAR ANULA O GOL! Após traçar as linhas aos ${currentMin}', a arbitragem confirma impedimento milimétrico de ${shooter?.name || 'Atacante'} (${attackingClub.shortName}).`,
+                  isHomeTeam: isAttackingHome,
+                });
+              } else {
+                addEvent({
+                  id: `ev_var_ok_${currentMin}_${Date.now()}`,
+                  minute: currentMin,
+                  type: 'VAR_CHECK',
+                  teamId: attackingClub.id,
+                  playerId: shooter?.id,
+                  playerName: shooter?.name || 'Atacante',
+                  description: `📺 VAR CONFIRMA O GOL! Posição legal validada para ${shooter?.name || 'Atacante'} (${attackingClub.shortName}) aos ${currentMin}'!`,
+                  isHomeTeam: isAttackingHome,
+                });
+                commitConfirmedGoal();
+              }
+            }
+          );
         } else {
-          setAwayScore((s) => s + 1);
+          commitConfirmedGoal();
         }
-
-        // Ball rockets into the back of the net
-        const netX = attackerAttacksRight ? 98.2 : 1.8;
-        const goalBallPos = { x: netX, y: targetGoalY };
-        setActiveShot({
-          type: 'GOL',
-          shooterName: shooter?.name || 'Atacante',
-          targetPos: goalBallPos,
-        });
-        setActiveGoalNetShake(targetGoal);
-        scheduleSafeTimeout(() => {
-          setActiveShot(null);
-          setActiveGoalNetShake(null);
-        }, 1200);
-
-        setStats((prev) => ({
-          ...prev,
-          homeShotsOnTarget: isAttackingHome ? prev.homeShotsOnTarget + 1 : prev.homeShotsOnTarget,
-          awayShotsOnTarget: !isAttackingHome ? prev.awayShotsOnTarget + 1 : prev.awayShotsOnTarget,
-        }));
-
-        const commentaryText =
-          isCornerPlay && assister
-            ? `⚽ GOL DE ESCANTEIO DO ${attackingClub.shortName}! ${assister.name} cobra na medida na área e ${shooter?.name || 'Atacante'} testa firme para o fundo da rede!`
-            : COMMENTARY_TEMPLATES.goal[
-                Math.floor(Math.random() * COMMENTARY_TEMPLATES.goal.length)
-              ](shooter?.name || 'Atacante', attackingClub.shortName, assister?.name);
-
-        addEvent({
-          id: `ev_goal_${currentMin}_${Date.now()}`,
-          minute: currentMin,
-          type: 'GOL',
-          teamId: attackingClub.id,
-          playerId: shooter?.id,
-          playerName: shooter?.name || 'Jogador',
-          description: commentaryText,
-          assistPlayerId: assister?.id,
-          assistPlayerName: assister?.name,
-          isHomeTeam: isAttackingHome,
-        });
       } else if (shotOutcomeRoll < 0.65) {
         // Outcome 2: Goalkeeper Dive & Spectacular Save!
         const diveAngle = targetGoalY < 50 ? -36 : 36;
@@ -2089,6 +2306,15 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
         const commentaryText = COMMENTARY_TEMPLATES.save[
           Math.floor(Math.random() * COMMENTARY_TEMPLATES.save.length)
         ](keeper?.name || 'Goleiro');
+
+        recordShot({
+          minute: currentMin,
+          teamSide: isAttackingHome ? 'home' : 'away',
+          playerName: shooter?.name || 'Atacante',
+          outcome: 'SAVE',
+          xg: 0.16,
+          isSetPiece: isCornerPlay,
+        });
 
         addEvent({
           id: `ev_save_${currentMin}_${Date.now()}`,
@@ -2149,6 +2375,15 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           Math.floor(Math.random() * COMMENTARY_TEMPLATES.woodwork.length)
         ](shooter?.name || 'Atacante');
 
+        recordShot({
+          minute: currentMin,
+          teamSide: isAttackingHome ? 'home' : 'away',
+          playerName: shooter?.name || 'Atacante',
+          outcome: 'WOODWORK',
+          xg: 0.21,
+          isSetPiece: isCornerPlay,
+        });
+
         addEvent({
           id: `ev_wood_${currentMin}_${Date.now()}`,
           minute: currentMin,
@@ -2158,6 +2393,15 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           playerName: shooter?.name || 'Atacante',
           description: commentaryText,
           isHomeTeam: isAttackingHome,
+        });
+      } else {
+        recordShot({
+          minute: currentMin,
+          teamSide: isAttackingHome ? 'home' : 'away',
+          playerName: shooter?.name || 'Atacante',
+          outcome: 'MISS',
+          xg: 0.08,
+          isSetPiece: isCornerPlay,
         });
       }
     }
@@ -4050,13 +4294,17 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
 
           let newCondition = p.condition;
           if (playedInMatch) {
-            const condCost = computeMatchFatigueCost(p, {
+            const baseCondCost = computeMatchFatigueCost(p, {
               playedFullStarter,
               subbedOut: wasSubbedOut,
               subbedIn: wasSubbedIn,
               inGameTactic,
               isHighIntensityContext: Boolean(rivalryInfo || penaltyResult),
             });
+            const weatherFatigueMult = isClubHome
+              ? matchWeather.fatigueMultiplierHome
+              : matchWeather.fatigueMultiplierAway;
+            const condCost = Math.round(baseCondCost * weatherFatigueMult);
             newCondition = Math.max(25, p.condition - condCost);
           } else {
             newCondition = Math.min(100, p.condition + 4);
@@ -4128,11 +4376,23 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           });
         }
 
-        return {
-          ...currentClub,
-          finances,
-          squad: updatedSquad,
-        };
+        const playedStarterIds = currentClub.squad
+          .filter((p) => p.isStarter || subbedOutIds.has(p.id))
+          .slice(0, 11)
+          .map((p) => p.id);
+
+        const withChem = recordMatchStarterChemistry(
+          {
+            ...currentClub,
+            finances,
+            squad: updatedSquad,
+          },
+          playedStarterIds,
+          matchDateStr
+        );
+
+        const { updatedClub: withMentorship } = advanceClubMentorships(withChem, 12);
+        return withMentorship;
       }
       return club;
     });
@@ -4175,7 +4435,16 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
             })()}
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <span
+              className={`hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold whitespace-nowrap ${getWeatherBadgeColors(
+                matchWeather.type
+              )}`}
+              title={matchWeather.shortDesc}
+            >
+              <span>{matchWeather.label}</span>
+              <span className="font-mono">{matchWeather.tempC}°C</span>
+            </span>
             <div className="flex items-center gap-1.5 bg-slate-950 px-2.5 py-0.5 rounded-md text-xs font-mono font-bold tabular-nums text-sky-400 border border-sky-950">
               <Clock className="w-3.5 h-3.5" />
               <span>{minute}'</span>
@@ -4691,6 +4960,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
               isFinished={isFinished}
               isPausedByStoppage={
                 isSubModalOpen ||
+                Boolean(activeVarReview) ||
                 Boolean(pendingInjuryStoppage) ||
                 Boolean(noSubsInjuryAlert) ||
                 isPenaltyShootoutActive
@@ -4717,6 +4987,9 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
               setPieceExecution={setPieceExecution}
               hoveredSetPieceOption={hoveredSetPieceOption}
               activeRefereeCallout={activeRefereeCallout}
+              weather={matchWeather}
+              activeVarReview={activeVarReview}
+              onSkipVarReview={handleSkipVarReview}
               showSectorOverlay={showSectorOverlay}
               sectorPercentages={sectorPercentages}
               onSelectStarterOnPitch={handleSelectStarterOnPitch}
@@ -5888,21 +6161,35 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
               )}
             </div>
 
-            {isTiedKnockout && !penaltyResult ? (
+            <div className="flex flex-wrap items-center gap-2">
               <button
-                onClick={() => setIsPenaltyShootoutActive(true)}
-                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-sm shadow-xl flex items-center gap-2 animate-pulse cursor-pointer"
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setShowPostMatchAnalysis(true);
+                }}
+                className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-sky-500/45 text-sky-300 hover:text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors"
               >
-                <span>Ir para os Pênaltis! ⚽🧤</span>
+                <Crosshair className="w-4 h-4" />
+                <span>Mapa de Chutes & Notas (0–10)</span>
               </button>
-            ) : (
-              <button
-                onClick={handleConfirmFinish}
-                className="px-6 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/20 cursor-pointer"
-              >
-                Avançar para Próxima Rodada →
-              </button>
-            )}
+
+              {isTiedKnockout && !penaltyResult ? (
+                <button
+                  onClick={() => setIsPenaltyShootoutActive(true)}
+                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-sm shadow-xl flex items-center gap-2 animate-pulse cursor-pointer"
+                >
+                  <span>Ir para os Pênaltis! ⚽🧤</span>
+                </button>
+              ) : (
+                <button
+                  onClick={handleConfirmFinish}
+                  className="px-6 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/20 cursor-pointer"
+                >
+                  Avançar para Próxima Rodada →
+                </button>
+              )}
+            </div>
             </div>
           </div>
         )}
@@ -5970,6 +6257,27 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           aggregateHomeScore={aggregateHomeScore}
           aggregateAwayScore={aggregateAwayScore}
           onCompleteShootout={handleCompleteShootout}
+        />
+      )}
+      {/* Post-Match 2D Shot Map & Individual 0-10 Ratings Modal */}
+      {showPostMatchAnalysis && isFinished && (
+        <PostMatchAnalysisPanel
+          homeClub={currentHomeClub}
+          awayClub={currentAwayClub}
+          homeScore={homeScore}
+          awayScore={awayScore}
+          shots={shotRecords}
+          homeRatings={Array.from(liveRatingsMap.values()).filter(
+            (r) => r.clubId === currentHomeClub.id
+          )}
+          awayRatings={Array.from(liveRatingsMap.values()).filter(
+            (r) => r.clubId === currentAwayClub.id
+          )}
+          manOfTheMatch={motmEntry?.playerName || manOfTheMatch}
+          weather={matchWeather}
+          homeChemistry={homeChemistryReport.overallChemistry}
+          awayChemistry={awayChemistryReport.overallChemistry}
+          onClose={() => setShowPostMatchAnalysis(false)}
         />
       )}
     </div>

@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Club, Player } from '../types/game';
 import { usePlayerInspection } from '../context/PlayerInspectionContext';
 import { soundEngine } from '../services/soundEngine';
 
 interface PlayerAvatarProps {
-  player: Pick<Player, 'name' | 'photoUrl' | 'squadNumber' | 'detailedRole'> &
+  player: Pick<Player, 'name' | 'squadNumber' | 'detailedRole'> &
     Partial<Player>;
   club?: Club | null;
   clubPrimaryColor?: string;
@@ -25,7 +25,7 @@ const AVATAR_SIZE_CLASSES: Record<NonNullable<PlayerAvatarProps['size']>, string
 };
 
 function isFullPlayer(
-  p: Pick<Player, 'name' | 'photoUrl' | 'squadNumber' | 'detailedRole'> & Partial<Player>
+  p: Pick<Player, 'name' | 'squadNumber' | 'detailedRole'> & Partial<Player>
 ): p is Player {
   return typeof p.id === 'string' && typeof p.overall === 'number';
 }
@@ -41,12 +41,7 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
   disableInspection = false,
   onClickInspect,
 }) => {
-  const [imgError, setImgError] = useState(false);
   const inspection = usePlayerInspection();
-
-  useEffect(() => {
-    setImgError(false);
-  }, [player.photoUrl]);
 
   const sizeCls = AVATAR_SIZE_CLASSES[size];
   const canInspect =
@@ -68,41 +63,6 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
   const interactiveCls = canInspect
     ? 'cursor-pointer hover:ring-2 hover:ring-sky-400/75 transition-all'
     : '';
-
-  if (player.photoUrl && !imgError) {
-    return (
-      <div
-        role={canInspect ? 'button' : undefined}
-        tabIndex={canInspect ? 0 : undefined}
-        onClick={canInspect ? handleInspectClick : undefined}
-        onKeyDown={
-          canInspect
-            ? (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  soundEngine.playClick();
-                  if (isFullPlayer(player)) {
-                    if (onClickInspect) onClickInspect(player, club);
-                    else inspection?.inspectPlayer(player, club);
-                  }
-                }
-              }
-            : undefined
-        }
-        className={`relative inline-flex items-center justify-center shrink-0 rounded-full overflow-hidden bg-slate-800 border border-white/20 shadow-sm ${sizeCls} ${interactiveCls} ${className}`}
-        title={canInspect ? `${player.name} · Ver ficha completa` : player.name}
-      >
-        <img
-          src={player.photoUrl}
-          alt={player.name}
-          loading="lazy"
-          onError={() => setImgError(true)}
-          className="w-full h-full object-cover object-top select-none pointer-events-none"
-        />
-      </div>
-    );
-  }
 
   const initials = player.name
     .split(' ')

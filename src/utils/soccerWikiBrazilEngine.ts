@@ -7,7 +7,6 @@ export interface SoccerWikiPlayerEntry {
   ID: number;
   Forename: string;
   Surname: string;
-  ImageURL: string;
 }
 
 export interface SoccerWikiClubEntry {
@@ -32,7 +31,6 @@ export interface SoccerWikiManagerEntry {
   ID: number;
   Forename: string;
   Surname: string;
-  ImageURL: string;
 }
 
 export interface SoccerWikiInternationalEntry {
@@ -40,13 +38,6 @@ export interface SoccerWikiInternationalEntry {
   Name: string;
   ShortName: string;
   ImageURL: string;
-}
-
-export interface SoccerWikiPlayerImageExtra {
-  ImageActionURL?: string;
-  ImagePeakURL?: string;
-  ImageYouthURL?: string;
-  ImageActionPeakURL?: string;
 }
 
 interface SoccerWikiPack {
@@ -57,7 +48,6 @@ interface SoccerWikiPack {
   StadiumData: SoccerWikiStadiumEntry[];
   ManagerData: SoccerWikiManagerEntry[];
   InternationalData: SoccerWikiInternationalEntry[];
-  PlayerImages?: Record<string, SoccerWikiPlayerImageExtra>;
 }
 
 const pack = soccerWikiRaw as unknown as SoccerWikiPack;
@@ -425,15 +415,11 @@ export function formatSoccerWikiPlayerDisplayName(entry: SoccerWikiPlayerEntry):
 
 export interface ResolvedPlayerMedia {
   soccerWikiId: number;
-  photoUrl?: string;
-  actionPhotoUrl?: string;
 }
 
 export interface PickedSoccerWikiPlayer {
   name: string;
   soccerWikiId: number;
-  photoUrl?: string;
-  actionPhotoUrl?: string;
 }
 
 let clubByIdMap: Map<number, SoccerWikiClubEntry> | null = null;
@@ -473,21 +459,16 @@ export function resolveSoccerWikiClubData(
   };
 }
 
-let managerPhotoMap: Map<string, { id: number; photoUrl?: string }> | null = null;
+let managerIdMap: Map<string, number> | null = null;
 
 function ensureManagerIndex() {
-  if (managerPhotoMap) return;
-  managerPhotoMap = new Map<string, { id: number; photoUrl?: string }>();
+  if (managerIdMap) return;
+  managerIdMap = new Map<string, number>();
 
   const put = (key: string, entry: SoccerWikiManagerEntry) => {
     if (!key) return;
-    const prev = managerPhotoMap!.get(key);
-    const hasImg = Boolean(entry.ImageURL && entry.ImageURL.trim());
-    if (!prev || (!prev.photoUrl && hasImg)) {
-      managerPhotoMap!.set(key, {
-        id: entry.ID,
-        photoUrl: hasImg ? entry.ImageURL.trim() : undefined,
-      });
+    if (!managerIdMap!.has(key)) {
+      managerIdMap!.set(key, entry.ID);
     }
   };
 
@@ -502,58 +483,42 @@ function ensureManagerIndex() {
   }
 }
 
-export function resolveSoccerWikiManagerPhoto(
+export function resolveSoccerWikiManagerId(
   managerName?: string
-): { soccerWikiId: number; photoUrl?: string } | null {
+): { soccerWikiId: number } | null {
   if (!managerName) return null;
   ensureManagerIndex();
-  const hit = managerPhotoMap!.get(normKey(managerName));
-  if (hit) {
-    return { soccerWikiId: hit.id, photoUrl: hit.photoUrl };
+  const hit = managerIdMap!.get(normKey(managerName));
+  if (hit !== undefined) {
+    return { soccerWikiId: hit };
   }
-  // Fallback to player database for recently retired player-coaches (ex: Filipe Luís)
   const asPlayer = resolveSoccerWikiPlayerMedia(managerName, 'Brasil');
-  if (asPlayer?.photoUrl) {
-    return { soccerWikiId: asPlayer.soccerWikiId, photoUrl: asPlayer.photoUrl };
+  if (asPlayer) {
+    return { soccerWikiId: asPlayer.soccerWikiId };
   }
   return null;
 }
 
 let exactPlayerMap: Map<string, SoccerWikiPlayerEntry> | null = null;
 let mononymPlayerMap: Map<string, SoccerWikiPlayerEntry> | null = null;
-let fillerPoolWithPhotos: PickedSoccerWikiPlayer[] | null = null;
 let fillerPoolAll: PickedSoccerWikiPlayer[] | null = null;
 const reservedSeededPlayerKeys = new Set<string>();
-
-function resolveActionPhotoUrl(playerId: number): string | undefined {
-  const extra = pack.PlayerImages?.[String(playerId)];
-  const rel = extra?.ImageActionURL || extra?.ImageActionPeakURL;
-  if (!rel || !rel.trim()) return undefined;
-  return rel.startsWith('http')
-    ? rel.trim()
-    : `https://cdn.soccerwiki.org/images/player/${rel.trim()}`;
-}
 
 function preferBetterPlayerEntry(
   existing: SoccerWikiPlayerEntry | undefined,
   candidate: SoccerWikiPlayerEntry
 ): SoccerWikiPlayerEntry {
   if (!existing) return candidate;
-  const existingHasImg = Boolean(existing.ImageURL && existing.ImageURL.trim());
-  const candidateHasImg = Boolean(candidate.ImageURL && candidate.ImageURL.trim());
-  if (!existingHasImg && candidateHasImg) return candidate;
-  if (existingHasImg && !candidateHasImg) return existing;
-  // Prefer more recent / active modern Brazilian player IDs when both have photos
+  // Prefer more recent / active modern Brazilian player IDs
   return candidate.ID > existing.ID ? candidate : existing;
 }
 
 function ensurePlayerIndex() {
-  if (exactPlayerMap && mononymPlayerMap && fillerPoolWithPhotos && fillerPoolAll) return;
+  if (exactPlayerMap && mononymPlayerMap && fillerPoolAll) return;
 
   exactPlayerMap = new Map<string, SoccerWikiPlayerEntry>();
   mononymPlayerMap = new Map<string, SoccerWikiPlayerEntry>();
-  const withPhotoList: PickedSoccerWikiPlayer[] = [];
-  const withoutPhotoList: PickedSoccerWikiPlayer[] = [];
+  const playerList: PickedSoccerWikiPlayer[] = [];
   const seenDisplayKeys = new Set<string>();
 
   for (const p of pack.PlayerData || []) {
@@ -577,27 +542,16 @@ function ensurePlayerIndex() {
 
     if (display && displayKey && !seenDisplayKeys.has(displayKey)) {
       seenDisplayKeys.add(displayKey);
-      const photoUrl = p.ImageURL && p.ImageURL.trim() ? p.ImageURL.trim() : undefined;
-      const item: PickedSoccerWikiPlayer = {
+      playerList.push({
         name: display,
         soccerWikiId: p.ID,
-        photoUrl,
-        actionPhotoUrl: resolveActionPhotoUrl(p.ID),
-      };
-      if (photoUrl) {
-        withPhotoList.push(item);
-      } else {
-        withoutPhotoList.push(item);
-      }
+      });
     }
   }
 
-  // Prioritize active/modern registrations (higher IDs first, interleaved deterministically)
-  withPhotoList.sort((a, b) => b.soccerWikiId - a.soccerWikiId);
-  withoutPhotoList.sort((a, b) => b.soccerWikiId - a.soccerWikiId);
-
-  fillerPoolWithPhotos = withPhotoList;
-  fillerPoolAll = [...withPhotoList, ...withoutPhotoList];
+  // Prioritize active/modern registrations (higher IDs first)
+  playerList.sort((a, b) => b.soccerWikiId - a.soccerWikiId);
+  fillerPoolAll = playerList;
 }
 
 // Explicit aliases for well-known Brazilian stars whose Apelido differs slightly from Forename+Surname
@@ -674,16 +628,13 @@ export function resolveSoccerWikiPlayerMedia(
 
   if (!hit) return null;
 
-  const photoUrl = hit.ImageURL && hit.ImageURL.trim() ? hit.ImageURL.trim() : undefined;
   return {
     soccerWikiId: hit.ID,
-    photoUrl,
-    actionPhotoUrl: resolveActionPhotoUrl(hit.ID),
   };
 }
 
 /**
- * Seleciona de forma determinística um jogador brasileiro real e com foto oficial
+ * Seleciona de forma determinística um jogador brasileiro real
  * do banco SoccerWiki (evitando duplicatas no clube e evitando colisões com craques já escalados).
  */
 export function pickSoccerWikiBrazilianPlayer(
@@ -693,10 +644,7 @@ export function pickSoccerWikiBrazilianPlayer(
   globalUsedIds?: Set<number>
 ): PickedSoccerWikiPlayer {
   ensurePlayerIndex();
-  const pool =
-    fillerPoolWithPhotos && fillerPoolWithPhotos.length > 0
-      ? fillerPoolWithPhotos
-      : fillerPoolAll || [];
+  const pool = fillerPoolAll || [];
 
   if (pool.length === 0) {
     return { name: `Atleta ${slotIdx + 1}`, soccerWikiId: 0 };
@@ -726,22 +674,35 @@ export function pickSoccerWikiBrazilianPlayer(
   return fallback;
 }
 
+function stripLegacyPlayerPhotos(player: Player): Player {
+  const raw = player as Player & { photoUrl?: unknown; actionPhotoUrl?: unknown };
+  if (!('photoUrl' in raw) && !('actionPhotoUrl' in raw)) return player;
+  const { photoUrl: _p, actionPhotoUrl: _a, ...clean } = raw;
+  return clean;
+}
+
+function stripLegacyClubManagerPhoto(club: Club): Club {
+  const raw = club as Club & { managerPhotoUrl?: unknown };
+  if (!('managerPhotoUrl' in raw)) return club;
+  const { managerPhotoUrl: _m, ...clean } = raw;
+  return clean;
+}
+
 export function enrichPlayerWithSoccerWikiMedia(
   player: Player,
   fallbackCountry: string = 'Brasil'
 ): Player {
-  const nat = player.nationality || fallbackCountry;
-  if (nat !== 'Brasil') return player;
-  if (player.photoUrl && player.soccerWikiId) return player;
+  const sanitized = stripLegacyPlayerPhotos(player);
+  const nat = sanitized.nationality || fallbackCountry;
+  if (nat !== 'Brasil') return sanitized;
+  if (sanitized.soccerWikiId) return sanitized;
 
-  const media = resolveSoccerWikiPlayerMedia(player.name, 'Brasil');
-  if (!media) return player;
+  const media = resolveSoccerWikiPlayerMedia(sanitized.name, 'Brasil');
+  if (!media) return sanitized;
 
   return {
-    ...player,
-    soccerWikiId: player.soccerWikiId ?? media.soccerWikiId,
-    photoUrl: player.photoUrl || media.photoUrl,
-    actionPhotoUrl: player.actionPhotoUrl || media.actionPhotoUrl,
+    ...sanitized,
+    soccerWikiId: sanitized.soccerWikiId ?? media.soccerWikiId,
   };
 }
 
@@ -750,23 +711,22 @@ const CUSTOM_BRAZIL_CLUB_LOGOS: Record<string, string> = {
 };
 
 export function enrichClubWithSoccerWikiBrasil(club: Club): Club {
-  const isBrazil = (club.country || 'Brasil') === 'Brasil';
+  const cleanClub = stripLegacyClubManagerPhoto(club);
+  const isBrazil = (cleanClub.country || 'Brasil') === 'Brasil';
   const resolvedClub = isBrazil
-    ? resolveSoccerWikiClubData(club.id, club.name, club.shortName)
+    ? resolveSoccerWikiClubData(cleanClub.id, cleanClub.name, cleanClub.shortName)
     : null;
-  const resolvedMgr = isBrazil ? resolveSoccerWikiManagerPhoto(club.managerName) : null;
 
-  const enrichedSquad = (club.squad || []).map((p) =>
-    enrichPlayerWithSoccerWikiMedia(p, club.country || 'Brasil')
+  const enrichedSquad = (cleanClub.squad || []).map((p) =>
+    enrichPlayerWithSoccerWikiMedia(p, cleanClub.country || 'Brasil')
   );
 
-  const customLogo = CUSTOM_BRAZIL_CLUB_LOGOS[club.id];
+  const customLogo = CUSTOM_BRAZIL_CLUB_LOGOS[cleanClub.id];
 
   return {
-    ...club,
-    soccerWikiId: club.soccerWikiId ?? resolvedClub?.soccerWikiId,
-    logoUrl: customLogo || club.logoUrl || resolvedClub?.logoUrl,
-    managerPhotoUrl: club.managerPhotoUrl || resolvedMgr?.photoUrl,
+    ...cleanClub,
+    soccerWikiId: cleanClub.soccerWikiId ?? resolvedClub?.soccerWikiId,
+    logoUrl: customLogo || cleanClub.logoUrl || resolvedClub?.logoUrl,
     squad: enrichedSquad,
   };
 }
@@ -859,12 +819,10 @@ export function upgradeSaveWithSoccerWikiBrasil(
         );
         usedClubNames.add(picked.name.toLowerCase());
         return {
-          ...p,
+          ...stripLegacyPlayerPhotos(p),
           name: picked.name,
           nationality: 'Brasil',
           soccerWikiId: picked.soccerWikiId || p.soccerWikiId,
-          photoUrl: picked.photoUrl || p.photoUrl,
-          actionPhotoUrl: picked.actionPhotoUrl || p.actionPhotoUrl,
         };
       });
     }

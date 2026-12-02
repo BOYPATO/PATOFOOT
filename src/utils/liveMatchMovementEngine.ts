@@ -64,6 +64,9 @@ export interface ActiveSetPieceSetup {
   waitingForUser: boolean;
   wallPoints?: Array<{ x: number; y: number }>;
   aimTargets?: SetPieceAimTarget[];
+  boxAttackersIds?: string[];
+  edgeOfBoxIds?: string[];
+  stayBackIds?: string[];
 }
 
 export interface SetPieceExecutionPayload {
@@ -687,7 +690,20 @@ export function stageInteractiveSetPiece(
       { id: 'CORNER_OLYMPIC', x: olympicX, y: olympicY, label: 'Fechado' },
     ];
 
-    // Sort attackers: put tallest/attackers in box, 1 short option, 2 back for counter protection
+    // Order attackers using custom Set-Piece Box Assignments when configured
+    const boxSet = new Set(setup.boxAttackersIds || []);
+    const edgeSet = new Set(setup.edgeOfBoxIds || []);
+    const staySet = new Set(setup.stayBackIds || []);
+    const orderedAtk = [...atkOutfield].sort((a, b) => {
+      const rank = (ag: LivePitchAgent) => {
+        if (boxSet.has(ag.id)) return 0;
+        if (edgeSet.has(ag.id)) return 2;
+        if (staySet.has(ag.id)) return 3;
+        return ag.role === 'ATA' || ag.role === 'ZAG' ? 1 : 2;
+      };
+      return rank(a) - rank(b);
+    });
+
     const boxSpots = [
       { x: attacksRight ? 89.5 : 10.5, y: nearPostY },
       { x: attacksRight ? 87.5 : 12.5, y: 50 },
@@ -700,7 +716,7 @@ export function stageInteractiveSetPiece(
       { x: attacksRight ? 54.0 : 46.0, y: 62 }, // Rest defense
     ];
 
-    atkOutfield.forEach((ag, idx) => {
+    orderedAtk.forEach((ag, idx) => {
       const sp = boxSpots[idx % boxSpots.length];
       ag.targetX = clamp(sp.x, 6, 94);
       ag.targetY = clamp(sp.y, 10, 90);

@@ -17,6 +17,7 @@ import {
 import { soundEngine } from '../services/soundEngine';
 import { PatoLogo } from './PatoLogo';
 import { ClubCrest } from './ClubCrest';
+import { CreateClubModal } from './CreateClubModal';
 import { PWAInstallButton } from './PWAInstallButton';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { getCurrentRealWorldSyncPeriod } from '../services/october2026SquadAiService';
@@ -114,6 +115,7 @@ interface TitleScreenProps {
     options?: {
       managerSpecialty?: ManagerSpecialtyId;
       challengeId?: CareerChallengeId;
+      customClub?: Club;
     }
   ) => void;
   onLoadSave?: (save: GameSave) => void;
@@ -414,6 +416,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
   const [showClubPicker, setShowClubPicker] = useState<boolean>(
     Boolean(authSession) && initialOpenClubPicker
   );
+  const [showCreateClubModal, setShowCreateClubModal] = useState<boolean>(false);
   const [targetCareerSlot, setTargetCareerSlot] = useState<SaveSlotNumber>(() =>
     findFirstAvailableSlotSync()
   );
@@ -1196,14 +1199,28 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
           </div>
 
           {authSession && (
-            <button
-              type="button"
-              onClick={() => openClubPickerForSlot()}
-              className="w-full sm:w-auto py-2.5 px-4 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
-            >
-              <PlusCircle className="w-4 h-4 shrink-0" />
-              <span>Criar Nova Carreira</span>
-            </button>
+            <div className="w-full sm:w-auto flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onRequestClubsCatalog?.();
+                  setShowCreateClubModal(true);
+                }}
+                className="flex-1 sm:flex-initial py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 hover:text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              >
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <span>Criar Meu Clube</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => openClubPickerForSlot()}
+                className="flex-1 sm:flex-initial py-2.5 px-4 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              >
+                <PlusCircle className="w-4 h-4 shrink-0" />
+                <span>Criar Nova Carreira</span>
+              </button>
+            </div>
           )}
         </div>
 
@@ -2277,6 +2294,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setShowClubPicker(false);
+                    setShowCreateClubModal(true);
+                  }}
+                  className="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 hover:text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <span>Criar Meu Clube</span>
+                </button>
                 {onOpenOct2026GlobalSyncModal && (
                   <button
                     type="button"
@@ -3144,6 +3173,23 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
             </div>
           </div>
         </div>
+      )}
+
+      {showCreateClubModal && (
+        <CreateClubModal
+          clubs={clubs}
+          defaultManagerName={(authSession?.displayName || managerName || 'Treinador').trim()}
+          onClose={() => setShowCreateClubModal(false)}
+          onConfirmCustomClub={(customClub, chosenMgr) => {
+            setShowCreateClubModal(false);
+            setShowClubPicker(false);
+            onStartCareer(customClub.id, chosenMgr, targetCareerSlot, {
+              managerSpecialty: selectedSpecialty,
+              challengeId: 'LIVRE',
+              customClub,
+            });
+          }}
+        />
       )}
     </div>
   );

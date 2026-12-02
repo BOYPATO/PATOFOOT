@@ -169,8 +169,6 @@ export interface Player {
   name: string;
   nickname?: string;
   nationality?: string; // País de origem / seleção (ex: 'Brasil', 'Argentina', 'Uruguai', 'Holanda')
-  photoUrl?: string; // Retrato oficial SoccerWiki
-  actionPhotoUrl?: string; // Foto em ação oficial SoccerWiki
   soccerWikiId?: number;
   position: Position;
   detailedRole: DetailedRole;
@@ -300,6 +298,12 @@ export type AssistantLineupMode = 'EQUILIBRADO' | 'FORCA_MAXIMA' | 'POUPAR_FADIG
 export type CornerRoutineType = 'PRIMEIRO_PAU' | 'SEGUNDO_PAU' | 'CURTO_ENSAIADO';
 export type FreekickRoutineType = 'DIRETO_BARREIRA' | 'CHUVEIRO_AREA' | 'JOGADA_ENSAIADA';
 
+export interface SetPieceBoxAssignments {
+  boxAttackersIds: string[]; // até 4 jogadores que atacam a área nos escanteios/faltas
+  edgeOfBoxIds: string[];    // até 2 jogadores na entrada da área para sobra/tabela
+  stayBackIds: string[];     // até 2 defensores fixos na proteção contra contra-ataque
+}
+
 export interface TacticalSettings {
   formation: FormationType;
   mentality: TacticalMentality;
@@ -314,6 +318,7 @@ export interface TacticalSettings {
   cornerRoutine?: CornerRoutineType;
   freekickRoutine?: FreekickRoutineType;
   aerialTargetIds?: string[];
+  setPieceAssignments?: SetPieceBoxAssignments;
   autoLineupAssistantEnabled?: boolean;
   autoLineupMode?: AssistantLineupMode;
   autoMatchSubsEnabled?: boolean;
@@ -654,7 +659,6 @@ export interface Club {
   coaches?: CoachStaff[];
   isUser: boolean;
   managerName: string;
-  managerPhotoUrl?: string;
   logoUrl?: string;
   soccerWikiId?: number;
   country?: string; // 'Brasil', 'Argentina', 'Inglaterra', 'Estados Unidos', 'Arábia Saudita', etc.
@@ -663,6 +667,9 @@ export interface Club {
   worldLeagueId?: WorldLeagueId; // Liga da América do Norte, Ásia/Rússia ou África
   rivals?: string[]; // IDs dos clubes rivais históricos e diretos
   youthAcademy?: YouthAcademyState; // Base do clube (limite de até 10 atletas) & Peneiras
+  isCustomClub?: boolean; // Criado pelo usuário no modo "Criar Meu Clube"
+  chemistryState?: SquadChemistryState;
+  mentorshipPairs?: MentorshipPair[];
   seasonStartSectorRatings?: {
     overall: number;
     defense: number;
@@ -755,6 +762,7 @@ export type EventType =
   | 'PALESTRA_INTERVALO'
   | 'ORDEM_TATICA'
   | 'GRITO_BEIRA_CAMPO'
+  | 'VAR_CHECK'
   | 'FIM_JOGO';
 
 export type InGameTacticOrder =
@@ -771,7 +779,70 @@ export type TouchlineShoutType =
   | 'ARRISCAR_CHUTES'
   | 'ESFRIAR_JOGO'
   | 'PRESSAO_ASFIXIANTE'
+  | 'EXPLORAR_PONTAS'
   | 'TUDO_OU_NADA';
+
+export type MatchWeatherType =
+  | 'SOL_FORTE'
+  | 'NOITE_PERFEITA'
+  | 'CHUVA_FORTE'
+  | 'NEBLINA'
+  | 'ALTITUDE';
+
+export interface MatchWeatherProfile {
+  type: MatchWeatherType;
+  label: string;
+  shortDesc: string;
+  tempC: number;
+  ballSpeedMultiplier: number;
+  fatigueMultiplierHome: number;
+  fatigueMultiplierAway: number;
+  longShotBonus: number;
+  passErrorDelta: number;
+  foulRateMultiplier: number;
+}
+
+export type VarReviewKind = 'GOL_IMPEDIMENTO' | 'PENALTI_AREA' | 'CARTAO_VERMELHO';
+
+export interface ActiveVarReview {
+  id: string;
+  kind: VarReviewKind;
+  minute: number;
+  teamSide: 'home' | 'away';
+  teamShortName: string;
+  playerName: string;
+  stage: 'CHECKING' | 'VERDICT';
+  overturned: boolean;
+  headline: string;
+  verdictText: string;
+}
+
+export interface MatchShotRecord {
+  id: string;
+  minute: number;
+  teamSide: 'home' | 'away';
+  playerName: string;
+  x: number; // 0..100 pitch coordinate
+  y: number; // 0..100 pitch coordinate
+  outcome: 'GOAL' | 'SAVE' | 'WOODWORK' | 'MISS';
+  xg: number;
+  isSetPiece?: boolean;
+}
+
+export interface SquadChemistryState {
+  pairMatches: Record<string, number>; // key: sorted `${idA}::${idB}` -> matches played together
+  lastUpdatedDate?: string;
+}
+
+export interface MentorshipPair {
+  id: string;
+  mentorId: string;
+  protegeId: string;
+  progress: number; // 0..100
+  sessionsCompleted: number;
+  completedTrait?: string;
+  startedAtDate?: string;
+}
 
 export type HalftimeTalkTone = 'ELOGIAR' | 'COBRAR_RACA' | 'AJUSTE_TATICO' | 'ORGULHO_CAMISA';
 
@@ -1651,7 +1722,6 @@ export interface RealCoachProfile {
   styleLabel: string;
   monthlySalaryDemand: number;
   signingFee: number;
-  photoUrl?: string;
   soccerWikiId?: number;
 }
 

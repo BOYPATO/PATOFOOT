@@ -1054,6 +1054,229 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
           </div>
         </div>
 
+        {/* Custom Set-Piece Box Assignments (Connected directly to 2D Match Engine) */}
+        {starters.length >= 6 && (() => {
+          const outfieldStarters = starters.filter(
+            (p) => p.position !== 'GK' && p.id !== club.tactics.cornerTakerId
+          );
+          const currentAssign = club.tactics.setPieceAssignments || {
+            boxAttackersIds: outfieldStarters
+              .filter((p) => p.detailedRole === 'ZAG' || p.detailedRole === 'ATA')
+              .slice(0, 4)
+              .map((p) => p.id),
+            edgeOfBoxIds: outfieldStarters
+              .filter((p) => p.detailedRole === 'MEI' || p.detailedRole === 'VOL')
+              .slice(0, 2)
+              .map((p) => p.id),
+            stayBackIds: outfieldStarters
+              .filter((p) => p.detailedRole === 'LAT')
+              .slice(0, 2)
+              .map((p) => p.id),
+          };
+
+          const cyclePlayerZone = (playerId: string) => {
+            soundEngine.playClick();
+            const inBox = currentAssign.boxAttackersIds.includes(playerId);
+            const inEdge = currentAssign.edgeOfBoxIds.includes(playerId);
+            const inStay = currentAssign.stayBackIds.includes(playerId);
+
+            let nextBox = currentAssign.boxAttackersIds.filter((id) => id !== playerId);
+            let nextEdge = currentAssign.edgeOfBoxIds.filter((id) => id !== playerId);
+            let nextStay = currentAssign.stayBackIds.filter((id) => id !== playerId);
+
+            if (!inBox && !inEdge && !inStay) {
+              if (nextBox.length < 4) nextBox = [...nextBox, playerId];
+              else if (nextEdge.length < 2) nextEdge = [...nextEdge, playerId];
+              else if (nextStay.length < 2) nextStay = [...nextStay, playerId];
+            } else if (inBox) {
+              if (nextEdge.length < 2) nextEdge = [...nextEdge, playerId];
+              else if (nextStay.length < 2) nextStay = [...nextStay, playerId];
+            } else if (inEdge) {
+              if (nextStay.length < 2) nextStay = [...nextStay, playerId];
+            }
+            // If was inStay, cycles to neutral/auto
+
+            onUpdateTactics({
+              ...club.tactics,
+              aerialTargetIds: nextBox,
+              setPieceAssignments: {
+                boxAttackersIds: nextBox,
+                edgeOfBoxIds: nextEdge,
+                stayBackIds: nextStay,
+              },
+            });
+          };
+
+          const handleAutoAssignSetPiece = () => {
+            soundEngine.playClick();
+            const sortedForBox = [...outfieldStarters].sort((a, b) => {
+              const score = (p: Player) =>
+                (p.detailedRole === 'ZAG' ? 28 : p.detailedRole === 'ATA' ? 24 : p.detailedRole === 'VOL' ? 10 : 0) +
+                p.overall;
+              return score(b) - score(a);
+            });
+            const boxIds = sortedForBox.slice(0, 4).map((p) => p.id);
+            const remaining = outfieldStarters.filter((p) => !boxIds.includes(p.id));
+            const edgeIds = [...remaining]
+              .sort((a, b) => (b.detailedRole === 'MEI' ? 20 : 0) + b.overall - ((a.detailedRole === 'MEI' ? 20 : 0) + a.overall))
+              .slice(0, 2)
+              .map((p) => p.id);
+            const stayIds = remaining
+              .filter((p) => !edgeIds.includes(p.id))
+              .slice(0, 2)
+              .map((p) => p.id);
+
+            onUpdateTactics({
+              ...club.tactics,
+              aerialTargetIds: boxIds,
+              setPieceAssignments: {
+                boxAttackersIds: boxIds,
+                edgeOfBoxIds: edgeIds,
+                stayBackIds: stayIds,
+              },
+            });
+          };
+
+          return (
+            <div className="mt-4 pt-4 border-t border-slate-800 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <Target className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Bola Parada Personalizada · Funções na Área (Motor 2D)</span>
+                  </h3>
+                  <p className="text-[11px] text-slate-400">
+                    Clique em cada titular para alternar entre <strong className="text-emerald-300">Na Área (até 4)</strong>,{' '}
+                    <strong className="text-amber-300">Sobra / Entrada (até 2)</strong> e{' '}
+                    <strong className="text-sky-300">Proteção (até 2)</strong>.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleAutoAssignSetPiece}
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-emerald-300 cursor-pointer transition-colors"
+                >
+                  Auto-Escalar Bola Parada
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+                {/* Interactive Mini-Box Tactical Diagram */}
+                <div className="lg:col-span-5 bg-emerald-950/60 border border-emerald-800/60 rounded-xl p-3 relative overflow-hidden min-h-[168px]">
+                  <svg viewBox="0 0 240 140" className="w-full h-full">
+                    <rect x="6" y="6" width="228" height="128" rx="4" fill="#064e3b" stroke="#34d399" strokeOpacity="0.45" strokeWidth="1.5" />
+                    {/* Penalty Box & 6-yard Box */}
+                    <rect x="44" y="6" width="152" height="62" fill="none" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="1.2" />
+                    <rect x="86" y="6" width="68" height="24" fill="none" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="1.2" />
+                    {/* Goal */}
+                    <rect x="104" y="2" width="32" height="5" fill="#ffffff" fillOpacity="0.7" />
+                    {/* Corner arc & delivery curve */}
+                    <path d="M 14 14 Q 82 28 122 34" fill="none" stroke="#fbbf24" strokeWidth="1.5" strokeDasharray="4 3" />
+                    <circle cx="12" cy="12" r="3.5" fill="#fbbf24" />
+
+                    {/* Zone Labels */}
+                    <text x="120" y="54" textAnchor="middle" fill="#6ee7b7" fontSize="8" fontWeight="700" opacity="0.8">
+                      NA ÁREA ({currentAssign.boxAttackersIds.length}/4)
+                    </text>
+                    <text x="120" y="88" textAnchor="middle" fill="#fcd34d" fontSize="8" fontWeight="700" opacity="0.8">
+                      ENTRADA / SOBRA ({currentAssign.edgeOfBoxIds.length}/2)
+                    </text>
+                    <text x="120" y="122" textAnchor="middle" fill="#7dd3fc" fontSize="8" fontWeight="700" opacity="0.8">
+                      PROTEÇÃO ({currentAssign.stayBackIds.length}/2)
+                    </text>
+
+                    {/* Box Attackers */}
+                    {currentAssign.boxAttackersIds.map((pid, idx) => {
+                      const pl = starters.find((s) => s.id === pid);
+                      const xs = [84, 108, 134, 156];
+                      const ys = [30, 38, 30, 42];
+                      return (
+                        <g key={pid} transform={`translate(${xs[idx % 4]}, ${ys[idx % 4]})`}>
+                          <circle r="8.5" fill="#10b981" stroke="#ffffff" strokeWidth="1.3" />
+                          <text y="3" textAnchor="middle" fill="#022c22" fontSize="7.5" fontWeight="900">
+                            {pl?.squadNumber || idx + 1}
+                          </text>
+                        </g>
+                      );
+                    })}
+
+                    {/* Edge of Box */}
+                    {currentAssign.edgeOfBoxIds.map((pid, idx) => {
+                      const pl = starters.find((s) => s.id === pid);
+                      const xs = [92, 148];
+                      return (
+                        <g key={pid} transform={`translate(${xs[idx % 2]}, 76)`}>
+                          <circle r="8.5" fill="#f59e0b" stroke="#ffffff" strokeWidth="1.3" />
+                          <text y="3" textAnchor="middle" fill="#451a03" fontSize="7.5" fontWeight="900">
+                            {pl?.squadNumber || idx + 1}
+                          </text>
+                        </g>
+                      );
+                    })}
+
+                    {/* Stay Back */}
+                    {currentAssign.stayBackIds.map((pid, idx) => {
+                      const pl = starters.find((s) => s.id === pid);
+                      const xs = [84, 156];
+                      return (
+                        <g key={pid} transform={`translate(${xs[idx % 2]}, 108)`}>
+                          <circle r="8.5" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.3" />
+                          <text y="3" textAnchor="middle" fill="#082f49" fontSize="7.5" fontWeight="900">
+                            {pl?.squadNumber || idx + 1}
+                          </text>
+                        </g>
+                      );
+                    })}
+                  </svg>
+                </div>
+
+                {/* Clickable Outfield Starters Assignment Grid */}
+                <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {outfieldStarters.map((pl) => {
+                    const isBox = currentAssign.boxAttackersIds.includes(pl.id);
+                    const isEdge = currentAssign.edgeOfBoxIds.includes(pl.id);
+                    const isStay = currentAssign.stayBackIds.includes(pl.id);
+
+                    const zoneLabel = isBox
+                      ? 'Na Área'
+                      : isEdge
+                      ? 'Sobra'
+                      : isStay
+                      ? 'Proteção'
+                      : 'Livre';
+                    const zoneCls = isBox
+                      ? 'bg-emerald-950/60 border-emerald-500/60 text-emerald-200'
+                      : isEdge
+                      ? 'bg-amber-950/60 border-amber-500/60 text-amber-200'
+                      : isStay
+                      ? 'bg-sky-950/60 border-sky-500/60 text-sky-200'
+                      : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-700';
+
+                    return (
+                      <button
+                        key={pl.id}
+                        type="button"
+                        onClick={() => cyclePlayerZone(pl.id)}
+                        className={`p-2 rounded-lg border text-left transition-colors cursor-pointer ${zoneCls}`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-[11px] font-bold truncate">
+                            #{pl.squadNumber} {pl.name.split(' ')[0]}
+                          </span>
+                          <span className="font-mono text-[10px] opacity-80">{pl.detailedRole}</span>
+                        </div>
+                        <div className="text-[10px] font-semibold mt-0.5 opacity-90">
+                          {zoneLabel}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
         {/* 5-Shooter Official Penalty Shootout Order */}
         {starters.length >= 5 && (
           <div className="mt-4 pt-4 border-t border-slate-800">

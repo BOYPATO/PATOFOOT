@@ -1956,17 +1956,6 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
                       </span>
                       <span className="text-slate-700">·</span>
                       <span className="inline-flex items-center gap-1.5">
-                        {selectedClub.managerPhotoUrl && (
-                          <img
-                            src={selectedClub.managerPhotoUrl}
-                            alt={selectedClub.managerName}
-                            loading="lazy"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none';
-                            }}
-                            className="w-5 h-5 rounded-full object-cover object-top border border-white/20 shrink-0"
-                          />
-                        )}
                         <span>
                           Técnico:{' '}
                           <strong className="text-sky-300">{selectedClub.managerName}</strong>

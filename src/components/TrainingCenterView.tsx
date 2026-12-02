@@ -55,6 +55,7 @@ import {
   TrainingTip,
 } from '../utils/trainingAdviceEngine';
 import { SeasonalTrainingFocusCard } from './SeasonalTrainingFocusCard';
+import { ChemistryMentorshipPanel } from './ChemistryMentorshipPanel';
 import {
   AUTO_TRYOUT_FREQUENCY_CONFIG,
   calculateNextAutoTryoutDate,
@@ -2033,6 +2034,13 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
           </table>
         </div>
       </div>
+
+      {/* Squad Chemistry & Veteran-to-Youth Mentorship */}
+      <ChemistryMentorshipPanel
+        club={club}
+        currentDate={gameState?.currentDate}
+        onUpdateClub={onUpdateClub}
+      />
     </div>
   );
 };

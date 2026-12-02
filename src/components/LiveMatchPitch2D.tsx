@@ -1,5 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Club, InGameTacticOrder, MatchEvent, Player } from '../types/game';
+import {
+  ActiveVarReview,
+  Club,
+  InGameTacticOrder,
+  MatchEvent,
+  MatchWeatherProfile,
+  Player,
+} from '../types/game';
 import { PitchPosition, getPlayerShortName } from '../utils/matchPitchLayout';
 import {
   ActiveSetPieceSetup,
@@ -67,6 +74,9 @@ interface LiveMatchPitch2DProps {
   setPieceExecution?: SetPieceExecutionPayload | null;
   hoveredSetPieceOption?: SetPieceDecisionId | null;
   activeRefereeCallout?: ActiveRefereeCallout | null;
+  weather?: MatchWeatherProfile | null;
+  activeVarReview?: ActiveVarReview | null;
+  onSkipVarReview?: () => void;
   showSectorOverlay: boolean;
   sectorPercentages: {
     homeThirdPct: number;
@@ -150,6 +160,9 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
   setPieceExecution = null,
   hoveredSetPieceOption = null,
   activeRefereeCallout = null,
+  weather = null,
+  activeVarReview = null,
+  onSkipVarReview,
   showSectorOverlay,
   sectorPercentages,
   onSelectStarterOnPitch,
@@ -1150,6 +1163,92 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
               <span className="text-slate-300 font-medium truncate">
                 {activeRefereeCallout.subtitle}
               </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Dynamic Weather Atmospheric Layer */}
+      {weather?.type === 'CHUVA_FORTE' && (
+        <div
+          className="absolute inset-0 z-25 pointer-events-none opacity-45"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(112deg, rgba(186,230,253,0.38) 0px, rgba(186,230,253,0.38) 1px, transparent 1px, transparent 15px)',
+          }}
+        />
+      )}
+      {weather?.type === 'NEBLINA' && (
+        <div
+          className="absolute inset-0 z-25 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(ellipse at 25% 35%, rgba(226,232,240,0.28), transparent 60%), radial-gradient(ellipse at 75% 65%, rgba(203,213,225,0.26), transparent 62%)',
+          }}
+        />
+      )}
+      {weather?.type === 'NOITE_PERFEITA' && (
+        <div
+          className="absolute inset-0 z-25 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle at 0% 0%, rgba(254,249,195,0.14), transparent 34%), radial-gradient(circle at 100% 0%, rgba(254,249,195,0.14), transparent 34%), radial-gradient(circle at 0% 100%, rgba(254,249,195,0.1), transparent 32%), radial-gradient(circle at 100% 100%, rgba(254,249,195,0.1), transparent 32%)',
+          }}
+        />
+      )}
+      {weather?.type === 'SOL_FORTE' && (
+        <div
+          className="absolute inset-0 z-25 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(253,224,71,0.14) 0%, transparent 45%, rgba(15,23,42,0.12) 100%)',
+          }}
+        />
+      )}
+
+      {/* Broadcast Interactive VAR Monitor Overlay */}
+      {activeVarReview && (
+        <div className="absolute inset-0 z-50 bg-slate-950/55 backdrop-blur-[1.5px] flex items-center justify-center p-3">
+          <div className="w-full max-w-md rounded-2xl bg-slate-950/95 border-2 border-amber-400/80 shadow-2xl overflow-hidden">
+            <div className="px-4 py-2 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 font-black text-xs tracking-wider uppercase">
+                <span>📺 VAR · ÁRBITRO DE VÍDEO</span>
+                <span className="font-mono">{activeVarReview.minute}&apos;</span>
+              </div>
+              {onSkipVarReview && (
+                <button
+                  type="button"
+                  onClick={onSkipVarReview}
+                  className="px-2 py-0.5 rounded bg-slate-950/20 hover:bg-slate-950/35 text-slate-950 font-black text-[10px] cursor-pointer transition-colors"
+                >
+                  Pular
+                </button>
+              )}
+            </div>
+            <div className="p-4 text-center space-y-2">
+              <div className="text-xs font-bold text-slate-300">
+                {activeVarReview.headline} ({activeVarReview.teamShortName})
+              </div>
+              {activeVarReview.stage === 'CHECKING' ? (
+                <div className="space-y-2 py-1">
+                  <div className="text-sm font-black text-amber-300 tracking-wide">
+                    Analisando imagens e linhas de campo...
+                  </div>
+                  <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                    <div className="h-full w-2/3 bg-amber-400 animate-pulse rounded-full" />
+                  </div>
+                </div>
+              ) : (
+                <div
+                  className={`py-2 px-3 rounded-xl border font-black text-sm tracking-wide ${
+                    activeVarReview.overturned
+                      ? 'bg-rose-950/75 border-rose-400 text-rose-200'
+                      : 'bg-emerald-950/75 border-emerald-400 text-emerald-200'
+                  }`}
+                >
+                  {activeVarReview.verdictText}
+                </div>
+              )}
             </div>
           </div>
         </div>
