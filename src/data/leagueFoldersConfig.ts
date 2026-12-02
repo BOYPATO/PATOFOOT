@@ -1,0 +1,822 @@
+import {
+  CompetitionType,
+  EuropeanLeagueId,
+  SouthAmericanLeagueId,
+  WorldLeagueId,
+} from '../types/game';
+
+export type LeagueFolderRegionTag =
+  | 'CONTINENTAL'
+  | 'BRASIL'
+  | 'EUROPA'
+  | 'AMERICA_SUL'
+  | 'MUNDO';
+
+export type ContinentFolderId =
+  | 'CONTINENTAIS'
+  | 'AFRICA'
+  | 'AMERICA_NORTE'
+  | 'ASIA'
+  | 'EUROPA'
+  | 'SULAMERICA';
+
+export interface LeagueFolderDetailRow {
+  name: string;
+  detail: string;
+  clubs: string;
+}
+
+export interface CompetitionFolderEntry {
+  id: string;
+  name: string;
+  flag: string;
+  isContinental?: boolean;
+  continentId: ContinentFolderId;
+  regionTag: LeagueFolderRegionTag;
+  competitions: CompetitionType[];
+  saLeagueIds?: SouthAmericanLeagueId[];
+  euLeagueIds?: EuropeanLeagueId[];
+  wlLeagueIds?: WorldLeagueId[];
+  isBrazil?: boolean;
+  description: string;
+  clubsSummary: string;
+  headline: string;
+  leaguesDetail: LeagueFolderDetailRow[];
+  cupsHighlights: string[];
+}
+
+export interface ContinentFolderGroup {
+  id: ContinentFolderId;
+  name: string;
+  shortLabel: string;
+  subtitle: string;
+  flag: string;
+  isContinental?: boolean;
+  accent: 'amber' | 'emerald' | 'sky' | 'indigo' | 'teal';
+  countries: CompetitionFolderEntry[];
+  competitions: CompetitionType[];
+}
+
+export const CONTINENTAL_LEAGUES_FOLDER: CompetitionFolderEntry = {
+  id: 'CONTINENTAIS',
+  name: 'Ligas Continentais',
+  flag: '🌍',
+  isContinental: true,
+  continentId: 'CONTINENTAIS',
+  regionTag: 'CONTINENTAL',
+  competitions: [
+    'libertadores',
+    'sulamericana',
+    'recopa_sulamericana',
+    'champions_league',
+    'europa_league',
+    'conference_league',
+    'uefa_supercup',
+    'concacaf_champions',
+    'afc_champions',
+    'super_mundial_clubes',
+    'intercontinental',
+  ],
+  description:
+    'Libertadores, Sul-Americana, Recopa, Champions, Europa, Conference, CONCACAF, AFC e Mundiais FIFA',
+  clubsSummary: '11 torneios continentais e mundiais',
+  headline: 'Todas as grandes taças continentais e mundiais reunidas em uma pasta',
+  leaguesDetail: [
+    {
+      name: 'CONMEBOL · Libertadores, Sul-Americana & Recopa',
+      detail: 'Fase de grupos, mata-mata continental e confronto entre os campeões da América do Sul',
+      clubs: '3 torneios',
+    },
+    {
+      name: 'UEFA · Champions, Europa, Conference & Supercopa',
+      detail: 'As noites europeias com fase de liga/grupos, mata-mata e decisão continental',
+      clubs: '4 torneios',
+    },
+    {
+      name: 'CONCACAF Champions Cup & AFC Champions League',
+      detail: 'Principais torneios continentais da América do Norte, Caribe e Ásia',
+      clubs: '2 torneios',
+    },
+    {
+      name: 'Super Mundial de Clubes FIFA & Copa Intercontinental',
+      detail: 'Campeões de todos os continentes disputando o topo do futebol mundial',
+      clubs: '2 torneios',
+    },
+  ],
+  cupsHighlights: [
+    'Classificação direta via ligas nacionais e copas de cada país',
+    'Sorteios oficiais de grupos e mata-mata em cada temporada',
+    'Clima dinâmico, altitude e revisão de VAR nas decisões continentais',
+    'Integração total com o ciclo da Copa do Mundo de 48 seleções',
+  ],
+};
+
+const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
+  {
+    id: 'GER',
+    name: 'Alemanha',
+    flag: '🇩🇪',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['ger_bundesliga', 'ger_bundesliga2'],
+    competitions: ['ger_bundesliga', 'ger_bundesliga2', 'ger_dfb_pokal', 'ger_supercup'],
+    description: 'Bundesliga, 2. Bundesliga, DFB-Pokal & Supercopa da Alemanha',
+    clubsSummary: '36+ clubes · 2 divisões + 2 copas',
+    headline: 'Bundesliga, 2. Bundesliga e a tradição da Copa da Alemanha',
+    leaguesDetail: [
+      { name: 'Bundesliga', detail: '1ª divisão alemã · 18 clubes · acesso à Champions League', clubs: '18 clubes' },
+      { name: '2. Bundesliga', detail: '2ª divisão alemã · 18 clubes · playoff de acesso/rebaixamento', clubs: '18 clubes' },
+    ],
+    cupsHighlights: ['DFB-Pokal em mata-mata nacional', 'Supercopa da Alemanha abrindo a temporada'],
+  },
+  {
+    id: 'SAU',
+    name: 'Arábia Saudita',
+    flag: '🇸🇦',
+    continentId: 'ASIA',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['sau_pro'],
+    competitions: ['sau_pro', 'wl_cup_sau'],
+    description: 'Saudi Pro League & Copa do Rei Saudita',
+    clubsSummary: '18 clubes · Liga + Copa nacional',
+    headline: 'Estrelas mundiais na Saudi Pro League rumo à Champions da Ásia',
+    leaguesDetail: [
+      { name: 'Saudi Pro League', detail: '1ª divisão saudita · Al-Hilal, Al-Nassr, Al-Ittihad, Al-Ahli', clubs: '18 clubes' },
+    ],
+    cupsHighlights: ['Copa do Rei Saudita', 'Vagas diretas na AFC Champions League'],
+  },
+  {
+    id: 'ARG',
+    name: 'Argentina',
+    flag: '🇦🇷',
+    continentId: 'SULAMERICA',
+    regionTag: 'AMERICA_SUL',
+    saLeagueIds: ['liga_arg'],
+    competitions: ['liga_arg', 'sa_copa_argentina', 'sa_supercopa_argentina'],
+    description: 'Liga Profesional, Copa Argentina & Supercopa Argentina',
+    clubsSummary: '64 clubes · Liga + 2 copas nacionais',
+    headline: 'Superclássicos argentinos e luta direta por vagas na Libertadores',
+    leaguesDetail: [
+      { name: 'Liga Profesional Argentina', detail: 'River Plate, Boca Juniors, Racing, Independiente, San Lorenzo e rivais', clubs: '28+ clubes' },
+    ],
+    cupsHighlights: ['Copa Argentina com clubes de todas as divisões', 'Supercopa Argentina', 'Classificação para Libertadores e Sul-Americana'],
+  },
+  {
+    id: 'BEL',
+    name: 'Bélgica',
+    flag: '🇧🇪',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['bel_pro_league'],
+    competitions: ['bel_pro_league', 'bel_croky_cup', 'bel_supercup'],
+    description: 'Jupiler Pro League, Croky Cup & Supercopa da Bélgica',
+    clubsSummary: '16+ clubes · Liga + 2 copas',
+    headline: 'Jupiler Pro League e celeiro europeu de jovens promessas',
+    leaguesDetail: [
+      { name: 'Jupiler Pro League', detail: 'Club Brugge, Anderlecht, Genk, Union SG, Antwerp', clubs: '16 clubes' },
+    ],
+    cupsHighlights: ['Croky Cup', 'Supercopa da Bélgica', 'Vagas nas competições da UEFA'],
+  },
+  {
+    id: 'BOL',
+    name: 'Bolívia',
+    flag: '🇧🇴',
+    continentId: 'SULAMERICA',
+    regionTag: 'AMERICA_SUL',
+    saLeagueIds: ['liga_bol'],
+    competitions: ['liga_bol', 'sa_copa_bolivia', 'sa_supercopa_bolivia'],
+    description: 'División Profesional, Copa da Bolívia & Supercopa Boliviana',
+    clubsSummary: '16 clubes · Jogos na altitude + 2 copas',
+    headline: 'Futebol boliviano com desafio real da altitude em La Paz',
+    leaguesDetail: [
+      { name: 'División Profesional', detail: 'Bolívar, The Strongest, Always Ready, Jorge Wilstermann', clubs: '16 clubes' },
+    ],
+    cupsHighlights: ['Copa da Bolívia e Supercopa Boliviana', 'Fator altitude real no motor 2D'],
+  },
+  {
+    id: 'BRASIL',
+    name: 'Brasil',
+    flag: '🇧🇷',
+    continentId: 'SULAMERICA',
+    regionTag: 'BRASIL',
+    isBrazil: true,
+    competitions: [
+      'serie_a',
+      'serie_b',
+      'serie_c',
+      'serie_d',
+      'copa_brasil',
+      'supercopa_brasil',
+      'copa_nordeste',
+      'copa_verde',
+      'estadual',
+    ],
+    description: 'Séries A, B, C e D, Copa do Brasil, Supercopa Rei, Copa do Nordeste, Copa Verde e 27 Estaduais',
+    clubsSummary: '337 clubes · 4 Séries + 27 Estaduais + 4 Copas',
+    headline: 'Pirâmide nacional completa e todos os 27 Campeonatos Estaduais',
+    leaguesDetail: [
+      { name: 'Brasileirão Série A', detail: 'Pontos corridos · 38 rodadas · G6 Libertadores e Z4', clubs: '20 clubes' },
+      { name: 'Brasileirão Série B', detail: 'Corrida pelo acesso à elite · 38 rodadas', clubs: '20 clubes' },
+      { name: 'Brasileirão Série C', detail: 'Primeira fase + quadrangular do acesso', clubs: '24 clubes' },
+      { name: 'Brasileirão Série D', detail: 'Grupos regionais e mata-mata nacional', clubs: '96 clubes' },
+      { name: '27 Campeonatos Estaduais', detail: 'Paulistão, Carioca, Mineiro, Gaúcho, Baiano, Pernambucano, Cearense, Potiguar e todos os estados', clubs: '177 clubes estaduais' },
+    ],
+    cupsHighlights: [
+      'Copa do Brasil em mata-mata nacional completo',
+      'Supercopa Rei abrindo oficialmente a temporada',
+      'Copa do Nordeste e Copa Verde integradas ao calendário',
+      'Vagas reais para Libertadores e Sul-Americana',
+    ],
+  },
+  {
+    id: 'CAN',
+    name: 'Canadá',
+    flag: '🇨🇦',
+    continentId: 'AMERICA_NORTE',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['can_cpl'],
+    competitions: ['can_cpl', 'wl_cup_can'],
+    description: 'Canadian Premier League & Canadian Championship',
+    clubsSummary: '8 clubes · Liga + Copa nacional',
+    headline: 'Canadian Premier League e disputa por vaga na CONCACAF',
+    leaguesDetail: [
+      { name: 'Canadian Premier League', detail: 'Forge FC, Cavalry, Pacific, Atlético Ottawa e rivais', clubs: '8 clubes' },
+    ],
+    cupsHighlights: ['Canadian Championship', 'Classificação para a CONCACAF Champions Cup'],
+  },
+  {
+    id: 'CHI',
+    name: 'Chile',
+    flag: '🇨🇱',
+    continentId: 'SULAMERICA',
+    regionTag: 'AMERICA_SUL',
+    saLeagueIds: ['liga_chi'],
+    competitions: ['liga_chi', 'sa_copa_chile', 'sa_supercopa_chile'],
+    description: 'Campeonato Chileno, Copa Chile & Supercopa do Chile',
+    clubsSummary: '16 clubes · Liga + 2 copas',
+    headline: 'Clássicos de Santiago e briga continental no futebol chileno',
+    leaguesDetail: [
+      { name: 'Campeonato Chileno', detail: 'Colo-Colo, Universidad de Chile, Universidad Católica, Palestino', clubs: '16 clubes' },
+    ],
+    cupsHighlights: ['Copa Chile e Supercopa do Chile', 'Vagas na Libertadores e Sul-Americana'],
+  },
+  {
+    id: 'COL',
+    name: 'Colômbia',
+    flag: '🇨🇴',
+    continentId: 'SULAMERICA',
+    regionTag: 'AMERICA_SUL',
+    saLeagueIds: ['liga_col'],
+    competitions: ['liga_col', 'sa_copa_colombia', 'sa_superliga_colombia'],
+    description: 'Liga BetPlay DIMAYOR, Copa Colômbia & Superliga BetPlay',
+    clubsSummary: '20 clubes · Liga + 2 copas',
+    headline: 'Futebol colombiano intenso em Medellín, Bogotá, Cali e Barranquilla',
+    leaguesDetail: [
+      { name: 'Liga BetPlay (Primera A)', detail: 'Atlético Nacional, Millonarios, América de Cali, Junior, Santa Fe', clubs: '20 clubes' },
+    ],
+    cupsHighlights: ['Copa Colômbia e Superliga BetPlay', 'Classificação direta para torneios CONMEBOL'],
+  },
+  {
+    id: 'DEN',
+    name: 'Dinamarca',
+    flag: '🇩🇰',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['den_superliga'],
+    competitions: ['den_superliga', 'den_dbu_pokalen'],
+    description: '3F Superliga & Copa da Dinamarca (DBU Pokalen)',
+    clubsSummary: '12+ clubes · Liga + Copa',
+    headline: 'Superliga Dinamarquesa com FC Copenhagen, Midtjylland e Brøndby',
+    leaguesDetail: [
+      { name: '3F Superliga', detail: '1ª divisão dinamarquesa · vagas europeias da UEFA', clubs: '12 clubes' },
+    ],
+    cupsHighlights: ['DBU Pokalen (Copa da Dinamarca)', 'Acesso à Champions, Europa e Conference League'],
+  },
+  {
+    id: 'EGY',
+    name: 'Egito',
+    flag: '🇪🇬',
+    continentId: 'AFRICA',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['egy_premier'],
+    competitions: ['egy_premier', 'wl_cup_egy'],
+    description: 'Egyptian Premier League & Copa do Egito',
+    clubsSummary: '18 clubes · Liga + Copa',
+    headline: 'O clássico do Cairo entre Al Ahly e Zamalek na elite africana',
+    leaguesDetail: [
+      { name: 'Egyptian Premier League', detail: 'Al Ahly, Zamalek, Pyramids FC e clubes tradicionais do Egito', clubs: '18 clubes' },
+    ],
+    cupsHighlights: ['Copa do Egito em mata-mata nacional', 'Acesso ao cenário mundial de clubes'],
+  },
+  {
+    id: 'EQU',
+    name: 'Equador',
+    flag: '🇪🇨',
+    continentId: 'SULAMERICA',
+    regionTag: 'AMERICA_SUL',
+    saLeagueIds: ['liga_equ'],
+    competitions: ['liga_equ', 'sa_copa_ecuador', 'sa_supercopa_ecuador'],
+    description: 'LigaPro Ecuabet, Copa Equador & Supercopa do Equador',
+    clubsSummary: '16 clubes · Liga + 2 copas',
+    headline: 'Força equatoriana com LDU, Independiente del Valle e Barcelona SC',
+    leaguesDetail: [
+      { name: 'LigaPro do Equador', detail: 'LDU Quito, Independiente del Valle, Barcelona SC, Emelec', clubs: '16 clubes' },
+    ],
+    cupsHighlights: ['Copa do Equador e Supercopa', 'Fator altitude em Quito no motor 2D'],
+  },
+  {
+    id: 'SCO',
+    name: 'Escócia',
+    flag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['sco_premiership'],
+    competitions: ['sco_premiership', 'sco_scottish_cup'],
+    description: 'Scottish Premiership & Scottish Cup',
+    clubsSummary: '12+ clubes · Liga + Copa',
+    headline: 'Old Firm entre Celtic e Rangers e a tradição da Scottish Cup',
+    leaguesDetail: [
+      { name: 'Scottish Premiership', detail: 'Celtic, Rangers, Aberdeen, Hearts, Hibernian', clubs: '12 clubes' },
+    ],
+    cupsHighlights: ['Scottish Cup', 'Vagas nas competições continentais da UEFA'],
+  },
+  {
+    id: 'ESP',
+    name: 'Espanha',
+    flag: '🇪🇸',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['esp_laliga', 'esp_laliga2'],
+    competitions: ['esp_laliga', 'esp_laliga2', 'esp_copa_del_rey', 'esp_supercopa'],
+    description: 'LaLiga EA Sports, LaLiga 2, Copa del Rey & Supercopa de España',
+    clubsSummary: '42+ clubes · 2 divisões + 2 copas',
+    headline: 'LaLiga, LaLiga 2 e os grandes duelos da Copa del Rey',
+    leaguesDetail: [
+      { name: 'LaLiga EA Sports', detail: 'Real Madrid, Barcelona, Atlético de Madrid, Sevilla, Betis e mais', clubs: '20 clubes' },
+      { name: 'LaLiga 2 (Hypermotion)', detail: '2ª divisão espanhola com 22 clubes e playoff de acesso', clubs: '22 clubes' },
+    ],
+    cupsHighlights: ['Copa del Rey em formato eliminatório', 'Supercopa da Espanha'],
+  },
+  {
+    id: 'USA',
+    name: 'Estados Unidos',
+    flag: '🇺🇸',
+    continentId: 'AMERICA_NORTE',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['usa_mls'],
+    competitions: ['usa_mls', 'wl_cup_usa'],
+    description: 'Major League Soccer (MLS) & US Open Cup',
+    clubsSummary: '30 clubes · Conferências Leste/Oeste + Playoffs',
+    headline: 'MLS com 30 franquias, Conferências Leste e Oeste e MLS Cup',
+    leaguesDetail: [
+      { name: 'Major League Soccer (MLS)', detail: 'Conferência Leste, Conferência Oeste e playoffs da MLS Cup', clubs: '30 clubes' },
+    ],
+    cupsHighlights: ['US Open Cup', 'Vagas para a CONCACAF Champions Cup'],
+  },
+  {
+    id: 'FRA',
+    name: 'França',
+    flag: '🇫🇷',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['fra_ligue1', 'fra_ligue2'],
+    competitions: ['fra_ligue1', 'fra_ligue2', 'fra_coupe_de_france', 'fra_trophee_champions'],
+    description: 'Ligue 1, Ligue 2, Coupe de France & Trophée des Champions',
+    clubsSummary: '36+ clubes · 2 divisões + 2 copas',
+    headline: 'Ligue 1, Ligue 2 e a histórica Copa da França',
+    leaguesDetail: [
+      { name: 'Ligue 1', detail: 'PSG, Marseille, Lyon, Monaco, Lille, Lens e rivais', clubs: '18 clubes' },
+      { name: 'Ligue 2', detail: '2ª divisão francesa com acesso direto e playoff', clubs: '18 clubes' },
+    ],
+    cupsHighlights: ['Coupe de France', 'Trophée des Champions'],
+  },
+  {
+    id: 'GRE',
+    name: 'Grécia',
+    flag: '🇬🇷',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['gre_super_league'],
+    competitions: ['gre_super_league', 'gre_kypello_elladas'],
+    description: 'Super League Grécia & Copa da Grécia',
+    clubsSummary: '14+ clubes · Liga + Copa',
+    headline: 'Caldeirões gregos com Olympiacos, Panathinaikos, AEK e PAOK',
+    leaguesDetail: [
+      { name: 'Super League Grécia', detail: 'Olympiacos, Panathinaikos, AEK Atenas, PAOK, Aris', clubs: '14 clubes' },
+    ],
+    cupsHighlights: ['Kypello Elladas (Copa da Grécia)', 'Classificação para torneios da UEFA'],
+  },
+  {
+    id: 'NED',
+    name: 'Holanda',
+    flag: '🇳🇱',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['ned_eredivisie'],
+    competitions: ['ned_eredivisie', 'ned_knvb_beker', 'ned_johan_cruyff'],
+    description: 'Eredivisie, KNVB Beker & Johan Cruijff Schaal',
+    clubsSummary: '18+ clubes · Liga + 2 copas',
+    headline: 'Eredivisie e escola ofensiva com Ajax, PSV e Feyenoord',
+    leaguesDetail: [
+      { name: 'Eredivisie', detail: 'Ajax, PSV Eindhoven, Feyenoord, AZ Alkmaar, Twente', clubs: '18 clubes' },
+    ],
+    cupsHighlights: ['KNVB Beker (Copa da Holanda)', 'Johan Cruijff Schaal'],
+  },
+  {
+    id: 'ENG',
+    name: 'Inglaterra',
+    flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['eng_premier', 'eng_championship', 'eng_league_one', 'eng_league_two'],
+    competitions: [
+      'eng_premier',
+      'eng_championship',
+      'eng_league_one',
+      'eng_league_two',
+      'eng_community_shield',
+      'eng_fa_cup',
+      'eng_efl_cup',
+      'eng_efl_trophy',
+    ],
+    description:
+      'Premier League, Championship, League One, League Two, FA Cup, EFL Cup, EFL Trophy & Community Shield',
+    clubsSummary: '124 clubes · 4 divisões completas + 4 copas',
+    headline: 'Pirâmide inglesa completa de 4 divisões e todas as copas oficiais',
+    leaguesDetail: [
+      { name: 'Premier League', detail: '1ª divisão inglesa · 20 clubes · elite do futebol mundial', clubs: '20 clubes' },
+      { name: 'EFL Championship', detail: '2ª divisão inglesa · 24 clubes · playoffs em Wembley', clubs: '24 clubes' },
+      { name: 'EFL League One', detail: '3ª divisão inglesa · 24 clubes · batalha pelo acesso', clubs: '24 clubes' },
+      { name: 'EFL League Two', detail: '4ª divisão inglesa · 24 clubes · ideal para começar do zero', clubs: '24 clubes' },
+    ],
+    cupsHighlights: [
+      'FA Cup com clubes de toda a pirâmide inglesa',
+      'EFL Cup (Carabao Cup) e EFL Trophy (48 clubes)',
+      'Community Shield abrindo a temporada',
+    ],
+  },
+  {
+    id: 'ITA',
+    name: 'Itália',
+    flag: '🇮🇹',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['ita_serie_a', 'ita_serie_b'],
+    competitions: ['ita_serie_a', 'ita_serie_b', 'ita_coppa_italia', 'ita_supercoppa'],
+    description: 'Serie A Enilive, Serie BKT, Coppa Italia & Supercoppa Italiana',
+    clubsSummary: '40+ clubes · 2 divisões + 2 copas',
+    headline: 'Calcio clássico na Serie A, Serie B e Coppa Italia',
+    leaguesDetail: [
+      { name: 'Serie A Italiana', detail: 'Inter, Milan, Juventus, Napoli, Roma, Lazio, Atalanta', clubs: '20 clubes' },
+      { name: 'Serie B Italiana', detail: '2ª divisão italiana com 20 clubes e playoff de acesso', clubs: '20 clubes' },
+    ],
+    cupsHighlights: ['Coppa Italia', 'Supercoppa Italiana'],
+  },
+  {
+    id: 'JPN',
+    name: 'Japão',
+    flag: '🇯🇵',
+    continentId: 'ASIA',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['jpn_j1'],
+    competitions: ['jpn_j1', 'wl_cup_jpn'],
+    description: 'J1 League & Copa do Imperador',
+    clubsSummary: '20 clubes · Liga + Copa nacional',
+    headline: 'J1 League organizada e competitiva na disputa asiática',
+    leaguesDetail: [
+      { name: 'J1 League', detail: 'Vissel Kobe, Yokohama F. Marinos, Kawasaki Frontale, Urawa Reds', clubs: '20 clubes' },
+    ],
+    cupsHighlights: ['Copa do Imperador', 'Vagas diretas na AFC Champions League'],
+  },
+  {
+    id: 'SPECIAL',
+    name: 'Ligas Especiais (Europa)',
+    flag: '⭐',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['eu_special_1', 'eu_special_2'],
+    competitions: ['eu_special_1', 'eu_special_2', 'eu_sp1_cup', 'eu_sp2_cup'],
+    description: 'Ligas Especiais Europa 1 & 2 e Taças Especiais (Áustria, Polônia, Tchéquia, Croácia, Ucrânia e mais)',
+    clubsSummary: '36+ clubes · 2 divisões especiais + 2 taças',
+    headline: 'Clubes tradicionais do Leste e Centro Europeu em duas divisões',
+    leaguesDetail: [
+      { name: 'Liga Especial Europa 1', detail: 'RB Salzburg, Dinamo Zagreb, Sparta Praga, Shakhtar, Legia e mais', clubs: '18 clubes' },
+      { name: 'Liga Especial Europa 2', detail: '2ª divisão especial europeia com acesso à elite especial', clubs: '18 clubes' },
+    ],
+    cupsHighlights: ['Taça Especial Europa 1 e Taça Especial Europa 2', 'Classificação para torneios da UEFA'],
+  },
+  {
+    id: 'MAR',
+    name: 'Marrocos',
+    flag: '🇲🇦',
+    continentId: 'AFRICA',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['mar_botola'],
+    competitions: ['mar_botola', 'wl_cup_mar'],
+    description: 'Botola Pro & Copa do Trono',
+    clubsSummary: '16 clubes · Liga + Copa',
+    headline: 'Wydad, Raja Casablanca e FAR Rabat na elite marroquina',
+    leaguesDetail: [
+      { name: 'Botola Pro', detail: 'Wydad AC, Raja Casablanca, AS FAR, RS Berkane', clubs: '16 clubes' },
+    ],
+    cupsHighlights: ['Copa do Trono do Marrocos', 'Representantes africanos em torneios globais'],
+  },
+  {
+    id: 'MEX',
+    name: 'México',
+    flag: '🇲🇽',
+    continentId: 'AMERICA_NORTE',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['mex_ligamx'],
+    competitions: ['mex_ligamx', 'wl_cup_mex'],
+    description: 'Liga MX & Copa MX',
+    clubsSummary: '18 clubes · Altitude na Cidade do México + Copa',
+    headline: 'Liga MX com América, Chivas, Cruz Azul, Tigres e Monterrey',
+    leaguesDetail: [
+      { name: 'Liga MX', detail: '1ª divisão mexicana com gigantes tradicionais e altitude real', clubs: '18 clubes' },
+    ],
+    cupsHighlights: ['Copa MX', 'Vagas diretas para a CONCACAF Champions Cup'],
+  },
+  {
+    id: 'NOR',
+    name: 'Noruega',
+    flag: '🇳🇴',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['nor_eliteserien'],
+    competitions: ['nor_eliteserien', 'nor_nm_cup'],
+    description: 'Eliteserien & Copa da Noruega (NM Cupen)',
+    clubsSummary: '16 clubes · Liga + Copa',
+    headline: 'Eliteserien com Bodø/Glimt, Molde e Rosenborg',
+    leaguesDetail: [
+      { name: 'Eliteserien', detail: '1ª divisão norueguesa com calendário nórdico e vagas UEFA', clubs: '16 clubes' },
+    ],
+    cupsHighlights: ['NM Cupen (Copa da Noruega)', 'Classificação continental UEFA'],
+  },
+  {
+    id: 'PAR',
+    name: 'Paraguai',
+    flag: '🇵🇾',
+    continentId: 'SULAMERICA',
+    regionTag: 'AMERICA_SUL',
+    saLeagueIds: ['liga_par'],
+    competitions: ['liga_par', 'sa_copa_paraguay', 'sa_supercopa_paraguay'],
+    description: 'Copa de Primera, Copa Paraguai & Supercopa Paraguai',
+    clubsSummary: '12 clubes · Liga + 2 copas',
+    headline: 'Raça paraguaia com Olimpia, Cerro Porteño e Libertad',
+    leaguesDetail: [
+      { name: 'Copa de Primera', detail: 'Olimpia, Cerro Porteño, Libertad, Guaraní, Nacional', clubs: '12 clubes' },
+    ],
+    cupsHighlights: ['Copa Paraguai e Supercopa', 'Vagas na Libertadores e Sul-Americana'],
+  },
+  {
+    id: 'PER',
+    name: 'Peru',
+    flag: '🇵🇪',
+    continentId: 'SULAMERICA',
+    regionTag: 'AMERICA_SUL',
+    saLeagueIds: ['liga_per'],
+    competitions: ['liga_per', 'sa_copa_peru', 'sa_supercopa_peru'],
+    description: 'Liga 1 Te Apuesto, Copa Peru & Supercopa Peruana',
+    clubsSummary: '18 clubes · Liga + 2 copas',
+    headline: 'Clássicos de Lima e desafios na altitude de Cusco e Arequipa',
+    leaguesDetail: [
+      { name: 'Liga 1 Peru', detail: 'Universitario, Alianza Lima, Sporting Cristal, Melgar', clubs: '18 clubes' },
+    ],
+    cupsHighlights: ['Copa Bicentenario e Supercopa Peruana', 'Vagas em torneios CONMEBOL'],
+  },
+  {
+    id: 'POR',
+    name: 'Portugal',
+    flag: '🇵🇹',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['por_primeira'],
+    competitions: ['por_primeira', 'por_taca_portugal', 'por_taca_liga', 'por_supertaca'],
+    description: 'Liga Portugal Betclic, Taça de Portugal, Taça da Liga & Supertaça',
+    clubsSummary: '18+ clubes · Liga + 3 copas',
+    headline: 'Benfica, Porto, Sporting e Braga na Liga Portugal',
+    leaguesDetail: [
+      { name: 'Liga Portugal Betclic', detail: 'Benfica, FC Porto, Sporting CP, SC Braga, Vitória SC', clubs: '18 clubes' },
+    ],
+    cupsHighlights: ['Taça de Portugal', 'Taça da Liga (Allianz Cup)', 'Supertaça Cândido de Oliveira'],
+  },
+  {
+    id: 'RUS',
+    name: 'Rússia',
+    flag: '🇷🇺',
+    continentId: 'ASIA',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['rus_premier'],
+    competitions: ['rus_premier', 'wl_cup_rus'],
+    description: 'Premier Liga Russa & Copa da Rússia',
+    clubsSummary: '16 clubes · Liga + Copa',
+    headline: 'Zenit, Spartak, CSKA, Krasnodar e Dynamo na Premier Liga',
+    leaguesDetail: [
+      { name: 'Premier Liga Russa', detail: 'Zenit, Spartak Moscou, CSKA Moscou, Krasnodar, Lokomotiv', clubs: '16 clubes' },
+    ],
+    cupsHighlights: ['Copa da Rússia em mata-mata nacional'],
+  },
+  {
+    id: 'SWE',
+    name: 'Suécia',
+    flag: '🇸🇪',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['swe_allsvenskan'],
+    competitions: ['swe_allsvenskan', 'swe_svenska_cupen'],
+    description: 'Allsvenskan & Svenska Cupen',
+    clubsSummary: '16 clubes · Liga + Copa',
+    headline: 'Allsvenskan com Malmö, AIK, Djurgården e Hammarby',
+    leaguesDetail: [
+      { name: 'Allsvenskan', detail: '1ª divisão sueca com estádios vibrantes e vagas UEFA', clubs: '16 clubes' },
+    ],
+    cupsHighlights: ['Svenska Cupen', 'Classificação para torneios europeus'],
+  },
+  {
+    id: 'SUI',
+    name: 'Suíça',
+    flag: '🇨🇭',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['sui_super_league'],
+    competitions: ['sui_super_league', 'sui_schweizer_cup'],
+    description: 'Super League Suíça & Schweizer Cup',
+    clubsSummary: '12 clubes · Liga + Copa',
+    headline: 'Young Boys, Basel, Servette e Zurique na Super League Suíça',
+    leaguesDetail: [
+      { name: 'Super League Suíça', detail: 'Young Boys, FC Basel, FC Zürich, Servette, Lugano', clubs: '12 clubes' },
+    ],
+    cupsHighlights: ['Schweizer Cup', 'Vagas nas competições da UEFA'],
+  },
+  {
+    id: 'TUR',
+    name: 'Turquia',
+    flag: '🇹🇷',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['tur_super_lig'],
+    competitions: ['tur_super_lig', 'tur_turkiye_kupasi', 'tur_super_kupa'],
+    description: 'Trendyol Süper Lig, Copa da Turquia & Supercopa Turca',
+    clubsSummary: '19+ clubes · Liga + 2 copas',
+    headline: 'Dérbis de Istambul entre Galatasaray, Fenerbahçe e Beşiktaş',
+    leaguesDetail: [
+      { name: 'Süper Lig Turca', detail: 'Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor, Başakşehir', clubs: '19 clubes' },
+    ],
+    cupsHighlights: ['Copa da Turquia', 'Supercopa da Turquia', 'Vagas na Champions e Europa League'],
+  },
+  {
+    id: 'URU',
+    name: 'Uruguai',
+    flag: '🇺🇾',
+    continentId: 'SULAMERICA',
+    regionTag: 'AMERICA_SUL',
+    saLeagueIds: ['liga_uru'],
+    competitions: ['liga_uru', 'sa_copa_uruguay', 'sa_supercopa_uruguay'],
+    description: 'Campeonato Uruguaio, Copa Uruguai & Supercopa Uruguaia',
+    clubsSummary: '16 clubes · Liga + 2 copas',
+    headline: 'Tradição uruguaia com Peñarol, Nacional, Defensor e Liverpool',
+    leaguesDetail: [
+      { name: 'Campeonato Uruguaio', detail: 'Peñarol, Nacional, Defensor Sporting, Danubio, Liverpool-URU', clubs: '16 clubes' },
+    ],
+    cupsHighlights: ['Copa AUF Uruguay e Supercopa Uruguaia', 'Vagas na Libertadores e Sul-Americana'],
+  },
+  {
+    id: 'VEN',
+    name: 'Venezuela',
+    flag: '🇻🇪',
+    continentId: 'SULAMERICA',
+    regionTag: 'AMERICA_SUL',
+    saLeagueIds: ['liga_ven'],
+    competitions: ['liga_ven', 'sa_copa_venezuela', 'sa_supercopa_venezuela'],
+    description: 'Liga FUTVE, Copa Venezuela & Supercopa Venezuela',
+    clubsSummary: '14 clubes · Liga + 2 copas',
+    headline: 'Liga FUTVE com Caracas, Deportivo Táchira e Carabobo',
+    leaguesDetail: [
+      { name: 'Liga FUTVE', detail: 'Deportivo Táchira, Caracas FC, Monagas, Carabobo, Metropolitanos', clubs: '14 clubes' },
+    ],
+    cupsHighlights: ['Copa Venezuela e Supercopa Venezuela', 'Classificação para Libertadores e Sul-Americana'],
+  },
+];
+
+/**
+ * Sorted alphabetically in pt-BR (Alemanha, Arábia Saudita, Argentina, ... Brasil, ... Inglaterra, ... Venezuela)
+ */
+export const ALPHABETICAL_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [...RAW_COUNTRY_FOLDERS].sort(
+  (a, b) => a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' })
+);
+
+/**
+ * Canonical flat list (Continental first, then all countries A–Z)
+ */
+export const ORDERED_LEAGUE_FOLDERS: CompetitionFolderEntry[] = [
+  CONTINENTAL_LEAGUES_FOLDER,
+  ...ALPHABETICAL_COUNTRY_FOLDERS,
+];
+
+const countriesForContinent = (continentId: ContinentFolderId): CompetitionFolderEntry[] =>
+  ALPHABETICAL_COUNTRY_FOLDERS.filter((c) => c.continentId === continentId);
+
+const RAW_REGIONAL_CONTINENTS: ContinentFolderGroup[] = [
+  {
+    id: 'AFRICA',
+    name: 'África',
+    shortLabel: 'África',
+    subtitle: 'Egito e Marrocos (CAF)',
+    flag: '🌍',
+    accent: 'teal',
+    countries: countriesForContinent('AFRICA'),
+    competitions: countriesForContinent('AFRICA').flatMap((c) => c.competitions),
+  },
+  {
+    id: 'AMERICA_NORTE',
+    name: 'América do Norte',
+    shortLabel: 'América do Norte',
+    subtitle: 'Canadá, Estados Unidos e México (CONCACAF)',
+    flag: '🌎',
+    accent: 'sky',
+    countries: countriesForContinent('AMERICA_NORTE'),
+    competitions: countriesForContinent('AMERICA_NORTE').flatMap((c) => c.competitions),
+  },
+  {
+    id: 'ASIA',
+    name: 'Ásia & Eurásia',
+    shortLabel: 'Ásia & Eurásia',
+    subtitle: 'Arábia Saudita, Japão e Rússia (AFC / Eurásia)',
+    flag: '🌏',
+    accent: 'amber',
+    countries: countriesForContinent('ASIA'),
+    competitions: countriesForContinent('ASIA').flatMap((c) => c.competitions),
+  },
+  {
+    id: 'EUROPA',
+    name: 'Europa',
+    shortLabel: 'Europa',
+    subtitle: '16 pastas europeias de A a Z (UEFA)',
+    flag: '🇪🇺',
+    accent: 'indigo',
+    countries: countriesForContinent('EUROPA'),
+    competitions: countriesForContinent('EUROPA').flatMap((c) => c.competitions),
+  },
+  {
+    id: 'SULAMERICA',
+    name: 'Sulamérica',
+    shortLabel: 'Sulamérica',
+    subtitle: 'América do Sul · Brasil + 9 ligas CONMEBOL (A–Z)',
+    flag: '🌎',
+    accent: 'emerald',
+    countries: countriesForContinent('SULAMERICA'),
+    competitions: countriesForContinent('SULAMERICA').flatMap((c) => c.competitions),
+  },
+];
+
+/**
+ * 2-Level Canonical Hierarchy:
+ * Level 1: Ligas Continentais FIRST, then Continents in alphabetical order (África, América do Norte, Ásia & Eurásia, Europa, Sulamérica)
+ * Level 2: Inside each Continent, Country folders in strict alphabetical order (A–Z)
+ */
+export const ORDERED_CONTINENT_FOLDERS: ContinentFolderGroup[] = [
+  {
+    id: 'CONTINENTAIS',
+    name: 'Ligas Continentais',
+    shortLabel: 'Ligas Continentais',
+    subtitle: 'Libertadores, Champions, Europa, Conference, CONCACAF, AFC & Mundiais',
+    flag: '🌍',
+    isContinental: true,
+    accent: 'amber',
+    countries: [CONTINENTAL_LEAGUES_FOLDER],
+    competitions: CONTINENTAL_LEAGUES_FOLDER.competitions,
+  },
+  ...[...RAW_REGIONAL_CONTINENTS].sort((a, b) =>
+    a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' })
+  ),
+];
+
+export function getLeagueFolderForCompetition(comp: CompetitionType): CompetitionFolderEntry {
+  const match = ORDERED_LEAGUE_FOLDERS.find((folder) => folder.competitions.includes(comp));
+  if (match) return match;
+  if (comp === 'copa_internacional') return CONTINENTAL_LEAGUES_FOLDER;
+  return ORDERED_LEAGUE_FOLDERS.find((f) => f.id === 'BRASIL') || CONTINENTAL_LEAGUES_FOLDER;
+}
+
+export function getLeagueFolderById(folderId: string): CompetitionFolderEntry {
+  return (
+    ORDERED_LEAGUE_FOLDERS.find((f) => f.id === folderId) || CONTINENTAL_LEAGUES_FOLDER
+  );
+}
+
+export function getContinentFolderById(continentId: ContinentFolderId): ContinentFolderGroup {
+  return (
+    ORDERED_CONTINENT_FOLDERS.find((c) => c.id === continentId) || ORDERED_CONTINENT_FOLDERS[0]
+  );
+}
+
+export function getContinentFolderForCountryId(folderId: string): ContinentFolderGroup {
+  const entry = getLeagueFolderById(folderId);
+  return getContinentFolderById(entry.continentId);
+}
+
+export function getContinentFolderForCompetition(comp: CompetitionType): ContinentFolderGroup {
+  const entry = getLeagueFolderForCompetition(comp);
+  return getContinentFolderById(entry.continentId);
+}

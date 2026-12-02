@@ -4,6 +4,8 @@ import {
   Check,
   Copy,
   Download,
+  Folder,
+  FolderOpen,
   Play,
   Search,
   Share2,
@@ -21,6 +23,14 @@ import {
   buildCustomCrestSvgDataUri,
   type CustomCrestPattern,
 } from '../utils/createClubEngine';
+import {
+  ORDERED_CONTINENT_FOLDERS,
+  ORDERED_LEAGUE_FOLDERS,
+  getContinentFolderById,
+  getLeagueFolderById,
+  type CompetitionFolderEntry,
+  type ContinentFolderId,
+} from '../data/leagueFoldersConfig';
 import { PatoLogo } from './PatoLogo';
 
 interface OfficialWebsiteViewProps {
@@ -33,32 +43,10 @@ interface OfficialWebsiteViewProps {
   onResumeCareerDirect?: () => void;
 }
 
-type RegionKey = 'brasil' | 'americasul' | 'europa' | 'mundo';
 type InstallGuideTab = 'android' | 'ios' | 'desktop';
 type LabTabKey = 'clima_var' | 'mapa_chutes' | 'bola_parada' | 'selecoes';
 type DemoWeatherKey = 'NOITE_PERFEITA' | 'CHUVA_FORTE' | 'NEBLINA' | 'ALTITUDE';
 type DemoSetPieceRoutine = 'SEGUNDO_PAU' | 'PRIMEIRO_PAU' | 'CURTO_ENSAIADO';
-
-interface LeagueRow {
-  name: string;
-  detail: string;
-  clubs: string;
-}
-
-interface RegionShowcase {
-  id: RegionKey;
-  tabLabel: string;
-  shortLabel: string;
-  clubsCount: string;
-  leaguesCount: string;
-  headline: string;
-  summary: string;
-  image: string;
-  imageAlt: string;
-  competitionsLabel: string;
-  primaryLeagues: LeagueRow[];
-  cupsAndTournaments: string[];
-}
 
 const CORE_STATS = [
   {
@@ -83,195 +71,6 @@ const CORE_STATS = [
   },
 ];
 
-const REGION_SHOWCASES: Record<RegionKey, RegionShowcase> = {
-  brasil: {
-    id: 'brasil',
-    tabLabel: 'Brasil',
-    shortLabel: 'Brasil',
-    clubsCount: '337 clubes',
-    leaguesCount: '31 ligas · 4 copas nacionais e regionais',
-    headline: 'Pirâmide nacional completa e todos os 27 Estaduais',
-    summary:
-      'Assuma um gigante da Série A, suba um clube tradicional da Série D ou funde o seu próprio clube no estado que escolher. Calendário 2027 sincronizado com Supercopa Rei, Copa do Brasil, Estaduais e copas regionais.',
-    image: brazilStadiumImg,
-    imageAlt: 'Estádio brasileiro iluminado em noite decisiva no PATOFOOT',
-    competitionsLabel: '337 clubes reais · 27 estados · Temporada 2027',
-    primaryLeagues: [
-      {
-        name: 'Brasileirão Série A',
-        detail: 'Pontos corridos · 38 rodadas · G6 Libertadores e Z4',
-        clubs: '20 clubes',
-      },
-      {
-        name: 'Brasileirão Série B',
-        detail: 'Corrida pelo acesso à elite · 38 rodadas',
-        clubs: '20 clubes',
-      },
-      {
-        name: 'Brasileirão Série C',
-        detail: 'Primeira fase e quadrangular decisivo do acesso',
-        clubs: '24 clubes',
-      },
-      {
-        name: 'Brasileirão Série D',
-        detail: 'Grupos regionalizados e mata-mata nacional',
-        clubs: '96 clubes',
-      },
-      {
-        name: '27 Campeonatos Estaduais',
-        detail:
-          'Paulistão, Carioca, Mineiro, Gaúcho, Baiano, Pernambucano, Cearense, Potiguar e todos os estados',
-        clubs: '177 clubes estaduais',
-      },
-    ],
-    cupsAndTournaments: [
-      'Copa do Brasil em mata-mata nacional completo',
-      'Supercopa Rei abrindo oficialmente a temporada',
-      'Copa do Nordeste e Copa Verde integradas ao calendário',
-      'Vagas reais para CONMEBOL Libertadores e Sul-Americana',
-    ],
-  },
-  americasul: {
-    id: 'americasul',
-    tabLabel: 'América do Sul',
-    shortLabel: 'América do Sul',
-    clubsCount: '192 clubes',
-    leaguesCount: '9 ligas nacionais · 3 torneios CONMEBOL',
-    headline: 'Todos os países da CONMEBOL rumo à Glória Eterna',
-    summary:
-      'Encare estádios pulsantes e jogos na altitude dos Andes. Dispute ligas nacionais sul-americanas completas com classificação real para Libertadores, Sul-Americana e Recopa.',
-    image: continentalNightsImg,
-    imageAlt: 'Estádio sul-americano lotado ao entardecer sob refletores',
-    competitionsLabel: '192 clubes reais · 9 ligas sul-americanas · CONMEBOL',
-    primaryLeagues: [
-      {
-        name: 'Argentina · Liga Profesional & Copa',
-        detail: 'River Plate, Boca Juniors, Racing, Independiente, San Lorenzo e rivais',
-        clubs: '64 clubes',
-      },
-      {
-        name: 'Colômbia · Categoría Primera A',
-        detail: 'Atlético Nacional, Millonarios, América de Cali, Junior Barranquilla',
-        clubs: '20 clubes',
-      },
-      {
-        name: 'Peru · Liga 1',
-        detail: 'Alianza Lima, Universitario, Sporting Cristal, Melgar',
-        clubs: '18 clubes',
-      },
-      {
-        name: 'Uruguai · Chile · Equador · Bolívia',
-        detail: 'Peñarol, Nacional, Colo-Colo, LDU, Independiente del Valle, Bolívar',
-        clubs: '16 clubes cada',
-      },
-      {
-        name: 'Venezuela e Paraguai',
-        detail: 'Olimpia, Cerro Porteño, Libertad, Caracas, Deportivo Táchira',
-        clubs: '14 e 12 clubes',
-      },
-    ],
-    cupsAndTournaments: [
-      'CONMEBOL Libertadores · grupos, oitavas até a grande final',
-      'CONMEBOL Copa Sul-Americana completa',
-      'Recopa Sul-Americana entre campeões continentais',
-      'Jogos na altitude com impacto real no cansaço e chutes de longe',
-    ],
-  },
-  europa: {
-    id: 'europa',
-    tabLabel: 'Europa',
-    shortLabel: 'Europa',
-    clubsCount: '660 clubes',
-    leaguesCount: '24 ligas · 14 copas · 4 torneios UEFA',
-    headline: '4 divisões na Inglaterra, Big-5 completo e noites de Champions',
-    summary:
-      'O maior bloco continental do jogo: pirâmide inglesa de 4 divisões, 1ª e 2ª divisões na Espanha, Itália, Alemanha e França, mais 10 ligas tradicionais e todas as taças da UEFA.',
-    image: europeStadiumImg,
-    imageAlt: 'Arena europeia moderna iluminada em noite de Champions League',
-    competitionsLabel: '660 clubes reais · 24 ligas · UEFA Champions, Europa & Conference',
-    primaryLeagues: [
-      {
-        name: 'Inglaterra · 4 Divisões Completas',
-        detail: 'Premier League (20), Championship (24), League One (24) e League Two (24)',
-        clubs: '124 clubes',
-      },
-      {
-        name: 'Espanha e Itália · 1ª e 2ª Divisões',
-        detail: 'La Liga, La Liga 2, Serie A e Serie B com copas nacionais',
-        clubs: '113 clubes',
-      },
-      {
-        name: 'Alemanha e França · 1ª e 2ª Divisões',
-        detail: 'Bundesliga, 2. Bundesliga, Ligue 1 e Ligue 2 com copas',
-        clubs: '120 clubes',
-      },
-      {
-        name: 'Portugal, Holanda, Bélgica e Turquia',
-        detail: 'Primeira Liga, Eredivisie, Pro League e Süper Lig',
-        clubs: '134 clubes',
-      },
-      {
-        name: 'Escócia, Grécia, Suíça, Nórdicos & Especiais',
-        detail: 'Premiership, Super League, Noruega, Suécia, Dinamarca, Áustria, Polônia',
-        clubs: '169 clubes',
-      },
-    ],
-    cupsAndTournaments: [
-      'UEFA Champions League, Europa League, Conference League e Supercopa',
-      'FA Cup, EFL Cup e EFL Trophy na Inglaterra',
-      'Copa del Rey, Coppa Italia, DFB-Pokal e Coupe de France',
-      '14 copas nacionais europeias com vagas continentais reais',
-    ],
-  },
-  mundo: {
-    id: 'mundo',
-    tabLabel: 'Mundo & Seleções',
-    shortLabel: 'Mundo & Seleções',
-    clubsCount: '144 clubes · 48 seleções',
-    leaguesCount: '8 ligas globais · Datas FIFA e Copa do Mundo',
-    headline: 'Mercados internacionais e convite para treinar sua seleção',
-    summary:
-      'Explore MLS, Liga MX, Arábia Saudita, Japão e futebol africano. Conforme sua reputação de técnico cresce, federações enviam propostas oficiais para você comandar seleções em Datas FIFA e Copas.',
-    image: worldTrophyImg,
-    imageAlt: 'Troféu internacional sob holofote em estúdio escuro',
-    competitionsLabel: '144 clubes internacionais · 48 seleções · Ciclos 2027–2038',
-    primaryLeagues: [
-      {
-        name: 'Estados Unidos · Canadá · México',
-        detail: 'MLS (30 clubes), Liga MX (18) e Canadian Premier League (8)',
-        clubs: '56 clubes',
-      },
-      {
-        name: 'Arábia Saudita e Japão',
-        detail: 'Saudi Pro League (18 clubes) e J1 League (20 clubes)',
-        clubs: '38 clubes',
-      },
-      {
-        name: 'Egito e Marrocos',
-        detail: 'Al Ahly, Zamalek, Wydad, Raja e elite africana',
-        clubs: '34 clubes',
-      },
-      {
-        name: 'Rússia · Premier Liga',
-        detail: 'Zenit, Spartak, CSKA, Krasnodar e clubes tradicionais',
-        clubs: '16 clubes',
-      },
-      {
-        name: '48 Seleções Nacionais por Proposta',
-        detail: 'Brasil, Argentina, França, Inglaterra, Espanha, Alemanha, Portugal e mais 41',
-        clubs: '48 seleções',
-      },
-    ],
-    cupsAndTournaments: [
-      'Propostas reais de seleções baseadas no seu nível de treinador',
-      'Notificação 1 semana antes de cada Data FIFA e Copa para convocar os 23',
-      'Copa do Mundo (48 seleções), Copa América e Eurocopa sincronizadas',
-      'Mundial de Clubes, CONCACAF Champions e AFC Champions League',
-    ],
-  },
-};
-
-const REGION_ORDER: RegionKey[] = ['brasil', 'americasul', 'europa', 'mundo'];
 
 const DEMO_WEATHER_SPECS: Record<
   DemoWeatherKey,
@@ -436,7 +235,8 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
   onResumeCareerDirect,
 }) => {
   const { isInstalled, isIOS, isInstallable, promptInstall } = usePWAInstall();
-  const [activeRegion, setActiveRegion] = useState<RegionKey>('brasil');
+  const [activeContinentId, setActiveContinentId] = useState<ContinentFolderId>('CONTINENTAIS');
+  const [activeFolderId, setActiveFolderId] = useState<string>('CONTINENTAIS');
   const [leagueSearch, setLeagueSearch] = useState<string>('');
   const [activeLabTab, setActiveLabTab] = useState<LabTabKey>('clima_var');
   const [demoWeather, setDemoWeather] = useState<DemoWeatherKey>('CHUVA_FORTE');
@@ -474,7 +274,10 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
     return () => window.clearTimeout(timer);
   }, [initialSection]);
 
-  const currentRegion = REGION_SHOWCASES[activeRegion];
+  const currentFolder: CompetitionFolderEntry = useMemo(
+    () => getLeagueFolderById(activeFolderId),
+    [activeFolderId]
+  );
   const currentPalette = DEMO_COLOR_PALETTES[previewPaletteIdx] || DEMO_COLOR_PALETTES[0];
 
   const liveCustomCrestUri = useMemo(
@@ -489,22 +292,38 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
     [previewInitials, currentPalette, previewPattern]
   );
 
-  const filteredLeagues = useMemo(() => {
-    const q = leagueSearch.trim().toLowerCase();
-    if (!q) return currentRegion.primaryLeagues;
-    return currentRegion.primaryLeagues.filter(
-      (row) =>
-        row.name.toLowerCase().includes(q) ||
-        row.detail.toLowerCase().includes(q) ||
-        row.clubs.toLowerCase().includes(q)
-    );
-  }, [currentRegion, leagueSearch]);
+  const activeContinentGroup = useMemo(
+    () => getContinentFolderById(activeContinentId),
+    [activeContinentId]
+  );
 
-  const filteredCups = useMemo(() => {
+  const visibleFolders = useMemo(() => {
     const q = leagueSearch.trim().toLowerCase();
-    if (!q) return currentRegion.cupsAndTournaments;
-    return currentRegion.cupsAndTournaments.filter((cup) => cup.toLowerCase().includes(q));
-  }, [currentRegion, leagueSearch]);
+    if (!q) return activeContinentGroup.countries;
+    return ORDERED_LEAGUE_FOLDERS.filter((folder) => {
+      const continentGroup = getContinentFolderById(folder.continentId);
+      return (
+        folder.name.toLowerCase().includes(q) ||
+        folder.description.toLowerCase().includes(q) ||
+        continentGroup.name.toLowerCase().includes(q) ||
+        continentGroup.subtitle.toLowerCase().includes(q) ||
+        folder.leaguesDetail.some(
+          (row) =>
+            row.name.toLowerCase().includes(q) || row.detail.toLowerCase().includes(q)
+        ) ||
+        folder.cupsHighlights.some((cup) => cup.toLowerCase().includes(q))
+      );
+    });
+  }, [leagueSearch, activeContinentGroup]);
+
+  const currentFolderBannerImg =
+    currentFolder.regionTag === 'BRASIL'
+      ? brazilStadiumImg
+      : currentFolder.regionTag === 'EUROPA'
+        ? europeStadiumImg
+        : currentFolder.regionTag === 'MUNDO'
+          ? worldTrophyImg
+          : continentalNightsImg;
 
   const selectedShot = DEMO_SHOTS.find((s) => s.id === selectedShotId) || DEMO_SHOTS[0];
   const activeWeatherSpec = DEMO_WEATHER_SPECS[demoWeather];
@@ -520,10 +339,11 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
 
   const handlePrimaryPlay = () => {
     soundEngine.playClick();
-    if (hasSavedCareer && onResumeCareerDirect) {
-      onResumeCareerDirect();
-      return;
-    }
+    onStartNewCareerDirect();
+  };
+
+  const handleEnterGameMenu = () => {
+    soundEngine.playClick();
     onEnterWebGame();
   };
 
@@ -541,10 +361,22 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
     onStartNewCareerDirect();
   };
 
-  const handleSelectRegion = (region: RegionKey) => {
+  const handleSelectContinent = (continentId: ContinentFolderId) => {
     soundEngine.playClick();
-    setActiveRegion(region);
     setLeagueSearch('');
+    setActiveContinentId(continentId);
+    const group = getContinentFolderById(continentId);
+    const firstCountry = group.countries[0];
+    if (firstCountry) {
+      setActiveFolderId(firstCountry.id);
+    }
+  };
+
+  const handleSelectFolder = (folderId: string) => {
+    soundEngine.playClick();
+    const entry = getLeagueFolderById(folderId);
+    setActiveContinentId(entry.continentId);
+    setActiveFolderId(folderId);
   };
 
   const handleInstallAction = async () => {
@@ -691,7 +523,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#060A10] cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
-              <span>{hasSavedCareer ? 'Continuar' : 'Jogar Agora'}</span>
+              <span>Jogar Agora</span>
             </button>
           </div>
         </div>
@@ -732,13 +564,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                     className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm sm:text-base font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#060A10] cursor-pointer"
                   >
                     <Play className="w-4 h-4 fill-current" />
-                    <span>
-                      {hasSavedCareer && savedClubName
-                        ? `Continuar com ${savedClubName}`
-                        : hasSavedCareer
-                          ? 'Continuar Carreira'
-                          : 'Jogar Agora Grátis'}
-                    </span>
+                    <span>Começar Nova Carreira</span>
                   </button>
 
                   <button
@@ -811,13 +637,13 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
           </div>
         </section>
 
-        {/* World Leagues & Competitions Explorer */}
+        {/* World Leagues & Competitions Explorer — Pastas por Continente -> Países A–Z com Continentais Primeiro */}
         <section id="ligas" className="py-20 sm:py-24 border-b border-white/10">
           <div className="max-w-7xl mx-auto px-5 sm:px-8">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
               <div className="max-w-2xl">
                 <p className="text-sm font-semibold text-emerald-400 mb-2">
-                  Ligas e competições oficiais
+                  Pastas por continente · Ligas continentais primeiro · Países de A a Z
                 </p>
                 <h2
                   className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.02]"
@@ -826,211 +652,260 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                     textWrap: 'balance',
                   }}
                 >
-                  Do futebol brasileiro às maiores ligas da América do Sul, Europa e Mundo
+                  Todas as ligas organizadas por continente, país e torneios continentais
                 </h2>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                {/* Interactive Search Filter */}
-                <label className="relative flex items-center">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
-                  <input
-                    type="search"
-                    value={leagueSearch}
-                    onChange={(e) => setLeagueSearch(e.target.value)}
-                    placeholder="Buscar liga ou copa..."
-                    aria-label="Buscar liga ou copa"
-                    className="w-full sm:w-52 bg-[#0C121B] border border-white/15 rounded-lg pl-9 pr-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
-                  />
-                </label>
-
-                {/* Clean Segmented Region Switcher */}
-                <div
-                  role="tablist"
-                  aria-label="Selecionar continente"
-                  className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#0C121B] border border-white/10 rounded-lg"
-                >
-                  {REGION_ORDER.map((key) => {
-                    const item = REGION_SHOWCASES[key];
-                    const isActive = activeRegion === key;
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        onClick={() => handleSelectRegion(key)}
-                        className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
-                          isActive
-                            ? 'bg-emerald-400 text-slate-950'
-                            : 'text-slate-300 hover:text-white'
-                        }`}
-                      >
-                        {item.tabLabel}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <label className="relative flex items-center w-full sm:w-72">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
+                <input
+                  type="search"
+                  value={leagueSearch}
+                  onChange={(e) => setLeagueSearch(e.target.value)}
+                  placeholder="Buscar continente, país ou liga..."
+                  aria-label="Buscar continente, país ou liga"
+                  className="w-full bg-[#0C121B] border border-white/15 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
+                />
+              </label>
             </div>
 
-            {/* Region Showcase Surface */}
-            <div className="bg-[#0C121B] border border-white/10 rounded-2xl overflow-hidden">
-              <div className="relative aspect-[16/8] sm:aspect-[16/5.5] bg-[#080D14] overflow-hidden">
-                {!failedImages[currentRegion.id] ? (
-                  <img
-                    src={currentRegion.image}
-                    alt={currentRegion.imageAlt}
-                    referrerPolicy="no-referrer"
-                    onError={() => markImageFailed(currentRegion.id)}
-                    className="w-full h-full object-cover object-center"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-r from-[#0C121B] via-[#102030] to-emerald-950" />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0C121B] via-[#0C121B]/55 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                  <div className="max-w-2xl">
-                    <p className="text-xs sm:text-sm font-medium text-emerald-300 mb-1.5">
-                      {currentRegion.competitionsLabel}
-                    </p>
-                    <h3
-                      className="text-2xl sm:text-4xl font-extrabold text-white leading-tight"
-                      style={{
-                        fontFamily: "'Barlow Condensed', 'Outfit', sans-serif",
-                        textWrap: 'balance',
-                      }}
-                    >
-                      {currentRegion.headline}
-                    </h3>
-                  </div>
-                  <div className="text-left sm:text-right shrink-0">
-                    <div
-                      className="text-2xl sm:text-3xl font-extrabold tabular-nums text-white leading-none"
-                      style={{ fontFamily: "'JetBrains Mono', monospace" }}
-                    >
-                      {currentRegion.clubsCount}
-                    </div>
-                    <div className="text-xs sm:text-sm text-slate-300 mt-1">
-                      {currentRegion.leaguesCount}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
-                <div className="lg:col-span-7">
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed mb-6">
-                    {currentRegion.summary}
-                  </p>
-                  {filteredLeagues.length > 0 ? (
-                    <div className="divide-y divide-white/10 border-t border-white/10">
-                      {filteredLeagues.map((league) => (
-                        <div
-                          key={league.name}
-                          className="py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 sm:gap-6"
-                        >
-                          <div>
-                            <div className="text-sm sm:text-base font-semibold text-white">
-                              {league.name}
-                            </div>
-                            <div className="text-xs sm:text-sm text-slate-400 mt-0.5 leading-relaxed">
-                              {league.detail}
-                            </div>
-                          </div>
-                          <div
-                            className="text-xs sm:text-sm font-semibold text-emerald-400 tabular-nums whitespace-nowrap shrink-0"
-                            style={{ fontFamily: "'JetBrains Mono', monospace" }}
-                          >
-                            {league.clubs}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="py-8 border-t border-white/10 text-sm text-slate-400">
-                      Nenhuma liga encontrada para &ldquo;{leagueSearch}&rdquo; em{' '}
-                      {currentRegion.shortLabel}. Tente outra aba continental ou limpe a busca.
-                    </div>
-                  )}
-                </div>
-
-                <div className="lg:col-span-5 lg:border-l lg:border-white/10 lg:pl-10 flex flex-col justify-between gap-8">
-                  <div>
-                    <h4 className="text-sm font-semibold text-white mb-4">
-                      Copas e torneios em destaque
-                    </h4>
-                    {filteredCups.length > 0 ? (
-                      <ul className="space-y-3.5 text-sm text-slate-300 leading-relaxed">
-                        {filteredCups.map((cup) => (
-                          <li
-                            key={cup}
-                            className="pb-3.5 border-b border-white/10 last:border-b-0 last:pb-0"
-                          >
-                            {cup}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-sm text-slate-400">
-                        Nenhuma copa corresponde à busca atual nesta região.
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="pt-4 border-t border-white/10">
-                    <button
-                      type="button"
-                      onClick={handleStartNew}
-                      className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
-                    >
-                      <span>Escolher um clube em {currentRegion.shortLabel}</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* 4-Region Quick Selector Strip */}
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {REGION_ORDER.map((key) => {
-                const region = REGION_SHOWCASES[key];
-                const isSelected = activeRegion === key;
+            {/* Level 1: Continent Folders Strip (Ligas Continentais FIRST, then Continents A–Z) */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-4">
+              {ORDERED_CONTINENT_FOLDERS.map((continent) => {
+                const isSelected = !leagueSearch.trim() && activeContinentId === continent.id;
+                const isCont = Boolean(continent.isContinental);
                 return (
                   <button
-                    key={key}
+                    key={continent.id}
                     type="button"
-                    onClick={() => handleSelectRegion(key)}
-                    className={`text-left p-5 rounded-xl border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                    onClick={() => handleSelectContinent(continent.id)}
+                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                       isSelected
-                        ? 'bg-emerald-400 text-slate-950 border-emerald-400'
-                        : 'bg-[#0C121B] text-white border-white/10 hover:border-white/25'
+                        ? isCont
+                          ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold'
+                          : 'bg-emerald-400 text-slate-950 border-emerald-300 font-bold'
+                        : isCont
+                          ? 'bg-amber-400/10 text-amber-200 hover:bg-amber-400/15 border-amber-400/30'
+                          : 'bg-[#0C121B] text-slate-200 hover:bg-white/5 border-white/10'
                     }`}
                   >
-                    <div
-                      className={`text-xs font-semibold mb-1.5 ${
-                        isSelected ? 'text-slate-900' : 'text-emerald-400'
+                    {isSelected ? (
+                      <FolderOpen className="w-4 h-4 shrink-0" />
+                    ) : (
+                      <Folder
+                        className={`w-4 h-4 shrink-0 ${
+                          isCont ? 'text-amber-300' : 'text-slate-400'
+                        }`}
+                      />
+                    )}
+                    <span>{continent.flag}</span>
+                    <span>{continent.name}</span>
+                    <span
+                      className={`text-xs tabular-nums px-1.5 py-0.5 rounded-md ${
+                        isSelected
+                          ? 'bg-slate-950/15 text-slate-950 font-bold'
+                          : 'bg-white/5 text-slate-400'
                       }`}
-                    >
-                      {region.shortLabel}
-                    </div>
-                    <div
-                      className="text-xl font-extrabold tabular-nums tracking-tight"
                       style={{ fontFamily: "'JetBrains Mono', monospace" }}
                     >
-                      {region.clubsCount}
-                    </div>
-                    <div
-                      className={`text-xs mt-1 ${
-                        isSelected ? 'text-slate-800' : 'text-slate-400'
-                      }`}
-                    >
-                      {region.leaguesCount}
-                    </div>
+                      {isCont ? continent.competitions.length : `${continent.countries.length}p`}
+                    </span>
                   </button>
                 );
               })}
+            </div>
+
+            {/* Folder Directory (Left) + Active Folder Content (Right) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Alphabetical Country Folders inside Selected Continent */}
+              <div className="lg:col-span-4 bg-[#0C121B] border border-white/10 rounded-2xl p-3">
+                <div className="flex items-center justify-between px-2.5 pb-2.5 mb-2 border-b border-white/10 text-xs text-slate-400">
+                  <span className="font-semibold text-slate-200">
+                    {leagueSearch.trim()
+                      ? `Busca (${visibleFolders.length})`
+                      : `${activeContinentGroup.flag} ${activeContinentGroup.name} (${visibleFolders.length})`}
+                  </span>
+                  <span>
+                    {activeContinentGroup.isContinental && !leagueSearch.trim()
+                      ? 'Torneios'
+                      : 'Países A–Z'}
+                  </span>
+                </div>
+
+                {visibleFolders.length > 0 ? (
+                  <div className="max-h-[460px] overflow-y-auto space-y-1 pr-1">
+                    {visibleFolders.map((folder) => {
+                      const isSelected = currentFolder.id === folder.id;
+                      const isCont = Boolean(folder.isContinental);
+                      return (
+                        <button
+                          key={folder.id}
+                          type="button"
+                          onClick={() => handleSelectFolder(folder.id)}
+                          className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-left text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                            isSelected
+                              ? isCont
+                                ? 'bg-amber-400 text-slate-950 font-bold'
+                                : 'bg-emerald-400 text-slate-950 font-bold'
+                              : isCont
+                                ? 'bg-amber-400/10 text-amber-200 hover:bg-amber-400/15 font-semibold'
+                                : 'text-slate-200 hover:bg-white/5 font-medium'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            {isSelected ? (
+                              <FolderOpen className="w-4 h-4 shrink-0" />
+                            ) : (
+                              <Folder
+                                className={`w-4 h-4 shrink-0 ${
+                                  isCont ? 'text-amber-300' : 'text-slate-500'
+                                }`}
+                              />
+                            )}
+                            <span className="shrink-0">{folder.flag}</span>
+                            <span className="truncate">{folder.name}</span>
+                          </span>
+                          <span
+                            className={`text-xs tabular-nums shrink-0 ${
+                              isSelected ? 'text-slate-900 font-bold' : 'text-slate-400'
+                            }`}
+                            style={{ fontFamily: "'JetBrains Mono', monospace" }}
+                          >
+                            {folder.competitions.length}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="p-4 text-sm text-slate-400 space-y-2">
+                    <p>Nenhuma pasta encontrada para &ldquo;{leagueSearch}&rdquo;.</p>
+                    <button
+                      type="button"
+                      onClick={() => setLeagueSearch('')}
+                      className="text-emerald-400 hover:text-emerald-300 text-xs font-semibold cursor-pointer"
+                    >
+                      Limpar busca
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Active Folder Showcase Surface */}
+              <div className="lg:col-span-8 bg-[#0C121B] border border-white/10 rounded-2xl overflow-hidden">
+                <div className="relative aspect-[16/8] sm:aspect-[16/6] bg-[#080D14] overflow-hidden">
+                  {!failedImages[currentFolder.id] ? (
+                    <img
+                      src={currentFolderBannerImg}
+                      alt={`Pasta ${currentFolder.name} no PATOFOOT`}
+                      referrerPolicy="no-referrer"
+                      onError={() => markImageFailed(currentFolder.id)}
+                      className="w-full h-full object-cover object-center"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-r from-[#0C121B] via-[#102030] to-emerald-950" />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0C121B] via-[#0C121B]/55 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div className="max-w-xl">
+                      <p className="text-xs sm:text-sm font-medium text-emerald-300 mb-1.5">
+                        {currentFolder.flag} Pasta {currentFolder.name} ·{' '}
+                        {currentFolder.clubsSummary}
+                      </p>
+                      <h3
+                        className="text-2xl sm:text-4xl font-extrabold text-white leading-tight"
+                        style={{
+                          fontFamily: "'Barlow Condensed', 'Outfit', sans-serif",
+                          textWrap: 'balance',
+                        }}
+                      >
+                        {currentFolder.headline}
+                      </h3>
+                    </div>
+                    <div className="text-left sm:text-right shrink-0">
+                      <div
+                        className="text-2xl sm:text-3xl font-extrabold tabular-nums text-white leading-none"
+                        style={{ fontFamily: "'JetBrains Mono', monospace" }}
+                      >
+                        {currentFolder.competitions.length}
+                      </div>
+                      <div className="text-xs text-slate-300 mt-1">
+                        {currentFolder.competitions.length === 1 ? 'competição' : 'competições'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-6 sm:p-8 space-y-8">
+                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                    {currentFolder.description}
+                  </p>
+
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+                    <div className="md:col-span-7">
+                      <h4 className="text-xs font-semibold text-slate-400 mb-3">
+                        Ligas e divisões na pasta {currentFolder.name}
+                      </h4>
+                      <div className="divide-y divide-white/10 border-t border-white/10">
+                        {currentFolder.leaguesDetail.map((league) => (
+                          <div
+                            key={league.name}
+                            className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 sm:gap-4"
+                          >
+                            <div>
+                              <div className="text-sm sm:text-base font-semibold text-white">
+                                {league.name}
+                              </div>
+                              <div className="text-xs sm:text-sm text-slate-400 mt-0.5 leading-relaxed">
+                                {league.detail}
+                              </div>
+                            </div>
+                            <div
+                              className="text-xs font-semibold text-emerald-400 tabular-nums whitespace-nowrap shrink-0"
+                              style={{ fontFamily: "'JetBrains Mono', monospace" }}
+                            >
+                              {league.clubs}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="md:col-span-5 md:border-l md:border-white/10 md:pl-8 flex flex-col justify-between gap-6">
+                      <div>
+                        <h4 className="text-xs font-semibold text-slate-400 mb-3">
+                          Copas e destaques
+                        </h4>
+                        <ul className="space-y-3 text-sm text-slate-300 leading-relaxed">
+                          {currentFolder.cupsHighlights.map((cup) => (
+                            <li
+                              key={cup}
+                              className="pb-3 border-b border-white/10 last:border-b-0 last:pb-0"
+                            >
+                              {cup}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="pt-4 border-t border-white/10">
+                        <button
+                          type="button"
+                          onClick={handleStartNew}
+                          className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
+                        >
+                          <span>
+                            {currentFolder.isContinental
+                              ? 'Escolher um clube para disputar'
+                              : `Escolher um clube em ${currentFolder.name}`}
+                          </span>
+                          <ArrowRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -1889,7 +1764,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                     className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm sm:text-base font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     <Play className="w-4 h-4 fill-current" />
-                    <span>{hasSavedCareer ? 'Retomar Carreira' : 'Jogar no Navegador'}</span>
+                    <span>Jogar no Navegador</span>
                   </button>
 
                   <button
@@ -2042,7 +1917,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
             </a>
             <button
               type="button"
-              onClick={handlePrimaryPlay}
+              onClick={handleEnterGameMenu}
               className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
               Entrar no jogo

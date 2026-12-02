@@ -111,6 +111,15 @@ import {
 } from '../utils/europeanCupsEngine';
 import { isSouthAmericanCup, SOUTH_AMERICAN_CUP_IDS } from '../utils/southAmericanCupsEngine';
 import { isWorldCup, SPLIT_YEAR_WORLD_CUP_IDS } from '../utils/worldCupsEngine';
+import {
+  ContinentFolderId,
+  ORDERED_CONTINENT_FOLDERS,
+  ORDERED_LEAGUE_FOLDERS,
+  getContinentFolderById,
+  getContinentFolderForCompetition,
+  getLeagueFolderById,
+  getLeagueFolderForCompetition,
+} from '../data/leagueFoldersConfig';
 
 interface StandingsViewProps {
   clubs: Club[];
@@ -655,122 +664,69 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     isSouthAmericanCup(comp) ||
     isWorldCup(comp);
 
-  const getFolderForCompetition = (comp: CompetitionType): CompetitionFolderId => {
-    if (
-      comp === 'serie_a' ||
-      comp === 'serie_b' ||
-      comp === 'serie_c' ||
-      comp === 'serie_d' ||
-      comp === 'copa_brasil' ||
-      comp === 'supercopa_brasil' ||
-      comp === 'estadual' ||
-      comp === 'copa_nordeste' ||
-      comp === 'copa_verde'
-    ) {
-      return 'BRASIL';
-    }
-    if (
-      isEuropeanLeague(comp) ||
-      isUefaContinental(comp) ||
-      comp === 'uefa_supercup' ||
-      comp === 'eng_community_shield' ||
-      comp === 'eng_fa_cup' ||
-      comp === 'eng_efl_cup' ||
-      isEuropeanCup(comp)
-    ) {
-      return 'EUROPA';
-    }
-    if (
-      isSouthAmericanLeague(comp) ||
-      isSouthAmericanCup(comp) ||
-      comp === 'libertadores' ||
-      comp === 'sulamericana' ||
-      comp === 'recopa_sulamericana'
-    ) {
-      return 'AMERICA_SUL';
-    }
-    if (
-      comp === 'concacaf_champions' ||
-      comp === 'wl_cup_usa' ||
-      comp === 'wl_cup_mex' ||
-      comp === 'wl_cup_can'
-    ) {
-      return 'AMERICA_NORTE';
-    }
-    if (
-      comp === 'afc_champions' ||
-      comp === 'wl_cup_sau' ||
-      comp === 'wl_cup_jpn' ||
-      comp === 'wl_cup_rus'
-    ) {
-      return 'ASIA';
-    }
-    if (comp === 'wl_cup_egy' || comp === 'wl_cup_mar') {
-      return 'AFRICA';
-    }
-    if (isWorldLeague(comp)) {
-      if (NORTH_AMERICAN_LEAGUE_IDS.includes(comp)) return 'AMERICA_NORTE';
-      if (ASIA_RUSSIA_LEAGUE_IDS.includes(comp)) return 'ASIA';
-      if (AFRICA_LEAGUE_IDS.includes(comp)) return 'AFRICA';
-    }
-    if (
-      comp === 'super_mundial_clubes' ||
-      comp === 'intercontinental'
-    ) {
-      return 'MUNDIAL';
-    }
-    return 'BRASIL';
+  const getFolderForCompetition = (comp: CompetitionType): string => {
+    return getLeagueFolderForCompetition(comp).id;
   };
 
   const [selectedComp, setSelectedComp] = useState<CompetitionType>(defaultUserComp);
-  const [activeFolder, setActiveFolder] = useState<CompetitionFolderId>(() => {
+  const [activeContinent, setActiveContinent] = useState<ContinentFolderId>(() => {
+    if (initialCompetition) return getContinentFolderForCompetition(initialCompetition).id;
+    return getContinentFolderForCompetition(defaultUserComp).id;
+  });
+  const [activeFolder, setActiveFolder] = useState<string>(() => {
     if (initialCompetition) return getFolderForCompetition(initialCompetition);
-    if (userClub.division === 'EU') return 'EUROPA';
-    if (userClub.division === 'SA') return 'AMERICA_SUL';
-    if (userClub.division === 'WL' && userWlId) {
-      if (NORTH_AMERICAN_LEAGUE_IDS.includes(userWlId)) return 'AMERICA_NORTE';
-      if (ASIA_RUSSIA_LEAGUE_IDS.includes(userWlId)) return 'ASIA';
-      if (AFRICA_LEAGUE_IDS.includes(userWlId)) return 'AFRICA';
-    }
-    return 'BRASIL';
+    return getFolderForCompetition(defaultUserComp);
   });
 
+  const [folderSearch, setFolderSearch] = useState<string>('');
+  const [isFolderGridExpanded, setIsFolderGridExpanded] = useState<boolean>(false);
+  const [continentalSubCategory, setContinentalSubCategory] = useState<
+    'ALL' | 'CONMEBOL' | 'UEFA' | 'MUNDIAL'
+  >('ALL');
   const [brazilSubCategory, setBrazilSubCategory] = useState<
     'ALL' | 'SERIES' | 'COPAS' | 'REGIONAIS' | 'ESTADUAIS'
   >('ALL');
-  const [europeCountryFolder, setEuropeCountryFolder] = useState<string>(() => {
-    return getEuropeCountryFolderForComp(defaultUserComp);
-  });
-  const europeFolderScrollRef = useRef<HTMLDivElement>(null);
+  const foldersBarScrollRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (isEuropeanLeague(selectedComp) || isUefaContinental(selectedComp) || isEuropeanCup(selectedComp)) {
-      const match = getEuropeCountryFolderForComp(selectedComp);
-      if (match && europeCountryFolder !== 'ALL') {
-        setEuropeCountryFolder(match);
+  const activeContinentGroup = useMemo(
+    () => getContinentFolderById(activeContinent),
+    [activeContinent]
+  );
+
+  const activeFolderEntry = useMemo(
+    () => getLeagueFolderById(activeFolder),
+    [activeFolder]
+  );
+
+  const searchMatchedFolders = useMemo(() => {
+    const q = folderSearch.trim().toLowerCase();
+    if (!q) return null;
+    return ORDERED_LEAGUE_FOLDERS.filter((folder) => {
+      const continentGroup = getContinentFolderById(folder.continentId);
+      if (
+        folder.name.toLowerCase().includes(q) ||
+        folder.description.toLowerCase().includes(q) ||
+        continentGroup.name.toLowerCase().includes(q) ||
+        continentGroup.subtitle.toLowerCase().includes(q)
+      ) {
+        return true;
       }
-    }
-  }, [selectedComp]);
+      return folder.competitions.some((compId) => {
+        const meta = COMPETITIONS_CATALOG[compId];
+        return (
+          compId.toLowerCase().includes(q) ||
+          (meta?.name || '').toLowerCase().includes(q) ||
+          (meta?.shortName || '').toLowerCase().includes(q)
+        );
+      });
+    });
+  }, [folderSearch]);
 
-  const [saCountryFolder, setSaCountryFolder] = useState<string>(() => {
-    return getSouthAmericaCountryFolderForComp(defaultUserComp);
-  });
-  const saFolderScrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (
-      isSouthAmericanLeague(selectedComp) ||
-      isSouthAmericanCup(selectedComp) ||
-      ['libertadores', 'sulamericana', 'recopa_sulamericana'].includes(selectedComp)
-    ) {
-      const match = getSouthAmericaCountryFolderForComp(selectedComp);
-      if (match && saCountryFolder !== 'ALL') {
-        setSaCountryFolder(match);
-      }
-    }
-  }, [selectedComp]);
-
-  const [saSubCategory, setSaSubCategory] = useState<'ALL' | 'DOMESTIC' | 'CONMEBOL'>('ALL');
+  const visibleCountryFolders = useMemo(() => {
+    if (searchMatchedFolders) return searchMatchedFolders;
+    if (activeContinent === 'CONTINENTAIS') return [];
+    return activeContinentGroup.countries;
+  }, [searchMatchedFolders, activeContinent, activeContinentGroup]);
 
   const [activeTab, setActiveTab] = useState<
     | 'table'
@@ -813,6 +769,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   useEffect(() => {
     if (!initialCompetition) return;
     setSelectedComp(initialCompetition);
+    setActiveContinent(getContinentFolderForCompetition(initialCompetition).id);
     setActiveFolder(getFolderForCompetition(initialCompetition));
     setSelectedBracketPhase('ALL');
     setActiveTab(isPureKnockoutComp(initialCompetition) ? 'bracket' : 'table');
@@ -1715,137 +1672,307 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Top Competition Bar: Pastas de Campeonatos (Brasil, Europa, América do Sul, Continentes) */}
+      {/* Top Competition Bar: Pastas por Continente -> Pastas por País (A–Z) com Ligas Continentais primeiro */}
       <div className="bg-slate-950 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xl space-y-3.5">
-        {/* Main Folder Tabs Row */}
-        <div className="flex items-center justify-between gap-2 flex-wrap border-b border-slate-800/80 pb-3">
+        {/* Header Row: Title + Quick Search + Expand Controls */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-800/80 pb-3">
           <div className="flex items-center gap-2">
-            <FolderOpen className="w-4 h-4 text-sky-400" />
+            <FolderOpen className="w-4 h-4 text-sky-400 shrink-0" />
             <span className="text-xs font-black text-white uppercase tracking-wider">
-              Pastas de Campeonatos:
+              Pastas por Continente
+            </span>
+            <span className="text-[11px] text-slate-400 hidden sm:inline">
+              · Ligas Continentais primeiro · Continentes & Países de A a Z
             </span>
           </div>
 
-          <ScrollableTabStrip
-            activeKey={activeFolder}
-            ariaLabel="Pastas de Campeonatos"
-            className="w-full"
-            innerClassName="flex items-center gap-2"
-          >
-            {(
-              [
-                {
-                  id: 'BRASIL' as const,
-                  label: 'Campeonatos do Brasil',
-                  flag: '🇧🇷',
-                  badge: '8 + 27 Est.',
-                  defaultComp: 'serie_a' as const,
-                },
-                {
-                  id: 'EUROPA' as const,
-                  label: 'Ligas da Europa',
-                  flag: '🇪🇺',
-                  badge: '16 Ligas',
-                  defaultComp: (getClubEuropeanLeagueId(userClub) || 'eng_premier') as CompetitionType,
-                },
-                {
-                  id: 'AMERICA_SUL' as const,
-                  label: 'América do Sul',
-                  flag: '🌎',
-                  badge: '30 Competições',
-                  defaultComp: (getClubSouthAmericanLeagueId(userClub) || 'liga_arg') as CompetitionType,
-                },
-                {
-                  id: 'AMERICA_NORTE' as const,
-                  label: 'América do Norte',
-                  flag: '🌎',
-                  badge: '7 Competições',
-                  defaultComp: 'concacaf_champions' as const,
-                },
-                {
-                  id: 'ASIA' as const,
-                  label: 'Ásia & Eurásia',
-                  flag: '🌏',
-                  badge: '7 Competições',
-                  defaultComp: 'afc_champions' as const,
-                },
-                {
-                  id: 'AFRICA' as const,
-                  label: 'África',
-                  flag: '🌍',
-                  badge: '4 Competições',
-                  defaultComp: 'egy_premier' as const,
-                },
-                {
-                  id: 'MUNDIAL' as const,
-                  label: 'Mundial & Intercontinental',
-                  flag: '🌐',
-                  badge: '2 Torneios',
-                  defaultComp: 'super_mundial_clubes' as const,
-                },
-              ]
-            ).map((folder) => {
-              const isActive = activeFolder === folder.id;
-              return (
-                <button
-                  key={folder.id}
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setActiveFolder(folder.id);
-                    if (getFolderForCompetition(selectedComp) !== folder.id) {
-                      setSelectedComp(folder.defaultComp);
-                      setTotwRound(null);
-                      setSelectedBracketPhase('ALL');
-                      if (isPureKnockoutComp(folder.defaultComp)) {
-                        setActiveTab('bracket');
-                      } else {
-                        setActiveTab('table');
-                      }
-                    }
-                  }}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer border ${
-                    isActive
-                      ? 'bg-sky-500/20 text-sky-200 border-sky-400/50 shadow-md shadow-sky-500/10 font-black'
-                      : 'bg-slate-900/90 text-slate-400 hover:text-white hover:bg-slate-800 border-slate-800'
-                  }`}
-                >
-                  {isActive ? (
-                    <FolderOpen className="w-3.5 h-3.5 text-sky-400" />
-                  ) : (
-                    <Folder className="w-3.5 h-3.5 text-slate-500" />
-                  )}
-                  <span>{folder.flag} {folder.label}</span>
-                  <span
-                    className={`font-mono text-[10px] px-1.5 py-0.5 rounded-md ${
-                      isActive
-                        ? 'bg-sky-400 text-slate-950 font-black'
-                        : 'bg-slate-800 text-slate-400'
-                    }`}
-                  >
-                    {folder.badge}
-                  </span>
-                </button>
-              );
-            })}
-          </ScrollableTabStrip>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={folderSearch}
+                onChange={(e) => setFolderSearch(e.target.value)}
+                placeholder="Buscar continente, país ou liga..."
+                className="w-48 sm:w-56 bg-slate-900 border border-slate-700/80 rounded-lg pl-8 pr-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400"
+              />
+            </div>
+
+            {(activeContinent !== 'CONTINENTAIS' || Boolean(searchMatchedFolders)) && (
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setIsFolderGridExpanded((prev) => !prev);
+                }}
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  isFolderGridExpanded
+                    ? 'bg-sky-500/20 text-sky-300 border-sky-400/50'
+                    : 'bg-slate-900 text-slate-300 hover:text-white border-slate-800'
+                }`}
+              >
+                {isFolderGridExpanded ? 'Compactar Países' : 'Expandir Países'}
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Active Folder Drawer: Sub-Categories + Actions + Competition Badges */}
-        <div className="space-y-3">
+        {/* Level 1: Continent Folders Row (Ligas Continentais FIRST, then Continents A–Z) */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-thin scrollbar-thumb-sky-500/50 scrollbar-track-slate-950/80">
+          {ORDERED_CONTINENT_FOLDERS.map((continent) => {
+            const isActive = !searchMatchedFolders && activeContinent === continent.id;
+            const isCont = Boolean(continent.isContinental);
+            return (
+              <button
+                key={continent.id}
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setFolderSearch('');
+                  setActiveContinent(continent.id);
+                  const currentCountryInContinent = continent.countries.find(
+                    (c) => c.id === activeFolder
+                  );
+                  const targetCountry = currentCountryInContinent || continent.countries[0];
+                  if (targetCountry) {
+                    setActiveFolder(targetCountry.id);
+                    if (!targetCountry.competitions.includes(selectedComp)) {
+                      const nextComp = targetCountry.competitions[0];
+                      setSelectedComp(nextComp);
+                      setTotwRound(null);
+                      setSelectedBracketPhase('ALL');
+                      setActiveTab(isPureKnockoutComp(nextComp) ? 'bracket' : 'table');
+                    }
+                  }
+                }}
+                className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer border ${
+                  isActive
+                    ? isCont
+                      ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-lg shadow-amber-500/20 font-black'
+                      : 'bg-sky-400 text-slate-950 border-sky-300 shadow-lg shadow-sky-500/20 font-black'
+                    : isCont
+                      ? 'bg-amber-500/10 text-amber-200 hover:bg-amber-500/20 border-amber-500/35'
+                      : 'bg-slate-900/90 text-slate-200 hover:text-white hover:bg-slate-800 border-slate-800'
+                }`}
+              >
+                <span className="flex items-center gap-1.5">
+                  {isActive ? (
+                    <FolderOpen className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <Folder
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        isCont ? 'text-amber-300' : 'text-slate-400'
+                      }`}
+                    />
+                  )}
+                  <span className="text-sm shrink-0">{continent.flag}</span>
+                  <span>{continent.name}</span>
+                </span>
+                <span
+                  className={`font-mono text-[10px] px-1.5 py-0.5 rounded-md shrink-0 tabular-nums ${
+                    isActive
+                      ? 'bg-slate-950/20 text-slate-950 font-black'
+                      : isCont
+                        ? 'bg-amber-500/20 text-amber-200'
+                        : 'bg-slate-950 text-slate-400'
+                  }`}
+                >
+                  {isCont ? continent.competitions.length : `${continent.countries.length}p`}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Level 2: Country Folders inside selected Continent (A–Z) OR Search Results */}
+        {(activeContinent !== 'CONTINENTAIS' || Boolean(searchMatchedFolders)) && (
+          <div className="space-y-2 pt-2 border-t border-slate-800/70">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[11px]">
+                <span className="font-black text-sky-300 flex items-center gap-1.5">
+                  <span>{searchMatchedFolders ? '🔎' : activeContinentGroup.flag}</span>
+                  <span>
+                    {searchMatchedFolders
+                      ? `Resultados da busca (${visibleCountryFolders.length})`
+                      : `Pasta ${activeContinentGroup.name} · Países (A–Z)`}
+                  </span>
+                </span>
+                {!searchMatchedFolders && (
+                  <span className="text-slate-500 hidden md:inline">
+                    · {activeContinentGroup.subtitle}
+                  </span>
+                )}
+              </div>
+
+              {!isFolderGridExpanded && visibleCountryFolders.length > 0 && (
+                <div className="hidden sm:flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      foldersBarScrollRef.current?.scrollBy({ left: -280, behavior: 'smooth' });
+                    }}
+                    className="p-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 cursor-pointer transition-colors"
+                    title="Rolar países para a esquerda"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      foldersBarScrollRef.current?.scrollBy({ left: 280, behavior: 'smooth' });
+                    }}
+                    className="p-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 cursor-pointer transition-colors"
+                    title="Rolar países para a direita"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {visibleCountryFolders.length > 0 ? (
+              <div
+                ref={foldersBarScrollRef}
+                className={
+                  isFolderGridExpanded
+                    ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 max-h-56 overflow-y-auto pr-1'
+                    : 'flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-thin scrollbar-thumb-sky-500/50 scrollbar-track-slate-950/80 hover:scrollbar-thumb-sky-400'
+                }
+              >
+                {visibleCountryFolders.map((folder) => {
+                  const isActive = activeFolder === folder.id;
+                  const isCont = Boolean(folder.isContinental);
+                  return (
+                    <button
+                      key={folder.id}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveContinent(folder.continentId);
+                        setActiveFolder(folder.id);
+                        if (!folder.competitions.includes(selectedComp)) {
+                          const nextComp = folder.competitions[0];
+                          setSelectedComp(nextComp);
+                          setTotwRound(null);
+                          setSelectedBracketPhase('ALL');
+                          setActiveTab(isPureKnockoutComp(nextComp) ? 'bracket' : 'table');
+                        }
+                      }}
+                      className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer border ${
+                        isActive
+                          ? isCont
+                            ? 'bg-amber-500/20 text-amber-200 border-amber-400/70 shadow-md shadow-amber-500/15 font-black'
+                            : 'bg-sky-500/20 text-sky-100 border-sky-400/70 shadow-md shadow-sky-500/15 font-black'
+                          : isCont
+                            ? 'bg-amber-500/10 text-amber-200/90 hover:bg-amber-500/15 border-amber-500/35'
+                            : 'bg-slate-900/90 text-slate-300 hover:text-white hover:bg-slate-800 border-slate-800'
+                      }`}
+                    >
+                      <span className="flex items-center gap-1.5 min-w-0">
+                        {isActive ? (
+                          <FolderOpen
+                            className={`w-3.5 h-3.5 shrink-0 ${
+                              isCont ? 'text-amber-300' : 'text-sky-400'
+                            }`}
+                          />
+                        ) : (
+                          <Folder
+                            className={`w-3.5 h-3.5 shrink-0 ${
+                              isCont ? 'text-amber-400/80' : 'text-slate-500'
+                            }`}
+                          />
+                        )}
+                        <span className="text-sm shrink-0">{folder.flag}</span>
+                        <span className="truncate">{folder.name}</span>
+                      </span>
+                      <span
+                        className={`font-mono text-[10px] px-1.5 py-0.5 rounded-md shrink-0 tabular-nums ${
+                          isActive
+                            ? isCont
+                              ? 'bg-amber-400 text-slate-950 font-black'
+                              : 'bg-sky-400 text-slate-950 font-black'
+                            : 'bg-slate-800 text-slate-400'
+                        }`}
+                      >
+                        {folder.competitions.length}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="py-2.5 px-2 text-xs text-slate-400 flex items-center justify-between">
+                <span>Nenhuma pasta encontrada para &ldquo;{folderSearch}&rdquo;.</span>
+                <button
+                  type="button"
+                  onClick={() => setFolderSearch('')}
+                  className="text-sky-400 hover:text-sky-300 font-semibold cursor-pointer"
+                >
+                  Limpar busca
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Active Folder Drawer: Metadata + Sub-filters + Actions + Competition Buttons */}
+        <div className="space-y-3 pt-1 border-t border-slate-800/70">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
-            {/* Sub-categories for Brasil, Europa and América do Sul */}
             <div className="flex flex-wrap items-center gap-1.5">
-              {activeFolder === 'BRASIL' && (
+              {activeFolder === 'CONTINENTAIS' && (
                 <>
-                  <span className="text-[11px] font-bold text-slate-400 mr-1">Seção:</span>
+                  <span className="text-[11px] font-bold text-amber-300 mr-1">
+                    🌍 Ligas Continentais:
+                  </span>
                   {(
                     [
-                      { id: 'ALL' as const, label: 'Todas do Brasil (8)' },
+                      { id: 'ALL' as const, label: 'Todas (11)' },
+                      { id: 'CONMEBOL' as const, label: 'CONMEBOL (3)' },
+                      { id: 'UEFA' as const, label: 'UEFA (4)' },
+                      { id: 'MUNDIAL' as const, label: 'CONCACAF, AFC & Mundiais (4)' },
+                    ] as const
+                  ).map((sub) => (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setContinentalSubCategory(sub.id);
+                        if (sub.id === 'CONMEBOL') {
+                          setSelectedComp('libertadores');
+                          setActiveTab('table');
+                        } else if (sub.id === 'UEFA') {
+                          setSelectedComp('champions_league');
+                          setActiveTab('table');
+                        } else if (sub.id === 'MUNDIAL') {
+                          setSelectedComp('super_mundial_clubes');
+                          setActiveTab('table');
+                        }
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        continentalSubCategory === sub.id
+                          ? 'bg-amber-500/20 text-amber-200 border border-amber-400/50 font-black'
+                          : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800/80'
+                      }`}
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
+                </>
+              )}
+
+              {activeFolder === 'BRASIL' && (
+                <>
+                  <span className="text-[11px] font-bold text-emerald-300 mr-1">🇧🇷 Brasil:</span>
+                  {(
+                    [
+                      { id: 'ALL' as const, label: 'Todas do Brasil (9)' },
                       { id: 'SERIES' as const, label: 'Séries CBF (A, B, C, D)' },
                       { id: 'COPAS' as const, label: 'Copas Nacionais (2)' },
                       { id: 'REGIONAIS' as const, label: 'Copas Regionais (2)' },
-                      { id: 'ESTADUAIS' as const, label: 'Estaduais 2026 (27 UFs)' },
+                      { id: 'ESTADUAIS' as const, label: 'Estaduais (27 UFs)' },
                     ] as const
                   ).map((sub) => (
                     <button
@@ -1856,12 +1983,21 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         setBrazilSubCategory(sub.id);
                         if (sub.id === 'ESTADUAIS') {
                           setSelectedComp('estadual');
-                        } else if (sub.id === 'SERIES' && !['serie_a', 'serie_b', 'serie_c', 'serie_d'].includes(selectedComp)) {
+                        } else if (
+                          sub.id === 'SERIES' &&
+                          !['serie_a', 'serie_b', 'serie_c', 'serie_d'].includes(selectedComp)
+                        ) {
                           setSelectedComp('serie_a');
-                        } else if (sub.id === 'COPAS' && !['copa_brasil', 'supercopa_brasil'].includes(selectedComp)) {
+                        } else if (
+                          sub.id === 'COPAS' &&
+                          !['copa_brasil', 'supercopa_brasil'].includes(selectedComp)
+                        ) {
                           setSelectedComp('copa_brasil');
                           setActiveTab('bracket');
-                        } else if (sub.id === 'REGIONAIS' && !['copa_nordeste', 'copa_verde'].includes(selectedComp)) {
+                        } else if (
+                          sub.id === 'REGIONAIS' &&
+                          !['copa_nordeste', 'copa_verde'].includes(selectedComp)
+                        ) {
                           setSelectedComp('copa_nordeste');
                         }
                       }}
@@ -1877,77 +2013,45 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 </>
               )}
 
-              {activeFolder === 'EUROPA' && (
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-indigo-300 flex items-center gap-1.5">
-                    <span>🇪🇺 Europa · 23 Campeonatos Organizados por País</span>
+              {activeFolder !== 'CONTINENTAIS' && activeFolder !== 'BRASIL' && (
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="font-black text-white flex items-center gap-1.5">
+                    <span>{activeFolderEntry.flag}</span>
+                    <span>Pasta {activeFolderEntry.name}</span>
+                  </span>
+                  <span className="text-slate-400 hidden md:inline">
+                    · {activeFolderEntry.description}
                   </span>
                 </div>
-              )}
-
-              {activeFolder === 'AMERICA_SUL' && (
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
-                    <span>🌎 América do Sul · 30 Competições Organizadas por País</span>
-                  </span>
-                </div>
-              )}
-
-              {activeFolder === 'AMERICA_NORTE' && (
-                <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                  <span>🌎 América do Norte, Central & Caribe · Concacaf Champions + 3 Ligas + 3 Copas Nacionais</span>
-                </span>
-              )}
-
-              {activeFolder === 'ASIA' && (
-                <span className="text-xs font-bold text-sky-300 flex items-center gap-1.5">
-                  <span>🌏 Ásia & Rússia · Liga dos Campeões da AFC + 3 Ligas + 3 Copas Nacionais</span>
-                </span>
-              )}
-
-              {activeFolder === 'AFRICA' && (
-                <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                  <span>🌍 África · 2 Ligas Oficiais + 2 Copas Nacionais</span>
-                </span>
-              )}
-
-              {activeFolder === 'MUNDIAL' && (
-                <span className="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
-                  <span>🌐 Competições Mundiais & Intercontinentais da FIFA</span>
-                </span>
               )}
             </div>
 
             {/* Folder Actions (Calibrate / Progress Counter) */}
             <div className="flex flex-wrap items-center gap-2">
-              {onCalibrateWorldLeague &&
-                (activeFolder === 'AMERICA_NORTE' ||
-                  activeFolder === 'ASIA' ||
-                  activeFolder === 'AFRICA' ||
-                  activeFolder === 'MUNDIAL') && (
-                  <button
-                    type="button"
-                    disabled={Boolean(calibratingWlLeagueId)}
-                    onClick={() => {
-                      soundEngine.playClick();
-                      onCalibrateWorldLeague('ALL');
-                    }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-50 border border-amber-500/40 text-amber-300 text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <RefreshCw
-                      className={`w-3.5 h-3.5 ${
-                        calibratingWlLeagueId === 'ALL' ? 'animate-spin' : ''
-                      }`}
-                    />
-                    <span>
-                      {calibratingWlLeagueId === 'ALL'
-                        ? 'Atualizando Ligas (IA 2026)...'
-                        : 'Atualizar Ligas Norte/Ásia/África (IA 2026)'}
-                    </span>
-                  </button>
-                )}
+              {onCalibrateWorldLeague && activeFolderEntry.regionTag === 'MUNDO' && (
+                <button
+                  type="button"
+                  disabled={Boolean(calibratingWlLeagueId)}
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onCalibrateWorldLeague('ALL');
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-50 border border-amber-500/40 text-amber-300 text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${
+                      calibratingWlLeagueId === 'ALL' ? 'animate-spin' : ''
+                    }`}
+                  />
+                  <span>
+                    {calibratingWlLeagueId === 'ALL'
+                      ? 'Atualizando Ligas (IA 2026)...'
+                      : 'Atualizar Ligas Internacionais (IA)'}
+                  </span>
+                </button>
+              )}
 
-              {onCalibrateEuropeLeague && activeFolder === 'EUROPA' && (
+              {onCalibrateEuropeLeague && activeFolderEntry.regionTag === 'EUROPA' && (
                 <button
                   type="button"
                   disabled={Boolean(calibratingEuLeagueId)}
@@ -1964,13 +2068,13 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   />
                   <span>
                     {calibratingEuLeagueId === 'ALL'
-                      ? 'Atualizando 13 Ligas (IA 2026)...'
-                      : 'Atualizar 13 Ligas Europeias (IA 2026)'}
+                      ? 'Atualizando Ligas Europeias (IA)...'
+                      : 'Atualizar Ligas Europeias (IA)'}
                   </span>
                 </button>
               )}
 
-              {onCalibrateSouthAmericaLeague && activeFolder === 'AMERICA_SUL' && (
+              {onCalibrateSouthAmericaLeague && activeFolderEntry.regionTag === 'AMERICA_SUL' && (
                 <button
                   type="button"
                   disabled={Boolean(calibratingSaLeagueId)}
@@ -1987,8 +2091,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   />
                   <span>
                     {calibratingSaLeagueId === 'ALL'
-                      ? 'Calibrando 9 Ligas com IA...'
-                      : 'Calibrar 9 Ligas Sul-Americanas (IA)'}
+                      ? 'Calibrando Ligas Sul-Americanas...'
+                      : 'Calibrar Ligas Sul-Americanas (IA)'}
                   </span>
                 </button>
               )}
@@ -1999,251 +2103,33 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             </div>
           </div>
 
-          {/* EUROPE: Pastas por País com Barra de Rolagem Horizontal */}
-          {activeFolder === 'EUROPA' && (
-            <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 space-y-2.5">
-              <div className="flex items-center justify-between gap-2 px-0.5">
-                <div className="flex items-center gap-2">
-                  <Folder className="w-4 h-4 text-sky-400 shrink-0" />
-                  <span className="text-xs font-black text-white uppercase tracking-wider">
-                    Pastas por País da Europa:
-                  </span>
-                  <span className="text-[11px] text-slate-400 hidden sm:inline">
-                    · Role na barra horizontal para ver todos os países e selecione uma pasta
-                  </span>
-                </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      europeFolderScrollRef.current?.scrollBy({ left: -260, behavior: 'smooth' });
-                    }}
-                    className="p-1 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 cursor-pointer transition-colors"
-                    title="Rolar países para a esquerda"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      europeFolderScrollRef.current?.scrollBy({ left: 260, behavior: 'smooth' });
-                    }}
-                    className="p-1 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 cursor-pointer transition-colors"
-                    title="Rolar países para a direita"
-                  >
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Barra de rolagem com todas as pastas de países */}
-              <div
-                ref={europeFolderScrollRef}
-                className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-sky-500/50 scrollbar-track-slate-950/80 hover:scrollbar-thumb-sky-400"
-              >
-                {EUROPE_COUNTRY_FOLDERS.map((cFolder) => {
-                  const isFolderActive = europeCountryFolder === cFolder.id;
-                  const containsSelected = cFolder.competitions.includes(selectedComp);
-                  return (
-                    <button
-                      key={cFolder.id}
-                      type="button"
-                      onClick={() => {
-                        soundEngine.playClick();
-                        setEuropeCountryFolder(cFolder.id);
-                        if (!cFolder.competitions.includes(selectedComp)) {
-                          setSelectedComp(cFolder.competitions[0]);
-                          setTotwRound(null);
-                          setSelectedBracketPhase('ALL');
-                          setActiveTab('table');
-                        }
-                      }}
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer border ${
-                        isFolderActive
-                          ? 'bg-gradient-to-r from-sky-500/25 to-blue-500/20 text-white border-sky-400/80 shadow-md shadow-sky-500/15 font-black'
-                          : containsSelected
-                          ? 'bg-slate-950 text-sky-300 border-sky-500/40 hover:bg-slate-800'
-                          : 'bg-slate-950/80 text-slate-400 hover:text-white hover:bg-slate-800 border-slate-800'
-                      }`}
-                    >
-                      {isFolderActive ? (
-                        <FolderOpen className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                      ) : (
-                        <Folder className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                      )}
-                      <span className="text-sm shrink-0">{cFolder.flag}</span>
-                      <span>{cFolder.name}</span>
-                      <span
-                        className={`font-mono text-[10px] px-1.5 py-0.5 rounded-md ${
-                          isFolderActive
-                            ? 'bg-sky-400 text-slate-950 font-black'
-                            : 'bg-slate-800 text-slate-400'
-                        }`}
-                      >
-                        {cFolder.competitions.length}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Indicador de campeonatos na pasta ativa */}
-          {activeFolder === 'EUROPA' && (
-            <div className="flex items-center justify-between text-xs text-slate-400 px-1 pt-1 pb-0.5">
-              <span className="flex items-center gap-1.5 font-bold text-slate-300">
-                <span>Campeonatos na pasta:</span>
-                <span className="text-sky-300 font-black flex items-center gap-1">
-                  <span>
-                    {(EUROPE_COUNTRY_FOLDERS.find((f) => f.id === europeCountryFolder) || EUROPE_COUNTRY_FOLDERS[0]).flag}
-                  </span>
-                  <span>
-                    {(EUROPE_COUNTRY_FOLDERS.find((f) => f.id === europeCountryFolder) || EUROPE_COUNTRY_FOLDERS[0]).name}
-                  </span>
-                </span>
-                <span className="text-slate-500 font-normal hidden md:inline">
-                  · {(EUROPE_COUNTRY_FOLDERS.find((f) => f.id === europeCountryFolder) || EUROPE_COUNTRY_FOLDERS[0]).description}
-                </span>
-              </span>
-              <span className="font-mono text-[11px] text-slate-400">
-                {(EUROPE_COUNTRY_FOLDERS.find((f) => f.id === europeCountryFolder) || EUROPE_COUNTRY_FOLDERS[0]).competitions.length}{' '}
-                {(EUROPE_COUNTRY_FOLDERS.find((f) => f.id === europeCountryFolder) || EUROPE_COUNTRY_FOLDERS[0]).competitions.length === 1 ? 'divisão/torneio' : 'divisões/torneios'}
-              </span>
-            </div>
-          )}
-
-          {/* AMÉRICA DO SUL: Pastas por País com Barra de Rolagem Horizontal */}
-          {activeFolder === 'AMERICA_SUL' && (
-            <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 space-y-2.5">
-              <div className="flex items-center justify-between gap-2 px-0.5">
-                <div className="flex items-center gap-2">
-                  <Folder className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span className="text-xs font-black text-white uppercase tracking-wider">
-                    Pastas por País da América do Sul:
-                  </span>
-                  <span className="text-[11px] text-slate-400 hidden sm:inline">
-                    · Role na barra horizontal para ver todos os países e selecione uma pasta
-                  </span>
-                </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      saFolderScrollRef.current?.scrollBy({ left: -260, behavior: 'smooth' });
-                    }}
-                    className="p-1 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 cursor-pointer transition-colors"
-                    title="Rolar países para a esquerda"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      saFolderScrollRef.current?.scrollBy({ left: 260, behavior: 'smooth' });
-                    }}
-                    className="p-1 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 cursor-pointer transition-colors"
-                    title="Rolar países para a direita"
-                  >
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Barra de rolagem com todas as pastas de países */}
-              <div
-                ref={saFolderScrollRef}
-                className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-emerald-500/50 scrollbar-track-slate-950/80 hover:scrollbar-thumb-emerald-400"
-              >
-                {SOUTH_AMERICA_COUNTRY_FOLDERS.map((cFolder) => {
-                  const isFolderActive = saCountryFolder === cFolder.id;
-                  const containsSelected = cFolder.competitions.includes(selectedComp);
-                  return (
-                    <button
-                      key={cFolder.id}
-                      type="button"
-                      onClick={() => {
-                        soundEngine.playClick();
-                        setSaCountryFolder(cFolder.id);
-                        if (!cFolder.competitions.includes(selectedComp)) {
-                          setSelectedComp(cFolder.competitions[0]);
-                          setTotwRound(null);
-                          setSelectedBracketPhase('ALL');
-                          if (isPureKnockoutComp(cFolder.competitions[0])) {
-                            setActiveTab('bracket');
-                          } else {
-                            setActiveTab('table');
-                          }
-                        }
-                      }}
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer border ${
-                        isFolderActive
-                          ? 'bg-gradient-to-r from-emerald-500/25 to-teal-500/20 text-white border-emerald-400/80 shadow-md shadow-emerald-500/15 font-black'
-                          : containsSelected
-                          ? 'bg-slate-950 text-emerald-300 border-emerald-500/40 hover:bg-slate-800'
-                          : 'bg-slate-950/80 text-slate-400 hover:text-white hover:bg-slate-800 border-slate-800'
-                      }`}
-                    >
-                      {isFolderActive ? (
-                        <FolderOpen className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                      ) : (
-                        <Folder className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                      )}
-                      <span className="text-sm shrink-0">{cFolder.flag}</span>
-                      <span>{cFolder.name}</span>
-                      <span
-                        className={`font-mono text-[10px] px-1.5 py-0.5 rounded-md ${
-                          isFolderActive
-                            ? 'bg-emerald-400 text-slate-950 font-black'
-                            : 'bg-slate-800 text-slate-400'
-                        }`}
-                      >
-                        {cFolder.competitions.length}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Indicador de campeonatos na pasta ativa da América do Sul */}
-          {activeFolder === 'AMERICA_SUL' && (
-            <div className="flex items-center justify-between text-xs text-slate-400 px-1 pt-1 pb-0.5">
-              <span className="flex items-center gap-1.5 font-bold text-slate-300">
-                <span>Campeonatos na pasta:</span>
-                <span className="text-emerald-300 font-black flex items-center gap-1">
-                  <span>
-                    {(SOUTH_AMERICA_COUNTRY_FOLDERS.find((f) => f.id === saCountryFolder) || SOUTH_AMERICA_COUNTRY_FOLDERS[0]).flag}
-                  </span>
-                  <span>
-                    {(SOUTH_AMERICA_COUNTRY_FOLDERS.find((f) => f.id === saCountryFolder) || SOUTH_AMERICA_COUNTRY_FOLDERS[0]).name}
-                  </span>
-                </span>
-                <span className="text-slate-500 font-normal hidden md:inline">
-                  · {(SOUTH_AMERICA_COUNTRY_FOLDERS.find((f) => f.id === saCountryFolder) || SOUTH_AMERICA_COUNTRY_FOLDERS[0]).description}
-                </span>
-              </span>
-              <span className="font-mono text-[11px] text-slate-400">
-                {(SOUTH_AMERICA_COUNTRY_FOLDERS.find((f) => f.id === saCountryFolder) || SOUTH_AMERICA_COUNTRY_FOLDERS[0]).competitions.length}{' '}
-                {(SOUTH_AMERICA_COUNTRY_FOLDERS.find((f) => f.id === saCountryFolder) || SOUTH_AMERICA_COUNTRY_FOLDERS[0]).competitions.length === 1 ? 'torneio' : 'torneios'}
-              </span>
-            </div>
-          )}
-
-          {/* Competitions Pills in Active Folder */}
+          {/* Competitions inside Active Folder */}
           <ScrollableTabStrip
             activeKey={selectedComp}
-            ariaLabel="Competições na pasta selecionada"
+            ariaLabel={`Competições na pasta ${activeFolderEntry.name}`}
             innerClassName="flex items-center gap-2"
           >
             {(() => {
-              let compsToShow: CompetitionType[] = [];
-              if (activeFolder === 'BRASIL') {
+              let compsToShow: CompetitionType[] = activeFolderEntry.competitions;
+              if (activeFolder === 'CONTINENTAIS') {
+                if (continentalSubCategory === 'CONMEBOL') {
+                  compsToShow = ['libertadores', 'sulamericana', 'recopa_sulamericana'];
+                } else if (continentalSubCategory === 'UEFA') {
+                  compsToShow = [
+                    'champions_league',
+                    'europa_league',
+                    'conference_league',
+                    'uefa_supercup',
+                  ];
+                } else if (continentalSubCategory === 'MUNDIAL') {
+                  compsToShow = [
+                    'concacaf_champions',
+                    'afc_champions',
+                    'super_mundial_clubes',
+                    'intercontinental',
+                  ];
+                }
+              } else if (activeFolder === 'BRASIL') {
                 if (brazilSubCategory === 'SERIES') {
                   compsToShow = ['serie_a', 'serie_b', 'serie_c', 'serie_d'];
                 } else if (brazilSubCategory === 'COPAS') {
@@ -2252,53 +2138,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   compsToShow = ['copa_nordeste', 'copa_verde'];
                 } else if (brazilSubCategory === 'ESTADUAIS') {
                   compsToShow = ['estadual'];
-                } else {
-                  compsToShow = [
-                    'serie_a',
-                    'serie_b',
-                    'serie_c',
-                    'serie_d',
-                    'copa_brasil',
-                    'supercopa_brasil',
-                    'copa_nordeste',
-                    'copa_verde',
-                    'estadual',
-                  ];
                 }
-              } else if (activeFolder === 'EUROPA') {
-                const currentFolderObj =
-                  EUROPE_COUNTRY_FOLDERS.find((f) => f.id === europeCountryFolder) ||
-                  EUROPE_COUNTRY_FOLDERS[0];
-                compsToShow = currentFolderObj.competitions;
-              } else if (activeFolder === 'AMERICA_SUL') {
-                const currentFolderObj =
-                  SOUTH_AMERICA_COUNTRY_FOLDERS.find((f) => f.id === saCountryFolder) ||
-                  SOUTH_AMERICA_COUNTRY_FOLDERS[0];
-                compsToShow = currentFolderObj.competitions;
-              } else if (activeFolder === 'AMERICA_NORTE') {
-                compsToShow = [
-                  'concacaf_champions',
-                  'usa_mls',
-                  'wl_cup_usa',
-                  'mex_ligamx',
-                  'wl_cup_mex',
-                  'can_cpl',
-                  'wl_cup_can',
-                ];
-              } else if (activeFolder === 'ASIA') {
-                compsToShow = [
-                  'afc_champions',
-                  'sau_pro',
-                  'wl_cup_sau',
-                  'jpn_j1',
-                  'wl_cup_jpn',
-                  'rus_premier',
-                  'wl_cup_rus',
-                ];
-              } else if (activeFolder === 'AFRICA') {
-                compsToShow = ['egy_premier', 'wl_cup_egy', 'mar_botola', 'wl_cup_mar'];
-              } else if (activeFolder === 'MUNDIAL') {
-                compsToShow = ['super_mundial_clubes', 'intercontinental'];
               }
 
               return compsToShow.map((cKey) => {

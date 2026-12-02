@@ -29,6 +29,8 @@ import {
   ExternalLink,
   Eye,
   Flame,
+  Folder,
+  FolderOpen,
   Globe,
   GraduationCap,
   Handshake,
@@ -105,21 +107,15 @@ import {
   getClubEstadualConfig,
   getEstadualConfigByKey,
 } from '../data/estaduais2026Config';
+import {
+  CompetitionFolderEntry,
+  ContinentFolderId,
+  ORDERED_CONTINENT_FOLDERS,
+  getContinentFolderById,
+  getLeagueFolderById,
+} from '../data/leagueFoldersConfig';
 
-type ClubCategoryFilter =
-  | 'ALL'
-  | 'A'
-  | 'B'
-  | 'C'
-  | 'D'
-  | 'EST'
-  | 'SA'
-  | 'NA'
-  | 'EU'
-  | 'ASIA_RUS'
-  | 'AFRICA'
-  | 'WORLD'
-  | 'RIVALS';
+type ClubCategoryFilter = 'ALL' | ContinentFolderId | 'RIVALS';
 
 type SpecificLeagueFilter =
   | 'ALL'
@@ -138,6 +134,9 @@ type SpecificLeagueFilter =
   | 'champions_league'
   | 'europa_league'
   | 'conference_league'
+  | 'super_mundial_clubes'
+  | 'intercontinental'
+  | 'world_guests'
   | EuropeanLeagueId
   | SouthAmericanLeagueId
   | WorldLeagueId;
@@ -537,6 +536,7 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
 
   const [selectedClubId, setSelectedClubId] = useState<string>(defaultOtherClubId);
   const [categoryFilter, setCategoryFilter] = useState<ClubCategoryFilter>('ALL');
+  const [selectedCountryFolderId, setSelectedCountryFolderId] = useState<string>('ALL');
   const [specificLeagueFilter, setSpecificLeagueFilter] = useState<SpecificLeagueFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortBy, setSortBy] = useState<ClubSortOption>('OVR_DESC');
@@ -578,6 +578,7 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
   useEffect(() => {
     if (initialClubId && allClubs.some((c) => c.id === initialClubId)) {
       setCategoryFilter('ALL');
+      setSelectedCountryFolderId('ALL');
       setSpecificLeagueFilter('ALL');
       setSearchQuery('');
       setRoleFilter('ALL');
@@ -662,16 +663,63 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
       }
       return s;
     };
+    const mergeSets = (...sets: Set<string>[]) => {
+      const out = new Set<string>();
+      for (const s of sets) {
+        s.forEach((id) => out.add(id));
+      }
+      return out;
+    };
+
+    const libertadores = toSet(gameState.standingsLibertadores);
+    const sulamericana = toSet(gameState.standingsSulamericana);
+    const champions_league = toSet(gameState.standingsChampionsLeague);
+    const europa_league = toSet(gameState.standingsEuropaLeague);
+    const conference_league = toSet(gameState.standingsConferenceLeague);
+    const copa_nordeste = toSet(gameState.standingsCopaNordeste);
+    const copa_verde = toSet(gameState.standingsCopaVerde);
+    const concacaf_champions = toFixSet(gameState.fixturesConcacafChampions);
+    const afc_champions = mergeSets(
+      toSet(gameState.standingsAfcChampions),
+      toFixSet(gameState.fixturesAfcChampions)
+    );
+    const super_mundial_clubes = mergeSets(
+      toSet(gameState.standingsSuperMundial),
+      toFixSet(gameState.fixturesSuperMundial)
+    );
+    const intercontinental = toFixSet(gameState.fixturesIntercontinental);
+    const copa_internacional = mergeSets(
+      toSet(gameState.standingsCopaInternacional),
+      toFixSet(gameState.fixturesCopaInternacional)
+    );
+
+    const anyContinental = mergeSets(
+      libertadores,
+      sulamericana,
+      champions_league,
+      europa_league,
+      conference_league,
+      concacaf_champions,
+      afc_champions,
+      super_mundial_clubes,
+      intercontinental,
+      copa_internacional
+    );
+
     return {
-      libertadores: toSet(gameState.standingsLibertadores),
-      sulamericana: toSet(gameState.standingsSulamericana),
-      champions_league: toSet(gameState.standingsChampionsLeague),
-      europa_league: toSet(gameState.standingsEuropaLeague),
-      conference_league: toSet(gameState.standingsConferenceLeague),
-      copa_nordeste: toSet(gameState.standingsCopaNordeste),
-      copa_verde: toSet(gameState.standingsCopaVerde),
-      concacaf_champions: toFixSet(gameState.fixturesConcacafChampions),
-      afc_champions: toFixSet(gameState.fixturesAfcChampions),
+      libertadores,
+      sulamericana,
+      champions_league,
+      europa_league,
+      conference_league,
+      copa_nordeste,
+      copa_verde,
+      concacaf_champions,
+      afc_champions,
+      super_mundial_clubes,
+      intercontinental,
+      copa_internacional,
+      anyContinental,
     };
   }, [
     gameState.standingsLibertadores,
@@ -682,8 +730,57 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
     gameState.standingsCopaNordeste,
     gameState.standingsCopaVerde,
     gameState.fixturesConcacafChampions,
+    gameState.standingsAfcChampions,
     gameState.fixturesAfcChampions,
+    gameState.standingsSuperMundial,
+    gameState.fixturesSuperMundial,
+    gameState.fixturesIntercontinental,
+    gameState.standingsCopaInternacional,
+    gameState.fixturesCopaInternacional,
   ]);
+
+  const clubMatchesCountryFolder = useCallback(
+    (club: Club, isWorldGuest: boolean, folder: CompetitionFolderEntry): boolean => {
+      if (folder.isContinental) {
+        return isWorldGuest || continentalParticipantSets.anyContinental.has(club.id);
+      }
+      if (folder.isBrazil) {
+        return (
+          !isWorldGuest &&
+          (club.division === 'A' ||
+            club.division === 'B' ||
+            club.division === 'C' ||
+            club.division === 'D' ||
+            club.division === 'EST')
+        );
+      }
+      if (folder.saLeagueIds && folder.saLeagueIds.length > 0) {
+        const saId = getClubSouthAmericanLeagueId(club);
+        return club.division === 'SA' && !isWorldGuest && Boolean(saId && folder.saLeagueIds.includes(saId));
+      }
+      if (folder.euLeagueIds && folder.euLeagueIds.length > 0) {
+        const euId = getClubEuropeanLeagueId(club);
+        return club.division === 'EU' && !isWorldGuest && Boolean(euId && folder.euLeagueIds.includes(euId));
+      }
+      if (folder.wlLeagueIds && folder.wlLeagueIds.length > 0) {
+        const wlId = getClubWorldLeagueId(club);
+        return club.division === 'WL' && !isWorldGuest && Boolean(wlId && folder.wlLeagueIds.includes(wlId));
+      }
+      return false;
+    },
+    [continentalParticipantSets]
+  );
+
+  const clubMatchesContinentFolder = useCallback(
+    (club: Club, isWorldGuest: boolean, continentId: ContinentFolderId): boolean => {
+      if (continentId === 'CONTINENTAIS') {
+        return isWorldGuest || continentalParticipantSets.anyContinental.has(club.id);
+      }
+      const group = getContinentFolderById(continentId);
+      return group.countries.some((folder) => clubMatchesCountryFolder(club, isWorldGuest, folder));
+    },
+    [clubMatchesCountryFolder, continentalParticipantSets]
+  );
 
   const matchesSpecificLeague = useCallback(
     (club: Club, isWorldGuest: boolean, leagueId: SpecificLeagueFilter): boolean => {
@@ -710,6 +807,10 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
       if (leagueId === 'champions_league') return continentalParticipantSets.champions_league.has(club.id);
       if (leagueId === 'europa_league') return continentalParticipantSets.europa_league.has(club.id);
       if (leagueId === 'conference_league') return continentalParticipantSets.conference_league.has(club.id);
+      if (leagueId === 'super_mundial_clubes') return continentalParticipantSets.super_mundial_clubes.has(club.id);
+      if (leagueId === 'intercontinental') return continentalParticipantSets.intercontinental.has(club.id);
+      if (leagueId === 'copa_internacional') return continentalParticipantSets.copa_internacional.has(club.id);
+      if (leagueId === 'world_guests') return isWorldGuest;
       if ((EUROPEAN_LEAGUE_IDS as readonly string[]).includes(leagueId)) {
         return club.division === 'EU' && !isWorldGuest && getClubEuropeanLeagueId(club) === leagueId;
       }
@@ -724,7 +825,37 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
     [continentalParticipantSets]
   );
 
-  // Contextual multi-league options for the scrollable bar
+  // Level 2: Country folders inside the active Continent folder (A–Z)
+  const activeContinentCountryBar = useMemo(() => {
+    if (
+      categoryFilter === 'ALL' ||
+      categoryFilter === 'RIVALS' ||
+      categoryFilter === 'CONTINENTAIS'
+    ) {
+      return null;
+    }
+    const group = getContinentFolderById(categoryFilter);
+    const totalInContinent = enrichedClubs.filter((c) =>
+      clubMatchesContinentFolder(c.club, c.isWorldGuest, group.id)
+    ).length;
+
+    const countryOptions = group.countries.map((folder) => ({
+      id: folder.id,
+      name: folder.name,
+      flag: folder.flag,
+      count: enrichedClubs.filter((c) =>
+        clubMatchesCountryFolder(c.club, c.isWorldGuest, folder)
+      ).length,
+    }));
+
+    return {
+      group,
+      totalInContinent,
+      countryOptions,
+    };
+  }, [categoryFilter, enrichedClubs, clubMatchesContinentFolder, clubMatchesCountryFolder]);
+
+  // Level 3: Contextual multi-league / division pills inside the selected Continent / Country folder
   const multiLeagueBarConfig = useMemo((): {
     title: string;
     subtitle: string;
@@ -733,234 +864,133 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
     const countFor = (id: SpecificLeagueFilter) =>
       enrichedClubs.filter((c) => matchesSpecificLeague(c.club, c.isWorldGuest, id)).length;
 
-    const estaduaisOptions: LeaguePillOption[] = ESTADUAIS_2026_CONFIG.map((cfg) => ({
-      id: `estadual_${cfg.key}` as SpecificLeagueFilter,
-      label: cfg.shortName,
-      emoji: '🇧🇷',
-      count: countFor(`estadual_${cfg.key}` as SpecificLeagueFilter),
-      accent: 'emerald' as const,
-    }));
-
-    const regionalCupsOptions: LeaguePillOption[] = (
-      [
-        { id: 'copa_nordeste' as const, label: 'Copa do Nordeste', emoji: '☀️' },
-        { id: 'copa_verde' as const, label: 'Copa Verde', emoji: '🌿' },
-      ] as const
-    )
-      .map((c) => ({ ...c, count: countFor(c.id), accent: 'amber' as const }))
-      .filter((c) => c.count > 0);
-
-    const brOptions: LeaguePillOption[] = [
-      { id: 'serie_a', label: 'Brasileirão Série A', emoji: '🇧🇷', count: countFor('serie_a'), accent: 'emerald' },
-      { id: 'serie_b', label: 'Brasileirão Série B', emoji: '🇧🇷', count: countFor('serie_b'), accent: 'emerald' },
-      { id: 'serie_c', label: 'Brasileirão Série C', emoji: '🇧🇷', count: countFor('serie_c'), accent: 'emerald' },
-      { id: 'serie_d', label: 'Brasileirão Série D', emoji: '🇧🇷', count: countFor('serie_d'), accent: 'emerald' },
-      ...regionalCupsOptions,
-      ...estaduaisOptions,
-    ];
-
-    const uefaContinentalOptions: LeaguePillOption[] = (
-      [
-        { id: 'champions_league' as const, label: 'Champions League', emoji: '🏆' },
-        { id: 'europa_league' as const, label: 'Europa League', emoji: '🟠' },
-        { id: 'conference_league' as const, label: 'Conference League', emoji: '🟢' },
-      ] as const
-    )
-      .map((c) => ({ ...c, count: countFor(c.id), accent: 'amber' as const }))
-      .filter((c) => c.count > 0);
-
-    const conmebolContinentalOptions: LeaguePillOption[] = (
-      [
-        { id: 'libertadores' as const, label: 'CONMEBOL Libertadores', emoji: '🏆' },
-        { id: 'sulamericana' as const, label: 'CONMEBOL Sul-Americana', emoji: '🥈' },
-      ] as const
-    )
-      .map((c) => ({ ...c, count: countFor(c.id), accent: 'amber' as const }))
-      .filter((c) => c.count > 0);
-
-    const concacafCupOption: LeaguePillOption = {
-      id: 'concacaf_champions',
-      label: 'Champions Cup CONCACAF',
-      emoji: '🏆',
-      count: countFor('concacaf_champions'),
-      accent: 'amber',
-    };
-    const afcChampionsOption: LeaguePillOption = {
-      id: 'afc_champions',
-      label: 'Liga dos Campeões AFC',
-      emoji: '🐉',
-      count: countFor('afc_champions'),
-      accent: 'amber',
-    };
-    const fifaIntOption: LeaguePillOption = {
-      id: 'copa_internacional',
-      label: 'Champions Internacional FIFA',
-      emoji: '🌐',
-      count: countFor('copa_internacional'),
-      accent: 'amber',
-    };
-
-    const naIntOptions = [concacafCupOption, fifaIntOption].filter((c) => c.count > 0);
-    const asiaIntOptions = [afcChampionsOption, fifaIntOption].filter((c) => c.count > 0);
-    const africaIntOptions = [fifaIntOption].filter((c) => c.count > 0);
-    const worldIntOptions = [concacafCupOption, afcChampionsOption, fifaIntOption].filter(
-      (c) => c.count > 0
-    );
-
-    const euDomesticOptions: LeaguePillOption[] = EUROPEAN_LEAGUE_IDS.map((euId) => {
-      const meta = EUROPEAN_LEAGUES_META[euId];
-      return {
-        id: euId,
-        label: meta.shortName,
-        emoji: meta.flagEmoji,
-        count: countFor(euId),
-        accent: 'sky',
-      };
-    });
-
-    const saDomesticOptions: LeaguePillOption[] = SOUTH_AMERICAN_LEAGUE_IDS.map((saId) => {
-      const meta = SOUTH_AMERICAN_LEAGUES_META[saId];
-      return {
-        id: saId,
-        label: `${meta.country} (${meta.shortName})`,
-        emoji: meta.flagEmoji,
-        count: countFor(saId),
-        accent: 'emerald',
-      };
-    });
-
-    const mapWorldDomestic = (ids: WorldLeagueId[]): LeaguePillOption[] =>
-      ids.map((wlId) => {
-        const meta = WORLD_LEAGUES_META[wlId];
-        return {
-          id: wlId,
-          label: `${meta.country} (${meta.shortName})`,
-          emoji: meta.flagEmoji,
-          count: countFor(wlId),
-          accent: 'amber',
-        };
-      });
-
-    const naDomesticOptions = mapWorldDomestic(NORTH_AMERICAN_LEAGUE_IDS);
-    const asiaRusDomesticOptions = mapWorldDomestic(ASIA_RUSSIA_LEAGUE_IDS);
-    const africaDomesticOptions = mapWorldDomestic(AFRICA_LEAGUE_IDS);
-
-    if (categoryFilter === 'EU') {
-      const totalEu = enrichedClubs.filter((c) => c.club.division === 'EU' && !c.isWorldGuest).length;
-      return {
-        title: `Ligas Europeias (${euDomesticOptions.length} Nacionais + ${uefaContinentalOptions.length} Continentais UEFA)`,
-        subtitle: 'Arraste, use a roda do mouse ou clique nas setas para ver todas',
-        options: [
-          { id: 'ALL', label: 'Todas da Europa', emoji: '🌍', count: totalEu, accent: 'sky' },
-          ...uefaContinentalOptions,
-          ...euDomesticOptions,
-        ],
-      };
-    }
-
-    if (categoryFilter === 'SA') {
-      const totalSa = enrichedClubs.filter((c) => c.club.division === 'SA' && !c.isWorldGuest).length;
-      return {
-        title: `Ligas Sul-Americanas (${saDomesticOptions.length} Nacionais + Copas CONMEBOL)`,
-        subtitle: 'Arraste, use a roda do mouse ou clique nas setas para ver todas',
-        options: [
-          { id: 'ALL', label: 'Todas Sul-Americanas', emoji: '🌎', count: totalSa, accent: 'emerald' },
-          ...conmebolContinentalOptions,
-          ...saDomesticOptions,
-        ],
-      };
-    }
-
-    if (categoryFilter === 'NA') {
-      const totalNa = enrichedClubs.filter((c) => {
-        const wlId = getClubWorldLeagueId(c.club);
-        return c.club.division === 'WL' && !c.isWorldGuest && Boolean(wlId && NORTH_AMERICAN_LEAGUE_IDS.includes(wlId));
-      }).length;
-      return {
-        title: 'América do Norte (EUA, México & Canadá · CONCACAF)',
-        subtitle: 'Vagas diretas na Champions Cup CONCACAF, Champions Internacional FIFA e Mundial',
-        options: [
-          { id: 'ALL', label: 'Todas América do Norte', emoji: '🌎', count: totalNa, accent: 'amber' },
-          ...naIntOptions,
-          ...naDomesticOptions,
-        ],
-      };
-    }
-
-    if (categoryFilter === 'ASIA_RUS') {
-      const totalAsia = enrichedClubs.filter((c) => {
-        const wlId = getClubWorldLeagueId(c.club);
-        return c.club.division === 'WL' && !c.isWorldGuest && Boolean(wlId && ASIA_RUSSIA_LEAGUE_IDS.includes(wlId));
-      }).length;
-      return {
-        title: 'Ásia & Rússia (AFC Champions + Arábia Saudita, Japão & Rússia)',
-        subtitle: 'Vagas diretas na Liga dos Campeões da AFC e no Mundial de Clubes FIFA',
-        options: [
-          { id: 'ALL', label: 'Todas Ásia & Rússia', emoji: '🌏', count: totalAsia, accent: 'amber' },
-          ...asiaIntOptions,
-          ...asiaRusDomesticOptions,
-        ],
-      };
-    }
-
-    if (categoryFilter === 'AFRICA') {
-      const totalAfrica = enrichedClubs.filter((c) => {
-        const wlId = getClubWorldLeagueId(c.club);
-        return c.club.division === 'WL' && !c.isWorldGuest && Boolean(wlId && AFRICA_LEAGUE_IDS.includes(wlId));
-      }).length;
-      return {
-        title: 'África (Egito & Marrocos · CAF)',
-        subtitle: 'Vagas diretas na Champions Internacional FIFA e no Mundial de Clubes',
-        options: [
-          { id: 'ALL', label: 'Todas da África', emoji: '🌍', count: totalAfrica, accent: 'amber' },
-          ...africaIntOptions,
-          ...africaDomesticOptions,
-        ],
-      };
-    }
-
-    if (categoryFilter === 'EST') {
-      const totalEst = enrichedClubs.filter(
-        (c) =>
-          !c.isWorldGuest &&
-          c.club.division !== 'EU' &&
-          c.club.division !== 'SA' &&
-          c.club.division !== 'WL' &&
-          (c.club.division === 'EST' || allEstadualParticipantIds.has(c.club.id))
+    if (categoryFilter === 'CONTINENTAIS') {
+      const totalCont = enrichedClubs.filter((c) =>
+        clubMatchesContinentFolder(c.club, c.isWorldGuest, 'CONTINENTAIS')
       ).length;
+      const contOptions: LeaguePillOption[] = (
+        [
+          { id: 'libertadores' as const, label: 'CONMEBOL Libertadores', emoji: '🏆' },
+          { id: 'sulamericana' as const, label: 'CONMEBOL Sul-Americana', emoji: '🥈' },
+          { id: 'champions_league' as const, label: 'UEFA Champions League', emoji: '⭐' },
+          { id: 'europa_league' as const, label: 'UEFA Europa League', emoji: '🟠' },
+          { id: 'conference_league' as const, label: 'UEFA Conference League', emoji: '🟢' },
+          { id: 'concacaf_champions' as const, label: 'Champions Cup CONCACAF', emoji: '🌎' },
+          { id: 'afc_champions' as const, label: 'Liga dos Campeões AFC', emoji: '🐉' },
+          { id: 'super_mundial_clubes' as const, label: 'Super Mundial de Clubes', emoji: '🌐' },
+          { id: 'intercontinental' as const, label: 'Copa Intercontinental', emoji: '🏅' },
+          { id: 'copa_internacional' as const, label: 'Champions Internacional FIFA', emoji: '🌍' },
+          { id: 'world_guests' as const, label: 'Convidados Mundiais', emoji: '✈️' },
+        ] as const
+      )
+        .map((opt) => ({
+          ...opt,
+          count: countFor(opt.id),
+          accent: 'amber' as const,
+        }))
+        .filter((opt) => opt.count > 0);
+
       return {
-        title: 'Campeonatos Estaduais 2026 (27 UFs) & Copas Regionais',
-        subtitle: 'Selecione um estado ou copa regional para inspecionar todos os clubes participantes',
+        title: `Pasta Ligas Continentais (${contOptions.length} torneios ativos)`,
+        subtitle: 'Clubes participantes dos torneios continentais e mundiais desta temporada',
         options: [
-          { id: 'ALL', label: 'Todos dos Estaduais', emoji: '🇧🇷', count: totalEst, accent: 'emerald' },
+          {
+            id: 'ALL',
+            label: 'Todos Continentais',
+            emoji: '🌍',
+            count: totalCont,
+            accent: 'amber',
+          },
+          ...contOptions,
+        ],
+      };
+    }
+
+    if (
+      categoryFilter === 'ALL' ||
+      categoryFilter === 'RIVALS' ||
+      selectedCountryFolderId === 'ALL'
+    ) {
+      return null;
+    }
+
+    const countryFolder = getLeagueFolderById(selectedCountryFolderId);
+
+    if (countryFolder.isBrazil) {
+      const totalBr = enrichedClubs.filter((c) =>
+        clubMatchesCountryFolder(c.club, c.isWorldGuest, countryFolder)
+      ).length;
+
+      const estaduaisOptions: LeaguePillOption[] = ESTADUAIS_2026_CONFIG.map((cfg) => ({
+        id: `estadual_${cfg.key}` as SpecificLeagueFilter,
+        label: cfg.shortName,
+        emoji: '🇧🇷',
+        count: countFor(`estadual_${cfg.key}` as SpecificLeagueFilter),
+        accent: 'emerald' as const,
+      }));
+
+      const regionalCupsOptions: LeaguePillOption[] = (
+        [
+          { id: 'copa_nordeste' as const, label: 'Copa do Nordeste', emoji: '☀️' },
+          { id: 'copa_verde' as const, label: 'Copa Verde', emoji: '🌿' },
+        ] as const
+      )
+        .map((c) => ({ ...c, count: countFor(c.id), accent: 'amber' as const }))
+        .filter((c) => c.count > 0);
+
+      return {
+        title: 'Pasta Brasil · Séries A–D, Copas Regionais & 27 Estaduais',
+        subtitle: 'Filtre por divisão nacional, copa regional ou campeonato estadual',
+        options: [
+          { id: 'ALL', label: 'Todos do Brasil', emoji: '🇧🇷', count: totalBr, accent: 'emerald' },
+          { id: 'serie_a', label: 'Série A', emoji: '🏆', count: countFor('serie_a'), accent: 'emerald' },
+          { id: 'serie_b', label: 'Série B', emoji: '🥈', count: countFor('serie_b'), accent: 'emerald' },
+          { id: 'serie_c', label: 'Série C', emoji: '🥉', count: countFor('serie_c'), accent: 'emerald' },
+          { id: 'serie_d', label: 'Série D', emoji: '🇧🇷', count: countFor('serie_d'), accent: 'emerald' },
           ...regionalCupsOptions,
           ...estaduaisOptions,
         ],
       };
     }
 
-    if (categoryFilter === 'ALL') {
-      const allOptions: LeaguePillOption[] = [
-        { id: 'ALL', label: 'Todas as Ligas', emoji: '🌐', count: enrichedClubs.length, accent: 'sky' },
-        ...brOptions,
-        ...worldIntOptions,
-        ...naDomesticOptions,
-        ...asiaRusDomesticOptions,
-        ...africaDomesticOptions,
-        ...uefaContinentalOptions,
-        ...euDomesticOptions,
-        ...conmebolContinentalOptions,
-        ...saDomesticOptions,
-      ];
+    if (countryFolder.euLeagueIds && countryFolder.euLeagueIds.length > 1) {
+      const totalCountry = enrichedClubs.filter((c) =>
+        clubMatchesCountryFolder(c.club, c.isWorldGuest, countryFolder)
+      ).length;
       return {
-        title: `Todas as Ligas & Competições (${allOptions.length - 1} ligas disponíveis)`,
-        subtitle: 'Role para o lado para navegar entre Brasil, Américas, Europa, Ásia e África',
-        options: allOptions,
+        title: `Pasta ${countryFolder.name} · Divisões (${countryFolder.euLeagueIds.length})`,
+        subtitle: 'Escolha uma divisão específica ou visualize todos os clubes do país',
+        options: [
+          {
+            id: 'ALL',
+            label: `Todas de ${countryFolder.name}`,
+            emoji: countryFolder.flag,
+            count: totalCountry,
+            accent: 'sky',
+          },
+          ...countryFolder.euLeagueIds.map((euId) => {
+            const meta = EUROPEAN_LEAGUES_META[euId];
+            return {
+              id: euId as SpecificLeagueFilter,
+              label: meta.shortName,
+              emoji: meta.flagEmoji,
+              count: countFor(euId),
+              accent: 'sky' as const,
+            };
+          }),
+        ],
       };
     }
 
     return null;
-  }, [categoryFilter, enrichedClubs, matchesSpecificLeague, allEstadualParticipantIds]);
+  }, [
+    categoryFilter,
+    selectedCountryFolderId,
+    enrichedClubs,
+    matchesSpecificLeague,
+    clubMatchesContinentFolder,
+    clubMatchesCountryFolder,
+  ]);
 
   // Filtered and sorted club directory
   const filteredClubs = useMemo(() => {
@@ -969,75 +999,22 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
     const list = enrichedClubs.filter((item) => {
       const { club, isWorldGuest, rivalry, countryName } = item;
 
-      const isContinentalFilter =
-        specificLeagueFilter === 'libertadores' ||
-        specificLeagueFilter === 'sulamericana' ||
-        specificLeagueFilter === 'copa_internacional' ||
-        specificLeagueFilter === 'concacaf_champions' ||
-        specificLeagueFilter === 'afc_champions' ||
-        specificLeagueFilter === 'champions_league' ||
-        specificLeagueFilter === 'europa_league' ||
-        specificLeagueFilter === 'conference_league';
-
-      if (categoryFilter === 'A' && (club.division !== 'A' || isWorldGuest)) return false;
-      if (categoryFilter === 'B' && (club.division !== 'B' || isWorldGuest)) return false;
-      if (categoryFilter === 'C' && (club.division !== 'C' || isWorldGuest)) return false;
-      if (categoryFilter === 'D' && (club.division !== 'D' || isWorldGuest)) return false;
-      if (categoryFilter === 'EST') {
-        if (
-          isWorldGuest ||
-          club.division === 'EU' ||
-          club.division === 'SA' ||
-          club.division === 'WL' ||
-          !(club.division === 'EST' || allEstadualParticipantIds.has(club.id))
-        ) {
-          return false;
+      if (categoryFilter === 'RIVALS') {
+        if (!rivalry?.isDerby) return false;
+      } else if (categoryFilter === 'CONTINENTAIS') {
+        if (!clubMatchesContinentFolder(club, isWorldGuest, 'CONTINENTAIS')) return false;
+        if (!matchesSpecificLeague(club, isWorldGuest, specificLeagueFilter)) return false;
+      } else if (categoryFilter !== 'ALL') {
+        if (selectedCountryFolderId !== 'ALL') {
+          const folder = getLeagueFolderById(selectedCountryFolderId);
+          if (!clubMatchesCountryFolder(club, isWorldGuest, folder)) return false;
+        } else {
+          if (!clubMatchesContinentFolder(club, isWorldGuest, categoryFilter)) return false;
         }
         if (!matchesSpecificLeague(club, isWorldGuest, specificLeagueFilter)) return false;
-      }
-      if (categoryFilter === 'SA') {
-        if (!isContinentalFilter && (club.division !== 'SA' || isWorldGuest)) return false;
+      } else if (specificLeagueFilter !== 'ALL') {
         if (!matchesSpecificLeague(club, isWorldGuest, specificLeagueFilter)) return false;
       }
-      if (categoryFilter === 'NA') {
-        const wlId = getClubWorldLeagueId(club);
-        if (
-          !isContinentalFilter &&
-          (club.division !== 'WL' || isWorldGuest || !wlId || !NORTH_AMERICAN_LEAGUE_IDS.includes(wlId))
-        ) {
-          return false;
-        }
-        if (!matchesSpecificLeague(club, isWorldGuest, specificLeagueFilter)) return false;
-      }
-      if (categoryFilter === 'ASIA_RUS') {
-        const wlId = getClubWorldLeagueId(club);
-        if (
-          !isContinentalFilter &&
-          (club.division !== 'WL' || isWorldGuest || !wlId || !ASIA_RUSSIA_LEAGUE_IDS.includes(wlId))
-        ) {
-          return false;
-        }
-        if (!matchesSpecificLeague(club, isWorldGuest, specificLeagueFilter)) return false;
-      }
-      if (categoryFilter === 'AFRICA') {
-        const wlId = getClubWorldLeagueId(club);
-        if (
-          !isContinentalFilter &&
-          (club.division !== 'WL' || isWorldGuest || !wlId || !AFRICA_LEAGUE_IDS.includes(wlId))
-        ) {
-          return false;
-        }
-        if (!matchesSpecificLeague(club, isWorldGuest, specificLeagueFilter)) return false;
-      }
-      if (categoryFilter === 'EU') {
-        if (!isContinentalFilter && (club.division !== 'EU' || isWorldGuest)) return false;
-        if (!matchesSpecificLeague(club, isWorldGuest, specificLeagueFilter)) return false;
-      }
-      if (categoryFilter === 'ALL') {
-        if (!matchesSpecificLeague(club, isWorldGuest, specificLeagueFilter)) return false;
-      }
-      if (categoryFilter === 'WORLD' && !isWorldGuest) return false;
-      if (categoryFilter === 'RIVALS' && !rivalry?.isDerby) return false;
 
       if (!q) return true;
 
@@ -1066,11 +1043,13 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
   }, [
     enrichedClubs,
     categoryFilter,
+    selectedCountryFolderId,
     specificLeagueFilter,
+    clubMatchesContinentFolder,
+    clubMatchesCountryFolder,
     matchesSpecificLeague,
     searchQuery,
     sortBy,
-    allEstadualParticipantIds,
   ]);
 
   useEffect(() => {
@@ -1080,7 +1059,7 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
     ) {
       setSelectedClubId(filteredClubs[0].club.id);
     }
-  }, [categoryFilter, specificLeagueFilter, filteredClubs, selectedClubId]);
+  }, [categoryFilter, selectedCountryFolderId, specificLeagueFilter, filteredClubs, selectedClubId]);
 
   const selectedEntry = useMemo(() => {
     return (
@@ -1500,82 +1479,29 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
     (p) => p.id === selectedClub.tactics.penaltyTakerId
   ) || clubStarters[clubStarters.length - 1];
 
-  const categoryTabs: Array<{ id: ClubCategoryFilter; label: string; count: number }> = [
-    { id: 'ALL', label: 'Todos', count: enrichedClubs.length },
-    {
-      id: 'A',
-      label: 'Série A',
-      count: enrichedClubs.filter((c) => c.club.division === 'A' && !c.isWorldGuest).length,
-    },
-    {
-      id: 'B',
-      label: 'Série B',
-      count: enrichedClubs.filter((c) => c.club.division === 'B' && !c.isWorldGuest).length,
-    },
-    {
-      id: 'C',
-      label: 'Série C',
-      count: enrichedClubs.filter((c) => c.club.division === 'C' && !c.isWorldGuest).length,
-    },
-    {
-      id: 'D',
-      label: 'Série D',
-      count: enrichedClubs.filter((c) => c.club.division === 'D' && !c.isWorldGuest).length,
-    },
-    {
-      id: 'EST',
-      label: 'Estaduais (27)',
-      count: enrichedClubs.filter(
-        (c) =>
-          !c.isWorldGuest &&
-          c.club.division !== 'EU' &&
-          c.club.division !== 'SA' &&
-          c.club.division !== 'WL' &&
-          (c.club.division === 'EST' || allEstadualParticipantIds.has(c.club.id))
+  const categoryTabs: Array<{
+    id: ClubCategoryFilter;
+    label: string;
+    flag: string;
+    count: number;
+    isContinental?: boolean;
+    isFolder?: boolean;
+  }> = [
+    { id: 'ALL', label: 'Todos', flag: '🌐', count: enrichedClubs.length },
+    ...ORDERED_CONTINENT_FOLDERS.map((continent) => ({
+      id: continent.id as ClubCategoryFilter,
+      label: continent.name,
+      flag: continent.flag,
+      isContinental: continent.isContinental,
+      isFolder: true,
+      count: enrichedClubs.filter((c) =>
+        clubMatchesContinentFolder(c.club, c.isWorldGuest, continent.id)
       ).length,
-    },
-    {
-      id: 'SA',
-      label: 'Sul-Americanos',
-      count: enrichedClubs.filter((c) => c.club.division === 'SA' && !c.isWorldGuest).length,
-    },
-    {
-      id: 'NA',
-      label: 'América do Norte',
-      count: enrichedClubs.filter((c) => {
-        const wlId = getClubWorldLeagueId(c.club);
-        return c.club.division === 'WL' && !c.isWorldGuest && Boolean(wlId && NORTH_AMERICAN_LEAGUE_IDS.includes(wlId));
-      }).length,
-    },
-    {
-      id: 'EU',
-      label: 'Europeus',
-      count: enrichedClubs.filter((c) => c.club.division === 'EU' && !c.isWorldGuest).length,
-    },
-    {
-      id: 'ASIA_RUS',
-      label: 'Ásia & Rússia',
-      count: enrichedClubs.filter((c) => {
-        const wlId = getClubWorldLeagueId(c.club);
-        return c.club.division === 'WL' && !c.isWorldGuest && Boolean(wlId && ASIA_RUSSIA_LEAGUE_IDS.includes(wlId));
-      }).length,
-    },
-    {
-      id: 'AFRICA',
-      label: 'África',
-      count: enrichedClubs.filter((c) => {
-        const wlId = getClubWorldLeagueId(c.club);
-        return c.club.division === 'WL' && !c.isWorldGuest && Boolean(wlId && AFRICA_LEAGUE_IDS.includes(wlId));
-      }).length,
-    },
-    {
-      id: 'WORLD',
-      label: 'Mundiais',
-      count: enrichedClubs.filter((c) => c.isWorldGuest).length,
-    },
+    })),
     {
       id: 'RIVALS',
       label: 'Rivais',
+      flag: '🔥',
       count: enrichedClubs.filter((c) => c.rivalry?.isDerby).length,
     },
   ];
@@ -1675,10 +1601,14 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
         </div>
       )}
 
-      {/* Category Filter Bar (Scrollable) */}
-      <ScrollableLeagueBar>
+      {/* Level 1: Pastas por Continente (Ligas Continentais primeiro + Continentes em ordem alfabética A–Z) */}
+      <ScrollableLeagueBar
+        title="Pastas por Continente"
+        subtitle="Ligas Continentais primeiro · Continentes e países em ordem alfabética (A–Z)"
+      >
         {categoryTabs.map((tab) => {
           const active = categoryFilter === tab.id;
+          const isCont = Boolean(tab.isContinental);
           return (
             <button
               key={tab.id}
@@ -1686,18 +1616,38 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
               onClick={() => {
                 soundEngine.playClick();
                 setCategoryFilter(tab.id);
+                setSelectedCountryFolderId('ALL');
                 setSpecificLeagueFilter('ALL');
               }}
-              className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all flex items-center gap-1.5 cursor-pointer border ${
                 active
-                  ? 'bg-sky-400 text-slate-950 font-black shadow-lg shadow-sky-500/20'
-                  : 'bg-slate-900/90 text-slate-300 hover:text-white border border-slate-800 hover:bg-slate-800'
+                  ? isCont
+                    ? 'bg-amber-400 text-slate-950 border-amber-300 font-black shadow-lg shadow-amber-500/20'
+                    : 'bg-sky-400 text-slate-950 border-sky-300 font-black shadow-lg shadow-sky-500/20'
+                  : isCont
+                    ? 'bg-amber-500/10 text-amber-200 hover:bg-amber-500/20 border-amber-500/35'
+                    : 'bg-slate-900/90 text-slate-300 hover:text-white border-slate-800 hover:bg-slate-800'
               }`}
             >
+              {tab.isFolder &&
+                (active ? (
+                  <FolderOpen className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <Folder
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      isCont ? 'text-amber-300' : 'text-slate-400'
+                    }`}
+                  />
+                ))}
+              <span>{tab.flag}</span>
               <span>{tab.label}</span>
               <span
                 className={`text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded ${
-                  active ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-950 text-slate-400'
+                  active
+                    ? 'bg-slate-950/20 text-slate-950 font-black'
+                    : isCont
+                      ? 'bg-amber-500/20 text-amber-200'
+                      : 'bg-slate-950 text-slate-400'
                 }`}
               >
                 {tab.count}
@@ -1707,7 +1657,83 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
         })}
       </ScrollableLeagueBar>
 
-      {/* Scrollable Multi-League Bar (All Leagues, European Leagues, or South American Leagues) */}
+      {/* Level 2: Pastas por País (A–Z) dentro do Continente selecionado */}
+      {activeContinentCountryBar && (
+        <ScrollableLeagueBar
+          title={`Pasta ${activeContinentCountryBar.group.name} · Países (A–Z)`}
+          subtitle={activeContinentCountryBar.group.subtitle}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              setSelectedCountryFolderId('ALL');
+              setSpecificLeagueFilter('ALL');
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all flex items-center gap-1.5 border cursor-pointer ${
+              selectedCountryFolderId === 'ALL'
+                ? 'bg-emerald-400 text-slate-950 font-black shadow-md shadow-emerald-500/20 border-emerald-300'
+                : 'bg-slate-900/85 text-slate-300 hover:text-white border-slate-800 hover:border-slate-700 hover:bg-slate-800/90'
+            }`}
+          >
+            <span>{activeContinentCountryBar.group.flag}</span>
+            <span>Todos de {activeContinentCountryBar.group.name}</span>
+            <span
+              className={`text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded ${
+                selectedCountryFolderId === 'ALL'
+                  ? 'bg-slate-950/20 text-slate-950'
+                  : 'bg-slate-950 text-slate-400'
+              }`}
+            >
+              {activeContinentCountryBar.totalInContinent}
+            </span>
+          </button>
+
+          {activeContinentCountryBar.countryOptions.map((country) => {
+            const active = selectedCountryFolderId === country.id;
+            return (
+              <button
+                key={country.id}
+                type="button"
+                onClick={(e) => {
+                  soundEngine.playClick();
+                  setSelectedCountryFolderId(country.id);
+                  setSpecificLeagueFilter('ALL');
+                  const btn = e.currentTarget;
+                  const parent = btn.parentElement;
+                  if (parent) {
+                    const targetScroll =
+                      btn.offsetLeft - parent.clientWidth / 2 + btn.clientWidth / 2;
+                    parent.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
+                  }
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all flex items-center gap-1.5 border cursor-pointer ${
+                  active
+                    ? 'bg-sky-400 text-slate-950 font-black shadow-md shadow-sky-500/20 border-sky-300'
+                    : 'bg-slate-900/85 text-slate-300 hover:text-white border-slate-800 hover:border-slate-700 hover:bg-slate-800/90'
+                }`}
+              >
+                {active ? (
+                  <FolderOpen className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <Folder className="w-3.5 h-3.5 shrink-0 text-slate-500" />
+                )}
+                <span>{country.flag}</span>
+                <span>{country.name}</span>
+                <span
+                  className={`text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded ${
+                    active ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-950 text-slate-400'
+                  }`}
+                >
+                  {country.count}
+                </span>
+              </button>
+            );
+          })}
+        </ScrollableLeagueBar>
+      )}
+
+      {/* Level 3: Ligas / Divisões dentro da Pasta Continentais ou País multi-divisão */}
       {multiLeagueBarConfig && (
         <ScrollableLeagueBar
           title={multiLeagueBarConfig.title}
