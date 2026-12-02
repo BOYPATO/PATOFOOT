@@ -560,6 +560,8 @@ export interface QualifiedClubEntry {
     | 'Campeão da Copa do Brasil'
     | 'Campeão da Copa Argentina'
     | 'Vice da Copa do Brasil'
+    | 'Campeão da Copa Colômbia'
+    | 'Vice da Copa Nacional'
     | 'Campeão da Copa Nacional'
     | 'Campeão Nacional'
     | 'Vice-Campeão Nacional'
@@ -605,13 +607,22 @@ export interface CountryContinentalSummary {
 }
 
 export interface ConmebolQualificationReport {
-  libertadoresIds: string[]; // Exatos 32 clubes da Fase de Grupos (28 diretos + 4 vencedores Fase 3)
-  sulamericanaIds: string[]; // Exatos 32 clubes da Fase de Grupos (16 preliminares + 12 BRA/ARG + 4 repescados Fase 3)
-  libertadoresEntries: QualifiedClubEntry[]; // Entradas dos 32 da Fase de Grupos
-  sulamericanaEntries: QualifiedClubEntry[]; // Entradas dos 32 da Fase de Grupos
-  allLibertadoresEntries: QualifiedClubEntry[]; // Todos os 47 clubes participantes da Libertadores
-  allSulamericanaEntries: QualifiedClubEntry[]; // Todos os 44 clubes nacionais participantes da Sul-Americana
-  preLibertadoresPhase3EliminatedIds: string[]; // 4 eliminados da Fase 3 transferidos para os grupos da Sul-Americana
+  libertadoresIds: string[]; // 32 clubes para Fase de Grupos (28 diretos + 4 melhores/placeholders da Pré)
+  libertadoresDirect28Ids: string[]; // Exatos 28 classificados diretos à Fase de Grupos (2 CONMEBOL + 26 nacionais)
+  libertadoresPhase2Ids: string[]; // Exatos 13 clubes entrando direto na 2ª Fase Preliminar
+  libertadoresPhase1Ids: string[]; // Exatos 6 clubes entrando na 1ª Fase Preliminar
+  libertadoresDefendingChampId?: string;
+  sulamericanaDefendingChampId?: string;
+  conmebolExtraEntries: QualifiedClubEntry[]; // Até 2 vagas extras CONMEBOL (Campeão Libertadores + Campeão Sul-Americana)
+  sulamericanaIds: string[]; // 32 clubes fallback de compatibilidade para Fase de Grupos da Sul-Americana
+  sulamericanaDirect12Ids: string[]; // Exatos 12 clubes diretos na Fase de Grupos (6 Brasil + 6 Argentina)
+  sulamericanaPhase1ByCountry: Record<string, string[]>; // 8 países x 4 clubes = 32 clubes na Primeira Fase nacional
+  sulamericanaPhase1Ids: string[]; // Todos os 32 clubes da Primeira Fase nacional da Sul-Americana
+  libertadoresEntries: QualifiedClubEntry[]; // Entradas dos 47 da Libertadores
+  sulamericanaEntries: QualifiedClubEntry[]; // Entradas dos 44 nacionais da Sul-Americana (12 Grupos + 32 1ª Fase)
+  allLibertadoresEntries: QualifiedClubEntry[]; // Todos os 47 clubes participantes da Libertadores (28 Grupos + 13 Pré F2 + 6 Pré F1)
+  allSulamericanaEntries: QualifiedClubEntry[]; // Todos os 44 clubes nacionais da Sul-Americana
+  preLibertadoresPhase3EliminatedIds: string[]; // 4 eliminados da Fase 3 transferidos para a Sul-Americana
   byLeague: Partial<Record<CompetitionType, CountryContinentalSummary>>;
   orderedCountries: CountryContinentalSummary[];
 }
@@ -638,166 +649,223 @@ export const CONMEBOL_COUNTRY_DISTRIBUTION_TABLE: ConmebolCountrySlotConfig[] = 
     flagCode: 'BRA',
     flagEmoji: '🇧🇷',
     leagueId: 'serie_a',
-    libertadoresTotal: 5,
+    libertadoresTotal: 7,
     libertadoresGrupos: 5,
-    libertadoresPreFase2: 0,
+    libertadoresPreFase2: 2,
     libertadoresPreFase1: 0,
-    sulamericanaTotal: 4,
-    sulamericanaGrupos: 4,
+    sulamericanaTotal: 6,
+    sulamericanaGrupos: 6,
     sulamericanaPreliminar: 0,
     criteriaLibertadores:
-      'Campeão da Copa do Brasil + 4 primeiros colocados do Brasileirão Série A (se o campeão da Copa terminar no G-4, o 5º colocado herda a vaga).',
+      'Grupos (5): 1º, Campeão da Copa do Brasil, 2º, 3º e 4º do Brasileirão. 2ª Fase Pré (2): Vice da Copa do Brasil (a partir de 2027) e 5º do Brasileirão.',
     criteriaSulamericana:
-      'Os 4 clubes imediatamente abaixo da zona da Libertadores no Brasileirão Série A.',
+      'Grupos (6): Os 6 melhores colocados do Brasileirão fora da Libertadores (originalmente 6º ao 11º, avançando conforme vagas extras).',
   },
   {
     country: 'Argentina',
     flagCode: 'ARG',
     flagEmoji: '🇦🇷',
     leagueId: 'liga_arg',
-    libertadoresTotal: 5,
+    libertadoresTotal: 6,
     libertadoresGrupos: 5,
-    libertadoresPreFase2: 0,
+    libertadoresPreFase2: 1,
     libertadoresPreFase1: 0,
-    sulamericanaTotal: 4,
-    sulamericanaGrupos: 4,
+    sulamericanaTotal: 6,
+    sulamericanaGrupos: 6,
     sulamericanaPreliminar: 0,
     criteriaLibertadores:
-      'Campeão da Copa Argentina + 4 primeiros colocados do Campeonato Argentino (se o campeão da Copa terminar no G-4, o 5º colocado herda a vaga).',
+      'Grupos (5): Campeões Apertura/Clausura, Campeão Copa Argentina + 2 melhores da Tabela Geral. 2ª Fase Pré (1): 3º melhor da Tabela Geral.',
     criteriaSulamericana:
-      'Os 4 clubes imediatamente abaixo da zona da Libertadores no Campeonato Argentino.',
-  },
-  {
-    country: 'Uruguai',
-    flagCode: 'URU',
-    flagEmoji: '🇺🇾',
-    leagueId: 'liga_uru',
-    libertadoresTotal: 3,
-    libertadoresGrupos: 3,
-    libertadoresPreFase2: 0,
-    libertadoresPreFase1: 0,
-    sulamericanaTotal: 3,
-    sulamericanaGrupos: 3,
-    sulamericanaPreliminar: 0,
-    criteriaLibertadores: 'Os 3 primeiros colocados (1º–3º) do Campeonato Uruguaio.',
-    criteriaSulamericana: 'Os 3 clubes logo após a Libertadores (4º–6º) no Campeonato Uruguaio.',
-  },
-  {
-    country: 'Equador',
-    flagCode: 'EQU',
-    flagEmoji: '🇪🇨',
-    leagueId: 'liga_equ',
-    libertadoresTotal: 3,
-    libertadoresGrupos: 3,
-    libertadoresPreFase2: 0,
-    libertadoresPreFase1: 0,
-    sulamericanaTotal: 3,
-    sulamericanaGrupos: 3,
-    sulamericanaPreliminar: 0,
-    criteriaLibertadores: 'Os 3 primeiros colocados (1º–3º) do Campeonato Equatoriano.',
-    criteriaSulamericana: 'Os 3 clubes logo após a Libertadores (4º–6º) no Campeonato Equatoriano.',
-  },
-  {
-    country: 'Colômbia',
-    flagCode: 'COL',
-    flagEmoji: '🇨🇴',
-    leagueId: 'liga_col',
-    libertadoresTotal: 3,
-    libertadoresGrupos: 3,
-    libertadoresPreFase2: 0,
-    libertadoresPreFase1: 0,
-    sulamericanaTotal: 3,
-    sulamericanaGrupos: 3,
-    sulamericanaPreliminar: 0,
-    criteriaLibertadores: 'Os 3 primeiros colocados (1º–3º) do Campeonato Colombiano.',
-    criteriaSulamericana: 'Os 3 clubes logo após a Libertadores (4º–6º) no Campeonato Colombiano.',
+      'Grupos (6): Os 6 melhores colocados da Tabela Geral acumulada da temporada fora da Libertadores.',
   },
   {
     country: 'Chile',
     flagCode: 'CHI',
     flagEmoji: '🇨🇱',
     leagueId: 'liga_chi',
-    libertadoresTotal: 3,
-    libertadoresGrupos: 3,
-    libertadoresPreFase2: 0,
+    libertadoresTotal: 4,
+    libertadoresGrupos: 2,
+    libertadoresPreFase2: 2,
     libertadoresPreFase1: 0,
-    sulamericanaTotal: 3,
-    sulamericanaGrupos: 3,
-    sulamericanaPreliminar: 0,
-    criteriaLibertadores: 'Os 3 primeiros colocados (1º–3º) do Campeonato Chileno.',
-    criteriaSulamericana: 'Os 3 clubes logo após a Libertadores (4º–6º) no Campeonato Chileno.',
+    sulamericanaTotal: 4,
+    sulamericanaGrupos: 0,
+    sulamericanaPreliminar: 4,
+    criteriaLibertadores:
+      'Grupos (2): Campeão e Vice da Primeira Divisão. 2ª Fase Pré (2): 3º colocado e Campeão da Copa do Chile.',
+    criteriaSulamericana:
+      '1ª Fase (4): 3 melhores seguintes da Primeira Divisão (4º ao 6º) + Vice da Copa do Chile / Playoff ANFP (2 duelos nacionais).',
   },
   {
-    country: 'Paraguai',
-    flagCode: 'PAR',
-    flagEmoji: '🇵🇾',
-    leagueId: 'liga_par',
-    libertadoresTotal: 3,
-    libertadoresGrupos: 3,
-    libertadoresPreFase2: 0,
+    country: 'Colômbia',
+    flagCode: 'COL',
+    flagEmoji: '🇨🇴',
+    leagueId: 'liga_col',
+    libertadoresTotal: 4,
+    libertadoresGrupos: 2,
+    libertadoresPreFase2: 2,
     libertadoresPreFase1: 0,
-    sulamericanaTotal: 3,
-    sulamericanaGrupos: 3,
-    sulamericanaPreliminar: 0,
-    criteriaLibertadores: 'Os 3 primeiros colocados (1º–3º) do Campeonato Paraguaio.',
-    criteriaSulamericana: 'Os 3 clubes logo após a Libertadores (4º–6º) no Campeonato Paraguaio.',
-  },
-  {
-    country: 'Peru',
-    flagCode: 'PER',
-    flagEmoji: '🇵🇪',
-    leagueId: 'liga_per',
-    libertadoresTotal: 3,
-    libertadoresGrupos: 3,
-    libertadoresPreFase2: 0,
-    libertadoresPreFase1: 0,
-    sulamericanaTotal: 3,
-    sulamericanaGrupos: 3,
-    sulamericanaPreliminar: 0,
-    criteriaLibertadores: 'Os 3 primeiros colocados (1º–3º) do Campeonato Peruano.',
-    criteriaSulamericana: 'Os 3 clubes logo após a Libertadores (4º–6º) no Campeonato Peruano.',
+    sulamericanaTotal: 4,
+    sulamericanaGrupos: 0,
+    sulamericanaPreliminar: 4,
+    criteriaLibertadores:
+      'Grupos (2): Campeões Apertura e Finalización (1º e 2º). 2ª Fase Pré (2): 2 melhores da Tabela Geral (Reclasificación) ainda não classificados.',
+    criteriaSulamericana:
+      '1ª Fase (4): Campeão da Copa da Colômbia + 3 melhores seguintes da Tabela Geral (Reclasificación) fora da Libertadores.',
   },
   {
     country: 'Bolívia',
     flagCode: 'BOL',
     flagEmoji: '🇧🇴',
     leagueId: 'liga_bol',
-    libertadoresTotal: 2,
+    libertadoresTotal: 4,
     libertadoresGrupos: 2,
-    libertadoresPreFase2: 0,
-    libertadoresPreFase1: 0,
-    sulamericanaTotal: 3,
-    sulamericanaGrupos: 3,
-    sulamericanaPreliminar: 0,
-    criteriaLibertadores: 'Os 2 primeiros colocados (1º e 2º) do Campeonato Boliviano.',
-    criteriaSulamericana: 'Os 3 clubes logo após a Libertadores (3º–5º) no Campeonato Boliviano.',
+    libertadoresPreFase2: 1,
+    libertadoresPreFase1: 1,
+    sulamericanaTotal: 4,
+    sulamericanaGrupos: 0,
+    sulamericanaPreliminar: 4,
+    criteriaLibertadores:
+      'Grupos (2): 1º e 2º da Primeira Divisão. 2ª Fase Pré (1): 3º (ou Campeão da Copa Bolívia). 1ª Fase Pré (1): Melhor seguinte da Tabela Geral.',
+    criteriaSulamericana:
+      '1ª Fase (4): Vice-campeão da Copa da Bolívia + 3 melhores seguintes da Tabela Geral fora da Libertadores.',
+  },
+  {
+    country: 'Equador',
+    flagCode: 'EQU',
+    flagEmoji: '🇪🇨',
+    leagueId: 'liga_equ',
+    libertadoresTotal: 4,
+    libertadoresGrupos: 2,
+    libertadoresPreFase2: 1,
+    libertadoresPreFase1: 1,
+    sulamericanaTotal: 4,
+    sulamericanaGrupos: 0,
+    sulamericanaPreliminar: 4,
+    criteriaLibertadores:
+      'Grupos (2): 1º e 2º da LigaPro. 2ª Fase Pré (1): Melhor da Tabela Geral não classificado. 1ª Fase Pré (1): Campeão Copa Equador ou próximo da Tabela Geral.',
+    criteriaSulamericana:
+      '1ª Fase (4): Os 4 melhores colocados seguintes da LigaPro (Série A) fora da Libertadores.',
+  },
+  {
+    country: 'Paraguai',
+    flagCode: 'PAR',
+    flagEmoji: '🇵🇾',
+    leagueId: 'liga_par',
+    libertadoresTotal: 4,
+    libertadoresGrupos: 2,
+    libertadoresPreFase2: 1,
+    libertadoresPreFase1: 1,
+    sulamericanaTotal: 4,
+    sulamericanaGrupos: 0,
+    sulamericanaPreliminar: 4,
+    criteriaLibertadores:
+      'Grupos (2): 2 campeões com melhor acumulado (1º e 2º). 2ª Fase Pré (1): Melhor da Tabela Geral. 1ª Fase Pré (1): Campeão da Copa Paraguai.',
+    criteriaSulamericana:
+      '1ª Fase (4): Os 4 melhores colocados da Tabela Acumulada (4º ao 7º) fora da Libertadores.',
+  },
+  {
+    country: 'Peru',
+    flagCode: 'PER',
+    flagEmoji: '🇵🇪',
+    leagueId: 'liga_per',
+    libertadoresTotal: 4,
+    libertadoresGrupos: 2,
+    libertadoresPreFase2: 1,
+    libertadoresPreFase1: 1,
+    sulamericanaTotal: 4,
+    sulamericanaGrupos: 0,
+    sulamericanaPreliminar: 4,
+    criteriaLibertadores:
+      'Grupos (2): 1º e 2º da Liga 1. 2ª Fase Pré (1): 3º da Liga 1. 1ª Fase Pré (1): 4º da Liga 1.',
+    criteriaSulamericana:
+      '1ª Fase (4): Os 4 melhores colocados da Liga 1 (5º ao 8º) fora da Libertadores.',
+  },
+  {
+    country: 'Uruguai',
+    flagCode: 'URU',
+    flagEmoji: '🇺🇾',
+    leagueId: 'liga_uru',
+    libertadoresTotal: 4,
+    libertadoresGrupos: 2,
+    libertadoresPreFase2: 1,
+    libertadoresPreFase1: 1,
+    sulamericanaTotal: 4,
+    sulamericanaGrupos: 0,
+    sulamericanaPreliminar: 4,
+    criteriaLibertadores:
+      'Grupos (2): Campeão e Vice do Campeonato Uruguaio. 2ª Fase Pré (1): Melhor da Tabela Anual. 1ª Fase Pré (1): 2º melhor da Tabela Anual.',
+    criteriaSulamericana:
+      '1ª Fase (4): Campeão do Intermedio, campeão Apertura/Clausura fora da final + 2 melhores seguintes da Tabela Anual.',
   },
   {
     country: 'Venezuela',
     flagCode: 'VEN',
     flagEmoji: '🇻🇪',
     leagueId: 'liga_ven',
-    libertadoresTotal: 2,
+    libertadoresTotal: 4,
     libertadoresGrupos: 2,
-    libertadoresPreFase2: 0,
-    libertadoresPreFase1: 0,
-    sulamericanaTotal: 3,
-    sulamericanaGrupos: 3,
-    sulamericanaPreliminar: 0,
-    criteriaLibertadores: 'Os 2 primeiros colocados (1º e 2º) do Campeonato Venezuelano.',
-    criteriaSulamericana: 'Os 3 clubes logo após a Libertadores (3º–5º) no Campeonato Venezuelano.',
+    libertadoresPreFase2: 1,
+    libertadoresPreFase1: 1,
+    sulamericanaTotal: 4,
+    sulamericanaGrupos: 0,
+    sulamericanaPreliminar: 4,
+    criteriaLibertadores:
+      'Grupos (2): Campeão e Vice da Liga FUTVE. 2ª Fase Pré (1): Melhor da Tabela Acumulada. 1ª Fase Pré (1): 2º melhor da Tabela Acumulada.',
+    criteriaSulamericana:
+      '1ª Fase (4): Vice do Apertura + 3 melhores seguintes da Tabela Acumulada da Liga FUTVE fora da Libertadores.',
   },
 ];
 
 /**
- * Calcula o sistema de classificação continental da CONMEBOL (vagas diretas por país):
- * - Copa Libertadores (exatas 32 vagas diretas na Fase de Grupos):
- *   · Brasil (5): Campeão da Copa do Brasil + 4 primeiros do Brasileirão Série A
- *   · Argentina (5): Campeão da Copa Argentina + 4 primeiros do Campeonato Argentino
- *   · Uruguai, Equador, Colômbia, Chile, Paraguai, Peru (3 cada): 3 primeiros das ligas nacionais
- *   · Bolívia, Venezuela (2 cada): 2 primeiros das ligas nacionais
- * - Copa Sul-Americana (exatas 32 vagas diretas na Fase de Grupos):
- *   · Brasil (4), Argentina (4), demais 8 países (3 cada) — sempre os clubes imediatamente após as vagas da Libertadores nas ligas nacionais.
+ * Ranking de Clubes da CONMEBOL (determinístico por força técnica, reputação, capacidade e títulos)
+ * utilizado para definição dos Potes da Pré-Libertadores (1ª e 2ª Fase), mando da 3ª Fase e Potes 1–4 dos Grupos.
+ */
+export function getConmebolClubRankingScore(club?: Club): number {
+  if (!club) return 0;
+  const sectorOvr = getClubSectorRatings(club).overall;
+  const repScore = (club.reputation || 3) * 18;
+  const ovrScore = sectorOvr * 2.4;
+  const stadiumScore = Math.min(18, (club.stadium?.capacity || 20000) / 5000);
+  const countryWeight =
+    club.country === 'Brasil' || !club.country
+      ? 9
+      : club.country === 'Argentina'
+        ? 8.5
+        : club.country === 'Uruguai' || club.country === 'Colômbia' || club.country === 'Equador'
+          ? 4.5
+          : club.country === 'Paraguai' || club.country === 'Chile'
+            ? 3.5
+            : 2;
+  return repScore + ovrScore + stadiumScore + countryWeight;
+}
+
+export function sortClubsByConmebolRanking(
+  clubIds: string[],
+  clubs: Club[],
+  pinnedFirstId?: string
+): string[] {
+  const clubMap = new Map(clubs.map((c) => [c.id, c]));
+  return Array.from(new Set(clubIds)).sort((aId, bId) => {
+    if (pinnedFirstId) {
+      if (aId === pinnedFirstId && bId !== pinnedFirstId) return -1;
+      if (bId === pinnedFirstId && aId !== pinnedFirstId) return 1;
+    }
+    const diff = getConmebolClubRankingScore(clubMap.get(bId)) - getConmebolClubRankingScore(clubMap.get(aId));
+    if (Math.abs(diff) > 0.001) return diff;
+    return aId.localeCompare(bId);
+  });
+}
+
+/**
+ * Calcula o sistema oficial de classificação continental da CONMEBOL (47 clubes na Libertadores):
+ * - Fase de Grupos (28 vagas diretas):
+ *   · 2 vagas extras CONMEBOL: Campeão da Libertadores + Campeão da Sul-Americana
+ *   · Brasil (5), Argentina (5), Chile/Colômbia/Bolívia/Equador/Paraguai/Peru/Uruguai/Venezuela (2 cada)
+ * - 2ª Fase Preliminar (13 vagas diretas):
+ *   · Brasil (2: Vice CdB + 5º), Argentina (1), Chile (2), Colômbia (2), BOL/EQU/PAR/PER/URU/VEN (1 cada)
+ * - 1ª Fase Preliminar (6 vagas diretas):
+ *   · Bolívia, Equador, Paraguai, Peru, Uruguai e Venezuela (1 cada -> disputam 3 vagas para a 2ª Fase)
+ * - Duplicidade de conquistas: repasse automático para o melhor colocado seguinte da tabela nacional da federação.
  */
 export function computeConmebolContinentalQualifiers(params: {
   clubs: Club[];
@@ -808,13 +876,20 @@ export function computeConmebolContinentalQualifiers(params: {
   copaBrasilChampId?: string;
   copaBrasilRunnerUpId?: string;
   domesticCupChampions?: Partial<Record<SouthAmericanCupId, string>>;
+  domesticCupRunnersUp?: Partial<Record<SouthAmericanCupId, string>>;
+  targetSeasonYear?: number;
 }): ConmebolQualificationReport {
   const {
     clubs,
     standingsA,
     standingsSouthAmerica,
+    libertadoresChampId,
+    sulamericanaChampId,
     copaBrasilChampId,
+    copaBrasilRunnerUpId,
     domesticCupChampions = {},
+    domesticCupRunnersUp = {},
+    targetSeasonYear = 2027,
   } = params;
 
   const clubMap = new Map<string, Club>();
@@ -823,12 +898,73 @@ export function computeConmebolContinentalQualifiers(params: {
   const byLeague: Partial<Record<CompetitionType, CountryContinentalSummary>> = {};
   const orderedCountries: CountryContinentalSummary[] = [];
 
+  const conmebolExtraEntries: QualifiedClubEntry[] = [];
   const allLibertadoresEntries: QualifiedClubEntry[] = [];
   const allSulamericanaEntries: QualifiedClubEntry[] = [];
-  const directLibertadoresGroupPool: string[] = [];
+
+  const direct28Pool: string[] = [];
+  const phase2Pool: string[] = [];
+  const phase1Pool: string[] = [];
+  const sulaDirect12Pool: string[] = [];
+  const sulaPhase1ByCountry: Record<string, string[]> = {};
+  const sulaPhase1Pool: string[] = [];
   const directSulamericanaGroupPool: string[] = [];
 
-  // Itera cada um dos 10 países configurados
+  const allocatedGlobally = new Set<string>();
+
+  const resolveCountryAndLeague = (club?: Club): { country: string; leagueId: CompetitionType } => {
+    if (!club || !club.country || club.country === 'Brasil') {
+      return { country: 'Brasil', leagueId: 'serie_a' };
+    }
+    const saLeague = getClubSouthAmericanLeagueId(club) || getSouthAmericanLeagueByCountry(club.country);
+    return {
+      country: club.country,
+      leagueId: (saLeague || 'serie_a') as CompetitionType,
+    };
+  };
+
+  // 0. Vagas Extras CONMEBOL (2 vagas diretas na Fase de Grupos)
+  if (libertadoresChampId && clubMap.has(libertadoresChampId)) {
+    allocatedGlobally.add(libertadoresChampId);
+    const meta = resolveCountryAndLeague(clubMap.get(libertadoresChampId));
+    const entry: QualifiedClubEntry = {
+      clubId: libertadoresChampId,
+      country: meta.country,
+      leagueId: meta.leagueId,
+      positionInLeague: 0,
+      competition: 'libertadores',
+      stage: 'libertadores_grupos',
+      stageName: 'Fase de Grupos (Vaga CONMEBOL 1)',
+      reason: 'Campeão da Libertadores',
+    };
+    conmebolExtraEntries.push(entry);
+    allLibertadoresEntries.push(entry);
+    direct28Pool.push(libertadoresChampId);
+  }
+
+  if (
+    sulamericanaChampId &&
+    clubMap.has(sulamericanaChampId) &&
+    !allocatedGlobally.has(sulamericanaChampId)
+  ) {
+    allocatedGlobally.add(sulamericanaChampId);
+    const meta = resolveCountryAndLeague(clubMap.get(sulamericanaChampId));
+    const entry: QualifiedClubEntry = {
+      clubId: sulamericanaChampId,
+      country: meta.country,
+      leagueId: meta.leagueId,
+      positionInLeague: 0,
+      competition: 'libertadores',
+      stage: 'libertadores_grupos',
+      stageName: 'Fase de Grupos (Vaga CONMEBOL 2)',
+      reason: 'Campeão da Sul-Americana',
+    };
+    conmebolExtraEntries.push(entry);
+    allLibertadoresEntries.push(entry);
+    direct28Pool.push(sulamericanaChampId);
+  }
+
+  // Itera cada um dos 10 países configurados na hierarquia oficial de vagas (Vaga 1..N)
   for (const cfg of CONMEBOL_COUNTRY_DISTRIBUTION_TABLE) {
     const isBrazil = cfg.country === 'Brasil';
     const isArgentina = cfg.country === 'Argentina';
@@ -848,113 +984,287 @@ export function computeConmebolContinentalQualifiers(params: {
       posMap.set(row.teamId, idx + 1);
     });
 
-    const countryLibClubs: QualifiedClubEntry[] = [];
+    const countryLibGrupos: QualifiedClubEntry[] = [];
+    const countryLibPre2: QualifiedClubEntry[] = [];
+    const countryLibPre1: QualifiedClubEntry[] = [];
     const countrySulaClubs: QualifiedClubEntry[] = [];
+
     const allocatedThisCountry = new Set<string>();
+    // Clubes do país que já ganharam vaga extra CONMEBOL não consomem vaga doméstica — ela repassa ao próximo da tabela!
+    conmebolExtraEntries.forEach((extra) => {
+      if (extra.country === cfg.country) {
+        allocatedThisCountry.add(extra.clubId);
+      }
+    });
 
-    // 1. Vaga via Copa Nacional (exclusivamente Brasil = Copa do Brasil, Argentina = Copa Argentina)
-    let hasCupSpotAllocated = false;
-    if (isBrazil && copaBrasilChampId && clubMap.has(copaBrasilChampId)) {
-      allocatedThisCountry.add(copaBrasilChampId);
-      hasCupSpotAllocated = true;
+    const tryAddLib = (
+      cid: string | undefined,
+      stage: 'libertadores_grupos' | 'libertadores_pre_fase2' | 'libertadores_pre_fase1',
+      reason: QualifiedClubEntry['reason']
+    ): boolean => {
+      if (!cid || !clubMap.has(cid)) return false;
+      if (allocatedThisCountry.has(cid) || allocatedGlobally.has(cid)) return false;
+      allocatedThisCountry.add(cid);
+      allocatedGlobally.add(cid);
       const entry: QualifiedClubEntry = {
-        clubId: copaBrasilChampId,
+        clubId: cid,
         country: cfg.country,
         leagueId: cfg.leagueId,
-        positionInLeague: posMap.get(copaBrasilChampId) || 0,
+        positionInLeague: posMap.get(cid) || 0,
         competition: 'libertadores',
-        stage: 'libertadores_grupos',
-        stageName: 'Fase de Grupos',
-        reason: 'Campeão da Copa do Brasil',
+        stage,
+        stageName:
+          stage === 'libertadores_grupos'
+            ? 'Fase de Grupos'
+            : stage === 'libertadores_pre_fase2'
+              ? '2ª Fase Preliminar'
+              : '1ª Fase Preliminar',
+        reason,
       };
-      countryLibClubs.push(entry);
-      directLibertadoresGroupPool.push(copaBrasilChampId);
-    } else if (
-      isArgentina &&
-      domesticCupChampions.sa_copa_argentina &&
-      clubMap.has(domesticCupChampions.sa_copa_argentina)
-    ) {
-      const copaArgId = domesticCupChampions.sa_copa_argentina;
-      allocatedThisCountry.add(copaArgId);
-      hasCupSpotAllocated = true;
-      const entry: QualifiedClubEntry = {
-        clubId: copaArgId,
-        country: cfg.country,
-        leagueId: cfg.leagueId,
-        positionInLeague: posMap.get(copaArgId) || 0,
-        competition: 'libertadores',
-        stage: 'libertadores_grupos',
-        stageName: 'Fase de Grupos',
-        reason: 'Campeão da Copa Argentina',
-      };
-      countryLibClubs.push(entry);
-      directLibertadoresGroupPool.push(copaArgId);
-    }
+      if (stage === 'libertadores_grupos') {
+        countryLibGrupos.push(entry);
+        direct28Pool.push(cid);
+      } else if (stage === 'libertadores_pre_fase2') {
+        countryLibPre2.push(entry);
+        phase2Pool.push(cid);
+      } else {
+        countryLibPre1.push(entry);
+        phase1Pool.push(cid);
+      }
+      return true;
+    };
 
-    // 2. Preenchimento pela Liga Nacional (Libertadores primeiro, depois Sul-Americana logo abaixo)
-    // Enquanto a Copa do Brasil / Copa Argentina não tem campeão definido, apenas os 4 primeiros da liga
-    // (G-4) ocupam vagas da Libertadores; a 5ª vaga fica reservada para o campeão da Copa Nacional.
-    const libTargetCount =
-      (isBrazil || isArgentina) && !hasCupSpotAllocated
-        ? Math.max(0, cfg.libertadoresGrupos - 1)
-        : cfg.libertadoresGrupos;
+    const nextAvailableFromLeague = (): { teamId: string; pos: number } | undefined => {
+      for (let i = 0; i < leagueStandings.length; i++) {
+        const cid = leagueStandings[i].teamId;
+        if (!allocatedThisCountry.has(cid) && !allocatedGlobally.has(cid) && clubMap.has(cid)) {
+          return { teamId: cid, pos: i + 1 };
+        }
+      }
+      return undefined;
+    };
 
-    let effectiveLibDirectCutoff = 0;
-    let effectiveSulaCutoff = 0;
+    // --- FASE 1: Vagas Diretas na Fase de Grupos (conforme critérios de cada país) ---
+    if (isBrazil) {
+      // Brasil 1: Campeão Brasileiro
+      const br1 = nextAvailableFromLeague();
+      if (br1) tryAddLib(br1.teamId, 'libertadores_grupos', 'Campeão Nacional');
 
-    for (let i = 0; i < leagueStandings.length; i++) {
-      const cid = leagueStandings[i].teamId;
-      if (allocatedThisCountry.has(cid)) continue;
+      // Brasil 2: Campeão da Copa do Brasil (se já definido e não duplicado; se pendente, reserva enquanto liga roda ou preenche no encerramento)
+      const cdbChampValid = Boolean(copaBrasilChampId && clubMap.has(copaBrasilChampId));
+      if (cdbChampValid) {
+        tryAddLib(copaBrasilChampId, 'libertadores_grupos', 'Campeão da Copa do Brasil');
+      }
 
-      const pos = i + 1;
-
-      if (countryLibClubs.length < libTargetCount) {
-        allocatedThisCountry.add(cid);
-        effectiveLibDirectCutoff = pos;
-        const entry: QualifiedClubEntry = {
-          clubId: cid,
-          country: cfg.country,
-          leagueId: cfg.leagueId,
-          positionInLeague: pos,
-          competition: 'libertadores',
-          stage: 'libertadores_grupos',
-          stageName: 'Fase de Grupos',
-          reason:
-            pos === 1
-              ? 'Campeão Nacional'
-              : pos === 2
+      // Brasil 3, 4, 5: próximos da tabela até completar 5 vagas diretas (ou 4 se CdB ainda não definida)
+      const directGroupTarget = cdbChampValid ? cfg.libertadoresGrupos : cfg.libertadoresGrupos - 1;
+      while (countryLibGrupos.length < directGroupTarget) {
+        const next = nextAvailableFromLeague();
+        if (!next) break;
+        tryAddLib(
+          next.teamId,
+          'libertadores_grupos',
+          next.pos === 1
+            ? 'Campeão Nacional'
+            : next.pos === 2
               ? 'Vice-Campeão Nacional'
-              : 'Vaga Direta Liga',
-        };
-        countryLibClubs.push(entry);
-        directLibertadoresGroupPool.push(cid);
-        continue;
+              : 'Vaga Direta Liga'
+        );
       }
 
-      if (countrySulaClubs.length < cfg.sulamericanaTotal) {
-        allocatedThisCountry.add(cid);
-        effectiveSulaCutoff = pos;
-        const entry: QualifiedClubEntry = {
-          clubId: cid,
-          country: cfg.country,
-          leagueId: cfg.leagueId,
-          positionInLeague: pos,
-          competition: 'sulamericana',
-          stage: 'sulamericana_grupos',
-          stageName: 'Fase de Grupos',
-          reason: 'Sul-Americana Liga',
-        };
-        countrySulaClubs.push(entry);
-        directSulamericanaGroupPool.push(cid);
-        continue;
+      // Brasil 6 (2ª Fase Preliminar): Vice-campeão da Copa do Brasil (a partir de 2027)
+      const use2027ViceCdbRule = targetSeasonYear >= 2027;
+      const cdbRunnerUpValid = Boolean(
+        use2027ViceCdbRule && copaBrasilRunnerUpId && clubMap.has(copaBrasilRunnerUpId)
+      );
+      if (cdbRunnerUpValid) {
+        tryAddLib(copaBrasilRunnerUpId, 'libertadores_pre_fase2', 'Vice da Copa do Brasil');
+      }
+
+      // Brasil 7 (e Brasil 6 se Vice da CdB já classificado ou edição <= 2026): próximos da Série A
+      while (countryLibPre2.length < cfg.libertadoresPreFase2) {
+        const next = nextAvailableFromLeague();
+        if (!next) break;
+        tryAddLib(next.teamId, 'libertadores_pre_fase2', 'Pré-Libertadores Liga');
+      }
+    } else if (isArgentina) {
+      // Argentina 1 e 2: Campeões Apertura/Clausura (1º e 2º da Liga Profesional)
+      for (let k = 0; k < 2; k++) {
+        const next = nextAvailableFromLeague();
+        if (!next) break;
+        tryAddLib(
+          next.teamId,
+          'libertadores_grupos',
+          k === 0 ? 'Campeão Nacional' : 'Vice-Campeão Nacional'
+        );
+      }
+      // Argentina 3: Campeão da Copa Argentina
+      const copaArgId = domesticCupChampions.sa_copa_argentina;
+      const copaArgValid = Boolean(copaArgId && clubMap.has(copaArgId));
+      if (copaArgValid) {
+        tryAddLib(copaArgId, 'libertadores_grupos', 'Campeão da Copa Argentina');
+      }
+      // Argentina 4 e 5: Tabela Geral até completar 5 vagas diretas (ou 4 se Copa Arg em andamento)
+      const directGroupTarget = copaArgValid ? cfg.libertadoresGrupos : cfg.libertadoresGrupos - 1;
+      while (countryLibGrupos.length < directGroupTarget) {
+        const next = nextAvailableFromLeague();
+        if (!next) break;
+        tryAddLib(next.teamId, 'libertadores_grupos', 'Vaga Direta Liga');
+      }
+      // Argentina 6: 2ª Fase Preliminar (Tabela Geral)
+      while (countryLibPre2.length < cfg.libertadoresPreFase2) {
+        const next = nextAvailableFromLeague();
+        if (!next) break;
+        tryAddLib(next.teamId, 'libertadores_pre_fase2', 'Pré-Libertadores Liga');
+      }
+    } else {
+      // Demais 8 países: Vagas 1 e 2 = Fase de Grupos (Campeão e Vice)
+      while (countryLibGrupos.length < cfg.libertadoresGrupos) {
+        const next = nextAvailableFromLeague();
+        if (!next) break;
+        tryAddLib(
+          next.teamId,
+          'libertadores_grupos',
+          next.pos === 1
+            ? 'Campeão Nacional'
+            : next.pos === 2
+              ? 'Vice-Campeão Nacional'
+              : 'Vaga Direta Liga'
+        );
+      }
+
+      // Vagas da 2ª Fase Preliminar (Chile 3 e 4 [Copa Chile], Colômbia 3 e 4, demais países: Vaga 3 [Bolívia pode usar Copa Bolívia])
+      if (cfg.country === 'Chile') {
+        const chi3 = nextAvailableFromLeague();
+        if (chi3) tryAddLib(chi3.teamId, 'libertadores_pre_fase2', 'Pré-Libertadores Liga');
+        const copaChi = domesticCupChampions.sa_copa_chile;
+        if (copaChi) {
+          tryAddLib(copaChi, 'libertadores_pre_fase2', 'Campeão da Copa Nacional');
+        }
+        while (countryLibPre2.length < cfg.libertadoresPreFase2) {
+          const next = nextAvailableFromLeague();
+          if (!next) break;
+          tryAddLib(next.teamId, 'libertadores_pre_fase2', 'Pré-Libertadores Liga');
+        }
+      } else if (cfg.country === 'Bolívia') {
+        const copaBol = domesticCupChampions.sa_copa_bolivia;
+        if (copaBol) {
+          tryAddLib(copaBol, 'libertadores_pre_fase2', 'Campeão da Copa Nacional');
+        }
+        while (countryLibPre2.length < cfg.libertadoresPreFase2) {
+          const next = nextAvailableFromLeague();
+          if (!next) break;
+          tryAddLib(next.teamId, 'libertadores_pre_fase2', 'Pré-Libertadores Liga');
+        }
+      } else {
+        while (countryLibPre2.length < cfg.libertadoresPreFase2) {
+          const next = nextAvailableFromLeague();
+          if (!next) break;
+          tryAddLib(next.teamId, 'libertadores_pre_fase2', 'Pré-Libertadores Liga');
+        }
+      }
+
+      // Vaga da 1ª Fase Preliminar (Bolívia, Equador, Paraguai, Peru, Uruguai e Venezuela — Vaga 4)
+      if (cfg.libertadoresPreFase1 > 0) {
+        if (cfg.country === 'Paraguai' && domesticCupChampions.sa_copa_paraguay) {
+          tryAddLib(
+            domesticCupChampions.sa_copa_paraguay,
+            'libertadores_pre_fase1',
+            'Campeão da Copa Nacional'
+          );
+        } else if (cfg.country === 'Equador' && domesticCupChampions.sa_copa_ecuador) {
+          tryAddLib(
+            domesticCupChampions.sa_copa_ecuador,
+            'libertadores_pre_fase1',
+            'Campeão da Copa Nacional'
+          );
+        }
+        while (countryLibPre1.length < cfg.libertadoresPreFase1) {
+          const next = nextAvailableFromLeague();
+          if (!next) break;
+          tryAddLib(next.teamId, 'libertadores_pre_fase1', 'Pré-Libertadores Liga');
+        }
       }
     }
 
-    countryLibClubs.sort((a, b) => (a.positionInLeague || 99) - (b.positionInLeague || 99));
-    countrySulaClubs.sort((a, b) => (a.positionInLeague || 99) - (b.positionInLeague || 99));
+    // --- Sul-Americana (44 vagas nacionais: BRA 6 + ARG 6 direto nos Grupos; demais 8 países: 4 cada na 1ª Fase nacional) ---
+    let effectiveSulaCutoff = 0;
+    const isSulaDirectGroupCountry = cfg.sulamericanaGrupos > 0;
+    const sulaStage: ConmebolEntryStage = isSulaDirectGroupCountry
+      ? 'sulamericana_grupos'
+      : 'sulamericana_preliminar';
+    const sulaStageName = isSulaDirectGroupCountry ? 'Fase de Grupos' : '1ª Fase Nacional';
 
-    allLibertadoresEntries.push(...countryLibClubs);
+    const countrySulaGrupos: QualifiedClubEntry[] = [];
+    const countrySulaPrelim: QualifiedClubEntry[] = [];
+
+    const tryAddSula = (cid: string | undefined, reason: QualifiedClubEntry['reason']): boolean => {
+      if (!cid || !clubMap.has(cid)) return false;
+      if (allocatedThisCountry.has(cid) || allocatedGlobally.has(cid)) return false;
+      allocatedThisCountry.add(cid);
+      allocatedGlobally.add(cid);
+      const pos = posMap.get(cid) || 0;
+      if (pos > effectiveSulaCutoff) effectiveSulaCutoff = pos;
+      const entry: QualifiedClubEntry = {
+        clubId: cid,
+        country: cfg.country,
+        leagueId: cfg.leagueId,
+        positionInLeague: pos,
+        competition: 'sulamericana',
+        stage: sulaStage,
+        stageName: sulaStageName,
+        reason,
+      };
+      countrySulaClubs.push(entry);
+      if (isSulaDirectGroupCountry) {
+        countrySulaGrupos.push(entry);
+        sulaDirect12Pool.push(cid);
+        directSulamericanaGroupPool.push(cid);
+      } else {
+        countrySulaPrelim.push(entry);
+        if (!sulaPhase1ByCountry[cfg.flagCode]) sulaPhase1ByCountry[cfg.flagCode] = [];
+        sulaPhase1ByCountry[cfg.flagCode].push(cid);
+        sulaPhase1Pool.push(cid);
+      }
+      return true;
+    };
+
+    // Critérios especiais de copa nacional para Sul-Americana 1ª Fase (Colômbia 1, Bolívia 1, Chile 4)
+    if (cfg.country === 'Colômbia' && domesticCupChampions.sa_copa_colombia) {
+      tryAddSula(domesticCupChampions.sa_copa_colombia, 'Campeão da Copa Colômbia');
+    } else if (cfg.country === 'Bolívia' && domesticCupRunnersUp.sa_copa_bolivia) {
+      tryAddSula(domesticCupRunnersUp.sa_copa_bolivia, 'Vice da Copa Nacional');
+    } else if (cfg.country === 'Chile' && domesticCupRunnersUp.sa_copa_chile) {
+      // Chile 1..3 vêm da liga e Chile 4 é o vice da Copa do Chile / playoff ANFP
+      while (countrySulaClubs.length < 3) {
+        const next = nextAvailableFromLeague();
+        if (!next) break;
+        tryAddSula(next.teamId, 'Sul-Americana Liga');
+      }
+      tryAddSula(domesticCupRunnersUp.sa_copa_chile, 'Vice da Copa Nacional');
+    }
+
+    while (countrySulaClubs.length < cfg.sulamericanaTotal) {
+      const next = nextAvailableFromLeague();
+      if (!next) break;
+      tryAddSula(next.teamId, 'Sul-Americana Liga');
+    }
+
+    // Compatibilidade: inclui os 2 melhores ranqueados de cada país preliminar no fallback de 32
+    if (!isSulaDirectGroupCountry && sulaPhase1ByCountry[cfg.flagCode]?.length) {
+      const top2ForFallback = sortClubsByConmebolRanking(
+        sulaPhase1ByCountry[cfg.flagCode],
+        clubs
+      ).slice(0, 2);
+      directSulamericanaGroupPool.push(...top2ForFallback);
+    }
+
+    const countryLibAll = [...countryLibGrupos, ...countryLibPre2, ...countryLibPre1];
+    allLibertadoresEntries.push(...countryLibAll);
     allSulamericanaEntries.push(...countrySulaClubs);
+
+    const maxDirectPos = countryLibGrupos.reduce((m, e) => Math.max(m, e.positionInLeague || 0), 0);
+    const maxPrePos = countryLibAll.reduce((m, e) => Math.max(m, e.positionInLeague || 0), maxDirectPos);
 
     const summary: CountryContinentalSummary = {
       country: cfg.country,
@@ -966,24 +1276,24 @@ export function computeConmebolContinentalQualifiers(params: {
         : SOUTH_AMERICAN_LEAGUES_META[cfg.leagueId as SouthAmericanLeagueId]?.name || cfg.country,
       totalLibertadoresBerths: cfg.libertadoresTotal,
       libertadoresDirectBerths: cfg.libertadoresGrupos,
-      libertadoresPhase2Berths: 0,
-      libertadoresPhase1Berths: 0,
+      libertadoresPhase2Berths: cfg.libertadoresPreFase2,
+      libertadoresPhase1Berths: cfg.libertadoresPreFase1,
       totalSulamericanaBerths: cfg.sulamericanaTotal,
       sulamericanaDirectBerths: cfg.sulamericanaGrupos,
-      sulamericanaPreliminaryBerths: 0,
-      effectiveLibertadoresDirectCutoff: effectiveLibDirectCutoff,
-      effectiveLibertadoresPreCutoff: effectiveLibDirectCutoff,
+      sulamericanaPreliminaryBerths: cfg.sulamericanaPreliminar,
+      effectiveLibertadoresDirectCutoff: maxDirectPos,
+      effectiveLibertadoresPreCutoff: maxPrePos,
       effectiveSulamericanaCutoff: effectiveSulaCutoff,
-      libertadoresClubs: countryLibClubs,
+      libertadoresClubs: countryLibAll,
       sulamericanaClubs: countrySulaClubs,
-      libertadoresGrupos: countryLibClubs,
-      libertadoresPreFase2: [],
-      libertadoresPreFase1: [],
-      sulamericanaGrupos: countrySulaClubs,
-      sulamericanaPreliminar: [],
+      libertadoresGrupos: countryLibGrupos,
+      libertadoresPreFase2: countryLibPre2,
+      libertadoresPreFase1: countryLibPre1,
+      sulamericanaGrupos: countrySulaGrupos,
+      sulamericanaPreliminar: countrySulaPrelim,
       baseLibertadoresBerths: cfg.libertadoresTotal,
       baseSulamericanaBerths: cfg.sulamericanaTotal,
-      effectiveLibertadoresPositionCutoff: effectiveLibDirectCutoff,
+      effectiveLibertadoresPositionCutoff: maxPrePos,
       effectiveSulamericanaPositionCutoff: effectiveSulaCutoff,
       criteriaLibertadores: cfg.criteriaLibertadores,
       criteriaSulamericana: cfg.criteriaSulamericana,
@@ -993,87 +1303,156 @@ export function computeConmebolContinentalQualifiers(params: {
     orderedCountries.push(summary);
   }
 
-  // Exatos 32 clubes na Fase de Grupos da Libertadores (5+5+3+3+3+3+3+3+2+2 = 32)
-  const directSulaSet = new Set(directSulamericanaGroupPool);
-  const finalLibertadores32Ids = Array.from(new Set(directLibertadoresGroupPool));
-  if (finalLibertadores32Ids.length < 32) {
-    // Primeiro tenta completar sem remover clubes já classificados à Sul-Americana
-    for (const c of clubs) {
-      if (
-        (c.division === 'A' || c.division === 'SA') &&
-        !finalLibertadores32Ids.includes(c.id) &&
-        !directSulaSet.has(c.id)
-      ) {
-        finalLibertadores32Ids.push(c.id);
-        if (finalLibertadores32Ids.length >= 32) break;
-      }
-    }
-  }
-  if (finalLibertadores32Ids.length < 32) {
-    for (const c of clubs) {
-      if (
-        (c.division === 'A' || c.division === 'SA') &&
-        !finalLibertadores32Ids.includes(c.id)
-      ) {
-        finalLibertadores32Ids.push(c.id);
-        if (finalLibertadores32Ids.length >= 32) break;
-      }
-    }
-  }
-  const lib32Set = new Set(finalLibertadores32Ids.slice(0, 32));
+  // Garante exatamente 28 diretos + 13 Pré-Fase 2 + 6 Pré-Fase 1 = 47 clubes únicos (preenchendo qualquer vaga ainda aberta no fallback)
+  const usedLibSet = new Set<string>();
+  const direct28Final: string[] = [];
+  const phase2Final: string[] = [];
+  const phase1Final: string[] = [];
 
-  // Exatos 32 clubes na Fase de Grupos da Sul-Americana (4+4+3+3+3+3+3+3+3+3 = 32)
-  const finalSulamericana32Ids = Array.from(new Set(directSulamericanaGroupPool)).filter(
-    (id) => !lib32Set.has(id)
+  for (const id of direct28Pool) {
+    if (clubMap.has(id) && !usedLibSet.has(id) && direct28Final.length < 28) {
+      usedLibSet.add(id);
+      direct28Final.push(id);
+    }
+  }
+  for (const id of phase2Pool) {
+    if (clubMap.has(id) && !usedLibSet.has(id) && phase2Final.length < 13) {
+      usedLibSet.add(id);
+      phase2Final.push(id);
+    }
+  }
+  for (const id of phase1Pool) {
+    if (clubMap.has(id) && !usedLibSet.has(id) && phase1Final.length < 6) {
+      usedLibSet.add(id);
+      phase1Final.push(id);
+    }
+  }
+
+  const sulaInitialSet = new Set(directSulamericanaGroupPool);
+  const saPoolRanked = sortClubsByConmebolRanking(
+    clubs.filter((c) => c.division === 'A' || c.division === 'SA').map((c) => c.id),
+    clubs
   );
+
+  const fillLibBucket = (bucket: string[], targetLen: number) => {
+    for (const cid of saPoolRanked) {
+      if (bucket.length >= targetLen) break;
+      if (!usedLibSet.has(cid) && !sulaInitialSet.has(cid)) {
+        usedLibSet.add(cid);
+        bucket.push(cid);
+      }
+    }
+    for (const cid of saPoolRanked) {
+      if (bucket.length >= targetLen) break;
+      if (!usedLibSet.has(cid)) {
+        usedLibSet.add(cid);
+        bucket.push(cid);
+      }
+    }
+  };
+
+  fillLibBucket(direct28Final, 28);
+  fillLibBucket(phase2Final, 13);
+  fillLibBucket(phase1Final, 6);
+
+  // Para compatibilidade com código legado que espera 32 IDs (28 diretos + 4 melhores da Pré)
+  const top4PreFallback = sortClubsByConmebolRanking([...phase2Final, ...phase1Final], clubs).slice(0, 4);
+  const finalLibertadores32Ids = [...direct28Final, ...top4PreFallback].slice(0, 32);
+
+  // Garante exatamente 12 diretos (BRA/ARG) + 32 Primeira Fase (8 países x 4 clubes) = 44 clubes nacionais da Sul-Americana
+  const sulaDirect12Final: string[] = [];
+  const usedSulaSet = new Set<string>();
+  for (const id of sulaDirect12Pool) {
+    if (clubMap.has(id) && !usedLibSet.has(id) && !usedSulaSet.has(id) && sulaDirect12Final.length < 12) {
+      usedSulaSet.add(id);
+      sulaDirect12Final.push(id);
+    }
+  }
+  if (sulaDirect12Final.length < 12) {
+    const brArgFallback = sortClubsByConmebolRanking(
+      clubs
+        .filter(
+          (c) =>
+            (c.division === 'A' || c.country === 'Argentina' || c.country === 'Brasil') &&
+            !usedLibSet.has(c.id) &&
+            !usedSulaSet.has(c.id)
+        )
+        .map((c) => c.id),
+      clubs
+    );
+    for (const cid of brArgFallback) {
+      if (sulaDirect12Final.length >= 12) break;
+      usedSulaSet.add(cid);
+      sulaDirect12Final.push(cid);
+    }
+  }
+
+  const sulaPhase1ByCountryFinal: Record<string, string[]> = {};
+  const sulaPhase1Final: string[] = [];
+  for (const cfg of CONMEBOL_COUNTRY_DISTRIBUTION_TABLE) {
+    if (cfg.sulamericanaPreliminar <= 0) continue;
+    const raw = (sulaPhase1ByCountry[cfg.flagCode] || []).filter(
+      (id) => clubMap.has(id) && !usedLibSet.has(id) && !usedSulaSet.has(id)
+    );
+    const bucket: string[] = [];
+    for (const id of raw) {
+      if (bucket.length >= 4) break;
+      usedSulaSet.add(id);
+      bucket.push(id);
+    }
+    if (bucket.length < 4) {
+      const sameCountryFallback = sortClubsByConmebolRanking(
+        clubs
+          .filter(
+            (c) =>
+              c.country === cfg.country &&
+              !usedLibSet.has(c.id) &&
+              !usedSulaSet.has(c.id)
+          )
+          .map((c) => c.id),
+        clubs
+      );
+      for (const cid of sameCountryFallback) {
+        if (bucket.length >= 4) break;
+        usedSulaSet.add(cid);
+        bucket.push(cid);
+      }
+    }
+    sulaPhase1ByCountryFinal[cfg.flagCode] = bucket;
+    sulaPhase1Final.push(...bucket);
+  }
+
+  // Fallback de compatibilidade (32 clubes: 12 BRA/ARG + 16 top-2 de cada país da 1ª Fase + 4 adicionais)
+  const finalSulamericana32Ids = Array.from(
+    new Set([...sulaDirect12Final, ...directSulamericanaGroupPool])
+  ).filter((id) => !usedLibSet.has(id));
   if (finalSulamericana32Ids.length < 32) {
-    for (const c of clubs) {
-      if (
-        (c.division === 'A' || c.division === 'SA') &&
-        !lib32Set.has(c.id) &&
-        !finalSulamericana32Ids.includes(c.id)
-      ) {
-        finalSulamericana32Ids.push(c.id);
+    for (const cid of saPoolRanked) {
+      if (!usedLibSet.has(cid) && !finalSulamericana32Ids.includes(cid)) {
+        finalSulamericana32Ids.push(cid);
         if (finalSulamericana32Ids.length >= 32) break;
       }
     }
   }
 
-  const libertadoresEntriesFinal = finalLibertadores32Ids.slice(0, 32).map((id) => {
-    const existing = allLibertadoresEntries.find((e) => e.clubId === id);
-    if (existing) return existing;
-    const cObj = clubMap.get(id);
-    return {
-      clubId: id,
-      country: cObj?.country || 'Brasil',
-      leagueId: (getClubSouthAmericanLeagueId(cObj) || 'serie_a') as CompetitionType,
-      positionInLeague: 0,
-      competition: 'libertadores' as const,
-      stage: 'libertadores_grupos' as ConmebolEntryStage,
-      stageName: 'Fase de Grupos',
-      reason: 'Vaga Direta Liga' as const,
-    };
-  });
+  const libertadoresEntriesFinal = allLibertadoresEntries.filter((e) => usedLibSet.has(e.clubId));
 
-  const sulamericanaEntriesFinal = finalSulamericana32Ids.slice(0, 32).map((id) => {
-    const existing = allSulamericanaEntries.find((e) => e.clubId === id);
-    if (existing) return existing;
-    const cObj = clubMap.get(id);
-    return {
-      clubId: id,
-      country: cObj?.country || 'Brasil',
-      leagueId: (getClubSouthAmericanLeagueId(cObj) || 'serie_a') as CompetitionType,
-      positionInLeague: 0,
-      competition: 'sulamericana' as const,
-      stage: 'sulamericana_grupos' as ConmebolEntryStage,
-      stageName: 'Fase de Grupos',
-      reason: 'Sul-Americana Liga' as const,
-    };
-  });
+  const sulamericanaEntriesFinal = allSulamericanaEntries.filter((e) => usedSulaSet.has(e.clubId));
 
   return {
-    libertadoresIds: finalLibertadores32Ids.slice(0, 32),
+    libertadoresIds: finalLibertadores32Ids,
+    libertadoresDirect28Ids: direct28Final,
+    libertadoresPhase2Ids: phase2Final,
+    libertadoresPhase1Ids: phase1Final,
+    libertadoresDefendingChampId:
+      libertadoresChampId && clubMap.has(libertadoresChampId) ? libertadoresChampId : undefined,
+    sulamericanaDefendingChampId:
+      sulamericanaChampId && clubMap.has(sulamericanaChampId) ? sulamericanaChampId : undefined,
+    conmebolExtraEntries,
     sulamericanaIds: finalSulamericana32Ids.slice(0, 32),
+    sulamericanaDirect12Ids: sulaDirect12Final,
+    sulamericanaPhase1ByCountry: sulaPhase1ByCountryFinal,
+    sulamericanaPhase1Ids: sulaPhase1Final,
     libertadoresEntries: libertadoresEntriesFinal,
     sulamericanaEntries: sulamericanaEntriesFinal,
     allLibertadoresEntries,
@@ -1084,9 +1463,467 @@ export function computeConmebolContinentalQualifiers(params: {
   };
 }
 
+const shuffleListLocal = <T,>(arr: T[]): T[] => {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
+
 /**
- * Sorteio realista de 8 grupos (Grupo A ao Grupo H) estilo CONMEBOL:
- * - Divide os 32 classificados em 4 Potes de 8 por força/reputação (com atual campeão cabeça de chave do Grupo A).
+ * Emparelhamento de Pote 1 vs Pote 2 com trava oficial de mesmo país (Pré-Libertadores Fase 1 e Fase 2).
+ * Retorna pares [pote2Id (mandante da Ida), pote1Id (mandante da Volta)].
+ */
+function pairPotsWithCountryBlock(
+  pot1: string[],
+  pot2: string[],
+  clubs: Club[],
+  options?: { shuffle?: boolean }
+): Array<[string, string]> {
+  const clubMap = new Map(clubs.map((c) => [c.id, c]));
+  const getCountry = (id: string): string | null => {
+    if (id.toUpperCase().startsWith('TBD_')) return null;
+    return clubMap.get(id)?.country || 'Brasil';
+  };
+
+  const p1 = options?.shuffle ? shuffleListLocal(pot1) : [...pot1];
+  const p2Pool = options?.shuffle ? shuffleListLocal(pot2) : [...pot2];
+
+  // Backtracking exato para garantir 0 confrontos do mesmo país sempre que matematicamente possível
+  const result: Array<[string, string]> = [];
+  const used = new Array<boolean>(p2Pool.length).fill(false);
+
+  const solve = (idx: number): boolean => {
+    if (idx >= p1.length) return true;
+    const c1 = getCountry(p1[idx]);
+    for (let j = 0; j < p2Pool.length; j++) {
+      if (used[j]) continue;
+      const c2 = getCountry(p2Pool[j]);
+      if (c1 && c2 && c1 === c2) continue;
+      used[j] = true;
+      result[idx] = [p2Pool[j], p1[idx]];
+      if (solve(idx + 1)) return true;
+      used[j] = false;
+    }
+    return false;
+  };
+
+  if (solve(0)) {
+    return result;
+  }
+
+  // Fallback seguro se matematicamente impossível evitar
+  return p1.map((p1Id, i) => [p2Pool[i] || 'tbd', p1Id]);
+}
+
+/**
+ * Sorteio oficial da 1ª Fase Preliminar da Libertadores (6 clubes):
+ * - Pote 1: 3 melhores no Ranking da CONMEBOL (decidem a volta em casa)
+ * - Pote 2: 3 piores no Ranking da CONMEBOL (mandam a ida em casa)
+ * - Trava de mesmo país aplicada.
+ */
+export function drawLibertadoresPreliminaryPhase1(
+  phase1Ids: string[],
+  clubs: Club[],
+  options?: { shuffle?: boolean }
+): {
+  pot1: string[];
+  pot2: string[];
+  ties: Array<{ idaHomeId: string; voltaHomeId: string }>;
+} {
+  const ranked = sortClubsByConmebolRanking(phase1Ids, clubs).slice(0, 6);
+  const pot1 = ranked.slice(0, 3);
+  const pot2 = ranked.slice(3, 6);
+  const pairs = pairPotsWithCountryBlock(pot1, pot2, clubs, options);
+  return {
+    pot1,
+    pot2,
+    ties: pairs.map(([idaHomeId, voltaHomeId]) => ({ idaHomeId, voltaHomeId })),
+  };
+}
+
+/**
+ * Sorteio oficial da 2ª Fase Preliminar da Libertadores (16 clubes: 13 diretos + 3 vencedores da 1ª Fase):
+ * - Pote 1: 8 melhores no Ranking da CONMEBOL dentre os 13 diretos (decidem a volta em casa)
+ * - Pote 2: 5 piores dentre os 13 diretos + automaticamente os 3 vencedores da 1ª Fase (mandam a ida em casa)
+ * - Trava de mesmo país aplicada entre clubes conhecidos.
+ */
+export function drawLibertadoresPreliminaryPhase2(
+  phase2Direct13Ids: string[],
+  clubs: Club[],
+  options?: { shuffle?: boolean }
+): {
+  pot1: string[];
+  pot2: string[];
+  ties: Array<{ idaHomeId: string; voltaHomeId: string }>;
+} {
+  const ranked13 = sortClubsByConmebolRanking(phase2Direct13Ids, clubs).slice(0, 13);
+  const pot1 = ranked13.slice(0, 8);
+  const pot2 = [...ranked13.slice(8, 13), 'TBD_LIB_PRE1_W0', 'TBD_LIB_PRE1_W1', 'TBD_LIB_PRE1_W2'];
+  const pairs = pairPotsWithCountryBlock(pot1, pot2, clubs, options);
+  return {
+    pot1,
+    pot2,
+    ties: pairs.map(([idaHomeId, voltaHomeId]) => ({ idaHomeId, voltaHomeId })),
+  };
+}
+
+/**
+ * Sorteio oficial da Fase de Grupos da Libertadores (32 clubes: 28 diretos + 4 da 3ª Fase G1–G4):
+ * - Pote 1 (Cabeças de chave): Atual campeão da Libertadores (direto no Grupo A) + 7 melhores no Ranking CONMEBOL
+ * - Pote 2: Atual campeão da Sul-Americana + 7 próximos melhores no Ranking CONMEBOL
+ * - Pote 3: Próximos 8 no Ranking CONMEBOL
+ * - Pote 4: 4 piores ranqueados dentre os 28 diretos + 4 classificados da 3ª Fase Preliminar (G1, G2, G3, G4)
+ * - Bloqueio de mesmo país: estrito entre os 28 diretos; EXCEÇÃO oficial para G1–G4 (podem cair no grupo de time do mesmo país).
+ */
+export function seedLibertadoresGroupsWithConmebolPots(params: {
+  direct28Ids: string[];
+  phase3Slots?: string[];
+  clubs: Club[];
+  libertadoresChampId?: string;
+  sulamericanaChampId?: string;
+  shufflePots?: boolean;
+}): {
+  groups: string[][];
+  pots: [string[], string[], string[], string[]];
+} {
+  const {
+    direct28Ids,
+    phase3Slots = ['TBD_LIB_G1', 'TBD_LIB_G2', 'TBD_LIB_G3', 'TBD_LIB_G4'],
+    clubs,
+    libertadoresChampId,
+    sulamericanaChampId,
+    shufflePots = false,
+  } = params;
+
+  const clubMap = new Map(clubs.map((c) => [c.id, c]));
+  const uniqueDirect = Array.from(new Set(direct28Ids)).filter((id) => clubMap.has(id)).slice(0, 28);
+  const rankedDirect = sortClubsByConmebolRanking(uniqueDirect, clubs, libertadoresChampId);
+
+  // Pote 1: Campeão da Libertadores (Grupo A) + 7 melhores ranqueados
+  const pot1Base = rankedDirect.slice(0, 8);
+  const restAfterPot1 = rankedDirect.slice(8);
+
+  // Pote 2: Campeão da Sul-Americana (caso não esteja no Pote 1) + 7 próximos melhores ranqueados
+  const pot2Ordered =
+    sulamericanaChampId && restAfterPot1.includes(sulamericanaChampId)
+      ? [sulamericanaChampId, ...restAfterPot1.filter((id) => id !== sulamericanaChampId)]
+      : restAfterPot1;
+  const pot2Base = pot2Ordered.slice(0, 8);
+  const restAfterPot2 = pot2Ordered.slice(8);
+
+  // Pote 3: 8 clubes seguintes no ranking
+  const pot3Base = restAfterPot2.slice(0, 8);
+
+  // Pote 4: 4 piores ranqueados dentre os diretos + 4 classificados da 3ª Fase Preliminar (G1..G4)
+  const pot4Direct4 = restAfterPot2.slice(8, 12);
+  const pot4Base = [...pot4Direct4, ...phase3Slots.slice(0, 4)];
+
+  const pot1 = shufflePots
+    ? libertadoresChampId && pot1Base[0] === libertadoresChampId
+      ? [pot1Base[0], ...shuffleListLocal(pot1Base.slice(1))]
+      : shuffleListLocal(pot1Base)
+    : pot1Base;
+  const pot2 = shufflePots ? shuffleListLocal(pot2Base) : pot2Base;
+  const pot3 = shufflePots ? shuffleListLocal(pot3Base) : pot3Base;
+  const pot4 = shufflePots ? shuffleListLocal(pot4Base) : pot4Base;
+
+  const pots: [string[], string[], string[], string[]] = [pot1, pot2, pot3, pot4];
+  const groups: string[][] = Array.from({ length: 8 }, () => []);
+
+  // Pote 1 define cabeças de chave dos Grupos A..H (com atual campeão sempre no Grupo A)
+  pot1.forEach((cid, idx) => {
+    if (groups[idx]) groups[idx].push(cid);
+  });
+
+  const preQualSlotSet = new Set(phase3Slots);
+  const getCountry = (cid: string): string | null => {
+    // Exceção oficial CONMEBOL: times vindos da 3ª Fase Preliminar (G1–G4) podem cair no mesmo grupo de outro clube do seu país
+    if (preQualSlotSet.has(cid) || cid.toUpperCase().startsWith('TBD_')) return null;
+    return clubMap.get(cid)?.country || 'Brasil';
+  };
+
+  for (let potIdx = 1; potIdx < 4; potIdx++) {
+    const potClubs = [...pots[potIdx]];
+    const usedGroupIndices = new Set<number>();
+
+    // Aloca primeiro os clubes diretos (que possuem trava de país) e depois os G1–G4 (sem trava)
+    const orderedForAllocation =
+      potIdx === 3
+        ? [
+            ...potClubs.filter((id) => getCountry(id) !== null),
+            ...potClubs.filter((id) => getCountry(id) === null),
+          ]
+        : potClubs;
+
+    for (const clubId of orderedForAllocation) {
+      const cCountry = getCountry(clubId);
+      let chosenGroup = -1;
+
+      for (let g = 0; g < 8; g++) {
+        if (usedGroupIndices.has(g)) continue;
+        if (!cCountry) {
+          chosenGroup = g;
+          break;
+        }
+        const hasSameCountry = groups[g].some((memberId) => {
+          const mc = getCountry(memberId);
+          return mc !== null && mc === cCountry;
+        });
+        if (!hasSameCountry) {
+          chosenGroup = g;
+          break;
+        }
+      }
+
+      if (chosenGroup === -1) {
+        const remainingGroup = Array.from({ length: 8 }, (_, idx) => idx).find(
+          (g) => !usedGroupIndices.has(g)
+        );
+        if (remainingGroup !== undefined) {
+          let swapped = false;
+          for (const prevGroup of Array.from(usedGroupIndices)) {
+            const prevClubFromThisPot = groups[prevGroup][potIdx];
+            if (!prevClubFromThisPot) continue;
+            const prevClubCountry = getCountry(prevClubFromThisPot);
+
+            const canClubGoToPrev =
+              !cCountry ||
+              !groups[prevGroup]
+                .slice(0, potIdx)
+                .some((m) => getCountry(m) !== null && getCountry(m) === cCountry);
+            const canPrevGoToRemaining =
+              !prevClubCountry ||
+              !groups[remainingGroup]
+                .slice(0, potIdx)
+                .some((m) => getCountry(m) !== null && getCountry(m) === prevClubCountry);
+
+            if (canClubGoToPrev && canPrevGoToRemaining) {
+              groups[prevGroup][potIdx] = clubId;
+              groups[remainingGroup].push(prevClubFromThisPot);
+              usedGroupIndices.add(remainingGroup);
+              swapped = true;
+              break;
+            }
+          }
+            if (!swapped) {
+              chosenGroup = remainingGroup;
+            }
+          }
+        }
+
+        if (chosenGroup !== -1) {
+          groups[chosenGroup].push(clubId);
+          usedGroupIndices.add(chosenGroup);
+        }
+      }
+    }
+
+  return { groups, pots };
+}
+
+export const SULA_PRE1_COUNTRY_CODES = [
+  'BOL',
+  'CHI',
+  'COL',
+  'EQU',
+  'PAR',
+  'PER',
+  'URU',
+  'VEN',
+] as const;
+
+export const SULA_COUNTRY_CODE_TO_NAME: Record<string, string> = {
+  BOL: 'Bolívia',
+  CHI: 'Chile',
+  COL: 'Colômbia',
+  EQU: 'Equador',
+  PAR: 'Paraguai',
+  PER: 'Peru',
+  URU: 'Uruguai',
+  VEN: 'Venezuela',
+};
+
+export interface SulamericanaPreliminaryTie {
+  countryCode: string;
+  countryName: string;
+  tieIndexInCountry: 1 | 2;
+  slotId: string; // ex: TBD_SULA_PRE1_BOL_1
+  idaHomeId: string;
+  voltaHomeId: string; // melhor ranqueado CONMEBOL decide a volta em casa (2027+) ou manda jogo único (2026)
+  referenceRankingScore: number;
+}
+
+/**
+ * Sorteia os 16 confrontos nacionais da Primeira Fase da Copa Sul-Americana:
+ * - 8 países (exceto Brasil e Argentina) x 4 clubes = 32 clubes -> 2 duelos nacionais por país = 16 classificados.
+ */
+export function drawSulamericanaPreliminaryPhase1(
+  phase1ByCountry: Record<string, string[]>,
+  clubs: Club[],
+  options?: { shuffle?: boolean }
+): SulamericanaPreliminaryTie[] {
+  const clubMap = new Map(clubs.map((c) => [c.id, c]));
+  const ties: SulamericanaPreliminaryTie[] = [];
+
+  for (const code of SULA_PRE1_COUNTRY_CODES) {
+    const rawIds = (phase1ByCountry[code] || []).filter((id) => clubMap.has(id)).slice(0, 4);
+    if (rawIds.length < 4) continue;
+    const ordered = options?.shuffle
+      ? shuffleListLocal(rawIds)
+      : sortClubsByConmebolRanking(rawIds, clubs);
+
+    // Em modo não-embaralhado: 1º x 4º e 2º x 3º; em modo sorteado: [0]x[1] e [2]x[3]
+    const pairs: Array<[string, string]> = options?.shuffle
+      ? [
+          [ordered[0], ordered[1]],
+          [ordered[2], ordered[3]],
+        ]
+      : [
+          [ordered[0], ordered[3]],
+          [ordered[1], ordered[2]],
+        ];
+
+    pairs.forEach(([idA, idB], idx) => {
+      const scoreA = getConmebolClubRankingScore(clubMap.get(idA));
+      const scoreB = getConmebolClubRankingScore(clubMap.get(idB));
+      const voltaHomeId = scoreA >= scoreB ? idA : idB;
+      const idaHomeId = scoreA >= scoreB ? idB : idA;
+      const tieNum = (idx + 1) as 1 | 2;
+      ties.push({
+        countryCode: code,
+        countryName: SULA_COUNTRY_CODE_TO_NAME[code] || code,
+        tieIndexInCountry: tieNum,
+        slotId: `TBD_SULA_PRE1_${code}_${tieNum}`,
+        idaHomeId,
+        voltaHomeId,
+        referenceRankingScore: Math.max(scoreA, scoreB),
+      });
+    });
+  }
+
+  return ties;
+}
+
+/**
+ * Resolve o país de um slot da Sul-Americana (tanto clubes reais quanto placeholders TBD_SULA_PRE1_{CODE}_*).
+ */
+export function resolveSulamericanaSlotCountry(slotId: string, clubMap: Map<string, Club>): string | null {
+  if (slotId.startsWith('TBD_SULA_PRE1_')) {
+    const parts = slotId.split('_');
+    const code = parts[3];
+    return SULA_COUNTRY_CODE_TO_NAME[code] || null;
+  }
+  if (slotId.toUpperCase().startsWith('TBD_')) return null;
+  return clubMap.get(slotId)?.country || 'Brasil';
+}
+
+/**
+ * Sorteio oficial da Fase de Grupos da Copa Sul-Americana (32 clubes):
+ * - 12 diretos de Brasil e Argentina + 16 vencedores da Primeira Fase (2 por país) + 4 eliminados da 3ª Fase da Libertadores (Pote 4).
+ * - Potes 1, 2, 3 (8 clubes cada pelo Ranking CONMEBOL) e Pote 4 (4 piores ranqueados + 4 eliminados da Libertadores).
+ * - RESTRIÇÃO ABSOLUTA DE PAÍS: nenhum grupo pode conter dois clubes do mesmo país em nenhuma hipótese.
+ */
+export function seedSulamericanaGroupsWithConmebolPots(params: {
+  direct12Ids: string[];
+  phase1Ties: SulamericanaPreliminaryTie[];
+  libPhase3LoserSlots?: string[];
+  clubs: Club[];
+  shufflePots?: boolean;
+}): {
+  groups: string[][];
+  pots: [string[], string[], string[], string[]];
+} {
+  const {
+    direct12Ids,
+    phase1Ties,
+    libPhase3LoserSlots = ['TBD_SULA_LIB3_L1', 'TBD_SULA_LIB3_L2', 'TBD_SULA_LIB3_L3', 'TBD_SULA_LIB3_L4'],
+    clubs,
+    shufflePots = false,
+  } = params;
+
+  const clubMap = new Map(clubs.map((c) => [c.id, c]));
+  const tieScoreMap = new Map<string, number>();
+  phase1Ties.forEach((t) => tieScoreMap.set(t.slotId, t.referenceRankingScore));
+
+  const getScore = (slotId: string): number => {
+    if (tieScoreMap.has(slotId)) return tieScoreMap.get(slotId)!;
+    return getConmebolClubRankingScore(clubMap.get(slotId));
+  };
+
+  const base28 = [
+    ...Array.from(new Set(direct12Ids)).filter((id) => clubMap.has(id)).slice(0, 12),
+    ...phase1Ties.slice(0, 16).map((t) => t.slotId),
+  ].sort((a, b) => getScore(b) - getScore(a) || a.localeCompare(b));
+
+  const pot1Base = base28.slice(0, 8);
+  const pot2Base = base28.slice(8, 16);
+  const pot3Base = base28.slice(16, 24);
+  const pot4Base = [...base28.slice(24, 28), ...libPhase3LoserSlots.slice(0, 4)];
+
+  const pot1 = shufflePots ? shuffleListLocal(pot1Base) : pot1Base;
+  const pot2 = shufflePots ? shuffleListLocal(pot2Base) : pot2Base;
+  const pot3 = shufflePots ? shuffleListLocal(pot3Base) : pot3Base;
+  const pot4 = shufflePots ? shuffleListLocal(pot4Base) : pot4Base;
+
+  const pots: [string[], string[], string[], string[]] = [pot1, pot2, pot3, pot4];
+  const groups: string[][] = Array.from({ length: 8 }, () => []);
+
+  pot1.forEach((id, idx) => {
+    if (groups[idx]) groups[idx].push(id);
+  });
+
+  // Backtracking exato por pote para garantir 0 conflitos de país nos 8 grupos
+  for (let potIdx = 1; potIdx < 4; potIdx++) {
+    const potItems = [...pots[potIdx]];
+    const assignment: string[] = new Array(8);
+    const usedGroup = new Array<boolean>(8).fill(false);
+
+    // Ordena itens com país conhecido primeiro para facilitar backtracking
+    const orderedItems = [
+      ...potItems.filter((id) => resolveSulamericanaSlotCountry(id, clubMap) !== null),
+      ...potItems.filter((id) => resolveSulamericanaSlotCountry(id, clubMap) === null),
+    ];
+
+    const solve = (itemIdx: number): boolean => {
+      if (itemIdx >= orderedItems.length) return true;
+      const item = orderedItems[itemIdx];
+      const itemCountry = resolveSulamericanaSlotCountry(item, clubMap);
+      for (let g = 0; g < 8; g++) {
+        if (usedGroup[g]) continue;
+        if (itemCountry) {
+          const conflict = groups[g].some(
+            (m) => resolveSulamericanaSlotCountry(m, clubMap) === itemCountry
+          );
+          if (conflict) continue;
+        }
+        usedGroup[g] = true;
+        assignment[g] = item;
+        if (solve(itemIdx + 1)) return true;
+        usedGroup[g] = false;
+      }
+      return false;
+    };
+
+    if (solve(0)) {
+      for (let g = 0; g < 8; g++) {
+        if (assignment[g]) groups[g].push(assignment[g]);
+      }
+    } else {
+      orderedItems.forEach((item, idx) => {
+        if (groups[idx]) groups[idx].push(item);
+      });
+    }
+  }
+
+  return { groups, pots };
+}
+
+/**
+ * Sorteio realista de 8 grupos (Grupo A ao Grupo H) estilo CONMEBOL (usado pela Sul-Americana e fallback genérico):
+ * - Divide os 32 classificados em 4 Potes de 8 por Ranking CONMEBOL (com atual campeão cabeça de chave do Grupo A).
  * - Evita clubes do mesmo país no mesmo grupo sempre que matematicamente possível.
  */
 export function seedContinentalGroupsWithCountryProtection(
@@ -1099,29 +1936,7 @@ export function seedContinentalGroupsWithCountryProtection(
   clubs.forEach((c) => clubMap.set(c.id, c));
 
   const uniqueIds = Array.from(new Set(qualifiedIds)).slice(0, 32);
-
-  const ranked = [...uniqueIds].sort((idA, idB) => {
-    if (defendingChampId) {
-      if (idA === defendingChampId) return -1;
-      if (idB === defendingChampId) return 1;
-    }
-    const cA = clubMap.get(idA);
-    const cB = clubMap.get(idB);
-    const repDiff = (cB?.reputation || 3) - (cA?.reputation || 3);
-    if (repDiff !== 0) return repDiff;
-    const ovrA = cA ? getClubSectorRatings(cA).overall : 70;
-    const ovrB = cB ? getClubSectorRatings(cB).overall : 70;
-    return ovrB - ovrA;
-  });
-
-  const shuffleList = <T,>(arr: T[]): T[] => {
-    const copy = [...arr];
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
-  };
+  const ranked = sortClubsByConmebolRanking(uniqueIds, clubs, defendingChampId);
 
   let pot1 = ranked.slice(0, 8);
   let pot2 = ranked.slice(8, 16);
@@ -1130,17 +1945,16 @@ export function seedContinentalGroupsWithCountryProtection(
 
   if (options?.shufflePots) {
     if (defendingChampId && pot1[0] === defendingChampId) {
-      pot1 = [pot1[0], ...shuffleList(pot1.slice(1))];
+      pot1 = [pot1[0], ...shuffleListLocal(pot1.slice(1))];
     } else {
-      pot1 = shuffleList(pot1);
+      pot1 = shuffleListLocal(pot1);
     }
-    pot2 = shuffleList(pot2);
-    pot3 = shuffleList(pot3);
-    pot4 = shuffleList(pot4);
+    pot2 = shuffleListLocal(pot2);
+    pot3 = shuffleListLocal(pot3);
+    pot4 = shuffleListLocal(pot4);
   }
 
   const pots: string[][] = [pot1, pot2, pot3, pot4];
-
   const groups: string[][] = Array.from({ length: 8 }, () => []);
 
   pots[0].forEach((clubId, idx) => {

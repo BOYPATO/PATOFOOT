@@ -8770,8 +8770,8 @@ export default function App() {
       const sB = recomputedStandings.standingsB;
       const sC = recomputedStandings.standingsC;
       const sD = recomputedStandings.standingsD;
-      const sLib = recomputedStandings.standingsLibertadores;
-      const sSula = recomputedStandings.standingsSulamericana;
+      const sLib = syncedBrackets.standingsLibertadores || recomputedStandings.standingsLibertadores;
+      const sSula = syncedBrackets.standingsSulamericana || recomputedStandings.standingsSulamericana;
       const sEst = recomputedStandings.standingsEstadual;
       const sCne = recomputedStandings.standingsCopaNordeste || [];
       const sCv = recomputedStandings.standingsCopaVerde || [];
@@ -10631,14 +10631,17 @@ export default function App() {
 
       const cdbRunnerUpId = resolveCupRunnerUpId(completedPrev.fixturesCopaBrasil);
       const domesticCupChamps: Partial<Record<SouthAmericanCupId, string>> = {};
+      const domesticCupRunnersUp: Partial<Record<SouthAmericanCupId, string>> = {};
       if (completedPrev.fixturesSouthAmericanCups) {
         for (const [cId, fixList] of Object.entries(completedPrev.fixturesSouthAmericanCups)) {
           const champ = resolveCupChampionId(fixList);
           if (champ) domesticCupChamps[cId as SouthAmericanCupId] = champ;
+          const runner = resolveCupRunnerUpId(fixList);
+          if (runner) domesticCupRunnersUp[cId as SouthAmericanCupId] = runner;
         }
       }
 
-      // Sistema Real de Classificação CONMEBOL (calculado antes dos Estaduais para aplicar o repasse automático de vagas por mérito!)
+      // Sistema Real de Classificação CONMEBOL (47 clubes na Libertadores + 56 na Sul-Americana)
       const conmebolQualifiers = computeConmebolContinentalQualifiers({
         clubs: baseBrDivisionAdjustedClubs,
         standingsA: completedPrev.standingsA,
@@ -10648,6 +10651,8 @@ export default function App() {
         copaBrasilChampId,
         copaBrasilRunnerUpId: cdbRunnerUpId,
         domesticCupChampions: domesticCupChamps,
+        domesticCupRunnersUp,
+        targetSeasonYear: nextYear,
       });
 
       const qualifiedLibBrIds = conmebolQualifiers.libertadoresEntries
@@ -10853,14 +10858,27 @@ export default function App() {
         nextYear,
         qualifiedLibBrIds,
         conmebolQualifiers.libertadoresIds,
-        libertadoresChampId
+        libertadoresChampId,
+        {
+          direct28Ids: conmebolQualifiers.libertadoresDirect28Ids,
+          phase2Ids: conmebolQualifiers.libertadoresPhase2Ids,
+          phase1Ids: conmebolQualifiers.libertadoresPhase1Ids,
+          libertadoresChampId: conmebolQualifiers.libertadoresDefendingChampId || libertadoresChampId,
+          sulamericanaChampId: conmebolQualifiers.sulamericanaDefendingChampId || sulamericanaChampId,
+          shufflePots: true,
+        }
       );
       const sulaData = generateSulamericanaFixtures(
         updatedClubs,
         nextYear,
         qualifiedSulaBrIds,
         qualifiedLibBrIds,
-        conmebolQualifiers.sulamericanaIds
+        conmebolQualifiers.sulamericanaIds,
+        {
+          direct12Ids: conmebolQualifiers.sulamericanaDirect12Ids,
+          phase1ByCountry: conmebolQualifiers.sulamericanaPhase1ByCountry,
+          shufflePots: true,
+        }
       );
       const cdbPhase3Champs = [
         copaNordesteChampId,

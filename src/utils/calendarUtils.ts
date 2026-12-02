@@ -500,6 +500,12 @@ export function getContinentalFinalDates(year: number = 2026): {
  * CONMEBOL Libertadores & Sul-Americana full schedule (Grupos + Mata-mata)
  */
 export function getConmebolContinentalScheduleDates(year: number = 2026): {
+  pre1IdaDate: string;
+  pre1VoltaDate: string;
+  pre2IdaDate: string;
+  pre2VoltaDate: string;
+  pre3IdaDate: string;
+  pre3VoltaDate: string;
   groupDates: string[];
   playoffIdaDate: string;
   playoffVoltaDate: string;
@@ -515,6 +521,12 @@ export function getConmebolContinentalScheduleDates(year: number = 2026): {
   const finals = getContinentalFinalDates(year);
   if (year === 2026) {
     return {
+      pre1IdaDate: '2026-02-04',
+      pre1VoltaDate: '2026-02-11',
+      pre2IdaDate: '2026-02-18',
+      pre2VoltaDate: '2026-02-25',
+      pre3IdaDate: '2026-03-04',
+      pre3VoltaDate: '2026-03-11',
       groupDates: [
         '2026-04-08',
         '2026-04-15',
@@ -538,6 +550,12 @@ export function getConmebolContinentalScheduleDates(year: number = 2026): {
     // Todas as datas CONMEBOL em 2027 sincronizadas às quintas (e quartas nos playoffs durante a pausa da Série A)
     // sem qualquer colisão com Copas Regionais (quartas), Copa do Brasil (quartas) ou Brasileirão Série A/B/C/D.
     return {
+      pre1IdaDate: '2027-02-04',
+      pre1VoltaDate: '2027-02-11',
+      pre2IdaDate: '2027-02-18',
+      pre2VoltaDate: '2027-02-25',
+      pre3IdaDate: '2027-03-04',
+      pre3VoltaDate: '2027-03-11',
       groupDates: [
         '2027-04-08',
         '2027-04-15',
@@ -558,11 +576,18 @@ export function getConmebolContinentalScheduleDates(year: number = 2026): {
     };
   }
 
+  const febWed1 = getNthWeekdayOfMonth(year, 1, 3, 1);
   const aprWed2 = getNthWeekdayOfMonth(year, 3, 3, 2);
   const augWed2 = getNthWeekdayOfMonth(year, 7, 3, 2);
   const sepWed2 = getNthWeekdayOfMonth(year, 8, 3, 2);
   const octWed2 = getNthWeekdayOfMonth(year, 9, 3, 2);
   return {
+    pre1IdaDate: febWed1,
+    pre1VoltaDate: addDays(febWed1, 7),
+    pre2IdaDate: addDays(febWed1, 14),
+    pre2VoltaDate: addDays(febWed1, 21),
+    pre3IdaDate: addDays(febWed1, 28),
+    pre3VoltaDate: addDays(febWed1, 35),
     groupDates: [
       aprWed2,
       addDays(aprWed2, 7),

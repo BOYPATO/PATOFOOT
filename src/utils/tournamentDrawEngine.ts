@@ -7,6 +7,8 @@ import {
   COMPETITIONS_CATALOG,
   COPA_NORDESTE_2026_CLUB_IDS,
   drawCopaNordesteGroups,
+  generateLibertadoresFixtures,
+  generateSulamericanaFixtures,
 } from './competitionsEngine';
 import {
   assignVariedMatchDaySlot,
@@ -19,13 +21,14 @@ import {
 import {
   computeConmebolContinentalQualifiers,
   seedContinentalGroupsWithCountryProtection,
+  SULA_COUNTRY_CODE_TO_NAME,
 } from './southAmericaLeaguesEngine';
 import { computeUefaContinentalQualifiers } from './europeLeaguesEngine';
 import { buildBalancedEightRoundConferenceFixtures } from './afcChampionsEngine';
 import { computeSuperMundial32Qualifiers, generateSuperMundialFixtures } from './superClubWorldCupEngine';
 import { getClubSectorRatings } from './clubRatingsEngine';
 import { withWorldGuestClubs } from './intercontinentalEngine';
-import { resolveCupChampionId } from './multiLeagueEngine';
+import { resolveCupChampionId, resolveCupRunnerUpId } from './multiLeagueEngine';
 
 function shuffleArray<T>(items: T[]): T[] {
   const arr = [...items];
@@ -377,6 +380,7 @@ export function regenerateClubCompetitionDraw(
     const libChampId = resolveCupChampionId(save.fixturesLibertadores);
     const sulaChampId = resolveCupChampionId(save.fixturesSulamericana);
     const cdbChampId = resolveCupChampionId(save.fixturesCopaBrasil);
+    const cdbRunnerUpId = resolveCupRunnerUpId(save.fixturesCopaBrasil);
     const domesticCupChamps: Partial<Record<SouthAmericanCupId, string>> = {};
     if (save.fixturesSouthAmericanCups) {
       for (const [cId, fixList] of Object.entries(save.fixturesSouthAmericanCups)) {
@@ -384,40 +388,65 @@ export function regenerateClubCompetitionDraw(
         if (champ) domesticCupChamps[cId as SouthAmericanCupId] = champ;
       }
     }
-    let ids = existingStandings.map((s) => s.teamId).filter((id) => clubsMap.has(id));
-    if (ids.length < 32) {
-      ids = computeConmebolContinentalQualifiers({
+
+    // Preserva os clubes já classificados da edição atual (28 diretos + 13 Pré F2 + 6 Pré F1) se existirem
+    const existingPre1Ids = Array.from(
+      new Set(
+        existingFixtures
+          .filter((f) => f.id.startsWith('lib_pre1_') && f.leg === 1)
+          .flatMap((f) => [f.homeTeamId, f.awayTeamId])
+          .filter((id) => clubsMap.has(id))
+      )
+    );
+    const existingPre2Ids = Array.from(
+      new Set(
+        existingFixtures
+          .filter((f) => f.id.startsWith('lib_pre2_') && f.leg === 1)
+          .flatMap((f) => [f.homeTeamId, f.awayTeamId])
+          .filter((id) => clubsMap.has(id))
+      )
+    );
+    const existingDirect28 = existingStandings
+      .map((s) => s.teamId)
+      .filter((id) => clubsMap.has(id));
+
+    let direct28Ids = existingDirect28;
+    let phase2Ids = existingPre2Ids;
+    let phase1Ids = existingPre1Ids;
+
+    if (direct28Ids.length < 28 || phase2Ids.length < 13 || phase1Ids.length < 6) {
+      const qual = computeConmebolContinentalQualifiers({
         clubs: allClubs,
         standingsA: save.standingsA,
         standingsSouthAmerica: save.standingsSouthAmerica,
         libertadoresChampId: libChampId,
         sulamericanaChampId: sulaChampId,
         copaBrasilChampId: cdbChampId,
+        copaBrasilRunnerUpId: cdbRunnerUpId,
         domesticCupChampions: domesticCupChamps,
-      }).libertadoresIds;
+        targetSeasonYear: year,
+      });
+      direct28Ids = qual.libertadoresDirect28Ids;
+      phase2Ids = qual.libertadoresPhase2Ids;
+      phase1Ids = qual.libertadoresPhase1Ids;
     }
-    const seededGroups = seedContinentalGroupsWithCountryProtection(
-      ids.slice(0, 32),
+
+    const built = generateLibertadoresFixtures(
       allClubs,
-      libChampId,
-      { shufflePots: true }
-    );
-    const groups: Record<string, string[]> = {};
-    groupLetters.forEach((l, idx) => {
-      groups[`Grupo ${l}`] = seededGroups[idx] || [];
-    });
-    const { libertadoresFinalDate } = getContinentalFinalDates(year);
-    const built = build32ClubContinentalCompetition(
-      'libertadores',
-      'lib',
-      groups,
       year,
-      'lib_grande_final',
-      'Grande Final da Glória Eterna',
-      'Estádio Centenario (Montevidéu)',
-      libertadoresFinalDate,
-      '21:30'
+      undefined,
+      undefined,
+      libChampId,
+      {
+        direct28Ids,
+        phase2Ids,
+        phase1Ids,
+        libertadoresChampId: libChampId,
+        sulamericanaChampId: sulaChampId,
+        shufflePots: true,
+      }
     );
+
     return {
       updatedSave: {
         ...save,
@@ -426,7 +455,7 @@ export function regenerateClubCompetitionDraw(
         drawnCompetitions: nextDrawn,
       },
       regenerated: true,
-      feedback: `Sorteio oficial da ${compName} ${year} gerado! 8 grupos sorteados com proteção por país.`,
+      feedback: `Sorteio oficial da ${compName} ${year} gerado! Pré-Libertadores (1ª e 2ª Fase) + 8 grupos sorteados por Potes CONMEBOL.`,
     };
   }
 
@@ -434,47 +463,82 @@ export function regenerateClubCompetitionDraw(
     const libChampId = resolveCupChampionId(save.fixturesLibertadores);
     const sulaChampId = resolveCupChampionId(save.fixturesSulamericana);
     const cdbChampId = resolveCupChampionId(save.fixturesCopaBrasil);
+    const cdbRunnerUpId = resolveCupRunnerUpId(save.fixturesCopaBrasil);
     const domesticCupChamps: Partial<Record<SouthAmericanCupId, string>> = {};
+    const domesticCupRunnersUp: Partial<Record<SouthAmericanCupId, string>> = {};
     if (save.fixturesSouthAmericanCups) {
       for (const [cId, fixList] of Object.entries(save.fixturesSouthAmericanCups)) {
         const champ = resolveCupChampionId(fixList);
         if (champ) domesticCupChamps[cId as SouthAmericanCupId] = champ;
+        const runner = resolveCupRunnerUpId(fixList);
+        if (runner) domesticCupRunnersUp[cId as SouthAmericanCupId] = runner;
       }
     }
-    let ids = existingStandings.map((s) => s.teamId).filter((id) => clubsMap.has(id));
-    if (ids.length < 32) {
-      ids = computeConmebolContinentalQualifiers({
+
+    // Preserva os clubes já classificados da edição atual (12 diretos BRA/ARG + 32 1ª Fase por país) se existirem
+    const existingDirect12 = Array.from(
+      new Set(
+        existingStandings
+          .map((s) => s.teamId)
+          .filter((id) => {
+            const c = clubsMap.get(id);
+            if (!c) return false;
+            return c.country === 'Brasil' || c.country === 'Argentina' || c.division === 'A' || c.division === 'B';
+          })
+      )
+    );
+
+    const existingPhase1ByCountry: Record<string, string[]> = {};
+    for (const f of existingFixtures) {
+      const m = /^sula_pre1_([A-Z]{3})_(?:1|2)(?:_ida)?$/.exec(f.id);
+      if (!m) continue;
+      if (f.leg === 2) continue;
+      const country = SULA_COUNTRY_CODE_TO_NAME[m[1]];
+      if (!country) continue;
+      if (!existingPhase1ByCountry[country]) existingPhase1ByCountry[country] = [];
+      for (const tid of [f.homeTeamId, f.awayTeamId]) {
+        if (clubsMap.has(tid) && !existingPhase1ByCountry[country].includes(tid)) {
+          existingPhase1ByCountry[country].push(tid);
+        }
+      }
+    }
+    const existingPhase1CountriesValid =
+      Object.keys(existingPhase1ByCountry).length === 8 &&
+      Object.values(existingPhase1ByCountry).every((arr) => arr.length >= 4);
+
+    let direct12Ids = existingDirect12;
+    let phase1ByCountry = existingPhase1ByCountry;
+
+    if (direct12Ids.length < 12 || !existingPhase1CountriesValid) {
+      const qual = computeConmebolContinentalQualifiers({
         clubs: allClubs,
         standingsA: save.standingsA,
         standingsSouthAmerica: save.standingsSouthAmerica,
         libertadoresChampId: libChampId,
         sulamericanaChampId: sulaChampId,
         copaBrasilChampId: cdbChampId,
+        copaBrasilRunnerUpId: cdbRunnerUpId,
         domesticCupChampions: domesticCupChamps,
-      }).sulamericanaIds;
+        domesticCupRunnersUp,
+        targetSeasonYear: year,
+      });
+      direct12Ids = qual.sulamericanaDirect12Ids;
+      phase1ByCountry = qual.sulamericanaPhase1ByCountry;
     }
-    const seededGroups = seedContinentalGroupsWithCountryProtection(
-      ids.slice(0, 32),
+
+    const built = generateSulamericanaFixtures(
       allClubs,
-      sulaChampId,
-      { shufflePots: true }
-    );
-    const groups: Record<string, string[]> = {};
-    groupLetters.forEach((l, idx) => {
-      groups[`Grupo ${l}`] = seededGroups[idx] || [];
-    });
-    const { sulamericanaFinalDate } = getContinentalFinalDates(year);
-    const built = build32ClubContinentalCompetition(
-      'sulamericana',
-      'sula',
-      groups,
       year,
-      'sula_final',
-      'Grande Final Sul-Americana',
-      'Estádio Metropolitano (Barranquilla)',
-      sulamericanaFinalDate,
-      '19:30'
+      undefined,
+      undefined,
+      undefined,
+      {
+        direct12Ids,
+        phase1ByCountry,
+        shufflePots: true,
+      }
     );
+
     return {
       updatedSave: {
         ...save,
@@ -483,7 +547,7 @@ export function regenerateClubCompetitionDraw(
         drawnCompetitions: nextDrawn,
       },
       regenerated: true,
-      feedback: `Sorteio oficial da ${compName} ${year} gerado! Grupos A–H sorteados.`,
+      feedback: `Sorteio oficial da ${compName} ${year} gerado! 1ª Fase nacional (8 países) + 8 grupos sorteados por Potes CONMEBOL com restrição absoluta de país.`,
     };
   }
 

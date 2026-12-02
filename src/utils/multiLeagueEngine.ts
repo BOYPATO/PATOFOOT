@@ -15,7 +15,13 @@ import { simulateQuickMatch } from '../services/matchSimulation';
 import { ESTADUAL_TOURNAMENT_KEYS } from './competitionsEngine';
 import { withWorldGuestClubs } from './intercontinentalEngine';
 import { applyCpuClubsDynamicRatingsAfterFixtures } from './clubRatingsEngine';
-import { isSouthAmericanLeague, SOUTH_AMERICAN_LEAGUE_IDS } from './southAmericaLeaguesEngine';
+import {
+  getConmebolClubRankingScore,
+  isSouthAmericanLeague,
+  resolveSulamericanaSlotCountry,
+  SOUTH_AMERICAN_LEAGUE_IDS,
+  SULA_PRE1_COUNTRY_CODES,
+} from './southAmericaLeaguesEngine';
 import { EUROPEAN_LEAGUE_IDS, isEuropeanLeague } from './europeLeaguesEngine';
 import {
   computeWorldInternationalQualifiers,
@@ -445,13 +451,21 @@ export function recomputeAllStandings(
       : state.standingsD || [],
     standingsLibertadores: shouldRecompute('libertadores')
       ? recomputeStandingsFromFixtures(
-          state.standingsLibertadores || [],
+          syncLibertadoresGroupStandingsSlots(
+            state.standingsLibertadores || [],
+            state.fixturesLibertadores || []
+          ),
           state.fixturesLibertadores || []
         )
       : state.standingsLibertadores || [],
     standingsSulamericana: shouldRecompute('sulamericana')
       ? recomputeStandingsFromFixtures(
-          state.standingsSulamericana || [],
+          syncSulamericanaGroupStandingsSlots(
+            state.standingsSulamericana || [],
+            state.fixturesSulamericana || [],
+            state.fixturesLibertadores || [],
+            state.clubs
+          ),
           state.fixturesSulamericana || []
         )
       : state.standingsSulamericana || [],
@@ -1843,27 +1857,586 @@ function syncContinental32Bracket(
 }
 
 /**
- * Sincroniza o chaveamento oficial CONMEBOL da Copa Sul-Americana:
- * - Fase de Grupos (8 grupos A–H):
- *   · 1º de cada grupo (8 clubes): classificam-se DIRETO às Oitavas de Final (decidem a Volta em casa)
- *   · 2º de cada grupo (8 clubes): disputam os Playoffs (Ida e Volta) contra os 8 terceiros colocados
- *     dos grupos da Copa Libertadores (2º da Sul-Americana decide a Volta em casa)
- *   · 3º e 4º de cada grupo: eliminados
- * - Os 8 vencedores dos Playoffs avançam às Oitavas de Final contra os 8 líderes de grupo da Sul-Americana.
+ * Substitui os slots provisórios G1–G4 da Pré-Libertadores na tabela da Fase de Grupos
+ * assim que os confrontos da 3ª Fase Preliminar são encerrados.
+ */
+export function syncLibertadoresGroupStandingsSlots(
+  standings: Standing[],
+  fixtures: Fixture[]
+): Standing[] {
+  if (!standings.length || !fixtures.length) return standings;
+  const getFix = (id: string) => fixtures.find((f) => f.id === id);
+  const replacements = new Map<string, string>();
+  for (let i = 0; i < 4; i++) {
+    const w = resolveTieWinner(getFix(`lib_pre3_m${i}_ida`), getFix(`lib_pre3_m${i}_volta`));
+    if (w && !w.toUpperCase().startsWith('TBD')) {
+      replacements.set(`TBD_LIB_G${i + 1}`, w);
+    }
+  }
+  if (replacements.size === 0) return standings;
+
+  const existingReal = new Set(standings.map((s) => s.teamId));
+  let changed = false;
+  const updated = standings.map((s) => {
+    const rep = replacements.get(s.teamId);
+    if (rep && !existingReal.has(rep)) {
+      changed = true;
+      existingReal.add(rep);
+      return { ...s, teamId: rep };
+    }
+    return s;
+  });
+  return changed ? updated : standings;
+}
+
+function deterministicShuffleIds(ids: string[], seedStr: string): string[] {
+  const arr = [...ids];
+  let hash = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) {
+    hash ^= seedStr.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const nextRand = () => {
+    hash += 0x6d2b79f5;
+    let t = Math.imul(hash ^ (hash >>> 15), 1 | hash);
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(nextRand() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/**
+ * Sincroniza todas as fases da CONMEBOL Libertadores:
+ * 1) Pré-Libertadores 1ª Fase (3 duelos) -> 2ª Fase (substitui TBD_LIB_PRE1_W0..2 mantendo Pote 1 na Volta)
+ * 2) Pré-Libertadores 2ª Fase (8 duelos) -> 3ª Fase (chaveamento pré-definido C1xC2..C7xC8;
+ *    o clube de melhor posição no Ranking da CONMEBOL decide a Volta em casa)
+ * 3) Pré-Libertadores 3ª Fase (4 duelos) -> Fase de Grupos (substitui TBD_LIB_G1..G4 nos jogos e tabela)
+ * 4) Fase de Grupos -> Sorteio das Oitavas (Pote 1 = 8 primeiros x Pote 2 = 8 segundos,
+ *    sem restrição de país ou adversário do mesmo grupo; Pote 1 decide a Volta em casa)
+ * 5) Oitavas -> Quartas -> Semifinal -> Grande Final Única.
+ */
+function syncLibertadoresPreliminaryAndBracket(
+  fixtures: Fixture[],
+  standings: Standing[],
+  clubs?: Club[]
+): { fixtures: Fixture[]; standings: Standing[] } {
+  let list = [...fixtures];
+  const getFix = (id: string) => list.find((f) => f.id === id);
+  const clubMap = new Map((clubs || []).map((c) => [c.id, c]));
+  const isPlaceholder = (id?: string) =>
+    !id || id === 'tbd' || id.toUpperCase().startsWith('TBD_');
+
+  // 1. Pré-Libertadores 1ª Fase -> 2ª Fase (TBD_LIB_PRE1_W0..2)
+  const pre1Replacements = new Map<string, string>();
+  for (let i = 0; i < 3; i++) {
+    const w = resolveTieWinner(getFix(`lib_pre1_m${i}_ida`), getFix(`lib_pre1_m${i}_volta`));
+    if (w && !isPlaceholder(w)) {
+      pre1Replacements.set(`TBD_LIB_PRE1_W${i}`, w);
+    }
+  }
+  if (pre1Replacements.size > 0) {
+    list = list.map((f) => {
+      if (!f.id.startsWith('lib_pre2_') || f.played) return f;
+      const nextHome = pre1Replacements.get(f.homeTeamId) || f.homeTeamId;
+      const nextAway = pre1Replacements.get(f.awayTeamId) || f.awayTeamId;
+      if (nextHome !== f.homeTeamId || nextAway !== f.awayTeamId) {
+        return { ...f, homeTeamId: nextHome, awayTeamId: nextAway };
+      }
+      return f;
+    });
+  }
+
+  // 2. Pré-Libertadores 2ª Fase -> 3ª Fase (C1xC2, C3xC4, C5xC6, C7xC8)
+  // Regra oficial CONMEBOL: não há novo sorteio; o melhor colocado no Ranking da CONMEBOL decide a Volta em casa.
+  for (let i = 0; i < 4; i++) {
+    const wA = resolveTieWinner(
+      getFix(`lib_pre2_m${i * 2}_ida`),
+      getFix(`lib_pre2_m${i * 2}_volta`)
+    );
+    const wB = resolveTieWinner(
+      getFix(`lib_pre2_m${i * 2 + 1}_ida`),
+      getFix(`lib_pre2_m${i * 2 + 1}_volta`)
+    );
+    const idaFix = getFix(`lib_pre3_m${i}_ida`);
+    const voltaFix = getFix(`lib_pre3_m${i}_volta`);
+    if (!idaFix || !voltaFix || idaFix.played) continue;
+
+    if (wA && wB && !isPlaceholder(wA) && !isPlaceholder(wB)) {
+      const scoreA = clubMap.has(wA) ? getConmebolClubRankingScore(clubMap.get(wA)!) : 0;
+      const scoreB = clubMap.has(wB) ? getConmebolClubRankingScore(clubMap.get(wB)!) : 0;
+      const higherId = scoreA >= scoreB ? wA : wB;
+      const lowerId = scoreA >= scoreB ? wB : wA;
+      // Ida: mando do pior ranqueado; Volta: mando do melhor ranqueado CONMEBOL
+      if (
+        idaFix.homeTeamId !== lowerId ||
+        idaFix.awayTeamId !== higherId ||
+        voltaFix.homeTeamId !== higherId ||
+        voltaFix.awayTeamId !== lowerId
+      ) {
+        list = list.map((f) => {
+          if (f.id === idaFix.id && !f.played) {
+            return { ...f, homeTeamId: lowerId, awayTeamId: higherId };
+          }
+          if (f.id === voltaFix.id && !f.played) {
+            return { ...f, homeTeamId: higherId, awayTeamId: lowerId };
+          }
+          return f;
+        });
+      }
+    } else if ((wA && !isPlaceholder(wA)) || (wB && !isPlaceholder(wB))) {
+      const slotA = `TBD_LIB_PRE2_W${i * 2}`;
+      const slotB = `TBD_LIB_PRE2_W${i * 2 + 1}`;
+      list = list.map((f) => {
+        if ((f.id !== idaFix.id && f.id !== voltaFix.id) || f.played) return f;
+        let nextHome = f.homeTeamId;
+        let nextAway = f.awayTeamId;
+        if (wA && !isPlaceholder(wA)) {
+          if (nextHome === slotA) nextHome = wA;
+          if (nextAway === slotA) nextAway = wA;
+        }
+        if (wB && !isPlaceholder(wB)) {
+          if (nextHome === slotB) nextHome = wB;
+          if (nextAway === slotB) nextAway = wB;
+        }
+        return nextHome !== f.homeTeamId || nextAway !== f.awayTeamId
+          ? { ...f, homeTeamId: nextHome, awayTeamId: nextAway }
+          : f;
+      });
+    }
+  }
+
+  // 3. Pré-Libertadores 3ª Fase -> Fase de Grupos (TBD_LIB_G1..G4)
+  const gReplacements = new Map<string, string>();
+  for (let i = 0; i < 4; i++) {
+    const w = resolveTieWinner(getFix(`lib_pre3_m${i}_ida`), getFix(`lib_pre3_m${i}_volta`));
+    if (w && !isPlaceholder(w)) {
+      gReplacements.set(`TBD_LIB_G${i + 1}`, w);
+    }
+  }
+  if (gReplacements.size > 0) {
+    list = list.map((f) => {
+      if (f.played || !isStandingsFixture(f)) return f;
+      const nextHome = gReplacements.get(f.homeTeamId) || f.homeTeamId;
+      const nextAway = gReplacements.get(f.awayTeamId) || f.awayTeamId;
+      if (nextHome !== f.homeTeamId || nextAway !== f.awayTeamId) {
+        return { ...f, homeTeamId: nextHome, awayTeamId: nextAway };
+      }
+      return f;
+    });
+  }
+
+  const nextStandings = syncLibertadoresGroupStandingsSlots(standings, list);
+
+  // 4. Fase de Grupos -> Sorteio das Oitavas (Pote 1 = 1ºs x Pote 2 = 2ºs, sem restrição de país ou grupo)
+  const hasOitavas = list.some((f) => f.id === 'lib_oitavas_m0_ida');
+  const groupGames = list.filter((f) => isStandingsFixture(f));
+  const allGroupPlayed = groupGames.length > 0 && groupGames.every((f) => f.played);
+
+  if (hasOitavas) {
+    const oitavas0 = getFix('lib_oitavas_m0_ida');
+    const oitavasNotYetDrawn = Boolean(oitavas0 && isPlaceholder(oitavas0.homeTeamId));
+
+    if (allGroupPlayed && oitavasNotYetDrawn) {
+      const groupLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      const pot1Leaders: string[] = [];
+      const pot2Runners: string[] = [];
+      for (const letter of groupLetters) {
+        const ordered = nextStandings
+          .filter((s) => s.group === `Grupo ${letter}`)
+          .sort(
+            (a, b) =>
+              b.points - a.points ||
+              b.won - a.won ||
+              b.goalDifference - a.goalDifference ||
+              b.goalsFor - a.goalsFor
+          );
+        if (ordered[0]?.teamId) pot1Leaders.push(ordered[0].teamId);
+        if (ordered[1]?.teamId) pot2Runners.push(ordered[1].teamId);
+      }
+
+      if (pot1Leaders.length === 8 && pot2Runners.length === 8) {
+        const seed = [...pot1Leaders, ...pot2Runners].join('|');
+        const shuffledPot1 = deterministicShuffleIds(pot1Leaders, `${seed}_p1`);
+        const shuffledPot2 = deterministicShuffleIds(pot2Runners, `${seed}_p2`);
+        for (let idx = 0; idx < 8; idx++) {
+          // Pote 2 joga a Ida em casa; Pote 1 (líder de grupo) decide a Volta em casa
+          list = assignTwoLeggedSlots(
+            list,
+            `lib_oitavas_m${idx}_ida`,
+            `lib_oitavas_m${idx}_volta`,
+            shuffledPot2[idx],
+            shuffledPot1[idx]
+          );
+        }
+      }
+    }
+
+    // Oitavas -> Quartas
+    for (let q = 0; q < 4; q++) {
+      const w1 = resolveTieWinner(
+        getFix(`lib_oitavas_m${q * 2}_ida`),
+        getFix(`lib_oitavas_m${q * 2}_volta`)
+      );
+      const w2 = resolveTieWinner(
+        getFix(`lib_oitavas_m${q * 2 + 1}_ida`),
+        getFix(`lib_oitavas_m${q * 2 + 1}_volta`)
+      );
+      list = assignTwoLeggedSlots(list, `lib_quartas_m${q}_ida`, `lib_quartas_m${q}_volta`, w1, w2);
+    }
+
+    // Quartas -> Semifinal
+    for (let s = 0; s < 2; s++) {
+      const w1 = resolveTieWinner(
+        getFix(`lib_quartas_m${s * 2}_ida`),
+        getFix(`lib_quartas_m${s * 2}_volta`)
+      );
+      const w2 = resolveTieWinner(
+        getFix(`lib_quartas_m${s * 2 + 1}_ida`),
+        getFix(`lib_quartas_m${s * 2 + 1}_volta`)
+      );
+      list = assignTwoLeggedSlots(
+        list,
+        `lib_semi_${s + 1}_ida`,
+        `lib_semi_${s + 1}_volta`,
+        w1,
+        w2
+      );
+    }
+  } else if (allGroupPlayed) {
+    const leaderOf = (grp: string) => nextStandings.filter((s) => s.group === grp)[0]?.teamId;
+    list = assignTwoLeggedSlots(list, 'lib_semi_1_ida', 'lib_semi_1_volta', leaderOf('Grupo A'), leaderOf('Grupo B'));
+    list = assignTwoLeggedSlots(list, 'lib_semi_2_ida', 'lib_semi_2_volta', leaderOf('Grupo C'), leaderOf('Grupo D'));
+  }
+
+  // Semifinal -> Grande Final (Jogo Único)
+  const fin1 = resolveTieWinner(getFix('lib_semi_1_ida'), getFix('lib_semi_1_volta'));
+  const fin2 = resolveTieWinner(getFix('lib_semi_2_ida'), getFix('lib_semi_2_volta'));
+  list = assignSingleLegSlots(list, 'lib_grande_final', fin1, fin2);
+
+  return { fixtures: list, standings: nextStandings };
+}
+
+function resolveTieLoser(leg1?: Fixture, leg2?: Fixture): string | undefined {
+  const winner = resolveTieWinner(leg1, leg2);
+  if (!winner) return undefined;
+  const ref = leg2 || leg1;
+  if (!ref) return undefined;
+  return ref.homeTeamId === winner ? ref.awayTeamId : ref.homeTeamId;
+}
+
+/**
+ * Calcula o mapa de substituições de placeholders da Fase de Grupos da Sul-Americana:
+ * - 16 vencedores da 1ª Fase nacional (TBD_SULA_PRE1_{CODE}_{1|2})
+ * - 4 eliminados da 3ª Fase Preliminar da Libertadores (TBD_SULA_LIB3_L1..L4)
+ *   alocados com RESTRIÇÃO ABSOLUTA DE PAÍS (nenhum clube do mesmo país no mesmo grupo).
+ */
+function computeSulamericanaSlotReplacements(
+  sulaStandings: Standing[],
+  sulaFixtures: Fixture[],
+  libFixtures: Fixture[],
+  clubs?: Club[]
+): {
+  replacements: Map<string, string>;
+  pot4Swaps: Array<{ slotA: string; slotB: string }>;
+} {
+  const replacements = new Map<string, string>();
+  const pot4Swaps: Array<{ slotA: string; slotB: string }> = [];
+  const getSulaFix = (id: string) => sulaFixtures.find((f) => f.id === id);
+  const getLibFix = (id: string) => libFixtures.find((f) => f.id === id);
+  const isPlaceholder = (id?: string) =>
+    !id || id === 'tbd' || id.toUpperCase().startsWith('TBD_');
+
+  // 1. Vencedores da 1ª Fase nacional (jogo único 2026 ou ida e volta 2027+)
+  for (const code of SULA_PRE1_COUNTRY_CODES) {
+    for (const num of [1, 2] as const) {
+      const slotId = `TBD_SULA_PRE1_${code}_${num}`;
+      const ida = getSulaFix(`sula_pre1_${code}_${num}_ida`);
+      const volta = getSulaFix(`sula_pre1_${code}_${num}_volta`);
+      const single = getSulaFix(`sula_pre1_${code}_${num}`);
+      const winner =
+        ida && volta
+          ? resolveTieWinner(ida, volta)
+          : single
+            ? resolveTieWinner(undefined, single)
+            : undefined;
+      if (winner && !isPlaceholder(winner)) {
+        replacements.set(slotId, winner);
+      }
+    }
+  }
+
+  // 2. Eliminados da 3ª Fase Preliminar da Libertadores (L1..L4) com restrição absoluta de país
+  const lib3Losers: string[] = [];
+  for (let i = 0; i < 4; i++) {
+    const loser = resolveTieLoser(
+      getLibFix(`lib_pre3_m${i}_ida`),
+      getLibFix(`lib_pre3_m${i}_volta`)
+    );
+    if (loser && !isPlaceholder(loser)) {
+      lib3Losers.push(loser);
+    }
+  }
+
+  const existingRealInStandings = new Set(
+    sulaStandings.map((s) => replacements.get(s.teamId) || s.teamId).filter((id) => !isPlaceholder(id))
+  );
+  const pendingLosers = lib3Losers.filter((id) => !existingRealInStandings.has(id));
+  const pendingLibSlots = sulaStandings
+    .filter((s) => s.teamId.startsWith('TBD_SULA_LIB3_'))
+    .map((s) => ({ slotId: s.teamId, group: s.group || '' }));
+
+  if (pendingLosers.length > 0 && pendingLibSlots.length > 0) {
+    const clubMap = new Map((clubs || []).map((c) => [c.id, c]));
+
+    const groupMembers = new Map<string, string[]>();
+    sulaStandings.forEach((s) => {
+      const grp = s.group || '';
+      const list = groupMembers.get(grp) || [];
+      list.push(replacements.get(s.teamId) || s.teamId);
+      groupMembers.set(grp, list);
+    });
+
+    const groupHasCountry = (grp: string, country: string | null, excludeSlot?: string): boolean => {
+      if (!country) return false;
+      const members = groupMembers.get(grp) || [];
+      return members.some((m) => {
+        if (excludeSlot && m === excludeSlot) return false;
+        return resolveSulamericanaSlotCountry(m, clubMap) === country;
+      });
+    };
+
+    // Backtracking exato para alocar os eliminados da Pré-Lib nos slots TBD_SULA_LIB3_* sem repetir país
+    const assigned = new Map<string, string>();
+    const usedSlots = new Set<string>();
+
+    const solveDirect = (idx: number): boolean => {
+      if (idx >= pendingLosers.length) return true;
+      const loserId = pendingLosers[idx];
+      const loserCountry = resolveSulamericanaSlotCountry(loserId, clubMap);
+      for (const slot of pendingLibSlots) {
+        if (usedSlots.has(slot.slotId)) continue;
+        if (groupHasCountry(slot.group, loserCountry, slot.slotId)) continue;
+        usedSlots.add(slot.slotId);
+        assigned.set(slot.slotId, loserId);
+        if (solveDirect(idx + 1)) return true;
+        usedSlots.delete(slot.slotId);
+        assigned.delete(slot.slotId);
+      }
+      return false;
+    };
+
+    const anyGroupPlayed = sulaFixtures.some((f) => isStandingsFixture(f) && f.played);
+
+    if (solveDirect(0)) {
+      assigned.forEach((loserId, slotId) => replacements.set(slotId, loserId));
+    } else {
+      // Se um grupo com slot TBD_SULA_LIB3_* já tiver clube do mesmo país e os grupos ainda não começaram,
+      // troca o slot do Pote 4 com outro grupo livre daquele país para manter 100% de restrição absoluta!
+      const workingSlots = [...pendingLibSlots];
+      const workingGroupMembers = new Map(
+        Array.from(groupMembers.entries()).map(([k, v]) => [k, [...v]])
+      );
+
+      const getWorkingHasCountry = (grp: string, country: string | null, ignoreId?: string) => {
+        if (!country) return false;
+        return (workingGroupMembers.get(grp) || []).some(
+          (m) => m !== ignoreId && resolveSulamericanaSlotCountry(m, clubMap) === country
+        );
+      };
+
+      const tryAssignWithSwaps = () => {
+        const used = new Set<string>();
+        for (const loserId of pendingLosers) {
+          const loserCountry = resolveSulamericanaSlotCountry(loserId, clubMap);
+          let chosen = workingSlots.find(
+            (sl) => !used.has(sl.slotId) && !getWorkingHasCountry(sl.group, loserCountry, sl.slotId)
+          );
+
+          if (!chosen && !anyGroupPlayed && loserCountry) {
+            const unchosenSlot = workingSlots.find((sl) => !used.has(sl.slotId));
+            if (unchosenSlot) {
+              // Procura outro grupo que NÃO tenha o país do loserId e cujo membro do Pote 4 (4ª linha) possa ir para unchosenSlot.group
+              const otherGroups = Array.from(workingGroupMembers.keys()).filter(
+                (g) => g !== unchosenSlot.group && !getWorkingHasCountry(g, loserCountry)
+              );
+              for (const targetGrp of otherGroups) {
+                const targetMembers = workingGroupMembers.get(targetGrp) || [];
+                // Candidato a trocar (preferencialmente o 4º membro do grupo — Pote 4 — e que não seja outro TBD_SULA_LIB3)
+                const swapCandidate = [...targetMembers]
+                  .reverse()
+                  .find((m) => !m.startsWith('TBD_SULA_LIB3_'));
+                if (!swapCandidate) continue;
+                const candCountry = resolveSulamericanaSlotCountry(swapCandidate, clubMap);
+                if (getWorkingHasCountry(unchosenSlot.group, candCountry, unchosenSlot.slotId)) {
+                  continue;
+                }
+                // Troca válida encontrada!
+                pot4Swaps.push({ slotA: unchosenSlot.slotId, slotB: swapCandidate });
+                const oldList = workingGroupMembers.get(unchosenSlot.group) || [];
+                const newList = workingGroupMembers.get(targetGrp) || [];
+                workingGroupMembers.set(
+                  unchosenSlot.group,
+                  oldList.map((m) => (m === unchosenSlot.slotId ? swapCandidate : m))
+                );
+                workingGroupMembers.set(
+                  targetGrp,
+                  newList.map((m) => (m === swapCandidate ? unchosenSlot.slotId : m))
+                );
+                unchosenSlot.group = targetGrp;
+                chosen = unchosenSlot;
+                break;
+              }
+            }
+          }
+
+          if (!chosen) {
+            chosen = workingSlots.find((sl) => !used.has(sl.slotId));
+          }
+          if (chosen) {
+            used.add(chosen.slotId);
+            replacements.set(chosen.slotId, loserId);
+            const grpList = workingGroupMembers.get(chosen.group) || [];
+            workingGroupMembers.set(
+              chosen.group,
+              grpList.map((m) => (m === chosen!.slotId ? loserId : m))
+            );
+          }
+        }
+      };
+
+      tryAssignWithSwaps();
+    }
+  }
+
+  return { replacements, pot4Swaps };
+}
+
+/**
+ * Substitui os slots provisórios da 1ª Fase nacional e dos 4 eliminados da 3ª Fase da Libertadores
+ * na tabela da Fase de Grupos da Sul-Americana, respeitando a restrição absoluta de país.
+ */
+export function syncSulamericanaGroupStandingsSlots(
+  standings: Standing[],
+  sulaFixtures: Fixture[],
+  libFixtures: Fixture[],
+  clubs?: Club[]
+): Standing[] {
+  if (!standings.length) return standings;
+  const { replacements, pot4Swaps } = computeSulamericanaSlotReplacements(
+    standings,
+    sulaFixtures,
+    libFixtures,
+    clubs
+  );
+  if (replacements.size === 0 && pot4Swaps.length === 0) return standings;
+
+  let working = standings.map((s) => ({ ...s }));
+  let changed = false;
+
+  for (const { slotA, slotB } of pot4Swaps) {
+    const idxA = working.findIndex((s) => s.teamId === slotA);
+    const idxB = working.findIndex((s) => s.teamId === slotB);
+    if (idxA !== -1 && idxB !== -1) {
+      const grpA = working[idxA].group;
+      const grpB = working[idxB].group;
+      working[idxA] = { ...working[idxA], group: grpB };
+      working[idxB] = { ...working[idxB], group: grpA };
+      changed = true;
+    }
+  }
+
+  const existingReal = new Set(working.map((s) => s.teamId));
+  working = working.map((s) => {
+    const rep = replacements.get(s.teamId);
+    if (rep && !existingReal.has(rep)) {
+      changed = true;
+      existingReal.add(rep);
+      return { ...s, teamId: rep };
+    }
+    return s;
+  });
+
+  return changed ? working : standings;
+}
+
+/**
+ * Sincroniza o chaveamento oficial CONMEBOL da Copa Sul-Americana (56 clubes):
+ * 1) 1ª Fase Nacional (32 clubes de 8 países -> 16 classificados) + 4 eliminados da 3ª Fase da Libertadores
+ *    preenchem os grupos A–H com restrição absoluta de país.
+ * 2) Fase de Grupos (8 grupos A–H):
+ *    · 1º de cada grupo (8 clubes): entram no Pote 1 das Oitavas de Final (decidem a Volta em casa)
+ *    · 2º de cada grupo (8 clubes): disputam os Playoffs das Oitavas em cruzamento olímpico por campanha
+ *      contra os 8 terceiros colocados da Libertadores (1º melhor 2º x 8º pior 3º ...; 2º Sula decide Volta)
+ * 3) Oitavas em diante: sorteio único Pote 1 (líderes) x Pote 2 (vencedores dos Playoffs), sem restrição de país;
+ *    chaveamento fixo até a Grande Final Única.
  */
 function syncSulamericanaWithPlayoffsBracket(
   sulaFixtures: Fixture[],
   sulaStandings: Standing[],
   libFixtures: Fixture[],
-  libStandings: Standing[]
-): Fixture[] {
+  libStandings: Standing[],
+  clubs?: Club[]
+): { fixtures: Fixture[]; standings: Standing[] } {
   const hasPlayoffs = sulaFixtures.some((f) => f.id === 'sula_playoffs_m0_ida');
   if (!hasPlayoffs) {
-    return syncContinental32Bracket(sulaFixtures, sulaStandings, 'sula', 'sula_final');
+    return {
+      fixtures: syncContinental32Bracket(sulaFixtures, sulaStandings, 'sula', 'sula_final'),
+      standings: sulaStandings,
+    };
   }
 
   let list = [...sulaFixtures];
   const getFix = (id: string) => list.find((f) => f.id === id);
+  const isPlaceholder = (id?: string) =>
+    !id || id === 'tbd' || id.toUpperCase().startsWith('TBD_');
+
+  // 0. Substitui slots da 1ª Fase Nacional e dos 4 eliminados da 3ª Fase da Libertadores nos jogos e na tabela
+  const { replacements, pot4Swaps } = computeSulamericanaSlotReplacements(
+    sulaStandings,
+    list,
+    libFixtures,
+    clubs
+  );
+
+  if (pot4Swaps.length > 0) {
+    const swapMap = new Map<string, string>();
+    pot4Swaps.forEach(({ slotA, slotB }) => {
+      swapMap.set(slotA, slotB);
+      swapMap.set(slotB, slotA);
+    });
+    list = list.map((f) => {
+      if (f.played || !isStandingsFixture(f)) return f;
+      const nh = swapMap.get(f.homeTeamId) || f.homeTeamId;
+      const na = swapMap.get(f.awayTeamId) || f.awayTeamId;
+      if (nh !== f.homeTeamId || na !== f.awayTeamId) {
+        return { ...f, homeTeamId: nh, awayTeamId: na };
+      }
+      return f;
+    });
+  }
+
+  if (replacements.size > 0) {
+    list = list.map((f) => {
+      if (f.played || !isStandingsFixture(f)) return f;
+      const nh = replacements.get(f.homeTeamId) || f.homeTeamId;
+      const na = replacements.get(f.awayTeamId) || f.awayTeamId;
+      if (nh !== f.homeTeamId || na !== f.awayTeamId) {
+        return { ...f, homeTeamId: nh, awayTeamId: na };
+      }
+      return f;
+    });
+  }
+
+  const nextStandings = syncSulamericanaGroupStandingsSlots(
+    sulaStandings,
+    list,
+    libFixtures,
+    clubs
+  );
 
   const compareStandings = (a: Standing, b: Standing) =>
     b.points - a.points ||
@@ -1888,19 +2461,20 @@ function syncSulamericanaWithPlayoffsBracket(
   const libGroupGames = libFixtures.filter((f) => isStandingsFixture(f));
   const allLibGroupPlayed = libGroupGames.length > 0 && libGroupGames.every((f) => f.played);
 
-  // Ordem estilo tênis para cabeças de chave (1º e 2º em lados opostos até a Final)
-  const top8SeedOrder = [0, 7, 4, 3, 1, 6, 5, 2];
   // Ordem olímpica dos 8 segundos colocados da Sul-Americana vs 8 terceiros colocados da Libertadores:
-  // Melhor 2º Sula vs Pior 3º Lib, 2º melhor 2º Sula vs 7º melhor 3º Lib, ..., Pior 2º Sula vs Melhor 3º Lib
+  // Melhor 2º Sula (0) vs Pior 3º Lib (7), 2º melhor 2º Sula (1) vs 7º 3º Lib (6), ..., Pior 2º Sula (7) vs Melhor 3º Lib (0)
   const sulaSecondOrder = [0, 7, 3, 4, 1, 6, 2, 5];
   const libThirdOrder = [7, 0, 4, 3, 6, 1, 5, 2];
+
+  // Determina a permutação determinística do sorteio único das Oitavas (Pote 1 líderes x Pote 2 vencedores dos Playoffs, sem restrição de país)
+  let playoffToOitavasOrder: number[] = [0, 1, 2, 3, 4, 5, 6, 7];
 
   if (allSulaGroupPlayed) {
     const sulaFirsts: Standing[] = [];
     const sulaSeconds: Standing[] = [];
 
     groupNames.forEach((grp) => {
-      const ordered = sulaStandings.filter((s) => s.group === grp).sort(compareStandings);
+      const ordered = nextStandings.filter((s) => s.group === grp).sort(compareStandings);
       if (ordered[0]) sulaFirsts.push(ordered[0]);
       if (ordered[1]) sulaSeconds.push(ordered[1]);
     });
@@ -1908,21 +2482,30 @@ function syncSulamericanaWithPlayoffsBracket(
     sulaFirsts.sort(compareStandings);
     sulaSeconds.sort(compareStandings);
 
-    // 1º colocados de cada grupo da Sul-Americana já entram direto nas Oitavas (decidindo a Volta em casa)
-    for (let idx = 0; idx < 8; idx++) {
-      const leaderId = sulaFirsts[top8SeedOrder[idx]]?.teamId;
-      if (leaderId) {
+    const leaderIds = sulaFirsts.map((s) => s.teamId);
+    const drawSeed = leaderIds.join('|');
+    const drawnLeaders = deterministicShuffleIds(leaderIds, `${drawSeed}_sula_r16_p1`);
+    playoffToOitavasOrder = deterministicShuffleIds(
+      ['0', '1', '2', '3', '4', '5', '6', '7'],
+      `${drawSeed}_sula_r16_p2`
+    ).map((x) => Number(x));
+
+    // Pote 1: 8 líderes de grupo sorteados nas 8 chaves das Oitavas (decidem a Volta em casa)
+    const oitavas0 = getFix('sula_oitavas_m0_ida');
+    const oitavasLeadersNotSet = Boolean(oitavas0 && isPlaceholder(oitavas0.awayTeamId));
+    if (oitavasLeadersNotSet && drawnLeaders.length === 8) {
+      for (let idx = 0; idx < 8; idx++) {
         list = assignTwoLeggedSlots(
           list,
           `sula_oitavas_m${idx}_ida`,
           `sula_oitavas_m${idx}_volta`,
           undefined,
-          leaderId
+          drawnLeaders[idx]
         );
       }
     }
 
-    // 2º colocados de cada grupo da Sul-Americana entram nos Playoffs decidindo a Volta em casa
+    // Playoffs das Oitavas (sem sorteio — cruzamento olímpico por campanha): 2º da Sula decide a Volta em casa
     for (let idx = 0; idx < 8; idx++) {
       const runnerUpId = sulaSeconds[sulaSecondOrder[idx]]?.teamId;
       if (runnerUpId) {
@@ -1960,24 +2543,25 @@ function syncSulamericanaWithPlayoffsBracket(
     }
   }
 
-  // Vencedores dos Playoffs (m0..7) avançam às Oitavas (mandam a Ida contra os 1º colocados dos grupos)
-  for (let idx = 0; idx < 8; idx++) {
+  // Pote 2 das Oitavas: vencedores dos Playoffs (m0..7) avançam às chaves sorteadas das Oitavas (mandam a Ida)
+  for (let oitIdx = 0; oitIdx < 8; oitIdx++) {
+    const pIdx = playoffToOitavasOrder[oitIdx] ?? oitIdx;
     const playoffWinner = resolveTieWinner(
-      getFix(`sula_playoffs_m${idx}_ida`),
-      getFix(`sula_playoffs_m${idx}_volta`)
+      getFix(`sula_playoffs_m${pIdx}_ida`),
+      getFix(`sula_playoffs_m${pIdx}_volta`)
     );
     if (playoffWinner) {
       list = assignTwoLeggedSlots(
         list,
-        `sula_oitavas_m${idx}_ida`,
-        `sula_oitavas_m${idx}_volta`,
+        `sula_oitavas_m${oitIdx}_ida`,
+        `sula_oitavas_m${oitIdx}_volta`,
         playoffWinner,
         undefined
       );
     }
   }
 
-  // Oitavas (m0..7) -> Quartas (m0..3)
+  // Oitavas (m0..7) -> Quartas (m0..3) — chaveamento fixo sem novo sorteio
   for (let q = 0; q < 4; q++) {
     const w1 = resolveTieWinner(
       getFix(`sula_oitavas_m${q * 2}_ida`),
@@ -2020,7 +2604,7 @@ function syncSulamericanaWithPlayoffsBracket(
   const fin2 = resolveTieWinner(getFix('sula_semi_2_ida'), getFix('sula_semi_2_volta'));
   list = assignSingleLegSlots(list, 'sula_final', fin1, fin2);
 
-  return list;
+  return { fixtures: list, standings: nextStandings };
 }
 
 /**
@@ -3133,21 +3717,25 @@ export function syncDynamicKnockoutBrackets(state: {
   cdb = assignSingleLegSlots(cdb, 'cdb_final_unica', cdbFin1, cdbFin2);
   cdb = assignTwoLeggedSlots(cdb, 'cdb_final_ida', 'cdb_final_volta', cdbFin1, cdbFin2);
 
-  // 2. Libertadores 2026 (8 groups -> Oitavas -> Quartas -> Semifinal -> Final Única)
-  const lib = syncContinental32Bracket(
+  // 2. Libertadores (Pré-Libertadores 1ª/2ª/3ª Fase -> 8 Grupos -> Oitavas Pote 1 x Pote 2 -> Quartas -> Semifinal -> Final Única)
+  const libSync = syncLibertadoresPreliminaryAndBracket(
     state.fixturesLibertadores,
     state.standingsLibertadores,
-    'lib',
-    'lib_grande_final'
+    state.clubs
   );
+  const lib = libSync.fixtures;
+  const libStandingsSynced = libSync.standings;
 
-  // 3. Sul-Americana 2026 (8 groups -> 1º direto às Oitavas; 2º x 3º Libertadores nos Playoffs -> Oitavas -> Quartas -> Semifinal -> Final Única)
-  const sula = syncSulamericanaWithPlayoffsBracket(
+  // 3. Sul-Americana (1ª Fase Nacional -> 8 Grupos com 4 eliminados da Pré-Lib -> Playoffs olímpicos -> Oitavas sorteadas Pote 1 x Pote 2 -> Final Única)
+  const sulaSync = syncSulamericanaWithPlayoffsBracket(
     state.fixturesSulamericana,
     state.standingsSulamericana,
     lib,
-    state.standingsLibertadores
+    libStandingsSynced,
+    state.clubs
   );
+  const sula = sulaSync.fixtures;
+  const sulaStandingsSynced = sulaSync.standings;
 
   // 4. Brasileirão Série D 2027 (16 grupos A01–A16 -> Top 4 = 64 clubes -> 2ª Fase cruzamento olímpico ->
   //    3ª Fase -> Oitavas -> Quartas re-ranqueadas 1ºx8º..4ºx5º -> Semis re-ranqueadas 1ºx4º & 2ºx3º -> Final)
@@ -4253,7 +4841,9 @@ export function syncDynamicKnockoutBrackets(state: {
   return {
     fixturesCopaBrasil: cdb,
     fixturesLibertadores: lib,
+    standingsLibertadores: libStandingsSynced,
     fixturesSulamericana: sula,
+    standingsSulamericana: sulaStandingsSynced,
     fixturesEstadual: est,
     fixturesCopaNordeste: cne,
     fixturesCopaVerde: cv,
@@ -4993,8 +5583,8 @@ export function simulateCpuFixturesUpToDate(
         ...workingState,
         clubs: updatedClubs,
         ...mergedFixtures,
-        ...syncedBrackets,
         ...passStandings,
+        ...syncedBrackets,
       };
 
       if (didBracketsChange({ ...workingState, ...mergedFixtures }, syncedBrackets)) {

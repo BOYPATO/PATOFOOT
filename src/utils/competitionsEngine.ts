@@ -32,7 +32,13 @@ import {
   PAULISTAO_2027_OFFICIAL_ROUNDS,
 } from '../data/estaduais2026Config';
 import {
+  computeConmebolContinentalQualifiers,
+  drawLibertadoresPreliminaryPhase1,
+  drawLibertadoresPreliminaryPhase2,
+  drawSulamericanaPreliminaryPhase1,
   seedContinentalGroupsWithCountryProtection,
+  seedLibertadoresGroupsWithConmebolPots,
+  seedSulamericanaGroupsWithConmebolPots,
   SOUTH_AMERICAN_LEAGUES_META,
 } from './southAmericaLeaguesEngine';
 import {
@@ -156,28 +162,28 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'CONMEBOL Libertadores',
     shortName: 'Libertadores',
     description:
-      'A Glória Eterna com 32 clubes em 8 grupos (A–H). Os 2 primeiros de cada grupo avançam às Oitavas de Final, e os 8 terceiros colocados disputam os Playoffs da Copa Sul-Americana.',
+      'A Glória Eterna com 47 clubes: 19 na Pré-Libertadores (1ª, 2ª e 3ª Fase Preliminar definem 4 vagas G1–G4) + 28 diretos na Fase de Grupos (32 clubes em 8 grupos A–H com Potes do Ranking CONMEBOL). Os 2 primeiros avançam às Oitavas e os 3º colocados vão aos Playoffs da Sul-Americana.',
     badgeEmoji: '🌎',
     primaryColor: '#eab308',
     secondaryColor: '#ca8a04',
     isCup: true,
     category: 'continental',
-    officialClubsCount: 32,
-    formatSummary: '32 clubes · 8 grupos · 1º–2º Oitavas · 3º Playoff Sul-Americana',
+    officialClubsCount: 47,
+    formatSummary: '47 clubes · Pré-Libertadores (3 fases) + 8 grupos (32) · 1º–2º Oitavas · 3º Playoff Sula',
   },
   sulamericana: {
     id: 'sulamericana',
     name: 'CONMEBOL Sul-Americana',
     shortName: 'Sul-Americana',
     description:
-      'A Grande Conquista com 32 clubes em 8 grupos (A–H). O 1º de cada grupo vai direto às Oitavas; o 2º disputa os Playoffs (Ida e Volta) contra os 3º colocados da Libertadores pelas 8 vagas restantes nas Oitavas.',
+      'A Grande Conquista com 56 clubes: 32 na 1ª Fase nacional (8 países), 12 diretos de Brasil e Argentina + 4 eliminados da 3ª Fase da Libertadores formam os 8 grupos A–H (restrição absoluta de país). O 1º vai às Oitavas; o 2º encara os 3º colocados da Libertadores nos Playoffs (cruzamento olímpico).',
     badgeEmoji: '🌐',
     primaryColor: '#06b6d4',
     secondaryColor: '#0891b2',
     isCup: true,
     category: 'continental',
-    officialClubsCount: 32,
-    formatSummary: '32 clubes · 8 grupos · 1º Oitavas · 2º Playoff (vs 3º Lib)',
+    officialClubsCount: 56,
+    formatSummary: '56 clubes · 1ª Fase Nacional (32) + 8 grupos (32) · 1º Oitavas · 2º Playoff (vs 3º Lib)',
   },
   supercopa_brasil: {
     id: 'supercopa_brasil',
@@ -3152,20 +3158,255 @@ function buildDynamicContinentalPools(
   return { libTeams: libTeams.slice(0, 32), sulaTeams: sulaTeams.slice(0, 32) };
 }
 
+export interface LibertadoresPreliminaryConfig {
+  direct28Ids: string[];
+  phase2Ids: string[];
+  phase1Ids: string[];
+  libertadoresChampId?: string;
+  sulamericanaChampId?: string;
+  shufflePots?: boolean;
+}
+
 /**
- * Generates CONMEBOL Libertadores 2026 (32 clubes em 8 grupos A–H + Oitavas, Quartas, Semifinal e Final Única)
+ * Gera os confrontos oficiais da Pré-Libertadores (19 clubes -> 4 vagas G1–G4 para o Pote 4 dos Grupos):
+ * - 1ª Fase Preliminar (6 clubes -> 3 vencedores E1–E3): Pote 1 decide volta em casa, trava de país.
+ * - 2ª Fase Preliminar (13 diretos + E1–E3 = 16 clubes -> 8 vencedores C1–C8): Pote 1 decide volta em casa, trava de país.
+ * - 3ª Fase Preliminar (8 clubes -> 4 classificados G1–G4): chaveamento pré-definido (C1xC2, C3xC4, C5xC6, C7xC8),
+ *   melhor ranqueado CONMEBOL decide a volta em casa.
+ */
+export function buildLibertadoresPreliminaryFixtures(params: {
+  phase1Ids: string[];
+  phase2Ids: string[];
+  clubs: Club[];
+  year: number;
+  shuffle?: boolean;
+}): {
+  fixtures: Fixture[];
+  phase1Draw: ReturnType<typeof drawLibertadoresPreliminaryPhase1>;
+  phase2Draw: ReturnType<typeof drawLibertadoresPreliminaryPhase2>;
+} {
+  const { phase1Ids, phase2Ids, clubs, year, shuffle = false } = params;
+  const conmebolSched = getConmebolContinentalScheduleDates(year);
+  const fixtures: Fixture[] = [];
+
+  const pinConmebol2027 = year === 2027;
+  const preSlot = (baseDate: string, idx: number, roundNum: number) =>
+    pinConmebol2027
+      ? { date: baseDate, time: idx % 2 === 0 ? '19:00' : '21:30' }
+      : assignVariedMatchDaySlot(baseDate, idx, roundNum, 99, `libertadores_pre_${year}`, {
+          keepLastRoundSimultaneous: false,
+          allowFridayMonday: false,
+          midweekDays: ['tue', 'wed', 'thu'],
+          region: 'south_america',
+          fallbackTime: '21:30',
+        });
+
+  const phase1Draw = drawLibertadoresPreliminaryPhase1(phase1Ids, clubs, { shuffle });
+  phase1Draw.ties.forEach((tie, idx) => {
+    const idaSlot = preSlot(conmebolSched.pre1IdaDate, idx, 1);
+    const voltaSlot = preSlot(conmebolSched.pre1VoltaDate, idx, 2);
+    fixtures.push({
+      id: `lib_pre1_m${idx}_ida`,
+      round: 1,
+      competition: 'libertadores',
+      cupPhase: 'Pré-Libertadores • 1ª Fase',
+      leg: 1,
+      homeTeamId: tie.idaHomeId,
+      awayTeamId: tie.voltaHomeId,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: idaSlot.date,
+      time: idaSlot.time,
+    });
+    fixtures.push({
+      id: `lib_pre1_m${idx}_volta`,
+      round: 2,
+      competition: 'libertadores',
+      cupPhase: 'Pré-Libertadores • 1ª Fase',
+      leg: 2,
+      homeTeamId: tie.voltaHomeId,
+      awayTeamId: tie.idaHomeId,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: voltaSlot.date,
+      time: voltaSlot.time,
+    });
+  });
+
+  const phase2Draw = drawLibertadoresPreliminaryPhase2(phase2Ids, clubs, { shuffle });
+  phase2Draw.ties.forEach((tie, idx) => {
+    const idaSlot = preSlot(conmebolSched.pre2IdaDate, idx, 3);
+    const voltaSlot = preSlot(conmebolSched.pre2VoltaDate, idx, 4);
+    fixtures.push({
+      id: `lib_pre2_m${idx}_ida`,
+      round: 3,
+      competition: 'libertadores',
+      cupPhase: 'Pré-Libertadores • 2ª Fase',
+      leg: 1,
+      homeTeamId: tie.idaHomeId,
+      awayTeamId: tie.voltaHomeId,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: idaSlot.date,
+      time: idaSlot.time,
+    });
+    fixtures.push({
+      id: `lib_pre2_m${idx}_volta`,
+      round: 4,
+      competition: 'libertadores',
+      cupPhase: 'Pré-Libertadores • 2ª Fase',
+      leg: 2,
+      homeTeamId: tie.voltaHomeId,
+      awayTeamId: tie.idaHomeId,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: voltaSlot.date,
+      time: voltaSlot.time,
+    });
+  });
+
+  // 3ª Fase Preliminar: chaveamento pré-definido C1xC2 (G1), C3xC4 (G2), C5xC6 (G3), C7xC8 (G4)
+  for (let i = 0; i < 4; i++) {
+    const slotA = `TBD_LIB_PRE2_W${i * 2}`;
+    const slotB = `TBD_LIB_PRE2_W${i * 2 + 1}`;
+    const idaSlot = preSlot(conmebolSched.pre3IdaDate, i, 5);
+    const voltaSlot = preSlot(conmebolSched.pre3VoltaDate, i, 6);
+    fixtures.push({
+      id: `lib_pre3_m${i}_ida`,
+      round: 5,
+      competition: 'libertadores',
+      cupPhase: 'Pré-Libertadores • 3ª Fase',
+      leg: 1,
+      homeTeamId: slotB,
+      awayTeamId: slotA,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: idaSlot.date,
+      time: idaSlot.time,
+    });
+    fixtures.push({
+      id: `lib_pre3_m${i}_volta`,
+      round: 6,
+      competition: 'libertadores',
+      cupPhase: 'Pré-Libertadores • 3ª Fase',
+      leg: 2,
+      homeTeamId: slotA,
+      awayTeamId: slotB,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: voltaSlot.date,
+      time: voltaSlot.time,
+    });
+  }
+
+  return { fixtures, phase1Draw, phase2Draw };
+}
+
+/**
+ * Generates CONMEBOL Libertadores (47 clubes oficiais: 19 na Pré-Libertadores em 3 fases -> 4 vagas G1–G4
+ * + 28 clubes diretos = 32 clubes em 8 grupos A–H sorteados por Potes do Ranking CONMEBOL + Oitavas, Quartas, Semifinal e Final Única).
  */
 export function generateLibertadoresFixtures(
   clubs: Club[],
   year: number = 2026,
   qualifiedBrIds?: string[],
   explicitAll32QualifiedIds?: string[],
-  defendingChampId?: string
+  defendingChampId?: string,
+  preliminaryConfig?: LibertadoresPreliminaryConfig
 ): {
   fixtures: Fixture[];
   standings: Standing[];
 } {
   const clubIds = new Set(clubs.map((c) => c.id));
+  const groupLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+  let resolvedPreConfig = preliminaryConfig;
+
+  // Quando não há uma configuração explícita, calcula automaticamente a distribuição oficial de 47 clubes
+  if (!resolvedPreConfig && (!explicitAll32QualifiedIds || explicitAll32QualifiedIds.length === 0)) {
+    const autoQual = computeConmebolContinentalQualifiers({
+      clubs,
+      standingsA: [],
+      libertadoresChampId: defendingChampId,
+      targetSeasonYear: year,
+    });
+    if (
+      autoQual.libertadoresDirect28Ids.length === 28 &&
+      autoQual.libertadoresPhase2Ids.length === 13 &&
+      autoQual.libertadoresPhase1Ids.length === 6
+    ) {
+      resolvedPreConfig = {
+        direct28Ids: autoQual.libertadoresDirect28Ids,
+        phase2Ids: autoQual.libertadoresPhase2Ids,
+        phase1Ids: autoQual.libertadoresPhase1Ids,
+        libertadoresChampId: autoQual.libertadoresDefendingChampId || defendingChampId,
+        sulamericanaChampId: autoQual.sulamericanaDefendingChampId,
+        shufflePots: false,
+      };
+    }
+  }
+
+  // Modo oficial completo (47 clubes: Pré-Libertadores 1ª/2ª/3ª Fase + Fase de Grupos com Potes CONMEBOL e G1–G4 no Pote 4)
+  if (
+    resolvedPreConfig &&
+    resolvedPreConfig.direct28Ids.length >= 28 &&
+    resolvedPreConfig.phase2Ids.length >= 13 &&
+    resolvedPreConfig.phase1Ids.length >= 6
+  ) {
+    const preData = buildLibertadoresPreliminaryFixtures({
+      phase1Ids: resolvedPreConfig.phase1Ids,
+      phase2Ids: resolvedPreConfig.phase2Ids,
+      clubs,
+      year,
+      shuffle: resolvedPreConfig.shufflePots,
+    });
+
+    const seeded = seedLibertadoresGroupsWithConmebolPots({
+      direct28Ids: resolvedPreConfig.direct28Ids,
+      phase3Slots: ['TBD_LIB_G1', 'TBD_LIB_G2', 'TBD_LIB_G3', 'TBD_LIB_G4'],
+      clubs,
+      libertadoresChampId: resolvedPreConfig.libertadoresChampId || defendingChampId,
+      sulamericanaChampId: resolvedPreConfig.sulamericanaChampId,
+      shufflePots: resolvedPreConfig.shufflePots,
+    });
+
+    const groups: Record<string, string[]> = {};
+    groupLetters.forEach((letter, idx) => {
+      groups[`Grupo ${letter}`] = seeded.groups[idx] || [];
+    });
+
+    const { libertadoresFinalDate } = getContinentalFinalDates(year);
+    const mainStage = build32ClubContinentalCompetition(
+      'libertadores',
+      'lib',
+      groups,
+      year,
+      'lib_grande_final',
+      'Grande Final da Glória Eterna',
+      'Estádio Centenario (Montevidéu)',
+      libertadoresFinalDate,
+      '21:30'
+    );
+
+    // Desloca rodadas dos Grupos e Mata-Mata em +6 para seguir cronologicamente após as 6 datas da Pré-Libertadores
+    const shiftedMainFixtures = mainStage.fixtures.map((f) => ({
+      ...f,
+      round: f.round + 6,
+    }));
+
+    return {
+      fixtures: [...preData.fixtures, ...shiftedMainFixtures],
+      standings: mainStage.standings,
+    };
+  }
+
+  // Fallback de compatibilidade (32 clubes diretos)
   const allOfficial2026Available =
     year === 2026 &&
     (!explicitAll32QualifiedIds || explicitAll32QualifiedIds.length === 0) &&
@@ -3174,7 +3415,6 @@ export function generateLibertadoresFixtures(
     );
 
   let groups: Record<string, string[]>;
-  const groupLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
   if (allOfficial2026Available) {
     groups = { ...OFFICIAL_LIBERTADORES_2026_GROUPS };
   } else if (explicitAll32QualifiedIds && explicitAll32QualifiedIds.length >= 32) {
@@ -3228,20 +3468,193 @@ export function generateLibertadoresFixtures(
   );
 }
 
+export interface SulamericanaPreliminaryConfig {
+  direct12Ids: string[];
+  phase1ByCountry: Record<string, string[]>;
+  shufflePots?: boolean;
+}
+
 /**
- * Generates CONMEBOL Sul-Americana 2026 (32 clubes em 8 grupos A–H + Oitavas, Quartas, Semifinal e Final Única)
+ * Gera a Primeira Fase eliminatória nacional da Copa Sul-Americana (32 clubes de 8 países -> 16 classificados):
+ * - Confrontos dentro da própria federação (2 duelos por país).
+ * - Em 2026: jogo único (1 rodada).
+ * - A partir de 2027: jogos de ida e volta (2 rodadas, melhor ranqueado CONMEBOL decide a volta em casa).
+ */
+export function buildSulamericanaPreliminaryFixtures(params: {
+  phase1ByCountry: Record<string, string[]>;
+  clubs: Club[];
+  year: number;
+  shuffle?: boolean;
+}): {
+  fixtures: Fixture[];
+  ties: ReturnType<typeof drawSulamericanaPreliminaryPhase1>;
+  roundShift: number;
+} {
+  const { phase1ByCountry, clubs, year, shuffle = false } = params;
+  const conmebolSched = getConmebolContinentalScheduleDates(year);
+  const ties = drawSulamericanaPreliminaryPhase1(phase1ByCountry, clubs, { shuffle });
+  const fixtures: Fixture[] = [];
+  const isTwoLegged = year >= 2027;
+
+  const pinConmebol2027 = year === 2027;
+  const preSlot = (baseDate: string, idx: number, roundNum: number) =>
+    pinConmebol2027
+      ? { date: baseDate, time: idx % 2 === 0 ? '19:00' : '21:30' }
+      : assignVariedMatchDaySlot(baseDate, idx, roundNum, 99, `sulamericana_pre_${year}`, {
+          keepLastRoundSimultaneous: false,
+          allowFridayMonday: false,
+          midweekDays: ['tue', 'wed', 'thu'],
+          region: 'south_america',
+          fallbackTime: '19:30',
+        });
+
+  ties.forEach((tie, idx) => {
+    if (isTwoLegged) {
+      const idaSlot = preSlot(conmebolSched.pre3IdaDate, idx, 1);
+      const voltaSlot = preSlot(conmebolSched.pre3VoltaDate, idx, 2);
+      fixtures.push({
+        id: `sula_pre1_${tie.countryCode}_${tie.tieIndexInCountry}_ida`,
+        round: 1,
+        competition: 'sulamericana',
+        cupPhase: '1ª Fase • Eliminatória Nacional',
+        leg: 1,
+        homeTeamId: tie.idaHomeId,
+        awayTeamId: tie.voltaHomeId,
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: idaSlot.date,
+        time: idaSlot.time,
+      });
+      fixtures.push({
+        id: `sula_pre1_${tie.countryCode}_${tie.tieIndexInCountry}_volta`,
+        round: 2,
+        competition: 'sulamericana',
+        cupPhase: '1ª Fase • Eliminatória Nacional',
+        leg: 2,
+        homeTeamId: tie.voltaHomeId,
+        awayTeamId: tie.idaHomeId,
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: voltaSlot.date,
+        time: voltaSlot.time,
+      });
+    } else {
+      const singleSlot = preSlot(conmebolSched.pre3IdaDate, idx, 1);
+      fixtures.push({
+        id: `sula_pre1_${tie.countryCode}_${tie.tieIndexInCountry}`,
+        round: 1,
+        competition: 'sulamericana',
+        cupPhase: '1ª Fase • Eliminatória Nacional',
+        homeTeamId: tie.voltaHomeId,
+        awayTeamId: tie.idaHomeId,
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: singleSlot.date,
+        time: singleSlot.time,
+      });
+    }
+  });
+
+  return { fixtures, ties, roundShift: isTwoLegged ? 2 : 1 };
+}
+
+/**
+ * Generates CONMEBOL Sul-Americana (56 clubes oficiais: 32 na 1ª Fase nacional [8 países] -> 16 classificados
+ * + 12 diretos de Brasil e Argentina + 4 eliminados da 3ª Fase da Libertadores = 32 clubes em 8 grupos A–H
+ * com restrição absoluta de país + Playoffs [8 segundos Sula x 8 terceiros Libertadores] + Oitavas, Quartas, Semifinal e Final Única).
  */
 export function generateSulamericanaFixtures(
   clubs: Club[],
   year: number = 2026,
   qualifiedBrIds?: string[],
   reservedLibertadoresBrIds?: string[],
-  explicitAll32QualifiedIds?: string[]
+  explicitAll32QualifiedIds?: string[],
+  preliminaryConfig?: SulamericanaPreliminaryConfig
 ): {
   fixtures: Fixture[];
   standings: Standing[];
 } {
   const clubIds = new Set(clubs.map((c) => c.id));
+  const groupLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+  let resolvedPreConfig = preliminaryConfig;
+
+  if (!resolvedPreConfig && (!explicitAll32QualifiedIds || explicitAll32QualifiedIds.length === 0)) {
+    const autoQual = computeConmebolContinentalQualifiers({
+      clubs,
+      standingsA: [],
+      targetSeasonYear: year,
+    });
+    if (
+      autoQual.sulamericanaDirect12Ids.length === 12 &&
+      autoQual.sulamericanaPhase1Ids.length === 32
+    ) {
+      resolvedPreConfig = {
+        direct12Ids: autoQual.sulamericanaDirect12Ids,
+        phase1ByCountry: autoQual.sulamericanaPhase1ByCountry,
+        shufflePots: false,
+      };
+    }
+  }
+
+  if (
+    resolvedPreConfig &&
+    resolvedPreConfig.direct12Ids.length >= 12 &&
+    Object.values(resolvedPreConfig.phase1ByCountry).reduce((sum, arr) => sum + arr.length, 0) >= 32
+  ) {
+    const preData = buildSulamericanaPreliminaryFixtures({
+      phase1ByCountry: resolvedPreConfig.phase1ByCountry,
+      clubs,
+      year,
+      shuffle: resolvedPreConfig.shufflePots,
+    });
+
+    const seeded = seedSulamericanaGroupsWithConmebolPots({
+      direct12Ids: resolvedPreConfig.direct12Ids,
+      phase1Ties: preData.ties,
+      libPhase3LoserSlots: [
+        'TBD_SULA_LIB3_L1',
+        'TBD_SULA_LIB3_L2',
+        'TBD_SULA_LIB3_L3',
+        'TBD_SULA_LIB3_L4',
+      ],
+      clubs,
+      shufflePots: resolvedPreConfig.shufflePots,
+    });
+
+    const groups: Record<string, string[]> = {};
+    groupLetters.forEach((letter, idx) => {
+      groups[`Grupo ${letter}`] = seeded.groups[idx] || [];
+    });
+
+    const { sulamericanaFinalDate } = getContinentalFinalDates(year);
+    const mainStage = build32ClubContinentalCompetition(
+      'sulamericana',
+      'sula',
+      groups,
+      year,
+      'sula_final',
+      'Grande Final Sul-Americana',
+      'Estádio Metropolitano (Barranquilla)',
+      sulamericanaFinalDate,
+      '19:30'
+    );
+
+    const shiftedMainFixtures = mainStage.fixtures.map((f) => ({
+      ...f,
+      round: f.round + preData.roundShift,
+    }));
+
+    return {
+      fixtures: [...preData.fixtures, ...shiftedMainFixtures],
+      standings: mainStage.standings,
+    };
+  }
+
+  // Fallback de compatibilidade (32 clubes diretos)
   const allOfficial2026Available =
     year === 2026 &&
     (!explicitAll32QualifiedIds || explicitAll32QualifiedIds.length === 0) &&
@@ -3250,7 +3663,6 @@ export function generateSulamericanaFixtures(
     );
 
   let groups: Record<string, string[]>;
-  const groupLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
   if (allOfficial2026Available) {
     groups = { ...OFFICIAL_SULAMERICANA_2026_GROUPS };
   } else if (explicitAll32QualifiedIds && explicitAll32QualifiedIds.length >= 32) {

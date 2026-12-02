@@ -288,6 +288,44 @@ export function getIntercontinentalSlotLabel(slotId: string): string {
       return 'Campeão UEFA Champions League';
     case 'TBD_LIB_CHAMP':
       return 'Campeão CONMEBOL Libertadores';
+    case 'TBD_LIB_PRE1_W0':
+      return 'Vencedor E1 (1ª Fase Pré-Lib)';
+    case 'TBD_LIB_PRE1_W1':
+      return 'Vencedor E2 (1ª Fase Pré-Lib)';
+    case 'TBD_LIB_PRE1_W2':
+      return 'Vencedor E3 (1ª Fase Pré-Lib)';
+    case 'TBD_LIB_PRE2_W0':
+      return 'Vencedor C1 (2ª Fase Pré-Lib)';
+    case 'TBD_LIB_PRE2_W1':
+      return 'Vencedor C2 (2ª Fase Pré-Lib)';
+    case 'TBD_LIB_PRE2_W2':
+      return 'Vencedor C3 (2ª Fase Pré-Lib)';
+    case 'TBD_LIB_PRE2_W3':
+      return 'Vencedor C4 (2ª Fase Pré-Lib)';
+    case 'TBD_LIB_PRE2_W4':
+      return 'Vencedor C5 (2ª Fase Pré-Lib)';
+    case 'TBD_LIB_PRE2_W5':
+      return 'Vencedor C6 (2ª Fase Pré-Lib)';
+    case 'TBD_LIB_PRE2_W6':
+      return 'Vencedor C7 (2ª Fase Pré-Lib)';
+    case 'TBD_LIB_PRE2_W7':
+      return 'Vencedor C8 (2ª Fase Pré-Lib)';
+    case 'TBD_LIB_G1':
+      return 'Classificado G1 (Pré-Lib)';
+    case 'TBD_LIB_G2':
+      return 'Classificado G2 (Pré-Lib)';
+    case 'TBD_LIB_G3':
+      return 'Classificado G3 (Pré-Lib)';
+    case 'TBD_LIB_G4':
+      return 'Classificado G4 (Pré-Lib)';
+    case 'TBD_SULA_LIB3_L1':
+      return 'Eliminado Pré-Lib 3ª Fase (L1)';
+    case 'TBD_SULA_LIB3_L2':
+      return 'Eliminado Pré-Lib 3ª Fase (L2)';
+    case 'TBD_SULA_LIB3_L3':
+      return 'Eliminado Pré-Lib 3ª Fase (L3)';
+    case 'TBD_SULA_LIB3_L4':
+      return 'Eliminado Pré-Lib 3ª Fase (L4)';
     case 'TBD_CONCACAF_CHAMP':
       return 'Campeão Copa dos Campeões CONCACAF';
     case 'TBD_CINT_CHAMP':
@@ -381,6 +419,22 @@ export function getIntercontinentalSlotLabel(slotId: string): string {
     case 'TBD_FA_SF_W1':
       return 'Vencedor Semifinal 2 (FA Cup em Wembley)';
     default:
+      if (slotId.startsWith('TBD_SULA_PRE1_')) {
+        const parts = slotId.split('_');
+        const code = parts[3] || '';
+        const num = parts[4] || '1';
+        const countryMap: Record<string, string> = {
+          BOL: 'Bolívia',
+          CHI: 'Chile',
+          COL: 'Colômbia',
+          EQU: 'Equador',
+          PAR: 'Paraguai',
+          PER: 'Peru',
+          URU: 'Uruguai',
+          VEN: 'Venezuela',
+        };
+        return `Vencedor ${countryMap[code] || code} ${num} (1ª Fase)`;
+      }
       if (slotId.startsWith('TBD_EFL_R1_W')) {
         return `Vencedor R1 #${parseInt(slotId.replace('TBD_EFL_R1_W', ''), 10) + 1}`;
       }

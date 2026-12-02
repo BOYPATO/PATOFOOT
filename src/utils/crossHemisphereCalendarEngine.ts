@@ -64,6 +64,7 @@ import {
   flattenWorldLeaguesFixtures,
   resolveAllEstaduaisFinalClassifications,
   resolveCupChampionId,
+  resolveCupRunnerUpId,
   resolvePotiguarFinalClassification,
   resolveSerieBPromotedIds,
   resolveSerieCPromotedIds,
@@ -631,13 +632,17 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
     );
 
     const domesticCupChamps: Partial<Record<SouthAmericanCupId, string>> = {};
+    const domesticCupRunnersUp: Partial<Record<SouthAmericanCupId, string>> = {};
     if (state.fixturesSouthAmericanCups) {
       for (const [cId, fixList] of Object.entries(state.fixturesSouthAmericanCups)) {
         const champ = resolveCupChampionId(fixList);
         if (champ) domesticCupChamps[cId as SouthAmericanCupId] = champ;
+        const runner = resolveCupRunnerUpId(fixList);
+        if (runner) domesticCupRunnersUp[cId as SouthAmericanCupId] = runner;
       }
     }
 
+    const cdbRunnerUpId = resolveCupRunnerUpId(state.fixturesCopaBrasil);
     const conmebolQualifiers = computeConmebolContinentalQualifiers({
       clubs: baseBrAdjustedClubs,
       standingsA: state.standingsA,
@@ -645,7 +650,10 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
       libertadoresChampId,
       sulamericanaChampId,
       copaBrasilChampId,
+      copaBrasilRunnerUpId: cdbRunnerUpId,
       domesticCupChampions: domesticCupChamps,
+      domesticCupRunnersUp,
+      targetSeasonYear: nextSaYear,
     });
 
     const qualifiedLibBrIds = conmebolQualifiers.libertadoresEntries
@@ -775,14 +783,27 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
       nextSaYear,
       qualifiedLibBrIds,
       conmebolQualifiers.libertadoresIds,
-      libertadoresChampId
+      libertadoresChampId,
+      {
+        direct28Ids: conmebolQualifiers.libertadoresDirect28Ids,
+        phase2Ids: conmebolQualifiers.libertadoresPhase2Ids,
+        phase1Ids: conmebolQualifiers.libertadoresPhase1Ids,
+        libertadoresChampId: conmebolQualifiers.libertadoresDefendingChampId || libertadoresChampId,
+        sulamericanaChampId: conmebolQualifiers.sulamericanaDefendingChampId || sulamericanaChampId,
+        shufflePots: true,
+      }
     );
     const sulaData = generateSulamericanaFixtures(
       updatedClubs,
       nextSaYear,
       qualifiedSulaBrIds,
       qualifiedLibBrIds,
-      conmebolQualifiers.sulamericanaIds
+      conmebolQualifiers.sulamericanaIds,
+      {
+        direct12Ids: conmebolQualifiers.sulamericanaDirect12Ids,
+        phase1ByCountry: conmebolQualifiers.sulamericanaPhase1ByCountry,
+        shufflePots: true,
+      }
     );
     const cdbFixtures = generateCopaBrasilFixtures(
       updatedClubs,

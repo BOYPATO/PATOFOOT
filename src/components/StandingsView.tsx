@@ -790,17 +790,20 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     selectedComp === 'afc_champions' ||
     selectedComp === 'intercontinental';
 
-  // Sistema Oficial de Vagas CONMEBOL em tempo real (10 países -> 32 Libertadores + 32 Sul-Americana)
+  // Sistema Oficial de Vagas CONMEBOL em tempo real (CONMEBOL + 10 países -> 47 Libertadores [28 Grupos + 13 Pré F2 + 6 Pré F1] + 56 Sul-Americana [12 Grupos + 32 1ª Fase + 12 Lib])
   const conmebolReport = useMemo(() => {
     const libChamp = resolveCupChampionId(fixturesLibertadores);
     const sulaChamp = resolveCupChampionId(fixturesSulamericana);
     const cdbChamp = resolveCupChampionId(fixturesCopaBrasil);
     const cdbRunnerUp = resolveCupRunnerUpId(fixturesCopaBrasil);
     const domesticCupChampions: Partial<Record<SouthAmericanCupId, string>> = {};
+    const domesticCupRunnersUp: Partial<Record<SouthAmericanCupId, string>> = {};
     if (fixturesSouthAmericanCups) {
       for (const [k, fixList] of Object.entries(fixturesSouthAmericanCups)) {
         const champ = resolveCupChampionId(fixList);
         if (champ) domesticCupChampions[k as SouthAmericanCupId] = champ;
+        const runner = resolveCupRunnerUpId(fixList);
+        if (runner) domesticCupRunnersUp[k as SouthAmericanCupId] = runner;
       }
     }
     return computeConmebolContinentalQualifiers({
@@ -812,6 +815,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       copaBrasilChampId: cdbChamp,
       copaBrasilRunnerUpId: cdbRunnerUp,
       domesticCupChampions,
+      domesticCupRunnersUp,
+      targetSeasonYear: (saSeasonYear ?? seasonYear) + 1,
     });
   }, [
     clubs,
@@ -821,6 +826,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     fixturesSulamericana,
     fixturesCopaBrasil,
     fixturesSouthAmericanCups,
+    saSeasonYear,
+    seasonYear,
   ]);
 
   // Sistema Oficial de Vagas UEFA em tempo real (17 ligas europeias + Copas Nacionais -> 36 Champions + 36 Europa + 36 Conference)
@@ -3068,7 +3075,77 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               <tbody className="divide-y divide-slate-800/50">
                                 {panel.rows.map((st, idx) => {
                                   const club = clubsByIdMap.get(st.teamId);
-                                  if (!club) return null;
+                                  if (!club) {
+                                    if (!st.teamId.toUpperCase().startsWith('TBD_')) return null;
+                                    const posTbd = idx + 1;
+                                    const upperTeamId = st.teamId.toUpperCase();
+                                    const isSulaPre1 = upperTeamId.startsWith('TBD_SULA_PRE1_');
+                                    const isSulaLib3 = upperTeamId.startsWith('TBD_SULA_LIB3_');
+                                    const badgeCode = isSulaPre1 ? '1ªF' : 'P4';
+                                    const tagText = isSulaPre1
+                                      ? '1ª Fase Nacional'
+                                      : isSulaLib3
+                                      ? 'Elim. 3ª Fase Lib'
+                                      : '3ª Fase Pré-Lib';
+                                    const rowTint = isSulaPre1
+                                      ? 'bg-cyan-500/5 hover:bg-slate-900/40'
+                                      : isSulaLib3
+                                      ? 'bg-sky-500/5 hover:bg-slate-900/40'
+                                      : 'bg-amber-500/5 hover:bg-slate-900/40';
+                                    const badgeStyle = isSulaPre1
+                                      ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300'
+                                      : isSulaLib3
+                                      ? 'bg-sky-500/15 border-sky-500/40 text-sky-300'
+                                      : 'bg-amber-500/15 border-amber-500/40 text-amber-300';
+                                    const nameStyle = isSulaPre1
+                                      ? 'text-cyan-200/90'
+                                      : isSulaLib3
+                                      ? 'text-sky-200/90'
+                                      : 'text-amber-200/90';
+                                    return (
+                                      <tr
+                                        key={st.teamId}
+                                        className={`${rowTint} transition-colors`}
+                                      >
+                                        <td className="py-2 px-3 text-center font-bold">
+                                          <span className="inline-flex w-5 h-5 rounded-md items-center justify-center text-[10px] font-black tabular-nums text-slate-500">
+                                            {posTbd}
+                                          </span>
+                                        </td>
+                                        <td className="py-2 px-3">
+                                          <div className="flex items-center gap-2 min-w-0">
+                                            <span className={`w-5 h-5 rounded-md border flex items-center justify-center text-[8px] font-black shrink-0 ${badgeStyle}`}>
+                                              {badgeCode}
+                                            </span>
+                                            <span className={`font-bold truncate italic ${nameStyle}`}>
+                                              {getIntercontinentalSlotLabel(st.teamId)}
+                                            </span>
+                                            <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 ${badgeStyle}`}>
+                                              {tagText}
+                                            </span>
+                                          </div>
+                                        </td>
+                                        <td className="py-2 px-2 text-center font-black text-sky-400 font-mono tabular-nums">
+                                          {st.points}
+                                        </td>
+                                        <td className="py-2 px-2 text-center text-slate-400 font-mono tabular-nums">
+                                          {st.played}
+                                        </td>
+                                        <td className="py-2 px-2 text-center text-slate-400 font-mono tabular-nums">
+                                          {st.won}
+                                        </td>
+                                        <td className="py-2 px-2 text-center text-slate-400 font-mono tabular-nums">
+                                          {st.drawn}
+                                        </td>
+                                        <td className="py-2 px-2 text-center text-slate-400 font-mono tabular-nums">
+                                          {st.lost}
+                                        </td>
+                                        <td className="py-2 px-2 text-center text-slate-400 font-mono tabular-nums">
+                                          {st.goalDifference}
+                                        </td>
+                                      </tr>
+                                    );
+                                  }
                                   const pos = idx + 1;
                                   const isQualified = idx < panel.qualifyCount;
                                   const isPaulistaoRelegated =
@@ -6159,7 +6236,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
         </div>
       )}
 
-      {/* TAB: Mapa Oficial de Vagas CONMEBOL (10 Países -> 32 Libertadores + 32 Sul-Americana) */}
+      {/* TAB: Mapa Oficial de Vagas CONMEBOL (47 Libertadores [28 Grupos + 13 Pré F2 + 6 Pré F1] + 56 Sul-Americana [12 Grupos + 32 1ª Fase + 12 Lib]) */}
       {activeTab === 'conmebol_spots' && (
         <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-800">
@@ -6167,13 +6244,20 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               <div className="text-xs text-amber-400 font-bold font-mono uppercase tracking-wider flex items-center gap-1.5">
                 <span>🌎 CONMEBOL</span>
                 <span>·</span>
-                <span>Sistema Oficial de Classificação Continental</span>
+                <span>Sistema Oficial de Classificação Continental (47 LIB · 56 SULA)</span>
               </div>
               <h2 className="text-lg sm:text-xl font-black text-white mt-1">
-                Distribuição de Vagas por País — Temporada {seasonYear + 1}
+                Vagas Libertadores &amp; Sul-Americana — Temporada {(saSeasonYear ?? seasonYear) + 1}
               </h2>
               <p className="text-xs text-slate-400 mt-1 max-w-3xl leading-relaxed">
-                Distribuição direta de vagas por país: <strong>32 clubes</strong> na Fase de Grupos da Libertadores (Brasil e Argentina com 5 vagas cada: Copa Nacional + 4 primeiros da liga; URU, EQU, COL, CHI, PAR e PER com 3; BOL e VEN com 2) e <strong>32 clubes</strong> na Fase de Grupos da Sul-Americana (Brasil e Argentina com 4; demais 8 países com 3), preenchidos pelos clubes logo após as vagas da Libertadores em seus campeonatos nacionais.
+                A <strong>Libertadores (47 clubes)</strong> divide suas vagas em{' '}
+                <strong className="text-amber-300">Fase de Grupos (28 diretos)</strong>,{' '}
+                <strong className="text-orange-300">2ª Fase Preliminar (13)</strong> e{' '}
+                <strong className="text-rose-300">1ª Fase Preliminar (6)</strong>. A{' '}
+                <strong>Sul-Americana (56 clubes)</strong> reúne{' '}
+                <strong className="text-cyan-300">12 diretos nos Grupos (6 BRA + 6 ARG)</strong>,{' '}
+                <strong className="text-sky-300">32 na 1ª Fase nacional (4 de cada um dos outros 8 países)</strong> e{' '}
+                <strong className="text-indigo-300">12 migrantes da Libertadores</strong> (4 eliminados da 3ª Fase nos Grupos + 8 terceiros colocados nos Playoffs).
               </p>
             </div>
 
@@ -6205,38 +6289,123 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  Matriz Oficial (10 Países)
+                  Matriz Oficial (47 / 56)
                 </button>
               </div>
 
-              <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-slate-300 bg-slate-900/80 px-3 py-2 rounded-xl border border-slate-800">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono tabular-nums text-slate-300 bg-slate-900/80 px-3 py-2 rounded-xl border border-slate-800">
                 <span>
-                  Libertadores: <strong className="text-amber-400 font-black">{conmebolReport.libertadoresIds.length}/32</strong>
+                  LIB:{' '}
+                  <strong className="text-amber-400 font-black">
+                    {conmebolReport.libertadoresDirect28Ids.length +
+                      conmebolReport.libertadoresPhase2Ids.length +
+                      conmebolReport.libertadoresPhase1Ids.length}
+                    /47
+                  </strong>{' '}
+                  <span className="text-[10px] text-slate-400">
+                    ({conmebolReport.libertadoresDirect28Ids.length}G · {conmebolReport.libertadoresPhase2Ids.length}F2 · {conmebolReport.libertadoresPhase1Ids.length}F1)
+                  </span>
                 </span>
                 <span className="text-slate-600" aria-hidden="true">|</span>
                 <span>
-                  Sul-Americana: <strong className="text-cyan-400 font-black">{conmebolReport.sulamericanaIds.length}/32</strong>
+                  SULA:{' '}
+                  <strong className="text-cyan-400 font-black">
+                    {conmebolReport.sulamericanaDirect12Ids.length + conmebolReport.sulamericanaPhase1Ids.length}+12/56
+                  </strong>{' '}
+                  <span className="text-[10px] text-slate-400">
+                    ({conmebolReport.sulamericanaDirect12Ids.length}G · {conmebolReport.sulamericanaPhase1Ids.length} F1 + 12 Lib)
+                  </span>
                 </span>
               </div>
             </div>
           </div>
 
-          {/* MODO MATRIZ OFICIAL: Comparativo detalhado dos 10 países */}
+          {/* MODO MATRIZ OFICIAL: Comparativo detalhado das etapas + 10 países */}
           {conmebolSpotsViewMode === 'matrix' && (
             <div className="space-y-4">
               <div className="overflow-x-auto rounded-xl border border-slate-800">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-black text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
                     <tr>
-                      <th className="py-3 px-3">País</th>
-                      <th className="py-3 px-3">Liga Nacional</th>
-                      <th className="py-3 px-3 text-center text-amber-300">Libertadores</th>
-                      <th className="py-3 px-3 text-center text-cyan-300">Sul-Americana</th>
-                      <th className="py-3 px-3 text-center text-slate-300">Total</th>
-                      <th className="py-3 px-4 min-w-[300px]">Critérios de Vaga (Libertadores & Sul-Americana)</th>
+                      <th className="py-3 px-3">Federação</th>
+                      <th className="py-3 px-3">Competição</th>
+                      <th className="py-3 px-2 text-center text-amber-300">LIB G</th>
+                      <th className="py-3 px-2 text-center text-orange-300">Pré F2</th>
+                      <th className="py-3 px-2 text-center text-rose-300">Pré F1</th>
+                      <th className="py-3 px-2 text-center text-amber-400">Total LIB</th>
+                      <th className="py-3 px-2 text-center text-cyan-300">SULA G</th>
+                      <th className="py-3 px-2 text-center text-sky-300">SULA 1ªF</th>
+                      <th className="py-3 px-2 text-center text-cyan-400">Total SULA</th>
+                      <th className="py-3 px-4 min-w-[300px]">Critérios Oficiais de Classificação</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/60 font-medium">
+                    <tr className="bg-amber-500/10">
+                      <td className="py-2.5 px-3 font-black text-amber-300 whitespace-nowrap">
+                        <span className="mr-2 text-sm">🏆</span>
+                        <span>CONMEBOL</span>
+                      </td>
+                      <td className="py-2.5 px-3 text-amber-200/90 whitespace-nowrap font-semibold">
+                        Vagas Extras Continentais
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-black font-mono text-amber-300 tabular-nums">
+                        2
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono text-slate-500 tabular-nums">
+                        0
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono text-slate-500 tabular-nums">
+                        0
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-black font-mono text-amber-400 tabular-nums">
+                        2
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono text-slate-500 tabular-nums">
+                        0
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono text-slate-500 tabular-nums">
+                        0
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono text-slate-500 tabular-nums">
+                        0
+                      </td>
+                      <td className="py-2.5 px-4 text-[11px] text-amber-100/90 leading-relaxed">
+                        Vaga Extra 1 (Grupos · Cabeça do Grupo A): Campeão da Copa Libertadores anterior · Vaga Extra 2 (Grupos · Pote 2): Campeão da Copa Sul-Americana anterior.
+                      </td>
+                    </tr>
+                    <tr className="bg-cyan-500/10">
+                      <td className="py-2.5 px-3 font-black text-cyan-300 whitespace-nowrap">
+                        <span className="mr-2 text-sm">🔄</span>
+                        <span>Migração LIB</span>
+                      </td>
+                      <td className="py-2.5 px-3 text-cyan-200/90 whitespace-nowrap font-semibold">
+                        Transferência Libertadores ➔ SULA
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono text-slate-500 tabular-nums">
+                        —
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono text-slate-500 tabular-nums">
+                        —
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono text-slate-500 tabular-nums">
+                        —
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono text-slate-500 tabular-nums">
+                        —
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-black font-mono text-cyan-300 tabular-nums">
+                        +4
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-black font-mono text-indigo-300 tabular-nums" title="8 terceiros colocados dos grupos da Libertadores entram nos Playoffs das Oitavas">
+                        +8 PO
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-black font-mono text-cyan-400 tabular-nums">
+                        12
+                      </td>
+                      <td className="py-2.5 px-4 text-[11px] text-cyan-100/90 leading-relaxed">
+                        <strong>4 eliminados da 3ª Fase Pré-Lib</strong> entram no Pote 4 dos Grupos da Sul-Americana (com bloqueio total de país). <strong>8 terceiros colocados dos grupos da Libertadores</strong> entram nos Playoffs das Oitavas contra os 8 vices dos grupos da SULA.
+                      </td>
+                    </tr>
                     {CONMEBOL_COUNTRY_DISTRIBUTION_TABLE.map((row) => {
                       const isUserCountry =
                         (userClub.division === 'SA' &&
@@ -6274,14 +6443,26 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               {COMPETITIONS_CATALOG[row.leagueId]?.name || row.leagueId}
                             </button>
                           </td>
-                          <td className="py-2.5 px-3 text-center font-black font-mono text-amber-400 tabular-nums">
-                            {row.libertadoresTotal} vagas
+                          <td className="py-2.5 px-2 text-center font-black font-mono text-amber-300 tabular-nums">
+                            {row.libertadoresGrupos}
                           </td>
-                          <td className="py-2.5 px-3 text-center font-black font-mono text-cyan-400 tabular-nums">
-                            {row.sulamericanaTotal} vagas
+                          <td className="py-2.5 px-2 text-center font-black font-mono text-orange-300 tabular-nums">
+                            {row.libertadoresPreFase2}
                           </td>
-                          <td className="py-2.5 px-3 text-center font-bold font-mono text-slate-200 tabular-nums">
-                            {row.libertadoresTotal + row.sulamericanaTotal}
+                          <td className="py-2.5 px-2 text-center font-black font-mono text-rose-300 tabular-nums">
+                            {row.libertadoresPreFase1}
+                          </td>
+                          <td className="py-2.5 px-2 text-center font-black font-mono text-amber-400 tabular-nums">
+                            {row.libertadoresTotal}
+                          </td>
+                          <td className="py-2.5 px-2 text-center font-black font-mono text-cyan-300 tabular-nums">
+                            {row.sulamericanaGrupos}
+                          </td>
+                          <td className="py-2.5 px-2 text-center font-black font-mono text-sky-300 tabular-nums">
+                            {row.sulamericanaPreliminar}
+                          </td>
+                          <td className="py-2.5 px-2 text-center font-black font-mono text-cyan-400 tabular-nums">
+                            {row.sulamericanaTotal}
                           </td>
                           <td className="py-2.5 px-4 text-[11px] text-slate-400 leading-relaxed">
                             <div className="space-y-0.5">
@@ -6302,64 +6483,160 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   <tfoot className="bg-slate-900/90 font-bold text-xs border-t border-slate-700 text-slate-200">
                     <tr>
                       <td colSpan={2} className="py-3 px-3 uppercase tracking-wider text-slate-400">
-                        Total América do Sul (10 Federações)
+                        Total Oficial CONMEBOL
                       </td>
-                      <td className="py-3 px-3 text-center font-black text-amber-400 font-mono">
-                        32 vagas
+                      <td className="py-3 px-2 text-center font-black text-amber-300 font-mono">
+                        28
                       </td>
-                      <td className="py-3 px-3 text-center font-black text-cyan-400 font-mono">
-                        32 vagas
+                      <td className="py-3 px-2 text-center font-black text-orange-300 font-mono">
+                        13
                       </td>
-                      <td className="py-3 px-3 text-center font-black text-white font-mono">
-                        64
+                      <td className="py-3 px-2 text-center font-black text-rose-300 font-mono">
+                        6
+                      </td>
+                      <td className="py-3 px-2 text-center font-black text-amber-400 font-mono">
+                        47
+                      </td>
+                      <td className="py-3 px-2 text-center font-black text-cyan-300 font-mono">
+                        12+4
+                      </td>
+                      <td className="py-3 px-2 text-center font-black text-sky-300 font-mono">
+                        32
+                      </td>
+                      <td className="py-3 px-2 text-center font-black text-cyan-400 font-mono">
+                        56
                       </td>
                       <td className="py-3 px-4 text-[11px] text-slate-400">
-                        32 clubes diretos na Fase de Grupos da Libertadores + 32 clubes diretos na Fase de Grupos da Sul-Americana.
+                        LIB: 28 diretos + 4 da Pré (G1–G4) = 32 Grupos. SULA: 12 BRA/ARG + 16 da 1ª Fase + 4 da Pré-Lib = 32 Grupos (+8 3ºs da Lib nos Playoffs).
                       </td>
                     </tr>
                   </tfoot>
                 </table>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                 <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
                   <div className="text-amber-400 font-bold flex items-center gap-1.5">
-                    <span>🏆 Libertadores (32 Vagas Diretas)</span>
+                    <span>🏆 Libertadores · 47 Clubes &amp; Repasse</span>
                   </div>
                   <p className="text-slate-400 text-[11px] leading-relaxed">
-                    <strong>Brasil (5) e Argentina (5):</strong> Campeão da Copa Nacional (Copa do Brasil / Copa Argentina) + os 4 primeiros da liga.<br />
-                    <strong>URU, EQU, COL, CHI, PAR e PER (3 cada):</strong> 3 primeiros colocados de cada liga.<br />
-                    <strong>BOL e VEN (2 cada):</strong> 2 primeiros colocados de cada liga.
+                    <strong>Grupos (28):</strong> Campeões da Libertadores e Sul-Americana + Vagas 1–5 de BRA/ARG + Vagas 1–2 dos outros 8 países.{' '}
+                    <strong>Pré-Lib (13 F2 + 6 F1):</strong> 19 clubes disputam 4 vagas (G1–G4). No Brasil (2027+), Brasil 6 é do Vice da Copa do Brasil e Brasil 7 do 5º do Brasileirão.
                   </p>
                 </div>
 
                 <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+                  <div className="text-orange-300 font-bold flex items-center gap-1.5">
+                    <span>🎱 Libertadores · Potes, Bloqueios &amp; Oitavas</span>
+                  </div>
+                  <p className="text-slate-400 text-[11px] leading-relaxed">
+                    <strong>Pré-Lib:</strong> Potes pelo Ranking CONMEBOL sem confrontos do mesmo país.{' '}
+                    <strong>Grupos:</strong> Pote 1 (Campeão Lib no Grupo A + 7 melhores), Pote 2 (Campeão Sula + 7), Pote 3 (8), Pote 4 (4 piores + G1–G4, que têm exceção de país).{' '}
+                    <strong>Oitavas:</strong> Sorteio Pote 1 (1ºs) x Pote 2 (2ºs) sem restrição de país.
+                  </p>
+                </div>
+
+                <div className="bg-slate-900/50 border border-cyan-900/50 rounded-xl p-3.5 space-y-1.5">
                   <div className="text-cyan-400 font-bold flex items-center gap-1.5">
-                    <span>🥈 Sul-Americana (32 Vagas Diretas)</span>
+                    <span>🥈 Sul-Americana · 56 Clubes &amp; 1ª Fase Nacional</span>
                   </div>
                   <p className="text-slate-400 text-[11px] leading-relaxed">
-                    <strong>Brasil (4) e Argentina (4)</strong> + <strong>3 vagas</strong> para cada um dos outros 8 países (Uruguai, Equador, Colômbia, Chile, Paraguai, Peru, Bolívia e Venezuela). Todas as vagas vão para os clubes imediatamente abaixo das vagas da Libertadores nas ligas nacionais.
+                    <strong>12 diretos nos Grupos:</strong> 6 do Brasil (6º–11º) e 6 da Argentina.{' '}
+                    <strong>32 na 1ª Fase (8 países):</strong> 4 clubes de cada federação se enfrentam em 2 duelos nacionais por país (em 2026 jogo único; a partir de 2027 ida e volta), classificando 16 clubes (2 por país) aos Grupos.
                   </p>
                 </div>
 
-                <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
-                  <div className="text-emerald-400 font-bold flex items-center gap-1.5">
-                    <span>🔁 Repasse da Copa Nacional</span>
+                <div className="bg-slate-900/50 border border-cyan-900/50 rounded-xl p-3.5 space-y-1.5">
+                  <div className="text-sky-300 font-bold flex items-center gap-1.5">
+                    <span>🛡️ Sul-Americana · Potes, Bloqueio Absoluto &amp; Playoffs</span>
                   </div>
                   <p className="text-slate-400 text-[11px] leading-relaxed">
-                    No Brasil e na Argentina, se o campeão da Copa do Brasil ou da Copa Argentina já terminar entre os 4 primeiros da liga nacional, a 5ª vaga da Libertadores passa automaticamente ao 5º colocado (e a zona da Sul-Americana desce uma posição).
+                    <strong>Grupos (32):</strong> 4 Potes de 8 pelo Ranking CONMEBOL (Pote 4: 4 piores + 4 eliminados da 3ª Fase da Libertadores). <strong>Proibição total de mesmo país</strong>, sem exceção no Pote 4.{' '}
+                    <strong>Playoffs (sem sorteio):</strong> 8 vices da Sula x 8 terceiros da Lib por campanha olímpica.{' '}
+                    <strong>Oitavas:</strong> Sorteio único Pote 1 (líderes) x Pote 2 (vencedores dos Playoffs), sem restrição de país.
                   </p>
                 </div>
               </div>
             </div>
           )}
 
-          {/* MODO CLUBES EM TEMPO REAL: Cards dos 10 países com seus classificados */}
+          {/* MODO CLUBES EM TEMPO REAL: Vagas Extras CONMEBOL + Cards dos 10 países */}
           {conmebolSpotsViewMode === 'clubs' && (
-            <div className="space-y-6">
+            <div className="space-y-5">
+              {/* Vagas Extras CONMEBOL (2 vagas diretas na Fase de Grupos) */}
+              <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-black text-amber-300 flex items-center gap-2">
+                    <span>🌎 CONMEBOL · 2 Vagas Extras na Fase de Grupos</span>
+                  </div>
+                  <span className="text-[10px] font-mono text-amber-200/80">
+                    Campeão Libertadores (Pote 1 · Grupo A) &amp; Campeão Sul-Americana (Pote 2)
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  {(['libertadores', 'sulamericana'] as const).map((extraType) => {
+                    const extraClubId =
+                      extraType === 'libertadores'
+                        ? conmebolReport.libertadoresDefendingChampId
+                        : conmebolReport.sulamericanaDefendingChampId;
+                    const extraClub = extraClubId ? clubsByIdMap.get(extraClubId) : undefined;
+                    return (
+                      <div
+                        key={extraType}
+                        className="bg-slate-950/75 border border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          {extraClub ? (
+                            <span
+                              className="w-5 h-5 rounded flex items-center justify-center text-[9px] font-black shrink-0"
+                              style={{
+                                backgroundColor: extraClub.colors.primary,
+                                color: extraClub.colors.text,
+                              }}
+                            >
+                              {extraClub.initials.slice(0, 2)}
+                            </span>
+                          ) : (
+                            <span className="w-5 h-5 rounded bg-amber-400/20 text-amber-300 flex items-center justify-center text-[10px] shrink-0">
+                              🏆
+                            </span>
+                          )}
+                          <div className="min-w-0">
+                            <div className="text-[10px] text-slate-400 font-semibold">
+                              {extraType === 'libertadores'
+                                ? 'Vaga Extra 1 · Campeão da Libertadores'
+                                : 'Vaga Extra 2 · Campeão da Sul-Americana'}
+                            </div>
+                            <div className="font-bold text-white truncate">
+                              {extraClub ? extraClub.name : 'A definir na final atual'}
+                            </div>
+                          </div>
+                        </div>
+                        <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 shrink-0">
+                          {extraType === 'libertadores' ? 'Pote 1 · Gr. A' : 'Grupos · Pote 2'}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {conmebolReport.orderedCountries.map((countrySummary) => {
                   const leagueCatMeta = COMPETITIONS_CATALOG[countrySummary.leagueId];
+                  const formatReasonTag = (reason: string, pos: number) => {
+                    if (reason === 'Campeão da Copa do Brasil') return 'CDB';
+                    if (reason === 'Vice da Copa do Brasil') return 'Vice CDB';
+                    if (reason === 'Campeão da Copa Argentina') return 'Copa ARG';
+                    if (reason === 'Campeão da Copa Colômbia') return 'Copa COL';
+                    if (reason === 'Campeão da Copa Nacional') return 'Copa Nac.';
+                    if (reason === 'Vice da Copa Nacional') return 'Vice Copa';
+                    if (reason === 'Campeão da Copa do Chile') return 'Copa CHI';
+                    if (reason === 'Campeão da Copa Paraguai') return 'Copa PAR';
+                    if (reason === 'Campeão da Copa Equador') return 'Copa EQU';
+                    if (reason === 'Campeão da Copa Bolívia') return 'Copa BOL';
+                    return pos > 0 ? `${pos}º` : 'Liga';
+                  };
                   return (
                     <div
                       key={countrySummary.country}
@@ -6378,9 +6655,17 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               <span className="text-amber-300 font-mono tabular-nums font-bold">
                                 {countrySummary.totalLibertadoresBerths} LIB
                               </span>{' '}
+                              <span className="text-[10px] text-slate-500 font-mono">
+                                ({countrySummary.libertadoresDirectBerths}G
+                                {countrySummary.libertadoresPhase2Berths > 0 ? `+${countrySummary.libertadoresPhase2Berths}F2` : ''}
+                                {countrySummary.libertadoresPhase1Berths > 0 ? `+${countrySummary.libertadoresPhase1Berths}F1` : ''})
+                              </span>{' '}
                               /{' '}
                               <span className="text-cyan-300 font-mono tabular-nums font-bold">
                                 {countrySummary.totalSulamericanaBerths} SULA
+                              </span>{' '}
+                              <span className="text-[10px] text-slate-500 font-mono">
+                                ({countrySummary.sulamericanaDirectBerths > 0 ? `${countrySummary.sulamericanaDirectBerths}G` : `${countrySummary.sulamericanaPreliminaryBerths} F1`})
                               </span>
                             </div>
                           </div>
@@ -6413,6 +6698,18 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                             {countrySummary.libertadoresClubs.map((entry) => {
                               const cObj = clubsByIdMap.get(entry.clubId);
                               if (!cObj) return null;
+                              const stageBadgeClass =
+                                entry.stage === 'libertadores_grupos'
+                                  ? 'bg-amber-400/20 text-amber-300'
+                                  : entry.stage === 'libertadores_pre_fase2'
+                                  ? 'bg-orange-400/20 text-orange-300'
+                                  : 'bg-rose-400/20 text-rose-300';
+                              const stageBadgeLabel =
+                                entry.stage === 'libertadores_grupos'
+                                  ? 'Grupos'
+                                  : entry.stage === 'libertadores_pre_fase2'
+                                  ? 'Pré F2'
+                                  : 'Pré F1';
                               return (
                                 <button
                                   key={entry.clubId}
@@ -6442,40 +6739,16 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                   </div>
 
                                   <div className="flex items-center gap-1 shrink-0">
-                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300">
-                                      Grupos
+                                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${stageBadgeClass}`}>
+                                      {stageBadgeLabel}
                                     </span>
                                     <span className="text-[10px] text-slate-400 font-mono tabular-nums">
-                                      {entry.reason === 'Campeão da Copa do Brasil'
-                                        ? 'CDB'
-                                        : entry.reason === 'Campeão da Copa Argentina'
-                                        ? 'Copa ARG'
-                                        : `${entry.positionInLeague}º`}
+                                      {formatReasonTag(entry.reason, entry.positionInLeague)}
                                     </span>
                                   </div>
                                 </button>
                               );
                             })}
-                            {(countrySummary.country === 'Brasil' ||
-                              countrySummary.country === 'Argentina') &&
-                              countrySummary.libertadoresClubs.length <
-                                countrySummary.totalLibertadoresBerths && (
-                                <div className="w-full flex items-center justify-between gap-2 py-1 px-2 rounded-lg bg-amber-500/5 border border-dashed border-amber-500/30 text-left">
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    <span className="w-4 h-4 rounded flex items-center justify-center text-[9px] font-black shrink-0 bg-amber-400/20 text-amber-300">
-                                      🏆
-                                    </span>
-                                    <span className="truncate font-semibold text-amber-200/90 text-[11px]">
-                                      {countrySummary.country === 'Brasil'
-                                        ? 'Campeão da Copa do Brasil'
-                                        : 'Campeão da Copa Argentina'}
-                                    </span>
-                                  </div>
-                                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono shrink-0">
-                                    A definir
-                                  </span>
-                                </div>
-                              )}
                           </div>
                         </div>
 
@@ -6521,11 +6794,17 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                   </div>
 
                                   <div className="flex items-center gap-1 shrink-0">
-                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-400/20 text-cyan-300">
-                                      Grupos
+                                    <span
+                                      className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                                        entry.stage === 'sulamericana_grupos'
+                                          ? 'bg-cyan-400/20 text-cyan-300'
+                                          : 'bg-sky-400/20 text-sky-300'
+                                      }`}
+                                    >
+                                      {entry.stage === 'sulamericana_grupos' ? 'Grupos' : '1ª Fase'}
                                     </span>
                                     <span className="text-[10px] text-slate-400 font-mono tabular-nums">
-                                      {`${entry.positionInLeague}º`}
+                                      {formatReasonTag(entry.reason, entry.positionInLeague)}
                                     </span>
                                   </div>
                                 </button>
@@ -6815,10 +7094,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5 text-xs text-amber-100/90 flex flex-wrap items-center justify-between gap-2">
                     <div className="space-y-0.5">
                       <div className="font-black text-amber-300">
-                        🌎 Mata-Mata Oficial · CONMEBOL Libertadores ({saSeasonYear ?? seasonYear})
+                        🌎 Pré-Libertadores &amp; Mata-Mata Oficial · CONMEBOL Libertadores ({saSeasonYear ?? seasonYear})
                       </div>
                       <p className="text-[11px] text-slate-300">
-                        Os 2 primeiros de cada grupo (16 clubes) disputam Oitavas, Quartas e Semifinais em jogos de ida e volta até a Grande Final em jogo único. Os 8 terceiros colocados dos grupos avançam aos Playoffs da Copa Sul-Americana.
+                        <strong>Pré-Libertadores (Fev–Mar):</strong> 1ª Fase (6 clubes · Pote 1 decide volta em casa), 2ª Fase (13 diretos + 3 vencedores · Pote 1 decide volta) e 3ª Fase (chaveamento pré-definido; melhor no Ranking CONMEBOL decide a volta) classificam G1–G4 ao Pote 4 dos Grupos.{' '}
+                        <strong>Mata-Mata Final (Ago–Nov):</strong> Sorteio das Oitavas (Pote 1 líderes x Pote 2 vices, sem restrição de país ou grupo anterior), Quartas, Semifinais e Final Única. Os 3º colocados dos grupos vão aos Playoffs da Sul-Americana.
                       </p>
                     </div>
                   </div>
@@ -6828,10 +7108,12 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   <div className="rounded-xl bg-cyan-500/10 border border-cyan-500/30 p-3.5 text-xs text-cyan-100/90 flex flex-wrap items-center justify-between gap-2">
                     <div className="space-y-0.5">
                       <div className="font-black text-cyan-300">
-                        🌐 Playoffs &amp; Mata-Mata · CONMEBOL Sul-Americana ({saSeasonYear ?? seasonYear})
+                        🌐 1ª Fase Nacional, Playoffs &amp; Mata-Mata · CONMEBOL Sul-Americana ({saSeasonYear ?? seasonYear})
                       </div>
                       <p className="text-[11px] text-slate-300">
-                        Os 8 líderes de grupo entram direto nas Oitavas de Final (decidindo a volta em casa). Nos Playoffs (Ida e Volta), os 8 segundos colocados da Sul-Americana enfrentam os 8 terceiros colocados dos grupos da Libertadores — os 8 vencedores completam as Oitavas de Final.
+                        <strong>1ª Fase Nacional (Mar):</strong> 32 clubes de 8 países (exceto BRA/ARG) fazem 2 duelos dentro de cada federação ({(saSeasonYear ?? seasonYear) >= 2027 ? 'ida e volta a partir de 2027' : 'jogo único em 2026; ida e volta a partir de 2027'}), classificando 16 times aos Grupos (onde se somam a 12 de BRA/ARG e 4 eliminados da 3ª Fase da Libertadores, com restrição absoluta de país).{' '}
+                        <strong>Playoffs das Oitavas (Jul):</strong> Cruzamento olímpico por campanha (sem sorteio) entre os 8 segundos da Sul-Americana (decidem volta em casa) e os 8 terceiros da Libertadores.{' '}
+                        <strong>Oitavas em diante:</strong> Sorteio único Pote 1 (8 líderes de grupo) × Pote 2 (8 vencedores dos Playoffs), sem restrição de país, até a Final Única.
                       </p>
                     </div>
                   </div>

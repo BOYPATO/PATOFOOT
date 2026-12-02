@@ -204,7 +204,82 @@ export const CupDrawModal: React.FC<CupDrawModalProps> = ({
         }
       }
 
-      return groupCards;
+      const preCards: DrawCardItem[] = [];
+      if (competition === 'libertadores') {
+        const pre1Ida = fixtures.filter((f) => f.id.startsWith('lib_pre1_') && f.leg === 1);
+        if (pre1Ida.length > 0) {
+          preCards.push({
+            id: 'lib_pre1_draw',
+            header: 'Pré-Libertadores · 1ª Fase (Pote 1 decide volta)',
+            lines: pre1Ida.map((f, idx) => ({
+              clubId: f.awayTeamId,
+              label: `E${idx + 1}: ${resolveName(f.homeTeamId)} x ${resolveName(f.awayTeamId)}`,
+              isUser: f.homeTeamId === userClubId || f.awayTeamId === userClubId,
+            })),
+          });
+        }
+        const pre2Ida = fixtures.filter((f) => f.id.startsWith('lib_pre2_') && f.leg === 1);
+        if (pre2Ida.length > 0) {
+          preCards.push({
+            id: 'lib_pre2_draw_a',
+            header: 'Pré-Libertadores · 2ª Fase (Chaves C1–C4)',
+            lines: pre2Ida.slice(0, 4).map((f, idx) => ({
+              clubId: f.awayTeamId,
+              label: `C${idx + 1}: ${resolveName(f.homeTeamId)} x ${resolveName(f.awayTeamId)}`,
+              isUser: f.homeTeamId === userClubId || f.awayTeamId === userClubId,
+            })),
+          });
+          if (pre2Ida.length > 4) {
+            preCards.push({
+              id: 'lib_pre2_draw_b',
+              header: 'Pré-Libertadores · 2ª Fase (Chaves C5–C8)',
+              lines: pre2Ida.slice(4, 8).map((f, idx) => ({
+                clubId: f.awayTeamId,
+                label: `C${idx + 5}: ${resolveName(f.homeTeamId)} x ${resolveName(f.awayTeamId)}`,
+                isUser: f.homeTeamId === userClubId || f.awayTeamId === userClubId,
+              })),
+            });
+          }
+        }
+      }
+
+      if (competition === 'sulamericana') {
+        const sulaPre1 = fixtures.filter(
+          (f) => f.id.startsWith('sula_pre1_') && (f.leg === undefined || f.leg === 1)
+        );
+        if (sulaPre1.length > 0) {
+          const isTwoLegged = sulaPre1.some((f) => f.leg === 1);
+          const formatSuffix = isTwoLegged ? 'Ida e Volta' : 'Jogo Único';
+          const chunkSize = 4;
+          for (let i = 0; i < sulaPre1.length; i += chunkSize) {
+            const slice = sulaPre1.slice(i, i + chunkSize);
+            const countriesInSlice = Array.from(
+              new Set(
+                slice
+                  .map((f) => clubMap.get(f.homeTeamId)?.country || clubMap.get(f.awayTeamId)?.country || '')
+                  .filter(Boolean)
+              )
+            );
+            preCards.push({
+              id: `sula_pre1_draw_${i}`,
+              header: `1ª Fase Nacional (${formatSuffix}) · ${
+                countriesInSlice.length > 0 ? countriesInSlice.join(' & ') : `Chaves ${i + 1}–${i + slice.length}`
+              }`,
+              lines: slice.map((f) => {
+                const ctry = clubMap.get(f.homeTeamId)?.country || '';
+                const code = ctry ? `${ctry.slice(0, 3).toUpperCase()}: ` : '';
+                return {
+                  clubId: f.homeTeamId,
+                  label: `${code}${resolveName(f.homeTeamId)} x ${resolveName(f.awayTeamId)}`,
+                  isUser: f.homeTeamId === userClubId || f.awayTeamId === userClubId,
+                };
+              }),
+            });
+          }
+        }
+      }
+
+      return [...preCards, ...groupCards];
     }
 
     // Knockout Tie Draw (Copa do Brasil, CONCACAF, Intercontinental, or current active phase)
