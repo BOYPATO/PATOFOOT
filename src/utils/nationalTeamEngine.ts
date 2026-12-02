@@ -15,6 +15,8 @@ import {
   InboxMessage,
   InternationalMatchFixture,
   ManagerDismissalSummary,
+  NationalCallUpNotice,
+  NationalCallUpNoticeFixture,
   NationalCompetitionCode,
   NationalStandingRow,
   NationalTeamCareerStint,
@@ -10090,48 +10092,260 @@ function syncLegacyNationalInviteFlags(
   };
 }
 
+export function computeNationalManagerLevel(state: GameSave): number {
+  const baseRep = state.managerCareer?.managerReputation ?? 50;
+  const userTrophies = (state.trophyHistory || []).filter((t) => t.userWon).length;
+  const trophyBonus = Math.min(12, userTrophies * 3);
+  const selecaoBonus = Math.min(6, (state.nationalTeam?.trophiesWonWithSelecao || 0) * 3);
+  const userClub = state.clubs.find((c) => c.id === state.userClubId);
+  const clubBonus = userClub && userClub.reputation >= 85 ? 3 : userClub && userClub.reputation >= 75 ? 1 : 0;
+  return Math.max(1, Math.min(100, Math.round(baseRep + trophyBonus + selecaoBonus + clubBonus)));
+}
+
+const CUP_COMPETITIONS = new Set<NationalCompetitionCode>([
+  'world_cup',
+  'copa_america',
+  'eurocopa',
+  'copa_ouro',
+  'copa_africana',
+  'copa_asia',
+  'copa_oceania',
+]);
+
+function formatMonthYearPt(isoDate: string): string {
+  const months = [
+    'Janeiro',
+    'Fevereiro',
+    'Março',
+    'Abril',
+    'Maio',
+    'Junho',
+    'Julho',
+    'Agosto',
+    'Setembro',
+    'Outubro',
+    'Novembro',
+    'Dezembro',
+  ];
+  const [y, m] = isoDate.split('-').map(Number);
+  const monthLabel = months[(m || 1) - 1] || 'Temporada';
+  return `${monthLabel}/${y || 2027}`;
+}
+
+export function evaluateNationalTeamCallUpNotice(
+  state: GameSave,
+  targetDate: string
+): {
+  nextNt: NationalTeamState;
+  inboxMessages: InboxMessage[];
+} {
+  const nt = state.nationalTeam!;
+  const inboxMessages: InboxMessage[] = [];
+  if (!nt.isUserCoach || !nt.userTeamId) {
+    if (!nt.activeCallUpNotice) {
+      return { nextNt: nt, inboxMessages };
+    }
+    return {
+      nextNt: { ...nt, activeCallUpNotice: null },
+      inboxMessages,
+    };
+  }
+
+  const teamId = nt.userTeamId;
+  const team = getNationalTeamById(teamId);
+  const completedIds = new Set(nt.completedCallUpNoticeIds || []);
+  const isRealTeam = (id?: string) => Boolean(id && id !== 'tbd' && !id.startsWith('TBD'));
+
+  const upcoming = getTeamAllInternationalFixtures(nt, teamId)
+    .filter(
+      (f) =>
+        !f.played &&
+        Boolean(f.date) &&
+        f.date! >= targetDate &&
+        isRealTeam(f.homeTeamId) &&
+        isRealTeam(f.awayTeamId)
+    )
+    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+  if (upcoming.length === 0) {
+    return {
+      nextNt: nt.activeCallUpNotice ? { ...nt, activeCallUpNotice: null } : nt,
+      inboxMessages,
+    };
+  }
+
+  const firstFix = upcoming[0];
+  const firstDate = firstFix.date!;
+  const daysUntil = Math.max(0, daysBetween(targetDate, firstDate));
+
+  // Only notify 1 week (<= 7 days) before the Data FIFA or Cup begins
+  if (daysUntil > 7) {
+    // Clear stale notice if its match date already passed
+    if (nt.activeCallUpNotice && nt.activeCallUpNotice.firstMatchDate < targetDate) {
+      return { nextNt: { ...nt, activeCallUpNotice: null }, inboxMessages };
+    }
+    return { nextNt: nt, inboxMessages };
+  }
+
+  const isCup = CUP_COMPETITIONS.has(firstFix.competition);
+  const noticeId = isCup
+    ? `callup_${teamId}_cup_${firstFix.competition}_${firstFix.seasonYear}`
+    : `callup_${teamId}_fifa_${firstDate.slice(0, 7)}_${Number(firstDate.slice(8, 10)) <= 15 ? 'w1' : 'w2'}`;
+
+  if (completedIds.has(noticeId)) {
+    const clearActive = nt.activeCallUpNotice?.id === noticeId;
+    return {
+      nextNt: clearActive ? { ...nt, activeCallUpNotice: null } : nt,
+      inboxMessages,
+    };
+  }
+
+  // Group fixtures belonging to this Cup edition or Data FIFA break (within 14 days of opening match)
+  const groupedFixturesRaw = upcoming.filter((f) => {
+    if (!f.date) return false;
+    if (isCup) {
+      return f.competition === firstFix.competition && f.seasonYear === firstFix.seasonYear;
+    }
+    return !CUP_COMPETITIONS.has(f.competition) && daysBetween(firstDate, f.date) <= 14;
+  });
+
+  const fixtures: NationalCallUpNoticeFixture[] = groupedFixturesRaw.slice(0, 6).map((f) => {
+    const isHome = f.homeTeamId === teamId;
+    const opp = getNationalTeamById(isHome ? f.awayTeamId : f.homeTeamId);
+    return {
+      id: f.id,
+      date: f.date!,
+      opponentName: opp.name,
+      opponentCode: opp.code,
+      isHome,
+      competitionName: f.competitionName,
+      phase: f.phase,
+    };
+  });
+
+  const existing = nt.activeCallUpNotice;
+  if (existing && existing.id === noticeId) {
+    return {
+      nextNt: {
+        ...nt,
+        activeCallUpNotice: {
+          ...existing,
+          daysUntilFirstMatch: daysUntil,
+          fixtures,
+        },
+      },
+      inboxMessages,
+    };
+  }
+
+  const title = isCup
+    ? `Convocação Oficial · ${firstFix.competitionName}`
+    : `Convocação Data FIFA · ${formatMonthYearPt(firstDate)}`;
+
+  const notice: NationalCallUpNotice = {
+    id: noticeId,
+    teamId: team.id,
+    teamName: team.name,
+    teamCode: team.code,
+    federationCode: team.federationCode,
+    primaryColor: team.primaryColor,
+    textColor: team.textColor,
+    kind: isCup ? 'CUP' : 'FIFA_WINDOW',
+    title,
+    competitionName: firstFix.competitionName,
+    firstMatchDate: firstDate,
+    daysUntilFirstMatch: daysUntil,
+    fixtures,
+    createdDate: targetDate,
+    confirmed: false,
+    dismissedModal: false,
+  };
+
+  const msgId = `msg_${noticeId}`;
+  if (!state.inbox.some((m) => m.id === msgId)) {
+    const opponentsText = fixtures
+      .slice(0, 3)
+      .map((f) => `${f.opponentName} (${formatShortDate(f.date)})`)
+      .join(', ');
+    inboxMessages.push({
+      id: msgId,
+      title: isCup
+        ? `Convocação da Copa: defina os 26 de ${team.name} para a ${firstFix.competitionName}!`
+        : `Convocação Data FIFA: ${team.name} joga em ${daysUntil === 0 ? 'hoje' : `${daysUntil} dia(s)`}!`,
+      message: isCup
+        ? `Falta ${daysUntil <= 1 ? 'pouco tempo' : `${daysUntil} dias`} para a estreia de ${team.name} na ${firstFix.competitionName} (${formatShortDate(firstDate)}). Próximos jogos: ${opponentsText}. Acesse Seleções → Convocação para fechar a lista dos 26 convocados.`
+        : `A Data FIFA começa em ${formatShortDate(firstDate)} (${daysUntil === 0 ? 'hoje' : `em ${daysUntil} dia(s)`}). Compromissos de ${team.name}: ${opponentsText}. Revise e confirme os 26 convocados na aba Seleções.`,
+      date: targetDate,
+      round: state.currentRound,
+      read: false,
+      type: 'NATIONAL_TEAM',
+    });
+  }
+
+  return {
+    nextNt: {
+      ...nt,
+      activeCallUpNotice: notice,
+    },
+    inboxMessages,
+  };
+}
+
 function generateNationalTeamOffers(
   nt: NationalTeamState,
-  reputation: number,
+  managerLevel: number,
   currentDate: string,
   excludeTeamIds: string[],
   reasonPrefix?: string,
-  maxOffers = 3,
-  isEmergencyFallback = false
+  maxOffers = 2,
+  isUserScouted = false
 ): NationalTeamJobOffer[] {
   const coachesMap = ensureNationalTeamCoachesMap(nt);
   const excludeSet = new Set(excludeTeamIds);
   const existingPendingIds = new Set(
     (nt.pendingNationalOffers || []).filter((o) => o.status === 'PENDING').map((o) => o.teamId)
   );
+  const recentlyDeclinedIds = new Set(
+    (nt.pendingNationalOffers || [])
+      .filter((o) => o.status === 'DECLINED' && daysBetween(o.createdDate, currentDate) <= 90)
+      .map((o) => o.teamId)
+  );
 
   const ranked = NATIONAL_TEAMS_CATALOG.filter((team) => {
-    if (excludeSet.has(team.id) || existingPendingIds.has(team.id)) return false;
-    if (isEmergencyFallback) return team.minReputationToCoach <= reputation + 14 || team.strength <= 82;
-    return team.minReputationToCoach <= reputation + 6;
+    if (excludeSet.has(team.id) || existingPendingIds.has(team.id) || recentlyDeclinedIds.has(team.id)) {
+      return false;
+    }
+    const coachSec = coachesMap[team.id]?.security ?? 74;
+    const effectiveReq = Math.max(
+      22,
+      team.minReputationToCoach - (coachSec <= 48 ? 5 : 0)
+    );
+    return managerLevel >= effectiveReq;
   })
     .map((team) => {
       const coachSec = coachesMap[team.id]?.security ?? 74;
-      const repGap = Math.abs(team.minReputationToCoach - reputation);
-      const pressureBonus = coachSec <= 48 ? -18 : coachSec <= 62 ? -8 : 0;
-      const braPriority = team.id === 'nt_bra' && reputation >= CBF_INVITE_MIN_REPUTATION ? -12 : 0;
+      // Prefer nations whose prestige requirement fits the manager's current tier
+      const tierFit = Math.abs(managerLevel - team.minReputationToCoach);
+      const pressureBonus = coachSec <= 48 ? -16 : coachSec <= 62 ? -7 : 0;
+      const braPriority = team.id === 'nt_bra' && managerLevel >= CBF_INVITE_MIN_REPUTATION ? -10 : 0;
       return {
         team,
         coachSec,
-        score: repGap + pressureBonus + braPriority + Math.random() * 4,
+        effectiveReq: Math.max(22, team.minReputationToCoach - (coachSec <= 48 ? 5 : 0)),
+        score: tierFit + pressureBonus + braPriority + Math.random() * 8,
       };
     })
     .sort((a, b) => a.score - b.score)
     .slice(0, maxOffers);
 
-  return ranked.map(({ team, coachSec }, idx) => {
+  return ranked.map(({ team, coachSec, effectiveReq }, idx) => {
     const prevCoach = coachesMap[team.id]?.coachName || 'o antigo técnico';
     const defaultReason =
       coachSec <= 52
-        ? `A federação ${team.federationCode} pressiona ${prevCoach} (estabilidade ${coachSec}%) e quer você no comando`
+        ? `A ${team.federationCode} avaliou seu nível de técnico (${managerLevel}/100) e quer você no lugar de ${prevCoach}`
         : team.id === 'nt_bra'
-        ? `Seu prestígio (${reputation}/100) atraiu convite oficial da CBF para comandar a Seleção Brasileira`
-        : `A federação ${team.federationCode} abriu projeto oficial para você assumir a seleção de ${team.name}`;
+        ? `A CBF avaliou seu nível de técnico (${managerLevel}/100) e enviou proposta oficial para comandar a Seleção Brasileira`
+        : `A ${team.federationCode} avaliou seu nível de técnico (${managerLevel}/100) e enviou proposta oficial para dirigir ${team.name}`;
 
     return {
       id: `nt_offer_${team.id}_${Date.now()}_${idx}`,
@@ -10143,10 +10357,13 @@ function generateNationalTeamOffers(
       strength: team.strength,
       primaryColor: team.primaryColor,
       textColor: team.textColor,
-      reason: reasonPrefix ? `${reasonPrefix} · ${team.federationCode}` : defaultReason,
+      reason: reasonPrefix ? `${reasonPrefix} · Nível avaliado ${managerLevel}/100` : defaultReason,
       createdDate: currentDate,
       expiresDate: addDays(currentDate, 45),
       status: 'PENDING',
+      evaluatedManagerLevel: managerLevel,
+      requiredManagerLevel: effectiveReq,
+      notifiedToUser: isUserScouted,
     };
   });
 }
@@ -12548,7 +12765,7 @@ function processNationalTeamCarouselAndOffers(
   const coachesMap = ensureNationalTeamCoachesMap(nt, state.managerName);
   const inboxMessages: InboxMessage[] = [];
   const movements: CoachMovementRecord[] = [];
-  const reputation = state.managerCareer?.managerReputation || 50;
+  const managerLevel = computeNationalManagerLevel(state);
 
   // 1. Prune expired offers
   let pendingOffers = (nt.pendingNationalOffers || []).map((o) =>
@@ -12610,14 +12827,19 @@ function processNationalTeamCarouselAndOffers(
     }
   }
 
-  // 3. Periodic & milestone National Team offers for user
+  // 3. Periodic & level-evaluated National Team proposals for user
+  let lastOfferEvaluationDate = nt.lastOfferEvaluationDate;
+  const daysSinceLastEval = lastOfferEvaluationDate
+    ? daysBetween(lastOfferEvaluationDate, targetDate)
+    : 999;
   const activePending = pendingOffers.filter((o) => o.status === 'PENDING');
+
   if (activePending.length < 3) {
-    // CBF invite when reputation meets threshold
+    // CBF official proposal when manager level reaches threshold
     if (
       !nt.isUserCoach &&
       nt.inviteDeclinedSeason !== state.currentSeasonYear &&
-      reputation >= CBF_INVITE_MIN_REPUTATION &&
+      managerLevel >= CBF_INVITE_MIN_REPUTATION &&
       !activePending.some((o) => o.teamId === 'nt_bra')
     ) {
       const bra = getNationalTeamById('nt_bra');
@@ -12631,47 +12853,52 @@ function processNationalTeamCarouselAndOffers(
         strength: bra.strength,
         primaryColor: bra.primaryColor,
         textColor: bra.textColor,
-        reason: `Seu prestígio na carreira (${reputation}/100) motivou convite oficial da CBF para comandar a Seleção Brasileira`,
+        reason: `A CBF avaliou seu nível de técnico (${managerLevel}/100) e enviou proposta oficial para comandar a Seleção Brasileira`,
         createdDate: targetDate,
         expiresDate: addDays(targetDate, 60),
         status: 'PENDING',
+        evaluatedManagerLevel: managerLevel,
+        requiredManagerLevel: CBF_INVITE_MIN_REPUTATION,
+        notifiedToUser: false,
       };
       pendingOffers = [braOffer, ...pendingOffers].slice(0, 10);
+      lastOfferEvaluationDate = targetDate;
       inboxMessages.push({
         id: `msg_cbf_invite_${state.currentSeasonYear}_${targetDate}`,
-        title: 'Convite Oficial da CBF: Comando da Seleção Brasileira',
-        message: `Seu prestígio na carreira (${reputation}/100) chamou a atenção da CBF! Você foi convidado para assumir a Seleção Brasileira nas Eliminatórias, Copa América e Copa do Mundo mantendo seu clube atual.`,
+        title: 'Proposta Oficial da CBF: Comando da Seleção Brasileira',
+        message: `A CBF avaliou seu nível de técnico (${managerLevel}/100) e enviou uma proposta oficial para assumir a Seleção Brasileira mantendo seu clube atual. Você pode aceitar ou recusar.`,
         date: targetDate,
         round: state.currentRound,
         read: false,
         type: 'NATIONAL_TEAM',
       });
     } else if (
-      (!nt.isUserCoach && activePending.length === 0 && reputation >= 44 && state.currentRound >= 2) ||
-      (nt.isUserCoach &&
-        nt.coachMatches >= 3 &&
-        nt.cbfConfidence >= 65 &&
-        reputation >= 66 &&
-        activePending.length === 0 &&
-        state.currentRound % 6 === 0)
+      daysSinceLastEval >= 28 &&
+      ((!nt.isUserCoach && activePending.length < 2 && managerLevel >= 26 && state.currentRound >= 1) ||
+        (nt.isUserCoach &&
+          nt.coachMatches >= 3 &&
+          nt.cbfConfidence >= 65 &&
+          managerLevel >= 58 &&
+          activePending.length === 0))
     ) {
       const excludeIds = nt.userTeamId ? [nt.userTeamId] : [];
       const newOffers = generateNationalTeamOffers(
         { ...nt, teamCoaches: coachesMap, pendingNationalOffers: pendingOffers },
-        reputation,
+        managerLevel,
         targetDate,
         excludeIds,
         undefined,
         nt.isUserCoach ? 1 : 2,
         false
       );
+      lastOfferEvaluationDate = targetDate;
       if (newOffers.length > 0) {
         pendingOffers = [...newOffers, ...pendingOffers].slice(0, 10);
         const lead = newOffers[0];
         inboxMessages.push({
           id: `msg_nt_offer_market_${lead.teamId}_${targetDate}`,
-          title: `Convite de Seleção: ${lead.teamName} (${lead.federationCode}) procura você!`,
-          message: `${lead.reason}. ${newOffers.length > 1 ? `Você tem ${newOffers.length} propostas oficiais de seleções aguardando resposta.` : 'Acesse Seleções ou Propostas de Carreira para responder.'}`,
+          title: `Proposta de Seleção: ${lead.teamName} (${lead.federationCode}) avaliou seu trabalho!`,
+          message: `${lead.reason}. ${newOffers.length > 1 ? `Você recebeu ${newOffers.length} propostas oficiais de seleções compatíveis com seu nível (${managerLevel}/100).` : 'Você pode aceitar ou recusar na tela de Propostas ou na aba Seleções.'}`,
           date: targetDate,
           round: state.currentRound,
           read: false,
@@ -12690,6 +12917,7 @@ function processNationalTeamCarouselAndOffers(
       pendingNationalOffers: pendingOffers,
       hasPendingCbfInvite: flags.hasPendingCbfInvite,
       pendingInviteTeamId: flags.pendingInviteTeamId,
+      lastOfferEvaluationDate,
     },
     inboxMessages,
     movements,
@@ -12900,6 +13128,14 @@ export function syncNationalTeamByDate(
   };
   extraInbox.push(...carouselSync.inboxMessages);
   allMovements.push(...carouselSync.movements);
+
+  // Evaluate 7-day pre-FIFA window / Cup call-up notification when user coaches a national team
+  const callUpSync = evaluateNationalTeamCallUpNotice(workingState, targetDate);
+  workingState = {
+    ...workingState,
+    nationalTeam: callUpSync.nextNt,
+  };
+  extraInbox.push(...callUpSync.inboxMessages);
 
   workingState = appendNationalMovementsToState(workingState, allMovements);
 
@@ -13121,6 +13357,7 @@ export function appointUserToNationalTeam(
     calledUpPlayerIds: optimal.calledUpPlayerIds,
     starterPlayerIds: optimal.starterPlayerIds,
     customPositions: undefined,
+    activeCallUpNotice: null,
   };
 
   // Unlock any unplayed fixture of this team scheduled on `state.currentDate`
@@ -13146,7 +13383,7 @@ export function appointUserToNationalTeam(
     type: 'NATIONAL_TEAM',
   };
 
-  return appendNationalMovementsToState(
+  const appointedState = appendNationalMovementsToState(
     {
       ...state,
       nationalTeam: updatedNt,
@@ -13154,6 +13391,15 @@ export function appointUserToNationalTeam(
     },
     movements
   );
+  const immediateCallUp = evaluateNationalTeamCallUpNotice(appointedState, state.currentDate);
+  return {
+    ...appointedState,
+    nationalTeam: immediateCallUp.nextNt,
+    inbox:
+      immediateCallUp.inboxMessages.length > 0
+        ? [...immediateCallUp.inboxMessages, ...appointedState.inbox]
+        : appointedState.inbox,
+  };
 }
 
 export function acceptCbfCoachingRole(state: GameSave): GameSave {
@@ -13232,24 +13478,24 @@ export function scoutNationalTeamVacancies(state: GameSave): {
     state.clubs,
     state.currentSeasonYear
   );
-  const reputation = state.managerCareer?.managerReputation || 55;
+  const managerLevel = computeNationalManagerLevel(state);
   const excludeIds = nt.isUserCoach && nt.userTeamId ? [nt.userTeamId] : [];
   const existingPending = (nt.pendingNationalOffers || []).filter((o) => o.status === 'PENDING');
   if (existingPending.length >= 4) {
     return {
       updatedState: state,
       offersCount: existingPending.length,
-      feedbackText: `Você já possui ${existingPending.length} convites de seleções pendentes para avaliar.`,
+      feedbackText: `Você já possui ${existingPending.length} propostas de seleções pendentes para avaliar.`,
     };
   }
 
   const newOffers = generateNationalTeamOffers(
     nt,
-    reputation,
+    managerLevel,
     state.currentDate,
     excludeIds,
-    'Interesse direto captado no mercado de seleções',
-    3 - existingPending.length,
+    'Federação avaliou seu nível e abriu negociação',
+    Math.max(1, 3 - existingPending.length),
     true
   );
 
@@ -13257,7 +13503,7 @@ export function scoutNationalTeamVacancies(state: GameSave): {
     return {
       updatedState: state,
       offersCount: existingPending.length,
-      feedbackText: 'Nenhuma nova federação disponível no mercado de seleções neste momento.',
+      feedbackText: `Nenhuma nova federação compatível com seu nível atual (${managerLevel}/100) está disponível no momento. Evolua sua reputação vencendo partidas e títulos.`,
     };
   }
 
@@ -13306,7 +13552,7 @@ export function applyForNationalTeamCoachingJob(
     state.currentSeasonYear
   );
   const team = getNationalTeamById(targetTeamId);
-  const reputation = state.managerCareer?.managerReputation || 55;
+  const managerLevel = computeNationalManagerLevel(state);
 
   if (nt.isUserCoach && (nt.userTeamId || 'nt_bra') === targetTeamId) {
     return {
@@ -13322,27 +13568,27 @@ export function applyForNationalTeamCoachingJob(
   if (alreadyPending) {
     return {
       accepted: true,
-      feedbackText: `A ${team.federationCode} já enviou um convite oficial de ${team.name} aguardando sua assinatura!`,
+      feedbackText: `A ${team.federationCode} já enviou uma proposta oficial de ${team.name} aguardando sua resposta!`,
       updatedState: state,
     };
   }
 
   const coachesMap = ensureNationalTeamCoachesMap(nt, state.managerName);
   const curCoach = coachesMap[targetTeamId] || buildInitialCoachRecordForTeam(team);
-  const requiredRep = Math.max(32, team.minReputationToCoach - (curCoach.security <= 55 ? 8 : 0));
+  const requiredRep = Math.max(24, team.minReputationToCoach - (curCoach.security <= 55 ? 6 : 0));
 
-  if (reputation < requiredRep) {
+  if (managerLevel < requiredRep) {
     return {
       accepted: false,
-      feedbackText: `A federação ${team.federationCode} avaliou seu currículo (${reputation}/100), mas exige prestígio mínimo de ${requiredRep}/100 para dirigir ${team.name}.`,
+      feedbackText: `A federação ${team.federationCode} avaliou seu nível de técnico (${managerLevel}/100), mas exige nível mínimo de ${requiredRep}/100 para comandar ${team.name}.`,
       updatedState: state,
     };
   }
 
-  if (curCoach.security > 62 && reputation < team.minReputationToCoach + 12) {
+  if (curCoach.security > 65 && managerLevel < team.minReputationToCoach + 10) {
     return {
       accepted: false,
-      feedbackText: `A ${team.federationCode} informou que respalda o trabalho de ${curCoach.coachName} em ${team.name} (estabilidade ${curCoach.security}%).`,
+      feedbackText: `A ${team.federationCode} informou que mantém confiança em ${curCoach.coachName} em ${team.name} (estabilidade ${curCoach.security}%).`,
       updatedState: state,
     };
   }
@@ -13357,10 +13603,13 @@ export function applyForNationalTeamCoachingJob(
     strength: team.strength,
     primaryColor: team.primaryColor,
     textColor: team.textColor,
-    reason: `Candidatura aprovada pela ${team.federationCode} para substituir ${curCoach.coachName} (estabilidade ${curCoach.security}%)`,
+    reason: `A ${team.federationCode} avaliou seu nível (${managerLevel}/100) e aprovou sua proposta para dirigir ${team.name}`,
     createdDate: state.currentDate,
     expiresDate: addDays(state.currentDate, 45),
     status: 'PENDING',
+    evaluatedManagerLevel: managerLevel,
+    requiredManagerLevel: requiredRep,
+    notifiedToUser: true,
   };
 
   const nextOffers = [newOffer, ...(nt.pendingNationalOffers || [])].slice(0, 10);
@@ -13388,6 +13637,62 @@ export function applyForNationalTeamCoachingJob(
         hasPendingCbfInvite: flags.hasPendingCbfInvite,
         pendingInviteTeamId: flags.pendingInviteTeamId,
       },
+    },
+  };
+}
+
+export function confirmNationalCallUpNotice(state: GameSave): GameSave {
+  const nt = state.nationalTeam;
+  if (!nt || !nt.activeCallUpNotice) return state;
+  const notice = nt.activeCallUpNotice;
+  const completed = Array.from(
+    new Set([...(nt.completedCallUpNoticeIds || []), notice.id])
+  );
+  const confirmMsg: InboxMessage = {
+    id: `msg_callup_confirmed_${notice.id}_${Date.now()}`,
+    title: `Lista Oficial Confirmada · ${notice.title}`,
+    message: `${state.managerName} confirmou os ${nt.calledUpPlayerIds.length} convocados da seleção de ${notice.teamName} (${notice.federationCode}) para ${notice.competitionName}.`,
+    date: state.currentDate,
+    round: state.currentRound,
+    read: true,
+    type: 'NATIONAL_TEAM',
+  };
+  return {
+    ...state,
+    nationalTeam: {
+      ...nt,
+      activeCallUpNotice: null,
+      completedCallUpNoticeIds: completed,
+    },
+    inbox: [confirmMsg, ...state.inbox],
+  };
+}
+
+export function dismissNationalCallUpModal(state: GameSave): GameSave {
+  const nt = state.nationalTeam;
+  if (!nt || !nt.activeCallUpNotice) return state;
+  return {
+    ...state,
+    nationalTeam: {
+      ...nt,
+      activeCallUpNotice: {
+        ...nt.activeCallUpNotice,
+        dismissedModal: true,
+      },
+    },
+  };
+}
+
+export function markNationalOfferNotified(state: GameSave, offerId: string): GameSave {
+  const nt = state.nationalTeam;
+  if (!nt || !nt.pendingNationalOffers) return state;
+  return {
+    ...state,
+    nationalTeam: {
+      ...nt,
+      pendingNationalOffers: nt.pendingNationalOffers.map((o) =>
+        o.id === offerId ? { ...o, notifiedToUser: true } : o
+      ),
     },
   };
 }
@@ -13467,6 +13772,7 @@ export function resignFromSelecaoRole(state: GameSave): GameSave {
     teamCoaches: coachesMap,
     nationalStints: closedStints,
     inviteDeclinedSeason: state.currentSeasonYear,
+    activeCallUpNotice: null,
   };
   nextNt.windows = syncLegacyWindowsFromTeamFixtures(nextNt, state.currentSeasonYear);
   return appendNationalMovementsToState(

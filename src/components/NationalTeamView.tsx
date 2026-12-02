@@ -98,8 +98,11 @@ interface NationalTeamViewProps {
   nationalTeam: NationalTeamState;
   initialArea?: 'MY_TEAM' | 'WORLD';
   onRequestSwitchArea?: (area: 'MY_TEAM' | 'WORLD') => void;
+  initialSubTab?: MyTeamSubTab | null;
+  onConsumeInitialSubTab?: () => void;
   initialLaunchFixtureId?: string | null;
   onConsumeLaunchFixture?: () => void;
+  onConfirmCallUpNotice?: () => void;
   onAcceptCbfRole: () => void;
   onAppointNationalTeam: (teamId: string) => void;
   onDeclineCbfInvite: () => void;
@@ -253,8 +256,11 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
   nationalTeam,
   initialArea = 'MY_TEAM',
   onRequestSwitchArea,
+  initialSubTab = null,
+  onConsumeInitialSubTab,
   initialLaunchFixtureId = null,
   onConsumeLaunchFixture,
+  onConfirmCallUpNotice,
   onAcceptCbfRole,
   onAppointNationalTeam,
   onDeclineCbfInvite,
@@ -386,6 +392,13 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
   useEffect(() => {
     setAreaMode(initialArea);
   }, [initialArea]);
+
+  useEffect(() => {
+    if (!initialSubTab) return;
+    setAreaMode('MY_TEAM');
+    setSubTab(initialSubTab);
+    onConsumeInitialSubTab?.();
+  }, [initialSubTab, onConsumeInitialSubTab]);
 
   const activeUserTeamId = nationalTeam.isUserCoach
     ? nationalTeam.userTeamId || 'nt_bra'
@@ -1920,7 +1933,14 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
             >
               <Briefcase className="w-3.5 h-3.5" />
               <span>
-                {nationalTeam.isUserCoach ? 'Trocar de Seleção' : 'Escolher Seleção'}
+                {(() => {
+                  const pendingCount = (nationalTeam.pendingNationalOffers || []).filter(
+                    (o) => o.status === 'PENDING'
+                  ).length;
+                  return pendingCount > 0
+                    ? `Propostas de Seleções (${pendingCount})`
+                    : 'Propostas de Seleções';
+                })()}
               </span>
             </button>
 
@@ -2112,10 +2132,10 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
               <div className="mt-5 pt-5 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <span className="text-xs font-bold text-slate-200 block">
-                    Mercado de Treinadores de Seleções
+                    Avaliação de Federações · Nível de Técnico ({managerReputation}/100)
                   </span>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    Sonde federações com técnicos pressionados ou escolha diretamente uma seleção disponível para seu prestígio ({managerReputation}/100).
+                    Para comandar uma seleção, você precisa receber uma proposta oficial. As federações avaliam seu nível de técnico ao longo da temporada — ou você pode sondar federações compatíveis agora.
                   </p>
                 </div>
                 <button
@@ -2135,6 +2155,59 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
 
           return null;
         })()}
+
+        {/* Active 7-Day Pre-FIFA / Cup Call-Up Reminder */}
+        {nationalTeam.isUserCoach &&
+          nationalTeam.activeCallUpNotice &&
+          !nationalTeam.activeCallUpNotice.confirmed && (
+            <div className="mt-5 pt-5 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span className="text-xs font-bold text-amber-300 block">
+                  {nationalTeam.activeCallUpNotice.kind === 'CUP'
+                    ? 'Convocação Oficial de Copa Pendente'
+                    : 'Convocação Data FIFA Pendente'}{' '}
+                  · {nationalTeam.activeCallUpNotice.title}
+                </span>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  Estreia em {formatShortDate(nationalTeam.activeCallUpNotice.firstMatchDate)} (
+                  {nationalTeam.activeCallUpNotice.daysUntilFirstMatch === 0
+                    ? 'hoje'
+                    : `faltam ${nationalTeam.activeCallUpNotice.daysUntilFirstMatch} dia(s)`}
+                  ) · {nationalTeam.calledUpPlayerIds.length}/{MAX_SELECAO_SQUAD_SIZE} jogadores convocados.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {subTab !== 'squad' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setAreaMode('MY_TEAM');
+                      setSubTab('squad');
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Fazer Convocação
+                  </button>
+                )}
+                {onConfirmCallUpNotice && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playFanfare();
+                      onConfirmCallUpNotice();
+                      showToast(
+                        `Convocação oficial de ${focusTeam.name} (${nationalTeam.calledUpPlayerIds.length} jogadores) confirmada!`
+                      );
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-black transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Confirmar Lista ({nationalTeam.calledUpPlayerIds.length})
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
         {/* 4-Metric KPI Strip */}
         <div className="mt-5 pt-5 border-t border-slate-800 grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -2773,7 +2846,7 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
                   }}
                   className="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Assumir Seleção p/ Escalar
+                  Ver Propostas de Seleções
                 </button>
               )}
               <button
@@ -2849,12 +2922,31 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
                   <p className="text-xs text-slate-400">
                     {isEditingOwnSelecao
                       ? 'Convoque até 26 atletas (padrão FIFA: 3 goleiros + 23 de linha). Clique em "Trocar" em qualquer convocado para substituição direta!'
-                      : 'Assuma uma seleção para gerenciar a convocação oficial de 26 jogadores.'}
+                      : 'Aceite uma proposta oficial de seleção para gerenciar a convocação de 26 jogadores.'}
                   </p>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                {isEditingOwnSelecao &&
+                  nationalTeam.activeCallUpNotice &&
+                  !nationalTeam.activeCallUpNotice.confirmed &&
+                  onConfirmCallUpNotice && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playFanfare();
+                        onConfirmCallUpNotice();
+                        showToast(
+                          `Convocação oficial de ${squadViewTeam.name} (${nationalTeam.calledUpPlayerIds.length} atletas) enviada à federação!`
+                        );
+                      }}
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-black transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Confirmar Convocação ({nationalTeam.calledUpPlayerIds.length})</span>
+                    </button>
+                  )}
 
                 <button
                   type="button"
@@ -6620,13 +6712,17 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
           calendarYear={calendarYear}
           managerReputation={managerReputation}
           fifaRankingRows={fifaRankingRows}
-          onAppointNation={(team) => {
+          onAcceptNationOffer={(offerId, team) => {
             soundEngine.playFanfare();
             confetti({ particleCount: 90, spread: 70, origin: { y: 0.55 } });
-            onAppointNationalTeam(team.id);
+            if (onAcceptNationalOffer) {
+              onAcceptNationalOffer(offerId);
+            } else {
+              onAppointNationalTeam(team.id);
+            }
             switchArea('MY_TEAM');
             setSubTab('command');
-            showToast(`Você assumiu o comando oficial da seleção de ${team.name}!`);
+            showToast(`Proposta aceita! Você agora comanda a seleção de ${team.name}!`);
           }}
           onLaunchMatch={openPreMatchEscalation}
           renderTournamentHub={renderTournamentHub}
@@ -6639,7 +6735,7 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
       )}
 
       {/* ==================================================================== */}
-      {/* MODAL 1: MERCADO DE CARGOS EM SELEÇÕES (48 FEDERAÇÕES)               */}
+      {/* MODAL 1: PROPOSTAS DE SELEÇÕES & AVALIAÇÃO DE FEDERAÇÕES             */}
       {/* ==================================================================== */}
       {showJobMarketModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
@@ -6647,10 +6743,10 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
             <div className="shrink-0 p-5 bg-black border-b border-slate-800 flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-base sm:text-lg font-black text-white">
-                  Federações Internacionais · Assumir Seleção Nacional
+                  Propostas de Seleções & Avaliação de Federações
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Seu prestígio atual ({managerReputation}/100) permite assumir imediatamente qualquer federação com requisito atingido, mantendo seu clube ({userClub.shortName}).
+                  Seu nível atual de técnico é <strong className="text-white font-mono">{managerReputation}/100</strong>. As federações avaliam seu currículo e enviam propostas oficiais que você pode aceitar ou recusar, mantendo seu clube ({userClub.shortName}).
                 </p>
               </div>
               <button
@@ -6662,74 +6758,184 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
               </button>
             </div>
 
-            <div className="flex-1 min-h-0 p-4 overflow-y-auto divide-y divide-slate-800/70">
-              {fifaRankingRows.map(({ team, rank }) => {
-                const eligible = managerReputation >= team.minReputationToCoach;
-                const isCurrent = activeUserTeamId === team.id;
-                const coachRec = getNationalTeamCoachRecord(nationalTeam, team.id, managerName);
-                const secDesc = getCoachSecurityDescriptor(coachRec.security);
-                const canApply = !isCurrent && !eligible && coachRec.security <= 58 && Boolean(onApplyNationalJob);
+            <div className="flex-1 min-h-0 p-4 overflow-y-auto space-y-5">
+              {/* Pending Official Proposals */}
+              {(() => {
+                const pendingOffers = (nationalTeam.pendingNationalOffers || []).filter(
+                  (o) => o.status === 'PENDING'
+                );
                 return (
-                  <div
-                    key={team.id}
-                    className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <TeamCrest team={team} />
-                      <div>
-                        <div className="font-black text-white text-sm">
-                          {team.name}{' '}
-                          <span className="text-xs font-normal text-slate-400">
-                            · {team.confederation} · Ranking #{rank}
-                          </span>
-                        </div>
-                        <div className="text-slate-400 font-mono tabular-nums mt-0.5">
-                          Força {team.strength} · Req. Rep: {team.minReputationToCoach}/100 · Técnico: {coachRec.coachName} ({secDesc.label} {coachRec.security}%)
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      {isCurrent ? (
-                        <span className="text-xs font-bold text-emerald-400">Comando Atual</span>
-                      ) : eligible ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            soundEngine.playFanfare();
-                            confetti({ particleCount: 95, spread: 75, origin: { y: 0.55 } });
-                            onAppointNationalTeam(team.id);
-                            setShowJobMarketModal(false);
-                            showToast(
-                              `Parabéns! Você agora comanda a seleção de ${team.name} (26 convocados)!`
-                            );
-                          }}
-                          className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs whitespace-nowrap shrink-0 cursor-pointer"
-                        >
-                          Assumir {team.code}
-                        </button>
-                      ) : canApply && onApplyNationalJob ? (
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-xs font-black uppercase tracking-wider text-amber-300">
+                        Propostas Oficiais Recebidas ({pendingOffers.length})
+                      </h3>
+                      {onScoutNationalVacancies && (
                         <button
                           type="button"
                           onClick={() => {
                             soundEngine.playClick();
-                            const res = onApplyNationalJob(team.id);
+                            const res = onScoutNationalVacancies();
                             showToast(res.feedbackText);
-                            if (res.accepted) setShowJobMarketModal(false);
                           }}
-                          className="px-3.5 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-indigo-400 hover:bg-indigo-300 text-slate-950 text-xs font-black whitespace-nowrap shrink-0 cursor-pointer"
                         >
-                          Sondar Cargo
+                          Sondar Federações Disponíveis
                         </button>
-                      ) : (
-                        <span className="text-xs text-slate-500 font-mono tabular-nums">
-                          Requer Rep. {team.minReputationToCoach} (atual {managerReputation})
-                        </span>
                       )}
                     </div>
+
+                    {pendingOffers.length > 0 ? (
+                      <div className="divide-y divide-slate-800 border border-slate-800 rounded-2xl bg-slate-900/60 px-4">
+                        {pendingOffers.map((offer) => (
+                          <div
+                            key={offer.id}
+                            className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-sm font-black text-white">
+                                {offer.teamName} ({offer.federationCode})
+                              </div>
+                              <div className="text-xs text-slate-300 mt-0.5">
+                                {offer.reason}
+                              </div>
+                              <div className="text-[11px] text-slate-400 font-mono tabular-nums mt-1">
+                                {offer.confederation} · Força {offer.strength} · Nível avaliado {offer.evaluatedManagerLevel ?? managerReputation}/100 · Expira em {formatShortDate(offer.expiresDate)}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  soundEngine.playClick();
+                                  if (onDeclineNationalOffer) {
+                                    onDeclineNationalOffer(offer.id);
+                                  } else {
+                                    onDeclineCbfInvite();
+                                  }
+                                  showToast(`Proposta da ${offer.federationCode} recusada.`);
+                                }}
+                                className="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 whitespace-nowrap shrink-0 cursor-pointer"
+                              >
+                                Recusar
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  soundEngine.playFanfare();
+                                  confetti({ particleCount: 95, spread: 75, origin: { y: 0.55 } });
+                                  if (onAcceptNationalOffer) {
+                                    onAcceptNationalOffer(offer.id);
+                                  } else {
+                                    onAppointNationalTeam(offer.teamId);
+                                  }
+                                  setShowJobMarketModal(false);
+                                  showToast(
+                                    `Proposta aceita! Você agora comanda a seleção de ${offer.teamName}!`
+                                  );
+                                }}
+                                className="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                              >
+                                Aceitar Proposta
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 text-xs text-slate-400">
+                        Nenhuma proposta pendente no momento. Continue vencendo partidas e títulos para elevar seu nível de técnico ou clique em <strong className="text-slate-200">Sondar Federações Disponíveis</strong> para receber propostas compatíveis com seu nível ({managerReputation}/100).
+                      </div>
+                    )}
                   </div>
                 );
-              })}
+              })()}
+
+              {/* Directory of Federations & Evaluation Status */}
+              <div>
+                <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">
+                  Critérios das Federações (Avaliação por Nível de Técnico)
+                </h3>
+                <div className="divide-y divide-slate-800/70">
+                  {fifaRankingRows.map(({ team, rank }) => {
+                    const eligible = managerReputation >= team.minReputationToCoach;
+                    const isCurrent = activeUserTeamId === team.id;
+                    const coachRec = getNationalTeamCoachRecord(nationalTeam, team.id, managerName);
+                    const secDesc = getCoachSecurityDescriptor(coachRec.security);
+                    const pendingForTeam = (nationalTeam.pendingNationalOffers || []).find(
+                      (o) => o.teamId === team.id && o.status === 'PENDING'
+                    );
+                    const canApply =
+                      !isCurrent &&
+                      !pendingForTeam &&
+                      Boolean(onApplyNationalJob) &&
+                      (eligible || coachRec.security <= 55);
+                    return (
+                      <div
+                        key={team.id}
+                        className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <TeamCrest team={team} />
+                          <div>
+                            <div className="font-black text-white text-sm">
+                              {team.name}{' '}
+                              <span className="text-xs font-normal text-slate-400">
+                                · {team.confederation} · Ranking #{rank}
+                              </span>
+                            </div>
+                            <div className="text-slate-400 font-mono tabular-nums mt-0.5">
+                              Força {team.strength} · Nível Mín: {team.minReputationToCoach}/100 · Técnico: {coachRec.coachName} ({secDesc.label} {coachRec.security}%)
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          {isCurrent ? (
+                            <span className="text-xs font-bold text-emerald-400">Comando Atual</span>
+                          ) : pendingForTeam ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                soundEngine.playFanfare();
+                                confetti({ particleCount: 95, spread: 75, origin: { y: 0.55 } });
+                                if (onAcceptNationalOffer) {
+                                  onAcceptNationalOffer(pendingForTeam.id);
+                                } else {
+                                  onAppointNationalTeam(team.id);
+                                }
+                                setShowJobMarketModal(false);
+                                showToast(
+                                  `Proposta aceita! Você agora comanda a seleção de ${team.name}!`
+                                );
+                              }}
+                              className="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                            >
+                              Aceitar Proposta
+                            </button>
+                          ) : canApply && onApplyNationalJob ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                soundEngine.playClick();
+                                const res = onApplyNationalJob(team.id);
+                                showToast(res.feedbackText);
+                              }}
+                              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300 font-bold text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                            >
+                              Enviar Currículo
+                            </button>
+                          ) : (
+                            <span className="text-xs text-slate-500 font-mono tabular-nums">
+                              Requer Nível {team.minReputationToCoach} (atual {managerReputation})
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
         </div>

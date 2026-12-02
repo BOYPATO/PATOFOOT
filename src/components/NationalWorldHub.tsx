@@ -142,7 +142,7 @@ interface NationalWorldHubProps {
   calendarYear: number;
   managerReputation: number;
   fifaRankingRows: FifaRankRowItem[];
-  onAppointNation: (team: NationalTeamProfile) => void;
+  onAcceptNationOffer?: (offerId: string, team: NationalTeamProfile) => void;
   onLaunchMatch: (fix: InternationalMatchFixture) => void;
   renderTournamentHub: (
     edition: NationalTournamentEdition,
@@ -190,7 +190,7 @@ export const NationalWorldHub: React.FC<NationalWorldHubProps> = ({
   calendarYear,
   managerReputation,
   fifaRankingRows,
-  onAppointNation,
+  onAcceptNationOffer,
   onLaunchMatch,
   renderTournamentHub,
   TeamCrest,
@@ -539,21 +539,37 @@ export const NationalWorldHub: React.FC<NationalWorldHubProps> = ({
               </div>
 
               <div className="flex items-center gap-2.5 shrink-0">
-                {activeUserTeamId === inspectTeam.id ? (
-                  <span className="text-xs font-black text-emerald-400">Seu Comando Atual</span>
-                ) : managerReputation >= inspectTeam.minReputationToCoach ? (
-                  <button
-                    type="button"
-                    onClick={() => onAppointNation(inspectTeam)}
-                    className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    Assumir {inspectTeam.name}
-                  </button>
-                ) : (
-                  <span className="text-xs text-slate-400 font-mono tabular-nums">
-                    Requer Reputação {inspectTeam.minReputationToCoach}/100
-                  </span>
-                )}
+                {(() => {
+                  const inspectPendingOffer = (nationalTeam.pendingNationalOffers || []).find(
+                    (o) => o.teamId === inspectTeam.id && o.status === 'PENDING'
+                  );
+                  if (activeUserTeamId === inspectTeam.id) {
+                    return <span className="text-xs font-black text-emerald-400">Seu Comando Atual</span>;
+                  }
+                  if (inspectPendingOffer && onAcceptNationOffer) {
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => onAcceptNationOffer(inspectPendingOffer.id, inspectTeam)}
+                        className="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-black whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        Aceitar Proposta de {inspectTeam.name}
+                      </button>
+                    );
+                  }
+                  if (managerReputation >= inspectTeam.minReputationToCoach) {
+                    return (
+                      <span className="text-xs text-sky-300 font-medium">
+                        Nível compatível ({managerReputation}/{inspectTeam.minReputationToCoach}) · Aguardando proposta
+                      </span>
+                    );
+                  }
+                  return (
+                    <span className="text-xs text-slate-400 font-mono tabular-nums">
+                      Requer Nível {inspectTeam.minReputationToCoach}/100 (atual {managerReputation})
+                    </span>
+                  );
+                })()}
               </div>
             </div>
 
@@ -2969,21 +2985,37 @@ export const NationalWorldHub: React.FC<NationalWorldHubProps> = ({
                               Inspecionar
                             </button>
 
-                            {isMine ? (
-                              <span className="text-[11px] font-bold text-emerald-400 px-1.5">Seu Cargo</span>
-                            ) : eligible ? (
-                              <button
-                                type="button"
-                                onClick={() => onAppointNation(team)}
-                                className="px-2.5 py-1 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black whitespace-nowrap shrink-0 cursor-pointer"
-                              >
-                                Assumir
-                              </button>
-                            ) : (
-                              <span className="text-[11px] text-slate-500 font-mono tabular-nums">
-                                Rep {team.minReputationToCoach}+
-                              </span>
-                            )}
+                            {(() => {
+                              const rowPendingOffer = (nationalTeam.pendingNationalOffers || []).find(
+                                (o) => o.teamId === team.id && o.status === 'PENDING'
+                              );
+                              if (isMine) {
+                                return <span className="text-[11px] font-bold text-emerald-400 px-1.5">Seu Cargo</span>;
+                              }
+                              if (rowPendingOffer && onAcceptNationOffer) {
+                                return (
+                                  <button
+                                    type="button"
+                                    onClick={() => onAcceptNationOffer(rowPendingOffer.id, team)}
+                                    className="px-2.5 py-1 rounded bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-[11px] font-black whitespace-nowrap shrink-0 cursor-pointer"
+                                  >
+                                    Aceitar Proposta
+                                  </button>
+                                );
+                              }
+                              if (eligible) {
+                                return (
+                                  <span className="text-[11px] text-sky-400 font-medium">
+                                    Monitorado
+                                  </span>
+                                );
+                              }
+                              return (
+                                <span className="text-[11px] text-slate-500 font-mono tabular-nums">
+                                  Nível {team.minReputationToCoach}+
+                                </span>
+                              );
+                            })()}
                           </div>
                         </td>
                       </tr>

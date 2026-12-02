@@ -739,7 +739,11 @@ export type EventType =
   | 'GOL_CONTRA'
   | 'PENALTI_GOL'
   | 'PENALTI_PERDIDO'
+  | 'FALTA'
   | 'FALTA_PERIGOSA'
+  | 'IMPEDIMENTO'
+  | 'ESCANTEIO'
+  | 'LATERAL'
   | 'CARTAO_AMARELO'
   | 'CARTAO_VERMELHO'
   | 'LESAO'
@@ -817,6 +821,10 @@ export interface MatchStats {
   awayCorners: number;
   homeFouls: number;
   awayFouls: number;
+  homeOffsides?: number;
+  awayOffsides?: number;
+  homeThrowIns?: number;
+  awayThrowIns?: number;
   homeYellowCards: number;
   awayYellowCards: number;
   homeRedCards: number;
@@ -1521,6 +1529,38 @@ export interface NationalTeamJobOffer {
   createdDate: string;
   expiresDate: string;
   status: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'EXPIRED';
+  evaluatedManagerLevel?: number;
+  requiredManagerLevel?: number;
+  notifiedToUser?: boolean;
+}
+
+export interface NationalCallUpNoticeFixture {
+  id: string;
+  date: string;
+  opponentName: string;
+  opponentCode: string;
+  isHome: boolean;
+  competitionName: string;
+  phase: string;
+}
+
+export interface NationalCallUpNotice {
+  id: string;
+  teamId: string;
+  teamName: string;
+  teamCode: string;
+  federationCode: string;
+  primaryColor: string;
+  textColor: string;
+  kind: 'FIFA_WINDOW' | 'CUP';
+  title: string;
+  competitionName: string;
+  firstMatchDate: string;
+  daysUntilFirstMatch: number;
+  fixtures: NationalCallUpNoticeFixture[];
+  createdDate: string;
+  confirmed: boolean;
+  dismissedModal?: boolean;
 }
 
 export interface NationalTeamCoachRecord {
@@ -1594,6 +1634,9 @@ export interface NationalTeamState {
   continentals?: Record<ContinentalCompId, NationalTournamentEdition>;
   drawnNationalTournaments?: string[];
   seasonSchedule?: InternationalMatchFixture[];
+  lastOfferEvaluationDate?: string;
+  activeCallUpNotice?: NationalCallUpNotice | null;
+  completedCallUpNoticeIds?: string[];
 }
 
 export interface RealCoachProfile {

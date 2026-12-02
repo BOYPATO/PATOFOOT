@@ -2,12 +2,26 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Club, InGameTacticOrder, MatchEvent, Player } from '../types/game';
 import { PitchPosition, getPlayerShortName } from '../utils/matchPitchLayout';
 import {
+  ActiveSetPieceSetup,
   LiveEngineState,
+  PitchRestartEvent,
+  SetPieceDecisionId,
+  SetPieceExecutionPayload,
   TeamSide,
   createInitialLiveEngineState,
+  executeStagedSetPiece,
   resetToKickoff,
+  stageInteractiveSetPiece,
   stepLiveMatchEngine,
 } from '../utils/liveMatchMovementEngine';
+
+export interface ActiveRefereeCallout {
+  id: string;
+  kind: 'FALTA' | 'FALTA_PERIGOSA' | 'IMPEDIMENTO' | 'ESCANTEIO' | 'LATERAL';
+  title: string;
+  subtitle: string;
+  accentHex?: string;
+}
 
 interface LiveMatchPitch2DProps {
   homeClub: Club;
@@ -33,6 +47,10 @@ interface LiveMatchPitch2DProps {
   goalScorerPlayerIds: Set<string>;
   homeCaptainId?: string;
   awayCaptainId?: string;
+  homeCornerTakerId?: string;
+  awayCornerTakerId?: string;
+  homeFreekickTakerId?: string;
+  awayFreekickTakerId?: string;
   activeShot: {
     type: 'GOL' | 'DEFESAÇA' | 'CHUTE_TRAVE';
     shooterName: string;
@@ -45,6 +63,10 @@ interface LiveMatchPitch2DProps {
   } | null;
   activeGoalNetShake: 'left' | 'right' | null;
   activeWoodworkFlash: { x: number; y: number } | null;
+  stagedSetPiece?: ActiveSetPieceSetup | null;
+  setPieceExecution?: SetPieceExecutionPayload | null;
+  hoveredSetPieceOption?: SetPieceDecisionId | null;
+  activeRefereeCallout?: ActiveRefereeCallout | null;
   showSectorOverlay: boolean;
   sectorPercentages: {
     homeThirdPct: number;
@@ -52,6 +74,9 @@ interface LiveMatchPitch2DProps {
     awayThirdPct: number;
   };
   onSelectStarterOnPitch: (starter: Player) => void;
+  onSelectSetPieceDecision?: (decision: SetPieceDecisionId) => void;
+  onHoverSetPieceDecision?: (decision: SetPieceDecisionId | null) => void;
+  onPitchRestart?: (ev: PitchRestartEvent) => void;
   onLiveTelemetrySample?: (ballX: number, livePossTeam: TeamSide) => void;
 }
 
@@ -113,16 +138,29 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
   goalScorerPlayerIds,
   homeCaptainId,
   awayCaptainId,
+  homeCornerTakerId,
+  awayCornerTakerId,
+  homeFreekickTakerId,
+  awayFreekickTakerId,
   activeShot,
   activeKeeperDive,
   activeGoalNetShake,
   activeWoodworkFlash,
+  stagedSetPiece = null,
+  setPieceExecution = null,
+  hoveredSetPieceOption = null,
+  activeRefereeCallout = null,
   showSectorOverlay,
   sectorPercentages,
   onSelectStarterOnPitch,
+  onSelectSetPieceDecision,
+  onHoverSetPieceDecision,
+  onPitchRestart,
   onLiveTelemetrySample,
 }) => {
   const engineRef = useRef<LiveEngineState | null>(null);
+  const lastStagedIdRef = useRef<string | null>(null);
+  const lastExecutedIdRef = useRef<string | null>(null);
   const [, setRenderTick] = useState<number>(0);
 
   // Resolve kit clash automatically for away team if needed
@@ -185,9 +223,15 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
     inGameTactic,
     preferredPossession,
     redCardPlayerIds,
+    homeCornerTakerId,
+    awayCornerTakerId,
+    homeFreekickTakerId,
+    awayFreekickTakerId,
+    stagedSetPiece,
     latestEvent: events.length > 0 ? events[events.length - 1] : null,
     activeShot,
     activeKeeperDive,
+    onPitchRestart,
     onLiveTelemetrySample,
   });
 
@@ -209,11 +253,35 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
     inGameTactic,
     preferredPossession,
     redCardPlayerIds,
+    homeCornerTakerId,
+    awayCornerTakerId,
+    homeFreekickTakerId,
+    awayFreekickTakerId,
+    stagedSetPiece,
     latestEvent: events.length > 0 ? events[events.length - 1] : null,
     activeShot,
     activeKeeperDive,
+    onPitchRestart,
     onLiveTelemetrySample,
   };
+
+  // Stage interactive Corner / Free Kick / Throw-in formation immediately when requested
+  useEffect(() => {
+    if (!engineRef.current || !stagedSetPiece) return;
+    if (lastStagedIdRef.current === stagedSetPiece.id) return;
+    lastStagedIdRef.current = stagedSetPiece.id;
+    stageInteractiveSetPiece(engineRef.current, stagedSetPiece, homeDefendsLeft);
+    setRenderTick((t) => (t + 1) % 1000000);
+  }, [stagedSetPiece, homeDefendsLeft]);
+
+  // Execute the user's chosen set-piece play with immediate physics impulse
+  useEffect(() => {
+    if (!engineRef.current || !setPieceExecution) return;
+    if (lastExecutedIdRef.current === setPieceExecution.id) return;
+    lastExecutedIdRef.current = setPieceExecution.id;
+    executeStagedSetPiece(engineRef.current, setPieceExecution, homeDefendsLeft);
+    setRenderTick((t) => (t + 1) % 1000000);
+  }, [setPieceExecution, homeDefendsLeft]);
 
   // Reset positions cleanly when paused at Halftime
   useEffect(() => {
@@ -243,6 +311,10 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
         inGameTactic: p.inGameTactic,
         preferredPossession: p.preferredPossession,
         redCardPlayerIds: p.redCardPlayerIds,
+        homeCornerTakerId: p.homeCornerTakerId,
+        awayCornerTakerId: p.awayCornerTakerId,
+        homeFreekickTakerId: p.homeFreekickTakerId,
+        awayFreekickTakerId: p.awayFreekickTakerId,
         latestEvent: p.latestEvent,
         activeShot: p.activeShot,
         activeKeeperDive: p.activeKeeperDive,
@@ -251,10 +323,10 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
     }
   }, [homeStarters, awayStarters, redCardPlayerIds]);
 
-  // Performance-paced Football Simulation Loop:
-  // - Stops completely when paused, at halftime, finished, or tab hidden (0% idle CPU/battery)
-  // - Caps React DOM updates at 30fps on Mobile/Lite mode and ~48fps on Desktop while keeping physics smooth
-  const isLoopActive = isPlaying && !isHalftime && !isFinished && !isPausedByStoppage;
+  // Keep pitch animation running smoothly while players settle into an interactive set-piece setup!
+  const isWaitingSetPiece = Boolean(stagedSetPiece?.waitingForUser);
+  const isLoopActive =
+    (isPlaying || isWaitingSetPiece) && !isHalftime && !isFinished && !isPausedByStoppage;
 
   useEffect(() => {
     if (!isLoopActive) return;
@@ -277,12 +349,15 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
 
       const p = latestPropsRef.current;
       const shouldStep =
-        p.isPlaying && !p.isHalftime && !p.isFinished && !p.isPausedByStoppage;
+        (p.isPlaying || Boolean(p.stagedSetPiece?.waitingForUser)) &&
+        !p.isHalftime &&
+        !p.isFinished &&
+        !p.isPausedByStoppage;
 
       if (shouldStep && engineRef.current) {
         stepLiveMatchEngine(engineRef.current, {
           dt: rawDt,
-          speedMultiplier: p.speed,
+          speedMultiplier: p.stagedSetPiece?.waitingForUser ? 1 : p.speed,
           minute: p.minute,
           homeClub: p.homeClub,
           awayClub: p.awayClub,
@@ -295,9 +370,14 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
           inGameTactic: p.inGameTactic,
           preferredPossession: p.preferredPossession,
           redCardPlayerIds: p.redCardPlayerIds,
+          homeCornerTakerId: p.homeCornerTakerId,
+          awayCornerTakerId: p.awayCornerTakerId,
+          homeFreekickTakerId: p.homeFreekickTakerId,
+          awayFreekickTakerId: p.awayFreekickTakerId,
           latestEvent: p.latestEvent,
           activeShot: p.activeShot,
           activeKeeperDive: p.activeKeeperDive,
+          onPitchRestart: p.onPitchRestart,
         });
 
         sampleAccum += rawDt;
@@ -742,6 +822,143 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
           </>
         )}
 
+        {/* Broadcast VAR / Offside Line Overlay */}
+        {state.activeOffside && (
+          <>
+            <rect
+              x={Math.min(state.activeOffside.defenderLineX, state.activeOffside.offenderX) * 10}
+              y="20"
+              width={Math.max(
+                4,
+                Math.abs(state.activeOffside.offenderX - state.activeOffside.defenderLineX) * 10
+              )}
+              height="460"
+              fill="rgba(244, 63, 94, 0.16)"
+            />
+            <line
+              x1={state.activeOffside.defenderLineX * 10}
+              y1="20"
+              x2={state.activeOffside.defenderLineX * 10}
+              y2="480"
+              stroke="#38bdf8"
+              strokeWidth="2.4"
+            />
+            <line
+              x1={state.activeOffside.offenderX * 10}
+              y1="20"
+              x2={state.activeOffside.offenderX * 10}
+              y2="480"
+              stroke="#fb7185"
+              strokeWidth="2.4"
+              strokeDasharray="7 5"
+            />
+            <circle
+              cx={state.activeOffside.offenderX * 10}
+              cy={state.activeOffside.offenderY * 5}
+              r="18"
+              fill="rgba(244, 63, 94, 0.22)"
+              stroke="#fb7185"
+              strokeWidth="2"
+            />
+          </>
+        )}
+
+        {/* Referee Foul Spot Ring & Vanishing Spray Wall Line */}
+        {state.phase === 'FREEKICK_SEQUENCE' && state.activeSetPiece && (
+          <>
+            <circle
+              cx={state.activeSetPiece.spotX * 10}
+              cy={state.activeSetPiece.spotY * 5}
+              r="14"
+              fill="rgba(251, 191, 36, 0.12)"
+              stroke="rgba(251, 191, 36, 0.85)"
+              strokeWidth="2"
+              strokeDasharray="4 3"
+            />
+            {state.activeSetPiece.wallPoints && state.activeSetPiece.wallPoints.length >= 2 && (
+              <line
+                x1={state.activeSetPiece.wallPoints[0].x * 10}
+                y1={state.activeSetPiece.wallPoints[0].y * 5}
+                x2={state.activeSetPiece.wallPoints[state.activeSetPiece.wallPoints.length - 1].x * 10}
+                y2={state.activeSetPiece.wallPoints[state.activeSetPiece.wallPoints.length - 1].y * 5}
+                stroke="rgba(255, 255, 255, 0.92)"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                strokeDasharray="1 0"
+              />
+            )}
+          </>
+        )}
+
+        {/* Active Corner Flag Highlight Ring */}
+        {state.phase === 'CORNER_SEQUENCE' && state.activeSetPiece && (
+          <circle
+            cx={state.activeSetPiece.spotX * 10}
+            cy={state.activeSetPiece.spotY * 5}
+            r="22"
+            fill="rgba(251, 191, 36, 0.14)"
+            stroke="#fbbf24"
+            strokeWidth="2.2"
+            strokeDasharray="5 4"
+          />
+        )}
+
+        {/* Active Throw-In Touchline Highlight */}
+        {state.phase === 'THROWIN_SEQUENCE' && state.activeSetPiece && (
+          <>
+            <line
+              x1={Math.max(30, state.activeSetPiece.spotX * 10 - 24)}
+              y1={state.activeSetPiece.spotY < 50 ? 20 : 480}
+              x2={Math.min(970, state.activeSetPiece.spotX * 10 + 24)}
+              y2={state.activeSetPiece.spotY < 50 ? 20 : 480}
+              stroke="#34d399"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+            <circle
+              cx={state.activeSetPiece.spotX * 10}
+              cy={state.activeSetPiece.spotY * 5}
+              r="14"
+              fill="rgba(52, 211, 153, 0.16)"
+              stroke="#34d399"
+              strokeWidth="2"
+            />
+          </>
+        )}
+
+        {/* Interactive Set-Piece Aim Trajectory Previews */}
+        {state.activeSetPiece?.waitingForUser &&
+          state.activeSetPiece.aimTargets &&
+          state.activeSetPiece.aimTargets.map((target) => {
+            const sx = state.activeSetPiece!.spotX * 10;
+            const sy = state.activeSetPiece!.spotY * 5;
+            const tx = target.x * 10;
+            const ty = target.y * 5;
+            const isHovered = hoveredSetPieceOption === target.id;
+            const midX = (sx + tx) / 2;
+            const midY = (sy + ty) / 2 + (sy < 250 ? -24 : 24);
+            return (
+              <g key={`aim_path_${target.id}`}>
+                <path
+                  d={`M ${sx} ${sy} Q ${midX} ${midY} ${tx} ${ty}`}
+                  fill="none"
+                  stroke={isHovered ? '#fbbf24' : 'rgba(56, 189, 248, 0.55)'}
+                  strokeWidth={isHovered ? '3.5' : '2'}
+                  strokeDasharray={isHovered ? '8 4' : '5 5'}
+                  strokeLinecap="round"
+                />
+                <circle
+                  cx={tx}
+                  cy={ty}
+                  r={isHovered ? '17' : '12'}
+                  fill={isHovered ? 'rgba(251, 191, 36, 0.25)' : 'rgba(56, 189, 248, 0.14)'}
+                  stroke={isHovered ? '#fbbf24' : 'rgba(125, 211, 252, 0.7)'}
+                  strokeWidth={isHovered ? '2.5' : '1.6'}
+                />
+              </g>
+            );
+          })}
+
         {/* Shot Strike Laser Trail */}
         {(activeShot || state.phase === 'SHOT_SEQUENCE') &&
           ball.trail.length >= 2 &&
@@ -858,6 +1075,83 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
           <span className="px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 font-black text-xs shadow-2xl border-2 border-white tracking-widest whitespace-nowrap">
             ⚽ GOOOOL!
           </span>
+        </div>
+      )}
+
+      {/* Raised Offside Assistant Flag Marker */}
+      {state.activeOffside && (
+        <div
+          style={{
+            left: `${Math.min(88, Math.max(12, state.activeOffside.offenderX))}%`,
+            top: `${Math.min(82, Math.max(18, state.activeOffside.offenderY))}%`,
+            transform: 'translate(-50%, -135%)',
+          }}
+          className="absolute z-40 pointer-events-none"
+        >
+          <div className="px-2 py-0.5 rounded bg-rose-600 text-white font-black text-[10px] tracking-wide shadow-xl border border-white/80 whitespace-nowrap">
+            🚩 IMPEDIMENTO
+          </div>
+        </div>
+      )}
+
+      {/* Direct Clickable On-Pitch Set-Piece Target Buttons */}
+      {state.activeSetPiece?.waitingForUser &&
+        state.activeSetPiece.aimTargets &&
+        onSelectSetPieceDecision &&
+        state.activeSetPiece.aimTargets.map((target) => {
+          const isHovered = hoveredSetPieceOption === target.id;
+          return (
+            <button
+              key={`click_target_${target.id}`}
+              type="button"
+              onClick={() => onSelectSetPieceDecision(target.id)}
+              onMouseEnter={() => onHoverSetPieceDecision?.(target.id)}
+              onMouseLeave={() => onHoverSetPieceDecision?.(null)}
+              style={{
+                left: `${Math.min(92, Math.max(8, target.x))}%`,
+                top: `${Math.min(88, Math.max(12, target.y))}%`,
+                transform: 'translate(-50%, -50%)',
+              }}
+              className={`absolute z-40 px-2.5 py-1 rounded-lg text-[10px] font-black whitespace-nowrap transition-transform cursor-pointer border shadow-lg ${
+                isHovered
+                  ? 'bg-amber-400 text-slate-950 border-white scale-110'
+                  : 'bg-slate-950/90 text-sky-200 border-sky-400/80 hover:bg-amber-400 hover:text-slate-950 hover:border-white'
+              }`}
+            >
+              {target.label}
+            </button>
+          );
+        })}
+
+      {/* Broadcast Lower-Third Referee Callout Banner (Falta / Impedimento / Escanteio / Lateral) */}
+      {activeRefereeCallout && !state.activeSetPiece?.waitingForUser && (
+        <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-40 pointer-events-none max-w-[92%]">
+          <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-lg bg-slate-950/92 border border-slate-700/90 shadow-2xl">
+            <span
+              className="w-1.5 h-5 rounded-sm shrink-0"
+              style={{
+                backgroundColor:
+                  activeRefereeCallout.kind === 'IMPEDIMENTO'
+                    ? '#f43f5e'
+                    : activeRefereeCallout.kind === 'FALTA_PERIGOSA'
+                    ? '#f59e0b'
+                    : activeRefereeCallout.kind === 'ESCANTEIO'
+                    ? '#38bdf8'
+                    : activeRefereeCallout.kind === 'LATERAL'
+                    ? '#34d399'
+                    : '#eab308',
+              }}
+            />
+            <div className="flex items-center gap-2 min-w-0 text-xs">
+              <span className="font-black text-white whitespace-nowrap tracking-wide">
+                {activeRefereeCallout.title}
+              </span>
+              <span className="text-slate-500" aria-hidden="true">·</span>
+              <span className="text-slate-300 font-medium truncate">
+                {activeRefereeCallout.subtitle}
+              </span>
+            </div>
+          </div>
         </div>
       )}
 

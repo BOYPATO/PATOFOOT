@@ -586,6 +586,10 @@ import {
   setSelecaoCaptain,
   selectOptimalSelecaoSquad,
   drawNationalTournamentGroups,
+  computeNationalManagerLevel,
+  confirmNationalCallUpNotice,
+  dismissNationalCallUpModal,
+  markNationalOfferNotified,
   CustomUserInternationalResult,
 } from './utils/nationalTeamEngine';
 import { regenerateClubCompetitionDraw } from './utils/tournamentDrawEngine';
@@ -3941,6 +3945,9 @@ export default function App() {
   const [instantMatchSummary, setInstantMatchSummary] =
     useState<InstantMatchSummaryData | null>(null);
   const [selecaoLaunchFixtureId, setSelecaoLaunchFixtureId] = useState<string | null>(null);
+  const [selecaoInitialSubTab, setSelecaoInitialSubTab] = useState<
+    'command' | 'lineup' | 'squad' | 'federation' | 'fifa_calendar' | null
+  >(null);
   const [isRivalryAlertOpen, setIsRivalryAlertOpen] = useState<boolean>(false);
   const [preMatchDerbyPosture, setPreMatchDerbyPosture] = useState<PreMatchDerbyPosture>('PADRAO');
   const [isSaveModalOpen, setIsSaveModalOpen] = useState<boolean>(false);
@@ -11473,6 +11480,18 @@ export default function App() {
     setGameState((prev) => (prev ? acknowledgeNationalTeamDismissal(prev) : null));
   };
 
+  const handleConfirmNationalCallUp = () => {
+    setGameState((prev) => (prev ? confirmNationalCallUpNotice(prev) : null));
+  };
+
+  const handleDismissNationalCallUpModal = () => {
+    setGameState((prev) => (prev ? dismissNationalCallUpModal(prev) : null));
+  };
+
+  const handleMarkNationalOfferNotified = (offerId: string) => {
+    setGameState((prev) => (prev ? markNationalOfferNotified(prev, offerId) : null));
+  };
+
   const handlePlaySelecaoWindow = (
     fixtureId: string,
     customResult?: CustomUserInternationalResult
@@ -11925,6 +11944,10 @@ export default function App() {
       const prevPendingJobs = (workingState.managerCareer?.jobOffers || []).filter(
         (o) => o.status === 'PENDING'
       ).length;
+      const prevPendingNtOffers = (workingState.nationalTeam?.pendingNationalOffers || []).filter(
+        (o) => o.status === 'PENDING'
+      ).length;
+      const prevCallUpNoticeId = workingState.nationalTeam?.activeCallUpNotice?.id || null;
       const newMedicalMessages: InboxMessage[] = [];
 
       const updatedClubs = workingState.clubs.map((c) => {
@@ -12080,11 +12103,23 @@ export default function App() {
       const afterStepJobs = (workingState.managerCareer?.jobOffers || []).filter(
         (o) => o.status === 'PENDING'
       ).length;
+      const afterStepNtOffers = (workingState.nationalTeam?.pendingNationalOffers || []).filter(
+        (o) => o.status === 'PENDING'
+      ).length;
+      const afterCallUpNotice = workingState.nationalTeam?.activeCallUpNotice || null;
+      const triggeredNewCallUp = Boolean(
+        afterCallUpNotice &&
+          !afterCallUpNotice.confirmed &&
+          afterCallUpNotice.id !== prevCallUpNoticeId
+      );
       if (afterStepOffers > prevPendingOffers) {
         digestOffersReceived += afterStepOffers - prevPendingOffers;
       }
       if (afterStepJobs > prevPendingJobs) {
         digestJobOffersReceived += afterStepJobs - prevPendingJobs;
+      }
+      if (afterStepNtOffers > prevPendingNtOffers) {
+        digestJobOffersReceived += afterStepNtOffers - prevPendingNtOffers;
       }
 
       // Smart pause checks strictly before reaching match day
@@ -12099,6 +12134,14 @@ export default function App() {
           ddCheck.isDeadlinePeriod &&
           !(workingState.deadlineDayCompletedKeys || []).includes(ddCheck.windowKey);
 
+        if (triggeredNewCallUp && afterCallUpNotice) {
+          pausedReason = `Convocação da Seleção (${formatShortDate(workingState.currentDate)}): ${afterCallUpNotice.title} — defina os 26 convocados!`;
+          break;
+        }
+        if (afterStepNtOffers > prevPendingNtOffers) {
+          pausedReason = `Proposta de Seleção (${formatShortDate(workingState.currentDate)}): Uma federação avaliou seu nível de técnico e enviou proposta oficial!`;
+          break;
+        }
         if (isFreshDeadlineDay) {
           pausedReason = `Avanço Inteligente pausado em ${formatShortDate(workingState.currentDate)}: Plantão do Último Dia da Janela (Deadline Day) aberto!`;
           triggeredDeadlineDay = true;
@@ -13300,9 +13343,12 @@ export default function App() {
             onRequestSwitchArea={(area) =>
               setActiveTab(area === 'WORLD' ? 'selecao_mundo' : 'selecao_minha')
             }
+            initialSubTab={selecaoInitialSubTab}
+            onConsumeInitialSubTab={() => setSelecaoInitialSubTab(null)}
             initialLaunchFixtureId={selecaoLaunchFixtureId}
             onConsumeLaunchFixture={() => setSelecaoLaunchFixtureId(null)}
-            managerReputation={gameState.managerCareer?.managerReputation || 50}
+            onConfirmCallUpNotice={handleConfirmNationalCallUp}
+            managerReputation={computeNationalManagerLevel(gameState)}
             nationalTeam={ensureUpgradedNationalTeamState(
               gameState.nationalTeam,
               gameState.clubs,
@@ -14190,6 +14236,229 @@ export default function App() {
             </div>
           </div>
         )}
+
+      {/* 7-Day Pre-FIFA Window / Cup Call-Up Notification Modal */}
+      {!sackedModal &&
+        !isMatchModalOpen &&
+        !(
+          gameState.nationalTeam?.lastDismissal &&
+          !gameState.nationalTeam.lastDismissal.acknowledged
+        ) &&
+        gameState.nationalTeam?.isUserCoach &&
+        gameState.nationalTeam.activeCallUpNotice &&
+        !gameState.nationalTeam.activeCallUpNotice.confirmed &&
+        !gameState.nationalTeam.activeCallUpNotice.dismissedModal && (() => {
+          const notice = gameState.nationalTeam!.activeCallUpNotice!;
+          const calledCount = gameState.nationalTeam!.calledUpPlayerIds.length;
+          return (
+            <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+              <div className="bg-slate-900 border border-amber-500/40 rounded-3xl w-full max-w-xl shadow-2xl p-6 sm:p-7 my-auto">
+                <div className="flex items-start gap-4 pb-5 border-b border-slate-800">
+                  <div
+                    className="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-sm border border-white/15 shrink-0"
+                    style={{
+                      backgroundColor: notice.primaryColor,
+                      color: notice.textColor,
+                    }}
+                  >
+                    {notice.teamCode}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-amber-300">
+                      {notice.kind === 'CUP'
+                        ? 'Convocação Oficial para a Copa'
+                        : 'Convocação para a Data FIFA'}{' '}
+                      ·{' '}
+                      {notice.daysUntilFirstMatch === 0
+                        ? 'Começa hoje'
+                        : notice.daysUntilFirstMatch === 1
+                          ? 'Falta 1 dia'
+                          : `Faltam ${notice.daysUntilFirstMatch} dias`}
+                    </div>
+                    <h2 className="text-lg sm:text-xl font-black text-white mt-0.5 leading-snug">
+                      {notice.title}
+                    </h2>
+                    <p className="text-xs text-slate-300 mt-1">
+                      Defina a lista oficial de 26 convocados da seleção de{' '}
+                      <strong className="text-white">{notice.teamName}</strong> ({notice.federationCode}) antes da estreia em{' '}
+                      <strong className="text-white">{formatShortDate(notice.firstMatchDate)}</strong>.
+                    </p>
+                  </div>
+                </div>
+
+                {notice.fixtures.length > 0 && (
+                  <div className="mt-4 space-y-2">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Compromissos previstos ({notice.fixtures.length})
+                    </div>
+                    <div className="divide-y divide-slate-800/80 rounded-2xl border border-slate-800 bg-slate-950/60 px-3.5">
+                      {notice.fixtures.slice(0, 4).map((fix) => (
+                        <div
+                          key={fix.id}
+                          className="py-2.5 flex items-center justify-between gap-3 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <span className="font-bold text-white">
+                              {fix.isHome ? `${notice.teamName} x ${fix.opponentName}` : `${fix.opponentName} x ${notice.teamName}`}
+                            </span>
+                            <span className="text-slate-400 block text-[11px]">
+                              {fix.competitionName} · {fix.phase}
+                            </span>
+                          </div>
+                          <span className="font-mono tabular-nums text-amber-300 font-semibold whitespace-nowrap shrink-0">
+                            {formatShortDate(fix.date)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      handleDismissNationalCallUpModal();
+                    }}
+                    className="px-3.5 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Lembrar Depois
+                  </button>
+
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playFanfare();
+                        handleConfirmNationalCallUp();
+                      }}
+                      className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      Manter {calledCount} Atuais e Confirmar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        handleDismissNationalCallUpModal();
+                        setSelecaoInitialSubTab('squad');
+                        setActiveTab('selecao_minha');
+                      }}
+                      className="px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-black whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Users className="w-3.5 h-3.5 shrink-0" />
+                      <span>Fazer Convocação Agora</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+      {/* Incoming Level-Evaluated National Team Proposal Modal */}
+      {!sackedModal &&
+        !isMatchModalOpen &&
+        !(
+          gameState.nationalTeam?.lastDismissal &&
+          !gameState.nationalTeam.lastDismissal.acknowledged
+        ) &&
+        !(
+          gameState.nationalTeam?.isUserCoach &&
+          gameState.nationalTeam.activeCallUpNotice &&
+          !gameState.nationalTeam.activeCallUpNotice.confirmed &&
+          !gameState.nationalTeam.activeCallUpNotice.dismissedModal
+        ) && (() => {
+          const freshOffer = (gameState.nationalTeam?.pendingNationalOffers || []).find(
+            (o) => o.status === 'PENDING' && !o.notifiedToUser
+          );
+          if (!freshOffer) return null;
+          const managerLvl =
+            freshOffer.evaluatedManagerLevel ?? computeNationalManagerLevel(gameState);
+          return (
+            <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+              <div className="bg-slate-900 border border-emerald-500/40 rounded-3xl w-full max-w-xl shadow-2xl p-6 sm:p-7 my-auto">
+                <div className="flex items-start gap-4 pb-5 border-b border-slate-800">
+                  <div
+                    className="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-sm border border-white/15 shrink-0"
+                    style={{
+                      backgroundColor: freshOffer.primaryColor,
+                      color: freshOffer.textColor,
+                    }}
+                  >
+                    {freshOffer.teamCode}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-emerald-300">
+                      Proposta Oficial de Seleção · {freshOffer.federationCode}
+                    </div>
+                    <h2 className="text-lg sm:text-xl font-black text-white mt-0.5 leading-snug">
+                      Seleção de {freshOffer.teamName} convida você
+                    </h2>
+                    <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                      {freshOffer.reason}. Você mantém o comando do {userClub.name} em regime de duplo comando.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 grid grid-cols-3 gap-3 text-xs font-mono tabular-nums bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5">
+                  <div>
+                    <span className="text-slate-400 block text-[11px] font-sans">Seu Nível Avaliado</span>
+                    <strong className="text-emerald-300 text-sm">{managerLvl}/100</strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block text-[11px] font-sans">Força da Seleção</span>
+                    <strong className="text-white text-sm">{freshOffer.strength} · {freshOffer.confederation}</strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block text-[11px] font-sans">Validade</span>
+                    <strong className="text-amber-300 text-sm">{formatShortDate(freshOffer.expiresDate)}</strong>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      handleMarkNationalOfferNotified(freshOffer.id);
+                    }}
+                    className="px-3.5 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Decidir Depois
+                  </button>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        handleDeclineNationalOffer(freshOffer.id);
+                      }}
+                      className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-500/40 text-xs font-bold text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      Recusar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playFanfare();
+                        confetti({ particleCount: 110, spread: 80, origin: { y: 0.5 } });
+                        handleAcceptNationalOffer(freshOffer.id);
+                        setActiveTab('selecao_minha');
+                      }}
+                      className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-black whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Flag className="w-3.5 h-3.5 shrink-0" />
+                      <span>Aceitar Proposta</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
       {/* Global Click-to-Inspect Player Details Modal */}
       {inspectedGlobalPlayer && (

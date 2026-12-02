@@ -22,10 +22,19 @@ import {
   Layers,
   AlertTriangle,
   HeartPulse,
+  Flag,
 } from 'lucide-react';
 import { calculatePitchSlots } from '../utils/matchPitchLayout';
 import { getClubSectorRatings } from '../utils/clubRatingsEngine';
-import { LiveMatchPitch2D } from './LiveMatchPitch2D';
+import { ActiveRefereeCallout, LiveMatchPitch2D } from './LiveMatchPitch2D';
+import {
+  ActiveSetPieceSetup,
+  InteractiveSetPieceKind,
+  PitchRestartEvent,
+  SetPieceDecisionId,
+  SetPieceExecutionPayload,
+  TeamSide,
+} from '../utils/liveMatchMovementEngine';
 import { formatCalendarDate } from '../utils/calendarUtils';
 import { COMPETITIONS_CATALOG } from '../utils/competitionsEngine';
 import { ClubCrest, CompetitionCrest } from './ClubCrest';
@@ -86,6 +95,26 @@ interface MatchSimulatorModalProps {
     matchMedicalMessages?: InboxMessage[]
   ) => void;
   onClose: () => void;
+}
+
+interface InteractiveSetPiecePrompt {
+  id: string;
+  kind: InteractiveSetPieceKind;
+  minute: number;
+  attackingTeam: TeamSide;
+  spotX: number;
+  spotY: number;
+  taker: Player;
+  takerSkill: number;
+  distanceMeters?: number;
+  sideLabel?: string;
+  defaultDecision: SetPieceDecisionId;
+  options: Array<{
+    id: SetPieceDecisionId;
+    keyHint: string;
+    label: string;
+    sublabel: string;
+  }>;
 }
 
 export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
@@ -419,6 +448,18 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
   const [activeGoalNetShake, setActiveGoalNetShake] = useState<'left' | 'right' | null>(null);
   const [activeWoodworkFlash, setActiveWoodworkFlash] = useState<{ x: number; y: number } | null>(null);
 
+  // Realistic & Interactive Set-Piece / Referee System (Faltas, Impedimentos, Escanteios, Laterais)
+  const [interactiveSetPiecesEnabled, setInteractiveSetPiecesEnabled] = useState<boolean>(true);
+  const [activeSetPiecePrompt, setActiveSetPiecePrompt] = useState<InteractiveSetPiecePrompt | null>(null);
+  const [setPieceCountdownMs, setSetPieceCountdownMs] = useState<number>(0);
+  const [stagedSetPiece, setStagedSetPiece] = useState<ActiveSetPieceSetup | null>(null);
+  const [setPieceExecution, setSetPieceExecution] = useState<SetPieceExecutionPayload | null>(null);
+  const [hoveredSetPieceOption, setHoveredSetPieceOption] = useState<SetPieceDecisionId | null>(null);
+  const [activeRefereeCallout, setActiveRefereeCallout] = useState<ActiveRefereeCallout | null>(null);
+  const lastInteractivePromptMinRef = useRef<number>(-10);
+  const lastPitchRestartTsRef = useRef<number>(0);
+  const refereeCalloutTimerRef = useRef<number | null>(null);
+
   // Match Statistics
   const [stats, setStats] = useState<MatchStats>({
     homeShots: 0,
@@ -431,6 +472,10 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     awayCorners: 0,
     homeFouls: 0,
     awayFouls: 0,
+    homeOffsides: 0,
+    awayOffsides: 0,
+    homeThrowIns: 0,
+    awayThrowIns: 0,
     homeYellowCards: 0,
     awayYellowCards: 0,
     homeRedCards: 0,
@@ -813,13 +858,563 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     }
   }, [events, sideInfoTab]);
 
-  // Main Match Clock Tick (stops automatically at Halftime, Sub Modal, or In-Match Injury Stoppage)
+  const showRefereeCallout = (
+    kind: ActiveRefereeCallout['kind'],
+    title: string,
+    subtitle: string,
+    durationMs: number = 2200
+  ) => {
+    if (refereeCalloutTimerRef.current) {
+      window.clearTimeout(refereeCalloutTimerRef.current);
+      managedTimersRef.current.delete(refereeCalloutTimerRef.current);
+    }
+    const calloutId = `ref_${kind}_${Date.now()}`;
+    setActiveRefereeCallout({ id: calloutId, kind, title, subtitle });
+    refereeCalloutTimerRef.current = scheduleSafeTimeout(() => {
+      setActiveRefereeCallout((curr) => (curr?.id === calloutId ? null : curr));
+      refereeCalloutTimerRef.current = null;
+    }, durationMs);
+  };
+
+  const openInteractiveSetPiecePrompt = (
+    kind: InteractiveSetPieceKind,
+    currentMin: number,
+    attackingTeam: TeamSide,
+    spotX: number,
+    spotY: number
+  ) => {
+    const isHomeAtk = attackingTeam === 'home';
+    const atkSpec = isHomeAtk ? homeSpecialists : awaySpecialists;
+    const atkClub = isHomeAtk ? currentHomeClub : currentAwayClub;
+    const atkStarters = atkClub.squad.filter((p) => p.isStarter && !redCardPlayerIds.has(p.id) && p.position !== 'GK');
+
+    let taker: Player | undefined;
+    let takerSkill = 76;
+    let options: InteractiveSetPiecePrompt['options'] = [];
+    let defaultDecision: SetPieceDecisionId = 'CORNER_FAR_POST';
+    let distanceMeters: number | undefined;
+    let sideLabel: string | undefined;
+
+    if (kind === 'CORNER') {
+      taker = atkSpec.cornerTaker || atkStarters[0];
+      takerSkill = atkSpec.cornerSkill || taker?.overall || 76;
+      sideLabel = spotY < 50 ? 'Esquerda' : 'Direita';
+      defaultDecision = 'CORNER_FAR_POST';
+      options = [
+        {
+          id: 'CORNER_NEAR_POST',
+          keyHint: 'Q',
+          label: '1º Pau (Desvio)',
+          sublabel: 'Desvio rápido na primeira trave',
+        },
+        {
+          id: 'CORNER_FAR_POST',
+          keyHint: 'W',
+          label: '2º Pau (Força)',
+          sublabel: 'Bola alta p/ cabeceio firme',
+        },
+        {
+          id: 'CORNER_SHORT',
+          keyHint: 'E',
+          label: 'Cobrança Curta',
+          sublabel: 'Tabela rápida abrindo ângulo',
+        },
+        {
+          id: 'CORNER_OLYMPIC',
+          keyHint: 'R',
+          label: 'Batida Fechada',
+          sublabel: 'Curva fechada direto no gol',
+        },
+      ];
+    } else if (kind === 'FREEKICK') {
+      taker = atkSpec.freekickTaker || atkStarters[0];
+      takerSkill = atkSpec.freekickSkill || taker?.overall || 76;
+      const goalX = (isHomeAtk ? homeDefendsLeft : !homeDefendsLeft) ? 97 : 3;
+      distanceMeters = Math.round(Math.max(17, Math.min(31, Math.hypot(goalX - spotX, 50 - spotY) * 1.05)));
+      defaultDecision = distanceMeters <= 24 ? 'FK_DIRECT_SHOT' : 'FK_BOX_CROSS';
+      options = [
+        {
+          id: 'FK_DIRECT_SHOT',
+          keyHint: 'Q',
+          label: 'Chute no Ângulo',
+          sublabel: 'Colocada por cima da barreira',
+        },
+        {
+          id: 'FK_BOX_CROSS',
+          keyHint: 'W',
+          label: 'Cruzamento na Área',
+          sublabel: 'Bola alçada para cabeceio',
+        },
+        {
+          id: 'FK_SHORT_ROUTINE',
+          keyHint: 'E',
+          label: 'Jogada Ensaiada',
+          sublabel: 'Rolar curto fugindo da barreira',
+        },
+      ];
+    } else {
+      const fullbacks = atkStarters.filter((p) => p.detailedRole === 'LAT');
+      taker = fullbacks[0] || atkStarters[0];
+      takerSkill = taker?.overall || 74;
+      sideLabel = spotY < 50 ? 'Flanco Superior' : 'Flanco Inferior';
+      defaultDecision = 'THROW_LONG_BOX';
+      options = [
+        {
+          id: 'THROW_LONG_BOX',
+          keyHint: 'Q',
+          label: 'Longo na Área',
+          sublabel: 'Arremesso forte p/ casquinha',
+        },
+        {
+          id: 'THROW_DOWN_LINE',
+          keyHint: 'W',
+          label: 'Na Linha de Fundo',
+          sublabel: 'Acionar ponta em velocidade',
+        },
+        {
+          id: 'THROW_SHORT_SAFE',
+          keyHint: 'E',
+          label: 'Curto Seguro',
+          sublabel: 'Manter posse e girar a bola',
+        },
+      ];
+    }
+
+    if (!taker) return;
+
+    const promptId = `sp_${kind}_${currentMin}_${Date.now()}`;
+    lastInteractivePromptMinRef.current = currentMin;
+    soundEngine.playWhistle(false);
+
+    setStagedSetPiece({
+      id: promptId,
+      kind,
+      attackingTeam,
+      spotX,
+      spotY,
+      takerId: taker.id,
+      waitingForUser: true,
+    });
+    setActiveSetPiecePrompt({
+      id: promptId,
+      kind,
+      minute: currentMin,
+      attackingTeam,
+      spotX,
+      spotY,
+      taker,
+      takerSkill,
+      distanceMeters,
+      sideLabel,
+      defaultDecision,
+      options,
+    });
+    setHoveredSetPieceOption(null);
+    setSetPieceCountdownMs(7000);
+  };
+
+  const handleExecuteSetPieceDecision = (decision: SetPieceDecisionId) => {
+    const prompt = activeSetPiecePrompt;
+    if (!prompt || isFinished) return;
+
+    const isHomeAtk = prompt.attackingTeam === 'home';
+    const isUserAtk = (isHomeAtk && isUserHome) || (!isHomeAtk && !isUserHome);
+    const atkClub = isHomeAtk ? currentHomeClub : currentAwayClub;
+    const defClub = isHomeAtk ? currentAwayClub : currentHomeClub;
+    const atkStarters = atkClub.squad.filter((p) => p.isStarter && !redCardPlayerIds.has(p.id));
+    const defStarters = defClub.squad.filter((p) => p.isStarter && !redCardPlayerIds.has(p.id));
+    const keeper = defStarters.find((p) => p.position === 'GK') || defStarters[0];
+
+    const attackersPool = atkStarters.filter((p) => p.id !== prompt.taker.id && p.position !== 'GK');
+    const aerialPool = attackersPool.filter(
+      (p) => p.position === 'FW' || p.detailedRole === 'ZAG' || p.position === 'MF'
+    );
+    const receiver =
+      aerialPool[Math.floor(Math.random() * aerialPool.length)] ||
+      attackersPool[Math.floor(Math.random() * attackersPool.length)] ||
+      prompt.taker;
+
+    const skillBonus = (prompt.takerSkill - 75) * 0.006;
+    const atkAttacksRight = isHomeAtk ? homeDefendsLeft : !homeDefendsLeft;
+    const targetGoalSide: 'left' | 'right' = atkAttacksRight ? 'right' : 'left';
+    const targetGoalY = Math.round((43.5 + Math.random() * 13) * 10) / 10;
+
+    let goalProb = 0.14;
+    let saveProb = 0.28;
+    let woodProb = 0.08;
+    let createsShot = true;
+    let xgAdd = 0.12;
+
+    if (decision === 'CORNER_NEAR_POST') {
+      goalProb = 0.19 + skillBonus;
+      saveProb = 0.30;
+      woodProb = 0.07;
+      xgAdd = 0.14;
+    } else if (decision === 'CORNER_FAR_POST') {
+      goalProb = 0.22 + skillBonus;
+      saveProb = 0.24;
+      woodProb = 0.09;
+      xgAdd = 0.16;
+    } else if (decision === 'CORNER_SHORT') {
+      goalProb = 0.13 + skillBonus * 0.6;
+      saveProb = 0.24;
+      woodProb = 0.05;
+      xgAdd = 0.10;
+    } else if (decision === 'CORNER_OLYMPIC') {
+      goalProb = 0.12 + Math.max(0, (prompt.takerSkill - 80) * 0.012);
+      saveProb = 0.34;
+      woodProb = 0.13;
+      xgAdd = 0.11;
+    } else if (decision === 'FK_DIRECT_SHOT') {
+      const distPenalty = prompt.distanceMeters && prompt.distanceMeters > 25 ? -0.05 : 0.02;
+      goalProb = 0.23 + skillBonus + distPenalty;
+      saveProb = 0.30;
+      woodProb = 0.12;
+      xgAdd = 0.15;
+    } else if (decision === 'FK_BOX_CROSS') {
+      goalProb = 0.18 + skillBonus * 0.8;
+      saveProb = 0.26;
+      woodProb = 0.07;
+      xgAdd = 0.13;
+    } else if (decision === 'FK_SHORT_ROUTINE') {
+      goalProb = 0.15 + skillBonus * 0.6;
+      saveProb = 0.27;
+      woodProb = 0.06;
+      xgAdd = 0.11;
+    } else if (decision === 'THROW_LONG_BOX') {
+      goalProb = 0.13 + skillBonus * 0.5;
+      saveProb = 0.24;
+      woodProb = 0.05;
+      xgAdd = 0.10;
+    } else if (decision === 'THROW_DOWN_LINE') {
+      goalProb = 0.09;
+      saveProb = 0.19;
+      woodProb = 0.04;
+      xgAdd = 0.07;
+    } else {
+      // THROW_SHORT_SAFE
+      createsShot = false;
+      goalProb = 0;
+      saveProb = 0;
+      woodProb = 0;
+      xgAdd = 0;
+    }
+
+    goalProb = Math.min(0.42, Math.max(0.05, goalProb));
+    const roll = Math.random();
+    let outcome: SetPieceExecutionPayload['outcome'] = 'PASS_CONTINUE';
+    if (createsShot) {
+      if (roll < goalProb) outcome = 'GOAL';
+      else if (roll < goalProb + saveProb) outcome = 'SAVE';
+      else if (roll < goalProb + saveProb + woodProb) outcome = 'WOODWORK';
+      else outcome = decision === 'CORNER_SHORT' || decision === 'FK_SHORT_ROUTINE' || decision === 'THROW_DOWN_LINE' ? 'PASS_CONTINUE' : 'CLEAR';
+    }
+
+    soundEngine.playBallKick();
+    setActiveSetPiecePrompt(null);
+    setHoveredSetPieceOption(null);
+    setSetPieceCountdownMs(0);
+    setStagedSetPiece(null);
+    setSetPieceExecution({
+      id: `exec_${prompt.id}_${Date.now()}`,
+      decision,
+      outcome,
+      targetGoalY,
+    });
+
+    if (createsShot) {
+      setStats((prev) => ({
+        ...prev,
+        homeShots: isHomeAtk ? prev.homeShots + 1 : prev.homeShots,
+        awayShots: !isHomeAtk ? prev.awayShots + 1 : prev.awayShots,
+        homeShotsOnTarget:
+          isHomeAtk && (outcome === 'GOAL' || outcome === 'SAVE')
+            ? prev.homeShotsOnTarget + 1
+            : prev.homeShotsOnTarget,
+        awayShotsOnTarget:
+          !isHomeAtk && (outcome === 'GOAL' || outcome === 'SAVE')
+            ? prev.awayShotsOnTarget + 1
+            : prev.awayShotsOnTarget,
+        homeXG: isHomeAtk ? Math.round(((prev.homeXG || 0) + xgAdd) * 100) / 100 : prev.homeXG || 0,
+        awayXG: !isHomeAtk ? Math.round(((prev.awayXG || 0) + xgAdd) * 100) / 100 : prev.awayXG || 0,
+      }));
+    }
+
+    const isDirect = decision === 'FK_DIRECT_SHOT' || decision === 'CORNER_OLYMPIC';
+    const scorer = isDirect ? prompt.taker : receiver;
+    const assister = isDirect ? undefined : prompt.taker;
+
+    const routinePhraseMap: Record<SetPieceDecisionId, string> = {
+      CORNER_NEAR_POST: 'cobrança rápida no 1º pau',
+      CORNER_FAR_POST: 'cruzamento alto no 2º pau',
+      CORNER_SHORT: 'escanteio curto ensaiado',
+      CORNER_OLYMPIC: 'cobrança fechada buscando o gol olímpico',
+      FK_DIRECT_SHOT: 'batida colocada por cima da barreira',
+      FK_BOX_CROSS: 'bola alçada na grande área',
+      FK_SHORT_ROUTINE: 'jogada ensaiada com toque curto',
+      THROW_LONG_BOX: 'arremesso lateral longo direto na área',
+      THROW_DOWN_LINE: 'lateral rápido na linha de fundo',
+      THROW_SHORT_SAFE: 'lateral curto para manter a posse',
+    };
+    const phrase = routinePhraseMap[decision];
+
+    if (outcome === 'GOAL') {
+      if (isUserAtk) {
+        soundEngine.playGoalRoar();
+        if (gameSettings.enableConfetti) {
+          confetti({
+            particleCount: 55,
+            spread: 65,
+            origin: { y: 0.6 },
+            disableForReducedMotion: true,
+          });
+        }
+      } else {
+        soundEngine.playOpponentGoalGroan();
+      }
+      if (isHomeAtk) setHomeScore((s) => s + 1);
+      else setAwayScore((s) => s + 1);
+
+      const netX = atkAttacksRight ? 98.2 : 1.8;
+      setActiveShot({
+        type: 'GOL',
+        shooterName: scorer.name,
+        targetPos: { x: netX, y: targetGoalY },
+      });
+      setActiveGoalNetShake(targetGoalSide);
+      scheduleSafeTimeout(() => {
+        setActiveShot(null);
+        setActiveGoalNetShake(null);
+      }, 1250);
+
+      addEvent({
+        id: `ev_sp_goal_${prompt.minute}_${Date.now()}`,
+        minute: prompt.minute,
+        type: 'GOL',
+        teamId: atkClub.id,
+        playerId: scorer.id,
+        playerName: scorer.name,
+        assistPlayerId: assister?.id,
+        assistPlayerName: assister?.name,
+        description: isDirect
+          ? `⚽ GOLAÇO DE BOLA PARADA! ${prompt.taker.name} (${atkClub.shortName}) acerta ${phrase} aos ${prompt.minute}' — sem chances para ${keeper?.name || 'o goleiro'}!`
+          : `⚽ GOOOL DE JOGADA ENSAIADA! Após ${phrase} de ${prompt.taker.name}, ${scorer.name} (${atkClub.shortName}) manda para o fundo da rede aos ${prompt.minute}'!`,
+        isHomeTeam: isHomeAtk,
+      });
+    } else if (outcome === 'SAVE') {
+      const saveX = atkAttacksRight ? 94.5 : 5.5;
+      setActiveKeeperDive({
+        keeperId: keeper?.id || '',
+        targetY: targetGoalY,
+        angle: targetGoalY < 50 ? -36 : 36,
+      });
+      setActiveShot({
+        type: 'DEFESAÇA',
+        shooterName: scorer.name,
+        targetPos: { x: saveX, y: targetGoalY },
+      });
+      scheduleSafeTimeout(() => soundEngine.playGoalkeeperSave(), 160);
+      scheduleSafeTimeout(() => {
+        setActiveKeeperDive(null);
+        setActiveShot(null);
+      }, 1150);
+
+      addEvent({
+        id: `ev_sp_save_${prompt.minute}_${Date.now()}`,
+        minute: prompt.minute,
+        type: 'DEFESAÇA',
+        teamId: defClub.id,
+        playerId: keeper?.id,
+        playerName: keeper?.name || 'Goleiro',
+        description: `🧤 MILAGRE DE ${keeper?.name || 'Goleiro'}! Na ${phrase} de ${prompt.taker.name}, ${scorer.name} finaliza firme mas o goleiro do ${defClub.shortName} salva!`,
+        isHomeTeam: !isHomeAtk,
+      });
+    } else if (outcome === 'WOODWORK') {
+      const postX = atkAttacksRight ? 97 : 3;
+      const postY = targetGoalY < 50 ? 42 : 58;
+      setActiveShot({
+        type: 'CHUTE_TRAVE',
+        shooterName: scorer.name,
+        targetPos: { x: postX, y: postY },
+      });
+      scheduleSafeTimeout(() => {
+        soundEngine.playWoodworkHit();
+        setActiveWoodworkFlash({ x: postX, y: postY });
+      }, 150);
+      scheduleSafeTimeout(() => {
+        setActiveWoodworkFlash(null);
+        setActiveShot(null);
+      }, 1100);
+
+      addEvent({
+        id: `ev_sp_wood_${prompt.minute}_${Date.now()}`,
+        minute: prompt.minute,
+        type: 'CHUTE_TRAVE',
+        teamId: atkClub.id,
+        playerId: scorer.id,
+        playerName: scorer.name,
+        description: `💥 NA TRAVE! ${prompt.taker.name} executa ${phrase} e a bola explode no poste de ${defClub.shortName}!`,
+        isHomeTeam: isHomeAtk,
+      });
+    } else if (outcome === 'CLEAR') {
+      addEvent({
+        id: `ev_sp_clr_${prompt.minute}_${Date.now()}`,
+        minute: prompt.minute,
+        type: prompt.kind === 'CORNER' ? 'ESCANTEIO' : prompt.kind === 'FREEKICK' ? 'FALTA_PERIGOSA' : 'LATERAL',
+        teamId: atkClub.id,
+        playerId: prompt.taker.id,
+        playerName: prompt.taker.name,
+        description: `🛡️ A zaga do ${defClub.shortName} leva a melhor no alto e afasta o perigo após ${phrase} de ${prompt.taker.name}.`,
+        isHomeTeam: isHomeAtk,
+      });
+    } else {
+      setPossessionTeam(prompt.attackingTeam);
+      addEvent({
+        id: `ev_sp_cont_${prompt.minute}_${Date.now()}`,
+        minute: prompt.minute,
+        type: prompt.kind === 'CORNER' ? 'ESCANTEIO' : prompt.kind === 'FREEKICK' ? 'FALTA' : 'LATERAL',
+        teamId: atkClub.id,
+        playerId: prompt.taker.id,
+        playerName: prompt.taker.name,
+        description: `⚽ ${prompt.taker.name} (${atkClub.shortName}) executa ${phrase} e encontra ${receiver.name} para manter a pressão ofensiva!`,
+        isHomeTeam: isHomeAtk,
+      });
+    }
+  };
+
+  // Auto-execute countdown timer while Interactive Set-Piece Prompt is open
+  useEffect(() => {
+    if (!activeSetPiecePrompt || isFinished || isHalftime) return;
+    if (setPieceCountdownMs <= 0) {
+      handleExecuteSetPieceDecision(activeSetPiecePrompt.defaultDecision);
+      return;
+    }
+    const tick = window.setTimeout(() => {
+      setSetPieceCountdownMs((ms) => Math.max(0, ms - 100));
+    }, 100);
+    return () => window.clearTimeout(tick);
+  }, [activeSetPiecePrompt, setPieceCountdownMs, isFinished, isHalftime]);
+
+  // Handle Real 60fps Pitch Restarts (Touchline Throw-ins, Offside Lines, Deflected Corners)
+  const handlePitchRestart = (ev: PitchRestartEvent) => {
+    if (isFinished || isHalftime || activeSetPiecePrompt) return;
+    const now = performance.now();
+    if (now - lastPitchRestartTsRef.current < 1400) return;
+    lastPitchRestartTsRef.current = now;
+
+    const currentMin = Math.max(1, minute);
+    if (ev.kind === 'THROWIN') {
+      const isHomeAwarded = ev.awardedTeam === 'home';
+      const club = isHomeAwarded ? currentHomeClub : currentAwayClub;
+      setStats((prev) => ({
+        ...prev,
+        homeThrowIns: isHomeAwarded ? (prev.homeThrowIns || 0) + 1 : prev.homeThrowIns || 0,
+        awayThrowIns: !isHomeAwarded ? (prev.awayThrowIns || 0) + 1 : prev.awayThrowIns || 0,
+      }));
+      showRefereeCallout('LATERAL', `LATERAL · ${club.shortName}`, 'Reposição pela linha lateral', 1600);
+
+      // Offer interactive throw-in when user wins a dangerous attacking-third throw-in!
+      const isUserAwarded = (isHomeAwarded && isUserHome) || (!isHomeAwarded && !isUserHome);
+      const attacksRight = isHomeAwarded ? homeDefendsLeft : !homeDefendsLeft;
+      const prog = attacksRight ? ev.spotX / 100 : (100 - ev.spotX) / 100;
+      if (
+        isUserAwarded &&
+        interactiveSetPiecesEnabled &&
+        prog >= 0.72 &&
+        currentMin >= 6 &&
+        currentMin <= 88 &&
+        currentMin - lastInteractivePromptMinRef.current >= 7
+      ) {
+        openInteractiveSetPiecePrompt('THROWIN', currentMin, ev.awardedTeam, ev.spotX, ev.spotY);
+      } else if (prog >= 0.74 && Math.random() < 0.32) {
+        const taker = club.squad.find((p) => p.id === ev.playerId);
+        addEvent({
+          id: `ev_throw_${currentMin}_${Date.now()}`,
+          minute: currentMin,
+          type: 'LATERAL',
+          teamId: club.id,
+          playerId: taker?.id,
+          playerName: taker?.name || club.shortName,
+          description: `🤾 Lateral ofensivo para o ${club.shortName}! ${taker ? `${taker.name} cobra rápido` : 'Cobrança rápida'} próximo à área adversária.`,
+          isHomeTeam: isHomeAwarded,
+        });
+      }
+      return;
+    }
+
+    if (ev.kind === 'OFFSIDE') {
+      const isHomeOffside = (ev.offendingTeam || 'home') === 'home';
+      const offClub = isHomeOffside ? currentHomeClub : currentAwayClub;
+      const defClub = isHomeOffside ? currentAwayClub : currentHomeClub;
+      const offender = offClub.squad.find((p) => p.id === ev.playerId);
+      soundEngine.playWhistle(false);
+      setStats((prev) => ({
+        ...prev,
+        homeOffsides: isHomeOffside ? (prev.homeOffsides || 0) + 1 : prev.homeOffsides || 0,
+        awayOffsides: !isHomeOffside ? (prev.awayOffsides || 0) + 1 : prev.awayOffsides || 0,
+      }));
+      showRefereeCallout(
+        'IMPEDIMENTO',
+        `IMPEDIMENTO · ${offClub.shortName}`,
+        `${offender?.name || 'Atacante'} flagrado à frente da última linha`,
+        2400
+      );
+      addEvent({
+        id: `ev_offside_live_${currentMin}_${Date.now()}`,
+        minute: currentMin,
+        type: 'IMPEDIMENTO',
+        teamId: offClub.id,
+        playerId: offender?.id,
+        playerName: offender?.name || 'Atacante',
+        description: `🚩 IMPEDIMENTO! O bandeirinha ergue a bandeira e paralisa o ataque do ${offClub.shortName}: ${offender?.name || 'atacante'} partiu adiantado em relação à linha defensiva do ${defClub.shortName}.`,
+        isHomeTeam: isHomeOffside,
+      });
+      return;
+    }
+
+    if (ev.kind === 'CORNER') {
+      const isHomeAwarded = ev.awardedTeam === 'home';
+      const club = isHomeAwarded ? currentHomeClub : currentAwayClub;
+      setStats((prev) => ({
+        ...prev,
+        homeCorners: isHomeAwarded ? prev.homeCorners + 1 : prev.homeCorners,
+        awayCorners: !isHomeAwarded ? prev.awayCorners + 1 : prev.awayCorners,
+      }));
+      showRefereeCallout('ESCANTEIO', `ESCANTEIO · ${club.shortName}`, 'Bola desviada pela linha de fundo', 2000);
+
+      const isUserAwarded = (isHomeAwarded && isUserHome) || (!isHomeAwarded && !isUserHome);
+      if (
+        isUserAwarded &&
+        interactiveSetPiecesEnabled &&
+        currentMin >= 4 &&
+        currentMin <= 89 &&
+        currentMin - lastInteractivePromptMinRef.current >= 5
+      ) {
+        openInteractiveSetPiecePrompt('CORNER', currentMin, ev.awardedTeam, ev.spotX, ev.spotY);
+      } else {
+        const taker = club.squad.find((p) => p.id === ev.playerId);
+        addEvent({
+          id: `ev_corner_live_${currentMin}_${Date.now()}`,
+          minute: currentMin,
+          type: 'ESCANTEIO',
+          teamId: club.id,
+          playerId: taker?.id,
+          playerName: taker?.name || club.shortName,
+          description: `⛳ Escanteio para o ${club.shortName}! ${taker ? `${taker.name} vai para a bola` : 'Jogadores se posicionam na área'}.`,
+          isHomeTeam: isHomeAwarded,
+        });
+      }
+    }
+  };
+
+  // Main Match Clock Tick (stops automatically at Halftime, Sub Modal, Interactive Set Piece, or In-Match Injury Stoppage)
   useEffect(() => {
     if (
       !isPlaying ||
       isFinished ||
       isHalftime ||
       isSubModalOpen ||
+      Boolean(activeSetPiecePrompt) ||
       Boolean(pendingInjuryStoppage) ||
       Boolean(noSubsInjuryAlert)
     ) {
@@ -840,6 +1435,8 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
         simulateMinuteEvent(45);
         soundEngine.playDoubleWhistle();
         setActiveShot(null);
+        setActiveSetPiecePrompt(null);
+        setStagedSetPiece(null);
         addEvent({
           id: `ev_ht_${Date.now()}`,
           minute: 45,
@@ -871,6 +1468,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     isFinished,
     isHalftime,
     isSubModalOpen,
+    activeSetPiecePrompt,
     pendingInjuryStoppage,
     noSubsInjuryAlert,
     minute,
@@ -1477,12 +2075,15 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           setActiveShot(null);
         }, 1200);
 
+        const saveYieldsCorner = Math.random() < 0.6;
         setStats((prev) => ({
           ...prev,
           homeShotsOnTarget: isAttackingHome ? prev.homeShotsOnTarget + 1 : prev.homeShotsOnTarget,
           awayShotsOnTarget: !isAttackingHome ? prev.awayShotsOnTarget + 1 : prev.awayShotsOnTarget,
-          homeCorners: isAttackingHome ? prev.homeCorners + 1 : prev.homeCorners,
-          awayCorners: !isAttackingHome ? prev.awayCorners + 1 : prev.awayCorners,
+          homeCorners:
+            saveYieldsCorner && isAttackingHome ? prev.homeCorners + 1 : prev.homeCorners,
+          awayCorners:
+            saveYieldsCorner && !isAttackingHome ? prev.awayCorners + 1 : prev.awayCorners,
         }));
 
         const commentaryText = COMMENTARY_TEMPLATES.save[
@@ -1496,9 +2097,32 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           teamId: defendingClub.id,
           playerId: keeper?.id,
           playerName: keeper?.name || 'Goleiro',
-          description: commentaryText,
+          description: saveYieldsCorner
+            ? `${commentaryText} Escanteio para o ${attackingClub.shortName}!`
+            : commentaryText,
           isHomeTeam: !isAttackingHome,
         });
+
+        if (
+          saveYieldsCorner &&
+          isUserAttacking &&
+          interactiveSetPiecesEnabled &&
+          currentMin >= 4 &&
+          currentMin <= 89 &&
+          currentMin - lastInteractivePromptMinRef.current >= 5
+        ) {
+          const cornerX = attackerAttacksRight ? 96.2 : 3.8;
+          const cornerY = targetGoalY < 50 ? 5.0 : 95.0;
+          scheduleSafeTimeout(() => {
+            openInteractiveSetPiecePrompt(
+              'CORNER',
+              currentMin,
+              isAttackingHome ? 'home' : 'away',
+              cornerX,
+              cornerY
+            );
+          }, 950);
+        }
       } else if (shotOutcomeRoll < 0.78) {
         // Outcome 3: Woodwork Hit (Trave/Travessão)
         const woodworkPostY = Math.random() < 0.5 ? 42 : 58;
@@ -1607,15 +2231,53 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
         }
       } else if (atkSpec.freekickTaker) {
         const fkTaker = atkSpec.freekickTaker;
+        const fkX = attackerAttacksRight ? 74 + Math.random() * 6 : 26 - Math.random() * 6;
+        const fkY = 34 + Math.random() * 32;
+
+        setStats((prev) => ({
+          ...prev,
+          homeFouls: !isAttackingHome ? prev.homeFouls + 1 : prev.homeFouls,
+          awayFouls: isAttackingHome ? prev.awayFouls + 1 : prev.awayFouls,
+        }));
+
+        // Interactive Free Kick when user's team wins a dangerous free kick!
+        if (
+          isUserAttacking &&
+          interactiveSetPiecesEnabled &&
+          currentMin >= 4 &&
+          currentMin <= 89 &&
+          currentMin - lastInteractivePromptMinRef.current >= 5
+        ) {
+          showRefereeCallout(
+            'FALTA_PERIGOSA',
+            `FALTA PERIGOSA · ${attackingClub.shortName}`,
+            `Escolha a cobrança de ${fkTaker.name}`,
+            2000
+          );
+          openInteractiveSetPiecePrompt(
+            'FREEKICK',
+            currentMin,
+            isAttackingHome ? 'home' : 'away',
+            fkX,
+            fkY
+          );
+          return;
+        }
+
         const fkGoalProb = Math.min(0.32, Math.max(0.11, 0.17 + (atkSpec.freekickSkill - 75) * 0.006));
+        soundEngine.playWhistle(false);
         soundEngine.playBallKick();
+        showRefereeCallout(
+          'FALTA_PERIGOSA',
+          `FALTA PERIGOSA · ${attackingClub.shortName}`,
+          `${fkTaker.name} na cobrança frontal`,
+          2200
+        );
 
         setStats((prev) => ({
           ...prev,
           homeShots: isAttackingHome ? prev.homeShots + 1 : prev.homeShots,
           awayShots: !isAttackingHome ? prev.awayShots + 1 : prev.awayShots,
-          homeFouls: !isAttackingHome ? prev.homeFouls + 1 : prev.homeFouls,
-          awayFouls: isAttackingHome ? prev.awayFouls + 1 : prev.awayFouls,
           homeXG: isAttackingHome ? Math.round(((prev.homeXG || 0) + 0.11) * 100) / 100 : (prev.homeXG || 0),
           awayXG: !isAttackingHome ? Math.round(((prev.awayXG || 0) + 0.11) * 100) / 100 : (prev.awayXG || 0),
         }));
@@ -1662,6 +2324,149 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
         }
       }
     }
+    // Realistic Open-Play Corners, Offsides & Attacking Throw-Ins (~6.8% combined chance/min)
+    else if (currentMin >= 3 && currentMin !== 45 && Math.random() < 0.068) {
+      const attackingClub = isAttackingHome ? currentHomeClub : currentAwayClub;
+      const defendingClub = isAttackingHome ? currentAwayClub : currentHomeClub;
+      const attackingStarters = isAttackingHome ? currentHomeStarters : currentAwayStarters;
+      const setPieceRoll = Math.random();
+
+      if (setPieceRoll < 0.50) {
+        // CORNER KICK (Escanteio)
+        const cornerX = attackerAttacksRight ? 96.2 : 3.8;
+        const cornerY = Math.random() < 0.5 ? 5.0 : 95.0;
+        const cornerTaker = atkSpec.cornerTaker || attackingStarters.find((p) => p.position !== 'GK');
+        setStats((prev) => ({
+          ...prev,
+          homeCorners: isAttackingHome ? prev.homeCorners + 1 : prev.homeCorners,
+          awayCorners: !isAttackingHome ? prev.awayCorners + 1 : prev.awayCorners,
+        }));
+
+        if (
+          isUserAttacking &&
+          interactiveSetPiecesEnabled &&
+          currentMin <= 89 &&
+          currentMin - lastInteractivePromptMinRef.current >= 5
+        ) {
+          showRefereeCallout(
+            'ESCANTEIO',
+            `ESCANTEIO · ${attackingClub.shortName}`,
+            `Escolha a jogada de ${cornerTaker?.name || 'cobrador'}`,
+            1900
+          );
+          openInteractiveSetPiecePrompt(
+            'CORNER',
+            currentMin,
+            isAttackingHome ? 'home' : 'away',
+            cornerX,
+            cornerY
+          );
+          return;
+        }
+
+        soundEngine.pulseStadiumAmbience(1.25);
+        showRefereeCallout(
+          'ESCANTEIO',
+          `ESCANTEIO · ${attackingClub.shortName}`,
+          `${cornerTaker?.name || 'Cobrador'} posiciona a bola na bandeirinha`,
+          2100
+        );
+        addEvent({
+          id: `ev_corner_${currentMin}_${Date.now()}`,
+          minute: currentMin,
+          type: 'ESCANTEIO',
+          teamId: attackingClub.id,
+          playerId: cornerTaker?.id,
+          playerName: cornerTaker?.name || attackingClub.shortName,
+          description: `⛳ Escanteio para o ${attackingClub.shortName}! ${cornerTaker?.name || 'O cobrador'} levanta fechado na área, mas a defesa do ${defendingClub.shortName} corta de cabeça.`,
+          isHomeTeam: isAttackingHome,
+        });
+      } else if (setPieceRoll < 0.78) {
+        // OFFSIDE (Impedimento)
+        const forwards = attackingStarters.filter((p) => p.position === 'FW' || p.position === 'MF');
+        const offender =
+          forwards[Math.floor(Math.random() * forwards.length)] ||
+          attackingStarters.find((p) => p.position !== 'GK');
+        if (offender) {
+          soundEngine.playWhistle(false);
+          setStats((prev) => ({
+            ...prev,
+            homeOffsides: isAttackingHome ? (prev.homeOffsides || 0) + 1 : prev.homeOffsides || 0,
+            awayOffsides: !isAttackingHome ? (prev.awayOffsides || 0) + 1 : prev.awayOffsides || 0,
+          }));
+          showRefereeCallout(
+            'IMPEDIMENTO',
+            `IMPEDIMENTO · ${attackingClub.shortName}`,
+            `${offender.name} flagrado à frente da última linha`,
+            2400
+          );
+          addEvent({
+            id: `ev_offside_${currentMin}_${Date.now()}`,
+            minute: currentMin,
+            type: 'IMPEDIMENTO',
+            teamId: attackingClub.id,
+            playerId: offender.id,
+            playerName: offender.name,
+            description: `🚩 IMPEDIMENTO! Lançamento em profundidade para ${offender.name} (${attackingClub.shortName}), mas o assistente levanta a bandeira marcando posição irregular diante da linha do ${defendingClub.shortName}.`,
+            isHomeTeam: isAttackingHome,
+          });
+        }
+      } else {
+        // ATTACKING THROW-IN (Lateral)
+        const spotX = attackerAttacksRight ? 74 + Math.random() * 14 : 26 - Math.random() * 14;
+        const spotY = Math.random() < 0.5 ? 4.3 : 95.7;
+        const fullbacks = attackingStarters.filter((p) => p.detailedRole === 'LAT');
+        const thrower =
+          fullbacks[Math.floor(Math.random() * fullbacks.length)] ||
+          attackingStarters.find((p) => p.position !== 'GK');
+
+        setStats((prev) => ({
+          ...prev,
+          homeThrowIns: isAttackingHome ? (prev.homeThrowIns || 0) + 1 : prev.homeThrowIns || 0,
+          awayThrowIns: !isAttackingHome ? (prev.awayThrowIns || 0) + 1 : prev.awayThrowIns || 0,
+        }));
+
+        if (
+          isUserAttacking &&
+          interactiveSetPiecesEnabled &&
+          currentMin >= 8 &&
+          currentMin <= 88 &&
+          currentMin - lastInteractivePromptMinRef.current >= 8
+        ) {
+          showRefereeCallout(
+            'LATERAL',
+            `LATERAL OFENSIVO · ${attackingClub.shortName}`,
+            `Escolha o arremesso de ${thrower?.name || 'lateral'}`,
+            1800
+          );
+          openInteractiveSetPiecePrompt(
+            'THROWIN',
+            currentMin,
+            isAttackingHome ? 'home' : 'away',
+            spotX,
+            spotY
+          );
+          return;
+        }
+
+        showRefereeCallout(
+          'LATERAL',
+          `LATERAL · ${attackingClub.shortName}`,
+          `${thrower?.name || 'Lateral'} repõe a bola no campo de ataque`,
+          1700
+        );
+        addEvent({
+          id: `ev_lateral_${currentMin}_${Date.now()}`,
+          minute: currentMin,
+          type: 'LATERAL',
+          teamId: attackingClub.id,
+          playerId: thrower?.id,
+          playerName: thrower?.name || attackingClub.shortName,
+          description: `🤾 Arremesso lateral no campo de ataque para o ${attackingClub.shortName}: ${thrower?.name || 'o lateral'} cobra na direção da área.`,
+          isHomeTeam: isAttackingHome,
+        });
+      }
+    }
     // Fouls & Cards (~10.5% notable foul chance per minute -> ~3.8-4.4 yellows & ~0.20 reds/match, scaled by marking & derby)
     else if (
       Math.random() <
@@ -1687,6 +2492,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           : 1.0;
       const isHomeFoul = Math.random() < homeMarkWeight / (homeMarkWeight + awayMarkWeight);
       const committingClub = isHomeFoul ? currentHomeClub : currentAwayClub;
+      const fouledClub = isHomeFoul ? currentAwayClub : currentHomeClub;
       const squad = committingClub.squad.filter((p) => p.isStarter);
       const fouler = pickWeightedFouler(squad, redCardPlayerIds);
 
@@ -1704,6 +2510,12 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
         if (hasYellowAlready && cardRoll < 0.24) {
           // Second Yellow -> EXPULSION / RED CARD (1 match out)!
           soundEngine.playWhistle(false);
+          showRefereeCallout(
+            'FALTA',
+            `EXPULSÃO · ${committingClub.shortName}`,
+            `2º amarelo para ${fouler.name} — falta p/ ${fouledClub.shortName}`,
+            2600
+          );
           setStats((prev) => ({
             ...prev,
             homeRedCards: isHomeFoul ? prev.homeRedCards + 1 : prev.homeRedCards,
@@ -1723,6 +2535,12 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
         } else if (cardRoll < 0.022) {
           // Direct RED CARD (1 match out)!
           soundEngine.playWhistle(false);
+          showRefereeCallout(
+            'FALTA',
+            `CARTÃO VERMELHO · ${committingClub.shortName}`,
+            `${fouler.name} expulso direto!`,
+            2600
+          );
           setStats((prev) => ({
             ...prev,
             homeRedCards: isHomeFoul ? prev.homeRedCards + 1 : prev.homeRedCards,
@@ -1742,6 +2560,12 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
         } else if (!hasYellowAlready && cardRoll < 0.41) {
           // Yellow Card (3 accumulated yellows = 1 match out)
           soundEngine.playWhistle(false);
+          showRefereeCallout(
+            'FALTA',
+            `FALTA & AMARELO · ${committingClub.shortName}`,
+            `${fouler.name} advertido · tiro livre p/ ${fouledClub.shortName}`,
+            2200
+          );
           setStats((prev) => ({
             ...prev,
             homeYellowCards: isHomeFoul ? prev.homeYellowCards + 1 : prev.homeYellowCards,
@@ -1762,6 +2586,27 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
             description: yellowText,
             isHomeTeam: isHomeFoul,
           });
+        } else {
+          // Tactical / ordinary foul — blow whistle, stage free kick on pitch, log notable fouls
+          soundEngine.playWhistle(false);
+          showRefereeCallout(
+            'FALTA',
+            `FALTA MARCADA · ${fouledClub.shortName}`,
+            `Infração de ${fouler.name} (${committingClub.shortName})`,
+            1900
+          );
+          if (Math.random() < 0.58) {
+            addEvent({
+              id: `ev_foul_${currentMin}_${Date.now()}`,
+              minute: currentMin,
+              type: 'FALTA',
+              teamId: committingClub.id,
+              playerId: fouler.id,
+              playerName: fouler.name,
+              description: `📣 Falta de ${fouler.name} (${committingClub.shortName}) no meio-campo! O árbitro marca a infração e o ${fouledClub.shortName} reinicia a jogada.`,
+              isHomeTeam: isHomeFoul,
+            });
+          }
         }
       }
     }
@@ -2215,14 +3060,21 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       midThird: prev.midThird + addMidThird,
       awayThird: prev.awayThird + addAwayThird,
     }));
+    const skippedHtMins = Math.max(0, 45 - minute);
     setStats((prev) => ({
       ...prev,
       homeShots: prev.homeShots + addHomeShots,
       awayShots: prev.awayShots + addAwayShots,
       homeShotsOnTarget: prev.homeShotsOnTarget + addHomeOnTarget,
       awayShotsOnTarget: prev.awayShotsOnTarget + addAwayOnTarget,
+      homeCorners: prev.homeCorners + Math.round(skippedHtMins * 0.045),
+      awayCorners: prev.awayCorners + Math.round(skippedHtMins * 0.04),
       homeFouls: prev.homeFouls + addHomeFouls,
       awayFouls: prev.awayFouls + addAwayFouls,
+      homeOffsides: (prev.homeOffsides || 0) + Math.round(skippedHtMins * 0.022),
+      awayOffsides: (prev.awayOffsides || 0) + Math.round(skippedHtMins * 0.02),
+      homeThrowIns: (prev.homeThrowIns || 0) + Math.round(skippedHtMins * 0.11),
+      awayThrowIns: (prev.awayThrowIns || 0) + Math.round(skippedHtMins * 0.10),
       homeYellowCards: prev.homeYellowCards + addHomeYellows,
       awayYellowCards: prev.awayYellowCards + addAwayYellows,
       homeRedCards: prev.homeRedCards + addHomeReds,
@@ -2230,6 +3082,8 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       homeXG: Math.round(((prev.homeXG || 0) + addHomeShots * 0.14 + Math.max(0, currHomeScore - homeScore) * 0.28) * 100) / 100,
       awayXG: Math.round(((prev.awayXG || 0) + addAwayShots * 0.14 + Math.max(0, currAwayScore - awayScore) * 0.28) * 100) / 100,
     }));
+    setActiveSetPiecePrompt(null);
+    setStagedSetPiece(null);
     setActiveShot(null);
     setHomeScore(currHomeScore);
     setAwayScore(currAwayScore);
@@ -2244,6 +3098,8 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       setIsSubModalOpen(true);
       return;
     }
+    setActiveSetPiecePrompt(null);
+    setStagedSetPiece(null);
     setNoSubsInjuryAlert(null);
     soundEngine.playClick();
     setIsHalftime(false);
@@ -2573,14 +3429,21 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
         right: prev.away.right + addAwayZones.right,
       },
     }));
+    const skippedFullMins = Math.max(0, 90 - minute);
     setStats((prev) => ({
       ...prev,
       homeShots: prev.homeShots + addHomeShots,
       awayShots: prev.awayShots + addAwayShots,
       homeShotsOnTarget: prev.homeShotsOnTarget + addHomeOnTarget,
       awayShotsOnTarget: prev.awayShotsOnTarget + addAwayOnTarget,
+      homeCorners: prev.homeCorners + Math.round(skippedFullMins * 0.045),
+      awayCorners: prev.awayCorners + Math.round(skippedFullMins * 0.042),
       homeFouls: prev.homeFouls + addHomeFouls,
       awayFouls: prev.awayFouls + addAwayFouls,
+      homeOffsides: (prev.homeOffsides || 0) + Math.round(skippedFullMins * 0.022),
+      awayOffsides: (prev.awayOffsides || 0) + Math.round(skippedFullMins * 0.02),
+      homeThrowIns: (prev.homeThrowIns || 0) + Math.round(skippedFullMins * 0.11),
+      awayThrowIns: (prev.awayThrowIns || 0) + Math.round(skippedFullMins * 0.10),
       homeYellowCards: prev.homeYellowCards + addHomeYellows,
       awayYellowCards: prev.awayYellowCards + addAwayYellows,
       homeRedCards: prev.homeRedCards + addHomeReds,
@@ -3043,9 +3906,20 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       }
       if (isPenaltyShootoutActive) return;
 
+      // Instant keyboard hotkeys (Q/W/E/R) when Interactive Set-Piece Panel is open
+      if (activeSetPiecePrompt && !isSubModalOpen && !isFinished) {
+        const upperKey = e.key.toUpperCase();
+        const matchedOpt = activeSetPiecePrompt.options.find((opt) => opt.keyHint === upperKey);
+        if (matchedOpt) {
+          e.preventDefault();
+          handleExecuteSetPieceDecision(matchedOpt.id);
+          return;
+        }
+      }
+
       if (e.code === 'Space') {
         e.preventDefault();
-        if (isSubModalOpen || isFinished) return;
+        if (isSubModalOpen || isFinished || activeSetPiecePrompt) return;
         soundEngine.playClick();
         if (isHalftime) {
           handleStartSecondHalf();
@@ -3091,6 +3965,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     isSubModalOpen,
     isFinished,
     isHalftime,
+    activeSetPiecePrompt,
     pendingInjuryStoppage,
     noSubsInjuryAlert,
     subsUsed,
@@ -3715,6 +4590,32 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
               </button>
             )}
 
+            {/* Interactive Set Pieces Toggle (Corners / Free Kicks / Attacking Throw-Ins) */}
+            {!isFinished && (
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setInteractiveSetPiecesEnabled((prev) => {
+                    const next = !prev;
+                    if (!next && activeSetPiecePrompt) {
+                      handleExecuteSetPieceDecision(activeSetPiecePrompt.defaultDecision);
+                    }
+                    return next;
+                  });
+                }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  interactiveSetPiecesEnabled
+                    ? 'bg-amber-950/70 border-amber-500/45 text-amber-200'
+                    : 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-400 hover:text-white'
+                }`}
+                title="Quando ativado, você escolhe a cobrança em escanteios, faltas perigosas e laterais ofensivos do seu time"
+              >
+                <Flag className="w-3.5 h-3.5" />
+                <span>Bolas Paradas: {interactiveSetPiecesEnabled ? 'Interativo' : 'Auto'}</span>
+              </button>
+            )}
+
             {/* 2D Pitch Territorial Sector Overlay Toggle */}
             <button
               type="button"
@@ -3804,13 +4705,24 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
               goalScorerPlayerIds={goalScorerPlayerIds}
               homeCaptainId={homeSpecialists.captain?.id}
               awayCaptainId={awaySpecialists.captain?.id}
+              homeCornerTakerId={homeSpecialists.cornerTaker?.id}
+              awayCornerTakerId={awaySpecialists.cornerTaker?.id}
+              homeFreekickTakerId={homeSpecialists.freekickTaker?.id}
+              awayFreekickTakerId={awaySpecialists.freekickTaker?.id}
               activeShot={activeShot}
               activeKeeperDive={activeKeeperDive}
               activeGoalNetShake={activeGoalNetShake}
               activeWoodworkFlash={activeWoodworkFlash}
+              stagedSetPiece={stagedSetPiece}
+              setPieceExecution={setPieceExecution}
+              hoveredSetPieceOption={hoveredSetPieceOption}
+              activeRefereeCallout={activeRefereeCallout}
               showSectorOverlay={showSectorOverlay}
               sectorPercentages={sectorPercentages}
               onSelectStarterOnPitch={handleSelectStarterOnPitch}
+              onSelectSetPieceDecision={handleExecuteSetPieceDecision}
+              onHoverSetPieceDecision={setHoveredSetPieceOption}
+              onPitchRestart={handlePitchRestart}
               onLiveTelemetrySample={(liveBallX) => {
                 setSectorCounts((prev) => {
                   if (liveBallX < 34) {
@@ -3827,6 +4739,85 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
                 });
               }}
             />
+
+            {/* Interactive Set-Piece Command Strip (Appears directly below the pitch for User Corners, Free Kicks & Attacking Throw-Ins) */}
+            {activeSetPiecePrompt && !isFinished && (
+              <div className="bg-slate-900 border border-amber-400/70 rounded-xl p-3 shadow-lg space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0 text-xs">
+                    <span className="font-black text-amber-300 whitespace-nowrap">
+                      {activeSetPiecePrompt.kind === 'CORNER'
+                        ? '⛳ Escanteio a Favor'
+                        : activeSetPiecePrompt.kind === 'FREEKICK'
+                        ? `⚡ Falta Perigosa (${activeSetPiecePrompt.distanceMeters || 22}m)`
+                        : '🤾 Lateral Ofensivo'}
+                    </span>
+                    <span className="text-slate-500" aria-hidden="true">·</span>
+                    <span className="text-slate-200 font-semibold truncate">
+                      Cobrador: {activeSetPiecePrompt.taker.name} (Hab. {activeSetPiecePrompt.takerSkill})
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0 text-[11px] font-mono tabular-nums text-slate-300">
+                    <span>Clique no alvo no campo ou escolha abaixo</span>
+                    <span className="text-amber-300 font-bold">
+                      {(setPieceCountdownMs / 1000).toFixed(1)}s
+                    </span>
+                  </div>
+                </div>
+
+                {/* Auto-execute countdown progress line */}
+                <div className="w-full h-1 bg-slate-800 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-amber-400 transition-all duration-100"
+                    style={{ width: `${Math.min(100, (setPieceCountdownMs / 7000) * 100)}%` }}
+                  />
+                </div>
+
+                <div
+                  className={`grid gap-2 ${
+                    activeSetPiecePrompt.options.length === 4
+                      ? 'grid-cols-2 sm:grid-cols-4'
+                      : 'grid-cols-1 sm:grid-cols-3'
+                  }`}
+                >
+                  {activeSetPiecePrompt.options.map((opt) => {
+                    const isHovered = hoveredSetPieceOption === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => handleExecuteSetPieceDecision(opt.id)}
+                        onMouseEnter={() => setHoveredSetPieceOption(opt.id)}
+                        onMouseLeave={() => setHoveredSetPieceOption(null)}
+                        className={`text-left px-3 py-2 rounded-lg border transition-colors cursor-pointer ${
+                          isHovered
+                            ? 'bg-amber-400 text-slate-950 border-white'
+                            : 'bg-slate-950/90 hover:bg-slate-800 border-slate-700 text-slate-100'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="text-xs font-extrabold truncate">{opt.label}</span>
+                          <span
+                            className={`text-[10px] font-mono font-bold shrink-0 ${
+                              isHovered ? 'text-slate-900' : 'text-slate-400'
+                            }`}
+                          >
+                            [{opt.keyHint}]
+                          </span>
+                        </div>
+                        <p
+                          className={`text-[11px] mt-0.5 truncate ${
+                            isHovered ? 'text-slate-900/90' : 'text-slate-400'
+                          }`}
+                        >
+                          {opt.sublabel}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Compact Live Command Dock: Tactical Posture + Touchline Shouts (fits directly under the pitch) */}
             <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 sm:p-3 space-y-2.5">
@@ -4207,6 +5198,18 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
                         } else if (ev.type === 'FALTA_PERIGOSA') {
                           badgeColor = 'bg-amber-400 text-slate-950 font-bold';
                           icon = '⚡';
+                        } else if (ev.type === 'FALTA') {
+                          badgeColor = 'bg-slate-700 text-amber-200 font-bold';
+                          icon = '📣';
+                        } else if (ev.type === 'IMPEDIMENTO') {
+                          badgeColor = 'bg-rose-500/90 text-white font-bold';
+                          icon = '🚩';
+                        } else if (ev.type === 'ESCANTEIO') {
+                          badgeColor = 'bg-sky-500/85 text-slate-950 font-bold';
+                          icon = '⛳';
+                        } else if (ev.type === 'LATERAL') {
+                          badgeColor = 'bg-emerald-500/80 text-slate-950 font-bold';
+                          icon = '🤾';
                         } else if (ev.type === 'DEFESAÇA') {
                           badgeColor = 'bg-cyan-500 text-slate-950 font-bold';
                           icon = '🧤';
@@ -4359,7 +5362,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Compact 2-row metric grid */}
+                  {/* Compact 3-row metric grid (Passes, Escanteios, Faltas, Impedimentos, Laterais, Cartões) */}
                   <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 pt-1 border-t border-slate-800/80 text-[11px]">
                     <div className="flex items-center justify-between text-slate-300">
                       <span className="font-mono font-semibold">{stats.homePassAccuracy}%</span>
@@ -4375,6 +5378,16 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
                       <span className="font-mono font-semibold">{stats.homeFouls}</span>
                       <span className="text-slate-500">Faltas</span>
                       <span className="font-mono font-semibold">{stats.awayFouls}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-slate-300">
+                      <span className="font-mono font-semibold">{stats.homeOffsides ?? 0}</span>
+                      <span className="text-slate-500">Impedim.</span>
+                      <span className="font-mono font-semibold">{stats.awayOffsides ?? 0}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-slate-300">
+                      <span className="font-mono font-semibold">{stats.homeThrowIns ?? 0}</span>
+                      <span className="text-slate-500">Laterais</span>
+                      <span className="font-mono font-semibold">{stats.awayThrowIns ?? 0}</span>
                     </div>
                     <div className="flex items-center justify-between text-slate-300">
                       <span className="font-mono font-semibold">

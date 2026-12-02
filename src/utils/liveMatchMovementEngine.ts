@@ -28,8 +28,72 @@ export type PlayPhase =
   | 'SHOT_SEQUENCE'
   | 'CORNER_SEQUENCE'
   | 'FREEKICK_SEQUENCE'
+  | 'THROWIN_SEQUENCE'
+  | 'OFFSIDE_SEQUENCE'
   | 'PENALTY_SEQUENCE'
   | 'GOAL_CELEBRATION';
+
+export type InteractiveSetPieceKind = 'CORNER' | 'FREEKICK' | 'THROWIN';
+
+export type SetPieceDecisionId =
+  | 'CORNER_NEAR_POST'
+  | 'CORNER_FAR_POST'
+  | 'CORNER_SHORT'
+  | 'CORNER_OLYMPIC'
+  | 'FK_DIRECT_SHOT'
+  | 'FK_BOX_CROSS'
+  | 'FK_SHORT_ROUTINE'
+  | 'THROW_LONG_BOX'
+  | 'THROW_DOWN_LINE'
+  | 'THROW_SHORT_SAFE';
+
+export interface SetPieceAimTarget {
+  id: SetPieceDecisionId;
+  x: number;
+  y: number;
+  label: string;
+}
+
+export interface ActiveSetPieceSetup {
+  id: string;
+  kind: InteractiveSetPieceKind;
+  attackingTeam: TeamSide;
+  spotX: number;
+  spotY: number;
+  takerId: string | null;
+  waitingForUser: boolean;
+  wallPoints?: Array<{ x: number; y: number }>;
+  aimTargets?: SetPieceAimTarget[];
+}
+
+export interface SetPieceExecutionPayload {
+  id: string;
+  decision: SetPieceDecisionId;
+  outcome: 'GOAL' | 'SAVE' | 'WOODWORK' | 'CLEAR' | 'PASS_CONTINUE';
+  targetGoalY?: number;
+}
+
+export interface ActiveOffsideSnapshot {
+  id: string;
+  offsideTeam: TeamSide;
+  offenderId: string | null;
+  offenderX: number;
+  offenderY: number;
+  defenderLineX: number;
+  spotX: number;
+  spotY: number;
+  remainingSec: number;
+}
+
+export interface PitchRestartEvent {
+  kind: 'THROWIN' | 'CORNER' | 'OFFSIDE';
+  awardedTeam: TeamSide;
+  offendingTeam?: TeamSide;
+  spotX: number;
+  spotY: number;
+  playerId?: string;
+  defenderLineX?: number;
+}
 
 export interface LivePitchAgent {
   id: string;
@@ -82,6 +146,9 @@ export interface LiveEngineState {
   lastHalfSide: boolean; // homeDefendsLeft snapshot
   celebrationOrigin: { x: number; y: number; scorerId: string | null; team: TeamSide } | null;
   setPieceOrigin: { x: number; y: number; takerId: string | null; attackingTeam: TeamSide } | null;
+  activeSetPiece: ActiveSetPieceSetup | null;
+  activeOffside: ActiveOffsideSnapshot | null;
+  setPieceCooldown: number;
   clockSec: number;
 }
 
@@ -117,6 +184,7 @@ export interface EngineStepContext {
   awayFreekickTakerId?: string;
   homePenaltyTakerId?: string;
   awayPenaltyTakerId?: string;
+  onPitchRestart?: (ev: PitchRestartEvent) => void;
 }
 
 function clamp(v: number, min: number, max: number): number {
@@ -343,6 +411,9 @@ export function createInitialLiveEngineState(
     lastHalfSide: homeDefendsLeft,
     celebrationOrigin: null,
     setPieceOrigin: null,
+    activeSetPiece: null,
+    activeOffside: null,
+    setPieceCooldown: 2.0,
     clockSec: 0,
   };
 }
@@ -506,6 +577,482 @@ export function resetToKickoff(
   state.phaseTimer = 0;
   state.celebrationOrigin = null;
   state.setPieceOrigin = null;
+  state.activeSetPiece = null;
+  state.activeOffside = null;
+  state.setPieceCooldown = 2.5;
+}
+
+function resolveTakerAgent(
+  state: LiveEngineState,
+  team: TeamSide,
+  preferredId: string | null | undefined,
+  spotX: number,
+  spotY: number,
+  preferFullback: boolean = false
+): LivePitchAgent | null {
+  if (preferredId && state.agents.has(preferredId)) {
+    const pref = state.agents.get(preferredId)!;
+    if (pref.team === team && !pref.isGk) return pref;
+  }
+  const candidates = Array.from(state.agents.values()).filter((a) => a.team === team && !a.isGk);
+  if (candidates.length === 0) return null;
+  if (preferFullback) {
+    const lats = candidates.filter((a) => a.role === 'LAT');
+    if (lats.length > 0) {
+      lats.sort((a, b) => Math.hypot(a.x - spotX, a.y - spotY) - Math.hypot(b.x - spotX, b.y - spotY));
+      return lats[0];
+    }
+  }
+  candidates.sort((a, b) => Math.hypot(a.x - spotX, a.y - spotY) - Math.hypot(b.x - spotX, b.y - spotY));
+  return candidates[0];
+}
+
+/**
+ * Stages an authentic Corner Kick, Free Kick, or Throw-In formation on the 2D pitch,
+ * placing taker, box attackers, defensive wall (with spray arc points), and aim targets.
+ */
+export function stageInteractiveSetPiece(
+  state: LiveEngineState,
+  setup: ActiveSetPieceSetup,
+  homeDefendsLeft: boolean
+): void {
+  const atkTeam = setup.attackingTeam;
+  const defTeam: TeamSide = atkTeam === 'home' ? 'away' : 'home';
+  const attacksRight = atkTeam === 'home' ? homeDefendsLeft : !homeDefendsLeft;
+  const dir = attacksRight ? 1 : -1;
+  const oppGoalX = attacksRight ? 96.5 : 3.5;
+
+  const taker = resolveTakerAgent(
+    state,
+    atkTeam,
+    setup.takerId,
+    setup.spotX,
+    setup.spotY,
+    setup.kind === 'THROWIN'
+  );
+
+  const atkOutfield = Array.from(state.agents.values()).filter(
+    (a) => a.team === atkTeam && !a.isGk && a.id !== taker?.id
+  );
+  const defOutfield = Array.from(state.agents.values()).filter(
+    (a) => a.team === defTeam && !a.isGk
+  );
+
+  state.ball.carrierId = null;
+  state.ball.passFromId = null;
+  state.ball.passTargetId = null;
+  state.ball.passTargetPos = null;
+  state.ball.x = setup.spotX;
+  state.ball.y = setup.spotY;
+  state.ball.vx = 0;
+  state.ball.vy = 0;
+  state.ball.z = setup.kind === 'THROWIN' ? 0.14 : 0;
+  state.ball.vz = 0;
+  state.ball.lastTouchTeam = atkTeam;
+  state.ball.trail = [{ x: setup.spotX, y: setup.spotY, z: 0 }];
+  state.activeOffside = null;
+
+  let wallPoints: Array<{ x: number; y: number }> | undefined;
+  let aimTargets: SetPieceAimTarget[] = [];
+
+  if (setup.kind === 'CORNER') {
+    const isTopCorner = setup.spotY < 50;
+    const cornerX = attacksRight ? 96.2 : 3.8;
+    const cornerY = isTopCorner ? 5.0 : 95.0;
+    state.ball.x = cornerX;
+    state.ball.y = cornerY;
+
+    if (taker) {
+      taker.x = cornerX - dir * 0.8;
+      taker.y = isTopCorner ? 4.4 : 95.6;
+      taker.targetX = taker.x;
+      taker.targetY = taker.y;
+      taker.vx = 0;
+      taker.vy = 0;
+      taker.heading = Math.atan2(50 - taker.y, (attacksRight ? 88 : 12) - taker.x);
+      taker.intent = 'SET_PIECE';
+    }
+
+    const nearPostY = isTopCorner ? 39 : 61;
+    const farPostY = isTopCorner ? 61 : 39;
+    const shortX = attacksRight ? 87 : 13;
+    const shortY = isTopCorner ? 16 : 84;
+    const olympicX = attacksRight ? 94.2 : 5.8;
+    const olympicY = 48.5;
+
+    aimTargets = [
+      { id: 'CORNER_NEAR_POST', x: attacksRight ? 89.5 : 10.5, y: nearPostY, label: '1º Pau' },
+      { id: 'CORNER_FAR_POST', x: attacksRight ? 88.5 : 11.5, y: farPostY, label: '2º Pau' },
+      { id: 'CORNER_SHORT', x: shortX, y: shortY, label: 'Curto' },
+      { id: 'CORNER_OLYMPIC', x: olympicX, y: olympicY, label: 'Fechado' },
+    ];
+
+    // Sort attackers: put tallest/attackers in box, 1 short option, 2 back for counter protection
+    const boxSpots = [
+      { x: attacksRight ? 89.5 : 10.5, y: nearPostY },
+      { x: attacksRight ? 87.5 : 12.5, y: 50 },
+      { x: attacksRight ? 88.5 : 11.5, y: farPostY },
+      { x: attacksRight ? 84.0 : 16.0, y: isTopCorner ? 45 : 55 },
+      { x: attacksRight ? 82.0 : 18.0, y: isTopCorner ? 57 : 43 },
+      { x: shortX, y: shortY }, // Short corner partner
+      { x: attacksRight ? 74.0 : 26.0, y: 50 }, // Edge of D-arc rebound
+      { x: attacksRight ? 54.0 : 46.0, y: 38 }, // Rest defense
+      { x: attacksRight ? 54.0 : 46.0, y: 62 }, // Rest defense
+    ];
+
+    atkOutfield.forEach((ag, idx) => {
+      const sp = boxSpots[idx % boxSpots.length];
+      ag.targetX = clamp(sp.x, 6, 94);
+      ag.targetY = clamp(sp.y, 10, 90);
+      if (setup.waitingForUser) {
+        ag.x = ag.x * 0.35 + ag.targetX * 0.65;
+        ag.y = ag.y * 0.35 + ag.targetY * 0.65;
+      }
+      ag.intent = 'SET_PIECE';
+      ag.sprintRatio = 0.55;
+    });
+
+    // Defending team marks the box + posts + 1 counter outlet
+    const defSpots = [
+      { x: attacksRight ? 92.2 : 7.8, y: nearPostY },
+      { x: attacksRight ? 91.5 : 8.5, y: 50 },
+      { x: attacksRight ? 91.0 : 9.0, y: farPostY },
+      { x: attacksRight ? 86.5 : 13.5, y: isTopCorner ? 43 : 57 },
+      { x: attacksRight ? 85.5 : 14.5, y: isTopCorner ? 56 : 44 },
+      { x: attacksRight ? 89.0 : 11.0, y: isTopCorner ? 22 : 78 }, // Watches short corner
+      { x: attacksRight ? 80.0 : 20.0, y: 50 },
+      { x: attacksRight ? 76.0 : 24.0, y: isTopCorner ? 34 : 66 },
+      { x: attacksRight ? 58.0 : 42.0, y: 50 }, // Counter striker
+    ];
+    defOutfield.forEach((ag, idx) => {
+      const sp = defSpots[idx % defSpots.length];
+      ag.targetX = clamp(sp.x, 6, 94);
+      ag.targetY = clamp(sp.y, 10, 90);
+      if (setup.waitingForUser) {
+        ag.x = ag.x * 0.35 + ag.targetX * 0.65;
+        ag.y = ag.y * 0.35 + ag.targetY * 0.65;
+      }
+      ag.intent = 'SET_PIECE';
+      ag.sprintRatio = 0.55;
+    });
+
+    state.agents.forEach((ag) => {
+      if (ag.isGk && ag.team === defTeam) {
+        ag.targetX = attacksRight ? 95.4 : 4.6;
+        ag.targetY = isTopCorner ? 48 : 52;
+        if (setup.waitingForUser) {
+          ag.x = ag.targetX;
+          ag.y = ag.targetY;
+        }
+        ag.intent = 'SET_PIECE';
+      }
+    });
+
+    state.phase = 'CORNER_SEQUENCE';
+    state.phaseTimer = setup.waitingForUser ? 99 : 0.95;
+  } else if (setup.kind === 'FREEKICK') {
+    const fkX = clamp(setup.spotX, 14, 86);
+    const fkY = clamp(setup.spotY, 12, 88);
+    state.ball.x = fkX;
+    state.ball.y = fkY;
+
+    if (taker) {
+      taker.x = clamp(fkX - dir * 2.1, 5, 95);
+      taker.y = fkY;
+      taker.targetX = taker.x;
+      taker.targetY = taker.y;
+      taker.vx = 0;
+      taker.vy = 0;
+      taker.heading = Math.atan2(50 - fkY, oppGoalX - fkX);
+      taker.intent = 'SET_PIECE';
+    }
+
+    const fkProg = attacksRight ? fkX / 100 : (100 - fkX) / 100;
+    const isDangerousZone = fkProg >= 0.64;
+
+    if (isDangerousZone) {
+      // Build 4-man wall + spray points
+      const wallDist = 9.0;
+      const goalAngle = Math.atan2(50 - fkY, oppGoalX - fkX);
+      const wallCenterX = clamp(fkX + Math.cos(goalAngle) * wallDist, 7, 93);
+      const wallCenterY = clamp(fkY + Math.sin(goalAngle) * wallDist, 14, 86);
+      const perpX = -Math.sin(goalAngle);
+      const perpY = Math.cos(goalAngle);
+      wallPoints = [];
+
+      const sortedDef = [...defOutfield].sort(
+        (a, b) => Math.hypot(a.x - fkX, a.y - fkY) - Math.hypot(b.x - fkX, b.y - fkY)
+      );
+      sortedDef.slice(0, 4).forEach((wAg, i) => {
+        const offset = (i - 1.5) * 2.2;
+        const wx = clamp(wallCenterX + perpX * offset, 6, 94);
+        const wy = clamp(wallCenterY + perpY * offset, 12, 88);
+        wAg.x = wx;
+        wAg.y = wy;
+        wAg.targetX = wx;
+        wAg.targetY = wy;
+        wAg.vx = 0;
+        wAg.vy = 0;
+        wAg.heading = Math.atan2(fkY - wy, fkX - wx);
+        wAg.intent = 'SET_PIECE';
+        wallPoints!.push({ x: wx, y: wy });
+      });
+
+      // Remaining defenders hold line at edge of box
+      sortedDef.slice(4).forEach((dAg, idx) => {
+        dAg.targetX = attacksRight ? 83.5 + (idx % 2) * 3 : 16.5 - (idx % 2) * 3;
+        dAg.targetY = clamp(32 + idx * 9, 20, 80);
+        dAg.intent = 'SET_PIECE';
+      });
+
+      // Attackers line up for cross + 1 short routine partner beside the taker
+      const shortPartnerX = clamp(fkX - dir * 1.2, 8, 92);
+      const shortPartnerY = clamp(fkY + (fkY < 50 ? 9.5 : -9.5), 14, 86);
+      atkOutfield.forEach((aAg, idx) => {
+        if (idx === 0) {
+          aAg.targetX = shortPartnerX;
+          aAg.targetY = shortPartnerY;
+          if (setup.waitingForUser) {
+            aAg.x = shortPartnerX;
+            aAg.y = shortPartnerY;
+          }
+        } else if (idx <= 5) {
+          aAg.targetX = attacksRight ? 81.5 : 18.5;
+          aAg.targetY = clamp(30 + idx * 8.5, 22, 78);
+        } else {
+          aAg.targetX = attacksRight ? 54 : 46;
+          aAg.targetY = clamp(aAg.baseY, 18, 82);
+        }
+        aAg.intent = 'SET_PIECE';
+      });
+
+      // Goalkeeper leans toward far post opposite the wall
+      state.agents.forEach((ag) => {
+        if (ag.isGk && ag.team === defTeam) {
+          ag.targetX = attacksRight ? 95.3 : 4.7;
+          ag.targetY = fkY < 50 ? 53.5 : 46.5;
+          if (setup.waitingForUser) {
+            ag.x = ag.targetX;
+            ag.y = ag.targetY;
+          }
+          ag.intent = 'SET_PIECE';
+        }
+      });
+
+      aimTargets = [
+        { id: 'FK_DIRECT_SHOT', x: oppGoalX, y: fkY < 50 ? 44.2 : 55.8, label: 'Chute Direto' },
+        { id: 'FK_BOX_CROSS', x: attacksRight ? 89 : 11, y: fkY < 50 ? 58 : 42, label: 'Cruzamento' },
+        { id: 'FK_SHORT_ROUTINE', x: shortPartnerX, y: shortPartnerY, label: 'Ensaiada' },
+      ];
+    } else {
+      // Midfield/defensive free kick: push closest opponents 9.15m back
+      defOutfield.forEach((dAg) => {
+        const dist = Math.hypot(dAg.x - fkX, dAg.y - fkY);
+        if (dist < 10.5) {
+          const pushAngle = Math.atan2(dAg.y - fkY, dAg.x - fkX);
+          dAg.targetX = clamp(fkX + Math.cos(pushAngle) * 11.5, 6, 94);
+          dAg.targetY = clamp(fkY + Math.sin(pushAngle) * 11.5, 8, 92);
+        }
+        dAg.intent = 'SET_PIECE';
+      });
+    }
+
+    state.phase = 'FREEKICK_SEQUENCE';
+    state.phaseTimer = setup.waitingForUser ? 99 : 0.9;
+  } else if (setup.kind === 'THROWIN') {
+    const isTopTouch = setup.spotY < 50;
+    const thX = clamp(setup.spotX, 9, 91);
+    const thY = isTopTouch ? 4.3 : 95.7;
+    state.ball.x = thX;
+    state.ball.y = thY;
+
+    if (taker) {
+      taker.x = thX;
+      taker.y = isTopTouch ? 4.1 : 95.9;
+      taker.targetX = taker.x;
+      taker.targetY = taker.y;
+      taker.vx = 0;
+      taker.vy = 0;
+      taker.heading = isTopTouch ? Math.PI / 2 : -Math.PI / 2;
+      taker.intent = 'SET_PIECE';
+    }
+
+    const boxTargetX = clamp(thX + dir * 13, 10, 90);
+    const boxTargetY = isTopTouch ? 36 : 64;
+    const lineTargetX = clamp(thX + dir * 16, 8, 92);
+    const lineTargetY = isTopTouch ? 12 : 88;
+    const shortTargetX = clamp(thX - dir * 6, 10, 90);
+    const shortTargetY = isTopTouch ? 18 : 82;
+
+    aimTargets = [
+      { id: 'THROW_LONG_BOX', x: boxTargetX, y: boxTargetY, label: 'Longo na Área' },
+      { id: 'THROW_DOWN_LINE', x: lineTargetX, y: lineTargetY, label: 'Na Linha' },
+      { id: 'THROW_SHORT_SAFE', x: shortTargetX, y: shortTargetY, label: 'Curto Seguro' },
+    ];
+
+    // Pull 3 nearby teammates toward throw-in options
+    const nearMates = [...atkOutfield].sort(
+      (a, b) => Math.hypot(a.x - thX, a.y - thY) - Math.hypot(b.x - thX, b.y - thY)
+    );
+    if (nearMates[0]) {
+      nearMates[0].targetX = shortTargetX;
+      nearMates[0].targetY = shortTargetY;
+      nearMates[0].intent = 'SET_PIECE';
+    }
+    if (nearMates[1]) {
+      nearMates[1].targetX = lineTargetX;
+      nearMates[1].targetY = lineTargetY;
+      nearMates[1].intent = 'SET_PIECE';
+    }
+    if (nearMates[2]) {
+      nearMates[2].targetX = boxTargetX;
+      nearMates[2].targetY = boxTargetY;
+      nearMates[2].intent = 'SET_PIECE';
+    }
+
+    state.phase = 'THROWIN_SEQUENCE';
+    state.phaseTimer = setup.waitingForUser ? 99 : 0.85;
+  }
+
+  state.setPieceOrigin = {
+    x: state.ball.x,
+    y: state.ball.y,
+    takerId: taker?.id || null,
+    attackingTeam: atkTeam,
+  };
+  state.activeSetPiece = {
+    ...setup,
+    spotX: state.ball.x,
+    spotY: state.ball.y,
+    takerId: taker?.id || null,
+    wallPoints,
+    aimTargets,
+  };
+}
+
+/**
+ * Executes a staged interactive set piece (Corner, Free Kick, or Throw-In) with realistic ball flight & phase transition.
+ */
+export function executeStagedSetPiece(
+  state: LiveEngineState,
+  payload: SetPieceExecutionPayload,
+  homeDefendsLeft: boolean
+): void {
+  const setup = state.activeSetPiece;
+  if (!setup) return;
+
+  const atkTeam = setup.attackingTeam;
+  const attacksRight = atkTeam === 'home' ? homeDefendsLeft : !homeDefendsLeft;
+  const goalX = attacksRight ? 97.6 : 2.4;
+  const saveX = attacksRight ? 94.5 : 5.5;
+  const postX = attacksRight ? 96.8 : 3.2;
+  const targetY = payload.targetGoalY ?? 48;
+
+  const chosenAim = setup.aimTargets?.find((t) => t.id === payload.decision);
+  const destX = chosenAim ? chosenAim.x : attacksRight ? 88 : 12;
+  const destY = chosenAim ? chosenAim.y : 50;
+  const fromX = setup.spotX;
+  const fromY = setup.spotY;
+
+  const taker = setup.takerId ? state.agents.get(setup.takerId) || null : null;
+
+  // Clear waiting state
+  state.activeSetPiece = null;
+  state.setPieceOrigin = null;
+  state.setPieceCooldown = 4.5;
+
+  if (payload.outcome === 'GOAL') {
+    const isDirect =
+      payload.decision === 'FK_DIRECT_SHOT' || payload.decision === 'CORNER_OLYMPIC';
+    if (isDirect) {
+      launchShotBall(state, fromX, fromY, goalX, targetY, atkTeam, true, 0.56);
+    } else {
+      // Lofted delivery + immediate header / volley strike into net
+      launchShotBall(state, destX, destY, goalX, targetY, atkTeam, true, 0.34);
+      state.ball.trail = [
+        { x: fromX, y: fromY, z: 0.45, isShot: true },
+        { x: destX, y: destY, z: 0.32, isShot: true },
+        { x: goalX, y: targetY, z: 0.25, isShot: true },
+      ];
+    }
+    state.phase = 'GOAL_CELEBRATION';
+    state.phaseTimer = 1.45;
+    state.celebrationOrigin = {
+      x: attacksRight ? 91 : 9,
+      y: fromY < 50 ? 14 : 86,
+      scorerId: taker?.id || null,
+      team: atkTeam,
+    };
+    return;
+  }
+
+  if (payload.outcome === 'SAVE') {
+    const isDirect =
+      payload.decision === 'FK_DIRECT_SHOT' || payload.decision === 'CORNER_OLYMPIC';
+    if (isDirect) {
+      launchShotBall(state, fromX, fromY, saveX, targetY, atkTeam, false, 0.48);
+    } else {
+      launchShotBall(state, destX, destY, saveX, targetY, atkTeam, false, 0.3);
+      state.ball.trail = [
+        { x: fromX, y: fromY, z: 0.4, isShot: true },
+        { x: destX, y: destY, z: 0.25, isShot: true },
+      ];
+    }
+    state.phase = 'SHOT_SEQUENCE';
+    state.phaseTimer = 0.8;
+    return;
+  }
+
+  if (payload.outcome === 'WOODWORK') {
+    const postY = targetY < 50 ? 42 : 58;
+    launchShotBall(state, fromX, fromY, postX, postY, atkTeam, false, 0.5);
+    state.phase = 'SHOT_SEQUENCE';
+    state.phaseTimer = 0.8;
+    return;
+  }
+
+  // PASS_CONTINUE or CLEAR: fly the ball cleanly into play!
+  const isLofted =
+    payload.decision === 'CORNER_NEAR_POST' ||
+    payload.decision === 'CORNER_FAR_POST' ||
+    payload.decision === 'CORNER_OLYMPIC' ||
+    payload.decision === 'FK_BOX_CROSS' ||
+    payload.decision === 'THROW_LONG_BOX';
+
+  // Pick nearest teammate (for PASS_CONTINUE) or defender (for CLEAR) near target spot
+  const receiverTeam: TeamSide =
+    payload.outcome === 'CLEAR' ? (atkTeam === 'home' ? 'away' : 'home') : atkTeam;
+  let receiver: LivePitchAgent | null = null;
+  let bestDist = Infinity;
+  state.agents.forEach((ag) => {
+    if (ag.team === receiverTeam && !ag.isGk && ag.id !== taker?.id) {
+      const d = Math.hypot(ag.x - destX, ag.y - destY);
+      if (d < bestDist) {
+        bestDist = d;
+        receiver = ag;
+      }
+    }
+  });
+
+  const targetX = clamp(destX, 5, 95);
+  const targetYPos = clamp(destY, 6, 94);
+  const dx = targetX - fromX;
+  const dy = targetYPos - fromY;
+  const dist = Math.max(1, Math.hypot(dx, dy));
+  const speed = isLofted ? clamp(36 + dist * 0.42, 36, 56) : clamp(32 + dist * 0.5, 30, 50);
+
+  state.ball.carrierId = null;
+  state.ball.passFromId = taker?.id || null;
+  state.ball.passTargetId = receiver ? (receiver as LivePitchAgent).id : null;
+  state.ball.passTargetPos = { x: targetX, y: targetYPos };
+  state.ball.vx = (dx / dist) * speed;
+  state.ball.vy = (dy / dist) * speed;
+  state.ball.z = isLofted ? 0.14 : 0;
+  state.ball.vz = isLofted ? clamp(dist * 0.055, 1.3, 2.7) : 0;
+  state.ball.lastTouchTeam = atkTeam;
+  state.ball.decisionCooldown = 0.25;
+  state.phase = 'OPEN_PLAY';
+  state.phaseTimer = 0;
 }
 
 /**
@@ -596,35 +1143,142 @@ function processIncomingMatchEvent(state: LiveEngineState, ctx: EngineStepContex
   }
 
   if (ev.type === 'FALTA_PERIGOSA') {
+    // If an interactive set piece is already staged or just executed, skip redundant teleport
+    if (state.activeSetPiece?.waitingForUser) return;
     const fkX = attacksRight ? 75.5 : 24.5;
     const fkY = 38 + Math.random() * 24;
     const taker = findAgentOrClosestForward(ev.playerId, evTeam);
-    if (taker) {
-      taker.x = attacksRight ? fkX - 1.6 : fkX + 1.6;
-      taker.y = fkY;
-      taker.vx = 0;
-      taker.vy = 0;
-    }
-    // Form a 4-man defensive wall between fk pos and goal center
-    const defTeam: TeamSide = evTeam === 'home' ? 'away' : 'home';
-    const defOutfield = Array.from(state.agents.values())
-      .filter((a) => a.team === defTeam && !a.isGk)
-      .sort((a, b) => Math.hypot(a.x - fkX, a.y - fkY) - Math.hypot(b.x - fkX, b.y - fkY));
-    const wallX = fkX + (attacksRight ? 9.2 : -9.2);
-    const goalAngle = Math.atan2(50 - fkY, (attacksRight ? 97 : 3) - fkX);
-    const perpX = -Math.sin(goalAngle);
-    const perpY = Math.cos(goalAngle);
-    defOutfield.slice(0, 4).forEach((wAg, i) => {
-      const offset = (i - 1.5) * 2.1;
-      wAg.x = clamp(wallX + perpX * offset, 6, 94);
-      wAg.y = clamp(fkY + perpY * offset, 12, 88);
-      wAg.vx = 0;
-      wAg.vy = 0;
-      wAg.intent = 'SET_PIECE';
-    });
-
+    stageInteractiveSetPiece(
+      state,
+      {
+        id: ev.id,
+        kind: 'FREEKICK',
+        attackingTeam: evTeam,
+        spotX: fkX,
+        spotY: fkY,
+        takerId: taker?.id || null,
+        waitingForUser: false,
+      },
+      ctx.homeDefendsLeft
+    );
     launchShotBall(state, fkX, fkY, attacksRight ? 98 : 2, fkY < 50 ? 39 : 61, evTeam, false, 0.55);
+    state.activeSetPiece = null;
     state.phase = 'SHOT_SEQUENCE';
+    state.phaseTimer = 0.85;
+    return;
+  }
+
+  if (ev.type === 'FALTA' || ev.type === 'CARTAO_AMARELO' || ev.type === 'CARTAO_VERMELHO') {
+    if (state.activeSetPiece?.waitingForUser) return;
+    // The fouled team gets the free kick! (ev.isHomeTeam is the committing club)
+    const awardedTeam: TeamSide = evTeam === 'home' ? 'away' : 'home';
+    const spotX = clamp(state.ball.x, 16, 84);
+    const spotY = clamp(state.ball.y, 12, 88);
+    stageInteractiveSetPiece(
+      state,
+      {
+        id: ev.id,
+        kind: 'FREEKICK',
+        attackingTeam: awardedTeam,
+        spotX,
+        spotY,
+        takerId: null,
+        waitingForUser: false,
+      },
+      ctx.homeDefendsLeft
+    );
+    state.phaseTimer = 0.9;
+    return;
+  }
+
+  if (ev.type === 'IMPEDIMENTO') {
+    if (state.activeSetPiece?.waitingForUser) return;
+    const offender = findAgentOrClosestForward(ev.playerId, evTeam);
+    const defTeam: TeamSide = evTeam === 'home' ? 'away' : 'home';
+    const dir = attacksRight ? 1 : -1;
+    // Find deepest defending outfield player for authentic offside line
+    let defLineX = attacksRight ? 74 : 26;
+    const defOut = Array.from(state.agents.values()).filter((a) => a.team === defTeam && !a.isGk);
+    if (defOut.length > 0) {
+      defLineX = attacksRight
+        ? Math.max(...defOut.map((d) => d.x))
+        : Math.min(...defOut.map((d) => d.x));
+    }
+    defLineX = clamp(defLineX, 16, 84);
+    const offenderX = clamp(defLineX + dir * 2.4, 8, 92);
+    const offenderY = offender ? clamp(offender.y, 16, 84) : 44 + Math.random() * 12;
+    if (offender) {
+      offender.x = offenderX;
+      offender.y = offenderY;
+      offender.vx = 0;
+      offender.vy = 0;
+    }
+    state.ball.carrierId = null;
+    state.ball.passTargetId = null;
+    state.ball.passTargetPos = null;
+    state.ball.x = offenderX;
+    state.ball.y = offenderY;
+    state.ball.vx = 0;
+    state.ball.vy = 0;
+    state.ball.z = 0;
+    state.ball.vz = 0;
+    state.activeOffside = {
+      id: ev.id,
+      offsideTeam: evTeam,
+      offenderId: offender?.id || null,
+      offenderX,
+      offenderY,
+      defenderLineX: defLineX,
+      spotX: offenderX,
+      spotY: offenderY,
+      remainingSec: 1.35,
+    };
+    state.phase = 'OFFSIDE_SEQUENCE';
+    state.phaseTimer = 1.35;
+    state.setPieceCooldown = 4.2;
+    return;
+  }
+
+  if (ev.type === 'ESCANTEIO') {
+    if (state.activeSetPiece?.waitingForUser) return;
+    const cornerX = attacksRight ? 96.2 : 3.8;
+    const cornerY = state.ball.y < 50 ? 5.0 : 95.0;
+    const prefTaker =
+      ev.playerId || (evTeam === 'home' ? ctx.homeCornerTakerId : ctx.awayCornerTakerId);
+    stageInteractiveSetPiece(
+      state,
+      {
+        id: ev.id,
+        kind: 'CORNER',
+        attackingTeam: evTeam,
+        spotX: cornerX,
+        spotY: cornerY,
+        takerId: prefTaker || null,
+        waitingForUser: false,
+      },
+      ctx.homeDefendsLeft
+    );
+    state.phaseTimer = 0.95;
+    return;
+  }
+
+  if (ev.type === 'LATERAL') {
+    if (state.activeSetPiece?.waitingForUser) return;
+    const spotX = clamp(state.ball.x, 12, 88);
+    const spotY = state.ball.y < 50 ? 4.3 : 95.7;
+    stageInteractiveSetPiece(
+      state,
+      {
+        id: ev.id,
+        kind: 'THROWIN',
+        attackingTeam: evTeam,
+        spotX,
+        spotY,
+        takerId: ev.playerId || null,
+        waitingForUser: false,
+      },
+      ctx.homeDefendsLeft
+    );
     state.phaseTimer = 0.85;
     return;
   }
@@ -825,8 +1479,72 @@ function executePass(
   receiver: LivePitchAgent,
   leadX: number,
   leadY: number,
-  isLofted: boolean
+  isLofted: boolean,
+  ctx?: EngineStepContext
 ): void {
+  // Real FIFA Offside Check on forward passes into the attacking half!
+  if (ctx && state.phase === 'OPEN_PLAY' && state.setPieceCooldown <= 0 && !passer.isGk) {
+    const defLeft = passer.team === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft;
+    const defTeam: TeamSide = passer.team === 'home' ? 'away' : 'home';
+    const inOpponentHalf = defLeft ? receiver.x > 51 : receiver.x < 49;
+    const aheadOfBall = defLeft ? receiver.x > passer.x + 1.8 : receiver.x < passer.x - 1.8;
+
+    if (inOpponentHalf && aheadOfBall) {
+      let lastOutfieldDefX = defLeft ? 10 : 90;
+      state.agents.forEach((opp) => {
+        if (opp.team === defTeam && !opp.isGk) {
+          if (defLeft) {
+            if (opp.x > lastOutfieldDefX) lastOutfieldDefX = opp.x;
+          } else {
+            if (opp.x < lastOutfieldDefX) lastOutfieldDefX = opp.x;
+          }
+        }
+      });
+
+      const marginPastLine = defLeft
+        ? receiver.x - lastOutfieldDefX
+        : lastOutfieldDefX - receiver.x;
+
+      if (marginPastLine > 1.35 && (marginPastLine > 3.0 || Math.random() < 0.36)) {
+        // Offside flag raised! Freeze play briefly with broadcast offside line
+        state.ball.carrierId = null;
+        state.ball.passFromId = null;
+        state.ball.passTargetId = null;
+        state.ball.passTargetPos = null;
+        state.ball.x = receiver.x;
+        state.ball.y = receiver.y;
+        state.ball.vx = 0;
+        state.ball.vy = 0;
+        state.ball.z = 0;
+        state.ball.vz = 0;
+        state.activeOffside = {
+          id: `offside_${Math.round(state.clockSec * 100)}`,
+          offsideTeam: passer.team,
+          offenderId: receiver.id,
+          offenderX: receiver.x,
+          offenderY: receiver.y,
+          defenderLineX: lastOutfieldDefX,
+          spotX: receiver.x,
+          spotY: receiver.y,
+          remainingSec: 1.35,
+        };
+        state.phase = 'OFFSIDE_SEQUENCE';
+        state.phaseTimer = 1.35;
+        state.setPieceCooldown = 7.5;
+        ctx.onPitchRestart?.({
+          kind: 'OFFSIDE',
+          awardedTeam: defTeam,
+          offendingTeam: passer.team,
+          spotX: receiver.x,
+          spotY: receiver.y,
+          playerId: receiver.id,
+          defenderLineX: lastOutfieldDefX,
+        });
+        return;
+      }
+    }
+  }
+
   const targetX = clamp(receiver.x + leadX, 4.5, 95.5);
   const targetY = clamp(receiver.y + leadY, 6, 94);
   const dx = targetX - state.ball.x;
@@ -869,6 +1587,110 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
   const speedScale = ctx.speedMultiplier === 4 ? 1.85 : ctx.speedMultiplier === 2 ? 1.38 : 1.0;
   const dt = clamp(ctx.dt, 0.004, 0.045) * speedScale;
   state.clockSec += dt;
+  state.setPieceCooldown = Math.max(0, state.setPieceCooldown - dt);
+
+  // Handle Active Staged Set-Piece Waiting for User Decision or Auto-Restart Countdown
+  if (
+    state.phase === 'CORNER_SEQUENCE' ||
+    state.phase === 'FREEKICK_SEQUENCE' ||
+    state.phase === 'THROWIN_SEQUENCE'
+  ) {
+    // Keep players settling crisply into their set-piece markers
+    integrateAgentPhysics(state, dt, ctx);
+    if (state.activeSetPiece) {
+      state.ball.x = state.activeSetPiece.spotX;
+      state.ball.y = state.activeSetPiece.spotY;
+      state.ball.vx = 0;
+      state.ball.vy = 0;
+    }
+
+    if (state.activeSetPiece?.waitingForUser) {
+      return;
+    }
+
+    state.phaseTimer -= dt;
+    if (state.phaseTimer <= 0) {
+      // Auto-execute the set-piece restart cleanly back into open play
+      const setup = state.activeSetPiece;
+      const atkTeam: TeamSide = setup?.attackingTeam || state.ball.lastTouchTeam;
+      const taker = setup?.takerId ? state.agents.get(setup.takerId) || null : null;
+      const spotX = setup?.spotX ?? state.ball.x;
+      const spotY = setup?.spotY ?? state.ball.y;
+
+      // Pick best nearby teammate to receive the restart
+      let targetMate: LivePitchAgent | null = null;
+      let bestScore = -Infinity;
+      const defLeft = atkTeam === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft;
+      const dir = defLeft ? 1 : -1;
+      state.agents.forEach((mate) => {
+        if (mate.team !== atkTeam || mate.isGk || mate.id === taker?.id) return;
+        const d = Math.hypot(mate.x - spotX, mate.y - spotY);
+        if (d < 4 || d > 44) return;
+        const forward = (mate.x - spotX) * dir;
+        const score =
+          state.phase === 'CORNER_SEQUENCE'
+            ? (defLeft ? mate.x : 100 - mate.x) - Math.abs(mate.y - 50) * 0.4
+            : forward * 0.65 - d * 0.5 + (Math.random() - 0.5) * 6;
+        if (score > bestScore) {
+          bestScore = score;
+          targetMate = mate;
+        }
+      });
+
+      const isLoftedRestart =
+        state.phase === 'CORNER_SEQUENCE' || state.phase === 'THROWIN_SEQUENCE';
+      state.activeSetPiece = null;
+      state.setPieceOrigin = null;
+      state.phase = 'OPEN_PLAY';
+      state.phaseTimer = 0;
+      state.setPieceCooldown = 3.8;
+
+      if (taker && targetMate) {
+        executePass(state, taker, targetMate, dir * 2.0, 0, isLoftedRestart);
+      } else if (targetMate) {
+        const tm = targetMate as LivePitchAgent;
+        state.ball.carrierId = tm.id;
+        state.ball.x = tm.x;
+        state.ball.y = tm.y;
+      }
+    }
+    return;
+  }
+
+  // Handle Offside Freeze-Line Showcase before Defender Restarts Indirect Free Kick
+  if (state.phase === 'OFFSIDE_SEQUENCE') {
+    state.phaseTimer -= dt;
+    if (state.activeOffside) {
+      state.activeOffside.remainingSec = Math.max(0, state.phaseTimer);
+    }
+    // Slow players down naturally on the whistle
+    state.agents.forEach((ag) => {
+      ag.vx *= Math.pow(0.08, dt);
+      ag.vy *= Math.pow(0.08, dt);
+    });
+    if (state.phaseTimer <= 0) {
+      const off = state.activeOffside;
+      const restartTeam: TeamSide = off ? (off.offsideTeam === 'home' ? 'away' : 'home') : 'home';
+      const restartX = clamp(off?.spotX ?? state.ball.x, 10, 90);
+      const restartY = clamp(off?.spotY ?? state.ball.y, 12, 88);
+      state.activeOffside = null;
+      stageInteractiveSetPiece(
+        state,
+        {
+          id: `offside_fk_${Math.round(state.clockSec * 100)}`,
+          kind: 'FREEKICK',
+          attackingTeam: restartTeam,
+          spotX: restartX,
+          spotY: restartY,
+          takerId: null,
+          waitingForUser: false,
+        },
+        ctx.homeDefendsLeft
+      );
+      state.phaseTimer = 0.55;
+    }
+    return;
+  }
 
   // Handle Goal Celebration phase before resetting smoothly to kickoff
   if (state.phase === 'GOAL_CELEBRATION') {
@@ -1633,7 +2455,7 @@ function stepBallAndDecisions(
       });
 
       if (bestTeammate) {
-        executePass(state, carrier, bestTeammate, bestLeadX, bestLeadY, bestLoft);
+        executePass(state, carrier, bestTeammate, bestLeadX, bestLeadY, bestLoft, ctx);
       } else {
         state.ball.decisionCooldown = 0.3;
       }
@@ -1660,15 +2482,88 @@ function stepBallAndDecisions(
   state.ball.vx *= Math.pow(drag, dt);
   state.ball.vy *= Math.pow(drag, dt);
 
-  // Keep ball inside pitch boundaries during open play
+  // Real Pitch Boundary Detection: Touchlines (Throw-In) & Goal Lines (Corner / Goal Kick)!
   if (state.phase === 'OPEN_PLAY') {
-    if (state.ball.x < 3.6 || state.ball.x > 96.4) {
-      state.ball.x = clamp(state.ball.x, 3.6, 96.4);
-      state.ball.vx *= -0.35;
-    }
-    if (state.ball.y < 4.5 || state.ball.y > 95.5) {
+    const crossedTopOrBottom = state.ball.y < 4.4 || state.ball.y > 95.6;
+    if (crossedTopOrBottom) {
+      const outY = state.ball.y < 50 ? 4.3 : 95.7;
+      const outX = clamp(state.ball.x, 9, 91);
+      if (state.setPieceCooldown <= 0) {
+        const awardedTeam: TeamSide = state.ball.lastTouchTeam === 'home' ? 'away' : 'home';
+        const taker = resolveTakerAgent(state, awardedTeam, null, outX, outY, true);
+        stageInteractiveSetPiece(
+          state,
+          {
+            id: `throwin_${Math.round(state.clockSec * 100)}`,
+            kind: 'THROWIN',
+            attackingTeam: awardedTeam,
+            spotX: outX,
+            spotY: outY,
+            takerId: taker?.id || null,
+            waitingForUser: false,
+          },
+          ctx.homeDefendsLeft
+        );
+        state.setPieceCooldown = 5.5;
+        ctx.onPitchRestart?.({
+          kind: 'THROWIN',
+          awardedTeam,
+          spotX: outX,
+          spotY: outY,
+          playerId: taker?.id,
+        });
+        return;
+      }
       state.ball.y = clamp(state.ball.y, 4.5, 95.5);
       state.ball.vy *= -0.35;
+    }
+
+    const crossedLeftOrRight = state.ball.x < 3.5 || state.ball.x > 96.5;
+    if (crossedLeftOrRight) {
+      const isRightEnd = state.ball.x > 50;
+      const defendingTeamAtEnd: TeamSide = isRightEnd
+        ? ctx.homeDefendsLeft
+          ? 'away'
+          : 'home'
+        : ctx.homeDefendsLeft
+        ? 'home'
+        : 'away';
+      const attackingTeamAtEnd: TeamSide = defendingTeamAtEnd === 'home' ? 'away' : 'home';
+      const outsidePosts = state.ball.y < 41 || state.ball.y > 59;
+
+      if (outsidePosts && state.setPieceCooldown <= 0 && state.ball.lastTouchTeam === defendingTeamAtEnd) {
+        // Deflected behind by defender -> CORNER KICK!
+        const cornerX = isRightEnd ? 96.2 : 3.8;
+        const cornerY = state.ball.y < 50 ? 5.0 : 95.0;
+        const prefCornerTaker =
+          attackingTeamAtEnd === 'home' ? ctx.homeCornerTakerId : ctx.awayCornerTakerId;
+        const taker = resolveTakerAgent(state, attackingTeamAtEnd, prefCornerTaker, cornerX, cornerY);
+        stageInteractiveSetPiece(
+          state,
+          {
+            id: `corner_${Math.round(state.clockSec * 100)}`,
+            kind: 'CORNER',
+            attackingTeam: attackingTeamAtEnd,
+            spotX: cornerX,
+            spotY: cornerY,
+            takerId: taker?.id || null,
+            waitingForUser: false,
+          },
+          ctx.homeDefendsLeft
+        );
+        state.setPieceCooldown = 6.5;
+        ctx.onPitchRestart?.({
+          kind: 'CORNER',
+          awardedTeam: attackingTeamAtEnd,
+          spotX: cornerX,
+          spotY: cornerY,
+          playerId: taker?.id,
+        });
+        return;
+      }
+
+      state.ball.x = clamp(state.ball.x, 3.6, 96.4);
+      state.ball.vx *= -0.35;
     }
   } else {
     state.ball.x = clamp(state.ball.x, 1.5, 98.5);
