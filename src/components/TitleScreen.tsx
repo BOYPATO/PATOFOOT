@@ -18,6 +18,7 @@ import { soundEngine } from '../services/soundEngine';
 import { PatoLogo } from './PatoLogo';
 import { ClubCrest } from './ClubCrest';
 import { CreateClubModal } from './CreateClubModal';
+import { GameVideoModal } from './GameVideoShowcase';
 import { PWAInstallButton } from './PWAInstallButton';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { getCurrentRealWorldSyncPeriod } from '../services/october2026SquadAiService';
@@ -418,6 +419,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
   const [showClubPicker, setShowClubPicker] = useState<boolean>(
     Boolean(authSession) && initialOpenClubPicker
   );
+  const [showIntroVideo, setShowIntroVideo] = useState<boolean>(false);
   const [showCreateClubModal, setShowCreateClubModal] = useState<boolean>(false);
   const [targetCareerSlot, setTargetCareerSlot] = useState<SaveSlotNumber>(() =>
     findFirstAvailableSlotSync()
@@ -1083,6 +1085,16 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
               className="hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Configurações
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setShowIntroVideo(true);
+              }}
+              className="hover:text-emerald-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Vídeo (48s)
             </button>
             {onOpenGuide && (
               <>
@@ -2250,6 +2262,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                 <span className="truncate">Configurações</span>
               </button>
 
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setShowIntroVideo(true);
+                }}
+                className="py-2.5 px-3.5 rounded-xl bg-slate-950/90 hover:bg-slate-900 border border-emerald-500/30 text-xs font-bold text-emerald-300 hover:text-emerald-200 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <Play className="w-4 h-4 fill-current text-emerald-400 shrink-0" />
+                <span className="truncate">Vídeo: Como Jogar (48s)</span>
+              </button>
+
               {onOpenGuide && (
                 <button
                   type="button"
@@ -3206,6 +3230,19 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
           }}
         />
       )}
+
+      <GameVideoModal
+        isOpen={showIntroVideo}
+        onClose={() => setShowIntroVideo(false)}
+        onStartCareer={
+          authSession
+            ? () => {
+                setShowClubPicker(true);
+                onRequestClubsCatalog?.();
+              }
+            : undefined
+        }
+      />
     </div>
   );
 });

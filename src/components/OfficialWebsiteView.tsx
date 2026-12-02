@@ -32,6 +32,7 @@ import {
   type ContinentFolderId,
 } from '../data/leagueFoldersConfig';
 import { PatoLogo } from './PatoLogo';
+import { GameVideoShowcase } from './GameVideoShowcase';
 
 interface OfficialWebsiteViewProps {
   hasSavedCareer: boolean;
@@ -485,6 +486,12 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
             className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300"
           >
             <a
+              href="#video"
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+            >
+              Como Jogar
+            </a>
+            <a
               href="#ligas"
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
@@ -495,12 +502,6 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Motor 2D
-            </a>
-            <a
-              href="#novidades"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Novidades
             </a>
             <a
               href="#criar-clube"
@@ -575,6 +576,15 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                     <span>Criar Meu Clube</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
+
+                  <a
+                    href="#video"
+                    onClick={() => soundEngine.playClick()}
+                    className="inline-flex items-center gap-2 px-3 py-3.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>Ver vídeo (48s)</span>
+                  </a>
                 </div>
 
                 <p className="text-xs sm:text-sm text-slate-400">
@@ -634,6 +644,35 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* Official 48-Second Explainer Video Showcase */}
+        <section id="video" className="py-20 sm:py-24 bg-[#0A0F18] border-b border-white/10">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+              <div className="max-w-2xl">
+                <p className="text-sm font-semibold text-emerald-400 mb-2">
+                  Apresentação oficial · 48 segundos · 6 capítulos rápidos
+                </p>
+                <h2
+                  className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.02]"
+                  style={{
+                    fontFamily: "'Barlow Condensed', 'Outfit', sans-serif",
+                    textWrap: 'balance',
+                  }}
+                >
+                  Veja como jogar e tudo o que existe no PATOFOOT
+                </h2>
+              </div>
+
+              <p className="text-sm text-slate-400 max-w-md leading-relaxed">
+                Da escolha do clube ao motor 2D com chuva, VAR, copas continentais e 48 seleções —
+                assista direto aqui ou baixe o vídeo em MP4 para compartilhar.
+              </p>
+            </div>
+
+            <GameVideoShowcase onStartCareer={handlePrimaryPlay} />
           </div>
         </section>
 
@@ -1903,6 +1942,9 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-slate-400">
+            <a href="#video" className="hover:text-white transition-colors whitespace-nowrap">
+              Como Jogar (Vídeo)
+            </a>
             <a href="#ligas" className="hover:text-white transition-colors whitespace-nowrap">
               Ligas
             </a>
