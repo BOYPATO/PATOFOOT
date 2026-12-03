@@ -262,11 +262,11 @@ export async function fetchMonthlyRosterApiStatus(): Promise<MonthlyRosterApiSta
 // Clubs whose official squad was explicitly curated from BRASILEIRO SERIE A / B / C .txt and locked against automatic cache overwrites
 export const LOCKED_CURATED_CLUB_IDS = new Set<string>([
   // Série A (20)
-  'pal', 'fla', 'cor', 'cru', 'vas', 'bot', 'bah', 'flu', 'san', 'cam',
-  'cap', 'rbb', 'sao', 'gre', 'int', 'vit', 'cfc', 'mir', 'rem', 'cha',
+  'pal', 'fla', 'cor', 'cru', 'vas', 'bah', 'flu', 'san', 'cam', 'cap',
+  'rbb', 'sao', 'gre', 'vit', 'cfc', 'mir', 'for', 'juv', 'nov', 'vil',
   // Série B (20)
-  'for', 'spo', 'juv', 'cea', 'nov', 'ath', 'cri', 'crb', 'vil', 'cui',
-  'acg', 'ope', 'ava', 'sbe', 'bsp', 'ame', 'lon', 'pon', 'nau', 'goi',
+  'bot', 'int', 'rem', 'cha', 'spo', 'cea', 'ath', 'cri', 'crb', 'cui',
+  'acg', 'ope', 'sbe', 'bsp', 'nau', 'goi', 'ava', 'ame', 'lon', 'pon',
   // Série C (20)
   'fig', 'bru', 'pay', 'bar', 'cax', 'flo', 'bpb', 'con', 'ama', 'lim',
   'mar', 'mga', 'ana', 'ypi', 'afe', 'ita', 'itu', 'vre', 'stc', 'gua',

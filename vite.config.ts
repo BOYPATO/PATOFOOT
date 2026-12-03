@@ -12,8 +12,14 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'prompt',
         includeAssets: [
+          'favicon.ico',
+          'favicon-16x16.png',
+          'favicon-32x32.png',
           'icon.svg',
           'apple-touch-icon.png',
+          'patofoot-icon-192.png',
+          'patofoot-icon-512.png',
+          'patofoot-icon-maskable-512.png',
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
@@ -28,7 +34,7 @@ export default defineConfig(() => {
           description:
             'PATOFOOT - Jogo completo de futebol manager com simulação 2D, seleções 2027-2038, mercado da bola, finanças e campeonatos mundiais.',
           theme_color: '#020617',
-          background_color: '#020617',
+          background_color: '#000000',
           display: 'standalone',
           orientation: 'any',
           scope: '/',
@@ -41,14 +47,14 @@ export default defineConfig(() => {
               short_name: 'Jogar',
               description: 'Abrir o PATOFOOT direto na tela de carreira',
               url: '/',
-              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+              icons: [{ src: '/patofoot-icon-192.png', sizes: '192x192', type: 'image/png' }],
             },
             {
               name: 'Site Oficial & Download',
               short_name: 'Site Oficial',
               description: 'Ver novidades, campeonatos e guia de instalação do app',
               url: '/site',
-              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+              icons: [{ src: '/patofoot-icon-192.png', sizes: '192x192', type: 'image/png' }],
             },
           ],
           screenshots: [
@@ -62,19 +68,19 @@ export default defineConfig(() => {
           ],
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: '/patofoot-icon-192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: '/patofoot-icon-512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: '/patofoot-icon-maskable-512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
