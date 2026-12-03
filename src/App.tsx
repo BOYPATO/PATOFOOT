@@ -7082,14 +7082,15 @@ export default function App() {
     return true;
   };
 
-  // Loan Out Player (user loans out own reserve to partner club for 6 months or 1 year)
+  // Loan Out Player (user loans out own player to interested club for 6 months or 1 year)
   const handleLoanOutPlayer = (
     playerId: string,
     toClubId: string,
     durationRounds: number,
     wageSharePct: number,
     buyOptionFee?: number,
-    loanFeeReceived: number = 0
+    loanFeeReceived: number = 0,
+    buyObligation: boolean = false
   ): boolean => {
     const activeUserClub =
       gameState?.clubs.find((c) => c.id === gameState.userClubId) || userClub;
@@ -7181,13 +7182,16 @@ export default function App() {
           loanDurationMonths: durationMonths,
           loanWageSharePct: wageSharePct,
           loanBuyOptionFee: buyOptionFee,
+          loanBuyObligation: Boolean(buyObligation && buyOptionFee && buyOptionFee > 0),
         };
 
+        const clauseWord =
+          buyObligation && buyOptionFee ? 'obrigação de compra' : 'opção de compra';
         const inboxClosed: InboxMessage = {
           id: `loan_out_pending_${Date.now()}`,
           title: `📤 Empréstimo Agendado: ${playerToLoan.name} vai em ${winStatus.nextOpenDisplay}`,
           message: `O acordo de empréstimo de ${playerToLoan.name} ao ${toClub.name} (${durationLabel}, ${wageSharePct}% salarial${
-            buyOptionFee ? `, opção fixada em R$ ${buyOptionFee.toLocaleString('pt-BR')}` : ''
+            buyOptionFee ? `, ${clauseWord} fixada em R$ ${buyOptionFee.toLocaleString('pt-BR')}` : ''
           }) foi fechado! Como a janela está fechada, o atleta permanece no elenco até se apresentar ao ${toClub.shortName} em ${winStatus.nextOpenDisplay}.`,
           date: prev.currentDate,
           round: prev.currentRound,
@@ -7240,6 +7244,7 @@ export default function App() {
         loanWageContributionPct: wageSharePct,
         loanOriginalWage: playerToLoan.wage,
         loanBuyOptionFee: buyOptionFee,
+        loanBuyObligation: Boolean(buyObligation && buyOptionFee && buyOptionFee > 0),
         loanFeePaid: loanFeeReceived,
       };
 
@@ -7281,11 +7286,13 @@ export default function App() {
         return c;
       });
 
+      const clauseWordOpen =
+        buyObligation && buyOptionFee ? 'obrigação de compra' : 'opção de compra';
       const inboxMsg: InboxMessage = {
         id: `loan_out_${Date.now()}`,
         title: `📤 Empréstimo de Jogador: ${playerToLoan.name} (${durationMonths === 6 ? '6 Meses' : '1 Ano'})`,
         message: `O atleta ${playerToLoan.name} foi cedido por empréstimo ao ${toClub.name} por ${durationLabel}. O clube parceiro arcará com ${wageSharePct}% dos salários${
-          buyOptionFee ? ` e possui opção de compra fixada em R$ ${buyOptionFee.toLocaleString('pt-BR')}` : ' sem opção de compra fixada'
+          buyOptionFee ? ` e possui ${clauseWordOpen} fixada em R$ ${buyOptionFee.toLocaleString('pt-BR')}` : ' sem opção de compra fixada'
         }.`,
         date: prev.currentDate,
         round: prev.currentRound,
@@ -7312,7 +7319,7 @@ export default function App() {
         category: 'LOAN_OUT',
         direction: 'OUT',
         notes: `${durationLabel} · Rival assume ${wageSharePct}%${
-          buyOptionFee ? ` · Opção R$ ${buyOptionFee.toLocaleString('pt-BR')}` : ''
+          buyOptionFee ? ` · ${buyObligation ? 'Obrigação' : 'Opção'} R$ ${buyOptionFee.toLocaleString('pt-BR')}` : ''
         }`,
       };
 
@@ -13197,6 +13204,7 @@ export default function App() {
               <SquadManagementView
                 userClub={userClub}
                 allClubs={gameState.clubs}
+                gameState={gameState}
                 currentDate={gameState.currentDate}
                 pendingTransfers={gameState.pendingTransfers || []}
                 transferHistory={gameState.transferHistory || []}

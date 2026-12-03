@@ -2288,6 +2288,81 @@ export interface PermanentOfferPreview {
   tone: 'emerald' | 'amber' | 'rose';
   statusLabel: string;
   hint: string;
+  priceFactorsSummary?: string;
+}
+
+function deterministicUnitHash(seed: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ((h >>> 0) % 10000) / 10000; // 0.0000 .. 0.9999
+}
+
+/**
+ * Calcula o valor mínimo real que um clube vendedor aceita para liberar seu atleta,
+ * levando em conta contrato restante, titularidade, idade, lista de vendas e rivalidade.
+ */
+export function computeSellerMinimumAcceptableFee(params: {
+  sellerClub: Club;
+  userClub: Club;
+  player: Player;
+  discountFactor?: number;
+  clauseDiscount?: number;
+}): { minFee: number; factors: string[] } {
+  const { sellerClub, userClub, player, discountFactor = 1, clauseDiscount = 0 } = params;
+  const factors: string[] = [];
+
+  let mult = 0.94;
+  if (discountFactor < 1 || player.isListedForSale) {
+    mult -= 0.16;
+    factors.push('Listado p/ venda (-16%)');
+  }
+
+  const contractYrs = player.contractYears ?? 2;
+  if (contractYrs <= 1) {
+    mult -= 0.14;
+    factors.push('Contrato curto (-14%)');
+  } else if (contractYrs >= 4) {
+    mult += 0.06;
+    factors.push('Vínculo longo (+6%)');
+  }
+
+  if (!player.isStarter) {
+    mult -= 0.08;
+    factors.push('Reserva (-8%)');
+  } else if (player.overall >= 78) {
+    mult += 0.08;
+    factors.push('Titular chave (+8%)');
+  }
+
+  if (player.age <= 21 && player.overall >= 72) {
+    mult += 0.09;
+    factors.push('Promessa (+9%)');
+  } else if (player.age >= 32) {
+    mult -= 0.12;
+    factors.push('Veterano (-12%)');
+  }
+
+  if ((sellerClub.rivals || []).includes(userClub.id)) {
+    mult += 0.11;
+    factors.push('Rival direto (+11%)');
+  }
+
+  // Subtle deterministic club negotiation variance (-3% .. +3%)
+  const variance = (deterministicUnitHash(`${sellerClub.id}_${player.id}_buy`) - 0.5) * 0.06;
+  mult = Math.max(0.58, Math.min(1.32, mult + variance));
+
+  const feeStep = player.marketValue < 250_000 ? 10_000 : 50_000;
+  let minFee = Math.round((player.marketValue * mult * (1 - clauseDiscount)) / feeStep) * feeStep;
+  minFee = Math.max(10_000, minFee);
+
+  if (player.releaseClause && player.releaseClause > 0 && minFee > player.releaseClause) {
+    minFee = player.releaseClause;
+  }
+
+  return { minFee, factors };
 }
 
 /**
@@ -2362,10 +2437,16 @@ export function previewPermanentOffer(params: {
     };
   }
 
-  const baseMinFee = Math.round(
-    player.marketValue * (discountFactor < 1 ? 0.78 : 0.95) * (1 - clauseDiscount)
-  );
-  const minAcceptableFee = Math.max(0, baseMinFee - swapCredit);
+  const sellerCalc = computeSellerMinimumAcceptableFee({
+    sellerClub,
+    userClub,
+    player,
+    discountFactor,
+    clauseDiscount,
+  });
+  const priceFactorsSummary =
+    sellerCalc.factors.length > 0 ? sellerCalc.factors.slice(0, 3).join(' · ') : 'Valor padrão de mercado';
+  const minAcceptableFee = Math.max(0, sellerCalc.minFee - swapCredit);
   const minAcceptableWage = Math.round((player.wage * 1.05) / wageStep) * wageStep;
 
   const willAcceptClub = offerFee >= minAcceptableFee;
@@ -2386,6 +2467,7 @@ export function previewPermanentOffer(params: {
       hint:
         willingness.reason ||
         `${player.name} (OVR ${player.overall}) busca um clube de prateleira superior.`,
+      priceFactorsSummary,
     };
   }
 
@@ -2401,6 +2483,7 @@ export function previewPermanentOffer(params: {
       tone: 'rose',
       statusLabel: 'Acima do Limite Bancário',
       hint: `Caixa atual insuf. para ${formatCurrency(offerFee)}. Inclua troca, cláusulas ou reduza a taxa.`,
+      priceFactorsSummary,
     };
   }
 
@@ -2416,6 +2499,7 @@ export function previewPermanentOffer(params: {
       tone: 'emerald',
       statusLabel: 'Aceite Garantido',
       hint: `${sellerClub.shortName} e ${player.name} aceitam estes termos imediatamente.`,
+      priceFactorsSummary,
     };
   }
 
@@ -2438,8 +2522,11 @@ export function previewPermanentOffer(params: {
     tone: probabilityPct >= 72 ? 'amber' : 'rose',
     statusLabel: probabilityPct >= 72 ? 'Quase Fechado' : 'Oferta Baixa',
     hint: `Falta ajustar: ${missing.join(' · ')}.`,
+    priceFactorsSummary,
   };
 }
+
+export type DirectSaleOfferProfile = 'OPORTUNISTA' | 'EQUILIBRADO' | 'AGRESSIVO';
 
 export interface InstantBuyerQuote {
   club: Club;
@@ -2448,16 +2535,56 @@ export interface InstantBuyerQuote {
   offeredWage: number;
   fitReason: string;
   fitScore: number;
+  offerProfile: DirectSaleOfferProfile;
+  offerProfileLabel: string;
+  deltaVsMarketPct: number;
 }
 
 export interface InstantBuyersScanResult {
   eligible: boolean;
   blockReason?: string;
   buyers: InstantBuyerQuote[];
+  valuationSummary?: string;
 }
 
 /**
- * Encontra imediatamente até 4 clubes com interesse e caixa real para comprar um jogador do usuário.
+ * Avalia uma contraproposta de venda direta feita pelo usuário a um clube interessado.
+ */
+export function evaluateDirectSaleCounterOffer(
+  buyer: InstantBuyerQuote,
+  requestedFee: number
+): {
+  status: 'ACCEPTED' | 'COUNTERED' | 'WITHDRAWN';
+  finalFee: number;
+  message: string;
+} {
+  const cleanRequested = Math.max(10_000, Math.round(requestedFee));
+  if (cleanRequested <= buyer.maxNegotiableFee) {
+    return {
+      status: 'ACCEPTED',
+      finalFee: cleanRequested,
+      message: `O ${buyer.club.shortName} aceitou sua contraproposta e elevou a oferta para ${formatCurrency(cleanRequested)} à vista!`,
+    };
+  }
+  // If user asked up to 10% above club's ceiling, club makes a final counter at their max ceiling
+  if (cleanRequested <= Math.round(buyer.maxNegotiableFee * 1.1) && buyer.maxNegotiableFee > buyer.offeredFee) {
+    return {
+      status: 'COUNTERED',
+      finalFee: buyer.maxNegotiableFee,
+      message: `O ${buyer.club.shortName} considerou ${formatCurrency(cleanRequested)} alto demais, mas apresentou uma última oferta no teto de ${formatCurrency(buyer.maxNegotiableFee)}.`,
+    };
+  }
+  return {
+    status: 'WITHDRAWN',
+    finalFee: buyer.offeredFee,
+    message: `O ${buyer.club.shortName} considerou a pedida de ${formatCurrency(cleanRequested)} fora da realidade e encerrou as negociações.`,
+  };
+}
+
+/**
+ * Encontra imediatamente de 1 a 4 clubes interessados com propostas REALISTAS e DISTINTAS
+ * (incluindo ofertas abaixo, na faixa e acima do valor de mercado conforme idade, contrato,
+ * titularidade, lista de venda e perfil financeiro de cada clube comprador).
  */
 export function findInstantBuyersForPlayer(
   state: GameSave,
@@ -2491,19 +2618,69 @@ export function findInstantBuyersForPlayer(
     };
   }
 
-  const scored: InstantBuyerQuote[] = [];
   const econ = getClubEconomyProfile(userClub);
-  const baseVal = Math.max(
-    econ.playerValueFloor,
-    player.askingPrice || player.marketValue || econ.playerValueFloor
-  );
-  const feeStep = baseVal < 250_000 ? 10_000 : 50_000;
+  const marketVal = Math.max(econ.playerValueFloor, player.marketValue || econ.playerValueFloor);
+  const feeStep = marketVal < 250_000 ? 10_000 : marketVal < 1_500_000 ? 25_000 : 50_000;
   const wageStep = player.wage < 15_000 ? 500 : 1000;
+
+  // Contextual fair-market valuation (can be BELOW or ABOVE headline marketValue)
+  let contextMult = 0.96;
+  const valNotes: string[] = [];
+  const contractYrs = player.contractYears ?? 2;
+  if (contractYrs <= 1) {
+    contextMult -= 0.16;
+    valNotes.push('contrato curto');
+  } else if (contractYrs === 2) {
+    contextMult -= 0.03;
+  } else if (contractYrs >= 4) {
+    contextMult += 0.04;
+    valNotes.push('contrato longo');
+  }
+
+  if (player.age <= 22) {
+    contextMult += 0.06;
+    valNotes.push('jovem promissor');
+  } else if (player.age >= 33) {
+    contextMult -= 0.2;
+    valNotes.push('idade avançada');
+  } else if (player.age >= 30) {
+    contextMult -= 0.1;
+    valNotes.push('experiente');
+  }
+
+  if (!player.isStarter) {
+    contextMult -= 0.08;
+    valNotes.push('reserva');
+  } else if (player.goals + player.assists >= 8) {
+    contextMult += 0.06;
+    valNotes.push('boa fase');
+  }
+
+  if (player.isListedForSale) {
+    contextMult -= 0.07;
+    valNotes.push('listado p/ saída');
+  }
+
+  const contextualFairValue = marketVal * Math.max(0.58, Math.min(1.16, contextMult));
+  const valuationSummary =
+    valNotes.length > 0
+      ? `Fatores de mercado: ${valNotes.join(' · ')}`
+      : 'Valorização equilibrada no mercado atual';
+
+  const candidates: Array<{
+    club: Club;
+    fitScore: number;
+    budgetRatio: number;
+    isWeakestRole: boolean;
+    isShortageRole: boolean;
+    fitReason: string;
+    seed: number;
+  }> = [];
 
   state.clubs.forEach((club) => {
     if (club.id === userClub.id) return;
     if (club.squad.length >= MAX_SQUAD_SIZE) return;
-    if (club.finances.balance < baseVal * 0.65) return;
+    if (club.finances.balance < contextualFairValue * 0.72) return;
     if (
       !evaluatePlayerClubWillingness(club, player, {
         dealType: 'PURCHASE',
@@ -2519,57 +2696,176 @@ export function findInstantBuyersForPlayer(
 
     if (ovrDiff < -5 || ovrDiff > 14) return;
 
-    let fitScore = 45 + ovrDiff * 4.5;
-    if (diag.weakestRole === player.detailedRole) fitScore += 22;
-    if (diag.shortageRoles.includes(player.detailedRole)) fitScore += 16;
-    if ((userClub.rivals || []).includes(club.id)) fitScore -= 16;
-    if (player.age <= 23) fitScore += 8;
-
-    // Slight league diversity preference & budget comfort
-    const budgetRatio = club.finances.balance / Math.max(1, baseVal);
-    if (budgetRatio >= 2.2) fitScore += 10;
-
-    // Offered fee between 92% and 112% depending on need & club wealth
-    const needMult =
-      (diag.weakestRole === player.detailedRole ? 1.07 : 0.96) +
-      (budgetRatio >= 2.5 ? 0.05 : 0) +
-      (player.age <= 22 ? 0.04 : 0);
-    const rawOffer = Math.round((baseVal * Math.min(1.16, needMult)) / feeStep) * feeStep;
-    const minBuyFloor = getClubEconomyProfile(club).playerValueFloor;
-    const offeredFee = Math.min(
-      Math.max(minBuyFloor, rawOffer),
-      Math.round((club.finances.balance * 0.72) / feeStep) * feeStep
+    const seed = deterministicUnitHash(
+      `${club.id}_${player.id}_${state.currentDate || '2027'}_sale`
     );
 
-    const maxNegotiableFee = Math.min(
-      Math.round((offeredFee * 1.15) / feeStep) * feeStep,
-      Math.round((club.finances.balance * 0.82) / feeStep) * feeStep
-    );
+    let fitScore = 44 + ovrDiff * 4.2 + (seed - 0.5) * 10;
+    const isWeakestRole = diag.weakestRole === player.detailedRole;
+    const isShortageRole = diag.shortageRoles.includes(player.detailedRole);
+    if (isWeakestRole) fitScore += 20;
+    if (isShortageRole) fitScore += 14;
+    if ((userClub.rivals || []).includes(club.id)) fitScore -= 18;
+    if (player.age <= 23) fitScore += 7;
 
-    const fitReason =
-      diag.weakestRole === player.detailedRole
-        ? `Carência prioritária em ${player.detailedRole} (eleva nível titular)`
-        : diag.shortageRoles.includes(player.detailedRole)
-        ? `Busca opção imediata p/ ${player.detailedRole} no elenco`
-        : club.division === 'EU' || club.division === 'WL'
-        ? `Interesse internacional com liquidez à vista`
-        : `Elenco precisa de reposição técnica em ${player.detailedRole}`;
+    const budgetRatio = club.finances.balance / Math.max(1, contextualFairValue);
+    if (budgetRatio >= 1.6) fitScore += 22;
+    else if (budgetRatio >= 1.15) fitScore += 14;
+    else if (budgetRatio < 0.95) fitScore -= 18;
 
-    scored.push({
+    const fitReason = isWeakestRole
+      ? `Carência prioritária em ${player.detailedRole} (chega p/ titular)`
+      : isShortageRole
+      ? `Busca reposição imediata em ${player.detailedRole}`
+      : club.division === 'EU' || club.division === 'WL'
+      ? `Sondagem internacional com pagamento à vista`
+      : `Observou oportunidade de mercado em ${player.detailedRole}`;
+
+    candidates.push({
       club,
-      offeredFee,
-      maxNegotiableFee: Math.max(offeredFee, maxNegotiableFee),
-      offeredWage: Math.round((player.wage * 1.1) / wageStep) * wageStep,
-      fitReason,
       fitScore,
+      budgetRatio,
+      isWeakestRole,
+      isShortageRole,
+      fitReason,
+      seed,
     });
   });
 
-  const buyers = scored.sort((a, b) => b.fitScore - a.fitScore).slice(0, 4);
+  // Natural demand count (1 to 4 clubs, not always identical 3)
+  const demandCount =
+    candidates.length <= 1
+      ? candidates.length
+      : Math.min(
+          candidates.length,
+          candidates.length >= 6 && (player.overall >= 74 || player.age <= 24)
+            ? 4
+            : candidates.length >= 3
+            ? 3
+            : 2
+        );
+
+  const topCandidates = candidates
+    .sort((a, b) => b.fitScore - a.fitScore)
+    .slice(0, demandCount);
+
+  // Assign distinct negotiation profiles across the selected clubs so proposals vary naturally
+  const profilePool: DirectSaleOfferProfile[] =
+    topCandidates.length >= 4
+      ? ['AGRESSIVO', 'EQUILIBRADO', 'OPORTUNISTA', 'OPORTUNISTA']
+      : topCandidates.length === 3
+      ? ['AGRESSIVO', 'EQUILIBRADO', 'OPORTUNISTA']
+      : topCandidates.length === 2
+      ? ['EQUILIBRADO', 'OPORTUNISTA']
+      : ['EQUILIBRADO'];
+
+  const minDistinctGap = Math.max(
+    feeStep,
+    Math.round((marketVal * 0.035) / feeStep) * feeStep
+  );
+  const chosenFees: number[] = [];
+
+  const isTooClose = (fee: number) =>
+    chosenFees.some((existing) => Math.abs(existing - fee) < minDistinctGap);
+
+  const buyers: InstantBuyerQuote[] = topCandidates.map((cand, idx) => {
+    let profile: DirectSaleOfferProfile = profilePool[idx] || 'EQUILIBRADO';
+    // Only allow AGRESSIVO above market when club actually has healthy budget & real interest
+    if (
+      profile === 'AGRESSIVO' &&
+      !(
+        cand.budgetRatio >= 1.25 &&
+        (cand.isWeakestRole || cand.isShortageRole || player.age <= 24 || player.overall >= 76)
+      )
+    ) {
+      profile = 'EQUILIBRADO';
+    }
+
+    // Distinct multiplier ranges per profile (realistic mix of below-market, fair, and premium)
+    let profileMult: number;
+    let stretchPct: number;
+    let offerProfileLabel: string;
+
+    if (profile === 'OPORTUNISTA') {
+      profileMult = 0.78 + cand.seed * 0.12; // 78% .. 90% of contextualFairValue
+      stretchPct = 0.06 + cand.seed * 0.04; // +6% .. +10%
+      offerProfileLabel = 'Proposta Oportunista';
+    } else if (profile === 'EQUILIBRADO') {
+      profileMult = 0.92 + cand.seed * 0.1; // 92% .. 102% of contextualFairValue
+      stretchPct = 0.08 + cand.seed * 0.05; // +8% .. +13%
+      offerProfileLabel = 'Valor de Mercado';
+    } else {
+      profileMult = 1.04 + cand.seed * 0.11; // 104% .. 115% of contextualFairValue
+      stretchPct = 0.1 + cand.seed * 0.06; // +10% .. +16%
+      offerProfileLabel = 'Investida Agressiva';
+    }
+
+    const minBuyFloor = getClubEconomyProfile(cand.club).playerValueFloor;
+    const balanceCap = Math.max(
+      minBuyFloor,
+      Math.round((cand.club.finances.balance * 0.88) / feeStep) * feeStep
+    );
+
+    let offeredFee =
+      Math.round((contextualFairValue * profileMult) / feeStep) * feeStep;
+    offeredFee = Math.max(minBuyFloor, Math.min(offeredFee, balanceCap));
+
+    // Guarantee clubs present genuinely distinct offer amounts (separated by at least ~3.5%)
+    let guard = 0;
+    while (isTooClose(offeredFee) && guard < 12) {
+      guard += 1;
+      const stepDelta = minDistinctGap * guard;
+      const preferred =
+        profile === 'AGRESSIVO' ? offeredFee + stepDelta : offeredFee - stepDelta;
+      const fallback =
+        profile === 'AGRESSIVO' ? offeredFee - stepDelta : offeredFee + stepDelta;
+
+      if (preferred >= minBuyFloor && preferred <= balanceCap && !isTooClose(preferred)) {
+        offeredFee = preferred;
+        break;
+      }
+      if (fallback >= minBuyFloor && fallback <= balanceCap && !isTooClose(fallback)) {
+        offeredFee = fallback;
+        break;
+      }
+      offeredFee = Math.max(minBuyFloor, offeredFee - feeStep * 2);
+    }
+    chosenFees.push(offeredFee);
+
+    const maxNegotiableCap = Math.max(
+      offeredFee,
+      Math.round((cand.club.finances.balance * 0.94) / feeStep) * feeStep
+    );
+    const maxNegotiableFee = Math.max(
+      offeredFee + feeStep,
+      Math.min(
+        maxNegotiableCap,
+        Math.round((offeredFee * (1 + stretchPct)) / feeStep) * feeStep
+      )
+    );
+
+    const deltaVsMarketPct = Math.round(((offeredFee - marketVal) / Math.max(1, marketVal)) * 100);
+
+    return {
+      club: cand.club,
+      offeredFee,
+      maxNegotiableFee: Math.max(offeredFee, maxNegotiableFee),
+      offeredWage: Math.round((player.wage * (1.02 + cand.seed * 0.14)) / wageStep) * wageStep,
+      fitReason: cand.fitReason,
+      fitScore: cand.fitScore,
+      offerProfile: profile,
+      offerProfileLabel,
+      deltaVsMarketPct,
+    };
+  });
+
+  // Order highest offer first for clean comparison
+  buyers.sort((a, b) => b.offeredFee - a.offeredFee);
 
   return {
     eligible: true,
     buyers,
+    valuationSummary,
   };
 }
 
@@ -2581,6 +2877,243 @@ export interface SmartLoanDestination {
   minutesChance: 'Titular Imediato' | 'Rotação Forte' | 'Compõe Elenco';
   fitReason: string;
   fitScore: number;
+}
+
+export type IncomingLoanBuyClauseType = 'NONE' | 'OPTION' | 'OBLIGATION';
+
+export interface IncomingLoanOffer {
+  id: string;
+  club: Club;
+  durationRounds: 19 | 38;
+  wageSharePct: number;
+  maxWageSharePct: number;
+  upfrontLoanFee: number;
+  maxUpfrontLoanFee: number;
+  buyClauseType: IncomingLoanBuyClauseType;
+  buyOptionFee?: number;
+  minutesChance: 'Titular Imediato' | 'Rotação Forte' | 'Compõe Elenco';
+  offerStyleLabel: string;
+  fitReason: string;
+  fitScore: number;
+}
+
+export interface IncomingLoanOffersResult {
+  eligible: boolean;
+  blockReason?: string;
+  offers: IncomingLoanOffer[];
+}
+
+/**
+ * Gera imediatamente propostas reais de clubes interessados em receber o jogador do usuário por empréstimo,
+ * substituindo a escolha manual de destino por um leilão realista de interessados.
+ */
+export function generateIncomingLoanOffersForPlayer(
+  state: GameSave,
+  playerId: string
+): IncomingLoanOffersResult {
+  const userClub = state.clubs.find((c) => c.id === state.userClubId);
+  const player = userClub?.squad.find((p) => p.id === playerId);
+
+  if (!userClub || !player) {
+    return { eligible: false, blockReason: 'Jogador não encontrado no elenco.', offers: [] };
+  }
+  if (player.isLoan) {
+    return {
+      eligible: false,
+      blockReason: `${player.name} já está emprestado ao seu clube e não pode ser repassado.`,
+      offers: [],
+    };
+  }
+  if (userClub.squad.length <= 16) {
+    return {
+      eligible: false,
+      blockReason: `Elenco no mínimo regulamentar (${userClub.squad.length}/16 atletas).`,
+      offers: [],
+    };
+  }
+  if (findPendingTransferForPlayer(state.pendingTransfers, player.id)) {
+    return {
+      eligible: false,
+      blockReason: `${player.name} já possui negociação agendada para a próxima janela.`,
+      offers: [],
+    };
+  }
+
+  const rawDestinations = findSmartLoanDestinations(state, playerId);
+  if (rawDestinations.length === 0) {
+    return {
+      eligible: true,
+      offers: [],
+    };
+  }
+
+  const step = player.marketValue < 250_000 ? 10_000 : 50_000;
+  const maxOfferCount = Math.min(4, rawDestinations.length);
+  const selected = rawDestinations.slice(0, maxOfferCount);
+
+  const offers: IncomingLoanOffer[] = selected.map((dest, idx) => {
+    const seed = deterministicUnitHash(
+      `${dest.club.id}_${player.id}_${state.currentDate || '2027'}_loan`
+    );
+    const canAffordBuyout = dest.club.finances.balance >= player.marketValue * 0.6;
+    const canAffordFee = dest.club.finances.balance >= Math.max(player.wage * 8, player.marketValue * 0.25);
+
+    // Distinct loan offer styles across interested clubs
+    const styleIdx = idx % 3;
+    let durationRounds: 19 | 38 = seed > 0.45 ? 38 : 19;
+    let wageSharePct: number;
+    let maxWageSharePct: number;
+    let upfrontLoanFee = 0;
+    let maxUpfrontLoanFee = 0;
+    let buyClauseType: IncomingLoanBuyClauseType = 'NONE';
+    let buyOptionFee: number | undefined;
+    let offerStyleLabel: string;
+
+    if (styleIdx === 0 && canAffordBuyout) {
+      // Competitive offer with fixed buy option or obligation
+      durationRounds = 38;
+      wageSharePct = dest.minutesChance === 'Titular Imediato' ? (seed > 0.5 ? 90 : 80) : 70;
+      maxWageSharePct = Math.min(100, wageSharePct + 15);
+      upfrontLoanFee = canAffordFee
+        ? Math.max(step, Math.round((player.marketValue * (0.04 + seed * 0.04)) / step) * step)
+        : 0;
+      maxUpfrontLoanFee = canAffordFee
+        ? Math.round((Math.max(upfrontLoanFee, step) * 1.45) / step) * step
+        : 0;
+      const wantsObligation =
+        dest.minutesChance === 'Titular Imediato' &&
+        dest.club.finances.balance >= player.marketValue * 1.15 &&
+        seed > 0.58;
+      buyClauseType = wantsObligation ? 'OBLIGATION' : 'OPTION';
+      const mult = wantsObligation ? 0.9 + seed * 0.08 : 1.05 + seed * 0.18;
+      buyOptionFee = Math.max(step * 2, Math.round((player.marketValue * mult) / step) * step);
+      offerStyleLabel = wantsObligation
+        ? 'Empréstimo c/ Obrigação de Compra'
+        : 'Vitrine c/ Opção de Compra';
+    } else if (styleIdx === 1) {
+      // Development loan: guaranteed minutes, clean return without buyout
+      durationRounds = player.age <= 22 ? 38 : 19;
+      wageSharePct = dest.club.finances.balance >= player.wage * 12 ? 70 : 50;
+      maxWageSharePct = Math.min(100, wageSharePct + 20);
+      upfrontLoanFee = 0;
+      maxUpfrontLoanFee = canAffordFee
+        ? Math.max(step, Math.round((player.marketValue * 0.03) / step) * step)
+        : 0;
+      buyClauseType = 'NONE';
+      buyOptionFee = undefined;
+      offerStyleLabel = 'Foco em Rodagem (Retorno Limpo)';
+    } else {
+      // Budget / short-term opportunity
+      durationRounds = 19;
+      wageSharePct = dest.club.finances.balance >= player.wage * 10 ? 80 : 60;
+      maxWageSharePct = Math.min(100, wageSharePct + 15);
+      upfrontLoanFee =
+        canAffordFee && seed > 0.4
+          ? Math.max(step, Math.round((player.marketValue * (0.025 + seed * 0.03)) / step) * step)
+          : 0;
+      maxUpfrontLoanFee = canAffordFee
+        ? Math.max(step, Math.round((player.marketValue * 0.065) / step) * step)
+        : 0;
+      buyClauseType = canAffordBuyout && seed > 0.35 ? 'OPTION' : 'NONE';
+      buyOptionFee =
+        buyClauseType === 'OPTION'
+          ? Math.max(step * 2, Math.round((player.marketValue * (0.95 + seed * 0.2)) / step) * step)
+          : undefined;
+      offerStyleLabel =
+        buyClauseType === 'OPTION' ? 'Curto Prazo c/ Opção' : 'Alívio de Folha (6 Meses)';
+    }
+
+    return {
+      id: `loan_offer_${dest.club.id}_${player.id}_${idx}`,
+      club: dest.club,
+      durationRounds,
+      wageSharePct,
+      maxWageSharePct,
+      upfrontLoanFee,
+      maxUpfrontLoanFee: Math.max(upfrontLoanFee, maxUpfrontLoanFee),
+      buyClauseType,
+      buyOptionFee,
+      minutesChance: dest.minutesChance,
+      offerStyleLabel,
+      fitReason: dest.fitReason,
+      fitScore: dest.fitScore,
+    };
+  });
+
+  return {
+    eligible: true,
+    offers,
+  };
+}
+
+/**
+ * Avalia contraproposta do usuário em uma oferta de empréstimo recebida.
+ */
+export function evaluateLoanOutCounterOffer(
+  offer: IncomingLoanOffer,
+  requestedWageSharePct: number,
+  requestedUpfrontFee: number,
+  requestedBuyClauseType: IncomingLoanBuyClauseType,
+  requestedBuyOptionFee?: number
+): {
+  status: 'ACCEPTED' | 'COUNTERED' | 'WITHDRAWN';
+  updatedOffer: IncomingLoanOffer;
+  message: string;
+} {
+  const wageOver = requestedWageSharePct > offer.maxWageSharePct;
+  const feeOver = requestedUpfrontFee > offer.maxUpfrontLoanFee;
+  const obligationRejected =
+    requestedBuyClauseType === 'OBLIGATION' && offer.buyClauseType !== 'OBLIGATION';
+
+  if (!wageOver && !feeOver && !obligationRejected) {
+    const acceptedOffer: IncomingLoanOffer = {
+      ...offer,
+      wageSharePct: requestedWageSharePct,
+      upfrontLoanFee: requestedUpfrontFee,
+      buyClauseType: requestedBuyClauseType,
+      buyOptionFee:
+        requestedBuyClauseType === 'NONE' ? undefined : requestedBuyOptionFee || offer.buyOptionFee,
+    };
+    return {
+      status: 'ACCEPTED',
+      updatedOffer: acceptedOffer,
+      message: `O ${offer.club.shortName} aceitou sua contraproposta (${requestedWageSharePct}% salarial${
+        requestedUpfrontFee > 0 ? ` + ${formatCurrency(requestedUpfrontFee)} de taxa` : ''
+      })!`,
+    };
+  }
+
+  const extremeDemand =
+    requestedWageSharePct > offer.maxWageSharePct + 15 ||
+    (offer.maxUpfrontLoanFee > 0 && requestedUpfrontFee > offer.maxUpfrontLoanFee * 1.45) ||
+    (offer.maxUpfrontLoanFee === 0 && requestedUpfrontFee > 0);
+
+  if (extremeDemand || obligationRejected) {
+    return {
+      status: 'WITHDRAWN',
+      updatedOffer: offer,
+      message: obligationRejected
+        ? `O ${offer.club.shortName} não aceita obrigação de compra neste negócio e retirou a proposta.`
+        : `O ${offer.club.shortName} considerou as novas exigências acima do orçamento e saiu da negociação.`,
+    };
+  }
+
+  const counteredOffer: IncomingLoanOffer = {
+    ...offer,
+    wageSharePct: Math.min(requestedWageSharePct, offer.maxWageSharePct),
+    upfrontLoanFee: Math.min(requestedUpfrontFee, offer.maxUpfrontLoanFee),
+    buyClauseType: requestedBuyClauseType === 'NONE' ? 'NONE' : offer.buyClauseType,
+    buyOptionFee:
+      requestedBuyClauseType === 'NONE' ? undefined : requestedBuyOptionFee || offer.buyOptionFee,
+  };
+
+  return {
+    status: 'COUNTERED',
+    updatedOffer: counteredOffer,
+    message: `O ${offer.club.shortName} chegou ao seu limite máximo: ${counteredOffer.wageSharePct}% do salário${
+      counteredOffer.upfrontLoanFee > 0 ? ` e ${formatCurrency(counteredOffer.upfrontLoanFee)} de taxa` : ''
+    }.`,
+  };
 }
 
 /**
@@ -2616,10 +3149,13 @@ export function findSmartLoanDestinations(
     const roleAvg = diag.roleStats[player.detailedRole]?.starterAvgOvr || 66;
     const ovrDiff = player.overall - roleAvg;
 
-    // Prefer clubs where player is at least close to rotation or better (-2 to +9 OVR)
+    // Prefer clubs where player is at least close to rotation or better (-3 to +11 OVR)
     if (ovrDiff < -3 || ovrDiff > 11) return;
 
-    let fitScore = 50 + Math.max(-6, Math.min(18, ovrDiff * 3));
+    const seed = deterministicUnitHash(
+      `${club.id}_${player.id}_${state.currentDate || '2027'}_dest`
+    );
+    let fitScore = 50 + Math.max(-6, Math.min(18, ovrDiff * 3)) + (seed - 0.5) * 10;
     if (diag.weakestRole === player.detailedRole) fitScore += 22;
     if (diag.shortageRoles.includes(player.detailedRole)) fitScore += 15;
     if (club.division !== 'A' && player.age <= 22) fitScore += 8;

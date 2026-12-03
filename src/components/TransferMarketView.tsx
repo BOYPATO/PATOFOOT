@@ -79,8 +79,13 @@ import { computeDefaultReleaseClause } from '../utils/contractLifecycleEngine';
 import {
   AiRecommendedSigning,
   buildAiTransferDirectorReport,
+  computeSellerMinimumAcceptableFee,
+  evaluateDirectSaleCounterOffer,
+  evaluateLoanOutCounterOffer,
   findInstantBuyersForPlayer,
-  findSmartLoanDestinations,
+  generateIncomingLoanOffersForPlayer,
+  IncomingLoanBuyClauseType,
+  IncomingLoanOffer,
   InstantBuyerQuote,
   previewPermanentOffer,
 } from '../utils/aiTransferEngine';
@@ -152,7 +157,8 @@ interface TransferMarketViewProps {
     durationRounds: number,
     wageSharePct: number,
     buyOptionFee?: number,
-    loanFeeReceived?: number
+    loanFeeReceived?: number,
+    buyObligation?: boolean
   ) => boolean;
   onTriggerBuyOption?: (
     player: Player,
@@ -562,20 +568,30 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
   // Instant Direct Sell Modal (Mesa de Venda Rápida)
   const [sellingPlayer, setSellingPlayer] = useState<Player | null>(null);
   const [instantBuyers, setInstantBuyers] = useState<InstantBuyerQuote[]>([]);
+  const [sellValuationSummary, setSellValuationSummary] = useState<string | undefined>(undefined);
   const [sellBlockReason, setSellBlockReason] = useState<string | undefined>(undefined);
   const [sellClausePct, setSellClausePct] = useState<number>(0);
   const [sellGoalBonus, setSellGoalBonus] = useState<boolean>(false);
-  const [counteredClubs, setCounteredClubs] = useState<Record<string, 'BOOSTED' | 'FAILED'>>({});
+  const [counteredClubs, setCounteredClubs] = useState<
+    Record<string, { status: 'NEGOTIATED' | 'FAILED'; fee: number }>
+  >({});
+  const [activeCounterBuyerId, setActiveCounterBuyerId] = useState<string | null>(null);
+  const [customCounterFee, setCustomCounterFee] = useState<number>(0);
   const [sellModalFeedback, setSellModalFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
 
-  // Loan Out Player Modal (Loan user's player to partner CPU clubs for 6 months or 1 year)
+  // Incoming Loan Offers Modal (Propostas recebidas de clubes interessados em emprestar atleta do usuário)
   const [loanOutPlayer, setLoanOutPlayer] = useState<Player | null>(null);
-  const [selectedTargetClubId, setSelectedTargetClubId] = useState<string>('');
-  const [loanOutDuration, setLoanOutDuration] = useState<19 | 38>(19);
-  const [loanOutWageShare, setLoanOutWageShare] = useState<number>(70);
-  const [loanOutEnableBuyOption, setLoanOutEnableBuyOption] = useState<boolean>(true);
-  const [loanOutBuyOption, setLoanOutBuyOption] = useState<number>(0);
-  const [loanOutUpfrontFee, setLoanOutUpfrontFee] = useState<number>(0);
+  const [incomingLoanOffers, setIncomingLoanOffers] = useState<IncomingLoanOffer[]>([]);
+  const [loanOutBlockReason, setLoanOutBlockReason] = useState<string | undefined>(undefined);
+  const [loanOutOfferStatus, setLoanOutOfferStatus] = useState<
+    Record<string, 'ACTIVE' | 'NEGOTIATED' | 'WITHDRAWN' | 'REJECTED'>
+  >({});
+  const [activeLoanCounterId, setActiveLoanCounterId] = useState<string | null>(null);
+  const [counterLoanWageShare, setCounterLoanWageShare] = useState<number>(80);
+  const [counterLoanFee, setCounterLoanFee] = useState<number>(0);
+  const [counterLoanClauseType, setCounterLoanClauseType] =
+    useState<IncomingLoanBuyClauseType>('NONE');
+  const [counterLoanBuyOption, setCounterLoanBuyOption] = useState<number>(0);
   const [loanOutFeedback, setLoanOutFeedback] = useState<{ success: boolean; msg: string } | null>(null);
 
   // Active Loan Buyout Exercise Modal (choose 1..5 contract years) & Clause Negotiation Modal
@@ -1170,10 +1186,14 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     const hasPurchaseClauses =
       purchaseSellOnPct > 0 || purchaseGoalBonus || purchaseAppsBonus;
 
-    const baseMinFee = Math.round(
-      player.marketValue * (discountFactor < 1 ? 0.78 : 0.95) * (1 - clauseDiscount)
-    );
-    const minAcceptableFee = Math.max(0, baseMinFee - swapEvaluation.credit);
+    const sellerCalc = computeSellerMinimumAcceptableFee({
+      sellerClub: club,
+      userClub,
+      player,
+      discountFactor,
+      clauseDiscount,
+    });
+    const minAcceptableFee = Math.max(0, sellerCalc.minFee - swapEvaluation.credit);
     const minAcceptableWage = Math.round(player.wage * 1.05);
 
     if (offerFee >= minAcceptableFee && offerWage >= minAcceptableWage) {
@@ -1329,49 +1349,41 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     setSellClausePct(0);
     setSellGoalBonus(false);
     setCounteredClubs({});
+    setActiveCounterBuyerId(null);
+    setCustomCounterFee(0);
     setSellModalFeedback(null);
     if (gameState) {
       const scan = findInstantBuyersForPlayer(gameState, player.id);
       setInstantBuyers(scan.buyers);
+      setSellValuationSummary(scan.valuationSummary);
       setSellBlockReason(scan.blockReason);
     } else {
       setInstantBuyers([]);
+      setSellValuationSummary(undefined);
       setSellBlockReason('Dados de mercado indisponíveis no momento.');
     }
   };
 
-  // Smart Loan Destinations Memo
-  const smartLoanOutDestinations = useMemo(() => {
-    if (!loanOutPlayer || !gameState) return [];
-    return findSmartLoanDestinations(gameState, loanOutPlayer.id);
-  }, [loanOutPlayer, gameState]);
-
-  // Open Loan Out Modal (auto-select best smart destination!)
+  // Open Incoming Loan Offers Modal (clubs send real proposals immediately instead of user picking destination)
   const openLoanOutModal = (player: Player) => {
     soundEngine.playClick();
     setLoanOutPlayer(player);
-    const smartList = gameState ? findSmartLoanDestinations(gameState, player.id) : [];
-    const best = smartList[0];
-    const fallbackClub =
-      best?.club ||
-      allClubs.find((c) => c.id !== userClub.id && c.division !== 'A') ||
-      allClubs.find((c) => c.id !== userClub.id);
-    setSelectedTargetClubId(fallbackClub ? fallbackClub.id : '');
-    setLoanOutDuration(19);
-    setLoanOutWageShare(best?.suggestedWageSharePct ?? 70);
-    setLoanOutEnableBuyOption(true);
-    const buyoutStep = player.marketValue < 250_000 ? 10_000 : 50_000;
-    setLoanOutBuyOption(
-      best?.suggestedBuyOptionFee ??
-        Math.max(10_000, Math.round((player.marketValue * 1.2) / buyoutStep) * buyoutStep)
-    );
-    setLoanOutUpfrontFee(best?.suggestedLoanFee ?? 0);
     setLoanOutFeedback(null);
+    setActiveLoanCounterId(null);
+    setLoanOutOfferStatus({});
+    if (gameState) {
+      const scan = generateIncomingLoanOffersForPlayer(gameState, player.id);
+      setIncomingLoanOffers(scan.offers);
+      setLoanOutBlockReason(scan.blockReason);
+    } else {
+      setIncomingLoanOffers([]);
+      setLoanOutBlockReason('Dados de mercado indisponíveis no momento.');
+    }
   };
 
-  // Confirm Loan Out to Partner Club
-  const handleConfirmLoanOut = () => {
-    if (!loanOutPlayer || !selectedTargetClubId) return;
+  // Accept an Incoming Loan Offer from an interested club
+  const handleAcceptIncomingLoanOffer = (offer: IncomingLoanOffer) => {
+    if (!loanOutPlayer) return;
     soundEngine.playClick();
 
     if (seasonLoanCounts.loansOutCount >= MAX_SEASON_LOANS_OUT) {
@@ -1383,38 +1395,44 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       return;
     }
 
-    const targetClub = clubById.get(selectedTargetClubId);
-    if (!targetClub) return;
-
     const effectiveBuyout =
-      loanOutEnableBuyOption && loanOutBuyOption > 0 ? loanOutBuyOption : undefined;
+      offer.buyClauseType !== 'NONE' && offer.buyOptionFee && offer.buyOptionFee > 0
+        ? offer.buyOptionFee
+        : undefined;
+    const isObligation = offer.buyClauseType === 'OBLIGATION' && Boolean(effectiveBuyout);
     const durationText =
-      loanOutDuration >= 38 ? '1 ano (38 rodadas)' : '6 meses (19 rodadas)';
+      offer.durationRounds >= 38 ? '1 ano (38 rodadas)' : '6 meses (19 rodadas)';
 
     let ok = true;
     if (onLoanOutPlayer) {
       ok = onLoanOutPlayer(
         loanOutPlayer.id,
-        targetClub.id,
-        loanOutDuration,
-        loanOutWageShare,
+        offer.club.id,
+        offer.durationRounds,
+        offer.wageSharePct,
         effectiveBuyout,
-        loanOutUpfrontFee
+        offer.upfrontLoanFee,
+        isObligation
       );
     }
 
     if (ok) {
       soundEngine.playFanfare();
       confetti({ particleCount: 70, spread: 70 });
+      const clauseLabel = effectiveBuyout
+        ? isObligation
+          ? ` com obrigação de compra em ${formatCurrency(effectiveBuyout)}`
+          : ` com opção de compra em ${formatCurrency(effectiveBuyout)}`
+        : ' (retorno limpo)';
       setLoanOutFeedback({
         success: true,
         msg: windowStatus.isOpen
-          ? `Acordo selado! ${loanOutPlayer.name} foi cedido por empréstimo ao ${targetClub.name} por ${durationText}${effectiveBuyout ? ` com passe fixado em ${formatCurrency(effectiveBuyout)}` : ''}. O rival arcará com ${loanOutWageShare}% dos salários!`
-          : `Empréstimo de ${durationText} agendado! ${loanOutPlayer.name} seguirá atuando no seu time até se apresentar ao ${targetClub.name} na abertura da janela em ${windowStatus.nextOpenDisplay}.`,
+          ? `Proposta aceita! ${loanOutPlayer.name} foi emprestado ao ${offer.club.name} por ${durationText}${clauseLabel}. O clube pagará ${offer.wageSharePct}% do salário!`
+          : `Empréstimo de ${durationText} fechado com o ${offer.club.name}! ${loanOutPlayer.name} segue no elenco até a abertura da janela em ${windowStatus.nextOpenDisplay}.`,
       });
       setTimeout(() => {
         setLoanOutPlayer(null);
-      }, 2000);
+      }, 1900);
     } else {
       soundEngine.playWhistle(false);
       setLoanOutFeedback({
@@ -1422,6 +1440,30 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
         msg: `Não foi possível concluir a cessão de ${loanOutPlayer.name} (cota de ${MAX_SEASON_LOANS_OUT} empréstimos na temporada ou pendência).`,
       });
     }
+  };
+
+  const handleSubmitLoanCounterOffer = (offer: IncomingLoanOffer) => {
+    soundEngine.playClick();
+    const res = evaluateLoanOutCounterOffer(
+      offer,
+      counterLoanWageShare,
+      counterLoanFee,
+      counterLoanClauseType,
+      counterLoanBuyOption > 0 ? counterLoanBuyOption : undefined
+    );
+    if (res.status === 'WITHDRAWN') {
+      soundEngine.playWhistle(false);
+      setLoanOutOfferStatus((prev) => ({ ...prev, [offer.id]: 'WITHDRAWN' }));
+      setActiveLoanCounterId(null);
+      setLoanOutFeedback({ success: false, msg: res.message });
+      return;
+    }
+    setIncomingLoanOffers((prev) =>
+      prev.map((o) => (o.id === offer.id ? res.updatedOffer : o))
+    );
+    setLoanOutOfferStatus((prev) => ({ ...prev, [offer.id]: 'NEGOTIATED' }));
+    setActiveLoanCounterId(null);
+    setLoanOutFeedback({ success: true, msg: res.message });
   };
 
   const openBuyoutModal = (player: Player) => {
@@ -6089,232 +6131,61 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
         );
       })()}
 
-      {/* LOAN OUT PLAYER MODAL (CEDER JOGADOR DO USUÁRIO POR 6 MESES OU 1 ANO) */}
+      {/* INCOMING LOAN OFFERS MODAL (PROPOSTAS IMEDIATAS DE CLUBES INTERESSADOS) */}
       {loanOutPlayer && (
         <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-900 border-2 border-sky-500/60 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden p-6 my-auto">
-            <h3 className="text-lg font-black text-white mb-1">
-              Emprestar {loanOutPlayer.name} para Outro Clube
-            </h3>
-            <p className="text-xs text-slate-400 mb-3 tabular-nums">
-              {loanOutPlayer.detailedRole} · OVR {loanOutPlayer.overall} · {loanOutPlayer.age} anos · Salário{' '}
-              {formatCurrency(loanOutPlayer.wage)}/mês
-            </p>
+          <div className="bg-slate-900 border border-sky-500/50 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden p-6 my-auto space-y-4">
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
+              <div className="flex items-center gap-3 min-w-0">
+                <PlayerAvatar
+                  player={loanOutPlayer}
+                  clubPrimaryColor={userClub.colors.primary}
+                  clubTextColor={userClub.colors.text}
+                  size="md"
+                />
+                <div className="min-w-0">
+                  <div className="text-[11px] font-bold text-sky-400 uppercase tracking-wider">
+                    Propostas de Empréstimo Recebidas
+                  </div>
+                  <h3 className="text-lg font-black text-white truncate">
+                    {loanOutPlayer.name} ({loanOutPlayer.detailedRole} · OVR {loanOutPlayer.overall})
+                  </h3>
+                  <p className="text-xs text-slate-400 tabular-nums">
+                    {loanOutPlayer.age} anos · Salário {formatCurrency(loanOutPlayer.wage)}/mês · Cota anual:{' '}
+                    <strong
+                      className={
+                        seasonLoanCounts.loansOutCount >= MAX_SEASON_LOANS_OUT
+                          ? 'text-rose-400 font-mono'
+                          : 'text-sky-300 font-mono'
+                      }
+                    >
+                      {seasonLoanCounts.loansOutCount}/{MAX_SEASON_LOANS_OUT}
+                    </strong>
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLoanOutPlayer(null)}
+                className="text-slate-400 hover:text-white text-xs font-bold cursor-pointer"
+              >
+                Fechar
+              </button>
+            </div>
 
             {!windowStatus.isOpen && (
-              <div className="mb-3 p-3 rounded-xl bg-amber-950/35 border border-amber-500/40 text-xs text-amber-200">
-                <strong className="text-amber-300">Janela Fechada:</strong> o atleta segue no seu elenco até a abertura oficial da janela em{' '}
+              <div className="p-3 rounded-xl bg-amber-950/35 border border-amber-500/40 text-xs text-amber-200">
+                <strong className="text-amber-300">Janela Fechada:</strong> o acordo é fechado agora e o atleta se apresenta ao clube interessado em{' '}
                 <strong className="text-white font-mono">{windowStatus.nextOpenDisplay}</strong>.
               </div>
             )}
 
-            {/* Smart AI Loan Destination Suggestions */}
-            {smartLoanOutDestinations.length > 0 && (
-              <div className="mb-4 space-y-2">
-                <div className="text-xs font-bold text-sky-300 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-sky-400" />
-                  <span>Clubes que Precisam da Posição (Sugestão IA):</span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
-                  {smartLoanOutDestinations.map((dest) => {
-                    const isSelected = selectedTargetClubId === dest.club.id;
-                    return (
-                      <button
-                        key={dest.club.id}
-                        type="button"
-                        onClick={() => {
-                          soundEngine.playClick();
-                          setSelectedTargetClubId(dest.club.id);
-                          setLoanOutWageShare(dest.suggestedWageSharePct);
-                          setLoanOutUpfrontFee(dest.suggestedLoanFee);
-                          setLoanOutBuyOption(dest.suggestedBuyOptionFee);
-                        }}
-                        className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer text-xs space-y-1 ${
-                          isSelected
-                            ? 'bg-sky-500/20 border-sky-400 shadow'
-                            : 'bg-slate-950 border-slate-800 hover:border-slate-700'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <ClubCrest club={dest.club} size="xs" rounded="md" />
-                            <span className="font-bold text-white truncate">{dest.club.shortName}</span>
-                          </div>
-                          <span className="text-[10px] font-mono text-emerald-400 font-bold shrink-0">
-                            {dest.suggestedWageSharePct}% sal.
-                          </span>
-                        </div>
-                        <div className="text-[10px] text-sky-300 font-semibold">{dest.minutesChance}</div>
-                        <div className="text-[10px] text-slate-400 truncate">
-                          {dest.fitReason}
-                          {dest.suggestedLoanFee > 0 ? ` · Taxa ${formatCurrency(dest.suggestedLoanFee)}` : ''}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            <div className="mb-3.5">
-              <label className="text-xs font-bold text-slate-300 block mb-1">
-                Ou Escolha Qualquer Clube Destino Manualmente:
-              </label>
-              <select
-                value={selectedTargetClubId}
-                onChange={(e) => setSelectedTargetClubId(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold text-xs focus:outline-none focus:border-sky-400"
-              >
-                {allClubs
-                  .filter((c) => c.id !== userClub.id)
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name} ({c.division ? `Série ${c.division}` : c.state})
-                    </option>
-                  ))}
-              </select>
-            </div>
-
-            <div className="mb-3.5 tabular-nums">
-              <label className="text-xs font-bold text-slate-300 block mb-1.5">
-                Duração do Empréstimo:
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setLoanOutDuration(19);
-                  }}
-                  className={`py-2 px-3 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
-                    loanOutDuration === 19
-                      ? 'bg-sky-400 text-slate-950 border-sky-300 font-black'
-                      : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
-                  }`}
-                >
-                  6 Meses (19 Rodadas)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setLoanOutDuration(38);
-                  }}
-                  className={`py-2 px-3 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
-                    loanOutDuration === 38
-                      ? 'bg-sky-400 text-slate-950 border-sky-300 font-black'
-                      : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
-                  }`}
-                >
-                  1 Ano (38 Rodadas)
-                </button>
-              </div>
-            </div>
-
-            <div className="mb-3.5 tabular-nums">
-              <div className="flex justify-between items-center mb-1">
-                <label className="text-xs font-bold text-slate-300">
-                  Participação Salarial Paga pelo Clube Destino:
-                </label>
-                <span className="font-mono text-emerald-400 font-bold text-xs">{loanOutWageShare}%</span>
-              </div>
-              <div className="grid grid-cols-4 gap-2">
-                {[50, 70, 80, 100].map((pct) => (
-                  <button
-                    key={pct}
-                    type="button"
-                    onClick={() => setLoanOutWageShare(pct)}
-                    className={`py-1.5 rounded-lg border text-xs font-mono font-bold cursor-pointer ${
-                      loanOutWageShare === pct
-                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                        : 'bg-slate-800 border-slate-700 text-slate-400'
-                    }`}
-                  >
-                    {pct}%
-                  </button>
-                ))}
-              </div>
-              <p className="text-[11px] text-slate-400 mt-1">
-                Economia mensal:{' '}
-                <strong className="text-emerald-400 font-mono">
-                  {formatCurrency(Math.round(loanOutPlayer.wage * (loanOutWageShare / 100)))}/mês
-                </strong>
-                {loanOutUpfrontFee > 0 && (
-                  <>
-                    {' · '}Taxa à vista:{' '}
-                    <strong className="text-sky-300 font-mono">
-                      +{formatCurrency(loanOutUpfrontFee)}
-                    </strong>
-                  </>
-                )}
-              </p>
-            </div>
-
-            <div className="mb-3.5 bg-slate-950 p-3.5 rounded-2xl border border-slate-800 space-y-2 tabular-nums">
-              <div className="flex items-center justify-between gap-2">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={loanOutEnableBuyOption}
-                    onChange={(e) => setLoanOutEnableBuyOption(e.target.checked)}
-                    className="w-4 h-4 rounded accent-sky-400 cursor-pointer"
-                  />
-                  <span className="text-xs font-bold text-white">
-                    Fixar Cláusula de Opção de Compra
-                  </span>
-                </label>
-                <span className="text-xs font-mono font-bold text-sky-300">
-                  {loanOutEnableBuyOption ? formatCurrency(loanOutBuyOption) : 'Sem Opção'}
-                </span>
-              </div>
-              {loanOutEnableBuyOption && (
-                <>
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {[
-                      { label: '100%', mult: 1.0 },
-                      { label: '115%', mult: 1.15 },
-                      { label: '130%', mult: 1.3 },
-                      { label: '150%', mult: 1.5 },
-                    ].map((preset) => {
-                      const val =
-                        Math.round((loanOutPlayer.marketValue * preset.mult) / 50000) * 50000;
-                      return (
-                        <button
-                          key={preset.label}
-                          type="button"
-                          onClick={() => {
-                            soundEngine.playClick();
-                            setLoanOutBuyOption(val);
-                          }}
-                          className={`py-1 rounded-lg border font-mono font-bold text-[11px] cursor-pointer transition-colors ${
-                            loanOutBuyOption === val
-                              ? 'bg-sky-400 text-slate-950 border-sky-300 font-black'
-                              : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
-                          }`}
-                        >
-                          {preset.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <input
-                    type="number"
-                    step={loanOutPlayer.marketValue < 250_000 ? 10_000 : 100_000}
-                    min={10_000}
-                    value={loanOutBuyOption}
-                    onChange={(e) => setLoanOutBuyOption(Math.max(10_000, Number(e.target.value)))}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sky-300 font-mono text-sm focus:outline-none focus:border-sky-400"
-                  />
-                </>
-              )}
-            </div>
-
             {loanOutFeedback && (
               <div
-                className={`p-3 rounded-xl text-xs font-semibold mb-4 flex items-center gap-2 ${
+                className={`p-3 rounded-xl text-xs font-semibold flex items-center gap-2 border ${
                   loanOutFeedback.success
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                    : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                    : 'bg-rose-500/15 text-rose-300 border-rose-500/40'
                 }`}
               >
                 {loanOutFeedback.success ? (
@@ -6326,36 +6197,300 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               </div>
             )}
 
-            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 mb-3 tabular-nums">
-              <span>Cota anual de jogadores cedidos:</span>
-              <strong
-                className={
-                  seasonLoanCounts.loansOutCount >= MAX_SEASON_LOANS_OUT
-                    ? 'text-rose-400 font-mono'
-                    : 'text-sky-300 font-mono'
-                }
-              >
-                {seasonLoanCounts.loansOutCount}/{MAX_SEASON_LOANS_OUT}
-              </strong>
-            </div>
+            {loanOutBlockReason || incomingLoanOffers.length === 0 ? (
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-6 text-center space-y-3 text-xs">
+                <p className="text-slate-300 font-semibold">
+                  {loanOutBlockReason ||
+                    `Nenhum clube enviou proposta imediata de empréstimo por ${loanOutPlayer.name} neste momento (salário alto ou setores já preenchidos nos interessados).`}
+                </p>
+                {!loanOutBlockReason && onTogglePlayerLoanList && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      onTogglePlayerLoanList(loanOutPlayer.id);
+                      setLoanOutFeedback({
+                        success: true,
+                        msg: loanOutPlayer.isListedForLoan
+                          ? `${loanOutPlayer.name} foi removido da Lista de Empréstimos.`
+                          : `${loanOutPlayer.name} foi colocado na Lista de Empréstimos! Clubes interessados poderão enviar propostas nas próximas rodadas.`,
+                      });
+                    }}
+                    className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black cursor-pointer"
+                  >
+                    {loanOutPlayer.isListedForLoan
+                      ? 'Retirar da Lista de Empréstimos'
+                      : 'Deixar na Lista de Empréstimos'}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                <p className="text-xs text-slate-400">
+                  {incomingLoanOffers.length}{' '}
+                  {incomingLoanOffers.length === 1 ? 'clube enviou proposta' : 'clubes enviaram propostas'}{' '}
+                  imediatas por {loanOutPlayer.name}. Compare tempo de jogo, alívio salarial e cláusula antes de aceitar ou contrapropor:
+                </p>
 
-            <div className="flex items-center justify-end gap-2">
+                {incomingLoanOffers.map((offer) => {
+                  const status = loanOutOfferStatus[offer.id] || 'ACTIVE';
+                  const isClosed = status === 'WITHDRAWN' || status === 'REJECTED';
+                  const isCounterOpen = activeLoanCounterId === offer.id;
+                  const monthlySavings = Math.round(
+                    loanOutPlayer.wage * (offer.wageSharePct / 100)
+                  );
+                  const step = loanOutPlayer.marketValue < 250_000 ? 10_000 : 50_000;
+
+                  return (
+                    <div
+                      key={offer.id}
+                      className={`p-4 rounded-xl border space-y-3 text-xs transition-colors ${
+                        isClosed
+                          ? 'bg-slate-950/45 border-slate-800/60 opacity-55'
+                          : 'bg-slate-950 border-slate-800 hover:border-sky-500/40'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <ClubCrest club={offer.club} size="sm" rounded="md" />
+                          <div className="min-w-0">
+                            <div className="font-bold text-white text-sm truncate">
+                              {offer.club.name}{' '}
+                              <span className="text-[11px] font-normal text-slate-400">
+                                ({offer.club.division ? `Série ${offer.club.division}` : offer.club.country})
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-400 mt-0.5">
+                              <span className="text-sky-300 font-semibold">{offer.minutesChance}</span>
+                              {' · '}
+                              <span>{offer.offerStyleLabel}</span>
+                              {' · '}
+                              <span>{offer.fitReason}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="text-right font-mono tabular-nums shrink-0">
+                          <div className="text-sm font-black text-emerald-400">
+                            {offer.wageSharePct}% salário
+                          </div>
+                          <div className="text-[11px] text-slate-400">
+                            Economia {formatCurrency(monthlySavings)}/mês
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-[11px] text-slate-300 tabular-nums">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span>
+                            Prazo: <strong className="text-white">{offer.durationRounds >= 38 ? '1 Ano (38r)' : '6 Meses (19r)'}</strong>
+                          </span>
+                          <span className="text-slate-600">·</span>
+                          <span>
+                            Taxa à vista:{' '}
+                            <strong className={offer.upfrontLoanFee > 0 ? 'text-sky-300 font-mono' : 'text-slate-400 font-mono'}>
+                              {offer.upfrontLoanFee > 0 ? formatCurrency(offer.upfrontLoanFee) : 'Sem taxa'}
+                            </strong>
+                          </span>
+                          <span className="text-slate-600">·</span>
+                          <span>
+                            Compra:{' '}
+                            <strong
+                              className={
+                                offer.buyClauseType === 'OBLIGATION'
+                                  ? 'text-amber-300 font-mono'
+                                  : offer.buyClauseType === 'OPTION'
+                                  ? 'text-sky-300 font-mono'
+                                  : 'text-emerald-300'
+                              }
+                            >
+                              {offer.buyClauseType === 'OBLIGATION' && offer.buyOptionFee
+                                ? `Obrigatória ${formatCurrency(offer.buyOptionFee)}`
+                                : offer.buyClauseType === 'OPTION' && offer.buyOptionFee
+                                ? `Opção ${formatCurrency(offer.buyOptionFee)}`
+                                : 'Sem opção (retorno garantido)'}
+                            </strong>
+                          </span>
+                        </div>
+
+                        {isClosed ? (
+                          <span className="font-bold text-rose-400">
+                            {status === 'WITHDRAWN' ? 'Proposta Retirada' : 'Recusada'}
+                          </span>
+                        ) : (
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                soundEngine.playClick();
+                                setLoanOutOfferStatus((prev) => ({
+                                  ...prev,
+                                  [offer.id]: 'REJECTED',
+                                }));
+                                if (activeLoanCounterId === offer.id) {
+                                  setActiveLoanCounterId(null);
+                                }
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-slate-900 font-semibold cursor-pointer whitespace-nowrap"
+                            >
+                              Recusar
+                            </button>
+                            {status !== 'NEGOTIATED' && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  soundEngine.playClick();
+                                  if (isCounterOpen) {
+                                    setActiveLoanCounterId(null);
+                                  } else {
+                                    setActiveLoanCounterId(offer.id);
+                                    setCounterLoanWageShare(Math.min(100, offer.wageSharePct + 10));
+                                    setCounterLoanFee(offer.upfrontLoanFee);
+                                    setCounterLoanClauseType(offer.buyClauseType);
+                                    setCounterLoanBuyOption(
+                                      offer.buyOptionFee ||
+                                        Math.max(step * 2, Math.round((loanOutPlayer.marketValue * 1.15) / step) * step)
+                                    );
+                                  }
+                                }}
+                                className="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 font-bold cursor-pointer whitespace-nowrap"
+                              >
+                                {isCounterOpen ? 'Fechar' : 'Contrapropor'}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              disabled={seasonLoanCounts.loansOutCount >= MAX_SEASON_LOANS_OUT}
+                              onClick={() => handleAcceptIncomingLoanOffer(offer)}
+                              className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black cursor-pointer whitespace-nowrap"
+                            >
+                              Aceitar Empréstimo
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Inline Loan Counter-Offer Panel */}
+                      {isCounterOpen && !isClosed && (
+                        <div className="pt-3 border-t border-slate-800 space-y-2.5 bg-slate-900/60 p-3 rounded-xl tabular-nums">
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div>
+                              <label className="text-[11px] text-slate-400 block mb-1">
+                                Pedir % Salarial ({counterLoanWageShare}%)
+                              </label>
+                              <select
+                                value={counterLoanWageShare}
+                                onChange={(e) => setCounterLoanWageShare(Number(e.target.value))}
+                                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs"
+                              >
+                                {[50, 60, 70, 80, 90, 100].map((pct) => (
+                                  <option key={pct} value={pct}>
+                                    {pct}% ({formatCurrency(Math.round(loanOutPlayer.wage * (pct / 100)))}/mês)
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <div>
+                              <label className="text-[11px] text-slate-400 block mb-1">
+                                Taxa à Vista (R$)
+                              </label>
+                              <input
+                                type="number"
+                                min={0}
+                                step={step}
+                                value={counterLoanFee}
+                                onChange={(e) => setCounterLoanFee(Math.max(0, Number(e.target.value)))}
+                                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sky-300 font-mono text-xs"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="text-[11px] text-slate-400 block mb-1">
+                                Cláusula de Compra
+                              </label>
+                              <select
+                                value={counterLoanClauseType}
+                                onChange={(e) =>
+                                  setCounterLoanClauseType(
+                                    e.target.value as IncomingLoanBuyClauseType
+                                  )
+                                }
+                                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white text-xs"
+                              >
+                                <option value="NONE">Sem opção (retorno limpo)</option>
+                                <option value="OPTION">Opção de compra</option>
+                                {offer.buyClauseType === 'OBLIGATION' && (
+                                  <option value="OBLIGATION">Obrigação de compra</option>
+                                )}
+                              </select>
+                            </div>
+                          </div>
+
+                          {counterLoanClauseType !== 'NONE' && (
+                            <div className="flex items-center gap-2">
+                              <span className="text-[11px] text-slate-400 whitespace-nowrap">
+                                Valor do passe fixado:
+                              </span>
+                              <input
+                                type="number"
+                                min={step}
+                                step={step}
+                                value={counterLoanBuyOption}
+                                onChange={(e) =>
+                                  setCounterLoanBuyOption(Math.max(step, Number(e.target.value)))
+                                }
+                                className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-sky-300 font-mono text-xs"
+                              />
+                            </div>
+                          )}
+
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleSubmitLoanCounterOffer(offer)}
+                              className="px-3.5 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-xs cursor-pointer"
+                            >
+                              Enviar Contraproposta ao {offer.club.shortName}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800">
+              {onTogglePlayerLoanList ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onTogglePlayerLoanList(loanOutPlayer.id);
+                    setLoanOutFeedback({
+                      success: true,
+                      msg: loanOutPlayer.isListedForLoan
+                        ? `${loanOutPlayer.name} removido da Lista de Empréstimos.`
+                        : `${loanOutPlayer.name} mantido na Lista de Empréstimos para atrair novos interessados.`,
+                    });
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300 cursor-pointer"
+                >
+                  {loanOutPlayer.isListedForLoan
+                    ? 'Remover da Lista de Empréstimos'
+                    : 'Deixar na Lista de Empréstimos'}
+                </button>
+              ) : (
+                <span />
+              )}
               <button
                 type="button"
                 onClick={() => setLoanOutPlayer(null)}
                 className="px-4 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white cursor-pointer"
               >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                disabled={seasonLoanCounts.loansOutCount >= MAX_SEASON_LOANS_OUT}
-                onClick={handleConfirmLoanOut}
-                className="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-black text-xs shadow-lg cursor-pointer"
-              >
-                {seasonLoanCounts.loansOutCount >= MAX_SEASON_LOANS_OUT
-                  ? `Cota Esgotada (${MAX_SEASON_LOANS_OUT}/${MAX_SEASON_LOANS_OUT})`
-                  : 'Confirmar Empréstimo'}
+                Fechar
               </button>
             </div>
           </div>
@@ -6365,8 +6500,8 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       {/* MESA DE VENDA RÁPIDA MODAL (VENDA DIRETA PARA CLUBES INTERESSADOS) */}
       {sellingPlayer && (
         <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-900 border-2 border-emerald-500/60 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden p-6 my-auto space-y-4">
-            <div className="flex items-start justify-between gap-3">
+          <div className="bg-slate-900 border border-emerald-500/50 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden p-6 my-auto space-y-4">
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
               <div className="flex items-center gap-3 min-w-0">
                 <PlayerAvatar
                   player={sellingPlayer}
@@ -6375,16 +6510,20 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                   size="md"
                 />
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
-                    Mesa de Venda Rápida
+                  <div className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">
+                    Propostas de Compra Recebidas
                   </div>
                   <h3 className="text-lg font-black text-white truncate">
                     {sellingPlayer.name} ({sellingPlayer.detailedRole} · OVR {sellingPlayer.overall})
                   </h3>
                   <p className="text-xs text-slate-400 tabular-nums">
-                    Valor de Mercado: <strong className="text-emerald-400 font-mono">{formatCurrency(sellingPlayer.marketValue)}</strong> · Salário:{' '}
+                    Valor de Mercado: <strong className="text-emerald-400 font-mono">{formatCurrency(sellingPlayer.marketValue)}</strong> · Contrato:{' '}
+                    <strong className="text-slate-200 font-mono">{sellingPlayer.contractYears ?? 2}a</strong> · Salário:{' '}
                     <strong className="text-slate-200 font-mono">{formatCurrency(sellingPlayer.wage)}/mês</strong>
                   </p>
+                  {sellValuationSummary && (
+                    <p className="text-[11px] text-slate-400 mt-0.5">{sellValuationSummary}</p>
+                  )}
                 </div>
               </div>
               <button
@@ -6404,7 +6543,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
             )}
 
             {/* Clauses Selector on Sale */}
-            <div className="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2 text-xs tabular-nums">
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs tabular-nums">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-bold text-amber-300 flex items-center gap-1.5">
                   <Percent className="w-3.5 h-3.5 text-amber-400" />
@@ -6455,8 +6594,8 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               <div
                 className={`p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
                   sellModalFeedback.ok
-                    ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                    : 'bg-amber-500/20 border-amber-500/40 text-amber-300'
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                    : 'bg-amber-500/15 border-amber-500/40 text-amber-300'
                 }`}
               >
                 {sellModalFeedback.ok ? (
@@ -6469,7 +6608,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
             )}
 
             {sellBlockReason || instantBuyers.length === 0 ? (
-              <div className="bg-slate-950 border border-slate-800 rounded-2xl p-6 text-center space-y-3 text-xs">
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-6 text-center space-y-3 text-xs">
                 <p className="text-slate-300 font-semibold">
                   {sellBlockReason ||
                     `Nenhum clube possui caixa imediato compatível para fechar compra à vista por ${sellingPlayer.name} (${formatCurrency(
@@ -6487,7 +6626,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                       }}
                       className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black cursor-pointer"
                     >
-                      Ceder por Empréstimo c/ Sugestão IA
+                      Ver Propostas de Empréstimo
                     </button>
                     <button
                       type="button"
@@ -6508,134 +6647,212 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 )}
               </div>
             ) : (
-              <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+              <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
                 {instantBuyers.map((buyer) => {
-                  const status = counteredClubs[buyer.club.id];
-                  const baseFee = status === 'BOOSTED' ? buyer.maxNegotiableFee : buyer.offeredFee;
+                  const negState = counteredClubs[buyer.club.id];
+                  const status = negState?.status;
+                  const baseFee = negState ? negState.fee : buyer.offeredFee;
                   const saleClausePkg: ClausePackageInput = {
                     sellOnPercentage: sellClausePct,
                     enableGoalBonus: sellGoalBonus,
                     enableAppearancesBonus: false,
                   };
                   const finalCashOffer = computeSaleAdjustedUpfrontOffer(baseFee, saleClausePkg);
+                  const liveDeltaPct = Math.round(
+                    ((baseFee - sellingPlayer.marketValue) / Math.max(1, sellingPlayer.marketValue)) * 100
+                  );
+                  const feeStep = sellingPlayer.marketValue < 250_000 ? 10_000 : 50_000;
+                  const isCounterOpen = activeCounterBuyerId === buyer.club.id;
 
                   return (
                     <div
                       key={buyer.club.id}
-                      className={`p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-3 text-xs ${
+                      className={`p-3.5 rounded-xl border space-y-2.5 text-xs ${
                         status === 'FAILED'
-                          ? 'bg-slate-950/50 border-slate-800/60 opacity-60'
+                          ? 'bg-slate-950/50 border-slate-800/60 opacity-55'
                           : 'bg-slate-950 border-slate-800 hover:border-emerald-500/40'
                       }`}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <ClubCrest club={buyer.club} size="sm" rounded="md" />
-                        <div className="min-w-0">
-                          <div className="font-bold text-white text-sm truncate">
-                            {buyer.club.name}{' '}
-                            <span className="text-[11px] font-normal text-slate-400">
-                              ({buyer.club.division ? `Série ${buyer.club.division}` : buyer.club.country})
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <ClubCrest club={buyer.club} size="sm" rounded="md" />
+                          <div className="min-w-0">
+                            <div className="font-bold text-white text-sm truncate">
+                              {buyer.club.name}{' '}
+                              <span className="text-[11px] font-normal text-slate-400">
+                                ({buyer.club.division ? `Série ${buyer.club.division}` : buyer.club.country})
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-400 truncate mt-0.5 tabular-nums">
+                              <span
+                                className={
+                                  buyer.offerProfile === 'AGRESSIVO'
+                                    ? 'text-emerald-400 font-semibold'
+                                    : buyer.offerProfile === 'OPORTUNISTA'
+                                    ? 'text-amber-300 font-semibold'
+                                    : 'text-sky-300 font-semibold'
+                                }
+                              >
+                                {buyer.offerProfileLabel}
+                              </span>
+                              {' · '}
+                              <span>{buyer.fitReason}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-3 shrink-0 tabular-nums">
+                          <div className="text-right font-mono">
+                            <div className="text-[10px] text-slate-400">
+                              {status === 'NEGOTIATED' ? 'Proposta Reajustada · ' : ''}
+                              <span
+                                className={
+                                  liveDeltaPct > 0
+                                    ? 'text-emerald-400 font-bold'
+                                    : liveDeltaPct < 0
+                                    ? 'text-amber-300 font-bold'
+                                    : 'text-slate-300'
+                                }
+                              >
+                                {liveDeltaPct > 0
+                                  ? `+${liveDeltaPct}% vs mercado`
+                                  : liveDeltaPct < 0
+                                  ? `${liveDeltaPct}% vs mercado`
+                                  : 'Valor exato'}
+                              </span>
+                            </div>
+                            <div className="text-sm font-black text-emerald-400">
+                              {formatCurrency(finalCashOffer)}
+                            </div>
+                          </div>
+
+                          {status === 'FAILED' ? (
+                            <span className="text-rose-400 font-bold">
+                              Retirou Oferta
                             </span>
-                          </div>
-                          <div className="text-[11px] text-slate-400 truncate mt-0.5">
-                            {buyer.fitReason}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3 shrink-0 tabular-nums">
-                        <div className="text-right font-mono">
-                          <div className="text-[10px] text-slate-500">
-                            {status === 'BOOSTED' ? 'Proposta Reajustada' : 'Oferta à Vista'}
-                          </div>
-                          <div className="text-sm font-black text-emerald-400">
-                            {formatCurrency(finalCashOffer)}
-                          </div>
-                        </div>
-
-                        {status === 'FAILED' ? (
-                          <span className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-rose-300 font-semibold">
-                            Retirou Oferta
-                          </span>
-                        ) : (
-                          <div className="flex items-center gap-1.5">
-                            {status !== 'BOOSTED' && (
+                          ) : (
+                            <div className="flex items-center gap-1.5">
+                              {status !== 'NEGOTIATED' && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    soundEngine.playClick();
+                                    if (isCounterOpen) {
+                                      setActiveCounterBuyerId(null);
+                                    } else {
+                                      setActiveCounterBuyerId(buyer.club.id);
+                                      setCustomCounterFee(
+                                        Math.round((buyer.offeredFee * 1.1) / feeStep) * feeStep
+                                      );
+                                    }
+                                  }}
+                                  className="px-2.5 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 font-bold cursor-pointer whitespace-nowrap"
+                                >
+                                  {isCounterOpen ? 'Fechar' : 'Contrapropor'}
+                                </button>
+                              )}
                               <button
                                 type="button"
+                                disabled={!onSellPlayerToClub}
                                 onClick={() => {
+                                  if (!onSellPlayerToClub) return;
                                   soundEngine.playClick();
-                                  const targetRaise = Math.round((buyer.offeredFee * 1.1) / 50000) * 50000;
-                                  if (targetRaise <= buyer.maxNegotiableFee) {
-                                    setCounteredClubs((prev) => ({
-                                      ...prev,
-                                      [buyer.club.id]: 'BOOSTED',
-                                    }));
-                                    setSellModalFeedback({
-                                      ok: true,
-                                      msg: `${buyer.club.shortName} aceitou subir a proposta para ${formatCurrency(
-                                        computeSaleAdjustedUpfrontOffer(buyer.maxNegotiableFee, saleClausePkg)
-                                      )} à vista!`,
-                                    });
+                                  const hasClauses = sellClausePct > 0 || sellGoalBonus;
+                                  const sold = onSellPlayerToClub(
+                                    sellingPlayer.id,
+                                    buyer.club.id,
+                                    finalCashOffer,
+                                    hasClauses ? saleClausePkg : undefined
+                                  );
+                                  if (sold) {
+                                    soundEngine.playFanfare();
+                                    confetti({ particleCount: 90, spread: 80 });
+                                    const doneMsg = windowStatus.isOpen
+                                      ? `Venda fechada! ${sellingPlayer.name} vendido ao ${buyer.club.name} por ${formatCurrency(
+                                          finalCashOffer
+                                        )} à vista!`
+                                      : `Venda garantida! ${formatCurrency(
+                                          finalCashOffer
+                                        )} creditados no caixa e ${sellingPlayer.name} sai na abertura da janela (${windowStatus.nextOpenDisplay}).`;
+                                    setSellModalFeedback({ ok: true, msg: doneMsg });
+                                    setSellSquadFeedback({ ok: true, text: doneMsg });
+                                    setTimeout(() => {
+                                      setSellingPlayer(null);
+                                    }, 1300);
                                   } else {
                                     soundEngine.playWhistle(false);
-                                    setCounteredClubs((prev) => ({
-                                      ...prev,
-                                      [buyer.club.id]: 'FAILED',
-                                    }));
                                     setSellModalFeedback({
                                       ok: false,
-                                      msg: `${buyer.club.shortName} atingiu o teto de caixa e saiu da negociação.`,
+                                      msg: 'Não foi possível concluir a venda agora.',
                                     });
                                   }
                                 }}
-                                className="px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 font-bold cursor-pointer whitespace-nowrap"
+                                className="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black cursor-pointer whitespace-nowrap"
                               >
-                                Pedir +10%
+                                Fechar Venda
                               </button>
-                            )}
-                            <button
-                              type="button"
-                              disabled={!onSellPlayerToClub}
-                              onClick={() => {
-                                if (!onSellPlayerToClub) return;
-                                soundEngine.playClick();
-                                const hasClauses = sellClausePct > 0 || sellGoalBonus;
-                                const sold = onSellPlayerToClub(
-                                  sellingPlayer.id,
-                                  buyer.club.id,
-                                  finalCashOffer,
-                                  hasClauses ? saleClausePkg : undefined
-                                );
-                                if (sold) {
-                                  soundEngine.playFanfare();
-                                  confetti({ particleCount: 90, spread: 80 });
-                                  const doneMsg = windowStatus.isOpen
-                                    ? `Venda fechada! ${sellingPlayer.name} vendido ao ${buyer.club.name} por ${formatCurrency(
-                                        finalCashOffer
-                                      )} à vista!`
-                                    : `Venda garantida! ${formatCurrency(
-                                        finalCashOffer
-                                      )} creditados no caixa e ${sellingPlayer.name} sai na abertura da janela (${windowStatus.nextOpenDisplay}).`;
-                                  setSellModalFeedback({ ok: true, msg: doneMsg });
-                                  setSellSquadFeedback({ ok: true, text: doneMsg });
-                                  setTimeout(() => {
-                                    setSellingPlayer(null);
-                                  }, 1300);
-                                } else {
-                                  soundEngine.playWhistle(false);
-                                  setSellModalFeedback({
-                                    ok: false,
-                                    msg: 'Não foi possível concluir a venda agora.',
-                                  });
-                                }
-                              }}
-                              className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black cursor-pointer whitespace-nowrap"
-                            >
-                              Fechar Venda
-                            </button>
-                          </div>
-                        )}
+                            </div>
+                          )}
+                        </div>
                       </div>
+
+                      {/* Custom Counter-Offer Input Row */}
+                      {isCounterOpen && !status && (
+                        <div className="pt-2.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/60 p-2.5 rounded-xl tabular-nums">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-[11px] text-slate-400">Sua pedida:</span>
+                            <input
+                              type="number"
+                              min={buyer.offeredFee}
+                              step={feeStep}
+                              value={customCounterFee}
+                              onChange={(e) =>
+                                setCustomCounterFee(Math.max(buyer.offeredFee, Number(e.target.value)))
+                              }
+                              className="w-32 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-emerald-300 font-mono font-bold text-xs"
+                            />
+                            {[1.06, 1.12, 1.18].map((m) => {
+                              const presetVal =
+                                Math.round((buyer.offeredFee * m) / feeStep) * feeStep;
+                              return (
+                                <button
+                                  key={m}
+                                  type="button"
+                                  onClick={() => setCustomCounterFee(presetVal)}
+                                  className="px-2 py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-300 cursor-pointer"
+                                >
+                                  +{Math.round((m - 1) * 100)}%
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              const res = evaluateDirectSaleCounterOffer(buyer, customCounterFee);
+                              if (res.status === 'WITHDRAWN') {
+                                soundEngine.playWhistle(false);
+                                setCounteredClubs((prev) => ({
+                                  ...prev,
+                                  [buyer.club.id]: { status: 'FAILED', fee: buyer.offeredFee },
+                                }));
+                                setSellModalFeedback({ ok: false, msg: res.message });
+                              } else {
+                                setCounteredClubs((prev) => ({
+                                  ...prev,
+                                  [buyer.club.id]: { status: 'NEGOTIATED', fee: res.finalFee },
+                                }));
+                                setSellModalFeedback({ ok: true, msg: res.message });
+                              }
+                              setActiveCounterBuyerId(null);
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-xs cursor-pointer whitespace-nowrap"
+                          >
+                            Enviar Contraproposta
+                          </button>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -7144,6 +7361,11 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                     />
                   </div>
                   <div className="text-[11px]">{permPreview.hint}</div>
+                  {permPreview.priceFactorsSummary && (
+                    <div className="text-[10px] text-slate-300/90">
+                      Avaliação do vendedor: {permPreview.priceFactorsSummary}
+                    </div>
+                  )}
                   {!permPreview.willAcceptAll && (
                     <div className="flex flex-wrap gap-1.5 pt-0.5">
                       {!permPreview.willAcceptClub && (

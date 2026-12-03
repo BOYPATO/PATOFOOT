@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Club, PendingTransferDeal, Player, TransferHistoryRecord } from '../types/game';
+import { Club, GameSave, PendingTransferDeal, Player, TransferHistoryRecord } from '../types/game';
 import { soundEngine } from '../services/soundEngine';
 import {
   getClubSeasonLoanCounts,
@@ -19,6 +19,15 @@ import {
   computeSaleAdjustedUpfrontOffer,
 } from '../utils/transferClausesEngine';
 import {
+  evaluateDirectSaleCounterOffer,
+  evaluateLoanOutCounterOffer,
+  findInstantBuyersForPlayer,
+  generateIncomingLoanOffersForPlayer,
+  IncomingLoanBuyClauseType,
+  IncomingLoanOffer,
+  InstantBuyerQuote,
+} from '../utils/aiTransferEngine';
+import {
   CANONICAL_SECTOR_FILTER_OPTIONS,
   comparePlayersByPosition,
   matchesCanonicalPositionFilter,
@@ -26,26 +35,20 @@ import {
 import { PlayerAvatar } from './PlayerAvatar';
 import { usePlayerInspection } from '../context/PlayerInspectionContext';
 import confetti from 'canvas-confetti';
-import { 
-  Users, 
-  Search, 
-  Tag, 
-  Handshake, 
-  DollarSign, 
-  X, 
-  CheckCircle2, 
-  TrendingUp, 
-  ArrowRightLeft, 
-  Shield, 
+import {
+  Search,
+  Tag,
+  Handshake,
+  DollarSign,
+  X,
+  ArrowRightLeft,
   Sparkles,
-  AlertCircle,
-  Building2,
   Percent,
   Clock,
-  Filter
 } from 'lucide-react';
 
 interface SquadManagementViewProps {
+  gameState?: GameSave;
   userClub: Club;
   allClubs: Club[];
   currentDate?: string;
@@ -67,7 +70,8 @@ interface SquadManagementViewProps {
     durationRounds: number,
     wageSharePct: number,
     buyOptionFee?: number,
-    loanFeeReceived?: number
+    loanFeeReceived?: number,
+    buyObligation?: boolean
   ) => boolean;
   onListPlayerForSale: (playerId: string, askingPrice: number) => void;
   onDelistPlayerForSale: (playerId: string) => void;
@@ -75,6 +79,7 @@ interface SquadManagementViewProps {
 }
 
 export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
+  gameState,
   userClub,
   allClubs,
   currentDate,
@@ -83,7 +88,6 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
   currentSeasonYear,
   saSeasonYear,
   europeSeasonYear,
-  onUpdateSquad,
   onSellPlayerToClub,
   onLoanOutPlayer,
   onListPlayerForSale,
@@ -111,25 +115,52 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
   const [filterStatus, setFilterStatus] = useState<'ALL' | 'FOR_SALE' | 'FOR_LOAN' | 'STARTERS' | 'RESERVES'>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
+  const effectiveGameState: GameSave = useMemo(
+    () =>
+      gameState ||
+      ({
+        clubs: allClubs,
+        userClubId: userClub.id,
+        currentDate: currentDate || '2027-01-10',
+        pendingTransfers,
+      } as GameSave),
+    [gameState, allClubs, userClub.id, currentDate, pendingTransfers]
+  );
+
   // Modals
   const [saleModalPlayer, setSaleModalPlayer] = useState<Player | null>(null);
   const [loanModalPlayer, setLoanModalPlayer] = useState<Player | null>(null);
 
-  // Sale Modal state
+  // Sale Modal state (unified AI instant buyers + counter-offer)
   const [customAskingPrice, setCustomAskingPrice] = useState<number>(0);
   const [saleSellOnPct, setSaleSellOnPct] = useState<number>(0);
   const [saleGoalBonus, setSaleGoalBonus] = useState<boolean>(false);
   const [saleAppsBonus, setSaleAppsBonus] = useState<boolean>(false);
-  const [saleFeedback, setSaleFeedback] = useState<string | null>(null);
+  const [instantBuyers, setInstantBuyers] = useState<InstantBuyerQuote[]>([]);
+  const [sellValuationSummary, setSellValuationSummary] = useState<string>('');
+  const [sellBlockReason, setSellBlockReason] = useState<string | null>(null);
+  const [counteredBuyers, setCounteredBuyers] = useState<Record<string, boolean>>({});
+  const [activeCounterBuyerId, setActiveCounterBuyerId] = useState<string | null>(null);
+  const [customCounterFee, setCustomCounterFee] = useState<number>(0);
+  const [saleFeedback, setSaleFeedback] = useState<{
+    type: 'success' | 'info' | 'error';
+    text: string;
+  } | null>(null);
 
-  // Loan Modal state
-  const [loanTargetClubId, setLoanTargetClubId] = useState<string>('');
-  const [loanDurationRounds, setLoanDurationRounds] = useState<19 | 38>(19);
-  const [loanWageShare, setLoanWageShare] = useState<number>(70);
-  const [loanEnableBuyout, setLoanEnableBuyout] = useState<boolean>(true);
-  const [loanBuyoutOption, setLoanBuyoutOption] = useState<number>(0);
-  const [loanFee, setLoanFee] = useState<number>(0);
-  const [loanFeedback, setLoanFeedback] = useState<string | null>(null);
+  // Incoming Loan Offers Modal state (clubs approach immediately when player is offered for loan)
+  const [incomingLoanOffers, setIncomingLoanOffers] = useState<IncomingLoanOffer[]>([]);
+  const [loanBlockReason, setLoanBlockReason] = useState<string | null>(null);
+  const [loanOfferCountered, setLoanOfferCountered] = useState<Record<string, boolean>>({});
+  const [activeLoanCounterId, setActiveLoanCounterId] = useState<string | null>(null);
+  const [counterLoanWageShare, setCounterLoanWageShare] = useState<number>(80);
+  const [counterLoanUpfrontFee, setCounterLoanUpfrontFee] = useState<number>(0);
+  const [counterLoanBuyClause, setCounterLoanBuyClause] =
+    useState<IncomingLoanBuyClauseType>('NONE');
+  const [counterLoanBuyFee, setCounterLoanBuyFee] = useState<number>(0);
+  const [loanFeedback, setLoanFeedback] = useState<{
+    type: 'success' | 'info' | 'error';
+    text: string;
+  } | null>(null);
 
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat('pt-BR', {
@@ -171,75 +202,37 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
       .sort((a, b) => comparePlayersByPosition(a, b));
   }, [userClub.squad, userClub.country, filterRole, filterStatus, searchQuery]);
 
-  // Open Sale Modal
+  // Open Sale Modal with realistic, distinct AI buyer offers
   const handleOpenSaleModal = (player: Player) => {
     soundEngine.playClick();
+    const scan = findInstantBuyersForPlayer(effectiveGameState, player.id);
     setSaleModalPlayer(player);
     setCustomAskingPrice(player.askingPrice || player.marketValue);
     setSaleSellOnPct(player.age <= 24 ? 10 : 0);
     setSaleGoalBonus(false);
     setSaleAppsBonus(false);
+    setInstantBuyers(scan.buyers);
+    setSellValuationSummary(scan.valuationSummary || '');
+    setSellBlockReason(scan.eligible ? null : scan.blockReason || 'Venda indisponível no momento.');
+    setCounteredBuyers({});
+    setActiveCounterBuyerId(null);
+    setCustomCounterFee(0);
     setSaleFeedback(null);
   };
 
-  // Open Loan Modal
+  // Open Loan Modal with immediate incoming offers from genuinely interested clubs
   const handleOpenLoanModal = (player: Player) => {
     soundEngine.playClick();
+    const result = generateIncomingLoanOffersForPlayer(effectiveGameState, player.id);
     setLoanModalPlayer(player);
-    const candidateClubs = allClubs.filter(
-      (c) => c.id !== userClub.id && (c.division === 'B' || c.division === 'C' || c.division === 'A')
+    setIncomingLoanOffers(result.offers);
+    setLoanBlockReason(
+      result.eligible ? null : result.blockReason || 'Empréstimo indisponível no momento.'
     );
-    if (candidateClubs.length > 0) {
-      setLoanTargetClubId(candidateClubs[0].id);
-    }
-    setLoanDurationRounds(19);
-    setLoanWageShare(70);
-    setLoanEnableBuyout(true);
-    const buyoutStep = player.marketValue < 250_000 ? 10_000 : 50_000;
-    setLoanBuyoutOption(
-      Math.max(10_000, Math.round((player.marketValue * 1.15) / buyoutStep) * buyoutStep)
-    );
-    setLoanFee(Math.round(player.marketValue * 0.05));
+    setLoanOfferCountered({});
+    setActiveLoanCounterId(null);
     setLoanFeedback(null);
   };
-
-  // Generate 2-3 genuine interested buyer clubs for a player
-  const generatedSaleOffers = useMemo(() => {
-    if (!saleModalPlayer) return [];
-    const otherClubs = allClubs.filter((c) => c.id !== userClub.id);
-    if (otherClubs.length === 0) return [];
-
-    // Filter clubs by division appropriate to overall
-    const minOvr = saleModalPlayer.overall;
-    const compatibleClubs = otherClubs.filter((c) => {
-      if (minOvr >= 80) return c.division === 'A';
-      if (minOvr >= 74) return c.division === 'A' || c.division === 'B';
-      return true;
-    });
-
-    const pool = compatibleClubs.length >= 3 ? compatibleClubs : otherClubs;
-    // Deterministic pick based on player ID and club ID
-    const shuffled = [...pool].sort((a, b) => {
-      const hashA = (a.name.charCodeAt(0) * 17 + saleModalPlayer.overall) % 31;
-      const hashB = (b.name.charCodeAt(0) * 17 + saleModalPlayer.overall) % 31;
-      return hashA - hashB;
-    });
-
-    const selectedClubs = shuffled.slice(0, 3);
-    const multipliers = [0.95, 1.05, 1.15];
-    const priceStep = saleModalPlayer.marketValue < 250_000 ? 10_000 : 100_000;
-
-    return selectedClubs.map((club, idx) => {
-      const mult = multipliers[idx] || 1.0;
-      const offeredPrice =
-        Math.round((saleModalPlayer.marketValue * mult) / priceStep) * priceStep;
-      return {
-        club,
-        offeredPrice: Math.max(10_000, offeredPrice),
-        mult,
-      };
-    });
-  }, [saleModalPlayer, allClubs, userClub.id]);
 
   const activeSaleClausePkg: ClausePackageInput = useMemo(
     () => ({
@@ -249,6 +242,48 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
     }),
     [saleSellOnPct, saleGoalBonus, saleAppsBonus]
   );
+
+  // Open inline counter-offer on a direct sale buyer
+  const handleStartSaleCounter = (buyer: InstantBuyerQuote) => {
+    soundEngine.playClick();
+    const step = buyer.offeredFee < 250_000 ? 10_000 : 50_000;
+    const defaultCounter = Math.max(
+      buyer.offeredFee + step,
+      Math.round((buyer.offeredFee * 1.1) / step) * step
+    );
+    setActiveCounterBuyerId(buyer.club.id);
+    setCustomCounterFee(defaultCounter);
+    setSaleFeedback(null);
+  };
+
+  // Submit custom counter-offer to an interested buyer
+  const handleSubmitSaleCounter = (buyer: InstantBuyerQuote) => {
+    if (!saleModalPlayer) return;
+    const outcome = evaluateDirectSaleCounterOffer(buyer, customCounterFee);
+    setCounteredBuyers((prev) => ({ ...prev, [buyer.club.id]: true }));
+    setActiveCounterBuyerId(null);
+
+    if (outcome.status === 'ACCEPTED' || outcome.status === 'COUNTERED') {
+      soundEngine.playClick();
+      const marketVal = Math.max(1, saleModalPlayer.marketValue);
+      const updatedDelta = Math.round(((outcome.finalFee - marketVal) / marketVal) * 100);
+      setInstantBuyers((prev) =>
+        prev.map((item) =>
+          item.club.id === buyer.club.id
+            ? { ...item, offeredFee: outcome.finalFee, deltaVsMarketPct: updatedDelta }
+            : item
+        )
+      );
+      setSaleFeedback({
+        type: outcome.status === 'ACCEPTED' ? 'success' : 'info',
+        text: outcome.message,
+      });
+    } else {
+      soundEngine.playWhistle(false);
+      setInstantBuyers((prev) => prev.filter((item) => item.club.id !== buyer.club.id));
+      setSaleFeedback({ type: 'error', text: outcome.message });
+    }
+  };
 
   // Execute Sale to Buyer Club
   const handleAcceptOffer = (buyerClub: Club, baseOfferPrice: number) => {
@@ -276,11 +311,12 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
         activeSaleClausePkg.sellOnPercentage > 0
           ? ` (+${activeSaleClausePkg.sellOnPercentage}% de venda futura)`
           : '';
-      setSaleFeedback(
-        windowStatus.isOpen
+      setSaleFeedback({
+        type: 'success',
+        text: windowStatus.isOpen
           ? `Sucesso! ${saleModalPlayer.name} foi vendido ao ${buyerClub.name} por ${formatCurrency(finalUpfrontPrice)}${clauseLabel}!`
-          : `Venda fechada! Caixa creditado em ${formatCurrency(finalUpfrontPrice)}${clauseLabel}. ${saleModalPlayer.name} seguirá no elenco até se apresentar ao ${buyerClub.name} em ${windowStatus.nextOpenDisplay}!`
-      );
+          : `Venda fechada! Caixa creditado em ${formatCurrency(finalUpfrontPrice)}${clauseLabel}. ${saleModalPlayer.name} seguirá no elenco até se apresentar ao ${buyerClub.name} em ${windowStatus.nextOpenDisplay}!`,
+      });
       setTimeout(() => {
         setSaleModalPlayer(null);
         setSaleFeedback(null);
@@ -293,7 +329,10 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
     if (!saleModalPlayer) return;
     soundEngine.playClick();
     onListPlayerForSale(saleModalPlayer.id, customAskingPrice);
-    setSaleFeedback(`Jogador listado para venda por ${formatCurrency(customAskingPrice)}! Clubes interessados farão propostas.`);
+    setSaleFeedback({
+      type: 'info',
+      text: `Jogador listado para venda por ${formatCurrency(customAskingPrice)}! Clubes interessados farão novas propostas.`,
+    });
     setTimeout(() => {
       setSaleModalPlayer(null);
       setSaleFeedback(null);
@@ -306,58 +345,132 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
     onDelistPlayerForSale(playerId);
   };
 
-  // Confirm Loan Out to Partner Club
-  const handleConfirmLoanOut = () => {
-    if (!loanModalPlayer || !loanTargetClubId) return;
-    const destClub = allClubs.find((c) => c.id === loanTargetClubId);
-    if (!destClub) return;
+  // Accept an incoming loan offer from an interested club
+  const handleAcceptIncomingLoan = (offer: IncomingLoanOffer) => {
+    if (!loanModalPlayer) return;
 
     if (seasonLoanCounts.loansOutCount >= MAX_SEASON_LOANS_OUT) {
       soundEngine.playWhistle(false);
-      setLoanFeedback(
-        `Limite de ${MAX_SEASON_LOANS_OUT} jogadores cedidos por empréstimo na temporada atingido (${seasonLoanCounts.loansOutCount}/${MAX_SEASON_LOANS_OUT}).`
-      );
+      setLoanFeedback({
+        type: 'error',
+        text: `Limite de ${MAX_SEASON_LOANS_OUT} jogadores cedidos por empréstimo na temporada atingido (${seasonLoanCounts.loansOutCount}/${MAX_SEASON_LOANS_OUT}).`,
+      });
       return;
     }
 
     const effectiveBuyout =
-      loanEnableBuyout && loanBuyoutOption > 0 ? loanBuyoutOption : undefined;
+      offer.buyClauseType !== 'NONE' && offer.buyOptionFee ? offer.buyOptionFee : undefined;
+    const isObligation = offer.buyClauseType === 'OBLIGATION';
     const durationText =
-      loanDurationRounds >= 38 ? '1 ano (38 rodadas)' : '6 meses (19 rodadas)';
+      offer.durationRounds >= 38 ? '1 ano (38 rodadas)' : '6 meses (19 rodadas)';
 
     const success = onLoanOutPlayer(
       loanModalPlayer.id,
-      loanTargetClubId,
-      loanDurationRounds,
-      loanWageShare,
+      offer.club.id,
+      offer.durationRounds,
+      offer.wageSharePct,
       effectiveBuyout,
-      loanFee
+      offer.upfrontLoanFee,
+      isObligation
     );
 
     if (success) {
       soundEngine.playFanfare();
       confetti({ particleCount: 80, spread: 70 });
-      setLoanFeedback(
-        windowStatus.isOpen
-          ? `Empréstimo firmado com o ${destClub.name} por ${durationText}${effectiveBuyout ? ` · Opção de compra fixada em ${formatCurrency(effectiveBuyout)}` : ''}!`
-          : `Empréstimo de ${durationText} agendado com o ${destClub.name}! O atleta seguirá no seu elenco até a reabertura da janela em ${windowStatus.nextOpenDisplay}.`
-      );
+      const clauseNote =
+        effectiveBuyout && isObligation
+          ? ` · Obrigação de compra: ${formatCurrency(effectiveBuyout)}`
+          : effectiveBuyout
+          ? ` · Opção de compra: ${formatCurrency(effectiveBuyout)}`
+          : '';
+      setLoanFeedback({
+        type: 'success',
+        text: windowStatus.isOpen
+          ? `Empréstimo firmado com o ${offer.club.name} por ${durationText} (${offer.wageSharePct}% salarial)${clauseNote}!`
+          : `Empréstimo de ${durationText} agendado com o ${offer.club.name}! O atleta seguirá no seu elenco até a reabertura em ${windowStatus.nextOpenDisplay}.`,
+      });
       setTimeout(() => {
         setLoanModalPlayer(null);
         setLoanFeedback(null);
       }, 2100);
     } else {
       soundEngine.playWhistle(false);
-      setLoanFeedback(
-        `Não foi possível concluir a cessão de ${loanModalPlayer.name} (cota de ${MAX_SEASON_LOANS_OUT} empréstimos ou movimentação pendente).`
-      );
+      setLoanFeedback({
+        type: 'error',
+        text: `Não foi possível concluir a cessão de ${loanModalPlayer.name} (cota de ${MAX_SEASON_LOANS_OUT} empréstimos ou movimentação pendente).`,
+      });
     }
+  };
+
+  // Start inline counter-offer for an incoming loan offer
+  const handleStartLoanCounter = (offer: IncomingLoanOffer) => {
+    soundEngine.playClick();
+    setActiveLoanCounterId(offer.id);
+    setCounterLoanWageShare(Math.min(100, offer.wageSharePct + 10));
+    setCounterLoanUpfrontFee(offer.upfrontLoanFee);
+    setCounterLoanBuyClause(offer.buyClauseType);
+    setCounterLoanBuyFee(
+      offer.buyOptionFee ||
+        Math.max(10_000, Math.round(((loanModalPlayer?.marketValue || 200_000) * 1.1) / 50_000) * 50_000)
+    );
+    setLoanFeedback(null);
+  };
+
+  // Submit counter-offer to an interested loan club
+  const handleSubmitLoanCounter = (offer: IncomingLoanOffer) => {
+    const result = evaluateLoanOutCounterOffer(
+      offer,
+      counterLoanWageShare,
+      counterLoanUpfrontFee,
+      counterLoanBuyClause,
+      counterLoanBuyClause === 'NONE' ? undefined : counterLoanBuyFee
+    );
+    setLoanOfferCountered((prev) => ({ ...prev, [offer.id]: true }));
+    setActiveLoanCounterId(null);
+
+    if (result.status === 'ACCEPTED' || result.status === 'COUNTERED') {
+      soundEngine.playClick();
+      setIncomingLoanOffers((prev) =>
+        prev.map((item) => (item.id === offer.id ? result.updatedOffer : item))
+      );
+      setLoanFeedback({
+        type: result.status === 'ACCEPTED' ? 'success' : 'info',
+        text: result.message,
+      });
+    } else {
+      soundEngine.playWhistle(false);
+      setIncomingLoanOffers((prev) => prev.filter((item) => item.id !== offer.id));
+      setLoanFeedback({ type: 'error', text: result.message });
+    }
+  };
+
+  // Reject an incoming loan offer
+  const handleRejectIncomingLoan = (offer: IncomingLoanOffer) => {
+    soundEngine.playClick();
+    setIncomingLoanOffers((prev) => prev.filter((item) => item.id !== offer.id));
+    if (activeLoanCounterId === offer.id) {
+      setActiveLoanCounterId(null);
+    }
+    setLoanFeedback({
+      type: 'info',
+      text: `Proposta de empréstimo do ${offer.club.shortName} recusada.`,
+    });
   };
 
   // Quick List / Unlist For Loan
   const handleQuickToggleLoan = (player: Player) => {
     soundEngine.playClick();
-    onTogglePlayerForLoan(player.id, !player.isListedForLoan);
+    const nextListed = !player.isListedForLoan;
+    onTogglePlayerForLoan(player.id, nextListed);
+    if (loanModalPlayer?.id === player.id) {
+      setLoanModalPlayer({ ...player, isListedForLoan: nextListed });
+      setLoanFeedback({
+        type: 'info',
+        text: nextListed
+          ? `${player.name} foi disponibilizado na lista de empréstimos. Novos clubes podem enviar propostas nas próximas rodadas.`
+          : `${player.name} foi removido da lista de empréstimos.`,
+      });
+    }
   };
 
   return (
@@ -708,28 +821,31 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
       {/* MODAL 1: COLOCAR À VENDA & NEGOCIAR PROPOSTAS */}
       {saleModalPlayer && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-950 border border-emerald-500/40 rounded-2xl max-w-xl w-full p-6 my-auto shadow-2xl relative space-y-5 animate-in fade-in duration-200">
+          <div className="bg-slate-950 border border-emerald-500/40 rounded-2xl max-w-2xl w-full p-6 my-auto shadow-2xl relative space-y-5 animate-in fade-in duration-200">
             {/* Close Button */}
             <button
               onClick={() => setSaleModalPlayer(null)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg bg-slate-900 border border-slate-800"
+              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             {/* Modal Title */}
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <span className="p-2 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
                   <Tag className="w-5 h-5" />
                 </span>
                 <div>
                   <h3 className="text-base font-black text-white">
-                    Negociação de Venda: {saleModalPlayer.name}
+                    Propostas de Compra Recebidas: {saleModalPlayer.name}
                   </h3>
-                  <p className="text-xs text-slate-400">
-                    {saleModalPlayer.detailedRole} • Força {saleModalPlayer.overall} • {saleModalPlayer.age} anos • Valor: {formatCurrency(saleModalPlayer.marketValue)}
+                  <p className="text-xs text-slate-400 tabular-nums">
+                    {saleModalPlayer.detailedRole} · OVR {saleModalPlayer.overall} · {saleModalPlayer.age} anos · Contrato {saleModalPlayer.contractYears ?? 2}a · Mercado {formatCurrency(saleModalPlayer.marketValue)}
                   </p>
+                  {sellValuationSummary && (
+                    <p className="text-[11px] text-slate-400 mt-0.5">{sellValuationSummary}</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -744,9 +860,17 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
 
             {/* Feedback message */}
             {saleFeedback && (
-              <div className="p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-xs font-bold flex items-center gap-2 animate-pulse">
-                <Sparkles className="w-4 h-4 text-emerald-400" />
-                <span>{saleFeedback}</span>
+              <div
+                className={`p-3 rounded-xl text-xs font-bold flex items-center gap-2 border ${
+                  saleFeedback.type === 'success'
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                    : saleFeedback.type === 'error'
+                    ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                    : 'bg-sky-500/15 border-sky-500/40 text-sky-300'
+                }`}
+              >
+                <Sparkles className="w-4 h-4 shrink-0" />
+                <span>{saleFeedback.text}</span>
               </div>
             )}
 
@@ -814,62 +938,178 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
               </div>
             </div>
 
-            {/* Section A: Instant Offers from Rival Clubs */}
+            {/* Section A: Realistic Distinct Offers from Interested Clubs */}
             <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-3">
               <div className="flex items-center justify-between border-b border-slate-800 pb-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
                   <DollarSign className="w-4 h-4" />
-                  <span>Propostas Imediatas de Compra de Outros Clubes</span>
+                  <span>
+                    Propostas na Mesa ({instantBuyers.length})
+                  </span>
                 </span>
-                <span className="text-[10px] text-slate-400 font-mono">À vista no caixa</span>
+                <span className="text-[11px] text-slate-400 font-mono tabular-nums">
+                  Mercado: {formatCurrency(saleModalPlayer.marketValue)}
+                </span>
               </div>
 
-              <div className="space-y-2">
-                {generatedSaleOffers.map(({ club, offeredPrice, mult }) => {
-                  const adjustedUpfront = computeSaleAdjustedUpfrontOffer(
-                    offeredPrice,
-                    activeSaleClausePkg
-                  );
-                  return (
-                    <div
-                      key={club.id}
-                      className="p-3 rounded-xl bg-slate-950 border border-slate-800/90 flex items-center justify-between gap-3 hover:border-emerald-500/40 transition-all"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <div
-                          className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shadow shrink-0"
-                          style={{ backgroundColor: club.colors.primary, color: club.colors.text }}
-                        >
-                          {club.initials}
-                        </div>
-                        <div>
-                          <h4 className="text-xs font-bold text-white">{club.name}</h4>
-                          <span className="text-[10px] text-slate-400 font-mono tabular-nums">
-                            Série {club.division} · {mult >= 1 ? `+${Math.round((mult - 1) * 100)}% do valor` : `-${Math.round((1 - mult) * 100)}%`}
-                            {saleSellOnPct > 0 ? ` · +${saleSellOnPct}% mais-valia` : ''}
-                          </span>
-                        </div>
-                      </div>
+              {sellBlockReason ? (
+                <div className="p-3 rounded-xl bg-rose-950/30 border border-rose-500/30 text-xs text-rose-200">
+                  {sellBlockReason}
+                </div>
+              ) : instantBuyers.length === 0 ? (
+                <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400 text-center">
+                  Nenhum clube apresentou oferta imediata neste momento. Coloque o jogador na lista de transferências abaixo para atrair interessados.
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {instantBuyers.map((buyer) => {
+                    const adjustedUpfront = computeSaleAdjustedUpfrontOffer(
+                      buyer.offeredFee,
+                      activeSaleClausePkg
+                    );
+                    const deltaLabel =
+                      buyer.deltaVsMarketPct > 0
+                        ? `+${buyer.deltaVsMarketPct}% vs mercado`
+                        : buyer.deltaVsMarketPct < 0
+                        ? `${buyer.deltaVsMarketPct}% vs mercado`
+                        : 'Valor de mercado';
+                    const deltaColor =
+                      buyer.deltaVsMarketPct > 0
+                        ? 'text-emerald-400'
+                        : buyer.deltaVsMarketPct < 0
+                        ? 'text-amber-400'
+                        : 'text-slate-300';
+                    const isCounterOpen = activeCounterBuyerId === buyer.club.id;
+                    const alreadyCountered = Boolean(counteredBuyers[buyer.club.id]);
+                    const feeStep = buyer.offeredFee < 250_000 ? 10_000 : 50_000;
 
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm font-black text-emerald-400 font-mono tabular-nums">
-                          {formatCurrency(adjustedUpfront)}
-                        </span>
-                        <button
-                          onClick={() => handleAcceptOffer(club, offeredPrice)}
-                          className="py-1.5 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-md transition-all cursor-pointer"
-                        >
-                          Aceitar Venda
-                        </button>
+                    return (
+                      <div
+                        key={buyer.club.id}
+                        className="p-3.5 rounded-xl bg-slate-950 border border-slate-800/90 space-y-2.5 hover:border-emerald-500/40 transition-colors"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="flex items-start gap-2.5 min-w-0">
+                            <div
+                              className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black shadow shrink-0"
+                              style={{
+                                backgroundColor: buyer.club.colors.primary,
+                                color: buyer.club.colors.text,
+                              }}
+                            >
+                              {buyer.club.initials}
+                            </div>
+                            <div className="min-w-0">
+                              <h4 className="text-xs font-bold text-white truncate">
+                                {buyer.club.name}
+                              </h4>
+                              <p className="text-[11px] text-slate-400 font-mono tabular-nums">
+                                Série {buyer.club.division} · {buyer.offerProfileLabel} ·{' '}
+                                <span className={`font-bold ${deltaColor}`}>{deltaLabel}</span>
+                                {saleSellOnPct > 0 ? ` · +${saleSellOnPct}% mais-valia` : ''}
+                              </p>
+                              <p className="text-[11px] text-slate-500 mt-0.5">
+                                {buyer.fitReason}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                            <div className="text-right">
+                              <span className="text-sm font-black text-emerald-400 font-mono tabular-nums block">
+                                {formatCurrency(adjustedUpfront)}
+                              </span>
+                              <span className="text-[10px] text-slate-500">à vista</span>
+                            </div>
+                            {!alreadyCountered && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  isCounterOpen
+                                    ? setActiveCounterBuyerId(null)
+                                    : handleStartSaleCounter(buyer)
+                                }
+                                className="py-1.5 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 font-bold text-xs transition-colors cursor-pointer"
+                              >
+                                {isCounterOpen ? 'Cancelar' : 'Contrapropor'}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleAcceptOffer(buyer.club, buyer.offeredFee)}
+                              className="py-1.5 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition-colors cursor-pointer"
+                            >
+                              Aceitar Venda
+                            </button>
+                          </div>
+                        </div>
+
+                        {isCounterOpen && (
+                          <div className="pt-2.5 border-t border-slate-800/80 space-y-2 tabular-nums">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+                              <span className="font-semibold">
+                                Pedir novo valor ao {buyer.club.shortName}:
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                {[
+                                  { label: '+6%', mult: 1.06 },
+                                  { label: '+12%', mult: 1.12 },
+                                  { label: '+18%', mult: 1.18 },
+                                ].map((preset) => {
+                                  const val = Math.max(
+                                    buyer.offeredFee + feeStep,
+                                    Math.round((buyer.offeredFee * preset.mult) / feeStep) * feeStep
+                                  );
+                                  return (
+                                    <button
+                                      key={preset.label}
+                                      type="button"
+                                      onClick={() => {
+                                        soundEngine.playClick();
+                                        setCustomCounterFee(val);
+                                      }}
+                                      className={`px-2 py-0.5 rounded border font-mono text-[11px] font-bold cursor-pointer ${
+                                        customCounterFee === val
+                                          ? 'bg-sky-400 text-slate-950 border-sky-300'
+                                          : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
+                                      }`}
+                                    >
+                                      {preset.label}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="number"
+                                min={buyer.offeredFee + feeStep}
+                                step={feeStep}
+                                value={customCounterFee}
+                                onChange={(e) =>
+                                  setCustomCounterFee(Math.max(10_000, Number(e.target.value)))
+                                }
+                                className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-sky-400"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleSubmitSaleCounter(buyer)}
+                                className="py-1.5 px-3 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs cursor-pointer"
+                              >
+                                Enviar Contraproposta
+                              </button>
+                            </div>
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Section B: Set Custom Asking Price & Keep in Window */}
-            <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-3 tabular-nums">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-300">
                   Ou Definir Preço Pedido na Lista de Transferência
@@ -895,8 +1135,9 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
                 <span>Máximo: {formatCurrency(saleModalPlayer.marketValue * 2.0)}</span>
               </div>
 
-              <div className="pt-2 flex items-center justify-between gap-3">
+              <div className="pt-1">
                 <button
+                  type="button"
                   onClick={handleConfirmListForSale}
                   className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs shadow-lg transition-all cursor-pointer"
                 >
@@ -908,30 +1149,30 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
         </div>
       )}
 
-      {/* MODAL 2: EMPRESTAR JOGADOR PARA OUTRO CLUBE */}
+      {/* MODAL 2: PROPOSTAS DE EMPRÉSTIMO RECEBIDAS DE CLUBES INTERESSADOS */}
       {loanModalPlayer && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-950 border border-amber-500/40 rounded-2xl max-w-xl w-full p-6 my-auto shadow-2xl relative space-y-5 animate-in fade-in duration-200">
+          <div className="bg-slate-950 border border-amber-500/40 rounded-2xl max-w-2xl w-full p-6 my-auto shadow-2xl relative space-y-5 animate-in fade-in duration-200">
             {/* Close Button */}
             <button
               onClick={() => setLoanModalPlayer(null)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg bg-slate-900 border border-slate-800"
+              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             {/* Modal Title */}
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <span className="p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40">
                   <Handshake className="w-5 h-5" />
                 </span>
                 <div>
                   <h3 className="text-base font-black text-white">
-                    Negociar Empréstimo: {loanModalPlayer.name}
+                    Propostas de Empréstimo Recebidas: {loanModalPlayer.name}
                   </h3>
-                  <p className="text-xs text-slate-400">
-                    Ceda o jogador para que ganhe minutos de jogo e evolua, economizando a folha salarial do {userClub.name}.
+                  <p className="text-xs text-slate-400 tabular-nums">
+                    {loanModalPlayer.detailedRole} · OVR {loanModalPlayer.overall} · {loanModalPlayer.age} anos · Salário {formatCurrency(loanModalPlayer.wage)}/mês · Mercado {formatCurrency(loanModalPlayer.marketValue)}
                   </p>
                 </div>
               </div>
@@ -940,214 +1181,287 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
             {/* Closed Window Notice */}
             {!windowStatus.isOpen && (
               <div className="p-3 rounded-xl bg-amber-950/35 border border-amber-500/40 text-xs text-amber-200">
-                <strong className="text-amber-300">Janela Fechada:</strong> o empréstimo é assinado agora, e o jogador se apresenta ao clube parceiro na reabertura da janela em{' '}
+                <strong className="text-amber-300">Janela Fechada:</strong> o empréstimo é assinado agora, e o jogador se apresenta ao clube interessado na reabertura da janela em{' '}
                 <strong className="text-white font-mono">{windowStatus.nextOpenDisplay}</strong>.
               </div>
             )}
 
             {/* Feedback message */}
             {loanFeedback && (
-              <div className="p-3 rounded-xl bg-amber-500/20 border border-amber-500/50 text-amber-300 text-xs font-bold flex items-center gap-2 animate-pulse">
-                <Sparkles className="w-4 h-4 text-amber-400" />
-                <span>{loanFeedback}</span>
+              <div
+                className={`p-3 rounded-xl text-xs font-bold flex items-center gap-2 border ${
+                  loanFeedback.type === 'success'
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                    : loanFeedback.type === 'error'
+                    ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                    : 'bg-amber-500/15 border-amber-500/40 text-amber-200'
+                }`}
+              >
+                <Sparkles className="w-4 h-4 shrink-0" />
+                <span>{loanFeedback.text}</span>
               </div>
             )}
 
-            {/* Options Form */}
-            <div className="space-y-4 text-xs">
-              {/* Destination Club */}
-              <div>
-                <label className="font-semibold text-slate-300 block mb-1.5">
-                  Clube de Destino (Parceiro):
-                </label>
-                <select
-                  value={loanTargetClubId}
-                  onChange={(e) => setLoanTargetClubId(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white font-medium focus:outline-none focus:border-amber-400"
-                >
-                  {allClubs
-                    .filter((c) => c.id !== userClub.id)
-                    .map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} (Série {c.division})
-                      </option>
-                    ))}
-                </select>
-              </div>
-
-              {/* Duration (6 Meses vs 1 Ano) */}
-              <div>
-                <label className="font-semibold text-slate-300 block mb-1.5">
-                  Duração do Empréstimo:
-                </label>
-                <div className="grid grid-cols-2 gap-2.5 tabular-nums">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      setLoanDurationRounds(19);
-                    }}
-                    className={`py-2.5 px-3 rounded-xl border font-bold text-xs transition-colors cursor-pointer ${
-                      loanDurationRounds === 19
-                        ? 'bg-amber-400 text-slate-950 border-amber-300 font-black'
-                        : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'
-                    }`}
+            {/* Incoming Loan Offers from Interested Clubs */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-xs border-b border-slate-800 pb-2 tabular-nums">
+                <span className="font-bold uppercase tracking-wider text-amber-400">
+                  Clubes Interessados no Momento ({incomingLoanOffers.length})
+                </span>
+                <span className="text-[11px] text-slate-400">
+                  Cota anual de saídas:{' '}
+                  <strong
+                    className={
+                      seasonLoanCounts.loansOutCount >= MAX_SEASON_LOANS_OUT
+                        ? 'text-rose-400 font-mono'
+                        : 'text-sky-300 font-mono'
+                    }
                   >
-                    6 Meses (19 Rodadas)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      setLoanDurationRounds(38);
-                    }}
-                    className={`py-2.5 px-3 rounded-xl border font-bold text-xs transition-colors cursor-pointer ${
-                      loanDurationRounds === 38
-                        ? 'bg-amber-400 text-slate-950 border-amber-300 font-black'
-                        : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'
-                    }`}
-                  >
-                    1 Ano (38 Rodadas)
-                  </button>
-                </div>
-              </div>
-
-              {/* Wage Contribution */}
-              <div>
-                <label className="font-semibold text-slate-300 block mb-1.5">
-                  Salário Pago pelo Clube Parceiro:
-                </label>
-                <select
-                  value={loanWageShare}
-                  onChange={(e) => setLoanWageShare(Number(e.target.value))}
-                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white font-medium focus:outline-none focus:border-amber-400 tabular-nums"
-                >
-                  <option value={50}>50% ({formatCurrency(loanModalPlayer.wage * 0.5)}/mês)</option>
-                  <option value={70}>70% ({formatCurrency(loanModalPlayer.wage * 0.7)}/mês)</option>
-                  <option value={100}>100% Integral ({formatCurrency(loanModalPlayer.wage)}/mês)</option>
-                </select>
-              </div>
-
-              {/* Upfront Loan Fee */}
-              <div className="bg-slate-900/60 p-3 rounded-xl border border-slate-800 space-y-2 tabular-nums">
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-300 font-semibold">Taxa de Vitrine (Recebida no ato):</span>
-                  <strong className="text-emerald-400 font-mono font-bold">
-                    {formatCurrency(loanFee)}
+                    {seasonLoanCounts.loansOutCount}/{MAX_SEASON_LOANS_OUT}
                   </strong>
+                </span>
+              </div>
+
+              {loanBlockReason ? (
+                <div className="p-4 rounded-xl bg-rose-950/30 border border-rose-500/30 text-xs text-rose-200">
+                  {loanBlockReason}
                 </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={Math.round(loanModalPlayer.marketValue * 0.15)}
-                  step={loanModalPlayer.marketValue < 250_000 ? 5_000 : 50_000}
-                  value={loanFee}
-                  onChange={(e) => setLoanFee(Number(e.target.value))}
-                  className="w-full accent-amber-400 cursor-pointer"
-                />
-              </div>
-
-              {/* Buyout option with Fixed Value */}
-              <div className="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800 space-y-2.5 tabular-nums">
-                <div className="flex items-center justify-between gap-2">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={loanEnableBuyout}
-                      onChange={(e) => setLoanEnableBuyout(e.target.checked)}
-                      className="w-4 h-4 rounded accent-sky-400 cursor-pointer"
-                    />
-                    <span className="text-slate-200 font-bold">
-                      Fixar Cláusula de Opção de Compra
-                    </span>
-                  </label>
-                  <strong className="text-sky-400 font-mono font-bold">
-                    {loanEnableBuyout && loanBuyoutOption > 0
-                      ? formatCurrency(loanBuyoutOption)
-                      : 'Sem Opção'}
-                  </strong>
+              ) : incomingLoanOffers.length === 0 ? (
+                <div className="p-5 rounded-xl bg-slate-900/70 border border-slate-800 text-center space-y-2">
+                  <p className="text-xs font-semibold text-slate-200">
+                    Nenhum clube enviou proposta de empréstimo por {loanModalPlayer.name} agora.
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    Você pode deixá-lo na lista de empréstimos abaixo para receber sondagens nas próximas rodadas.
+                  </p>
                 </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {incomingLoanOffers.map((offer) => {
+                    const monthlySaved = Math.round(
+                      (loanModalPlayer.wage * offer.wageSharePct) / 100
+                    );
+                    const durationLabel =
+                      offer.durationRounds >= 38 ? '1 ano (38 rod.)' : '6 meses (19 rod.)';
+                    const buyClauseLabel =
+                      offer.buyClauseType === 'OBLIGATION' && offer.buyOptionFee
+                        ? `Obrigação: ${formatCurrency(offer.buyOptionFee)}`
+                        : offer.buyClauseType === 'OPTION' && offer.buyOptionFee
+                        ? `Opção: ${formatCurrency(offer.buyOptionFee)}`
+                        : 'Retorno limpo (sem compra)';
+                    const isCounterOpen = activeLoanCounterId === offer.id;
+                    const alreadyCountered = Boolean(loanOfferCountered[offer.id]);
+                    const step = loanModalPlayer.marketValue < 250_000 ? 10_000 : 50_000;
 
-                {loanEnableBuyout && (
-                  <>
-                    <div className="grid grid-cols-4 gap-1.5">
-                      {[
-                        { label: '100%', mult: 1.0 },
-                        { label: '115%', mult: 1.15 },
-                        { label: '130%', mult: 1.3 },
-                        { label: '150%', mult: 1.5 },
-                      ].map((p) => {
-                        const presetStep = loanModalPlayer.marketValue < 250_000 ? 10_000 : 50_000;
-                        const presetVal = Math.max(
-                          10_000,
-                          Math.round((loanModalPlayer.marketValue * p.mult) / presetStep) *
-                            presetStep
-                        );
-                        return (
-                          <button
-                            key={p.label}
-                            type="button"
-                            onClick={() => {
-                              soundEngine.playClick();
-                              setLoanBuyoutOption(presetVal);
-                            }}
-                            className={`py-1 rounded-lg border font-mono font-bold text-[11px] cursor-pointer transition-colors ${
-                              loanBuyoutOption === presetVal
-                                ? 'bg-sky-400 text-slate-950 border-sky-300 font-black'
-                                : 'bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800'
-                            }`}
-                          >
-                            {p.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <input
-                      type="number"
-                      min={10_000}
-                      step={loanModalPlayer.marketValue < 250_000 ? 10_000 : 100_000}
-                      value={loanBuyoutOption}
-                      onChange={(e) => setLoanBuyoutOption(Math.max(10_000, Number(e.target.value)))}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sky-300 font-mono text-xs focus:outline-none focus:border-sky-400"
-                    />
-                    <p className="text-[11px] text-slate-400">
-                      Ao final do empréstimo, se o atleta se destacar no clube parceiro, eles poderão exercer a compra depositando o valor à vista no seu caixa.
-                    </p>
-                  </>
-                )}
-              </div>
+                    return (
+                      <div
+                        key={offer.id}
+                        className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3 tabular-nums"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                          <div className="flex items-start gap-2.5 min-w-0">
+                            <div
+                              className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black shadow shrink-0"
+                              style={{
+                                backgroundColor: offer.club.colors.primary,
+                                color: offer.club.colors.text,
+                              }}
+                            >
+                              {offer.club.initials}
+                            </div>
+                            <div className="min-w-0">
+                              <h4 className="text-xs font-bold text-white truncate">
+                                {offer.club.name}
+                              </h4>
+                              <p className="text-[11px] text-slate-400">
+                                Série {offer.club.division} ·{' '}
+                                <span className="text-amber-300 font-semibold">
+                                  {offer.minutesChance}
+                                </span>{' '}
+                                · {offer.offerStyleLabel}
+                              </p>
+                              <p className="text-[11px] text-slate-500 mt-0.5">{offer.fitReason}</p>
+                            </div>
+                          </div>
 
-              <div className="flex items-center justify-between text-[11px] text-slate-400 px-1 tabular-nums">
-                <span>Cota anual de jogadores cedidos por empréstimo:</span>
-                <strong
-                  className={
-                    seasonLoanCounts.loansOutCount >= MAX_SEASON_LOANS_OUT
-                      ? 'text-rose-400 font-mono'
-                      : 'text-sky-300 font-mono'
-                  }
-                >
-                  {seasonLoanCounts.loansOutCount}/{MAX_SEASON_LOANS_OUT}
-                </strong>
-              </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleRejectIncomingLoan(offer)}
+                              className="py-1.5 px-2.5 rounded-lg bg-slate-950 hover:bg-rose-950/50 text-slate-400 hover:text-rose-300 border border-slate-800 font-bold text-xs transition-colors cursor-pointer"
+                            >
+                              Recusar
+                            </button>
+                            {!alreadyCountered && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  isCounterOpen
+                                    ? setActiveLoanCounterId(null)
+                                    : handleStartLoanCounter(offer)
+                                }
+                                className="py-1.5 px-2.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-sky-300 border border-slate-700 font-bold text-xs transition-colors cursor-pointer"
+                              >
+                                {isCounterOpen ? 'Cancelar' : 'Contrapropor'}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              disabled={seasonLoanCounts.loansOutCount >= MAX_SEASON_LOANS_OUT}
+                              onClick={() => handleAcceptIncomingLoan(offer)}
+                              className="py-1.5 px-3 rounded-lg bg-amber-400 hover:bg-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-black text-xs transition-colors cursor-pointer"
+                            >
+                              Aceitar Empréstimo
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Offer Terms Summary */}
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] bg-slate-950/80 border border-slate-800/80 rounded-lg p-2.5">
+                          <div>
+                            <span className="text-slate-500 block">Duração</span>
+                            <strong className="text-slate-200 font-mono">{durationLabel}</strong>
+                          </div>
+                          <div>
+                            <span className="text-slate-500 block">Salário Pago</span>
+                            <strong className="text-emerald-400 font-mono">
+                              {offer.wageSharePct}% ({formatCurrency(monthlySaved)}/m)
+                            </strong>
+                          </div>
+                          <div>
+                            <span className="text-slate-500 block">Taxa à Vista</span>
+                            <strong className="text-amber-300 font-mono">
+                              {offer.upfrontLoanFee > 0
+                                ? formatCurrency(offer.upfrontLoanFee)
+                                : 'Sem taxa'}
+                            </strong>
+                          </div>
+                          <div>
+                            <span className="text-slate-500 block">Cláusula Final</span>
+                            <strong
+                              className={
+                                offer.buyClauseType === 'OBLIGATION'
+                                  ? 'text-emerald-300 font-mono'
+                                  : offer.buyClauseType === 'OPTION'
+                                  ? 'text-sky-300 font-mono'
+                                  : 'text-slate-400 font-mono'
+                              }
+                            >
+                              {buyClauseLabel}
+                            </strong>
+                          </div>
+                        </div>
+
+                        {/* Inline Counter-Offer Panel */}
+                        {isCounterOpen && (
+                          <div className="pt-2.5 border-t border-slate-800 space-y-2.5 text-xs">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                              <div>
+                                <label className="text-[11px] text-slate-400 block mb-1">
+                                  Salário pago ({counterLoanWageShare}%)
+                                </label>
+                                <select
+                                  value={counterLoanWageShare}
+                                  onChange={(e) => setCounterLoanWageShare(Number(e.target.value))}
+                                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400"
+                                >
+                                  {[50, 60, 70, 80, 90, 100].map((pct) => (
+                                    <option key={pct} value={pct}>
+                                      {pct}% ({formatCurrency((loanModalPlayer.wage * pct) / 100)}/mês)
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <div>
+                                <label className="text-[11px] text-slate-400 block mb-1">
+                                  Taxa à vista (R$)
+                                </label>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  step={step}
+                                  value={counterLoanUpfrontFee}
+                                  onChange={(e) =>
+                                    setCounterLoanUpfrontFee(Math.max(0, Number(e.target.value)))
+                                  }
+                                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-sky-400"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="text-[11px] text-slate-400 block mb-1">
+                                  Cláusula de compra
+                                </label>
+                                <select
+                                  value={counterLoanBuyClause}
+                                  onChange={(e) =>
+                                    setCounterLoanBuyClause(
+                                      e.target.value as IncomingLoanBuyClauseType
+                                    )
+                                  }
+                                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400"
+                                >
+                                  <option value="NONE">Sem opção (retorno limpo)</option>
+                                  <option value="OPTION">Opção de compra</option>
+                                  <option value="OBLIGATION">Obrigação de compra</option>
+                                </select>
+                              </div>
+                            </div>
+
+                            {counterLoanBuyClause !== 'NONE' && (
+                              <div className="flex items-center gap-2">
+                                <span className="text-[11px] text-slate-400 shrink-0">
+                                  Valor da cláusula:
+                                </span>
+                                <input
+                                  type="number"
+                                  min={10_000}
+                                  step={step}
+                                  value={counterLoanBuyFee}
+                                  onChange={(e) =>
+                                    setCounterLoanBuyFee(Math.max(10_000, Number(e.target.value)))
+                                  }
+                                  className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-sky-300 focus:outline-none focus:border-sky-400"
+                                />
+                              </div>
+                            )}
+
+                            <div className="flex justify-end">
+                              <button
+                                type="button"
+                                onClick={() => handleSubmitLoanCounter(offer)}
+                                className="py-1.5 px-3 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs cursor-pointer"
+                              >
+                                Enviar Contraproposta ao {offer.club.shortName}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
-            {/* Actions */}
-            <div className="pt-2 flex items-center gap-2">
+            {/* Footer: Leave on Loan List */}
+            <div className="pt-2 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2">
+              <p className="text-[11px] text-slate-400">
+                Prefere aguardar outras ofertas? Deixe o atleta disponível na lista de empréstimos.
+              </p>
               <button
+                type="button"
                 onClick={() => handleQuickToggleLoan(loanModalPlayer)}
-                className="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 font-bold text-xs cursor-pointer"
+                className={`py-2 px-4 rounded-xl border font-bold text-xs cursor-pointer shrink-0 transition-colors ${
+                  loanModalPlayer.isListedForLoan
+                    ? 'bg-slate-900 hover:bg-slate-800 text-slate-300 border-slate-700'
+                    : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/40'
+                }`}
               >
-                {loanModalPlayer.isListedForLoan ? 'Remover da Vitrine' : 'Apenas Listar no Mercado'}
-              </button>
-
-              <button
-                onClick={handleConfirmLoanOut}
-                disabled={seasonLoanCounts.loansOutCount >= MAX_SEASON_LOANS_OUT}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-black text-xs shadow-lg shadow-amber-500/20 cursor-pointer"
-              >
-                {seasonLoanCounts.loansOutCount >= MAX_SEASON_LOANS_OUT
-                  ? `Limite da Temporada Atingido (${MAX_SEASON_LOANS_OUT}/${MAX_SEASON_LOANS_OUT})`
-                  : 'Confirmar Empréstimo com Rival →'}
+                {loanModalPlayer.isListedForLoan
+                  ? 'Remover da Lista de Empréstimos'
+                  : 'Deixar na Lista de Empréstimos'}
               </button>
             </div>
           </div>
