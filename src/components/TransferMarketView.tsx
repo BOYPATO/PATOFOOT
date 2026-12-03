@@ -307,11 +307,24 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
   const [selectedRole, setSelectedRole] = useState<string>('ALL');
   const [selectedNationality, setSelectedNationality] = useState<string>('ALL');
   const [selectedRegion, setSelectedRegion] = useState<'ALL' | 'BR' | 'EU' | 'SA' | 'WL'>('ALL');
-  const [sortBy, setSortBy] = useState<'OVR_DESC' | 'POS_ASC' | 'PRICE_ASC' | 'PRICE_DESC' | 'AGE_ASC' | 'WAGE_ASC'>('OVR_DESC');
+  const [sortBy, setSortBy] = useState<
+    | 'OVR_DESC'
+    | 'OVR_ASC'
+    | 'POS_ASC'
+    | 'PRICE_ASC'
+    | 'PRICE_DESC'
+    | 'AGE_ASC'
+    | 'AGE_DESC'
+    | 'WAGE_ASC'
+    | 'WAGE_DESC'
+  >('OVR_DESC');
   const [onlyWithinBudget, setOnlyWithinBudget] = useState<boolean>(false);
   const [loanFilterMode, setLoanFilterMode] = useState<'EASY' | 'U23' | 'ALL'>('ALL');
   const [marketDisplayLimit, setMarketDisplayLimit] = useState<number>(48);
-  const [minOverall, setMinOverall] = useState<number>(initialSearchQuery ? 40 : 60);
+  const [minOverall, setMinOverall] = useState<number>(initialSearchQuery ? 40 : 50);
+  const [maxOverall, setMaxOverall] = useState<number>(99);
+  const [minAge, setMinAge] = useState<number>(16);
+  const [maxAge, setMaxAge] = useState<number>(42);
   const [onlyWatchlisted, setOnlyWatchlisted] = useState<boolean>(false);
   const [sellSquadFilter, setSellSquadFilter] = useState<'ALL' | 'RESERVES' | 'U23' | 'LISTED'>('ALL');
   const [sellSquadSort, setSellSquadSort] = useState<'POS_ASC' | 'VALUE_DESC' | 'OVR_DESC' | 'WAGE_DESC' | 'AGE_ASC'>('POS_ASC');
@@ -745,11 +758,14 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
 
   const sortPlayersWithClub = (list: { player: Player; club: Club }[]) => {
     return [...list].sort((a, b) => {
+      if (sortBy === 'OVR_ASC') return a.player.overall - b.player.overall || a.player.age - b.player.age;
       if (sortBy === 'POS_ASC') return comparePlayersByPosition(a.player, b.player);
-      if (sortBy === 'PRICE_ASC') return a.player.marketValue - b.player.marketValue;
-      if (sortBy === 'PRICE_DESC') return b.player.marketValue - a.player.marketValue;
+      if (sortBy === 'PRICE_ASC') return a.player.marketValue - b.player.marketValue || b.player.overall - a.player.overall;
+      if (sortBy === 'PRICE_DESC') return b.player.marketValue - a.player.marketValue || b.player.overall - a.player.overall;
       if (sortBy === 'AGE_ASC') return a.player.age - b.player.age || b.player.overall - a.player.overall;
+      if (sortBy === 'AGE_DESC') return b.player.age - a.player.age || b.player.overall - a.player.overall;
       if (sortBy === 'WAGE_ASC') return a.player.wage - b.player.wage;
+      if (sortBy === 'WAGE_DESC') return b.player.wage - a.player.wage;
       return b.player.overall - a.player.overall || a.player.age - b.player.age;
     });
   };
@@ -778,7 +794,8 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       const pNat = resolvePlayerNationality(item.player, clubCountry);
       if (selectedRole !== 'ALL' && item.player.detailedRole !== selectedRole) return false;
       if (!matchesNationalityFilter(item.player, clubCountry)) return false;
-      if (item.player.overall < minOverall) return false;
+      if (item.player.overall < minOverall || item.player.overall > maxOverall) return false;
+      if (item.player.age < minAge || item.player.age > maxAge) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
         if (
@@ -802,7 +819,8 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       const pNat = resolvePlayerNationality(p, 'Brasil');
       if (selectedRole !== 'ALL' && p.detailedRole !== selectedRole) return false;
       if (!matchesNationalityFilter(p, 'Brasil')) return false;
-      if (p.overall < minOverall) return false;
+      if (p.overall < minOverall || p.overall > maxOverall) return false;
+      if (p.age < minAge || p.age > maxAge) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
         if (!p.name.toLowerCase().includes(q) && !pNat.toLowerCase().includes(q)) return false;
@@ -810,10 +828,15 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       return true;
     })
     .sort((a, b) => {
+      if (sortBy === 'OVR_ASC') return a.overall - b.overall || a.age - b.age;
       if (sortBy === 'POS_ASC') return comparePlayersByPosition(a, b);
+      if (sortBy === 'PRICE_ASC') return a.marketValue - b.marketValue || b.overall - a.overall;
+      if (sortBy === 'PRICE_DESC') return b.marketValue - a.marketValue || b.overall - a.overall;
       if (sortBy === 'AGE_ASC') return a.age - b.age || b.overall - a.overall;
+      if (sortBy === 'AGE_DESC') return b.age - a.age || b.overall - a.overall;
       if (sortBy === 'WAGE_ASC') return a.wage - b.wage;
-      return b.overall - a.overall;
+      if (sortBy === 'WAGE_DESC') return b.wage - a.wage;
+      return b.overall - a.overall || a.age - b.age;
     });
 
   // Filtered Bosman pre-contract players (final year of contract at rival clubs)
@@ -828,7 +851,8 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       if ((item.player.contractYears || 2) > 1) return false;
       if (selectedRole !== 'ALL' && item.player.detailedRole !== selectedRole) return false;
       if (!matchesNationalityFilter(item.player, clubCountry)) return false;
-      if (item.player.overall < minOverall) return false;
+      if (item.player.overall < minOverall || item.player.overall > maxOverall) return false;
+      if (item.player.age < minAge || item.player.age > maxAge) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
         if (
@@ -870,7 +894,8 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
 
       if (selectedRole !== 'ALL' && item.player.detailedRole !== selectedRole) return false;
       if (!matchesNationalityFilter(item.player, clubCountry)) return false;
-      if (item.player.overall < minOverall) return false;
+      if (item.player.overall < minOverall || item.player.overall > maxOverall) return false;
+      if (item.player.age < minAge || item.player.age > maxAge) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
         if (
@@ -2041,7 +2066,8 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       {/* Filter Bar (for 'all', 'free', 'bosman', and 'loans' tabs) */}
       {(activeTab === 'all' || activeTab === 'free' || activeTab === 'bosman' || activeTab === 'loans') && (
         <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-xl text-xs">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {/* Row 1: Search, Position, Nationality, Watchlist */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {/* Search by name */}
             <div className="relative">
               <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
@@ -2102,23 +2128,6 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               </select>
             </div>
 
-            {/* Min Overall */}
-            <div className="flex items-center gap-2">
-              <span className="text-slate-400 font-semibold shrink-0">Força Mín:</span>
-              <input
-                type="range"
-                min="50"
-                max="90"
-                value={minOverall}
-                onChange={(e) => {
-                  setMinOverall(Number(e.target.value));
-                  setMarketDisplayLimit(48);
-                }}
-                className="w-full accent-sky-400 cursor-pointer"
-              />
-              <span className="font-mono font-bold text-sky-400 w-6 text-right tabular-nums">{minOverall}</span>
-            </div>
-
             {/* Watchlist Quick Filter */}
             <button
               type="button"
@@ -2127,7 +2136,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 setOnlyWatchlisted((prev) => !prev);
                 setMarketDisplayLimit(48);
               }}
-              className={`px-3 py-2 rounded-lg border font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer tabular-nums ${
+              className={`px-3 py-2 rounded-lg border font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
                 onlyWatchlisted
                   ? 'bg-amber-400 text-slate-950 border-amber-300 font-black'
                   : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-400/50 hover:text-amber-200'
@@ -2138,6 +2147,159 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
             </button>
           </div>
 
+          {/* Row 2: Overall (Força Mín / Máx) & Age (Idade Mín / Máx) Range Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80 tabular-nums">
+            {/* Min / Max Overall */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-slate-300 font-semibold shrink-0">Força (OVR):</span>
+              <div className="flex items-center gap-1.5">
+                <label className="flex items-center gap-1 text-slate-400">
+                  <span>Mín</span>
+                  <input
+                    type="number"
+                    min={40}
+                    max={99}
+                    value={minOverall}
+                    onChange={(e) => {
+                      const raw = Number(e.target.value);
+                      if (Number.isNaN(raw)) return;
+                      const clamped = Math.max(40, Math.min(99, raw));
+                      setMinOverall(clamped);
+                      if (clamped > maxOverall) setMaxOverall(clamped);
+                      setMarketDisplayLimit(48);
+                    }}
+                    className="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-mono font-bold text-sky-300 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+                <span className="text-slate-500">até</span>
+                <label className="flex items-center gap-1 text-slate-400">
+                  <span>Máx</span>
+                  <input
+                    type="number"
+                    min={40}
+                    max={99}
+                    value={maxOverall}
+                    onChange={(e) => {
+                      const raw = Number(e.target.value);
+                      if (Number.isNaN(raw)) return;
+                      const clamped = Math.max(40, Math.min(99, raw));
+                      setMaxOverall(clamped);
+                      if (clamped < minOverall) setMinOverall(clamped);
+                      setMarketDisplayLimit(48);
+                    }}
+                    className="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-mono font-bold text-sky-300 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+              </div>
+
+              {/* Quick OVR range presets */}
+              <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-0.5">
+                {(
+                  [
+                    { label: 'Todos', min: 50, max: 99 },
+                    { label: '55–69', min: 55, max: 69 },
+                    { label: '70–77', min: 70, max: 77 },
+                    { label: '78–84', min: 78, max: 84 },
+                    { label: '85+', min: 85, max: 99 },
+                  ] as const
+                ).map((preset) => {
+                  const isActive = minOverall === preset.min && maxOverall === preset.max;
+                  return (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setMinOverall(preset.min);
+                        setMaxOverall(preset.max);
+                        setMarketDisplayLimit(48);
+                      }}
+                      className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                        isActive
+                          ? 'bg-sky-400 text-slate-950 font-black'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Min / Max Age */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-slate-300 font-semibold shrink-0">Idade:</span>
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="number"
+                  min={16}
+                  max={42}
+                  aria-label="Idade mínima"
+                  value={minAge}
+                  onChange={(e) => {
+                    const raw = Number(e.target.value);
+                    if (Number.isNaN(raw)) return;
+                    const clamped = Math.max(16, Math.min(42, raw));
+                    setMinAge(clamped);
+                    if (clamped > maxAge) setMaxAge(clamped);
+                    setMarketDisplayLimit(48);
+                  }}
+                  className="w-14 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-mono font-bold text-slate-200 focus:outline-none focus:border-sky-400"
+                />
+                <span className="text-slate-500">a</span>
+                <input
+                  type="number"
+                  min={16}
+                  max={42}
+                  aria-label="Idade máxima"
+                  value={maxAge}
+                  onChange={(e) => {
+                    const raw = Number(e.target.value);
+                    if (Number.isNaN(raw)) return;
+                    const clamped = Math.max(16, Math.min(42, raw));
+                    setMaxAge(clamped);
+                    if (clamped < minAge) setMinAge(clamped);
+                    setMarketDisplayLimit(48);
+                  }}
+                  className="w-14 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-mono font-bold text-slate-200 focus:outline-none focus:border-sky-400"
+                />
+              </div>
+              <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-0.5">
+                {(
+                  [
+                    { label: 'Todas', min: 16, max: 42 },
+                    { label: 'Sub-21', min: 16, max: 21 },
+                    { label: 'Sub-23', min: 16, max: 23 },
+                    { label: '30+', min: 30, max: 42 },
+                  ] as const
+                ).map((preset) => {
+                  const isActive = minAge === preset.min && maxAge === preset.max;
+                  return (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setMinAge(preset.min);
+                        setMaxAge(preset.max);
+                        setMarketDisplayLimit(48);
+                      }}
+                      className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                        isActive
+                          ? 'bg-emerald-400 text-slate-950 font-black'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Row 3: Region, Sort Order, Quick OVR Flip, Budget, Loan Mode, Clear */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80">
             <div className="flex flex-wrap items-center gap-2.5">
               {activeTab !== 'free' && (
@@ -2165,18 +2327,48 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 <select
                   value={sortBy}
                   onChange={(e) => {
-                    setSortBy(e.target.value as 'OVR_DESC' | 'POS_ASC' | 'PRICE_ASC' | 'PRICE_DESC' | 'AGE_ASC' | 'WAGE_ASC');
+                    setSortBy(
+                      e.target.value as
+                        | 'OVR_DESC'
+                        | 'OVR_ASC'
+                        | 'POS_ASC'
+                        | 'PRICE_ASC'
+                        | 'PRICE_DESC'
+                        | 'AGE_ASC'
+                        | 'AGE_DESC'
+                        | 'WAGE_ASC'
+                        | 'WAGE_DESC'
+                    );
                   }}
                   className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-sky-400"
                 >
-                  <option value="OVR_DESC">Maior Força (OVR)</option>
+                  <option value="OVR_DESC">Maior OVR → Menor OVR</option>
+                  <option value="OVR_ASC">Menor OVR → Maior OVR</option>
                   <option value="POS_ASC">Posição (GOL → ATA)</option>
-                  <option value="PRICE_ASC">Menor Passe</option>
+                  <option value="PRICE_ASC">Menor Valor de Mercado</option>
                   <option value="PRICE_DESC">Maior Valor de Mercado</option>
-                  <option value="AGE_ASC">Mais Jovens</option>
+                  <option value="AGE_ASC">Mais Jovens → Mais Velhos</option>
+                  <option value="AGE_DESC">Mais Experientes → Mais Jovens</option>
                   <option value="WAGE_ASC">Menor Salário</option>
+                  <option value="WAGE_DESC">Maior Salário</option>
                 </select>
               </div>
+
+              {/* Quick 1-click OVR direction flip */}
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setSortBy((prev) => (prev === 'OVR_ASC' ? 'OVR_DESC' : 'OVR_ASC'));
+                }}
+                className={`px-2.5 py-1.5 rounded-lg border font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                  sortBy === 'OVR_ASC'
+                    ? 'bg-sky-400 text-slate-950 border-sky-300 font-black'
+                    : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-sky-400/50 hover:text-sky-200'
+                }`}
+              >
+                {sortBy === 'OVR_ASC' ? 'OVR: Menor → Maior ↑' : 'OVR: Maior → Menor ↓'}
+              </button>
 
               {activeTab !== 'free' && activeTab !== 'bosman' && (
                 <button
@@ -2232,7 +2424,11 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               selectedRegion !== 'ALL' ||
               onlyWithinBudget ||
               onlyWatchlisted ||
-              minOverall !== 60 ||
+              minOverall !== 50 ||
+              maxOverall !== 99 ||
+              minAge !== 16 ||
+              maxAge !== 42 ||
+              sortBy !== 'OVR_DESC' ||
               loanFilterMode !== 'ALL') && (
               <button
                 type="button"
@@ -2244,7 +2440,11 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                   setSelectedRegion('ALL');
                   setOnlyWithinBudget(false);
                   setOnlyWatchlisted(false);
-                  setMinOverall(60);
+                  setMinOverall(50);
+                  setMaxOverall(99);
+                  setMinAge(16);
+                  setMaxAge(42);
+                  setSortBy('OVR_DESC');
                   setLoanFilterMode('ALL');
                   setMarketDisplayLimit(48);
                 }}

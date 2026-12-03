@@ -185,7 +185,11 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
   const [prospectRegionFilter, setProspectRegionFilter] = useState<string>('ALL');
   const [prospectRoleFilter, setProspectRoleFilter] = useState<string>('ALL');
   const [minPotentialFilter, setMinPotentialFilter] = useState<number>(75);
-  const [sortBy, setSortBy] = useState<'POTENTIAL' | 'OVERALL' | 'POS_ASC' | 'VALUE_ASC' | 'AGE_ASC'>('POTENTIAL');
+  const [minOverallFilter, setMinOverallFilter] = useState<number>(40);
+  const [maxOverallFilter, setMaxOverallFilter] = useState<number>(99);
+  const [sortBy, setSortBy] = useState<
+    'POTENTIAL' | 'OVERALL' | 'OVERALL_ASC' | 'POS_ASC' | 'VALUE_ASC' | 'AGE_ASC'
+  >('POTENTIAL');
 
   // Staff Hiring & Feedback State
   const [newScoutSpecialty, setNewScoutSpecialty] = useState<ScoutRegionCategory>('AMERICA_SUL');
@@ -257,6 +261,7 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
       if (prospectRegionFilter !== 'ALL' && item.regionId !== prospectRegionFilter) return false;
       if (prospectRoleFilter !== 'ALL' && item.player.detailedRole !== prospectRoleFilter) return false;
       if (item.potentialMax < minPotentialFilter) return false;
+      if (item.player.overall < minOverallFilter || item.player.overall > maxOverallFilter) return false;
       if (prospectSearch.trim()) {
         const q = prospectSearch.toLowerCase();
         const matchName = item.player.name.toLowerCase().includes(q);
@@ -278,6 +283,9 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
       if (sortBy === 'OVERALL') {
         return b.player.overall - a.player.overall || b.potentialMax - a.potentialMax;
       }
+      if (sortBy === 'OVERALL_ASC') {
+        return a.player.overall - b.player.overall || a.potentialMax - b.potentialMax;
+      }
       if (sortBy === 'VALUE_ASC') {
         return a.estimatedMarketValue - b.estimatedMarketValue;
       }
@@ -290,6 +298,8 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
     prospectRegionFilter,
     prospectRoleFilter,
     minPotentialFilter,
+    minOverallFilter,
+    maxOverallFilter,
     prospectSearch,
     sortBy,
   ]);
@@ -986,7 +996,7 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
       {(subTab === 'prospects' || subTab === 'shortlist') && (
         <div className="space-y-5">
           {/* Filter & Sorting Toolbar */}
-          <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+          <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
             <div className="relative">
               <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
               <input
@@ -1044,16 +1054,60 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
               </span>
             </div>
 
+            <div className="flex items-center gap-1.5 px-1 tabular-nums">
+              <span className="text-slate-400 shrink-0">OVR:</span>
+              <input
+                type="number"
+                min={40}
+                max={99}
+                aria-label="Força mínima"
+                value={minOverallFilter}
+                onChange={(e) => {
+                  const raw = Number(e.target.value);
+                  if (Number.isNaN(raw)) return;
+                  const clamped = Math.max(40, Math.min(99, raw));
+                  setMinOverallFilter(clamped);
+                  if (clamped > maxOverallFilter) setMaxOverallFilter(clamped);
+                }}
+                className="w-14 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-mono font-bold text-sky-300 focus:outline-none focus:border-sky-400"
+              />
+              <span className="text-slate-500">a</span>
+              <input
+                type="number"
+                min={40}
+                max={99}
+                aria-label="Força máxima"
+                value={maxOverallFilter}
+                onChange={(e) => {
+                  const raw = Number(e.target.value);
+                  if (Number.isNaN(raw)) return;
+                  const clamped = Math.max(40, Math.min(99, raw));
+                  setMaxOverallFilter(clamped);
+                  if (clamped < minOverallFilter) setMinOverallFilter(clamped);
+                }}
+                className="w-14 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-mono font-bold text-sky-300 focus:outline-none focus:border-sky-400"
+              />
+            </div>
+
             <div>
               <select
                 value={sortBy}
                 onChange={(e) =>
-                  setSortBy(e.target.value as 'POTENTIAL' | 'OVERALL' | 'POS_ASC' | 'VALUE_ASC' | 'AGE_ASC')
+                  setSortBy(
+                    e.target.value as
+                      | 'POTENTIAL'
+                      | 'OVERALL'
+                      | 'OVERALL_ASC'
+                      | 'POS_ASC'
+                      | 'VALUE_ASC'
+                      | 'AGE_ASC'
+                  )
                 }
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-sky-400"
               >
                 <option value="POTENTIAL">Ordenar: Maior Potencial</option>
-                <option value="OVERALL">Ordenar: Maior Força Atual</option>
+                <option value="OVERALL">Ordenar: Maior OVR → Menor OVR</option>
+                <option value="OVERALL_ASC">Ordenar: Menor OVR → Maior OVR</option>
                 <option value="POS_ASC">Ordenar: Posição (GOL → ATA)</option>
                 <option value="VALUE_ASC">Ordenar: Menor Valor Estimado</option>
                 <option value="AGE_ASC">Ordenar: Mais Jovens</option>
