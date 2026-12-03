@@ -507,6 +507,7 @@ export function processTransferWindowTransitions(
             loanWageContributionPct: deal.loanWageSharePct ?? 50,
             loanOriginalWage: sourcePlayer.wage,
             loanBuyOptionFee: deal.loanBuyOptionFee,
+            loanBuyObligation: deal.loanBuyObligation,
             morale: 'Excelente',
           });
         } else {
@@ -604,6 +605,7 @@ export function processTransferWindowTransitions(
               loanWageContributionPct: deal.loanWageSharePct ?? 70,
               loanOriginalWage: outPlayer.wage,
               loanBuyOptionFee: deal.loanBuyOptionFee,
+              loanBuyObligation: deal.loanBuyObligation,
               squadNumber: buyerNextNum,
             }
           : {

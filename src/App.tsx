@@ -53,6 +53,11 @@ import {
   evaluateChallengeStatus,
 } from './utils/careerChallengesEngine';
 import {
+  ensureClubRecordsBook,
+  evaluateRecordsAfterMatch,
+  evaluateRecordsAfterTransfer,
+} from './utils/recordsBookEngine';
+import {
   DeadlineBargainTarget,
   DeadlineDaySession,
   DeadlineFlashOffer,
@@ -915,6 +920,7 @@ function alignCareerStateAfterClubSwitch(rawState: GameSave): GameSave {
           )
         : c
     ),
+    recordsBook: ensureClubRecordsBook(state.recordsBook, newClub, nextSeasonYear),
   };
 }
 
@@ -6632,6 +6638,18 @@ export default function App() {
               })
             : null;
 
+        const closedSignRecordEval = evaluateRecordsAfterTransfer({
+          existingBook: prev.recordsBook,
+          userClub,
+          direction: 'IN',
+          playerName: player.name,
+          otherClubName: sellerClub ? sellerClub.name : 'Mercado',
+          fee: transferFee,
+          date: prev.currentDate,
+          seasonYear: activeSeasonYear,
+          currentRound: prev.currentRound,
+        });
+
         return {
           ...prev,
           clubs: updatedClubsClosed,
@@ -6641,7 +6659,12 @@ export default function App() {
             ? [closedClause, ...(prev.transferClauses || [])]
             : prev.transferClauses || [],
           watchlist: removeWatchlistEntry(prev.watchlist, player.id),
-          inbox: [closedInboxMsg, ...prev.inbox],
+          recordsBook: closedSignRecordEval.updatedBook,
+          inbox: [
+            ...(closedSignRecordEval.inboxMessage ? [closedSignRecordEval.inboxMessage] : []),
+            closedInboxMsg,
+            ...prev.inbox,
+          ],
           transferHistory: [historyClosed, ...(prev.transferHistory || [])],
         };
       }
@@ -6776,6 +6799,18 @@ export default function App() {
             })
           : null;
 
+      const openSignRecordEval = evaluateRecordsAfterTransfer({
+        existingBook: prev.recordsBook,
+        userClub: updatedUserClub,
+        direction: 'IN',
+        playerName: player.name,
+        otherClubName: sellerClub ? sellerClub.name : 'Mercado',
+        fee: transferFee,
+        date: prev.currentDate,
+        seasonYear: activeSeasonYear,
+        currentRound: prev.currentRound,
+      });
+
       return {
         ...prev,
         clubs: updatedClubs,
@@ -6785,7 +6820,12 @@ export default function App() {
           ? [openClause, ...(prev.transferClauses || [])]
           : prev.transferClauses || [],
         watchlist: removeWatchlistEntry(prev.watchlist, player.id),
-        inbox: [...swapInbox, ...prev.inbox],
+        recordsBook: openSignRecordEval.updatedBook,
+        inbox: [
+          ...(openSignRecordEval.inboxMessage ? [openSignRecordEval.inboxMessage] : []),
+          ...swapInbox,
+          ...prev.inbox,
+        ],
         transferHistory: [historyEntry, ...(prev.transferHistory || [])],
       };
     });
@@ -6800,7 +6840,8 @@ export default function App() {
     durationRounds: number,
     wageSharePct: number,
     buyOptionFee?: number,
-    loanFee: number = 0
+    loanFee: number = 0,
+    buyObligation: boolean = false
   ): boolean => {
     const activeUserClub =
       gameState?.clubs.find((c) => c.id === gameState.userClubId) || userClub;
@@ -6894,6 +6935,7 @@ export default function App() {
           loanDurationMonths: durationMonths,
           loanWageSharePct: wageSharePct,
           loanBuyOptionFee: buyOptionFee,
+          loanBuyObligation: Boolean(buyOptionFee && buyObligation),
         };
 
         const inboxMsgClosed: InboxMessage = {
@@ -6902,7 +6944,9 @@ export default function App() {
           message: `O empréstimo de ${player.name} (${player.detailedRole}) por ${durationLabel} junto ao ${
             fromClub?.name || 'clube parceiro'
           } foi assinado (${wageSharePct}% do salário${
-            buyOptionFee ? ` · opção fixada em R$ ${buyOptionFee.toLocaleString('pt-BR')}` : ''
+            buyOptionFee
+              ? ` · ${buyObligation ? 'obrigação' : 'opção'} de compra fixada em R$ ${buyOptionFee.toLocaleString('pt-BR')}`
+              : ''
           }). Como a janela está fechada, o atleta será integrado ao elenco do ${
             userClub.name
           } na abertura da janela em ${winStatus.nextOpenDisplay}!`,
@@ -6961,6 +7005,7 @@ export default function App() {
         loanDurationMonths: durationMonths,
         loanWageContributionPct: wageSharePct,
         loanBuyOptionFee: buyOptionFee,
+        loanBuyObligation: Boolean(buyOptionFee && buyObligation),
         loanFeePaid: loanFee,
       };
 
@@ -7604,6 +7649,18 @@ export default function App() {
             })
           : null;
 
+        const closedSaleRecordEval = evaluateRecordsAfterTransfer({
+          existingBook: prev.recordsBook,
+          userClub: liveUserClub,
+          direction: 'OUT',
+          playerName: playerToSell.name,
+          otherClubName: buyerClub.name,
+          fee: salePrice,
+          date: prev.currentDate,
+          seasonYear: prev.currentSeasonYear,
+          currentRound: prev.currentRound,
+        });
+
         return {
           ...prev,
           clubs: updatedClubsClosed,
@@ -7611,7 +7668,12 @@ export default function App() {
           transferClauses: closedSaleClause
             ? [closedSaleClause, ...(prev.transferClauses || [])]
             : prev.transferClauses || [],
-          inbox: [inboxClosed, ...prev.inbox],
+          recordsBook: closedSaleRecordEval.updatedBook,
+          inbox: [
+            ...(closedSaleRecordEval.inboxMessage ? [closedSaleRecordEval.inboxMessage] : []),
+            inboxClosed,
+            ...prev.inbox,
+          ],
           transferHistory: [historyClosed, ...(prev.transferHistory || [])],
         };
       }
@@ -7727,13 +7789,30 @@ export default function App() {
           })
         : null;
 
+      const openSaleRecordEval = evaluateRecordsAfterTransfer({
+        existingBook: prev.recordsBook,
+        userClub: updatedUserClub,
+        direction: 'OUT',
+        playerName: playerToSell.name,
+        otherClubName: buyerClub.name,
+        fee: salePrice,
+        date: prev.currentDate,
+        seasonYear: prev.currentSeasonYear,
+        currentRound: prev.currentRound,
+      });
+
       return {
         ...prev,
         clubs: updatedClubs,
         transferClauses: openSaleClause
           ? [openSaleClause, ...(prev.transferClauses || [])]
           : prev.transferClauses || [],
-        inbox: [inboxMsg, ...prev.inbox],
+        recordsBook: openSaleRecordEval.updatedBook,
+        inbox: [
+          ...(openSaleRecordEval.inboxMessage ? [openSaleRecordEval.inboxMessage] : []),
+          inboxMsg,
+          ...prev.inbox,
+        ],
         transferHistory: [historyEntry, ...(prev.transferHistory || [])],
       };
     });
@@ -9775,19 +9854,47 @@ export default function App() {
             }
           : nextSaveStatePreAch;
 
+      const latestGateEntry = (activeClubAfterRound.finances.ledger || []).find(
+        (entry) =>
+          entry.type === 'INCOME' &&
+          entry.category === 'TICKETS' &&
+          entry.description.toLowerCase().includes('bilheteria')
+      );
+      const matchRecordsEval = evaluateRecordsAfterMatch({
+        existingBook: stateWithAch.recordsBook,
+        userClub: activeClubAfterRound,
+        opponentName: playedOppClub?.name || 'Adversário',
+        completedFixture: userFixture,
+        matchDate,
+        seasonYear: stateWithAch.currentSeasonYear,
+        currentRound: prev.currentRound,
+        matchdayGateIncome:
+          userFixture.homeTeamId === activeClubAfterRound.id
+            ? userFixture.ticketRevenue || latestGateEntry?.amount
+            : undefined,
+      });
+      const stateWithRecords: GameSave = {
+        ...stateWithAch,
+        recordsBook: matchRecordsEval.updatedBook,
+        inbox:
+          matchRecordsEval.inboxMessages.length > 0
+            ? [...matchRecordsEval.inboxMessages, ...stateWithAch.inbox]
+            : stateWithAch.inbox,
+      };
+
       const ctxRoundMsgs = generateContextualNewsMessages({
-        state: stateWithAch,
+        state: stateWithRecords,
         completedFixture: userFixture,
         upcomingFixture: getUpcomingClubFixture(
-          getAllFixturesFromSave(stateWithAch),
+          getAllFixturesFromSave(stateWithRecords),
           activeClubAfterRound.id,
-          stateWithAch.currentDate
+          stateWithRecords.currentDate
         ),
       });
       const nextSaveState: GameSave =
         ctxRoundMsgs.length > 0
-          ? { ...stateWithAch, inbox: [...ctxRoundMsgs, ...stateWithAch.inbox] }
-          : stateWithAch;
+          ? { ...stateWithRecords, inbox: [...ctxRoundMsgs, ...stateWithRecords.inbox] }
+          : stateWithRecords;
 
       if (wasSacked) {
         setTimeout(() => setSackedModal(true), 350);

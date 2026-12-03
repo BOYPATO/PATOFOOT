@@ -8,6 +8,7 @@ import {
   PreMatchDerbyPosture,
 } from '../types/game';
 import { getClubSectorRatings } from './clubRatingsEngine';
+import { computeClubInstructionsImpact } from './playerInstructionsEngine';
 import { getMatchRivalryInfo } from './rivalryEngine';
 import { sanitizeLineupForCompetition, pickWeightedFouler } from './suspensionEngine';
 import {
@@ -258,11 +259,26 @@ export function executeInstantUserMatch(params: {
     return bonus;
   };
 
+  const homeInstImpact = computeClubInstructionsImpact(currentHomeClub);
+  const awayInstImpact = computeClubInstructionsImpact(currentAwayClub);
+  const homeInstChanceDelta =
+    (homeInstImpact.attackDelta + homeInstImpact.midfieldDelta * 0.4 - awayInstImpact.defenseDelta * 0.85) * 0.0024;
+  const awayInstChanceDelta =
+    (awayInstImpact.attackDelta + awayInstImpact.midfieldDelta * 0.4 - homeInstImpact.defenseDelta * 0.85) * 0.0024;
+
   const strengthDiff = (homeRatings.overall + 2.2 - awayRatings.overall) * 0.0032;
   let baseHomeChance =
-    0.054 + strengthDiff + mentalityShift(currentHomeClub) + setPieceRoutineBonus(currentHomeClub);
+    0.054 +
+    strengthDiff +
+    mentalityShift(currentHomeClub) +
+    setPieceRoutineBonus(currentHomeClub) +
+    homeInstChanceDelta;
   let baseAwayChance =
-    0.048 - strengthDiff + mentalityShift(currentAwayClub) + setPieceRoutineBonus(currentAwayClub);
+    0.048 -
+    strengthDiff +
+    mentalityShift(currentAwayClub) +
+    setPieceRoutineBonus(currentAwayClub) +
+    awayInstChanceDelta;
 
   if (gameSettings.difficulty === 'CASUAL') {
     if (isUserHome) baseHomeChance += 0.008;

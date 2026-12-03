@@ -170,7 +170,8 @@ export interface RecommendedLoanTerms {
  */
 export function computeMinimumAcceptableLoanBuyOption(
   player: Player,
-  upfrontLoanFee: number = 0
+  upfrontLoanFee: number = 0,
+  isBuyObligation: boolean = false
 ): number {
   const baseValue = Math.max(40_000, player.marketValue || 150_000);
   let factor = player.isListedForLoan ? 0.9 : 0.96;
@@ -189,6 +190,11 @@ export function computeMinimumAcceptableLoanBuyOption(
     factor = Math.max(0.82, factor - 0.06);
   }
 
+  // Mandatory buy obligation guarantees the permanent sale -> ~12% discount on the fixed buyout fee
+  if (isBuyObligation) {
+    factor = Math.max(0.74, factor * 0.88);
+  }
+
   const step = baseValue < 250_000 ? 10_000 : 50_000;
   const minFloor = baseValue < 250_000 ? 40_000 : 150_000;
   return Math.max(minFloor, Math.round((baseValue * factor) / step) * step);
@@ -201,7 +207,8 @@ export function computeLoanRequirements(
   player: Player,
   durationRounds: number,
   loanFee: number = 0,
-  buyOptionFee?: number
+  buyOptionFee?: number,
+  isBuyObligation: boolean = false
 ): {
   isUntouchableStarter: boolean;
   minWageShare: number;
@@ -209,12 +216,14 @@ export function computeLoanRequirements(
   minBuyOption?: number;
 } {
   const isUntouchableStarter = Boolean(
-    player.isStarter && player.overall >= 83 && !player.isListedForLoan
+    player.isStarter && player.overall >= 83 && !player.isListedForLoan && !isBuyObligation
   );
 
   const feeStep = player.marketValue < 300_000 ? 10_000 : 50_000;
   const minLoanFee = isUntouchableStarter
     ? Math.max(50_000, Math.round((player.marketValue * 0.16) / feeStep) * feeStep)
+    : isBuyObligation && player.isStarter && player.overall >= 83
+    ? Math.max(50_000, Math.round((player.marketValue * 0.06) / feeStep) * feeStep)
     : 0;
 
   let minWageShare = 50;
@@ -235,13 +244,17 @@ export function computeLoanRequirements(
     minWageShare = 65;
   }
 
+  if (isBuyObligation && (buyOptionFee ?? 0) > 0) {
+    minWageShare = Math.max(20, minWageShare - 15);
+  }
+
   if (!isUntouchableStarter && loanFee >= Math.max(40_000, player.marketValue * 0.08)) {
     minWageShare = Math.max(0, minWageShare - 25);
   }
 
   const minBuyOption =
     buyOptionFee !== undefined && buyOptionFee > 0
-      ? computeMinimumAcceptableLoanBuyOption(player, loanFee)
+      ? computeMinimumAcceptableLoanBuyOption(player, loanFee, isBuyObligation)
       : undefined;
 
   return {
@@ -292,9 +305,10 @@ export function previewLoanProposal(
     currentSeasonYear: number;
     saSeasonYear?: number;
     europeSeasonYear?: number;
-  }
+  },
+  isBuyObligation: boolean = false
 ): LoanTermPreview {
-  const req = computeLoanRequirements(player, durationRounds, loanFee, buyOptionFee);
+  const req = computeLoanRequirements(player, durationRounds, loanFee, buyOptionFee, isBuyObligation);
 
   if (seasonLoanContext) {
     const counts = getClubSeasonLoanCounts({
@@ -423,7 +437,8 @@ export function evaluateLoanProposal(
     currentSeasonYear: number;
     saSeasonYear?: number;
     europeSeasonYear?: number;
-  }
+  },
+  isBuyObligation: boolean = false
 ): LoanProposalResult {
   if (seasonLoanContext) {
     const counts = getClubSeasonLoanCounts({
@@ -469,7 +484,7 @@ export function evaluateLoanProposal(
     };
   }
 
-  const req = computeLoanRequirements(player, durationRounds, loanFee, buyOptionFee);
+  const req = computeLoanRequirements(player, durationRounds, loanFee, buyOptionFee, isBuyObligation);
 
   // Case 1: Indispensable key starter
   if (req.isUntouchableStarter && (loanFee < req.minLoanFee || wageSharePct < 100)) {
@@ -505,7 +520,9 @@ export function evaluateLoanProposal(
   const termLabel = durationRounds <= 20 ? '6 meses (19 rodadas)' : '1 ano (38 rodadas)';
   const clauseSuffix =
     buyOptionFee && buyOptionFee > 0
-      ? ` e opção de compra fixada em ${formatMoney(buyOptionFee)}`
+      ? isBuyObligation
+        ? ` e obrigação de compra fixada em ${formatMoney(buyOptionFee)}`
+        : ` e opção de compra fixada em ${formatMoney(buyOptionFee)}`
       : ' sem opção de compra fixada';
 
   return {
@@ -654,8 +671,18 @@ export function processRoundLoans(
           const parentClubObj = parentId ? clubsMap.get(parentId) : undefined;
           const fixedBuyout = player.loanBuyOptionFee;
 
-          // Check if CPU borrowing club exercises active fixed buyout option at loan end (for user OR CPU parent clubs)
+          // 1. Mandatory Buy Obligation (user OR CPU) triggers automatically at loan expiration
+          const triggersMandatoryBuyout = Boolean(
+            parentId &&
+              parentClubObj &&
+              player.loanBuyObligation &&
+              fixedBuyout !== undefined &&
+              fixedBuyout > 0
+          );
+
+          // 2. Optional CPU Buyout
           const cpuExercisesBuyout =
+            !triggersMandatoryBuyout &&
             Boolean(parentId && parentClubObj) &&
             clubId !== userClubId &&
             fixedBuyout !== undefined &&
@@ -664,7 +691,7 @@ export function processRoundLoans(
             (player.matches >= 5 || (player.evolutionsCount || 0) >= 1) &&
             Math.random() < (parentId === userClubId ? 0.65 : 0.38);
 
-          if (cpuExercisesBuyout && fixedBuyout && parentId && parentClubObj) {
+          if ((triggersMandatoryBuyout || cpuExercisesBuyout) && fixedBuyout && parentId && parentClubObj) {
             const fullWage = resolvePlayerFullMonthlyWage(player);
             clubBuyoutExpense += fixedBuyout;
             if (parentId === userClubId) {
@@ -681,10 +708,11 @@ export function processRoundLoans(
               });
             }
 
-            const permanentlyBoughtByCpu: Player = {
+            const permanentlyBoughtPlayer: Player = {
               ...player,
               wage: fullWage,
               contractYears: 3,
+              releaseClause: computeDefaultReleaseClause({ ...player, wage: fullWage }),
               isLoan: false,
               loanParentClubId: undefined,
               loanCurrentClubId: undefined,
@@ -693,15 +721,28 @@ export function processRoundLoans(
               loanWageContributionPct: undefined,
               loanOriginalWage: undefined,
               loanBuyOptionFee: undefined,
+              loanBuyObligation: undefined,
+              loanObligationMinMatches: undefined,
+              loanMatchesPlayed: undefined,
               loanFeePaid: undefined,
             };
-            updatedSquad.push(permanentlyBoughtByCpu);
+            updatedSquad.push(permanentlyBoughtPlayer);
 
-            if (parentId === userClubId) {
+            if (clubId === userClubId) {
+              loanNotifications.push({
+                id: `msg_user_obligation_buyout_${player.id}_${currentRound}`,
+                title: `✅ Obrigação de Compra Cumprida: ${player.name}!`,
+                message: `Ao fim do empréstimo, a cláusula de obrigação de compra de ${player.name} (${player.detailedRole}, OVR ${player.overall}) foi executada automaticamente por ${formatMoney(fixedBuyout)} junto ao ${parentClubObj.name}. O atleta agora pertence em definitivo ao ${userClubInit?.name || 'seu clube'} (3 anos)!`,
+                date: currentDate,
+                round: currentRound,
+                read: false,
+                type: 'TRANSFER',
+              });
+            } else if (parentId === userClubId) {
               loanNotifications.push({
                 id: `msg_cpu_buyout_${player.id}_${currentRound}`,
-                title: `💰 Opção de Compra Exercida pelo ${club.shortName}: ${player.name}!`,
-                message: `Ao término do empréstimo, o ${club.name} acionou oficialmente a cláusula de opção de compra fixada em ${formatMoney(fixedBuyout)} e adquiriu ${player.name} (${player.detailedRole}, OVR ${player.overall}) em definitivo! O valor já entrou nos cofres do ${userClubInit?.name || 'seu clube'}.`,
+                title: `💰 ${triggersMandatoryBuyout ? 'Obrigação' : 'Opção'} de Compra Exercida pelo ${club.shortName}: ${player.name}!`,
+                message: `Ao término do empréstimo, o ${club.name} acionou oficialmente a cláusula de compra fixada em ${formatMoney(fixedBuyout)} e adquiriu ${player.name} (${player.detailedRole}, OVR ${player.overall}) em definitivo! O valor já entrou nos cofres do ${userClubInit?.name || 'seu clube'}.`,
                 date: currentDate,
                 round: currentRound,
                 read: false,
@@ -710,7 +751,7 @@ export function processRoundLoans(
             }
 
             buyoutTransferRecords.push({
-              id: `tr_cpu_buyout_${Date.now()}_${player.id}`,
+              id: `tr_buyout_${Date.now()}_${player.id}`,
               playerId: player.id,
               playerName: player.name,
               playerRole: player.detailedRole,
@@ -726,8 +767,10 @@ export function processRoundLoans(
               round: currentRound,
               seasonYear: currentSeasonYear || Number(currentDate.slice(0, 4)) || 2027,
               category: 'BUY_OPTION',
-              direction: parentId === userClubId ? 'OUT' : 'CPU',
-              notes: `Opção de compra exercida pelo ${club.shortName}`,
+              direction: clubId === userClubId ? 'IN' : parentId === userClubId ? 'OUT' : 'CPU',
+              notes: triggersMandatoryBuyout
+                ? `Obrigação de compra cumprida (${club.shortName})`
+                : `Opção de compra exercida pelo ${club.shortName}`,
             });
           } else if (parentId && parentClubObj) {
             // Loan expired without buyout -> return to parent club with full wage restored

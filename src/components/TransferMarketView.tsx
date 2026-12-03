@@ -143,7 +143,8 @@ interface TransferMarketViewProps {
     durationRounds: number,
     wageSharePct: number,
     buyOptionFee?: number,
-    loanFee?: number
+    loanFee?: number,
+    buyObligation?: boolean
   ) => boolean;
   onLoanOutPlayer?: (
     playerId: string,
@@ -552,6 +553,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
   const [loanFee, setLoanFee] = useState<number>(0);
   const [enableBuyOption, setEnableBuyOption] = useState<boolean>(true);
   const [buyOptionValue, setBuyOptionValue] = useState<number>(0);
+  const [loanBuyObligation, setLoanBuyObligation] = useState<boolean>(false);
   const [loanSuggestedBuyout, setLoanSuggestedBuyout] = useState<number | null>(null);
   const [loanSuggestedWageShare, setLoanSuggestedWageShare] = useState<number | null>(null);
   const [loanSuggestedFee, setLoanSuggestedFee] = useState<number | null>(null);
@@ -967,16 +969,33 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     return offers;
   }, [userClub.squad, userClub.id, allClubs, currentSeasonYear, currentRound, pendingTransfers]);
 
-  // Permanent transfer negotiation open
-  const openNegotiation = (player: Player, club?: Club, discountFactor: number = 1) => {
+  // Permanent transfer negotiation open (with optional pre-selected player swap)
+  const openNegotiation = (
+    player: Player,
+    club?: Club,
+    discountFactor: number = 1,
+    preselectSwap: boolean = false
+  ) => {
     soundEngine.playClick();
     setNegotiatingPlayer({ player, club, discountFactor });
-    setSwapPlayerId('');
+    let initialSwapId = '';
+    let swapDiscount = 0;
+    if (preselectSwap && club && userClub.squad.length > 16) {
+      const eligible = userClub.squad
+        .filter((p) => !p.isLoan && p.id !== player.id)
+        .sort((a, b) => Math.abs(a.marketValue - player.marketValue * 0.7) - Math.abs(b.marketValue - player.marketValue * 0.7));
+      if (eligible[0]) {
+        initialSwapId = eligible[0].id;
+        swapDiscount = Math.round(eligible[0].marketValue * 0.9);
+      }
+    }
+    setSwapPlayerId(initialSwapId);
     setPurchaseSellOnPct(0);
     setPurchaseGoalBonus(false);
     setPurchaseAppsBonus(false);
     const feeStep = player.marketValue < 250_000 ? 10_000 : 50_000;
-    setOfferFee(club ? Math.round((player.marketValue * discountFactor) / feeStep) * feeStep : 0);
+    const baseFee = club ? Math.round((player.marketValue * discountFactor) / feeStep) * feeStep : 0;
+    setOfferFee(Math.max(0, Math.round(Math.max(0, baseFee - swapDiscount) / feeStep) * feeStep));
     setOfferWage(Math.round(player.wage * (discountFactor < 1 ? 1.08 : 1.15)));
     setOfferContractYears(player.age >= 34 ? 2 : player.age <= 22 ? 4 : 3);
     setNegotiationFeedback(null);
@@ -1210,6 +1229,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     setLoanFee(recTerms.loanFee);
     setEnableBuyOption(true);
     setBuyOptionValue(recTerms.buyOptionFee);
+    setLoanBuyObligation(false);
     setLoanSuggestedBuyout(null);
     setLoanSuggestedWageShare(null);
     setLoanSuggestedFee(null);
@@ -1232,6 +1252,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     const effectiveBuyout = enableBuyOption
       ? overrides?.buyout ?? buyOptionValue
       : undefined;
+    const effectiveObligation = Boolean(enableBuyOption && effectiveBuyout && loanBuyObligation);
 
     if (overrides?.wageShare !== undefined) setLoanWageShare(overrides.wageShare);
     if (overrides?.fee !== undefined) setLoanFee(overrides.fee);
@@ -1250,7 +1271,8 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
         currentSeasonYear,
         saSeasonYear: gameState?.saSeasonYear,
         europeSeasonYear: gameState?.europeSeasonYear,
-      }
+      },
+      effectiveObligation
     );
 
     if (result.accepted) {
@@ -1262,7 +1284,8 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
           loanDuration,
           nextWageShare,
           effectiveBuyout,
-          nextLoanFee
+          nextLoanFee,
+          effectiveObligation
         );
       }
       if (ok) {
@@ -4472,7 +4495,9 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                         <div>
                           <span className="text-[10px] text-slate-500 block">Opção de Compra Fixada</span>
                           <strong className="text-emerald-400 font-mono">
-                            {player.loanBuyOptionFee ? formatCurrency(player.loanBuyOptionFee) : 'Sem Cláusula Fixada'}
+                            {player.loanBuyOptionFee
+                              ? `${player.loanBuyObligation ? 'Obrigação: ' : 'Opção: '}${formatCurrency(player.loanBuyOptionFee)}`
+                              : 'Sem Cláusula Fixada'}
                           </strong>
                         </div>
                       </div>
@@ -5591,6 +5616,15 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                               <Handshake className="w-3.5 h-3.5" />
                               <span>Negociar Compra</span>
                             </button>
+                            {currentClubObj && userClub.squad.length > 16 && (
+                              <button
+                                type="button"
+                                onClick={() => openNegotiation(livePlayer, currentClubObj, 1, true)}
+                                className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                              >
+                                Propor Troca
+                              </button>
+                            )}
                             {currentClubObj && onLoanInPlayer && (
                               <button
                                 type="button"
@@ -5633,7 +5667,8 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
             currentSeasonYear,
             saSeasonYear: gameState?.saSeasonYear,
             europeSeasonYear: gameState?.europeSeasonYear,
-          }
+          },
+          Boolean(enableBuyOption && loanBuyObligation)
         );
 
         return (
@@ -5848,13 +5883,54 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 </div>
 
                 {enableBuyOption && (
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setLoanBuyObligation(false);
+                        }}
+                        className={`py-1.5 px-2 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors ${
+                          !loanBuyObligation
+                            ? 'bg-amber-400 text-slate-950 border-amber-300 font-black'
+                            : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
+                        }`}
+                      >
+                        Opção Facultativa
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setLoanBuyObligation(true);
+                          const step = loanModalPlayer.player.marketValue < 250_000 ? 10_000 : 50_000;
+                          const discounted = Math.max(
+                            10_000,
+                            Math.round((loanModalPlayer.player.marketValue * 0.85) / step) * step
+                          );
+                          setBuyOptionValue(discounted);
+                        }}
+                        className={`py-1.5 px-2 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors ${
+                          loanBuyObligation
+                            ? 'bg-emerald-400 text-slate-950 border-emerald-300 font-black'
+                            : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
+                        }`}
+                      >
+                        Obrigação (-12% passe)
+                      </button>
+                    </div>
+                    {loanBuyObligation && (
+                      <p className="text-[11px] text-emerald-300">
+                        Compra definitiva automática ao fim do empréstimo — reduz a exigência salarial e dá ~12% de desconto no valor do passe.
+                      </p>
+                    )}
                     <div className="grid grid-cols-4 gap-1.5">
                       {[
+                        { label: '85%', mult: 0.85 },
                         { label: '95%', mult: 0.95 },
-                        { label: '100%', mult: 1.0 },
-                        { label: '115%', mult: 1.15 },
-                        { label: '130%', mult: 1.3 },
+                        { label: '110%', mult: 1.1 },
+                        { label: '125%', mult: 1.25 },
                       ].map((preset) => {
                         const step = loanModalPlayer.player.marketValue < 250_000 ? 10_000 : 50_000;
                         const val = Math.max(

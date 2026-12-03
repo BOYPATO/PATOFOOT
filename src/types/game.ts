@@ -225,6 +225,9 @@ export interface Player {
   loanWageContributionPct?: number; // % of wage paid by borrowing club (e.g. 50, 70, 100)
   loanOriginalWage?: number; // Full 100% monthly wage prior to loan split
   loanBuyOptionFee?: number; // Fixed fee to trigger buyout clause
+  loanBuyObligation?: boolean; // Obrigação automática de compra ao final do empréstimo
+  loanObligationMinMatches?: number; // Mínimo de jogos para disparar a obrigação (0 = incondicional)
+  loanMatchesPlayed?: number; // Jogos disputados durante o empréstimo atual
   loanFeePaid?: number; // Upfront compensation fee paid to parent club
   isListedForLoan?: boolean; // Listed as available for loan
   listedLoanBuyOptionFee?: number; // Suggested/fixed buyout option configured when listing for loan
@@ -322,7 +325,24 @@ export interface TacticalSettings {
   autoLineupAssistantEnabled?: boolean;
   autoLineupMode?: AssistantLineupMode;
   autoMatchSubsEnabled?: boolean;
+  playerInstructions?: Record<string, PlayerTacticalInstruction>;
 }
+
+export type PlayerTacticalInstruction =
+  | 'PADRAO'
+  | 'FICAR_NA_DEFESA'
+  | 'SUBIR_AO_ATAQUE'
+  | 'MARCACAO_INDIVIDUAL'
+  | 'PROTEGER_ZAGA'
+  | 'CHEGAR_NA_AREA'
+  | 'ARMADOR_LIVRE'
+  | 'PRESSAO_ALTA'
+  | 'FICAR_NA_AREA'
+  | 'PRESSAO_ZAGUEIROS'
+  | 'CAIR_PELAS_PONTAS'
+  | 'FALSO_9'
+  | 'GOLEIRO_LINHA'
+  | 'SAIDA_CURTA';
 
 export interface TacticalPreset {
   slotIndex: 0 | 1 | 2;
@@ -609,6 +629,28 @@ export interface ClubColors {
   text: string;
 }
 
+export type KitPatternType =
+  | 'SOLID'
+  | 'VERTICAL_STRIPES'
+  | 'HORIZONTAL_HOOPS'
+  | 'DIAGONAL_SASH'
+  | 'HALF_AND_HALF'
+  | 'CHEST_BAND';
+
+export interface ClubKitDesign {
+  pattern: KitPatternType;
+  primary: string;
+  secondary: string;
+  accent: string;
+  shortsColor: string;
+  socksColor?: string;
+}
+
+export interface ClubKitConfig {
+  home: ClubKitDesign;
+  away: ClubKitDesign;
+}
+
 export type SponsorSlotType = 'MASTER' | 'KIT_SUPPLIER' | 'SLEEVE' | 'SHORTS_STADIUM';
 
 export type SponsorStrategyProfile =
@@ -648,6 +690,7 @@ export interface Club {
   reputation: number; // 1 to 5
   reputationProgress?: number; // Fractional delta -1..+1 accumulated across seasons
   colors: ClubColors;
+  kitConfig?: ClubKitConfig;
   stadium: Stadium;
   finances: Finances;
   tactics: TacticalSettings;
@@ -1188,6 +1231,7 @@ export interface PendingTransferDeal {
   loanDurationMonths?: 6 | 12;
   loanWageSharePct?: number;
   loanBuyOptionFee?: number;
+  loanBuyObligation?: boolean;
   scoutProspectId?: string;
   scoutRegionName?: string;
 }
@@ -2135,6 +2179,55 @@ export interface GameSave {
   activeChallenge?: ActiveCareerChallenge;
   deadlineDayCompletedKeys?: string[];
   settledPrizeSeasonKeys?: string[];
+  recordsBook?: ClubRecordsBookState;
+}
+
+export type ClubRecordId =
+  | 'BIGGEST_WIN'
+  | 'UNBEATEN_STREAK'
+  | 'WIN_STREAK'
+  | 'CLEAN_SHEET_STREAK'
+  | 'SEASON_TOP_SCORER'
+  | 'SEASON_TOP_ASSISTER'
+  | 'ALL_TIME_SCORER'
+  | 'RECORD_TRANSFER_SALE'
+  | 'RECORD_TRANSFER_SIGNING'
+  | 'BIGGEST_MATCHDAY_INCOME';
+
+export interface ClubRecordEntry {
+  id: ClubRecordId;
+  title: string;
+  category: 'TIME' | 'INDIVIDUAL' | 'MERCADO';
+  value: number;
+  displayValue: string;
+  holderName: string;
+  context: string;
+  date?: string;
+  seasonYear?: number;
+  brokenByUser: boolean;
+  previousRecordText?: string;
+}
+
+export interface BrokenRecordEvent {
+  id: string;
+  recordId: ClubRecordId;
+  title: string;
+  newDisplayValue: string;
+  previousDisplayValue: string;
+  holderName: string;
+  context: string;
+  date: string;
+  seasonYear: number;
+}
+
+export interface ClubRecordsBookState {
+  clubId: string;
+  records: ClubRecordEntry[];
+  currentUnbeatenStreak: number;
+  currentWinStreak: number;
+  currentCleanSheetStreak: number;
+  careerScorerTotals: Record<string, { playerName: string; goals: number; matches: number }>;
+  brokenHistory: BrokenRecordEvent[];
 }
 
 export type ManagerSpecialtyId =

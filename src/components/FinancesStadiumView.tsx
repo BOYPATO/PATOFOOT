@@ -34,6 +34,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   ShieldPlus,
+  Shirt,
   Sparkles,
   Ticket,
   TrendingDown,
@@ -43,6 +44,7 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
+import { KitStadiumEditorPanel } from './KitStadiumEditorPanel';
 import { formatMoney } from '../utils/prizeEngine';
 import {
   countActiveSponsors,
@@ -99,7 +101,8 @@ type FinanceTabId =
   | 'commercial'
   | 'expenses'
   | 'ledger'
-  | 'infrastructure';
+  | 'infrastructure'
+  | 'kits_stadium';
 
 interface ChartMonthPoint {
   month: number;
@@ -904,6 +907,22 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
         >
           <Building2 className="w-4 h-4" />
           <span>Estádio, CT & Premiações</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playClick();
+            setActiveTab('kits_stadium');
+          }}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            activeTab === 'kits_stadium'
+              ? 'bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/20'
+              : 'bg-[#0c1424] text-slate-300 hover:text-white border border-slate-800'
+          }`}
+        >
+          <Shirt className="w-4 h-4" />
+          <span>Uniformes & Estádio</span>
         </button>
       </ScrollableTabStrip>
 
@@ -3199,6 +3218,14 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
           fanConfidence={fanConfidence}
           transferClauses={transferClauses}
           onUpdateClub={onUpdateFinancesAndStadium}
+        />
+      )}
+
+      {/* TAB 7: EDITOR DE UNIFORMES & ESTÁDIO */}
+      {activeTab === 'kits_stadium' && (
+        <KitStadiumEditorPanel
+          club={club}
+          onSaveClubCustomization={onUpdateFinancesAndStadium}
         />
       )}
     </div>

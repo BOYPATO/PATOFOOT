@@ -44,6 +44,7 @@ import {
 } from 'lucide-react';
 import { calculatePitchSlots } from '../utils/matchPitchLayout';
 import { getClubSectorRatings } from '../utils/clubRatingsEngine';
+import { computeClubInstructionsImpact } from '../utils/playerInstructionsEngine';
 import { ActiveRefereeCallout, LiveMatchPitch2D } from './LiveMatchPitch2D';
 import {
   ActiveSetPieceSetup,
@@ -1750,9 +1751,29 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     const isSecondHalfLocal = currentMin > 45;
     const homeDefendsLeftLocal = !isSecondHalfLocal;
 
-    // Sector ratings (reflects active tactical slot fit + out-of-position OVR penalties + stamina/morale)
-    const homeSectors = getClubSectorRatings(currentHomeClub, { matchReady: true });
-    const awaySectors = getClubSectorRatings(currentAwayClub, { matchReady: true });
+    // Sector ratings (reflects active tactical slot fit + out-of-position OVR penalties + stamina/morale + individual instructions)
+    const homeBaseSectors = getClubSectorRatings(currentHomeClub, { matchReady: true });
+    const awayBaseSectors = getClubSectorRatings(currentAwayClub, { matchReady: true });
+    const homeInstImpact = computeClubInstructionsImpact(currentHomeClub);
+    const awayInstImpact = computeClubInstructionsImpact(currentAwayClub);
+    const homeSectors = {
+      ...homeBaseSectors,
+      rawAttack: homeBaseSectors.rawAttack + homeInstImpact.attackDelta,
+      rawMidfield: homeBaseSectors.rawMidfield + homeInstImpact.midfieldDelta,
+      rawDefense: homeBaseSectors.rawDefense + homeInstImpact.defenseDelta,
+      attack: Math.round(homeBaseSectors.attack + homeInstImpact.attackDelta),
+      midfield: Math.round(homeBaseSectors.midfield + homeInstImpact.midfieldDelta),
+      defense: Math.round(homeBaseSectors.defense + homeInstImpact.defenseDelta),
+    };
+    const awaySectors = {
+      ...awayBaseSectors,
+      rawAttack: awayBaseSectors.rawAttack + awayInstImpact.attackDelta,
+      rawMidfield: awayBaseSectors.rawMidfield + awayInstImpact.midfieldDelta,
+      rawDefense: awayBaseSectors.rawDefense + awayInstImpact.defenseDelta,
+      attack: Math.round(awayBaseSectors.attack + awayInstImpact.attackDelta),
+      midfield: Math.round(awayBaseSectors.midfield + awayInstImpact.midfieldDelta),
+      defense: Math.round(awayBaseSectors.defense + awayInstImpact.defenseDelta),
+    };
     const midfieldPossessionDelta = Math.max(
       -0.14,
       Math.min(0.14, (homeSectors.rawMidfield - awaySectors.rawMidfield) * 0.008)

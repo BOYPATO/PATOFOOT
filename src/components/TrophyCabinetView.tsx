@@ -20,7 +20,10 @@ import {
   History,
   Globe,
   Share2,
+  BookOpen,
 } from 'lucide-react';
+import { RecordsBookView } from './RecordsBookView';
+import { ensureClubRecordsBook } from '../utils/recordsBookEngine';
 import { generateAndShareAchievementCard } from '../utils/shareCardGenerator';
 import { getManagerSpecialtyProfile } from '../utils/managerSpecialtyEngine';
 import { soundEngine } from '../services/soundEngine';
@@ -41,7 +44,7 @@ interface TrophyCabinetViewProps {
   gameState: GameSave;
   managerName: string;
   seasonYear: number;
-  initialSubTab?: 'trophies' | 'honors';
+  initialSubTab?: 'trophies' | 'honors' | 'records';
   onOpenAlmanacHistory?: () => void;
 }
 
@@ -79,7 +82,11 @@ export const TrophyCabinetView: React.FC<TrophyCabinetViewProps> = ({
   initialSubTab = 'trophies',
   onOpenAlmanacHistory,
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<'trophies' | 'honors'>(initialSubTab);
+  const [activeSubTab, setActiveSubTab] = useState<'trophies' | 'honors' | 'records'>(initialSubTab);
+  const brokenRecordsCount = useMemo(() => {
+    const book = ensureClubRecordsBook(gameState.recordsBook, userClub, seasonYear);
+    return book.records.filter((r) => r.brokenByUser).length;
+  }, [gameState.recordsBook, userClub, seasonYear]);
   const [selectedCategory, setSelectedCategory] = useState<'ALL' | IndividualAwardCategory>('ALL');
   const [selectedYear, setSelectedYear] = useState<string>('ALL');
   const [onlyMyClub, setOnlyMyClub] = useState<boolean>(false);
@@ -309,6 +316,26 @@ export const TrophyCabinetView: React.FC<TrophyCabinetViewProps> = ({
                 }`}
               >
                 ({individualAwardsHistory.length})
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveSubTab('records')}
+              className={`px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeSubTab === 'records'
+                  ? 'bg-emerald-400 text-slate-950 shadow-sm'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-900'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              <span>Recordes</span>
+              <span
+                className={`font-mono text-[11px] tabular-nums ${
+                  activeSubTab === 'records' ? 'text-slate-950/80' : 'text-slate-500'
+                }`}
+              >
+                ({brokenRecordsCount}/10)
               </span>
             </button>
 
@@ -966,6 +993,15 @@ export const TrophyCabinetView: React.FC<TrophyCabinetViewProps> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {/* TAB 3: LIVRO DE RECORDES QUEBRÁVEIS */}
+      {activeSubTab === 'records' && (
+        <RecordsBookView
+          userClub={userClub}
+          recordsBook={gameState.recordsBook}
+          seasonYear={seasonYear}
+        />
       )}
     </div>
   );

@@ -10,6 +10,7 @@ import {
   MarkingStyle,
   PassingStyle,
   Player,
+  PlayerTacticalInstruction,
   TacticalMentality,
   TacticalPreset,
   TacticalSettings,
@@ -41,6 +42,13 @@ import { buildAssistantOptimalLineup } from '../utils/assistantLineupEngine';
 import { COMPETITIONS_CATALOG } from '../utils/competitionsEngine';
 import { AssistantTacticsAdviceCard } from './AssistantTacticsAdviceCard';
 import { ALL_TACTICAL_FORMATIONS } from '../utils/assistantTacticsAdviceEngine';
+import {
+  buildRecommendedPlayerInstructions,
+  computeClubInstructionsImpact,
+  getAllowedInstructionsForPosition,
+  getPlayerInstruction,
+  PLAYER_INSTRUCTIONS_CATALOG,
+} from '../utils/playerInstructionsEngine';
 
 interface TacticsPanelProps {
   club: Club;
@@ -1360,6 +1368,151 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
                 );
               })}
             </div>
+          </div>
+        )}
+
+        {/* Individual Player Tactical Instructions */}
+        {starters.length > 0 && (
+          <div className="mt-5 pt-5 border-t border-slate-800 space-y-4">
+            {(() => {
+              const instImpact = computeClubInstructionsImpact(club);
+              const posOrder: Record<string, number> = { GK: 0, DF: 1, MF: 2, FW: 3 };
+              const orderedStarters = [...starters].sort(
+                (a, b) =>
+                  (posOrder[a.position] ?? 4) - (posOrder[b.position] ?? 4) ||
+                  b.overall - a.overall
+              );
+              const fmtDelta = (v: number) => (v > 0 ? `+${v.toFixed(1)}` : v < 0 ? v.toFixed(1) : '0.0');
+
+              return (
+                <>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-black text-white flex items-center gap-2">
+                        <Crosshair className="w-4 h-4 text-sky-400" />
+                        <span>Instruções Individuais por Jogador</span>
+                      </h3>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        Defina ordens específicas para cada titular em campo — refletidas diretamente na posse, defesa, ataque e desgaste do simulador 2D.
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 mt-1.5 font-mono tabular-nums">
+                        <span className={instImpact.attackDelta > 0 ? 'text-emerald-400 font-bold' : instImpact.attackDelta < 0 ? 'text-rose-400 font-bold' : 'text-slate-400'}>
+                          Ataque {fmtDelta(instImpact.attackDelta)}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className={instImpact.midfieldDelta > 0 ? 'text-sky-400 font-bold' : instImpact.midfieldDelta < 0 ? 'text-rose-400 font-bold' : 'text-slate-400'}>
+                          Meio {fmtDelta(instImpact.midfieldDelta)}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className={instImpact.defenseDelta > 0 ? 'text-amber-300 font-bold' : instImpact.defenseDelta < 0 ? 'text-rose-400 font-bold' : 'text-slate-400'}>
+                          Defesa {fmtDelta(instImpact.defenseDelta)}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          Desgaste {Math.round(instImpact.averageFatigueMultiplier * 100)}%
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{instImpact.activeCount}/11 ordens ativas</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          onUpdateTactics({
+                            ...club.tactics,
+                            playerInstructions: buildRecommendedPlayerInstructions(club),
+                          });
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-xs font-bold text-sky-300 cursor-pointer transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5"
+                      >
+                        <Wand2 className="w-3.5 h-3.5" />
+                        <span>Sugerir por Mentalidade</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          onUpdateTactics({
+                            ...club.tactics,
+                            playerInstructions: {},
+                          });
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                      >
+                        Resetar Padrão
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    {orderedStarters.map((player) => {
+                      const currentInst = getPlayerInstruction(club.tactics, player.id);
+                      const instMeta = PLAYER_INSTRUCTIONS_CATALOG[currentInst];
+                      const allowed = getAllowedInstructionsForPosition(player.position);
+                      const isCustom = currentInst !== 'PADRAO';
+
+                      return (
+                        <div
+                          key={player.id}
+                          className={`rounded-xl p-3 border transition-colors ${
+                            isCustom
+                              ? 'bg-slate-900/90 border-sky-500/40'
+                              : 'bg-slate-950/60 border-slate-800'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2 mb-2">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2 text-xs">
+                                <span className="font-mono font-bold text-slate-400">
+                                  {player.detailedRole}
+                                </span>
+                                <span className="font-bold text-white truncate">
+                                  {player.name}
+                                </span>
+                              </div>
+                              <div className="text-[11px] text-slate-400 mt-0.5 truncate">
+                                {instMeta.effectSummary}
+                              </div>
+                            </div>
+                            <span className="text-xs font-mono font-bold text-amber-300 tabular-nums shrink-0">
+                              OVR {player.overall}
+                            </span>
+                          </div>
+
+                          <select
+                            value={currentInst}
+                            onChange={(e) => {
+                              soundEngine.playClick();
+                              const nextInst = e.target.value as PlayerTacticalInstruction;
+                              const nextMap = { ...(club.tactics.playerInstructions || {}) };
+                              if (nextInst === 'PADRAO') {
+                                delete nextMap[player.id];
+                              } else {
+                                nextMap[player.id] = nextInst;
+                              }
+                              onUpdateTactics({
+                                ...club.tactics,
+                                playerInstructions: nextMap,
+                              });
+                            }}
+                            className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400"
+                          >
+                            {allowed.map((opt) => (
+                              <option key={opt.id} value={opt.id}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              );
+            })()}
           </div>
         )}
 
