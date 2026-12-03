@@ -878,6 +878,7 @@ export function computeConmebolContinentalQualifiers(params: {
   domesticCupChampions?: Partial<Record<SouthAmericanCupId, string>>;
   domesticCupRunnersUp?: Partial<Record<SouthAmericanCupId, string>>;
   targetSeasonYear?: number;
+  reservePendingCupSlots?: boolean;
 }): ConmebolQualificationReport {
   const {
     clubs,
@@ -890,6 +891,7 @@ export function computeConmebolContinentalQualifiers(params: {
     domesticCupChampions = {},
     domesticCupRunnersUp = {},
     targetSeasonYear = 2027,
+    reservePendingCupSlots = false,
   } = params;
 
   const clubMap = new Map<string, Club>();
@@ -1056,8 +1058,11 @@ export function computeConmebolContinentalQualifiers(params: {
         tryAddLib(copaBrasilChampId, 'libertadores_grupos', 'Campeão da Copa do Brasil');
       }
 
-      // Brasil 3, 4, 5: próximos da tabela até completar 5 vagas diretas (ou 4 se CdB ainda não definida)
-      const directGroupTarget = cdbChampValid ? cfg.libertadoresGrupos : cfg.libertadoresGrupos - 1;
+      // Brasil 3, 4, 5: próximos da tabela até completar 5 vagas diretas (reserva 1 vaga em projeção mid-season se CdB ainda não definida)
+      const directGroupTarget =
+        reservePendingCupSlots && !cdbChampValid
+          ? cfg.libertadoresGrupos - 1
+          : cfg.libertadoresGrupos;
       while (countryLibGrupos.length < directGroupTarget) {
         const next = nextAvailableFromLeague();
         if (!next) break;
@@ -1104,8 +1109,11 @@ export function computeConmebolContinentalQualifiers(params: {
       if (copaArgValid) {
         tryAddLib(copaArgId, 'libertadores_grupos', 'Campeão da Copa Argentina');
       }
-      // Argentina 4 e 5: Tabela Geral até completar 5 vagas diretas (ou 4 se Copa Arg em andamento)
-      const directGroupTarget = copaArgValid ? cfg.libertadoresGrupos : cfg.libertadoresGrupos - 1;
+      // Argentina 4 e 5: Tabela Geral até completar 5 vagas diretas (reserva 1 vaga em projeção mid-season se Copa Arg em andamento)
+      const directGroupTarget =
+        reservePendingCupSlots && !copaArgValid
+          ? cfg.libertadoresGrupos - 1
+          : cfg.libertadoresGrupos;
       while (countryLibGrupos.length < directGroupTarget) {
         const next = nextAvailableFromLeague();
         if (!next) break;
@@ -1769,7 +1777,9 @@ export function drawSulamericanaPreliminaryPhase1(
   const ties: SulamericanaPreliminaryTie[] = [];
 
   for (const code of SULA_PRE1_COUNTRY_CODES) {
-    const rawIds = (phase1ByCountry[code] || []).filter((id) => clubMap.has(id)).slice(0, 4);
+    const countryName = SULA_COUNTRY_CODE_TO_NAME[code];
+    const sourceList = phase1ByCountry[code] || (countryName ? phase1ByCountry[countryName] : undefined) || [];
+    const rawIds = sourceList.filter((id) => clubMap.has(id)).slice(0, 4);
     if (rawIds.length < 4) continue;
     const ordered = options?.shuffle
       ? shuffleListLocal(rawIds)

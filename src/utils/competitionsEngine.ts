@@ -3330,10 +3330,17 @@ export function generateLibertadoresFixtures(
 
   // Quando não há uma configuração explícita, calcula automaticamente a distribuição oficial de 47 clubes
   if (!resolvedPreConfig && (!explicitAll32QualifiedIds || explicitAll32QualifiedIds.length === 0)) {
+    const defaultLibChamp = defendingChampId || (clubIds.has('pal') ? 'pal' : undefined);
+    const defaultSulaChamp = clubIds.has('boc') ? 'boc' : undefined;
+    const defaultCdbChamp = clubIds.has('pal') ? 'pal' : undefined;
+    const defaultCdbRunnerUp = clubIds.has('fla') ? 'fla' : undefined;
     const autoQual = computeConmebolContinentalQualifiers({
       clubs,
       standingsA: [],
-      libertadoresChampId: defendingChampId,
+      libertadoresChampId: defaultLibChamp,
+      sulamericanaChampId: defaultSulaChamp,
+      copaBrasilChampId: defaultCdbChamp,
+      copaBrasilRunnerUpId: defaultCdbRunnerUp,
       targetSeasonYear: year,
     });
     if (
@@ -3583,9 +3590,17 @@ export function generateSulamericanaFixtures(
   let resolvedPreConfig = preliminaryConfig;
 
   if (!resolvedPreConfig && (!explicitAll32QualifiedIds || explicitAll32QualifiedIds.length === 0)) {
+    const defaultLibChamp = clubIds.has('pal') ? 'pal' : undefined;
+    const defaultSulaChamp = clubIds.has('boc') ? 'boc' : undefined;
+    const defaultCdbChamp = clubIds.has('pal') ? 'pal' : undefined;
+    const defaultCdbRunnerUp = clubIds.has('fla') ? 'fla' : undefined;
     const autoQual = computeConmebolContinentalQualifiers({
       clubs,
       standingsA: [],
+      libertadoresChampId: defaultLibChamp,
+      sulamericanaChampId: defaultSulaChamp,
+      copaBrasilChampId: defaultCdbChamp,
+      copaBrasilRunnerUpId: defaultCdbRunnerUp,
       targetSeasonYear: year,
     });
     if (

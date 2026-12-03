@@ -13,6 +13,10 @@ import {
   generateLeagueSchedule,
 } from '../data/initialData';
 import {
+  CALENDAR_YEAR_DRAWABLE_COMPETITIONS,
+  SPLIT_YEAR_DRAWABLE_COMPETITIONS,
+} from './tournamentDrawEngine';
+import {
   generateChampionsLeagueFixtures,
   generateConferenceLeagueFixtures,
   generateCopaBrasilFixtures,
@@ -568,6 +572,9 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
           ...euHistorySnapshot.officialTrophies,
         ]),
         seasonHistoryArchive: euHistorySnapshot.updatedArchive,
+        drawnCompetitions: (state.drawnCompetitions || []).filter(
+          (c) => !SPLIT_YEAR_DRAWABLE_COMPETITIONS.includes(c)
+        ),
         inbox: [euOpeningMsg, ...euEndResult.inboxMessages, ...splitWlEndResult.inboxMessages, ...state.inbox],
       };
   }
@@ -976,6 +983,9 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
       estadualCopaBrasilQualifiedIds: allEstaduais.allCopaBrasilQualifiedIds,
       estadualCopaNordesteQualifiedIds: allEstaduais.allCopaNordesteQualifiedIds,
       estadualCopaVerdeQualifiedIds: allEstaduais.allCopaVerdeQualifiedIds,
+      drawnCompetitions: (stateWithBallonDor.drawnCompetitions || []).filter(
+        (c) => !CALENDAR_YEAR_DRAWABLE_COMPETITIONS.includes(c)
+      ),
       inbox: [
         ...smwcMsg,
         ...wlEndResult.inboxMessages,

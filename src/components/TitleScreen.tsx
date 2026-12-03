@@ -1220,7 +1220,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                 PATO<span className="text-sky-400">FOOT</span>
               </h1>
               <p className="mt-1 text-xs text-slate-400">
-                946 clubes mundiais · 27 estaduais · Copa do Mundo · 5 espaços de carreira
+                1.333 clubes mundiais · 72 ligas · 27 estaduais · Copa do Mundo · 5 espaços de carreira
               </p>
             </div>
           </div>

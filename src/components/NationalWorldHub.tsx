@@ -33,6 +33,7 @@ import {
   EURO_2028_COHOSTS,
   getIntercontinentalPlayoffParticipants,
   getNationalTeamById,
+  getNationalTournamentAutoDrawDate,
   getNationalTournamentDrawInfo,
   getTeamSeasonInternationalFixtures,
   getWorldCup48SlotsSummary,
@@ -2755,7 +2756,13 @@ export const NationalWorldHub: React.FC<NationalWorldHubProps> = ({
                             {contDrawInfo.title} · Sorteio de Grupos Disponível
                           </h3>
                           <p className="text-xs text-slate-300 mt-0.5">
-                            {contDrawInfo.participantCount} seleções prontas nos potes oficiais. Clique para sortear os grupos e confrontos desta edição.
+                            {(() => {
+                              const autoDate = getNationalTournamentAutoDrawDate(contDrawInfo);
+                              const autoDateFmt = autoDate ? autoDate.split('-').reverse().join('/') : null;
+                              return autoDateFmt
+                                ? `${contDrawInfo.participantCount} seleções prontas nos potes oficiais. Sorteie agora ou o jogo gerará o sorteio automático em ${autoDateFmt}.`
+                                : `${contDrawInfo.participantCount} seleções prontas nos potes oficiais. Sorteie agora ou o jogo gerará o sorteio automático antes da abertura.`;
+                            })()}
                           </p>
                         </div>
                       </div>

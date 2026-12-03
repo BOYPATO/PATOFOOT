@@ -47,6 +47,7 @@ import {
   fitPlayersToSelecaoFormation,
   getNationalTeamById,
   getNationalTeamCoachRecord,
+  getNationalTournamentAutoDrawDate,
   getNationalTournamentDrawInfo,
   getTeamAllInternationalFixtures,
   getTeamSeasonInternationalFixtures,
@@ -2469,9 +2470,16 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
                     {readySelecaoDrawInfo.title} · Sorteio Oficial Disponível
                   </h3>
                   <p className="text-xs text-slate-300 mt-0.5">
-                    {readySelecaoDrawInfo.userTeamQualified
-                      ? `${focusTeam.name} está classificada! Gere o sorteio dos potes para definir o grupo da sua Seleção.`
-                      : `Os classificados para ${readySelecaoDrawInfo.title} já estão definidos nos potes. Gere o sorteio dos grupos!`}
+                    {(() => {
+                      const autoDate = getNationalTournamentAutoDrawDate(readySelecaoDrawInfo);
+                      const autoDateFmt = autoDate ? autoDate.split('-').reverse().join('/') : null;
+                      const base = readySelecaoDrawInfo.userTeamQualified
+                        ? `${focusTeam.name} está classificada! Gere o sorteio dos potes para definir o grupo da sua Seleção.`
+                        : `Os classificados para ${readySelecaoDrawInfo.title} já estão definidos nos potes. Gere o sorteio dos grupos!`;
+                      return autoDateFmt
+                        ? `${base} Caso esqueça, o jogo fará o sorteio automático em ${autoDateFmt}.`
+                        : `${base} Caso esqueça, o jogo fará o sorteio automático antes da estreia.`;
+                    })()}
                   </p>
                 </div>
               </div>

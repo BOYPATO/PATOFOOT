@@ -12953,6 +12953,23 @@ export function syncNationalTeamByDate(
   const extraInbox: InboxMessage[] = [];
   const allMovements: CoachMovementRecord[] = [];
 
+  // Auto-draw any national tournament (World Cup / Continental / Nations League) whose opening match is within 7 days and hasn't been drawn manually yet
+  const ntAutoDraw = autoDrawDueNationalTournaments(
+    workingState.nationalTeam!,
+    workingState.clubs,
+    targetDate,
+    calendarYear,
+    workingState.inbox,
+    workingState.currentRound
+  );
+  if (ntAutoDraw.autoDrawnIds.length > 0) {
+    workingState = {
+      ...workingState,
+      nationalTeam: ntAutoDraw.updatedNt,
+    };
+    extraInbox.push(...ntAutoDraw.inboxMessages);
+  }
+
   // Process due international matches strictly in chronological date order
   for (let pass = 0; pass < 80; pass++) {
     const ntSnap = workingState.nationalTeam!;
@@ -18475,5 +18492,142 @@ export function drawNationalTournamentGroups(
     feedback: `Sorteio oficial da ${meta.title} gerado! ${groups.length} grupos criados.`,
   };
 }
+
+export const NATIONAL_AUTO_DRAW_LEAD_DAYS = 7;
+
+export function getNationalTournamentAutoDrawDate(
+  info: NationalTournamentDrawInfo | null
+): string | null {
+  if (!info || !info.canDrawGroups || info.hasPlayedMatches) return null;
+  let earliestConcrete: string | null = null;
+  let earliestAny: string | null = null;
+  for (const f of info.edition.fixtures || []) {
+    if (!f.date || !/^\d{4}-\d{2}-\d{2}$/.test(f.date)) continue;
+    if (!earliestAny || f.date < earliestAny) {
+      earliestAny = f.date;
+    }
+    if (f.homeTeamId !== 'tbd' && f.awayTeamId !== 'tbd') {
+      if (!earliestConcrete || f.date < earliestConcrete) {
+        earliestConcrete = f.date;
+      }
+    }
+  }
+  const earliest = earliestConcrete || earliestAny;
+  if (!earliest) return null;
+  return addDays(earliest, -NATIONAL_AUTO_DRAW_LEAD_DAYS);
+}
+
+/**
+ * Executa automaticamente o sorteio oficial dos torneios de seleções (Copa do Mundo,
+ * Continentais e Nations League) caso o jogador esqueça de realizar o sorteio manual
+ * antes do início do torneio (7 dias antes da abertura ou na própria data do início).
+ */
+export function autoDrawDueNationalTournaments(
+  nt: NationalTeamState,
+  clubs: Club[],
+  targetDate: string,
+  calendarYear: number,
+  existingInbox: InboxMessage[] = [],
+  currentRound: number = 1
+): {
+  updatedNt: NationalTeamState;
+  inboxMessages: InboxMessage[];
+  autoDrawnIds: string[];
+} {
+  if (!targetDate || !/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) {
+    return { updatedNt: nt, inboxMessages: [], autoDrawnIds: [] };
+  }
+
+  const candidates: ('world_cup' | ContinentalCompId)[] = [
+    'world_cup',
+    'copa_america',
+    'eurocopa',
+    'copa_africana',
+    'copa_asia',
+    'copa_oceania',
+    'copa_ouro',
+    'nations_league',
+  ];
+
+  let workingNt = nt;
+  const inboxMessages: InboxMessage[] = [];
+  const autoDrawnIds: string[] = [];
+  const focusTeamId = nt.userTeamId || 'nt_bra';
+  const focusTeam = getNationalTeamById(focusTeamId);
+
+  for (const compId of candidates) {
+    const info = getNationalTournamentDrawInfo(workingNt, compId, calendarYear);
+    if (!info || info.alreadyDrawn || !info.canDrawGroups || info.hasPlayedMatches || !info.qualifiersComplete) {
+      continue;
+    }
+
+    const autoDrawDate = getNationalTournamentAutoDrawDate(info);
+    if (!autoDrawDate || targetDate < autoDrawDate) continue;
+
+    let finalEdition: NationalTournamentEdition = info.edition;
+    const prevDrawnList = workingNt.drawnNationalTournaments || [];
+
+    // Para a Copa do Mundo 2026 preserva os grupos oficiais reais da FIFA caso o jogador não tenha sorteado manualmente
+    if (compId === 'world_cup' && info.year === 2026) {
+      workingNt = {
+        ...workingNt,
+        drawnNationalTournaments: prevDrawnList.includes(info.editionId)
+          ? prevDrawnList
+          : [...prevDrawnList, info.editionId],
+      };
+      autoDrawnIds.push(info.editionId);
+    } else {
+      const drawRes = drawNationalTournamentGroups(workingNt, clubs, compId, calendarYear);
+      workingNt = drawRes.updatedNt;
+      finalEdition = drawRes.edition;
+      if (drawRes.drawn) {
+        autoDrawnIds.push(info.editionId);
+      } else {
+        continue;
+      }
+    }
+
+    const shouldNotify =
+      info.userTeamQualified ||
+      compId === 'world_cup' ||
+      compId === 'copa_america' ||
+      compId === 'eurocopa';
+
+    const msgId = `auto_draw_nt_${info.editionId}`;
+    if (
+      shouldNotify &&
+      !existingInbox.some((m) => m.id === msgId) &&
+      !inboxMessages.some((m) => m.id === msgId)
+    ) {
+      const focusRow = finalEdition.standings.find((s) => s.teamId === focusTeamId);
+      let groupSummary = `Os grupos e jogos oficiais da ${finalEdition.title} já estão definidos na aba Seleções.`;
+      if (focusRow?.group) {
+        const rivals = finalEdition.standings
+          .filter((s) => s.group === focusRow.group && s.teamId !== focusTeamId)
+          .map((s) => getNationalTeamById(s.teamId).name);
+        groupSummary = `${focusTeam.name} ficou no ${focusRow.group}${rivals.length > 0 ? ` ao lado de ${rivals.join(', ')}` : ''}.`;
+      }
+      const isWc2026Official = compId === 'world_cup' && info.year === 2026;
+      inboxMessages.push({
+        id: msgId,
+        title: `🎲 Sorteio Automático · ${finalEdition.title}`,
+        message: isWc2026Official
+          ? `O prazo de sorteio manual encerrou e os grupos oficiais da ${finalEdition.title} foram confirmados automaticamente. ${groupSummary}`
+          : `Como o sorteio manual não foi realizado antes da abertura, o jogo executou automaticamente o sorteio oficial dos potes da ${finalEdition.title}. ${groupSummary}`,
+        date: targetDate,
+        round: currentRound,
+        read: false,
+        type: 'NATIONAL_TEAM',
+      });
+    }
+  }
+
+  return {
+    updatedNt: workingNt,
+    inboxMessages,
+    autoDrawnIds,
+  };
+}
+
 
 

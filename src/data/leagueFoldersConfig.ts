@@ -795,7 +795,9 @@ export const ORDERED_CONTINENT_FOLDERS: ContinentFolderGroup[] = [
 export function getLeagueFolderForCompetition(comp: CompetitionType): CompetitionFolderEntry {
   const match = ORDERED_LEAGUE_FOLDERS.find((folder) => folder.competitions.includes(comp));
   if (match) return match;
-  if (comp === 'copa_internacional') return CONTINENTAL_LEAGUES_FOLDER;
+  if (comp === 'copa_internacional' || comp === 'amistoso_internacional') {
+    return CONTINENTAL_LEAGUES_FOLDER;
+  }
   return ORDERED_LEAGUE_FOLDERS.find((f) => f.id === 'BRASIL') || CONTINENTAL_LEAGUES_FOLDER;
 }
 

@@ -103,7 +103,12 @@ import {
 } from '../utils/superClubWorldCupEngine';
 import { getClubSectorRatings } from '../utils/clubRatingsEngine';
 import { CupDrawModal } from './CupDrawModal';
-import { DRAWABLE_SHUFFLED_COMPETITIONS } from '../utils/tournamentDrawEngine';
+import {
+  CLUB_AUTO_DRAW_LEAD_DAYS,
+  DRAWABLE_SHUFFLED_COMPETITIONS,
+  getEarliestCompetitionFixtureDate,
+} from '../utils/tournamentDrawEngine';
+import { addDays } from '../utils/calendarUtils';
 import {
   isEuropeanCup,
   EUROPEAN_CUP_IDS,
@@ -817,6 +822,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       domesticCupChampions,
       domesticCupRunnersUp,
       targetSeasonYear: (saSeasonYear ?? seasonYear) + 1,
+      reservePendingCupSlots: true,
     });
   }, [
     clubs,
@@ -2656,7 +2662,15 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 Classificados Definidos · Sorteio de Grupos e Chaves Disponível
               </h3>
               <p className="text-xs text-slate-300 mt-0.5">
-                {compMeta.name} ainda não teve o sorteio oficial realizado nesta temporada. Gere o sorteio dos potes para definir os grupos e confrontos.
+                {(() => {
+                  const earliest = getEarliestCompetitionFixtureDate(currentFixtures);
+                  const autoDateStr = earliest
+                    ? addDays(earliest, -CLUB_AUTO_DRAW_LEAD_DAYS).split('-').reverse().join('/')
+                    : null;
+                  return autoDateStr
+                    ? `${compMeta.name} ainda não teve o sorteio oficial realizado nesta temporada. Gere manualmente agora ou o jogo fará o sorteio automático em ${autoDateStr} (antes da estreia).`
+                    : `${compMeta.name} ainda não teve o sorteio oficial realizado nesta temporada. Gere manualmente agora ou o jogo fará o sorteio automático antes da estreia.`;
+                })()}
               </p>
             </div>
           </div>

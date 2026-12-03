@@ -1,4 +1,4 @@
-import { Club, CompetitionType, Fixture, GameSave, SouthAmericanCupId, Standing } from '../types/game';
+import { Club, CompetitionType, Fixture, GameSave, InboxMessage, SouthAmericanCupId, Standing } from '../types/game';
 import {
   build32ClubContinentalCompetition,
   build36ClubUefaLeagueCompetition,
@@ -11,6 +11,7 @@ import {
   generateSulamericanaFixtures,
 } from './competitionsEngine';
 import {
+  addDays,
   assignVariedMatchDaySlot,
   getAfcChampionsCalendarDates,
   getContinentalFinalDates,
@@ -126,20 +127,60 @@ export function getClubCompetitionFixturesAndStandings(
   }
 }
 
-export const DRAWABLE_SHUFFLED_COMPETITIONS: CompetitionType[] = [
-  'libertadores',
-  'sulamericana',
-  'copa_internacional',
-  'super_mundial_clubes',
+export const CLUB_AUTO_DRAW_LEAD_DAYS = 5;
+
+export const SPLIT_YEAR_DRAWABLE_COMPETITIONS: CompetitionType[] = [
   'champions_league',
   'europa_league',
   'conference_league',
   'afc_champions',
+];
+
+export const CALENDAR_YEAR_DRAWABLE_COMPETITIONS: CompetitionType[] = [
+  'libertadores',
+  'sulamericana',
+  'copa_internacional',
+  'super_mundial_clubes',
   'serie_d',
   'copa_brasil',
   'copa_nordeste',
   'concacaf_champions',
 ];
+
+export const DRAWABLE_SHUFFLED_COMPETITIONS: CompetitionType[] = [
+  ...CALENDAR_YEAR_DRAWABLE_COMPETITIONS,
+  ...SPLIT_YEAR_DRAWABLE_COMPETITIONS,
+];
+
+export function getEarliestCompetitionFixtureDate(fixtures: Fixture[]): string | null {
+  if (!fixtures || fixtures.length === 0) return null;
+  let earliestConcrete: string | null = null;
+  let earliestAny: string | null = null;
+  for (const f of fixtures) {
+    if (!f.date || !/^\d{4}-\d{2}-\d{2}$/.test(f.date)) continue;
+    if (!earliestAny || f.date < earliestAny) {
+      earliestAny = f.date;
+    }
+    if (f.homeTeamId !== 'tbd' && f.awayTeamId !== 'tbd') {
+      if (!earliestConcrete || f.date < earliestConcrete) {
+        earliestConcrete = f.date;
+      }
+    }
+  }
+  return earliestConcrete || earliestAny;
+}
+
+export function getClubCompetitionAutoDrawDate(
+  save: GameSave,
+  competition: CompetitionType
+): string | null {
+  if (!DRAWABLE_SHUFFLED_COMPETITIONS.includes(competition)) return null;
+  const { fixtures } = getClubCompetitionFixturesAndStandings(save, competition);
+  if (fixtures.length === 0 || fixtures.some((f) => f.played)) return null;
+  const earliestDate = getEarliestCompetitionFixtureDate(fixtures);
+  if (!earliestDate) return null;
+  return addDays(earliestDate, -CLUB_AUTO_DRAW_LEAD_DAYS);
+}
 
 export function canRegenerateClubCompetitionDraw(
   save: GameSave,
@@ -377,8 +418,14 @@ export function regenerateClubCompetitionDraw(
   const groupLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
   if (competition === 'libertadores') {
-    const libChampId = resolveCupChampionId(save.fixturesLibertadores);
-    const sulaChampId = resolveCupChampionId(save.fixturesSulamericana);
+    const recopaVolta = (save.fixturesRecopa || []).find((f) => f.leg === 2);
+    const libChampId =
+      resolveCupChampionId(save.fixturesLibertadores) ||
+      (recopaVolta && clubsMap.has(recopaVolta.homeTeamId) ? recopaVolta.homeTeamId : undefined) ||
+      (existingStandings[0] && clubsMap.has(existingStandings[0].teamId) ? existingStandings[0].teamId : undefined);
+    const sulaChampId =
+      resolveCupChampionId(save.fixturesSulamericana) ||
+      (recopaVolta && clubsMap.has(recopaVolta.awayTeamId) ? recopaVolta.awayTeamId : undefined);
     const cdbChampId = resolveCupChampionId(save.fixturesCopaBrasil);
     const cdbRunnerUpId = resolveCupRunnerUpId(save.fixturesCopaBrasil);
     const domesticCupChamps: Partial<Record<SouthAmericanCupId, string>> = {};
@@ -460,8 +507,13 @@ export function regenerateClubCompetitionDraw(
   }
 
   if (competition === 'sulamericana') {
-    const libChampId = resolveCupChampionId(save.fixturesLibertadores);
-    const sulaChampId = resolveCupChampionId(save.fixturesSulamericana);
+    const recopaVolta = (save.fixturesRecopa || []).find((f) => f.leg === 2);
+    const libChampId =
+      resolveCupChampionId(save.fixturesLibertadores) ||
+      (recopaVolta && clubsMap.has(recopaVolta.homeTeamId) ? recopaVolta.homeTeamId : undefined);
+    const sulaChampId =
+      resolveCupChampionId(save.fixturesSulamericana) ||
+      (recopaVolta && clubsMap.has(recopaVolta.awayTeamId) ? recopaVolta.awayTeamId : undefined);
     const cdbChampId = resolveCupChampionId(save.fixturesCopaBrasil);
     const cdbRunnerUpId = resolveCupRunnerUpId(save.fixturesCopaBrasil);
     const domesticCupChamps: Partial<Record<SouthAmericanCupId, string>> = {};
@@ -475,7 +527,7 @@ export function regenerateClubCompetitionDraw(
       }
     }
 
-    // Preserva os clubes já classificados da edição atual (12 diretos BRA/ARG + 32 1ª Fase por país) se existirem
+    // Preserva os clubes já classificados da edição atual (12 diretos BRA/ARG + 32 1ª Fase por código de país) se existirem
     const existingDirect12 = Array.from(
       new Set(
         existingStandings
@@ -493,12 +545,12 @@ export function regenerateClubCompetitionDraw(
       const m = /^sula_pre1_([A-Z]{3})_(?:1|2)(?:_ida)?$/.exec(f.id);
       if (!m) continue;
       if (f.leg === 2) continue;
-      const country = SULA_COUNTRY_CODE_TO_NAME[m[1]];
-      if (!country) continue;
-      if (!existingPhase1ByCountry[country]) existingPhase1ByCountry[country] = [];
+      const countryCode = m[1];
+      if (!SULA_COUNTRY_CODE_TO_NAME[countryCode]) continue;
+      if (!existingPhase1ByCountry[countryCode]) existingPhase1ByCountry[countryCode] = [];
       for (const tid of [f.homeTeamId, f.awayTeamId]) {
-        if (clubsMap.has(tid) && !existingPhase1ByCountry[country].includes(tid)) {
-          existingPhase1ByCountry[country].push(tid);
+        if (clubsMap.has(tid) && !existingPhase1ByCountry[countryCode].includes(tid)) {
+          existingPhase1ByCountry[countryCode].push(tid);
         }
       }
     }
@@ -832,9 +884,23 @@ export function regenerateClubCompetitionDraw(
 
     const updatedFixtures = existingFixtures.map((f) => {
       const f1Pair = f1Map.get(f.id);
-      if (f1Pair) return { ...f, homeTeamId: f1Pair[0], awayTeamId: f1Pair[1] };
+      if (f1Pair) {
+        return {
+          ...f,
+          homeTeamId: f1Pair[0],
+          awayTeamId: f1Pair[1],
+          ...(f.stadiumName ? { stadiumName: clubsMap.get(f1Pair[0])?.stadium.name || f.stadiumName } : {}),
+        };
+      }
       const f2Pair = f2DirectMap.get(f.id);
-      if (f2Pair) return { ...f, homeTeamId: f2Pair[0], awayTeamId: f2Pair[1] };
+      if (f2Pair) {
+        return {
+          ...f,
+          homeTeamId: f2Pair[0],
+          awayTeamId: f2Pair[1],
+          ...(f.stadiumName ? { stadiumName: clubsMap.get(f2Pair[0])?.stadium.name || f.stadiumName } : {}),
+        };
+      }
       return f;
     });
 
@@ -918,3 +984,205 @@ export function regenerateClubCompetitionDraw(
     feedback: `Cerimônia de sorteio de ${compName} concluída.`,
   };
 }
+
+function isCompetitionRelevantForAutoDrawNotice(
+  save: GameSave,
+  competition: CompetitionType,
+  userIsParticipant: boolean
+): boolean {
+  if (userIsParticipant) return true;
+  if (competition === 'super_mundial_clubes') return true;
+  const userClub = save.clubs.find((c) => c.id === save.userClubId);
+  const country = userClub?.country || 'Brasil';
+  const saCountries = new Set([
+    'Brasil',
+    'Argentina',
+    'Uruguai',
+    'Colômbia',
+    'Chile',
+    'Equador',
+    'Paraguai',
+    'Peru',
+    'Bolívia',
+    'Venezuela',
+  ]);
+  const isBrazil = !userClub?.country || country === 'Brasil';
+  const isSouthAmerica = isBrazil || saCountries.has(country);
+  if (isSouthAmerica) {
+    return (
+      competition === 'libertadores' ||
+      competition === 'sulamericana' ||
+      (isBrazil && competition === 'copa_brasil')
+    );
+  }
+  const asiaCountries = new Set(['Japão', 'Arábia Saudita', 'Coreia do Sul', 'China', 'Austrália', 'Catar', 'Emirados Árabes']);
+  if (asiaCountries.has(country)) {
+    return competition === 'afc_champions';
+  }
+  const concacafCountries = new Set(['Estados Unidos', 'México', 'Canadá', 'Costa Rica']);
+  if (concacafCountries.has(country)) {
+    return competition === 'concacaf_champions';
+  }
+  return (
+    competition === 'champions_league' ||
+    competition === 'europa_league' ||
+    competition === 'conference_league'
+  );
+}
+
+function buildClubAutoDrawInboxMessage(
+  save: GameSave,
+  competition: CompetitionType,
+  year: number,
+  noticeDate: string
+): InboxMessage | null {
+  const allClubs = withWorldGuestClubs(save.clubs);
+  const clubsMap = new Map(allClubs.map((c) => [c.id, c]));
+  const userClub = clubsMap.get(save.userClubId);
+  const { fixtures, standings } = getClubCompetitionFixturesAndStandings(save, competition);
+  const compName = COMPETITIONS_CATALOG[competition]?.name || competition;
+
+  const userStanding = standings.find((s) => s.teamId === save.userClubId);
+  const userFixtures = fixtures
+    .filter(
+      (f) =>
+        (f.homeTeamId === save.userClubId || f.awayTeamId === save.userClubId) &&
+        f.homeTeamId !== 'tbd' &&
+        f.awayTeamId !== 'tbd'
+    )
+    .sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.round - b.round);
+
+  const userIsParticipant = Boolean(userStanding || userFixtures.length > 0);
+  if (!isCompetitionRelevantForAutoDrawNotice(save, competition, userIsParticipant)) {
+    return null;
+  }
+
+  const msgId = `auto_draw_${competition}_${year}`;
+  if ((save.inbox || []).some((m) => m.id === msgId)) {
+    return null;
+  }
+
+  let details = `Os grupos e confrontos oficiais da ${compName} ${year} já estão disponíveis na aba Competições.`;
+
+  if (userIsParticipant && userClub) {
+    const firstFix = userFixtures[0];
+    const firstOppId = firstFix
+      ? firstFix.homeTeamId === save.userClubId
+        ? firstFix.awayTeamId
+        : firstFix.homeTeamId
+      : null;
+    const firstOppName = firstOppId ? clubsMap.get(firstOppId)?.name || 'adversário definido' : null;
+    const isUefaLeague =
+      competition === 'champions_league' ||
+      competition === 'europa_league' ||
+      competition === 'conference_league';
+
+    if (userStanding?.group && !isUefaLeague) {
+      const rivals = standings
+        .filter((s) => s.group === userStanding.group && s.teamId !== save.userClubId)
+        .map((s) => clubsMap.get(s.teamId)?.shortName || clubsMap.get(s.teamId)?.name || s.teamId);
+      const rivalsText =
+        rivals.length > 0 && rivals.length <= 5
+          ? ` ao lado de ${rivals.join(', ')}`
+          : '';
+      const openerText =
+        firstFix && firstOppName
+          ? ` A estreia será contra ${firstOppName}${firstFix.date ? ` em ${firstFix.date.split('-').reverse().join('/')}` : ''}.`
+          : '';
+      details = `O ${userClub.name} foi sorteado no ${userStanding.group}${rivalsText}.${openerText}`;
+    } else if (firstFix && firstOppName) {
+      const phaseLabel = firstFix.cupPhase ? ` (${firstFix.cupPhase})` : '';
+      const dateLabel = firstFix.date ? ` em ${firstFix.date.split('-').reverse().join('/')}` : '';
+      details = `O ${userClub.name} estreará contra ${firstOppName}${phaseLabel}${dateLabel}.`;
+    }
+  }
+
+  return {
+    id: msgId,
+    title: `🎲 Sorteio Automático · ${compName} ${year}`,
+    message: `Como o sorteio manual não foi realizado antes da data limite, a organização executou automaticamente o sorteio oficial da ${compName} ${year}. ${details}`,
+    date: noticeDate,
+    round: save.currentRound,
+    read: false,
+    type: 'PRESS',
+  };
+}
+
+/**
+ * Verifica todas as competições de clubes com sorteio disponível e executa automaticamente
+ * o sorteio oficial caso o jogador tenha esquecido de fazê-lo manualmente antes da abertura
+ * do campeonato (com 5 dias de antecedência do primeiro jogo, ou imediatamente se já estiver na data).
+ */
+export function autoDrawDueClubCompetitions(
+  save: GameSave,
+  checkDate?: string
+): {
+  updatedSave: GameSave;
+  autoDrawnCompetitions: CompetitionType[];
+  inboxMessages: InboxMessage[];
+} {
+  const effectiveDate =
+    checkDate && /^\d{4}-\d{2}-\d{2}$/.test(checkDate) && checkDate > save.currentDate
+      ? checkDate
+      : save.currentDate;
+  if (!effectiveDate || !/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) {
+    return { updatedSave: save, autoDrawnCompetitions: [], inboxMessages: [] };
+  }
+
+  let workingState = save;
+  const autoDrawnCompetitions: CompetitionType[] = [];
+  const inboxMessages: InboxMessage[] = [];
+
+  for (const comp of DRAWABLE_SHUFFLED_COMPETITIONS) {
+    const drawnList = workingState.drawnCompetitions || [];
+    if (drawnList.includes(comp)) continue;
+
+    const { fixtures } = getClubCompetitionFixturesAndStandings(workingState, comp);
+    if (fixtures.length === 0) continue;
+
+    // Se a competição já possui jogos disputados (ex.: save antigo), apenas marca como sorteada sem sobrescrever resultados
+    if (fixtures.some((f) => f.played)) {
+      workingState = {
+        ...workingState,
+        drawnCompetitions: [...drawnList, comp],
+      };
+      continue;
+    }
+
+    const earliestDate = getEarliestCompetitionFixtureDate(fixtures);
+    if (!earliestDate) continue;
+
+    const autoDrawDate = addDays(earliestDate, -CLUB_AUTO_DRAW_LEAD_DAYS);
+    if (effectiveDate < autoDrawDate) continue;
+
+    const res = regenerateClubCompetitionDraw(workingState, comp);
+    workingState = res.updatedSave;
+
+    if (res.regenerated) {
+      autoDrawnCompetitions.push(comp);
+      const year = getCompetitionSeasonYear(workingState, comp);
+      const noticeDate =
+        workingState.currentDate && /^\d{4}-\d{2}-\d{2}$/.test(workingState.currentDate)
+          ? workingState.currentDate
+          : effectiveDate;
+      const msg = buildClubAutoDrawInboxMessage(workingState, comp, year, noticeDate);
+      if (msg) {
+        inboxMessages.push(msg);
+      }
+    }
+  }
+
+  if (inboxMessages.length > 0) {
+    workingState = {
+      ...workingState,
+      inbox: [...inboxMessages, ...(workingState.inbox || [])],
+    };
+  }
+
+  return {
+    updatedSave: workingState,
+    autoDrawnCompetitions,
+    inboxMessages,
+  };
+}
+

@@ -592,7 +592,12 @@ import {
   markNationalOfferNotified,
   CustomUserInternationalResult,
 } from './utils/nationalTeamEngine';
-import { regenerateClubCompetitionDraw } from './utils/tournamentDrawEngine';
+import {
+  autoDrawDueClubCompetitions,
+  CALENDAR_YEAR_DRAWABLE_COMPETITIONS,
+  regenerateClubCompetitionDraw,
+  SPLIT_YEAR_DRAWABLE_COMPETITIONS,
+} from './utils/tournamentDrawEngine';
 import {
   createInitialCoachingCarousel,
   ensureCoachingCarouselState,
@@ -765,7 +770,13 @@ function advanceWorldCalendarWithRollover(
   inclusive: boolean,
   stopAtUserFixture: boolean = true
 ): GameSave {
-  const preparedState = ensureEuropeanAndDomesticSchedulesInSave(draftState);
+  const preparedBaseState = ensureEuropeanAndDomesticSchedulesInSave(draftState);
+  const preSimAutoDrawCheckDate =
+    simTargetDate && simTargetDate > preparedBaseState.currentDate
+      ? simTargetDate
+      : preparedBaseState.currentDate;
+  const autoDraw1 = autoDrawDueClubCompetitions(preparedBaseState, preSimAutoDrawCheckDate);
+  const preparedState = autoDraw1.updatedSave;
   const sim1 = simulateCpuFixturesUpToDate(preparedState, simTargetDate, inclusive, {
     stopAtUserFixture,
     minCurrentDate: prevDate,
@@ -776,12 +787,21 @@ function advanceWorldCalendarWithRollover(
       : simTargetDate;
   const effectiveInclusive = effectiveSimDate < simTargetDate ? false : inclusive;
 
-  const withRollover = ensureEuropeanAndDomesticSchedulesInSave(
+  const withRolloverBase = ensureEuropeanAndDomesticSchedulesInSave(
     syncOffContinentCalendarRollover(sim1)
   );
   const rolledOver =
-    withRollover.europeSeasonYear !== sim1.europeSeasonYear ||
-    withRollover.saSeasonYear !== sim1.saSeasonYear;
+    withRolloverBase.europeSeasonYear !== sim1.europeSeasonYear ||
+    withRolloverBase.saSeasonYear !== sim1.saSeasonYear;
+  const autoDraw2 = rolledOver
+    ? autoDrawDueClubCompetitions(
+        withRolloverBase,
+        effectiveSimDate && effectiveSimDate > withRolloverBase.currentDate
+          ? effectiveSimDate
+          : withRolloverBase.currentDate
+      )
+    : { updatedSave: withRolloverBase, autoDrawnCompetitions: [] as CompetitionType[] };
+  const withRollover = autoDraw2.updatedSave;
   const sim2 = rolledOver
     ? simulateCpuFixturesUpToDate(withRollover, effectiveSimDate, effectiveInclusive, {
         stopAtUserFixture,
@@ -800,7 +820,10 @@ function advanceWorldCalendarWithRollover(
     )
   );
   const baseEvaluatedState =
-    rolledOver || sim1 !== preparedState
+    rolledOver ||
+    sim1 !== preparedState ||
+    autoDraw1.autoDrawnCompetitions.length > 0 ||
+    autoDraw2.autoDrawnCompetitions.length > 0
       ? resolveCrossCompetitionScheduleConflicts(postTurnState)
       : postTurnState;
   const effectiveMarketDate =
@@ -9711,13 +9734,14 @@ export default function App() {
         stateAfterLocker,
         prev.currentRound
       );
-      const nextSaveStatePreAch = resolveCrossCompetitionScheduleConflicts(
-        syncOffContinentCalendarRollover(
-          processMonthlyFinancialTurn(
-            prev.currentDate,
-            processTransferWindowTransitions(prev.currentDate, nextSaveStateRaw)
-          )
+      const nextSaveStateRolled = syncOffContinentCalendarRollover(
+        processMonthlyFinancialTurn(
+          prev.currentDate,
+          processTransferWindowTransitions(prev.currentDate, nextSaveStateRaw)
         )
+      );
+      const nextSaveStatePreAch = resolveCrossCompetitionScheduleConflicts(
+        autoDrawDueClubCompetitions(nextSaveStateRolled, nextSaveStateRolled.currentDate).updatedSave
       );
 
       // Evaluate Career Achievements & Hall of Fame progression and notify on newly unlocked milestones
@@ -10505,7 +10529,9 @@ export default function App() {
           trophyHistory: mergedTrophyHistory,
           seasonHistoryArchive: euHistorySnapshot.updatedArchive,
           transferMarket: updatedFreeAgents,
-          drawnCompetitions: [],
+          drawnCompetitions: (completedPrev.drawnCompetitions || []).filter(
+            (c) => !SPLIT_YEAR_DRAWABLE_COMPETITIONS.includes(c)
+          ),
           inbox: [
             ...euDynRepResult.inboxMessages,
             ...euEndResult.inboxMessages,
@@ -11170,7 +11196,9 @@ export default function App() {
         trophyHistory: mergedTrophyHistory,
         seasonHistoryArchive: saHistorySnapshot.updatedArchive,
         transferMarket: updatedFreeAgents,
-        drawnCompetitions: [],
+        drawnCompetitions: (completedPrev.drawnCompetitions || []).filter(
+          (c) => !CALENDAR_YEAR_DRAWABLE_COMPETITIONS.includes(c)
+        ),
         inbox: [
           ...saDynRepResult.inboxMessages,
           ...smwcOpeningInbox,
@@ -12264,6 +12292,11 @@ export default function App() {
         false,
         true
       );
+    } else {
+      const dueDraw = autoDrawDueClubCompetitions(resolvedState, resolvedState.currentDate);
+      if (dueDraw.autoDrawnCompetitions.length > 0) {
+        resolvedState = resolveCrossCompetitionScheduleConflicts(dueDraw.updatedSave);
+      }
     }
 
     const activeClubInResolved =
@@ -12353,6 +12386,11 @@ export default function App() {
         false,
         true
       );
+    } else {
+      const dueDraw = autoDrawDueClubCompetitions(resolvedState, resolvedState.currentDate);
+      if (dueDraw.autoDrawnCompetitions.length > 0) {
+        resolvedState = resolveCrossCompetitionScheduleConflicts(dueDraw.updatedSave);
+      }
     }
 
     let activeClubInResolved =
