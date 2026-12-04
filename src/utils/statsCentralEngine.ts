@@ -105,7 +105,7 @@ function deterministicHash(seed: string): number {
   return (h >>> 0) / 4294967295;
 }
 
-interface SingleMatchPlayerPerf {
+export interface SingleMatchPlayerPerf {
   player: Player;
   club: Club;
   rating: number;
@@ -117,7 +117,7 @@ interface SingleMatchPlayerPerf {
   reds: number;
 }
 
-function evaluateFixturePlayerPerformances(
+export function evaluateFixturePlayerPerformances(
   fix: Fixture,
   clubMap: Map<string, Club>
 ): SingleMatchPlayerPerf[] {

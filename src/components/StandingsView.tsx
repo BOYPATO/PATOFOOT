@@ -10,6 +10,9 @@ import {
   EuropeanLeagueId,
   WorldCupId,
   WorldLeagueId,
+  IndividualAwardRecord,
+  WorldBallonDorAward,
+  SeasonBestXIArchiveEntry,
 } from '../types/game';
 import { getCurrentRealWorldSyncPeriod } from '../services/october2026SquadAiService';
 import {
@@ -34,6 +37,9 @@ import {
   ChevronDown,
   Search,
   ListOrdered,
+  Scale,
+  History,
+  Briefcase,
 } from 'lucide-react';
 import { soundEngine } from '../services/soundEngine';
 import { formatCalendarDate, formatEuropeanSeason } from '../utils/calendarUtils';
@@ -47,7 +53,21 @@ import {
   buildSeasonAwardsAndBestXI,
   computeMatchManOfTheMatch,
   MatchManOfTheMatchResult,
+  CompetitionPlayerStatEntry,
 } from '../utils/statsCentralEngine';
+import {
+  computeBestManagerAwards,
+  computeIndividualAwardFinancialBonuses,
+  computePlayerOfTheMonthAwards,
+  computeSeasonRecords,
+} from '../utils/awardsMasterEngine';
+import {
+  AwardFinancialBonusesCard,
+  ManagersMonthlyAndRecordsPanel,
+  SeasonHallOfFamePanel,
+  WorldBallonDorPanel,
+} from './SeasonAwardsExtendedPanels';
+import { StatsHeadToHeadModal } from './StatsHeadToHeadModal';
 import {
   buildEstadualQualificationMeritContext,
   computeSerieDOverallCampaignMap,
@@ -211,6 +231,11 @@ interface StandingsViewProps {
   initialCompetition?: CompetitionType;
   initialSubTab?: 'table' | 'stats' | 'totw' | 'tots' | 'fixtures';
   competitionSelectNonce?: number;
+  managerName?: string;
+  liveWorldBallonDor?: WorldBallonDorAward | null;
+  worldBallonDorHistory?: WorldBallonDorAward[];
+  individualAwardsHistory?: IndividualAwardRecord[];
+  seasonBestXIHistory?: SeasonBestXIArchiveEntry[];
 }
 
 export type CompetitionFolderId =
@@ -637,6 +662,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   initialCompetition,
   initialSubTab,
   competitionSelectNonce,
+  managerName,
+  liveWorldBallonDor = null,
+  worldBallonDorHistory = [],
+  individualAwardsHistory = [],
+  seasonBestXIHistory = [],
 }) => {
   const clubs = useMemo(() => withWorldGuestClubs(rawClubs), [rawClubs]);
   const clubsByIdMap = useMemo(() => new Map(clubs.map((c) => [c.id, c])), [clubs]);
@@ -760,6 +790,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   const [statsCategory, setStatsCategory] = useState<
     'goals' | 'assists' | 'ga' | 'rating' | 'motm' | 'discipline'
   >('goals');
+  const [awardsSubView, setAwardsSubView] = useState<
+    'season' | 'ballon_dor' | 'managers_month' | 'hall_of_fame'
+  >('season');
+  const [compareLeft, setCompareLeft] = useState<CompetitionPlayerStatEntry | null>(null);
+  const [compareRight, setCompareRight] = useState<CompetitionPlayerStatEntry | null>(null);
   const [viewRound, setViewRound] = useState<number>(currentRound);
   const [totwRound, setTotwRound] = useState<number | null>(null);
   const [selectedEstadualGroup, setSelectedEstadualGroup] = useState<string>(userEstadualGroup);
@@ -1100,6 +1135,53 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       }),
     [compPlayerStats, compSummary, currentStandings, userClub.id]
   );
+
+  const managerAwards = useMemo(
+    () =>
+      computeBestManagerAwards({
+        standings: currentStandings,
+        fixtures: currentFixtures,
+        clubs,
+        userClubId: userClub.id,
+        userManagerName: managerName,
+      }),
+    [currentStandings, currentFixtures, clubs, userClub.id, managerName]
+  );
+
+  const monthlyPlayerAwards = useMemo(
+    () => computePlayerOfTheMonthAwards(currentFixtures, clubs, userClub.id),
+    [currentFixtures, clubs, userClub.id]
+  );
+
+  const seasonRecords = useMemo(
+    () => computeSeasonRecords(currentFixtures, clubs),
+    [currentFixtures, clubs]
+  );
+
+  const projectedAwardBonuses = useMemo(
+    () =>
+      computeIndividualAwardFinancialBonuses({
+        competitionId: selectedComp,
+        awards: seasonAwards,
+        managerAwards,
+        ballonDor: liveWorldBallonDor,
+        userClubId: userClub.id,
+      }),
+    [selectedComp, seasonAwards, managerAwards, liveWorldBallonDor, userClub.id]
+  );
+
+  const handleToggleCompareEntry = (entry: CompetitionPlayerStatEntry) => {
+    soundEngine.playClick();
+    if (compareLeft?.player.id === entry.player.id) {
+      setCompareLeft(null);
+      return;
+    }
+    if (!compareLeft) {
+      setCompareLeft(entry);
+      return;
+    }
+    setCompareRight(entry);
+  };
 
   const rankedStatsList = useMemo(() => {
     const copy = [...compPlayerStats];
@@ -7652,6 +7734,24 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               </div>
             </div>
 
+            {compareLeft && !compareRight && (
+              <div className="px-4 py-2.5 bg-sky-950/35 border-b border-sky-500/35 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Scale className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                  <span className="text-slate-300">
+                    Comparando <strong className="text-white">{compareLeft.player.name}</strong> ({compareLeft.club.shortName}) — clique em <strong className="text-sky-300">Comparar</strong> em outro atleta da tabela para ver o Cara a Cara.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCompareLeft(null)}
+                  className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300 cursor-pointer"
+                >
+                  Cancelar
+                </button>
+              </div>
+            )}
+
             {rankedStatsList.length === 0 ? (
               <div className="p-12 text-center space-y-2">
                 <p className="text-slate-300 font-semibold text-sm">
@@ -7717,6 +7817,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           </th>
                         </>
                       )}
+                      <th className="py-3 px-3 text-center">Cara a Cara</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/60 font-medium">
@@ -7837,6 +7938,28 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               </td>
                             </>
                           )}
+                          <td className="py-3 px-3 text-center">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleCompareEntry(item)}
+                              className={`px-2 py-1 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap ${
+                                compareLeft?.player.id === item.player.id
+                                  ? 'bg-sky-500/20 border-sky-400 text-sky-200'
+                                  : compareLeft
+                                  ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/40 text-emerald-300'
+                                  : 'bg-slate-900 hover:bg-slate-800 border-slate-700/80 text-slate-300 hover:text-white'
+                              }`}
+                            >
+                              <Scale className="w-3 h-3 shrink-0" />
+                              <span>
+                                {compareLeft?.player.id === item.player.id
+                                  ? 'Selecionado'
+                                  : compareLeft
+                                  ? 'vs. Este'
+                                  : 'Comparar'}
+                              </span>
+                            </button>
+                          </td>
                         </tr>
                       );
                     })}
@@ -8177,7 +8300,73 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             </div>
           </div>
 
-          {seasonAwards.bestXI.length === 0 ? (
+          {/* 4-Mode Awards Sub-Navigation: Temporada & Melhor 11 | Bola de Ouro | Técnicos & Mês | Hall da Fama */}
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { id: 'season' as const, label: 'Melhor 11 & Bônus', icon: Crown },
+              { id: 'ballon_dor' as const, label: 'Bola de Ouro Mundial', icon: Globe },
+              { id: 'managers_month' as const, label: 'Técnicos, Mês & Recordes', icon: Briefcase },
+              {
+                id: 'hall_of_fame' as const,
+                label: `Hall da Fama (${seasonBestXIHistory.length})`,
+                icon: History,
+              },
+            ].map((sub) => {
+              const Icon = sub.icon;
+              const active = awardsSubView === sub.id;
+              return (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setAwardsSubView(sub.id);
+                  }}
+                  className={`px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                    active
+                      ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
+                      : 'bg-slate-950 hover:bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{sub.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {awardsSubView === 'ballon_dor' && (
+            <WorldBallonDorPanel
+              liveBallonDor={liveWorldBallonDor}
+              history={worldBallonDorHistory}
+              clubsByIdMap={clubsByIdMap}
+              userClubId={userClub.id}
+              onInspectPlayer={(p, c) => inspection?.inspectPlayer(p, c)}
+            />
+          )}
+
+          {awardsSubView === 'managers_month' && (
+            <ManagersMonthlyAndRecordsPanel
+              compName={compMeta.name}
+              managerAwards={managerAwards}
+              monthlyAwards={monthlyPlayerAwards}
+              records={seasonRecords}
+              userClubId={userClub.id}
+              onInspectPlayer={(p, c) => inspection?.inspectPlayer(p, c)}
+            />
+          )}
+
+          {awardsSubView === 'hall_of_fame' && (
+            <SeasonHallOfFamePanel
+              bestXIHistory={seasonBestXIHistory}
+              individualAwardsHistory={individualAwardsHistory}
+              ballonDorHistory={worldBallonDorHistory}
+              clubsByIdMap={clubsByIdMap}
+              onInspectPlayer={(p, c) => inspection?.inspectPlayer(p, c)}
+            />
+          )}
+
+          {awardsSubView === 'season' && (seasonAwards.bestXI.length === 0 ? (
             <div className="bg-slate-950 border border-slate-800 rounded-2xl p-12 text-center space-y-2">
               <p className="text-slate-200 font-bold text-sm">
                 O Time da Temporada e os Prêmios de {compMeta.name} ainda não foram iniciados.
@@ -8188,6 +8377,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             </div>
           ) : (
             <>
+              {/* Premiação Financeira Projetada por Destaques Individuais */}
+              <AwardFinancialBonusesCard
+                bonuses={projectedAwardBonuses}
+                userClubName={userClub.shortName}
+              />
               {/* Hero Row: Player of the Season + Top 5 MVP Race */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                 {/* Left 7: Player of the Season Spotlight */}
@@ -8668,7 +8862,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 </div>
               </div>
             </>
-          )}
+          ))}
         </div>
       )}
 
@@ -8893,6 +9087,28 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
           onMarkCompetitionDrawn?.(comp);
         }}
       />
+
+      {/* Head-to-Head Statistics Comparator Modal */}
+      {compareLeft && compareRight && (
+        <StatsHeadToHeadModal
+          leftEntry={compareLeft}
+          rightEntry={compareRight}
+          competitionName={compMeta.name}
+          onSwap={() => {
+            setCompareLeft(compareRight);
+            setCompareRight(compareLeft);
+          }}
+          onInspectPlayer={(entry) => {
+            setCompareLeft(null);
+            setCompareRight(null);
+            inspection?.inspectPlayer(entry.player, entry.club);
+          }}
+          onClose={() => {
+            setCompareLeft(null);
+            setCompareRight(null);
+          }}
+        />
+      )}
     </div>
   );
 };

@@ -249,6 +249,45 @@ export interface Player {
   internationalGoals?: number;
   lastCalledUpSeason?: number;
   lastCalledUpRound?: number;
+
+  // Career Individual Awards & Honors Resume
+  careerAwards?: PlayerCareerAwards;
+}
+
+export type PlayerHonorBadgeType =
+  | 'BALLON_DOR'
+  | 'GOLDEN_BOY'
+  | 'SEASON_MVP'
+  | 'TOP_SCORER'
+  | 'TOP_ASSISTER'
+  | 'BEST_GK'
+  | 'REVELATION'
+  | 'BEST_XI'
+  | 'PLAYER_OF_MONTH';
+
+export interface PlayerAwardHonor {
+  id: string;
+  year: number;
+  type: PlayerHonorBadgeType;
+  title: string;
+  competitionName: string;
+  clubName: string;
+  statSummary?: string;
+}
+
+export interface PlayerCareerAwards {
+  motmCount: number;
+  totwCount: number;
+  bestXICount: number;
+  topScorerCount: number;
+  topAssisterCount: number;
+  mvpCount: number;
+  bestGkCount: number;
+  revelationCount: number;
+  ballonDorCount: number;
+  goldenBoyCount: number;
+  playerOfMonthCount: number;
+  honors: PlayerAwardHonor[];
 }
 
 export type InjurySeverity = 'Leve' | 'Moderada' | 'Grave' | 'Gravíssima';
@@ -2002,6 +2041,89 @@ export interface WorldBallonDorAward {
   top10: WorldBallonDorCandidate[];
 }
 
+export interface SeasonBestXIArchiveSlot {
+  slotLabel: string;
+  playerId: string;
+  playerName: string;
+  clubId: string;
+  clubShortName: string;
+  clubColors?: ClubColors;
+  avgRating: number;
+  goals: number;
+  assists: number;
+  motmCount: number;
+  isPlayerOfTheSeason: boolean;
+}
+
+export interface SeasonBestXIArchiveEntry {
+  id: string;
+  year: number;
+  competitionId: string;
+  competitionName: string;
+  recordedAtDate: string;
+  playerOfTheSeason?: {
+    playerId: string;
+    playerName: string;
+    clubId: string;
+    clubShortName: string;
+    avgRating: number;
+    goals: number;
+    assists: number;
+    motmCount: number;
+    userWon: boolean;
+  };
+  topScorer?: {
+    playerId: string;
+    playerName: string;
+    clubId: string;
+    clubShortName: string;
+    goals: number;
+    matches: number;
+    userWon: boolean;
+  };
+  topAssister?: {
+    playerId: string;
+    playerName: string;
+    clubId: string;
+    clubShortName: string;
+    assists: number;
+    matches: number;
+    userWon: boolean;
+  };
+  bestGoalkeeper?: {
+    playerId: string;
+    playerName: string;
+    clubId: string;
+    clubShortName: string;
+    cleanSheets: number;
+    saves: number;
+    avgRating: number;
+    userWon: boolean;
+  };
+  revelationU21?: {
+    playerId: string;
+    playerName: string;
+    clubId: string;
+    clubShortName: string;
+    age: number;
+    goals: number;
+    assists: number;
+    avgRating: number;
+    userWon: boolean;
+  };
+  bestManager?: {
+    managerName: string;
+    clubId: string;
+    clubShortName: string;
+    winRatePct: number;
+    points: number;
+    overperformanceDelta: number;
+    userWon: boolean;
+  };
+  bestXI: SeasonBestXIArchiveSlot[];
+  userClubAwardBonusPaid: number;
+}
+
 export interface SeasonMajorHonor {
   category: SeasonMajorHonorCategory;
   title: string;
@@ -2166,6 +2288,7 @@ export interface GameSave {
   trophyHistory: TrophyRecord[];
   individualAwardsHistory?: IndividualAwardRecord[];
   worldBallonDorHistory?: WorldBallonDorAward[];
+  seasonBestXIHistory?: SeasonBestXIArchiveEntry[];
   seasonHistoryArchive?: SeasonHistoryRecord[];
   managerCareer?: ManagerCareerState;
   nationalTeam?: NationalTeamState;

@@ -1,5 +1,12 @@
 import React, { useEffect, useMemo } from 'react';
-import { Club, CompetitionType, Player } from '../types/game';
+import {
+  Club,
+  CompetitionType,
+  IndividualAwardRecord,
+  Player,
+  SeasonBestXIArchiveEntry,
+  WorldBallonDorAward,
+} from '../types/game';
 import { soundEngine } from '../services/soundEngine';
 import { PlayerAvatar } from './PlayerAvatar';
 import { ClubCrest } from './ClubCrest';
@@ -42,6 +49,8 @@ import {
   Sparkles,
   Tag,
   TrendingUp,
+  Trophy,
+  Crown,
   UserCheck,
   Users,
   X,
@@ -61,6 +70,9 @@ interface PlayerDetailsModalProps {
   onNavigateUserArea?: (area: 'pitch' | 'contracts' | 'training' | 'management') => void;
   onOpenMarketForPlayer?: (player: Player) => void;
   onInspectClub?: (clubId: string) => void;
+  individualAwardsHistory?: IndividualAwardRecord[];
+  worldBallonDorHistory?: WorldBallonDorAward[];
+  seasonBestXIHistory?: SeasonBestXIArchiveEntry[];
   onClose: () => void;
 }
 
@@ -78,6 +90,9 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
   onNavigateUserArea,
   onOpenMarketForPlayer,
   onInspectClub,
+  individualAwardsHistory = [],
+  worldBallonDorHistory = [],
+  seasonBestXIHistory = [],
   onClose,
 }) => {
   useEffect(() => {
@@ -671,6 +686,123 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
               </div>
             </div>
           </div>
+
+          {/* 4. Currículo de Prêmios Individuais & Medalhas */}
+          {(() => {
+            const ca = livePlayer.careerAwards;
+            const pastInd = individualAwardsHistory.filter((a) => a.playerId === livePlayer.id);
+            const pastBd = worldBallonDorHistory.filter((b) => b.winner.playerId === livePlayer.id);
+            const pastBestXI = seasonBestXIHistory.filter((s) =>
+              s.bestXI.some((slot) => slot.playerId === livePlayer.id)
+            );
+
+            const ballonDorCount = Math.max(ca?.ballonDorCount || 0, pastBd.length);
+            const mvpCount = Math.max(
+              ca?.mvpCount || 0,
+              pastInd.filter((a) => a.category === 'BEST_PLAYER').length
+            );
+            const topScorerCount = Math.max(
+              ca?.topScorerCount || 0,
+              pastInd.filter((a) => a.category === 'TOP_SCORER').length
+            );
+            const topAssisterCount = ca?.topAssisterCount || 0;
+            const bestXICount = Math.max(ca?.bestXICount || 0, pastBestXI.length);
+            const motmCount = ca?.motmCount || 0;
+            const pomCount = ca?.playerOfMonthCount || 0;
+
+            const honorsList = ca?.honors || [];
+            const totalHonorsCount =
+              ballonDorCount +
+              mvpCount +
+              topScorerCount +
+              topAssisterCount +
+              bestXICount +
+              (ca?.bestGkCount || 0) +
+              (ca?.revelationCount || 0) +
+              (ca?.goldenBoyCount || 0);
+
+            return (
+              <div>
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5">
+                    <Crown className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Currículo de Prêmios Individuais</span>
+                  </span>
+                  {totalHonorsCount > 0 && (
+                    <span className="font-mono text-amber-300 tabular-nums">
+                      {totalHonorsCount} {totalHonorsCount === 1 ? 'conquista' : 'conquistas'}
+                    </span>
+                  )}
+                </h3>
+
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center tabular-nums">
+                  <div className="bg-slate-900/60 border border-slate-800/90 rounded-xl p-2">
+                    <span className="text-[10px] text-slate-400 block">Bola de Ouro</span>
+                    <strong className={`text-sm font-mono font-black ${ballonDorCount > 0 ? 'text-amber-300' : 'text-slate-500'}`}>
+                      {ballonDorCount}
+                    </strong>
+                  </div>
+                  <div className="bg-slate-900/60 border border-slate-800/90 rounded-xl p-2">
+                    <span className="text-[10px] text-slate-400 block">Craque Temp.</span>
+                    <strong className={`text-sm font-mono font-black ${mvpCount > 0 ? 'text-amber-300' : 'text-slate-500'}`}>
+                      {mvpCount}
+                    </strong>
+                  </div>
+                  <div className="bg-slate-900/60 border border-slate-800/90 rounded-xl p-2">
+                    <span className="text-[10px] text-slate-400 block">Melhor 11</span>
+                    <strong className={`text-sm font-mono font-black ${bestXICount > 0 ? 'text-emerald-300' : 'text-slate-500'}`}>
+                      {bestXICount}
+                    </strong>
+                  </div>
+                  <div className="bg-slate-900/60 border border-slate-800/90 rounded-xl p-2">
+                    <span className="text-[10px] text-slate-400 block">Artilheiro</span>
+                    <strong className={`text-sm font-mono font-black ${topScorerCount > 0 ? 'text-emerald-400' : 'text-slate-500'}`}>
+                      {topScorerCount}
+                    </strong>
+                  </div>
+                  <div className="bg-slate-900/60 border border-slate-800/90 rounded-xl p-2">
+                    <span className="text-[10px] text-slate-400 block">Garçom</span>
+                    <strong className={`text-sm font-mono font-black ${topAssisterCount > 0 ? 'text-sky-300' : 'text-slate-500'}`}>
+                      {topAssisterCount}
+                    </strong>
+                  </div>
+                  <div className="bg-slate-900/60 border border-slate-800/90 rounded-xl p-2">
+                    <span className="text-[10px] text-slate-400 block">MOTM / Mês</span>
+                    <strong className={`text-sm font-mono font-black ${motmCount + pomCount > 0 ? 'text-amber-300' : 'text-slate-500'}`}>
+                      {motmCount}/{pomCount}
+                    </strong>
+                  </div>
+                </div>
+
+                {honorsList.length > 0 ? (
+                  <div className="mt-2.5 space-y-1.5 max-h-32 overflow-y-auto pr-1">
+                    {honorsList.slice(0, 8).map((h) => (
+                      <div
+                        key={h.id}
+                        className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-900/75 border border-slate-800/80 text-xs"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                          <span className="font-bold text-white truncate">{h.title}</span>
+                          <span className="text-slate-400 truncate text-[11px]">
+                            · {h.competitionName} ({h.clubName})
+                          </span>
+                        </div>
+                        <span className="font-mono font-bold text-amber-300 tabular-nums shrink-0 text-[11px]">
+                          {h.year}
+                          {h.statSummary ? ` · ${h.statSummary}` : ''}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-[11px] text-slate-500">
+                    Prêmios individuais conquistados (Melhor 11, Artilheiro, Garçom, Craque da Temporada e Bola de Ouro) ficam gravados aqui e valorizam o passe do atleta.
+                  </p>
+                )}
+              </div>
+            );
+          })()}
         </div>
 
         {/* Practical Action Footer */}

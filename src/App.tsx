@@ -292,7 +292,11 @@ const LazyViewFallback: React.FC = () => (
   </div>
 );
 import { recordCompletedSeasonHistory } from './utils/seasonHistoryEngine';
-import { processWorldBallonDorCeremony } from './utils/worldBallonDorEngine';
+import {
+  computeWorldBallonDorStandings,
+  processWorldBallonDorCeremony,
+} from './utils/worldBallonDorEngine';
+import { archiveSeasonBestXIAndApplyCareerAwards } from './utils/awardsMasterEngine';
 import {
   generateSuperMundialFixtures,
   isSuperClubWorldCupYear,
@@ -3737,6 +3741,7 @@ function sanitizeSave(save: GameSave): GameSave {
     scoutingNetwork: sanitizedScoutingNetwork,
     individualAwardsHistory: save.individualAwardsHistory || [],
     worldBallonDorHistory: save.worldBallonDorHistory || [],
+    seasonBestXIHistory: save.seasonBestXIHistory || [],
     unlockedAchievementIds: save.unlockedAchievementIds || [],
     managerCareer:
       save.managerCareer ||
@@ -4098,6 +4103,11 @@ export default function App() {
       };
     });
   }, [gameState, isAtTitleScreen]);
+
+  const liveWorldBallonDor = useMemo(() => {
+    if (!gameState || activeTab !== 'standings') return null;
+    return computeWorldBallonDorStandings(gameState);
+  }, [gameState, activeTab]);
 
   // Trigger CelebrationModal automatically whenever the user wins a new major title or Ballon d'Or live
   useEffect(() => {
@@ -5470,6 +5480,7 @@ export default function App() {
       trophyHistory: [],
       individualAwardsHistory: [],
       worldBallonDorHistory: [],
+      seasonBestXIHistory: [],
       unlockedAchievementIds: [],
       managerCareer: (() => {
         const baseCareer = createInitialManagerCareer(
@@ -10163,12 +10174,19 @@ export default function App() {
 
       const { updatedState: auditedSeasonRaw, auditReport } =
         evaluateAndApplySeasonEndFinancialFairPlay(completedSeasonWithPrizes);
-      const { updatedState: auditedSeason, award: worldBallonDorAward } =
+      const { updatedState: auditedSeasonWithBd, award: worldBallonDorAward } =
         processWorldBallonDorCeremony(
           auditedSeasonRaw,
           activeUserYear,
           isUserEuAtEnd ? `31/05/${activeUserYear + 1}` : `31/12/${activeUserYear}`
         );
+
+      const { updatedState: auditedSeason } = archiveSeasonBestXIAndApplyCareerAwards(
+        auditedSeasonWithBd,
+        activeUserYear,
+        prizeSettlementDate,
+        worldBallonDorAward
+      );
 
       if (auditReport.wasSackedForFinances) {
         setFinancialAuditModal(auditReport);
@@ -13356,6 +13374,11 @@ export default function App() {
             initialCompetition={standingsInitialComp}
             initialSubTab={standingsInitialSubTab}
             competitionSelectNonce={standingsCompNonce}
+            managerName={gameState.managerName}
+            liveWorldBallonDor={liveWorldBallonDor}
+            worldBallonDorHistory={gameState.worldBallonDorHistory || []}
+            individualAwardsHistory={gameState.individualAwardsHistory || []}
+            seasonBestXIHistory={gameState.seasonBestXIHistory || []}
             onInspectClub={(clubId) => {
               setInspectedClubId(clubId);
               setInspectedPlayerId(undefined);
@@ -14672,6 +14695,9 @@ export default function App() {
             gameState.nationalTeam?.calledUpPlayerIds || []
           ).includes(inspectedGlobalPlayer.player.id)}
           isWatchlisted={watchlistPlayerIds.includes(inspectedGlobalPlayer.player.id)}
+          individualAwardsHistory={gameState.individualAwardsHistory || []}
+          worldBallonDorHistory={gameState.worldBallonDorHistory || []}
+          seasonBestXIHistory={gameState.seasonBestXIHistory || []}
           onToggleWatchlist={handleToggleWatchlistPlayer}
           onComparePlayer={(player, club) =>
             setComparingGlobalPlayer({ player, club: club ?? null })
