@@ -228,9 +228,13 @@ export function computeCornerSkillScore(player: Player): number {
 
 export function pickOptimalSetPieceTakers(starters: Player[]): {
   captainId?: string;
+  viceCaptainId?: string;
   penaltyTakerId?: string;
   freekickTakerId?: string;
+  freekickLongTakerId?: string;
   cornerTakerId?: string;
+  cornerLeftTakerId?: string;
+  cornerRightTakerId?: string;
 } {
   if (!starters || starters.length === 0) return {};
   const byCaptain = [...starters].sort(
@@ -248,20 +252,28 @@ export function pickOptimalSetPieceTakers(starters: Player[]): {
 
   return {
     captainId: byCaptain[0]?.id,
+    viceCaptainId: byCaptain[1]?.id || byCaptain[0]?.id,
     penaltyTakerId: byPenalty[0]?.id,
     freekickTakerId: byFreekick[0]?.id,
+    freekickLongTakerId: byFreekick[1]?.id || byFreekick[0]?.id,
     cornerTakerId: byCorner[0]?.id,
+    cornerLeftTakerId: byCorner[0]?.id,
+    cornerRightTakerId: byCorner[1]?.id || byCorner[0]?.id,
   };
 }
 
 export interface ActivePitchSpecialists {
   captain: Player | undefined;
+  viceCaptain: Player | undefined;
   captainLeadership: number;
   penaltyTaker: Player | undefined;
   penaltySkill: number;
   freekickTaker: Player | undefined;
+  freekickLongTaker: Player | undefined;
   freekickSkill: number;
   cornerTaker: Player | undefined;
+  cornerLeftTaker: Player | undefined;
+  cornerRightTaker: Player | undefined;
   cornerSkill: number;
 }
 
@@ -277,8 +289,19 @@ export function resolveActiveTakersOnPitch(
 
   const captain =
     activeOnPitch.find((p) => p.id === club.tactics.captainId) ||
+    activeOnPitch.find((p) => p.id === club.tactics.viceCaptainId) ||
     activeOnPitch.find((p) => p.id === fallbackOptimal.captainId) ||
     activeOnPitch[0];
+
+  const viceCaptain =
+    activeOnPitch.find(
+      (p) => p.id === club.tactics.viceCaptainId && p.id !== captain?.id
+    ) ||
+    activeOnPitch.find(
+      (p) => p.id === fallbackOptimal.viceCaptainId && p.id !== captain?.id
+    ) ||
+    activeOnPitch.find((p) => p.id !== captain?.id) ||
+    captain;
 
   const penaltyTaker =
     activeOnPitch.find((p) => p.id === club.tactics.penaltyTakerId) ||
@@ -290,20 +313,74 @@ export function resolveActiveTakersOnPitch(
     activeOnPitch.find((p) => p.id === fallbackOptimal.freekickTakerId) ||
     activeOnPitch[0];
 
-  const cornerTaker =
+  const freekickLongTaker =
+    activeOnPitch.find((p) => p.id === club.tactics.freekickLongTakerId) ||
+    freekickTaker;
+
+  const cornerLeftTaker =
+    activeOnPitch.find((p) => p.id === club.tactics.cornerLeftTakerId) ||
     activeOnPitch.find((p) => p.id === club.tactics.cornerTakerId) ||
     activeOnPitch.find((p) => p.id === fallbackOptimal.cornerTakerId) ||
     activeOnPitch[0];
 
+  const cornerRightTaker =
+    activeOnPitch.find((p) => p.id === club.tactics.cornerRightTakerId) ||
+    activeOnPitch.find((p) => p.id === club.tactics.cornerTakerId) ||
+    activeOnPitch.find((p) => p.id === fallbackOptimal.cornerRightTakerId) ||
+    cornerLeftTaker;
+
+  const cornerTaker = cornerLeftTaker || cornerRightTaker;
+  const avgCornerSkill =
+    cornerLeftTaker && cornerRightTaker
+      ? Math.round(
+          (computeCornerSkillScore(cornerLeftTaker) +
+            computeCornerSkillScore(cornerRightTaker)) /
+            2
+        )
+      : cornerTaker
+      ? computeCornerSkillScore(cornerTaker)
+      : 70;
+
   return {
     captain,
+    viceCaptain,
     captainLeadership: captain ? computeCaptainLeadershipScore(captain) : 70,
     penaltyTaker,
     penaltySkill: penaltyTaker ? computePenaltySkillScore(penaltyTaker) : 70,
     freekickTaker,
+    freekickLongTaker,
     freekickSkill: freekickTaker ? computeFreekickSkillScore(freekickTaker) : 70,
     cornerTaker,
-    cornerSkill: cornerTaker ? computeCornerSkillScore(cornerTaker) : 70,
+    cornerLeftTaker,
+    cornerRightTaker,
+    cornerSkill: avgCornerSkill,
+  };
+}
+
+export function computeSetPieceTacticalSummary(club: Club): {
+  penaltyConversionPct: number;
+  freekickDangerPct: number;
+  cornerAccuracyPct: number;
+  leadershipAuraLabel: string;
+  leadershipBonusPct: number;
+} {
+  const sp = resolveActiveTakersOnPitch(club);
+  const penaltyConversionPct = Math.min(95, Math.max(62, Math.round(52 + sp.penaltySkill * 0.44)));
+  const freekickDangerPct = Math.min(42, Math.max(10, Math.round(6 + (sp.freekickSkill - 55) * 0.72)));
+  const cornerAccuracyPct = Math.min(92, Math.max(54, Math.round(44 + sp.cornerSkill * 0.48)));
+  const leadershipBonusPct = Math.max(1, Math.min(12, Math.round((sp.captainLeadership - 60) * 0.32)));
+  const leadershipAuraLabel =
+    sp.captainLeadership >= 85
+      ? 'Líder Nato'
+      : sp.captainLeadership >= 76
+      ? 'Forte Comando'
+      : 'Liderança Regular';
+  return {
+    penaltyConversionPct,
+    freekickDangerPct,
+    cornerAccuracyPct,
+    leadershipAuraLabel,
+    leadershipBonusPct,
   };
 }
 

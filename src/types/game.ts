@@ -354,7 +354,10 @@ export interface TacticalSettings {
   penaltyTakerId?: string;
   penaltyOrderIds?: string[]; // Ordem oficial dos 5 batedores em disputa de pênaltis
   freekickTakerId?: string;
+  freekickLongTakerId?: string;
   cornerTakerId?: string;
+  cornerLeftTakerId?: string;
+  cornerRightTakerId?: string;
   captainId?: string;
   viceCaptainId?: string;
   cornerRoutine?: CornerRoutineType;
@@ -2120,8 +2123,207 @@ export interface SeasonBestXIArchiveEntry {
     overperformanceDelta: number;
     userWon: boolean;
   };
+  bestTeam?: {
+    clubId: string;
+    clubName: string;
+    clubShortName: string;
+    points: number;
+    played: number;
+    won: number;
+    drawn: number;
+    lost: number;
+    goalsFor: number;
+    goalsAgainst: number;
+    userWon: boolean;
+  };
   bestXI: SeasonBestXIArchiveSlot[];
   userClubAwardBonusPaid: number;
+}
+
+export interface ManagerAwardBallotEntry {
+  playerId: string;
+  playerName: string;
+  clubId: string;
+  clubShortName: string;
+  points: 5 | 3 | 1;
+}
+
+export interface ManagerSeasonAwardVote {
+  year: number;
+  votedAtDate: string;
+  leagueMvpBallot: ManagerAwardBallotEntry[];
+  ballonDorBallot: ManagerAwardBallotEntry[];
+}
+
+export type FanPostCategory =
+  | 'MATCH_REACTION'
+  | 'TRANSFER'
+  | 'AWARD'
+  | 'DILEMMA'
+  | 'PRESEASON'
+  | 'IDOL';
+
+export interface FanSocialPost {
+  id: string;
+  authorName: string;
+  authorHandle: string;
+  authorRole: 'TORCEDOR' | 'JORNALISTA' | 'TATICISTA' | 'PERFIL_OFICIAL';
+  sentiment: 'POSITIVE' | 'NEUTRAL' | 'CRITICAL';
+  category: FanPostCategory;
+  content: string;
+  date: string;
+  round: number;
+  likes: number;
+  reposts: number;
+  userLiked?: boolean;
+  userReplied?: boolean;
+  replyText?: string;
+}
+
+export interface FanPulseState {
+  hypeScore: number; // 0-100
+  posts: FanSocialPost[];
+  lastReplyRound?: number;
+}
+
+export interface DynamicDilemmaChoice {
+  id: string;
+  label: string;
+  description: string;
+  impactSummary: string;
+  financeDelta?: number;
+  fanHypeDelta?: number;
+  boardConfidenceDelta?: number;
+  teamMoraleBoost?: 'UP' | 'DOWN' | 'NONE';
+  staminaDelta?: number;
+  targetPlayerId?: string;
+  targetPlayerWageBoostPct?: number;
+  targetPlayerMorale?: Morale;
+  targetPlayerOvrDelta?: number;
+}
+
+export interface DynamicDilemmaEvent {
+  id: string;
+  year: number;
+  round: number;
+  date: string;
+  category: 'VESTIARIO' | 'FINANCAS' | 'TORCIDA' | 'BASE' | 'IMPRENSA';
+  title: string;
+  description: string;
+  relatedPlayerId?: string;
+  relatedPlayerName?: string;
+  choices: DynamicDilemmaChoice[];
+}
+
+export interface ResolvedDilemmaRecord {
+  id: string;
+  year: number;
+  round: number;
+  date: string;
+  title: string;
+  chosenLabel: string;
+  outcomeSummary: string;
+}
+
+export interface DilemmasState {
+  activeDilemma: DynamicDilemmaEvent | null;
+  history: ResolvedDilemmaRecord[];
+  lastTriggeredRound?: number;
+}
+
+export type PreSeasonCupId =
+  | 'copa_verao_br'
+  | 'desafio_sulamericano'
+  | 'florida_cup_usa'
+  | 'supercopa_europa';
+
+export interface PreSeasonFixture {
+  id: string;
+  round: 1 | 2 | 3;
+  homeClubId: string;
+  awayClubId: string;
+  played: boolean;
+  homeScore?: number;
+  awayScore?: number;
+  scorers?: Array<{ playerName: string; clubId: string; minute: number }>;
+}
+
+export interface PreSeasonTeamStanding {
+  clubId: string;
+  clubName: string;
+  clubShortName: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  points: number;
+}
+
+export interface PreSeasonTournamentState {
+  year: number;
+  cupId: PreSeasonCupId;
+  cupName: string;
+  locationLabel: string;
+  prizeChampion: number;
+  prizeRunnerUp: number;
+  prizeParticipation: number;
+  useYouthAndReserves: boolean;
+  participantClubIds: string[];
+  fixtures: PreSeasonFixture[];
+  standings: PreSeasonTeamStanding[];
+  currentRound: number; // 1..3, 4 = finished
+  completed: boolean;
+  championClubId?: string;
+  userFinalRank?: number;
+  prizeAwarded?: number;
+  developedYouthNames?: string[];
+}
+
+export interface PreSeasonHistoryRecord {
+  year: number;
+  cupId: PreSeasonCupId;
+  cupName: string;
+  championClubId: string;
+  championClubName: string;
+  userRank: number;
+  userWon: boolean;
+  prizeEarned: number;
+}
+
+export type ClubLegendTier = 'PROMESSA' | 'TITULAR' | 'REFERENCIA' | 'IDOLO' | 'LENDA';
+
+export interface RetiredJerseyRecord {
+  number: number;
+  playerId: string;
+  playerName: string;
+  detailedRole: string;
+  retiredYear: number;
+  clubMatches: number;
+  clubGoals: number;
+  clubAssists: number;
+  honorsSummary: string;
+}
+
+export type LegendStaffRole =
+  | 'AUXILIAR_TECNICO'
+  | 'OLHEIRO_CHEFE'
+  | 'EMBAIXADOR_CLUBE';
+
+export interface ClubLegendStaffMember {
+  id: string;
+  playerId: string;
+  playerName: string;
+  role: LegendStaffRole;
+  roleLabel: string;
+  bonusLabel: string;
+  appointedYear: number;
+}
+
+export interface ClubPantheonState {
+  retiredNumbers: RetiredJerseyRecord[];
+  legendStaff: ClubLegendStaffMember[];
 }
 
 export interface SeasonMajorHonor {
@@ -2289,6 +2491,12 @@ export interface GameSave {
   individualAwardsHistory?: IndividualAwardRecord[];
   worldBallonDorHistory?: WorldBallonDorAward[];
   seasonBestXIHistory?: SeasonBestXIArchiveEntry[];
+  managerAwardVotes?: Record<number, ManagerSeasonAwardVote>;
+  fanPulse?: FanPulseState;
+  dilemmasState?: DilemmasState;
+  preSeasonTournament?: PreSeasonTournamentState | null;
+  preSeasonHistory?: PreSeasonHistoryRecord[];
+  clubPantheon?: ClubPantheonState;
   seasonHistoryArchive?: SeasonHistoryRecord[];
   managerCareer?: ManagerCareerState;
   nationalTeam?: NationalTeamState;

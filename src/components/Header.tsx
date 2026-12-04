@@ -91,6 +91,7 @@ const SECTION_LABELS: Record<string, string> = {
   finances: 'Finanças & Estádio',
   sponsors: 'Patrocínios',
   board: 'Diretoria & Carreira',
+  awards: 'Premiações & Melhor 11',
   trophies: 'Troféus',
   history: 'Histórico',
   inbox: 'Notícias',

@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { InboxMessage, Club } from '../types/game';
-import {
+import React, { useEffect, useState } from 'react';
+import { InboxMessage, Club, FanPulseState } from '../types/game';
+import { FanPulseFeedPanel } from './FanPulseFeedPanel';
+import { Flame,
   Mail,
   CheckCircle2,
   AlertTriangle,
@@ -33,6 +34,10 @@ interface InboxNewsViewProps {
   messages: InboxMessage[];
   onMarkRead: (id: string) => void;
   userClub?: Club;
+  fanPulse?: FanPulseState;
+  currentRound?: number;
+  initialSubTab?: 'inbox' | 'fan_feed';
+  onInteractFanPost?: (postId: string, action: 'LIKE' | 'REPLY') => void;
   onNavigateToSquad?: () => void;
   onNavigateToScouting?: () => void;
   onNavigateToHonors?: () => void;
@@ -46,6 +51,10 @@ export const InboxNewsView: React.FC<InboxNewsViewProps> = ({
   messages,
   onMarkRead,
   userClub,
+  fanPulse,
+  currentRound = 1,
+  initialSubTab = 'inbox',
+  onInteractFanPost,
   onNavigateToSquad,
   onNavigateToScouting,
   onNavigateToHonors,
@@ -54,7 +63,12 @@ export const InboxNewsView: React.FC<InboxNewsViewProps> = ({
   onNavigateToMarket,
   onMarkAllRead,
 }) => {
+  const [sectionTab, setSectionTab] = useState<'inbox' | 'fan_feed'>(initialSubTab);
   const [filterType, setFilterType] = useState<string>('ALL');
+
+  useEffect(() => {
+    setSectionTab(initialSubTab);
+  }, [initialSubTab]);
 
   const unreadCount = messages.filter((m) => !m.read).length;
   const medicalMessages = messages.filter((m) => m.type === 'INJURY');
@@ -171,20 +185,67 @@ export const InboxNewsView: React.FC<InboxNewsViewProps> = ({
           </div>
         </div>
 
-        {/* Action button to mark all as read */}
-        {onMarkAllRead && unreadCount > 0 && (
-          <button
-            onClick={() => {
-              soundEngine.playClick();
-              onMarkAllRead();
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 hover:text-white transition-all cursor-pointer shrink-0 self-start md:self-auto"
-          >
-            <CheckCheck className="w-4 h-4 text-sky-400" />
-            <span>Marcar todos como lidos</span>
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2 shrink-0 self-start md:self-auto">
+          {fanPulse && userClub && (
+            <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-xl p-1">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setSectionTab('inbox');
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  sectionTab === 'inbox'
+                    ? 'bg-sky-500 text-slate-950'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>Caixa de Entrada</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setSectionTab('fan_feed');
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums ${
+                  sectionTab === 'fan_feed'
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Flame className="w-3.5 h-3.5" />
+                <span>Feed da Torcida ({fanPulse.hypeScore})</span>
+              </button>
+            </div>
+          )}
+
+          {/* Action button to mark all as read */}
+          {sectionTab === 'inbox' && onMarkAllRead && unreadCount > 0 && (
+            <button
+              onClick={() => {
+                soundEngine.playClick();
+                onMarkAllRead();
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 hover:text-white transition-all cursor-pointer"
+            >
+              <CheckCheck className="w-4 h-4 text-sky-400" />
+              <span>Marcar todos como lidos</span>
+            </button>
+          )}
+        </div>
       </div>
+
+      {sectionTab === 'fan_feed' && fanPulse && userClub && onInteractFanPost ? (
+        <FanPulseFeedPanel
+          club={userClub}
+          fanPulse={fanPulse}
+          currentRound={currentRound}
+          onInteractPost={onInteractFanPost}
+        />
+      ) : (
+        <>
 
       {/* Hospital & Medical Department Highlight Card */}
       <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border border-rose-500/30 rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden">
@@ -942,6 +1003,8 @@ export const InboxNewsView: React.FC<InboxNewsViewProps> = ({
           })
         )}
       </div>
+        </>
+      )}
     </div>
   );
 };

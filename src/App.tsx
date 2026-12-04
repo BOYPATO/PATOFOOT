@@ -38,6 +38,7 @@ import {
   YouthTrainingIntensity,
   YouthTryoutTier,
   WorldBallonDorAward,
+  ManagerSeasonAwardVote,
   ContinentalCompId,
   MAX_SQUAD_SIZE,
   TacticalPreset,
@@ -45,7 +46,33 @@ import {
   SmartAdvanceSummary,
   ManagerSpecialtyId,
   CareerChallengeId,
+  DynamicDilemmaChoice,
+  DynamicDilemmaEvent,
+  LegendStaffRole,
+  PreSeasonCupId,
 } from './types/game';
+import { DynamicDilemmaModal } from './components/DynamicDilemmaModal';
+import {
+  appendFanPulsePost,
+  createInitialFanPulseState,
+  ensureDilemmasState,
+  ensureFanPulseState,
+  generateDynamicDilemma,
+  generatePostMatchFanFeedUpdate,
+  interactWithFanPost,
+  maybeTriggerRoundDilemma,
+  resolveDynamicDilemmaChoice,
+} from './utils/fanPulseAndDilemmasEngine';
+import {
+  simulateNextPreSeasonRound,
+  startPreSeasonTournament,
+} from './utils/preSeasonEngine';
+import {
+  appointLegendToStaff,
+  ensureClubPantheonState,
+  removeLegendFromStaff,
+  retireClubJerseyNumber,
+} from './utils/clubPantheonEngine';
 import { getManagerSpecialtyProfile } from './utils/managerSpecialtyEngine';
 import {
   getCareerChallengeDefinition,
@@ -202,6 +229,9 @@ const InboxNewsView = lazy(() =>
 );
 const TrophyCabinetView = lazy(() =>
   import('./components/TrophyCabinetView').then((m) => ({ default: m.TrophyCabinetView }))
+);
+const ClubAwardsHubView = lazy(() =>
+  import('./components/ClubAwardsHubView').then((m) => ({ default: m.ClubAwardsHubView }))
 );
 const MatchSimulatorModal = lazy(() =>
   import('./components/MatchSimulatorModal').then((m) => ({ default: m.MatchSimulatorModal }))
@@ -3742,6 +3772,12 @@ function sanitizeSave(save: GameSave): GameSave {
     individualAwardsHistory: save.individualAwardsHistory || [],
     worldBallonDorHistory: save.worldBallonDorHistory || [],
     seasonBestXIHistory: save.seasonBestXIHistory || [],
+    managerAwardVotes: save.managerAwardVotes || {},
+    fanPulse: ensureFanPulseState(save, hydratedUserClub),
+    dilemmasState: ensureDilemmasState(save),
+    preSeasonTournament: save.preSeasonTournament ?? null,
+    preSeasonHistory: save.preSeasonHistory || [],
+    clubPantheon: ensureClubPantheonState(save),
     unlockedAchievementIds: save.unlockedAchievementIds || [],
     managerCareer:
       save.managerCareer ||
@@ -3978,7 +4014,10 @@ export default function App() {
   const [boardSubTab, setBoardSubTab] = useState<
     'goals' | 'locker_room' | 'press' | 'carousel' | 'offers' | 'achievements' | 'history' | undefined
   >(undefined);
-  const [trophiesSubTab, setTrophiesSubTab] = useState<'trophies' | 'honors'>('trophies');
+  const [trophiesSubTab, setTrophiesSubTab] = useState<'trophies' | 'honors' | 'records' | 'pantheon'>('trophies');
+  const [inboxInitialSubTab, setInboxInitialSubTab] = useState<'inbox' | 'fan_feed'>('inbox');
+  const [calendarInitialMode, setCalendarInitialMode] = useState<'calendar' | 'list' | 'preseason'>('calendar');
+  const [isDilemmaModalOpen, setIsDilemmaModalOpen] = useState<boolean>(false);
   const [isMatchModalOpen, setIsMatchModalOpen] = useState<boolean>(false);
   const [instantMatchSummary, setInstantMatchSummary] =
     useState<InstantMatchSummaryData | null>(null);
@@ -4105,7 +4144,7 @@ export default function App() {
   }, [gameState, isAtTitleScreen]);
 
   const liveWorldBallonDor = useMemo(() => {
-    if (!gameState || activeTab !== 'standings') return null;
+    if (!gameState || (activeTab !== 'standings' && activeTab !== 'awards')) return null;
     return computeWorldBallonDorStandings(gameState);
   }, [gameState, activeTab]);
 
@@ -5481,6 +5520,15 @@ export default function App() {
       individualAwardsHistory: [],
       worldBallonDorHistory: [],
       seasonBestXIHistory: [],
+      managerAwardVotes: {},
+      fanPulse: createInitialFanPulseState(
+        finalClubs.find((c) => c.id === selectedClubId) || finalClubs[0],
+        startDate
+      ),
+      dilemmasState: { activeDilemma: null, history: [], lastTriggeredRound: 0 },
+      preSeasonTournament: null,
+      preSeasonHistory: [],
+      clubPantheon: { retiredNumbers: [], legendStaff: [] },
       unlockedAchievementIds: [],
       managerCareer: (() => {
         const baseCareer = createInitialManagerCareer(
@@ -9912,10 +9960,55 @@ export default function App() {
           stateWithRecords.currentDate
         ),
       });
-      const nextSaveState: GameSave =
-        ctxRoundMsgs.length > 0
-          ? { ...stateWithRecords, inbox: [...ctxRoundMsgs, ...stateWithRecords.inbox] }
-          : stateWithRecords;
+
+      const isHomeUserMatch = userFixture.homeTeamId === activeClubAfterRound.id;
+      const userMatchGoals = isHomeUserMatch
+        ? userFixture.homeScore ?? 0
+        : userFixture.awayScore ?? 0;
+      const oppMatchGoals = isHomeUserMatch
+        ? userFixture.awayScore ?? 0
+        : userFixture.homeScore ?? 0;
+      const topMatchRatingPlayer = (userFixture.stats?.matchRatings || [])
+        .slice()
+        .sort((a, b) => b.rating - a.rating)[0];
+      const nextFanPulse = playedOppClub
+        ? generatePostMatchFanFeedUpdate({
+            current: ensureFanPulseState(stateWithRecords, activeClubAfterRound),
+            userClub: activeClubAfterRound,
+            opponentClub: playedOppClub,
+            userGoals: userMatchGoals,
+            opponentGoals: oppMatchGoals,
+            isHome: isHomeUserMatch,
+            competitionLabel:
+              COMPETITIONS_CATALOG[userFixture.competition]?.shortName || userFixture.competition,
+            date: matchDate,
+            round: prev.currentRound,
+            motmName: topMatchRatingPlayer?.playerName,
+            motmRating: topMatchRatingPlayer?.rating,
+            isDerby: Boolean(
+              playedOppClub &&
+                (activeClubAfterRound.rivals || []).includes(playedOppClub.id)
+            ),
+          })
+        : ensureFanPulseState(stateWithRecords, activeClubAfterRound);
+
+      const nextDilemmasState = maybeTriggerRoundDilemma({
+        current: ensureDilemmasState(stateWithRecords),
+        club: activeClubAfterRound,
+        year: stateWithRecords.currentSeasonYear,
+        round: prev.currentRound,
+        date: matchDate,
+      });
+
+      const nextSaveState: GameSave = {
+        ...stateWithRecords,
+        fanPulse: nextFanPulse,
+        dilemmasState: nextDilemmasState,
+        inbox:
+          ctxRoundMsgs.length > 0
+            ? [...ctxRoundMsgs, ...stateWithRecords.inbox]
+            : stateWithRecords.inbox,
+      };
 
       if (wasSacked) {
         setTimeout(() => setSackedModal(true), 350);
@@ -10063,12 +10156,19 @@ export default function App() {
         const { updatedState: auditedSeasonRaw, auditReport } =
           evaluateAndApplySeasonEndFinancialFairPlay(fullyFinishedWithPrizes);
 
-        const { updatedState: auditedSeason, award: worldBallonDorAward } =
+        const { updatedState: auditedSeasonWithBd, award: worldBallonDorAward } =
           processWorldBallonDorCeremony(
             auditedSeasonRaw,
             activeUserYear,
             isUserEuAtEnd ? `31/05/${activeUserYear + 1}` : `31/12/${activeUserYear}`
           );
+
+        const { updatedState: auditedSeason } = archiveSeasonBestXIAndApplyCareerAwards(
+          auditedSeasonWithBd,
+          activeUserYear,
+          prizeSettlementDate,
+          worldBallonDorAward
+        );
 
         if (auditReport.wasSackedForFinances) {
           setTimeout(() => {
@@ -10276,10 +10376,17 @@ export default function App() {
         );
         const { updatedState: completedPrevInd } =
           processSeasonEndIndividualAwards(completedPrevRaw);
-        const { updatedState: completedPrev } = processWorldBallonDorCeremony(
-          completedPrevInd,
+        const { updatedState: completedPrevBd, award: euBdAward } =
+          processWorldBallonDorCeremony(
+            completedPrevInd,
+            curEuYear,
+            `31/05/${curEuYear + 1}`
+          );
+        const { updatedState: completedPrev } = archiveSeasonBestXIAndApplyCareerAwards(
+          completedPrevBd,
           curEuYear,
-          `31/05/${curEuYear + 1}`
+          `${curEuYear + 1}-05-31`,
+          euBdAward
         );
 
         const euHistorySnapshot = recordCompletedSeasonHistory(
@@ -10631,6 +10738,7 @@ export default function App() {
           currentRound: 1,
           totalRounds: nextTotalRounds,
           currentDate: nextUserStartDate,
+          preSeasonTournament: null,
           clubs: euDynRepResult.updatedClubs,
           fixturesEurope: euNextSeasonData.fixturesEurope,
           standingsEurope: euNextSeasonData.standingsEurope,
@@ -10731,10 +10839,17 @@ export default function App() {
       );
       const { updatedState: completedPrevInd } =
         processSeasonEndIndividualAwards(completedPrevRaw);
-      const { updatedState: completedPrev } = processWorldBallonDorCeremony(
-        completedPrevInd,
+      const { updatedState: completedPrevBd, award: saBdAward } =
+        processWorldBallonDorCeremony(
+          completedPrevInd,
+          curSaYear,
+          `31/12/${curSaYear}`
+        );
+      const { updatedState: completedPrev } = archiveSeasonBestXIAndApplyCareerAwards(
+        completedPrevBd,
         curSaYear,
-        `31/12/${curSaYear}`
+        `${curSaYear}-12-31`,
+        saBdAward
       );
 
       const saHistorySnapshot = recordCompletedSeasonHistory(
@@ -11280,6 +11395,7 @@ export default function App() {
         currentRound: 1,
         totalRounds: nextTotalRounds,
         currentDate: nextSeasonStartDate,
+        preSeasonTournament: null,
         clubs: saDynRepResult.updatedClubs,
         fixturesA,
         fixturesB,
@@ -12668,6 +12784,265 @@ export default function App() {
     }
   };
 
+  const handleInteractFanPost = (postId: string, action: 'LIKE' | 'REPLY') => {
+    soundEngine.playClick();
+    setGameState((prev) => {
+      if (!prev) return prev;
+      const activeClub = prev.clubs.find((c) => c.id === prev.userClubId);
+      const currentPulse = ensureFanPulseState(prev, activeClub);
+      const res = interactWithFanPost(
+        currentPulse,
+        postId,
+        action,
+        prev.currentRound,
+        prev.managerName
+      );
+      return {
+        ...prev,
+        fanPulse: res.nextState,
+      };
+    });
+  };
+
+  const handleTriggerManualDilemma = () => {
+    soundEngine.playClick();
+    setGameState((prev) => {
+      if (!prev) return prev;
+      const activeClub = prev.clubs.find((c) => c.id === prev.userClubId);
+      if (!activeClub) return prev;
+      const curr = ensureDilemmasState(prev);
+      if (curr.activeDilemma) return prev;
+      const created = generateDynamicDilemma({
+        club: activeClub,
+        year: prev.currentSeasonYear,
+        round: prev.currentRound,
+        date: prev.currentDate,
+        historyIds: curr.history.map((h) => h.id),
+      });
+      return {
+        ...prev,
+        dilemmasState: {
+          ...curr,
+          activeDilemma: created,
+          lastTriggeredRound: prev.currentRound,
+        },
+      };
+    });
+  };
+
+  const handleResolveDilemma = (dilemma: DynamicDilemmaEvent, choice: DynamicDilemmaChoice) => {
+    soundEngine.playClick();
+    setGameState((prev) => {
+      if (!prev) return prev;
+      const activeClub = prev.clubs.find((c) => c.id === prev.userClubId);
+      if (!activeClub) return prev;
+      const res = resolveDynamicDilemmaChoice({
+        dilemma,
+        choice,
+        club: activeClub,
+        fanPulse: ensureFanPulseState(prev, activeClub),
+        dilemmasState: ensureDilemmasState(prev),
+        boardConfidence: prev.managerCareer?.boardConfidence ?? 65,
+        date: prev.currentDate,
+        round: prev.currentRound,
+      });
+      const inboxNote: InboxMessage = {
+        id: `dilemma_res_${dilemma.id}`,
+        title: `Decisão de Gestão: ${dilemma.title}`,
+        message: `Escolha: ${choice.label}. Impacto: ${choice.impactSummary}.`,
+        date: prev.currentDate,
+        round: prev.currentRound,
+        read: false,
+        type: 'BOARD',
+      };
+      return {
+        ...prev,
+        clubs: prev.clubs.map((c) => (c.id === activeClub.id ? res.updatedClub : c)),
+        fanPulse: res.updatedFanPulse,
+        dilemmasState: res.updatedDilemmasState,
+        managerCareer: prev.managerCareer
+          ? { ...prev.managerCareer, boardConfidence: res.updatedBoardConfidence }
+          : prev.managerCareer,
+        inbox: [inboxNote, ...prev.inbox],
+      };
+    });
+  };
+
+  const handleStartPreSeason = (cupId: PreSeasonCupId, useYouthAndReserves: boolean) => {
+    soundEngine.playClick();
+    setGameState((prev) => {
+      if (!prev) return prev;
+      const activeClub = prev.clubs.find((c) => c.id === prev.userClubId);
+      if (!activeClub) return prev;
+      const tournament = startPreSeasonTournament({
+        cupId,
+        year: prev.currentSeasonYear,
+        userClub: activeClub,
+        allClubs: prev.clubs,
+        useYouthAndReserves,
+      });
+      return {
+        ...prev,
+        preSeasonTournament: tournament,
+      };
+    });
+  };
+
+  const handlePlayPreSeasonRound = () => {
+    soundEngine.playClick();
+    setGameState((prev) => {
+      if (!prev || !prev.preSeasonTournament) return prev;
+      const activeClub = prev.clubs.find((c) => c.id === prev.userClubId);
+      if (!activeClub) return prev;
+      const sim = simulateNextPreSeasonRound({
+        tournament: prev.preSeasonTournament,
+        userClub: activeClub,
+        allClubs: prev.clubs,
+        date: prev.currentDate,
+      });
+      const nextHistory = sim.completedHistoryRecord
+        ? [sim.completedHistoryRecord, ...(prev.preSeasonHistory || [])]
+        : prev.preSeasonHistory || [];
+      const nextFanPulse = sim.completedHistoryRecord
+        ? appendFanPulsePost(
+            ensureFanPulseState(prev, activeClub),
+            {
+              authorName: `Nação ${activeClub.shortName}`,
+              authorHandle: `@nacao_${activeClub.shortName.toLowerCase()}`,
+              authorRole: 'TORCEDOR',
+              sentiment: sim.completedHistoryRecord.userWon ? 'POSITIVE' : 'NEUTRAL',
+              category: 'PRESEASON',
+              content: sim.roundHeadline,
+              date: prev.currentDate,
+              round: prev.currentRound,
+              likes: sim.completedHistoryRecord.userWon ? 1680 : 620,
+              reposts: sim.completedHistoryRecord.userWon ? 340 : 90,
+            },
+            sim.completedHistoryRecord.userWon ? 6 : 2
+          )
+        : prev.fanPulse;
+      const extraInbox: InboxMessage[] = sim.completedHistoryRecord
+        ? [
+            {
+              id: `preseason_done_${prev.currentSeasonYear}_${Date.now()}`,
+              title: `${prev.preSeasonTournament.cupName} ${prev.currentSeasonYear} Concluída`,
+              message: sim.roundHeadline,
+              date: prev.currentDate,
+              round: prev.currentRound,
+              read: false,
+              type: 'FINANCE',
+            },
+          ]
+        : [];
+      return {
+        ...prev,
+        clubs: prev.clubs.map((c) => (c.id === activeClub.id ? sim.updatedUserClub : c)),
+        preSeasonTournament: sim.updatedTournament,
+        preSeasonHistory: nextHistory,
+        fanPulse: nextFanPulse,
+        inbox: [...extraInbox, ...prev.inbox],
+      };
+    });
+  };
+
+  const handleRetireJersey = (player: Player) => {
+    soundEngine.playClick();
+    setGameState((prev) => {
+      if (!prev) return prev;
+      const activeClub = prev.clubs.find((c) => c.id === prev.userClubId);
+      if (!activeClub) return prev;
+      const currentPantheon = ensureClubPantheonState(prev);
+      const res = retireClubJerseyNumber({
+        club: activeClub,
+        pantheon: currentPantheon,
+        player,
+        year: prev.currentSeasonYear,
+      });
+      if (res.error) return prev;
+      const nextFanPulse = appendFanPulsePost(
+        ensureFanPulseState(prev, activeClub),
+        {
+          authorName: `${activeClub.name} Oficial`,
+          authorHandle: `@${activeClub.shortName.toLowerCase()}_oficial`,
+          authorRole: 'PERFIL_OFICIAL',
+          sentiment: 'POSITIVE',
+          category: 'IDOL',
+          content: `CAMISA ETERNA! O ${activeClub.name} aposentou oficialmente a histórica camisa #${player.squadNumber} em homenagem a ${player.name}. Para sempre na história do clube!`,
+          date: prev.currentDate,
+          round: prev.currentRound,
+          likes: 3420,
+          reposts: 910,
+        },
+        7
+      );
+      const inboxMsg: InboxMessage = {
+        id: `retire_jersey_${player.id}_${Date.now()}`,
+        title: `Camisa #${player.squadNumber} Eternizada — ${player.name}`,
+        message: `O clube aposentou oficialmente a camisa #${player.squadNumber} em homenagem ao ídolo ${player.name}. A torcida celebrou a cerimônia (+7 Termômetro).`,
+        date: prev.currentDate,
+        round: prev.currentRound,
+        read: false,
+        type: 'AWARD',
+      };
+      return {
+        ...prev,
+        clubs: prev.clubs.map((c) => (c.id === activeClub.id ? res.updatedClub : c)),
+        clubPantheon: res.updatedPantheon,
+        fanPulse: nextFanPulse,
+        inbox: [inboxMsg, ...prev.inbox],
+      };
+    });
+  };
+
+  const handleAppointLegendStaff = (player: Player, role: LegendStaffRole) => {
+    soundEngine.playClick();
+    setGameState((prev) => {
+      if (!prev) return prev;
+      const activeClub = prev.clubs.find((c) => c.id === prev.userClubId);
+      if (!activeClub) return prev;
+      const currentPantheon = ensureClubPantheonState(prev);
+      const res = appointLegendToStaff({
+        pantheon: currentPantheon,
+        player,
+        role,
+        year: prev.currentSeasonYear,
+      });
+      if (res.error || !res.member) return prev;
+      const nextFanPulse = appendFanPulsePost(
+        ensureFanPulseState(prev, activeClub),
+        {
+          authorName: `${activeClub.name} Oficial`,
+          authorHandle: `@${activeClub.shortName.toLowerCase()}_oficial`,
+          authorRole: 'PERFIL_OFICIAL',
+          sentiment: 'POSITIVE',
+          category: 'IDOL',
+          content: `BEM-VINDO À COMISSÃO! O ídolo ${player.name} aceitou o convite para atuar como ${res.member.roleLabel} do ${activeClub.name} (${res.member.bonusLabel}).`,
+          date: prev.currentDate,
+          round: prev.currentRound,
+          likes: 2150,
+          reposts: 480,
+        },
+        5
+      );
+      return {
+        ...prev,
+        clubPantheon: res.updatedPantheon,
+        fanPulse: nextFanPulse,
+      };
+    });
+  };
+
+  const handleRemoveLegendStaff = (staffId: string) => {
+    soundEngine.playClick();
+    setGameState((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        clubPantheon: removeLegendFromStaff(ensureClubPantheonState(prev), staffId),
+      };
+    });
+  };
+
   const openSponsorSlotsCount = Math.max(0, 4 - countActiveSponsors(userClub.sponsors));
   const unreadMessagesCount = gameState.inbox.filter((m) => {
     if (m.read) return false;
@@ -12860,6 +13235,7 @@ export default function App() {
                 : activeTab === 'finances' ||
                   activeTab === 'sponsors' ||
                   activeTab === 'board' ||
+                  activeTab === 'awards' ||
                   activeTab === 'trophies' ||
                   activeTab === 'history'
                 ? [
@@ -12881,6 +13257,7 @@ export default function App() {
                       icon: Briefcase,
                       badge: pendingJobOffersCount,
                     },
+                    { id: 'awards', label: 'Premiações & Melhor 11', icon: Crown },
                     { id: 'trophies', label: 'Troféus', icon: Award },
                     { id: 'history', label: 'Histórico', icon: History },
                   ]
@@ -13043,6 +13420,19 @@ export default function App() {
               onLoadLineupProfile={handleLoadLineupProfile}
               classicFastMode={Boolean(gameSettings.classicFastMode)}
               onToggleClassicFastMode={handleToggleClassicFastMode}
+              onOpenFanFeed={() => {
+                setInboxInitialSubTab('fan_feed');
+                setActiveTab('inbox');
+              }}
+              onOpenDilemmasModal={() => setIsDilemmaModalOpen(true)}
+              onOpenPreSeason={() => {
+                setCalendarInitialMode('preseason');
+                setActiveTab('calendar');
+              }}
+              onOpenClubPantheon={() => {
+                setTrophiesSubTab('pantheon');
+                setActiveTab('trophies');
+              }}
             />
           )}
 
@@ -13278,6 +13668,11 @@ export default function App() {
             onInstantResult={() => handleInstantSimulateNextMatch()}
             onFinishSeason={handleFinishSeason}
             onScheduleFriendlyTour={handleScheduleFriendlyTour}
+            preSeasonTournament={gameState.preSeasonTournament ?? null}
+            preSeasonHistory={gameState.preSeasonHistory || []}
+            initialDisplayMode={calendarInitialMode}
+            onStartPreSeason={handleStartPreSeason}
+            onPlayPreSeasonRound={handlePlayPreSeasonRound}
           />
         )}
 
@@ -13630,6 +14025,10 @@ export default function App() {
             messages={gameState.inbox}
             onMarkRead={handleMarkInboxRead}
             userClub={userClub}
+            fanPulse={ensureFanPulseState(gameState, userClub)}
+            currentRound={gameState.currentRound}
+            initialSubTab={inboxInitialSubTab}
+            onInteractFanPost={handleInteractFanPost}
             onNavigateToSquad={() => setActiveTab('squad')}
             onNavigateToScouting={() => setActiveTab('scouting')}
             onNavigateToMarket={() => {
@@ -13649,6 +14048,92 @@ export default function App() {
           />
         )}
 
+        {/* Tab: Premiações & Melhor 11 (Dedicated Club Sub-Tab with Year-by-Year Archive) */}
+        {activeTab === 'awards' && (
+          <ClubAwardsHubView
+            gameState={gameState}
+            userClub={userClub}
+            clubs={clubsWithWorldGuests}
+            liveWorldBallonDor={liveWorldBallonDor}
+            onCastManagerAwardVote={(vote: ManagerSeasonAwardVote) => {
+              setGameState((prev) => {
+                if (!prev) return prev;
+                const alreadyVotedThisYear = Boolean(prev.managerAwardVotes?.[vote.year]);
+                const backedUserPlayerIds = new Set<string>(
+                  [...vote.leagueMvpBallot, ...vote.ballonDorBallot]
+                    .filter((b) => b.clubId === prev.userClubId)
+                    .map((b) => b.playerId)
+                );
+                const updatedClubs =
+                  backedUserPlayerIds.size > 0
+                    ? prev.clubs.map((c) =>
+                        c.id === prev.userClubId
+                          ? {
+                              ...c,
+                              squad: c.squad.map((p) =>
+                                backedUserPlayerIds.has(p.id)
+                                  ? { ...p, morale: 'Excelente' as const }
+                                  : p
+                              ),
+                            }
+                          : c
+                      )
+                    : prev.clubs;
+
+                const extraInbox: InboxMessage[] = [];
+                if (!alreadyVotedThisYear) {
+                  const topLeaguePick = vote.leagueMvpBallot[0]?.playerName;
+                  const topBdPick = vote.ballonDorBallot[0]?.playerName;
+                  const backedNames = [...vote.leagueMvpBallot, ...vote.ballonDorBallot]
+                    .filter((b) => b.clubId === prev.userClubId)
+                    .map((b) => b.playerName);
+                  const uniqueBacked = Array.from(new Set(backedNames));
+                  extraInbox.push({
+                    id: `manager_award_vote_${vote.year}`,
+                    round: prev.currentRound,
+                    date: prev.currentDate,
+                    title: `Votação Oficial da Gala ${vote.year} Registrada`,
+                    message: `Você enviou sua cédula oficial de técnico na premiação de ${vote.year}${
+                      topLeaguePick ? ` (1º Craque da Liga: ${topLeaguePick})` : ''
+                    }${topBdPick ? ` (1º Bola de Ouro: ${topBdPick})` : ''}.${
+                      uniqueBacked.length > 0
+                        ? ` O apoio público empolgou ${uniqueBacked.join(', ')} no vestiário (Moral: Excelente)!`
+                        : ' A imprensa destacou sua avaliação técnica na votação.'
+                    }`,
+                    type: 'AWARD',
+                    read: false,
+                  });
+                }
+
+                return {
+                  ...prev,
+                  clubs: updatedClubs,
+                  managerAwardVotes: {
+                    ...(prev.managerAwardVotes || {}),
+                    [vote.year]: vote,
+                  },
+                  inbox: [...extraInbox, ...prev.inbox],
+                };
+              });
+            }}
+            onInspectPlayer={(player, club) =>
+              setInspectedGlobalPlayer({ player, club: club ?? null })
+            }
+            onInspectClub={(clubId) => {
+              setInspectedClubId(clubId);
+              setInspectedPlayerId(undefined);
+              setClubInspectNonce((n) => n + 1);
+              setActiveTab('clubs');
+            }}
+            onOpenStandingsAwards={() => {
+              setStandingsInitialComp(undefined);
+              setStandingsInitialSubTab('stats');
+              setStandingsCompNonce((n) => n + 1);
+              setActiveTab('standings');
+            }}
+          />
+        )}
+
         {/* Tab: Trophies & Career */}
         {activeTab === 'trophies' && (
           <TrophyCabinetView
@@ -13660,6 +14145,12 @@ export default function App() {
             seasonYear={gameState.currentSeasonYear}
             initialSubTab={trophiesSubTab}
             onOpenAlmanacHistory={() => setActiveTab('history')}
+            onRetireJersey={handleRetireJersey}
+            onAppointLegendStaff={handleAppointLegendStaff}
+            onRemoveLegendStaff={handleRemoveLegendStaff}
+            onInspectPlayer={(player) =>
+              setInspectedGlobalPlayer({ player, club: userClub })
+            }
           />
         )}
 
@@ -14770,6 +15261,16 @@ export default function App() {
           onClose={() => setCelebrationQueue((prev) => prev.slice(1))}
         />
       )}
+
+      {/* Dynamic Season Dilemmas Modal */}
+      <DynamicDilemmaModal
+        isOpen={isDilemmaModalOpen}
+        clubName={userClub.name}
+        dilemmasState={ensureDilemmasState(gameState)}
+        onClose={() => setIsDilemmaModalOpen(false)}
+        onSelectChoice={handleResolveDilemma}
+        onGenerateNewDilemma={handleTriggerManualDilemma}
+      />
       </Suspense>
       </ModalErrorBoundary>
       <MobileBottomNav

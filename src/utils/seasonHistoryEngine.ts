@@ -1576,15 +1576,16 @@ export function buildContinentSeasonArchive(
     }
   }
 
-  // Aggregate exact player stats across all competitions of this continent + squad totals
+  // Aggregate exact player stats across elite 1st-division clubs of this continent (prevents Série C/D inflated stats from winning Continental Chuteira de Ouro)
+  const snapshotClubPool = elitePoolClubs.length >= 20 ? elitePoolClubs : continentClubs;
   const { entries: allContinentEntries } = computeCompetitionPlayerStats(
     continentFixtures,
-    continentClubs
+    snapshotClubPool
   );
   const compStatsMap = new Map(allContinentEntries.map((e) => [e.player.id, e]));
 
   const playerSnapshotsAll: SeasonPlayerStatSnapshot[] = [];
-  for (const club of continentClubs) {
+  for (const club of snapshotClubPool) {
     const clubDecidedTitles = competitions.filter(
       (comp) => comp.isDecided && comp.championClubId === club.id
     ).length;

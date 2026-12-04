@@ -36,6 +36,7 @@ import {
   computePenaltySkillScore,
   computeFreekickSkillScore,
   computeCornerSkillScore,
+  computeSetPieceTacticalSummary,
   pickOptimalSetPieceTakers,
 } from '../utils/matchExperienceEngine';
 import { buildAssistantOptimalLineup } from '../utils/assistantLineupEngine';
@@ -809,7 +810,35 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 tabular-nums">
+        {/* Live Tactical Impact Readout */}
+        {(() => {
+          const summary = computeSetPieceTacticalSummary(club);
+          return (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4 bg-slate-950/70 border border-slate-800 rounded-lg p-3 tabular-nums">
+              <div>
+                <div className="text-[11px] text-slate-400">Conversão de Pênaltis</div>
+                <div className="text-base font-bold text-rose-400 mt-0.5">{summary.penaltyConversionPct}%</div>
+              </div>
+              <div>
+                <div className="text-[11px] text-slate-400">Ameaça em Faltas</div>
+                <div className="text-base font-bold text-sky-400 mt-0.5">{summary.freekickDangerPct}%</div>
+              </div>
+              <div>
+                <div className="text-[11px] text-slate-400">Precisão nos Escanteios</div>
+                <div className="text-base font-bold text-emerald-400 mt-0.5">{summary.cornerAccuracyPct}%</div>
+              </div>
+              <div>
+                <div className="text-[11px] text-slate-400">Aura de Liderança</div>
+                <div className="text-sm font-bold text-amber-300 mt-0.5 truncate">
+                  {summary.leadershipAuraLabel} · +{summary.leadershipBonusPct}%
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Row 1: Captain, Vice-Captain, Penalties */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4 tabular-nums">
           {/* Captain */}
           <div className="bg-slate-800/60 p-3 rounded-lg border border-slate-700/60">
             <label className="text-xs font-semibold text-slate-300 mb-1.5 flex items-center justify-between gap-1.5">
@@ -843,7 +872,51 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
                 ))}
             </select>
             <p className="text-[11px] text-slate-400 mt-1.5">
-              Amplifica palestras e segura pressão após os 75&apos;.
+              Segura pressão emocional após os 75&apos; e lidera o vestiário.
+            </p>
+          </div>
+
+          {/* Vice-Captain */}
+          <div className="bg-slate-800/60 p-3 rounded-lg border border-slate-700/60">
+            <label className="text-xs font-semibold text-slate-300 mb-1.5 flex items-center justify-between gap-1.5">
+              <span className="flex items-center gap-1.5">
+                <Shield className="w-3.5 h-3.5 text-amber-200" />
+                <span>Vice-Capitão</span>
+              </span>
+              <span className="text-[11px] font-mono text-amber-200">
+                LÍD{' '}
+                {(() => {
+                  const sel =
+                    club.squad.find((p) => p.id === club.tactics.viceCaptainId) ||
+                    starters.find((p) => p.id !== club.tactics.captainId) ||
+                    starters[0];
+                  return sel ? computeCaptainLeadershipScore(sel) : '--';
+                })()}
+              </span>
+            </label>
+            <select
+              value={
+                club.tactics.viceCaptainId ||
+                starters.find((p) => p.id !== club.tactics.captainId)?.id ||
+                starters[0]?.id ||
+                ''
+              }
+              onChange={(e) => {
+                soundEngine.playClick();
+                onUpdateTactics({ ...club.tactics, viceCaptainId: e.target.value });
+              }}
+              className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-300"
+            >
+              {[...starters]
+                .sort((a, b) => computeCaptainLeadershipScore(b) - computeCaptainLeadershipScore(a))
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    #{p.squadNumber} {p.name} ({p.detailedRole} · LÍD {computeCaptainLeadershipScore(p)})
+                  </option>
+                ))}
+            </select>
+            <p className="text-[11px] text-slate-400 mt-1.5">
+              Assume a braçadeira automaticamente se o capitão sair ou descansar.
             </p>
           </div>
 
@@ -882,11 +955,14 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
                 ))}
             </select>
             <p className="text-[11px] text-slate-400 mt-1.5">
-              Cobra penalidades no tempo normal e abre disputas.
+              Cobra penalidades no tempo normal e abre disputas decisivas.
             </p>
           </div>
+        </div>
 
-          {/* Free Kicks */}
+        {/* Row 2: Direct FK, Long/Crossed FK, Left Corner, Right Corner */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+          {/* Direct Free Kicks */}
           <div className="bg-slate-800/60 p-3 rounded-lg border border-slate-700/60">
             <label className="text-xs font-semibold text-slate-300 mb-1.5 flex items-center justify-between gap-1.5">
               <span className="flex items-center gap-1.5">
@@ -921,33 +997,87 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
                 ))}
             </select>
             <p className="text-[11px] text-slate-400 mt-1.5">
-              Bate faltas frontais com chance real de gol no ângulo.
+              Chutes frontais colocados perto da meia-lua.
             </p>
           </div>
 
-          {/* Corners */}
+          {/* Long / Crossed Free Kicks */}
           <div className="bg-slate-800/60 p-3 rounded-lg border border-slate-700/60">
             <label className="text-xs font-semibold text-slate-300 mb-1.5 flex items-center justify-between gap-1.5">
               <span className="flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Escanteios</span>
+                <Target className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Faltas Longas</span>
               </span>
-              <span className="text-[11px] font-mono text-emerald-300">
-                ESC{' '}
+              <span className="text-[11px] font-mono text-cyan-300">
+                CRZ{' '}
                 {(() => {
                   const sel =
-                    starters.find((p) => p.id === club.tactics.cornerTakerId) ||
-                    starters.find((p) => p.position === 'MF' || p.detailedRole === 'LAT') ||
+                    starters.find((p) => p.id === club.tactics.freekickLongTakerId) ||
+                    starters.find((p) => p.id === club.tactics.freekickTakerId) ||
                     starters[0];
                   return sel ? computeCornerSkillScore(sel) : '--';
                 })()}
               </span>
             </label>
             <select
-              value={club.tactics.cornerTakerId || starters.find(p => p.position === 'MF' || p.detailedRole === 'LAT')?.id || starters[0]?.id || ''}
+              value={
+                club.tactics.freekickLongTakerId ||
+                club.tactics.freekickTakerId ||
+                starters[0]?.id ||
+                ''
+              }
               onChange={(e) => {
                 soundEngine.playClick();
-                onUpdateTactics({ ...club.tactics, cornerTakerId: e.target.value });
+                onUpdateTactics({ ...club.tactics, freekickLongTakerId: e.target.value });
+              }}
+              className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+            >
+              {[...starters]
+                .sort((a, b) => computeCornerSkillScore(b) - computeCornerSkillScore(a))
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    #{p.squadNumber} {p.name} ({p.detailedRole} · CRZ {computeCornerSkillScore(p)})
+                  </option>
+                ))}
+            </select>
+            <p className="text-[11px] text-slate-400 mt-1.5">
+              Levantamentos na área em faltas laterais e intermediárias.
+            </p>
+          </div>
+
+          {/* Left Corner */}
+          <div className="bg-slate-800/60 p-3 rounded-lg border border-slate-700/60">
+            <label className="text-xs font-semibold text-slate-300 mb-1.5 flex items-center justify-between gap-1.5">
+              <span className="flex items-center gap-1.5">
+                <Zap className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Escanteio Esquerdo</span>
+              </span>
+              <span className="text-[11px] font-mono text-emerald-300">
+                ESC{' '}
+                {(() => {
+                  const sel =
+                    starters.find((p) => p.id === club.tactics.cornerLeftTakerId) ||
+                    starters.find((p) => p.id === club.tactics.cornerTakerId) ||
+                    starters[0];
+                  return sel ? computeCornerSkillScore(sel) : '--';
+                })()}
+              </span>
+            </label>
+            <select
+              value={
+                club.tactics.cornerLeftTakerId ||
+                club.tactics.cornerTakerId ||
+                starters.find((p) => p.position === 'MF' || p.detailedRole === 'LAT')?.id ||
+                starters[0]?.id ||
+                ''
+              }
+              onChange={(e) => {
+                soundEngine.playClick();
+                onUpdateTactics({
+                  ...club.tactics,
+                  cornerLeftTakerId: e.target.value,
+                  cornerTakerId: e.target.value,
+                });
               }}
               className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-400"
             >
@@ -960,7 +1090,52 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
                 ))}
             </select>
             <p className="text-[11px] text-slate-400 mt-1.5">
-              Alça bolas precisas para gols de cabeça na área.
+              Bolas fechadas ou abertas a partir da bandeira esquerda.
+            </p>
+          </div>
+
+          {/* Right Corner */}
+          <div className="bg-slate-800/60 p-3 rounded-lg border border-slate-700/60">
+            <label className="text-xs font-semibold text-slate-300 mb-1.5 flex items-center justify-between gap-1.5">
+              <span className="flex items-center gap-1.5">
+                <Zap className="w-3.5 h-3.5 text-teal-400" />
+                <span>Escanteio Direito</span>
+              </span>
+              <span className="text-[11px] font-mono text-teal-300">
+                ESC{' '}
+                {(() => {
+                  const sel =
+                    starters.find((p) => p.id === club.tactics.cornerRightTakerId) ||
+                    starters.find((p) => p.id === club.tactics.cornerTakerId) ||
+                    starters[0];
+                  return sel ? computeCornerSkillScore(sel) : '--';
+                })()}
+              </span>
+            </label>
+            <select
+              value={
+                club.tactics.cornerRightTakerId ||
+                club.tactics.cornerTakerId ||
+                starters.find((p) => p.position === 'MF' || p.detailedRole === 'LAT')?.id ||
+                starters[0]?.id ||
+                ''
+              }
+              onChange={(e) => {
+                soundEngine.playClick();
+                onUpdateTactics({ ...club.tactics, cornerRightTakerId: e.target.value });
+              }}
+              className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-teal-400"
+            >
+              {[...starters]
+                .sort((a, b) => computeCornerSkillScore(b) - computeCornerSkillScore(a))
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    #{p.squadNumber} {p.name} ({p.detailedRole} · ESC {computeCornerSkillScore(p)})
+                  </option>
+                ))}
+            </select>
+            <p className="text-[11px] text-slate-400 mt-1.5">
+              Cruzamentos precisos buscando os cabeceadores na segunda trave.
             </p>
           </div>
         </div>

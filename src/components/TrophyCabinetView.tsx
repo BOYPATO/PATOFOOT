@@ -4,8 +4,12 @@ import {
   GameSave,
   IndividualAwardCategory,
   IndividualAwardRecord,
+  LegendStaffRole,
+  Player,
   TrophyRecord,
 } from '../types/game';
+import { ClubPantheonPanel } from './ClubPantheonPanel';
+import { ensureClubPantheonState } from '../utils/clubPantheonEngine';
 import {
   Trophy,
   Award,
@@ -44,8 +48,12 @@ interface TrophyCabinetViewProps {
   gameState: GameSave;
   managerName: string;
   seasonYear: number;
-  initialSubTab?: 'trophies' | 'honors' | 'records';
+  initialSubTab?: 'trophies' | 'honors' | 'records' | 'pantheon';
   onOpenAlmanacHistory?: () => void;
+  onRetireJersey?: (player: Player) => void;
+  onAppointLegendStaff?: (player: Player, role: LegendStaffRole) => void;
+  onRemoveLegendStaff?: (staffId: string) => void;
+  onInspectPlayer?: (player: Player) => void;
 }
 
 const CATEGORY_FILTER_OPTIONS: {
@@ -81,8 +89,13 @@ export const TrophyCabinetView: React.FC<TrophyCabinetViewProps> = ({
   seasonYear,
   initialSubTab = 'trophies',
   onOpenAlmanacHistory,
+  onRetireJersey,
+  onAppointLegendStaff,
+  onRemoveLegendStaff,
+  onInspectPlayer,
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<'trophies' | 'honors' | 'records'>(initialSubTab);
+  const [activeSubTab, setActiveSubTab] = useState<'trophies' | 'honors' | 'records' | 'pantheon'>(initialSubTab);
+  const pantheonState = useMemo(() => ensureClubPantheonState(gameState), [gameState]);
   const brokenRecordsCount = useMemo(() => {
     const book = ensureClubRecordsBook(gameState.recordsBook, userClub, seasonYear);
     return book.records.filter((r) => r.brokenByUser).length;
@@ -336,6 +349,26 @@ export const TrophyCabinetView: React.FC<TrophyCabinetViewProps> = ({
                 }`}
               >
                 ({brokenRecordsCount}/10)
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveSubTab('pantheon')}
+              className={`px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeSubTab === 'pantheon'
+                  ? 'bg-amber-400 text-slate-950 shadow-sm'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-900'
+              }`}
+            >
+              <Crown className="w-3.5 h-3.5 shrink-0" />
+              <span>Ídolos & Camisas</span>
+              <span
+                className={`font-mono text-[11px] tabular-nums ${
+                  activeSubTab === 'pantheon' ? 'text-slate-950/80' : 'text-slate-500'
+                }`}
+              >
+                ({pantheonState.retiredNumbers.length})
               </span>
             </button>
 
@@ -628,7 +661,7 @@ export const TrophyCabinetView: React.FC<TrophyCabinetViewProps> = ({
                   Bola de Ouro Mundial & Melhor Jogador do Mundo
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Eleição anual global avaliando gols, assistências, nota média e títulos em todas as ligas (Europa, Brasil, América do Sul, América do Norte, Ásia e África). Vencedor recebe +1 OVR, +R$ 35M de valor de mercado e R$ 15M de bônus ao clube.
+                  Eleição anual global restrita a atletas da 1ª Divisão Mundial (Top 5 Europa, Série A e elites continentais), ponderando nível da liga, títulos continentais, regularidade, gols, assistências e OVR. Vencedor recebe +1 OVR, +R$ 35M de valor de mercado e R$ 15M de bônus ao clube.
                 </p>
               </div>
               <div className="text-right text-xs font-mono tabular-nums shrink-0">
@@ -1001,6 +1034,19 @@ export const TrophyCabinetView: React.FC<TrophyCabinetViewProps> = ({
           userClub={userClub}
           recordsBook={gameState.recordsBook}
           seasonYear={seasonYear}
+        />
+      )}
+
+      {/* TAB 4: ÍDOLOS DO CLUBE & CAMISAS APOSENTADAS */}
+      {activeSubTab === 'pantheon' && (
+        <ClubPantheonPanel
+          club={userClub}
+          pantheon={pantheonState}
+          userTrophiesCount={userTrophies.length}
+          onRetireJersey={(player) => onRetireJersey?.(player)}
+          onAppointLegendStaff={(player, role) => onAppointLegendStaff?.(player, role)}
+          onRemoveLegendStaff={(staffId) => onRemoveLegendStaff?.(staffId)}
+          onInspectPlayer={onInspectPlayer}
         />
       )}
     </div>

@@ -13,6 +13,7 @@ import {
 } from '../types/game';
 import {
   buildSeasonAwardsAndBestXI,
+  CompetitionPlayerStatEntry,
   computeCompetitionPlayerStats,
   evaluateFixturePlayerPerformances,
   SeasonAwardsSnapshot,
@@ -1009,7 +1010,7 @@ export function emptyCareerAwards(): PlayerCareerAwards {
   };
 }
 
-function getUserPrimaryCompetitionPayload(state: GameSave): {
+export function getUserPrimaryCompetitionPayload(state: GameSave): {
   competitionId: CompetitionType;
   competitionName: string;
   fixtures: Fixture[];
@@ -1161,12 +1162,33 @@ export function archiveSeasonBestXIAndApplyCareerAwards(
     excludeBrasileiraoCoreFour: primary.isBrasileiraoAD,
   });
 
+  const leaderStanding = primary.standings[0];
+  const leaderClub = leaderStanding
+    ? state.clubs.find((c) => c.id === leaderStanding.teamId)
+    : undefined;
+
   const archiveEntry: SeasonBestXIArchiveEntry = {
     id: archiveId,
     year: seasonYear,
     competitionId: primary.competitionId,
     competitionName: primary.competitionName,
     recordedAtDate,
+    bestTeam:
+      leaderStanding && leaderClub
+        ? {
+            clubId: leaderClub.id,
+            clubName: leaderClub.name,
+            clubShortName: leaderClub.shortName,
+            points: leaderStanding.points,
+            played: leaderStanding.played,
+            won: leaderStanding.won,
+            drawn: leaderStanding.drawn,
+            lost: leaderStanding.lost,
+            goalsFor: leaderStanding.goalsFor,
+            goalsAgainst: leaderStanding.goalsAgainst,
+            userWon: leaderClub.id === state.userClubId,
+          }
+        : undefined,
     playerOfTheSeason: awards.playerOfTheSeason
       ? {
           playerId: awards.playerOfTheSeason.player.id,
@@ -1468,7 +1490,7 @@ export function archiveSeasonBestXIAndApplyCareerAwards(
       round: state.currentRound,
       date: recordedAtDate,
       title: `Premiação da Temporada ${seasonYear}: +${fmt(bonusReport.totalAmount)} em Bônus!`,
-      body: `Seus destaques em ${primary.competitionName} renderam bônus oficiais ao caixa e valorizaram o elenco: ${bonusReport.items
+      message: `Seus destaques em ${primary.competitionName} renderam bônus oficiais ao caixa e valorizaram o elenco: ${bonusReport.items
         .map((it) => `${it.label} (${it.recipientName}: ${fmt(it.amount)})`)
         .join(' · ')}. Confira o histórico completo na aba Melhor 11 & Prêmios → Hall da Fama.`,
       type: 'AWARD',
@@ -1480,10 +1502,150 @@ export function archiveSeasonBestXIAndApplyCareerAwards(
     updatedState: {
       ...state,
       clubs: updatedClubs,
-      seasonBestXIHistory: [archiveEntry, ...existingHistory].slice(0, 40),
+      seasonBestXIHistory: [archiveEntry, ...existingHistory].sort(
+        (a, b) => b.year - a.year
+      ),
       inbox: [...extraMessages, ...state.inbox],
     },
     archiveEntry,
     bonusPaid: bonusReport.totalAmount,
   };
+}
+
+export type BestXIFormationId = '4-3-3' | '4-4-2' | '3-5-2';
+
+export interface FormationBestXISlot {
+  slotLabel: string;
+  line: 'gk' | 'def' | 'mid' | 'fwd';
+  player: Player;
+  club: Club;
+  avgRating: number;
+  goals: number;
+  assists: number;
+  motmCount: number;
+  isPlayerOfTheSeason: boolean;
+}
+
+/**
+ * Dynamically builds the Season Best XI in 4-3-3, 4-4-2, or 3-5-2
+ * from real competition player stats, ensuring no duplicate players.
+ */
+export function buildBestXIForFormation(
+  entries: CompetitionPlayerStatEntry[],
+  formation: BestXIFormationId,
+  playerOfTheSeasonId?: string | null
+): FormationBestXISlot[] {
+  if (entries.length === 0) return [];
+
+  const scoreOf = (e: CompetitionPlayerStatEntry) =>
+    e.avgRating * 14 +
+    e.goals * 2.1 +
+    e.assists * 1.6 +
+    e.motmCount * 3.2 +
+    e.cleanSheets * (e.player.position === 'GK' ? 1.8 : 0.4) +
+    Math.min(12, e.matchesPlayed * 0.5);
+
+  const sorted = [...entries].sort((a, b) => scoreOf(b) - scoreOf(a));
+  const used = new Set<string>();
+
+  const pickBest = (
+    preferredPositions: Array<Player['position']>,
+    preferredRoles?: string[]
+  ): CompetitionPlayerStatEntry | null => {
+    if (preferredRoles && preferredRoles.length > 0) {
+      const exact = sorted.find(
+        (e) =>
+          !used.has(e.player.id) &&
+          preferredPositions.includes(e.player.position) &&
+          preferredRoles.includes(e.player.detailedRole || '')
+      );
+      if (exact) {
+        used.add(exact.player.id);
+        return exact;
+      }
+    }
+    const posMatch = sorted.find(
+      (e) => !used.has(e.player.id) && preferredPositions.includes(e.player.position)
+    );
+    if (posMatch) {
+      used.add(posMatch.player.id);
+      return posMatch;
+    }
+    const anyLeft = sorted.find((e) => !used.has(e.player.id));
+    if (anyLeft) {
+      used.add(anyLeft.player.id);
+      return anyLeft;
+    }
+    return null;
+  };
+
+  const templates: Record<
+    BestXIFormationId,
+    Array<{
+      slotLabel: string;
+      line: 'gk' | 'def' | 'mid' | 'fwd';
+      pos: Array<Player['position']>;
+      roles?: string[];
+    }>
+  > = {
+    '4-3-3': [
+      { slotLabel: 'GOL', line: 'gk', pos: ['GK'] },
+      { slotLabel: 'LE', line: 'def', pos: ['DF'], roles: ['LE', 'ALA'] },
+      { slotLabel: 'ZAG', line: 'def', pos: ['DF'], roles: ['ZAG'] },
+      { slotLabel: 'ZAG', line: 'def', pos: ['DF'], roles: ['ZAG'] },
+      { slotLabel: 'LD', line: 'def', pos: ['DF'], roles: ['LD', 'ALA'] },
+      { slotLabel: 'VOL', line: 'mid', pos: ['MF'], roles: ['VOL'] },
+      { slotLabel: 'MC', line: 'mid', pos: ['MF'], roles: ['MC', 'MEI'] },
+      { slotLabel: 'MEI', line: 'mid', pos: ['MF'], roles: ['MEI', 'MC'] },
+      { slotLabel: 'PE', line: 'fwd', pos: ['FW', 'MF'], roles: ['PE', 'SA', 'ME'] },
+      { slotLabel: 'ATA', line: 'fwd', pos: ['FW'], roles: ['CA', 'SA'] },
+      { slotLabel: 'PD', line: 'fwd', pos: ['FW', 'MF'], roles: ['PD', 'SA', 'MD'] },
+    ],
+    '4-4-2': [
+      { slotLabel: 'GOL', line: 'gk', pos: ['GK'] },
+      { slotLabel: 'LE', line: 'def', pos: ['DF'], roles: ['LE', 'ALA'] },
+      { slotLabel: 'ZAG', line: 'def', pos: ['DF'], roles: ['ZAG'] },
+      { slotLabel: 'ZAG', line: 'def', pos: ['DF'], roles: ['ZAG'] },
+      { slotLabel: 'LD', line: 'def', pos: ['DF'], roles: ['LD', 'ALA'] },
+      { slotLabel: 'ME', line: 'mid', pos: ['MF', 'FW'], roles: ['ME', 'PE', 'MEI'] },
+      { slotLabel: 'VOL', line: 'mid', pos: ['MF'], roles: ['VOL', 'MC'] },
+      { slotLabel: 'MC', line: 'mid', pos: ['MF'], roles: ['MC', 'MEI'] },
+      { slotLabel: 'MD', line: 'mid', pos: ['MF', 'FW'], roles: ['MD', 'PD', 'MEI'] },
+      { slotLabel: 'ATA', line: 'fwd', pos: ['FW'], roles: ['CA', 'SA'] },
+      { slotLabel: 'ATA', line: 'fwd', pos: ['FW'], roles: ['SA', 'CA', 'PE', 'PD'] },
+    ],
+    '3-5-2': [
+      { slotLabel: 'GOL', line: 'gk', pos: ['GK'] },
+      { slotLabel: 'ZAG', line: 'def', pos: ['DF'], roles: ['ZAG', 'LE'] },
+      { slotLabel: 'ZAG', line: 'def', pos: ['DF'], roles: ['ZAG'] },
+      { slotLabel: 'ZAG', line: 'def', pos: ['DF'], roles: ['ZAG', 'LD'] },
+      { slotLabel: 'ALE', line: 'mid', pos: ['DF', 'MF'], roles: ['LE', 'ME', 'PE'] },
+      { slotLabel: 'VOL', line: 'mid', pos: ['MF'], roles: ['VOL'] },
+      { slotLabel: 'MC', line: 'mid', pos: ['MF'], roles: ['MC'] },
+      { slotLabel: 'MEI', line: 'mid', pos: ['MF'], roles: ['MEI', 'MC'] },
+      { slotLabel: 'ALD', line: 'mid', pos: ['DF', 'MF'], roles: ['LD', 'MD', 'PD'] },
+      { slotLabel: 'ATA', line: 'fwd', pos: ['FW'], roles: ['CA'] },
+      { slotLabel: 'ATA', line: 'fwd', pos: ['FW'], roles: ['SA', 'CA', 'PE', 'PD'] },
+    ],
+  };
+
+  const result: FormationBestXISlot[] = [];
+  for (const spec of templates[formation]) {
+    const picked = pickBest(spec.pos, spec.roles);
+    if (!picked) continue;
+    result.push({
+      slotLabel: spec.slotLabel,
+      line: spec.line,
+      player: picked.player,
+      club: picked.club,
+      avgRating: picked.avgRating,
+      goals: picked.goals,
+      assists: picked.assists,
+      motmCount: picked.motmCount,
+      isPlayerOfTheSeason: Boolean(
+        playerOfTheSeasonId && picked.player.id === playerOfTheSeasonId
+      ),
+    });
+  }
+  return result;
 }

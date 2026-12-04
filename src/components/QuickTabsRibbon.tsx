@@ -26,6 +26,7 @@ export function resolvePrimaryNavTabId(activeTab: string): string {
   if (
     activeTab === 'sponsors' ||
     activeTab === 'board' ||
+    activeTab === 'awards' ||
     activeTab === 'trophies' ||
     activeTab === 'history'
   ) {

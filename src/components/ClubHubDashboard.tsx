@@ -137,6 +137,10 @@ interface ClubHubDashboardProps {
   onLoadLineupProfile?: (profile: SavedLineupProfile) => void;
   classicFastMode?: boolean;
   onToggleClassicFastMode?: () => void;
+  onOpenFanFeed?: () => void;
+  onOpenDilemmasModal?: () => void;
+  onOpenPreSeason?: () => void;
+  onOpenClubPantheon?: () => void;
 }
 
 export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
@@ -148,6 +152,10 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
   isTodayMatchDay,
   onNavigateTab,
   onOpenStandingsSubTab,
+  onOpenFanFeed,
+  onOpenDilemmasModal,
+  onOpenPreSeason,
+  onOpenClubPantheon,
   onOpenContracts,
   onInspectClub,
   onInspectClubPlayer,
@@ -1839,8 +1847,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
               type="button"
               onClick={() => {
                 soundEngine.playClick();
-                if (onOpenStandingsSubTab) onOpenStandingsSubTab('tots');
-                else onNavigateTab('standings');
+                onNavigateTab('awards');
               }}
               className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-bold text-amber-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
             >
@@ -2032,6 +2039,124 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
           </div>
         )}
       </section>
+
+      {/* CLUB LIFE STRIP: Fan Pulse, Dynamic Dilemmas, Pre-Season Tournament & Club Idols */}
+      {(onOpenFanFeed || onOpenDilemmasModal || onOpenPreSeason || onOpenClubPantheon) && (() => {
+        const hype = gameState.fanPulse?.hypeScore ?? 62;
+        const latestPost = gameState.fanPulse?.posts?.[0];
+        const activeDilemma = gameState.dilemmasState?.activeDilemma;
+        const preSeason = gameState.preSeasonTournament;
+        const retiredCount = gameState.clubPantheon?.retiredNumbers?.length ?? 0;
+        const staffCount = gameState.clubPantheon?.legendStaff?.length ?? 0;
+
+        return (
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
+            {onOpenFanFeed && (
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onOpenFanFeed();
+                }}
+                className="bg-[#0c1424] hover:bg-slate-900 border border-slate-800 hover:border-amber-500/40 rounded-xl p-4 text-left transition-colors cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2 text-xs font-bold text-amber-400">
+                  <span className="flex items-center gap-1.5">
+                    <Flame className="w-3.5 h-3.5" />
+                    <span>Feed da Torcida</span>
+                  </span>
+                  <span className="font-mono text-white">{hype}/100</span>
+                </div>
+                <p className="text-xs text-slate-300 mt-1.5 line-clamp-2">
+                  {latestPost ? latestPost.content : 'Veja a repercussão das partidas e responda à arquibancada.'}
+                </p>
+              </button>
+            )}
+
+            {onOpenDilemmasModal && (
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onOpenDilemmasModal();
+                }}
+                className={`bg-[#0c1424] hover:bg-slate-900 border rounded-xl p-4 text-left transition-colors cursor-pointer ${
+                  activeDilemma ? 'border-amber-400/60' : 'border-slate-800 hover:border-sky-500/40'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 text-xs font-bold text-sky-300">
+                  <span className="flex items-center gap-1.5">
+                    <AlertTriangle className={`w-3.5 h-3.5 ${activeDilemma ? 'text-amber-400' : 'text-sky-400'}`} />
+                    <span>Pauta & Dilemas</span>
+                  </span>
+                  <span className={activeDilemma ? 'text-amber-300' : 'text-slate-400'}>
+                    {activeDilemma ? '1 Pendente' : 'Abrir'}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-300 mt-1.5 line-clamp-2">
+                  {activeDilemma
+                    ? activeDilemma.title
+                    : 'Sem pendências urgentes. Abra uma pauta extraordinária de bastidores.'}
+                </p>
+              </button>
+            )}
+
+            {onOpenPreSeason && (
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onOpenPreSeason();
+                }}
+                className="bg-[#0c1424] hover:bg-slate-900 border border-slate-800 hover:border-emerald-500/40 rounded-xl p-4 text-left transition-colors cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2 text-xs font-bold text-emerald-400">
+                  <span className="flex items-center gap-1.5">
+                    <Globe className="w-3.5 h-3.5" />
+                    <span>Pré-Temporada</span>
+                  </span>
+                  <span className="text-slate-300">
+                    {preSeason
+                      ? preSeason.completed
+                        ? `${preSeason.userFinalRank}º lugar`
+                        : `Rod. ${preSeason.currentRound}/3`
+                      : 'Disponível'}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-300 mt-1.5 line-clamp-2">
+                  {preSeason
+                    ? `${preSeason.cupName} (${preSeason.locationLabel})`
+                    : 'Escolha entre 4 torneios preparatórios com prêmios em caixa e foco na base.'}
+                </p>
+              </button>
+            )}
+
+            {onOpenClubPantheon && (
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onOpenClubPantheon();
+                }}
+                className="bg-[#0c1424] hover:bg-slate-900 border border-slate-800 hover:border-amber-400/40 rounded-xl p-4 text-left transition-colors cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2 text-xs font-bold text-amber-300">
+                  <span className="flex items-center gap-1.5">
+                    <Crown className="w-3.5 h-3.5" />
+                    <span>Ídolos & Camisas</span>
+                  </span>
+                  <span className="text-slate-300">
+                    {retiredCount} eternas · {staffCount}/3 staff
+                  </span>
+                </div>
+                <p className="text-xs text-slate-300 mt-1.5 line-clamp-2">
+                  Acompanhe lendas do elenco, aposente camisas históricas e convide ídolos para a comissão.
+                </p>
+              </button>
+            )}
+          </section>
+        );
+      })()}
 
       {/* COLLAPSIBLE EXTRA ANALYTICS: Director Advice & Management Tips (collapsed by default for clean focus) */}
       <section className="bg-[#0c1424] border border-slate-800/80 rounded-2xl overflow-hidden">

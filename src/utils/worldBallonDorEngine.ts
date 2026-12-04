@@ -20,27 +20,46 @@ import {
 } from './worldLeaguesEngine';
 import { resolveCupChampionId } from './multiLeagueEngine';
 
-function getClubLeaguePrestige(club: Club): { label: string; multiplier: number } {
+export interface BallonDorLeaguePrestige {
+  label: string;
+  multiplier: number;
+  eligibleForWorldBallonDor: boolean;
+  tierLabel: 'ELITE_TOP5' | 'PRIMEIRA_DIVISAO' | 'DIVISAO_INFERIOR';
+}
+
+export function getClubLeaguePrestige(club: Club): BallonDorLeaguePrestige {
   if (club.division === 'EU') {
     const euId = getClubEuropeanLeagueId(club);
     const meta = euId ? EUROPEAN_LEAGUES_META[euId] : null;
+    const isLowerTier = Boolean(
+      (meta && meta.tier > 1) ||
+        euId === 'eng_championship' ||
+        euId === 'eng_league_one' ||
+        euId === 'eng_league_two' ||
+        euId === 'ger_bundesliga2' ||
+        euId === 'fra_ligue2' ||
+        euId === 'esp_laliga2' ||
+        euId === 'ita_serie_b'
+    );
+    if (isLowerTier) {
+      return {
+        label: meta ? meta.shortName : 'Divisão de Acesso (EU)',
+        multiplier: 0,
+        eligibleForWorldBallonDor: false,
+        tierLabel: 'DIVISAO_INFERIOR',
+      };
+    }
     const isTop5 =
       euId === 'eng_premier' ||
       euId === 'esp_laliga' ||
       euId === 'ita_serie_a' ||
       euId === 'ger_bundesliga' ||
       euId === 'fra_ligue1';
-    const isSecondTier =
-      euId === 'eng_championship' ||
-      euId === 'eng_league_one' ||
-      euId === 'eng_league_two' ||
-      euId === 'ger_bundesliga2' ||
-      euId === 'fra_ligue2' ||
-      euId === 'esp_laliga2' ||
-      euId === 'ita_serie_b';
     return {
-      label: meta ? meta.shortName : 'Europa',
-      multiplier: isTop5 ? 1.12 : isSecondTier ? 0.88 : 1.03,
+      label: meta ? meta.shortName : 'Europa 1ª Div.',
+      multiplier: isTop5 ? 1.34 : 1.04,
+      eligibleForWorldBallonDor: true,
+      tierLabel: isTop5 ? 'ELITE_TOP5' : 'PRIMEIRA_DIVISAO',
     };
   }
 
@@ -49,29 +68,89 @@ function getClubLeaguePrestige(club: Club): { label: string; multiplier: number 
     const meta = saId ? SOUTH_AMERICAN_LEAGUES_META[saId] : null;
     return {
       label: meta ? meta.shortName : 'América do Sul',
-      multiplier: saId === 'liga_arg' ? 1.03 : 0.98,
+      multiplier: saId === 'liga_arg' ? 0.97 : 0.85,
+      eligibleForWorldBallonDor: true,
+      tierLabel: 'PRIMEIRA_DIVISAO',
     };
   }
 
   if (club.division === 'WL') {
     const wlId = getClubWorldLeagueId(club);
     const meta = wlId ? WORLD_LEAGUES_META[wlId] : null;
+    const isMajorWorld = wlId === 'sau_pro' || wlId === 'usa_mls' || wlId === 'mex_ligamx';
     return {
       label: meta ? meta.shortName : 'Liga Internacional',
-      multiplier: wlId === 'sau_pro' || wlId === 'usa_mls' || wlId === 'mex_ligamx' ? 1.01 : 0.96,
+      multiplier: isMajorWorld ? 0.88 : 0.8,
+      eligibleForWorldBallonDor: true,
+      tierLabel: 'PRIMEIRA_DIVISAO',
     };
   }
 
   if (club.division === 'A') {
-    return { label: 'Brasileirão Série A', multiplier: 1.05 };
+    return {
+      label: 'Brasileirão Série A',
+      multiplier: 1.06,
+      eligibleForWorldBallonDor: true,
+      tierLabel: 'PRIMEIRA_DIVISAO',
+    };
   }
   if (club.division === 'B') {
-    return { label: 'Brasileirão Série B', multiplier: 0.88 };
+    return {
+      label: 'Brasileirão Série B',
+      multiplier: 0,
+      eligibleForWorldBallonDor: false,
+      tierLabel: 'DIVISAO_INFERIOR',
+    };
   }
   if (club.division === 'C') {
-    return { label: 'Brasileirão Série C', multiplier: 0.82 };
+    return {
+      label: 'Brasileirão Série C',
+      multiplier: 0,
+      eligibleForWorldBallonDor: false,
+      tierLabel: 'DIVISAO_INFERIOR',
+    };
   }
-  return { label: 'Brasileirão Série D', multiplier: 0.78 };
+  return {
+    label: club.division === 'EST' ? 'Campeonato Estadual' : 'Brasileirão Série D',
+    multiplier: 0,
+    eligibleForWorldBallonDor: false,
+    tierLabel: 'DIVISAO_INFERIOR',
+  };
+}
+
+export function isClubEligibleForWorldBallonDor(club: Club): boolean {
+  return getClubLeaguePrestige(club).eligibleForWorldBallonDor;
+}
+
+function isMajorEliteTrophyName(competitionName: string): boolean {
+  const n = competitionName.toLowerCase();
+  if (
+    n.includes('série b') ||
+    n.includes('serie b') ||
+    n.includes('série c') ||
+    n.includes('serie c') ||
+    n.includes('série d') ||
+    n.includes('serie d') ||
+    n.includes('estadual') ||
+    n.includes('paulista') ||
+    n.includes('carioca') ||
+    n.includes('mineiro') ||
+    n.includes('gaúcho') ||
+    n.includes('gaucho') ||
+    n.includes('potiguar') ||
+    n.includes('nordeste') ||
+    n.includes('copa verde') ||
+    n.includes('championship') ||
+    n.includes('league one') ||
+    n.includes('league two') ||
+    n.includes('2. bundesliga') ||
+    n.includes('ligue 2') ||
+    n.includes('laliga 2') ||
+    n.includes('pré-temporada')
+  ) {
+    return false;
+  }
+  return true;
 }
 
 function collectSeasonChampionClubIds(state: GameSave, targetYear: number): Map<string, number> {
@@ -81,23 +160,25 @@ function collectSeasonChampionClubIds(state: GameSave, targetYear: number): Map<
     bonusByClubId.set(clubId, (bonusByClubId.get(clubId) || 0) + pts);
   };
 
-  // Continental & World Cup Champions
-  addBonus(resolveCupChampionId(state.fixturesChampionsLeague), 42);
-  addBonus(resolveCupChampionId(state.fixturesLibertadores), 36);
-  addBonus(resolveCupChampionId(state.fixturesSuperMundial), 48);
-  addBonus(resolveCupChampionId(state.fixturesIntercontinental), 28);
+  // Elite Continental & World Champions (highest weight in Ballon d'Or voting)
+  addBonus(resolveCupChampionId(state.fixturesChampionsLeague), 58);
+  addBonus(resolveCupChampionId(state.fixturesSuperMundial), 52);
+  addBonus(resolveCupChampionId(state.fixturesLibertadores), 42);
+  addBonus(resolveCupChampionId(state.fixturesIntercontinental), 30);
   addBonus(resolveCupChampionId(state.fixturesCopaInternacional), 26);
-  addBonus(resolveCupChampionId(state.fixturesConcacafChampions), 28);
-  addBonus(resolveCupChampionId(state.fixturesEuropaLeague), 22);
-  addBonus(resolveCupChampionId(state.fixturesSulamericana), 20);
-  addBonus(resolveCupChampionId(state.fixturesCopaBrasil), 18);
+  addBonus(resolveCupChampionId(state.fixturesEuropaLeague), 24);
+  addBonus(resolveCupChampionId(state.fixturesConcacafChampions), 20);
+  addBonus(resolveCupChampionId(state.fixturesSulamericana), 18);
+  addBonus(resolveCupChampionId(state.fixturesCopaBrasil), 16);
 
-  // League Leaders / Champions
+  // 1st-Division National League Leaders / Champions ONLY
   if ((state.standingsA?.[0]?.played || 0) >= 10) {
     addBonus(state.standingsA[0]?.teamId, 24);
   }
   if (state.standingsEurope) {
     for (const [euId, list] of Object.entries(state.standingsEurope)) {
+      const meta = EUROPEAN_LEAGUES_META[euId as keyof typeof EUROPEAN_LEAGUES_META];
+      if (meta && meta.tier > 1) continue;
       if ((list?.[0]?.played || 0) >= 10) {
         const isTop5 =
           euId === 'eng_premier' ||
@@ -105,30 +186,30 @@ function collectSeasonChampionClubIds(state: GameSave, targetYear: number): Map<
           euId === 'ita_serie_a' ||
           euId === 'ger_bundesliga' ||
           euId === 'fra_ligue1';
-        addBonus(list?.[0]?.teamId, isTop5 ? 28 : 16);
+        addBonus(list?.[0]?.teamId, isTop5 ? 34 : 18);
       }
     }
   }
   if (state.standingsSouthAmerica) {
-    for (const list of Object.values(state.standingsSouthAmerica)) {
+    for (const [saId, list] of Object.entries(state.standingsSouthAmerica)) {
       if ((list?.[0]?.played || 0) >= 10) {
-        addBonus(list?.[0]?.teamId, 16);
+        addBonus(list?.[0]?.teamId, saId === 'liga_arg' ? 18 : 12);
       }
     }
   }
   if (state.standingsWorldLeagues) {
     for (const list of Object.values(state.standingsWorldLeagues)) {
       if ((list?.[0]?.played || 0) >= 10) {
-        addBonus(list?.[0]?.teamId, 15);
+        addBonus(list?.[0]?.teamId, 12);
       }
     }
   }
 
-  // Also check trophyHistory for targetYear
+  // Only credit major 1st-division / continental trophies from trophyHistory (never Série B/C/D or Estaduais)
   for (const t of state.trophyHistory || []) {
-    if (t.year === targetYear) {
+    if (t.year === targetYear && isMajorEliteTrophyName(t.competition)) {
       const winnerClub = state.clubs.find((c) => c.name === t.championTeamName);
-      if (winnerClub) {
+      if (winnerClub && isClubEligibleForWorldBallonDor(winnerClub)) {
         addBonus(winnerClub.id, 14);
       }
     }
@@ -145,13 +226,16 @@ function scorePlayerForBallonDor(
 ): { points: number; leagueLabel: string } {
   const { label: leagueLabel, multiplier } = getClubLeaguePrestige(club);
 
+  // World-class OVR pedigree rises sharply for elite 84-94 OVR stars
+  const worldClassPedigree =
+    Math.pow(Math.max(0, player.overall - 74), 1.48) * 3.1 +
+    Math.max(0, club.reputation - 55) * 0.75;
+
   if (!hasSeasonMatches) {
-    // Early-season live projection before matches accumulate
     const baseProj =
-      (player.overall - 68) * 9.5 +
-      (player.ratingAverage - 6.5) * 22 +
-      club.reputation * 3.5 +
-      (player.position === 'FW' ? 6 : player.position === 'MF' ? 4 : 1);
+      worldClassPedigree * 1.15 +
+      (player.ratingAverage - 6.5) * 26 +
+      (player.position === 'FW' ? 7 : player.position === 'MF' ? 5 : 2);
     return {
       points: Math.max(10, Math.round(baseProj * multiplier)),
       leagueLabel,
@@ -160,33 +244,49 @@ function scorePlayerForBallonDor(
 
   const goalWeight =
     player.position === 'FW'
-      ? 4.4
+      ? 3.8
       : player.position === 'MF'
-      ? 5.3
+      ? 4.7
       : player.position === 'DF'
-      ? 6.8
-      : 8.0;
-  const assistWeight = 3.5;
+      ? 6.0
+      : 7.0;
+  const assistWeight = 3.2;
 
-  const goalsScore = player.goals * goalWeight;
-  const assistsScore = player.assists * assistWeight;
-  const matchesCap = Math.min(48, player.matches);
-  const consistencyScore =
-    player.matches >= 4 ? (player.ratingAverage - 6.2) * 32 + matchesCap * 0.75 : 0;
-  const gkCleanBonus =
-    player.position === 'GK' && player.matches >= 10
-      ? Math.max(0, (player.ratingAverage - 6.6) * 28 + (player.overall - 76) * 1.8)
+  const matches = Math.max(0, player.matches);
+  const sampleConfidence = Math.min(1, matches / 10);
+
+  // Blend per-match rate (60%) + capped volume (40%) so split-calendar European leagues aren't penalized
+  const rawContribution = player.goals * goalWeight + player.assists * assistWeight;
+  const rateNormalized =
+    matches > 0 ? (rawContribution / Math.max(12, matches)) * 28 : 0;
+  const volumeContribution = Math.min(145, rawContribution);
+  const productionScore = (rateNormalized * 0.6 + volumeContribution * 0.4) * sampleConfidence;
+
+  // Match rating & positional excellence (allows world-class MF, DF, and GK to genuinely contend)
+  const ratingScore =
+    matches >= 4 ? Math.max(-15, (player.ratingAverage - 6.4) * 42) * sampleConfidence : 0;
+  const nonStrikerExcellence =
+    matches >= 8 && player.ratingAverage >= 7.1
+      ? player.position === 'GK'
+        ? (player.ratingAverage - 6.8) * 38 + Math.max(0, player.overall - 80) * 2.4
+        : player.position === 'DF'
+        ? (player.ratingAverage - 6.9) * 32 + Math.max(0, player.overall - 80) * 1.8
+        : player.position === 'MF'
+        ? (player.ratingAverage - 7.0) * 20
+        : 0
       : 0;
-  const worldClassBase = Math.max(0, (player.overall - 72) * 3.9);
-  const disciplinePenalty = player.redCards * 5;
+
+  const disciplinePenalty = player.redCards * 6;
+
+  // Club titles only grant full weight to players who actually contributed meaningfully
+  const effectiveTitleBonus = clubTitleBonus * Math.min(1, Math.max(0.25, matches / 12));
 
   const rawPoints =
-    (goalsScore +
-      assistsScore +
-      consistencyScore +
-      gkCleanBonus +
-      worldClassBase +
-      clubTitleBonus -
+    (worldClassPedigree +
+      productionScore +
+      ratingScore +
+      nonStrikerExcellence +
+      effectiveTitleBonus -
       disciplinePenalty) *
     multiplier;
 
@@ -198,7 +298,7 @@ function scorePlayerForBallonDor(
 
 /**
  * Computes the live or season-end World Ballon d'Or Top 10, Podium (Gold/Silver/Bronze),
- * and Golden Boy U-21 across all leagues in the world.
+ * and Golden Boy U-21 strictly across eligible 1st-division clubs worldwide.
  */
 export function computeWorldBallonDorStandings(
   state: GameSave,
@@ -207,25 +307,33 @@ export function computeWorldBallonDorStandings(
   const year = targetYear ?? state.currentSeasonYear;
   const clubTitleBonuses = collectSeasonChampionClubIds(state, year);
 
-  const maxMatchesAnyPlayer = state.clubs.reduce((maxM, club) => {
+  const eligibleClubs = state.clubs.filter((club) => isClubEligibleForWorldBallonDor(club));
+  const activeClubPool = eligibleClubs.length >= 10 ? eligibleClubs : state.clubs;
+
+  const maxMatchesAnyPlayer = activeClubPool.reduce((maxM, club) => {
     const clubMax = club.squad.reduce((m, p) => (p.matches > m ? p.matches : m), 0);
     return clubMax > maxM ? clubMax : maxM;
   }, 0);
   const hasSeasonMatches = maxMatchesAnyPlayer >= 3;
 
   const allScored: WorldBallonDorCandidate[] = [];
+  const goldenBoyScored: WorldBallonDorCandidate[] = [];
 
-  for (const club of state.clubs) {
+  for (const club of activeClubPool) {
     const titleBonus = clubTitleBonuses.get(club.id) || 0;
+    const isReputableClub = club.reputation >= 62;
+
     for (const player of club.squad) {
-      if (hasSeasonMatches && player.matches < 2 && player.overall < 84) continue;
+      if (hasSeasonMatches && player.matches < 3 && player.overall < 86) continue;
+
       const { points, leagueLabel } = scorePlayerForBallonDor(
         player,
         club,
         titleBonus,
         hasSeasonMatches
       );
-      allScored.push({
+
+      const candidate: WorldBallonDorCandidate = {
         rank: 0,
         playerId: player.id,
         playerName: player.name,
@@ -244,27 +352,74 @@ export function computeWorldBallonDorStandings(
         ratingAverage: player.ratingAverage,
         ballonDorPoints: points,
         userWon: club.id === state.userClubId,
-      });
+      };
+
+      // Golden Boy U-21: 1st-division clubs only, age <= 21, minimum 74 OVR
+      if (player.age <= 21 && player.overall >= 74) {
+        goldenBoyScored.push(candidate);
+      }
+
+      // World Ballon d'Or: 1st-division clubs only, elite quality floor (OVR >= 79 & club rep >= 62)
+      if (player.overall >= 79 && isReputableClub) {
+        allScored.push(candidate);
+      }
     }
   }
 
-  allScored.sort((a, b) => {
-    if (b.ballonDorPoints !== a.ballonDorPoints) return b.ballonDorPoints - a.ballonDorPoints;
-    if (b.goals + b.assists !== a.goals + a.assists) {
-      return b.goals + b.assists - (a.goals + a.assists);
+  // Safety fallback if a tiny custom save had fewer than 10 players with OVR >= 79
+  if (allScored.length < 10) {
+    for (const club of activeClubPool) {
+      const titleBonus = clubTitleBonuses.get(club.id) || 0;
+      for (const player of club.squad) {
+        if (allScored.some((c) => c.playerId === player.id)) continue;
+        if (player.overall < 74) continue;
+        const { points, leagueLabel } = scorePlayerForBallonDor(
+          player,
+          club,
+          titleBonus,
+          hasSeasonMatches
+        );
+        allScored.push({
+          rank: 0,
+          playerId: player.id,
+          playerName: player.name,
+          nationality: player.nationality || 'Brasil',
+          detailedRole: player.detailedRole,
+          age: player.age,
+          overall: player.overall,
+          clubId: club.id,
+          clubName: club.name,
+          clubShortName: club.shortName,
+          clubColors: club.colors,
+          leagueLabel,
+          goals: player.goals,
+          assists: player.assists,
+          matches: player.matches,
+          ratingAverage: player.ratingAverage,
+          ballonDorPoints: points,
+          userWon: club.id === state.userClubId,
+        });
+      }
     }
-    return b.overall - a.overall;
-  });
+  }
+
+  const sortCandidates = (a: WorldBallonDorCandidate, b: WorldBallonDorCandidate) => {
+    if (b.ballonDorPoints !== a.ballonDorPoints) return b.ballonDorPoints - a.ballonDorPoints;
+    if (b.overall !== a.overall) return b.overall - a.overall;
+    return b.goals + b.assists - (a.goals + a.assists);
+  };
+
+  allScored.sort(sortCandidates);
+  goldenBoyScored.sort(sortCandidates);
 
   const top10 = allScored.slice(0, 10).map((cand, idx) => ({
     ...cand,
     rank: idx + 1,
   }));
 
-  const u21Pool = allScored.filter((c) => c.age <= 21);
-  const goldenBoyU21 = u21Pool[0]
+  const goldenBoyU21 = goldenBoyScored[0]
     ? {
-        ...u21Pool[0],
+        ...goldenBoyScored[0],
         rank: 1,
       }
     : undefined;
