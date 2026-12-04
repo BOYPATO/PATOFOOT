@@ -14,11 +14,14 @@ import {
   YouthTryoutTier,
 } from '../types/game';
 import {
+  SCOUTING_CONTINENT_TABS,
   SCOUTING_REGIONS,
   SCOUT_AGE_PROFILES,
   SCOUT_MISSION_DEPTHS,
+  ScoutingContinent,
   ScoutingRegionInfo,
   calculateMissionCost,
+  findScoutingRegionById,
   getHireFourthScoutCost,
   getUpgradeScoutCost,
 } from '../utils/scoutingEngine';
@@ -52,6 +55,7 @@ import {
   ArrowUpRight,
   DollarSign,
   GraduationCap,
+  X,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -164,7 +168,8 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
   }, [userClub, currentDate]);
 
   // Mission Dispatch Form State
-  const [regionFilterCategory, setRegionFilterCategory] = useState<'ALL' | ScoutRegionCategory>('ALL');
+  const [regionFilterContinent, setRegionFilterContinent] = useState<'ALL' | ScoutingContinent>('ALL');
+  const [regionSearchQuery, setRegionSearchQuery] = useState<string>('');
   const [selectedRegionId, setSelectedRegionId] = useState<string>(SCOUTING_REGIONS[0].id);
   const availableScouts = scoutingNetwork.scouts.filter((s) => !s.activeMissionId);
   const [selectedScoutId, setSelectedScoutId] = useState<string>(
@@ -229,15 +234,56 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
     return availableScouts[0] || exact || scoutingNetwork.scouts[0];
   }, [scoutingNetwork.scouts, selectedScoutId, availableScouts]);
 
+  const formatRegionDisplayName = (regionName: string, country: string) =>
+    regionName.trim().toLowerCase() === country.trim().toLowerCase()
+      ? regionName
+      : `${regionName} (${country})`;
+
+  const normalizeSearchText = (value: string) =>
+    value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
   const selectedRegion: ScoutingRegionInfo = useMemo(
-    () => SCOUTING_REGIONS.find((r) => r.id === selectedRegionId) || SCOUTING_REGIONS[0],
+    () => findScoutingRegionById(selectedRegionId) || SCOUTING_REGIONS[0],
     [selectedRegionId]
   );
 
+  const scoutMissionMult = useMemo(
+    () => getClubEconomyProfile(userClub).scoutMissionMult,
+    [userClub]
+  );
+
+  const continentCounts = useMemo(() => {
+    const counts: Record<'ALL' | ScoutingContinent, number> = {
+      ALL: SCOUTING_REGIONS.length,
+      BRASIL: 0,
+      AMERICA_SUL: 0,
+      EUROPA: 0,
+      AMERICA_NORTE: 0,
+      AFRICA: 0,
+      ASIA_OCEANIA: 0,
+    };
+    SCOUTING_REGIONS.forEach((region) => {
+      counts[region.continent] += 1;
+    });
+    return counts;
+  }, []);
+
   const filteredRegions = useMemo(() => {
-    if (regionFilterCategory === 'ALL') return SCOUTING_REGIONS;
-    return SCOUTING_REGIONS.filter((r) => r.category === regionFilterCategory);
-  }, [regionFilterCategory]);
+    const query = normalizeSearchText(regionSearchQuery.trim());
+    return SCOUTING_REGIONS.filter((region) => {
+      if (regionFilterContinent !== 'ALL' && region.continent !== regionFilterContinent) {
+        return false;
+      }
+      if (!query) return true;
+      const searchable = normalizeSearchText(
+        `${region.name} ${region.shortName} ${region.country} ${region.statesOrCities} ${region.talentProfile}`
+      );
+      return searchable.includes(query);
+    });
+  }, [regionFilterContinent, regionSearchQuery]);
 
   const activeMissions = useMemo(
     () => scoutingNetwork.missions.filter((m) => m.status === 'ACTIVE'),
@@ -345,14 +391,14 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
       setMinPotentialFilter(70);
       setDispatchBanner({
         type: 'success',
-        text: `Relatório concluído! ${effectiveSelectedScout.name} mapeou ${res.immediateCount || 4} talentos em ${selectedRegion.name} (${selectedRegion.country}).`,
+        text: `Relatório concluído! ${effectiveSelectedScout.name} mapeou ${res.immediateCount || 4} talentos em ${formatRegionDisplayName(selectedRegion.name, selectedRegion.country)}.`,
       });
       setSubTab('prospects');
     } else {
       const days = SCOUT_MISSION_DEPTHS[missionDepth].days;
       setDispatchBanner({
         type: 'success',
-        text: `Missão iniciada! ${effectiveSelectedScout.name} embarcou para ${selectedRegion.name} (${selectedRegion.country}) e enviará o relatório completo em ${days} dias.`,
+        text: `Missão iniciada! ${effectiveSelectedScout.name} embarcou para ${formatRegionDisplayName(selectedRegion.name, selectedRegion.country)} e enviará o relatório completo em ${days} dias.`,
       });
       // Switch selected scout to next free scout if available
       const nextFree = scoutingNetwork.scouts.find(
@@ -462,7 +508,7 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
   const distinctMappedRegions = useMemo(() => {
     const map = new Map<string, string>();
     visibleProspects.forEach((p) => {
-      map.set(p.regionId, `${p.regionName} (${p.country})`);
+      map.set(p.regionId, formatRegionDisplayName(p.regionName, p.country));
     });
     return Array.from(map.entries());
   }, [visibleProspects]);
@@ -653,8 +699,13 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
                   return (
                     <div key={mission.id} className="py-3 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-4">
                       <div>
-                        <p className="text-sm font-semibold text-white">
-                          {mission.regionName} · {mission.country}
+                        <p className="text-sm font-semibold text-white flex items-center gap-1.5">
+                          <span aria-hidden="true">{getNationalityInfo(mission.country).flag}</span>
+                          <span>
+                            {mission.regionName.trim().toLowerCase() === mission.country.trim().toLowerCase()
+                              ? mission.regionName
+                              : `${mission.regionName} · ${mission.country}`}
+                          </span>
                         </p>
                         <p className="text-xs text-slate-400 mt-0.5">
                           <span>Olheiro: {mission.scoutName}</span>
@@ -690,113 +741,178 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Column (7 cols): Region & Country Selector */}
             <div className="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h3 className="text-base font-bold text-white">01. Escolha a Região ou País</h3>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    Cada polo formador concentra perfis técnicos, custos de viagem e valores de mercado próprios.
+                    {SCOUTING_REGIONS.length} polos e países disponíveis em todos os continentes, cada um com perfis técnicos e valores de mercado próprios.
                   </p>
                 </div>
 
-                {/* Macro-Region Filter Buttons */}
-                <div className="flex items-center gap-1 p-1 bg-slate-900 rounded-lg">
-                  {(
-                    [
-                      { id: 'ALL', label: 'Todos' },
-                      { id: 'BRASIL', label: 'Brasil' },
-                      { id: 'AMERICA_SUL', label: 'América do Sul' },
-                      { id: 'INTERNACIONAL', label: 'Internacional' },
-                    ] as const
-                  ).map((cat) => (
-                    <button
-                      key={cat.id}
-                      onClick={() => {
-                        soundEngine.playClick();
-                        setRegionFilterCategory(cat.id);
-                      }}
-                      className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        regionFilterCategory === cat.id
-                          ? 'bg-slate-800 text-white font-semibold shadow-sm'
-                          : 'text-slate-400 hover:text-slate-200'
-                      }`}
-                    >
-                      {cat.label}
-                    </button>
-                  ))}
+                <div className="flex items-center gap-1.5 text-xs text-slate-400 tabular-nums shrink-0">
+                  <Globe className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                  <span>
+                    {filteredRegions.length} de {SCOUTING_REGIONS.length} destinos
+                  </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {filteredRegions.map((region) => {
-                  const isSelected = region.id === selectedRegion.id;
-                  const isSpecialtyMatch =
-                    effectiveSelectedScout?.specialtyRegion === region.category;
-
-                  return (
+              {/* Search Bar + Continent Filter Tabs */}
+              <div className="space-y-2.5">
+                <div className="relative">
+                  <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={regionSearchQuery}
+                    onChange={(e) => setRegionSearchQuery(e.target.value)}
+                    placeholder="Buscar país, região brasileira, cidade ou perfil técnico..."
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-9 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition-colors"
+                  />
+                  {regionSearchQuery && (
                     <button
-                      key={region.id}
                       type="button"
-                      onClick={() => {
-                        soundEngine.playClick();
-                        setSelectedRegionId(region.id);
-                      }}
-                      className={`text-left p-4 rounded-xl border transition-colors cursor-pointer flex flex-col justify-between gap-2.5 ${
-                        isSelected
-                          ? 'bg-sky-950/35 border-sky-400 text-white'
-                          : 'bg-slate-900/50 border-slate-800/90 text-slate-300 hover:border-slate-700 hover:bg-slate-900'
-                      }`}
+                      onClick={() => setRegionSearchQuery('')}
+                      aria-label="Limpar busca de país"
+                      className="absolute right-2.5 top-2 p-0.5 text-slate-400 hover:text-white cursor-pointer"
                     >
-                      <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <h4 className="font-bold text-sm text-white">{region.name}</h4>
-                            <p className="text-[11px] text-slate-400 mt-0.5">
-                              <span>{region.country}</span>
-                              <span className="mx-1.5">·</span>
-                              <span>{region.statesOrCities}</span>
-                            </p>
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1 p-1 bg-slate-900 rounded-xl overflow-x-auto">
+                  {SCOUTING_CONTINENT_TABS.map((tab) => {
+                    const active = regionFilterContinent === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setRegionFilterContinent(tab.id);
+                        }}
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+                          active
+                            ? 'bg-sky-400 text-slate-950 font-bold shadow-sm'
+                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                        }`}
+                      >
+                        {tab.label} ({continentCounts[tab.id]})
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {filteredRegions.length === 0 ? (
+                <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-8 text-center space-y-2.5">
+                  <p className="text-sm font-semibold text-white">
+                    Nenhum país ou região encontrado para "{regionSearchQuery}".
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    Tente buscar pelo nome do país, uma cidade importante ou volte para todos os continentes.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setRegionSearchQuery('');
+                      setRegionFilterContinent('ALL');
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    Limpar filtros
+                  </button>
+                </div>
+              ) : (
+                <div className="max-h-[560px] overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {filteredRegions.map((region) => {
+                    const isSelected = region.id === selectedRegion.id;
+                    const isSpecialtyMatch =
+                      effectiveSelectedScout?.specialtyRegion === region.category;
+                    const natInfo = getNationalityInfo(region.country);
+                    const showCountryPrefix =
+                      region.name.trim().toLowerCase() !== region.country.trim().toLowerCase();
+                    const estimatedCost = Math.max(
+                      5_000,
+                      Math.round((region.baseCost * scoutMissionMult) / 1_000) * 1_000
+                    );
+
+                    return (
+                      <button
+                        key={region.id}
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setSelectedRegionId(region.id);
+                        }}
+                        className={`text-left p-4 rounded-xl border transition-colors cursor-pointer flex flex-col justify-between gap-2.5 ${
+                          isSelected
+                            ? 'bg-sky-950/35 border-sky-400 text-white'
+                            : 'bg-slate-900/50 border-slate-800/90 text-slate-300 hover:border-slate-700 hover:bg-slate-900'
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <h4 className="font-bold text-sm text-white flex items-center gap-1.5">
+                                <span className="text-base leading-none shrink-0" aria-hidden="true">
+                                  {natInfo.flag}
+                                </span>
+                                <span className="truncate">{region.name}</span>
+                              </h4>
+                              <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">
+                                {showCountryPrefix ? (
+                                  <>
+                                    <span>{region.country}</span>
+                                    <span className="mx-1.5">·</span>
+                                    <span>{region.statesOrCities}</span>
+                                  </>
+                                ) : (
+                                  <span>{region.statesOrCities}</span>
+                                )}
+                              </p>
+                            </div>
+                            <span
+                              className={`text-[10px] font-mono font-semibold shrink-0 pt-0.5 ${
+                                isSelected ? 'text-sky-300' : 'text-slate-500'
+                              }`}
+                            >
+                              {natInfo.code3}
+                            </span>
                           </div>
-                          <Globe
-                            className={`w-4 h-4 shrink-0 ${
-                              isSelected ? 'text-sky-400' : 'text-slate-600'
-                            }`}
-                          />
+
+                          <p className="text-xs text-slate-300 mt-2.5 leading-relaxed">
+                            {region.talentProfile}
+                          </p>
                         </div>
 
-                        <p className="text-xs text-slate-300 mt-2.5 leading-relaxed">
-                          {region.talentProfile}
-                        </p>
-                      </div>
-
-                      <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
-                        <span>
-                          Foco natural: {region.preferredRoles.slice(0, 3).join(' · ')}
-                        </span>
-                        <span className="font-mono font-semibold text-sky-300">
-                          {formatCompactCurrency(
-                            Math.max(
-                              5_000,
-                              Math.round(
-                                (region.baseCost * getClubEconomyProfile(userClub).scoutMissionMult) /
-                                  1_000
-                              ) * 1_000
-                            )
-                          )}
-                          {isSpecialtyMatch ? ' (-10%)' : ''}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+                        <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px] text-slate-400 tabular-nums">
+                          <span className="truncate">
+                            Foco: {region.preferredRoles.slice(0, 3).join(' · ')}
+                          </span>
+                          <span className="font-mono font-semibold text-sky-300 whitespace-nowrap shrink-0">
+                            {formatCompactCurrency(estimatedCost)}
+                            {isSpecialtyMatch ? ' (-10%)' : ''}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Right Column (5 cols): Mission Parameters & Dispatch */}
             <div className="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-5">
               <div>
                 <h3 className="text-base font-bold text-white">02. Configurar Missão de Observação</h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Destino selecionado: <strong className="text-sky-300">{selectedRegion.name} ({selectedRegion.country})</strong>
+                <p className="text-xs text-slate-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                  <span>Destino selecionado:</span>
+                  <strong className="text-sky-300 inline-flex items-center gap-1">
+                    <span aria-hidden="true">{getNationalityInfo(selectedRegion.country).flag}</span>
+                    <span>{formatRegionDisplayName(selectedRegion.name, selectedRegion.country)}</span>
+                  </strong>
                 </p>
               </div>
 

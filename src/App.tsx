@@ -219,6 +219,11 @@ const TacticsPanel = lazy(() =>
 const StandingsView = lazy(() =>
   import('./components/StandingsView').then((m) => ({ default: m.StandingsView }))
 );
+const CompetitionStatsHubView = lazy(() =>
+  import('./components/CompetitionStatsHubView').then((m) => ({
+    default: m.CompetitionStatsHubView,
+  }))
+);
 const TransferMarketView = lazy(() =>
   import('./components/TransferMarketView').then((m) => ({ default: m.TransferMarketView }))
 );
@@ -732,6 +737,7 @@ import {
   Shield,
   Sliders,
   UserCheck,
+  BarChart3,
 } from 'lucide-react';
 import {
   CareerSaveKey,
@@ -3991,7 +3997,13 @@ export default function App() {
   const [standingsInitialSubTab, setStandingsInitialSubTab] = useState<
     'table' | 'stats' | 'totw' | 'tots' | 'fixtures' | undefined
   >(undefined);
+  const [standingsInitialEstadualGroup, setStandingsInitialEstadualGroup] = useState<
+    string | undefined
+  >(undefined);
   const [standingsCompNonce, setStandingsCompNonce] = useState<number>(0);
+  const [compStatsInitialCompId, setCompStatsInitialCompId] = useState<string | undefined>(
+    undefined
+  );
   const [marketInitialSearch, setMarketInitialSearch] = useState<string | undefined>(undefined);
   const [marketSearchNonce, setMarketSearchNonce] = useState<number>(0);
   const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState<boolean>(false);
@@ -13211,12 +13223,14 @@ export default function App() {
                     { id: 'tactics', label: 'Táticas', icon: Sliders },
                   ]
                 : activeTab === 'standings' ||
+                  activeTab === 'comp_stats' ||
                   activeTab === 'clubs' ||
                   activeTab === 'selecao' ||
                   activeTab === 'selecao_minha' ||
                   activeTab === 'selecao_mundo'
                 ? [
                     { id: 'standings', label: 'Classificação', icon: Trophy },
+                    { id: 'comp_stats', label: 'Estatísticas & Artilheiros', icon: BarChart3 },
                     { id: 'clubs', label: 'Outros Times', icon: Shield },
                     {
                       id: 'selecao_minha',
@@ -13772,12 +13786,41 @@ export default function App() {
             saSeasonYear={gameState.saSeasonYear}
             initialCompetition={standingsInitialComp}
             initialSubTab={standingsInitialSubTab}
+            initialEstadualGroup={standingsInitialEstadualGroup}
             competitionSelectNonce={standingsCompNonce}
             managerName={gameState.managerName}
             liveWorldBallonDor={liveWorldBallonDor}
             worldBallonDorHistory={gameState.worldBallonDorHistory || []}
             individualAwardsHistory={gameState.individualAwardsHistory || []}
             seasonBestXIHistory={gameState.seasonBestXIHistory || []}
+            seasonHistoryArchive={gameState.seasonHistoryArchive || []}
+            onOpenGlobalCompStats={(compId) => {
+              setCompStatsInitialCompId(compId);
+              setActiveTab('comp_stats');
+            }}
+            onInspectClub={(clubId) => {
+              setInspectedClubId(clubId);
+              setInspectedPlayerId(undefined);
+              setClubInspectNonce((n) => n + 1);
+              setActiveTab('clubs');
+            }}
+          />
+        )}
+
+        {/* Tab: Competition Stats & Top Scorers Hub (Todos os Campeonatos & Todas as Temporadas) */}
+        {activeTab === 'comp_stats' && (
+          <CompetitionStatsHubView
+            gameState={gameState}
+            clubs={clubsWithWorldGuests}
+            userClub={userClub}
+            initialCompetitionId={compStatsInitialCompId}
+            onOpenCompetitionTable={(comp, estadualGroup) => {
+              setStandingsInitialComp(comp);
+              setStandingsInitialSubTab('table');
+              setStandingsInitialEstadualGroup(estadualGroup);
+              setStandingsCompNonce((n) => n + 1);
+              setActiveTab('standings');
+            }}
             onInspectClub={(clubId) => {
               setInspectedClubId(clubId);
               setInspectedPlayerId(undefined);

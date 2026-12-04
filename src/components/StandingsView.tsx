@@ -13,6 +13,7 @@ import {
   IndividualAwardRecord,
   WorldBallonDorAward,
   SeasonBestXIArchiveEntry,
+  SeasonHistoryRecord,
 } from '../types/game';
 import { getCurrentRealWorldSyncPeriod } from '../services/october2026SquadAiService';
 import {
@@ -43,7 +44,7 @@ import {
 } from 'lucide-react';
 import { soundEngine } from '../services/soundEngine';
 import { formatCalendarDate, formatEuropeanSeason } from '../utils/calendarUtils';
-import { COMPETITIONS_CATALOG } from '../utils/competitionsEngine';
+import { COMPETITIONS_CATALOG, ESTADUAL_TOURNAMENT_KEYS } from '../utils/competitionsEngine';
 import { ClubCrest, CompetitionCrest } from './ClubCrest';
 import { ScrollableTabStrip } from './ScrollableTabStrip';
 import { usePlayerInspection } from '../context/PlayerInspectionContext';
@@ -55,6 +56,12 @@ import {
   MatchManOfTheMatchResult,
   CompetitionPlayerStatEntry,
 } from '../utils/statsCentralEngine';
+import {
+  buildSingleCompetitionMultiSeasonStats,
+  CompetitionStatCategory,
+  isSplitCalendarCompetitionId,
+  rankStatRows,
+} from '../utils/competitionStatsEngine';
 import {
   computeBestManagerAwards,
   computeIndividualAwardFinancialBonuses,
@@ -230,12 +237,15 @@ interface StandingsViewProps {
   onInspectClub?: (clubId: string) => void;
   initialCompetition?: CompetitionType;
   initialSubTab?: 'table' | 'stats' | 'totw' | 'tots' | 'fixtures';
+  initialEstadualGroup?: string;
   competitionSelectNonce?: number;
   managerName?: string;
   liveWorldBallonDor?: WorldBallonDorAward | null;
   worldBallonDorHistory?: WorldBallonDorAward[];
   individualAwardsHistory?: IndividualAwardRecord[];
   seasonBestXIHistory?: SeasonBestXIArchiveEntry[];
+  seasonHistoryArchive?: SeasonHistoryRecord[];
+  onOpenGlobalCompStats?: (competitionId?: string) => void;
 }
 
 export type CompetitionFolderId =
@@ -661,12 +671,15 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   onInspectClub,
   initialCompetition,
   initialSubTab,
+  initialEstadualGroup,
   competitionSelectNonce,
   managerName,
   liveWorldBallonDor = null,
   worldBallonDorHistory = [],
   individualAwardsHistory = [],
   seasonBestXIHistory = [],
+  seasonHistoryArchive = [],
+  onOpenGlobalCompStats,
 }) => {
   const clubs = useMemo(() => withWorldGuestClubs(rawClubs), [rawClubs]);
   const clubsByIdMap = useMemo(() => new Map(clubs.map((c) => [c.id, c])), [clubs]);
@@ -787,9 +800,9 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     | 'uefa_spots'
     | 'world_spots'
   >(initialSubTab || 'table');
-  const [statsCategory, setStatsCategory] = useState<
-    'goals' | 'assists' | 'ga' | 'rating' | 'motm' | 'discipline'
-  >('goals');
+  const [statsCategory, setStatsCategory] = useState<CompetitionStatCategory>('goals');
+  const [statsSeasonScope, setStatsSeasonScope] = useState<string>('LIVE');
+  const [statsSearchQuery, setStatsSearchQuery] = useState<string>('');
   const [awardsSubView, setAwardsSubView] = useState<
     'season' | 'ballon_dor' | 'managers_month' | 'hall_of_fame'
   >('season');
@@ -797,7 +810,9 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   const [compareRight, setCompareRight] = useState<CompetitionPlayerStatEntry | null>(null);
   const [viewRound, setViewRound] = useState<number>(currentRound);
   const [totwRound, setTotwRound] = useState<number | null>(null);
-  const [selectedEstadualGroup, setSelectedEstadualGroup] = useState<string>(userEstadualGroup);
+  const [selectedEstadualGroup, setSelectedEstadualGroup] = useState<string>(
+    initialEstadualGroup || userEstadualGroup
+  );
   const [estadualMacroRegion, setEstadualMacroRegion] = useState<'ALL' | BrazilianMacroRegion>('ALL');
   const [estadualTableMode, setEstadualTableMode] = useState<'GROUPS' | 'OVERALL'>('GROUPS');
   const [overallRankingMode, setOverallRankingMode] = useState<'serie_d' | 'estaduais'>('serie_d');
@@ -827,6 +842,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       setActiveContinent(getContinentFolderForCompetition(initialCompetition).id);
       setActiveFolder(getFolderForCompetition(initialCompetition));
       setSelectedBracketPhase('ALL');
+      setStatsSeasonScope('LIVE');
+      if (initialCompetition === 'estadual' && initialEstadualGroup) {
+        setSelectedEstadualGroup(initialEstadualGroup);
+      }
       setActiveTab(
         initialSubTab || (isPureKnockoutComp(initialCompetition) ? 'bracket' : 'table')
       );
@@ -835,7 +854,12 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     if (initialSubTab) {
       setActiveTab(initialSubTab);
     }
-  }, [initialCompetition, initialSubTab, competitionSelectNonce]);
+  }, [initialCompetition, initialSubTab, initialEstadualGroup, competitionSelectNonce]);
+
+  useEffect(() => {
+    setStatsSeasonScope('LIVE');
+    setStatsSearchQuery('');
+  }, [selectedComp, selectedEstadualGroup]);
 
   const supportsCupDraw =
     selectedComp === 'libertadores' ||
@@ -1118,11 +1142,116 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     ]
   );
 
+  // Scope stats specifically to the selected Estadual when viewing Estaduais so each of the 27 state tournaments has isolated individual stats
+  const effectiveStatsScope = useMemo(() => {
+    if (selectedComp === 'estadual' && selectedEstadualGroup) {
+      const estKey = ESTADUAL_TOURNAMENT_KEYS[selectedEstadualGroup] || selectedEstadualGroup.slice(0, 4);
+      const grpFixtures = currentFixtures.filter(
+        (f) =>
+          f.groupName === selectedEstadualGroup ||
+          (f.cupPhase || '').startsWith(selectedEstadualGroup) ||
+          f.id === `est_semi1_${estKey}` ||
+          f.id === `est_semi2_${estKey}` ||
+          f.id === `est_final_${estKey}` ||
+          f.id === `est_final_${estKey}_ida` ||
+          f.id === `est_final_${estKey}_volta`
+      );
+      const grpStandings = currentStandings.filter((s) => s.group === selectedEstadualGroup);
+      return {
+        compId: `estadual_${estKey}`,
+        compName: selectedEstadualGroup,
+        compShortName: selectedEstadualGroup,
+        fixtures: grpFixtures,
+        standings: grpStandings,
+      };
+    }
+    return {
+      compId: selectedComp,
+      compName: compMeta.name,
+      compShortName: compMeta.shortName,
+      fixtures: currentFixtures,
+      standings: currentStandings,
+    };
+  }, [selectedComp, selectedEstadualGroup, currentFixtures, currentStandings, compMeta.name, compMeta.shortName]);
+
   // Exact per-competition player statistics aggregated from played fixtures
   const { entries: compPlayerStats, summary: compSummary } = useMemo(
-    () => computeCompetitionPlayerStats(currentFixtures, clubs),
-    [currentFixtures, clubs]
+    () => computeCompetitionPlayerStats(effectiveStatsScope.fixtures, clubs),
+    [effectiveStatsScope.fixtures, clubs]
   );
+
+  // Multi-season + all-time historical stats specifically for the active competition
+  const compMultiSeasonStats = useMemo(() => {
+    const isSplit = isSplitCalendarCompetitionId(effectiveStatsScope.compId);
+    const liveYear = isSplit ? (europeSeasonYear ?? seasonYear) : (saSeasonYear ?? seasonYear);
+    const liveLabel = isSplit ? formatEuropeanSeason(liveYear) : String(liveYear);
+
+    return buildSingleCompetitionMultiSeasonStats({
+      competitionId: effectiveStatsScope.compId,
+      competitionName: effectiveStatsScope.compName,
+      competitionShortName: effectiveStatsScope.compShortName,
+      liveFixtures: effectiveStatsScope.fixtures,
+      liveStandings: effectiveStatsScope.standings,
+      liveSeasonLabel: liveLabel,
+      liveYear,
+      isCup: compMeta.isCup || selectedComp === 'estadual',
+      clubs,
+      userClubId: userClub.id,
+      seasonHistoryArchive,
+    });
+  }, [
+    effectiveStatsScope,
+    europeSeasonYear,
+    saSeasonYear,
+    seasonYear,
+    compMeta.isCup,
+    selectedComp,
+    clubs,
+    userClub.id,
+    seasonHistoryArchive,
+  ]);
+
+  const activeHistoricalSlice = useMemo(() => {
+    if (statsSeasonScope === 'LIVE') return null;
+    if (statsSeasonScope === 'ALL_TIME') {
+      return {
+        label: `Todas as Temporadas (${compMultiSeasonStats.seasons.length} ed.)`,
+        isAllTime: true,
+        summary: compMultiSeasonStats.allTimeSummary,
+        entries: compMultiSeasonStats.allTimeEntries,
+        topScorer: compMultiSeasonStats.allTimeTopScorer,
+        topAssister: compMultiSeasonStats.allTimeTopAssister,
+        bestPlayer: compMultiSeasonStats.allTimeBestPlayer,
+        bestGoalkeeper: compMultiSeasonStats.allTimeBestGoalkeeper,
+      };
+    }
+    const found = compMultiSeasonStats.seasons.find((s) => s.seasonKey === statsSeasonScope);
+    if (!found) return null;
+    return {
+      label: found.isLive ? `Temporada Atual (${found.seasonLabel})` : `Temporada ${found.seasonLabel}`,
+      isAllTime: false,
+      summary: found.summary,
+      entries: found.entries,
+      topScorer: found.topScorer,
+      topAssister: found.topAssister,
+      bestPlayer: found.bestPlayer,
+      bestGoalkeeper: found.bestGoalkeeper,
+    };
+  }, [statsSeasonScope, compMultiSeasonStats]);
+
+  const rankedHistoricalStatsList = useMemo(() => {
+    if (!activeHistoricalSlice) return [];
+    const q = statsSearchQuery.trim().toLowerCase();
+    const filtered = q
+      ? activeHistoricalSlice.entries.filter(
+          (r) =>
+            r.playerName.toLowerCase().includes(q) ||
+            r.clubShortName.toLowerCase().includes(q) ||
+            r.clubName.toLowerCase().includes(q)
+        )
+      : activeHistoricalSlice.entries;
+    return rankStatRows(filtered, statsCategory, 40);
+  }, [activeHistoricalSlice, statsCategory, statsSearchQuery]);
 
   // Live Season Awards & Best XI (Time da Temporada 4-3-3 + Melhor Jogador da Temporada)
   const seasonAwards = useMemo(
@@ -1130,10 +1259,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       buildSeasonAwardsAndBestXI({
         entries: compPlayerStats,
         summary: compSummary,
-        standings: currentStandings,
+        standings: effectiveStatsScope.standings,
         userClubId: userClub.id,
       }),
-    [compPlayerStats, compSummary, currentStandings, userClub.id]
+    [compPlayerStats, compSummary, effectiveStatsScope.standings, userClub.id]
   );
 
   const managerAwards = useMemo(
@@ -1184,7 +1313,16 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   };
 
   const rankedStatsList = useMemo(() => {
-    const copy = [...compPlayerStats];
+    const q = statsSearchQuery.trim().toLowerCase();
+    const copy = q
+      ? compPlayerStats.filter(
+          (e) =>
+            e.player.name.toLowerCase().includes(q) ||
+            e.club.shortName.toLowerCase().includes(q) ||
+            e.club.name.toLowerCase().includes(q)
+        )
+      : [...compPlayerStats];
+
     if (statsCategory === 'goals') {
       return copy
         .filter((e) => e.goals > 0)
@@ -1195,7 +1333,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             a.matchesPlayed - b.matchesPlayed ||
             b.avgRating - a.avgRating
         )
-        .slice(0, 25);
+        .slice(0, 30);
     }
     if (statsCategory === 'assists') {
       return copy
@@ -1207,7 +1345,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             a.matchesPlayed - b.matchesPlayed ||
             b.avgRating - a.avgRating
         )
-        .slice(0, 25);
+        .slice(0, 30);
     }
     if (statsCategory === 'ga') {
       return copy
@@ -1219,7 +1357,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             b.assists - a.assists ||
             b.avgRating - a.avgRating
         )
-        .slice(0, 25);
+        .slice(0, 30);
     }
     if (statsCategory === 'rating') {
       const maxGames = copy.reduce((m, e) => Math.max(m, e.matchesPlayed), 1);
@@ -1234,7 +1372,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             b.goalContributions - a.goalContributions ||
             b.player.overall - a.player.overall
         )
-        .slice(0, 25);
+        .slice(0, 30);
     }
     if (statsCategory === 'motm') {
       return copy
@@ -1246,7 +1384,19 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             b.goalContributions - a.goalContributions ||
             b.player.overall - a.player.overall
         )
-        .slice(0, 25);
+        .slice(0, 30);
+    }
+    if (statsCategory === 'goalkeepers') {
+      return copy
+        .filter((e) => e.player.position === 'GK' || e.player.detailedRole === 'GOL')
+        .sort(
+          (a, b) =>
+            b.cleanSheets - a.cleanSheets ||
+            b.saves - a.saves ||
+            b.avgRating - a.avgRating ||
+            b.matchesPlayed - a.matchesPlayed
+        )
+        .slice(0, 30);
     }
     return copy
       .filter((e) => e.yellowCards > 0 || e.redCards > 0)
@@ -1257,8 +1407,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
           b.disciplinePoints - a.disciplinePoints ||
           b.matchesPlayed - a.matchesPlayed
       )
-      .slice(0, 25);
-  }, [compPlayerStats, statsCategory]);
+      .slice(0, 30);
+  }, [compPlayerStats, statsCategory, statsSearchQuery]);
 
   // Grouped standings (for Libertadores, Sul-Americana, or Estaduais)
   const groupedStandings = useMemo(() => {
@@ -7529,447 +7679,965 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
         </div>
       )}
 
-      {/* TAB: Central de Estatísticas (Artilharia, Assistências, G+A, Notas, Craques do Jogo, Disciplina) */}
-      {activeTab === 'stats' && (
-        <div className="space-y-5">
-          {/* Quick Podium Leaders (Top Scorer, Top Assister, MVP/Avg Rating) */}
-          {seasonAwards.playedMatchesCount > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 tabular-nums">
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <span className="text-[11px] font-semibold text-amber-400 block">
-                    Artilheiro do Campeonato
-                  </span>
-                  {seasonAwards.topScorer ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          soundEngine.playClick();
-                          inspection?.inspectPlayer(
-                            seasonAwards.topScorer!.player,
-                            seasonAwards.topScorer!.club
-                          );
-                        }}
-                        className="text-sm font-black text-white hover:text-amber-300 truncate block mt-0.5 cursor-pointer text-left"
-                      >
-                        {seasonAwards.topScorer.player.name}
-                      </button>
-                      <span className="text-xs text-slate-400">
-                        {seasonAwards.topScorer.club.shortName} · {seasonAwards.topScorer.matchesPlayed} jogos
-                      </span>
-                    </>
-                  ) : (
-                    <span className="text-xs text-slate-500 mt-1 block">Sem gols ainda</span>
-                  )}
-                </div>
-                {seasonAwards.topScorer && (
-                  <div className="text-right shrink-0">
-                    <span className="text-2xl font-black text-amber-400 font-mono leading-none block">
-                      {seasonAwards.topScorer.goals}
-                    </span>
-                    <span className="text-[10px] text-slate-400">gols</span>
-                  </div>
-                )}
-              </div>
+      {/* TAB: Central de Estatísticas (Temporada Atual, Histórico Acumulado e Edições Anteriores) */}
+      {activeTab === 'stats' && (() => {
+        const displaySummary = activeHistoricalSlice ? activeHistoricalSlice.summary : compSummary;
+        const isLiveMode = statsSeasonScope === 'LIVE';
+        const inspectPlayerById = (playerId: string) => {
+          for (const club of clubs) {
+            const p = club.squad.find((pl) => pl.id === playerId);
+            if (p) {
+              soundEngine.playClick();
+              inspection?.inspectPlayer(p, club);
+              return;
+            }
+          }
+        };
 
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <span className="text-[11px] font-semibold text-emerald-400 block">
-                    Líder em Assistências
-                  </span>
-                  {seasonAwards.topAssister ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          soundEngine.playClick();
-                          inspection?.inspectPlayer(
-                            seasonAwards.topAssister!.player,
-                            seasonAwards.topAssister!.club
-                          );
-                        }}
-                        className="text-sm font-black text-white hover:text-emerald-300 truncate block mt-0.5 cursor-pointer text-left"
-                      >
-                        {seasonAwards.topAssister.player.name}
-                      </button>
-                      <span className="text-xs text-slate-400">
-                        {seasonAwards.topAssister.club.shortName} · {seasonAwards.topAssister.goals}G na liga
-                      </span>
-                    </>
-                  ) : (
-                    <span className="text-xs text-slate-500 mt-1 block">Sem assistências ainda</span>
-                  )}
-                </div>
-                {seasonAwards.topAssister && (
-                  <div className="text-right shrink-0">
-                    <span className="text-2xl font-black text-emerald-400 font-mono leading-none block">
-                      {seasonAwards.topAssister.assists}
-                    </span>
-                    <span className="text-[10px] text-slate-400">assist.</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <span className="text-[11px] font-semibold text-sky-400 block">
-                    Melhor Jogador da Temporada
-                  </span>
-                  {seasonAwards.playerOfTheSeason ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          soundEngine.playClick();
-                          setActiveTab('tots');
-                        }}
-                        className="text-sm font-black text-white hover:text-sky-300 truncate block mt-0.5 cursor-pointer text-left"
-                      >
-                        {seasonAwards.playerOfTheSeason.player.name}
-                      </button>
-                      <span className="text-xs text-slate-400">
-                        {seasonAwards.playerOfTheSeason.club.shortName} · {seasonAwards.playerOfTheSeason.motmCount}× Craque do Jogo
-                      </span>
-                    </>
-                  ) : (
-                    <span className="text-xs text-slate-500 mt-1 block">Aguardando jogos</span>
-                  )}
-                </div>
-                {seasonAwards.playerOfTheSeason && (
-                  <div className="text-right shrink-0">
-                    <span className="text-2xl font-black text-sky-400 font-mono leading-none block">
-                      {seasonAwards.playerOfTheSeason.avgRating.toFixed(2)}
-                    </span>
-                    <span className="text-[10px] text-slate-400">nota média</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Competition Telemetry KPIs */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
-              <span className="text-xs text-slate-400 block">Gols na Competição</span>
-              <div className="mt-1 flex items-baseline justify-between gap-2">
-                <span className="text-2xl font-black text-white font-mono tabular-nums">
-                  {compSummary.totalGoals}
+        return (
+          <div className="space-y-5">
+            {/* Season Scope Switcher + Global All-Competitions Hub Button */}
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold text-slate-400">
+                  Período em {effectiveStatsScope.compShortName}:
                 </span>
-                <span className="text-xs text-slate-400 font-mono tabular-nums">
-                  {compSummary.playedMatches} jogos
-                </span>
-              </div>
-            </div>
-
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
-              <span className="text-xs text-slate-400 block">Média por Partida</span>
-              <div className="mt-1 flex items-baseline justify-between gap-2">
-                <span className="text-2xl font-black text-sky-400 font-mono tabular-nums">
-                  {compSummary.avgGoalsPerMatch.toFixed(2)}
-                </span>
-                <span className="text-xs text-slate-400">gols / jogo</span>
-              </div>
-            </div>
-
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
-              <span className="text-xs text-slate-400 block">Assistências Diretas</span>
-              <div className="mt-1 flex items-baseline justify-between gap-2">
-                <span className="text-2xl font-black text-emerald-400 font-mono tabular-nums">
-                  {compSummary.totalAssists}
-                </span>
-                <span className="text-xs text-slate-400">passes decisivos</span>
-              </div>
-            </div>
-
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
-              <span className="text-xs text-slate-400 block">Cartões Aplicados</span>
-              <div className="mt-1 flex items-baseline justify-between gap-2">
-                <span className="text-xl font-black text-amber-400 font-mono tabular-nums">
-                  {compSummary.totalYellowCards} CA · {compSummary.totalRedCards} CV
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
-            <div className="p-4 bg-black border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-bold text-white text-sm flex items-center gap-2">
-                  <Flame className="w-4 h-4 text-amber-400" />
-                  <span>Central de Estatísticas · {compMeta.name}</span>
-                </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Artilharia, assistências, notas médias e craques da partida exclusivamente desta competição
-                </p>
-              </div>
-
-              {/* Interactive Segmented Ranking Filter */}
-              <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-900 rounded-xl border border-slate-800">
-                {(
-                  [
-                    { id: 'goals', label: 'Artilharia' },
-                    { id: 'assists', label: 'Assistências' },
-                    { id: 'ga', label: 'G + A' },
-                    { id: 'rating', label: 'Melhores Notas' },
-                    { id: 'motm', label: 'Craques do Jogo' },
-                    { id: 'discipline', label: 'Disciplina' },
-                  ] as const
-                ).map((cat) => (
+                <div className="flex items-center gap-1 p-1 bg-slate-900 border border-slate-800 rounded-lg overflow-x-auto">
                   <button
-                    key={cat.id}
+                    type="button"
                     onClick={() => {
                       soundEngine.playClick();
-                      setStatsCategory(cat.id);
+                      setStatsSeasonScope('LIVE');
                     }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                      statsCategory === cat.id
-                        ? 'bg-sky-400 text-slate-950 font-black'
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      statsSeasonScope === 'LIVE'
+                        ? 'bg-sky-400 text-slate-950 font-bold'
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
-                    {cat.label}
+                    Temporada Atual
                   </button>
-                ))}
-              </div>
-            </div>
-
-            {compareLeft && !compareRight && (
-              <div className="px-4 py-2.5 bg-sky-950/35 border-b border-sky-500/35 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Scale className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                  <span className="text-slate-300">
-                    Comparando <strong className="text-white">{compareLeft.player.name}</strong> ({compareLeft.club.shortName}) — clique em <strong className="text-sky-300">Comparar</strong> em outro atleta da tabela para ver o Cara a Cara.
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setStatsSeasonScope('ALL_TIME');
+                    }}
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+                      statsSeasonScope === 'ALL_TIME'
+                        ? 'bg-amber-400 text-slate-950 font-bold'
+                        : 'text-amber-300/90 hover:text-amber-200'
+                    }`}
+                  >
+                    Todas as Temporadas ({compMultiSeasonStats.seasons.length})
+                  </button>
+                  {compMultiSeasonStats.seasons
+                    .filter((s) => !s.isLive)
+                    .map((s) => (
+                      <button
+                        key={s.seasonKey}
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setStatsSeasonScope(s.seasonKey);
+                        }}
+                        className={`px-2.5 py-1 rounded-md text-xs font-semibold font-mono transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          statsSeasonScope === s.seasonKey
+                            ? 'bg-sky-400 text-slate-950 font-bold'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {s.seasonLabel}
+                      </button>
+                    ))}
                 </div>
+              </div>
+
+              {onOpenGlobalCompStats && (
                 <button
                   type="button"
-                  onClick={() => setCompareLeft(null)}
-                  className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300 cursor-pointer"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onOpenGlobalCompStats(effectiveStatsScope.compId);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-sky-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Cancelar
+                  <Globe className="w-3.5 h-3.5 shrink-0" />
+                  <span>Recordes, Clubes &amp; Corrida</span>
                 </button>
+              )}
+            </div>
+
+            {/* Quick Podium Leaders (Top Scorer, Top Assister, MVP/Avg Rating, Best GK) */}
+            {displaySummary.playedMatches > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-semibold text-amber-400 block">
+                      {activeHistoricalSlice?.isAllTime
+                        ? 'Maior Artilheiro (Histórico)'
+                        : 'Artilheiro do Campeonato'}
+                    </span>
+                    {isLiveMode ? (
+                      seasonAwards.topScorer ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              inspection?.inspectPlayer(
+                                seasonAwards.topScorer!.player,
+                                seasonAwards.topScorer!.club
+                              );
+                            }}
+                            className="text-sm font-black text-white hover:text-amber-300 truncate block mt-0.5 cursor-pointer text-left"
+                          >
+                            {seasonAwards.topScorer.player.name}
+                          </button>
+                          <span className="text-xs text-slate-400">
+                            {seasonAwards.topScorer.club.shortName} · {seasonAwards.topScorer.matchesPlayed} jogos
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-xs text-slate-500 mt-1 block">Sem gols ainda</span>
+                      )
+                    ) : activeHistoricalSlice?.topScorer ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => inspectPlayerById(activeHistoricalSlice.topScorer!.playerId)}
+                          className="text-sm font-black text-white hover:text-amber-300 truncate block mt-0.5 cursor-pointer text-left"
+                        >
+                          {activeHistoricalSlice.topScorer.playerName}
+                        </button>
+                        <span className="text-xs text-slate-400">
+                          {activeHistoricalSlice.topScorer.clubShortName} · {activeHistoricalSlice.topScorer.matchesPlayed} jogos
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-xs text-slate-500 mt-1 block">Sem gols</span>
+                    )}
+                  </div>
+                  {(isLiveMode ? seasonAwards.topScorer : activeHistoricalSlice?.topScorer) && (
+                    <div className="text-right shrink-0">
+                      <span className="text-2xl font-black text-amber-400 font-mono leading-none block">
+                        {isLiveMode
+                          ? seasonAwards.topScorer!.goals
+                          : activeHistoricalSlice!.topScorer!.goals}
+                      </span>
+                      <span className="text-[10px] text-slate-400">gols</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-semibold text-emerald-400 block">
+                      {activeHistoricalSlice?.isAllTime
+                        ? 'Maior Garçom (Histórico)'
+                        : 'Líder em Assistências'}
+                    </span>
+                    {isLiveMode ? (
+                      seasonAwards.topAssister ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              inspection?.inspectPlayer(
+                                seasonAwards.topAssister!.player,
+                                seasonAwards.topAssister!.club
+                              );
+                            }}
+                            className="text-sm font-black text-white hover:text-emerald-300 truncate block mt-0.5 cursor-pointer text-left"
+                          >
+                            {seasonAwards.topAssister.player.name}
+                          </button>
+                          <span className="text-xs text-slate-400">
+                            {seasonAwards.topAssister.club.shortName} · {seasonAwards.topAssister.goals}G
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-xs text-slate-500 mt-1 block">Sem assistências ainda</span>
+                      )
+                    ) : activeHistoricalSlice?.topAssister ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => inspectPlayerById(activeHistoricalSlice.topAssister!.playerId)}
+                          className="text-sm font-black text-white hover:text-emerald-300 truncate block mt-0.5 cursor-pointer text-left"
+                        >
+                          {activeHistoricalSlice.topAssister.playerName}
+                        </button>
+                        <span className="text-xs text-slate-400">
+                          {activeHistoricalSlice.topAssister.clubShortName} · {activeHistoricalSlice.topAssister.goals}G
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-xs text-slate-500 mt-1 block">Sem assistências</span>
+                    )}
+                  </div>
+                  {(isLiveMode ? seasonAwards.topAssister : activeHistoricalSlice?.topAssister) && (
+                    <div className="text-right shrink-0">
+                      <span className="text-2xl font-black text-emerald-400 font-mono leading-none block">
+                        {isLiveMode
+                          ? seasonAwards.topAssister!.assists
+                          : activeHistoricalSlice!.topAssister!.assists}
+                      </span>
+                      <span className="text-[10px] text-slate-400">assist.</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-semibold text-sky-400 block">
+                      {isLiveMode ? 'Melhor Jogador da Temporada' : 'Melhor Nota Média'}
+                    </span>
+                    {isLiveMode ? (
+                      seasonAwards.playerOfTheSeason ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              setActiveTab('tots');
+                            }}
+                            className="text-sm font-black text-white hover:text-sky-300 truncate block mt-0.5 cursor-pointer text-left"
+                          >
+                            {seasonAwards.playerOfTheSeason.player.name}
+                          </button>
+                          <span className="text-xs text-slate-400">
+                            {seasonAwards.playerOfTheSeason.club.shortName} · {seasonAwards.playerOfTheSeason.motmCount}× Craque
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-xs text-slate-500 mt-1 block">Aguardando jogos</span>
+                      )
+                    ) : activeHistoricalSlice?.bestPlayer ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => inspectPlayerById(activeHistoricalSlice.bestPlayer!.playerId)}
+                          className="text-sm font-black text-white hover:text-sky-300 truncate block mt-0.5 cursor-pointer text-left"
+                        >
+                          {activeHistoricalSlice.bestPlayer.playerName}
+                        </button>
+                        <span className="text-xs text-slate-400">
+                          {activeHistoricalSlice.bestPlayer.clubShortName} · {activeHistoricalSlice.bestPlayer.motmCount}× MOTM
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-xs text-slate-500 mt-1 block">Aguardando jogos</span>
+                    )}
+                  </div>
+                  {(isLiveMode ? seasonAwards.playerOfTheSeason : activeHistoricalSlice?.bestPlayer) && (
+                    <div className="text-right shrink-0">
+                      <span className="text-2xl font-black text-sky-400 font-mono leading-none block">
+                        {(isLiveMode
+                          ? seasonAwards.playerOfTheSeason!.avgRating
+                          : activeHistoricalSlice!.bestPlayer!.avgRating
+                        ).toFixed(2)}
+                      </span>
+                      <span className="text-[10px] text-slate-400">nota média</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-semibold text-teal-400 block">
+                      Melhor Goleiro
+                    </span>
+                    {isLiveMode ? (
+                      seasonAwards.bestGoalkeeper ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              inspection?.inspectPlayer(
+                                seasonAwards.bestGoalkeeper!.player,
+                                seasonAwards.bestGoalkeeper!.club
+                              );
+                            }}
+                            className="text-sm font-black text-white hover:text-teal-300 truncate block mt-0.5 cursor-pointer text-left"
+                          >
+                            {seasonAwards.bestGoalkeeper.player.name}
+                          </button>
+                          <span className="text-xs text-slate-400">
+                            {seasonAwards.bestGoalkeeper.club.shortName} · {seasonAwards.bestGoalkeeper.saves} defesas
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-xs text-slate-500 mt-1 block">Aguardando jogos</span>
+                      )
+                    ) : activeHistoricalSlice?.bestGoalkeeper ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => inspectPlayerById(activeHistoricalSlice.bestGoalkeeper!.playerId)}
+                          className="text-sm font-black text-white hover:text-teal-300 truncate block mt-0.5 cursor-pointer text-left"
+                        >
+                          {activeHistoricalSlice.bestGoalkeeper.playerName}
+                        </button>
+                        <span className="text-xs text-slate-400">
+                          {activeHistoricalSlice.bestGoalkeeper.clubShortName} · {activeHistoricalSlice.bestGoalkeeper.saves} defesas
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-xs text-slate-500 mt-1 block">Aguardando jogos</span>
+                    )}
+                  </div>
+                  {(isLiveMode ? seasonAwards.bestGoalkeeper : activeHistoricalSlice?.bestGoalkeeper) && (
+                    <div className="text-right shrink-0">
+                      <span className="text-2xl font-black text-teal-400 font-mono leading-none block">
+                        {isLiveMode
+                          ? seasonAwards.bestGoalkeeper!.cleanSheets
+                          : activeHistoricalSlice!.bestGoalkeeper!.cleanSheets}
+                      </span>
+                      <span className="text-[10px] text-slate-400">s/ sofrer</span>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
-            {rankedStatsList.length === 0 ? (
-              <div className="p-12 text-center space-y-2">
-                <p className="text-slate-300 font-semibold text-sm">
-                  Nenhum registro contabilizado nesta categoria ainda.
-                </p>
-                <p className="text-slate-500 text-xs">
-                  Assim que as partidas de {compMeta.name} forem disputadas, o ranking será preenchido automaticamente.
-                </p>
+            {/* Competition Telemetry KPIs */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                <span className="text-xs text-slate-400 block">Gols na Competição</span>
+                <div className="mt-1 flex items-baseline justify-between gap-2">
+                  <span className="text-2xl font-black text-white font-mono tabular-nums">
+                    {displaySummary.totalGoals}
+                  </span>
+                  <span className="text-xs text-slate-400 font-mono tabular-nums">
+                    {displaySummary.playedMatches} jogos
+                  </span>
+                </div>
               </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-black text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
-                    <tr>
-                      <th className="py-3 px-3 w-12 text-center">#</th>
-                      <th className="py-3 px-4">Atleta</th>
-                      <th className="py-3 px-4">Clube</th>
-                      <th className="py-3 px-3 text-center">Pos</th>
-                      <th className="py-3 px-3 text-center">OVR</th>
-                      <th className="py-3 px-3 text-right">Jogos</th>
-                      {statsCategory === 'discipline' ? (
-                        <>
-                          <th className="py-3 px-3 text-right text-amber-400">Amarelos</th>
-                          <th className="py-3 px-3 text-right text-rose-400">Vermelhos</th>
-                          <th className="py-3 px-4 text-right font-black text-white">Índice Disc.</th>
-                        </>
-                      ) : (
-                        <>
-                          <th
-                            className={`py-3 px-3 text-right ${
-                              statsCategory === 'goals' ? 'font-black text-amber-400' : 'text-slate-300'
-                            }`}
+
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                <span className="text-xs text-slate-400 block">Média por Partida</span>
+                <div className="mt-1 flex items-baseline justify-between gap-2">
+                  <span className="text-2xl font-black text-sky-400 font-mono tabular-nums">
+                    {displaySummary.avgGoalsPerMatch.toFixed(2)}
+                  </span>
+                  <span className="text-xs text-slate-400">gols / jogo</span>
+                </div>
+              </div>
+
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                <span className="text-xs text-slate-400 block">Assistências Diretas</span>
+                <div className="mt-1 flex items-baseline justify-between gap-2">
+                  <span className="text-2xl font-black text-emerald-400 font-mono tabular-nums">
+                    {displaySummary.totalAssists}
+                  </span>
+                  <span className="text-xs text-slate-400">passes decisivos</span>
+                </div>
+              </div>
+
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                <span className="text-xs text-slate-400 block">Cartões Aplicados</span>
+                <div className="mt-1 flex items-baseline justify-between gap-2">
+                  <span className="text-xl font-black text-amber-400 font-mono tabular-nums">
+                    {displaySummary.totalYellowCards} CA · {displaySummary.totalRedCards} CV
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+              <div className="p-4 bg-black border-b border-slate-800 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-bold text-white text-sm flex items-center gap-2">
+                      <Flame className="w-4 h-4 text-amber-400" />
+                      <span>
+                        Central de Estatísticas · {effectiveStatsScope.compName}
+                        {activeHistoricalSlice ? ` (${activeHistoricalSlice.label})` : ''}
+                      </span>
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      Artilharia, assistências, notas médias, goleiros e disciplina exclusivamente desta competição
+                    </p>
+                  </div>
+
+                  {/* Interactive Segmented Ranking Filter */}
+                  <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-900 rounded-xl border border-slate-800">
+                    {(
+                      [
+                        { id: 'goals', label: 'Artilharia' },
+                        { id: 'assists', label: 'Assistências' },
+                        { id: 'ga', label: 'G + A' },
+                        { id: 'rating', label: 'Melhores Notas' },
+                        { id: 'motm', label: 'Craques do Jogo' },
+                        { id: 'goalkeepers', label: 'Goleiros' },
+                        { id: 'discipline', label: 'Disciplina' },
+                      ] as const
+                    ).map((cat) => (
+                      <button
+                        key={cat.id}
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setStatsCategory(cat.id);
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                          statsCategory === cat.id
+                            ? 'bg-sky-400 text-slate-950 font-black'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {cat.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Quick search by player or club */}
+                <div className="relative max-w-xs">
+                  <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={statsSearchQuery}
+                    onChange={(e) => setStatsSearchQuery(e.target.value)}
+                    placeholder="Buscar atleta ou clube neste campeonato..."
+                    className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-8 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+                  />
+                  {statsSearchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setStatsSearchQuery('')}
+                      aria-label="Limpar busca"
+                      className="absolute right-2 top-1.5 p-0.5 text-slate-400 hover:text-white cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {isLiveMode && compareLeft && !compareRight && (
+                <div className="px-4 py-2.5 bg-sky-950/35 border-b border-sky-500/35 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Scale className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                    <span className="text-slate-300">
+                      Comparando <strong className="text-white">{compareLeft.player.name}</strong> ({compareLeft.club.shortName}) — clique em <strong className="text-sky-300">Comparar</strong> em outro atleta da tabela para ver o Cara a Cara.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCompareLeft(null)}
+                    className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300 cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              )}
+
+              {isLiveMode ? (
+                rankedStatsList.length === 0 ? (
+                  <div className="p-12 text-center space-y-2">
+                    <p className="text-slate-300 font-semibold text-sm">
+                      Nenhum registro contabilizado nesta categoria ainda.
+                    </p>
+                    <p className="text-slate-500 text-xs">
+                      Assim que as partidas de {effectiveStatsScope.compName} forem disputadas, o ranking será preenchido automaticamente.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-black text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
+                        <tr>
+                          <th className="py-3 px-3 w-12 text-center">#</th>
+                          <th className="py-3 px-4">Atleta</th>
+                          <th className="py-3 px-4">Clube</th>
+                          <th className="py-3 px-3 text-center">Pos</th>
+                          <th className="py-3 px-3 text-center">OVR</th>
+                          <th className="py-3 px-3 text-right">Jogos</th>
+                          {statsCategory === 'discipline' ? (
+                            <>
+                              <th className="py-3 px-3 text-right text-amber-400">Amarelos</th>
+                              <th className="py-3 px-3 text-right text-rose-400">Vermelhos</th>
+                              <th className="py-3 px-4 text-right font-black text-white">Índice Disc.</th>
+                            </>
+                          ) : statsCategory === 'goalkeepers' ? (
+                            <>
+                              <th className="py-3 px-3 text-right font-black text-emerald-400">Jogos s/ Gol</th>
+                              <th className="py-3 px-3 text-right text-sky-300">Defesas</th>
+                              <th className="py-3 px-3 text-right text-amber-300">MOTM</th>
+                              <th className="py-3 px-4 text-right text-slate-300">Nota Média</th>
+                            </>
+                          ) : (
+                            <>
+                              <th
+                                className={`py-3 px-3 text-right ${
+                                  statsCategory === 'goals' ? 'font-black text-amber-400' : 'text-slate-300'
+                                }`}
+                              >
+                                Gols
+                              </th>
+                              <th
+                                className={`py-3 px-3 text-right ${
+                                  statsCategory === 'assists' ? 'font-black text-emerald-400' : 'text-slate-300'
+                                }`}
+                              >
+                                Assist.
+                              </th>
+                              <th
+                                className={`py-3 px-3 text-right ${
+                                  statsCategory === 'ga' ? 'font-black text-sky-400' : 'text-slate-300'
+                                }`}
+                              >
+                                G + A
+                              </th>
+                              <th
+                                className={`py-3 px-3 text-right ${
+                                  statsCategory === 'motm' ? 'font-black text-amber-300' : 'text-slate-300'
+                                }`}
+                              >
+                                MOTM
+                              </th>
+                              <th
+                                className={`py-3 px-4 text-right ${
+                                  statsCategory === 'rating' ? 'font-black text-sky-300' : 'text-slate-400'
+                                }`}
+                              >
+                                Nota Média
+                              </th>
+                            </>
+                          )}
+                          <th className="py-3 px-3 text-center">Cara a Cara</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-800/60 font-medium">
+                        {rankedStatsList.map((item, idx) => {
+                          const isUserClubPlayer = item.club.id === userClub.id;
+                          return (
+                            <tr
+                              key={item.player.id}
+                              className={
+                                isUserClubPlayer ? 'bg-sky-500/10' : 'hover:bg-slate-900/50 transition-colors'
+                              }
+                            >
+                              <td className="py-3 px-3 text-center font-mono tabular-nums font-bold text-slate-400">
+                                {idx + 1}
+                              </td>
+                              <td className="py-3 px-4">
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      soundEngine.playClick();
+                                      inspection?.inspectPlayer(item.player, item.club);
+                                    }}
+                                    className={`font-bold text-left hover:underline cursor-pointer ${
+                                      isUserClubPlayer ? 'text-sky-300 font-black' : 'text-white hover:text-sky-300'
+                                    }`}
+                                  >
+                                    {item.player.name}
+                                  </button>
+                                  {item.player.specialSkill !== 'Normal' && (
+                                    <span className="text-[11px] text-slate-400">
+                                      · {item.player.specialSkill}
+                                    </span>
+                                  )}
+                                </div>
+                              </td>
+                              <td className="py-3 px-4">
+                                <div className="flex items-center gap-2">
+                                  <div
+                                    className="w-5 h-5 rounded text-[9px] font-black flex items-center justify-center shrink-0"
+                                    style={{
+                                      backgroundColor: item.club.colors.primary,
+                                      color: item.club.colors.text,
+                                    }}
+                                  >
+                                    {item.club.initials.slice(0, 2)}
+                                  </div>
+                                  <span className="text-slate-200">{item.club.shortName}</span>
+                                </div>
+                              </td>
+                              <td className="py-3 px-3 text-center font-mono text-slate-400">
+                                {item.player.detailedRole}
+                              </td>
+                              <td className="py-3 px-3 text-center font-mono tabular-nums font-bold text-sky-400">
+                                {item.player.overall}
+                              </td>
+                              <td className="py-3 px-3 text-right font-mono tabular-nums text-slate-300">
+                                {item.matchesPlayed}
+                              </td>
+                              {statsCategory === 'discipline' ? (
+                                <>
+                                  <td className="py-3 px-3 text-right font-mono tabular-nums font-bold text-amber-400">
+                                    {item.yellowCards}
+                                  </td>
+                                  <td className="py-3 px-3 text-right font-mono tabular-nums font-bold text-rose-400">
+                                    {item.redCards}
+                                  </td>
+                                  <td className="py-3 px-4 text-right font-mono tabular-nums font-black text-white">
+                                    {item.disciplinePoints} pts
+                                  </td>
+                                </>
+                              ) : statsCategory === 'goalkeepers' ? (
+                                <>
+                                  <td className="py-3 px-3 text-right font-mono tabular-nums font-black text-emerald-400 text-sm">
+                                    {item.cleanSheets}
+                                  </td>
+                                  <td className="py-3 px-3 text-right font-mono tabular-nums text-sky-300 font-bold">
+                                    {item.saves}
+                                  </td>
+                                  <td className="py-3 px-3 text-right font-mono tabular-nums text-amber-300">
+                                    {item.motmCount > 0 ? `${item.motmCount}×` : '—'}
+                                  </td>
+                                  <td className="py-3 px-4 text-right font-mono tabular-nums text-white font-bold">
+                                    {item.avgRating.toFixed(2)}
+                                  </td>
+                                </>
+                              ) : (
+                                <>
+                                  <td
+                                    className={`py-3 px-3 text-right font-mono tabular-nums ${
+                                      statsCategory === 'goals'
+                                        ? 'font-black text-amber-400 text-sm'
+                                        : 'text-slate-200'
+                                    }`}
+                                  >
+                                    {item.goals}
+                                  </td>
+                                  <td
+                                    className={`py-3 px-3 text-right font-mono tabular-nums ${
+                                      statsCategory === 'assists'
+                                        ? 'font-black text-emerald-400 text-sm'
+                                        : 'text-slate-200'
+                                    }`}
+                                  >
+                                    {item.assists}
+                                  </td>
+                                  <td
+                                    className={`py-3 px-3 text-right font-mono tabular-nums ${
+                                      statsCategory === 'ga'
+                                        ? 'font-black text-sky-400 text-sm'
+                                        : 'font-bold text-slate-300'
+                                    }`}
+                                  >
+                                    {item.goalContributions}
+                                  </td>
+                                  <td
+                                    className={`py-3 px-3 text-right font-mono tabular-nums ${
+                                      statsCategory === 'motm'
+                                        ? 'font-black text-amber-300 text-sm'
+                                        : 'text-slate-300'
+                                    }`}
+                                  >
+                                    {item.motmCount > 0 ? `${item.motmCount}×` : '—'}
+                                  </td>
+                                  <td
+                                    className={`py-3 px-4 text-right font-mono tabular-nums ${
+                                      statsCategory === 'rating'
+                                        ? 'font-black text-sky-300 text-sm'
+                                        : 'text-emerald-400 font-bold'
+                                    }`}
+                                  >
+                                    {item.avgRating.toFixed(2)}
+                                  </td>
+                                </>
+                              )}
+                              <td className="py-3 px-3 text-center">
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleCompareEntry(item)}
+                                  className={`px-2 py-1 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap ${
+                                    compareLeft?.player.id === item.player.id
+                                      ? 'bg-sky-500/20 border-sky-400 text-sky-200'
+                                      : compareLeft
+                                      ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/40 text-emerald-300'
+                                      : 'bg-slate-900 hover:bg-slate-800 border-slate-700/80 text-slate-300 hover:text-white'
+                                  }`}
+                                >
+                                  <Scale className="w-3 h-3 shrink-0" />
+                                  <span>
+                                    {compareLeft?.player.id === item.player.id
+                                      ? 'Selecionado'
+                                      : compareLeft
+                                      ? 'vs. Este'
+                                      : 'Comparar'}
+                                  </span>
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )
+              ) : rankedHistoricalStatsList.length === 0 ? (
+                <div className="p-12 text-center space-y-2">
+                  <p className="text-slate-300 font-semibold text-sm">
+                    Nenhum registro encontrado nesta categoria para o período selecionado.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-black text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
+                      <tr>
+                        <th className="py-3 px-3 w-12 text-center">#</th>
+                        <th className="py-3 px-4">Atleta</th>
+                        <th className="py-3 px-4">Clube</th>
+                        <th className="py-3 px-3 text-center">Pos</th>
+                        <th className="py-3 px-3 text-center">OVR</th>
+                        {activeHistoricalSlice?.isAllTime && (
+                          <th className="py-3 px-3 text-right">Temp.</th>
+                        )}
+                        <th className="py-3 px-3 text-right">Jogos</th>
+                        {statsCategory === 'discipline' ? (
+                          <>
+                            <th className="py-3 px-3 text-right text-amber-400">Amarelos</th>
+                            <th className="py-3 px-3 text-right text-rose-400">Vermelhos</th>
+                            <th className="py-3 px-4 text-right font-black text-white">Índice</th>
+                          </>
+                        ) : statsCategory === 'goalkeepers' ? (
+                          <>
+                            <th className="py-3 px-3 text-right font-black text-emerald-400">Jogos s/ Gol</th>
+                            <th className="py-3 px-3 text-right text-sky-300">Defesas</th>
+                            <th className="py-3 px-3 text-right text-amber-300">MOTM</th>
+                            <th className="py-3 px-4 text-right text-slate-300">Nota Média</th>
+                          </>
+                        ) : (
+                          <>
+                            <th className="py-3 px-3 text-right text-amber-400">Gols</th>
+                            <th className="py-3 px-3 text-right text-emerald-400">Assist.</th>
+                            <th className="py-3 px-3 text-right text-sky-400">G + A</th>
+                            <th className="py-3 px-3 text-right text-amber-300">MOTM</th>
+                            <th className="py-3 px-4 text-right text-slate-300">Nota Média</th>
+                          </>
+                        )}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60 font-medium tabular-nums">
+                      {rankedHistoricalStatsList.map((row, idx) => {
+                        const isUserClubPlayer = row.clubId === userClub.id;
+                        return (
+                          <tr
+                            key={`${row.playerId}_${idx}`}
+                            className={
+                              isUserClubPlayer ? 'bg-sky-500/10' : 'hover:bg-slate-900/50 transition-colors'
+                            }
                           >
-                            Gols
-                          </th>
-                          <th
-                            className={`py-3 px-3 text-right ${
-                              statsCategory === 'assists' ? 'font-black text-emerald-400' : 'text-slate-300'
-                            }`}
-                          >
-                            Assist.
-                          </th>
-                          <th
-                            className={`py-3 px-3 text-right ${
-                              statsCategory === 'ga' ? 'font-black text-sky-400' : 'text-slate-300'
-                            }`}
-                          >
-                            G + A
-                          </th>
-                          <th
-                            className={`py-3 px-3 text-right ${
-                              statsCategory === 'motm' ? 'font-black text-amber-300' : 'text-slate-300'
-                            }`}
-                          >
-                            MOTM
-                          </th>
-                          <th
-                            className={`py-3 px-4 text-right ${
-                              statsCategory === 'rating' ? 'font-black text-sky-300' : 'text-slate-400'
-                            }`}
-                          >
-                            Nota Média
-                          </th>
-                        </>
-                      )}
-                      <th className="py-3 px-3 text-center">Cara a Cara</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/60 font-medium">
-                    {rankedStatsList.map((item, idx) => {
-                      const isUserClubPlayer = item.club.id === userClub.id;
-                      return (
-                        <tr
-                          key={item.player.id}
-                          className={
-                            isUserClubPlayer ? 'bg-sky-500/10' : 'hover:bg-slate-900/50 transition-colors'
-                          }
-                        >
-                          <td className="py-3 px-3 text-center font-mono tabular-nums font-bold text-slate-400">
-                            {idx + 1}
-                          </td>
-                          <td className="py-3 px-4">
-                            <div className="flex items-center gap-2">
+                            <td className="py-3 px-3 text-center font-mono font-bold text-slate-400">
+                              {idx + 1}
+                            </td>
+                            <td className="py-3 px-4">
                               <button
                                 type="button"
-                                onClick={() => {
-                                  soundEngine.playClick();
-                                  inspection?.inspectPlayer(item.player, item.club);
-                                }}
+                                onClick={() => inspectPlayerById(row.playerId)}
                                 className={`font-bold text-left hover:underline cursor-pointer ${
                                   isUserClubPlayer ? 'text-sky-300 font-black' : 'text-white hover:text-sky-300'
                                 }`}
                               >
-                                {item.player.name}
+                                {row.playerName}
                               </button>
-                              {item.player.specialSkill !== 'Normal' && (
-                                <span className="text-[11px] text-slate-400">
-                                  · {item.player.specialSkill}
+                              {row.goldenBootsCount > 0 && activeHistoricalSlice?.isAllTime && (
+                                <span className="text-[11px] text-amber-400 ml-2">
+                                  · {row.goldenBootsCount}× Artilheiro
                                 </span>
                               )}
-                            </div>
-                          </td>
-                          <td className="py-3 px-4">
-                            <div className="flex items-center gap-2">
-                              <div
-                                className="w-5 h-5 rounded text-[9px] font-black flex items-center justify-center shrink-0"
-                                style={{
-                                  backgroundColor: item.club.colors.primary,
-                                  color: item.club.colors.text,
-                                }}
-                              >
-                                {item.club.initials.slice(0, 2)}
+                            </td>
+                            <td className="py-3 px-4">
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className="w-5 h-5 rounded text-[9px] font-black flex items-center justify-center shrink-0"
+                                  style={{
+                                    backgroundColor: row.clubColors.primary,
+                                    color: row.clubColors.text,
+                                  }}
+                                >
+                                  {row.clubShortName.slice(0, 2).toUpperCase()}
+                                </span>
+                                <span className="text-slate-200">{row.clubShortName}</span>
                               </div>
-                              <span className="text-slate-200">{item.club.shortName}</span>
-                            </div>
-                          </td>
-                          <td className="py-3 px-3 text-center font-mono text-slate-400">
-                            {item.player.detailedRole}
-                          </td>
-                          <td className="py-3 px-3 text-center font-mono tabular-nums font-bold text-sky-400">
-                            {item.player.overall}
-                          </td>
-                          <td className="py-3 px-3 text-right font-mono tabular-nums text-slate-300">
-                            {item.matchesPlayed}
-                          </td>
-                          {statsCategory === 'discipline' ? (
-                            <>
-                              <td className="py-3 px-3 text-right font-mono tabular-nums font-bold text-amber-400">
-                                {item.yellowCards}
+                            </td>
+                            <td className="py-3 px-3 text-center font-mono text-slate-400">
+                              {row.detailedRole}
+                            </td>
+                            <td className="py-3 px-3 text-center font-mono font-bold text-sky-400">
+                              {row.overall}
+                            </td>
+                            {activeHistoricalSlice?.isAllTime && (
+                              <td className="py-3 px-3 text-right font-mono text-slate-400">
+                                {row.seasonsCount}
                               </td>
-                              <td className="py-3 px-3 text-right font-mono tabular-nums font-bold text-rose-400">
-                                {item.redCards}
-                              </td>
-                              <td className="py-3 px-4 text-right font-mono tabular-nums font-black text-white">
-                                {item.disciplinePoints} pts
-                              </td>
-                            </>
-                          ) : (
-                            <>
-                              <td
-                                className={`py-3 px-3 text-right font-mono tabular-nums ${
-                                  statsCategory === 'goals'
-                                    ? 'font-black text-amber-400 text-sm'
-                                    : 'text-slate-200'
-                                }`}
-                              >
-                                {item.goals}
-                              </td>
-                              <td
-                                className={`py-3 px-3 text-right font-mono tabular-nums ${
-                                  statsCategory === 'assists'
-                                    ? 'font-black text-emerald-400 text-sm'
-                                    : 'text-slate-200'
-                                }`}
-                              >
-                                {item.assists}
-                              </td>
-                              <td
-                                className={`py-3 px-3 text-right font-mono tabular-nums ${
-                                  statsCategory === 'ga'
-                                    ? 'font-black text-sky-400 text-sm'
-                                    : 'font-bold text-slate-300'
-                                }`}
-                              >
-                                {item.goalContributions}
-                              </td>
-                              <td
-                                className={`py-3 px-3 text-right font-mono tabular-nums ${
-                                  statsCategory === 'motm'
-                                    ? 'font-black text-amber-300 text-sm'
-                                    : 'text-slate-300'
-                                }`}
-                              >
-                                {item.motmCount > 0 ? `${item.motmCount}×` : '—'}
-                              </td>
-                              <td
-                                className={`py-3 px-4 text-right font-mono tabular-nums ${
-                                  statsCategory === 'rating'
-                                    ? 'font-black text-sky-300 text-sm'
-                                    : 'text-emerald-400 font-bold'
-                                }`}
-                              >
-                                {item.avgRating.toFixed(2)}
-                              </td>
-                            </>
-                          )}
-                          <td className="py-3 px-3 text-center">
-                            <button
-                              type="button"
-                              onClick={() => handleToggleCompareEntry(item)}
-                              className={`px-2 py-1 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap ${
-                                compareLeft?.player.id === item.player.id
-                                  ? 'bg-sky-500/20 border-sky-400 text-sky-200'
-                                  : compareLeft
-                                  ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/40 text-emerald-300'
-                                  : 'bg-slate-900 hover:bg-slate-800 border-slate-700/80 text-slate-300 hover:text-white'
-                              }`}
-                            >
-                              <Scale className="w-3 h-3 shrink-0" />
-                              <span>
-                                {compareLeft?.player.id === item.player.id
-                                  ? 'Selecionado'
-                                  : compareLeft
-                                  ? 'vs. Este'
-                                  : 'Comparar'}
+                            )}
+                            <td className="py-3 px-3 text-right font-mono text-slate-300">
+                              {row.matchesPlayed}
+                            </td>
+                            {statsCategory === 'discipline' ? (
+                              <>
+                                <td className="py-3 px-3 text-right font-mono font-bold text-amber-400">
+                                  {row.yellowCards}
+                                </td>
+                                <td className="py-3 px-3 text-right font-mono font-bold text-rose-400">
+                                  {row.redCards}
+                                </td>
+                                <td className="py-3 px-4 text-right font-mono font-black text-white">
+                                  {row.disciplinePoints} pts
+                                </td>
+                              </>
+                            ) : statsCategory === 'goalkeepers' ? (
+                              <>
+                                <td className="py-3 px-3 text-right font-mono font-black text-emerald-400 text-sm">
+                                  {row.cleanSheets}
+                                </td>
+                                <td className="py-3 px-3 text-right font-mono font-bold text-sky-300">
+                                  {row.saves}
+                                </td>
+                                <td className="py-3 px-3 text-right font-mono text-amber-300">
+                                  {row.motmCount > 0 ? `${row.motmCount}×` : '—'}
+                                </td>
+                                <td className="py-3 px-4 text-right font-mono font-bold text-white">
+                                  {row.avgRating.toFixed(2)}
+                                </td>
+                              </>
+                            ) : (
+                              <>
+                                <td className="py-3 px-3 text-right font-mono font-bold text-amber-400">
+                                  {row.goals}
+                                </td>
+                                <td className="py-3 px-3 text-right font-mono font-bold text-emerald-400">
+                                  {row.assists}
+                                </td>
+                                <td className="py-3 px-3 text-right font-mono font-bold text-sky-400">
+                                  {row.goalContributions}
+                                </td>
+                                <td className="py-3 px-3 text-right font-mono text-amber-300">
+                                  {row.motmCount > 0 ? `${row.motmCount}×` : '—'}
+                                </td>
+                                <td className="py-3 px-4 text-right font-mono font-bold text-emerald-400">
+                                  {row.avgRating.toFixed(2)}
+                                </td>
+                              </>
+                            )}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            {/* Season-by-Season Top Scorers & Champions Archive of THIS Competition */}
+            {compMultiSeasonStats.seasons.length > 0 && (
+              <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+                <div className="px-4 py-3.5 bg-black border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                      <History className="w-4 h-4 text-sky-400 shrink-0" />
+                      <span>
+                        Artilheiros & Campeões por Temporada · {effectiveStatsScope.compShortName}
+                      </span>
+                    </h3>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      Histórico individual de todas as edições desta competição. Clique em qualquer temporada para abrir seus números.
+                    </p>
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-black/80 text-slate-400 border-b border-slate-800 font-semibold">
+                      <tr>
+                        <th className="py-2.5 px-4">Temporada</th>
+                        <th className="py-2.5 px-3.5">Campeão / Líder</th>
+                        <th className="py-2.5 px-3.5">Artilheiro</th>
+                        <th className="py-2.5 px-3.5">Assistências</th>
+                        <th className="py-2.5 px-3.5">Melhor Nota</th>
+                        <th className="py-2.5 px-4 text-right">Gols (Média)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60 tabular-nums">
+                      {compMultiSeasonStats.seasons.map((season) => {
+                        const targetKey = season.isLive ? 'LIVE' : season.seasonKey;
+                        const activeRow = statsSeasonScope === targetKey;
+                        return (
+                          <tr
+                            key={season.seasonKey}
+                            onClick={() => {
+                              soundEngine.playClick();
+                              setStatsSeasonScope(targetKey);
+                            }}
+                            className={`cursor-pointer transition-colors ${
+                              activeRow ? 'bg-sky-500/15' : 'hover:bg-slate-900/60'
+                            }`}
+                          >
+                            <td className="py-2.5 px-4 whitespace-nowrap">
+                              <span className="font-mono font-bold text-white">
+                                {season.seasonLabel}
                               </span>
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                              <span className="text-[11px] text-slate-400 ml-2">
+                                {season.isLive ? 'Atual' : 'Encerrada'}
+                              </span>
+                            </td>
+                            <td className="py-2.5 px-3.5 text-slate-200 font-semibold">
+                              {season.championClubShortName || season.championClubName || '—'}
+                            </td>
+                            <td className="py-2.5 px-3.5">
+                              {season.topScorer ? (
+                                <span className="text-amber-300 font-semibold">
+                                  {season.topScorer.playerName}{' '}
+                                  <span className="text-slate-400 font-mono font-normal">
+                                    ({season.topScorer.clubShortName} · {season.topScorer.goals}G)
+                                  </span>
+                                </span>
+                              ) : (
+                                <span className="text-slate-600">—</span>
+                              )}
+                            </td>
+                            <td className="py-2.5 px-3.5">
+                              {season.topAssister ? (
+                                <span className="text-emerald-300 font-semibold">
+                                  {season.topAssister.playerName}{' '}
+                                  <span className="text-slate-400 font-mono font-normal">
+                                    ({season.topAssister.assists}A)
+                                  </span>
+                                </span>
+                              ) : (
+                                <span className="text-slate-600">—</span>
+                              )}
+                            </td>
+                            <td className="py-2.5 px-3.5">
+                              {season.bestPlayer ? (
+                                <span className="text-sky-300 font-semibold">
+                                  {season.bestPlayer.playerName}{' '}
+                                  <span className="text-slate-400 font-mono font-normal">
+                                    ({season.bestPlayer.avgRating.toFixed(2)})
+                                  </span>
+                                </span>
+                              ) : (
+                                <span className="text-slate-600">—</span>
+                              )}
+                            </td>
+                            <td className="py-2.5 px-4 text-right font-mono text-slate-300 whitespace-nowrap">
+                              {season.summary.totalGoals}
+                              {season.summary.playedMatches > 0 && (
+                                <span className="text-slate-500 ml-1">
+                                  ({season.summary.avgGoalsPerMatch.toFixed(2)})
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* TAB: Seleção da Rodada (11 Ideais + Craque da Rodada) */}
       {activeTab === 'totw' && (

@@ -15,6 +15,7 @@ import { ScrollableTabStrip } from './ScrollableTabStrip';
 export function resolvePrimaryNavTabId(activeTab: string): string {
   if (activeTab === 'players' || activeTab === 'tactics') return 'squad';
   if (
+    activeTab === 'comp_stats' ||
     activeTab === 'clubs' ||
     activeTab === 'selecao' ||
     activeTab === 'selecao_minha' ||

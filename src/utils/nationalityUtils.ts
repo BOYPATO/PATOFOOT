@@ -159,6 +159,14 @@ export const COUNTRY_NATIONALITY_CATALOG: Record<string, CountryNationalityMeta>
   Honduras: { name: 'Honduras', code3: 'HON', iso2: 'HN', flag: '🇭🇳' },
   'Jordânia': { name: 'Jordânia', code3: 'JOR', iso2: 'JO', flag: '🇯🇴' },
   'Quirguistão': { name: 'Quirguistão', code3: 'KGZ', iso2: 'KG', flag: '🇰🇬' },
+  China: { name: 'China', code3: 'CHN', iso2: 'CN', flag: '🇨🇳' },
+  Iraque: { name: 'Iraque', code3: 'IRQ', iso2: 'IQ', flag: '🇮🇶' },
+  'Tailândia': { name: 'Tailândia', code3: 'THA', iso2: 'TH', flag: '🇹🇭' },
+  'Vietnã': { name: 'Vietnã', code3: 'VIE', iso2: 'VN', flag: '🇻🇳' },
+  'Malásia': { name: 'Malásia', code3: 'MAS', iso2: 'MY', flag: '🇲🇾' },
+  Guatemala: { name: 'Guatemala', code3: 'GUA', iso2: 'GT', flag: '🇬🇹' },
+  'República Dominicana': { name: 'República Dominicana', code3: 'DOM', iso2: 'DO', flag: '🇩🇴' },
+  'Trinidad e Tobago': { name: 'Trinidad e Tobago', code3: 'TRI', iso2: 'TT', flag: '🇹🇹' },
 };
 
 const COUNTRY_SYNONYMS: Record<string, string> = {
@@ -553,6 +561,24 @@ const COUNTRY_SYNONYMS: Record<string, string> = {
   tonga: 'Tonga',
   'samoa americana': 'Samoa Americana',
   'american samoa': 'Samoa Americana',
+  china: 'China',
+  iraque: 'Iraque',
+  iraq: 'Iraque',
+  tailandia: 'Tailândia',
+  'tailândia': 'Tailândia',
+  thailand: 'Tailândia',
+  vietna: 'Vietnã',
+  'vietnã': 'Vietnã',
+  vietnam: 'Vietnã',
+  malasia: 'Malásia',
+  'malásia': 'Malásia',
+  malaysia: 'Malásia',
+  guatemala: 'Guatemala',
+  'republica dominicana': 'República Dominicana',
+  'república dominicana': 'República Dominicana',
+  'dominican republic': 'República Dominicana',
+  'trinidad e tobago': 'Trinidad e Tobago',
+  'trinidad and tobago': 'Trinidad e Tobago',
 };
 
 export function normalizePlayerKey(name: string): string {

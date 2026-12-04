@@ -1,6 +1,9 @@
 import {
   Club,
+  CompetitionSeasonPlayerStatSnapshot,
+  CompetitionType,
   DetailedRole,
+  EuropeanCupId,
   EuropeanLeagueId,
   Fixture,
   GameSave,
@@ -15,9 +18,11 @@ import {
   SeasonMajorHonor,
   SeasonPlayerStatSnapshot,
   SeasonTeamOfTheYearSlot,
+  SouthAmericanCupId,
   SouthAmericanLeagueId,
   Standing,
   TrophyRecord,
+  WorldCupId,
 } from '../types/game';
 import {
   COMPETITIONS_CATALOG,
@@ -45,6 +50,13 @@ import { withWorldGuestClubs } from './intercontinentalEngine';
 import { computeCompetitionPlayerStats } from './statsCentralEngine';
 import { formatEuropeanSeason } from './calendarUtils';
 import { computeWorldBallonDorStandings } from './worldBallonDorEngine';
+import { EUROPEAN_CUP_IDS } from './europeanCupsEngine';
+import { SOUTH_AMERICAN_CUP_IDS } from './southAmericanCupsEngine';
+import { JAN_DEC_WORLD_CUP_IDS, SPLIT_YEAR_WORLD_CUP_IDS } from './worldCupsEngine';
+import {
+  computeClubStatsAndRecordsFromFixtures,
+  extractPlayerFormMetricsFromFixtures,
+} from './competitionAnalyticsEngine';
 
 export interface ClubAllTimeTitleEntry {
   clubKey: string;
@@ -229,10 +241,27 @@ function extractCompetitionIndividualHighlights(
   fixtures: Fixture[],
   clubs: Club[],
   championClubId?: string
-): Pick<SeasonCompetitionArchive, 'topScorer' | 'topAssister' | 'bestPlayer'> {
-  const { entries } = computeCompetitionPlayerStats(fixtures, clubs);
+): Pick<
+  SeasonCompetitionArchive,
+  | 'summary'
+  | 'playerStats'
+  | 'clubStats'
+  | 'records'
+  | 'topScorer'
+  | 'topAssister'
+  | 'bestPlayer'
+  | 'bestGoalkeeper'
+> {
+  const { entries, summary } = computeCompetitionPlayerStats(fixtures, clubs);
+  const { clubSnapshots, records } = computeClubStatsAndRecordsFromFixtures(fixtures, clubs);
+  const formMap = extractPlayerFormMetricsFromFixtures(fixtures, clubs);
+
   if (entries.length === 0) {
-    return {};
+    return {
+      summary: summary.totalMatches > 0 ? summary : undefined,
+      clubStats: clubSnapshots.length > 0 ? clubSnapshots : undefined,
+      records: Object.keys(records).length > 0 ? records : undefined,
+    };
   }
 
   const sortedScorers = [...entries]
@@ -241,7 +270,7 @@ function extractCompetitionIndividualHighlights(
       if (b.goals !== a.goals) return b.goals - a.goals;
       if (b.assists !== a.assists) return b.assists - a.assists;
       if (a.matchesPlayed !== b.matchesPlayed) return a.matchesPlayed - b.matchesPlayed;
-      return b.player.overall - a.player.overall;
+      return b.avgRating - a.avgRating || b.player.overall - a.player.overall;
     });
 
   const sortedAssisters = [...entries]
@@ -249,7 +278,17 @@ function extractCompetitionIndividualHighlights(
     .sort((a, b) => {
       if (b.assists !== a.assists) return b.assists - a.assists;
       if (b.goals !== a.goals) return b.goals - a.goals;
-      return b.player.overall - a.player.overall;
+      return b.avgRating - a.avgRating || b.player.overall - a.player.overall;
+    });
+
+  const sortedGA = [...entries]
+    .filter((e) => e.goalContributions > 0)
+    .sort((a, b) => {
+      if (b.goalContributions !== a.goalContributions) {
+        return b.goalContributions - a.goalContributions;
+      }
+      if (b.goals !== a.goals) return b.goals - a.goals;
+      return b.avgRating - a.avgRating;
     });
 
   const sortedMvp = [...entries].sort((a, b) => {
@@ -258,23 +297,100 @@ function extractCompetitionIndividualHighlights(
     const scoreA =
       a.goals * 4.2 +
       a.assists * 3.0 +
+      a.motmCount * 3.5 +
       a.player.overall * 1.15 +
-      (a.player.ratingAverage || 6.8) * 5.0 +
+      a.avgRating * 5.0 +
       champBonusA;
     const scoreB =
       b.goals * 4.2 +
       b.assists * 3.0 +
+      b.motmCount * 3.5 +
       b.player.overall * 1.15 +
-      (b.player.ratingAverage || 6.8) * 5.0 +
+      b.avgRating * 5.0 +
       champBonusB;
     return scoreB - scoreA;
   });
 
+  const sortedRating = [...entries].sort(
+    (a, b) => b.avgRating - a.avgRating || b.motmCount - a.motmCount || b.goalContributions - a.goalContributions
+  );
+
+  const sortedMotm = [...entries]
+    .filter((e) => e.motmCount > 0)
+    .sort((a, b) => b.motmCount - a.motmCount || b.avgRating - a.avgRating);
+
+  const sortedGoalkeepers = [...entries]
+    .filter((e) => e.player.position === 'GK')
+    .sort(
+      (a, b) =>
+        b.cleanSheets - a.cleanSheets ||
+        b.saves - a.saves ||
+        b.avgRating - a.avgRating ||
+        b.matchesPlayed - a.matchesPlayed
+    );
+
+  const sortedDiscipline = [...entries]
+    .filter((e) => e.disciplinePoints > 0)
+    .sort(
+      (a, b) =>
+        b.disciplinePoints - a.disciplinePoints ||
+        b.redCards - a.redCards ||
+        b.yellowCards - a.yellowCards
+    );
+
+  // Compact deduplicated top contributor snapshot (covers every ranking category cleanly)
+  const snapshotMap = new Map<string, CompetitionSeasonPlayerStatSnapshot>();
+  const addSnapshotList = (list: typeof entries, limit: number) => {
+    for (let i = 0; i < Math.min(limit, list.length); i++) {
+      const e = list[i];
+      if (!snapshotMap.has(e.player.id)) {
+        const pf = formMap.get(e.player.id);
+        snapshotMap.set(e.player.id, {
+          playerId: e.player.id,
+          playerName: e.player.name,
+          detailedRole: e.player.detailedRole,
+          position: e.player.position,
+          overall: e.player.overall,
+          clubId: e.club.id,
+          clubName: e.club.name,
+          clubShortName: e.club.shortName,
+          clubColors: e.club.colors,
+          matchesPlayed: e.matchesPlayed,
+          goals: e.goals,
+          assists: e.assists,
+          yellowCards: e.yellowCards,
+          redCards: e.redCards,
+          avgRating: e.avgRating,
+          motmCount: e.motmCount,
+          cleanSheets: e.cleanSheets,
+          saves: e.saves,
+          hatTricks: pf?.hatTricks || undefined,
+          braces: pf?.braces || undefined,
+          knockoutGoals: pf?.knockoutGoals || undefined,
+          bestScoringStreak: pf?.bestScoringStreak || undefined,
+        });
+      }
+    }
+  };
+
+  addSnapshotList(sortedScorers, 16);
+  addSnapshotList(sortedAssisters, 12);
+  addSnapshotList(sortedGA, 10);
+  addSnapshotList(sortedRating, 8);
+  addSnapshotList(sortedMotm, 6);
+  addSnapshotList(sortedGoalkeepers, 6);
+  addSnapshotList(sortedDiscipline, 6);
+
   const topS = sortedScorers[0];
   const topA = sortedAssisters[0];
   const mvp = sortedMvp[0];
+  const bestGk = sortedGoalkeepers[0];
 
   return {
+    summary,
+    playerStats: Array.from(snapshotMap.values()),
+    clubStats: clubSnapshots.length > 0 ? clubSnapshots : undefined,
+    records: Object.keys(records).length > 0 ? records : undefined,
     topScorer: topS
       ? {
           playerId: topS.player.id,
@@ -310,7 +426,20 @@ function extractCompetitionIndividualHighlights(
           clubId: mvp.club.id,
           clubName: mvp.club.name,
           clubShortName: mvp.club.shortName,
-          statHighlight: `${mvp.goals}G · ${mvp.assists}A em ${mvp.matchesPlayed}J`,
+          statHighlight: `${mvp.goals}G · ${mvp.assists}A · Nota ${mvp.avgRating.toFixed(2)}`,
+        }
+      : undefined,
+    bestGoalkeeper: bestGk
+      ? {
+          playerId: bestGk.player.id,
+          playerName: bestGk.player.name,
+          clubId: bestGk.club.id,
+          clubName: bestGk.club.name,
+          clubShortName: bestGk.club.shortName,
+          cleanSheets: bestGk.cleanSheets,
+          saves: bestGk.saves,
+          matches: bestGk.matchesPlayed,
+          avgRating: bestGk.avgRating,
         }
       : undefined,
   };
@@ -1285,6 +1414,85 @@ export function buildContinentSeasonArchive(
       });
       if (cvArc) competitions.push(cvArc);
     }
+
+    // 5b. Super Mundial de Clubes FIFA (quadrienal)
+    if (state.fixturesSuperMundial && state.fixturesSuperMundial.length > 0) {
+      continentFixtures.push(...state.fixturesSuperMundial);
+      const smwcArc = buildCupCompetitionArchive({
+        competitionId: 'super_mundial_clubes',
+        competitionName: COMPETITIONS_CATALOG.super_mundial_clubes.name,
+        shortName: COMPETITIONS_CATALOG.super_mundial_clubes.shortName,
+        region: 'MUNDIAL',
+        tier: 'MUNDIAL',
+        fixtures: state.fixturesSuperMundial,
+        fallbackStandings: state.standingsSuperMundial,
+        singleFinalFinder: (list) =>
+          list.find((f) => f.id.includes('_final') && !f.id.endsWith('_ida') && !f.id.endsWith('_volta')) ||
+          list.find((f) => (f.cupPhase || '').toLowerCase() === 'final'),
+        clubsMap,
+        allClubs: allClubsWithGuests,
+        userClubId: state.userClubId,
+      });
+      if (smwcArc) competitions.push(smwcArc);
+    }
+
+    // 5c. Copas Nacionais Sul-Americanas (Argentina, Colômbia, Uruguai, Chile, Paraguai, Equador, Peru, Bolívia, Venezuela)
+    if (state.fixturesSouthAmericanCups) {
+      for (const saCupId of SOUTH_AMERICAN_CUP_IDS as SouthAmericanCupId[]) {
+        const cupFixtures = state.fixturesSouthAmericanCups[saCupId];
+        if (!cupFixtures || cupFixtures.length === 0) continue;
+        const meta = COMPETITIONS_CATALOG[saCupId as CompetitionType];
+        continentFixtures.push(...cupFixtures);
+        const cupArc = buildCupCompetitionArchive({
+          competitionId: saCupId,
+          competitionName: meta?.name || saCupId,
+          shortName: meta?.shortName || saCupId,
+          region: 'SUL_AMERICANA',
+          tier: 'COPA',
+          fixtures: cupFixtures,
+          singleFinalFinder: (list) =>
+            list.find((f) => f.id.includes('_final') && !f.id.endsWith('_ida') && !f.id.endsWith('_volta')) ||
+            (list.length === 1 ? list[0] : undefined),
+          twoLeggedFinalFinder: (list) => ({
+            ida: list.find((f) => f.id.endsWith('_final_ida')),
+            volta: list.find((f) => f.id.endsWith('_final_volta')),
+          }),
+          clubsMap,
+          allClubs: state.clubs,
+          userClubId: state.userClubId,
+        });
+        if (cupArc) competitions.push(cupArc);
+      }
+    }
+
+    // 5d. Copas Nacionais Jan–Dez do Resto do Mundo (USA, Canadá, Japão)
+    if (state.fixturesWorldCups) {
+      for (const wlCupId of JAN_DEC_WORLD_CUP_IDS as WorldCupId[]) {
+        const cupFixtures = state.fixturesWorldCups[wlCupId];
+        if (!cupFixtures || cupFixtures.length === 0) continue;
+        const meta = COMPETITIONS_CATALOG[wlCupId as CompetitionType];
+        continentFixtures.push(...cupFixtures);
+        const cupArc = buildCupCompetitionArchive({
+          competitionId: wlCupId,
+          competitionName: meta?.name || wlCupId,
+          shortName: meta?.shortName || wlCupId,
+          region: 'NORTE_ASIA_AFRICA',
+          tier: 'COPA',
+          fixtures: cupFixtures,
+          singleFinalFinder: (list) =>
+            list.find((f) => f.id.includes('_final') && !f.id.endsWith('_ida') && !f.id.endsWith('_volta')) ||
+            (list.length === 1 ? list[0] : undefined),
+          twoLeggedFinalFinder: (list) => ({
+            ida: list.find((f) => f.id.endsWith('_final_ida')),
+            volta: list.find((f) => f.id.endsWith('_final_volta')),
+          }),
+          clubsMap,
+          allClubs: state.clubs,
+          userClubId: state.userClubId,
+        });
+        if (cupArc) competitions.push(cupArc);
+      }
+    }
   } else {
     // =========================================================================
     // CONTINENT SCOPE: EUROPE (`EU`)
@@ -1419,6 +1627,91 @@ export function buildContinentSeasonArchive(
         forceDecided: !isLivePreview,
       });
       if (wlArc) competitions.push(wlArc);
+    }
+
+    // Copas Inglesas (FA Cup, EFL Cup, Community Shield)
+    const englishCupsList: Array<{ id: CompetitionType; fixtures?: Fixture[] }> = [
+      { id: 'eng_fa_cup', fixtures: state.fixturesEngFaCup },
+      { id: 'eng_efl_cup', fixtures: state.fixturesEngEflCup },
+      { id: 'eng_community_shield', fixtures: state.fixturesEngCommunityShield },
+    ];
+    for (const engCup of englishCupsList) {
+      if (!engCup.fixtures || engCup.fixtures.length === 0) continue;
+      const meta = COMPETITIONS_CATALOG[engCup.id];
+      continentFixtures.push(...engCup.fixtures);
+      const cupArc = buildCupCompetitionArchive({
+        competitionId: engCup.id,
+        competitionName: meta?.name || engCup.id,
+        shortName: meta?.shortName || engCup.id,
+        region: 'EUROPA',
+        tier: 'COPA',
+        fixtures: engCup.fixtures,
+        singleFinalFinder: (list) =>
+          list.find((f) => f.id.includes('_final') && !f.id.endsWith('_ida') && !f.id.endsWith('_volta')) ||
+          (list.length === 1 ? list[0] : undefined),
+        clubsMap,
+        allClubs: state.clubs,
+        userClubId: state.userClubId,
+      });
+      if (cupArc) competitions.push(cupArc);
+    }
+
+    // Copas Nacionais Europeias (Espanha, Alemanha, França, Itália, Portugal, Holanda, Bélgica, Turquia, etc.)
+    if (state.fixturesEuropeanCups) {
+      for (const euCupId of EUROPEAN_CUP_IDS as EuropeanCupId[]) {
+        const cupFixtures = state.fixturesEuropeanCups[euCupId];
+        if (!cupFixtures || cupFixtures.length === 0) continue;
+        const meta = COMPETITIONS_CATALOG[euCupId as CompetitionType];
+        continentFixtures.push(...cupFixtures);
+        const cupArc = buildCupCompetitionArchive({
+          competitionId: euCupId,
+          competitionName: meta?.name || euCupId,
+          shortName: meta?.shortName || euCupId,
+          region: 'EUROPA',
+          tier: 'COPA',
+          fixtures: cupFixtures,
+          singleFinalFinder: (list) =>
+            list.find((f) => f.id.includes('_final') && !f.id.endsWith('_ida') && !f.id.endsWith('_volta')) ||
+            (list.length === 1 ? list[0] : undefined),
+          twoLeggedFinalFinder: (list) => ({
+            ida: list.find((f) => f.id.endsWith('_final_ida')),
+            volta: list.find((f) => f.id.endsWith('_final_volta')),
+          }),
+          clubsMap,
+          allClubs: state.clubs,
+          userClubId: state.userClubId,
+        });
+        if (cupArc) competitions.push(cupArc);
+      }
+    }
+
+    // Copas Nacionais Split-Year (México, Arábia Saudita, Rússia, Egito, Marrocos)
+    if (state.fixturesWorldCups) {
+      for (const wlCupId of SPLIT_YEAR_WORLD_CUP_IDS as WorldCupId[]) {
+        const cupFixtures = state.fixturesWorldCups[wlCupId];
+        if (!cupFixtures || cupFixtures.length === 0) continue;
+        const meta = COMPETITIONS_CATALOG[wlCupId as CompetitionType];
+        continentFixtures.push(...cupFixtures);
+        const cupArc = buildCupCompetitionArchive({
+          competitionId: wlCupId,
+          competitionName: meta?.name || wlCupId,
+          shortName: meta?.shortName || wlCupId,
+          region: 'NORTE_ASIA_AFRICA',
+          tier: 'COPA',
+          fixtures: cupFixtures,
+          singleFinalFinder: (list) =>
+            list.find((f) => f.id.includes('_final') && !f.id.endsWith('_ida') && !f.id.endsWith('_volta')) ||
+            (list.length === 1 ? list[0] : undefined),
+          twoLeggedFinalFinder: (list) => ({
+            ida: list.find((f) => f.id.endsWith('_final_ida')),
+            volta: list.find((f) => f.id.endsWith('_final_volta')),
+          }),
+          clubsMap,
+          allClubs: state.clubs,
+          userClubId: state.userClubId,
+        });
+        if (cupArc) competitions.push(cupArc);
+      }
     }
   }
 

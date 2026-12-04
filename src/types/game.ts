@@ -1933,6 +1933,132 @@ export interface SeasonPlayerStatSnapshot {
   titlesWonInSeason?: number;
 }
 
+export interface CompetitionSeasonPlayerStatSnapshot {
+  playerId: string;
+  playerName: string;
+  detailedRole: DetailedRole;
+  position: Position;
+  overall: number;
+  clubId: string;
+  clubName: string;
+  clubShortName: string;
+  clubColors?: { primary: string; secondary: string; text: string };
+  matchesPlayed: number;
+  goals: number;
+  assists: number;
+  yellowCards: number;
+  redCards: number;
+  avgRating: number;
+  motmCount: number;
+  cleanSheets: number;
+  saves: number;
+  hatTricks?: number;
+  braces?: number;
+  knockoutGoals?: number;
+  bestScoringStreak?: number;
+}
+
+export interface CompetitionSeasonClubStatSnapshot {
+  clubId: string;
+  clubName: string;
+  clubShortName: string;
+  clubColors?: { primary: string; secondary: string; text: string };
+  played: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  points: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  cleanSheets: number;
+  homePlayed: number;
+  homeWins: number;
+  homeDraws: number;
+  homeLosses: number;
+  homePoints: number;
+  awayPlayed: number;
+  awayWins: number;
+  awayDraws: number;
+  awayLosses: number;
+  awayPoints: number;
+  longestWinStreak: number;
+  longestUnbeatenStreak: number;
+}
+
+export interface CompetitionSeasonBiggestWinSnapshot {
+  winnerClubId: string;
+  winnerClubName: string;
+  winnerShortName: string;
+  winnerColors?: { primary: string; secondary: string; text: string };
+  loserClubId: string;
+  loserClubName: string;
+  loserShortName: string;
+  winnerScore: number;
+  loserScore: number;
+  margin: number;
+  isHomeWin: boolean;
+  round: number;
+  phaseLabel?: string;
+}
+
+export interface CompetitionSeasonRecordsSnapshot {
+  biggestWin?: CompetitionSeasonBiggestWinSnapshot;
+  bestPointsCampaign?: {
+    clubId: string;
+    clubName: string;
+    clubShortName: string;
+    clubColors?: { primary: string; secondary: string; text: string };
+    points: number;
+    played: number;
+    wins: number;
+    draws: number;
+    losses: number;
+    goalsFor: number;
+    goalsAgainst: number;
+  };
+  bestAttack?: {
+    clubId: string;
+    clubName: string;
+    clubShortName: string;
+    clubColors?: { primary: string; secondary: string; text: string };
+    goalsFor: number;
+    played: number;
+  };
+  bestDefense?: {
+    clubId: string;
+    clubName: string;
+    clubShortName: string;
+    clubColors?: { primary: string; secondary: string; text: string };
+    goalsAgainst: number;
+    played: number;
+    cleanSheets: number;
+  };
+  longestWinStreak?: {
+    clubId: string;
+    clubName: string;
+    clubShortName: string;
+    clubColors?: { primary: string; secondary: string; text: string };
+    streak: number;
+  };
+  longestUnbeatenStreak?: {
+    clubId: string;
+    clubName: string;
+    clubShortName: string;
+    clubColors?: { primary: string; secondary: string; text: string };
+    streak: number;
+  };
+}
+
+export interface CompetitionSeasonSummarySnapshot {
+  playedMatches: number;
+  totalMatches: number;
+  totalGoals: number;
+  avgGoalsPerMatch: number;
+  totalAssists: number;
+  totalYellowCards: number;
+  totalRedCards: number;
+}
+
 export interface SeasonCompetitionArchive {
   competitionId: string;
   competitionName: string;
@@ -1948,6 +2074,10 @@ export interface SeasonCompetitionArchive {
   runnerUpClubName: string;
   userWon: boolean;
   campaignSummary?: string;
+  summary?: CompetitionSeasonSummarySnapshot;
+  playerStats?: CompetitionSeasonPlayerStatSnapshot[];
+  clubStats?: CompetitionSeasonClubStatSnapshot[];
+  records?: CompetitionSeasonRecordsSnapshot;
   topScorer?: {
     playerId: string;
     playerName: string;
@@ -1979,6 +2109,17 @@ export interface SeasonCompetitionArchive {
     clubName: string;
     clubShortName: string;
     statHighlight: string;
+  };
+  bestGoalkeeper?: {
+    playerId: string;
+    playerName: string;
+    clubId: string;
+    clubName: string;
+    clubShortName: string;
+    cleanSheets: number;
+    saves: number;
+    matches: number;
+    avgRating: number;
   };
 }
 
