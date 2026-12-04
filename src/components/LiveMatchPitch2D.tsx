@@ -11,9 +11,11 @@ import { PitchPosition, getPlayerShortName } from '../utils/matchPitchLayout';
 import {
   ActiveSetPieceSetup,
   LiveEngineState,
+  LivePitchAgent,
   PitchRestartEvent,
   SetPieceDecisionId,
   SetPieceExecutionPayload,
+  TacticalBuildUpPhase,
   TeamSide,
   createInitialLiveEngineState,
   executeStagedSetPiece,
@@ -78,6 +80,7 @@ interface LiveMatchPitch2DProps {
   activeVarReview?: ActiveVarReview | null;
   onSkipVarReview?: () => void;
   showSectorOverlay: boolean;
+  showFormationLines?: boolean;
   sectorPercentages: {
     homeThirdPct: number;
     midThirdPct: number;
@@ -124,6 +127,39 @@ function getReadableTextForBg(hex: string, fallback: string): string {
   return lum > 0.62 ? '#090d16' : '#ffffff';
 }
 
+function getTacticalLineStroke(primaryHex: string, secondaryHex: string, fallbackHex: string): string {
+  const p = parseHexRgb(primaryHex);
+  if (p) {
+    const lum = (0.299 * p.r + 0.587 * p.g + 0.114 * p.b) / 255;
+    if (lum >= 0.24) return primaryHex;
+  }
+  const s = parseHexRgb(secondaryHex);
+  if (s) {
+    const lum = (0.299 * s.r + 0.587 * s.g + 0.114 * s.b) / 255;
+    if (lum >= 0.32) return secondaryHex;
+  }
+  return fallbackHex;
+}
+
+function getBuildUpPhaseLabel(phase: TacticalBuildUpPhase): string {
+  switch (phase) {
+    case 'SAIDA_DE_BOLA':
+      return 'Saída de Bola';
+    case 'VIRADA_DE_JOGO':
+      return 'Virada de Jogo';
+    case 'INFILTRACAO':
+      return 'Infiltração';
+    case 'CRUZAMENTO':
+      return 'Jogada de Linha de Fundo';
+    case 'CONTRA_ATAQUE':
+      return 'Contra-Ataque';
+    case 'PRESSAO_ALTA':
+      return 'Pressão Ofensiva';
+    default:
+      return 'Construção';
+  }
+}
+
 export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
   homeClub,
   awayClub,
@@ -164,6 +200,7 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
   activeVarReview = null,
   onSkipVarReview,
   showSectorOverlay,
+  showFormationLines = true,
   sectorPercentages,
   onSelectStarterOnPitch,
   onSelectSetPieceDecision,
@@ -811,25 +848,222 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
           strokeWidth={activeGoalNetShake === 'right' ? '3' : '2'}
         />
 
+        {/* Live Broadcast Tactical Formation Lines (DEF / MID / ATT + Offside Block Reference) */}
+        {showFormationLines &&
+          state.phase === 'OPEN_PLAY' &&
+          (() => {
+            const homeStroke = getTacticalLineStroke(
+              homeKitColors.fill,
+              homeKitColors.border,
+              '#38bdf8'
+            );
+            const awayStroke = getTacticalLineStroke(
+              awayKitColors.fill,
+              awayKitColors.border,
+              '#f8fafc'
+            );
+            const livePossSide: TeamSide =
+              ball.carrierId && state.agents.get(ball.carrierId)
+                ? state.agents.get(ball.carrierId)!.team
+                : ball.lastTouchTeam;
+
+            const buildTeamBandPoints = (team: TeamSide) => {
+              const def: LivePitchAgent[] = [];
+              const mid: LivePitchAgent[] = [];
+              const att: LivePitchAgent[] = [];
+              state.agents.forEach((ag) => {
+                if (ag.team !== team || ag.isGk) return;
+                if (ag.band === 'DEF') def.push(ag);
+                else if (ag.band === 'MID') mid.push(ag);
+                else if (ag.band === 'ATT') att.push(ag);
+              });
+              def.sort((a, b) => a.y - b.y);
+              mid.sort((a, b) => a.y - b.y);
+              att.sort((a, b) => a.y - b.y);
+              return { def, mid, att };
+            };
+
+            const homeBands = buildTeamBandPoints('home');
+            const awayBands = buildTeamBandPoints('away');
+            const defTeamSide: TeamSide = livePossSide === 'home' ? 'away' : 'home';
+            const defTeamLineX =
+              defTeamSide === 'home' ? state.homeLines.defLineX : state.awayLines.defLineX;
+            const defTeamStroke = defTeamSide === 'home' ? homeStroke : awayStroke;
+
+            const renderTeamLines = (
+              teamKey: TeamSide,
+              bands: { def: LivePitchAgent[]; mid: LivePitchAgent[]; att: LivePitchAgent[] },
+              stroke: string
+            ) => {
+              const isDefending = teamKey !== livePossSide;
+              const baseOpacity = isDefending ? 0.44 : 0.28;
+              const toPts = (list: LivePitchAgent[]) =>
+                list.map((a) => `${(a.x * 10).toFixed(1)},${(a.y * 5).toFixed(1)}`).join(' ');
+              return (
+                <g key={`formation_lines_${teamKey}`}>
+                  {bands.def.length >= 2 && (
+                    <polyline
+                      points={toPts(bands.def)}
+                      fill="none"
+                      stroke={stroke}
+                      strokeWidth={isDefending ? '2.1' : '1.6'}
+                      strokeOpacity={baseOpacity + 0.08}
+                      strokeLinejoin="round"
+                      strokeLinecap="round"
+                    />
+                  )}
+                  {bands.mid.length >= 2 && (
+                    <polyline
+                      points={toPts(bands.mid)}
+                      fill="none"
+                      stroke={stroke}
+                      strokeWidth="1.5"
+                      strokeOpacity={baseOpacity}
+                      strokeDasharray={isDefending ? undefined : '5 4'}
+                      strokeLinejoin="round"
+                      strokeLinecap="round"
+                    />
+                  )}
+                  {bands.att.length >= 2 && (
+                    <polyline
+                      points={toPts(bands.att)}
+                      fill="none"
+                      stroke={stroke}
+                      strokeWidth="1.35"
+                      strokeOpacity={baseOpacity - 0.04}
+                      strokeDasharray="4 5"
+                      strokeLinejoin="round"
+                      strokeLinecap="round"
+                    />
+                  )}
+                </g>
+              );
+            };
+
+            return (
+              <>
+                {/* Subtle Defending Team Backline / Offside-Trap Depth Reference */}
+                <line
+                  x1={defTeamLineX * 10}
+                  y1="26"
+                  x2={defTeamLineX * 10}
+                  y2="474"
+                  stroke={defTeamStroke}
+                  strokeWidth="1.2"
+                  strokeOpacity="0.22"
+                  strokeDasharray="5 7"
+                />
+                {renderTeamLines('home', homeBands, homeStroke)}
+                {renderTeamLines('away', awayBands, awayStroke)}
+              </>
+            );
+          })()}
+
+        {/* Recent Pass-Chain Build-Up Ribbon (Last 3-4 Connected Passes) */}
+        {showFormationLines &&
+          state.phase === 'OPEN_PLAY' &&
+          !activeShot &&
+          state.recentPasses.length > 0 &&
+          state.recentPasses.map((seg, idx, arr) => {
+            const recencyFactor = (idx + 1) / arr.length;
+            const ageFade = Math.max(0, 1 - seg.ageSec / 5.8);
+            const opacity = Math.min(0.56, (0.16 + recencyFactor * 0.36) * ageFade);
+            if (opacity <= 0.04) return null;
+
+            const x1 = seg.fromX * 10;
+            const y1 = seg.fromY * 5;
+            const x2 = seg.toX * 10;
+            const y2 = seg.toY * 5;
+            const isSpecial =
+              seg.kind === 'THROUGH' ||
+              seg.kind === 'ONE_TWO' ||
+              seg.kind === 'CUTBACK';
+            const isAerial = seg.isLofted || seg.kind === 'SWITCH' || seg.kind === 'CROSS';
+            const strokeColor =
+              seg.kind === 'THROUGH' || seg.kind === 'CUTBACK'
+                ? '#fbbf24'
+                : isAerial
+                ? '#67e8f9'
+                : isSpecial
+                ? '#38bdf8'
+                : '#e2e8f0';
+
+            if (isAerial) {
+              const midX = (x1 + x2) / 2;
+              const distPx = Math.hypot(x2 - x1, y2 - y1);
+              const arcLift = Math.min(52, Math.max(18, distPx * 0.16));
+              const midY = (y1 + y2) / 2 - arcLift;
+              return (
+                <g key={`pass_seg_${seg.id}`}>
+                  <path
+                    d={`M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`}
+                    fill="none"
+                    stroke={strokeColor}
+                    strokeWidth={idx === arr.length - 1 ? '2.2' : '1.5'}
+                    strokeOpacity={opacity}
+                    strokeDasharray="6 4"
+                    strokeLinecap="round"
+                  />
+                  <circle cx={x1} cy={y1} r="2.6" fill={strokeColor} fillOpacity={opacity} />
+                </g>
+              );
+            }
+
+            return (
+              <g key={`pass_seg_${seg.id}`}>
+                <line
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  stroke={strokeColor}
+                  strokeWidth={idx === arr.length - 1 ? '2.1' : '1.4'}
+                  strokeOpacity={opacity}
+                  strokeLinecap="round"
+                />
+                <circle cx={x1} cy={y1} r="2.4" fill={strokeColor} fillOpacity={opacity} />
+              </g>
+            );
+          })}
+
         {/* Active Pass Target Guide Line when a pass/cross is in flight */}
         {ball.passTargetPos && !activeShot && (
           <>
-            <line
-              x1={ball.x * 10}
-              y1={ball.y * 5}
-              x2={ball.passTargetPos.x * 10}
-              y2={ball.passTargetPos.y * 5}
-              stroke={ball.z > 0.12 ? 'rgba(125, 211, 252, 0.42)' : 'rgba(56, 189, 248, 0.30)'}
-              strokeWidth={ball.z > 0.12 ? '2' : '1.5'}
-              strokeDasharray={ball.z > 0.12 ? '6 4' : '3 4'}
-              strokeLinecap="round"
-            />
+            {ball.z > 0.12 ? (
+              <path
+                d={`M ${(ball.x * 10).toFixed(1)} ${(ball.y * 5).toFixed(1)} Q ${(((ball.x + ball.passTargetPos.x) * 5)).toFixed(1)} ${(((ball.y + ball.passTargetPos.y) * 2.5) - 24).toFixed(1)} ${(ball.passTargetPos.x * 10).toFixed(1)} ${(ball.passTargetPos.y * 5).toFixed(1)}`}
+                fill="none"
+                stroke="rgba(103, 232, 249, 0.50)"
+                strokeWidth="2.1"
+                strokeDasharray="6 4"
+                strokeLinecap="round"
+              />
+            ) : (
+              <line
+                x1={ball.x * 10}
+                y1={ball.y * 5}
+                x2={ball.passTargetPos.x * 10}
+                y2={ball.passTargetPos.y * 5}
+                stroke={
+                  ball.passKind === 'THROUGH' || ball.passKind === 'CUTBACK'
+                    ? 'rgba(251, 191, 36, 0.45)'
+                    : 'rgba(56, 189, 248, 0.34)'
+                }
+                strokeWidth="1.7"
+                strokeDasharray="3 4"
+                strokeLinecap="round"
+              />
+            )}
             <circle
               cx={ball.passTargetPos.x * 10}
               cy={ball.passTargetPos.y * 5}
               r="9"
               fill="none"
-              stroke="rgba(56, 189, 248, 0.35)"
+              stroke={
+                ball.passKind === 'THROUGH' || ball.passKind === 'CUTBACK'
+                  ? 'rgba(251, 191, 36, 0.45)'
+                  : 'rgba(56, 189, 248, 0.38)'
+              }
               strokeWidth="1.4"
             />
           </>
@@ -1167,6 +1401,47 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
           </div>
         </div>
       )}
+
+      {/* Minimal Broadcast Live Tactical Build-Up Phase Readout */}
+      {showFormationLines &&
+        isPlaying &&
+        !isHalftime &&
+        !isFinished &&
+        state.phase === 'OPEN_PLAY' &&
+        !activeRefereeCallout &&
+        !state.activeSetPiece?.waitingForUser &&
+        (() => {
+          const possSide: TeamSide =
+            ball.carrierId && state.agents.get(ball.carrierId)
+              ? state.agents.get(ball.carrierId)!.team
+              : ball.lastTouchTeam;
+          const possClub = possSide === 'home' ? homeClub : awayClub;
+          const possStroke =
+            possSide === 'home'
+              ? getTacticalLineStroke(homeKitColors.fill, homeKitColors.border, '#38bdf8')
+              : getTacticalLineStroke(awayKitColors.fill, awayKitColors.border, '#f8fafc');
+          return (
+            <div className="absolute bottom-2 left-3.5 z-35 pointer-events-none flex items-center gap-2 bg-slate-950/80 px-2.5 py-1 rounded border border-white/10 text-[10px] tabular-nums shadow">
+              <span
+                className="w-1 h-3 rounded-sm shrink-0"
+                style={{ backgroundColor: possStroke }}
+              />
+              <span className="font-black text-white tracking-wide">{possClub.shortName}</span>
+              <span className="text-slate-500" aria-hidden="true">·</span>
+              <span className="font-semibold text-sky-200">
+                {getBuildUpPhaseLabel(state.buildUpPhase)}
+              </span>
+              {state.possessionPassCount >= 2 && (
+                <>
+                  <span className="text-slate-500" aria-hidden="true">·</span>
+                  <span className="font-mono text-slate-300">
+                    {state.possessionPassCount} passes
+                  </span>
+                </>
+              )}
+            </div>
+          );
+        })()}
 
       {/* Dynamic Weather Atmospheric Layer */}
       {weather?.type === 'CHUVA_FORTE' && (

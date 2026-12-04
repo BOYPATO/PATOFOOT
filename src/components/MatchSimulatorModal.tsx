@@ -299,6 +299,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
   const [showSectorOverlay, setShowSectorOverlay] = useState<boolean>(
     gameSettings.defaultShowSectorMap
   );
+  const [showFormationLines, setShowFormationLines] = useState<boolean>(true);
   const [possessionCounts, setPossessionCounts] = useState<{ home: number; away: number }>({
     home: 1,
     away: 1,
@@ -4906,6 +4907,24 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
               </button>
             )}
 
+            {/* 2D Pitch Tactical Formation Lines & Pass-Chain Overlay Toggle */}
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setShowFormationLines((prev) => !prev);
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                showFormationLines
+                  ? 'bg-emerald-950/80 border-emerald-500/40 text-emerald-300'
+                  : 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-400 hover:text-white'
+              }`}
+              title="Exibir linhas táticas de formação (defesa, meio e ataque) e sequência de passes no gramado 2D"
+            >
+              <Crosshair className="w-3.5 h-3.5" />
+              <span>Linhas Táticas</span>
+            </button>
+
             {/* 2D Pitch Territorial Sector Overlay Toggle */}
             <button
               type="button"
@@ -5012,6 +5031,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
               activeVarReview={activeVarReview}
               onSkipVarReview={handleSkipVarReview}
               showSectorOverlay={showSectorOverlay}
+              showFormationLines={showFormationLines}
               sectorPercentages={sectorPercentages}
               onSelectStarterOnPitch={handleSelectStarterOnPitch}
               onSelectSetPieceDecision={handleExecuteSetPieceDecision}

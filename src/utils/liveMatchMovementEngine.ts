@@ -98,6 +98,46 @@ export interface PitchRestartEvent {
   defenderLineX?: number;
 }
 
+export type FormationBand = 'GK' | 'DEF' | 'MID' | 'ATT';
+
+export type PassKind =
+  | 'SHORT'
+  | 'ONE_TWO'
+  | 'THROUGH'
+  | 'SWITCH'
+  | 'CROSS'
+  | 'CUTBACK'
+  | 'LONG';
+
+export type TacticalBuildUpPhase =
+  | 'SAIDA_DE_BOLA'
+  | 'CONSTRUCAO'
+  | 'VIRADA_DE_JOGO'
+  | 'INFILTRACAO'
+  | 'CRUZAMENTO'
+  | 'CONTRA_ATAQUE'
+  | 'PRESSAO_ALTA';
+
+export interface RecentPassSegment {
+  id: number;
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  team: TeamSide;
+  kind: PassKind;
+  isLofted: boolean;
+  ageSec: number;
+}
+
+export interface TeamTacticalLinesSnapshot {
+  defLineX: number;
+  midLineX: number;
+  attLineX: number;
+  blockCenterY: number;
+  compactnessPct: number;
+}
+
 export interface LivePitchAgent {
   id: string;
   team: TeamSide;
@@ -111,6 +151,7 @@ export interface LivePitchAgent {
   baseX: number;
   baseY: number;
   role: DetailedRole;
+  band: FormationBand;
   isGk: boolean;
   lane: 'TOP' | 'HALF_TOP' | 'CENTER' | 'HALF_BOTTOM' | 'BOTTOM';
   overall: number;
@@ -132,8 +173,10 @@ export interface LiveBallState {
   vz: number;
   carrierId: string | null;
   passFromId: string | null;
+  lastPasserId: string | null;
   passTargetId: string | null;
   passTargetPos: { x: number; y: number } | null;
+  passKind: PassKind | null;
   lastTouchTeam: TeamSide;
   decisionCooldown: number;
   carrierHoldTime: number;
@@ -153,6 +196,13 @@ export interface LiveEngineState {
   activeOffside: ActiveOffsideSnapshot | null;
   setPieceCooldown: number;
   clockSec: number;
+  recentPasses: RecentPassSegment[];
+  nextPassSeqId: number;
+  possessionPassCount: number;
+  buildUpPhase: TacticalBuildUpPhase;
+  counterAttackTimer: number;
+  homeLines: TeamTacticalLinesSnapshot;
+  awayLines: TeamTacticalLinesSnapshot;
 }
 
 export interface EngineStepContext {
@@ -222,6 +272,13 @@ function resolveEffectiveRole(player: Player): { role: DetailedRole; isGk: boole
   if (player.position === 'DF') return { role: 'ZAG', isGk: false };
   if (player.position === 'MF') return { role: 'MEI', isGk: false };
   return { role: 'ATA', isGk: false };
+}
+
+function inferFormationBand(role: DetailedRole, isGk: boolean): FormationBand {
+  if (isGk || role === 'GOL') return 'GK';
+  if (role === 'ZAG' || role === 'LAT') return 'DEF';
+  if (role === 'VOL' || role === 'MEI') return 'MID';
+  return 'ATT';
 }
 
 function getTeamAggressionProfile(
@@ -355,6 +412,7 @@ export function createInitialLiveEngineState(
         baseX: slot.baseX,
         baseY: slot.baseY,
         role,
+        band: inferFormationBand(role, isGk),
         isGk,
         lane: inferAgentLane(slot.baseY),
         overall: p.overall || 72,
@@ -401,8 +459,10 @@ export function createInitialLiveEngineState(
       vz: 0,
       carrierId: kickoffCarrierId,
       passFromId: null,
+      lastPasserId: null,
       passTargetId: null,
       passTargetPos: null,
+      passKind: null,
       lastTouchTeam: 'home',
       decisionCooldown: 0.45,
       carrierHoldTime: 0,
@@ -418,6 +478,25 @@ export function createInitialLiveEngineState(
     activeOffside: null,
     setPieceCooldown: 2.0,
     clockSec: 0,
+    recentPasses: [],
+    nextPassSeqId: 1,
+    possessionPassCount: 0,
+    buildUpPhase: 'CONSTRUCAO',
+    counterAttackTimer: 0,
+    homeLines: {
+      defLineX: homeDefendsLeft ? 24 : 76,
+      midLineX: homeDefendsLeft ? 38 : 62,
+      attLineX: homeDefendsLeft ? 48 : 52,
+      blockCenterY: 50,
+      compactnessPct: 24,
+    },
+    awayLines: {
+      defLineX: homeDefendsLeft ? 76 : 24,
+      midLineX: homeDefendsLeft ? 62 : 38,
+      attLineX: homeDefendsLeft ? 52 : 48,
+      blockCenterY: 50,
+      compactnessPct: 24,
+    },
   };
 }
 
@@ -469,6 +548,7 @@ function syncAgentsRoster(state: LiveEngineState, ctx: EngineStepContext): void 
           baseX: slot.baseX,
           baseY: slot.baseY,
           role,
+          band: inferFormationBand(role, isGk),
           isGk,
           lane: inferAgentLane(slot.baseY),
           overall: p.overall || 72,
@@ -484,6 +564,7 @@ function syncAgentsRoster(state: LiveEngineState, ctx: EngineStepContext): void 
         existing.baseX = slot.baseX;
         existing.baseY = slot.baseY;
         existing.role = role;
+        existing.band = inferFormationBand(role, isGk);
         existing.isGk = isGk;
         existing.lane = inferAgentLane(slot.baseY);
         existing.overall = p.overall || existing.overall;
@@ -570,8 +651,10 @@ export function resetToKickoff(
   state.ball.z = 0;
   state.ball.vz = 0;
   state.ball.passFromId = null;
+  state.ball.lastPasserId = null;
   state.ball.passTargetId = null;
   state.ball.passTargetPos = null;
+  state.ball.passKind = null;
   state.ball.lastTouchTeam = kickoffTeam;
   state.ball.decisionCooldown = 0.4;
   state.ball.carrierHoldTime = 0;
@@ -583,6 +666,10 @@ export function resetToKickoff(
   state.activeSetPiece = null;
   state.activeOffside = null;
   state.setPieceCooldown = 2.5;
+  state.recentPasses = [];
+  state.possessionPassCount = 0;
+  state.buildUpPhase = 'CONSTRUCAO';
+  state.counterAttackTimer = 0;
 }
 
 function resolveTakerAgent(
@@ -1496,7 +1583,8 @@ function executePass(
   leadX: number,
   leadY: number,
   isLofted: boolean,
-  ctx?: EngineStepContext
+  ctx?: EngineStepContext,
+  passKind: PassKind = isLofted ? 'LONG' : 'SHORT'
 ): void {
   // Real FIFA Offside Check on forward passes into the attacking half!
   if (ctx && state.phase === 'OPEN_PLAY' && state.setPieceCooldown <= 0 && !passer.isGk) {
@@ -1527,12 +1615,15 @@ function executePass(
         state.ball.passFromId = null;
         state.ball.passTargetId = null;
         state.ball.passTargetPos = null;
+        state.ball.passKind = null;
         state.ball.x = receiver.x;
         state.ball.y = receiver.y;
         state.ball.vx = 0;
         state.ball.vy = 0;
         state.ball.z = 0;
         state.ball.vz = 0;
+        state.recentPasses = [];
+        state.possessionPassCount = 0;
         state.activeOffside = {
           id: `offside_${Math.round(state.clockSec * 100)}`,
           offsideTeam: passer.team,
@@ -1561,33 +1652,96 @@ function executePass(
     }
   }
 
+  const fromX = state.ball.x;
+  const fromY = state.ball.y;
   const targetX = clamp(receiver.x + leadX, 4.5, 95.5);
   const targetY = clamp(receiver.y + leadY, 6, 94);
-  const dx = targetX - state.ball.x;
-  const dy = targetY - state.ball.y;
+  const dx = targetX - fromX;
+  const dy = targetY - fromY;
   const dist = Math.max(1, Math.hypot(dx, dy));
 
-  const speed = isLofted ? clamp(34 + dist * 0.48, 36, 62) : clamp(32 + dist * 0.58, 30, 58);
+  // Calibrate authentic football pass speed & trajectory parabola per pass type
+  let speed: number;
+  let loftVz = 0;
+  if (passKind === 'SWITCH' || passKind === 'LONG') {
+    speed = clamp(34 + dist * 0.44, 36, 56);
+    loftVz = clamp(dist * 0.052, 1.35, 2.55);
+  } else if (passKind === 'CROSS') {
+    speed = clamp(35 + dist * 0.42, 35, 53);
+    loftVz = clamp(dist * 0.045, 1.2, 2.2);
+  } else if (passKind === 'THROUGH') {
+    speed = clamp(27 + dist * 0.52, 27, 48);
+  } else if (passKind === 'ONE_TWO' || passKind === 'CUTBACK') {
+    speed = clamp(31 + dist * 0.62, 30, 52);
+  } else {
+    speed = isLofted ? clamp(34 + dist * 0.45, 36, 56) : clamp(29 + dist * 0.58, 28, 51);
+    loftVz = isLofted ? clamp(dist * 0.048, 1.15, 2.45) : 0;
+  }
+
   state.ball.carrierId = null;
   state.ball.passFromId = passer.id;
+  state.ball.lastPasserId = passer.id;
   state.ball.passTargetId = receiver.id;
   state.ball.passTargetPos = { x: targetX, y: targetY };
+  state.ball.passKind = passKind;
   state.ball.vx = (dx / dist) * speed;
   state.ball.vy = (dy / dist) * speed;
-  state.ball.z = isLofted ? 0.08 : 0;
-  state.ball.vz = isLofted ? clamp(dist * 0.048, 1.1, 2.6) : 0;
+  state.ball.z = isLofted ? 0.09 : 0;
+  state.ball.vz = isLofted ? loftVz : 0;
   state.ball.lastTouchTeam = passer.team;
   state.ball.carrierHoldTime = 0;
-  state.ball.decisionCooldown = 0.22;
+  state.ball.decisionCooldown = passKind === 'ONE_TWO' ? 0.16 : 0.22;
 
   passer.heading = Math.atan2(dy, dx);
   receiver.intent = 'RECEIVE_PASS';
   receiver.targetX = targetX;
   receiver.targetY = targetY;
 
+  // Record realistic pass-chain telemetry for live broadcast pitch overlay & tactical phase readout
+  const sameTeamChain =
+    state.recentPasses.length > 0 &&
+    state.recentPasses[state.recentPasses.length - 1].team === passer.team;
+  const nextChain = sameTeamChain ? state.recentPasses.slice(-3) : [];
+  nextChain.push({
+    id: state.nextPassSeqId++,
+    fromX,
+    fromY,
+    toX: targetX,
+    toY: targetY,
+    team: passer.team,
+    kind: passKind,
+    isLofted,
+    ageSec: 0,
+  });
+  state.recentPasses = nextChain;
+  state.possessionPassCount = sameTeamChain ? state.possessionPassCount + 1 : 1;
+
+  if (ctx) {
+    const defLeft = passer.team === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft;
+    const fromProg = defLeft ? fromX / 100 : (100 - fromX) / 100;
+    const toProg = defLeft ? targetX / 100 : (100 - targetX) / 100;
+    const forwardGain = (toProg - fromProg) * 100;
+
+    if (state.counterAttackTimer > 0 && forwardGain > 5) {
+      state.buildUpPhase = 'CONTRA_ATAQUE';
+    } else if (passKind === 'CROSS' || passKind === 'CUTBACK') {
+      state.buildUpPhase = 'CRUZAMENTO';
+    } else if (passKind === 'SWITCH') {
+      state.buildUpPhase = 'VIRADA_DE_JOGO';
+    } else if (passKind === 'THROUGH' || passKind === 'ONE_TWO') {
+      state.buildUpPhase = 'INFILTRACAO';
+    } else if (fromProg < 0.32 && toProg < 0.44) {
+      state.buildUpPhase = 'SAIDA_DE_BOLA';
+    } else if (toProg > 0.72) {
+      state.buildUpPhase = 'PRESSAO_ALTA';
+    } else {
+      state.buildUpPhase = 'CONSTRUCAO';
+    }
+  }
+
   state.ball.trail = [
     ...state.ball.trail.slice(-3),
-    { x: state.ball.x, y: state.ball.y, z: state.ball.z },
+    { x: fromX, y: fromY, z: state.ball.z },
   ];
 }
 
@@ -1780,27 +1934,52 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
   const homeProfile = getTeamAggressionProfile(ctx.homeClub, ctx.isUserHome, ctx.inGameTactic);
   const awayProfile = getTeamAggressionProfile(ctx.awayClub, !ctx.isUserHome, ctx.inGameTactic);
 
-  // Compute defensive lines for both teams so offside lines & runs in behind are completely authentic!
-  const computeTeamDefLineX = (team: TeamSide): number => {
+  // Compute authentic 3-line tactical shapes (DEF / MID / ATT) & lateral basculação for both teams!
+  const computeTeamTacticalLines = (team: TeamSide): TeamTacticalLinesSnapshot => {
     const defLeft = team === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft;
     const prof = team === 'home' ? homeProfile : awayProfile;
     const hasBall = livePossTeam === team;
-    // Progression of ball from this team's own goal (0..1)
     const ballProg = defLeft ? clamp(state.ball.x / 100, 0, 1) : clamp((100 - state.ball.x) / 100, 0, 1);
 
-    let lineProg: number;
+    let defProg: number;
+    let midProg: number;
+    let attProg: number;
+
     if (hasBall) {
-      // Push defensive block up fluidly to compress pitch when attacking (up to halfway line!)
-      lineProg = clamp(0.18 + ballProg * 0.36 + prof.lineHeightBias * 0.45, 0.14, 0.56);
+      // In possession: shape stretches organically (width + vertical depth between lines ~17-20%)
+      defProg = clamp(0.16 + ballProg * 0.37 + prof.lineHeightBias * 0.42, 0.13, 0.54);
+      const midGap = state.counterAttackTimer > 0 ? 0.21 : 0.175;
+      midProg = clamp(Math.max(defProg + midGap, ballProg + 0.01), 0.31, 0.76);
+      const attGap = state.counterAttackTimer > 0 ? 0.20 : 0.165;
+      attProg = clamp(Math.max(midProg + attGap, ballProg + 0.16), 0.50, 0.90);
     } else {
-      // Compact defensive block shifting with ball depth
-      lineProg = clamp(0.12 + ballProg * 0.40 + prof.lineHeightBias * 0.55, 0.11, 0.50);
+      // Out of possession: disciplined real-world compact block (total team length ~27-31% of pitch!)
+      defProg = clamp(0.11 + ballProg * 0.40 + prof.lineHeightBias * 0.50, 0.10, 0.49);
+      midProg = clamp(defProg + 0.135, 0.24, 0.65);
+      attProg = clamp(midProg + (prof.directness > 0.65 ? 0.165 : 0.135), 0.38, 0.80);
     }
-    return defLeft ? lineProg * 100 : (1 - lineProg) * 100;
+
+    const toPitchX = (prog: number) => (defLeft ? prog * 100 : (1 - prog) * 100);
+    const blockCenterY = hasBall
+      ? clamp(50 + (state.ball.y - 50) * 0.24, 34, 66)
+      : clamp(50 + (state.ball.y - 50) * 0.46, 26, 74);
+
+    return {
+      defLineX: toPitchX(defProg),
+      midLineX: toPitchX(midProg),
+      attLineX: toPitchX(attProg),
+      blockCenterY,
+      compactnessPct: Math.round((attProg - defProg) * 100),
+    };
   };
 
-  const homeDefLineX = computeTeamDefLineX('home');
-  const awayDefLineX = computeTeamDefLineX('away');
+  const homeLines = computeTeamTacticalLines('home');
+  const awayLines = computeTeamTacticalLines('away');
+  state.homeLines = homeLines;
+  state.awayLines = awayLines;
+
+  const homeDefLineX = homeLines.defLineX;
+  const awayDefLineX = awayLines.defLineX;
 
   // Identify 1st (and optional 2nd) active pressers for the defending team
   const defendingTeam: TeamSide = livePossTeam === 'home' ? 'away' : 'home';
@@ -1818,12 +1997,12 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
   if (
     defProfile.pressCount >= 2 &&
     defOutfield[1] &&
-    Math.hypot(defOutfield[1].x - state.ball.x, defOutfield[1].y - state.ball.y) < 26
+    Math.hypot(defOutfield[1].x - state.ball.x, defOutfield[1].y - state.ball.y) < 22
   ) {
     presserIds.add(defOutfield[1].id);
   }
 
-  // Step 1: Update each player's tactical target & free off-ball movement intent
+  // Step 1: Update each player's tactical target & authentic line-structured off-ball movement
   state.agents.forEach((ag) => {
     const defLeft = ag.team === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft;
     const dir = defLeft ? 1 : -1; // +1 attacks Right, -1 attacks Left
@@ -1831,18 +2010,20 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
     const teamHasBall = livePossTeam === ag.team;
     const ownGoalX = defLeft ? 3.5 : 96.5;
     const oppGoalX = defLeft ? 96.5 : 3.5;
-    const ownDefLineX = ag.team === 'home' ? homeDefLineX : awayDefLineX;
-    const oppDefLineX = ag.team === 'home' ? awayDefLineX : homeDefLineX;
+    const ownLines = ag.team === 'home' ? homeLines : awayLines;
+    const oppLines = ag.team === 'home' ? awayLines : homeLines;
+    const ownDefLineX = ownLines.defLineX;
+    const oppDefLineX = oppLines.defLineX;
     const ballProg = defLeft ? clamp(state.ball.x / 100, 0, 1) : clamp((100 - state.ball.x) / 100, 0, 1);
 
-    // Refresh personal off-ball burst / roam vector asynchronously so movement feels alive and unscripted
+    // Subtle organic breathing & passing-lane micro-adjustments (tight enough to preserve real formation lines!)
     ag.burstTimer -= dt;
     if (ag.burstTimer <= 0) {
-      ag.burstTimer = 1.1 + ((Math.sin(state.clockSec * 1.7 + ag.seed * 37) + 1) * 0.5) * 2.1;
-      const angle = (state.clockSec * 1.3 + ag.seed * 19.7) % (Math.PI * 2);
-      const radius = (4.5 + ag.seed * 6.5) * prof.roamFreedom;
+      ag.burstTimer = 1.4 + ((Math.sin(state.clockSec * 1.5 + ag.seed * 37) + 1) * 0.5) * 2.2;
+      const angle = (state.clockSec * 1.15 + ag.seed * 19.7) % (Math.PI * 2);
+      const radius = (1.4 + ag.seed * 2.3) * prof.roamFreedom;
       ag.roamDx = Math.cos(angle) * radius;
-      ag.roamDy = Math.sin(angle) * radius * 1.15;
+      ag.roamDy = Math.sin(angle) * radius * 1.1;
     }
 
     // 1A. Goalkeeper AI (Sweeper-Keeper + Angle Narrowing + Dive)
@@ -1856,38 +2037,35 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
       }
       ag.intent = 'SWEEP_GK';
       if (state.ball.carrierId === ag.id) {
-        // GK with ball steps out slightly to distribute
+        // GK with ball steps out calmly to initiate build-up from the back
         ag.targetX = defLeft ? 10.5 : 89.5;
-        ag.targetY = clamp(ag.y, 40, 60);
-        ag.sprintRatio = 0.35;
+        ag.targetY = clamp(ag.y, 41, 59);
+        ag.sprintRatio = 0.32;
         return;
       }
-      // Bisect angle between center of own goal and ball, plus sweeper advance when defensive line is high
-      const sweeperAdvance = ballProg > 0.55 ? 5.5 + (ballProg - 0.55) * 14 : 1.8 + ballProg * 5;
-      // Step out aggressively if opponent breaks into 1v1 inside penalty box!
+      const sweeperAdvance = ballProg > 0.55 ? 5.2 + (ballProg - 0.55) * 13 : 1.8 + ballProg * 4.5;
       const ballDistToOwnGoal = Math.hypot(state.ball.x - ownGoalX, state.ball.y - 50);
       const oneOnOneStep = !teamHasBall && ballDistToOwnGoal < 19 ? (19 - ballDistToOwnGoal) * 0.42 : 0;
 
       ag.targetX = clamp(ownGoalX + dir * (sweeperAdvance + oneOnOneStep), 4.2, 95.8);
       const goalToBallY = state.ball.y - 50;
       ag.targetY = clamp(50 + goalToBallY * (ballDistToOwnGoal < 24 ? 0.34 : 0.20), 40, 60);
-      ag.sprintRatio = ballDistToOwnGoal < 22 ? 0.8 : 0.3;
+      ag.sprintRatio = ballDistToOwnGoal < 22 ? 0.8 : 0.28;
       return;
     }
 
-    // 1B. Pass Receiver moving actively to meet the pass in flight
+    // 1B. Pass Receiver moving actively to meet the pass in stride
     if (state.ball.passTargetId === ag.id && state.ball.passTargetPos) {
       ag.intent = 'RECEIVE_PASS';
       ag.targetX = state.ball.passTargetPos.x;
       ag.targetY = state.ball.passTargetPos.y;
-      ag.sprintRatio = 0.92;
+      ag.sprintRatio = 0.90;
       return;
     }
 
-    // 1C. Active Ball Carrier: Dynamic Dribbling into Open Grass / Flanks / Goal!
+    // 1C. Active Ball Carrier: Composed Dribbling into Open Grass / Flanks / Half-Spaces
     if (state.ball.carrierId === ag.id) {
       ag.intent = 'DRIBBLE';
-      // Evaluate nearest opponent defender to weave away from pressure
       let evadeX = 0;
       let evadeY = 0;
       let minDefDist = Infinity;
@@ -1897,10 +2075,10 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
           const dy = ag.y - opp.y;
           const d = Math.hypot(dx, dy);
           if (d < minDefDist) minDefDist = d;
-          if (d < 9 && d > 0.2) {
-            const weight = (9 - d) / 9;
-            evadeX += (dx / d) * weight * 5.5;
-            evadeY += (dy / d) * weight * 7.5;
+          if (d < 8.5 && d > 0.2) {
+            const weight = (8.5 - d) / 8.5;
+            evadeX += (dx / d) * weight * 4.8;
+            evadeY += (dy / d) * weight * 6.5;
           }
         }
       });
@@ -1909,231 +2087,246 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
       let driveX = oppGoalX;
       let driveY = ag.y;
 
-      if (ag.role === 'LAT' || ag.lane === 'TOP' || ag.lane === 'BOTTOM') {
-        // Wingers and fullbacks bomb down the flank, then cut diagonally toward the penalty box in final third!
+      if (ag.role === 'ZAG') {
+        // Ball-playing CB advances calmly into open midfield lane (never blindly charges into opponent box!)
+        const maxCbAdvance = clamp(ballProg + 0.11, 0.20, 0.56);
+        driveX = defLeft ? maxCbAdvance * 100 : (1 - maxCbAdvance) * 100;
+        driveY = clamp(ag.baseY * 0.7 + ag.y * 0.3, 18, 82);
+      } else if (ag.role === 'LAT' || ag.lane === 'TOP' || ag.lane === 'BOTTOM') {
         if (myProg < 0.78) {
-          driveX = ag.x + dir * 22;
-          driveY = ag.lane === 'TOP' || ag.y < 36 ? 11 : ag.lane === 'BOTTOM' || ag.y > 64 ? 89 : ag.y;
+          driveX = ag.x + dir * 20;
+          driveY = ag.lane === 'TOP' || ag.y < 36 ? 11.5 : ag.lane === 'BOTTOM' || ag.y > 64 ? 88.5 : ag.y;
         } else {
-          // Cut inside toward the box / byline cross zone
-          driveX = oppGoalX - dir * 7;
-          driveY = ag.y < 50 ? 32 : 68;
+          // Drive toward byline / cutback angle
+          driveX = oppGoalX - dir * 6.5;
+          driveY = ag.y < 50 ? 28 : 72;
         }
       } else if (ag.role === 'MEI') {
-        // Playmakers glide into half-spaces toward edge of the box
-        driveX = ag.x + dir * 18;
-        driveY = clamp(ag.y + Math.sin(state.clockSec * 1.8 + ag.seed * 10) * 11, 20, 80);
+        driveX = ag.x + dir * 16;
+        driveY = clamp(ag.y + Math.sin(state.clockSec * 1.4 + ag.seed * 10) * 7.5, 22, 78);
       } else if (ag.role === 'ATA') {
-        // Strikers attack the heart of the penalty area
         driveX = oppGoalX - dir * 6;
         driveY = clamp(50 + (ag.y - 50) * 0.45, 32, 68);
       } else {
-        // ZAG / VOL step forward into open midfield grass
-        driveX = ag.x + dir * 14;
-        driveY = clamp(ag.y + (50 - ag.y) * 0.15, 16, 84);
+        // VOL carries calmly into space looking for a progressive vertical pass
+        driveX = ag.x + dir * 12;
+        driveY = clamp(ag.y + (50 - ag.y) * 0.14, 18, 82);
       }
 
-      ag.targetX = clamp(driveX + evadeX * 0.55, 5.5, 94.5);
-      ag.targetY = clamp(driveY + evadeY, 7, 93);
-      ag.sprintRatio = minDefDist < 8 || myProg > 0.62 ? 0.88 : 0.65;
+      ag.targetX = clamp(driveX + evadeX * 0.5, 5.5, 94.5);
+      ag.targetY = clamp(driveY + evadeY * 0.85, 7, 93);
+      ag.sprintRatio =
+        ag.role === 'ZAG'
+          ? 0.45
+          : minDefDist < 7.5 || myProg > 0.62 || state.counterAttackTimer > 0
+          ? 0.86
+          : 0.62;
       return;
     }
 
-    // 1D. IN POSSESSION — Free, Fluid Off-The-Ball Tactical Movement
+    // 1D. IN POSSESSION — Structured Real-World Shape, Width, Triangles & Timed Runs
     if (teamHasBall) {
-      const ballOnTopFlank = state.ball.y < 38;
-      const ballOnBottomFlank = state.ball.y > 62;
+      const ballOnTopFlank = state.ball.y < 36;
+      const ballOnBottomFlank = state.ball.y > 64;
       const isSameFlankAsBall =
         (ag.baseY < 45 && state.ball.y < 48) || (ag.baseY > 55 && state.ball.y > 52);
-      const pulse = Math.sin(state.clockSec * 1.65 + ag.seed * Math.PI * 2);
+      const pulse = Math.sin(state.clockSec * 1.35 + ag.seed * Math.PI * 2);
+
+      // Preserve the player's own horizontal tactical offset inside their band (e.g. 4-2-3-1 double pivot vs CAM!)
+      const relBaseOffset = clamp((defLeft ? ag.baseX - 50 : 50 - ag.baseX) * 0.08, -3.5, 3.5);
 
       if (ag.role === 'ZAG') {
-        // Split wide in deep build-up, push up to halfway line in sustained pressure, or crash box on Chuveirinho!
         if (
           prof.crossTendency > 0.65 &&
           ctx.minute >= 70 &&
           ag.seed > 0.55 &&
-          ballProg > 0.55
+          ballProg > 0.58
         ) {
           ag.intent = 'BOX_CRASH';
           ag.targetX = oppGoalX - dir * 11;
           ag.targetY = 46 + (ag.seed - 0.5) * 14;
-          ag.sprintRatio = 0.85;
+          ag.sprintRatio = 0.84;
           return;
         }
+        // Disciplined backline build-up: split wide in deep build-up, hold crisp rest-defense line!
         ag.intent = 'SUPPORT';
-        const buildUpSpread = ballProg < 0.28 ? (ag.baseY < 50 ? -7 : 7) : 0;
-        ag.targetX = clamp(ownDefLineX + ag.roamDx * 0.45, 9, 91);
+        const buildUpSpread = ballProg < 0.30 ? (ag.baseY < 50 ? -7.5 : 7.5) : 0;
+        ag.targetX = clamp(ownDefLineX + ag.roamDx * 0.25, 9, 91);
         ag.targetY = clamp(
-          ag.baseY + buildUpSpread + (state.ball.y - 50) * 0.22 + ag.roamDy * 0.4,
-          14,
-          86
+          ag.baseY + buildUpSpread + (ownLines.blockCenterY - 50) * 0.45 + ag.roamDy * 0.25,
+          15,
+          85
         );
-        ag.sprintRatio = 0.42;
+        ag.sprintRatio = 0.40;
         return;
       }
 
       if (ag.role === 'LAT') {
-        // Modern Brazilian Laterais: ball-side bombs all the way down the wing (OVERLAP), far-side tucks into rest-defense/switch option!
-        if (isSameFlankAsBall && ballProg > 0.32) {
+        // Ball-side fullback overlaps into attacking width; far-side fullback tucks into rest-defense / switch lane!
+        if (isSameFlankAsBall && ballProg > 0.34) {
           ag.intent = 'OVERLAP';
-          const overlapDepth = clamp(ballProg + 0.20 + (pulse > 0 ? 0.08 : 0), 0.48, 0.90);
+          const overlapDepth = clamp(ballProg + 0.17 + (pulse > 0 ? 0.06 : 0), 0.46, 0.89);
           ag.targetX = defLeft ? overlapDepth * 100 : (1 - overlapDepth) * 100;
-          ag.targetY = ag.baseY < 50 ? 8.5 + Math.abs(ag.roamDy) * 0.3 : 91.5 - Math.abs(ag.roamDy) * 0.3;
-          ag.sprintRatio = 0.88;
+          ag.targetY = ag.baseY < 50 ? 8.5 + Math.abs(ag.roamDy) * 0.2 : 91.5 - Math.abs(ag.roamDy) * 0.2;
+          ag.sprintRatio = 0.86;
         } else {
-          // Inverted / balanced fullback ready for switch of play
           ag.intent = 'SUPPORT';
-          const supportDepth = clamp(ballProg + 0.04, 0.26, 0.68);
-          ag.targetX = (defLeft ? supportDepth * 100 : (1 - supportDepth) * 100) + ag.roamDx * 0.5;
+          // Stay connected to the defensive/midfield build-up line ready for a diagonal switch of play
+          const tuckedX = ownDefLineX * 0.65 + ownLines.midLineX * 0.35;
+          ag.targetX = clamp(tuckedX + ag.roamDx * 0.3, 12, 88);
           ag.targetY = clamp(
-            ag.baseY + (50 - ag.baseY) * 0.24 + (state.ball.y - 50) * 0.16,
-            11,
-            89
+            ag.baseY + (50 - ag.baseY) * 0.16 + (ownLines.blockCenterY - 50) * 0.28,
+            10,
+            90
           );
-          ag.sprintRatio = 0.52;
+          ag.sprintRatio = 0.48;
         }
         return;
       }
 
       if (ag.role === 'VOL') {
-        // Constant passing triangle & pivot behind the ball (or drops between CBs in deep build-up)
+        // Real holding midfielder (primeiro volante): anchors right between CBs and MEIs, always offering a clean triangle!
         ag.intent = 'SUPPORT';
-        const pivotProg =
-          ballProg < 0.24
-            ? 0.20
-            : clamp(ballProg - 0.11 + pulse * 0.04, 0.28, 0.70);
-        ag.targetX = (defLeft ? pivotProg * 100 : (1 - pivotProg) * 100) + ag.roamDx * 0.65;
-        // Shift horizontally toward ball to create immediate triangle option
+        const anchorX =
+          ballProg < 0.26
+            ? ownDefLineX + dir * 9.5 // Drop in front of CBs for saída de bola
+            : ownLines.midLineX - dir * 4.5 + relBaseOffset;
+        ag.targetX = clamp(anchorX + ag.roamDx * 0.45, 13, 87);
         ag.targetY = clamp(
-          ag.baseY * 0.55 + state.ball.y * 0.45 + ag.roamDy * 0.8,
+          ag.baseY * 0.58 + state.ball.y * 0.42 + ag.roamDy * 0.5,
           16,
           84
         );
-        ag.sprintRatio = 0.55;
+        ag.sprintRatio = 0.52;
         return;
       }
 
       if (ag.role === 'MEI') {
-        // Total creative freedom: roam between lines, overload half-spaces, or make late box-to-box surges!
-        const makesBoxRun = ballProg > 0.66 && (pulse > 0.25 || prof.crossTendency > 0.6);
+        // Real playmaker / interior midfielder: occupies half-spaces (entrelinhas) & arrives late in the box!
+        const makesBoxRun = ballProg > 0.68 && (pulse > 0.30 || prof.crossTendency > 0.6);
         if (makesBoxRun) {
           ag.intent = 'BOX_CRASH';
-          const boxProg = clamp(0.81 + ag.seed * 0.08, 0.78, 0.90);
+          const boxProg = clamp(0.80 + ag.seed * 0.08, 0.77, 0.89);
           ag.targetX = defLeft ? boxProg * 100 : (1 - boxProg) * 100;
-          ag.targetY = clamp(ag.baseY * 0.5 + 50 * 0.5 + ag.roamDy * 0.9, 26, 74);
-          ag.sprintRatio = 0.86;
-        } else if (ballProg < 0.38 && pulse < -0.2) {
-          // Drop deeper to ask for the ball at feet and help progress play
+          ag.targetY = clamp(ag.baseY * 0.55 + 50 * 0.45 + ag.roamDy * 0.5, 25, 75);
+          ag.sprintRatio = 0.84;
+        } else if (ballProg < 0.36 && pulse < -0.25) {
           ag.intent = 'DROP_DEEP';
-          const dropProg = clamp(ballProg + 0.10, 0.30, 0.54);
-          ag.targetX = (defLeft ? dropProg * 100 : (1 - dropProg) * 100) + ag.roamDx * 0.7;
-          ag.targetY = clamp(ag.baseY * 0.5 + state.ball.y * 0.5 + ag.roamDy, 14, 86);
-          ag.sprintRatio = 0.62;
+          const dropX = ownLines.midLineX - dir * 3.5;
+          ag.targetX = clamp(dropX + ag.roamDx * 0.5, 18, 82);
+          ag.targetY = clamp(ag.baseY * 0.58 + state.ball.y * 0.42 + ag.roamDy * 0.6, 15, 85);
+          ag.sprintRatio = 0.58;
         } else {
-          // Drift freely into half-spaces / pockets behind opponent midfield
           ag.intent = 'SUPPORT';
-          const pocketProg = clamp(ballProg + 0.14 + pulse * 0.06, 0.42, 0.82);
-          ag.targetX = (defLeft ? pocketProg * 100 : (1 - pocketProg) * 100) + ag.roamDx * 0.9;
+          // Anchor on midfield line / pocket between opponent's MID and DEF lines!
+          const pocketX = (ownLines.midLineX * 0.55 + oppDefLineX * 0.45) - dir * 4.5 + relBaseOffset;
+          ag.targetX = clamp(pocketX + ag.roamDx * 0.55, 18, 84);
           ag.targetY = clamp(
-            ag.baseY + (state.ball.y - ag.baseY) * 0.42 + ag.roamDy * 1.15,
-            12,
-            88
+            ag.baseY * 0.68 + state.ball.y * 0.32 + ag.roamDy * 0.65,
+            13,
+            87
           );
-          ag.sprintRatio = 0.66;
+          ag.sprintRatio = 0.62;
         }
         return;
       }
 
-      // ATA (Strikers & Wingers): Runs in behind, diagonal cuts inside, checking short, and crashing the box!
+      // ATA (Strikers & Wingers): Structured attacking line — pin CBs, hold touchline width, time runs in behind!
       const isWideForward = ag.lane === 'TOP' || ag.lane === 'BOTTOM';
-      if (ballProg > 0.74 && (ballOnTopFlank || ballOnBottomFlank)) {
-        // Cross situation: attack near post, penalty spot, and far post!
+      if (ballProg > 0.73 && (ballOnTopFlank || ballOnBottomFlank)) {
         ag.intent = 'BOX_CRASH';
         const postSpotY =
           ag.lane === 'TOP'
             ? ballOnBottomFlank
-              ? 40 // back-post arrival!
-              : 34
+              ? 38 // back-post arrival!
+              : 33
             : ag.lane === 'BOTTOM'
             ? ballOnTopFlank
-              ? 60 // back-post arrival!
-              : 66
-            : 49 + pulse * 6;
-        const boxX = oppGoalX - dir * (7.5 + ag.seed * 6.5);
+              ? 62 // back-post arrival!
+              : 67
+            : 50 + pulse * 5;
+        const boxX = oppGoalX - dir * (7.5 + ag.seed * 6.0);
         ag.targetX = clamp(boxX, 6, 94);
-        ag.targetY = clamp(postSpotY + ag.roamDy * 0.35, 28, 72);
-        ag.sprintRatio = 0.94;
+        ag.targetY = clamp(postSpotY + ag.roamDy * 0.25, 27, 73);
+        ag.sprintRatio = 0.92;
         return;
       }
 
       if (isWideForward) {
-        if (isSameFlankAsBall && ballProg > 0.48 && pulse > 0) {
-          // Cut diagonally inside into the half-space to open the touchline for overlapping LAT!
+        if (isSameFlankAsBall && ballProg > 0.46 && pulse > 0.08) {
+          // Cut diagonally inside into the half-space to clear touchline for overlapping LAT!
           ag.intent = 'CUT_INSIDE';
-          ag.targetX = clamp(oppDefLineX + dir * 2.5, 8, 92);
-          ag.targetY = ag.lane === 'TOP' ? 28 + Math.abs(ag.roamDy) * 0.5 : 72 - Math.abs(ag.roamDy) * 0.5;
+          ag.targetX = clamp(oppDefLineX + dir * 1.5, 8, 92);
+          ag.targetY = ag.lane === 'TOP' ? 29 + Math.abs(ag.roamDy) * 0.35 : 71 - Math.abs(ag.roamDy) * 0.35;
           ag.sprintRatio = 0.85;
+        } else if (state.counterAttackTimer > 0 || pulse > 0.32) {
+          // Timed diagonal sprint in behind opponent fullback on the offside shoulder!
+          ag.intent = 'RUN_BEHIND';
+          ag.targetX = clamp(oppDefLineX + dir * 2.2, 8, 92);
+          ag.targetY = ag.lane === 'TOP' ? 14 + Math.abs(ag.roamDy) * 0.4 : 86 - Math.abs(ag.roamDy) * 0.4;
+          ag.sprintRatio = 0.90;
         } else {
-          // Stretch the opponent defense wide or make diagonal run behind fullback
-          ag.intent = pulse > 0.2 ? 'RUN_BEHIND' : 'HOLD_WIDTH';
-          const runDepth = pulse > 0.2 ? oppDefLineX + dir * 3.5 : oppDefLineX - dir * 3.5;
-          ag.targetX = clamp(runDepth + ag.roamDx * 0.5, 8, 92);
-          ag.targetY = ag.lane === 'TOP' ? 12 + Math.abs(ag.roamDy) * 0.6 : 88 - Math.abs(ag.roamDy) * 0.6;
-          ag.sprintRatio = pulse > 0.2 ? 0.9 : 0.6;
+          // Hold width right near the touchline to stretch opponent's back 4 & offer a diagonal switch!
+          ag.intent = 'HOLD_WIDTH';
+          const holdX = clamp(ownLines.attLineX * 0.55 + oppDefLineX * 0.45 - dir * 2.5, 12, 88);
+          ag.targetX = holdX;
+          ag.targetY = ag.lane === 'TOP' ? 11.5 : 88.5;
+          ag.sprintRatio = 0.56;
         }
         return;
       }
 
-      // Central Striker (CA / SA)
-      if (pulse > -0.15) {
-        // Dart in behind the last defender into open channel!
+      // Central Striker (CA / SA): stays right on the opponent CBs' shoulder (offside line) or checks short as pivô!
+      if (state.counterAttackTimer > 0 || pulse > -0.18) {
         ag.intent = 'RUN_BEHIND';
-        ag.targetX = clamp(oppDefLineX + dir * (2.2 + Math.max(0, pulse) * 4.5), 7, 93);
-        ag.targetY = clamp(ag.baseY + (state.ball.y - 50) * 0.28 + ag.roamDy * 1.1, 22, 78);
-        ag.sprintRatio = 0.92;
+        const shoulderOffset = state.counterAttackTimer > 0 ? 2.6 : 1.1 + Math.max(0, pulse) * 2.2;
+        ag.targetX = clamp(oppDefLineX + dir * shoulderOffset, 7, 93);
+        ag.targetY = clamp(ag.baseY * 0.72 + state.ball.y * 0.28 + ag.roamDy * 0.55, 24, 76);
+        ag.sprintRatio = state.counterAttackTimer > 0 ? 0.96 : 0.86;
       } else {
-        // Check short to feet (pivô / falso 9) to drag CB out of line
         ag.intent = 'DROP_DEEP';
-        ag.targetX = clamp(oppDefLineX - dir * 9.5 + ag.roamDx * 0.5, 14, 86);
-        ag.targetY = clamp(ag.baseY * 0.6 + state.ball.y * 0.4 + ag.roamDy * 0.6, 24, 76);
-        ag.sprintRatio = 0.68;
+        ag.targetX = clamp(oppDefLineX - dir * 8.0 + ag.roamDx * 0.35, 16, 84);
+        ag.targetY = clamp(ag.baseY * 0.65 + state.ball.y * 0.35 + ag.roamDy * 0.4, 26, 74);
+        ag.sprintRatio = 0.64;
       }
       return;
     }
 
-    // 1E. OUT OF POSSESSION — Pressing, Cover Shadows, Runner Tracking & Compact Block
+    // 1E. OUT OF POSSESSION — Disciplined 3-Line Compact Block, Basculação & Coordinated Pressing
     if (presserIds.has(ag.id)) {
-      // Active Presser: Sprint directly to close down the ball carrier from goal-side!
       ag.intent = 'PRESS_BALL';
       const goalDx = ownGoalX - state.ball.x;
       const goalDy = 50 - state.ball.y;
       const gDist = Math.max(1, Math.hypot(goalDx, goalDy));
-      // Stand 1.7% goal-side of the ball to shepherd carrier away from goal and contest tackle
-      ag.targetX = clamp(state.ball.x + (goalDx / gDist) * 1.7, 4.5, 95.5);
-      ag.targetY = clamp(state.ball.y + (goalDy / gDist) * 1.7, 6.5, 93.5);
-      ag.sprintRatio = 0.95;
+      ag.targetX = clamp(state.ball.x + (goalDx / gDist) * 1.75, 4.5, 95.5);
+      ag.targetY = clamp(state.ball.y + (goalDy / gDist) * 1.75, 6.5, 93.5);
+      ag.sprintRatio = 0.94;
       return;
     }
 
-    // Horizontal ball-side compactness (real teams shift 35-48% toward the ball's flank to close spaces)
-    const compactY = clamp(ag.baseY * 0.60 + state.ball.y * 0.40 + ag.roamDy * 0.28, 11, 89);
+    // Unified Lateral Basculação: the whole defending team compresses horizontally toward the ball corridor!
+    const lateralShift = (ownLines.blockCenterY - 50) * 0.82;
+    const compressedWidthY = 50 + (ag.baseY - 50) * 0.76 + lateralShift;
+    const compactY = clamp(compressedWidthY + ag.roamDy * 0.16, 11, 89);
 
     if (ag.role === 'ZAG' || ag.role === 'LAT') {
-      // Check if a dangerous opponent forward is making a run in our zone to track closely!
+      // Only break the flat defensive line if an attacker is making a dangerous run inside or near the box!
       let trackedRunner: LivePitchAgent | null = null;
-      let minRunDist = 11.5;
+      let minRunDist = 9.5;
       state.agents.forEach((opp) => {
         if (
           opp.team !== ag.team &&
           !opp.isGk &&
           opp.id !== state.ball.carrierId &&
-          (opp.intent === 'RUN_BEHIND' || opp.intent === 'BOX_CRASH' || opp.intent === 'CUT_INSIDE')
+          (opp.intent === 'RUN_BEHIND' || opp.intent === 'BOX_CRASH')
         ) {
-          const d = Math.hypot(opp.x - ag.x, opp.y - ag.y);
-          if (d < minRunDist) {
-            minRunDist = d;
-            trackedRunner = opp;
+          const oppDistToOwnGoal = Math.abs(opp.x - ownGoalX);
+          if (oppDistToOwnGoal < 30) {
+            const d = Math.hypot(opp.x - ag.x, opp.y - ag.y);
+            if (d < minRunDist) {
+              minRunDist = d;
+              trackedRunner = opp;
+            }
           }
         }
       });
@@ -2141,45 +2334,40 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
       if (trackedRunner) {
         const runner = trackedRunner as LivePitchAgent;
         ag.intent = 'TRACK_RUN';
-        ag.targetX = clamp(runner.x - dir * 1.8, 5, 95);
+        ag.targetX = clamp(runner.x - dir * 1.6, 5, 95);
         ag.targetY = clamp(runner.y + (50 - runner.y) * 0.08, 10, 90);
         ag.sprintRatio = 0.88;
       } else {
+        // Crisp, real-world flat defensive line!
         ag.intent = 'HOLD_LINE';
         const lateralTuck =
-          ag.role === 'LAT' && Math.abs(state.ball.y - ag.baseY) > 36
-            ? (50 - ag.baseY) * 0.25 // Far-side fullback tucks inside to protect back post!
+          ag.role === 'LAT' && Math.abs(state.ball.y - ag.baseY) > 34
+            ? (50 - ag.baseY) * 0.22 // Far-side fullback tucks in to close back post
             : 0;
         const latStepOut =
-          ag.role === 'LAT' && Math.abs(state.ball.y - ag.baseY) < 22 ? dir * 3.5 : 0;
-        ag.targetX = clamp(ownDefLineX + latStepOut + ag.roamDx * 0.22, 5.5, 94.5);
+          ag.role === 'LAT' && Math.abs(state.ball.y - ag.baseY) < 20 ? dir * 2.2 : 0;
+        ag.targetX = clamp(ownDefLineX + latStepOut + ag.roamDx * 0.14, 5.5, 94.5);
         ag.targetY = clamp(compactY + lateralTuck, 10, 90);
-        ag.sprintRatio = 0.55;
+        ag.sprintRatio = 0.56;
       }
       return;
     }
 
     if (ag.role === 'VOL' || ag.role === 'MEI') {
-      // Screen passing lanes in front of the defensive backline (Cover Shadow)
+      // Compact Midfield Line directly screening central lanes ~13.5% ahead of the backline!
       ag.intent = 'COVER_SHADOW';
-      const midBandOffset = ag.role === 'VOL' ? 9.5 : 18.5;
-      const rawLineX = ownDefLineX + dir * midBandOffset;
-      // Pull slightly closer to ball X so midfield doesn't detach from play
-      ag.targetX = clamp(rawLineX * 0.72 + state.ball.x * 0.28 + ag.roamDx * 0.4, 9, 91);
-      ag.targetY = clamp(ag.baseY * 0.52 + state.ball.y * 0.48 + ag.roamDy * 0.45, 12, 88);
-      ag.sprintRatio = 0.65;
+      const roleStagger = ag.role === 'VOL' ? -dir * 2.2 : dir * 2.2;
+      ag.targetX = clamp(ownLines.midLineX + roleStagger + ag.roamDx * 0.22, 10, 90);
+      ag.targetY = clamp(compactY + (state.ball.y - compressedWidthY) * 0.14, 12, 88);
+      ag.sprintRatio = 0.62;
       return;
     }
 
-    // ATA when defending: either press high or lurk in counter-attack channels near halfway!
+    // Attacking Line (ATA) out of possession: holds top block line, closes CB lanes, stays ready for counter!
     ag.intent = 'SUPPORT';
-    const counterReadyDepth =
-      prof.directness > 0.65
-        ? clamp(ownDefLineX + dir * 34, 24, 76) // Stay ready on halfway line for explosive counter!
-        : clamp(ownDefLineX + dir * 27 + (state.ball.x - 50) * 0.18, 20, 80);
-    ag.targetX = clamp(counterReadyDepth + ag.roamDx * 0.6, 16, 84);
-    ag.targetY = clamp(ag.baseY * 0.68 + state.ball.y * 0.32 + ag.roamDy * 0.6, 14, 86);
-    ag.sprintRatio = 0.48;
+    ag.targetX = clamp(ownLines.attLineX + ag.roamDx * 0.30, 16, 84);
+    ag.targetY = clamp(50 + (ag.baseY - 50) * 0.80 + lateralShift * 0.72, 14, 86);
+    ag.sprintRatio = 0.50;
   });
 
   // Step 2: Integrate smooth velocity/inertia steering & pairwise player separation
@@ -2292,16 +2480,27 @@ function stepBallAndDecisions(
   awayProfile: ReturnType<typeof getTeamAggressionProfile>
 ): void {
   state.ball.decisionCooldown = Math.max(0, state.ball.decisionCooldown - dt);
+  state.counterAttackTimer = Math.max(0, state.counterAttackTimer - dt);
+
+  // Age pass-chain overlay segments smoothly so completed plays fade out naturally
+  if (state.recentPasses.length > 0) {
+    for (let i = 0; i < state.recentPasses.length; i++) {
+      state.recentPasses[i].ageSec += dt;
+    }
+    if (state.recentPasses[0].ageSec > 5.8) {
+      state.recentPasses = state.recentPasses.filter((seg) => seg.ageSec <= 5.8);
+    }
+  }
 
   const carrier = state.ball.carrierId ? state.agents.get(state.ball.carrierId) || null : null;
 
-  // CASE A: Ball is currently at a player's feet (Dribbling & Playmaking)
+  // CASE A: Ball is currently at a player's feet (First Touch, Dribbling & Playmaking)
   if (carrier && state.phase === 'OPEN_PLAY') {
     state.ball.carrierHoldTime += dt;
     state.ball.lastTouchTeam = carrier.team;
 
     // Position ball slightly ahead of carrier's feet with subtle rhythmic dribble touches
-    const touchOffset = 1.25 + Math.sin(state.clockSec * 11 + carrier.seed * 6) * 0.28;
+    const touchOffset = 1.2 + Math.sin(state.clockSec * 10 + carrier.seed * 6) * 0.24;
     state.ball.x = clamp(carrier.x + Math.cos(carrier.heading) * touchOffset, 3.5, 96.5);
     state.ball.y = clamp(carrier.y + Math.sin(carrier.heading) * touchOffset, 4.8, 95.2);
     state.ball.vx = carrier.vx;
@@ -2318,9 +2517,10 @@ function stepBallAndDecisions(
       ];
     }
 
-    // Check for physical tackle / dispossession by close defender!
+    // Check for physical tackle / dispossession by close defender & count local crowding!
     let closestDef: LivePitchAgent | null = null;
     let closestDefDist = Infinity;
+    let nearbyDefCount = 0;
     state.agents.forEach((opp) => {
       if (opp.team !== carrier.team && !opp.isGk) {
         const d = Math.hypot(opp.x - state.ball.x, opp.y - state.ball.y);
@@ -2328,71 +2528,99 @@ function stepBallAndDecisions(
           closestDefDist = d;
           closestDef = opp;
         }
+        if (d < 20) nearbyDefCount++;
       }
     });
 
-    // Align smoothly with authoritative match possession bias: if the other team won momentum, defenders win the duel much more eagerly!
+    // Align smoothly with authoritative match possession bias
     const wantsTurnover = ctx.preferredPossession !== carrier.team;
     if (
       closestDef &&
       !carrier.isGk &&
-      closestDefDist < (wantsTurnover ? 3.2 : 2.1) &&
-      state.ball.carrierHoldTime > 0.28
+      closestDefDist < (wantsTurnover ? 3.1 : 2.0) &&
+      state.ball.carrierHoldTime > 0.30
     ) {
       const tackler = closestDef as LivePitchAgent;
-      const tackleChance = wantsTurnover ? 0.58 : 0.18;
+      const tackleChance = wantsTurnover ? 0.56 : 0.16;
       if (Math.random() < tackleChance) {
+        const tacklerDefLeft = tackler.team === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft;
+        const tacklerProg = tacklerDefLeft ? tackler.x / 100 : (100 - tackler.x) / 100;
         state.ball.carrierId = tackler.id;
         state.ball.passFromId = null;
+        state.ball.lastPasserId = null;
         state.ball.passTargetId = null;
+        state.ball.passTargetPos = null;
+        state.ball.passKind = null;
         state.ball.lastTouchTeam = tackler.team;
         state.ball.carrierHoldTime = 0;
-        state.ball.decisionCooldown = 0.35;
+        state.ball.decisionCooldown = 0.34;
+        state.recentPasses = [];
+        state.possessionPassCount = 0;
+        if (tacklerProg < 0.58) {
+          state.counterAttackTimer = 3.5;
+          state.buildUpPhase = 'CONTRA_ATAQUE';
+        }
         return;
       }
     }
 
-    // Decide whether carrier keeps dribbling into space or plays a pass / through-ball / cross!
-    const underHeavyPressure = closestDefDist < 5.2;
-    const minHold = carrier.isGk ? 0.35 : underHeavyPressure ? 0.26 : 0.55;
-    const maxHold =
-      carrier.isGk
-        ? 0.75
-        : carrier.role === 'ATA' || carrier.role === 'LAT'
-        ? 1.55
-        : 1.15;
+    // Decide whether carrier keeps carrying into space or executes a realistic football pass!
+    const defLeft = carrier.team === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft;
+    const dir = defLeft ? 1 : -1;
+    const prof = carrier.team === 'home' ? homeProfile : awayProfile;
+    const carrierProg = defLeft ? carrier.x / 100 : (100 - carrier.x) / 100;
+
+    const underHeavyPressure = closestDefDist < 5.4;
+    const quickComboReady =
+      state.possessionPassCount >= 2 && carrierProg > 0.54 && prof.directness < 0.5;
+    const minHold = carrier.isGk
+      ? 0.42
+      : underHeavyPressure
+      ? 0.24
+      : quickComboReady
+      ? 0.26
+      : 0.46;
+    const maxHold = carrier.isGk
+      ? 0.85
+      : carrier.role === 'ZAG' || carrier.role === 'VOL'
+      ? 0.98
+      : carrier.role === 'ATA' || carrier.role === 'LAT'
+      ? 1.48
+      : 1.15;
 
     if (
       state.ball.decisionCooldown <= 0 &&
       (state.ball.carrierHoldTime >= maxHold ||
-        (state.ball.carrierHoldTime >= minHold && (underHeavyPressure || Math.random() < 0.48)))
+        (state.ball.carrierHoldTime >= minHold &&
+          (underHeavyPressure || state.counterAttackTimer > 0 || Math.random() < 0.46)))
     ) {
-      const defLeft = carrier.team === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft;
-      const dir = defLeft ? 1 : -1;
-      const prof = carrier.team === 'home' ? homeProfile : awayProfile;
-      const carrierProg = defLeft ? carrier.x / 100 : (100 - carrier.x) / 100;
-
-      // Evaluate all teammates for the smartest football pass
       let bestTeammate: LivePitchAgent | null = null;
       let bestLeadX = 0;
       let bestLeadY = 0;
       let bestLoft = false;
+      let bestKind: PassKind = 'SHORT';
       let bestScore = -Infinity;
+
+      const ovrVisionBonus = clamp((carrier.overall - 68) / 25, 0, 1);
 
       state.agents.forEach((mate) => {
         if (mate.team !== carrier.team || mate.id === carrier.id) return;
-        // Rarely pass back to GK unless heavily pressed deep in own half
-        if (mate.isGk && (!underHeavyPressure || carrierProg > 0.34)) return;
+        // Pass back to GK only during deep build-up under pressure (realistic recycling!)
+        if (mate.isGk && (!underHeavyPressure || carrierProg > 0.36)) return;
 
-        // Predict leading pass target based on teammate's run!
-        let leadX = mate.vx * 0.38;
-        let leadY = mate.vy * 0.38;
+        // Predict leading pass target based on teammate's movement & run type
+        let leadX = mate.vx * 0.34;
+        let leadY = mate.vy * 0.34;
         let isLofted = false;
+        let passKind: PassKind = 'SHORT';
 
         if (mate.intent === 'RUN_BEHIND' || mate.intent === 'OVERLAP') {
-          leadX += dir * 6.5;
+          leadX += dir * (5.8 + mate.sprintRatio * 3.0);
+        } else if (mate.intent === 'CUT_INSIDE') {
+          leadX += dir * 3.8;
+          leadY += (50 - mate.y) * 0.08;
         } else if (mate.intent === 'BOX_CRASH') {
-          leadX += dir * 3.5;
+          leadX += dir * 3.2;
         }
 
         const tx = clamp(mate.x + leadX, 5, 95);
@@ -2400,7 +2628,7 @@ function stepBallAndDecisions(
         const passDist = Math.hypot(tx - carrier.x, ty - carrier.y);
         if (passDist < 5.5 || passDist > 58) return;
 
-        // Check how open the receiver & passing lane are!
+        // Evaluate receiver freedom & passing-lane obstruction
         let minOppToTarget = Infinity;
         let laneBlockedPenalty = 0;
         const pdx = tx - carrier.x;
@@ -2412,54 +2640,141 @@ function stepBallAndDecisions(
           const dTarget = Math.hypot(opp.x - tx, opp.y - ty);
           if (dTarget < minOppToTarget) minOppToTarget = dTarget;
 
-          // Distance from opponent to pass segment
-          const proj = clamp(((opp.x - carrier.x) * pdx + (opp.y - carrier.y) * pdy) / pLenSq, 0.1, 0.9);
+          const proj = clamp(
+            ((opp.x - carrier.x) * pdx + (opp.y - carrier.y) * pdy) / pLenSq,
+            0.08,
+            0.92
+          );
           const lx = carrier.x + proj * pdx;
           const ly = carrier.y + proj * pdy;
           const laneDist = Math.hypot(opp.x - lx, opp.y - ly);
-          if (laneDist < 3.4) {
-            laneBlockedPenalty += (3.4 - laneDist) * 11;
+          if (laneDist < 3.6) {
+            laneBlockedPenalty += (3.6 - laneDist) * 12.5;
           }
         });
-
-        // Crosses from wide final third or diagonal switches over 30% distance can be lofted over defenders!
-        const isCross =
-          carrierProg > 0.72 &&
-          (carrier.y < 26 || carrier.y > 74 || prof.crossTendency > 0.6) &&
-          (defLeft ? tx > 78 : tx < 22) &&
-          ty > 26 &&
-          ty < 74;
-        const isSwitchOfPlay = Math.abs(ty - carrier.y) > 36 && passDist > 26;
-
-        if (isCross || isSwitchOfPlay || (prof.directness > 0.68 && passDist > 28)) {
-          isLofted = true;
-          laneBlockedPenalty *= 0.25; // Lofted ball clears midfield cover shadows
-        }
 
         const mateProg = defLeft ? tx / 100 : (100 - tx) / 100;
         const forwardGain = (mateProg - carrierProg) * 100;
 
+        // Classify authentic football play pattern!
+        const isWideCarrier = carrier.y < 24 || carrier.y > 76;
+        const isCutback =
+          carrierProg > 0.74 &&
+          isWideCarrier &&
+          mateProg >= 0.68 &&
+          mateProg <= carrierProg + 0.03 &&
+          ty >= 30 &&
+          ty <= 70 &&
+          passDist <= 28;
+
+        const isCross =
+          !isCutback &&
+          carrierProg > 0.72 &&
+          (isWideCarrier || prof.crossTendency > 0.6) &&
+          mateProg > 0.78 &&
+          ty > 26 &&
+          ty < 74;
+
+        const isSwitchOfPlay =
+          Math.abs(ty - carrier.y) > 34 && passDist > 26 && !isCross;
+
+        const isOneTwo =
+          mate.id === state.ball.lastPasserId &&
+          forwardGain > 4.5 &&
+          passDist >= 6 &&
+          passDist <= 22 &&
+          minOppToTarget > 4.5;
+
+        const isThroughBall =
+          !isCross &&
+          !isSwitchOfPlay &&
+          forwardGain > 11 &&
+          (mate.intent === 'RUN_BEHIND' ||
+            mate.intent === 'OVERLAP' ||
+            mate.intent === 'CUT_INSIDE') &&
+          mateProg > 0.56;
+
+        if (isCross) {
+          passKind = 'CROSS';
+          isLofted = true;
+          laneBlockedPenalty *= 0.22;
+        } else if (isCutback) {
+          passKind = 'CUTBACK';
+        } else if (isSwitchOfPlay) {
+          passKind = 'SWITCH';
+          isLofted = true;
+          laneBlockedPenalty *= 0.24;
+        } else if (isOneTwo) {
+          passKind = 'ONE_TWO';
+        } else if (isThroughBall) {
+          passKind = 'THROUGH';
+          // Elite playmakers occasionally chip a through-ball over the backline if lane is slightly tight
+          if (laneBlockedPenalty > 10 && passDist > 18 && ovrVisionBonus > 0.4) {
+            isLofted = true;
+            laneBlockedPenalty *= 0.35;
+          }
+        } else if (prof.directness > 0.68 && passDist > 28) {
+          passKind = 'LONG';
+          isLofted = true;
+          laneBlockedPenalty *= 0.28;
+        } else {
+          passKind = 'SHORT';
+        }
+
+        const directBoost = state.counterAttackTimer > 0 ? 0.42 : 0;
         let score =
-          forwardGain * (0.65 + prof.directness * 0.75) +
-          Math.min(minOppToTarget, 16) * 1.9 -
+          forwardGain * (0.58 + (prof.directness + directBoost) * 0.72) +
+          Math.min(minOppToTarget, 17) * 2.05 -
           laneBlockedPenalty;
 
-        // Reward triangles & combinations in short-passing tactics
-        if (prof.directness < 0.35 && passDist >= 8 && passDist <= 22) {
-          score += 9;
+        // Prevent aimless ping-pong straight back to the previous passer unless it's a progressive 1-2 wall pass!
+        if (mate.id === state.ball.lastPasserId && !isOneTwo && !underHeavyPressure) {
+          score -= 14;
         }
-        // Reward feeding overlapping fullbacks & runners in behind!
-        if (mate.intent === 'RUN_BEHIND' || mate.intent === 'OVERLAP' || mate.intent === 'BOX_CRASH') {
-          score += 11;
+        if (isOneTwo) {
+          score += 14 + ovrVisionBonus * 5;
         }
-        if (isCross) {
-          score += 14 * (0.6 + prof.crossTendency);
+
+        // Calm Build-Up from the Back (Saída de Bola): CBs & GK prefer clean short passes to CB/LAT/VOL
+        if (carrierProg < 0.32 && prof.directness < 0.65 && state.counterAttackTimer <= 0) {
+          if (passDist >= 8 && passDist <= 24 && laneBlockedPenalty < 6 && forwardGain >= -4 && forwardGain <= 20) {
+            score += 11;
+          }
+          if (mate.role === 'VOL' || mate.role === 'LAT' || mate.role === 'ZAG') {
+            score += 5;
+          }
         }
-        if (isSwitchOfPlay && minOppToTarget > 10) {
+
+        // Safe recycling back-pass when heavily pressed instead of forcing a turnover!
+        if (underHeavyPressure && forwardGain < 0 && minOppToTarget > 9 && laneBlockedPenalty < 4) {
+          score += 13;
+        }
+
+        // Short-passing triangles & rhythm
+        if (prof.directness < 0.38 && passDist >= 8 && passDist <= 21 && laneBlockedPenalty < 5) {
           score += 10;
         }
-        // Slight randomness so teams vary combinations naturally
-        score += (Math.random() - 0.5) * 10;
+
+        // Crowded flank -> reward realistic diagonal Wing Switch (Virada de Jogo)!
+        if (isSwitchOfPlay && minOppToTarget > 10) {
+          score += nearbyDefCount >= 3 ? 18 + ovrVisionBonus * 6 : 9;
+        }
+
+        // Reward incisive through-balls into runners in behind!
+        if (isThroughBall) {
+          score += 14 + ovrVisionBonus * 7 + (state.counterAttackTimer > 0 ? 9 : 0);
+        }
+
+        // Reward dangerous byline cutbacks & whipped crosses in the final third!
+        if (isCutback && minOppToTarget > 5.5) {
+          score += 17;
+        }
+        if (isCross) {
+          score += 13 * (0.65 + prof.crossTendency);
+        }
+
+        // Subtle organic variation so teams don't repeat identical robotic loops
+        score += (Math.random() - 0.5) * 7.5;
 
         if (score > bestScore) {
           bestScore = score;
@@ -2467,13 +2782,14 @@ function stepBallAndDecisions(
           bestLeadX = leadX;
           bestLeadY = leadY;
           bestLoft = isLofted;
+          bestKind = passKind;
         }
       });
 
       if (bestTeammate) {
-        executePass(state, carrier, bestTeammate, bestLeadX, bestLeadY, bestLoft, ctx);
+        executePass(state, carrier, bestTeammate, bestLeadX, bestLeadY, bestLoft, ctx, bestKind);
       } else {
-        state.ball.decisionCooldown = 0.3;
+        state.ball.decisionCooldown = 0.28;
       }
     }
     return;
@@ -2649,15 +2965,29 @@ function stepBallAndDecisions(
 
     if (winner) {
       const ctrl = winner as LivePitchAgent;
+      const isInterception = ctrl.team !== state.ball.lastTouchTeam;
       state.ball.carrierId = ctrl.id;
       state.ball.passFromId = null;
       state.ball.passTargetId = null;
       state.ball.passTargetPos = null;
+      state.ball.passKind = null;
       state.ball.lastTouchTeam = ctrl.team;
       state.ball.carrierHoldTime = 0;
-      state.ball.decisionCooldown = 0.28;
+      state.ball.decisionCooldown = isInterception ? 0.34 : 0.24;
       state.ball.z = 0;
       state.ball.vz = 0;
+
+      if (isInterception) {
+        const defLeft = ctrl.team === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft;
+        const ctrlProg = defLeft ? ctrl.x / 100 : (100 - ctrl.x) / 100;
+        state.ball.lastPasserId = null;
+        state.recentPasses = [];
+        state.possessionPassCount = 0;
+        if (ctrlProg < 0.58) {
+          state.counterAttackTimer = 3.5;
+          state.buildUpPhase = 'CONTRA_ATAQUE';
+        }
+      }
     }
   }
 }
