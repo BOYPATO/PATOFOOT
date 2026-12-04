@@ -1,4 +1,4 @@
-import { Club, Fixture, Player } from '../types/game';
+import { Club, Fixture, Player, Standing } from '../types/game';
 
 export interface CompetitionPlayerStatEntry {
   player: Player;
@@ -11,6 +11,10 @@ export interface CompetitionPlayerStatEntry {
   yellowCards: number;
   redCards: number;
   disciplinePoints: number;
+  avgRating: number;
+  motmCount: number;
+  cleanSheets: number;
+  saves: number;
 }
 
 export interface CompetitionAggregateSummary {
@@ -21,6 +25,17 @@ export interface CompetitionAggregateSummary {
   totalAssists: number;
   totalYellowCards: number;
   totalRedCards: number;
+}
+
+export interface MatchManOfTheMatchResult {
+  fixtureId: string;
+  player: Player;
+  club: Club;
+  rating: number;
+  goals: number;
+  assists: number;
+  saves: number;
+  cleanSheet: boolean;
 }
 
 export interface TeamOfTheRoundSlot {
@@ -48,6 +63,39 @@ export interface TeamOfTheRoundResult {
   userHonorees: TeamOfTheRoundSlot[];
 }
 
+export interface SeasonBestXISlot {
+  slotId: string;
+  slotLabel: string;
+  pitchX: number;
+  pitchY: number;
+  player: Player;
+  club: Club;
+  avgRating: number;
+  matchesPlayed: number;
+  goals: number;
+  assists: number;
+  motmCount: number;
+  cleanSheets: number;
+  saves: number;
+  seasonScore: number;
+  isPlayerOfTheSeason: boolean;
+}
+
+export interface SeasonAwardsSnapshot {
+  playedMatchesCount: number;
+  totalMatchesCount: number;
+  progressPct: number;
+  bestXI: SeasonBestXISlot[];
+  playerOfTheSeason: SeasonBestXISlot | null;
+  mvpRace: SeasonBestXISlot[];
+  topScorer: CompetitionPlayerStatEntry | null;
+  topAssister: CompetitionPlayerStatEntry | null;
+  bestGoalkeeper: CompetitionPlayerStatEntry | null;
+  revelationU21: CompetitionPlayerStatEntry | null;
+  motmLeader: CompetitionPlayerStatEntry | null;
+  userHonorees: SeasonBestXISlot[];
+}
+
 function deterministicHash(seed: string): number {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) {
@@ -57,9 +105,172 @@ function deterministicHash(seed: string): number {
   return (h >>> 0) / 4294967295;
 }
 
+interface SingleMatchPlayerPerf {
+  player: Player;
+  club: Club;
+  rating: number;
+  goals: number;
+  assists: number;
+  saves: number;
+  cleanSheet: boolean;
+  yellows: number;
+  reds: number;
+}
+
+function evaluateFixturePlayerPerformances(
+  fix: Fixture,
+  clubMap: Map<string, Club>
+): SingleMatchPlayerPerf[] {
+  if (!fix.played) return [];
+  const homeClub = clubMap.get(fix.homeTeamId);
+  const awayClub = clubMap.get(fix.awayTeamId);
+  if (!homeClub || !awayClub) return [];
+
+  const homeScore = fix.homeScore ?? 0;
+  const awayScore = fix.awayScore ?? 0;
+  const events = fix.events || [];
+  const results: SingleMatchPlayerPerf[] = [];
+
+  const evalTeam = (club: Club, teamScore: number, oppScore: number) => {
+    const goalDiff = teamScore - oppScore;
+    const cleanSheet = oppScore === 0;
+
+    for (let i = 0; i < club.squad.length; i++) {
+      const p = club.squad[i];
+      let goals = 0;
+      let assists = 0;
+      let saves = 0;
+      let woodwork = 0;
+      let yellows = 0;
+      let reds = 0;
+      let subbedIn = false;
+
+      for (let j = 0; j < events.length; j++) {
+        const ev = events[j];
+        if (ev.teamId !== club.id) continue;
+        const matchesIdOrName = ev.playerId ? ev.playerId === p.id : ev.playerName === p.name;
+        const matchesAssist = ev.assistPlayerId
+          ? ev.assistPlayerId === p.id
+          : ev.assistPlayerName === p.name;
+
+        if ((ev.type === 'GOL' || ev.type === 'PENALTI_GOL') && matchesIdOrName) {
+          goals += 1;
+        }
+        if ((ev.type === 'GOL' || ev.type === 'PENALTI_GOL') && matchesAssist && !matchesIdOrName) {
+          assists += 1;
+        }
+        if (ev.type === 'DEFESAÇA' && matchesIdOrName) {
+          saves += 1;
+        }
+        if (ev.type === 'CHUTE_TRAVE' && matchesIdOrName) {
+          woodwork += 1;
+        }
+        if (ev.type === 'CARTAO_AMARELO' && matchesIdOrName) {
+          yellows += 1;
+        }
+        if (ev.type === 'CARTAO_VERMELHO' && matchesIdOrName) {
+          reds += 1;
+        }
+        if (ev.type === 'SUBSTITUICAO' && ev.playerId === p.id) {
+          subbedIn = true;
+        }
+      }
+
+      const participated =
+        p.isStarter || subbedIn || goals > 0 || assists > 0 || saves > 0 || yellows > 0 || reds > 0;
+      if (!participated) continue;
+
+      const variance = (deterministicHash(`${fix.id}_${p.id}`) - 0.42) * 0.55;
+      let score = 6.15 + (p.overall - 68) * 0.036 + variance;
+
+      if (goalDiff > 0) {
+        score += goalDiff >= 3 ? 0.88 : goalDiff === 2 ? 0.68 : 0.46;
+      } else if (goalDiff === 0) {
+        score += 0.08;
+      } else {
+        score -= Math.abs(goalDiff) >= 3 ? 0.62 : 0.34;
+      }
+
+      if (cleanSheet) {
+        if (p.position === 'GK') score += 0.95;
+        else if (p.position === 'DF') score += 0.78;
+        else if (p.detailedRole === 'VOL') score += 0.35;
+      } else if (oppScore >= 3) {
+        if (p.position === 'GK' || p.position === 'DF') score -= 0.45;
+      }
+
+      score += goals * 1.35;
+      score += assists * 0.9;
+      score += Math.min(1.1, saves * 0.55);
+      score += Math.min(0.4, woodwork * 0.2);
+      score -= yellows * 0.35;
+      score -= reds * 1.85;
+
+      const clampedRating = Math.round(Math.max(4.5, Math.min(10.0, score)) * 10) / 10;
+      results.push({
+        player: p,
+        club,
+        rating: clampedRating,
+        goals,
+        assists,
+        saves,
+        cleanSheet,
+        yellows,
+        reds,
+      });
+    }
+  };
+
+  evalTeam(homeClub, homeScore, awayScore);
+  evalTeam(awayClub, awayScore, homeScore);
+  return results;
+}
+
+/**
+ * Picks the Man of the Match ("Melhor Jogador da Partida") for a single played fixture.
+ */
+export function computeMatchManOfTheMatch(
+  fixture: Fixture,
+  clubs: Club[] | Map<string, Club>
+): MatchManOfTheMatchResult | null {
+  if (!fixture.played) return null;
+  const clubMap =
+    clubs instanceof Map
+      ? clubs
+      : new Map<string, Club>(clubs.map((c) => [c.id, c]));
+
+  const perfs = evaluateFixturePlayerPerformances(fixture, clubMap);
+  if (perfs.length === 0) return null;
+
+  let best = perfs[0];
+  for (let i = 1; i < perfs.length; i++) {
+    const c = perfs[i];
+    if (
+      c.rating > best.rating ||
+      (c.rating === best.rating &&
+        (c.goals * 2 + c.assists > best.goals * 2 + best.assists ||
+          (c.goals * 2 + c.assists === best.goals * 2 + best.assists &&
+            c.player.overall > best.player.overall)))
+    ) {
+      best = c;
+    }
+  }
+
+  return {
+    fixtureId: fixture.id,
+    player: best.player,
+    club: best.club,
+    rating: best.rating,
+    goals: best.goals,
+    assists: best.assists,
+    saves: best.saves,
+    cleanSheet: best.cleanSheet,
+  };
+}
+
 /**
  * Aggregates exact per-competition player statistics directly from played fixtures
- * so goals, assists, G+A, and cards never leak across different tournaments.
+ * including goals, assists, G+A, cards, average rating, MOTM awards, saves, and clean sheets.
  */
 export function computeCompetitionPlayerStats(
   fixtures: Fixture[],
@@ -82,17 +293,20 @@ export function computeCompetitionPlayerStats(
     });
   });
 
-  const clubMatchesPlayed = new Map<string, number>();
   const statsByPlayerId = new Map<
     string,
     {
       player: Player;
       club: Club;
+      matchesPlayed: number;
+      ratingSum: number;
       goals: number;
       assists: number;
       yellowCards: number;
       redCards: number;
-      fixtureIdsWithEvent: Set<string>;
+      motmCount: number;
+      cleanSheets: number;
+      saves: number;
     }
   >();
 
@@ -102,11 +316,15 @@ export function computeCompetitionPlayerStats(
       rec = {
         player,
         club,
+        matchesPlayed: 0,
+        ratingSum: 0,
         goals: 0,
         assists: 0,
         yellowCards: 0,
         redCards: 0,
-        fixtureIdsWithEvent: new Set<string>(),
+        motmCount: 0,
+        cleanSheets: 0,
+        saves: 0,
       };
       statsByPlayerId.set(player.id, rec);
     }
@@ -119,9 +337,35 @@ export function computeCompetitionPlayerStats(
   let totalRedCards = 0;
 
   playedFixtures.forEach((fix) => {
-    clubMatchesPlayed.set(fix.homeTeamId, (clubMatchesPlayed.get(fix.homeTeamId) || 0) + 1);
-    clubMatchesPlayed.set(fix.awayTeamId, (clubMatchesPlayed.get(fix.awayTeamId) || 0) + 1);
     totalGoals += (fix.homeScore || 0) + (fix.awayScore || 0);
+
+    // Evaluate all participating players for match rating, clean sheets, saves, and MOTM
+    const perfs = evaluateFixturePlayerPerformances(fix, clubMap);
+    let matchBest: SingleMatchPlayerPerf | null = null;
+    for (let i = 0; i < perfs.length; i++) {
+      const perf = perfs[i];
+      const rec = ensureRecord(perf.player, perf.club);
+      rec.matchesPlayed += 1;
+      rec.ratingSum += perf.rating;
+      rec.saves += perf.saves;
+      if (perf.cleanSheet) {
+        rec.cleanSheets += 1;
+      }
+      if (
+        !matchBest ||
+        perf.rating > matchBest.rating ||
+        (perf.rating === matchBest.rating &&
+          (perf.goals * 2 + perf.assists > matchBest.goals * 2 + matchBest.assists ||
+            (perf.goals * 2 + perf.assists === matchBest.goals * 2 + matchBest.assists &&
+              perf.player.overall > matchBest.player.overall)))
+      ) {
+        matchBest = perf;
+      }
+    }
+    if (matchBest) {
+      const bestRec = ensureRecord(matchBest.player, matchBest.club);
+      bestRec.motmCount += 1;
+    }
 
     (fix.events || []).forEach((ev) => {
       if (ev.type === 'GOL' || ev.type === 'PENALTI_GOL') {
@@ -132,7 +376,6 @@ export function computeCompetitionPlayerStats(
         if (resolvedScorer) {
           const rec = ensureRecord(resolvedScorer.player, resolvedScorer.club);
           rec.goals += 1;
-          rec.fixtureIdsWithEvent.add(fix.id);
         }
 
         const resolvedAssister =
@@ -144,7 +387,6 @@ export function computeCompetitionPlayerStats(
         if (resolvedAssister && resolvedAssister.player.id !== resolvedScorer?.player.id) {
           const assistRec = ensureRecord(resolvedAssister.player, resolvedAssister.club);
           assistRec.assists += 1;
-          assistRec.fixtureIdsWithEvent.add(fix.id);
           totalAssists += 1;
         }
       } else if (ev.type === 'CARTAO_AMARELO') {
@@ -155,7 +397,6 @@ export function computeCompetitionPlayerStats(
         if (resolved) {
           const rec = ensureRecord(resolved.player, resolved.club);
           rec.yellowCards += 1;
-          rec.fixtureIdsWithEvent.add(fix.id);
         }
       } else if (ev.type === 'CARTAO_VERMELHO') {
         totalRedCards += 1;
@@ -165,13 +406,6 @@ export function computeCompetitionPlayerStats(
         if (resolved) {
           const rec = ensureRecord(resolved.player, resolved.club);
           rec.redCards += 1;
-          rec.fixtureIdsWithEvent.add(fix.id);
-        }
-      } else if (ev.type === 'SUBSTITUICAO' && ev.playerId) {
-        const resolved = playerById.get(ev.playerId);
-        if (resolved) {
-          const rec = ensureRecord(resolved.player, resolved.club);
-          rec.fixtureIdsWithEvent.add(fix.id);
         }
       }
     });
@@ -179,20 +413,19 @@ export function computeCompetitionPlayerStats(
 
   const entries: CompetitionPlayerStatEntry[] = [];
   statsByPlayerId.forEach((rec) => {
-    const clubGames = clubMatchesPlayed.get(rec.club.id) || 1;
-    const minAppearances = Math.max(1, rec.fixtureIdsWithEvent.size);
-    const estimatedMatches = rec.player.isStarter
-      ? Math.max(minAppearances, clubGames)
-      : Math.min(clubGames, Math.max(minAppearances, Math.ceil(clubGames * 0.45)));
-
+    const played = Math.max(1, rec.matchesPlayed);
     const goalContributions = rec.goals + rec.assists;
-    const goalsPerMatch = estimatedMatches > 0 ? Math.round((rec.goals / estimatedMatches) * 100) / 100 : 0;
+    const goalsPerMatch = Math.round((rec.goals / played) * 100) / 100;
     const disciplinePoints = rec.yellowCards + rec.redCards * 3;
+    const avgRating =
+      rec.matchesPlayed > 0
+        ? Math.round((rec.ratingSum / rec.matchesPlayed) * 100) / 100
+        : 6.5;
 
     entries.push({
       player: rec.player,
       club: rec.club,
-      matchesPlayed: estimatedMatches,
+      matchesPlayed: played,
       goals: rec.goals,
       assists: rec.assists,
       goalContributions,
@@ -200,6 +433,10 @@ export function computeCompetitionPlayerStats(
       yellowCards: rec.yellowCards,
       redCards: rec.redCards,
       disciplinePoints,
+      avgRating,
+      motmCount: rec.motmCount,
+      cleanSheets: rec.cleanSheets,
+      saves: rec.saves,
     });
   });
 
@@ -215,6 +452,332 @@ export function computeCompetitionPlayerStats(
   };
 
   return { entries, summary };
+}
+
+/**
+ * Builds the live "Melhor 11 da Temporada" (4-3-3), "Melhor Jogador da Temporada",
+ * Top Scorer, Top Assister, Best Goalkeeper, U-21 Revelation, and MOTM Leader
+ * for ANY competition (league or cup) from real played fixtures and standings.
+ */
+export function buildSeasonAwardsAndBestXI(params: {
+  entries: CompetitionPlayerStatEntry[];
+  summary: CompetitionAggregateSummary;
+  standings?: Standing[];
+  userClubId?: string;
+}): SeasonAwardsSnapshot {
+  const { entries, summary, standings = [], userClubId } = params;
+  const progressPct =
+    summary.totalMatches > 0
+      ? Math.min(100, Math.round((summary.playedMatches / summary.totalMatches) * 100))
+      : 0;
+
+  if (summary.playedMatches === 0 || entries.length === 0) {
+    return {
+      playedMatchesCount: 0,
+      totalMatchesCount: summary.totalMatches,
+      progressPct: 0,
+      bestXI: [],
+      playerOfTheSeason: null,
+      mvpRace: [],
+      topScorer: null,
+      topAssister: null,
+      bestGoalkeeper: null,
+      revelationU21: null,
+      motmLeader: null,
+      userHonorees: [],
+    };
+  }
+
+  const standingRankMap = new Map<string, number>();
+  standings.forEach((s, idx) => {
+    standingRankMap.set(s.teamId, idx + 1);
+  });
+
+  const maxClubGames = entries.reduce((m, e) => Math.max(m, e.matchesPlayed), 1);
+  const minQualifyGames = Math.max(1, Math.floor(maxClubGames * 0.35));
+
+  const computeSeasonScore = (e: CompetitionPlayerStatEntry): number => {
+    const rank = standingRankMap.get(e.club.id) || 10;
+    const rankBonus =
+      rank === 1 ? 0.55 : rank === 2 ? 0.38 : rank <= 4 ? 0.24 : rank <= 8 ? 0.1 : 0;
+    const appearanceFactor = Math.min(1, e.matchesPlayed / Math.max(1, maxClubGames * 0.65));
+
+    let posImpact = 0;
+    if (e.player.position === 'GK') {
+      posImpact =
+        (e.cleanSheets / Math.max(1, e.matchesPlayed)) * 1.15 +
+        Math.min(0.85, e.saves * 0.08);
+    } else if (e.player.position === 'DF') {
+      posImpact =
+        (e.cleanSheets / Math.max(1, e.matchesPlayed)) * 0.85 +
+        e.goals * 0.16 +
+        e.assists * 0.14;
+    } else if (e.player.position === 'MF') {
+      posImpact = e.goals * 0.11 + e.assists * 0.13 + (e.cleanSheets / Math.max(1, e.matchesPlayed)) * 0.25;
+    } else {
+      posImpact = e.goals * 0.12 + e.assists * 0.09;
+    }
+
+    const motmBonus = Math.min(1.4, e.motmCount * 0.26);
+    const disciplinePenalty = e.redCards * 0.35 + e.yellowCards * 0.02;
+
+    const raw =
+      (e.avgRating * 1.15 + posImpact + motmBonus + rankBonus - disciplinePenalty) *
+      (0.75 + 0.25 * appearanceFactor);
+    return Math.round(raw * 100) / 100;
+  };
+
+  const qualified = entries.filter((e) => e.matchesPlayed >= minQualifyGames);
+  const pool = qualified.length >= 11 ? qualified : entries;
+
+  const scoredPool = pool
+    .map((entry) => ({
+      entry,
+      seasonScore: computeSeasonScore(entry),
+    }))
+    .sort((a, b) => {
+      if (b.seasonScore !== a.seasonScore) return b.seasonScore - a.seasonScore;
+      if (b.entry.avgRating !== a.entry.avgRating) return b.entry.avgRating - a.entry.avgRating;
+      if (b.entry.goalContributions !== a.entry.goalContributions) {
+        return b.entry.goalContributions - a.entry.goalContributions;
+      }
+      return b.entry.player.overall - a.entry.player.overall;
+    });
+
+  const usedIds = new Set<string>();
+  const pickBest = (
+    primary: (c: (typeof scoredPool)[number]) => boolean,
+    fallback?: (c: (typeof scoredPool)[number]) => boolean
+  ) => {
+    const p1 = scoredPool.find((c) => !usedIds.has(c.entry.player.id) && primary(c));
+    if (p1) {
+      usedIds.add(p1.entry.player.id);
+      return p1;
+    }
+    if (fallback) {
+      const p2 = scoredPool.find((c) => !usedIds.has(c.entry.player.id) && fallback(c));
+      if (p2) {
+        usedIds.add(p2.entry.player.id);
+        return p2;
+      }
+    }
+    const anyLeft = scoredPool.find((c) => !usedIds.has(c.entry.player.id));
+    if (anyLeft) {
+      usedIds.add(anyLeft.entry.player.id);
+      return anyLeft;
+    }
+    return null;
+  };
+
+  const formationBlueprint = [
+    {
+      slotId: 'GK',
+      slotLabel: 'GOL',
+      pitchX: 50,
+      pitchY: 88,
+      primary: (c: (typeof scoredPool)[number]) => c.entry.player.position === 'GK',
+      fallback: (c: (typeof scoredPool)[number]) => c.entry.player.position === 'GK',
+    },
+    {
+      slotId: 'LB',
+      slotLabel: 'LE',
+      pitchX: 16,
+      pitchY: 67,
+      primary: (c: (typeof scoredPool)[number]) => c.entry.player.detailedRole === 'LAT',
+      fallback: (c: (typeof scoredPool)[number]) => c.entry.player.position === 'DF',
+    },
+    {
+      slotId: 'CB1',
+      slotLabel: 'ZAG',
+      pitchX: 38,
+      pitchY: 72,
+      primary: (c: (typeof scoredPool)[number]) => c.entry.player.detailedRole === 'ZAG',
+      fallback: (c: (typeof scoredPool)[number]) => c.entry.player.position === 'DF',
+    },
+    {
+      slotId: 'CB2',
+      slotLabel: 'ZAG',
+      pitchX: 62,
+      pitchY: 72,
+      primary: (c: (typeof scoredPool)[number]) => c.entry.player.detailedRole === 'ZAG',
+      fallback: (c: (typeof scoredPool)[number]) => c.entry.player.position === 'DF',
+    },
+    {
+      slotId: 'RB',
+      slotLabel: 'LD',
+      pitchX: 84,
+      pitchY: 67,
+      primary: (c: (typeof scoredPool)[number]) => c.entry.player.detailedRole === 'LAT',
+      fallback: (c: (typeof scoredPool)[number]) => c.entry.player.position === 'DF',
+    },
+    {
+      slotId: 'CM1',
+      slotLabel: 'MEI',
+      pitchX: 27,
+      pitchY: 44,
+      primary: (c: (typeof scoredPool)[number]) => c.entry.player.detailedRole === 'MEI',
+      fallback: (c: (typeof scoredPool)[number]) => c.entry.player.position === 'MF',
+    },
+    {
+      slotId: 'CDM',
+      slotLabel: 'VOL',
+      pitchX: 50,
+      pitchY: 51,
+      primary: (c: (typeof scoredPool)[number]) => c.entry.player.detailedRole === 'VOL',
+      fallback: (c: (typeof scoredPool)[number]) => c.entry.player.position === 'MF',
+    },
+    {
+      slotId: 'CM2',
+      slotLabel: 'MEI',
+      pitchX: 73,
+      pitchY: 44,
+      primary: (c: (typeof scoredPool)[number]) => c.entry.player.detailedRole === 'MEI',
+      fallback: (c: (typeof scoredPool)[number]) => c.entry.player.position === 'MF',
+    },
+    {
+      slotId: 'LW',
+      slotLabel: 'ATA',
+      pitchX: 21,
+      pitchY: 19,
+      primary: (c: (typeof scoredPool)[number]) => c.entry.player.position === 'FW',
+      fallback: (c: (typeof scoredPool)[number]) => c.entry.player.position === 'MF',
+    },
+    {
+      slotId: 'ST',
+      slotLabel: 'CA',
+      pitchX: 50,
+      pitchY: 14,
+      primary: (c: (typeof scoredPool)[number]) => c.entry.player.position === 'FW',
+      fallback: (c: (typeof scoredPool)[number]) => c.entry.player.position === 'MF',
+    },
+    {
+      slotId: 'RW',
+      slotLabel: 'ATA',
+      pitchX: 79,
+      pitchY: 19,
+      primary: (c: (typeof scoredPool)[number]) => c.entry.player.position === 'FW',
+      fallback: (c: (typeof scoredPool)[number]) => c.entry.player.position === 'MF',
+    },
+  ];
+
+  const bestXI: SeasonBestXISlot[] = [];
+  formationBlueprint.forEach((bp) => {
+    const chosen = pickBest(bp.primary, bp.fallback);
+    if (chosen) {
+      bestXI.push({
+        slotId: bp.slotId,
+        slotLabel: bp.slotLabel,
+        pitchX: bp.pitchX,
+        pitchY: bp.pitchY,
+        player: chosen.entry.player,
+        club: chosen.entry.club,
+        avgRating: chosen.entry.avgRating,
+        matchesPlayed: chosen.entry.matchesPlayed,
+        goals: chosen.entry.goals,
+        assists: chosen.entry.assists,
+        motmCount: chosen.entry.motmCount,
+        cleanSheets: chosen.entry.cleanSheets,
+        saves: chosen.entry.saves,
+        seasonScore: chosen.seasonScore,
+        isPlayerOfTheSeason: false,
+      });
+    }
+  });
+
+  // Top 5 MVP race across all qualified players
+  const mvpRace: SeasonBestXISlot[] = scoredPool.slice(0, 5).map((item, idx) => ({
+    slotId: `MVP_${idx + 1}`,
+    slotLabel: item.entry.player.detailedRole,
+    pitchX: 50,
+    pitchY: 50,
+    player: item.entry.player,
+    club: item.entry.club,
+    avgRating: item.entry.avgRating,
+    matchesPlayed: item.entry.matchesPlayed,
+    goals: item.entry.goals,
+    assists: item.entry.assists,
+    motmCount: item.entry.motmCount,
+    cleanSheets: item.entry.cleanSheets,
+    saves: item.entry.saves,
+    seasonScore: item.seasonScore,
+    isPlayerOfTheSeason: idx === 0,
+  }));
+
+  let playerOfTheSeason: SeasonBestXISlot | null = null;
+  if (bestXI.length > 0) {
+    const sortedBest = [...bestXI].sort(
+      (a, b) =>
+        b.seasonScore - a.seasonScore ||
+        b.avgRating - a.avgRating ||
+        b.goals + b.assists - (a.goals + a.assists)
+    );
+    const mvpId = mvpRace[0]?.player.id || sortedBest[0].player.id;
+    const inXI = bestXI.find((s) => s.player.id === mvpId);
+    if (inXI) {
+      inXI.isPlayerOfTheSeason = true;
+      playerOfTheSeason = inXI;
+    } else {
+      sortedBest[0].isPlayerOfTheSeason = true;
+      playerOfTheSeason = sortedBest[0];
+    }
+  }
+
+  const topScorer =
+    [...entries]
+      .filter((e) => e.goals > 0)
+      .sort(
+        (a, b) =>
+          b.goals - a.goals ||
+          b.assists - a.assists ||
+          a.matchesPlayed - b.matchesPlayed ||
+          b.avgRating - a.avgRating
+      )[0] || null;
+
+  const topAssister =
+    [...entries]
+      .filter((e) => e.assists > 0)
+      .sort(
+        (a, b) =>
+          b.assists - a.assists ||
+          b.goals - a.goals ||
+          a.matchesPlayed - b.matchesPlayed ||
+          b.avgRating - a.avgRating
+      )[0] || null;
+
+  const bestGoalkeeper =
+    scoredPool.find((c) => c.entry.player.position === 'GK')?.entry || null;
+
+  const revelationU21 =
+    scoredPool.find((c) => c.entry.player.age <= 21)?.entry ||
+    scoredPool.find((c) => c.entry.player.age <= 23)?.entry ||
+    null;
+
+  const motmLeader =
+    [...entries]
+      .filter((e) => e.motmCount > 0)
+      .sort(
+        (a, b) =>
+          b.motmCount - a.motmCount ||
+          b.avgRating - a.avgRating ||
+          b.goalContributions - a.goalContributions
+      )[0] || null;
+
+  const userHonorees = userClubId ? bestXI.filter((s) => s.club.id === userClubId) : [];
+
+  return {
+    playedMatchesCount: summary.playedMatches,
+    totalMatchesCount: summary.totalMatches,
+    progressPct,
+    bestXI,
+    playerOfTheSeason,
+    mvpRace,
+    topScorer,
+    topAssister,
+    bestGoalkeeper,
+    revelationU21,
+    motmLeader,
+    userHonorees,
+  };
 }
 
 /**

@@ -3946,6 +3946,9 @@ export default function App() {
   const [standingsInitialComp, setStandingsInitialComp] = useState<CompetitionType | undefined>(
     undefined
   );
+  const [standingsInitialSubTab, setStandingsInitialSubTab] = useState<
+    'table' | 'stats' | 'totw' | 'tots' | 'fixtures' | undefined
+  >(undefined);
   const [standingsCompNonce, setStandingsCompNonce] = useState<number>(0);
   const [marketInitialSearch, setMarketInitialSearch] = useState<string | undefined>(undefined);
   const [marketSearchNonce, setMarketSearchNonce] = useState<number>(0);
@@ -12960,7 +12963,18 @@ export default function App() {
               upcomingFixture={upcomingUserFixture}
               upcomingOpponent={upcomingOpponentClub}
               isTodayMatchDay={isTodayMatchDay}
-              onNavigateTab={(tab) => setActiveTab(tab)}
+              onNavigateTab={(tab) => {
+                if (tab === 'standings') {
+                  setStandingsInitialSubTab(undefined);
+                }
+                setActiveTab(tab);
+              }}
+              onOpenStandingsSubTab={(subTab) => {
+                setStandingsInitialComp(undefined);
+                setStandingsInitialSubTab(subTab);
+                setStandingsCompNonce((n) => n + 1);
+                setActiveTab('standings');
+              }}
               onOpenContracts={() => {
                 setSquadSubView('contracts');
                 setActiveTab('squad');
@@ -13340,6 +13354,7 @@ export default function App() {
             europeSeasonYear={gameState.europeSeasonYear}
             saSeasonYear={gameState.saSeasonYear}
             initialCompetition={standingsInitialComp}
+            initialSubTab={standingsInitialSubTab}
             competitionSelectNonce={standingsCompNonce}
             onInspectClub={(clubId) => {
               setInspectedClubId(clubId);

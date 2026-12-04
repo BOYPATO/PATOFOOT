@@ -81,7 +81,14 @@ import {
   ChevronUp,
   SlidersHorizontal,
   Eye,
+  Crown,
+  Star,
 } from 'lucide-react';
+import {
+  buildSeasonAwardsAndBestXI,
+  buildTeamOfTheRound,
+  computeCompetitionPlayerStats,
+} from '../utils/statsCentralEngine';
 
 interface ClubHubDashboardProps {
   userClub: Club;
@@ -91,6 +98,7 @@ interface ClubHubDashboardProps {
   upcomingOpponent?: Club | null;
   isTodayMatchDay: boolean;
   onNavigateTab: (tab: string) => void;
+  onOpenStandingsSubTab?: (subTab: 'stats' | 'totw' | 'tots') => void;
   onOpenContracts: () => void;
   onInspectClub: (clubId: string) => void;
   onInspectClubPlayer?: (clubId: string, playerId: string) => void;
@@ -139,6 +147,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
   upcomingOpponent,
   isTodayMatchDay,
   onNavigateTab,
+  onOpenStandingsSubTab,
   onOpenContracts,
   onInspectClub,
   onInspectClubPlayer,
@@ -337,6 +346,84 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
       })),
     };
   }, [userClub, gameState, allClubs]);
+
+  // Live Season Awards, Top Scorer, Top Assister & Latest Round MVP for User's Active League
+  const seasonHighlights = useMemo(() => {
+    const div = userClub.division;
+    const euLeagueId = div === 'EU' ? getClubEuropeanLeagueId(userClub) : null;
+    const saLeagueId = div === 'SA' ? getClubSouthAmericanLeagueId(userClub) : null;
+    const wlLeagueId = div === 'WL' ? getClubWorldLeagueId(userClub) : null;
+
+    let compLabel = leagueSlice.compLabel;
+    let fixturesPool: Fixture[] =
+      div === 'EU' && euLeagueId
+        ? gameState.fixturesEurope?.[euLeagueId] || []
+        : div === 'SA' && saLeagueId
+        ? gameState.fixturesSouthAmerica?.[saLeagueId] || []
+        : div === 'WL' && wlLeagueId
+        ? gameState.fixturesWorldLeagues?.[wlLeagueId] || []
+        : div === 'B'
+        ? gameState.fixturesB
+        : div === 'C'
+        ? gameState.fixturesC || []
+        : div === 'D'
+        ? gameState.fixturesD || []
+        : div === 'EST'
+        ? gameState.fixturesEstadual || []
+        : gameState.fixturesA;
+
+    let standingsPool: Standing[] =
+      div === 'EU' && euLeagueId
+        ? gameState.standingsEurope?.[euLeagueId] || []
+        : div === 'SA' && saLeagueId
+        ? gameState.standingsSouthAmerica?.[saLeagueId] || []
+        : div === 'WL' && wlLeagueId
+        ? gameState.standingsWorldLeagues?.[wlLeagueId] || []
+        : div === 'B'
+        ? gameState.standingsB
+        : div === 'C'
+        ? gameState.standingsC || []
+        : div === 'D'
+        ? gameState.standingsD || []
+        : div === 'EST'
+        ? gameState.standingsEstadual || []
+        : gameState.standingsA;
+
+    // Early in the Brazilian season before Brasileirão kicks off, surface Estadual highlights if played
+    const hasPlayedPrimary = fixturesPool.some((f) => f.played);
+    if (!hasPlayedPrimary && (div === 'A' || div === 'B' || div === 'C' || div === 'D')) {
+      const estadualFixtures = gameState.fixturesEstadual || [];
+      if (estadualFixtures.some((f) => f.played)) {
+        fixturesPool = estadualFixtures;
+        standingsPool = gameState.standingsEstadual || [];
+        compLabel = 'Campeonato Estadual';
+      }
+    }
+
+    const { entries, summary } = computeCompetitionPlayerStats(fixturesPool, allClubs);
+    const awards = buildSeasonAwardsAndBestXI({
+      entries,
+      summary,
+      standings: standingsPool,
+      userClubId: userClub.id,
+    });
+
+    const playedRounds = Array.from(
+      new Set(fixturesPool.filter((f) => f.played).map((f) => f.round))
+    ).sort((a, b) => b - a);
+    const latestRound = playedRounds[0] ?? null;
+    const latestTotw =
+      latestRound !== null
+        ? buildTeamOfTheRound(fixturesPool, latestRound, allClubs, userClub.id)
+        : null;
+
+    return {
+      compLabel,
+      awards,
+      latestRound,
+      latestTotw,
+    };
+  }, [userClub, gameState, allClubs, leagueSlice.compLabel]);
 
   const compMeta = upcomingFixture
     ? COMPETITIONS_CATALOG[upcomingFixture.competition]
@@ -1725,6 +1812,226 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
           )}
         </section>
       </div>
+
+      {/* SEASON AWARDS & LEADERS SPOTLIGHT (MVP, Top Scorer, Top Assister, Latest Round Star) */}
+      <section className="bg-[#0c1424] border border-slate-800/80 rounded-2xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Crown className="w-4 h-4 text-amber-400 shrink-0" />
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-white truncate">
+                Destaques &amp; Prêmios da Temporada · {seasonHighlights.compLabel}
+              </h3>
+              <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
+                {seasonHighlights.awards.playedMatchesCount > 0
+                  ? `${seasonHighlights.awards.playedMatchesCount} jogos computados (${seasonHighlights.awards.progressPct}% da temporada)${
+                      seasonHighlights.awards.userHonorees.length > 0
+                        ? ` · ${seasonHighlights.awards.userHonorees.length} do ${userClub.shortName} no Melhor 11`
+                        : ''
+                    }`
+                  : 'Artilharia, assistências, Melhor 11 e Seleção da Rodada em tempo real'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                if (onOpenStandingsSubTab) onOpenStandingsSubTab('tots');
+                else onNavigateTab('standings');
+              }}
+              className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-bold text-amber-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+            >
+              <Crown className="w-3.5 h-3.5 shrink-0" />
+              <span>Melhor 11 &amp; Prêmios</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                if (onOpenStandingsSubTab) onOpenStandingsSubTab('totw');
+                else onNavigateTab('standings');
+              }}
+              className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 hover:text-white flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+            >
+              <Star className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span>Seleção da Rodada</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                if (onOpenStandingsSubTab) onOpenStandingsSubTab('stats');
+                else onNavigateTab('standings');
+              }}
+              className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-sky-300 hover:text-white flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors"
+            >
+              <span>Artilharia &amp; Stats</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            </button>
+          </div>
+        </div>
+
+        {seasonHighlights.awards.playedMatchesCount === 0 ? (
+          <div className="px-5 py-4 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Dispute a 1ª rodada para acompanhar a corrida ao Craque da Temporada, Artilheiro, Rei das Assistências, Melhor 11 e Seleção da Rodada.
+            </span>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-800/70">
+            {/* 1. Melhor Jogador da Temporada */}
+            {seasonHighlights.awards.playerOfTheSeason && (() => {
+              const mvp = seasonHighlights.awards.playerOfTheSeason;
+              const isMine = mvp.club.id === userClub.id;
+              return (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    if (onInspectClubPlayer) onInspectClubPlayer(mvp.club.id, mvp.player.id);
+                    else onInspectClub(mvp.club.id);
+                  }}
+                  className="p-4 text-left hover:bg-slate-900/50 transition-colors cursor-pointer group"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                    <span>Melhor da Temporada</span>
+                    <span className="font-mono tabular-nums text-amber-300">
+                      Nota {mvp.avgRating.toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-center gap-2.5 min-w-0">
+                    <ClubCrest club={mvp.club} size="sm" />
+                    <div className="min-w-0">
+                      <div className="text-sm font-black text-white group-hover:text-amber-300 truncate transition-colors">
+                        {mvp.player.name}
+                      </div>
+                      <div className="text-[11px] text-slate-400 truncate tabular-nums">
+                        {mvp.club.shortName}
+                        {isMine ? ' (Seu Clube)' : ''} · {mvp.goals}G {mvp.assists}A · {mvp.motmCount} MOTM
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              );
+            })()}
+
+            {/* 2. Artilheiro do Campeonato */}
+            {seasonHighlights.awards.topScorer && (() => {
+              const scorer = seasonHighlights.awards.topScorer;
+              const isMine = scorer.club.id === userClub.id;
+              return (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    if (onInspectClubPlayer) onInspectClubPlayer(scorer.club.id, scorer.player.id);
+                    else onInspectClub(scorer.club.id);
+                  }}
+                  className="p-4 text-left hover:bg-slate-900/50 transition-colors cursor-pointer group"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                    <span>Artilheiro</span>
+                    <span className="font-mono tabular-nums text-emerald-300">
+                      {scorer.goals} {scorer.goals === 1 ? 'gol' : 'gols'}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-center gap-2.5 min-w-0">
+                    <ClubCrest club={scorer.club} size="sm" />
+                    <div className="min-w-0">
+                      <div className="text-sm font-black text-white group-hover:text-emerald-300 truncate transition-colors">
+                        {scorer.player.name}
+                      </div>
+                      <div className="text-[11px] text-slate-400 truncate tabular-nums">
+                        {scorer.club.shortName}
+                        {isMine ? ' (Seu Clube)' : ''} · {scorer.matchesPlayed}J · Média {scorer.goalsPerMatch.toFixed(2)}/J
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              );
+            })()}
+
+            {/* 3. Rei das Assistências */}
+            {seasonHighlights.awards.topAssister && (() => {
+              const assister = seasonHighlights.awards.topAssister;
+              const isMine = assister.club.id === userClub.id;
+              return (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    if (onInspectClubPlayer)
+                      onInspectClubPlayer(assister.club.id, assister.player.id);
+                    else onInspectClub(assister.club.id);
+                  }}
+                  className="p-4 text-left hover:bg-slate-900/50 transition-colors cursor-pointer group"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-sky-400">
+                    <span>Líder em Assistências</span>
+                    <span className="font-mono tabular-nums text-sky-300">
+                      {assister.assists} {assister.assists === 1 ? 'assist.' : 'assists'}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-center gap-2.5 min-w-0">
+                    <ClubCrest club={assister.club} size="sm" />
+                    <div className="min-w-0">
+                      <div className="text-sm font-black text-white group-hover:text-sky-300 truncate transition-colors">
+                        {assister.player.name}
+                      </div>
+                      <div className="text-[11px] text-slate-400 truncate tabular-nums">
+                        {assister.club.shortName}
+                        {isMine ? ' (Seu Clube)' : ''} · {assister.goalContributions} G+A · Nota {assister.avgRating.toFixed(2)}
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              );
+            })()}
+
+            {/* 4. Craque da Última Rodada */}
+            {seasonHighlights.latestTotw?.playerOfTheRound && (() => {
+              const roundMvp = seasonHighlights.latestTotw.playerOfTheRound;
+              const isMine = roundMvp.club.id === userClub.id;
+              return (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    if (onInspectClubPlayer)
+                      onInspectClubPlayer(roundMvp.club.id, roundMvp.player.id);
+                    else onInspectClub(roundMvp.club.id);
+                  }}
+                  className="p-4 text-left hover:bg-slate-900/50 transition-colors cursor-pointer group"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-indigo-300">
+                    <span>Craque da Rodada {seasonHighlights.latestRound}</span>
+                    <span className="font-mono tabular-nums text-amber-300">
+                      Nota {roundMvp.rating.toFixed(1)}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-center gap-2.5 min-w-0">
+                    <ClubCrest club={roundMvp.club} size="sm" />
+                    <div className="min-w-0">
+                      <div className="text-sm font-black text-white group-hover:text-indigo-300 truncate transition-colors">
+                        {roundMvp.player.name}
+                      </div>
+                      <div className="text-[11px] text-slate-400 truncate tabular-nums">
+                        {roundMvp.club.shortName}
+                        {isMine ? ' (Seu Clube)' : ''} · {roundMvp.matchScoreLabel}
+                        {roundMvp.goalsInRound > 0 ? ` · ${roundMvp.goalsInRound}G` : ''}
+                        {roundMvp.assistsInRound > 0 ? ` ${roundMvp.assistsInRound}A` : ''}
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              );
+            })()}
+          </div>
+        )}
+      </section>
 
       {/* COLLAPSIBLE EXTRA ANALYTICS: Director Advice & Management Tips (collapsed by default for clean focus) */}
       <section className="bg-[#0c1424] border border-slate-800/80 rounded-2xl overflow-hidden">

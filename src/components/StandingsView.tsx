@@ -15,6 +15,7 @@ import { getCurrentRealWorldSyncPeriod } from '../services/october2026SquadAiSer
 import {
   Trophy,
   Award,
+  Crown,
   Calendar,
   Flame,
   Shield,
@@ -39,7 +40,14 @@ import { formatCalendarDate, formatEuropeanSeason } from '../utils/calendarUtils
 import { COMPETITIONS_CATALOG } from '../utils/competitionsEngine';
 import { ClubCrest, CompetitionCrest } from './ClubCrest';
 import { ScrollableTabStrip } from './ScrollableTabStrip';
-import { computeCompetitionPlayerStats, buildTeamOfTheRound } from '../utils/statsCentralEngine';
+import { usePlayerInspection } from '../context/PlayerInspectionContext';
+import {
+  computeCompetitionPlayerStats,
+  buildTeamOfTheRound,
+  buildSeasonAwardsAndBestXI,
+  computeMatchManOfTheMatch,
+  MatchManOfTheMatchResult,
+} from '../utils/statsCentralEngine';
 import {
   buildEstadualQualificationMeritContext,
   computeSerieDOverallCampaignMap,
@@ -201,6 +209,7 @@ interface StandingsViewProps {
   onOpenOct2026GlobalSyncModal?: () => void;
   onInspectClub?: (clubId: string) => void;
   initialCompetition?: CompetitionType;
+  initialSubTab?: 'table' | 'stats' | 'totw' | 'tots' | 'fixtures';
   competitionSelectNonce?: number;
 }
 
@@ -626,6 +635,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   onOpenOct2026GlobalSyncModal,
   onInspectClub,
   initialCompetition,
+  initialSubTab,
   competitionSelectNonce,
 }) => {
   const clubs = useMemo(() => withWorldGuestClubs(rawClubs), [rawClubs]);
@@ -733,18 +743,23 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     return activeContinentGroup.countries;
   }, [searchMatchedFolders, activeContinent, activeContinentGroup]);
 
+  const inspection = usePlayerInspection();
+
   const [activeTab, setActiveTab] = useState<
     | 'table'
     | 'overall_ranking'
     | 'stats'
     | 'totw'
+    | 'tots'
     | 'fixtures'
     | 'bracket'
     | 'conmebol_spots'
     | 'uefa_spots'
     | 'world_spots'
-  >('table');
-  const [statsCategory, setStatsCategory] = useState<'goals' | 'assists' | 'ga' | 'discipline'>('goals');
+  >(initialSubTab || 'table');
+  const [statsCategory, setStatsCategory] = useState<
+    'goals' | 'assists' | 'ga' | 'rating' | 'motm' | 'discipline'
+  >('goals');
   const [viewRound, setViewRound] = useState<number>(currentRound);
   const [totwRound, setTotwRound] = useState<number | null>(null);
   const [selectedEstadualGroup, setSelectedEstadualGroup] = useState<string>(userEstadualGroup);
@@ -772,13 +787,20 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     : null;
 
   useEffect(() => {
-    if (!initialCompetition) return;
-    setSelectedComp(initialCompetition);
-    setActiveContinent(getContinentFolderForCompetition(initialCompetition).id);
-    setActiveFolder(getFolderForCompetition(initialCompetition));
-    setSelectedBracketPhase('ALL');
-    setActiveTab(isPureKnockoutComp(initialCompetition) ? 'bracket' : 'table');
-  }, [initialCompetition, competitionSelectNonce]);
+    if (initialCompetition) {
+      setSelectedComp(initialCompetition);
+      setActiveContinent(getContinentFolderForCompetition(initialCompetition).id);
+      setActiveFolder(getFolderForCompetition(initialCompetition));
+      setSelectedBracketPhase('ALL');
+      setActiveTab(
+        initialSubTab || (isPureKnockoutComp(initialCompetition) ? 'bracket' : 'table')
+      );
+      return;
+    }
+    if (initialSubTab) {
+      setActiveTab(initialSubTab);
+    }
+  }, [initialCompetition, initialSubTab, competitionSelectNonce]);
 
   const supportsCupDraw =
     selectedComp === 'libertadores' ||
@@ -1067,6 +1089,18 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     [currentFixtures, clubs]
   );
 
+  // Live Season Awards & Best XI (Time da Temporada 4-3-3 + Melhor Jogador da Temporada)
+  const seasonAwards = useMemo(
+    () =>
+      buildSeasonAwardsAndBestXI({
+        entries: compPlayerStats,
+        summary: compSummary,
+        standings: currentStandings,
+        userClubId: userClub.id,
+      }),
+    [compPlayerStats, compSummary, currentStandings, userClub.id]
+  );
+
   const rankedStatsList = useMemo(() => {
     const copy = [...compPlayerStats];
     if (statsCategory === 'goals') {
@@ -1077,9 +1111,9 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             b.goals - a.goals ||
             b.assists - a.assists ||
             a.matchesPlayed - b.matchesPlayed ||
-            b.player.overall - a.player.overall
+            b.avgRating - a.avgRating
         )
-        .slice(0, 20);
+        .slice(0, 25);
     }
     if (statsCategory === 'assists') {
       return copy
@@ -1089,9 +1123,9 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             b.assists - a.assists ||
             b.goals - a.goals ||
             a.matchesPlayed - b.matchesPlayed ||
-            b.player.overall - a.player.overall
+            b.avgRating - a.avgRating
         )
-        .slice(0, 20);
+        .slice(0, 25);
     }
     if (statsCategory === 'ga') {
       return copy
@@ -1101,9 +1135,36 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             b.goalContributions - a.goalContributions ||
             b.goals - a.goals ||
             b.assists - a.assists ||
+            b.avgRating - a.avgRating
+        )
+        .slice(0, 25);
+    }
+    if (statsCategory === 'rating') {
+      const maxGames = copy.reduce((m, e) => Math.max(m, e.matchesPlayed), 1);
+      const minGames = Math.max(1, Math.floor(maxGames * 0.35));
+      const qualified = copy.filter((e) => e.matchesPlayed >= minGames);
+      const pool = qualified.length >= 10 ? qualified : copy;
+      return pool
+        .sort(
+          (a, b) =>
+            b.avgRating - a.avgRating ||
+            b.motmCount - a.motmCount ||
+            b.goalContributions - a.goalContributions ||
             b.player.overall - a.player.overall
         )
-        .slice(0, 20);
+        .slice(0, 25);
+    }
+    if (statsCategory === 'motm') {
+      return copy
+        .filter((e) => e.motmCount > 0)
+        .sort(
+          (a, b) =>
+            b.motmCount - a.motmCount ||
+            b.avgRating - a.avgRating ||
+            b.goalContributions - a.goalContributions ||
+            b.player.overall - a.player.overall
+        )
+        .slice(0, 25);
     }
     return copy
       .filter((e) => e.yellowCards > 0 || e.redCards > 0)
@@ -1114,7 +1175,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
           b.disciplinePoints - a.disciplinePoints ||
           b.matchesPlayed - a.matchesPlayed
       )
-      .slice(0, 20);
+      .slice(0, 25);
   }, [compPlayerStats, statsCategory]);
 
   // Grouped standings (for Libertadores, Sul-Americana, or Estaduais)
@@ -1187,6 +1248,17 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
   const roundFixtures = scopedFixtures.filter((f) => f.round === effectiveViewRound);
   const playedInSelectedComp = scopedFixtures.filter((f) => f.played).length;
+
+  // Man of the Match ("Melhor Jogador da Partida") per played fixture in the viewed round
+  const roundMotmByFixtureId = useMemo(() => {
+    const map = new Map<string, MatchManOfTheMatchResult>();
+    roundFixtures.forEach((fix) => {
+      if (!fix.played) return;
+      const motm = computeMatchManOfTheMatch(fix, clubsByIdMap);
+      if (motm) map.set(fix.id, motm);
+    });
+    return map;
+  }, [roundFixtures, clubsByIdMap]);
 
   const activeEstadualCfg: EstadualCompetitionConfig | undefined = useMemo(
     () =>
@@ -2630,6 +2702,21 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 >
                 <Star className="w-3.5 h-3.5" />
                 <span>Seleção da Rodada</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  soundEngine.playClick();
+                  setActiveTab('tots');
+                }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeTab === 'tots'
+                    ? 'bg-amber-400 text-slate-950 font-black shadow'
+                    : 'text-amber-300/90 hover:text-amber-200'
+                  }`}
+                >
+                <Crown className="w-3.5 h-3.5" />
+                <span>Melhor 11 & Prêmios</span>
               </button>
 
               <button
@@ -7360,9 +7447,125 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
         </div>
       )}
 
-      {/* TAB: Central de Estatísticas (Artilharia, Assistências, G+A, Disciplina) */}
+      {/* TAB: Central de Estatísticas (Artilharia, Assistências, G+A, Notas, Craques do Jogo, Disciplina) */}
       {activeTab === 'stats' && (
         <div className="space-y-5">
+          {/* Quick Podium Leaders (Top Scorer, Top Assister, MVP/Avg Rating) */}
+          {seasonAwards.playedMatchesCount > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 tabular-nums">
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-[11px] font-semibold text-amber-400 block">
+                    Artilheiro do Campeonato
+                  </span>
+                  {seasonAwards.topScorer ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          inspection?.inspectPlayer(
+                            seasonAwards.topScorer!.player,
+                            seasonAwards.topScorer!.club
+                          );
+                        }}
+                        className="text-sm font-black text-white hover:text-amber-300 truncate block mt-0.5 cursor-pointer text-left"
+                      >
+                        {seasonAwards.topScorer.player.name}
+                      </button>
+                      <span className="text-xs text-slate-400">
+                        {seasonAwards.topScorer.club.shortName} · {seasonAwards.topScorer.matchesPlayed} jogos
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-xs text-slate-500 mt-1 block">Sem gols ainda</span>
+                  )}
+                </div>
+                {seasonAwards.topScorer && (
+                  <div className="text-right shrink-0">
+                    <span className="text-2xl font-black text-amber-400 font-mono leading-none block">
+                      {seasonAwards.topScorer.goals}
+                    </span>
+                    <span className="text-[10px] text-slate-400">gols</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-[11px] font-semibold text-emerald-400 block">
+                    Líder em Assistências
+                  </span>
+                  {seasonAwards.topAssister ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          inspection?.inspectPlayer(
+                            seasonAwards.topAssister!.player,
+                            seasonAwards.topAssister!.club
+                          );
+                        }}
+                        className="text-sm font-black text-white hover:text-emerald-300 truncate block mt-0.5 cursor-pointer text-left"
+                      >
+                        {seasonAwards.topAssister.player.name}
+                      </button>
+                      <span className="text-xs text-slate-400">
+                        {seasonAwards.topAssister.club.shortName} · {seasonAwards.topAssister.goals}G na liga
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-xs text-slate-500 mt-1 block">Sem assistências ainda</span>
+                  )}
+                </div>
+                {seasonAwards.topAssister && (
+                  <div className="text-right shrink-0">
+                    <span className="text-2xl font-black text-emerald-400 font-mono leading-none block">
+                      {seasonAwards.topAssister.assists}
+                    </span>
+                    <span className="text-[10px] text-slate-400">assist.</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-[11px] font-semibold text-sky-400 block">
+                    Melhor Jogador da Temporada
+                  </span>
+                  {seasonAwards.playerOfTheSeason ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setActiveTab('tots');
+                        }}
+                        className="text-sm font-black text-white hover:text-sky-300 truncate block mt-0.5 cursor-pointer text-left"
+                      >
+                        {seasonAwards.playerOfTheSeason.player.name}
+                      </button>
+                      <span className="text-xs text-slate-400">
+                        {seasonAwards.playerOfTheSeason.club.shortName} · {seasonAwards.playerOfTheSeason.motmCount}× Craque do Jogo
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-xs text-slate-500 mt-1 block">Aguardando jogos</span>
+                  )}
+                </div>
+                {seasonAwards.playerOfTheSeason && (
+                  <div className="text-right shrink-0">
+                    <span className="text-2xl font-black text-sky-400 font-mono leading-none block">
+                      {seasonAwards.playerOfTheSeason.avgRating.toFixed(2)}
+                    </span>
+                    <span className="text-[10px] text-slate-400">nota média</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Competition Telemetry KPIs */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
@@ -7415,7 +7618,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   <span>Central de Estatísticas · {compMeta.name}</span>
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Dados consolidados exclusivamente das partidas disputadas nesta competição
+                  Artilharia, assistências, notas médias e craques da partida exclusivamente desta competição
                 </p>
               </div>
 
@@ -7424,8 +7627,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 {(
                   [
                     { id: 'goals', label: 'Artilharia' },
-                    { id: 'assists', label: 'Garçons (Assist.)' },
-                    { id: 'ga', label: 'Participações (G+A)' },
+                    { id: 'assists', label: 'Assistências' },
+                    { id: 'ga', label: 'G + A' },
+                    { id: 'rating', label: 'Melhores Notas' },
+                    { id: 'motm', label: 'Craques do Jogo' },
                     { id: 'discipline', label: 'Disciplina' },
                   ] as const
                 ).map((cat) => (
@@ -7496,7 +7701,20 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           >
                             G + A
                           </th>
-                          <th className="py-3 px-4 text-right text-slate-400">Média G/J</th>
+                          <th
+                            className={`py-3 px-3 text-right ${
+                              statsCategory === 'motm' ? 'font-black text-amber-300' : 'text-slate-300'
+                            }`}
+                          >
+                            MOTM
+                          </th>
+                          <th
+                            className={`py-3 px-4 text-right ${
+                              statsCategory === 'rating' ? 'font-black text-sky-300' : 'text-slate-400'
+                            }`}
+                          >
+                            Nota Média
+                          </th>
                         </>
                       )}
                     </tr>
@@ -7516,13 +7734,18 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           </td>
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-2">
-                              <span
-                                className={`font-bold ${
-                                  isUserClubPlayer ? 'text-sky-300 font-black' : 'text-white'
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  soundEngine.playClick();
+                                  inspection?.inspectPlayer(item.player, item.club);
+                                }}
+                                className={`font-bold text-left hover:underline cursor-pointer ${
+                                  isUserClubPlayer ? 'text-sky-300 font-black' : 'text-white hover:text-sky-300'
                                 }`}
                               >
                                 {item.player.name}
-                              </span>
+                              </button>
                               {item.player.specialSkill !== 'Normal' && (
                                 <span className="text-[11px] text-slate-400">
                                   · {item.player.specialSkill}
@@ -7594,8 +7817,23 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               >
                                 {item.goalContributions}
                               </td>
-                              <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-400">
-                                {item.goalsPerMatch.toFixed(2)}
+                              <td
+                                className={`py-3 px-3 text-right font-mono tabular-nums ${
+                                  statsCategory === 'motm'
+                                    ? 'font-black text-amber-300 text-sm'
+                                    : 'text-slate-300'
+                                }`}
+                              >
+                                {item.motmCount > 0 ? `${item.motmCount}×` : '—'}
+                              </td>
+                              <td
+                                className={`py-3 px-4 text-right font-mono tabular-nums ${
+                                  statsCategory === 'rating'
+                                    ? 'font-black text-sky-300 text-sm'
+                                    : 'text-emerald-400 font-bold'
+                                }`}
+                              >
+                                {item.avgRating.toFixed(2)}
                               </td>
                             </>
                           )}
@@ -7731,7 +7969,14 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           </span>
                         </div>
 
-                        <div className="mt-1 px-1.5 py-0.5 rounded bg-slate-950/90 border border-slate-800/90 max-w-full">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            inspection?.inspectPlayer(slot.player, slot.club);
+                          }}
+                          className="mt-1 px-1.5 py-0.5 rounded bg-slate-950/90 border border-slate-800/90 max-w-full hover:border-sky-400/60 transition-colors cursor-pointer"
+                        >
                           <p
                             className={`text-[10px] sm:text-[11px] font-bold truncate leading-tight ${
                               slot.isPlayerOfTheRound
@@ -7751,7 +7996,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               ? ' · SG'
                               : ''}
                           </p>
-                        </div>
+                        </button>
                       </div>
                     );
                   })}
@@ -7781,9 +8026,19 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           {teamOfTheRound.playerOfTheRound.club.initials}
                         </div>
                         <div className="min-w-0">
-                          <h4 className="text-base font-black text-white truncate">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              inspection?.inspectPlayer(
+                                teamOfTheRound.playerOfTheRound!.player,
+                                teamOfTheRound.playerOfTheRound!.club
+                              );
+                            }}
+                            className="text-base font-black text-white hover:text-amber-300 truncate block text-left cursor-pointer"
+                          >
                             {teamOfTheRound.playerOfTheRound.player.name}
-                          </h4>
+                          </button>
                           <p className="text-xs text-slate-400">
                             {teamOfTheRound.playerOfTheRound.club.name} ·{' '}
                             {teamOfTheRound.playerOfTheRound.player.detailedRole} · OVR{' '}
@@ -7851,8 +8106,13 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               {slot.club.initials.slice(0, 2)}
                             </div>
                             <div className="min-w-0">
-                              <span
-                                className={`font-bold truncate block ${
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  soundEngine.playClick();
+                                  inspection?.inspectPlayer(slot.player, slot.club);
+                                }}
+                                className={`font-bold truncate block text-left hover:underline cursor-pointer ${
                                   slot.isPlayerOfTheRound
                                     ? 'text-amber-300'
                                     : isUser
@@ -7861,7 +8121,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                 }`}
                               >
                                 {slot.player.name}
-                              </span>
+                              </button>
                               <span className="text-[10px] text-slate-400 font-mono tabular-nums">
                                 {slot.matchScoreLabel}
                                 {slot.goalsInRound > 0 ? ` · ${slot.goalsInRound}G` : ''}
@@ -7884,6 +8144,530 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 </div>
               </div>
             </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB: Melhor 11 da Temporada & Prêmios Individuais (Time da Temporada + Craque da Temporada) */}
+      {activeTab === 'tots' && (
+        <div className="space-y-5 tabular-nums">
+          {/* Season Progress Header */}
+          <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <Crown className="w-5 h-5 text-amber-400 shrink-0" />
+              <div>
+                <h2 className="text-sm font-black text-white">
+                  Prêmios & Time da Temporada · {compMeta.name}
+                </h2>
+                <p className="text-xs text-slate-400">
+                  {seasonAwards.progressPct >= 100
+                    ? 'Premiação oficial encerrada com base em todas as partidas da temporada'
+                    : `Parcial ao vivo (${seasonAwards.progressPct}% da competição disputada · atualizado a cada rodada)`}
+                </p>
+              </div>
+            </div>
+            <div className="text-xs text-slate-300 font-mono">
+              {seasonAwards.playedMatchesCount}/{seasonAwards.totalMatchesCount} jogos avaliados
+              {seasonAwards.userHonorees.length > 0 && (
+                <span className="text-sky-300 font-bold">
+                  {' '}
+                  · {seasonAwards.userHonorees.length} do {userClub.shortName} no Melhor 11
+                </span>
+              )}
+            </div>
+          </div>
+
+          {seasonAwards.bestXI.length === 0 ? (
+            <div className="bg-slate-950 border border-slate-800 rounded-2xl p-12 text-center space-y-2">
+              <p className="text-slate-200 font-bold text-sm">
+                O Time da Temporada e os Prêmios de {compMeta.name} ainda não foram iniciados.
+              </p>
+              <p className="text-slate-500 text-xs max-w-md mx-auto">
+                Dispute a primeira rodada da competição para acompanhar em tempo real a corrida pelo Melhor Jogador da Temporada e o Melhor 11 em campo.
+              </p>
+            </div>
+          ) : (
+            <>
+              {/* Hero Row: Player of the Season + Top 5 MVP Race */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                {/* Left 7: Player of the Season Spotlight */}
+                {seasonAwards.playerOfTheSeason && (
+                  <div className="lg:col-span-7 bg-slate-950 border border-amber-500/40 rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between gap-2 text-xs text-amber-300 font-semibold">
+                        <span className="flex items-center gap-1.5">
+                          <Crown className="w-4 h-4 text-amber-400" />
+                          <span>
+                            {seasonAwards.progressPct >= 100
+                              ? 'Melhor Jogador da Temporada (Vencedor)'
+                              : 'Líder — Melhor Jogador da Temporada'}
+                          </span>
+                        </span>
+                        <span className="text-slate-400 font-mono">
+                          {seasonAwards.playerOfTheSeason.matchesPlayed} jogos
+                        </span>
+                      </div>
+
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <div
+                            className="w-14 h-14 rounded-2xl flex items-center justify-center font-black text-base shrink-0 border border-amber-400/50"
+                            style={{
+                              backgroundColor: seasonAwards.playerOfTheSeason.club.colors.primary,
+                              color: seasonAwards.playerOfTheSeason.club.colors.text,
+                            }}
+                          >
+                            {seasonAwards.playerOfTheSeason.club.initials}
+                          </div>
+                          <div className="min-w-0">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                soundEngine.playClick();
+                                inspection?.inspectPlayer(
+                                  seasonAwards.playerOfTheSeason!.player,
+                                  seasonAwards.playerOfTheSeason!.club
+                                );
+                              }}
+                              className="text-xl font-black text-white hover:text-amber-300 truncate block text-left cursor-pointer"
+                            >
+                              {seasonAwards.playerOfTheSeason.player.name}
+                            </button>
+                            <p className="text-xs text-slate-400 mt-0.5">
+                              {seasonAwards.playerOfTheSeason.club.name} ·{' '}
+                              {seasonAwards.playerOfTheSeason.player.detailedRole} ·{' '}
+                              {seasonAwards.playerOfTheSeason.player.age} anos · OVR{' '}
+                              <span className="text-slate-200 font-mono font-bold">
+                                {seasonAwards.playerOfTheSeason.player.overall}
+                              </span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="text-right shrink-0">
+                          <span className="text-3xl font-black text-amber-400 font-mono block leading-none">
+                            {seasonAwards.playerOfTheSeason.avgRating.toFixed(2)}
+                          </span>
+                          <span className="text-[11px] text-slate-400">Nota Média</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-5 pt-4 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                      <div>
+                        <span className="text-slate-500 block">Gols</span>
+                        <strong className="text-base font-black text-amber-300 font-mono">
+                          {seasonAwards.playerOfTheSeason.goals}
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Assistências</span>
+                        <strong className="text-base font-black text-emerald-400 font-mono">
+                          {seasonAwards.playerOfTheSeason.assists}
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Craque do Jogo</span>
+                        <strong className="text-base font-black text-sky-400 font-mono">
+                          {seasonAwards.playerOfTheSeason.motmCount}×
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Índice Craque</span>
+                        <strong className="text-base font-black text-white font-mono">
+                          {seasonAwards.playerOfTheSeason.seasonScore.toFixed(2)}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Right 5: Top 5 MVP Race */}
+                <div className="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+                  <div className="px-4 py-3 bg-black border-b border-slate-800 flex items-center justify-between">
+                    <span className="text-xs font-bold text-white">
+                      Corrida ao Craque da Temporada (Top 5)
+                    </span>
+                    <span className="text-[11px] text-slate-400 font-mono">Nota</span>
+                  </div>
+                  <div className="divide-y divide-slate-800/60 flex-1">
+                    {seasonAwards.mvpRace.map((cand, idx) => {
+                      const isUser = cand.club.id === userClub.id;
+                      return (
+                        <div
+                          key={cand.player.id}
+                          className={`px-4 py-2.5 flex items-center justify-between gap-2 text-xs ${
+                            isUser ? 'bg-sky-500/10' : 'hover:bg-slate-900/40'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span
+                              className={`w-5 font-mono font-black text-center shrink-0 ${
+                                idx === 0 ? 'text-amber-400' : 'text-slate-500'
+                              }`}
+                            >
+                              {idx + 1}º
+                            </span>
+                            <div
+                              className="w-5 h-5 rounded text-[9px] font-black flex items-center justify-center shrink-0"
+                              style={{
+                                backgroundColor: cand.club.colors.primary,
+                                color: cand.club.colors.text,
+                              }}
+                            >
+                              {cand.club.initials.slice(0, 2)}
+                            </div>
+                            <div className="min-w-0">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  soundEngine.playClick();
+                                  inspection?.inspectPlayer(cand.player, cand.club);
+                                }}
+                                className={`font-bold truncate block text-left hover:underline cursor-pointer ${
+                                  idx === 0
+                                    ? 'text-amber-300'
+                                    : isUser
+                                    ? 'text-sky-300'
+                                    : 'text-white'
+                                }`}
+                              >
+                                {cand.player.name}
+                              </button>
+                              <span className="text-[10px] text-slate-400 font-mono">
+                                {cand.club.shortName} · {cand.goals}G {cand.assists}A
+                                {cand.motmCount > 0 ? ` · ${cand.motmCount}× MOTM` : ''}
+                              </span>
+                            </div>
+                          </div>
+                          <span className="font-mono font-black text-emerald-400 shrink-0">
+                            {cand.avgRating.toFixed(2)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* 4 Individual Season Awards Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {/* Artilheiro */}
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-amber-400">
+                    <span>Chuteira de Ouro · Artilheiro</span>
+                    <Trophy className="w-3.5 h-3.5" />
+                  </div>
+                  {seasonAwards.topScorer ? (
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            inspection?.inspectPlayer(
+                              seasonAwards.topScorer!.player,
+                              seasonAwards.topScorer!.club
+                            );
+                          }}
+                          className="text-sm font-black text-white hover:text-amber-300 truncate block text-left cursor-pointer"
+                        >
+                          {seasonAwards.topScorer.player.name}
+                        </button>
+                        <p className="text-[11px] text-slate-400">
+                          {seasonAwards.topScorer.club.shortName} · {seasonAwards.topScorer.goalsPerMatch.toFixed(2)} g/j
+                        </p>
+                      </div>
+                      <span className="text-xl font-black text-amber-400 font-mono shrink-0">
+                        {seasonAwards.topScorer.goals}G
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500">Sem gols registrados</p>
+                  )}
+                </div>
+
+                {/* Rei das Assistências */}
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-emerald-400">
+                    <span>Garçom · Rei das Assistências</span>
+                    <Sparkles className="w-3.5 h-3.5" />
+                  </div>
+                  {seasonAwards.topAssister ? (
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            inspection?.inspectPlayer(
+                              seasonAwards.topAssister!.player,
+                              seasonAwards.topAssister!.club
+                            );
+                          }}
+                          className="text-sm font-black text-white hover:text-emerald-300 truncate block text-left cursor-pointer"
+                        >
+                          {seasonAwards.topAssister.player.name}
+                        </button>
+                        <p className="text-[11px] text-slate-400">
+                          {seasonAwards.topAssister.club.shortName} · {seasonAwards.topAssister.goalContributions} G+A
+                        </p>
+                      </div>
+                      <span className="text-xl font-black text-emerald-400 font-mono shrink-0">
+                        {seasonAwards.topAssister.assists}A
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500">Sem assistências registradas</p>
+                  )}
+                </div>
+
+                {/* Melhor Goleiro */}
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-sky-400">
+                    <span>Luva de Ouro · Melhor Goleiro</span>
+                    <Shield className="w-3.5 h-3.5" />
+                  </div>
+                  {seasonAwards.bestGoalkeeper ? (
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            inspection?.inspectPlayer(
+                              seasonAwards.bestGoalkeeper!.player,
+                              seasonAwards.bestGoalkeeper!.club
+                            );
+                          }}
+                          className="text-sm font-black text-white hover:text-sky-300 truncate block text-left cursor-pointer"
+                        >
+                          {seasonAwards.bestGoalkeeper.player.name}
+                        </button>
+                        <p className="text-[11px] text-slate-400">
+                          {seasonAwards.bestGoalkeeper.club.shortName} · {seasonAwards.bestGoalkeeper.cleanSheets} jogos s/ gol
+                        </p>
+                      </div>
+                      <span className="text-xl font-black text-sky-400 font-mono shrink-0">
+                        {seasonAwards.bestGoalkeeper.avgRating.toFixed(1)}
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500">Aguardando jogos</p>
+                  )}
+                </div>
+
+                {/* Revelação Sub-21 */}
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-violet-400">
+                    <span>Revelação Jovem (Sub-21)</span>
+                    <Star className="w-3.5 h-3.5" />
+                  </div>
+                  {seasonAwards.revelationU21 ? (
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            inspection?.inspectPlayer(
+                              seasonAwards.revelationU21!.player,
+                              seasonAwards.revelationU21!.club
+                            );
+                          }}
+                          className="text-sm font-black text-white hover:text-violet-300 truncate block text-left cursor-pointer"
+                        >
+                          {seasonAwards.revelationU21.player.name}
+                        </button>
+                        <p className="text-[11px] text-slate-400">
+                          {seasonAwards.revelationU21.club.shortName} · {seasonAwards.revelationU21.player.age} anos · {seasonAwards.revelationU21.goals}G {seasonAwards.revelationU21.assists}A
+                        </p>
+                      </div>
+                      <span className="text-xl font-black text-violet-400 font-mono shrink-0">
+                        {seasonAwards.revelationU21.avgRating.toFixed(1)}
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500">Aguardando jogos</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Team of the Season / Melhor 11 da Temporada (4-3-3 Pitch + Full List) */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                {/* Left 7: Visual 4-3-3 Best XI Pitch */}
+                <div className="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div>
+                      <h3 className="text-sm font-black text-white">
+                        Melhor 11 da Temporada (Time da Temporada)
+                      </h3>
+                      <p className="text-xs text-slate-400">
+                        {compMeta.name} · Formação 4-3-3 · Média de notas, gols, assistências, MOTMs e campanha
+                      </p>
+                    </div>
+                    {seasonAwards.motmLeader && (
+                      <span className="text-[11px] text-amber-300 font-mono whitespace-nowrap">
+                        Recordista MOTM: {seasonAwards.motmLeader.player.name.split(' ')[0]} ({seasonAwards.motmLeader.motmCount}×)
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Pitch Canvas */}
+                  <div
+                    className="relative w-full aspect-[4/4.6] max-h-[540px] rounded-xl overflow-hidden border border-emerald-800/60 select-none"
+                    style={{
+                      background:
+                        'repeating-linear-gradient(0deg, #064e3b 0px, #064e3b 38px, #065f46 38px, #065f46 76px)',
+                    }}
+                  >
+                    <div className="absolute inset-3 border border-white/25 rounded-sm pointer-events-none" />
+                    <div className="absolute left-3 right-3 top-1/2 h-px bg-white/25 pointer-events-none" />
+                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-white/25 pointer-events-none" />
+                    <div className="absolute top-3 left-1/2 -translate-x-1/2 w-2/5 h-16 border-x border-b border-white/25 pointer-events-none" />
+                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 w-2/5 h-16 border-x border-t border-white/25 pointer-events-none" />
+
+                    {seasonAwards.bestXI.map((slot) => {
+                      const isUserPlayer = slot.club.id === userClub.id;
+                      return (
+                        <div
+                          key={slot.slotId}
+                          className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-center w-24 sm:w-28"
+                          style={{ left: `${slot.pitchX}%`, top: `${slot.pitchY}%` }}
+                        >
+                          <div className="relative">
+                            <div
+                              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-black text-[11px] shadow-lg border-2 ${
+                                slot.isPlayerOfTheSeason
+                                  ? 'border-amber-300 ring-2 ring-amber-400/60'
+                                  : isUserPlayer
+                                  ? 'border-sky-300 ring-2 ring-sky-400/40'
+                                  : 'border-white/80'
+                              }`}
+                              style={{
+                                backgroundColor: slot.club.colors.primary,
+                                color: slot.club.colors.text,
+                              }}
+                            >
+                              {slot.club.initials.slice(0, 3)}
+                            </div>
+                            <span
+                              className={`absolute -top-1.5 -right-2 px-1.5 py-0.5 rounded text-[10px] font-mono font-black shadow ${
+                                slot.isPlayerOfTheSeason
+                                  ? 'bg-amber-400 text-slate-950'
+                                  : 'bg-slate-950 text-emerald-300 border border-slate-700'
+                              }`}
+                            >
+                              {slot.avgRating.toFixed(1)}
+                            </span>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              inspection?.inspectPlayer(slot.player, slot.club);
+                            }}
+                            className="mt-1 px-1.5 py-0.5 rounded bg-slate-950/90 border border-slate-800/90 max-w-full hover:border-amber-400/60 transition-colors cursor-pointer"
+                          >
+                            <p
+                              className={`text-[10px] sm:text-[11px] font-bold truncate leading-tight ${
+                                slot.isPlayerOfTheSeason
+                                  ? 'text-amber-300'
+                                  : isUserPlayer
+                                  ? 'text-sky-300'
+                                  : 'text-white'
+                              }`}
+                            >
+                              {slot.player.name}
+                            </p>
+                            <p className="text-[9px] text-slate-400 font-mono leading-tight">
+                              {slot.slotLabel}
+                              {slot.goals > 0 ? ` · ${slot.goals}G` : ''}
+                              {slot.assists > 0 ? ` · ${slot.assists}A` : ''}
+                              {slot.player.position === 'GK' || slot.player.position === 'DF'
+                                ? ` · ${slot.cleanSheets} SG`
+                                : ''}
+                            </p>
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Right 5: Full 11 Selected Table */}
+                <div className="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+                  <div className="px-4 py-3 bg-black border-b border-slate-800 flex items-center justify-between">
+                    <span className="text-xs font-bold text-white">
+                      Escalação do Time da Temporada (11)
+                    </span>
+                    <span className="text-[11px] text-slate-400 font-mono">Nota Média</span>
+                  </div>
+                  <div className="divide-y divide-slate-800/60 flex-1">
+                    {seasonAwards.bestXI.map((slot) => {
+                      const isUser = slot.club.id === userClub.id;
+                      return (
+                        <div
+                          key={slot.slotId}
+                          className={`px-4 py-2.5 flex items-center justify-between gap-2 text-xs ${
+                            isUser ? 'bg-sky-500/10' : 'hover:bg-slate-900/40'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="w-8 font-mono text-[10px] font-bold text-slate-400 shrink-0">
+                              {slot.slotLabel}
+                            </span>
+                            <div
+                              className="w-5 h-5 rounded text-[9px] font-black flex items-center justify-center shrink-0"
+                              style={{
+                                backgroundColor: slot.club.colors.primary,
+                                color: slot.club.colors.text,
+                              }}
+                            >
+                              {slot.club.initials.slice(0, 2)}
+                            </div>
+                            <div className="min-w-0">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  soundEngine.playClick();
+                                  inspection?.inspectPlayer(slot.player, slot.club);
+                                }}
+                                className={`font-bold truncate block text-left hover:underline cursor-pointer ${
+                                  slot.isPlayerOfTheSeason
+                                    ? 'text-amber-300'
+                                    : isUser
+                                    ? 'text-sky-300'
+                                    : 'text-white'
+                                }`}
+                              >
+                                {slot.player.name}
+                                {slot.isPlayerOfTheSeason ? ' ★' : ''}
+                              </button>
+                              <span className="text-[10px] text-slate-400 font-mono">
+                                {slot.club.shortName} · {slot.matchesPlayed}J
+                                {slot.goals > 0 ? ` · ${slot.goals}G` : ''}
+                                {slot.assists > 0 ? ` · ${slot.assists}A` : ''}
+                                {slot.motmCount > 0 ? ` · ${slot.motmCount}× MOTM` : ''}
+                              </span>
+                            </div>
+                          </div>
+
+                          <span
+                            className={`font-mono font-black text-xs shrink-0 ${
+                              slot.isPlayerOfTheSeason ? 'text-amber-400' : 'text-emerald-400'
+                            }`}
+                          >
+                            {slot.avgRating.toFixed(2)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </>
           )}
         </div>
       )}
@@ -7954,11 +8738,12 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 : 'A Definir';
               const isSkippedMlsG3 = isMlsSkippedBestOfThreeFixture(fix);
               const isUserGame = fix.homeTeamId === userClub.id || fix.awayTeamId === userClub.id;
+              const matchMotm = fix.played ? roundMotmByFixtureId.get(fix.id) : undefined;
 
               return (
                 <div
                   key={fix.id}
-                  className={`p-4 rounded-xl border flex items-center justify-between gap-3 transition-all ${
+                  className={`p-4 rounded-xl border space-y-2.5 transition-all ${
                     isSkippedMlsG3 ? 'opacity-55 ' : ''
                   }${
                     isUserGame
@@ -7966,84 +8751,122 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       : 'bg-slate-950 border-slate-800'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 flex-1 min-w-[130px]">
-                    <div
-                      className="w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0"
-                      style={{
-                        backgroundColor: home ? home.colors.primary : '#1e293b',
-                        color: home ? home.colors.text : '#94a3b8',
-                      }}
-                    >
-                      {home ? home.initials : 'TBD'}
-                    </div>
-                    <span
-                      className={`text-xs font-bold truncate ${
-                        !home
-                          ? 'text-slate-400 italic'
-                          : fix.homeTeamId === userClub.id
-                          ? 'text-sky-300 font-black'
-                          : 'text-white'
-                      }`}
-                    >
-                      {homeName}
-                    </span>
-                  </div>
-
-                  <div className="text-center font-mono tabular-nums shrink-0">
-                    {isSkippedMlsG3 ? (
-                      <span className="text-[10px] text-emerald-300 font-bold bg-emerald-950/60 border border-emerald-700/40 px-2.5 py-1 rounded">
-                        Série 2–0 (Disp.)
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 flex-1 min-w-[130px]">
+                      <div
+                        className="w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0"
+                        style={{
+                          backgroundColor: home ? home.colors.primary : '#1e293b',
+                          color: home ? home.colors.text : '#94a3b8',
+                        }}
+                      >
+                        {home ? home.initials : 'TBD'}
+                      </div>
+                      <span
+                        className={`text-xs font-bold truncate ${
+                          !home
+                            ? 'text-slate-400 italic'
+                            : fix.homeTeamId === userClub.id
+                            ? 'text-sky-300 font-black'
+                            : 'text-white'
+                        }`}
+                      >
+                        {homeName}
                       </span>
-                    ) : fix.played ? (
-                      <>
-                        <span className="px-3 py-1 rounded-lg bg-black text-sky-300 font-black text-sm border border-slate-800">
-                          {fix.homeScore} x {fix.awayScore}
+                    </div>
+
+                    <div className="text-center font-mono tabular-nums shrink-0">
+                      {isSkippedMlsG3 ? (
+                        <span className="text-[10px] text-emerald-300 font-bold bg-emerald-950/60 border border-emerald-700/40 px-2.5 py-1 rounded">
+                          Série 2–0 (Disp.)
                         </span>
-                        {fix.penaltiesHome !== undefined && fix.penaltiesAway !== undefined && (
-                          <span className="text-[10px] text-amber-300 font-bold block mt-0.5">
-                            (Pên: {fix.penaltiesHome} x {fix.penaltiesAway})
+                      ) : fix.played ? (
+                        <>
+                          <span className="px-3 py-1 rounded-lg bg-black text-sky-300 font-black text-sm border border-slate-800">
+                            {fix.homeScore} x {fix.awayScore}
                           </span>
-                        )}
-                      </>
-                    ) : (
-                      <span className="text-xs text-slate-500 font-semibold px-2.5 py-1 bg-slate-900 rounded">
-                        {fix.time || '16:00'}
-                      </span>
-                    )}
-                    {fix.cupPhase && (
-                      <span className="text-[9px] text-sky-400/80 block mt-1 truncate max-w-[140px]">
-                        {fix.cupPhase}
-                      </span>
-                    )}
-                    {fix.date && (
-                      <span className="text-[10px] text-slate-400 block mt-0.5">
-                        {formatCalendarDate(fix.date)}
-                      </span>
-                    )}
-                  </div>
+                          {fix.penaltiesHome !== undefined && fix.penaltiesAway !== undefined && (
+                            <span className="text-[10px] text-amber-300 font-bold block mt-0.5">
+                              (Pên: {fix.penaltiesHome} x {fix.penaltiesAway})
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="text-xs text-slate-500 font-semibold px-2.5 py-1 bg-slate-900 rounded">
+                          {fix.time || '16:00'}
+                        </span>
+                      )}
+                      {fix.cupPhase && (
+                        <span className="text-[9px] text-sky-400/80 block mt-1 truncate max-w-[140px]">
+                          {fix.cupPhase}
+                        </span>
+                      )}
+                      {fix.date && (
+                        <span className="text-[10px] text-slate-400 block mt-0.5">
+                          {formatCalendarDate(fix.date)}
+                        </span>
+                      )}
+                    </div>
 
-                  <div className="flex items-center gap-2.5 flex-1 justify-end min-w-[130px]">
-                    <span
-                      className={`text-xs font-bold truncate text-right ${
-                        !away
-                          ? 'text-slate-400 italic'
-                          : fix.awayTeamId === userClub.id
-                          ? 'text-sky-300 font-black'
-                          : 'text-white'
-                      }`}
-                    >
-                      {awayName}
-                    </span>
-                    <div
-                      className="w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0"
-                      style={{
-                        backgroundColor: away ? away.colors.primary : '#1e293b',
-                        color: away ? away.colors.text : '#94a3b8',
-                      }}
-                    >
-                      {away ? away.initials : 'TBD'}
+                    <div className="flex items-center gap-2.5 flex-1 justify-end min-w-[130px]">
+                      <span
+                        className={`text-xs font-bold truncate text-right ${
+                          !away
+                            ? 'text-slate-400 italic'
+                            : fix.awayTeamId === userClub.id
+                            ? 'text-sky-300 font-black'
+                            : 'text-white'
+                        }`}
+                      >
+                        {awayName}
+                      </span>
+                      <div
+                        className="w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0"
+                        style={{
+                          backgroundColor: away ? away.colors.primary : '#1e293b',
+                          color: away ? away.colors.text : '#94a3b8',
+                        }}
+                      >
+                        {away ? away.initials : 'TBD'}
+                      </div>
                     </div>
                   </div>
+
+                  {/* Man of the Match ("Melhor Jogador da Partida") strip */}
+                  {matchMotm && (
+                    <div className="pt-2 border-t border-slate-800/70 flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <Star className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        <span className="text-slate-400 shrink-0">Craque da Partida:</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            inspection?.inspectPlayer(matchMotm.player, matchMotm.club);
+                          }}
+                          className="font-bold text-amber-300 hover:underline truncate cursor-pointer text-left"
+                        >
+                          {matchMotm.player.name}
+                        </button>
+                        <span className="text-slate-500 font-mono shrink-0">
+                          ({matchMotm.club.initials})
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 font-mono shrink-0">
+                        <span className="text-slate-400">
+                          {matchMotm.goals > 0 ? `${matchMotm.goals}G` : ''}
+                          {matchMotm.goals > 0 && matchMotm.assists > 0 ? ' · ' : ''}
+                          {matchMotm.assists > 0 ? `${matchMotm.assists}A` : ''}
+                          {matchMotm.goals === 0 && matchMotm.assists === 0 && matchMotm.cleanSheet
+                            ? 'SG'
+                            : ''}
+                        </span>
+                        <span className="font-black text-emerald-400">
+                          {matchMotm.rating.toFixed(1)}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}
