@@ -52,6 +52,7 @@ import {
   PreSeasonCupId,
 } from './types/game';
 import { DynamicDilemmaModal } from './components/DynamicDilemmaModal';
+import { PreMatchLineupModal } from './components/PreMatchLineupModal';
 import {
   appendFanPulsePost,
   createInitialFanPulseState,
@@ -4018,6 +4019,7 @@ export default function App() {
   const [inboxInitialSubTab, setInboxInitialSubTab] = useState<'inbox' | 'fan_feed'>('inbox');
   const [calendarInitialMode, setCalendarInitialMode] = useState<'calendar' | 'list' | 'preseason'>('calendar');
   const [isDilemmaModalOpen, setIsDilemmaModalOpen] = useState<boolean>(false);
+  const [isPreMatchLineupOpen, setIsPreMatchLineupOpen] = useState<boolean>(false);
   const [isMatchModalOpen, setIsMatchModalOpen] = useState<boolean>(false);
   const [instantMatchSummary, setInstantMatchSummary] =
     useState<InstantMatchSummaryData | null>(null);
@@ -5125,6 +5127,7 @@ export default function App() {
 
   // Return to Title Screen without erasing career (debounced non-blocking autosave via effect)
   const handleSaveAndExitToTitle = () => {
+    setIsPreMatchLineupOpen(false);
     setIsMatchModalOpen(false);
     setIsSaveModalOpen(false);
     setIsSettingsModalOpen(false);
@@ -8844,6 +8847,7 @@ export default function App() {
     updatedClubs: Club[],
     matchMedicalMessages: InboxMessage[] = []
   ) => {
+    setIsPreMatchLineupOpen(false);
     setIsMatchModalOpen(false);
 
     setGameState((prev) => {
@@ -12611,7 +12615,7 @@ export default function App() {
     }
 
     setPreMatchDerbyPosture('PADRAO');
-    setIsMatchModalOpen(true);
+    setIsPreMatchLineupOpen(true);
   };
 
   // 1-Click Instant Match Execution without opening the 90-minute pitch modal
@@ -14215,7 +14219,7 @@ export default function App() {
             onConfirmKickoff={(posture) => {
               setPreMatchDerbyPosture(posture);
               setIsRivalryAlertOpen(false);
-              setIsMatchModalOpen(true);
+              setIsPreMatchLineupOpen(true);
             }}
             onInstantKickoff={(posture) => {
               setPreMatchDerbyPosture(posture);
@@ -14224,11 +14228,34 @@ export default function App() {
             }}
             onAdjustLineupFirst={() => {
               setIsRivalryAlertOpen(false);
-              setActiveTab('squad');
+              setIsPreMatchLineupOpen(true);
             }}
             onClose={() => setIsRivalryAlertOpen(false)}
           />
         )}
+
+      {/* Pre-Match Interactive Pitch Lineup Selection Modal */}
+      {isPreMatchLineupOpen && upcomingUserFixture && upcomingOpponentClub && (
+        <PreMatchLineupModal
+          userClub={userClub}
+          opponentClub={upcomingOpponentClub}
+          fixture={upcomingUserFixture}
+          onUpdateSquad={handleUpdateSquad}
+          onUpdateTactics={handleUpdateTactics}
+          onApplyQuickLineup={handleApplyAssistantLineup}
+          onSaveLineupProfile={handleSaveLineupProfile}
+          onLoadLineupProfile={handleLoadLineupProfile}
+          onConfirmKickoff={() => {
+            setIsPreMatchLineupOpen(false);
+            setIsMatchModalOpen(true);
+          }}
+          onInstantSimulate={() => {
+            setIsPreMatchLineupOpen(false);
+            handleInstantSimulateNextMatch(preMatchDerbyPosture);
+          }}
+          onClose={() => setIsPreMatchLineupOpen(false)}
+        />
+      )}
 
       {/* Match Simulator Modal */}
       {isMatchModalOpen && (
