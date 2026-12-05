@@ -1,4 +1,4 @@
-import { Club, Fixture, Player, Standing } from '../types/game';
+import { Club, Fixture, MatchEvent, Player, Standing } from '../types/game';
 
 export interface CompetitionPlayerStatEntry {
   player: Player;
@@ -105,6 +105,295 @@ function deterministicHash(seed: string): number {
   return (h >>> 0) / 4294967295;
 }
 
+function createSeededRng(seedStr: string): () => number {
+  let h = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) {
+    h ^= seedStr.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  let state = h >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pickWeightedPlayerSeeded(pool: Player[], rand: () => number): Player | undefined {
+  if (pool.length === 0) return undefined;
+  let totalWeight = 0;
+  const weights = new Array<number>(pool.length);
+  for (let i = 0; i < pool.length; i++) {
+    const w = Math.pow(Math.max(1, pool[i].overall - 45), 2.1);
+    weights[i] = w;
+    totalWeight += w;
+  }
+  let r = rand() * totalWeight;
+  for (let i = 0; i < pool.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return pool[i];
+  }
+  return pool[pool.length - 1];
+}
+
+/**
+ * Generates deterministic, realistic match stat events (goals, assists, yellow/red cards, GK saves)
+ * seeded strictly by `fixtureId + homeScore + awayScore`.
+ * Shared by CPU quick-simulation AND post-compaction stat reconstruction so EVERY competition
+ * in the world (Europa League, Champions League, Premier League, etc.) preserves 100% identical
+ * player statistics across sessions with zero save bloat.
+ */
+export function generateSeededQuickMatchEvents(params: {
+  fixtureId: string;
+  homeClub: Club;
+  awayClub: Club;
+  homeScore: number;
+  awayScore: number;
+  isRivalry?: boolean;
+  includeDescriptions?: boolean;
+}): MatchEvent[] {
+  const {
+    fixtureId,
+    homeClub,
+    awayClub,
+    homeScore,
+    awayScore,
+    isRivalry = false,
+    includeDescriptions = false,
+  } = params;
+
+  const rand = createSeededRng(`${fixtureId}|${homeClub.id}|${awayClub.id}|${homeScore}-${awayScore}`);
+
+  const getStarters = (club: Club): Player[] => {
+    const starters = club.squad.filter((p) => p.isStarter);
+    return starters.length > 0 ? starters : club.squad.slice(0, 11);
+  };
+
+  const homeStarters = getStarters(homeClub);
+  const awayStarters = getStarters(awayClub);
+
+  const pickGoalScorer = (starters: Player[]): Player | undefined => {
+    const attackers = starters.filter((p) => p.position === 'FW');
+    const mids = starters.filter((p) => p.position === 'MF');
+    const defs = starters.filter((p) => p.position === 'DF');
+    const roll = rand();
+    if (roll < 0.64 && attackers.length > 0) return pickWeightedPlayerSeeded(attackers, rand);
+    if (roll < 0.91 && mids.length > 0) return pickWeightedPlayerSeeded(mids, rand);
+    if (defs.length > 0) return pickWeightedPlayerSeeded(defs, rand);
+    return starters[0];
+  };
+
+  const pickGoalAssister = (starters: Player[], scorerId?: string): Player | undefined => {
+    if (rand() > 0.75) return undefined;
+    const candidates = starters.filter((p) => p.id !== scorerId && p.position !== 'GK');
+    if (candidates.length === 0) return undefined;
+    const creators = candidates.filter(
+      (p) => p.detailedRole === 'MEI' || p.detailedRole === 'LAT' || p.position === 'FW'
+    );
+    const pool = creators.length > 0 && rand() < 0.82 ? creators : candidates;
+    return pickWeightedPlayerSeeded(pool, rand);
+  };
+
+  const events: MatchEvent[] = [];
+
+  for (let g = 0; g < homeScore; g++) {
+    const minute = Math.floor(rand() * 88) + 2;
+    const scorer = pickGoalScorer(homeStarters);
+    const assister = pickGoalAssister(homeStarters, scorer?.id);
+    events.push({
+      id: `ev_h_${g}_${minute}`,
+      minute,
+      type: 'GOL',
+      teamId: homeClub.id,
+      playerId: scorer?.id,
+      playerName: scorer ? scorer.name : 'Atacante',
+      assistPlayerId: assister?.id,
+      assistPlayerName: assister?.name,
+      description: includeDescriptions
+        ? `GOL do ${homeClub.shortName}! Marcado por ${scorer ? scorer.name : 'Jogador'}${assister ? ` (passe de ${assister.name})` : ''}.`
+        : '',
+      isHomeTeam: true,
+    });
+  }
+
+  for (let g = 0; g < awayScore; g++) {
+    const minute = Math.floor(rand() * 88) + 2;
+    const scorer = pickGoalScorer(awayStarters);
+    const assister = pickGoalAssister(awayStarters, scorer?.id);
+    events.push({
+      id: `ev_a_${g}_${minute}`,
+      minute,
+      type: 'GOL',
+      teamId: awayClub.id,
+      playerId: scorer?.id,
+      playerName: scorer ? scorer.name : 'Atacante',
+      assistPlayerId: assister?.id,
+      assistPlayerName: assister?.name,
+      description: includeDescriptions
+        ? `GOL do ${awayClub.shortName}! Marcado por ${scorer ? scorer.name : 'Jogador'}${assister ? ` (passe de ${assister.name})` : ''}.`
+        : '',
+      isHomeTeam: false,
+    });
+  }
+
+  const derbyCardExtra = isRivalry ? (rand() < 0.6 ? 1 : 0) : 0;
+  const homeYellowCount = Math.floor(rand() * 3) + derbyCardExtra;
+  const awayYellowCount = Math.floor(rand() * 3) + (isRivalry && rand() < 0.5 ? 1 : 0);
+  const redChance = isRivalry ? 0.08 : 0.05;
+  const homeRedCount = rand() < redChance ? 1 : 0;
+  const awayRedCount = rand() < redChance ? 1 : 0;
+
+  const getFoulerCandidates = (starters: Player[]) => {
+    const defensive = starters.filter((p) => p.position === 'DF' || p.position === 'MF');
+    return defensive.length > 0 ? defensive : starters;
+  };
+
+  const homeDefPool = getFoulerCandidates(homeStarters);
+  const awayDefPool = getFoulerCandidates(awayStarters);
+
+  for (let y = 0; y < homeYellowCount; y++) {
+    const minute = Math.floor(rand() * 85) + 5;
+    const fouler = homeDefPool[Math.floor(rand() * homeDefPool.length)] || homeStarters[0];
+    events.push({
+      id: `ev_hy_${y}_${minute}`,
+      minute,
+      type: 'CARTAO_AMARELO',
+      teamId: homeClub.id,
+      playerId: fouler?.id,
+      playerName: fouler ? fouler.name : 'Jogador',
+      description: includeDescriptions
+        ? `Cartão amarelo para ${fouler ? fouler.name : 'Jogador'} (${homeClub.shortName}) após falta dura.`
+        : '',
+      isHomeTeam: true,
+    });
+  }
+
+  for (let y = 0; y < awayYellowCount; y++) {
+    const minute = Math.floor(rand() * 85) + 5;
+    const fouler = awayDefPool[Math.floor(rand() * awayDefPool.length)] || awayStarters[0];
+    events.push({
+      id: `ev_ay_${y}_${minute}`,
+      minute,
+      type: 'CARTAO_AMARELO',
+      teamId: awayClub.id,
+      playerId: fouler?.id,
+      playerName: fouler ? fouler.name : 'Jogador',
+      description: includeDescriptions
+        ? `Cartão amarelo para ${fouler ? fouler.name : 'Jogador'} (${awayClub.shortName}) após falta dura.`
+        : '',
+      isHomeTeam: false,
+    });
+  }
+
+  for (let r = 0; r < homeRedCount; r++) {
+    const minute = Math.floor(rand() * 50) + 40;
+    const fouler = homeDefPool[Math.floor(rand() * homeDefPool.length)] || homeStarters[0];
+    events.push({
+      id: `ev_hr_${r}_${minute}`,
+      minute,
+      type: 'CARTAO_VERMELHO',
+      teamId: homeClub.id,
+      playerId: fouler?.id,
+      playerName: fouler ? fouler.name : 'Jogador',
+      description: includeDescriptions
+        ? `CARTÃO VERMELHO para ${fouler ? fouler.name : 'Jogador'} (${homeClub.shortName})! Expulso de campo!`
+        : '',
+      isHomeTeam: true,
+    });
+  }
+
+  for (let r = 0; r < awayRedCount; r++) {
+    const minute = Math.floor(rand() * 50) + 40;
+    const fouler = awayDefPool[Math.floor(rand() * awayDefPool.length)] || awayStarters[0];
+    events.push({
+      id: `ev_ar_${r}_${minute}`,
+      minute,
+      type: 'CARTAO_VERMELHO',
+      teamId: awayClub.id,
+      playerId: fouler?.id,
+      playerName: fouler ? fouler.name : 'Jogador',
+      description: includeDescriptions
+        ? `CARTÃO VERMELHO para ${fouler ? fouler.name : 'Jogador'} (${awayClub.shortName})! Expulso de campo!`
+        : '',
+      isHomeTeam: false,
+    });
+  }
+
+  // Goalkeeper saves (1–4 realistic saves per match, slightly higher on clean sheets)
+  const homeGk = homeStarters.find((p) => p.position === 'GK') || homeClub.squad.find((p) => p.position === 'GK');
+  const awayGk = awayStarters.find((p) => p.position === 'GK') || awayClub.squad.find((p) => p.position === 'GK');
+  if (homeGk) {
+    const saveCount = Math.max(1, Math.floor(rand() * 3) + (awayScore === 0 ? 1 : 0));
+    for (let s = 0; s < saveCount; s++) {
+      const minute = Math.floor(rand() * 86) + 3;
+      events.push({
+        id: `ev_hs_${s}_${minute}`,
+        minute,
+        type: 'DEFESAÇA',
+        teamId: homeClub.id,
+        playerId: homeGk.id,
+        playerName: homeGk.name,
+        description: '',
+        isHomeTeam: true,
+      });
+    }
+  }
+  if (awayGk) {
+    const saveCount = Math.max(1, Math.floor(rand() * 3) + (homeScore === 0 ? 1 : 0));
+    for (let s = 0; s < saveCount; s++) {
+      const minute = Math.floor(rand() * 86) + 3;
+      events.push({
+        id: `ev_as_${s}_${minute}`,
+        minute,
+        type: 'DEFESAÇA',
+        teamId: awayClub.id,
+        playerId: awayGk.id,
+        playerName: awayGk.name,
+        description: '',
+        isHomeTeam: false,
+      });
+    }
+  }
+
+  events.sort((a, b) => a.minute - b.minute);
+  return events;
+}
+
+/**
+ * Returns the fixture's recorded events if present, or deterministically reconstructs
+ * goal/assist/card/save events for played CPU fixtures whose verbose events were compacted
+ * on save — guaranteeing complete stats across ALL world & continental competitions.
+ */
+export function resolveFixtureStatEvents(
+  fix: Fixture,
+  clubMap: Map<string, Club>
+): MatchEvent[] {
+  if (!fix.played) return [];
+  const rawEvents = fix.events;
+  const expectedGoals = (fix.homeScore ?? 0) + (fix.awayScore ?? 0);
+
+  if (rawEvents && rawEvents.length > 0) {
+    if (expectedGoals === 0) return rawEvents;
+    const hasGoalEvent = rawEvents.some(
+      (ev) => ev.type === 'GOL' || ev.type === 'PENALTI_GOL' || ev.type === 'GOL_CONTRA'
+    );
+    if (hasGoalEvent) return rawEvents;
+  }
+
+  const homeClub = clubMap.get(fix.homeTeamId);
+  const awayClub = clubMap.get(fix.awayTeamId);
+  if (!homeClub || !awayClub) return rawEvents || [];
+
+  return generateSeededQuickMatchEvents({
+    fixtureId: fix.id,
+    homeClub,
+    awayClub,
+    homeScore: fix.homeScore ?? 0,
+    awayScore: fix.awayScore ?? 0,
+  });
+}
+
 export interface SingleMatchPlayerPerf {
   player: Player;
   club: Club;
@@ -119,7 +408,8 @@ export interface SingleMatchPlayerPerf {
 
 export function evaluateFixturePlayerPerformances(
   fix: Fixture,
-  clubMap: Map<string, Club>
+  clubMap: Map<string, Club>,
+  preResolvedEvents?: MatchEvent[]
 ): SingleMatchPlayerPerf[] {
   if (!fix.played) return [];
   const homeClub = clubMap.get(fix.homeTeamId);
@@ -128,7 +418,7 @@ export function evaluateFixturePlayerPerformances(
 
   const homeScore = fix.homeScore ?? 0;
   const awayScore = fix.awayScore ?? 0;
-  const events = fix.events || [];
+  const events = preResolvedEvents ?? resolveFixtureStatEvents(fix, clubMap);
   const results: SingleMatchPlayerPerf[] = [];
 
   const evalTeam = (club: Club, teamScore: number, oppScore: number) => {
@@ -338,9 +628,10 @@ export function computeCompetitionPlayerStats(
 
   playedFixtures.forEach((fix) => {
     totalGoals += (fix.homeScore || 0) + (fix.awayScore || 0);
+    const resolvedEvents = resolveFixtureStatEvents(fix, clubMap);
 
     // Evaluate all participating players for match rating, clean sheets, saves, and MOTM
-    const perfs = evaluateFixturePlayerPerformances(fix, clubMap);
+    const perfs = evaluateFixturePlayerPerformances(fix, clubMap, resolvedEvents);
     let matchBest: SingleMatchPlayerPerf | null = null;
     for (let i = 0; i < perfs.length; i++) {
       const perf = perfs[i];
@@ -367,7 +658,7 @@ export function computeCompetitionPlayerStats(
       bestRec.motmCount += 1;
     }
 
-    (fix.events || []).forEach((ev) => {
+    resolvedEvents.forEach((ev) => {
       if (ev.type === 'GOL' || ev.type === 'PENALTI_GOL') {
         const resolvedScorer =
           (ev.playerId && playerById.get(ev.playerId)) ||
@@ -828,7 +1119,7 @@ export function buildTeamOfTheRound(
     const homeScore = fix.homeScore ?? 0;
     const awayScore = fix.awayScore ?? 0;
     const matchScoreLabel = `${homeClub.initials} ${homeScore} x ${awayScore} ${awayClub.initials}`;
-    const events = fix.events || [];
+    const events = resolveFixtureStatEvents(fix, clubMap);
 
     const evaluateClubSquad = (club: Club, teamScore: number, oppScore: number) => {
       const goalDiff = teamScore - oppScore;

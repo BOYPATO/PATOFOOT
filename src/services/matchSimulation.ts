@@ -1,6 +1,7 @@
-import { Club, Player, MatchEvent, MatchStats, Fixture, Standing } from '../types/game';
+import { Club, MatchEvent, MatchStats, Fixture, Standing } from '../types/game';
 import { getMatchRivalryInfo } from '../utils/rivalryEngine';
 import { getClubSectorRatings } from '../utils/clubRatingsEngine';
+import { generateSeededQuickMatchEvents } from '../utils/statsCentralEngine';
 
 // Helper to calculate team's starting lineup power across Defense, Midfield, and Attack
 export function getLineupPower(club: Club): { attack: number; midfield: number; defense: number; overall: number } {
@@ -55,17 +56,6 @@ function samplePoissonGoals(lambda: number): number {
   return k - 1;
 }
 
-function pickWeightedByOverall(pool: Player[]): Player | undefined {
-  if (pool.length === 0) return undefined;
-  const weights = pool.map((p) => Math.max(1, Math.pow(Math.max(45, p.overall) - 42, 1.6)));
-  const total = weights.reduce((acc, w) => acc + w, 0);
-  let r = Math.random() * total;
-  for (let i = 0; i < pool.length; i++) {
-    r -= weights[i];
-    if (r <= 0) return pool[i];
-  }
-  return pool[pool.length - 1];
-}
 
 // Fast simulation for CPU matches (uses DEF vs ATA and MEI vs MEI sector matchups)
 export function simulateQuickMatch(
@@ -109,167 +99,30 @@ export function simulateQuickMatch(
   const attendance = Math.min(homeClub.stadium.capacity, Math.round(homeClub.stadium.capacity * attRatio));
   const ticketRevenue = attendance * homeClub.stadium.ticketPrice;
 
-  // Pick scorers and assisters from starters with realistic positional + overall weighting
-  const homeStarters = homeClub.squad.filter((p) => p.isStarter);
-  const awayStarters = awayClub.squad.filter((p) => p.isStarter);
-
-  const pickGoalScorer = (starters: Player[]): Player | undefined => {
-    const attackers = starters.filter((p) => p.position === 'FW');
-    const mids = starters.filter((p) => p.position === 'MF');
-    const defs = starters.filter((p) => p.position === 'DF');
-    const roll = Math.random();
-    if (roll < 0.64 && attackers.length > 0) {
-      return pickWeightedByOverall(attackers);
-    }
-    if (roll < 0.91 && mids.length > 0) {
-      return pickWeightedByOverall(mids);
-    }
-    if (defs.length > 0) {
-      return pickWeightedByOverall(defs);
-    }
-    return starters[0];
-  };
-
-  const pickGoalAssister = (starters: Player[], scorerId?: string): Player | undefined => {
-    if (Math.random() > 0.75) return undefined; // ~25% unassisted (rebound, solo, set piece)
-    const candidates = starters.filter((p) => p.id !== scorerId && p.position !== 'GK');
-    if (candidates.length === 0) return undefined;
-    const creators = candidates.filter(
-      (p) => p.detailedRole === 'MEI' || p.detailedRole === 'LAT' || p.position === 'FW'
-    );
-    const pool = creators.length > 0 && Math.random() < 0.82 ? creators : candidates;
-    return pickWeightedByOverall(pool);
-  };
-
   const isUserInvolved = Boolean(homeClub.isUser || awayClub.isUser);
-  const events: MatchEvent[] = [];
+  const events: MatchEvent[] = generateSeededQuickMatchEvents({
+    fixtureId: fixture.id,
+    homeClub,
+    awayClub,
+    homeScore,
+    awayScore,
+    isRivalry: Boolean(rivalry),
+    includeDescriptions: isUserInvolved,
+  });
 
-  for (let g = 0; g < homeScore; g++) {
-    const minute = Math.floor(Math.random() * 88) + 2;
-    const scorer = pickGoalScorer(homeStarters);
-    const assister = pickGoalAssister(homeStarters, scorer?.id);
-    events.push({
-      id: `ev_h_${g}_${minute}`,
-      minute,
-      type: 'GOL',
-      teamId: homeClub.id,
-      playerId: scorer?.id,
-      playerName: scorer ? scorer.name : 'Atacante',
-      assistPlayerId: assister?.id,
-      assistPlayerName: assister?.name,
-      description: isUserInvolved
-        ? `GOL do ${homeClub.shortName}! Marcado por ${scorer ? scorer.name : 'Jogador'}${assister ? ` (passe de ${assister.name})` : ''}.`
-        : '',
-      isHomeTeam: true,
-    });
+  let homeYellowCount = 0;
+  let awayYellowCount = 0;
+  let homeRedCount = 0;
+  let awayRedCount = 0;
+  for (const ev of events) {
+    if (ev.type === 'CARTAO_AMARELO') {
+      if (ev.isHomeTeam) homeYellowCount += 1;
+      else awayYellowCount += 1;
+    } else if (ev.type === 'CARTAO_VERMELHO') {
+      if (ev.isHomeTeam) homeRedCount += 1;
+      else awayRedCount += 1;
+    }
   }
-
-  for (let g = 0; g < awayScore; g++) {
-    const minute = Math.floor(Math.random() * 88) + 2;
-    const scorer = pickGoalScorer(awayStarters);
-    const assister = pickGoalAssister(awayStarters, scorer?.id);
-    events.push({
-      id: `ev_a_${g}_${minute}`,
-      minute,
-      type: 'GOL',
-      teamId: awayClub.id,
-      playerId: scorer?.id,
-      playerName: scorer ? scorer.name : 'Atacante',
-      assistPlayerId: assister?.id,
-      assistPlayerName: assister?.name,
-      description: isUserInvolved
-        ? `GOL do ${awayClub.shortName}! Marcado por ${scorer ? scorer.name : 'Jogador'}${assister ? ` (passe de ${assister.name})` : ''}.`
-        : '',
-      isHomeTeam: false,
-    });
-  }
-
-  // Yellow and Red cards distribution (slightly higher intensity in derbies)
-  const derbyCardExtra = rivalry ? (Math.random() < 0.6 ? 1 : 0) : 0;
-  const homeYellowCount = Math.floor(Math.random() * 3) + derbyCardExtra;
-  const awayYellowCount = Math.floor(Math.random() * 3) + (rivalry && Math.random() < 0.5 ? 1 : 0);
-  const redChance = rivalry ? 0.08 : 0.05;
-  const homeRedCount = Math.random() < redChance ? 1 : 0;
-  const awayRedCount = Math.random() < redChance ? 1 : 0;
-
-  // Defenders and Midfielders commit more fouls
-  const getFoulerCandidates = (starters: Player[]) => {
-    const defensive = starters.filter((p) => p.position === 'DF' || p.position === 'MF');
-    return defensive.length > 0 ? defensive : starters;
-  };
-
-  const homeDefPool = getFoulerCandidates(homeStarters);
-  const awayDefPool = getFoulerCandidates(awayStarters);
-
-  for (let y = 0; y < homeYellowCount; y++) {
-    const minute = Math.floor(Math.random() * 85) + 5;
-    const fouler = homeDefPool[Math.floor(Math.random() * homeDefPool.length)] || homeStarters[0];
-    events.push({
-      id: `ev_hy_${y}_${minute}`,
-      minute,
-      type: 'CARTAO_AMARELO',
-      teamId: homeClub.id,
-      playerId: fouler?.id,
-      playerName: fouler ? fouler.name : 'Jogador',
-      description: isUserInvolved
-        ? `Cartão amarelo para ${fouler ? fouler.name : 'Jogador'} (${homeClub.shortName}) após falta dura.`
-        : '',
-      isHomeTeam: true,
-    });
-  }
-
-  for (let y = 0; y < awayYellowCount; y++) {
-    const minute = Math.floor(Math.random() * 85) + 5;
-    const fouler = awayDefPool[Math.floor(Math.random() * awayDefPool.length)] || awayStarters[0];
-    events.push({
-      id: `ev_ay_${y}_${minute}`,
-      minute,
-      type: 'CARTAO_AMARELO',
-      teamId: awayClub.id,
-      playerId: fouler?.id,
-      playerName: fouler ? fouler.name : 'Jogador',
-      description: isUserInvolved
-        ? `Cartão amarelo para ${fouler ? fouler.name : 'Jogador'} (${awayClub.shortName}) após falta dura.`
-        : '',
-      isHomeTeam: false,
-    });
-  }
-
-  for (let r = 0; r < homeRedCount; r++) {
-    const minute = Math.floor(Math.random() * 50) + 40;
-    const fouler = homeDefPool[Math.floor(Math.random() * homeDefPool.length)] || homeStarters[0];
-    events.push({
-      id: `ev_hr_${r}_${minute}`,
-      minute,
-      type: 'CARTAO_VERMELHO',
-      teamId: homeClub.id,
-      playerId: fouler?.id,
-      playerName: fouler ? fouler.name : 'Jogador',
-      description: isUserInvolved
-        ? `CARTÃO VERMELHO para ${fouler ? fouler.name : 'Jogador'} (${homeClub.shortName})! Expulso de campo!`
-        : '',
-      isHomeTeam: true,
-    });
-  }
-
-  for (let r = 0; r < awayRedCount; r++) {
-    const minute = Math.floor(Math.random() * 50) + 40;
-    const fouler = awayDefPool[Math.floor(Math.random() * awayDefPool.length)] || awayStarters[0];
-    events.push({
-      id: `ev_ar_${r}_${minute}`,
-      minute,
-      type: 'CARTAO_VERMELHO',
-      teamId: awayClub.id,
-      playerId: fouler?.id,
-      playerName: fouler ? fouler.name : 'Jogador',
-      description: isUserInvolved
-        ? `CARTÃO VERMELHO para ${fouler ? fouler.name : 'Jogador'} (${awayClub.shortName})! Expulso de campo!`
-        : '',
-      isHomeTeam: false,
-    });
-  }
-
-  events.sort((a, b) => a.minute - b.minute);
 
   const homeXG =
     Math.round(

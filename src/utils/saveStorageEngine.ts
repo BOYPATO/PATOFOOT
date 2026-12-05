@@ -153,16 +153,45 @@ function compactFixtureList(
       next[i] = f;
       continue;
     }
-    if (!f.events && !f.stats && (isUserMatch || !f.penaltyKicks)) {
+    if (isUserMatch) {
+      const compactStatEvents = (f.events || [])
+        .filter(
+          (ev) =>
+            ev.type === 'GOL' ||
+            ev.type === 'PENALTI_GOL' ||
+            ev.type === 'GOL_CONTRA' ||
+            ev.type === 'CARTAO_AMARELO' ||
+            ev.type === 'CARTAO_VERMELHO' ||
+            ev.type === 'DEFESAÇA' ||
+            ev.type === 'SUBSTITUICAO'
+        )
+        .map((ev) => ({
+          ...ev,
+          description: '',
+        }));
+      if (!f.stats && (!f.events || f.events.length === compactStatEvents.length && f.events.every((e) => !e.description))) {
+        next[i] = f;
+        continue;
+      }
+      const slimUser: Fixture = { ...f };
+      if (compactStatEvents.length > 0) {
+        slimUser.events = compactStatEvents;
+      } else {
+        delete slimUser.events;
+      }
+      delete slimUser.stats;
+      next[i] = slimUser;
+      changed = true;
+      continue;
+    }
+    if (!f.events && !f.stats && !f.penaltyKicks) {
       next[i] = f;
       continue;
     }
     const slim: Fixture = { ...f };
     delete slim.events;
     delete slim.stats;
-    if (!isUserMatch) {
-      delete slim.penaltyKicks;
-    }
+    delete slim.penaltyKicks;
     next[i] = slim;
     changed = true;
   }

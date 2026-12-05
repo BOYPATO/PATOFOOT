@@ -12,6 +12,7 @@ import type {
   AllCompetitionsOverviewDataset,
   CompetitionFullStatsData,
 } from './competitionStatsEngine';
+import { resolveFixtureStatEvents } from './statsCentralEngine';
 
 const DEFAULT_CLUB_COLORS = {
   primary: '#1e293b',
@@ -32,13 +33,13 @@ export interface GoldenBootWeightInfo {
 }
 
 const TIER1_ELITE_IDS = new Set<string>([
-  'eu_eng_1',
-  'eu_esp_1',
-  'eu_ita_1',
-  'eu_ger_1',
-  'eu_fra_1',
+  'eng_premier',
+  'esp_laliga',
+  'ita_serie_a',
+  'ger_bundesliga',
+  'fra_ligue1',
   'serie_a',
-  'sa_arg_1',
+  'liga_arg',
   'champions_league',
   'libertadores',
   'super_mundial_clubes',
@@ -47,23 +48,23 @@ const TIER1_ELITE_IDS = new Set<string>([
 ]);
 
 const TIER2_STRONG_IDS = new Set<string>([
-  'eu_por_1',
-  'eu_ned_1',
-  'eu_bel_1',
-  'eu_tur_1',
-  'eu_sco_1',
-  'eu_rus_1',
-  'eu_eng_2',
-  'sa_col_1',
-  'sa_uru_1',
-  'sa_chi_1',
-  'sa_ecu_1',
-  'sa_par_1',
-  'wl_mex_1',
-  'wl_usa_1',
-  'wl_ksa_1',
-  'wl_jpn_1',
-  'wl_kor_1',
+  'por_primeira',
+  'ned_eredivisie',
+  'bel_pro_league',
+  'tur_super_lig',
+  'sco_premiership',
+  'rus_premier',
+  'eng_championship',
+  'eu_special_1',
+  'liga_col',
+  'liga_uru',
+  'liga_chi',
+  'liga_equ',
+  'liga_par',
+  'mex_ligamx',
+  'usa_mls',
+  'sau_pro',
+  'jpn_j1',
   'serie_b',
   'europa_league',
   'sulamericana',
@@ -72,13 +73,13 @@ const TIER2_STRONG_IDS = new Set<string>([
   'copa_brasil',
   'eng_fa_cup',
   'eng_efl_cup',
-  'eu_esp_cup',
-  'eu_ita_cup',
-  'eu_ger_cup',
-  'eu_fra_cup',
-  'sa_arg_cup',
-  'supercopa',
-  'recopa',
+  'esp_copa_del_rey',
+  'ita_coppa_italia',
+  'ger_dfb_pokal',
+  'fra_coupe_de_france',
+  'sa_copa_argentina',
+  'supercopa_brasil',
+  'recopa_sulamericana',
   'uefa_supercup',
   'eng_community_shield',
 ]);
@@ -87,22 +88,22 @@ const TIER3_MID_IDS = new Set<string>([
   'conference_league',
   'copa_nordeste',
   'copa_verde',
-  'sa_per_1',
-  'sa_bol_1',
-  'sa_ven_1',
-  'eu_esp_2',
-  'eu_ita_2',
-  'eu_ger_2',
-  'eu_fra_2',
-  'eu_por_2',
-  'eu_ned_2',
-  'eu_aut_1',
-  'eu_sui_1',
-  'eu_gre_1',
-  'eu_den_1',
-  'eu_cro_1',
-  'eu_cze_1',
-  'eu_pol_1',
+  'liga_per',
+  'liga_bol',
+  'liga_ven',
+  'esp_laliga2',
+  'ita_serie_b',
+  'ger_bundesliga2',
+  'fra_ligue2',
+  'eu_special_2',
+  'sui_super_league',
+  'gre_super_league',
+  'den_superliga',
+  'nor_eliteserien',
+  'swe_allsvenskan',
+  'egy_premier',
+  'mar_botola',
+  'can_cpl',
   'eu_nor_1',
   'eu_swe_1',
   'eu_ukr_1',
@@ -1312,7 +1313,7 @@ export function extractPlayerFormMetricsFromFixtures(
   }
 
   const playedFixtures = fixtures
-    .filter((f) => f.played && f.events && f.events.length > 0)
+    .filter((f) => f.played)
     .sort((a, b) => {
       if (a.round !== b.round) return a.round - b.round;
       if (a.date && b.date) return a.date.localeCompare(b.date);
@@ -1350,8 +1351,9 @@ export function extractPlayerFormMetricsFromFixtures(
         !/grupo|fase de grupos/i.test(fix.cupPhase)
     );
     const fixScorers = new Map<string, { count: number; name: string; teamId: string }>();
+    const resolvedEvents = resolveFixtureStatEvents(fix, clubLookup);
 
-    for (const ev of fix.events || []) {
+    for (const ev of resolvedEvents) {
       if (ev.type !== 'GOL' && ev.type !== 'PENALTI_GOL') continue;
       const pid = ev.playerId || `name:${ev.teamId}:${ev.playerName}`;
       const existing = fixScorers.get(pid);
@@ -1439,7 +1441,7 @@ export function computeTopScorerRaceAndForm(
   clubs: Club[]
 ): CompetitionScorerRaceData {
   const playedFixtures = fixtures
-    .filter((f) => f.played && f.events && f.events.length > 0)
+    .filter((f) => f.played)
     .sort((a, b) => a.round - b.round);
 
   if (playedFixtures.length === 0) {
@@ -1453,6 +1455,11 @@ export function computeTopScorerRaceAndForm(
     };
   }
 
+  const clubLookup = new Map<string, Club>();
+  for (const club of clubs) {
+    clubLookup.set(club.id, club);
+  }
+
   const formMap = extractPlayerFormMetricsFromFixtures(playedFixtures, clubs);
   const allForm = Array.from(formMap.values());
 
@@ -1461,7 +1468,8 @@ export function computeTopScorerRaceAndForm(
 
   for (const fix of playedFixtures) {
     roundSet.add(fix.round);
-    for (const ev of fix.events || []) {
+    const resolvedEvents = resolveFixtureStatEvents(fix, clubLookup);
+    for (const ev of resolvedEvents) {
       if (ev.type !== 'GOL' && ev.type !== 'PENALTI_GOL') continue;
       const pid = ev.playerId || `name:${ev.teamId}:${ev.playerName}`;
       if (!goalsByPlayerRound.has(pid)) goalsByPlayerRound.set(pid, new Map());

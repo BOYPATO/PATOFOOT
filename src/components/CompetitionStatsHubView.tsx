@@ -101,6 +101,71 @@ function normalizeText(value: string): string {
     .toLowerCase();
 }
 
+const EUROPA_CONTINENTAL_IDS = new Set<string>([
+  'champions_league',
+  'europa_league',
+  'conference_league',
+  'uefa_supercup',
+]);
+
+const SULAMERICA_CONTINENTAL_IDS = new Set<string>([
+  'libertadores',
+  'sulamericana',
+  'recopa_sulamericana',
+]);
+
+const AMERICA_NORTE_CONTINENTAL_IDS = new Set<string>(['concacaf_champions']);
+const ASIA_CONTINENTAL_IDS = new Set<string>(['afc_champions']);
+
+function matchesContinentFilter(
+  item: { id: string; continent: Exclude<CompetitionStatsContinentFilter, 'ALL'> },
+  filter: CompetitionStatsContinentFilter
+): boolean {
+  if (filter === 'ALL') return true;
+  if (item.continent === filter) return true;
+  if (filter === 'EUROPA' && EUROPA_CONTINENTAL_IDS.has(item.id)) return true;
+  if (filter === 'SULAMERICA' && SULAMERICA_CONTINENTAL_IDS.has(item.id)) return true;
+  if (filter === 'AMERICA_NORTE' && AMERICA_NORTE_CONTINENTAL_IDS.has(item.id)) return true;
+  if (filter === 'ASIA' && ASIA_CONTINENTAL_IDS.has(item.id)) return true;
+  return false;
+}
+
+const COMPETITION_SEARCH_ALIASES: Record<string, string> = {
+  europa_league: 'liga europa uefa europa league uel',
+  champions_league: 'liga dos campeoes champions league ucl uefa',
+  conference_league: 'liga conferencia conference league uecl uefa',
+  uefa_supercup: 'supercopa da europa uefa supercup',
+  libertadores: 'copa libertadores conmebol',
+  sulamericana: 'copa sul-americana sulamericana conmebol',
+  recopa_sulamericana: 'recopa sul-americana conmebol',
+  concacaf_champions: 'concachampions concacaf liga dos campeoes',
+  afc_champions: 'champions da asia afc champions league',
+  super_mundial_clubes: 'mundial de clubes fifa super mundial',
+  intercontinental: 'copa intercontinental mundial fifa',
+  serie_a: 'brasileirao serie a campeonato brasileiro',
+  serie_b: 'brasileirao serie b campeonato brasileiro',
+  serie_c: 'brasileirao serie c campeonato brasileiro',
+  serie_d: 'brasileirao serie d campeonato brasileiro',
+  copa_brasil: 'copa do brasil cdb',
+  eng_premier: 'campeonato ingles premier league inglaterra',
+  eng_championship: 'segunda divisao inglesa championship inglaterra',
+  esp_laliga: 'campeonato espanhol la liga espanha',
+  ita_serie_a: 'campeonato italiano serie a italia calcio',
+  ger_bundesliga: 'campeonato alemao bundesliga alemanha',
+  fra_ligue1: 'campeonato frances ligue 1 franca',
+  por_primeira: 'campeonato portugues liga portugal primeira liga',
+  ned_eredivisie: 'campeonato holandes eredivisie holanda paises baixos',
+  liga_arg: 'campeonato argentino liga profesional argentina',
+  usa_mls: 'estados unidos mls major league soccer',
+  mex_ligamx: 'campeonato mexicano liga mx mexico',
+  sau_pro: 'campeonato saudita arabia saudita saudi pro league',
+  jpn_j1: 'campeonato japones j-league japao',
+};
+
+function getCompetitionSearchAliases(compId: string): string {
+  return COMPETITION_SEARCH_ALIASES[compId] || '';
+}
+
 export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = ({
   gameState,
   clubs,
@@ -235,7 +300,11 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
       AFRICA: 0,
     };
     for (const item of dataset.catalog) {
-      counts[item.continent] += 1;
+      for (const tab of CONTINENT_TABS) {
+        if (tab.id !== 'ALL' && matchesContinentFilter(item, tab.id)) {
+          counts[tab.id] += 1;
+        }
+      }
     }
     return counts;
   }, [dataset.catalog]);
@@ -333,12 +402,12 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
         return { item, compData, slice };
       })
       .filter(({ item, slice }) => {
-        if (continentFilter !== 'ALL' && item.continent !== continentFilter) return false;
+        if (!matchesContinentFilter(item, continentFilter)) return false;
         if (kindFilter !== 'ALL' && item.kind !== kindFilter) return false;
         if (onlyWithPlayedGames && slice.summary.playedMatches === 0) return false;
         if (!q) return true;
         const searchable = normalizeText(
-          `${item.name} ${item.shortName} ${item.countryName} ${slice.topScorer?.playerName || ''} ${slice.topScorer?.clubShortName || ''} ${slice.headlineClubName || ''}`
+          `${item.name} ${item.shortName} ${item.countryName} ${getCompetitionSearchAliases(item.id)} ${slice.topScorer?.playerName || ''} ${slice.topScorer?.clubShortName || ''} ${slice.headlineClubName || ''}`
         );
         return searchable.includes(q);
       });
@@ -430,10 +499,12 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
   const pickerCompetitions = useMemo(() => {
     const q = normalizeText(compPickerSearch.trim());
     return dataset.catalog.filter((item) => {
-      if (continentFilter !== 'ALL' && item.continent !== continentFilter) return false;
+      if (!matchesContinentFilter(item, continentFilter)) return false;
       if (kindFilter !== 'ALL' && item.kind !== kindFilter) return false;
       if (!q) return true;
-      return normalizeText(`${item.name} ${item.shortName} ${item.countryName}`).includes(q);
+      return normalizeText(
+        `${item.name} ${item.shortName} ${item.countryName} ${getCompetitionSearchAliases(item.id)}`
+      ).includes(q);
     });
   }, [dataset.catalog, continentFilter, kindFilter, compPickerSearch]);
 
