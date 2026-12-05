@@ -823,7 +823,7 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
               </button>
             )}
 
-            {!isUserPlayer && onToggleWatchlist && (
+            {(!isUserPlayer || isWatchlisted) && onToggleWatchlist && (
               <button
                 type="button"
                 onClick={() => {

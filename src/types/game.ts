@@ -2727,9 +2727,27 @@ export interface ActiveCareerChallenge {
   completedDate?: string;
 }
 
+export interface WatchlistPlayerSnapshot {
+  name: string;
+  position: Position;
+  detailedRole: DetailedRole;
+  overall: number;
+  potential: number;
+  age: number;
+  marketValue: number;
+  wage: number;
+  nationality?: string;
+  preferredFoot?: 'Destro' | 'Canhoto' | 'Ambidestro';
+  specialSkill?: string;
+  clubId?: string;
+  clubName?: string;
+  clubShortName?: string;
+}
+
 export interface WatchlistEntry {
   playerId: string;
   addedAt: string; // YYYY-MM-DD in-game date
+  snapshot?: WatchlistPlayerSnapshot;
 }
 
 export interface ActiveTransferClause {

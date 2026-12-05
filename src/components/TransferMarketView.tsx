@@ -431,8 +431,16 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
         freeAgents,
         userClub,
         pendingTransfers,
+        scoutingProspects: gameState?.scoutingNetwork?.prospects,
       }),
-    [effectiveWatchlist, allClubs, freeAgents, userClub, pendingTransfers]
+    [
+      effectiveWatchlist,
+      allClubs,
+      freeAgents,
+      userClub,
+      pendingTransfers,
+      gameState?.scoutingNetwork?.prospects,
+    ]
   );
 
   const filteredWatchlist = useMemo(() => {
@@ -450,7 +458,9 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
         const q = watchlistSearch.toLowerCase();
         const pNat = resolvePlayerNationality(item.player, item.club?.country || 'Brasil');
         const matchesName = item.player.name.toLowerCase().includes(q);
-        const matchesClub = item.club ? item.club.name.toLowerCase().includes(q) : 'sem clube livre'.includes(q);
+        const matchesClub = item.club
+          ? item.club.name.toLowerCase().includes(q)
+          : (item.lastKnownClubName || 'sem clube livre').toLowerCase().includes(q);
         const matchesNat = pNat.toLowerCase().includes(q);
         if (!matchesName && !matchesClub && !matchesNat) return false;
       }
@@ -2470,7 +2480,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 Minha Lista de Observação ({resolvedWatchlist.length})
               </h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Guarde jogadores pesquisados no Mercado Aberto, Livres, Outros Clubes ou na Busca Global (Ctrl+K) para acompanhar valores, contratos e negociar no momento ideal. Você pode remover qualquer atleta da lista quando quiser.
+                Guarde jogadores pesquisados no Mercado Aberto, Livres, Outros Clubes ou na Busca Global (Ctrl+K) para acompanhar valores, contratos e negociar no momento ideal. Todo jogador adicionado permanece salvo nesta lista em todas as temporadas até você removê-lo manualmente.
               </p>
             </div>
 
@@ -2605,6 +2615,9 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                     <option value="BOSMAN">Último Ano (Pré-Contrato)</option>
                     <option value="LOAN_LISTED">Disponível p/ Empréstimo</option>
                     <option value="UNDER_CONTRACT">Sob Contrato em Clube</option>
+                    <option value="IN_USER_CLUB">No Seu Elenco</option>
+                    <option value="SCOUTED_PROSPECT">Relatório de Olheiros</option>
+                    <option value="UNAVAILABLE">Aposentado / Fora do Mercado</option>
                   </select>
                 </div>
               </div>
@@ -2651,9 +2664,24 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {filteredWatchlist.map(({ entry, player, club, availabilityKind, pendingDeal }) => {
+              {filteredWatchlist.map(({
+                entry,
+                player,
+                club,
+                availabilityKind,
+                pendingDeal,
+                isUserClubPlayer,
+                isUnavailable,
+                lastKnownClubName,
+              }) => {
                 const statusLabel =
-                  availabilityKind === 'FREE_AGENT'
+                  availabilityKind === 'IN_USER_CLUB'
+                    ? 'No Seu Elenco'
+                    : availabilityKind === 'SCOUTED_PROSPECT'
+                    ? 'Mapeado pelos Olheiros'
+                    : availabilityKind === 'UNAVAILABLE'
+                    ? 'Aposentado / Fora do Mercado'
+                    : availabilityKind === 'FREE_AGENT'
                     ? 'Livre no Mercado'
                     : availabilityKind === 'BOSMAN'
                     ? 'Último Ano (Pré-Contrato)'
@@ -2664,7 +2692,13 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 return (
                   <div
                     key={player.id}
-                    className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between hover:border-slate-700 transition-colors gap-3"
+                    className={`bg-slate-950 border rounded-xl p-4 flex flex-col justify-between hover:border-slate-700 transition-colors gap-3 ${
+                      isUserClubPlayer
+                        ? 'border-emerald-500/35'
+                        : isUnavailable
+                        ? 'border-slate-800/70 opacity-85'
+                        : 'border-slate-800'
+                    }`}
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2 mb-2">
@@ -2696,7 +2730,17 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                                 {formatPlayerNationalityFull(player, club?.country)}
                               </span>
                               <span aria-hidden="true"> · </span>
-                              <span>{statusLabel}</span>
+                              <span
+                                className={
+                                  isUserClubPlayer
+                                    ? 'text-emerald-400 font-semibold'
+                                    : isUnavailable
+                                    ? 'text-slate-500'
+                                    : ''
+                                }
+                              >
+                                {statusLabel}
+                              </span>
                             </p>
                           </div>
                         </div>
@@ -2710,8 +2754,21 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                           {club ? (
                             <>
                               <ClubCrest club={club} size="xs" rounded="md" />
-                              <span className="text-slate-200 font-medium truncate">{club.name}</span>
+                              <span className="text-slate-200 font-medium truncate">
+                                {club.name}
+                                {isUserClubPlayer ? ' (Seu Clube)' : ''}
+                              </span>
                             </>
+                          ) : availabilityKind === 'SCOUTED_PROSPECT' ? (
+                            <span className="text-sky-300 font-semibold truncate">
+                              {lastKnownClubName || 'Relatório de Olheiros'}
+                            </span>
+                          ) : isUnavailable ? (
+                            <span className="text-slate-400 font-medium truncate">
+                              {lastKnownClubName
+                                ? `Último clube: ${lastKnownClubName}`
+                                : 'Aposentado ou fora do mercado'}
+                            </span>
                           ) : (
                             <span className="text-emerald-400 font-semibold">
                               Sem Clube · Custo Zero
@@ -2726,10 +2783,12 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                       <div className="grid grid-cols-2 gap-2 text-xs py-2 border-y border-slate-800/80 tabular-nums">
                         <div>
                           <span className="text-[10px] text-slate-500 block">
-                            {club ? 'Valor de Passe' : 'Luvas / Passe'}
+                            {club ? 'Valor de Passe' : isUnavailable ? 'Último Valor' : 'Luvas / Passe'}
                           </span>
                           <strong className="text-emerald-400 font-mono text-[11px]">
-                            {club ? formatCurrency(player.marketValue) : 'R$ 0 (Livre)'}
+                            {club || availabilityKind === 'SCOUTED_PROSPECT' || isUnavailable
+                              ? formatCurrency(player.marketValue)
+                              : 'R$ 0 (Livre)'}
                           </strong>
                         </div>
                         <div>
@@ -2742,10 +2801,35 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                     </div>
 
                     <div className="space-y-2">
-                      {pendingDeal ? (
+                      {isUserClubPlayer ? (
+                        <div className="py-2 px-3 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-center text-xs font-semibold text-emerald-300">
+                          Atleta já faz parte do seu elenco
+                        </div>
+                      ) : isUnavailable ? (
+                        <div className="py-2 px-3 rounded-lg bg-slate-900 border border-slate-800 text-center text-xs font-medium text-slate-400">
+                          Aposentado ou fora do mercado atual
+                        </div>
+                      ) : pendingDeal ? (
                         <div className="py-2 px-3 rounded-lg bg-sky-500/15 border border-sky-500/35 text-center text-xs font-semibold text-sky-300 tabular-nums">
                           Acordo fechado · Chega em {pendingDeal.arrivalDisplayDate}
                         </div>
+                      ) : availabilityKind === 'SCOUTED_PROSPECT' ? (
+                        onOpenScouting ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              onOpenScouting();
+                            }}
+                            className="w-full py-2 px-3 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition-colors cursor-pointer"
+                          >
+                            Ver na Rede de Olheiros
+                          </button>
+                        ) : (
+                          <div className="py-2 px-3 rounded-lg bg-sky-500/10 border border-sky-500/30 text-center text-xs font-semibold text-sky-300">
+                            Disponível na aba Olheiros
+                          </div>
+                        )
                       ) : !club ? (
                         <button
                           type="button"
@@ -5881,7 +5965,8 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
 
                         <div className="flex items-center gap-1.5">
                           {renderCompareButton(livePlayer, currentClubObj || null, true)}
-                          {!isOwnedByUser && renderWatchlistButton(livePlayer.id, true)}
+                          {(!isOwnedByUser || watchlistIdSet.has(livePlayer.id)) &&
+                            renderWatchlistButton(livePlayer.id, true)}
                         </div>
                       </div>
                     )}

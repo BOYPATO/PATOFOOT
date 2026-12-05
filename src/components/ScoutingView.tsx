@@ -1391,9 +1391,24 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
                     {/* Action Bar */}
                     <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
                       {prospect.isSigned ? (
-                        <div className="w-full py-2 text-center text-xs font-semibold text-emerald-400 flex items-center justify-center gap-1.5">
-                          <CheckCircle2 className="w-4 h-4" />
-                          <span>Contratado pelo {userClub.shortName}</span>
+                        <div className="w-full flex items-center justify-between gap-2">
+                          <div className="py-1.5 text-xs font-semibold text-emerald-400 flex items-center gap-1.5 min-w-0">
+                            <CheckCircle2 className="w-4 h-4 shrink-0" />
+                            <span className="truncate">Contratado pelo {userClub.shortName}</span>
+                          </div>
+                          {prospect.isShortlisted && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                soundEngine.playClick();
+                                onToggleShortlist(prospect.id);
+                              }}
+                              className="py-1.5 px-2.5 rounded-lg bg-slate-900 hover:bg-rose-950/50 border border-slate-800 hover:border-rose-500/40 text-slate-400 hover:text-rose-200 text-xs font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Remover da Lista</span>
+                            </button>
+                          )}
                         </div>
                       ) : (
                         <>

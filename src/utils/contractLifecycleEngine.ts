@@ -1393,7 +1393,8 @@ export function processAnnualSquadLifecycle(
   endingYear: number,
   nextSeasonStartDate: string,
   protectedPendingPlayerIds?: Set<string>,
-  preserveStatsForContinent?: 'EU' | 'SA_BR'
+  preserveStatsForContinent?: 'EU' | 'SA_BR',
+  protectedWatchlistPlayerIds?: Set<string>
 ): {
   updatedClubs: Club[];
   updatedFreeAgents: Player[];
@@ -1832,15 +1833,22 @@ export function processAnnualSquadLifecycle(
     42
   );
 
-  // Preserve the entire new annual youth class + up to 68 top/younger veteran free agents (total ~110 players)
-  const existingPoolRetained = [...remainingReleased, ...agedExistingFreeAgents]
-    .sort((a, b) => {
-      const aYoung = a.age <= 22 ? 1 : 0;
-      const bYoung = b.age <= 22 ? 1 : 0;
-      if (b.overall !== a.overall) return b.overall - a.overall;
-      return bYoung - aYoung;
-    })
-    .slice(0, 68);
+  // Preserve the entire new annual youth class + all watchlisted free agents + up to 68 top/younger veteran free agents
+  const combinedExistingPool = [...remainingReleased, ...agedExistingFreeAgents].sort((a, b) => {
+    const aYoung = a.age <= 22 ? 1 : 0;
+    const bYoung = b.age <= 22 ? 1 : 0;
+    if (b.overall !== a.overall) return b.overall - a.overall;
+    return bYoung - aYoung;
+  });
+  const topExistingPool = combinedExistingPool.slice(0, 68);
+  const topExistingIds = new Set(topExistingPool.map((p) => p.id));
+  const extraProtectedWatchlistFreeAgents =
+    protectedWatchlistPlayerIds && protectedWatchlistPlayerIds.size > 0
+      ? combinedExistingPool.filter(
+          (p) => protectedWatchlistPlayerIds.has(p.id) && !topExistingIds.has(p.id)
+        )
+      : [];
+  const existingPoolRetained = [...topExistingPool, ...extraProtectedWatchlistFreeAgents];
 
   const updatedFreeAgents = [...annualYouthMarketClass, ...existingPoolRetained].sort(
     (a, b) => b.overall - a.overall || (b.potential || 0) - (a.potential || 0)

@@ -341,8 +341,8 @@ import { evaluateManagerAchievementsAndHallOfFame } from './utils/careerAchievem
 import { executeInstantUserMatch } from './utils/instantMatchEngine';
 import { getMatchRivalryInfo } from './utils/rivalryEngine';
 import {
+  buildWatchlistSnapshot,
   removeWatchlistEntry,
-  resolveWatchlistItems,
   toggleWatchlistEntry,
 } from './utils/watchlistEngine';
 import {
@@ -3818,7 +3818,34 @@ function sanitizeSave(save: GameSave): GameSave {
     }),
     drawnCompetitions: save.drawnCompetitions || [],
     aiDirectorAutoNegotiate: Boolean(save.aiDirectorAutoNegotiate),
-    watchlist: Array.isArray(save.watchlist) ? save.watchlist : [],
+    watchlist: Array.isArray(save.watchlist)
+      ? save.watchlist.map((entry) => {
+          if (entry.snapshot) return entry;
+          for (const c of oct2026HydratedClubs) {
+            const found = c.squad.find((p) => p.id === entry.playerId);
+            if (found) {
+              return { ...entry, snapshot: buildWatchlistSnapshot(found, c) };
+            }
+          }
+          const foundFa = (save.transferMarket || []).find((p) => p.id === entry.playerId);
+          if (foundFa) {
+            return { ...entry, snapshot: buildWatchlistSnapshot(foundFa, null) };
+          }
+          const foundProspect = (sanitizedScoutingNetwork.prospects || []).find(
+            (pr) => pr.player.id === entry.playerId
+          );
+          if (foundProspect) {
+            return {
+              ...entry,
+              snapshot: {
+                ...buildWatchlistSnapshot(foundProspect.player, null),
+                clubName: `${foundProspect.originClubName} (${foundProspect.country})`,
+              },
+            };
+          }
+          return entry;
+        })
+      : [],
     transferClauses: Array.isArray(save.transferClauses) ? save.transferClauses : [],
   };
 
@@ -5796,15 +5823,9 @@ export default function App() {
   );
 
   const watchlistPlayerIds = useMemo(() => {
-    if (!gameState || !activeUserClub || isShowingTitleScreen) return [];
-    return resolveWatchlistItems({
-      watchlist: gameState.watchlist,
-      userClub: activeUserClub,
-      allClubs: clubsWithWorldGuests,
-      freeAgents: gameState.transferMarket,
-      pendingTransfers: gameState.pendingTransfers,
-    }).map((item) => item.entry.playerId);
-  }, [gameState, activeUserClub, clubsWithWorldGuests, isShowingTitleScreen]);
+    if (!gameState || isShowingTitleScreen) return [];
+    return (gameState.watchlist || []).map((entry) => entry.playerId);
+  }, [gameState, isShowingTitleScreen]);
 
   const oct2026Coverage = useMemo(() => {
     void oct2026CacheVersion;
@@ -6083,7 +6104,51 @@ export default function App() {
     soundEngine.playClick();
     setGameState((prev) => {
       if (!prev) return null;
-      const result = toggleWatchlistEntry(prev.watchlist, playerId, prev.currentDate);
+      let snapshot: ReturnType<typeof buildWatchlistSnapshot> | undefined;
+      for (const c of prev.clubs) {
+        const found = c.squad.find((p) => p.id === playerId);
+        if (found) {
+          snapshot = buildWatchlistSnapshot(found, c);
+          break;
+        }
+      }
+      if (!snapshot) {
+        for (const c of clubsWithWorldGuests) {
+          const found = c.squad.find((p) => p.id === playerId);
+          if (found) {
+            snapshot = buildWatchlistSnapshot(found, c);
+            break;
+          }
+        }
+      }
+      if (!snapshot) {
+        const foundFa = (prev.transferMarket || []).find((p) => p.id === playerId);
+        if (foundFa) {
+          snapshot = buildWatchlistSnapshot(foundFa, null);
+        }
+      }
+      if (!snapshot) {
+        const foundPending = (prev.pendingTransfers || []).find((d) => d.playerId === playerId);
+        if (foundPending) {
+          snapshot = {
+            ...buildWatchlistSnapshot(foundPending.player, null),
+            clubId: foundPending.fromClubId,
+            clubName: foundPending.fromClubName,
+          };
+        }
+      }
+      if (!snapshot) {
+        const foundScout = (prev.scoutingNetwork?.prospects || []).find(
+          (pr) => pr.player.id === playerId
+        );
+        if (foundScout) {
+          snapshot = {
+            ...buildWatchlistSnapshot(foundScout.player, null),
+            clubName: `${foundScout.originClubName} (${foundScout.country})`,
+          };
+        }
+      }
+      const result = toggleWatchlistEntry(prev.watchlist, playerId, prev.currentDate, snapshot);
       return {
         ...prev,
         watchlist: result.updated,
@@ -6735,7 +6800,6 @@ export default function App() {
           transferClauses: closedClause
             ? [closedClause, ...(prev.transferClauses || [])]
             : prev.transferClauses || [],
-          watchlist: removeWatchlistEntry(prev.watchlist, player.id),
           recordsBook: closedSignRecordEval.updatedBook,
           inbox: [
             ...(closedSignRecordEval.inboxMessage ? [closedSignRecordEval.inboxMessage] : []),
@@ -6896,7 +6960,6 @@ export default function App() {
         transferClauses: openClause
           ? [openClause, ...(prev.transferClauses || [])]
           : prev.transferClauses || [],
-        watchlist: removeWatchlistEntry(prev.watchlist, player.id),
         recordsBook: openSignRecordEval.updatedBook,
         inbox: [
           ...(openSignRecordEval.inboxMessage ? [openSignRecordEval.inboxMessage] : []),
@@ -7060,7 +7123,6 @@ export default function App() {
           ...prev,
           clubs: updatedClubsClosed,
           pendingTransfers: [pendingLoan, ...(prev.pendingTransfers || [])],
-          watchlist: removeWatchlistEntry(prev.watchlist, player.id),
           inbox: [inboxMsgClosed, ...prev.inbox],
           transferHistory: [historyEntryClosed, ...(prev.transferHistory || [])],
         };
@@ -7151,7 +7213,6 @@ export default function App() {
       return {
         ...prev,
         clubs: updatedClubs,
-        watchlist: removeWatchlistEntry(prev.watchlist, player.id),
         inbox: [inboxMsg, ...prev.inbox],
         transferHistory: [historyEntry, ...(prev.transferHistory || [])],
       };
@@ -10496,7 +10557,8 @@ export default function App() {
           curEuYear,
           nextSeasonStartDate,
           protectedPendingIds,
-          'SA_BR'
+          'SA_BR',
+          new Set((completedPrev.watchlist || []).map((w) => w.playerId))
         );
 
         const promotedClubIdsSet = new Set<string>(engPyramidResult.promotedClubIds);
@@ -11042,7 +11104,8 @@ export default function App() {
         curSaYear,
         nextSeasonStartDate,
         protectedPendingIds,
-        'EU'
+        'EU',
+        new Set((completedPrev.watchlist || []).map((w) => w.playerId))
       );
 
       const divOrderRank: Record<string, number> = { A: 1, B: 2, C: 3, D: 4, EST: 5 };
@@ -12073,10 +12136,7 @@ export default function App() {
     );
     if (result.accepted) {
       soundEngine.playContractSigned();
-      setGameState({
-        ...result.updatedState,
-        watchlist: removeWatchlistEntry(result.updatedState.watchlist, playerId),
-      });
+      setGameState(result.updatedState);
     }
     return { accepted: result.accepted, feedbackText: result.feedbackText };
   };
