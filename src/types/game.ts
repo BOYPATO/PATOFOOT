@@ -222,6 +222,8 @@ export interface Player {
   loanCurrentClubId?: string; // Club where currently playing on loan
   loanRoundsRemaining?: number; // Rounds remaining on loan (19 = 6 months, 38 = 1 year)
   loanDurationMonths?: 6 | 12; // 6 months (half season) or 12 months (1 full year)
+  loanStartDate?: string; // ISO YYYY-MM-DD when the loan started
+  loanEndDate?: string; // ISO YYYY-MM-DD when the loan expires
   loanWageContributionPct?: number; // % of wage paid by borrowing club (e.g. 50, 70, 100)
   loanOriginalWage?: number; // Full 100% monthly wage prior to loan split
   loanBuyOptionFee?: number; // Fixed fee to trigger buyout clause
@@ -1271,6 +1273,7 @@ export interface PendingTransferDeal {
   swapOutPlayerName?: string;
   loanDurationRounds?: number;
   loanDurationMonths?: 6 | 12;
+  loanEndDate?: string; // Predicted ISO YYYY-MM-DD end date once loan starts at arrivalDate
   loanWageSharePct?: number;
   loanBuyOptionFee?: number;
   loanBuyObligation?: boolean;

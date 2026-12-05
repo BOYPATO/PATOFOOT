@@ -4,6 +4,8 @@ import { soundEngine } from '../services/soundEngine';
 import {
   getClubSeasonLoanCounts,
   MAX_SEASON_LOANS_OUT,
+  previewLoanEndDateInfo,
+  resolveLoanScheduleInfo,
 } from '../utils/loanEngine';
 import {
   findPendingTransferForPlayer,
@@ -686,12 +688,17 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
                       </span>
                       <span>·</span>
                       <span>{player.isStarter ? '⭐ Titular' : 'Reserva'}</span>
-                      {player.isLoan && (
-                        <>
-                          <span>·</span>
-                          <span className="text-amber-400 font-semibold">Emprestado ao seu time</span>
-                        </>
-                      )}
+                      {player.isLoan && (() => {
+                        const sched = resolveLoanScheduleInfo(player, currentDate);
+                        return (
+                          <>
+                            <span>·</span>
+                            <span className="text-amber-400 font-semibold font-mono tabular-nums">
+                              Emprestado até {sched.endDateBR} ({sched.daysLabel})
+                            </span>
+                          </>
+                        );
+                      })()}
                     </p>
                     </div>
                   </div>
@@ -1317,10 +1324,19 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
                         </div>
 
                         {/* Offer Terms Summary */}
+                        {(() => {
+                          const startRef = windowStatus.isOpen
+                            ? currentDate || gameState?.currentDate || '2027-01-10'
+                            : windowStatus.nextOpenDate;
+                          const offerPreview = previewLoanEndDateInfo(startRef, offer.durationRounds);
+                          return (
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] bg-slate-950/80 border border-slate-800/80 rounded-lg p-2.5">
                           <div>
-                            <span className="text-slate-500 block">Duração</span>
-                            <strong className="text-slate-200 font-mono">{durationLabel}</strong>
+                            <span className="text-slate-500 block">Duração & Término</span>
+                            <strong className="text-slate-200 font-mono block">{durationLabel}</strong>
+                            <span className="text-[10px] text-amber-300 font-mono font-bold block">
+                              Fim: {offerPreview.endDateBR} ({offerPreview.totalDays}d)
+                            </span>
                           </div>
                           <div>
                             <span className="text-slate-500 block">Salário Pago</span>
@@ -1351,6 +1367,8 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
                             </strong>
                           </div>
                         </div>
+                          );
+                        })()}
 
                         {/* Inline Counter-Offer Panel */}
                         {isCounterOpen && (

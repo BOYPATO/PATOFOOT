@@ -23,7 +23,7 @@ import {
   getPlayerSuspensionInCompetition,
 } from '../utils/suspensionEngine';
 import { COMPETITIONS_CATALOG } from '../utils/competitionsEngine';
-import { formatLoanDurationLabel } from '../utils/loanEngine';
+import { resolveLoanScheduleInfo } from '../utils/loanEngine';
 import {
   AlertTriangle,
   BatteryCharging,
@@ -43,6 +43,7 @@ import {
 
 interface MyPlayersViewProps {
   club: Club;
+  currentDate?: string;
   upcomingCompetition?: CompetitionType;
   selecaoCalledUpIds?: string[];
   onUpdateSquad: (squad: Player[]) => void;
@@ -109,6 +110,7 @@ const SECTOR_SECTIONS: ReadonlyArray<{
 
 export const MyPlayersView: React.FC<MyPlayersViewProps> = ({
   club,
+  currentDate,
   upcomingCompetition,
   selecaoCalledUpIds = [],
   onUpdateSquad,
@@ -336,11 +338,19 @@ export const MyPlayersView: React.FC<MyPlayersViewProps> = ({
                     · Seleção
                   </span>
                 )}
-                {player.isLoan && (
-                  <span className="text-[10px] font-mono font-bold text-cyan-300 tabular-nums">
-                    · EMP ({formatLoanDurationLabel(player.loanRoundsRemaining, player.loanDurationMonths)})
-                  </span>
-                )}
+                {player.isLoan && (() => {
+                  const sched = resolveLoanScheduleInfo(player, currentDate);
+                  return (
+                    <span
+                      className={`text-[10px] font-mono font-bold tabular-nums ${
+                        sched.isCritical ? 'text-rose-400' : 'text-cyan-300'
+                      }`}
+                      title={`Empréstimo até ${sched.endDateBR} (${sched.daysLabel})`}
+                    >
+                      · EMP (até {sched.endDateShortBR} · {sched.shortCountdownLabel})
+                    </span>
+                  );
+                })()}
                 {isInjured && (
                   <span className="text-[10px] font-mono font-bold text-rose-400 inline-flex items-center gap-0.5 tabular-nums">
                     <HeartPulse className="w-3 h-3" />
@@ -460,11 +470,20 @@ export const MyPlayersView: React.FC<MyPlayersViewProps> = ({
         </td>
 
         <td className="py-2.5 px-2 text-center font-mono tabular-nums whitespace-nowrap">
-          {player.isLoan ? (
-            <span className="text-cyan-300 text-[11px]">
-              {player.loanRoundsRemaining || 0}r
-            </span>
-          ) : (
+          {player.isLoan ? (() => {
+            const sched = resolveLoanScheduleInfo(player, currentDate);
+            return (
+              <div
+                className="leading-tight"
+                title={`Fim do empréstimo: ${sched.endDateBR} (${sched.daysLabel})`}
+              >
+                <span className={`text-[11px] font-bold block ${sched.isCritical ? 'text-rose-400' : 'text-cyan-300'}`}>
+                  {sched.shortCountdownLabel}
+                </span>
+                <span className="text-[9px] text-slate-400 block">{sched.endDateShortBR}</span>
+              </div>
+            );
+          })() : (
             <span
               className={`text-xs font-bold ${
                 isExpiring ? 'text-amber-400' : 'text-slate-300'

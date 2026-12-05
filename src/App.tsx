@@ -422,6 +422,10 @@ import {
 } from './utils/quickLineupEngine';
 import {
   processRoundLoans,
+  processDateExpiredLoans,
+  stampMissingLoanDatesOnClubs,
+  computeLoanEndDate,
+  formatLoanIsoDateBR,
   executeBuyOption,
   terminateLoan,
   negotiateActiveLoanBuyOption,
@@ -859,12 +863,39 @@ function advanceWorldCalendarWithRollover(
     sim2.currentDate || draftState.currentDate || effectiveSimDate,
     true
   );
-  const postTurnState = evaluateActiveTransferClausesProgress(
+  const rawPostTurnState = evaluateActiveTransferClausesProgress(
     processMonthlyFinancialTurn(
       prevDate,
       processTransferWindowTransitions(prevDate, withNationalSync)
     )
   );
+  const dateLoanExpiryResult = processDateExpiredLoans(
+    rawPostTurnState.clubs,
+    rawPostTurnState.userClubId,
+    rawPostTurnState.currentRound,
+    rawPostTurnState.currentDate || effectiveSimDate,
+    rawPostTurnState.currentSeasonYear
+  );
+  const postTurnState =
+    dateLoanExpiryResult.updatedClubs !== rawPostTurnState.clubs ||
+    dateLoanExpiryResult.loanNotifications.length > 0 ||
+    dateLoanExpiryResult.buyoutTransferRecords.length > 0
+      ? {
+          ...rawPostTurnState,
+          clubs: dateLoanExpiryResult.updatedClubs,
+          inbox:
+            dateLoanExpiryResult.loanNotifications.length > 0
+              ? [...dateLoanExpiryResult.loanNotifications, ...rawPostTurnState.inbox]
+              : rawPostTurnState.inbox,
+          transferHistory:
+            dateLoanExpiryResult.buyoutTransferRecords.length > 0
+              ? [
+                  ...dateLoanExpiryResult.buyoutTransferRecords,
+                  ...(rawPostTurnState.transferHistory || []),
+                ]
+              : rawPostTurnState.transferHistory,
+        }
+      : rawPostTurnState;
   const baseEvaluatedState =
     rolledOver ||
     sim1 !== preparedState ||
@@ -3867,9 +3898,29 @@ function sanitizeSave(save: GameSave): GameSave {
   // Retroactively catch up any unplayed past CPU fixtures across all competitions, Seleções & sync cross-hemisphere rollovers
   const caughtUpClubs = simulateCpuFixturesUpToDate(withHealthySchedules, currentDate, false);
   const caughtUpWithNt = syncNationalTeamByDate(caughtUpClubs, currentDate, true);
-  return ensureEuropeanAndDomesticSchedulesInSave(
+  const finalizedSave = ensureEuropeanAndDomesticSchedulesInSave(
     syncOffContinentCalendarRollover(caughtUpWithNt)
   );
+  const clubsWithLoanDates = stampMissingLoanDatesOnClubs(
+    finalizedSave.clubs,
+    finalizedSave.currentDate || currentDate
+  );
+  const pendingWithLoanDates = (finalizedSave.pendingTransfers || []).map((deal) => {
+    if ((deal.dealKind === 'LOAN_IN' || deal.dealKind === 'LOAN_OUT') && !deal.loanEndDate && deal.arrivalDate) {
+      const m = resolveLoanDurationMonths(deal.loanDurationRounds, deal.loanDurationMonths);
+      return {
+        ...deal,
+        loanDurationMonths: m,
+        loanEndDate: computeLoanEndDate(deal.arrivalDate, m),
+      };
+    }
+    return deal;
+  });
+  return {
+    ...finalizedSave,
+    clubs: clubsWithLoanDates,
+    pendingTransfers: pendingWithLoanDates,
+  };
 }
 
 export default function App() {
@@ -7051,6 +7102,7 @@ export default function App() {
           return c;
         });
 
+        const pendingLoanEndDate = computeLoanEndDate(winStatus.nextOpenDate, durationMonths);
         const pendingLoan: PendingTransferDeal = {
           id: `ptr_loan_in_${Date.now()}_${player.id}`,
           dealKind: 'LOAN_IN',
@@ -7073,6 +7125,7 @@ export default function App() {
           arrivalWindowLabel: winStatus.nextWindowLabel,
           loanDurationRounds: durationRounds,
           loanDurationMonths: durationMonths,
+          loanEndDate: pendingLoanEndDate,
           loanWageSharePct: wageSharePct,
           loanBuyOptionFee: buyOptionFee,
           loanBuyObligation: Boolean(buyOptionFee && buyObligation),
@@ -7089,7 +7142,7 @@ export default function App() {
               : ''
           }). Como a janela está fechada, o atleta será integrado ao elenco do ${
             userClub.name
-          } na abertura da janela em ${winStatus.nextOpenDisplay}!`,
+          } na abertura da janela em ${winStatus.nextOpenDisplay}, com término previsto em ${formatLoanIsoDateBR(pendingLoanEndDate)}!`,
           date: prev.currentDate,
           round: prev.currentRound,
           read: false,
@@ -7116,7 +7169,7 @@ export default function App() {
           direction: 'IN',
           notes: `${durationLabel}${
             buyOptionFee ? ` · Opção R$ ${buyOptionFee.toLocaleString('pt-BR')}` : ''
-          } · Chega em ${winStatus.nextOpenDisplay}`,
+          } · Chega em ${winStatus.nextOpenDisplay} · Fim ${formatLoanIsoDateBR(pendingLoanEndDate)}`,
         };
 
         return {
@@ -7129,6 +7182,8 @@ export default function App() {
       }
 
       const newSquadNumber = Math.max(...userClub.squad.map((p) => p.squadNumber), 20) + 1;
+      const loanStartDate = prev.currentDate;
+      const loanEndDate = computeLoanEndDate(loanStartDate, durationMonths);
 
       const loanedPlayer: Player = {
         ...player,
@@ -7142,6 +7197,8 @@ export default function App() {
         loanCurrentClubId: userClub.id,
         loanRoundsRemaining: durationRounds,
         loanDurationMonths: durationMonths,
+        loanStartDate,
+        loanEndDate,
         loanWageContributionPct: wageSharePct,
         loanBuyOptionFee: buyOptionFee,
         loanBuyObligation: Boolean(buyOptionFee && buyObligation),
@@ -7180,7 +7237,7 @@ export default function App() {
       const inboxMsg: InboxMessage = {
         id: `loan_in_${Date.now()}`,
         title: `🤝 Empréstimo Confirmado: ${player.name} (${durationMonths === 6 ? '6 Meses' : '1 Ano'})`,
-        message: `O atleta ${player.name} (${player.detailedRole}) foi integrado ao elenco do ${userClub.name} por empréstimo de ${durationLabel}, vindo do ${fromClub?.name || 'clube parceiro'}. Seu clube arcará com ${wageSharePct}% do salário (R$ ${userEffectiveWage.toLocaleString('pt-BR')}/mês)${buyOptionFee ? ` com opção de compra fixada em R$ ${buyOptionFee.toLocaleString('pt-BR')}` : ' sem opção de compra pré-fixada'}.`,
+        message: `O atleta ${player.name} (${player.detailedRole}) foi integrado ao elenco do ${userClub.name} por empréstimo de ${durationLabel} (até ${formatLoanIsoDateBR(loanEndDate)}), vindo do ${fromClub?.name || 'clube parceiro'}. Seu clube arcará com ${wageSharePct}% do salário (R$ ${userEffectiveWage.toLocaleString('pt-BR')}/mês)${buyOptionFee ? ` com ${buyObligation ? 'obrigação' : 'opção'} de compra fixada em R$ ${buyOptionFee.toLocaleString('pt-BR')}` : ' sem opção de compra pré-fixada'}.`,
         date: prev.currentDate,
         round: prev.currentRound,
         read: false,
@@ -7205,7 +7262,7 @@ export default function App() {
         seasonYear: activeSeasonYear,
         category: 'LOAN_IN',
         direction: 'IN',
-        notes: `${durationLabel} · ${wageSharePct}% salário${
+        notes: `${durationLabel} · Até ${formatLoanIsoDateBR(loanEndDate)} · ${wageSharePct}% salário${
           buyOptionFee ? ` · Opção R$ ${buyOptionFee.toLocaleString('pt-BR')}` : ''
         }`,
       };
@@ -7296,6 +7353,7 @@ export default function App() {
           return c;
         });
 
+        const pendingOutLoanEndDate = computeLoanEndDate(winStatus.nextOpenDate, durationMonths);
         const pendingLoanOut: PendingTransferDeal = {
           id: `ptr_loan_out_${Date.now()}_${playerToLoan.id}`,
           dealKind: 'LOAN_OUT',
@@ -7318,6 +7376,7 @@ export default function App() {
           arrivalWindowLabel: winStatus.nextWindowLabel,
           loanDurationRounds: durationRounds,
           loanDurationMonths: durationMonths,
+          loanEndDate: pendingOutLoanEndDate,
           loanWageSharePct: wageSharePct,
           loanBuyOptionFee: buyOptionFee,
           loanBuyObligation: Boolean(buyObligation && buyOptionFee && buyOptionFee > 0),
@@ -7330,7 +7389,7 @@ export default function App() {
           title: `📤 Empréstimo Agendado: ${playerToLoan.name} vai em ${winStatus.nextOpenDisplay}`,
           message: `O acordo de empréstimo de ${playerToLoan.name} ao ${toClub.name} (${durationLabel}, ${wageSharePct}% salarial${
             buyOptionFee ? `, ${clauseWord} fixada em R$ ${buyOptionFee.toLocaleString('pt-BR')}` : ''
-          }) foi fechado! Como a janela está fechada, o atleta permanece no elenco até se apresentar ao ${toClub.shortName} em ${winStatus.nextOpenDisplay}.`,
+          }) foi fechado! Como a janela está fechada, o atleta permanece no elenco até se apresentar ao ${toClub.shortName} em ${winStatus.nextOpenDisplay}, com término previsto em ${formatLoanIsoDateBR(pendingOutLoanEndDate)}.`,
           date: prev.currentDate,
           round: prev.currentRound,
           read: false,
@@ -7357,7 +7416,7 @@ export default function App() {
           direction: 'OUT',
           notes: `${durationLabel}${
             buyOptionFee ? ` · Opção R$ ${buyOptionFee.toLocaleString('pt-BR')}` : ''
-          } · Segue em ${winStatus.nextOpenDisplay}`,
+          } · Segue em ${winStatus.nextOpenDisplay} · Fim ${formatLoanIsoDateBR(pendingOutLoanEndDate)}`,
         };
 
         return {
@@ -7369,6 +7428,8 @@ export default function App() {
         };
       }
 
+      const loanOutStartDate = prev.currentDate;
+      const loanOutEndDate = computeLoanEndDate(loanOutStartDate, durationMonths);
       const loanedPlayer: Player = {
         ...playerToLoan,
         wage: Math.max(1_000, Math.round(playerToLoan.wage * (wageSharePct / 100))),
@@ -7379,6 +7440,8 @@ export default function App() {
         loanCurrentClubId: toClubId,
         loanRoundsRemaining: durationRounds,
         loanDurationMonths: durationMonths,
+        loanStartDate: loanOutStartDate,
+        loanEndDate: loanOutEndDate,
         loanWageContributionPct: wageSharePct,
         loanOriginalWage: playerToLoan.wage,
         loanBuyOptionFee: buyOptionFee,
@@ -7429,7 +7492,7 @@ export default function App() {
       const inboxMsg: InboxMessage = {
         id: `loan_out_${Date.now()}`,
         title: `📤 Empréstimo de Jogador: ${playerToLoan.name} (${durationMonths === 6 ? '6 Meses' : '1 Ano'})`,
-        message: `O atleta ${playerToLoan.name} foi cedido por empréstimo ao ${toClub.name} por ${durationLabel}. O clube parceiro arcará com ${wageSharePct}% dos salários${
+        message: `O atleta ${playerToLoan.name} foi cedido por empréstimo ao ${toClub.name} por ${durationLabel} (até ${formatLoanIsoDateBR(loanOutEndDate)}). O clube parceiro arcará com ${wageSharePct}% dos salários${
           buyOptionFee ? ` e possui ${clauseWordOpen} fixada em R$ ${buyOptionFee.toLocaleString('pt-BR')}` : ' sem opção de compra fixada'
         }.`,
         date: prev.currentDate,
@@ -7456,7 +7519,7 @@ export default function App() {
         seasonYear: activeSeasonYear,
         category: 'LOAN_OUT',
         direction: 'OUT',
-        notes: `${durationLabel} · Rival assume ${wageSharePct}%${
+        notes: `${durationLabel} · Até ${formatLoanIsoDateBR(loanOutEndDate)} · Rival assume ${wageSharePct}%${
           buyOptionFee ? ` · ${buyObligation ? 'Obrigação' : 'Opção'} R$ ${buyOptionFee.toLocaleString('pt-BR')}` : ''
         }`,
       };
@@ -13518,6 +13581,7 @@ export default function App() {
           {activeTab === 'players' && (
             <MyPlayersView
               club={userClub}
+              currentDate={gameState.currentDate}
               upcomingCompetition={upcomingUserFixture?.competition}
               selecaoCalledUpIds={gameState.nationalTeam?.calledUpPlayerIds || []}
               onUpdateSquad={handleUpdateSquad}
@@ -13662,6 +13726,7 @@ export default function App() {
               <SquadTable 
                 club={userClub} 
                 allClubs={gameState.clubs}
+                currentDate={gameState.currentDate}
                 upcomingCompetition={upcomingUserFixture?.competition}
                 selecaoCalledUpIds={gameState.nationalTeam?.calledUpPlayerIds || []}
                 isSyncingNationalities={isSyncingNationalities}
@@ -13693,6 +13758,7 @@ export default function App() {
               <ContractManagementView
                 userClub={userClub}
                 seasonYear={gameState.currentSeasonYear}
+                currentDate={gameState.currentDate}
                 onRenewContract={handleRenewPlayerContract}
                 onBatchRenewContracts={handleBatchRenewContracts}
                 onNavigateToBosmanMarket={() => {
@@ -15311,6 +15377,7 @@ export default function App() {
           club={inspectedGlobalPlayer.club}
           userClub={userClub}
           allClubs={clubsWithWorldGuests}
+          currentDate={gameState.currentDate}
           upcomingCompetition={upcomingUserFixture?.competition}
           isCalledUpToSelecao={(
             gameState.nationalTeam?.calledUpPlayerIds || []

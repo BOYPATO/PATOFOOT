@@ -79,6 +79,7 @@ import {
   evaluateLoanProposal,
   getClubSeasonLoanCounts,
   MAX_SEASON_LOANS_IN,
+  previewLoanEndDateInfo,
 } from '../utils/loanEngine';
 import { evaluatePlayerClubWillingness } from '../utils/transferWillingnessEngine';
 import { countActiveSponsors } from '../utils/sponsorEngine';
@@ -3626,6 +3627,22 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
                             1 Ano (38 Rodadas)
                           </button>
                         </div>
+                        {(() => {
+                          const startRef = windowStatus.isOpen
+                            ? gameState.currentDate
+                            : windowStatus.nextOpenDate;
+                          const preview = previewLoanEndDateInfo(startRef, loanDuration);
+                          return (
+                            <div className="mt-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 flex items-center justify-between text-[11px] font-mono tabular-nums">
+                              <span className="text-slate-400">
+                                {windowStatus.isOpen ? 'Fim do empréstimo:' : `De ${preview.startDateBR} até:`}
+                              </span>
+                              <strong className="text-emerald-300">
+                                {preview.endDateBR} ({preview.totalDays} dias)
+                              </strong>
+                            </div>
+                          );
+                        })()}
                       </div>
 
                       <div className="grid grid-cols-2 gap-2.5">

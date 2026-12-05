@@ -67,10 +67,13 @@ import {
   computeRecommendedLoanTerms,
   evaluateLoanProposal,
   formatLoanDurationLabel,
+  formatLoanIsoDateBR,
   getClubSeasonLoanCounts,
   MAX_SEASON_LOANS_IN,
   MAX_SEASON_LOANS_OUT,
+  previewLoanEndDateInfo,
   previewLoanProposal,
+  resolveLoanScheduleInfo,
   resolvePlayerFullMonthlyWage,
 } from '../utils/loanEngine';
 import { evaluatePlayerClubWillingness } from '../utils/transferWillingnessEngine';
@@ -2941,6 +2944,22 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 const daysLeft = gameState?.currentDate
                   ? Math.max(0, daysBetween(gameState.currentDate, deal.arrivalDate))
                   : 0;
+                const isLoanDeal = deal.dealKind === 'LOAN_IN' || deal.dealKind === 'LOAN_OUT';
+                const pendingLoanPreview = isLoanDeal
+                  ? deal.loanEndDate
+                    ? {
+                        endDateBR: formatLoanIsoDateBR(deal.loanEndDate),
+                        termLabel:
+                          (deal.loanDurationMonths || ((deal.loanDurationRounds || 19) <= 20 ? 6 : 12)) === 12
+                            ? '1 ano'
+                            : '6 meses',
+                      }
+                    : previewLoanEndDateInfo(
+                        deal.arrivalDate,
+                        deal.loanDurationRounds,
+                        deal.loanDurationMonths
+                      )
+                  : null;
                 const kindLabel =
                   deal.dealKind === 'PURCHASE'
                     ? 'Compra Definitiva'
@@ -2951,12 +2970,12 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                     : deal.dealKind === 'FREE_AGENT'
                     ? 'Custo Zero (Livre)'
                     : deal.dealKind === 'LOAN_IN'
-                    ? `Empréstimo (${deal.loanDurationRounds || 19} rodadas)`
+                    ? `Empréstimo (${pendingLoanPreview?.termLabel || '6 meses'})`
                     : deal.dealKind === 'SCOUT_SIGNING'
                     ? `Olheiro (${deal.scoutRegionName || 'Captação'})`
                     : deal.dealKind === 'SALE_OUT'
                     ? 'Venda Agendada'
-                    : `Cessão por Empréstimo`;
+                    : `Cessão por Empréstimo (${pendingLoanPreview?.termLabel || '6 meses'})`;
 
                 return (
                   <div
@@ -2999,6 +3018,13 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                         <span className="text-sky-400 font-bold shrink-0">➔</span>
                         <strong className="text-white truncate">{deal.toClubName}</strong>
                       </div>
+
+                      {pendingLoanPreview && (
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums bg-slate-900/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                          <span className="text-slate-400">Fim previsto do empréstimo</span>
+                          <strong className="text-amber-300">{pendingLoanPreview.endDateBR}</strong>
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex items-center justify-between text-xs font-mono tabular-nums text-slate-400">
@@ -4765,13 +4791,14 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {borrowedPlayers.map((player) => {
                   const parentClub = player.loanParentClubId ? clubById.get(player.loanParentClubId) : undefined;
+                  const sched = resolveLoanScheduleInfo(player, gameState?.currentDate);
                   return (
                     <div
                       key={player.id}
                       className="p-4 rounded-xl bg-slate-900/90 border border-amber-500/30 flex flex-col justify-between gap-3 shadow-md"
                     >
-                      <div className="flex items-start justify-between">
-                        <div>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <PlayerAvatar
                               player={player}
@@ -4786,11 +4813,11 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                                 soundEngine.playClick();
                                 inspection?.inspectPlayer(player, userClub);
                               }}
-                              className="font-black text-white hover:text-amber-300 transition-colors text-sm text-left cursor-pointer"
+                              className="font-black text-white hover:text-amber-300 transition-colors text-sm text-left cursor-pointer truncate"
                             >
                               {player.name}
                             </button>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold shrink-0">
                               EMP
                             </span>
                           </div>
@@ -4801,13 +4828,49 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                             Clube de Origem: {parentClub?.name || 'Clube Parceiro'}
                           </p>
                         </div>
-                        <div className="text-right font-mono tabular-nums">
-                          <span className="text-xs text-slate-400 block">
-                            Prazo ({player.loanDurationMonths === 12 ? '1 Ano' : '6 Meses'})
+                        <div className="text-right font-mono tabular-nums shrink-0">
+                          <span
+                            className={`text-sm font-black block ${
+                              sched.isCritical
+                                ? 'text-rose-400'
+                                : sched.isEndingSoon
+                                ? 'text-amber-300'
+                                : 'text-amber-400'
+                            }`}
+                          >
+                            {sched.daysLabel}
                           </span>
-                          <span className="text-sm font-black text-amber-400">
-                            {player.loanRoundsRemaining || 0} rodadas
+                          <span className="text-[11px] text-slate-300 font-bold block">
+                            Fim: {sched.endDateBR}
                           </span>
+                          <span className="text-[10px] text-slate-500 block">
+                            {sched.termLabel} · {sched.roundsRemaining}r
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Loan Duration Timeline */}
+                      <div className="bg-slate-950/80 px-3 py-2 rounded-lg border border-slate-800/80 space-y-1.5 tabular-nums">
+                        <div className="flex items-center justify-between text-[10px] font-mono">
+                          <span className="text-slate-400">
+                            Início: <strong className="text-slate-300">{sched.startDateBR}</strong>
+                          </span>
+                          <span className="text-slate-500">{sched.elapsedPct}% concluído</span>
+                          <span className="text-slate-400">
+                            Término: <strong className={sched.isEndingSoon ? 'text-amber-300' : 'text-slate-200'}>{sched.endDateBR}</strong>
+                          </span>
+                        </div>
+                        <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${
+                              sched.isCritical
+                                ? 'bg-rose-500'
+                                : sched.isEndingSoon
+                                ? 'bg-amber-400'
+                                : 'bg-amber-500/80'
+                            }`}
+                            style={{ width: `${Math.max(4, sched.elapsedPct)}%` }}
+                          />
                         </div>
                       </div>
 
@@ -4875,7 +4938,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               <span>Jogadores Cedidos a Outros Times ({loanedOutPlayers.length})</span>
             </h3>
             <p className="text-xs text-slate-400 mb-4">
-              Jovens promessas e atletas do seu clube emprestados por 6 meses ou 1 ano com opção de compra monitorada.
+              Jovens promessas e atletas do seu clube emprestados por 6 meses ou 1 ano com data de retorno e opção de compra monitoradas.
             </p>
 
             {loanedOutPlayers.length === 0 ? (
@@ -4884,13 +4947,15 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {loanedOutPlayers.map(({ player, currentClub }) => (
+                {loanedOutPlayers.map(({ player, currentClub }) => {
+                  const sched = resolveLoanScheduleInfo(player, gameState?.currentDate);
+                  return (
                   <div
                     key={player.id}
                     className="p-4 rounded-xl bg-slate-900/90 border border-emerald-500/30 flex flex-col justify-between gap-3 shadow-md"
                   >
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start gap-2.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-2.5 min-w-0">
                         <PlayerAvatar
                           player={player}
                           club={currentClub}
@@ -4898,14 +4963,14 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                           clubTextColor={currentClub.colors.text}
                           size="xs"
                         />
-                        <div>
+                        <div className="min-w-0">
                           <button
                             type="button"
                             onClick={() => {
                               soundEngine.playClick();
                               inspection?.inspectPlayer(player, currentClub);
                             }}
-                            className="font-black text-white hover:text-emerald-300 transition-colors text-sm text-left cursor-pointer"
+                            className="font-black text-white hover:text-emerald-300 transition-colors text-sm text-left cursor-pointer truncate block"
                           >
                             {player.name}
                           </button>
@@ -4917,13 +4982,43 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                         </p>
                         </div>
                       </div>
-                      <div className="text-right font-mono tabular-nums">
-                        <span className="text-xs text-slate-400 block">
-                          Prazo ({player.loanDurationMonths === 12 ? '1 Ano' : '6 Meses'})
+                      <div className="text-right font-mono tabular-nums shrink-0">
+                        <span
+                          className={`text-sm font-black block ${
+                            sched.isCritical
+                              ? 'text-amber-300'
+                              : sched.isEndingSoon
+                              ? 'text-emerald-300'
+                              : 'text-emerald-400'
+                          }`}
+                        >
+                          {sched.daysLabel}
                         </span>
-                        <span className="text-sm font-black text-emerald-400">
-                          {player.loanRoundsRemaining || 0} rodadas
+                        <span className="text-[11px] text-slate-300 font-bold block">
+                          Retorno: {sched.endDateBR}
                         </span>
+                        <span className="text-[10px] text-slate-500 block">
+                          {sched.termLabel} · {sched.roundsRemaining}r
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Loan Out Duration Timeline */}
+                    <div className="bg-slate-950/80 px-3 py-2 rounded-lg border border-slate-800/80 space-y-1.5 tabular-nums">
+                      <div className="flex items-center justify-between text-[10px] font-mono">
+                        <span className="text-slate-400">
+                          Início: <strong className="text-slate-300">{sched.startDateBR}</strong>
+                        </span>
+                        <span className="text-slate-500">{sched.elapsedPct}% concluído</span>
+                        <span className="text-slate-400">
+                          Retorno: <strong className="text-emerald-300">{sched.endDateBR}</strong>
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-emerald-400 transition-all"
+                          style={{ width: `${Math.max(4, sched.elapsedPct)}%` }}
+                        />
                       </div>
                     </div>
 
@@ -4948,7 +5043,8 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -6128,6 +6224,22 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                     1 Ano (38 Rodadas)
                   </button>
                 </div>
+                {(() => {
+                  const baseStartDate = windowStatus.isOpen
+                    ? gameState?.currentDate || '2027-01-10'
+                    : windowStatus.nextOpenDate;
+                  const preview = previewLoanEndDateInfo(baseStartDate, loanDuration);
+                  return (
+                    <div className="mt-2 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between text-[11px] font-mono tabular-nums">
+                      <span className="text-slate-400">
+                        {windowStatus.isOpen ? 'Término do empréstimo:' : `Vigência (${preview.startDateBR} ➔):`}
+                      </span>
+                      <strong className="text-amber-300">
+                        {preview.endDateBR} ({preview.totalDays} dias)
+                      </strong>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Salary Split Selector */}
@@ -6567,9 +6679,23 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
 
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-[11px] text-slate-300 tabular-nums">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span>
-                            Prazo: <strong className="text-white">{offer.durationRounds >= 38 ? '1 Ano (38r)' : '6 Meses (19r)'}</strong>
-                          </span>
+                          {(() => {
+                            const startRef = windowStatus.isOpen
+                              ? gameState?.currentDate || '2027-01-10'
+                              : windowStatus.nextOpenDate;
+                            const offerSched = previewLoanEndDateInfo(startRef, offer.durationRounds);
+                            return (
+                              <span>
+                                Prazo:{' '}
+                                <strong className="text-white">
+                                  {offer.durationRounds >= 38 ? '1 Ano' : '6 Meses'}
+                                </strong>{' '}
+                                <span className="text-amber-300 font-mono font-bold">
+                                  (até {offerSched.endDateBR} · {offerSched.totalDays}d)
+                                </span>
+                              </span>
+                            );
+                          })()}
                           <span className="text-slate-600">·</span>
                           <span>
                             Taxa à vista:{' '}
@@ -7890,7 +8016,10 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 {clauseModalPlayer.name}
               </h3>
               <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
-                Prazo: {formatLoanDurationLabel(clauseModalPlayer.loanRoundsRemaining, clauseModalPlayer.loanDurationMonths)} · Mercado {formatCurrency(clauseModalPlayer.marketValue)}
+                {(() => {
+                  const sched = resolveLoanScheduleInfo(clauseModalPlayer, gameState?.currentDate);
+                  return `Fim: ${sched.endDateBR} (${sched.daysLabel} · ${sched.termLabel}) · Mercado ${formatCurrency(clauseModalPlayer.marketValue)}`;
+                })()}
               </p>
             </div>
 

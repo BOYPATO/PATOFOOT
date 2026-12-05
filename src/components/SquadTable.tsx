@@ -20,6 +20,7 @@ import {
 } from '../utils/tacticalPositioningEngine';
 import {
   formatLoanDurationLabel,
+  resolveLoanScheduleInfo,
   resolvePlayerFullMonthlyWage,
 } from '../utils/loanEngine';
 import {
@@ -30,6 +31,7 @@ import {
 interface SquadTableProps {
   club: Club;
   allClubs?: Club[];
+  currentDate?: string;
   upcomingCompetition?: CompetitionType;
   selecaoCalledUpIds?: string[];
   isSyncingNationalities?: boolean;
@@ -60,6 +62,7 @@ interface SquadTableProps {
 export const SquadTable: React.FC<SquadTableProps> = ({ 
   club, 
   allClubs = [],
+  currentDate,
   upcomingCompetition, 
   selecaoCalledUpIds = [],
   isSyncingNationalities = false,
@@ -782,35 +785,43 @@ export const SquadTable: React.FC<SquadTableProps> = ({
                               SUSP
                             </span>
                           )}
-                          {player.isLoan && (
-                            <span
-                              className="text-[10px] font-mono font-bold text-amber-300 tabular-nums"
-                              title={`Empréstimo (${formatLoanDurationLabel(player.loanRoundsRemaining, player.loanDurationMonths)} · Salário: ${player.loanWageContributionPct || 100}% pago pelo seu clube)`}
-                            >
-                              · EMP ({player.loanDurationMonths === 12 ? '1a' : '6m'} · {player.loanRoundsRemaining || 0}r)
-                            </span>
-                          )}
-                        </div>
-                        {player.isLoan && (
-                          <div className="flex flex-wrap items-center gap-2 mt-0.5 tabular-nums">
-                            <span className="text-[10px] text-amber-300/90 font-medium">
-                              Empréstimo {formatLoanDurationLabel(player.loanRoundsRemaining, player.loanDurationMonths)} · {player.loanWageContributionPct || 100}% salário
-                              {player.loanBuyOptionFee ? ` · Passe fixo: ${formatCurrency(player.loanBuyOptionFee)}` : ' · Sem passe fixado'}
-                            </span>
-                            {player.loanBuyOptionFee && onTriggerBuyOption && (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openBuyoutModal(player);
-                                }}
-                                className="px-1.5 py-0.5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[9px] cursor-pointer"
+                          {player.isLoan && (() => {
+                            const sched = resolveLoanScheduleInfo(player, currentDate);
+                            return (
+                              <span
+                                className={`text-[10px] font-mono font-bold tabular-nums ${
+                                  sched.isCritical ? 'text-rose-400' : 'text-amber-300'
+                                }`}
+                                title={`Empréstimo até ${sched.endDateBR} (${sched.daysLabel} · ${sched.termLabel} · Salário: ${player.loanWageContributionPct || 100}% pago pelo seu clube)`}
                               >
-                                Exercer Compra
-                              </button>
-                            )}
-                          </div>
-                        )}
+                                · EMP (até {sched.endDateShortBR} · {sched.shortCountdownLabel})
+                              </span>
+                            );
+                          })()}
+                        </div>
+                        {player.isLoan && (() => {
+                          const sched = resolveLoanScheduleInfo(player, currentDate);
+                          return (
+                            <div className="flex flex-wrap items-center gap-2 mt-0.5 tabular-nums">
+                              <span className="text-[10px] text-amber-300/90 font-medium">
+                                Fim: <strong className="font-mono text-amber-200">{sched.endDateBR}</strong> ({sched.daysLabel}) · {player.loanWageContributionPct || 100}% salário
+                                {player.loanBuyOptionFee ? ` · Passe fixo: ${formatCurrency(player.loanBuyOptionFee)}` : ' · Sem passe fixado'}
+                              </span>
+                              {player.loanBuyOptionFee && onTriggerBuyOption && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openBuyoutModal(player);
+                                  }}
+                                  className="px-1.5 py-0.5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[9px] cursor-pointer"
+                                >
+                                  Exercer Compra
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })()}
                         {isInjured && player.injuryDetails && (
                           <span className="text-[10px] text-rose-400/90 font-medium block mt-0.5">
                             🏥 {player.injuryDetails.injuryType} • {player.injuryDetails.stage} ({daysLeft}d restantes)
@@ -984,6 +995,7 @@ export const SquadTable: React.FC<SquadTableProps> = ({
                           const parentClub = allClubs.find(
                             (c) => c.id === player.loanParentClubId
                           );
+                          const sched = resolveLoanScheduleInfo(player, currentDate);
                           return (
                             <div className="flex flex-col items-end gap-1">
                               {player.loanBuyOptionFee ? (
@@ -991,10 +1003,8 @@ export const SquadTable: React.FC<SquadTableProps> = ({
                                   <div className="font-mono font-bold text-emerald-400 text-xs">
                                     {formatCurrency(player.loanBuyOptionFee)}
                                   </div>
-                                  <div className="text-[10px] text-slate-400">
-                                    {parentClub?.shortName || 'Cedente'} ·{' '}
-                                    {player.loanDurationMonths === 12 ? '1 ano' : '6 meses'} (
-                                    {player.loanRoundsRemaining || 0}r)
+                                  <div className="text-[10px] text-slate-400 font-mono">
+                                    {parentClub?.shortName || 'Cedente'} · Fim {sched.endDateBR} ({sched.shortCountdownLabel})
                                   </div>
                                   <div className="flex items-center gap-1">
                                     {onTriggerBuyOption && (
@@ -1043,6 +1053,9 @@ export const SquadTable: React.FC<SquadTableProps> = ({
                                 <>
                                   <div className="text-[11px] text-slate-400 font-medium">
                                     Sem cláusula ({parentClub?.shortName || 'Cedente'})
+                                  </div>
+                                  <div className="text-[10px] text-amber-300/90 font-mono">
+                                    Fim {sched.endDateBR} ({sched.daysLabel})
                                   </div>
                                   <div className="flex items-center gap-1">
                                     {onNegotiateLoanBuyOption && (
@@ -1399,12 +1412,12 @@ export const SquadTable: React.FC<SquadTableProps> = ({
                 </strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Prazo do Empréstimo:</span>
+                <span className="text-slate-400">Fim do Empréstimo:</span>
                 <strong className="text-slate-200 font-mono">
-                  {formatLoanDurationLabel(
-                    clauseModalPlayer.loanRoundsRemaining,
-                    clauseModalPlayer.loanDurationMonths
-                  )}
+                  {(() => {
+                    const sched = resolveLoanScheduleInfo(clauseModalPlayer, currentDate);
+                    return `${sched.endDateBR} (${sched.daysLabel})`;
+                  })()}
                 </strong>
               </div>
             </div>

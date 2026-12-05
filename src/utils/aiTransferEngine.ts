@@ -25,6 +25,8 @@ import {
 } from './transferWillingnessEngine';
 import { computeDefaultReleaseClause } from './contractLifecycleEngine';
 import {
+  computeLoanEndDate,
+  formatLoanIsoDateBR,
   getClubSeasonLoanCounts,
   MAX_SEASON_LOANS_IN,
   MAX_SEASON_LOANS_OUT,
@@ -513,6 +515,9 @@ function executeSaleFromUserToCpu(
       return c;
     });
 
+    const pendingLoanMonths = isLoanDeal
+      ? resolveLoanDurationMonths(offer.loanDurationRounds || 19)
+      : undefined;
     const pendingOutDeal: PendingTransferDeal = {
       id: `ptr_out_${Date.now()}_${player.id}`,
       dealKind: isLoanDeal ? 'LOAN_OUT' : 'SALE_OUT',
@@ -534,6 +539,11 @@ function executeSaleFromUserToCpu(
       arrivalDisplayDate: winStatus.nextOpenDisplay,
       arrivalWindowLabel: winStatus.nextWindowLabel,
       loanDurationRounds: isLoanDeal ? offer.loanDurationRounds || 19 : undefined,
+      loanDurationMonths: pendingLoanMonths,
+      loanEndDate:
+        isLoanDeal && pendingLoanMonths
+          ? computeLoanEndDate(winStatus.nextOpenDate, pendingLoanMonths)
+          : undefined,
       loanWageSharePct: isLoanDeal ? offer.loanWageSharePct || 75 : undefined,
       loanBuyOptionFee: isLoanDeal
         ? offer.loanBuyOptionFee || Math.round(player.marketValue * 1.15)
@@ -583,6 +593,8 @@ function executeSaleFromUserToCpu(
     const durationMonths = resolveLoanDurationMonths(duration);
     const sharePct = offer.loanWageSharePct || 75;
     const sharedWage = Math.max(1_000, Math.round((player.wage * sharePct) / 100));
+    const loanStartDate = state.currentDate;
+    const loanEndDate = computeLoanEndDate(loanStartDate, durationMonths);
     const loanedCopy: Player = {
       ...player,
       wage: sharedWage,
@@ -592,6 +604,8 @@ function executeSaleFromUserToCpu(
       loanCurrentClubId: buyerClub.id,
       loanRoundsRemaining: duration,
       loanDurationMonths: durationMonths,
+      loanStartDate,
+      loanEndDate,
       loanWageContributionPct: sharePct,
       loanBuyOptionFee: offer.loanBuyOptionFee || Math.round(player.marketValue * 1.15),
       loanFeePaid: finalFee,
@@ -645,7 +659,7 @@ function executeSaleFromUserToCpu(
       seasonYear: userSeasonYear,
       category: 'LOAN_OUT',
       direction: 'OUT',
-      notes: `Empréstimo (${sharePct}% salário pago pelo ${buyerClub.shortName})`,
+      notes: `Empréstimo até ${formatLoanIsoDateBR(loanEndDate)} (${sharePct}% salário pago pelo ${buyerClub.shortName})`,
     };
 
     return {
@@ -1958,6 +1972,8 @@ export function processRoundAiTransferMarket(
       const durationMonths = resolveLoanDurationMonths(durationRounds);
       const sharedWage = Math.max(1_000, Math.round((loanPlayer.wage * wageSharePct) / 100));
 
+      const cpuLoanStartDate = matchDate;
+      const cpuLoanEndDate = computeLoanEndDate(cpuLoanStartDate, durationMonths);
       const loanedCopy: Player = {
         ...loanPlayer,
         wage: sharedWage,
@@ -1967,6 +1983,8 @@ export function processRoundAiTransferMarket(
         loanCurrentClubId: borrowerSnap.club.id,
         loanRoundsRemaining: durationRounds,
         loanDurationMonths: durationMonths,
+        loanStartDate: cpuLoanStartDate,
+        loanEndDate: cpuLoanEndDate,
         loanWageContributionPct: wageSharePct,
         loanBuyOptionFee: buyOptionFee,
         loanFeePaid: loanFee,

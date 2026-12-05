@@ -113,6 +113,242 @@ export function formatLoanDurationLabel(
   return termText;
 }
 
+function parseLoanIsoDate(isoDate?: string): Date | null {
+  if (!isoDate || typeof isoDate !== 'string') return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate.trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(day)) return null;
+  return new Date(Date.UTC(year, month - 1, day));
+}
+
+function toLoanIsoDate(date: Date): string {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function addLoanCalendarDays(isoDate: string, days: number): string {
+  const parsed = parseLoanIsoDate(isoDate);
+  if (!parsed) return isoDate;
+  parsed.setUTCDate(parsed.getUTCDate() + Math.round(days));
+  return toLoanIsoDate(parsed);
+}
+
+export function computeLoanEndDate(startDate: string, durationMonths: 6 | 12): string {
+  const parsed = parseLoanIsoDate(startDate);
+  if (!parsed) return startDate;
+  const targetYear = parsed.getUTCFullYear();
+  const targetMonthIndex = parsed.getUTCMonth() + durationMonths;
+  const originalDay = parsed.getUTCDate();
+  const lastDayOfTargetMonth = new Date(
+    Date.UTC(targetYear, targetMonthIndex + 1, 0)
+  ).getUTCDate();
+  const clampedDay = Math.min(originalDay, lastDayOfTargetMonth);
+  return toLoanIsoDate(new Date(Date.UTC(targetYear, targetMonthIndex, clampedDay)));
+}
+
+export function formatLoanIsoDateBR(isoDate?: string): string {
+  const parsed = parseLoanIsoDate(isoDate);
+  if (!parsed) return '—';
+  const d = String(parsed.getUTCDate()).padStart(2, '0');
+  const m = String(parsed.getUTCMonth() + 1).padStart(2, '0');
+  const y = parsed.getUTCFullYear();
+  return `${d}/${m}/${y}`;
+}
+
+export function formatLoanIsoDateShortBR(isoDate?: string): string {
+  const parsed = parseLoanIsoDate(isoDate);
+  if (!parsed) return '—';
+  const d = String(parsed.getUTCDate()).padStart(2, '0');
+  const m = String(parsed.getUTCMonth() + 1).padStart(2, '0');
+  const y = String(parsed.getUTCFullYear()).slice(-2);
+  return `${d}/${m}/${y}`;
+}
+
+export function diffLoanCalendarDays(fromIso: string, toIso: string): number {
+  const a = parseLoanIsoDate(fromIso);
+  const b = parseLoanIsoDate(toIso);
+  if (!a || !b) return 0;
+  return Math.round((b.getTime() - a.getTime()) / 86_400_000);
+}
+
+export interface LoanPreviewSchedule {
+  startDate: string;
+  startDateBR: string;
+  endDate: string;
+  endDateBR: string;
+  totalDays: number;
+  durationMonths: 6 | 12;
+  termLabel: string;
+}
+
+export function previewLoanEndDateInfo(
+  startDate: string,
+  durationRounds?: number,
+  durationMonths?: 6 | 12
+): LoanPreviewSchedule {
+  const months = resolveLoanDurationMonths(durationRounds, durationMonths);
+  const endDate = computeLoanEndDate(startDate, months);
+  const totalDays = Math.max(1, diffLoanCalendarDays(startDate, endDate));
+  return {
+    startDate,
+    startDateBR: formatLoanIsoDateBR(startDate),
+    endDate,
+    endDateBR: formatLoanIsoDateBR(endDate),
+    totalDays,
+    durationMonths: months,
+    termLabel: months === 6 ? '6 meses' : '1 ano',
+  };
+}
+
+export interface LoanScheduleInfo {
+  startDate: string;
+  startDateBR: string;
+  endDate: string;
+  endDateBR: string;
+  endDateShortBR: string;
+  daysRemaining: number;
+  daysElapsed: number;
+  totalDays: number;
+  elapsedPct: number;
+  roundsRemaining: number;
+  durationMonths: 6 | 12;
+  termLabel: string;
+  daysLabel: string;
+  shortCountdownLabel: string;
+  isEndingSoon: boolean;
+  isCritical: boolean;
+  isEstimated: boolean;
+}
+
+export function resolveLoanScheduleInfo(
+  player: Player,
+  currentDate?: string
+): LoanScheduleInfo {
+  const durationMonths = resolveLoanDurationMonths(
+    player.loanRoundsRemaining,
+    player.loanDurationMonths
+  );
+  const termLabel = durationMonths === 6 ? '6 meses' : '1 ano';
+  const defaultRounds = durationMonths === 6 ? 19 : 38;
+  const roundsRemaining = Math.max(0, player.loanRoundsRemaining ?? defaultRounds);
+  const nominalTotalDays = durationMonths === 6 ? 182 : 365;
+
+  const hasValidCurrentDate = Boolean(parseLoanIsoDate(currentDate));
+  const hasExplicitEndDate = Boolean(parseLoanIsoDate(player.loanEndDate));
+
+  let startDate = '';
+  let endDate = '';
+  let daysRemaining = Math.max(0, Math.round(roundsRemaining * 9.5));
+  let totalDays = nominalTotalDays;
+  let isEstimated = !hasExplicitEndDate;
+
+  if (hasExplicitEndDate && player.loanEndDate) {
+    endDate = player.loanEndDate;
+    startDate =
+      player.loanStartDate && parseLoanIsoDate(player.loanStartDate)
+        ? player.loanStartDate
+        : addLoanCalendarDays(endDate, -nominalTotalDays);
+    totalDays = Math.max(1, diffLoanCalendarDays(startDate, endDate));
+    daysRemaining =
+      hasValidCurrentDate && currentDate
+        ? Math.max(0, diffLoanCalendarDays(currentDate, endDate))
+        : Math.max(0, Math.min(totalDays, Math.round(roundsRemaining * 9.5)));
+  } else if (hasValidCurrentDate && currentDate) {
+    const estRemainingDays = Math.max(
+      roundsRemaining > 0 ? 7 : 0,
+      Math.min(nominalTotalDays, Math.round(roundsRemaining * 9.5))
+    );
+    endDate = addLoanCalendarDays(currentDate, estRemainingDays);
+    startDate = addLoanCalendarDays(endDate, -nominalTotalDays);
+    totalDays = nominalTotalDays;
+    daysRemaining = estRemainingDays;
+  }
+
+  const daysElapsed = Math.max(0, Math.min(totalDays, totalDays - daysRemaining));
+  const elapsedPct = Math.max(0, Math.min(100, Math.round((daysElapsed / totalDays) * 100)));
+
+  const daysLabel =
+    daysRemaining <= 0
+      ? 'Encerra hoje'
+      : daysRemaining === 1
+      ? 'Falta 1 dia'
+      : `Faltam ${daysRemaining} dias`;
+
+  const shortCountdownLabel =
+    daysRemaining <= 0 ? 'Hoje' : daysRemaining === 1 ? '1 dia' : `${daysRemaining} dias`;
+
+  return {
+    startDate,
+    startDateBR: formatLoanIsoDateBR(startDate),
+    endDate,
+    endDateBR: formatLoanIsoDateBR(endDate),
+    endDateShortBR: formatLoanIsoDateShortBR(endDate),
+    daysRemaining,
+    daysElapsed,
+    totalDays,
+    elapsedPct,
+    roundsRemaining,
+    durationMonths,
+    termLabel,
+    daysLabel,
+    shortCountdownLabel,
+    isEndingSoon: daysRemaining <= 30,
+    isCritical: daysRemaining <= 7,
+    isEstimated,
+  };
+}
+
+/**
+ * Stamps concrete `loanStartDate` and `loanEndDate` onto legacy saves that have
+ * active loans without explicit dates so countdowns remain stable day-to-day.
+ */
+export function stampMissingLoanDatesOnClubs(clubs: Club[], currentDate: string): Club[] {
+  if (!parseLoanIsoDate(currentDate)) return clubs;
+  let mutatedAny = false;
+
+  const nextClubs = clubs.map((club) => {
+    let clubMutated = false;
+    const nextSquad = club.squad.map((p) => {
+      if (!p.isLoan) return p;
+      if (p.loanEndDate && p.loanStartDate) return p;
+
+      clubMutated = true;
+      mutatedAny = true;
+      const durationMonths = resolveLoanDurationMonths(p.loanRoundsRemaining, p.loanDurationMonths);
+      const nominalDays = durationMonths === 6 ? 182 : 365;
+      const roundsRem = Math.max(1, p.loanRoundsRemaining ?? (durationMonths === 6 ? 19 : 38));
+
+      const resolvedEndDate =
+        p.loanEndDate && parseLoanIsoDate(p.loanEndDate)
+          ? p.loanEndDate
+          : addLoanCalendarDays(
+              currentDate,
+              Math.max(7, Math.min(nominalDays, Math.round(roundsRem * 9.5)))
+            );
+      const resolvedStartDate =
+        p.loanStartDate && parseLoanIsoDate(p.loanStartDate)
+          ? p.loanStartDate
+          : addLoanCalendarDays(resolvedEndDate, -nominalDays);
+
+      return {
+        ...p,
+        loanDurationMonths: durationMonths,
+        loanStartDate: resolvedStartDate,
+        loanEndDate: resolvedEndDate,
+      };
+    });
+
+    return clubMutated ? { ...club, squad: nextSquad } : club;
+  });
+
+  return mutatedAny ? nextClubs : clubs;
+}
+
 export function resolvePlayerFullMonthlyWage(player: Player): number {
   if (player.loanOriginalWage && player.loanOriginalWage > 0) {
     return player.loanOriginalWage;
@@ -580,23 +816,34 @@ export function negotiateActiveLoanBuyOption(
 }
 
 /**
- * Processes weekly/round progression for all active loans:
- * - Decrements loan duration
- * - Simulates development and matches for players loaned out by the user
- * - Allows CPU clubs to exercise active fixed buyout options (`loanBuyOptionFee`) at loan end
- * - Automatically returns expired loan players to their parent clubs
+ * Shared internal loan settlement engine supporting both round progression
+ * and exact calendar-date expiration checks.
  */
-export function processRoundLoans(
+function settleLoansInternal(
   allClubs: Club[],
   userClubId: string,
   currentRound: number,
   currentDate: string,
-  currentSeasonYear?: number
+  currentSeasonYear: number | undefined,
+  mode: 'ROUND' | 'DATE_ONLY'
 ): {
   updatedClubs: Club[];
   loanNotifications: InboxMessage[];
   buyoutTransferRecords: TransferHistoryRecord[];
 } {
+  if (mode === 'DATE_ONLY') {
+    const hasDateExpiredLoan = allClubs.some((c) =>
+      c.squad.some((p) => p.isLoan && Boolean(p.loanEndDate) && currentDate >= (p.loanEndDate as string))
+    );
+    if (!hasDateExpiredLoan) {
+      return {
+        updatedClubs: allClubs,
+        loanNotifications: [],
+        buyoutTransferRecords: [],
+      };
+    }
+  }
+
   const loanNotifications: InboxMessage[] = [];
   const buyoutTransferRecords: TransferHistoryRecord[] = [];
   const clubsMap = new Map<string, Club>(
@@ -612,20 +859,22 @@ export function processRoundLoans(
 
   let userBuyoutIncomeEarned = 0;
 
-  // 1. Iterate all clubs and players to decrement loan rounds and collect expired loans
+  // 1. Iterate all clubs and players to update/expire active loans
   clubsMap.forEach((club, clubId) => {
     const updatedSquad: Player[] = [];
     let clubBuyoutExpense = 0;
 
     club.squad.forEach((player) => {
-      if (player.isLoan && player.loanRoundsRemaining !== undefined) {
-        const newRoundsRemaining = player.loanRoundsRemaining - 1;
+      if (player.isLoan && (player.loanRoundsRemaining !== undefined || player.loanEndDate !== undefined)) {
         const parentId = player.loanParentClubId;
         const isUserOwnedLoan = parentId === userClubId && clubId !== userClubId;
         const isCpuToCpuLoan = Boolean(parentId && parentId !== userClubId && clubId !== userClubId);
 
-        // Simulate game time and evolution for players loaned out to CPU clubs (user-owned AND CPU-to-CPU)
-        if (isUserOwnedLoan || isCpuToCpuLoan) {
+        const currentRoundsRem = player.loanRoundsRemaining ?? (player.loanDurationMonths === 12 ? 38 : 19);
+        const rawDecrementedRounds = mode === 'ROUND' ? currentRoundsRem - 1 : currentRoundsRem;
+
+        // Simulate game time and evolution for players loaned out to CPU clubs only on round ticks
+        if (mode === 'ROUND' && (isUserOwnedLoan || isCpuToCpuLoan)) {
           const playedThisWeek = Math.random() < (player.isStarter ? 0.9 : 0.72);
           const scoredGoal =
             playedThisWeek &&
@@ -667,7 +916,12 @@ export function processRoundLoans(
           };
         }
 
-        if (newRoundsRemaining <= 0) {
+        const hasExplicitEndDate = Boolean(player.loanEndDate && parseLoanIsoDate(player.loanEndDate));
+        const isExpired = hasExplicitEndDate
+          ? currentDate >= (player.loanEndDate as string)
+          : mode === 'ROUND' && rawDecrementedRounds <= 0;
+
+        if (isExpired) {
           const parentClubObj = parentId ? clubsMap.get(parentId) : undefined;
           const fixedBuyout = player.loanBuyOptionFee;
 
@@ -718,6 +972,8 @@ export function processRoundLoans(
               loanCurrentClubId: undefined,
               loanRoundsRemaining: undefined,
               loanDurationMonths: undefined,
+              loanStartDate: undefined,
+              loanEndDate: undefined,
               loanWageContributionPct: undefined,
               loanOriginalWage: undefined,
               loanBuyOptionFee: undefined,
@@ -730,9 +986,9 @@ export function processRoundLoans(
 
             if (clubId === userClubId) {
               loanNotifications.push({
-                id: `msg_user_obligation_buyout_${player.id}_${currentRound}`,
+                id: `msg_user_obligation_buyout_${player.id}_${currentDate}_${currentRound}`,
                 title: `✅ Obrigação de Compra Cumprida: ${player.name}!`,
-                message: `Ao fim do empréstimo, a cláusula de obrigação de compra de ${player.name} (${player.detailedRole}, OVR ${player.overall}) foi executada automaticamente por ${formatMoney(fixedBuyout)} junto ao ${parentClubObj.name}. O atleta agora pertence em definitivo ao ${userClubInit?.name || 'seu clube'} (3 anos)!`,
+                message: `Ao fim do empréstimo (${formatLoanIsoDateBR(currentDate)}), a cláusula de obrigação de compra de ${player.name} (${player.detailedRole}, OVR ${player.overall}) foi executada automaticamente por ${formatMoney(fixedBuyout)} junto ao ${parentClubObj.name}. O atleta agora pertence em definitivo ao ${userClubInit?.name || 'seu clube'} (3 anos)!`,
                 date: currentDate,
                 round: currentRound,
                 read: false,
@@ -740,9 +996,9 @@ export function processRoundLoans(
               });
             } else if (parentId === userClubId) {
               loanNotifications.push({
-                id: `msg_cpu_buyout_${player.id}_${currentRound}`,
+                id: `msg_cpu_buyout_${player.id}_${currentDate}_${currentRound}`,
                 title: `💰 ${triggersMandatoryBuyout ? 'Obrigação' : 'Opção'} de Compra Exercida pelo ${club.shortName}: ${player.name}!`,
-                message: `Ao término do empréstimo, o ${club.name} acionou oficialmente a cláusula de compra fixada em ${formatMoney(fixedBuyout)} e adquiriu ${player.name} (${player.detailedRole}, OVR ${player.overall}) em definitivo! O valor já entrou nos cofres do ${userClubInit?.name || 'seu clube'}.`,
+                message: `Ao término do empréstimo (${formatLoanIsoDateBR(currentDate)}), o ${club.name} acionou oficialmente a cláusula de compra fixada em ${formatMoney(fixedBuyout)} e adquiriu ${player.name} (${player.detailedRole}, OVR ${player.overall}) em definitivo! O valor já entrou nos cofres do ${userClubInit?.name || 'seu clube'}.`,
                 date: currentDate,
                 round: currentRound,
                 read: false,
@@ -784,9 +1040,14 @@ export function processRoundLoans(
                 loanCurrentClubId: undefined,
                 loanRoundsRemaining: undefined,
                 loanDurationMonths: undefined,
+                loanStartDate: undefined,
+                loanEndDate: undefined,
                 loanWageContributionPct: undefined,
                 loanOriginalWage: undefined,
                 loanBuyOptionFee: undefined,
+                loanBuyObligation: undefined,
+                loanObligationMinMatches: undefined,
+                loanMatchesPlayed: undefined,
                 loanFeePaid: undefined,
                 isStarter: false,
                 isSubstitute: true,
@@ -797,9 +1058,9 @@ export function processRoundLoans(
 
             if (clubId === userClubId) {
               loanNotifications.push({
-                id: `msg_loan_exp_borrowed_${player.id}_${currentRound}`,
+                id: `msg_loan_exp_borrowed_${player.id}_${currentDate}_${currentRound}`,
                 title: `📅 Fim de Empréstimo: ${player.name}`,
-                message: `O contrato de empréstimo de ${player.name} com o ${userClubInit?.name || 'seu clube'} chegou ao fim. O jogador retornou ao elenco do ${parentClubObj.name}.`,
+                message: `O contrato de empréstimo de ${player.name} com o ${userClubInit?.name || 'seu clube'} chegou ao fim em ${formatLoanIsoDateBR(currentDate)}. O jogador retornou ao elenco do ${parentClubObj.name}.`,
                 date: currentDate,
                 round: currentRound,
                 read: false,
@@ -807,9 +1068,9 @@ export function processRoundLoans(
               });
             } else if (parentId === userClubId) {
               loanNotifications.push({
-                id: `msg_loan_exp_returned_${player.id}_${currentRound}`,
+                id: `msg_loan_exp_returned_${player.id}_${currentDate}_${currentRound}`,
                 title: `🔙 Retorno de Empréstimo: ${player.name}`,
-                message: `O atleta ${player.name} concluiu seu período de empréstimo com o ${club.name} e está oficialmente reintegrado ao elenco do ${userClubInit?.name}!`,
+                message: `O atleta ${player.name} concluiu seu período de empréstimo com o ${club.name} em ${formatLoanIsoDateBR(currentDate)} e está oficialmente reintegrado ao elenco do ${userClubInit?.name}!`,
                 date: currentDate,
                 round: currentRound,
                 read: false,
@@ -826,16 +1087,25 @@ export function processRoundLoans(
               loanCurrentClubId: undefined,
               loanRoundsRemaining: undefined,
               loanDurationMonths: undefined,
+              loanStartDate: undefined,
+              loanEndDate: undefined,
               loanWageContributionPct: undefined,
               loanOriginalWage: undefined,
               loanBuyOptionFee: undefined,
+              loanBuyObligation: undefined,
+              loanObligationMinMatches: undefined,
+              loanMatchesPlayed: undefined,
               loanFeePaid: undefined,
             });
           }
         } else {
+          // Keep active loan; if governed by explicit end date, prevent roundsRemaining from dropping below 1 before end date
+          const nextRoundsRemaining = hasExplicitEndDate
+            ? Math.max(1, rawDecrementedRounds)
+            : rawDecrementedRounds;
           updatedSquad.push({
             ...player,
-            loanRoundsRemaining: newRoundsRemaining,
+            loanRoundsRemaining: nextRoundsRemaining,
           });
         }
       } else {
@@ -944,6 +1214,45 @@ export function processRoundLoans(
 }
 
 /**
+ * Processes weekly/round progression for all active loans:
+ * - Simulates development and matches for players loaned out by the user
+ * - Decrements loan duration and checks exact loanEndDate expiration
+ * - Allows CPU clubs to exercise active fixed buyout options (`loanBuyOptionFee`) at loan end
+ * - Automatically returns expired loan players to their parent clubs
+ */
+export function processRoundLoans(
+  allClubs: Club[],
+  userClubId: string,
+  currentRound: number,
+  currentDate: string,
+  currentSeasonYear?: number
+): {
+  updatedClubs: Club[];
+  loanNotifications: InboxMessage[];
+  buyoutTransferRecords: TransferHistoryRecord[];
+} {
+  return settleLoansInternal(allClubs, userClubId, currentRound, currentDate, currentSeasonYear, 'ROUND');
+}
+
+/**
+ * Fast-path daily calendar check that immediately expires loans whose `loanEndDate`
+ * has been reached or passed on non-match calendar advances.
+ */
+export function processDateExpiredLoans(
+  allClubs: Club[],
+  userClubId: string,
+  currentRound: number,
+  currentDate: string,
+  currentSeasonYear?: number
+): {
+  updatedClubs: Club[];
+  loanNotifications: InboxMessage[];
+  buyoutTransferRecords: TransferHistoryRecord[];
+} {
+  return settleLoansInternal(allClubs, userClubId, currentRound, currentDate, currentSeasonYear, 'DATE_ONLY');
+}
+
+/**
  * Triggers the buyout clause to permanently acquire a player on loan, with user-chosen contract length (1..5 years)
  */
 export function executeBuyOption(
@@ -1015,9 +1324,14 @@ export function executeBuyOption(
     loanCurrentClubId: undefined,
     loanRoundsRemaining: undefined,
     loanDurationMonths: undefined,
+    loanStartDate: undefined,
+    loanEndDate: undefined,
     loanWageContributionPct: undefined,
     loanOriginalWage: undefined,
     loanBuyOptionFee: undefined,
+    loanBuyObligation: undefined,
+    loanObligationMinMatches: undefined,
+    loanMatchesPlayed: undefined,
     loanFeePaid: undefined,
     contractYears: safeYears,
     releaseClause: computeDefaultReleaseClause({
@@ -1068,9 +1382,14 @@ export function terminateLoan(
     loanCurrentClubId: undefined,
     loanRoundsRemaining: undefined,
     loanDurationMonths: undefined,
+    loanStartDate: undefined,
+    loanEndDate: undefined,
     loanWageContributionPct: undefined,
     loanOriginalWage: undefined,
     loanBuyOptionFee: undefined,
+    loanBuyObligation: undefined,
+    loanObligationMinMatches: undefined,
+    loanMatchesPlayed: undefined,
     loanFeePaid: undefined,
     isStarter: false,
     isSubstitute: true,

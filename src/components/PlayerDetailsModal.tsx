@@ -17,6 +17,7 @@ import {
 import { computeDefaultReleaseClause } from '../utils/contractLifecycleEngine';
 import {
   formatLoanDurationLabel,
+  resolveLoanScheduleInfo,
   resolvePlayerFullMonthlyWage,
 } from '../utils/loanEngine';
 import {
@@ -61,6 +62,7 @@ interface PlayerDetailsModalProps {
   club?: Club | null;
   userClub: Club;
   allClubs: Club[];
+  currentDate?: string;
   upcomingCompetition?: CompetitionType;
   isCalledUpToSelecao?: boolean;
   isWatchlisted?: boolean;
@@ -81,6 +83,7 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
   club,
   userClub,
   allClubs,
+  currentDate,
   upcomingCompetition,
   isCalledUpToSelecao = false,
   isWatchlisted = false,
@@ -196,7 +199,14 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
     return items.join(' · ');
   }, [versatilityProfile]);
 
-  const contractStatusLabel = livePlayer.isLoan
+  const loanSchedule = useMemo(
+    () => (livePlayer.isLoan ? resolveLoanScheduleInfo(livePlayer, currentDate) : null),
+    [livePlayer, currentDate]
+  );
+
+  const contractStatusLabel = livePlayer.isLoan && loanSchedule
+    ? `Empréstimo até ${loanSchedule.endDateBR} · ${loanSchedule.daysLabel} (${loanSchedule.termLabel})`
+    : livePlayer.isLoan
     ? `Empréstimo (${formatLoanDurationLabel(livePlayer.loanRoundsRemaining, livePlayer.loanDurationMonths)})`
     : livePlayer.retiringAtSeasonEnd
     ? 'Aposentadoria ao fim da temporada'
@@ -485,20 +495,31 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
               </div>
 
               <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-3">
-                <span className="text-[11px] text-slate-400 block">Tempo de Contrato</span>
+                <span className="text-[11px] text-slate-400 block">
+                  {livePlayer.isLoan ? 'Fim do Empréstimo' : 'Tempo de Contrato'}
+                </span>
                 <strong
                   className={`text-sm font-mono font-black block mt-0.5 ${
-                    !livePlayer.isLoan && livePlayer.contractYears <= 1
+                    livePlayer.isLoan
+                      ? loanSchedule?.isCritical
+                        ? 'text-rose-400'
+                        : 'text-amber-300'
+                      : livePlayer.contractYears <= 1
                       ? 'text-amber-300'
                       : 'text-sky-300'
                   }`}
                 >
-                  {livePlayer.isLoan
-                    ? `${livePlayer.loanRoundsRemaining || 0} rodadas`
+                  {livePlayer.isLoan && loanSchedule
+                    ? loanSchedule.daysLabel
                     : `${livePlayer.contractYears} ${
                         livePlayer.contractYears === 1 ? 'ano' : 'anos'
                       }`}
                 </strong>
+                {livePlayer.isLoan && loanSchedule && (
+                  <span className="text-[10px] text-slate-300 font-mono block mt-0.5">
+                    Até {loanSchedule.endDateBR} ({loanSchedule.roundsRemaining}r)
+                  </span>
+                )}
               </div>
 
               <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-3">
@@ -509,20 +530,45 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
               </div>
             </div>
 
-            <div className="mt-2.5 bg-slate-900/50 border border-slate-800/80 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
-              <div className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                <span>
-                  <strong className="text-slate-200">Vínculo:</strong> {contractStatusLabel}
-                </span>
+            <div className="mt-2.5 bg-slate-900/50 border border-slate-800/80 rounded-xl px-3.5 py-2.5 space-y-2 text-[11px] text-slate-300">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                  <span>
+                    <strong className="text-slate-200">Vínculo:</strong> {contractStatusLabel}
+                  </span>
+                </div>
+                {livePlayer.isLoan && (
+                  <span className="text-amber-300 font-semibold tabular-nums">
+                    Clube de origem: {parentLoanClub?.name || 'Clube Cedente'}
+                    {livePlayer.loanBuyOptionFee
+                      ? ` · ${livePlayer.loanBuyObligation ? 'Obrigação' : 'Opção'} de compra: ${formatCurrency(livePlayer.loanBuyOptionFee)}`
+                      : ''}
+                  </span>
+                )}
               </div>
-              {livePlayer.isLoan && (
-                <span className="text-amber-300 font-semibold tabular-nums">
-                  Clube de origem: {parentLoanClub?.name || 'Clube Cedente'}
-                  {livePlayer.loanBuyOptionFee
-                    ? ` · Opção de compra: ${formatCurrency(livePlayer.loanBuyOptionFee)}`
-                    : ''}
-                </span>
+              {livePlayer.isLoan && loanSchedule && (
+                <div className="pt-1.5 border-t border-slate-800/70 space-y-1 tabular-nums">
+                  <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                    <span>Início: <strong className="text-slate-300">{loanSchedule.startDateBR}</strong></span>
+                    <span className={loanSchedule.isEndingSoon ? 'text-amber-300 font-bold' : 'text-slate-400'}>
+                      {loanSchedule.daysLabel} · {loanSchedule.elapsedPct}% cumprido
+                    </span>
+                    <span>Término: <strong className="text-amber-300">{loanSchedule.endDateBR}</strong></span>
+                  </div>
+                  <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${
+                        loanSchedule.isCritical
+                          ? 'bg-rose-500'
+                          : loanSchedule.isEndingSoon
+                          ? 'bg-amber-400'
+                          : 'bg-sky-400'
+                      }`}
+                      style={{ width: `${Math.max(4, loanSchedule.elapsedPct)}%` }}
+                    />
+                  </div>
+                </div>
               )}
             </div>
           </div>

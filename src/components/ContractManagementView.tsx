@@ -10,6 +10,7 @@ import {
   resolvePlayerNationality,
 } from '../utils/nationalityUtils';
 import { comparePlayersByPosition } from '../utils/playerOrdering';
+import { resolveLoanScheduleInfo } from '../utils/loanEngine';
 import { PlayerAvatar } from './PlayerAvatar';
 import { usePlayerInspection } from '../context/PlayerInspectionContext';
 import confetti from 'canvas-confetti';
@@ -38,6 +39,7 @@ export interface BatchRenewalSummary {
 interface ContractManagementViewProps {
   userClub: Club;
   seasonYear: number;
+  currentDate?: string;
   onRenewContract: (
     playerId: string,
     proposedYears: number,
@@ -52,6 +54,7 @@ interface ContractManagementViewProps {
 export const ContractManagementView: React.FC<ContractManagementViewProps> = ({
   userClub,
   seasonYear,
+  currentDate,
   onRenewContract,
   onBatchRenewContracts,
   onNavigateToBosmanMarket,
@@ -482,12 +485,20 @@ export const ContractManagementView: React.FC<ContractManagementViewProps> = ({
                     !player.retiringAtSeasonEnd &&
                     !player.preContractClubId;
 
+                  const loanSched = player.isLoan
+                    ? resolveLoanScheduleInfo(player, currentDate)
+                    : null;
+
                   let statusText = 'Contrato blindado';
                   let statusClass = 'text-emerald-400';
 
-                  if (player.isLoan) {
-                    statusText = `Emprestado (${player.loanRoundsRemaining || 0} rodadas)`;
-                    statusClass = 'text-sky-300';
+                  if (player.isLoan && loanSched) {
+                    statusText = `Empréstimo · ${loanSched.daysLabel} (fim ${loanSched.endDateBR})`;
+                    statusClass = loanSched.isCritical
+                      ? 'text-rose-400 font-semibold'
+                      : loanSched.isEndingSoon
+                      ? 'text-amber-300 font-semibold'
+                      : 'text-sky-300';
                   } else if (player.retiringAtSeasonEnd) {
                     statusText = `Aposenta em Dez/${seasonYear}`;
                     statusClass = 'text-slate-300';
@@ -560,18 +571,26 @@ export const ContractManagementView: React.FC<ContractManagementViewProps> = ({
                       <td className="py-3 px-4 text-right font-mono tabular-nums whitespace-nowrap">
                         <div
                           className={`font-bold ${
-                            isExpiring ? 'text-amber-400' : 'text-white'
+                            player.isLoan
+                              ? loanSched?.isCritical
+                                ? 'text-rose-400'
+                                : 'text-sky-300'
+                              : isExpiring
+                              ? 'text-amber-400'
+                              : 'text-white'
                           }`}
                         >
-                          {player.isLoan
-                            ? 'Empréstimo'
+                          {player.isLoan && loanSched
+                            ? loanSched.daysLabel
                             : `${player.contractYears} ${
                                 player.contractYears === 1 ? 'ano' : 'anos'
                               }`}
                         </div>
-                        {!player.isLoan && (
-                          <div className="text-[11px] text-slate-500">até Dez/{endYear}</div>
-                        )}
+                        <div className="text-[11px] text-slate-500">
+                          {player.isLoan && loanSched
+                            ? `até ${loanSched.endDateBR}`
+                            : `até Dez/${endYear}`}
+                        </div>
                       </td>
 
                       <td className="py-3 px-4 text-right font-mono text-slate-200 tabular-nums whitespace-nowrap">

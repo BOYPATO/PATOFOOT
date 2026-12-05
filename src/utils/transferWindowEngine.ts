@@ -11,6 +11,7 @@ import {
   computeDefaultReleaseClause,
   ensurePlayerContractFields,
 } from './contractLifecycleEngine';
+import { computeLoanEndDate } from './loanEngine';
 
 export { MAX_SQUAD_SIZE };
 
@@ -490,6 +491,8 @@ export function processTransferWindowTransitions(
           const durRounds = deal.loanDurationRounds || 19;
           const durMonths: 6 | 12 =
             deal.loanDurationMonths || (durRounds <= 20 ? 6 : 12);
+          const loanStartDate = state.currentDate;
+          const loanEndDate = computeLoanEndDate(loanStartDate, durMonths);
           registeredPlayer = ensurePlayerContractFields({
             ...sourcePlayer,
             wage: deal.offeredWage,
@@ -504,6 +507,8 @@ export function processTransferWindowTransitions(
             loanCurrentClubId: state.userClubId,
             loanRoundsRemaining: durRounds,
             loanDurationMonths: durMonths,
+            loanStartDate,
+            loanEndDate,
             loanWageContributionPct: deal.loanWageSharePct ?? 50,
             loanOriginalWage: sourcePlayer.wage,
             loanBuyOptionFee: deal.loanBuyOptionFee,
@@ -535,6 +540,8 @@ export function processTransferWindowTransitions(
             loanCurrentClubId: undefined,
             loanRoundsRemaining: undefined,
             loanDurationMonths: undefined,
+            loanStartDate: undefined,
+            loanEndDate: undefined,
             loanOriginalWage: undefined,
             isStarter: false,
             isSubstitute: true,
@@ -586,6 +593,9 @@ export function processTransferWindowTransitions(
       const buyerNextNum =
         Math.max(...buyerBaseSquad.map((p) => p.squadNumber), 20) + 1;
 
+      const outLoanMonths: 6 | 12 =
+        deal.loanDurationMonths ||
+        ((deal.loanDurationRounds || 19) <= 20 ? 6 : 12);
       const movedPlayer: Player =
         deal.dealKind === 'LOAN_OUT'
           ? {
@@ -599,9 +609,9 @@ export function processTransferWindowTransitions(
               loanParentClubId: state.userClubId,
               loanCurrentClubId: deal.toClubId,
               loanRoundsRemaining: deal.loanDurationRounds || 19,
-              loanDurationMonths:
-                deal.loanDurationMonths ||
-                ((deal.loanDurationRounds || 19) <= 20 ? 6 : 12),
+              loanDurationMonths: outLoanMonths,
+              loanStartDate: state.currentDate,
+              loanEndDate: computeLoanEndDate(state.currentDate, outLoanMonths),
               loanWageContributionPct: deal.loanWageSharePct ?? 70,
               loanOriginalWage: outPlayer.wage,
               loanBuyOptionFee: deal.loanBuyOptionFee,
