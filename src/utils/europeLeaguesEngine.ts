@@ -135,7 +135,7 @@ export const INITIAL_CHAMPIONS_LEAGUE_CLUB_IDS: string[] = [
   'eu_gal',       // Galatasaray
   'eu_bod_no',    // Bodo/Glimt
   'eu_fen',       // Fenerbahçe
-  'eu_vfb',       // Sttugart
+  'eu_vfb',       // VfB Stuttgart
   'eu_com',       // Como
   'eu_rcl',       // Lens
   'eu_sp1_sla',   // Slavia Praga
@@ -834,7 +834,7 @@ export function isUefaContinental(comp: CompetitionType | string): comp is UefaC
 export function getClubEuropeanLeagueId(club?: Club | null): EuropeanLeagueId | null {
   if (!club || club.division !== 'EU') return null;
   if (
-    club.id === 'eu_sp1_cel' ||
+    club.id === 'eu_sp2_hbs' ||
     club.id === 'eu_ibe' ||
     club.id === 'eu_ucr' ||
     club.id.startsWith('eu_esp3_') ||
@@ -858,8 +858,8 @@ export function getClubEuropeanLeagueId(club?: Club | null): EuropeanLeagueId | 
   if (club.europeanLeagueId && isEuropeanLeague(club.europeanLeagueId)) {
     return club.europeanLeagueId;
   }
-  if (club.id === 'eu_shk' || club.id.startsWith('eu_sp1_')) return 'eu_special_1';
-  if (club.id.startsWith('eu_sp2_')) return 'eu_special_2';
+  if (club.id.startsWith('eu_sp1_')) return 'eu_special_1';
+  if (club.id === 'eu_shk' || club.id.startsWith('eu_sp2_')) return 'eu_special_2';
   const byCountry: Record<string, EuropeanLeagueId> = {
     Inglaterra: 'eng_premier',
     'País de Gales': 'eng_championship',

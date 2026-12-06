@@ -1396,7 +1396,7 @@ function buildAllEuropeanClubs(): Club[] {
           reputation: c.reputation,
           primaryColor: c.primaryColor,
           managerName: c.managerName,
-          europeanLeagueId: c.id === 'eu_sp1_cel' ? undefined : europeanLeagueId,
+          europeanLeagueId: c.id === 'eu_sp2_hbs' ? undefined : europeanLeagueId,
           tuples: c.players,
         })
       );

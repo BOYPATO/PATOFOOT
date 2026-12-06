@@ -53,7 +53,7 @@ const WL_COUNTRY_TO_LEAGUE: Record<string, WorldLeagueId> = {
 function resolveEuLeagueId(club?: ClubEconomyContext | null): EuropeanLeagueId | null {
   if (!club || club.division !== 'EU') return null;
   if (
-    club.id === 'eu_sp1_cel' ||
+    club.id === 'eu_sp2_hbs' ||
     club.id === 'eu_ibe' ||
     club.id === 'eu_ucr' ||
     club.id?.startsWith('eu_esp3_') ||
@@ -75,8 +75,8 @@ function resolveEuLeagueId(club?: ClubEconomyContext | null): EuropeanLeagueId |
     return null;
   }
   if (club.europeanLeagueId) return club.europeanLeagueId;
-  if (club.id === 'eu_shk' || club.id?.startsWith('eu_sp1_')) return 'eu_special_1';
-  if (club.id?.startsWith('eu_sp2_')) return 'eu_special_2';
+  if (club.id?.startsWith('eu_sp1_')) return 'eu_special_1';
+  if (club.id === 'eu_shk' || club.id?.startsWith('eu_sp2_')) return 'eu_special_2';
   return EU_COUNTRY_TO_LEAGUE[club.country || ''] || 'eng_premier';
 }
 

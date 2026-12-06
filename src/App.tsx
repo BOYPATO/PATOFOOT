@@ -996,7 +996,7 @@ function alignCareerStateAfterClubSwitch(rawState: GameSave): GameSave {
   };
 }
 
-const CURRENT_SHAKHTAR_SP1_VERSION = 1;
+const CURRENT_SHAKHTAR_SP1_VERSION = 3;
 const CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION = 1;
 const CURRENT_SERIE_C_2027_FORMAT_VERSION = 1;
 
@@ -1007,7 +1007,8 @@ function sanitizeSave(save: GameSave): GameSave {
   const needsCalendarMigration = (save.calendarVersion || 0) < 5;
   const needsDomesticCupsAndEuScheduleV6 = (save.calendarVersion || 0) < 6;
   const needsShakhtarSpecial1Migration =
-    (save.shakhtarSpecial1Version ?? 0) < CURRENT_SHAKHTAR_SP1_VERSION;
+    (save.shakhtarSpecial1Version ?? 0) < CURRENT_SHAKHTAR_SP1_VERSION ||
+    !(save.clubs || []).some((c) => c.id === 'eu_shk');
   const needsEcuador2026RosterMigration =
     (save.ecuador2026RosterVersion ?? 0) < CURRENT_ECUADOR_2026_ROSTER_VERSION;
   const needsColombia2026RosterMigration =
@@ -1444,10 +1445,15 @@ function sanitizeSave(save: GameSave): GameSave {
         managerName: templateClub.managerName || club.managerName,
         stadium: templateClub.stadium || club.stadium,
         colors: templateClub.colors || club.colors,
-        europeanLeagueId: 'eu_special_1',
+        europeanLeagueId: 'eu_special_2',
         squad: templateClub.squad,
       };
     } else if (needsShakhtarSpecial1Migration && club.id === 'eu_sp1_cel') {
+      clubWorking = {
+        ...club,
+        europeanLeagueId: 'eu_special_1',
+      };
+    } else if (needsShakhtarSpecial1Migration && club.id === 'eu_sp2_hbs') {
       clubWorking = {
         ...club,
         europeanLeagueId: undefined,
@@ -1595,7 +1601,7 @@ function sanitizeSave(save: GameSave): GameSave {
       division: resolvedDivision,
       country: clubCountry,
       europeanLeagueId:
-        clubWorking.id === 'eu_sp1_cel' ||
+        clubWorking.id === 'eu_sp2_hbs' ||
         clubWorking.id === 'eu_ibe' ||
         clubWorking.id === 'eu_ucr' ||
         clubWorking.id.startsWith('eu_esp3_') ||
@@ -2789,10 +2795,26 @@ function sanitizeSave(save: GameSave): GameSave {
   const uelData = generateEuropaLeagueFixtures(sanitizedClubs, europeSeasonYear);
   const ueclData = generateConferenceLeagueFixtures(sanitizedClubs, europeSeasonYear);
   const savedUclTeamIds = new Set((save.standingsChampionsLeague || []).map((s) => s.teamId));
+  const initialUclSet = new Set(INITIAL_CHAMPIONS_LEAGUE_CLUB_IDS);
   const hasAllInitialUclClubs =
     INITIAL_CHAMPIONS_LEAGUE_CLUB_IDS.every((id) => savedUclTeamIds.has(id));
   const hasUclStarted = (save.fixturesChampionsLeague || []).some((f) => f.played);
   const needsUclClubsUpdate = !hasAllInitialUclClubs && !hasUclStarted;
+
+  // If a Season 1 (2026) save already started UCL while `eu_shk` was missing and 1 fallback club (e.g. `eu_che`) took its spot, swap it cleanly
+  const missingInitialUclIds = INITIAL_CHAMPIONS_LEAGUE_CLUB_IDS.filter(
+    (id) => !savedUclTeamIds.has(id)
+  );
+  const extraSavedUclIds = Array.from(savedUclTeamIds).filter((id) => !initialUclSet.has(id));
+  const uclFallbackSwapToShakhtarId =
+    europeSeasonYear === 2026 &&
+    hasUclStarted &&
+    missingInitialUclIds.length === 1 &&
+    extraSavedUclIds.length === 1 &&
+    missingInitialUclIds[0] === 'eu_shk' &&
+    extraSavedUclIds[0] !== resolvedSaveUserClubId
+      ? extraSavedUclIds[0]
+      : null;
 
   const savedUelTeamIds = new Set((save.standingsEuropaLeague || []).map((s) => s.teamId));
   const hasAllInitialUelClubs =
@@ -2810,10 +2832,17 @@ function sanitizeSave(save: GameSave): GameSave {
     (save.standingsChampionsLeague || []).length < 36 ||
     (save.standingsEuropaLeague || []).length < 36 ||
     (save.standingsConferenceLeague || []).length < 36;
-  const fixturesChampionsLeague =
+  const rawMergedUclFixtures =
     needsCalendarMigration || needsUefa36Migration || needsUclClubsUpdate
       ? uclData.fixtures
       : mergeCupTemplateWithPlayed(uclData.fixtures, save.fixturesChampionsLeague);
+  const fixturesChampionsLeague = uclFallbackSwapToShakhtarId
+    ? rawMergedUclFixtures.map((f) => ({
+        ...f,
+        homeTeamId: f.homeTeamId === uclFallbackSwapToShakhtarId ? 'eu_shk' : f.homeTeamId,
+        awayTeamId: f.awayTeamId === uclFallbackSwapToShakhtarId ? 'eu_shk' : f.awayTeamId,
+      }))
+    : rawMergedUclFixtures;
   const fixturesEuropaLeague =
     needsCalendarMigration || needsUefa36Migration || needsUelClubsUpdate
       ? uelData.fixtures
@@ -3157,25 +3186,26 @@ function sanitizeSave(save: GameSave): GameSave {
   for (const leagueId of EUROPEAN_LEAGUE_IDS) {
     const rawSavedFix = save.fixturesEurope?.[leagueId];
     const rawSavedStd = save.standingsEurope?.[leagueId];
-    const shouldSwapCeljeToShakhtar =
+    const shouldRestoreCeljeInSp1 =
       needsShakhtarSpecial1Migration && leagueId === 'eu_special_1';
+    const shouldSwapHapoelToShakhtarInSp2 =
+      needsShakhtarSpecial1Migration && leagueId === 'eu_special_2';
+    const remapSpTeamId = (teamId: string): string => {
+      if (shouldRestoreCeljeInSp1 && teamId === 'eu_shk') return 'eu_sp1_cel';
+      if (shouldSwapHapoelToShakhtarInSp2 && teamId === 'eu_sp2_hbs') return 'eu_shk';
+      return teamId;
+    };
     const savedFix = Array.isArray(rawSavedFix)
       ? rawSavedFix.map((f) => ({
           ...f,
-          homeTeamId: remapLegacySaId(
-            shouldSwapCeljeToShakhtar && f.homeTeamId === 'eu_sp1_cel' ? 'eu_shk' : f.homeTeamId
-          ),
-          awayTeamId: remapLegacySaId(
-            shouldSwapCeljeToShakhtar && f.awayTeamId === 'eu_sp1_cel' ? 'eu_shk' : f.awayTeamId
-          ),
+          homeTeamId: remapLegacySaId(remapSpTeamId(f.homeTeamId)),
+          awayTeamId: remapLegacySaId(remapSpTeamId(f.awayTeamId)),
         }))
       : rawSavedFix;
     const savedStd = Array.isArray(rawSavedStd)
       ? rawSavedStd.map((s) => ({
           ...s,
-          teamId: remapLegacySaId(
-            shouldSwapCeljeToShakhtar && s.teamId === 'eu_sp1_cel' ? 'eu_shk' : s.teamId
-          ),
+          teamId: remapLegacySaId(remapSpTeamId(s.teamId)),
         }))
       : rawSavedStd;
     const expectedCount = EUROPEAN_LEAGUES_META[leagueId].clubsCount;
@@ -3266,19 +3296,20 @@ function sanitizeSave(save: GameSave): GameSave {
   const fixturesEuropeanCups: Partial<Record<EuropeanCupId, Fixture[]>> = {};
   for (const cupId of Object.keys(europeanCupsTemplates) as EuropeanCupId[]) {
     const rawSavedCup = save.fixturesEuropeanCups?.[cupId];
+    const remapSpCupTeamId = (teamId: string): string => {
+      if (needsShakhtarSpecial1Migration && cupId === 'eu_sp1_cup' && teamId === 'eu_shk') {
+        return 'eu_sp1_cel';
+      }
+      if (needsShakhtarSpecial1Migration && cupId === 'eu_sp2_cup' && teamId === 'eu_sp2_hbs') {
+        return 'eu_shk';
+      }
+      return teamId;
+    };
     const remappedCup = Array.isArray(rawSavedCup)
       ? rawSavedCup.map((f) => ({
           ...f,
-          homeTeamId: remapLegacySaId(
-            needsShakhtarSpecial1Migration && cupId === 'eu_sp1_cup' && f.homeTeamId === 'eu_sp1_cel'
-              ? 'eu_shk'
-              : f.homeTeamId
-          ),
-          awayTeamId: remapLegacySaId(
-            needsShakhtarSpecial1Migration && cupId === 'eu_sp1_cup' && f.awayTeamId === 'eu_sp1_cel'
-              ? 'eu_shk'
-              : f.awayTeamId
-          ),
+          homeTeamId: remapLegacySaId(remapSpCupTeamId(f.homeTeamId)),
+          awayTeamId: remapLegacySaId(remapSpCupTeamId(f.awayTeamId)),
         }))
       : rawSavedCup;
     const hasPlayedCup = Array.isArray(remappedCup) && remappedCup.some((f) => f.played);
@@ -3784,6 +3815,10 @@ function sanitizeSave(save: GameSave): GameSave {
     standingsChampionsLeague:
       needsCalendarMigration || needsUefa36Migration || needsUclClubsUpdate
         ? uclData.standings
+        : uclFallbackSwapToShakhtarId
+        ? (save.standingsChampionsLeague || uclData.standings).map((s) =>
+            s.teamId === uclFallbackSwapToShakhtarId ? { ...s, teamId: 'eu_shk' } : s
+          )
         : save.standingsChampionsLeague || uclData.standings,
     standingsEuropaLeague:
       needsCalendarMigration || needsUefa36Migration || needsUelClubsUpdate
