@@ -615,11 +615,16 @@ export function getCopaBrasilScheduleDates(year: number = 2026): {
   f1Date: string;
   f2Date: string;
   f3Date: string;
+  f4PlayinDate?: string;
   f4Date: string;
   f5IdaDate: string;
   f5VoltaDate: string;
+  f5IdaDate2?: string;
+  f5VoltaDate2?: string;
   oitavasIdaDate: string;
   oitavasVoltaDate: string;
+  oitavasIdaDate2?: string;
+  oitavasVoltaDate2?: string;
   quartasIdaDate: string;
   quartasVoltaDate: string;
   semiIdaDate: string;
@@ -644,20 +649,25 @@ export function getCopaBrasilScheduleDates(year: number = 2026): {
     };
   }
   if (year === 2027) {
-    // Calendário Oficial CBF 2027: Copa do Brasil de 06/01/2027 a 05/12/2027 (128 clubes, Final Única)
+    // Calendário Oficial CBF 2027: Copa do Brasil de 06/01/2027 a 05/12/2027 (128 clubes, 9 fases, Final Única)
     return {
       f1Date: '2027-01-06',
-      f2Date: '2027-01-28',
-      f3Date: '2027-02-11',
-      f4Date: '2027-03-17',
-      f5IdaDate: '2027-04-21',
-      f5VoltaDate: '2027-05-12',
-      oitavasIdaDate: '2027-08-04',
-      oitavasVoltaDate: '2027-08-25',
-      quartasIdaDate: '2027-09-01',
-      quartasVoltaDate: '2027-10-06',
-      semiIdaDate: '2027-10-27',
-      semiVoltaDate: '2027-11-03',
+      f2Date: '2027-01-27',
+      f3Date: '2027-02-03',
+      f4PlayinDate: '2027-02-07',
+      f4Date: '2027-02-10',
+      f5IdaDate: '2027-02-24',
+      f5VoltaDate: '2027-03-03',
+      f5IdaDate2: '2027-03-17',
+      f5VoltaDate2: '2027-04-21',
+      oitavasIdaDate: '2027-05-12',
+      oitavasVoltaDate: '2027-06-02',
+      oitavasIdaDate2: '2027-06-20',
+      oitavasVoltaDate2: '2027-06-23',
+      quartasIdaDate: '2027-08-22',
+      quartasVoltaDate: '2027-08-29',
+      semiIdaDate: '2027-10-31',
+      semiVoltaDate: '2027-11-07',
       finalDate: '2027-12-05',
     };
   }
@@ -674,6 +684,7 @@ export function getCopaBrasilScheduleDates(year: number = 2026): {
     f1Date: febWed3,
     f2Date: addDays(febWed3, 7),
     f3Date: marWed2,
+    f4PlayinDate: addDays(marWed2, 4),
     f4Date: addDays(marWed2, 7),
     f5IdaDate: aprWed4,
     f5VoltaDate: addDays(aprWed4, 21),

@@ -32,6 +32,12 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
   },
   {
     competition: 'copa_brasil',
+    phaseMatchString: 'play-in',
+    phaseDisplayName: 'Classificação via Play-in à 4ª Fase da Copa do Brasil',
+    winnerPrize: 500000,
+  },
+  {
+    competition: 'copa_brasil',
     phaseMatchString: '4ª fase',
     phaseDisplayName: 'Classificação à 5ª Fase da Copa do Brasil',
     winnerPrize: 3100000,

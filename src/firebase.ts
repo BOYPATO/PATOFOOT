@@ -8,6 +8,7 @@ import {
 import {
   initializeFirestore,
   getFirestore,
+  enableNetwork,
   doc,
   getDocFromServer,
   type Firestore,
@@ -21,7 +22,10 @@ function createFirestoreInstance(): Firestore {
     return initializeFirestore(
       app,
       {
-        experimentalAutoDetectLongPolling: true,
+        experimentalForceLongPolling: true,
+        experimentalLongPollingOptions: {
+          timeoutSeconds: 20,
+        },
         ignoreUndefinedProperties: true,
       },
       firebaseConfig.firestoreDatabaseId
@@ -40,25 +44,14 @@ setPersistence(auth, browserLocalPersistence).catch((err) => {
   console.warn('[Firebase Auth Persistence Warning]:', err);
 });
 
-async function testConnection(attempt: number = 0): Promise<void> {
+async function testConnection(): Promise<void> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     return;
   }
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
-    const code = (error as { code?: string } | null)?.code || '';
     const message = error instanceof Error ? error.message : String(error);
-    if (
-      attempt === 0 &&
-      (code === 'unavailable' || message.includes('unavailable')) &&
-      (typeof navigator === 'undefined' || navigator.onLine !== false)
-    ) {
-      setTimeout(() => {
-        void testConnection(1);
-      }, 1500);
-      return;
-    }
     if (
       message.includes('the client is offline') &&
       (typeof navigator === 'undefined' || navigator.onLine !== false)
@@ -69,9 +62,21 @@ async function testConnection(attempt: number = 0): Promise<void> {
 }
 
 if (typeof window !== 'undefined') {
-  setTimeout(() => {
-    void testConnection();
-  }, 250);
+  const scheduleConnectionCheck = () => {
+    setTimeout(() => {
+      void testConnection();
+    }, 1000);
+  };
+
+  if (document.readyState === 'complete') {
+    scheduleConnectionCheck();
+  } else {
+    window.addEventListener('load', scheduleConnectionCheck, { once: true });
+  }
+
+  window.addEventListener('online', () => {
+    void enableNetwork(db).catch(() => {});
+  });
 } else {
   void testConnection();
 }

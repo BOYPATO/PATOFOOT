@@ -1742,10 +1742,13 @@ function sanitizeSave(save: GameSave): GameSave {
   ].some((f) => f.played);
   const hasCbf2027FullCalendar =
     (save.fixturesCopaBrasil || []).some(
-      (f) => f.id === 'cdb_f1_m15' && f.date === '2027-01-06'
+      (f) => f.id === 'cdb_f1_m13' && f.date === '2027-01-06'
     ) &&
     (save.fixturesCopaBrasil || []).some(
-      (f) => f.id === 'cdb_f4_m0' && f.date === '2027-03-17'
+      (f) => f.id === 'cdb_f4_playin' && f.date === '2027-02-07'
+    ) &&
+    (save.fixturesCopaBrasil || []).some(
+      (f) => f.id === 'cdb_f4_m0' && f.date === '2027-02-10'
     ) &&
     (save.fixturesCopaBrasil || []).some(
       (f) => (f.id === 'cdb_final_unica' || f.id === 'cdb_final') && f.date === '2027-12-05'
@@ -1960,9 +1963,32 @@ function sanitizeSave(save: GameSave): GameSave {
         }
         return f;
       });
+  const savedCdbPlayed = (save.fixturesCopaBrasil || []).some((f) => f.played);
+  const hasOfficialCopaBrasil2027 =
+    saSeasonYear === 2027 &&
+    (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f1_m13' && f.date === '2027-01-06') &&
+    !(save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f1_m14') &&
+    (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f2_m43' && f.date === '2027-01-27') &&
+    (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f3_m24' && f.date === '2027-02-03') &&
+    (save.fixturesCopaBrasil || []).some(
+      (f) => f.id === 'cdb_f3_m5' && f.homeTeamId === 'ube' && f.date === '2027-02-03'
+    ) &&
+    (save.fixturesCopaBrasil || []).some(
+      (f) => f.id === 'cdb_f4_playin' && f.date === '2027-02-07'
+    ) &&
+    (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f4_m0' && f.date === '2027-02-10') &&
+    (save.fixturesCopaBrasil || []).some(
+      (f) => f.id === 'cdb_f5_m0_ida' && f.date === '2027-02-24'
+    ) &&
+    (save.fixturesCopaBrasil || []).some(
+      (f) => f.id === 'cdb_final_unica' && f.date === '2027-12-05'
+    );
+  const needsCopaBrasil2027Update =
+    saSeasonYear === 2027 && !savedCdbPlayed && !hasOfficialCopaBrasil2027;
   const fixturesCopaBrasil =
     needsCbf2027CalendarSync ||
-    (needsEstaduais2026Migration && !(save.fixturesCopaBrasil || []).some((f) => f.played))
+    needsCopaBrasil2027Update ||
+    (needsEstaduais2026Migration && !savedCdbPlayed)
       ? cdbTemplate
       : mergeCupTemplateWithPlayed(cdbTemplate, save.fixturesCopaBrasil);
   const fixturesCopaNordeste = hasSavedCopaNordeste

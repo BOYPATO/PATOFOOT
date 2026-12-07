@@ -390,6 +390,7 @@ export const BRAZIL_ESTADUAIS_EXTRA_META: NonEuClubMetaTuple[] = [
   ['ags', 'EC Água Santa', 'Água Santa', 'AGS', 'SP', 'EST', null, 2, 'Brasil', '#0284c7', '#ffffff', '#ffffff', 'Distrital do Inamar', 10000, 'Pintado'],
   ['sp_juv', 'CA Juventus', 'Juventus-SP', 'CAJ', 'SP', 'EST', null, 2, 'Brasil', '#7f1d1d', '#ffffff', '#ffffff', 'Rua Javari', 4000, 'Sérgio Soares'],
   ['sp_nor', 'EC Noroeste', 'Noroeste', 'NOR', 'SP', 'EST', null, 2, 'Brasil', '#dc2626', '#ffffff', '#ffffff', 'Alfredo de Castilho', 15420, 'Paulo Comelli'],
+  ['sp_usj', 'União São João EC', 'União São João', 'USJ', 'SP', 'EST', null, 2, 'Brasil', '#15803d', '#ffffff', '#ffffff', 'Hermínio Ometto', 16096, 'Raphael Pereira'],
 
   // === PARANÁ / SANTA CATARINA / RIO GRANDE DO SUL ===
   ['prc', 'Paraná Clube', 'Paraná', 'PRC', 'PR', 'EST', null, 2, 'Brasil', '#dc2626', '#1d4ed8', '#ffffff', 'Vila Capanema', 20083, 'Argel Fuchs'],

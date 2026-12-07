@@ -201,7 +201,9 @@ function isBenignNoiseError(message: string): boolean {
     lower.includes('resizeobserver loop') ||
     lower.includes('websocket') ||
     lower.includes('script error.') ||
-    lower.includes('errorlogs/')
+    lower.includes('errorlogs/') ||
+    lower.includes('could not reach cloud firestore backend') ||
+    lower.includes('the client is offline')
   );
 }
 
@@ -308,12 +310,14 @@ export async function flushQueuedErrorLogs(): Promise<number> {
   const remaining: QueuedErrorPayload[] = [];
 
   try {
-    for (const item of queue) {
+    for (let i = 0; i < queue.length; i++) {
+      const item = queue[i];
       const ok = await writeSingleErrorLogToFirestore(item);
       if (ok) {
         sentCount += 1;
       } else {
-        remaining.push(item);
+        remaining.push(...queue.slice(i));
+        break;
       }
     }
     writeQueue(remaining);

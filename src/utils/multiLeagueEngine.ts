@@ -3643,24 +3643,76 @@ export function syncDynamicKnockoutBrackets(state: {
       }
     }
 
-    // 2ª Fase (44) -> 3ª Fase (24)
-    for (let i = 0; i < 4; i++) {
+    // 2ª Fase (44 jogos -> 44 classificados) -> 3ª Fase (24 jogos em 2026 [4 seeds] / 25 jogos em 2027+ [6 seeds])
+    const f2Count = cdb.filter((f) => f.id.startsWith('cdb_f2_m')).length;
+    const f3Count = cdb.filter((f) => f.id.startsWith('cdb_f3_m')).length;
+    const f3SeedCount = Math.max(0, f3Count * 2 - f2Count); // 6 em 2027+ (50-44), 4 em 2026 (48-44)
+    const f3PairCount = Math.max(0, f3Count - f3SeedCount); // 19 em 2027+, 20 em 2026
+    for (let i = 0; i < f3SeedCount; i++) {
       const w = resolveTieWinner(undefined, getFix(cdb, `cdb_f2_m${i}`));
       if (w) {
         cdb = assignSingleLegSlots(cdb, `cdb_f3_m${i}`, undefined, w);
       }
     }
-    for (let k = 0; k < 20; k++) {
-      const wHome = resolveTieWinner(undefined, getFix(cdb, `cdb_f2_m${4 + k * 2}`));
-      const wAway = resolveTieWinner(undefined, getFix(cdb, `cdb_f2_m${4 + k * 2 + 1}`));
-      cdb = assignSingleLegSlots(cdb, `cdb_f3_m${4 + k}`, wHome, wAway);
+    for (let k = 0; k < f3PairCount; k++) {
+      const wHome = resolveTieWinner(undefined, getFix(cdb, `cdb_f2_m${f3SeedCount + k * 2}`));
+      const wAway = resolveTieWinner(undefined, getFix(cdb, `cdb_f2_m${f3SeedCount + k * 2 + 1}`));
+      cdb = assignSingleLegSlots(cdb, `cdb_f3_m${f3SeedCount + k}`, wHome, wAway);
     }
 
-    // 3ª Fase (24) -> 4ª Fase (12)
-    for (let i = 0; i < 12; i++) {
-      const wHome = resolveTieWinner(undefined, getFix(cdb, `cdb_f3_m${i * 2}`));
-      const wAway = resolveTieWinner(undefined, getFix(cdb, `cdb_f3_m${i * 2 + 1}`));
-      cdb = assignSingleLegSlots(cdb, `cdb_f4_m${i}`, wHome, wAway);
+    // 3ª Fase -> 4ª Fase (em 2027+: 25 vencedores -> Play-in entre os 2 piores no RNC -> 24 na 4ª Fase)
+    const hasPlayin = cdb.some((f) => f.id === 'cdb_f4_playin');
+    if (hasPlayin && f3Count === 25) {
+      const f3Winners: string[] = [];
+      for (let i = 0; i < 25; i++) {
+        const w = resolveTieWinner(undefined, getFix(cdb, `cdb_f3_m${i}`));
+        if (w) f3Winners.push(w);
+      }
+      if (f3Winners.length === 25) {
+        const clubMap = new Map<string, Club>((state.clubs || []).map((c) => [c.id, c]));
+        const divRank: Record<string, number> = { A: 1, B: 2, C: 3, D: 4, EST: 5 };
+        const rankedWinners = [...f3Winners].sort((aId, bId) => {
+          const a = clubMap.get(aId);
+          const b = clubMap.get(bId);
+          const dDiff =
+            (divRank[a?.division || 'EST'] || 5) - (divRank[b?.division || 'EST'] || 5);
+          if (dDiff !== 0) return dDiff;
+          const rDiff = (b?.reputation || 1) - (a?.reputation || 1);
+          if (rDiff !== 0) return rDiff;
+          const cDiff = (b?.stadium?.capacity || 0) - (a?.stadium?.capacity || 0);
+          if (cDiff !== 0) return cDiff;
+          return aId.localeCompare(bId);
+        });
+        // Os 2 piores colocados no RNC disputam o Play-in em jogo único para definir o 24º integrante
+        const playinHome = rankedWinners[24];
+        const playinAway = rankedWinners[23];
+        const playinFix = getFix(cdb, 'cdb_f4_playin');
+        if (playinFix && !playinFix.played && playinFix.homeTeamId === 'tbd') {
+          cdb = assignSingleLegSlots(cdb, 'cdb_f4_playin', playinHome, playinAway);
+        }
+        // Os 23 melhores no RNC avançam direto aos 12 confrontos da 4ª Fase (cdb_f4_m0 aguarda vencedor do Play-in)
+        const f4m0 = getFix(cdb, 'cdb_f4_m0');
+        if (f4m0 && !f4m0.played && f4m0.homeTeamId === 'tbd') {
+          cdb = assignSingleLegSlots(cdb, 'cdb_f4_m0', rankedWinners[0], undefined);
+        }
+        for (let i = 1; i < 12; i++) {
+          const f4m = getFix(cdb, `cdb_f4_m${i}`);
+          if (f4m && !f4m.played && f4m.homeTeamId === 'tbd' && f4m.awayTeamId === 'tbd') {
+            cdb = assignSingleLegSlots(cdb, `cdb_f4_m${i}`, rankedWinners[23 - i], rankedWinners[i]);
+          }
+        }
+      }
+      const playinWinner = resolveTieWinner(undefined, getFix(cdb, 'cdb_f4_playin'));
+      if (playinWinner) {
+        cdb = assignSingleLegSlots(cdb, 'cdb_f4_m0', undefined, playinWinner);
+      }
+    } else {
+      // Formato 2026 (24 jogos na 3ª Fase -> 12 jogos na 4ª Fase)
+      for (let i = 0; i < 12; i++) {
+        const wHome = resolveTieWinner(undefined, getFix(cdb, `cdb_f3_m${i * 2}`));
+        const wAway = resolveTieWinner(undefined, getFix(cdb, `cdb_f3_m${i * 2 + 1}`));
+        cdb = assignSingleLegSlots(cdb, `cdb_f4_m${i}`, wHome, wAway);
+      }
     }
 
     // 4ª Fase (12) -> 5ª Fase (m0..m11, opposing the 12 seeded Série A clubs; m12..m15 already pit the other 8 Série A clubs)

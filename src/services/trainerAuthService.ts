@@ -254,6 +254,16 @@ export async function syncTrainerProfileToFirestore(
   const docPath = `users/${user.uid}`;
   const userRef = doc(db, 'users', user.uid);
 
+  const isTransientOfflineError = (err: unknown): boolean => {
+    const errCode = getFirebaseErrorCode(err);
+    const errMsg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+    return (
+      errCode === 'unavailable' ||
+      errMsg.includes('offline') ||
+      errMsg.includes('could not reach cloud firestore')
+    );
+  };
+
   let existingData: Record<string, unknown> | null = null;
   try {
     const snap = await getDoc(userRef);
@@ -261,13 +271,7 @@ export async function syncTrainerProfileToFirestore(
       existingData = snap.data() as Record<string, unknown>;
     }
   } catch (err) {
-    const errCode = getFirebaseErrorCode(err);
-    const errMsg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
-    if (
-      errCode === 'unavailable' ||
-      errMsg.includes('offline') ||
-      errMsg.includes('could not reach cloud firestore')
-    ) {
+    if (isTransientOfflineError(err)) {
       return {
         displayName,
         usernameKey: fallbackKey,
@@ -288,7 +292,9 @@ export async function syncTrainerProfileToFirestore(
         updatedAt: serverTimestamp(),
       });
     } catch (err) {
-      handleFirestoreError(err, OperationType.CREATE, docPath);
+      if (!isTransientOfflineError(err)) {
+        handleFirestoreError(err, OperationType.CREATE, docPath);
+      }
     }
 
     void syncTrainerProfileToSql(user, {
@@ -328,7 +334,9 @@ export async function syncTrainerProfileToFirestore(
         updatedAt: serverTimestamp(),
       });
     } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, docPath);
+      if (!isTransientOfflineError(err)) {
+        handleFirestoreError(err, OperationType.UPDATE, docPath);
+      }
     }
   }
 
