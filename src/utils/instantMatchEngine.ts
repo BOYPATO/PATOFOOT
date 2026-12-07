@@ -88,7 +88,11 @@ function isKnockoutCompetitionFixture(fix: Fixture): boolean {
   );
 }
 
-function simulateQuickCpuFixture(fix: Fixture, clubsMap: Map<string, Club>): Fixture {
+function simulateQuickCpuFixture(
+  fix: Fixture,
+  clubsMap: Map<string, Club>,
+  leg1Fixture?: Fixture
+): Fixture {
   if (fix.played) return fix;
   const hClub = clubsMap.get(fix.homeTeamId);
   const aClub = clubsMap.get(fix.awayTeamId);
@@ -147,20 +151,74 @@ function simulateQuickCpuFixture(fix: Fixture, clubsMap: Map<string, Club>): Fix
   let penaltiesHome: number | undefined;
   let penaltiesAway: number | undefined;
   let aggregateWinnerId: string | undefined;
+  let aggregateHomeScore: number | undefined;
+  let aggregateAwayScore: number | undefined;
 
-  if (isKnockoutCompetitionFixture(fix) && fix.leg !== 1 && homeScore === awayScore && !fix.leg) {
-    penaltiesHome = 4;
-    penaltiesAway = 4;
-    if (Math.random() < 0.52) penaltiesHome = 5;
-    else penaltiesAway = 5;
-    aggregateWinnerId = penaltiesHome > penaltiesAway ? fix.homeTeamId : fix.awayTeamId;
+  const isKo = isKnockoutCompetitionFixture(fix);
+  let needsPenalties = false;
+
+  if (isKo && fix.leg === 2 && leg1Fixture && leg1Fixture.played) {
+    const leg1GoalsForCurrentHome =
+      leg1Fixture.awayTeamId === fix.homeTeamId
+        ? (leg1Fixture.awayScore ?? 0)
+        : (leg1Fixture.homeScore ?? 0);
+    const leg1GoalsForCurrentAway =
+      leg1Fixture.homeTeamId === fix.awayTeamId
+        ? (leg1Fixture.homeScore ?? 0)
+        : (leg1Fixture.awayScore ?? 0);
+
+    aggregateHomeScore = homeScore + leg1GoalsForCurrentHome;
+    aggregateAwayScore = awayScore + leg1GoalsForCurrentAway;
+
+    if (aggregateHomeScore > aggregateAwayScore) {
+      aggregateWinnerId = fix.homeTeamId;
+    } else if (aggregateAwayScore > aggregateHomeScore) {
+      aggregateWinnerId = fix.awayTeamId;
+    } else if (fix.competition === 'concacaf_champions') {
+      if (leg1GoalsForCurrentHome > awayScore) {
+        aggregateWinnerId = fix.homeTeamId;
+      } else if (awayScore > leg1GoalsForCurrentHome) {
+        aggregateWinnerId = fix.awayTeamId;
+      } else {
+        needsPenalties = true;
+      }
+    } else if (
+      fix.id.startsWith('est_semi_acreano_') ||
+      fix.id.startsWith('est_semi_amapaense_') ||
+      fix.id.startsWith('est_qf_amazonense_')
+    ) {
+      aggregateWinnerId = fix.homeTeamId;
+    } else {
+      needsPenalties = true;
+    }
+  } else if (isKo && fix.leg !== 1) {
+    if (homeScore > awayScore) {
+      aggregateWinnerId = fix.homeTeamId;
+    } else if (awayScore > homeScore) {
+      aggregateWinnerId = fix.awayTeamId;
+    } else {
+      needsPenalties = true;
+    }
+  }
+
+  if (needsPenalties) {
+    const homeWins = Math.random() < 0.52;
+    if (homeWins) {
+      penaltiesHome = 4 + Math.floor(Math.random() * 2);
+      penaltiesAway = Math.max(1, penaltiesHome - (Math.random() < 0.65 ? 1 : 2));
+      aggregateWinnerId = fix.homeTeamId;
+    } else {
+      penaltiesAway = 4 + Math.floor(Math.random() * 2);
+      penaltiesHome = Math.max(1, penaltiesAway - (Math.random() < 0.65 ? 1 : 2));
+      aggregateWinnerId = fix.awayTeamId;
+    }
   }
 
   let attendance: number;
   let ticketRevenue: number;
   if (hClub && aClub) {
     const econ = calculateMatchDayEconomics(hClub, aClub, {
-      isKnockout: isKnockoutCompetitionFixture(fix),
+      isKnockout: isKo,
       randomJitter: (Math.random() - 0.5) * 0.08,
     });
     attendance = econ.attendance;
@@ -179,6 +237,8 @@ function simulateQuickCpuFixture(fix: Fixture, clubsMap: Map<string, Club>): Fix
     attendance,
     ticketRevenue,
     events,
+    aggregateHomeScore,
+    aggregateAwayScore,
     penaltiesHome,
     penaltiesAway,
     aggregateWinnerId,
@@ -904,7 +964,42 @@ export function executeInstantUserMatch(params: {
 
   // Simulate all simultaneous CPU fixtures in the round
   const otherRaw = currentRoundFixtures.filter((f) => f.id !== userFixture.id && !f.played);
-  const otherMatches = otherRaw.map((f) => simulateQuickCpuFixture(f, clubsMap));
+  const normalizeLegPhase = (phase?: string) =>
+    (phase || '')
+      .toLowerCase()
+      .replace(/[-–(]\s*(jogo\s+de\s+)?(ida|volta)\s*\)?/gi, '')
+      .trim();
+
+  const otherMatches = otherRaw.map((f) => {
+    const leg1Match =
+      f.leg === 2
+        ? (() => {
+            const expectedLeg1Id = f.id.replace('_volta', '_ida');
+            const targetNormPhase = normalizeLegPhase(f.cupPhase);
+            return (
+              allFixtures.find(
+                (x) =>
+                  x.played &&
+                  x.leg === 1 &&
+                  x.competition === f.competition &&
+                  (x.id === expectedLeg1Id ||
+                    (x.homeTeamId === f.awayTeamId &&
+                      x.awayTeamId === f.homeTeamId &&
+                      (!targetNormPhase || !x.cupPhase || normalizeLegPhase(x.cupPhase) === targetNormPhase)))
+              ) ||
+              allFixtures.find(
+                (x) =>
+                  x.played &&
+                  x.leg === 1 &&
+                  x.competition === f.competition &&
+                  x.homeTeamId === f.awayTeamId &&
+                  x.awayTeamId === f.homeTeamId
+              )
+            );
+          })()
+        : undefined;
+    return simulateQuickCpuFixture(f, clubsMap, leg1Match);
+  });
 
   return {
     completedUserFixture,

@@ -142,8 +142,8 @@ export function simulateQuickMatch(
   const stats: MatchStats = {
     homeShots,
     awayShots,
-    homeShotsOnTarget: Math.round(homeShots * 0.45) + homeScore,
-    awayShotsOnTarget: Math.round(awayShots * 0.45) + awayScore,
+    homeShotsOnTarget: Math.min(homeShots, Math.max(homeScore, Math.round(homeShots * 0.45) + Math.round(homeScore * 0.5))),
+    awayShotsOnTarget: Math.min(awayShots, Math.max(awayScore, Math.round(awayShots * 0.45) + Math.round(awayScore * 0.5))),
     homePossession,
     awayPossession,
     homeCorners: Math.floor(Math.random() * 8) + 2,

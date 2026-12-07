@@ -143,6 +143,12 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
   },
   {
     competition: 'serie_d',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Final da Série D',
+    winnerPrize: 1000000,
+  },
+  {
+    competition: 'serie_d',
     phaseMatchString: 'final',
     phaseDisplayName: 'Título do Brasileirão Série D',
     winnerPrize: 3200000,
@@ -1504,15 +1510,28 @@ export function checkAndAwardCupPhasePrize(
   }
 
   const phaseLower = (fixture.cupPhase || '').toLowerCase();
-  const prizeConfig = CUP_PRIZES_CATALOG.find(
-    (c) => c.competition === fixture.competition && phaseLower.includes(c.phaseMatchString)
-  );
+  const isFinal =
+    (phaseLower.includes('final') || phaseLower.includes('decisão')) &&
+    !phaseLower.includes('oitavas') &&
+    !phaseLower.includes('quartas') &&
+    !phaseLower.includes('semi') &&
+    !phaseLower.includes('16 avos') &&
+    !phaseLower.includes('32 avos') &&
+    !phaseLower.includes('play-off') &&
+    !phaseLower.includes('playoff');
+
+  const prizeConfig = CUP_PRIZES_CATALOG.find((c) => {
+    if (c.competition !== fixture.competition) return false;
+    if (!phaseLower.includes(c.phaseMatchString)) return false;
+    if ((c.phaseMatchString === 'final' || c.phaseMatchString === 'decisão') && !isFinal) {
+      return false;
+    }
+    return true;
+  });
 
   if (!prizeConfig) {
     return { updatedClubs: allClubs, awardResult: null };
   }
-
-  const isFinal = phaseLower.includes('final') || phaseLower.includes('decisão');
   const winnerClub = allClubs.find((c) => c.id === winnerId);
   const runnerUpClub = runnerUpId ? allClubs.find((c) => c.id === runnerUpId) : null;
 
@@ -1589,7 +1608,7 @@ export function checkAndAwardCupPhasePrize(
 
   if (isUserWinner) {
     inboxMsg = {
-      id: `prize_${Date.now()}`,
+      id: `prize_${fixture.id}_${Date.now()}`,
       title: isFinal
         ? `🏆 PREMIAÇÃO DE CAMPEÃO: +${formatMoney(prizeAmount)}!`
         : `💰 PREMIAÇÃO POR FASE: +${formatMoney(prizeAmount)}!`,
@@ -1616,7 +1635,7 @@ export function checkAndAwardCupPhasePrize(
     };
   } else if (isUserRunnerUp && runnerUpAmount > 0) {
     inboxMsg = {
-      id: `prize_runnerup_${Date.now()}`,
+      id: `prize_runnerup_${fixture.id}_${Date.now()}`,
       title: `🥈 PREMIAÇÃO DE VICE-CAMPEÃO: +${formatMoney(runnerUpAmount)}`,
       message: `Pela excelente campanha e conquista do vice-campeonato na ${fixture.cupPhase || prizeConfig.phaseDisplayName}, o ${runnerUpClub?.name} recebeu a premiação de ${formatMoney(runnerUpAmount)} nos cofres do clube.`,
       date: currentDate,

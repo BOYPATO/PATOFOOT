@@ -7385,7 +7385,7 @@ export default function App() {
       const winStatus = getTransferWindowStatus(prev.currentDate, currentUserClub);
       if (!winStatus.isOpen) {
         const updatedClubsClosed = prev.clubs.map((c) => {
-          if (c.id === userClub.id) {
+          if (c.id === currentUserClub.id) {
             return {
               ...c,
               finances: recordFinanceLedgerMutation(c.finances, {
@@ -7424,8 +7424,8 @@ export default function App() {
           playerRole: playerToLoan.detailedRole,
           playerOverall: playerToLoan.overall,
           playerAge: playerToLoan.age,
-          fromClubId: userClub.id,
-          fromClubName: userClub.name,
+          fromClubId: currentUserClub.id,
+          fromClubName: currentUserClub.name,
           toClubId: toClub.id,
           toClubName: toClub.name,
           fee: loanFeeReceived,
@@ -7464,8 +7464,8 @@ export default function App() {
           playerRole: playerToLoan.detailedRole,
           playerOverall: playerToLoan.overall,
           playerAge: playerToLoan.age,
-          fromClubId: userClub.id,
-          fromClubName: userClub.name,
+          fromClubId: currentUserClub.id,
+          fromClubName: currentUserClub.name,
           toClubId: toClub.id,
           toClubName: toClub.name,
           fee: loanFeeReceived,
@@ -7491,11 +7491,35 @@ export default function App() {
 
       const loanOutStartDate = prev.currentDate;
       const loanOutEndDate = computeLoanEndDate(loanOutStartDate, durationMonths);
+
+      let toClubBaseSquad = [...toClub.squad];
+      while (toClubBaseSquad.length >= MAX_SQUAD_SIZE) {
+        const cut =
+          [...toClubBaseSquad]
+            .filter((p) => !p.isStarter && !p.isLoan)
+            .sort((a, b) => a.overall - b.overall)[0] ||
+          [...toClubBaseSquad]
+            .filter((p) => !p.isStarter)
+            .sort((a, b) => a.overall - b.overall)[0];
+        if (!cut) break;
+        toClubBaseSquad = toClubBaseSquad.filter((p) => p.id !== cut.id);
+      }
+
+      const usedToNums = new Set(toClubBaseSquad.map((p) => p.squadNumber));
+      let nextLoanSquadNum = playerToLoan.squadNumber || 12;
+      while (usedToNums.has(nextLoanSquadNum) && nextLoanSquadNum < 99) {
+        nextLoanSquadNum++;
+      }
+
       const loanedPlayer: Player = {
         ...playerToLoan,
+        squadNumber: nextLoanSquadNum,
         wage: Math.max(1_000, Math.round(playerToLoan.wage * (wageSharePct / 100))),
         isStarter: false,
-        isSubstitute: true,
+        isSubstitute: toClubBaseSquad.filter((p) => !p.isStarter && p.isSubstitute).length < 11,
+        pitchSlot: undefined,
+        isListedForLoan: false,
+        isListedForSale: false,
         isLoan: true,
         loanParentClubId: currentUserClub.id,
         loanCurrentClubId: toClubId,
@@ -7510,6 +7534,29 @@ export default function App() {
         loanFeePaid: loanFeeReceived,
       };
 
+      // Remove loaned-out player & auto-promote best reserve if starter was loaned out
+      let nextUserSquad = currentUserClub.squad.filter((p) => p.id !== playerId);
+      if (playerToLoan.isStarter && nextUserSquad.filter((p) => p.isStarter).length < 11) {
+        const replacement =
+          nextUserSquad
+            .filter((p) => !p.isStarter && p.detailedRole === playerToLoan.detailedRole && p.injuryWeeks === 0)
+            .sort((a, b) => b.overall - a.overall)[0] ||
+          nextUserSquad
+            .filter((p) => !p.isStarter && p.position === playerToLoan.position && p.injuryWeeks === 0)
+            .sort((a, b) => b.overall - a.overall)[0] ||
+          nextUserSquad
+            .filter((p) => !p.isStarter && p.injuryWeeks === 0)
+            .sort((a, b) => b.overall - a.overall)[0] ||
+          nextUserSquad.filter((p) => !p.isStarter).sort((a, b) => b.overall - a.overall)[0];
+        if (replacement) {
+          nextUserSquad = nextUserSquad.map((p) =>
+            p.id === replacement.id
+              ? { ...p, isStarter: true, isSubstitute: false, pitchSlot: playerToLoan.pitchSlot }
+              : p
+          );
+        }
+      }
+
       const updatedUserClub: Club = {
         ...currentUserClub,
         finances: recordFinanceLedgerMutation(currentUserClub.finances, {
@@ -7520,30 +7567,21 @@ export default function App() {
           description: `Cessão por empréstimo: ${playerToLoan.name} (${toClub.shortName})`,
           applyToBalance: true,
         }),
-        squad: currentUserClub.squad.filter((p) => p.id !== playerId),
+        squad: nextUserSquad,
       };
-
-      let toClubBaseSquad = [...toClub.squad];
-      while (toClubBaseSquad.length >= MAX_SQUAD_SIZE) {
-        const cut = [...toClubBaseSquad]
-          .filter((p) => !p.isStarter && !p.isLoan)
-          .sort((a, b) => a.overall - b.overall)[0];
-        if (!cut) break;
-        toClubBaseSquad = toClubBaseSquad.filter((p) => p.id !== cut.id);
-      }
 
       const updatedToClub: Club = {
         ...toClub,
         finances: {
           ...toClub.finances,
-          balance: toClub.finances.balance - loanFeeReceived,
+          balance: Math.max(0, toClub.finances.balance - loanFeeReceived),
           totalExpensesSeason: toClub.finances.totalExpensesSeason + loanFeeReceived,
         },
         squad: [...toClubBaseSquad, loanedPlayer].slice(0, MAX_SQUAD_SIZE),
       };
 
       const updatedClubs = prev.clubs.map((c) => {
-        if (c.id === userClub.id) return updatedUserClub;
+        if (c.id === currentUserClub.id) return updatedUserClub;
         if (c.id === toClubId) return updatedToClub;
         return c;
       });
@@ -7601,11 +7639,32 @@ export default function App() {
     contractYears: number = 3,
     agreedWage?: number
   ): boolean => {
-    if (!player.loanParentClubId) return false;
-    let didSucceed = false;
+    if (!gameState || !player.loanParentClubId) return false;
+    const preUserClub = gameState.clubs.find((c) => c.id === gameState.userClubId) || userClub;
+    const preParentClub = gameState.clubs.find((c) => c.id === player.loanParentClubId);
+    if (!preParentClub) return false;
+
+    const preCheck = executeBuyOption(
+      preUserClub,
+      preParentClub,
+      player,
+      contractYears,
+      agreedWage,
+      gameState.currentDate
+    );
+    if (!preCheck.success) {
+      soundEngine.playWhistle(false);
+      return false;
+    }
+
+    soundEngine.playFanfare();
+    confetti({ particleCount: 100, spread: 80 });
+
     setGameState((prev) => {
       if (!prev) return null;
+      const liveUserClub = prev.clubs.find((c) => c.id === prev.userClubId) || userClub;
       const parentClub = prev.clubs.find((c) => c.id === player.loanParentClubId);
+      const livePlayer = liveUserClub.squad.find((p) => p.id === player.id) || player;
       if (!parentClub) return prev;
 
       const {
@@ -7615,26 +7674,28 @@ export default function App() {
         contractYears: safeYears,
         success,
         message,
-      } = executeBuyOption(userClub, parentClub, player, contractYears, agreedWage);
+      } = executeBuyOption(
+        liveUserClub,
+        parentClub,
+        livePlayer,
+        contractYears,
+        agreedWage,
+        prev.currentDate
+      );
 
       if (!success) {
-        soundEngine.playWhistle(false);
         return prev;
       }
 
-      didSucceed = true;
-      soundEngine.playFanfare();
-      confetti({ particleCount: 100, spread: 80 });
-
       const updatedClubs = prev.clubs.map((c) => {
-        if (c.id === userClub.id) return updatedUserClub;
+        if (c.id === liveUserClub.id) return updatedUserClub;
         if (c.id === parentClub.id) return updatedLendingClub;
         return c;
       });
 
       const inboxMsg: InboxMessage = {
-        id: `buyout_${Date.now()}`,
-        title: `💰 Opção de Compra Exercida: ${player.name} (${safeYears} ${safeYears === 1 ? 'ano' : 'anos'})`,
+        id: `buyout_${livePlayer.id}_${Date.now()}`,
+        title: `💰 Opção de Compra Exercida: ${livePlayer.name} (${safeYears} ${safeYears === 1 ? 'ano' : 'anos'})`,
         message,
         date: prev.currentDate,
         round: prev.currentRound,
@@ -7642,18 +7703,18 @@ export default function App() {
         type: 'TRANSFER',
       };
 
-      const buyFee = player.loanBuyOptionFee || player.marketValue;
+      const buyFee = livePlayer.loanBuyOptionFee || livePlayer.marketValue;
       const historyEntry: TransferHistoryRecord = {
-        id: `tr_buyout_${Date.now()}_${player.id}`,
-        playerId: player.id,
-        playerName: player.name,
-        playerRole: player.detailedRole,
-        playerOverall: player.overall,
-        playerAge: player.age,
+        id: `tr_buyout_${Date.now()}_${livePlayer.id}`,
+        playerId: livePlayer.id,
+        playerName: livePlayer.name,
+        playerRole: livePlayer.detailedRole,
+        playerOverall: livePlayer.overall,
+        playerAge: livePlayer.age,
         fromClubId: parentClub.id,
         fromClubName: parentClub.name,
-        toClubId: userClub.id,
-        toClubName: userClub.name,
+        toClubId: liveUserClub.id,
+        toClubName: liveUserClub.name,
         fee: buyFee,
         wage: permanentWage,
         date: prev.currentDate,
@@ -7671,7 +7732,7 @@ export default function App() {
         transferHistory: [historyEntry, ...(prev.transferHistory || [])],
       };
     });
-    return didSucceed;
+    return true;
   };
 
   // Negotiate or fix a Buy Option Clause on an already loaned-in player
@@ -7749,21 +7810,27 @@ export default function App() {
     if (!player.loanParentClubId) return false;
     setGameState((prev) => {
       if (!prev) return null;
+      const liveUserClub = prev.clubs.find((c) => c.id === prev.userClubId) || userClub;
       const parentClub = prev.clubs.find((c) => c.id === player.loanParentClubId);
+      const livePlayer = liveUserClub.squad.find((p) => p.id === player.id) || player;
       if (!parentClub) return prev;
 
-      const { updatedUserClub, updatedLendingClub } = terminateLoan(userClub, parentClub, player);
+      const { updatedUserClub, updatedLendingClub } = terminateLoan(
+        liveUserClub,
+        parentClub,
+        livePlayer
+      );
 
       const updatedClubs = prev.clubs.map((c) => {
-        if (c.id === userClub.id) return updatedUserClub;
+        if (c.id === liveUserClub.id) return updatedUserClub;
         if (c.id === parentClub.id) return updatedLendingClub;
         return c;
       });
 
       const inboxMsg: InboxMessage = {
-        id: `loan_term_${Date.now()}`,
-        title: `↩️ Devolução Antecipada: ${player.name}`,
-        message: `O ${userClub.name} encerrou antecipadamente o contrato de empréstimo de ${player.name}. O atleta retornou ao ${parentClub.name}.`,
+        id: `loan_term_${livePlayer.id}_${Date.now()}`,
+        title: `↩️ Devolução Antecipada: ${livePlayer.name}`,
+        message: `O ${liveUserClub.name} encerrou antecipadamente o contrato de empréstimo de ${livePlayer.name}. O atleta retornou ao ${parentClub.name}.`,
         date: prev.currentDate,
         round: prev.currentRound,
         read: false,

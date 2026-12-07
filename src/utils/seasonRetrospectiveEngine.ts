@@ -610,7 +610,7 @@ export function buildSeasonRetrospective(params: {
       const wonState = didUserWinCupCompetition(gameState, seasonYear, goal.competitionLabel);
       const reachedFinal = estFixtures.some((f) => {
         const ph = (f.cupPhase || '').toLowerCase();
-        return ph.includes('final') && !ph.includes('semi');
+        return ph.includes('final') && !ph.includes('semi') && !ph.includes('quartas') && !ph.includes('oitavas');
       });
       const achieved = goal.status === 'ACHIEVED' || wonState || reachedFinal;
       const verdict: RetrospectiveGoalVerdict = wonState

@@ -1175,15 +1175,22 @@ function settleLoansInternal(
     }
   }
 
-  // 2. Put returning players back into their parent clubs (capping CPU clubs at MAX_SQUAD_SIZE = 30)
+  // 2. Put returning players back into their parent clubs (never silently dropping returning user players)
   returningPlayersToParent.forEach(({ player, targetClubId }) => {
     const targetClub = clubsMap.get(targetClubId);
     if (targetClub) {
+      if (targetClub.squad.some((p) => p.id === player.id)) {
+        return;
+      }
       let baseSquad = [...targetClub.squad];
       if (targetClubId !== userClubId && baseSquad.length >= MAX_SQUAD_SIZE) {
-        const trimCandidate = [...baseSquad]
-          .filter((p) => !p.isStarter && !p.isLoan)
-          .sort((a, b) => a.overall - b.overall)[0];
+        const trimCandidate =
+          [...baseSquad]
+            .filter((p) => !p.isStarter && !p.isLoan)
+            .sort((a, b) => a.overall - b.overall)[0] ||
+          [...baseSquad]
+            .filter((p) => !p.isStarter)
+            .sort((a, b) => a.overall - b.overall)[0];
         if (trimCandidate) {
           baseSquad = baseSquad.filter((p) => p.id !== trimCandidate.id);
         }
@@ -1198,10 +1205,15 @@ function settleLoansInternal(
         squadNumber: newSquadNumber,
         isStarter: false,
         isSubstitute: baseSquad.filter((p) => !p.isStarter && p.isSubstitute).length < 11,
+        pitchSlot: undefined,
       };
+      const nextSquad =
+        targetClubId === userClubId
+          ? [...baseSquad, returnedPlayer]
+          : [...baseSquad, returnedPlayer].slice(0, MAX_SQUAD_SIZE);
       clubsMap.set(targetClubId, {
         ...targetClub,
-        squad: [...baseSquad, returnedPlayer].slice(0, MAX_SQUAD_SIZE),
+        squad: nextSquad,
       });
     }
   });
@@ -1260,7 +1272,8 @@ export function executeBuyOption(
   lendingClub: Club,
   player: Player,
   contractYears: number = 3,
-  agreedPermanentWage?: number
+  agreedPermanentWage?: number,
+  currentDate?: string
 ): {
   updatedUserClub: Club;
   updatedLendingClub: Club;
@@ -1302,7 +1315,7 @@ export function executeBuyOption(
   }
 
   const updatedUserFinances = recordFinanceLedgerMutation(userClub.finances, {
-    date: new Date().toISOString().slice(0, 10),
+    date: currentDate || new Date().toISOString().slice(0, 10),
     category: 'TRANSFERS_OUT',
     type: 'EXPENSE',
     amount: buyoutFee,
@@ -1374,9 +1387,55 @@ export function terminateLoan(
   updatedLendingClub: Club;
 } {
   const fullWage = resolvePlayerFullMonthlyWage(player);
+
+  // Remove loaned-in player from userClub and auto-promote a reserve if they were a starter
+  let nextUserSquad = userClub.squad.filter((p) => p.id !== player.id);
+  if (player.isStarter && nextUserSquad.filter((p) => p.isStarter).length < 11) {
+    const replacement =
+      nextUserSquad
+        .filter((p) => !p.isStarter && p.detailedRole === player.detailedRole && p.injuryWeeks === 0)
+        .sort((a, b) => b.overall - a.overall)[0] ||
+      nextUserSquad
+        .filter((p) => !p.isStarter && p.position === player.position && p.injuryWeeks === 0)
+        .sort((a, b) => b.overall - a.overall)[0] ||
+      nextUserSquad
+        .filter((p) => !p.isStarter && p.injuryWeeks === 0)
+        .sort((a, b) => b.overall - a.overall)[0] ||
+      nextUserSquad.filter((p) => !p.isStarter).sort((a, b) => b.overall - a.overall)[0];
+    if (replacement) {
+      nextUserSquad = nextUserSquad.map((p) =>
+        p.id === replacement.id
+          ? { ...p, isStarter: true, isSubstitute: false, pitchSlot: player.pitchSlot }
+          : p
+      );
+    }
+  }
+
+  // Safely reintegrate into lendingClub without dropping the returned player if at MAX_SQUAD_SIZE
+  let lendingBaseSquad = lendingClub.squad.filter((p) => p.id !== player.id);
+  if (lendingBaseSquad.length >= MAX_SQUAD_SIZE) {
+    const trimCandidate =
+      [...lendingBaseSquad]
+        .filter((p) => !p.isStarter && !p.isLoan)
+        .sort((a, b) => a.overall - b.overall)[0] ||
+      [...lendingBaseSquad]
+        .filter((p) => !p.isStarter)
+        .sort((a, b) => a.overall - b.overall)[0];
+    if (trimCandidate) {
+      lendingBaseSquad = lendingBaseSquad.filter((p) => p.id !== trimCandidate.id);
+    }
+  }
+
+  const usedNums = new Set(lendingBaseSquad.map((p) => p.squadNumber));
+  let newSquadNumber = player.squadNumber || 12;
+  while (usedNums.has(newSquadNumber) && newSquadNumber < 99) {
+    newSquadNumber++;
+  }
+
   const cleanPlayer: Player = {
     ...player,
     wage: fullWage,
+    squadNumber: newSquadNumber,
     isLoan: false,
     loanParentClubId: undefined,
     loanCurrentClubId: undefined,
@@ -1392,17 +1451,18 @@ export function terminateLoan(
     loanMatchesPlayed: undefined,
     loanFeePaid: undefined,
     isStarter: false,
-    isSubstitute: true,
+    isSubstitute: lendingBaseSquad.filter((p) => !p.isStarter && p.isSubstitute).length < 11,
+    pitchSlot: undefined,
   };
 
   return {
     updatedUserClub: {
       ...userClub,
-      squad: userClub.squad.filter((p) => p.id !== player.id),
+      squad: nextUserSquad,
     },
     updatedLendingClub: {
       ...lendingClub,
-      squad: [...lendingClub.squad, cleanPlayer].slice(0, MAX_SQUAD_SIZE),
+      squad: [...lendingBaseSquad, cleanPlayer].slice(0, MAX_SQUAD_SIZE),
     },
   };
 }

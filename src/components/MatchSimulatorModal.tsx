@@ -458,9 +458,24 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     if (!isCup || userFixture.leg === 1) return null;
 
     const phaseLower = (userFixture.cupPhase || '').toLowerCase();
-    const prizeConfig = CUP_PRIZES_CATALOG.find(
-      (c) => c.competition === userFixture.competition && phaseLower.includes(c.phaseMatchString)
-    );
+    const isFinal =
+      (phaseLower.includes('final') || phaseLower.includes('decisão')) &&
+      !phaseLower.includes('oitavas') &&
+      !phaseLower.includes('quartas') &&
+      !phaseLower.includes('semi') &&
+      !phaseLower.includes('16 avos') &&
+      !phaseLower.includes('32 avos') &&
+      !phaseLower.includes('play-off') &&
+      !phaseLower.includes('playoff');
+
+    const prizeConfig = CUP_PRIZES_CATALOG.find((c) => {
+      if (c.competition !== userFixture.competition) return false;
+      if (!phaseLower.includes(c.phaseMatchString)) return false;
+      if ((c.phaseMatchString === 'final' || c.phaseMatchString === 'decisão') && !isFinal) {
+        return false;
+      }
+      return true;
+    });
     if (!prizeConfig) return null;
 
     let winnerId: string | null = null;
@@ -497,7 +512,6 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     if (!winnerId) return null;
     const isUserWinner = winnerId === userClub.id;
     const isUserRunnerUp = runnerUpId === userClub.id;
-    const isFinal = phaseLower.includes('final') || phaseLower.includes('decisão');
 
     if (isUserWinner) {
       return {
