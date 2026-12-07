@@ -2655,6 +2655,9 @@ export interface GameSave {
   deadlineDayCompletedKeys?: string[];
   settledPrizeSeasonKeys?: string[];
   recordsBook?: ClubRecordsBookState;
+  transferInstallments?: TransferInstallmentObligation[];
+  savedMarketPresets?: SavedMarketSearchPreset[];
+  watchlistAlertedKeys?: string[];
 }
 
 export type ClubRecordId =
@@ -2745,12 +2748,70 @@ export interface WatchlistPlayerSnapshot {
   clubId?: string;
   clubName?: string;
   clubShortName?: string;
+  isStarter?: boolean;
+  contractYears?: number;
+  morale?: Player['morale'];
+  isListedForSale?: boolean;
+  isListedForLoan?: boolean;
 }
 
 export interface WatchlistEntry {
   playerId: string;
   addedAt: string; // YYYY-MM-DD in-game date
   snapshot?: WatchlistPlayerSnapshot;
+}
+
+export type TransferInstallmentPlan = 'CASH' | '2X' | '3X';
+
+export interface TransferInstallmentObligation {
+  id: string;
+  playerId: string;
+  playerName: string;
+  sellerClubId: string;
+  sellerClubName: string;
+  totalFee: number;
+  upfrontPaid: number;
+  installmentAmount: number;
+  installmentNumber: number;
+  totalInstallments: number;
+  dueDate: string; // YYYY-MM-DD
+  agreedDate: string;
+  paid: boolean;
+  paidDate?: string;
+}
+
+export type MarketStatusFilter =
+  | 'ALL'
+  | 'LISTED_SALE'
+  | 'LISTED_LOAN'
+  | 'LAST_YEAR'
+  | 'WONDERKID'
+  | 'CLAUSE_AFFORDABLE';
+
+export interface SavedMarketSearchPreset {
+  id: string;
+  name: string;
+  createdAt: string;
+  filters: {
+    searchQuery?: string;
+    selectedRole?: string;
+    selectedNationality?: string;
+    selectedRegion?: 'ALL' | 'BR' | 'EU' | 'SA' | 'WL';
+    selectedClubCountry?: string;
+    selectedLeagueId?: string;
+    selectedClubId?: string;
+    minOverall?: number;
+    maxOverall?: number;
+    minAge?: number;
+    maxAge?: number;
+    onlyWithinBudget?: boolean;
+    onlyWatchlisted?: boolean;
+    preferredFoot?: 'ALL' | 'Destro' | 'Canhoto' | 'Ambidestro';
+    minMarketValue?: number | null;
+    maxMarketValue?: number | null;
+    maxWage?: number | null;
+    statusFilter?: MarketStatusFilter;
+  };
 }
 
 export interface ActiveTransferClause {

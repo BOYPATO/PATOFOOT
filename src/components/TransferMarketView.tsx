@@ -3,10 +3,13 @@ import {
   Club,
   FreeAgentMarketBid,
   GameSave,
+  MarketStatusFilter,
   MAX_SQUAD_SIZE,
   PendingTransferDeal,
   Player,
+  SavedMarketSearchPreset,
   TransferHistoryRecord,
+  TransferInstallmentPlan,
   TransferOffer,
   TransferRumor,
   WatchlistEntry,
@@ -115,6 +118,65 @@ import {
   buildFallbackTransferRumors,
   selectTransferRumorCandidates,
 } from '../utils/transferRumorsEngine';
+import { EUROPEAN_LEAGUES_META } from '../utils/europeLeaguesEngine';
+import { SOUTH_AMERICAN_LEAGUES_META } from '../utils/southAmericaLeaguesEngine';
+import { WORLD_LEAGUES_META } from '../utils/worldLeaguesEngine';
+import {
+  analyzeWatchlistItem,
+  BiddingWarState,
+  computeInstallmentBreakdown,
+  evaluateBiddingWarStatus,
+  evaluatePurchaseNegotiationRound,
+  generateRivalBiddingWar,
+  loadSavedMarketPresets,
+  persistSavedMarketPresets,
+  PurchaseCounterOffer,
+  WatchlistSmartAnalysis,
+} from '../utils/marketNegotiationEngine';
+
+function resolveClubLeagueMeta(club: Club): {
+  id: string;
+  name: string;
+  country: string;
+  order: number;
+} {
+  const country = club.country || 'Brasil';
+  if (club.europeanLeagueId && EUROPEAN_LEAGUES_META[club.europeanLeagueId]) {
+    return {
+      id: club.europeanLeagueId,
+      name: EUROPEAN_LEAGUES_META[club.europeanLeagueId].name,
+      country,
+      order: 10,
+    };
+  }
+  if (club.southAmericanLeagueId && SOUTH_AMERICAN_LEAGUES_META[club.southAmericanLeagueId]) {
+    return {
+      id: club.southAmericanLeagueId,
+      name: SOUTH_AMERICAN_LEAGUES_META[club.southAmericanLeagueId].name,
+      country,
+      order: 20,
+    };
+  }
+  if (club.worldLeagueId && WORLD_LEAGUES_META[club.worldLeagueId]) {
+    return {
+      id: club.worldLeagueId,
+      name: WORLD_LEAGUES_META[club.worldLeagueId].name,
+      country,
+      order: 30,
+    };
+  }
+  if (club.division === 'A') return { id: 'br_serie_a', name: 'Brasileirão Série A', country, order: 1 };
+  if (club.division === 'B') return { id: 'br_serie_b', name: 'Brasileirão Série B', country, order: 2 };
+  if (club.division === 'C') return { id: 'br_serie_c', name: 'Brasileirão Série C', country, order: 3 };
+  if (club.division === 'D') return { id: 'br_serie_d', name: 'Brasileirão Série D', country, order: 4 };
+  if (club.division === 'EST') return { id: 'br_estaduais', name: 'Campeonatos Estaduais', country, order: 5 };
+  return {
+    id: `extra_${country}`,
+    name: `Copas / Outras Divisões (${country})`,
+    country,
+    order: 99,
+  };
+}
 
 interface TransferMarketViewProps {
   userClub: Club;
@@ -129,7 +191,12 @@ interface TransferMarketViewProps {
     fromClubId?: string,
     swapOutPlayerId?: string,
     contractYears?: number,
-    clausePkg?: ClausePackageInput
+    clausePkg?: ClausePackageInput,
+    dealTerms?: {
+      installmentPlan?: TransferInstallmentPlan;
+      signingBonus?: number;
+      guaranteedStarter?: boolean;
+    }
   ) => boolean;
   onBuyoutTransferClause?: (
     clauseId: string
@@ -198,6 +265,7 @@ interface TransferMarketViewProps {
   onToggleWatchlistPlayer?: (playerId: string) => void;
   onRemoveWatchlistPlayer?: (playerId: string) => void;
   onClearWatchlist?: () => void;
+  onUpdateMarketPresets?: (presets: SavedMarketSearchPreset[]) => void;
   transferOffers?: TransferOffer[];
   aiDirectorAutoNegotiate?: boolean;
   onRespondTransferOffer?: (
@@ -254,6 +322,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
   onToggleWatchlistPlayer,
   onRemoveWatchlistPlayer,
   onClearWatchlist,
+  onUpdateMarketPresets,
   transferOffers = [],
   aiDirectorAutoNegotiate = false,
   onRespondTransferOffer,
@@ -310,6 +379,21 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
   const [selectedRole, setSelectedRole] = useState<string>('ALL');
   const [selectedNationality, setSelectedNationality] = useState<string>('ALL');
   const [selectedRegion, setSelectedRegion] = useState<'ALL' | 'BR' | 'EU' | 'SA' | 'WL'>('ALL');
+  const [selectedClubCountry, setSelectedClubCountry] = useState<string>('ALL');
+  const [selectedLeagueId, setSelectedLeagueId] = useState<string>('ALL');
+  const [selectedClubId, setSelectedClubId] = useState<string>('ALL');
+  const [preferredFootFilter, setPreferredFootFilter] = useState<'ALL' | 'Destro' | 'Canhoto' | 'Ambidestro'>('ALL');
+  const [minMarketValueM, setMinMarketValueM] = useState<string>('');
+  const [maxMarketValueM, setMaxMarketValueM] = useState<string>('');
+  const [maxWageK, setMaxWageK] = useState<string>('');
+  const [statusFilter, setStatusFilter] = useState<MarketStatusFilter>('ALL');
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState<boolean>(false);
+  const [savedPresets, setSavedPresets] = useState<SavedMarketSearchPreset[]>(() =>
+    loadSavedMarketPresets(gameState?.savedMarketPresets)
+  );
+  const [isAddingPreset, setIsAddingPreset] = useState<boolean>(false);
+  const [newPresetName, setNewPresetName] = useState<string>('');
+  const [onlyWatchlistWithAlerts, setOnlyWatchlistWithAlerts] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<
     | 'OVR_DESC'
     | 'OVR_ASC'
@@ -446,8 +530,38 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     ]
   );
 
+  const watchlistAnalysisMap = useMemo(() => {
+    const map = new Map<string, WatchlistSmartAnalysis>();
+    for (const item of resolvedWatchlist) {
+      map.set(
+        item.player.id,
+        analyzeWatchlistItem({
+          item,
+          userClub,
+          allClubs,
+          seasonYear: currentSeasonYear,
+          currentRound: gameState?.currentRound ?? 1,
+        })
+      );
+    }
+    return map;
+  }, [resolvedWatchlist, userClub, allClubs, currentSeasonYear, gameState?.currentRound]);
+
+  const watchlistTotalAlertItems = useMemo(() => {
+    let count = 0;
+    resolvedWatchlist.forEach((item) => {
+      const a = watchlistAnalysisMap.get(item.player.id);
+      if (a && a.alerts.length > 0) count += 1;
+    });
+    return count;
+  }, [resolvedWatchlist, watchlistAnalysisMap]);
+
   const filteredWatchlist = useMemo(() => {
     return resolvedWatchlist.filter((item) => {
+      if (onlyWatchlistWithAlerts) {
+        const analysis = watchlistAnalysisMap.get(item.player.id);
+        if (!analysis || analysis.alerts.length === 0) return false;
+      }
       if (watchlistRoleFilter !== 'ALL' && item.player.detailedRole !== watchlistRoleFilter) {
         return false;
       }
@@ -469,7 +583,14 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       }
       return true;
     });
-  }, [resolvedWatchlist, watchlistRoleFilter, watchlistAvailabilityFilter, watchlistSearch]);
+  }, [
+    resolvedWatchlist,
+    onlyWatchlistWithAlerts,
+    watchlistAnalysisMap,
+    watchlistRoleFilter,
+    watchlistAvailabilityFilter,
+    watchlistSearch,
+  ]);
 
   const handleToggleWatch = (playerId: string) => {
     if (!onToggleWatchlistPlayer) return;
@@ -558,6 +679,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     player: Player;
     club?: Club;
     discountFactor?: number;
+    directClauseMode?: boolean;
   } | null>(null);
   const [offerFee, setOfferFee] = useState<number>(0);
   const [offerWage, setOfferWage] = useState<number>(0);
@@ -566,10 +688,21 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
   const [purchaseSellOnPct, setPurchaseSellOnPct] = useState<number>(0);
   const [purchaseGoalBonus, setPurchaseGoalBonus] = useState<boolean>(false);
   const [purchaseAppsBonus, setPurchaseAppsBonus] = useState<boolean>(false);
+  const [installmentPlan, setInstallmentPlan] = useState<TransferInstallmentPlan>('CASH');
+  const [signingBonus, setSigningBonus] = useState<number>(0);
+  const [guaranteedStarter, setGuaranteedStarter] = useState<boolean>(false);
+  const [negotiationRound, setNegotiationRound] = useState<number>(1);
+  const [activeCounterOffer, setActiveCounterOffer] = useState<PurchaseCounterOffer | null>(null);
+  const [biddingWar, setBiddingWar] = useState<BiddingWarState>({
+    active: false,
+    competitors: [],
+    headline: '',
+  });
   const [clausesFeedback, setClausesFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [negotiationFeedback, setNegotiationFeedback] = useState<{ success: boolean; msg: string } | null>(null);
 
   const activeTransferClauses = gameState?.transferClauses || [];
+  const activeTransferInstallments = gameState?.transferInstallments || [];
 
   // Bosman Pre-Contract Negotiation Modal
   const [preContractModalPlayer, setPreContractModalPlayer] = useState<{ player: Player; club: Club } | null>(null);
@@ -769,6 +902,79 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     return club.division === 'WL';
   };
 
+  const otherClubsList = useMemo(
+    () => allClubs.filter((c) => c.id !== userClub.id),
+    [allClubs, userClub.id]
+  );
+
+  const availableClubCountries = useMemo(() => {
+    const counts = new Map<string, number>();
+    otherClubsList.forEach((club) => {
+      if (!matchesRegionFilter(club)) return;
+      const country = club.country || 'Brasil';
+      counts.set(country, (counts.get(country) || 0) + 1);
+    });
+    return Array.from(counts.entries())
+      .map(([country, clubCount]) => ({
+        country,
+        flag: getNationalityInfo(country).flag,
+        clubCount,
+      }))
+      .sort((a, b) => {
+        if (a.country === 'Brasil' && b.country !== 'Brasil') return -1;
+        if (b.country === 'Brasil' && a.country !== 'Brasil') return 1;
+        return a.country.localeCompare(b.country, 'pt-BR');
+      });
+  }, [otherClubsList, selectedRegion]);
+
+  const availableMarketLeagues = useMemo(() => {
+    const map = new Map<string, { id: string; name: string; clubCount: number; order: number }>();
+    otherClubsList.forEach((club) => {
+      if (!matchesRegionFilter(club)) return;
+      const country = club.country || 'Brasil';
+      if (selectedClubCountry !== 'ALL' && country !== selectedClubCountry) return;
+      const meta = resolveClubLeagueMeta(club);
+      const existing = map.get(meta.id);
+      if (existing) {
+        existing.clubCount += 1;
+      } else {
+        map.set(meta.id, { id: meta.id, name: meta.name, clubCount: 1, order: meta.order });
+      }
+    });
+    return Array.from(map.values()).sort(
+      (a, b) => a.order - b.order || a.name.localeCompare(b.name, 'pt-BR')
+    );
+  }, [otherClubsList, selectedRegion, selectedClubCountry]);
+
+  const availableMarketClubs = useMemo(() => {
+    return otherClubsList
+      .filter((club) => {
+        if (!matchesRegionFilter(club)) return false;
+        const country = club.country || 'Brasil';
+        if (selectedClubCountry !== 'ALL' && country !== selectedClubCountry) return false;
+        if (selectedLeagueId !== 'ALL' && resolveClubLeagueMeta(club).id !== selectedLeagueId) {
+          return false;
+        }
+        return true;
+      })
+      .map((club) => ({
+        id: club.id,
+        name: club.name,
+        playerCount: club.squad.length,
+        country: club.country || 'Brasil',
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  }, [otherClubsList, selectedRegion, selectedClubCountry, selectedLeagueId]);
+
+  const matchesClubLocationFilter = (club: Club) => {
+    if (!matchesRegionFilter(club)) return false;
+    const clubCountry = club.country || 'Brasil';
+    if (selectedClubCountry !== 'ALL' && clubCountry !== selectedClubCountry) return false;
+    if (selectedLeagueId !== 'ALL' && resolveClubLeagueMeta(club).id !== selectedLeagueId) return false;
+    if (selectedClubId !== 'ALL' && club.id !== selectedClubId) return false;
+    return true;
+  };
+
   const sortPlayersWithClub = (list: { player: Player; club: Club }[]) => {
     return [...list].sort((a, b) => {
       if (sortBy === 'OVR_ASC') return a.player.overall - b.player.overall || a.player.age - b.player.age;
@@ -797,11 +1003,155 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
 
   const maxSpendBudget = Math.max(0, userClub.finances.balance + getClubOverdraftLimit(userClub));
 
+  const parsedMinMv = minMarketValueM.trim() !== '' ? Number(minMarketValueM) * 1_000_000 : null;
+  const parsedMaxMv = maxMarketValueM.trim() !== '' ? Number(maxMarketValueM) * 1_000_000 : null;
+  const parsedMaxWage = maxWageK.trim() !== '' ? Number(maxWageK) * 1_000 : null;
+
+  const matchesAdvancedProfileFilter = (player: Player, club?: Club) => {
+    if (preferredFootFilter !== 'ALL' && player.preferredFoot !== preferredFootFilter) {
+      return false;
+    }
+    if (parsedMinMv !== null && !Number.isNaN(parsedMinMv) && player.marketValue < parsedMinMv) {
+      return false;
+    }
+    if (parsedMaxMv !== null && !Number.isNaN(parsedMaxMv) && player.marketValue > parsedMaxMv) {
+      return false;
+    }
+    if (parsedMaxWage !== null && !Number.isNaN(parsedMaxWage) && player.wage > parsedMaxWage) {
+      return false;
+    }
+    if (statusFilter === 'LISTED_SALE' && !player.isListedForSale) return false;
+    if (statusFilter === 'LISTED_LOAN' && !player.isListedForLoan) return false;
+    if (statusFilter === 'LAST_YEAR' && (player.contractYears || 2) > 1) return false;
+    if (statusFilter === 'WONDERKID') {
+      const pot = Math.max(player.overall, player.potential || player.overall);
+      if (player.age > 23 || pot < 80) return false;
+    }
+    if (statusFilter === 'CLAUSE_AFFORDABLE') {
+      if (!club) return false;
+      const clause = player.releaseClause || computeDefaultReleaseClause(player, club);
+      if (clause <= 0 || clause > maxSpendBudget) return false;
+    }
+    return true;
+  };
+
+  const resetAllMarketFilters = () => {
+    soundEngine.playClick();
+    setSearchQuery('');
+    setSelectedRole('ALL');
+    setSelectedNationality('ALL');
+    setSelectedRegion('ALL');
+    setSelectedClubCountry('ALL');
+    setSelectedLeagueId('ALL');
+    setSelectedClubId('ALL');
+    setPreferredFootFilter('ALL');
+    setMinMarketValueM('');
+    setMaxMarketValueM('');
+    setMaxWageK('');
+    setStatusFilter('ALL');
+    setOnlyWithinBudget(false);
+    setOnlyWatchlisted(false);
+    setMinOverall(50);
+    setMaxOverall(99);
+    setMinAge(16);
+    setMaxAge(42);
+    setSortBy('OVR_DESC');
+    setLoanFilterMode('ALL');
+    setMarketDisplayLimit(48);
+  };
+
+  const handleApplyMarketPreset = (preset: SavedMarketSearchPreset) => {
+    soundEngine.playClick();
+    const f = preset.filters;
+    setSearchQuery(f.searchQuery || '');
+    setSelectedRole(f.selectedRole || 'ALL');
+    setSelectedNationality(f.selectedNationality || 'ALL');
+    setSelectedRegion(f.selectedRegion || 'ALL');
+    setSelectedClubCountry(f.selectedClubCountry || 'ALL');
+    setSelectedLeagueId(f.selectedLeagueId || 'ALL');
+    setSelectedClubId(f.selectedClubId || 'ALL');
+    setMinOverall(f.minOverall ?? 50);
+    setMaxOverall(f.maxOverall ?? 99);
+    setMinAge(f.minAge ?? 16);
+    setMaxAge(f.maxAge ?? 42);
+    setOnlyWithinBudget(Boolean(f.onlyWithinBudget));
+    setOnlyWatchlisted(Boolean(f.onlyWatchlisted));
+    setPreferredFootFilter(f.preferredFoot || 'ALL');
+    setMinMarketValueM(f.minMarketValue ? String(f.minMarketValue / 1_000_000) : '');
+    setMaxMarketValueM(f.maxMarketValue ? String(f.maxMarketValue / 1_000_000) : '');
+    setMaxWageK(f.maxWage ? String(f.maxWage / 1_000) : '');
+    setStatusFilter(f.statusFilter || 'ALL');
+    setMarketDisplayLimit(48);
+    if (
+      (f.preferredFoot && f.preferredFoot !== 'ALL') ||
+      f.minMarketValue ||
+      f.maxMarketValue ||
+      f.maxWage ||
+      (f.statusFilter && f.statusFilter !== 'ALL')
+    ) {
+      setShowAdvancedFilters(true);
+    }
+  };
+
+  const handleSaveCurrentMarketPreset = () => {
+    const cleanName = newPresetName.trim();
+    if (!cleanName) return;
+    soundEngine.playClick();
+    const nextPreset: SavedMarketSearchPreset = {
+      id: `preset_${Date.now()}`,
+      name: cleanName.slice(0, 38),
+      createdAt: gameState?.currentDate || '2026-01-01',
+      filters: {
+        searchQuery: searchQuery || undefined,
+        selectedRole,
+        selectedNationality,
+        selectedRegion,
+        selectedClubCountry,
+        selectedLeagueId,
+        selectedClubId,
+        minOverall,
+        maxOverall,
+        minAge,
+        maxAge,
+        onlyWithinBudget,
+        onlyWatchlisted,
+        preferredFoot: preferredFootFilter,
+        minMarketValue: parsedMinMv && !Number.isNaN(parsedMinMv) ? parsedMinMv : null,
+        maxMarketValue: parsedMaxMv && !Number.isNaN(parsedMaxMv) ? parsedMaxMv : null,
+        maxWage: parsedMaxWage && !Number.isNaN(parsedMaxWage) ? parsedMaxWage : null,
+        statusFilter,
+      },
+    };
+    const updated = [nextPreset, ...savedPresets].slice(0, 12);
+    setSavedPresets(updated);
+    persistSavedMarketPresets(updated);
+    onUpdateMarketPresets?.(updated);
+    setNewPresetName('');
+    setIsAddingPreset(false);
+  };
+
+  const handleDeleteMarketPreset = (presetId: string) => {
+    soundEngine.playClick();
+    const updated = savedPresets.filter((p) => p.id !== presetId);
+    setSavedPresets(updated);
+    persistSavedMarketPresets(updated);
+    onUpdateMarketPresets?.(updated);
+  };
+
+  const activeAdvancedFilterCount = [
+    preferredFootFilter !== 'ALL',
+    minMarketValueM.trim() !== '',
+    maxMarketValueM.trim() !== '',
+    maxWageK.trim() !== '',
+    statusFilter !== 'ALL',
+  ].filter(Boolean).length;
+
   // Filtered market list for permanent purchase
   const filteredMarket = sortPlayersWithClub(
     otherClubsPlayers.filter((item) => {
       if (onlyWatchlisted && !watchlistIdSet.has(item.player.id)) return false;
-      if (!matchesRegionFilter(item.club)) return false;
+      if (!matchesClubLocationFilter(item.club)) return false;
+      if (!matchesAdvancedProfileFilter(item.player, item.club)) return false;
       if (onlyWithinBudget && item.player.marketValue * 0.95 > maxSpendBudget) return false;
       const clubCountry = item.club.country || 'Brasil';
       const pNat = resolvePlayerNationality(item.player, clubCountry);
@@ -811,10 +1161,13 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       if (item.player.age < minAge || item.player.age > maxAge) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
+        const leagueName = resolveClubLeagueMeta(item.club).name.toLowerCase();
         if (
           !item.player.name.toLowerCase().includes(q) &&
           !item.club.name.toLowerCase().includes(q) &&
-          !pNat.toLowerCase().includes(q)
+          !pNat.toLowerCase().includes(q) &&
+          !clubCountry.toLowerCase().includes(q) &&
+          !leagueName.includes(q)
         ) {
           return false;
         }
@@ -829,6 +1182,12 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       if (onlyWatchlisted && !watchlistIdSet.has(p.id)) return false;
       if (freeOnlyWithBids && (freeAgentBidsByPlayerId.get(p.id)?.length || 0) === 0) return false;
       if (freeOnlyYouth && p.age > 20) return false;
+      if (preferredFootFilter !== 'ALL' && p.preferredFoot !== preferredFootFilter) return false;
+      if (parsedMaxWage !== null && !Number.isNaN(parsedMaxWage) && p.wage > parsedMaxWage) return false;
+      if (statusFilter === 'WONDERKID') {
+        const pot = Math.max(p.overall, p.potential || p.overall);
+        if (p.age > 23 || pot < 80) return false;
+      }
       const pNat = resolvePlayerNationality(p, 'Brasil');
       if (selectedRole !== 'ALL' && p.detailedRole !== selectedRole) return false;
       if (!matchesNationalityFilter(p, 'Brasil')) return false;
@@ -856,7 +1215,8 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
   const filteredBosmanPlayers = sortPlayersWithClub(
     otherClubsPlayers.filter((item) => {
       if (onlyWatchlisted && !watchlistIdSet.has(item.player.id)) return false;
-      if (!matchesRegionFilter(item.club)) return false;
+      if (!matchesClubLocationFilter(item.club)) return false;
+      if (!matchesAdvancedProfileFilter(item.player, item.club)) return false;
       const clubCountry = item.club.country || 'Brasil';
       const pNat = resolvePlayerNationality(item.player, clubCountry);
       if (item.player.isLoan) return false;
@@ -868,10 +1228,13 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       if (item.player.age < minAge || item.player.age > maxAge) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
+        const leagueName = resolveClubLeagueMeta(item.club).name.toLowerCase();
         if (
           !item.player.name.toLowerCase().includes(q) &&
           !item.club.name.toLowerCase().includes(q) &&
-          !pNat.toLowerCase().includes(q)
+          !pNat.toLowerCase().includes(q) &&
+          !clubCountry.toLowerCase().includes(q) &&
+          !leagueName.includes(q)
         ) {
           return false;
         }
@@ -885,7 +1248,8 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     otherClubsPlayers.filter((item) => {
       if (item.player.isLoan) return false;
       if (onlyWatchlisted && !watchlistIdSet.has(item.player.id)) return false;
-      if (!matchesRegionFilter(item.club)) return false;
+      if (!matchesClubLocationFilter(item.club)) return false;
+      if (!matchesAdvancedProfileFilter(item.player, item.club)) return false;
       const clubCountry = item.club.country || 'Brasil';
       const pNat = resolvePlayerNationality(item.player, clubCountry);
       const isEasyLoan =
@@ -911,10 +1275,13 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       if (item.player.age < minAge || item.player.age > maxAge) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
+        const leagueName = resolveClubLeagueMeta(item.club).name.toLowerCase();
         if (
           !item.player.name.toLowerCase().includes(q) &&
           !item.club.name.toLowerCase().includes(q) &&
-          !pNat.toLowerCase().includes(q)
+          !pNat.toLowerCase().includes(q) &&
+          !clubCountry.toLowerCase().includes(q) &&
+          !leagueName.includes(q)
         ) {
           return false;
         }
@@ -1023,18 +1390,19 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     return offers;
   }, [userClub.squad, userClub.id, allClubs, currentSeasonYear, currentRound, pendingTransfers]);
 
-  // Permanent transfer negotiation open (with optional pre-selected player swap)
+  // Permanent transfer negotiation open (supports optional player swap & direct release clause mode)
   const openNegotiation = (
     player: Player,
     club?: Club,
     discountFactor: number = 1,
-    preselectSwap: boolean = false
+    preselectSwap: boolean = false,
+    directClauseMode: boolean = false
   ) => {
     soundEngine.playClick();
-    setNegotiatingPlayer({ player, club, discountFactor });
+    setNegotiatingPlayer({ player, club, discountFactor, directClauseMode });
     let initialSwapId = '';
     let swapDiscount = 0;
-    if (preselectSwap && club && userClub.squad.length > 16) {
+    if (preselectSwap && !directClauseMode && club && userClub.squad.length > 16) {
       const eligible = userClub.squad
         .filter((p) => !p.isLoan && p.id !== player.id)
         .sort((a, b) => Math.abs(a.marketValue - player.marketValue * 0.7) - Math.abs(b.marketValue - player.marketValue * 0.7));
@@ -1047,6 +1415,22 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     setPurchaseSellOnPct(0);
     setPurchaseGoalBonus(false);
     setPurchaseAppsBonus(false);
+    setInstallmentPlan('CASH');
+    setSigningBonus(0);
+    setGuaranteedStarter(false);
+    setNegotiationRound(1);
+    setActiveCounterOffer(null);
+    const war = directClauseMode
+      ? { active: false, competitors: [], headline: '' }
+      : generateRivalBiddingWar({
+          player,
+          sellerClub: club,
+          userClub,
+          allClubs,
+          seasonYear: currentSeasonYear,
+          currentRound: gameState?.currentRound ?? 1,
+        });
+    setBiddingWar(war);
     const feeStep = player.marketValue < 250_000 ? 10_000 : 50_000;
     const baseFee = club ? Math.round((player.marketValue * discountFactor) / feeStep) * feeStep : 0;
     setOfferFee(Math.max(0, Math.round(Math.max(0, baseFee - swapDiscount) / feeStep) * feeStep));
@@ -1117,6 +1501,14 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
 
     soundEngine.playClick();
 
+    if (activeCounterOffer?.walkedAway) {
+      setNegotiationFeedback({
+        success: false,
+        msg: 'A mesa de negociação foi encerrada. Feche e reabra para tentar uma nova abordagem.',
+      });
+      return;
+    }
+
     const banCheck = isClubUnderTransferBan(
       userClub,
       gameState?.currentDate || '2027-01-10'
@@ -1139,14 +1531,22 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       return;
     }
 
-    const totalCost = Math.max(0, offerFee);
+    const currentDateStr = gameState?.currentDate || '2026-01-10';
+    const breakdown = computeInstallmentBreakdown(
+      club ? Math.max(0, offerFee) : 0,
+      club ? installmentPlan : 'CASH',
+      currentDateStr
+    );
+    const totalUpfrontNow = breakdown.upfrontAmount + Math.max(0, signingBonus);
     const overdraftLimit = getClubOverdraftLimit(userClub);
-    if (userClub.finances.balance - totalCost < -overdraftLimit) {
+    if (userClub.finances.balance - totalUpfrontNow < -overdraftLimit) {
       setNegotiationFeedback({
         success: false,
-        msg: `Limite bancário excedido! Caixa atual: ${formatCurrency(
+        msg: `Limite bancário excedido para a entrada imediata (${formatCurrency(
+          totalUpfrontNow
+        )})! Caixa atual: ${formatCurrency(
           userClub.finances.balance
-        )} (limite máximo de cheque especial: -${formatCurrency(overdraftLimit)}).`,
+        )} (cheque especial: -${formatCurrency(overdraftLimit)}). Tente parcelar em 2x ou 3x.`,
       });
       return;
     }
@@ -1176,19 +1576,49 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
 
     const yearsLabel = `${offerContractYears} ${offerContractYears === 1 ? 'ano' : 'anos'}`;
 
+    const warEval = evaluateBiddingWarStatus({
+      biddingWar,
+      userClub,
+      player,
+      offerFee: club ? breakdown.totalWithPlan : 0,
+      swapCredit: club ? swapEvaluation.credit : 0,
+      offerWage,
+      signingBonus,
+      guaranteedStarter,
+      isFreeAgent: !club,
+    });
+
     if (!club) {
-      if (offerWage >= player.wage * 0.9) {
+      const roundEval = evaluatePurchaseNegotiationRound({
+        round: negotiationRound,
+        player,
+        userClub,
+        offerFee: 0,
+        swapCredit: 0,
+        minAcceptableFee: 0,
+        offerWage,
+        minAcceptableWage: Math.round(player.wage * 0.92),
+        signingBonus,
+        guaranteedStarter,
+        installmentPlan: 'CASH',
+        biddingWarEval: warEval,
+      });
+
+      if (roundEval.outcome === 'ACCEPTED') {
         const ok = onSignPlayer(
           player,
           0,
           offerWage,
           undefined,
           undefined,
-          offerContractYears
+          offerContractYears,
+          undefined,
+          { installmentPlan: 'CASH', signingBonus, guaranteedStarter }
         );
         if (ok) {
           soundEngine.playFanfare();
           confetti({ particleCount: 70, spread: 70 });
+          setActiveCounterOffer(null);
           setNegotiationFeedback({
             success: true,
             msg:
@@ -1207,9 +1637,14 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
           });
         }
       } else {
+        soundEngine.playWhistle(false);
+        setActiveCounterOffer(roundEval.counterOffer || null);
+        setNegotiationRound((r) => Math.min(3, r + 1));
         setNegotiationFeedback({
           success: false,
-          msg: `${player.name} recusou a proposta salarial! Ele exige pelo menos ${formatCurrency(player.wage)}.`,
+          msg:
+            roundEval.counterOffer?.message ||
+            `${player.name} recusou a proposta salarial! Ele exige pelo menos ${formatCurrency(player.wage)}.`,
         });
       }
       return;
@@ -1234,7 +1669,23 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     const minAcceptableFee = Math.max(0, sellerCalc.minFee - swapEvaluation.credit);
     const minAcceptableWage = Math.round(player.wage * 1.05);
 
-    if (offerFee >= minAcceptableFee && offerWage >= minAcceptableWage) {
+    const roundEval = evaluatePurchaseNegotiationRound({
+      round: negotiationRound,
+      player,
+      sellerClub: club,
+      userClub,
+      offerFee,
+      swapCredit: swapEvaluation.credit,
+      minAcceptableFee,
+      offerWage,
+      minAcceptableWage,
+      signingBonus,
+      guaranteedStarter,
+      installmentPlan,
+      biddingWarEval: warEval,
+    });
+
+    if (roundEval.outcome === 'ACCEPTED') {
       const signed = onSignPlayer(
         player,
         offerFee,
@@ -1242,37 +1693,41 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
         club.id,
         selectedSwapPlayer?.id,
         offerContractYears,
-        hasPurchaseClauses ? activePurchaseClausePkg : undefined
+        hasPurchaseClauses ? activePurchaseClausePkg : undefined,
+        { installmentPlan, signingBonus, guaranteedStarter }
       );
       if (signed) {
         soundEngine.playFanfare();
         confetti({ particleCount: 80, spread: 80 });
+        setActiveCounterOffer(null);
+        const planSummary =
+          installmentPlan !== 'CASH'
+            ? ` (Parcelado ${installmentPlan} · Entrada ${formatCurrency(breakdown.upfrontAmount)})`
+            : '';
         setNegotiationFeedback({
           success: true,
           msg: windowStatus.isOpen
             ? selectedSwapPlayer
-              ? `Negócio de mestre! O ${club.name} aceitou ${selectedSwapPlayer.name} + ${formatCurrency(offerFee)} e ${player.name} assinou por ${yearsLabel} com o ${userClub.name}!`
-              : `Contratação fechada! O ${club.name} aceitou a transferência e ${player.name} assinou por ${yearsLabel} com o ${userClub.name}!`
+              ? `Negócio de mestre! O ${club.name} aceitou ${selectedSwapPlayer.name} + ${formatCurrency(offerFee)}${planSummary} e ${player.name} assinou por ${yearsLabel} com o ${userClub.name}!`
+              : `Contratação fechada! O ${club.name} aceitou a transferência${planSummary} e ${player.name} assinou por ${yearsLabel} com o ${userClub.name}!`
             : selectedSwapPlayer
             ? `Acordo fechado (${yearsLabel}) para a próxima janela! ${player.name} e ${selectedSwapPlayer.name} trocam de clube automaticamente em ${windowStatus.nextOpenDisplay}!`
-            : `Contratação garantida! ${player.name} assinou por ${yearsLabel} e se apresenta ao ${userClub.name} assim que a janela abrir em ${windowStatus.nextOpenDisplay}!`,
+            : `Contratação garantida! ${player.name} assinou por ${yearsLabel}${planSummary} e se apresenta ao ${userClub.name} assim que a janela abrir em ${windowStatus.nextOpenDisplay}!`,
         });
         setTimeout(() => {
           setNegotiatingPlayer(null);
           setSwapPlayerId('');
         }, 2000);
       }
-    } else if (offerFee < minAcceptableFee) {
-      setNegotiationFeedback({
-        success: false,
-        msg: selectedSwapPlayer
-          ? `Mesmo incluindo ${selectedSwapPlayer.name} (crédito de ${formatCurrency(swapEvaluation.credit)}), o ${club.name} pede ao menos ${formatCurrency(minAcceptableFee)} de volta em dinheiro.`
-          : `O ${club.name} rejeitou a proposta! Eles pedem no mínimo ${formatCurrency(minAcceptableFee)} (ou inclua um atleta na troca).`,
-      });
     } else {
+      soundEngine.playWhistle(false);
+      setActiveCounterOffer(roundEval.counterOffer || null);
+      setNegotiationRound((r) => Math.min(3, r + 1));
       setNegotiationFeedback({
         success: false,
-        msg: `${player.name} rejeitou o contrato! Ele pede no mínimo ${formatCurrency(minAcceptableWage)} de salário.`,
+        msg:
+          roundEval.counterOffer?.message ||
+          `O ${club.name} rejeitou a proposta! Tente ajustar os valores ou aceitar a contraproposta.`,
       });
     }
   };
@@ -2086,7 +2541,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
               <input
                 type="text"
-                placeholder="Jogador, clube ou país..."
+                placeholder="Jogador, clube, liga ou país..."
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -2119,7 +2574,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
 
             {/* Nationality Filter */}
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-400 font-semibold shrink-0">País:</span>
+              <span className="text-slate-400 font-semibold shrink-0">Nacionalidade:</span>
               <select
                 value={selectedNationality}
                 onChange={(e) => {
@@ -2159,6 +2614,80 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               <span>Só na Lista ({resolvedWatchlist.length})</span>
             </button>
           </div>
+
+          {/* Row 1.5: Club Country → League → Club Cascading Filter */}
+          {activeTab !== 'free' && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-800/80">
+              {/* Club Country Filter */}
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-400 font-semibold shrink-0">País:</span>
+                <select
+                  value={selectedClubCountry}
+                  onChange={(e) => {
+                    const nextCountry = e.target.value;
+                    setSelectedClubCountry(nextCountry);
+                    setSelectedLeagueId('ALL');
+                    setSelectedClubId('ALL');
+                    setMarketDisplayLimit(48);
+                  }}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white focus:outline-none focus:border-sky-400"
+                >
+                  <option value="ALL">Todos os Países ({availableClubCountries.length})</option>
+                  {availableClubCountries.map((c) => (
+                    <option key={c.country} value={c.country}>
+                      {c.flag} {c.country} ({c.clubCount} {c.clubCount === 1 ? 'clube' : 'clubes'})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* League Filter */}
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-400 font-semibold shrink-0">Liga:</span>
+                <select
+                  value={selectedLeagueId}
+                  onChange={(e) => {
+                    const nextLeague = e.target.value;
+                    setSelectedLeagueId(nextLeague);
+                    setSelectedClubId('ALL');
+                    setMarketDisplayLimit(48);
+                  }}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white focus:outline-none focus:border-sky-400"
+                >
+                  <option value="ALL">Todas as Ligas ({availableMarketLeagues.length})</option>
+                  {availableMarketLeagues.map((lg) => (
+                    <option key={lg.id} value={lg.id}>
+                      {lg.name} ({lg.clubCount})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Club Filter */}
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-400 font-semibold shrink-0">Clube:</span>
+                <select
+                  value={selectedClubId}
+                  onChange={(e) => {
+                    const nextClubId = e.target.value;
+                    setSelectedClubId(nextClubId);
+                    if (nextClubId !== 'ALL' && minOverall === 50) {
+                      setMinOverall(40);
+                    }
+                    setMarketDisplayLimit(48);
+                  }}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white focus:outline-none focus:border-sky-400"
+                >
+                  <option value="ALL">Todos os Clubes ({availableMarketClubs.length})</option>
+                  {availableMarketClubs.map((cl) => (
+                    <option key={cl.id} value={cl.id}>
+                      {cl.name} ({cl.playerCount})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
 
           {/* Row 2: Overall (Força Mín / Máx) & Age (Idade Mín / Máx) Range Controls */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80 tabular-nums">
@@ -2317,16 +2846,19 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
             <div className="flex flex-wrap items-center gap-2.5">
               {activeTab !== 'free' && (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-slate-400 font-semibold">Liga / Região:</span>
+                  <span className="text-slate-400 font-semibold">Região:</span>
                   <select
                     value={selectedRegion}
                     onChange={(e) => {
                       setSelectedRegion(e.target.value as 'ALL' | 'BR' | 'EU' | 'SA' | 'WL');
+                      setSelectedClubCountry('ALL');
+                      setSelectedLeagueId('ALL');
+                      setSelectedClubId('ALL');
                       setMarketDisplayLimit(48);
                     }}
                     className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-sky-400"
                   >
-                    <option value="ALL">Todas as Ligas</option>
+                    <option value="ALL">Todas as Regiões</option>
                     <option value="BR">Brasil (Séries A–D e Estaduais)</option>
                     <option value="SA">América do Sul</option>
                     <option value="EU">Europa</option>
@@ -2384,22 +2916,60 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               </button>
 
               {activeTab !== 'free' && activeTab !== 'bosman' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setOnlyWithinBudget((prev) => !prev);
-                    setMarketDisplayLimit(48);
-                  }}
-                  className={`px-3 py-1.5 rounded-lg border font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                    onlyWithinBudget
-                      ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-black'
-                      : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-emerald-500/40'
-                  }`}
-                >
-                  Cabe no Caixa
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setOnlyWithinBudget((prev) => !prev);
+                      setMarketDisplayLimit(48);
+                    }}
+                    className={`px-3 py-1.5 rounded-lg border font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                      onlyWithinBudget
+                        ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-black'
+                        : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-emerald-500/40'
+                    }`}
+                  >
+                    Cabe no Caixa
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setStatusFilter((prev) =>
+                        prev === 'CLAUSE_AFFORDABLE' ? 'ALL' : 'CLAUSE_AFFORDABLE'
+                      );
+                      setMarketDisplayLimit(48);
+                    }}
+                    className={`px-3 py-1.5 rounded-lg border font-bold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1 ${
+                      statusFilter === 'CLAUSE_AFFORDABLE'
+                        ? 'bg-sky-400 text-slate-950 border-sky-300 font-black'
+                        : 'bg-slate-900 text-sky-300 border-slate-700 hover:border-sky-400/50'
+                    }`}
+                  >
+                    <Zap className="w-3 h-3 shrink-0" />
+                    <span>Multa no Caixa</span>
+                  </button>
+                </>
               )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setShowAdvancedFilters((prev) => !prev);
+                }}
+                className={`px-3 py-1.5 rounded-lg border font-bold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                  showAdvancedFilters || activeAdvancedFilterCount > 0
+                    ? 'bg-indigo-500/20 text-indigo-200 border-indigo-400/50'
+                    : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-indigo-400/40'
+                }`}
+              >
+                <Filter className="w-3 h-3 shrink-0" />
+                <span>
+                  Filtros Avançados{activeAdvancedFilterCount > 0 ? ` (${activeAdvancedFilterCount})` : ''}
+                </span>
+              </button>
 
               {activeTab === 'loans' && (
                 <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-0.5">
@@ -2435,6 +3005,14 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               selectedRole !== 'ALL' ||
               selectedNationality !== 'ALL' ||
               selectedRegion !== 'ALL' ||
+              selectedClubCountry !== 'ALL' ||
+              selectedLeagueId !== 'ALL' ||
+              selectedClubId !== 'ALL' ||
+              preferredFootFilter !== 'ALL' ||
+              minMarketValueM.trim() !== '' ||
+              maxMarketValueM.trim() !== '' ||
+              maxWageK.trim() !== '' ||
+              statusFilter !== 'ALL' ||
               onlyWithinBudget ||
               onlyWatchlisted ||
               minOverall !== 50 ||
@@ -2445,25 +3023,186 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               loanFilterMode !== 'ALL') && (
               <button
                 type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setSearchQuery('');
-                  setSelectedRole('ALL');
-                  setSelectedNationality('ALL');
-                  setSelectedRegion('ALL');
-                  setOnlyWithinBudget(false);
-                  setOnlyWatchlisted(false);
-                  setMinOverall(50);
-                  setMaxOverall(99);
-                  setMinAge(16);
-                  setMaxAge(42);
-                  setSortBy('OVR_DESC');
-                  setLoanFilterMode('ALL');
-                  setMarketDisplayLimit(48);
-                }}
+                onClick={resetAllMarketFilters}
                 className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-semibold cursor-pointer whitespace-nowrap"
               >
                 Limpar Filtros
+              </button>
+            )}
+          </div>
+
+          {/* Row 4: Advanced Profile & Budget Filters */}
+          {showAdvancedFilters && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-800/80 tabular-nums">
+              {/* Preferred Foot */}
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-400 font-semibold shrink-0">Pé:</span>
+                <select
+                  value={preferredFootFilter}
+                  onChange={(e) => {
+                    setPreferredFootFilter(
+                      e.target.value as 'ALL' | 'Destro' | 'Canhoto' | 'Ambidestro'
+                    );
+                    setMarketDisplayLimit(48);
+                  }}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white focus:outline-none focus:border-indigo-400"
+                >
+                  <option value="ALL">Qualquer Pé</option>
+                  <option value="Destro">Destro</option>
+                  <option value="Canhoto">Canhoto</option>
+                  <option value="Ambidestro">Ambidestro</option>
+                </select>
+              </div>
+
+              {/* Status / Profile Filter */}
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-400 font-semibold shrink-0">Perfil:</span>
+                <select
+                  value={statusFilter}
+                  onChange={(e) => {
+                    setStatusFilter(e.target.value as MarketStatusFilter);
+                    setMarketDisplayLimit(48);
+                  }}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white focus:outline-none focus:border-indigo-400"
+                >
+                  <option value="ALL">Todos os Perfis</option>
+                  <option value="WONDERKID">Promessas (Sub-23 · Pot. 80+)</option>
+                  <option value="LAST_YEAR">Último Ano de Contrato</option>
+                  <option value="LISTED_SALE">Listados para Venda</option>
+                  <option value="LISTED_LOAN">Listados para Empréstimo</option>
+                  <option value="CLAUSE_AFFORDABLE">Multa Rescisória no Caixa</option>
+                </select>
+              </div>
+
+              {/* Market Value Min / Max (in R$ Millions) */}
+              {activeTab !== 'free' && (
+                <div className="flex items-center gap-1.5">
+                  <span className="text-slate-400 font-semibold shrink-0">Valor (M):</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step={1}
+                    placeholder="Mín"
+                    value={minMarketValueM}
+                    onChange={(e) => {
+                      setMinMarketValueM(e.target.value);
+                      setMarketDisplayLimit(48);
+                    }}
+                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-center font-mono text-emerald-300 placeholder-slate-500 focus:outline-none focus:border-indigo-400"
+                  />
+                  <span className="text-slate-500">a</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step={1}
+                    placeholder="Máx"
+                    value={maxMarketValueM}
+                    onChange={(e) => {
+                      setMaxMarketValueM(e.target.value);
+                      setMarketDisplayLimit(48);
+                    }}
+                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-center font-mono text-emerald-300 placeholder-slate-500 focus:outline-none focus:border-indigo-400"
+                  />
+                </div>
+              )}
+
+              {/* Max Monthly Wage (in R$ mil/mês) */}
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-400 font-semibold shrink-0">Salário Máx (mil):</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={10}
+                  placeholder="Ex: 250"
+                  value={maxWageK}
+                  onChange={(e) => {
+                    setMaxWageK(e.target.value);
+                    setMarketDisplayLimit(48);
+                  }}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-center font-mono text-amber-300 placeholder-slate-500 focus:outline-none focus:border-indigo-400"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Row 5: Saved Scout Search Presets */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-slate-400 font-semibold flex items-center gap-1 mr-1">
+                <Compass className="w-3.5 h-3.5 text-sky-400" />
+                <span>Buscas Salvas:</span>
+              </span>
+              {savedPresets.map((preset) => (
+                <div
+                  key={preset.id}
+                  className="inline-flex items-center bg-slate-900 border border-slate-700/90 hover:border-sky-400/50 rounded-lg overflow-hidden transition-colors"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleApplyMarketPreset(preset)}
+                    className="px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:text-sky-300 cursor-pointer whitespace-nowrap"
+                    title="Aplicar perfil de busca salvo"
+                  >
+                    {preset.name}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteMarketPreset(preset.id)}
+                    className="px-1.5 py-1 text-[11px] text-slate-500 hover:text-rose-400 hover:bg-rose-950/40 cursor-pointer"
+                    title="Remover busca salva"
+                    aria-label={`Remover ${preset.name}`}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {isAddingPreset ? (
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={newPresetName}
+                  onChange={(e) => setNewPresetName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleSaveCurrentMarketPreset();
+                    if (e.key === 'Escape') {
+                      setIsAddingPreset(false);
+                      setNewPresetName('');
+                    }
+                  }}
+                  placeholder="Nome do perfil (ex: LAT Canhoto Sub-23)"
+                  className="w-56 bg-slate-900 border border-sky-500/60 rounded-lg px-2.5 py-1 text-[11px] text-white placeholder-slate-500 focus:outline-none"
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveCurrentMarketPreset}
+                  className="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-[11px] cursor-pointer whitespace-nowrap"
+                >
+                  Salvar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsAddingPreset(false);
+                    setNewPresetName('');
+                  }}
+                  className="px-2 py-1 text-[11px] text-slate-400 hover:text-white cursor-pointer"
+                >
+                  Cancelar
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setIsAddingPreset(true);
+                }}
+                className="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 font-bold text-[11px] cursor-pointer whitespace-nowrap"
+              >
+                + Salvar Busca Atual
               </button>
             )}
           </div>
@@ -2541,13 +3280,30 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
           {resolvedWatchlist.length > 0 && (
             <>
               {/* Quick Summary Strip */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs tabular-nums">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs tabular-nums">
                 <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
                   <span className="text-slate-400 block">Alvos Monitorados</span>
                   <strong className="text-lg font-bold font-mono text-white mt-0.5 block">
                     {resolvedWatchlist.length}
                   </strong>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setOnlyWatchlistWithAlerts((prev) => !prev);
+                  }}
+                  className={`rounded-xl p-3.5 text-left border transition-colors cursor-pointer ${
+                    onlyWatchlistWithAlerts
+                      ? 'bg-amber-500/20 border-amber-400/60'
+                      : 'bg-slate-950 border-slate-800 hover:border-amber-500/40'
+                  }`}
+                >
+                  <span className="text-amber-300 block font-semibold">Alertas Inteligentes</span>
+                  <strong className="text-lg font-bold font-mono text-amber-300 mt-0.5 block">
+                    {watchlistTotalAlertItems}
+                  </strong>
+                </button>
                 <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
                   <span className="text-slate-400 block">Livres / Pré-Contrato</span>
                   <strong className="text-lg font-bold font-mono text-emerald-400 mt-0.5 block">
@@ -2573,7 +3329,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               </div>
 
               {/* Watchlist Filter Bar */}
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
                 <div className="relative">
                   <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
                   <input
@@ -2623,6 +3379,22 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                     <option value="UNAVAILABLE">Aposentado / Fora do Mercado</option>
                   </select>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setOnlyWatchlistWithAlerts((prev) => !prev);
+                  }}
+                  className={`px-3 py-2 rounded-lg border font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                    onlyWatchlistWithAlerts
+                      ? 'bg-amber-400 text-slate-950 border-amber-300 font-black'
+                      : 'bg-slate-900 text-amber-300 border-slate-700 hover:border-amber-400/50'
+                  }`}
+                >
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>Só com Alertas ({watchlistTotalAlertItems})</span>
+                </button>
               </div>
             </>
           )}
@@ -2783,24 +3555,88 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 text-xs py-2 border-y border-slate-800/80 tabular-nums">
-                        <div>
-                          <span className="text-[10px] text-slate-500 block">
-                            {club ? 'Valor de Passe' : isUnavailable ? 'Último Valor' : 'Luvas / Passe'}
-                          </span>
-                          <strong className="text-emerald-400 font-mono text-[11px]">
-                            {club || availabilityKind === 'SCOUTED_PROSPECT' || isUnavailable
-                              ? formatCurrency(player.marketValue)
-                              : 'R$ 0 (Livre)'}
-                          </strong>
-                        </div>
-                        <div>
-                          <span className="text-[10px] text-slate-500 block">Salário Mensal</span>
-                          <strong className="text-slate-200 font-mono text-[11px]">
-                            {formatCurrency(player.wage)}/mês
-                          </strong>
-                        </div>
-                      </div>
+                      {(() => {
+                        const analysis = watchlistAnalysisMap.get(player.id);
+                        return (
+                          <>
+                            <div className="grid grid-cols-2 gap-2 text-xs py-2 border-y border-slate-800/80 tabular-nums">
+                              <div>
+                                <span className="text-[10px] text-slate-500 block">
+                                  {club ? 'Valor de Passe' : isUnavailable ? 'Último Valor' : 'Luvas / Passe'}
+                                </span>
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <strong className="text-emerald-400 font-mono text-[11px]">
+                                    {club || availabilityKind === 'SCOUTED_PROSPECT' || isUnavailable
+                                      ? formatCurrency(player.marketValue)
+                                      : 'R$ 0 (Livre)'}
+                                  </strong>
+                                  {analysis && analysis.priceDeltaPct !== 0 && !isUnavailable && !isUserClubPlayer && (
+                                    <span
+                                      title={`Salvo por ${formatCurrency(analysis.savedMarketValue)}`}
+                                      className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                                        analysis.priceDeltaPct < 0
+                                          ? 'bg-emerald-500/20 text-emerald-300'
+                                          : 'bg-amber-500/20 text-amber-300'
+                                      }`}
+                                    >
+                                      {analysis.priceDeltaPct > 0
+                                        ? `↑ +${analysis.priceDeltaPct}%`
+                                        : `↓ ${analysis.priceDeltaPct}%`}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                              <div>
+                                <span className="text-[10px] text-slate-500 block">Salário · Evolução</span>
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <strong className="text-slate-200 font-mono text-[11px]">
+                                    {formatCurrency(player.wage)}/mês
+                                  </strong>
+                                  {analysis && analysis.overallDelta !== 0 && !isUnavailable && (
+                                    <span
+                                      className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                                        analysis.overallDelta > 0
+                                          ? 'bg-sky-500/20 text-sky-300'
+                                          : 'bg-rose-500/20 text-rose-300'
+                                      }`}
+                                    >
+                                      {analysis.overallDelta > 0
+                                        ? `+${analysis.overallDelta} OVR`
+                                        : `${analysis.overallDelta} OVR`}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+
+                            {analysis && analysis.alerts.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5 mt-2">
+                                {analysis.alerts.slice(0, 4).map((al) => (
+                                  <span
+                                    key={al.kind}
+                                    title={al.detail}
+                                    className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                                      al.tone === 'emerald'
+                                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                                        : al.tone === 'amber'
+                                        ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                                        : al.tone === 'sky'
+                                        ? 'bg-sky-500/15 border-sky-500/40 text-sky-300'
+                                        : al.tone === 'rose'
+                                        ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                                        : al.tone === 'violet'
+                                        ? 'bg-violet-500/15 border-violet-500/40 text-violet-300'
+                                        : 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300'
+                                    }`}
+                                  >
+                                    {al.label}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
 
                     <div className="space-y-2">
@@ -2844,35 +3680,53 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                             : `Assinar p/ Janela (${windowStatus.nextOpenDisplay})`}
                         </button>
                       ) : (
-                        <div className="grid grid-cols-2 gap-2">
-                          {availabilityKind === 'BOSMAN' &&
-                          !player.preContractClubId &&
-                          onSignPreContract ? (
+                        <div className="space-y-1.5">
+                          <div className="grid grid-cols-2 gap-2">
+                            {availabilityKind === 'BOSMAN' &&
+                            !player.preContractClubId &&
+                            onSignPreContract ? (
+                              <button
+                                type="button"
+                                onClick={() => openPreContractModal(player, club)}
+                                className="py-2 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                              >
+                                <FileSignature className="w-3.5 h-3.5" />
+                                <span>Pré-Contrato</span>
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => openLoanModal(player, club)}
+                                className="py-2 px-2.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                              >
+                                <Handshake className="w-3.5 h-3.5" />
+                                <span>Empréstimo</span>
+                              </button>
+                            )}
                             <button
                               type="button"
-                              onClick={() => openPreContractModal(player, club)}
-                              className="py-2 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                              onClick={() => openNegotiation(player, club)}
+                              className="py-2 px-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
                             >
-                              <FileSignature className="w-3.5 h-3.5" />
-                              <span>Pré-Contrato</span>
+                              {windowStatus.isOpen ? 'Comprar' : 'Contratar p/ Janela'}
                             </button>
-                          ) : (
+                          </div>
+                          {onPayReleaseClause && (
                             <button
                               type="button"
-                              onClick={() => openLoanModal(player, club)}
-                              className="py-2 px-2.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                              onClick={() => openNegotiation(player, club, 1, false, true)}
+                              className="w-full py-1.5 px-2.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/35 text-cyan-300 font-bold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer tabular-nums"
                             >
-                              <Handshake className="w-3.5 h-3.5" />
-                              <span>Empréstimo</span>
+                              <Zap className="w-3 h-3 text-cyan-400 shrink-0" />
+                              <span>
+                                Pagar Multa Direta (
+                                {formatCurrency(
+                                  player.releaseClause || computeDefaultReleaseClause(player, club)
+                                )}
+                                )
+                              </span>
                             </button>
                           )}
-                          <button
-                            type="button"
-                            onClick={() => openNegotiation(player, club)}
-                            className="py-2 px-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
-                          >
-                            {windowStatus.isOpen ? 'Comprar' : 'Contratar p/ Janela'}
-                          </button>
                         </div>
                       )}
 
@@ -4102,17 +4956,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               <p>Nenhum jogador encontrado no mercado para os filtros aplicados.</p>
               <button
                 type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setSearchQuery('');
-                  setSelectedRole('ALL');
-                  setSelectedNationality('ALL');
-                  setSelectedRegion('ALL');
-                  setOnlyWithinBudget(false);
-                  setOnlyWatchlisted(false);
-                  setMinOverall(60);
-                  setMarketDisplayLimit(48);
-                }}
+                onClick={resetAllMarketFilters}
                 className="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold cursor-pointer"
               >
                 Resetar Filtros
@@ -4209,34 +5053,55 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                           </div>
                         </div>
                       ) : (
-                        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80">
-                          {(player.contractYears || 2) <= 1 &&
-                          !player.isLoan &&
-                          !player.preContractClubId &&
-                          !player.retiringAtSeasonEnd &&
-                          onSignPreContract ? (
+                        <div className="space-y-1.5 pt-2 border-t border-slate-800/80">
+                          <div className="grid grid-cols-2 gap-2">
+                            {(player.contractYears || 2) <= 1 &&
+                            !player.isLoan &&
+                            !player.preContractClubId &&
+                            !player.retiringAtSeasonEnd &&
+                            onSignPreContract ? (
+                              <button
+                                onClick={() => openPreContractModal(player, club)}
+                                className="py-2 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-bold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0"
+                              >
+                                <FileSignature className="w-3.5 h-3.5" />
+                                <span>Pré-Contrato</span>
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => openLoanModal(player, club)}
+                                className="py-2 px-2.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0"
+                              >
+                                <Handshake className="w-3.5 h-3.5" />
+                                <span>Empréstimo</span>
+                              </button>
+                            )}
                             <button
-                              onClick={() => openPreContractModal(player, club)}
-                              className="py-2 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-bold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0"
+                              onClick={() => openNegotiation(player, club)}
+                              className="py-2 px-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1 transition-all shadow-md cursor-pointer whitespace-nowrap shrink-0"
                             >
-                              <FileSignature className="w-3.5 h-3.5" />
-                              <span>Pré-Contrato</span>
+                              <span>{windowStatus.isOpen ? 'Comprar' : 'Contratar p/ Janela'}</span>
                             </button>
-                          ) : (
-                            <button
-                              onClick={() => openLoanModal(player, club)}
-                              className="py-2 px-2.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0"
-                            >
-                              <Handshake className="w-3.5 h-3.5" />
-                              <span>Empréstimo</span>
-                            </button>
-                          )}
-                          <button
-                            onClick={() => openNegotiation(player, club)}
-                            className="py-2 px-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1 transition-all shadow-md cursor-pointer whitespace-nowrap shrink-0"
-                          >
-                            <span>{windowStatus.isOpen ? 'Comprar' : 'Contratar p/ Janela'}</span>
-                          </button>
+                          </div>
+                          {onPayReleaseClause && (() => {
+                            const clauseVal =
+                              player.releaseClause || computeDefaultReleaseClause(player, club);
+                            const fitsBudget = clauseVal > 0 && clauseVal <= maxSpendBudget;
+                            return (
+                              <button
+                                type="button"
+                                onClick={() => openNegotiation(player, club, 1, false, true)}
+                                className={`w-full py-1.5 px-2.5 rounded-lg border font-bold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer tabular-nums ${
+                                  fitsBudget
+                                    ? 'bg-cyan-500/15 hover:bg-cyan-500/25 border-cyan-500/45 text-cyan-200'
+                                    : 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-400 hover:text-slate-200'
+                                }`}
+                              >
+                                <Zap className="w-3 h-3 text-cyan-400 shrink-0" />
+                                <span>Pagar Multa ({formatCurrency(clauseVal)})</span>
+                              </button>
+                            );
+                          })()}
                         </div>
                       )}
                     </div>
@@ -5159,6 +6024,61 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               >
                 Fechar
               </button>
+            </div>
+          )}
+
+          {activeTransferInstallments.length > 0 && (
+            <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-sky-400" />
+                  <span>
+                    Parcelas de Compras Parceladas (
+                    {activeTransferInstallments.filter((i) => !i.paid).length} pendentes)
+                  </span>
+                </h4>
+                <span className="text-xs font-mono text-amber-300 tabular-nums">
+                  Total pendente:{' '}
+                  {formatCurrency(
+                    activeTransferInstallments
+                      .filter((i) => !i.paid)
+                      .reduce((acc, i) => acc + i.installmentAmount, 0)
+                  )}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs tabular-nums">
+                {activeTransferInstallments.map((inst) => (
+                  <div
+                    key={inst.id}
+                    className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${
+                      inst.paid
+                        ? 'bg-emerald-950/20 border-emerald-500/30 text-slate-300'
+                        : 'bg-slate-900/80 border-slate-700/80 text-white'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="font-bold truncate">
+                        {inst.playerName} · Parcela {inst.installmentNumber}/{inst.totalInstallments}
+                      </div>
+                      <div className="text-[11px] text-slate-400 truncate">
+                        Credor: {inst.sellerClubName} · Vencimento {formatDateShortBR(inst.dueDate)}
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="font-mono font-bold text-amber-300">
+                        {formatCurrency(inst.installmentAmount)}
+                      </div>
+                      <div
+                        className={`text-[10px] font-bold ${
+                          inst.paid ? 'text-emerald-400' : 'text-sky-400'
+                        }`}
+                      >
+                        {inst.paid ? 'Quitada' : 'Agendada'}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -7421,18 +8341,100 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       )}
 
       {/* PERMANENT NEGOTIATION MODAL */}
-      {negotiatingPlayer && (
+      {negotiatingPlayer && (() => {
+        const isDirectClause = Boolean(negotiatingPlayer.directClauseMode && negotiatingPlayer.club);
+        const currentDateStr = gameState?.currentDate || '2026-01-10';
+        const releaseClauseVal = negotiatingPlayer.club
+          ? negotiatingPlayer.player.releaseClause ||
+            computeDefaultReleaseClause(negotiatingPlayer.player, negotiatingPlayer.club)
+          : 0;
+        const instBreakdown = computeInstallmentBreakdown(
+          negotiatingPlayer.club && !isDirectClause ? Math.max(0, offerFee) : 0,
+          negotiatingPlayer.club && !isDirectClause ? installmentPlan : 'CASH',
+          currentDateStr
+        );
+        const warEval = evaluateBiddingWarStatus({
+          biddingWar,
+          userClub,
+          player: negotiatingPlayer.player,
+          offerFee: negotiatingPlayer.club ? instBreakdown.totalWithPlan : 0,
+          swapCredit: negotiatingPlayer.club ? swapEvaluation.credit : 0,
+          offerWage,
+          signingBonus,
+          guaranteedStarter,
+          isFreeAgent: !negotiatingPlayer.club,
+        });
+        const bonusStep = negotiatingPlayer.player.marketValue < 500_000 ? 10_000 : 50_000;
+
+        return (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl p-6 my-auto">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg shadow-2xl p-6 my-auto">
             <div className="flex items-start justify-between gap-3 mb-1">
-              <h3 className="text-lg font-bold text-white">
-                Negociação de Compra em Definitivo
-              </h3>
+              <div>
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  {isDirectClause ? (
+                    <>
+                      <Zap className="w-4 h-4 text-cyan-400" />
+                      <span>Pagamento Direto de Multa Rescisória</span>
+                    </>
+                  ) : (
+                    <span>
+                      Negociação de Compra{' '}
+                      <span className="text-xs font-mono font-bold text-sky-400">
+                        · Rodada {negotiationRound}/3
+                      </span>
+                    </span>
+                  )}
+                </h3>
+              </div>
               {renderWatchlistButton(negotiatingPlayer.player.id, true)}
             </div>
-            <p className="text-xs text-slate-400 mb-4">
-              Proponha valores de transferência e salário ou acione a multa rescisória para garantir o reforço.
+            <p className="text-xs text-slate-400 mb-3">
+              {isDirectClause
+                ? `Ao pagar a multa integral, o ${negotiatingPlayer.club?.shortName} é obrigado a liberar. Negocie apenas salário e tempo de contrato direto com o jogador.`
+                : 'Negocie passe (à vista ou parcelado 2x/3x), luvas, salário e dispute o atleta caso haja clubes rivais interessados.'}
             </p>
+
+            {/* Quick Mode Switch between Standard Negotiation and Direct Release Clause */}
+            {negotiatingPlayer.club && onPayReleaseClause && (
+              <div className="grid grid-cols-2 gap-1.5 bg-slate-950 border border-slate-800 rounded-xl p-1 mb-4 text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setNegotiatingPlayer((prev) =>
+                      prev ? { ...prev, directClauseMode: false } : null
+                    );
+                    setNegotiationFeedback(null);
+                  }}
+                  className={`py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
+                    !isDirectClause
+                      ? 'bg-sky-500 text-slate-950 font-black'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  Negociar com Clube
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setNegotiatingPlayer((prev) =>
+                      prev ? { ...prev, directClauseMode: true } : null
+                    );
+                    setNegotiationFeedback(null);
+                  }}
+                  className={`py-1.5 rounded-lg font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 ${
+                    isDirectClause
+                      ? 'bg-cyan-400 text-slate-950 font-black'
+                      : 'text-cyan-300 hover:text-white'
+                  }`}
+                >
+                  <Zap className="w-3.5 h-3.5" />
+                  <span>Pagar Multa Direta</span>
+                </button>
+              </div>
+            )}
 
             {!windowStatus.isOpen && negotiatingPlayer.club && (
               <div className="mb-4 p-3 rounded-xl bg-amber-950/35 border border-amber-500/40 text-xs text-amber-200 leading-relaxed">
@@ -7452,7 +8454,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
             <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700/60 mb-4 text-xs space-y-1.5 tabular-nums">
               <div className="flex justify-between">
                 <span className="text-slate-400">Atleta:</span>
-                <strong className="text-white">
+                <strong className="text-white text-right">
                   {negotiatingPlayer.player.name} ({negotiatingPlayer.player.detailedRole} · {formatPlayerNationalityFull(negotiatingPlayer.player, negotiatingPlayer.club?.country)} · Força {negotiatingPlayer.player.overall})
                 </strong>
               </div>
@@ -7471,18 +8473,91 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               {negotiatingPlayer.club && (
                 <div className="flex justify-between pt-1 border-t border-slate-700/60">
                   <span className="text-slate-300 font-semibold">Multa Rescisória:</span>
-                  <strong className="text-sky-400 font-mono">
-                    {formatCurrency(
-                      negotiatingPlayer.player.releaseClause ||
-                        computeDefaultReleaseClause(negotiatingPlayer.player, negotiatingPlayer.club)
-                    )}
+                  <strong className="text-cyan-300 font-mono">
+                    {formatCurrency(releaseClauseVal)}
                   </strong>
                 </div>
               )}
             </div>
 
-            {/* Player Swap Selector + Input Fee */}
-            {negotiatingPlayer.club && (
+            {/* RIVAL BIDDING WAR / AUCTION PANEL */}
+            {!isDirectClause && biddingWar.active && biddingWar.competitors.length > 0 && (
+              <div
+                className={`mb-4 p-3 rounded-xl border text-xs space-y-2 tabular-nums ${
+                  warEval.status === 'WINNING'
+                    ? 'bg-emerald-950/30 border-emerald-500/40'
+                    : warEval.status === 'TIED'
+                    ? 'bg-amber-950/30 border-amber-500/40'
+                    : 'bg-violet-950/35 border-violet-500/45'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-violet-200 flex items-center gap-1.5">
+                    <Flame className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <span>Disputa de Mercado (Leilão)</span>
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded font-bold text-[10px] ${
+                      warEval.status === 'WINNING'
+                        ? 'bg-emerald-500/20 text-emerald-300'
+                        : warEval.status === 'TIED'
+                        ? 'bg-amber-500/20 text-amber-300'
+                        : 'bg-rose-500/20 text-rose-300'
+                    }`}
+                  >
+                    {warEval.status === 'WINNING'
+                      ? 'Liderando Disputa'
+                      : warEval.status === 'TIED'
+                      ? 'Empatado'
+                      : 'Atrás do Rival'}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-300">{biddingWar.headline}</p>
+                <div className="space-y-1.5">
+                  {biddingWar.competitors.map((comp) => (
+                    <div
+                      key={comp.clubId}
+                      className="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5"
+                    >
+                      <div className="min-w-0">
+                        <span className="font-bold text-white">{comp.clubName}</span>
+                        <span className="text-[10px] text-slate-400 block">{comp.sportingPitch}</span>
+                      </div>
+                      <div className="text-right font-mono text-[11px] shrink-0">
+                        {negotiatingPlayer.club && (
+                          <div className="text-amber-300">Passe {formatCurrency(comp.offeredFee)}</div>
+                        )}
+                        <div className="text-sky-300">Salário {formatCurrency(comp.offeredWage)}/mês</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span className="text-[11px] text-slate-300">{warEval.summary}</span>
+                  {warEval.status !== 'WINNING' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        if (negotiatingPlayer.club && warEval.neededFeeToBeat > offerFee) {
+                          setOfferFee(warEval.neededFeeToBeat);
+                        }
+                        if (warEval.neededWageToBeat > offerWage) {
+                          setOfferWage(warEval.neededWageToBeat);
+                        }
+                        setGuaranteedStarter(true);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-violet-400 hover:bg-violet-300 text-slate-950 font-black text-[11px] cursor-pointer whitespace-nowrap"
+                    >
+                      Cobrir Proposta Rival
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Player Swap Selector + Input Fee + Installment Plan (hidden in direct clause mode) */}
+            {negotiatingPlayer.club && !isDirectClause && (
               <>
                 {eligibleSwapPlayers.length > 0 && (
                   <div className="mb-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3">
@@ -7554,6 +8629,54 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                     className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono text-sm tabular-nums focus:outline-none focus:border-emerald-500"
                   />
                 </div>
+
+                {/* Payment Plan Selector (À Vista / 2x / 3x) */}
+                <div className="mb-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2 text-xs tabular-nums">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-slate-300">Forma de Pagamento:</span>
+                    <span className="font-mono text-[11px] text-emerald-300 font-bold">
+                      Entrada agora: {formatCurrency(instBreakdown.upfrontAmount)}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(
+                      [
+                        { id: 'CASH', label: 'À Vista (100%)' },
+                        { id: '2X', label: '2x Anual (+6%)' },
+                        { id: '3X', label: '3x Anual (+12%)' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setInstallmentPlan(opt.id);
+                        }}
+                        className={`py-1.5 px-2 rounded-lg border font-bold text-[11px] transition-colors cursor-pointer ${
+                          installmentPlan === opt.id
+                            ? 'bg-sky-400 text-slate-950 border-sky-300 font-black'
+                            : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                  {instBreakdown.futureInstallments.length > 0 && (
+                    <div className="text-[11px] text-slate-400 flex flex-wrap justify-between gap-1 pt-1 border-t border-slate-800">
+                      <span>Total c/ juros: {formatCurrency(instBreakdown.totalWithPlan)}</span>
+                      <span>
+                        {instBreakdown.futureInstallments
+                          .map(
+                            (fi) =>
+                              `P${fi.installmentNumber}: ${formatCurrency(fi.amount)} (${formatDateShortBR(fi.dueDate)})`
+                          )
+                          .join(' · ')}
+                      </span>
+                    </div>
+                  )}
+                </div>
               </>
             )}
 
@@ -7570,6 +8693,56 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono text-sm tabular-nums focus:outline-none focus:border-emerald-500"
               />
             </div>
+
+            {/* Signing Bonus (Luvas) & Guaranteed Starter Promise (standard & free agent) */}
+            {!isDirectClause && (
+              <div className="mb-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs tabular-nums">
+                <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-slate-300 font-semibold">Luvas (Bônus Assinatura):</span>
+                    {signingBonus > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setSigningBonus(0)}
+                        className="text-[10px] text-slate-400 hover:text-white cursor-pointer"
+                      >
+                        Zerar
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="number"
+                    min="0"
+                    step={bonusStep}
+                    value={signingBonus}
+                    onChange={(e) => setSigningBonus(Math.max(0, Number(e.target.value)))}
+                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setGuaranteedStarter((prev) => !prev);
+                  }}
+                  className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer flex flex-col justify-center ${
+                    guaranteedStarter
+                      ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200'
+                      : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="font-bold flex items-center justify-between">
+                    <span>Prometer Titularidade</span>
+                    <span className="text-[10px] font-mono">
+                      {guaranteedStarter ? 'ATIVO' : 'OFF'}
+                    </span>
+                  </div>
+                  <span className="text-[10px] text-slate-400 mt-0.5">
+                    Reduz exigência salarial e ajuda a vencer leilões
+                  </span>
+                </button>
+              </div>
+            )}
 
             {/* Contract Duration Selector (1 to 5 Years) */}
             <div className="mb-4 tabular-nums">
@@ -7613,17 +8786,18 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               <div className="flex justify-between text-[11px] text-slate-400 mt-1.5 font-mono">
                 <span>Salário anual: {formatCurrency(offerWage * 12)}</span>
                 <span>
-                  Pacote {offerContractYears}a:{' '}
+                  Saída imediata:{' '}
                   {formatCurrency(
-                    (negotiatingPlayer.club ? offerFee : 0) +
-                      offerWage * 12 * offerContractYears
+                    isDirectClause
+                      ? releaseClauseVal
+                      : instBreakdown.upfrontAmount + signingBonus
                   )}
                 </span>
               </div>
             </div>
 
             {/* Sell-On Percentage & Milestone Bonuses to Reduce Upfront Asking Fee */}
-            {negotiatingPlayer.club && (() => {
+            {negotiatingPlayer.club && !isDirectClause && (() => {
               const disc = computePurchaseUpfrontDiscountFactor({
                 sellOnPercentage: purchaseSellOnPct,
                 enableGoalBonus: purchaseGoalBonus,
@@ -7730,7 +8904,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
             })()}
 
             {/* Live Permanent Deal Acceptance Thermometer */}
-            {negotiatingPlayer.club ? (() => {
+            {!isDirectClause && (negotiatingPlayer.club ? (() => {
               const permPreview = previewPermanentOffer({
                 userClub,
                 sellerClub: negotiatingPlayer.club,
@@ -7840,26 +9014,50 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                   )}
                 </div>
               );
-            })()}
+            })())}
 
-            {/* Instant Release Clause Trigger */}
-            {negotiatingPlayer.club && onPayReleaseClause && (
-              <div className="mb-4">
-                <button
-                  type="button"
-                  onClick={handleTriggerReleaseClauseInModal}
-                  className="w-full py-2 px-3 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
-                >
-                  <Zap className="w-3.5 h-3.5 text-sky-400" />
-                  <span>
-                    Pagar Multa Integral ({offerContractYears}a ·{' '}
-                    {formatCurrency(
-                      negotiatingPlayer.player.releaseClause ||
-                        computeDefaultReleaseClause(negotiatingPlayer.player, negotiatingPlayer.club)
-                    )}
-                    )
+            {/* ACTIVE COUNTER-OFFER PANEL */}
+            {!isDirectClause && activeCounterOffer && !activeCounterOffer.walkedAway && (
+              <div className="mb-4 p-3 rounded-xl bg-amber-950/40 border border-amber-500/50 text-xs space-y-2 tabular-nums">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-amber-300">
+                    Contraproposta Recebida (Rodada {activeCounterOffer.round}/{activeCounterOffer.maxRounds})
                   </span>
-                </button>
+                  <span className="text-[10px] font-bold uppercase text-amber-200">
+                    {activeCounterOffer.sender === 'CLUB'
+                      ? 'Clube Vendedor'
+                      : activeCounterOffer.sender === 'AGENT'
+                      ? 'Empresário'
+                      : activeCounterOffer.sender === 'RIVAL'
+                      ? 'Disputa Rival'
+                      : 'Clube + Empresário'}
+                  </span>
+                </div>
+                <p className="text-amber-100/90 leading-relaxed">{activeCounterOffer.message}</p>
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      if (activeCounterOffer.suggestedFee !== undefined) {
+                        setOfferFee(activeCounterOffer.suggestedFee);
+                      }
+                      if (activeCounterOffer.suggestedWage !== undefined) {
+                        setOfferWage(activeCounterOffer.suggestedWage);
+                      }
+                      if (activeCounterOffer.suggestedSigningBonus !== undefined) {
+                        setSigningBonus(activeCounterOffer.suggestedSigningBonus);
+                      }
+                      if (activeCounterOffer.suggestedStarterPromise) {
+                        setGuaranteedStarter(true);
+                      }
+                      setNegotiationFeedback(null);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] cursor-pointer"
+                  >
+                    Aplicar Contraproposta na Mesa
+                  </button>
+                </div>
               </div>
             )}
 
@@ -7882,23 +9080,38 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
             )}
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <button
                 onClick={() => setNegotiatingPlayer(null)}
                 className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Cancelar
               </button>
-              <button
-                onClick={handleSendOffer}
-                className="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg transition-all whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Enviar Proposta Oficial
-              </button>
+              {isDirectClause && negotiatingPlayer.club && onPayReleaseClause ? (
+                <button
+                  type="button"
+                  onClick={handleTriggerReleaseClauseInModal}
+                  className="px-5 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs shadow-lg transition-all whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 tabular-nums"
+                >
+                  <Zap className="w-3.5 h-3.5" />
+                  <span>Pagar Multa ({formatCurrency(releaseClauseVal)}) e Assinar</span>
+                </button>
+              ) : (
+                <button
+                  onClick={handleSendOffer}
+                  disabled={Boolean(activeCounterOffer?.walkedAway)}
+                  className="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-45 disabled:cursor-not-allowed text-slate-950 font-bold text-xs shadow-lg transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {activeCounterOffer && !activeCounterOffer.walkedAway
+                    ? `Enviar Nova Proposta (Rodada ${negotiationRound}/3)`
+                    : 'Enviar Proposta Oficial'}
+                </button>
+              )}
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* EXERCER OPÇÃO DE COMPRA EM MEUS EMPRÉSTIMOS (ESCOLHER 1 A 5 ANOS) */}
       {buyoutModalPlayer && (

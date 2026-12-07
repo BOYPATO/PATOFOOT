@@ -50,6 +50,8 @@ import {
   DynamicDilemmaEvent,
   LegendStaffRole,
   PreSeasonCupId,
+  SavedMarketSearchPreset,
+  TransferInstallmentPlan,
 } from './types/game';
 import { DynamicDilemmaModal } from './components/DynamicDilemmaModal';
 import { PreMatchLineupModal } from './components/PreMatchLineupModal';
@@ -675,6 +677,12 @@ import {
   shopPlayerViaAiDirector,
 } from './utils/aiTransferEngine';
 import {
+  buildTransferInstallmentRecords,
+  computeInstallmentBreakdown,
+  evaluateWatchlistInboxAlerts,
+  processDueTransferInstallments,
+} from './utils/marketNegotiationEngine';
+import {
   generateIntercontinentalFixtures,
   stripWorldGuestClubs,
   withWorldGuestClubs,
@@ -896,13 +904,16 @@ function advanceWorldCalendarWithRollover(
               : rawPostTurnState.transferHistory,
         }
       : rawPostTurnState;
+  const postTurnWithInstallments = evaluateWatchlistInboxAlerts(
+    processDueTransferInstallments(postTurnState)
+  );
   const baseEvaluatedState =
     rolledOver ||
     sim1 !== preparedState ||
     autoDraw1.autoDrawnCompetitions.length > 0 ||
     autoDraw2.autoDrawnCompetitions.length > 0
-      ? resolveCrossCompetitionScheduleConflicts(postTurnState)
-      : postTurnState;
+      ? resolveCrossCompetitionScheduleConflicts(postTurnWithInstallments)
+      : postTurnWithInstallments;
   const effectiveMarketDate =
     baseEvaluatedState.currentDate || draftState.currentDate || effectiveSimDate;
   const lastSyncRef = baseEvaluatedState.lastAiMarketSyncDate || prevDate;
@@ -6290,6 +6301,16 @@ export default function App() {
     });
   };
 
+  const handleUpdateMarketPresets = (presets: SavedMarketSearchPreset[]) => {
+    setGameState((prev) => {
+      if (!prev) return null;
+      return {
+        ...prev,
+        savedMarketPresets: presets,
+      };
+    });
+  };
+
   const handleOpenMarketWatchlist = () => {
     setMarketInitialTab('watchlist');
     setMarketInitialSearch('');
@@ -6733,7 +6754,7 @@ export default function App() {
     });
   };
 
-  // Sign Player (supports optional Player Swap + Cash compensation, Contract Years 1..5 & Deferred Window Arrival)
+  // Sign Player (supports optional Player Swap + Cash compensation, Installments 2x/3x, Signing Bonus, Contract Years 1..5 & Deferred Window Arrival)
   const handleSignPlayer = (
     player: Player,
     transferFee: number,
@@ -6741,7 +6762,12 @@ export default function App() {
     fromClubId?: string,
     swapOutPlayerId?: string,
     contractYears: number = 3,
-    clausePkg?: ClausePackageInput
+    clausePkg?: ClausePackageInput,
+    dealTerms?: {
+      installmentPlan?: TransferInstallmentPlan;
+      signingBonus?: number;
+      guaranteedStarter?: boolean;
+    }
   ): boolean => {
     const safeYears = Math.max(1, Math.min(5, Math.round(contractYears || 3)));
     const yearsLabel = `${safeYears} ${safeYears === 1 ? 'ano' : 'anos'}`;
@@ -6784,19 +6810,48 @@ export default function App() {
       const winStatus = getTransferWindowStatus(prev.currentDate, currentUserClub);
       const activeSeasonYear = resolveClubActiveSeasonYear(currentUserClub, prev);
 
+      const installmentPlan = sellerClub ? dealTerms?.installmentPlan || 'CASH' : 'CASH';
+      const signingBonus = Math.max(0, Math.round(dealTerms?.signingBonus || 0));
+      const installmentBreakdown = computeInstallmentBreakdown(
+        transferFee,
+        installmentPlan,
+        prev.currentDate
+      );
+      const upfrontCashOut = installmentBreakdown.upfrontAmount + signingBonus;
+      const sellerUpfrontIn = installmentBreakdown.upfrontAmount;
+      const effectiveTotalFee = installmentBreakdown.totalWithPlan + signingBonus;
+      const newInstallments =
+        sellerClub && installmentBreakdown.futureInstallments.length > 0
+          ? buildTransferInstallmentRecords({
+              player,
+              sellerClub,
+              breakdown: installmentBreakdown,
+              agreedDate: prev.currentDate,
+            })
+          : [];
+      const dealNoteExtras = [
+        installmentPlan !== 'CASH'
+          ? `Parcelado ${installmentPlan} (Entrada R$ ${installmentBreakdown.upfrontAmount.toLocaleString('pt-BR')})`
+          : null,
+        signingBonus > 0 ? `Luvas R$ ${signingBonus.toLocaleString('pt-BR')}` : null,
+        dealTerms?.guaranteedStarter ? 'Titularidade prometida' : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+
       // If Transfer Window is CLOSED: lock deal now and integrate player only when the window opens.
       // For European clubs (Jan 1-31 & Jul 1-Aug 31), ALL signings (including free agents) wait for the open window!
       if (!winStatus.isOpen && (sellerClub || currentUserClub.division === 'EU')) {
         const updatedClubsClosed = prev.clubs.map((c) => {
-          if (c.id === userClub.id) {
+          if (c.id === currentUserClub.id) {
             return {
               ...c,
               finances: recordFinanceLedgerMutation(c.finances, {
                 date: prev.currentDate,
                 category: 'TRANSFERS_OUT',
                 type: 'EXPENSE',
-                amount: transferFee,
-                description: `Compra acertada: ${player.name}${sellerClub ? ` (${sellerClub.shortName})` : ''}`,
+                amount: upfrontCashOut,
+                description: `Compra acertada${installmentPlan !== 'CASH' ? ` (${installmentPlan})` : ''}: ${player.name}${sellerClub ? ` (${sellerClub.shortName})` : ''}`,
                 applyToBalance: true,
               }),
             };
@@ -6806,8 +6861,8 @@ export default function App() {
               ...c,
               finances: {
                 ...c.finances,
-                balance: c.finances.balance + transferFee,
-                totalIncomeSeason: c.finances.totalIncomeSeason + transferFee,
+                balance: c.finances.balance + sellerUpfrontIn,
+                totalIncomeSeason: c.finances.totalIncomeSeason + sellerUpfrontIn,
               },
             };
           }
@@ -6850,28 +6905,33 @@ export default function App() {
           playerAge: player.age,
           fromClubId: sellerClub?.id,
           fromClubName: sellerClub ? sellerClub.name : 'Sem Clube (Livre)',
-          toClubId: userClub.id,
-          toClubName: userClub.name,
-          fee: transferFee,
+          toClubId: currentUserClub.id,
+          toClubName: currentUserClub.name,
+          fee: effectiveTotalFee,
           wage,
           date: prev.currentDate,
           round: prev.currentRound,
           seasonYear: activeSeasonYear,
           category: swapOutPlayer ? 'SWAP' : sellerClub ? 'PURCHASE' : 'FREE_AGENT',
           direction: 'IN',
-          notes: swapOutPlayer
-            ? `Troca c/ ${swapOutPlayer.name} · Contrato de ${yearsLabel} · Chega em ${winStatus.nextOpenDisplay}`
-            : `Contrato de ${yearsLabel} · Apresentação em ${winStatus.nextOpenDisplay}`,
+          notes: [
+            swapOutPlayer
+              ? `Troca c/ ${swapOutPlayer.name} · Contrato de ${yearsLabel} · Chega em ${winStatus.nextOpenDisplay}`
+              : `Contrato de ${yearsLabel} · Apresentação em ${winStatus.nextOpenDisplay}`,
+            dealNoteExtras || null,
+          ]
+            .filter(Boolean)
+            .join(' · '),
         };
 
         const closedInboxMsg: InboxMessage = {
           id: `sign_pending_${Date.now()}_${player.id}`,
           title: `✍️ Contratação Acertada: ${player.name} chega em ${winStatus.nextOpenDisplay}!`,
-          message: `O ${userClub.name} fechou a contratação de ${player.name} (${player.detailedRole}, OVR ${
+          message: `O ${currentUserClub.name} fechou a contratação de ${player.name} (${player.detailedRole}, OVR ${
             player.overall
           })${sellerClub ? ` junto ao ${sellerClub.name}` : ' (livre no mercado)'}${
             swapOutPlayer ? `, incluindo ${swapOutPlayer.name} na troca` : ''
-          }, com vínculo de ${yearsLabel}. Como a Janela de Transferências está fechada fora de 04/01–02/03 e 19/07–10/09, o atleta se apresentará oficialmente ao elenco em ${
+          }, com vínculo de ${yearsLabel}${dealNoteExtras ? ` (${dealNoteExtras})` : ''}. Como a Janela de Transferências está fechada, o atleta se apresentará oficialmente ao elenco em ${
             winStatus.nextOpenDisplay
           }!`,
           date: prev.currentDate,
@@ -6884,7 +6944,7 @@ export default function App() {
           sellerClub && clausePkg
             ? buildTransferClauseRecord({
                 player: { ...player, goals: 0, matches: 0 },
-                currentClub: userClub,
+                currentClub: currentUserClub,
                 counterpartyClub: sellerClub,
                 direction: 'PAYABLE',
                 pkg: clausePkg,
@@ -6894,11 +6954,11 @@ export default function App() {
 
         const closedSignRecordEval = evaluateRecordsAfterTransfer({
           existingBook: prev.recordsBook,
-          userClub,
+          userClub: currentUserClub,
           direction: 'IN',
           playerName: player.name,
           otherClubName: sellerClub ? sellerClub.name : 'Mercado',
-          fee: transferFee,
+          fee: effectiveTotalFee,
           date: prev.currentDate,
           seasonYear: activeSeasonYear,
           currentRound: prev.currentRound,
@@ -6912,6 +6972,10 @@ export default function App() {
           transferClauses: closedClause
             ? [closedClause, ...(prev.transferClauses || [])]
             : prev.transferClauses || [],
+          transferInstallments:
+            newInstallments.length > 0
+              ? [...newInstallments, ...(prev.transferInstallments || [])]
+              : prev.transferInstallments || [],
           recordsBook: closedSignRecordEval.updatedBook,
           inbox: [
             ...(closedSignRecordEval.inboxMessage ? [closedSignRecordEval.inboxMessage] : []),
@@ -6923,8 +6987,8 @@ export default function App() {
       }
 
       const remainingUserSquad = swapOutPlayer
-        ? userClub.squad.filter((p) => p.id !== swapOutPlayer.id)
-        : userClub.squad;
+        ? currentUserClub.squad.filter((p) => p.id !== swapOutPlayer.id)
+        : currentUserClub.squad;
 
       const newSquadNumber = Math.max(...remainingUserSquad.map((p) => p.squadNumber), 20) + 1;
       const signedPlayer: Player = ensurePlayerContractFields({
@@ -6947,20 +7011,20 @@ export default function App() {
       });
 
       const updatedUserClub: Club = {
-        ...userClub,
-        finances: recordFinanceLedgerMutation(userClub.finances, {
+        ...currentUserClub,
+        finances: recordFinanceLedgerMutation(currentUserClub.finances, {
           date: prev.currentDate,
           category: 'TRANSFERS_OUT',
           type: 'EXPENSE',
-          amount: transferFee,
-          description: `Contratação: ${player.name}${sellerClub ? ` (${sellerClub.shortName})` : ' (Livre)'}`,
+          amount: upfrontCashOut,
+          description: `Contratação${installmentPlan !== 'CASH' ? ` (${installmentPlan})` : ''}: ${player.name}${sellerClub ? ` (${sellerClub.shortName})` : ' (Livre)'}`,
           applyToBalance: true,
         }),
         squad: [...remainingUserSquad, signedPlayer],
       };
 
       const updatedClubs = prev.clubs.map((c) => {
-        if (c.id === userClub.id) return updatedUserClub;
+        if (c.id === currentUserClub.id) return updatedUserClub;
         if (fromClubId && c.id === fromClubId) {
           let baseSellerSquad = c.squad.filter((p) => p.id !== player.id);
           if (swapOutPlayer) {
@@ -6990,8 +7054,8 @@ export default function App() {
             ...c,
             finances: {
               ...c.finances,
-              balance: c.finances.balance + transferFee,
-              totalIncomeSeason: c.finances.totalIncomeSeason + transferFee,
+              balance: c.finances.balance + sellerUpfrontIn,
+              totalIncomeSeason: c.finances.totalIncomeSeason + sellerUpfrontIn,
             },
             squad: swappedIncoming,
           };
@@ -7010,20 +7074,25 @@ export default function App() {
         playerAge: player.age,
         fromClubId: sellerClub?.id,
         fromClubName: sellerClub ? sellerClub.name : 'Sem Clube (Livre)',
-        toClubId: userClub.id,
-        toClubName: userClub.name,
-        fee: transferFee,
+        toClubId: currentUserClub.id,
+        toClubName: currentUserClub.name,
+        fee: effectiveTotalFee,
         wage,
         date: prev.currentDate,
         round: prev.currentRound,
         seasonYear: activeSeasonYear,
         category: swapOutPlayer ? 'SWAP' : sellerClub ? 'PURCHASE' : 'FREE_AGENT',
         direction: 'IN',
-        notes: swapOutPlayer
-          ? `Troca c/ ${swapOutPlayer.name} · Contrato de ${yearsLabel}`
-          : sellerClub
-          ? `Transferência definitiva · Contrato de ${yearsLabel}`
-          : `Sem custos · Contrato de ${yearsLabel}`,
+        notes: [
+          swapOutPlayer
+            ? `Troca c/ ${swapOutPlayer.name} · Contrato de ${yearsLabel}`
+            : sellerClub
+            ? `Transferência definitiva · Contrato de ${yearsLabel}`
+            : `Sem custos · Contrato de ${yearsLabel}`,
+          dealNoteExtras || null,
+        ]
+          .filter(Boolean)
+          .join(' · '),
       };
 
       const swapInbox: InboxMessage[] = swapOutPlayer && sellerClub
@@ -7031,7 +7100,7 @@ export default function App() {
             {
               id: `swap_deal_${Date.now()}_${player.id}`,
               title: `🔄 Negócio Fechado por Troca: ${player.name} por ${swapOutPlayer.name}`,
-              message: `O ${userClub.name} acertou a contratação de ${player.name} (${player.detailedRole}, OVR ${player.overall}) por ${yearsLabel} junto ao ${sellerClub.name}, cedendo ${swapOutPlayer.name} (${swapOutPlayer.detailedRole}) na operação${transferFee > 0 ? ` mais R$ ${transferFee.toLocaleString('pt-BR')} em dinheiro` : ' sem custos extras em dinheiro'}.`,
+              message: `O ${currentUserClub.name} acertou a contratação de ${player.name} (${player.detailedRole}, OVR ${player.overall}) por ${yearsLabel} junto ao ${sellerClub.name}, cedendo ${swapOutPlayer.name} (${swapOutPlayer.detailedRole}) na operação${effectiveTotalFee > 0 ? ` mais R$ ${effectiveTotalFee.toLocaleString('pt-BR')} em dinheiro` : ' sem custos extras em dinheiro'}.`,
               date: prev.currentDate,
               round: prev.currentRound,
               read: false,
@@ -7058,7 +7127,7 @@ export default function App() {
         direction: 'IN',
         playerName: player.name,
         otherClubName: sellerClub ? sellerClub.name : 'Mercado',
-        fee: transferFee,
+        fee: effectiveTotalFee,
         date: prev.currentDate,
         seasonYear: activeSeasonYear,
         currentRound: prev.currentRound,
@@ -7072,6 +7141,10 @@ export default function App() {
         transferClauses: openClause
           ? [openClause, ...(prev.transferClauses || [])]
           : prev.transferClauses || [],
+        transferInstallments:
+          newInstallments.length > 0
+            ? [...newInstallments, ...(prev.transferInstallments || [])]
+            : prev.transferInstallments || [],
         recordsBook: openSignRecordEval.updatedBook,
         inbox: [
           ...(openSignRecordEval.inboxMessage ? [openSignRecordEval.inboxMessage] : []),
@@ -14151,6 +14224,7 @@ export default function App() {
             onToggleWatchlistPlayer={handleToggleWatchlistPlayer}
             onRemoveWatchlistPlayer={handleRemoveWatchlistPlayer}
             onClearWatchlist={handleClearWatchlist}
+            onUpdateMarketPresets={handleUpdateMarketPresets}
             onOpenScouting={() => setActiveTab('scouting')}
           />
         )}

@@ -49,6 +49,11 @@ export function buildWatchlistSnapshot(
     clubId: club?.id,
     clubName: club?.name,
     clubShortName: club?.shortName,
+    isStarter: player.isStarter,
+    contractYears: player.contractYears,
+    morale: player.morale,
+    isListedForSale: player.isListedForSale,
+    isListedForLoan: player.isListedForLoan,
   };
 }
 
