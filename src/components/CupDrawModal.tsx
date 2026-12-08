@@ -290,7 +290,8 @@ export const CupDrawModal: React.FC<CupDrawModalProps> = ({
       (f) => (!f.cupPhase || f.cupPhase === targetPhase) && (f.leg === undefined || f.leg === 1)
     );
 
-    return phaseFixtures.slice(0, 16).map((fix, idx) => ({
+    const maxCards = competition === 'copa_brasil' ? 20 : 16;
+    return phaseFixtures.slice(0, maxCards).map((fix, idx) => ({
       id: fix.id,
       header: `${fix.cupPhase || 'Confronto Oficial'} · Chave ${String(idx + 1).padStart(2, '0')}`,
       lines: [

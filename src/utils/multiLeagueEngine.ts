@@ -3629,12 +3629,12 @@ export function syncDynamicKnockoutBrackets(state: {
 }) {
   const getFix = (list: Fixture[], id: string) => list.find((f) => f.id === id);
 
-  // 1. Copa do Brasil 2026 (9 phases: 1ª -> 2ª -> 3ª -> 4ª -> 5ª -> Oitavas -> Quartas -> Semifinal -> Final Única)
+  // 1. Copa do Brasil (9 fases oficiais: 1ª -> 2ª -> 3ª -> 4ª -> 5ª -> Oitavas -> Quartas -> Semifinal -> Final Única)
   let cdb = [...state.fixturesCopaBrasil];
   const has2026Phases = cdb.some((f) => f.id === 'cdb_f1_m0');
 
   if (has2026Phases) {
-    // 1ª Fase (14 em 2026 / 16 em 2027+ com 128 clubes) -> 2ª Fase (m0..m{f1Count-1} awayTeamId)
+    // 1ª Fase (20 jogos em 2027+ [40 clubes] / 14 em 2026 [28 clubes]) -> 2ª Fase (m0..m{f1Count-1} awayTeamId)
     const f1Count = cdb.filter((f) => f.id.startsWith('cdb_f1_m')).length;
     for (let i = 0; i < f1Count; i++) {
       const w = resolveTieWinner(undefined, getFix(cdb, `cdb_f1_m${i}`));
@@ -3643,11 +3643,11 @@ export function syncDynamicKnockoutBrackets(state: {
       }
     }
 
-    // 2ª Fase (44 jogos -> 44 classificados) -> 3ª Fase (24 jogos em 2026 [4 seeds] / 25 jogos em 2027+ [6 seeds])
+    // 2ª Fase (40 jogos em 2027+ [60+20=80] / 44 em 2026 [74+14=88]) -> 3ª Fase (24 jogos [8 seeds em 2027+, 4 seeds em 2026])
     const f2Count = cdb.filter((f) => f.id.startsWith('cdb_f2_m')).length;
     const f3Count = cdb.filter((f) => f.id.startsWith('cdb_f3_m')).length;
-    const f3SeedCount = Math.max(0, f3Count * 2 - f2Count); // 6 em 2027+ (50-44), 4 em 2026 (48-44)
-    const f3PairCount = Math.max(0, f3Count - f3SeedCount); // 19 em 2027+, 20 em 2026
+    const f3SeedCount = Math.max(0, f3Count * 2 - f2Count); // 8 em 2027+ (48-40), 4 em 2026 (48-44)
+    const f3PairCount = Math.max(0, f3Count - f3SeedCount); // 16 em 2027+, 20 em 2026
     for (let i = 0; i < f3SeedCount; i++) {
       const w = resolveTieWinner(undefined, getFix(cdb, `cdb_f2_m${i}`));
       if (w) {
@@ -3660,7 +3660,7 @@ export function syncDynamicKnockoutBrackets(state: {
       cdb = assignSingleLegSlots(cdb, `cdb_f3_m${f3SeedCount + k}`, wHome, wAway);
     }
 
-    // 3ª Fase -> 4ª Fase (em 2027+: 25 vencedores -> Play-in entre os 2 piores no RNC -> 24 na 4ª Fase)
+    // 3ª Fase (24 jogos -> 24 classificados) -> 4ª Fase (12 jogos -> 12 classificados); mantém suporte legado a saves antigos com Play-in
     const hasPlayin = cdb.some((f) => f.id === 'cdb_f4_playin');
     if (hasPlayin && f3Count === 25) {
       const f3Winners: string[] = [];

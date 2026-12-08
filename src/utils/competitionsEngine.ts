@@ -147,7 +147,7 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Copa do Brasil',
     shortName: 'Copa do Brasil',
     description:
-      'Regulamento oficial CBF 2027 com recorde de 128 clubes em 9 fases eliminatórias (6 de janeiro a 5 de dezembro)! 28 na 1ª Fase, +74 na 2ª (88), +6 na 3ª (50), Play-in entre os 2 piores no RNC para fechar os 24 da 4ª Fase, +20 da Série A na 5ª Fase e Final em jogo único.',
+      'Regulamento oficial CBF 2027 com recorde de 128 clubes em 9 fases eliminatórias! 40 clubes na 1ª Fase (20 jogos), +60 na 2ª Fase (80 clubes / 40 jogos), +8 na 3ª Fase (48 clubes / 24 jogos), 4ª Fase (24 clubes / 12 jogos), +20 clubes da Série A na 5ª Fase (32 clubes em ida e volta), Oitavas, Quartas, Semifinal e Grande Final em jogo único.',
     badgeEmoji: '🇧🇷',
     logoUrl: SOCCERWIKI_COMPETITION_LOGOS.copa_brasil,
     primaryColor: '#10b981',
@@ -155,7 +155,7 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     isCup: true,
     category: 'national',
     officialClubsCount: 128,
-    formatSummary: '128 clubes · 9 fases · Final em jogo único',
+    formatSummary: '128 clubes (40 F1 · +60 F2 · +8 F3 · +20 Série A F5) · 9 fases · Final única',
   },
   libertadores: {
     id: 'libertadores',
@@ -2305,86 +2305,154 @@ export function generateSerieDFixturesAndStandings(
 }
 
 /**
- * Generates Copa do Brasil 2026 (126 clubes em 9 fases — Regulamento Oficial CBF 2026):
- * - 1ª Fase: 28 clubes (14 jogos únicos -> 14 classificados)
- * - 2ª Fase: 88 clubes = 74 clubes + 14 da 1ª Fase (44 jogos únicos -> 44 classificados)
- * - 3ª Fase: 48 clubes = 4 campeões regionais/divisões + 44 da 2ª Fase (24 jogos únicos -> 24 classificados)
- * - 4ª Fase: 24 clubes (12 jogos únicos -> 12 classificados)
- * - 5ª Fase: 32 clubes = 20 clubes da Série A + 12 da 4ª Fase (16 confrontos de ida e volta -> 16 classificados)
- * - Oitavas de Final: 16 clubes (8 confrontos de ida e volta)
- * - Quartas de Final: 8 clubes (4 confrontos de ida e volta)
- * - Semifinal: 4 clubes (2 confrontos de ida e volta)
- * - Grande Final: 2 clubes (Jogo Único em campo neutro!)
+ * Generates Copa do Brasil (Regulamento Oficial CBF):
+ * - 2027+ (128 clubes em 9 fases — Documento Oficial CBF 2027):
+ *   - 1ª Fase: 40 clubes (20 jogos únicos -> 20 classificados)
+ *   - 2ª Fase: 80 clubes = 60 estreantes + 20 da 1ª Fase (40 jogos únicos -> 40 classificados)
+ *   - 3ª Fase: 48 clubes = 8 estreantes (6 Critério 2 + 2 melhores Estaduais) + 40 da 2ª Fase (24 jogos únicos -> 24 classificados)
+ *   - 4ª Fase: 24 clubes (12 jogos únicos -> 12 classificados)
+ *   - 5ª Fase: 32 clubes = 20 clubes da Série A + 12 da 4ª Fase (16 confrontos de ida e volta -> 16 classificados)
+ *   - Oitavas (16 -> 8), Quartas (8 -> 4), Semifinal (4 -> 2), Grande Final (Jogo Único em campo neutro)
+ * - 2026 (126 clubes em 9 fases): 28 na 1ª Fase + 74 na 2ª Fase + 4 na 3ª Fase + 20 da Série A na 5ª Fase.
  */
+// Critério 1 — 20 clubes da Série A (entram direto na 5ª Fase)
 export const COPA_BRASIL_2027_SERIE_A_IDS: string[] = [
-  'bah', 'vit', 'for', 'vil', 'cam', 'cru', 'cap', 'cfc', 'fla', 'flu',
-  'vas', 'juv', 'gre', 'cor', 'nov', 'mir', 'pal', 'rbb', 'san', 'sao',
+  'pal', 'cor', 'sao', 'san', 'rbb', 'mir', 'nov', // SP (7)
+  'fla', 'vas', 'flu',                             // RJ (3)
+  'cam', 'cru',                                    // MG (2)
+  'gre', 'juv',                                    // RS (2)
+  'cap', 'cfc',                                    // PR (2)
+  'bah', 'vit',                                    // BA (2)
+  'vil',                                           // GO (1)
+  'for',                                           // CE (1)
 ];
 
+// 8 clubes que entram direto na 3ª Fase (6 do Critério 2 + Criciúma e Atlético-GO)
 export const COPA_BRASIL_2027_PHASE3_IDS: string[] = [
-  'spo', // Sport (PE) - 3º Copa do Nordeste 2026
-  'pay', // Paysandu (PA) - Campeão Copa Norte 2026
-  'ana', // Anápolis (GO) - Campeão Copa Centro-Oeste 2026
-  'ava', // Avaí (SC) - Campeão Copa Sul-Sudeste 2026
-  'mga', // Maringá (PR) - Campeão Série C 2026
-  'ube', // Uberlândia (MG) - Campeão Série D 2026
+  'spo', // Sport (PE) - Copa do Nordeste
+  'pay', // Paysandu (PA) - Copa Norte
+  'ana', // Anápolis (GO) - Copa Centro-Oeste
+  'ava', // Avaí (SC) - Copa Sul-Sudeste
+  'mga', // Maringá (PR) - Brasileiro Série C
+  'ube', // Uberlândia (MG) - Brasileiro Série D
+  'cri', // Criciúma (SC) - Estadual / 3ª Fase
+  'acg', // Atlético-GO (GO) - Estadual / 3ª Fase
 ];
 
-export const COPA_BRASIL_2027_ESTADUAIS_IDS: string[] = [
-  // Acre (3)
-  'ac_scr', 'rba', 'est_ac_gal',
-  // Alagoas (4)
-  'crb', 'asa', 'csa', 'est_al_cse',
-  // Amapá (3)
-  'est_ap_san', 'ap_sjo', 'est_ap_ora',
-  // Amazonas (4)
-  'nam', 'ama', 'man', 'est_am_pri',
-  // Bahia (4)
-  'jac', 'jua', 'jeq', 'pba',
-  // Ceará (4)
-  'cea', 'fer', 'flo', 'ce_ica',
-  // Distrito Federal (3)
-  'gam', 'est_df_sob', 'cei',
-  // Espírito Santo (3)
-  'est_es_pno', 'est_es_ser', 'es_vit',
-  // Goiás (4)
-  'goi', 'acg', 'anp', 'abe',
-  // Maranhão (3)
-  'est_ma_iad', 'mar', 'sam',
-  // Mato Grosso (4)
-  'mix', 'luv', 'mt_ssi', 'cui',
-  // Mato Grosso do Sul (3)
-  'oms', 'ms_bat', 'est_ms_nav',
-  // Minas Gerais (5)
-  'ame', 'pou', 'mg_nor', 'urt', 'tom',
-  // Pará (4)
-  'rem', 'cmt', 'cst', 'est_pa_cap',
-  // Paraíba (3)
+// 60 clubes oficiais que entram direto na 2ª Fase (CBF 2027)
+export const COPA_BRASIL_2027_PHASE2_IDS: string[] = [
+  // SP (3)
+  'bsp', 'gua', 'por',
+  // RJ (3)
+  'bot', 'vre', 'nig',
+  // MG (3)
+  'ame', 'tom', 'pou',
+  // RS (4)
+  'int', 'ypi', 'cax', 'rs_slu',
+  // PR (3)
+  'ope', 'lon', 'azu',
+  // SC (2)
+  'cha', 'bar',
+  // BA (2)
+  'jac', 'jua',
+  // GO (1)
+  'goi',
+  // CE (3)
+  'cea', 'flo', 'fer',
+  // PE (3)
+  'nau', 'ret', 'stc',
+  // PA (1)
+  'rem',
+  // AL (3)
+  'crb', 'csa', 'asa',
+  // MT (2)
+  'cui', 'mix',
+  // AM (4)
+  'ama', 'man', 'est_am_pri', 'nam',
+  // SE (3)
+  'con', 'ita', 'ser',
+  // PB (3)
   'bpb', 'sou', 'trz',
-  // Paraná (5)
-  'ope', 'lon', 'sjs', 'azu', 'prc',
-  // Pernambuco (4)
-  'nau', 'ret', 'stc', 'dec',
-  // Piauí (3)
-  'pi_pia', 'est_pi_cap', 'pi_flu',
-  // Rio de Janeiro (6)
-  'mad', 'bot', 'rj_ban', 'vre', 'boa', 'nig',
-  // Rio Grande do Norte (3)
-  'arn', 'abc', 'rn_pot',
-  // Rio Grande do Sul (5)
-  'int', 'ypi', 'rs_slu', 'nha', 'cax',
-  // Rondônia (3)
-  'est_ro_gua', 'est_ro_ari', 'est_ro_ji',
-  // Roraima (3)
-  'est_rr_gas', 'est_rr_bar', 'srr',
-  // Santa Catarina (4)
-  'bar', 'cha', 'cri', 'mdi',
-  // São Paulo (6)
-  'por', 'sp_cap', 'gua', 'bsp', 'sp_pri', 'sp_usj',
-  // Sergipe (3)
-  'ser', 'con', 'ita',
-  // Tocantins (3)
-  'toc', 'est_to_uni', 'est_to_gup',
+  // MA (3)
+  'sam', 'mar', 'est_ma_iad',
+  // RN (2)
+  'abc', 'arn',
+  // DF (2)
+  'cei', 'gam',
+  // PI (2)
+  'pi_flu', 'pi_pia',
+  // ES (1)
+  'est_es_pno',
+  // AC (1)
+  'ac_scr',
+  // TO (1)
+  'toc',
+  // RO (1)
+  'est_ro_gua',
+  // RR (2)
+  'srr', 'est_rr_gas',
+  // MS (1)
+  'oms',
+  // AP (1)
+  'est_ap_san',
+];
+
+// 40 clubes oficiais que entram na 1ª Fase (CBF 2027)
+export const COPA_BRASIL_2027_PHASE1_IDS: string[] = [
+  // SP (3)
+  'sp_pri', 'sp_cap', 'sp_usj',
+  // RJ (3)
+  'mad', 'boa', 'rj_ban',
+  // MG (2)
+  'urt', 'mg_nor',
+  // RS (1)
+  'nha',
+  // PR (2)
+  'sjs', 'prc',
+  // SC (1)
+  'mdi',
+  // BA (2)
+  'pba', 'jeq',
+  // GO (2)
+  'abe', 'anp',
+  // CE (1)
+  'ce_ica',
+  // PE (1)
+  'dec',
+  // PA (3)
+  'cst', 'cmt', 'est_pa_cap',
+  // AL (1)
+  'est_al_cse',
+  // MT (2)
+  'luv', 'mt_ssi',
+  // RN (1)
+  'rn_pot',
+  // DF (1)
+  'est_df_sob',
+  // PI (1)
+  'est_pi_cap',
+  // ES (2)
+  'es_vit', 'est_es_ser',
+  // AC (2)
+  'rba', 'est_ac_gal',
+  // TO (2)
+  'est_to_uni', 'est_to_gup',
+  // RO (2)
+  'est_ro_ji', 'est_ro_ari',
+  // RR (1)
+  'est_rr_bar',
+  // MS (2)
+  'ms_bat', 'est_ms_nav',
+  // AP (2)
+  'est_ap_ora', 'ap_sjo',
+];
+
+// Todos os 102 clubes classificados pelo Critério 3 (Competições Estaduais) em 2027
+export const COPA_BRASIL_2027_ESTADUAIS_IDS: string[] = [
+  'cri',
+  'acg',
+  ...COPA_BRASIL_2027_PHASE2_IDS,
+  ...COPA_BRASIL_2027_PHASE1_IDS,
 ];
 
 export function generateCopaBrasilFixtures(
@@ -2408,18 +2476,18 @@ export function generateCopaBrasilFixtures(
     .filter((c) => ['A', 'B', 'C', 'D', 'EST'].includes(c.division))
     .sort(rankBrClub);
 
-  // 2027+: 128 clubes = 28 na 1ª Fase (14 jogos -> 14) + 74 na 2ª Fase (88 clubes / 44 jogos -> 44)
-  //        + 6 na 3ª Fase (50 clubes / 25 jogos -> 25) + Play-in entre os 2 piores no RNC (25 -> 24)
-  //        -> 4ª Fase (24 clubes / 12 jogos -> 12) + 20 Série A na 5ª Fase (32 clubes / 16 ida e volta)
+  // 2027+ (Oficial CBF): 128 clubes = 40 na 1ª Fase (20 jogos -> 20) + 60 na 2ª Fase (80 clubes / 40 jogos -> 40)
+  //        + 8 na 3ª Fase (48 clubes / 24 jogos -> 24) -> 4ª Fase (24 clubes / 12 jogos -> 12)
+  //        + 20 Série A na 5ª Fase (32 clubes / 16 ida e volta) -> Oitavas -> Quartas -> Semifinal -> Final Única
   // 2026:  126 clubes (28 F1 + 74 F2 + 4 F3 + 20 Série A)
   const is128ClubFormat = year >= 2027;
   const isOfficial2027Edition = year === 2027;
-  const phase3TargetCount = is128ClubFormat ? 6 : 4;
-  const stateQuotaTotal = 102;
-  const f1TiesCount = 14; // 28 clubes piores colocados no RNC (14 avançam)
-  const phase2DirectSeedsCount = 74; // 74 estreantes + 14 da 1ª Fase = 88 clubes (44 confrontos)
-  const f2DirectTiesCount = 30; // 14 confrontos contra vencedores da F1 + 30 diretos = 44 jogos
-  const f3TotalTiesCount = is128ClubFormat ? 25 : 24; // 50 clubes (25 jogos) em 2027+, 48 (24 jogos) em 2026
+  const phase3TargetCount = is128ClubFormat ? 8 : 4;
+  const f1TiesCount = is128ClubFormat ? 20 : 14; // 40 clubes (20 jogos) em 2027+; 28 clubes (14 jogos) em 2026
+  const phase2DirectSeedsCount = is128ClubFormat ? 60 : 74; // 60 + 20 = 80 (40 jogos) em 2027+; 74 + 14 = 88 (44 jogos) em 2026
+  const f2DirectTiesCount = Math.floor((phase2DirectSeedsCount - f1TiesCount) / 2); // 20 em 2027+ (20+20=40 jogos); 30 em 2026 (14+30=44 jogos)
+  const f3TotalTiesCount = 24; // Sempre 48 clubes (24 jogos únicos -> 24 classificados para a 4ª Fase)
+  const statePoolTargetCount = phase2DirectSeedsCount + f1TiesCount * 2; // 100 (60 F2 + 40 F1) em 2027+; 102 (74 F2 + 28 F1) em 2026
 
   // 20 Série A clubs enter directly in 5ª Fase
   const serieASeeds: Club[] = [];
@@ -2442,9 +2510,13 @@ export function generateCopaBrasilFixtures(
   }
   serieASeeds.sort(rankBrClub);
 
-  // Regional / Lower-Division Champions enter in 3ª Fase (6 in 2027+: Nordeste, Norte/Verde, Centro-Oeste, Sul-Sudeste, Série C, Série D; 4 in 2026)
+  // Entrantes da 3ª Fase:
+  // - 2027 oficial: exatamente os 8 clubes da tabela CBF (6 do Critério 2 + Criciúma e Atlético-GO)
+  // - 2028+ dinâmico: 6 campeões regionais/C/D (Critério 2) + 2 melhores ranqueados dos 102 Estaduais = 8 clubes
+  // - 2026: 4 campeões regionais/divisões
   const phase3Seeds: Club[] = [];
   const phase3Set = new Set<string>();
+  const initialPhase3Cap = isOfficial2027Edition ? 8 : is128ClubFormat ? 6 : 4;
   const defaultPhase3Candidates = isOfficial2027Edition
     ? [...COPA_BRASIL_2027_PHASE3_IDS]
     : [
@@ -2455,13 +2527,15 @@ export function generateCopaBrasilFixtures(
         'ava',
         'mga',
         'ube',
+        'cri',
+        'acg',
         'for',
         'pon',
         'bar',
         'goi',
       ];
   for (const cid of defaultPhase3Candidates) {
-    if (phase3Seeds.length >= phase3TargetCount) break;
+    if (phase3Seeds.length >= initialPhase3Cap) break;
     const c = clubById.get(cid);
     if (c && !serieASeedSet.has(c.id) && !phase3Set.has(c.id)) {
       phase3Seeds.push(c);
@@ -2469,79 +2543,128 @@ export function generateCopaBrasilFixtures(
     }
   }
   for (const c of allBrClubs) {
-    if (phase3Seeds.length >= phase3TargetCount) break;
+    if (phase3Seeds.length >= initialPhase3Cap) break;
     if (!serieASeedSet.has(c.id) && !phase3Set.has(c.id)) {
       phase3Seeds.push(c);
       phase3Set.add(c.id);
     }
   }
 
-  const stateQualifiedPool: Club[] = [];
-  const statePoolSet = new Set<string>();
-  const addStateQualifier = (c?: Club) => {
-    if (!c) return false;
-    if (serieASeedSet.has(c.id) || phase3Set.has(c.id) || statePoolSet.has(c.id)) return false;
-    stateQualifiedPool.push(c);
-    statePoolSet.add(c.id);
-    return true;
-  };
+  let phase2Seeds: Club[] = [];
+  let phase1Clubs: Club[] = [];
 
   if (isOfficial2027Edition) {
-    // 102 clubes oficiais classificados via Estaduais, Copas e Seletivas para a Copa do Brasil 2027
-    for (const qId of COPA_BRASIL_2027_ESTADUAIS_IDS) {
-      if (stateQualifiedPool.length >= stateQuotaTotal) break;
-      addStateQualifier(clubById.get(qId));
-    }
-  } else if (explicitStateQualifiedIds && explicitStateQualifiedIds.length >= 20) {
-    // Full 27-state qualification list from previous season's Campeonatos Estaduais
-    for (const qId of explicitStateQualifiedIds) {
-      if (stateQualifiedPool.length >= stateQuotaTotal) break;
-      addStateQualifier(clubById.get(qId));
-    }
-  }
-
-  // Fill per-UF CBF quotas across the 27 Federations if still under stateQuotaTotal
-  if (stateQualifiedPool.length < stateQuotaTotal) {
-    const legacyRnTop3 =
-      explicitStateQualifiedIds && explicitStateQualifiedIds.length > 0 && explicitStateQualifiedIds.length < 20
-        ? explicitStateQualifiedIds.slice(0, 3)
-        : ['abc', 'arn', 'rn_scn'];
-
-    for (const cfg of ESTADUAIS_2026_CONFIG) {
-      const alreadyFromUf = stateQualifiedPool.filter((c) => c.state === cfg.uf).length;
-      let needed = Math.max(0, cfg.copaBrasilSpots - alreadyFromUf);
-      if (needed === 0) continue;
-
-      if (cfg.uf === 'RN') {
-        for (const rnId of legacyRnTop3) {
-          if (needed <= 0) break;
-          if (addStateQualifier(clubById.get(rnId))) needed -= 1;
-        }
-      }
-
-      const ufCandidates = [
-        ...cfg.defaultClubIds.map((id) => clubById.get(id)).filter((c): c is Club => Boolean(c)),
-        ...allBrClubs.filter((c) => c.state === cfg.uf),
-      ].sort(rankBrClub);
-
-      for (const cand of ufCandidates) {
-        if (needed <= 0 || stateQualifiedPool.length >= stateQuotaTotal) break;
-        if (addStateQualifier(cand)) {
-          needed -= 1;
-        }
+    // Distribuição 100% fiel ao documento oficial CBF 2027 (60 na 2ª Fase + 40 na 1ª Fase)
+    const usedIds = new Set<string>([...serieASeedSet, ...phase3Set]);
+    for (const cid of COPA_BRASIL_2027_PHASE2_IDS) {
+      if (phase2Seeds.length >= phase2DirectSeedsCount) break;
+      const c = clubById.get(cid);
+      if (c && !usedIds.has(c.id)) {
+        phase2Seeds.push(c);
+        usedIds.add(c.id);
       }
     }
-
-    // Top up to exact stateQuotaTotal (102)
+    for (const cid of COPA_BRASIL_2027_PHASE1_IDS) {
+      if (phase1Clubs.length >= f1TiesCount * 2) break;
+      const c = clubById.get(cid);
+      if (c && !usedIds.has(c.id)) {
+        phase1Clubs.push(c);
+        usedIds.add(c.id);
+      }
+    }
+    // Fallback de segurança caso algum clube tenha sido removido
     for (const cand of allBrClubs) {
-      if (stateQualifiedPool.length >= stateQuotaTotal) break;
-      addStateQualifier(cand);
+      if (usedIds.has(cand.id)) continue;
+      if (phase2Seeds.length < phase2DirectSeedsCount) {
+        phase2Seeds.push(cand);
+        usedIds.add(cand.id);
+      } else if (phase1Clubs.length < f1TiesCount * 2) {
+        phase1Clubs.push(cand);
+        usedIds.add(cand.id);
+      } else {
+        break;
+      }
     }
-  }
+    phase2Seeds.sort(rankBrClub);
+    phase1Clubs.sort(rankBrClub);
+  } else {
+    const stateQuotaTotal = 102;
+    const stateQualifiedPool: Club[] = [];
+    const statePoolSet = new Set<string>();
+    const addStateQualifier = (c?: Club) => {
+      if (!c) return false;
+      if (serieASeedSet.has(c.id) || phase3Set.has(c.id) || statePoolSet.has(c.id)) return false;
+      stateQualifiedPool.push(c);
+      statePoolSet.add(c.id);
+      return true;
+    };
 
-  const orderedQualifiers = [...stateQualifiedPool].slice(0, stateQuotaTotal).sort(rankBrClub);
-  const phase2Seeds = orderedQualifiers.slice(0, phase2DirectSeedsCount);
-  const phase1Clubs = orderedQualifiers.slice(phase2DirectSeedsCount, stateQuotaTotal);
+    if (explicitStateQualifiedIds && explicitStateQualifiedIds.length >= 20) {
+      // Full 27-state qualification list from previous season's Campeonatos Estaduais
+      for (const qId of explicitStateQualifiedIds) {
+        if (stateQualifiedPool.length >= stateQuotaTotal) break;
+        addStateQualifier(clubById.get(qId));
+      }
+    }
+
+    // Fill per-UF CBF quotas across the 27 Federations if still under stateQuotaTotal
+    if (stateQualifiedPool.length < stateQuotaTotal) {
+      const legacyRnTop3 =
+        explicitStateQualifiedIds &&
+        explicitStateQualifiedIds.length > 0 &&
+        explicitStateQualifiedIds.length < 20
+          ? explicitStateQualifiedIds.slice(0, 3)
+          : ['abc', 'arn', 'rn_pot'];
+
+      for (const cfg of ESTADUAIS_2026_CONFIG) {
+        const alreadyFromUf = stateQualifiedPool.filter((c) => c.state === cfg.uf).length;
+        let needed = Math.max(0, cfg.copaBrasilSpots - alreadyFromUf);
+        if (needed === 0) continue;
+
+        if (cfg.uf === 'RN') {
+          for (const rnId of legacyRnTop3) {
+            if (needed <= 0) break;
+            if (addStateQualifier(clubById.get(rnId))) needed -= 1;
+          }
+        }
+
+        const ufCandidates = [
+          ...cfg.defaultClubIds.map((id) => clubById.get(id)).filter((c): c is Club => Boolean(c)),
+          ...allBrClubs.filter((c) => c.state === cfg.uf),
+        ].sort(rankBrClub);
+
+        for (const cand of ufCandidates) {
+          if (needed <= 0 || stateQualifiedPool.length >= stateQuotaTotal) break;
+          if (addStateQualifier(cand)) {
+            needed -= 1;
+          }
+        }
+      }
+
+      // Top up to exact stateQuotaTotal (102)
+      for (const cand of allBrClubs) {
+        if (stateQualifiedPool.length >= stateQuotaTotal) break;
+        addStateQualifier(cand);
+      }
+    }
+
+    const orderedQualifiers = [...stateQualifiedPool].slice(0, stateQuotaTotal).sort(rankBrClub);
+    // Em 2028+ (128 clubes), os 2 melhores ranqueados entre os 102 Estaduais completam as 8 vagas da 3ª Fase
+    let remainingStartIdx = 0;
+    while (phase3Seeds.length < phase3TargetCount && remainingStartIdx < orderedQualifiers.length) {
+      const topStateClub = orderedQualifiers[remainingStartIdx++];
+      if (!phase3Set.has(topStateClub.id)) {
+        phase3Seeds.push(topStateClub);
+        phase3Set.add(topStateClub.id);
+      }
+    }
+    const remainingForF2AndF1 = orderedQualifiers.slice(
+      remainingStartIdx,
+      remainingStartIdx + statePoolTargetCount
+    );
+    phase2Seeds = remainingForF2AndF1.slice(0, phase2DirectSeedsCount);
+    phase1Clubs = remainingForF2AndF1.slice(phase2DirectSeedsCount, statePoolTargetCount);
+  }
 
   // Ensure user's Brazilian club in A/B/C/D participates in dynamic seasons (2026 / 2028+) if ranked just outside quota
   const isAlreadyInCdb = (clubId: string) =>
@@ -2559,7 +2682,7 @@ export function generateCopaBrasilFixtures(
 
   const cdbDates = getCopaBrasilScheduleDates(year);
 
-  const minCdbDate = year === 2027 ? '2027-01-06' : getSeasonStartDate(year);
+  const minCdbDate = year === 2027 ? cdbDates.f1Date : getSeasonStartDate(year);
   const cdbSlot = (baseDate: string, matchIdx: number, roundNum: number, fallbackTime: string) => {
     if (year === 2027) {
       const [y, m, d] = baseDate.split('-').map(Number);
@@ -2591,7 +2714,7 @@ export function generateCopaBrasilFixtures(
     });
   };
 
-  // 1ª Fase — 14 single-leg ties (28 worst-ranked clubs in CBF RNC -> 14 advance)
+  // 1ª Fase — 20 jogos únicos (40 clubes -> 20 avançam) em 2027+; 14 jogos (28 clubes) em 2026
   const f1Date = cdbDates.f1Date;
   for (let i = 0; i < f1TiesCount; i++) {
     const higherSeed = phase1Clubs[i]?.id || 'tbd';
@@ -2612,7 +2735,7 @@ export function generateCopaBrasilFixtures(
     });
   }
 
-  // 2ª Fase — 44 single-leg ties (88 clubs = 74 direct entrants + 14 winners from 1ª Fase -> 44 advance)
+  // 2ª Fase — 40 jogos únicos (80 clubes = 60 estreantes + 20 vencedores da 1ª Fase -> 40 avançam) em 2027+; 44 jogos em 2026
   const f2Date = cdbDates.f2Date;
   for (let i = 0; i < f1TiesCount; i++) {
     const slot = cdbSlot(f2Date, i, 2, i % 2 === 0 ? '19:30' : '21:30');
@@ -2650,9 +2773,9 @@ export function generateCopaBrasilFixtures(
     });
   }
 
-  // 3ª Fase — 25 single-leg ties (50 clubs = 6 phase3Seeds + 44 winners from 2ª Fase -> 25 advance) in 2027+; 24 ties (48 clubs) in 2026
+  // 3ª Fase — 24 jogos únicos (48 clubes = 8 estreantes + 40 vencedores da 2ª Fase em 2027+; 4 + 44 em 2026 -> 24 avançam)
   const f3Date = cdbDates.f3Date;
-  const f3PairTiesCount = f3TotalTiesCount - phase3TargetCount; // 19 in 2027+, 20 in 2026
+  const f3PairTiesCount = f3TotalTiesCount - phase3TargetCount; // 16 em 2027+, 20 em 2026
   for (let i = 0; i < phase3TargetCount; i++) {
     const slot = cdbSlot(f3Date, i, 3, '20:00');
     fixtures.push({
@@ -2687,26 +2810,8 @@ export function generateCopaBrasilFixtures(
     });
   }
 
-  // Confronto Prévio / Play-in (2027+): os 2 piores no RNC entre os 25 vencedores da 3ª Fase decidem a 24ª vaga da 4ª Fase
-  const roundOffset = is128ClubFormat ? 1 : 0;
-  if (is128ClubFormat) {
-    const playinDate = cdbDates.f4PlayinDate || addDays(f3Date, 4);
-    fixtures.push({
-      id: 'cdb_f4_playin',
-      round: 4,
-      competition: 'copa_brasil',
-      cupPhase: 'Play-in (Pré-4ª Fase)',
-      homeTeamId: 'tbd', // 25º melhor no RNC entre os 25 classificados da 3ª Fase
-      awayTeamId: 'tbd', // 24º melhor no RNC entre os 25 classificados da 3ª Fase
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: playinDate,
-      time: '16:00',
-    });
-  }
-
-  // 4ª Fase — 12 single-leg ties (24 clubs: 23 melhores no RNC + vencedor do Play-in em 2027+, ou 24 vencedores da 3ª Fase em 2026)
+  // 4ª Fase — 12 jogos únicos (24 vencedores da 3ª Fase -> 12 classificados para a 5ª Fase; sem Play-in!)
+  const roundOffset = 0;
   const f4Date = cdbDates.f4Date;
   for (let i = 0; i < 12; i++) {
     const slot = cdbSlot(f4Date, i, 4 + roundOffset, i % 2 === 0 ? '19:30' : '21:30');

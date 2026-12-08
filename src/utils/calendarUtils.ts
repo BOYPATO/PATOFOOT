@@ -657,12 +657,11 @@ export function getCopaBrasilScheduleDates(year: number = 2026): {
     };
   }
   if (year === 2027) {
-    // Calendário Oficial CBF 2027: Copa do Brasil de 13/01/2027 a 05/12/2027 (preserva janela de pré-temporada em início de janeiro)
+    // Calendário Oficial CBF 2027: Copa do Brasil de 13/01/2027 a 05/12/2027 (9 fases diretas, sem Play-in)
     return {
       f1Date: '2027-01-13',
       f2Date: '2027-01-27',
       f3Date: '2027-02-03',
-      f4PlayinDate: '2027-02-07',
       f4Date: '2027-02-10',
       f5IdaDate: '2027-02-24',
       f5VoltaDate: '2027-03-03',
@@ -692,7 +691,6 @@ export function getCopaBrasilScheduleDates(year: number = 2026): {
     f1Date: febWed3,
     f2Date: addDays(febWed3, 7),
     f3Date: marWed2,
-    f4PlayinDate: addDays(marWed2, 4),
     f4Date: addDays(marWed2, 7),
     f5IdaDate: aprWed4,
     f5VoltaDate: addDays(aprWed4, 21),
