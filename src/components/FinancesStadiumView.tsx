@@ -9,24 +9,38 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ActiveTransferClause, Club, FinanceCategory, MonthlyFinanceEntry } from '../types/game';
+import {
+  ActiveTransferClause,
+  Club,
+  FacilityType,
+  FinanceCategory,
+  MonthlyFinanceEntry,
+} from '../types/game';
 import { soundEngine } from '../services/soundEngine';
 import { CommercialRevenueHub } from './CommercialRevenueHub';
 import { ScrollableTabStrip } from './ScrollableTabStrip';
 import {
   AlertTriangle,
   ArrowDownRight,
+  ArrowRight,
   ArrowUpRight,
   Ban,
   Building2,
+  Clock,
   Coins,
+  Compass,
   CreditCard,
   DollarSign,
+  Dumbbell,
   FileText,
+  GraduationCap,
+  Hammer,
   Handshake,
+  HeartPulse,
   Info,
   Landmark,
   LineChart as LineChartIcon,
+  Lock,
   Megaphone,
   Receipt,
   Scale,
@@ -44,6 +58,24 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
+import {
+  FACILITY_DISPLAY_NAMES,
+  getActiveProjectForFacility,
+  getEffectiveFacilityLevel,
+  getFacilityComparisonRows,
+  getFacilityMonthlyUpkeepByType,
+  getFacilityUpgradeCost,
+  getFacilityUpgradeDurationDays,
+  getMedicalFacilitySpecs,
+  getProjectProgressInfo,
+  getScoutingFacilitySpecs,
+  getStadiumFacilitySpecs,
+  getTrainingFacilitySpecs,
+  getYouthFacilitySpecs,
+  MAX_SIMULTANEOUS_FACILITY_PROJECTS,
+  startFacilityUpgradeProject,
+} from '../utils/clubFacilitiesEngine';
+import { formatCalendarDate } from '../utils/calendarUtils';
 import { KitStadiumEditorPanel } from './KitStadiumEditorPanel';
 import { formatMoney } from '../utils/prizeEngine';
 import {
@@ -534,6 +566,20 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
 
   const handleExpandStadium = (extraSeats: number, cost: number) => {
     soundEngine.playClick();
+    const stadiumLevel = getEffectiveFacilityLevel(club, 'stadium');
+    const stadiumSpecs = getStadiumFacilitySpecs(stadiumLevel);
+    const maxCap = stadiumSpecs.maxCapacity;
+
+    if (club.stadium.capacity >= maxCap) {
+      showToast(
+        `Capacidade máxima do Estádio Nível ${stadiumLevel}/5 atingida (${maxCap.toLocaleString('pt-BR')} lugares). Inicie a obra de Estádio & Arena Nível ${Math.min(5, stadiumLevel + 1)} para expandir mais.`,
+        'warn',
+        5000
+      );
+      return;
+    }
+
+    const actualAddedSeats = Math.min(extraSeats, maxCap - club.stadium.capacity);
     const nextBalance = club.finances.balance - cost;
     if (nextBalance < -overdraftLimit) {
       showToast(
@@ -549,7 +595,7 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
       category: 'INFRASTRUCTURE',
       type: 'EXPENSE',
       amount: cost,
-      description: `Ampliação da Arena (+${extraSeats.toLocaleString('pt-BR')} lugares em ${club.stadium.name})`,
+      description: `Ampliação de Arquibancadas (+${actualAddedSeats.toLocaleString('pt-BR')} lugares em ${club.stadium.name})`,
       applyToBalance: true,
     });
 
@@ -558,8 +604,7 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
       finances: updatedFinances,
       stadium: {
         ...club.stadium,
-        capacity: club.stadium.capacity + extraSeats,
-        level: Math.min(5, club.stadium.level + 1),
+        capacity: club.stadium.capacity + actualAddedSeats,
       },
     };
 
@@ -569,83 +614,57 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
 
     if (nextBalance < 0) {
       showToast(
-        `Obra financiada no cheque especial! Saldo negativo (${formatCurrency(nextBalance)}). Recupere o caixa até o fim do ano.`,
+        `Ampliação financiada no cheque especial! Saldo negativo (${formatCurrency(nextBalance)}). Recupere o caixa até o fim do ano.`,
         'warn',
         5000
       );
     } else {
       showToast(
-        `Obras concluídas! O estádio ${club.stadium.name} agora comporta ${(
-          club.stadium.capacity + extraSeats
-        ).toLocaleString('pt-BR')} torcedores!`,
+        `Ampliação concluída! ${club.stadium.name} agora comporta ${(
+          club.stadium.capacity + actualAddedSeats
+        ).toLocaleString('pt-BR')} torcedores.`,
         'info',
         4000
       );
     }
   };
 
-  const handleUpgradeFacility = (
-    facilityType: 'training' | 'medical' | 'youth',
-    cost: number
-  ) => {
+  const handleUpgradeFacility = (facilityType: FacilityType) => {
     soundEngine.playClick();
-    const nextBalance = club.finances.balance - cost;
-    if (nextBalance < -overdraftLimit) {
+    const res = startFacilityUpgradeProject({
+      club,
+      facilityType,
+      currentDate,
+      overdraftLimit,
+    });
+
+    if (!res.success || !res.updatedClub || !res.project) {
+      soundEngine.playWhistle(false);
       showToast(
-        `Limite bancário excedido! Cheque especial máximo: -${formatCurrency(overdraftLimit)}.`,
+        res.errorMessage || 'Não foi possível iniciar a obra de infraestrutura.',
         'warn',
-        4000
+        4500
       );
       return;
     }
 
-    let nextLevel = 2;
-    let facilityName = '';
-    const patchedFinances = { ...club.finances };
-
-    if (facilityType === 'training') {
-      nextLevel = Math.min(5, patchedFinances.trainingFacilityLevel + 1);
-      patchedFinances.trainingFacilityLevel = nextLevel;
-      facilityName = 'Centro de Treinamento';
-    } else if (facilityType === 'medical') {
-      nextLevel = Math.min(5, patchedFinances.medicalFacilityLevel + 1);
-      patchedFinances.medicalFacilityLevel = nextLevel;
-      facilityName = 'Departamento Médico';
-    } else {
-      nextLevel = Math.min(5, patchedFinances.youthAcademyLevel + 1);
-      patchedFinances.youthAcademyLevel = nextLevel;
-      facilityName = 'Categorias de Base';
-    }
-
-    const updatedFinances = recordFinanceLedgerMutation(patchedFinances, {
-      date: currentDate,
-      category: 'INFRASTRUCTURE',
-      type: 'EXPENSE',
-      amount: cost,
-      description: `Upgrade ${facilityName} (Nível ${nextLevel}/5)`,
-      applyToBalance: true,
-    });
-
-    const updated: Club = {
-      ...club,
-      finances: updatedFinances,
-    };
-
     soundEngine.playFanfare();
-    confetti({ particleCount: 60, spread: 60 });
-    onUpdateFinancesAndStadium(updated);
+    confetti({ particleCount: 50, spread: 60 });
+    onUpdateFinancesAndStadium(res.updatedClub);
 
+    const nextBalance = res.updatedClub.finances.balance;
+    const label = FACILITY_DISPLAY_NAMES[facilityType];
     if (nextBalance < 0) {
       showToast(
-        `${facilityName} atualizado via crédito! Caixa no vermelho (${formatCurrency(nextBalance)}).`,
+        `Obra de ${label} (Nível ${res.project.targetLevel}/5) iniciada via crédito! Previsão: ${res.project.durationDays} dias.`,
         'warn',
         5000
       );
     } else {
       showToast(
-        `Upgrade concluído! ${facilityName} atingiu o Nível ${nextLevel}/5.`,
+        `Obra de ${label} (Nível ${res.project.targetLevel}/5) iniciada! Conclusão prevista em ${res.project.durationDays} dias (${formatCalendarDate(res.project.completionDate)}).`,
         'info',
-        3500
+        4500
       );
     }
   };
@@ -2337,7 +2356,7 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
                   <div>
                     <span className="font-bold text-white block">Manutenção de Estrutura</span>
                     <span className="text-[11px] text-slate-400 tabular-nums">
-                      Arena Nv.{club.stadium.level} · CT Nv.{club.finances.trainingFacilityLevel} · DM Nv.{club.finances.medicalFacilityLevel} · Base Nv.{club.finances.youthAcademyLevel}
+                      Arena Nv.{getEffectiveFacilityLevel(club, 'stadium')} · CT Nv.{getEffectiveFacilityLevel(club, 'training')} · DM Nv.{getEffectiveFacilityLevel(club, 'medical')} · Base Nv.{getEffectiveFacilityLevel(club, 'youth')} · Olheiros Nv.{getEffectiveFacilityLevel(club, 'scouting')}
                     </span>
                   </div>
                   <strong className="text-violet-300 font-mono tabular-nums text-sm">
@@ -2696,36 +2715,298 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
       )}
 
       {/* TAB 5: ESTÁDIO, INSTALAÇÕES & PREMIAÇÕES OFICIAIS */}
-      {activeTab === 'infrastructure' && (
+      {activeTab === 'infrastructure' && (() => {
+        const activeProjects = club.finances.activeFacilityProjects || [];
+        const stadiumLevel = getEffectiveFacilityLevel(club, 'stadium');
+        const stadiumSpecs = getStadiumFacilitySpecs(stadiumLevel);
+        const maxCap = stadiumSpecs.maxCapacity;
+        const capReached = club.stadium.capacity >= maxCap;
+        const canAdd5k = !capReached;
+        const canAdd10k = !capReached;
+        const actual5k = Math.min(5000, Math.max(0, maxCap - club.stadium.capacity));
+        const actual10k = Math.min(10000, Math.max(0, maxCap - club.stadium.capacity));
+
+        const facilityOrder: Array<{
+          type: FacilityType;
+          icon: React.ReactNode;
+          accentText: string;
+          buttonClass: string;
+          title: string;
+          subtitle: string;
+        }> = [
+          {
+            type: 'youth',
+            icon: <GraduationCap className="w-4 h-4 text-amber-400" />,
+            accentText: 'text-amber-400',
+            buttonClass: 'bg-amber-500 hover:bg-amber-400 text-slate-950',
+            title: 'CT da Base (Categorias de Base)',
+            subtitle: getYouthFacilitySpecs(getEffectiveFacilityLevel(club, 'youth')).title,
+          },
+          {
+            type: 'training',
+            icon: <Dumbbell className="w-4 h-4 text-sky-400" />,
+            accentText: 'text-sky-400',
+            buttonClass: 'bg-sky-400 hover:bg-sky-300 text-slate-950',
+            title: 'CT de Treinamento',
+            subtitle: getTrainingFacilitySpecs(getEffectiveFacilityLevel(club, 'training')).title,
+          },
+          {
+            type: 'medical',
+            icon: <HeartPulse className="w-4 h-4 text-rose-400" />,
+            accentText: 'text-rose-400',
+            buttonClass: 'bg-rose-500 hover:bg-rose-400 text-white',
+            title: 'Departamento Médico (DM)',
+            subtitle: getMedicalFacilitySpecs(getEffectiveFacilityLevel(club, 'medical')).title,
+          },
+          {
+            type: 'scouting',
+            icon: <Compass className="w-4 h-4 text-emerald-400" />,
+            accentText: 'text-emerald-400',
+            buttonClass: 'bg-emerald-400 hover:bg-emerald-300 text-slate-950',
+            title: 'Central de Olheiros',
+            subtitle: getScoutingFacilitySpecs(getEffectiveFacilityLevel(club, 'scouting')).title,
+          },
+          {
+            type: 'stadium',
+            icon: <Building2 className="w-4 h-4 text-violet-400" />,
+            accentText: 'text-violet-400',
+            buttonClass: 'bg-violet-500 hover:bg-violet-400 text-white',
+            title: `Estádio & Arena (${club.stadium.name})`,
+            subtitle: stadiumSpecs.title,
+          },
+        ];
+
+        return (
         <div className="space-y-6">
-          {/* Stadium Expansion */}
+          {/* Active Construction Projects & Overview Bar */}
+          <div className="bg-[#0c1424] border border-slate-800/80 rounded-2xl p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
+                  <Hammer className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-white">
+                    Central de Infraestrutura & Obras do Clube
+                  </h2>
+                  <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
+                    Base Nv.{getEffectiveFacilityLevel(club, 'youth')} · CT Nv.{getEffectiveFacilityLevel(club, 'training')} · DM Nv.{getEffectiveFacilityLevel(club, 'medical')} · Olheiros Nv.{getEffectiveFacilityLevel(club, 'scouting')} · Arena Nv.{stadiumLevel}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs tabular-nums">
+                <div>
+                  <span className="text-slate-500 block text-[10px] uppercase font-bold tracking-wider">
+                    Obras Simultâneas
+                  </span>
+                  <span className="font-bold text-white font-mono">
+                    {activeProjects.length}/{MAX_SIMULTANEOUS_FACILITY_PROJECTS} ativas
+                  </span>
+                </div>
+                <div>
+                  <span className="text-slate-500 block text-[10px] uppercase font-bold tracking-wider">
+                    Manutenção Mensal Total
+                  </span>
+                  <span className="font-bold text-violet-300 font-mono">
+                    {formatCurrency(facilityUpkeep.totalMonthlyUpkeep)}/mês
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {activeProjects.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {activeProjects.map((proj) => {
+                  const prog = getProjectProgressInfo(proj, currentDate);
+                  return (
+                    <div
+                      key={proj.id}
+                      className="bg-[#070c16] border border-amber-500/30 rounded-xl p-3.5 space-y-2 tabular-nums"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-bold text-white flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                          <span>
+                            {FACILITY_DISPLAY_NAMES[proj.facilityType]} · Nv.{proj.fromLevel} → Nv.{proj.targetLevel}
+                          </span>
+                        </span>
+                        <span className="font-mono font-bold text-amber-300 whitespace-nowrap shrink-0">
+                          {prog.daysRemaining}d restantes
+                        </span>
+                      </div>
+                      <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-amber-400 transition-all"
+                          style={{ width: `${Math.max(6, prog.progressPct)}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-slate-400">
+                        <span>Investido: {formatBrlCompact(proj.costPaid)}</span>
+                        <span>Previsão: {formatCalendarDate(proj.completionDate)}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400">
+                Nenhuma obra em andamento. Você pode tocar até {MAX_SIMULTANEOUS_FACILITY_PROJECTS} obras simultâneas — os benefícios entram em vigor automaticamente na inauguração com aviso na Caixa de Entrada.
+              </p>
+            )}
+          </div>
+
+          {/* 5-Facility Progression Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {facilityOrder.map((item) => {
+              const currentLevel = getEffectiveFacilityLevel(club, item.type);
+              const isMax = currentLevel >= 5;
+              const activeProj = getActiveProjectForFacility(club, item.type);
+              const nextCost = getFacilityUpgradeCost(club, item.type);
+              const nextDays = getFacilityUpgradeDurationDays(currentLevel + 1);
+              const monthlyUpkeep = getFacilityMonthlyUpkeepByType(club, item.type);
+              const rows = getFacilityComparisonRows(club, item.type);
+              const queueFull =
+                !activeProj && activeProjects.length >= MAX_SIMULTANEOUS_FACILITY_PROJECTS;
+
+              return (
+                <div
+                  key={item.type}
+                  className="bg-[#0c1424] border border-slate-800/80 rounded-2xl p-5 flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3 border-b border-slate-800/80 pb-3">
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-[#070c16] border border-slate-800 flex items-center justify-center shrink-0 mt-0.5">
+                          {item.icon}
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-bold text-white truncate">
+                            {item.title}
+                          </h3>
+                          <p className="text-xs text-slate-400 mt-0.5 truncate tabular-nums">
+                            {item.subtitle} · Manutenção {formatBrlCompact(monthlyUpkeep)}/mês
+                          </p>
+                        </div>
+                      </div>
+                      <span className={`text-xs font-mono font-black whitespace-nowrap shrink-0 tabular-nums ${item.accentText}`}>
+                        Nv.{currentLevel}/5
+                      </span>
+                    </div>
+
+                    {/* Structured Before -> Next Level Comparison */}
+                    <div className="divide-y divide-slate-800/70">
+                      {rows.map((row) => (
+                        <div
+                          key={row.label}
+                          className="py-1.5 flex items-center justify-between gap-3 text-xs tabular-nums"
+                        >
+                          <span className="text-slate-400 shrink-0">{row.label}</span>
+                          <div className="text-right font-medium truncate">
+                            <span className="text-slate-200">{row.currentValue}</span>
+                            {row.nextValue && row.nextValue !== row.currentValue && (
+                              <>
+                                <ArrowRight className="w-3 h-3 inline mx-1.5 text-slate-500" />
+                                <span className="text-emerald-400 font-semibold">
+                                  {row.nextValue}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Upgrade Action Footer */}
+                  <div className="pt-3 border-t border-slate-800/80">
+                    {activeProj ? (
+                      <div className="w-full py-2.5 px-3 rounded-xl bg-amber-950/30 border border-amber-500/30 text-amber-300 text-xs font-bold flex items-center justify-between gap-2 tabular-nums">
+                        <span className="flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 shrink-0" />
+                          <span>Obra Nv.{activeProj.targetLevel} em andamento</span>
+                        </span>
+                        <span className="font-mono">
+                          {getProjectProgressInfo(activeProj, currentDate).daysRemaining}d restantes
+                        </span>
+                      </div>
+                    ) : isMax ? (
+                      <div className="w-full py-2.5 px-3 rounded-xl bg-[#070c16] border border-slate-800 text-emerald-400 text-xs font-bold text-center">
+                        Estrutura no Nível Máximo (5/5)
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={queueFull}
+                        onClick={() => handleUpgradeFacility(item.type)}
+                        className={`w-full py-2.5 px-4 rounded-xl text-xs font-extrabold transition-colors flex items-center justify-between gap-2 whitespace-nowrap tabular-nums ${
+                          queueFull
+                            ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                            : `${item.buttonClass} cursor-pointer`
+                        }`}
+                      >
+                        <span className="flex items-center gap-1.5">
+                          {queueFull ? (
+                            <Lock className="w-3.5 h-3.5 shrink-0" />
+                          ) : (
+                            <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                          )}
+                          <span>
+                            {queueFull
+                              ? `Fila de obras cheia (${MAX_SIMULTANEOUS_FACILITY_PROJECTS}/${MAX_SIMULTANEOUS_FACILITY_PROJECTS})`
+                              : `Iniciar Obra Nv.${currentLevel + 1}/5`}
+                          </span>
+                        </span>
+                        {!queueFull && (
+                          <span className="font-mono">
+                            {formatBrlCompact(nextCost)} · {nextDays}d
+                          </span>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Stadium Seating Expansion (Capped by Stadium Level Max Capacity) */}
           <div className="bg-[#0c1424] border border-slate-800/80 rounded-2xl p-5 sm:p-6">
             <div className="flex items-center justify-between flex-wrap gap-2 mb-4 border-b border-slate-800/80 pb-3">
               <div className="flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-sky-400" />
-                <h2 className="text-base font-bold text-white">
-                  Ampliação da Arena: {club.stadium.name} (
-                  <span className="tabular-nums">
-                    {club.stadium.capacity.toLocaleString('pt-BR')}
-                  </span>{' '}
-                  lugares · Nível {club.stadium.level}/5)
+                <Building2 className="w-5 h-5 text-violet-400" />
+                <h2 className="text-base font-bold text-white tabular-nums">
+                  Ampliação de Arquibancadas: {club.stadium.name} ({club.stadium.capacity.toLocaleString('pt-BR')} / {maxCap.toLocaleString('pt-BR')} lugares)
                 </h2>
               </div>
               <span className="text-xs text-slate-400 tabular-nums">
-                Custo mensal de manutenção:{' '}
-                <strong className="text-slate-200 font-mono">
-                  {formatCurrency(facilityUpkeep.stadiumUpkeep)}
-                </strong>
+                Estádio Nv.{stadiumLevel}/5 · Bilheteria {Math.round(stadiumSpecs.ticketRevenueMultiplier * 100)}% · Casa +{stadiumSpecs.homeStrengthBonusPct}%
               </span>
             </div>
+
+            {capReached && (
+              <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-amber-950/30 border border-amber-500/30 text-xs text-amber-200 flex items-center gap-2">
+                <Info className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>
+                  O estádio atingiu o teto estrutural de{' '}
+                  <strong className="tabular-nums">{maxCap.toLocaleString('pt-BR')}</strong> lugares para o Nível {stadiumLevel}/5.{' '}
+                  {stadiumLevel < 5
+                    ? `Inicie a obra de Estádio & Arena Nv.${stadiumLevel + 1} acima para desbloquear até ${getStadiumFacilitySpecs(stadiumLevel + 1).maxCapacity.toLocaleString('pt-BR')} lugares.`
+                    : 'Você atingiu a capacidade máxima de arena mundial.'}
+                </span>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 bg-[#070c16] rounded-xl border border-slate-800 flex items-center justify-between gap-3">
                 <div>
-                  <h4 className="text-xs font-bold text-white">+5.000 Cadeiras</h4>
+                  <h4 className="text-xs font-bold text-white tabular-nums">
+                    +{actual5k > 0 ? actual5k.toLocaleString('pt-BR') : '5.000'} Cadeiras
+                  </h4>
                   <p className="text-[11px] text-slate-400 tabular-nums">
-                    Capacidade passa para{' '}
-                    {(club.stadium.capacity + 5000).toLocaleString('pt-BR')}
+                    {capReached
+                      ? `Teto atual atingido (${maxCap.toLocaleString('pt-BR')})`
+                      : `Capacidade passa para ${(club.stadium.capacity + actual5k).toLocaleString('pt-BR')}`}
                   </p>
                   <span className="text-[11px] font-mono text-emerald-400 font-bold block mt-0.5 tabular-nums">
                     Investimento: {formatCurrency(infraCosts.stadiumPlus5k)}
@@ -2733,21 +3014,27 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
                 </div>
                 <button
                   type="button"
+                  disabled={!canAdd5k}
                   onClick={() => handleExpandStadium(5000, infraCosts.stadiumPlus5k)}
-                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-emerald-600 text-xs font-bold text-white border border-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className={`px-4 py-2 rounded-lg text-xs font-bold border transition-colors whitespace-nowrap shrink-0 ${
+                    canAdd5k
+                      ? 'bg-slate-800 hover:bg-emerald-600 text-white border-slate-700 cursor-pointer'
+                      : 'bg-slate-900 text-slate-500 border-slate-800 cursor-not-allowed'
+                  }`}
                 >
-                  Construir
+                  {canAdd5k ? 'Ampliar' : 'Teto do Nível'}
                 </button>
               </div>
 
               <div className="p-4 bg-[#070c16] rounded-xl border border-slate-800 flex items-center justify-between gap-3">
                 <div>
-                  <h4 className="text-xs font-bold text-white">
-                    +10.000 Lugares (Nova Arquibancada)
+                  <h4 className="text-xs font-bold text-white tabular-nums">
+                    +{actual10k > 0 ? actual10k.toLocaleString('pt-BR') : '10.000'} Lugares (Nova Arquibancada)
                   </h4>
                   <p className="text-[11px] text-slate-400 tabular-nums">
-                    Capacidade passa para{' '}
-                    {(club.stadium.capacity + 10000).toLocaleString('pt-BR')}
+                    {capReached
+                      ? `Teto atual atingido (${maxCap.toLocaleString('pt-BR')})`
+                      : `Capacidade passa para ${(club.stadium.capacity + actual10k).toLocaleString('pt-BR')}`}
                   </p>
                   <span className="text-[11px] font-mono text-emerald-400 font-bold block mt-0.5 tabular-nums">
                     Investimento: {formatCurrency(infraCosts.stadiumPlus10k)}
@@ -2755,98 +3042,15 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
                 </div>
                 <button
                   type="button"
+                  disabled={!canAdd10k}
                   onClick={() => handleExpandStadium(10000, infraCosts.stadiumPlus10k)}
-                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-emerald-600 text-xs font-bold text-white border border-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className={`px-4 py-2 rounded-lg text-xs font-bold border transition-colors whitespace-nowrap shrink-0 ${
+                    canAdd10k
+                      ? 'bg-slate-800 hover:bg-emerald-600 text-white border-slate-700 cursor-pointer'
+                      : 'bg-slate-900 text-slate-500 border-slate-800 cursor-not-allowed'
+                  }`}
                 >
-                  Construir
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Facilities Upgrades */}
-          <div className="bg-[#0c1424] border border-slate-800/80 rounded-2xl p-5 sm:p-6">
-            <div className="flex items-center gap-2 mb-4 border-b border-slate-800/80 pb-3">
-              <ShieldPlus className="w-5 h-5 text-sky-400" />
-              <h2 className="text-base font-bold text-white">Instalações do Clube</h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-[#070c16] border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-xs font-bold text-white">Centro de Treinamento (CT)</h4>
-                    <span className="text-xs font-mono font-bold text-sky-400 tabular-nums">
-                      Nível {club.finances.trainingFacilityLevel}/5
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 mb-3">
-                    Acelera a recuperação física entre jogos e potencializa a evolução técnica (manutenção{' '}
-                    {formatBrlCompact(facilityUpkeep.trainingUpkeep)}/mês).
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  disabled={club.finances.trainingFacilityLevel >= 5}
-                  onClick={() => handleUpgradeFacility('training', infraCosts.trainingUpgrade)}
-                  className="w-full py-2 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-white font-bold text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {club.finances.trainingFacilityLevel >= 5
-                    ? 'Nível Máximo'
-                    : `Upgrade CT (${formatCurrency(infraCosts.trainingUpgrade)})`}
-                </button>
-              </div>
-
-              <div className="bg-[#070c16] border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-xs font-bold text-white">Departamento Médico (DM)</h4>
-                    <span className="text-xs font-mono font-bold text-rose-400 tabular-nums">
-                      Nível {club.finances.medicalFacilityLevel}/5
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 mb-3">
-                    Reduz o tempo de recuperação de lesionados e previne traumas (manutenção{' '}
-                    {formatBrlCompact(facilityUpkeep.medicalUpkeep)}/mês).
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  disabled={club.finances.medicalFacilityLevel >= 5}
-                  onClick={() => handleUpgradeFacility('medical', infraCosts.medicalUpgrade)}
-                  className="w-full py-2 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-bold text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {club.finances.medicalFacilityLevel >= 5
-                    ? 'Nível Máximo'
-                    : `Upgrade DM (${formatCurrency(infraCosts.medicalUpgrade)})`}
-                </button>
-              </div>
-
-              <div className="bg-[#070c16] border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-xs font-bold text-white">Categorias de Base</h4>
-                    <span className="text-xs font-mono font-bold text-amber-400 tabular-nums">
-                      Nível {club.finances.youthAcademyLevel}/5
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 mb-3">
-                    Gera jovens promessas com alto valor de venda futura (manutenção{' '}
-                    {formatBrlCompact(facilityUpkeep.youthUpkeep)}/mês).
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  disabled={club.finances.youthAcademyLevel >= 5}
-                  onClick={() => handleUpgradeFacility('youth', infraCosts.youthUpgrade)}
-                  className="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-white font-bold text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {club.finances.youthAcademyLevel >= 5
-                    ? 'Nível Máximo'
-                    : `Upgrade Base (${formatCurrency(infraCosts.youthUpgrade)})`}
+                  {canAdd10k ? 'Ampliar' : 'Teto do Nível'}
                 </button>
               </div>
             </div>
@@ -3206,7 +3410,8 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* TAB 6: EXPANSÃO COMERCIAL & 8 NOVAS FONTES DE RECEITA */}
       {activeTab === 'commercial' && (

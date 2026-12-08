@@ -11,7 +11,6 @@ import {
   YouthTryoutTier,
 } from '../types/game';
 import {
-  MAX_YOUTH_ACADEMY_PLAYERS,
   MIN_YOUTH_PROMOTION_AGE,
   YOUTH_TRAINING_COOLDOWN_DAYS,
   YOUTH_TRAINING_FOCUSES,
@@ -22,8 +21,16 @@ import {
   getTryoutCost,
   getYouthBoyTrainingRate,
   getYouthTrainingCooldownDays,
-  getYouthUpgradeCost,
 } from '../utils/youthAcademyEngine';
+import {
+  getActiveProjectForFacility,
+  getEffectiveFacilityLevel,
+  getFacilityUpgradeCost,
+  getFacilityUpgradeDurationDays,
+  getProjectProgressInfo,
+  getRequiredYouthLevelForTryoutTier,
+  getYouthFacilitySpecs,
+} from '../utils/clubFacilitiesEngine';
 import { formatPlayerNationalityFull } from '../utils/nationalityUtils';
 import { PlayerAvatar } from './PlayerAvatar';
 import { comparePlayersByPosition } from '../utils/playerOrdering';
@@ -166,16 +173,23 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
     return [...list].sort((a, b) => comparePlayersByPosition(a.player, b.player));
   }, [academy.players, rosterRoleFilter]);
 
-  const openSlots = Math.max(0, MAX_YOUTH_ACADEMY_PLAYERS - academy.players.length);
-  const isAcademyFull = academy.players.length >= MAX_YOUTH_ACADEMY_PLAYERS;
-  const currentTryoutCost = getTryoutCost(userClub, selectedTier);
-  const youthLevel = Math.max(1, Math.min(5, userClub.finances.youthAcademyLevel || 1));
-  const upgradeCost = getYouthUpgradeCost(youthLevel, userClub);
+  const youthLevel = getEffectiveFacilityLevel(userClub, 'youth');
+  const youthSpecs = getYouthFacilitySpecs(youthLevel);
+  const maxYouthPlayers = youthSpecs.maxPlayers;
+  const activeYouthProject = getActiveProjectForFacility(userClub, 'youth');
+  const openSlots = Math.max(0, maxYouthPlayers - academy.players.length);
+  const isAcademyFull = academy.players.length >= maxYouthPlayers;
+  const effectiveSelectedTier: YouthTryoutTier = youthSpecs.allowedTiers.includes(selectedTier)
+    ? selectedTier
+    : youthSpecs.allowedTiers[youthSpecs.allowedTiers.length - 1] || 'COMUNITARIA';
+  const currentTryoutCost = getTryoutCost(userClub, effectiveSelectedTier);
+  const upgradeCost = getFacilityUpgradeCost(userClub, 'youth');
+  const upgradeDays = getFacilityUpgradeDurationDays(Math.min(5, youthLevel + 1));
 
   const handleExecuteTryout = () => {
     soundEngine.playClick();
     const res = onRunTryout({
-      tier: selectedTier,
+      tier: effectiveSelectedTier,
       roleFocus,
       ageGroup,
     });
@@ -192,7 +206,7 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
     soundEngine.playFanfare();
     setFeedback({
       type: 'success',
-      text: `${YOUTH_TRYOUT_TIERS[selectedTier].label} concluída! ${res.candidatesCount || YOUTH_TRYOUT_TIERS[selectedTier].candidatesCount} garotos se destacaram nos testes e aguardam sua aprovação abaixo.`,
+      text: `${YOUTH_TRYOUT_TIERS[effectiveSelectedTier].label} concluída! ${res.candidatesCount || youthSpecs.candidatesRange[0]} garotos se destacaram nos testes e aguardam sua aprovação abaixo.`,
     });
   };
 
@@ -203,7 +217,7 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
       soundEngine.playWhistle(false);
       setFeedback({
         type: 'error',
-        text: res.errorMessage || 'Limite de 10 jogadores na base atingido.',
+        text: res.errorMessage || `Limite de ${maxYouthPlayers} jogadores na base atingido.`,
       });
       return;
     }
@@ -211,7 +225,7 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
     soundEngine.playFanfare();
     setFeedback({
       type: 'success',
-      text: `${res.boyName || 'Garoto'} foi aprovado na peneira e integrado ao alojamento da base (${academy.players.length + 1}/${MAX_YOUTH_ACADEMY_PLAYERS})!`,
+      text: `${res.boyName || 'Garoto'} foi aprovado na peneira e integrado ao alojamento da base (${academy.players.length + 1}/${maxYouthPlayers})!`,
     });
   };
 
@@ -241,14 +255,15 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
       soundEngine.playWhistle(false);
       setFeedback({
         type: 'error',
-        text: res.errorMessage || 'Saldo insuficiente para ampliar o CT da Base.',
+        text: res.errorMessage || 'Não foi possível iniciar a ampliação do CT da Base.',
       });
       return;
     }
     soundEngine.playFanfare();
+    const nextMax = getYouthFacilitySpecs(res.newLevel || Math.min(5, youthLevel + 1)).maxPlayers;
     setFeedback({
       type: 'success',
-      text: `Estrutura das Categorias de Base ampliada para o Nível ${res.newLevel}/5! As próximas peneiras revelarão talentos mais fortes e a evolução diária aumentou.`,
+      text: `Obra do CT da Base Nível ${res.newLevel || youthLevel + 1}/5 iniciada (${upgradeDays} dias)! Ao concluir, o alojamento subirá para ${nextMax} vagas.`,
     });
   };
 
@@ -293,10 +308,12 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
                 Categorias de Base do {userClub.shortName} · Alojamento & Peneiras
               </h3>
               <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
-                <span>Capacidade máxima: {MAX_YOUTH_ACADEMY_PLAYERS} atletas na base</span>
+                <span>{youthSpecs.title}</span>
+                <span className="mx-1.5">·</span>
+                <span>Capacidade: {maxYouthPlayers} atletas na base</span>
                 <span className="mx-1.5">·</span>
                 <span>
-                  Elenco Profissional:{' '}
+                  Elenco Pro:{' '}
                   <strong
                     className={
                       userClub.squad.length >= MAX_SQUAD_SIZE
@@ -304,54 +321,65 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
                         : 'text-emerald-300'
                     }
                   >
-                    {userClub.squad.length}/{MAX_SQUAD_SIZE} atletas
+                    {userClub.squad.length}/{MAX_SQUAD_SIZE}
                   </strong>
                 </span>
                 <span className="mx-1.5">·</span>
-                <span>Estrutura Nível {youthLevel}/5</span>
+                <span>CT Base Nv.{youthLevel}/5</span>
                 <span className="mx-1.5">·</span>
-                <span>Evolução diária: +{3 + youthLevel}% por treino</span>
+                <span>Evolução {youthSpecs.dailyXpMult.toFixed(2)}x</span>
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            {youthLevel < 5 && (
-              <button
-                type="button"
-                onClick={handleUpgradeStructure}
-                className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-sky-300 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums flex items-center gap-1.5"
-              >
-                <ArrowUpRight className="w-3.5 h-3.5 text-sky-400" />
-                <span>Ampliar CT da Base Nv.{youthLevel + 1} ({formatCompactCurrency(upgradeCost)})</span>
-              </button>
+            {activeYouthProject ? (
+              <div className="px-3.5 py-2 rounded-lg bg-amber-950/40 border border-amber-500/40 text-xs font-semibold text-amber-300 whitespace-nowrap shrink-0 tabular-nums">
+                Obra Nv.{activeYouthProject.targetLevel} em andamento ·{' '}
+                {getProjectProgressInfo(activeYouthProject, currentDate).daysRemaining}d restantes
+              </div>
+            ) : (
+              youthLevel < 5 && (
+                <button
+                  type="button"
+                  onClick={handleUpgradeStructure}
+                  className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-sky-300 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums flex items-center gap-1.5"
+                >
+                  <ArrowUpRight className="w-3.5 h-3.5 text-sky-400" />
+                  <span>
+                    Iniciar Obra Base Nv.{youthLevel + 1} ({formatCompactCurrency(upgradeCost)} · {upgradeDays}d)
+                  </span>
+                </button>
+              )
             )}
           </div>
         </div>
 
-        {/* 10-Slot Visual Occupancy Meter */}
+        {/* Dynamic Capacity Visual Occupancy Meter (4 to 16 slots by level) */}
         <div className="bg-slate-900/70 border border-slate-800/90 rounded-xl p-4 space-y-2.5 tabular-nums">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-slate-200">
               Ocupação do Alojamento da Base:{' '}
               <strong className={isAcademyFull ? 'text-amber-400' : 'text-emerald-400'}>
-                {academy.players.length}/{MAX_YOUTH_ACADEMY_PLAYERS} jogadores
+                {academy.players.length}/{maxYouthPlayers} jogadores
               </strong>
             </span>
             <span className="text-slate-400">
               {openSlots > 0
                 ? `${openSlots} ${openSlots === 1 ? 'vaga aberta' : 'vagas abertas'} para novos garotos`
-                : 'Base completa (10/10) — promova ou dispense para abrir vaga'}
+                : youthLevel < 5
+                ? `Base completa (${academy.players.length}/${maxYouthPlayers}) — amplie o CT para até ${getYouthFacilitySpecs(youthLevel + 1).maxPlayers} vagas`
+                : `Base completa (${academy.players.length}/${maxYouthPlayers}) — promova ou dispense para abrir vaga`}
             </span>
           </div>
 
-          <div className="grid grid-cols-10 gap-1.5">
-            {Array.from({ length: MAX_YOUTH_ACADEMY_PLAYERS }).map((_, idx) => {
+          <div className="flex items-center gap-1.5">
+            {Array.from({ length: Math.max(maxYouthPlayers, academy.players.length) }).map((_, idx) => {
               const filled = idx < academy.players.length;
               return (
                 <div
                   key={idx}
-                  className={`h-2.5 rounded-sm transition-colors ${
+                  className={`h-2.5 flex-1 rounded-sm transition-colors ${
                     filled
                       ? isAcademyFull
                         ? 'bg-amber-400'
@@ -372,6 +400,8 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
             <span>Peneiras realizadas: {academy.totalTryoutsHeld}</span>
             <span>·</span>
             <span>Garotos promovidos ao profissional: {academy.totalPromotedCount}</span>
+            <span>·</span>
+            <span>Pesquisa atual: {youthSpecs.candidatesRange[0]}–{youthSpecs.candidatesRange[1]} garotos/peneira</span>
           </div>
         </div>
       </div>
@@ -385,7 +415,7 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
               <span>Organizar Peneira (Recrutamento de Garotos)</span>
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
-              Abra avaliações para garotos de 15 a 18 anos, analise o relatório da banca técnica e aprove os melhores nomes para as 10 vagas da base.
+              Abra avaliações para garotos de 15 a 18 anos, analise o relatório da banca técnica e aprove os melhores nomes para as {maxYouthPlayers} vagas da base.
             </p>
           </div>
         </div>
@@ -395,32 +425,61 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
           {(['COMUNITARIA', 'ESTADUAL', 'NACIONAL'] as YouthTryoutTier[]).map((tierKey) => {
             const tier = YOUTH_TRYOUT_TIERS[tierKey];
             const cost = getTryoutCost(userClub, tierKey);
-            const active = selectedTier === tierKey;
+            const isUnlocked = youthSpecs.allowedTiers.includes(tierKey);
+            const reqLv = getRequiredYouthLevelForTryoutTier(tierKey);
+            const active = effectiveSelectedTier === tierKey && isUnlocked;
+            const [minC, maxC] = youthSpecs.candidatesRange;
+            const revealedCount =
+              minC === maxC
+                ? minC
+                : tierKey === 'NACIONAL'
+                ? maxC
+                : tierKey === 'ESTADUAL'
+                ? Math.round((minC + maxC) / 2)
+                : minC;
 
             return (
               <button
                 key={tierKey}
                 type="button"
+                disabled={!isUnlocked}
                 onClick={() => {
+                  if (!isUnlocked) return;
                   soundEngine.playClick();
                   setSelectedTier(tierKey);
                 }}
-                className={`text-left p-4 rounded-xl border transition-colors cursor-pointer flex flex-col justify-between gap-3 ${
-                  active
-                    ? 'bg-sky-950/40 border-sky-400 text-white'
-                    : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-slate-900'
+                className={`text-left p-4 rounded-xl border transition-colors flex flex-col justify-between gap-3 ${
+                  !isUnlocked
+                    ? 'bg-slate-900/30 border-slate-800/70 text-slate-500 opacity-65 cursor-not-allowed'
+                    : active
+                    ? 'bg-sky-950/40 border-sky-400 text-white cursor-pointer'
+                    : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-slate-900 cursor-pointer'
                 }`}
               >
                 <div className="space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
-                    <h4 className="font-bold text-sm text-white">{tier.label}</h4>
+                    <h4 className={`font-bold text-sm ${isUnlocked ? 'text-white' : 'text-slate-400'}`}>
+                      {tier.label}
+                    </h4>
+                    {!isUnlocked && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-400 shrink-0 whitespace-nowrap">
+                        <Lock className="w-3 h-3" />
+                        CT Base Nv.{reqLv}
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs text-slate-400 leading-relaxed">{tier.description}</p>
                 </div>
 
                 <div className="pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs tabular-nums">
                   <span className="text-slate-300">
-                    Revela <strong>{tier.candidatesCount} garotos</strong>
+                    {isUnlocked ? (
+                      <>
+                        Revela <strong>{revealedCount} garotos</strong>
+                      </>
+                    ) : (
+                      <span className="text-slate-500">Bloqueada no Nv.{youthLevel}</span>
+                    )}
                   </span>
                   <strong className="text-emerald-400 font-mono font-bold">
                     {formatCurrency(cost)}
@@ -488,7 +547,7 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
                   Garotos Avaliados na Última Peneira ({pendingTryoutCandidates.length} aguardando decisão)
                 </h4>
                 <p className="text-xs text-slate-400">
-                  {academy.lastTryoutLabel || 'Peneira Oficial'} · Aprove os melhores talentos para integrarem o grupo de até {MAX_YOUTH_ACADEMY_PLAYERS} atletas da base.
+                  {academy.lastTryoutLabel || 'Peneira Oficial'} · Aprove os melhores talentos para integrarem o grupo de até {maxYouthPlayers} atletas da base.
                 </p>
               </div>
               <span className="text-xs text-slate-400 tabular-nums">
@@ -726,23 +785,31 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
             <div className="grid grid-cols-3 gap-2">
               {YOUTH_TRAINING_INTENSITIES.map((inten) => {
                 const isSelected = activeTrainingIntensity === inten.id;
+                const lockedIntensity = inten.id === 'INTENSO' && !youthSpecs.allowIntenseTraining;
                 return (
                   <button
                     key={inten.id}
                     type="button"
+                    disabled={lockedIntensity}
                     onClick={() => {
+                      if (lockedIntensity) return;
                       soundEngine.playClick();
                       onUpdateTrainingPlan?.({ trainingIntensity: inten.id });
                     }}
-                    className={`px-2.5 py-2.5 rounded-xl border text-center transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-sky-500/15 border-sky-400/70 text-white'
-                        : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+                    className={`px-2.5 py-2.5 rounded-xl border text-center transition-colors ${
+                      lockedIntensity
+                        ? 'bg-slate-900/30 border-slate-800/60 text-slate-600 cursor-not-allowed'
+                        : isSelected
+                        ? 'bg-sky-500/15 border-sky-400/70 text-white cursor-pointer'
+                        : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700 cursor-pointer'
                     }`}
                   >
-                    <div className="text-xs font-bold">{inten.label}</div>
+                    <div className="text-xs font-bold flex items-center justify-center gap-1">
+                      {lockedIntensity && <Lock className="w-3 h-3 text-amber-400" />}
+                      <span>{inten.label}</span>
+                    </div>
                     <div className="text-[10px] font-mono text-sky-300 mt-0.5">
-                      {inten.multiplier.toFixed(2)}x
+                      {lockedIntensity ? 'CT Base Nv.3+' : `${inten.multiplier.toFixed(2)}x`}
                     </div>
                   </button>
                 );
@@ -755,14 +822,14 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
         </div>
       </div>
 
-      {/* SECTION 2: ELENCO DA BASE DO CLUBE (ATÉ 10 JOGADORES) */}
+      {/* SECTION 2: ELENCO DA BASE DO CLUBE */}
       <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-white flex items-center gap-2 tabular-nums">
               <Users className="w-4 h-4 text-emerald-400" />
               <span>
-                Elenco da Base do Clube ({academy.players.length}/{MAX_YOUTH_ACADEMY_PLAYERS} Jogadores)
+                Elenco da Base do Clube ({academy.players.length}/{maxYouthPlayers} Jogadores)
               </span>
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -795,7 +862,7 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
         {filteredAcademyPlayers.length === 0 ? (
           <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-8 text-center space-y-2">
             <p className="text-sm font-semibold text-slate-300">
-              Nenhum garoto encontrado nesta posição na base ({academy.players.length}/{MAX_YOUTH_ACADEMY_PLAYERS} vagas ocupadas).
+              Nenhum garoto encontrado nesta posição na base ({academy.players.length}/{maxYouthPlayers} vagas ocupadas).
             </p>
             <p className="text-xs text-slate-500">
               Realize uma peneira acima para recrutar novos talentos Sub-15, Sub-17 e Sub-20!
@@ -987,7 +1054,7 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
                               setConfirmReleaseId(null);
                               setFeedback({
                                 type: 'success',
-                                text: `${p.name} foi liberado das categorias de base. Vaga aberta no alojamento (${academy.players.length - 1}/${MAX_YOUTH_ACADEMY_PLAYERS}).`,
+                                text: `${p.name} foi liberado das categorias de base. Vaga aberta no alojamento (${academy.players.length - 1}/${maxYouthPlayers}).`,
                               });
                             }}
                             className="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-slate-950 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"

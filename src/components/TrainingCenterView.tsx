@@ -38,6 +38,7 @@ import {
   ShieldCheck,
   Info,
   Filter,
+  Lock,
 } from 'lucide-react';
 import {
   computeClubStaffBonuses,
@@ -60,10 +61,17 @@ import {
   AUTO_TRYOUT_FREQUENCY_CONFIG,
   calculateNextAutoTryoutDate,
   getTryoutCost,
-  MAX_YOUTH_ACADEMY_PLAYERS,
   runClubYouthTryout,
   YOUTH_TRYOUT_TIERS,
 } from '../utils/youthAcademyEngine';
+import {
+  getClubMaxYouthPlayers,
+  getEffectiveFacilityLevel,
+  getRequiredYouthLevelForAutoFrequency,
+  getRequiredYouthLevelForTryoutTier,
+  getTrainingFacilitySpecs,
+  getYouthFacilitySpecs,
+} from '../utils/clubFacilitiesEngine';
 
 interface TrainingCenterViewProps {
   club: Club;
@@ -207,7 +215,18 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
     return getTryoutCost(club, autoTier);
   }, [club, autoTier]);
 
-  const ctLevel = club.finances.trainingFacilityLevel || 2;
+  const ctLevel = getEffectiveFacilityLevel(club, 'training');
+  const trainingSpecs = useMemo(() => getTrainingFacilitySpecs(ctLevel), [ctLevel]);
+  const youthLevel = getEffectiveFacilityLevel(club, 'youth');
+  const youthSpecs = useMemo(() => getYouthFacilitySpecs(youthLevel), [youthLevel]);
+  const maxYouthPlayers = useMemo(() => getClubMaxYouthPlayers(club), [club]);
+  const activeIndividualFocusCount = useMemo(
+    () =>
+      club.squad.filter(
+        (p) => p.individualTrainingFocus && p.individualTrainingFocus !== 'EQUILIBRADO'
+      ).length,
+    [club.squad]
+  );
   const teamFocus: TrainingFocus = club.teamTrainingFocus || 'EQUILIBRADO';
   const scaledDefaultCoaches = useMemo(
     () =>
@@ -270,6 +289,24 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
     const r = overrideRole ?? autoRoleFocus;
     const a = overrideAge ?? autoAgeGroup;
     const rec = overrideRecruit ?? autoRecruitGem;
+
+    if (!youthSpecs.allowedAutoFrequencies.includes(f)) {
+      const reqLv = getRequiredYouthLevelForAutoFrequency(f);
+      soundEngine.playWhistle(false);
+      showNotification(
+        `Frequência ${AUTO_TRYOUT_FREQUENCY_CONFIG[f].label} exige CT da Base Nível ${reqLv}/5.`
+      );
+      return;
+    }
+
+    if (!youthSpecs.allowedTiers.includes(t)) {
+      const reqLv = getRequiredYouthLevelForTryoutTier(t);
+      soundEngine.playWhistle(false);
+      showNotification(
+        `Peneira ${YOUTH_TRYOUT_TIERS[t].shortLabel} exige CT da Base Nível ${reqLv}/5.`
+      );
+      return;
+    }
 
     const currentAcademy = club.youthAcademy || {
       players: [],
@@ -399,7 +436,23 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
 
   const handleHireStaff = (candidate: CoachStaff) => {
     soundEngine.playClick();
+    if (candidate.stars > trainingSpecs.maxCoachStars) {
+      soundEngine.playWhistle(false);
+      showNotification(
+        `Seu CT Nível ${ctLevel}/5 aceita preparadores de até ${trainingSpecs.maxCoachStars}★. Evolua o CT em Finanças → Infraestrutura.`
+      );
+      return;
+    }
+
     const existingSameRole = coaches.find((c) => c.role === candidate.role);
+    if (!existingSameRole && coaches.length >= trainingSpecs.maxCoaches) {
+      soundEngine.playWhistle(false);
+      showNotification(
+        `Seu CT Nível ${ctLevel}/5 comporta até ${trainingSpecs.maxCoaches} preparadores simultâneos. Substitua um cargo existente ou evolua o CT.`
+      );
+      return;
+    }
+
     const severanceOld = existingSameRole ? existingSameRole.wage * 2 : 0;
     const signingFee = candidate.wage * 2;
     const totalCost = severanceOld + signingFee;
@@ -491,7 +544,8 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
   const executeTeamTrainingOnClub = (baseClub: Club, prefixNote?: string) => {
     const activeFocus: TrainingFocus = baseClub.teamTrainingFocus || 'EQUILIBRADO';
     const activeCoaches = baseClub.coaches || DEFAULT_COACHES;
-    const activeCtLevel = baseClub.finances.trainingFacilityLevel || 2;
+    const activeCtLevel = getEffectiveFacilityLevel(baseClub, 'training');
+    const activeTrainingSpecs = getTrainingFacilitySpecs(activeCtLevel);
 
     const avgCondition = Math.round(
       baseClub.squad.reduce((sum, p) => sum + p.condition, 0) /
@@ -510,9 +564,9 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
 
     const avgStaffStars =
       activeCoaches.length > 0
-        ? activeCoaches.reduce((acc, c) => acc + c.stars, 0) / 4
-        : 2.5;
-    const ctMultiplier = 1 + (activeCtLevel - 1) * 0.15 + avgStaffStars * 0.05;
+        ? activeCoaches.reduce((acc, c) => acc + c.stars, 0) / Math.max(1, activeTrainingSpecs.maxCoaches)
+        : 2.0;
+    const ctMultiplier = activeTrainingSpecs.xpMultiplier * (1 + avgStaffStars * 0.04);
     const physCoach = activeCoaches.find((c) => c.role === 'Preparador Físico');
     const gkCoach = activeCoaches.find((c) => c.role === 'Treinador de Goleiros');
     const defCoach = activeCoaches.find((c) => c.role === 'Treinador de Defesa');
@@ -523,9 +577,10 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
     const updatedSquad = baseClub.squad.map((player) => {
       if (activeFocus === 'FISICO') {
         const physBonus = physCoach ? physCoach.stars * 2 : 0;
+        const facilityRecBonus = activeTrainingSpecs.postMatchRecoveryBonus;
         return {
           ...player,
-          condition: Math.min(100, player.condition + 14 + physBonus),
+          condition: Math.min(100, player.condition + 14 + physBonus + facilityRecBonus),
           trainingProgress: Math.min(99, (player.trainingProgress || 0) + 5),
         };
       }
@@ -571,7 +626,8 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
         newProgress = 99;
       }
 
-      const staminaLoss = 5 + Math.floor(Math.random() * 3);
+      const rawStaminaLoss = 5 + Math.floor(Math.random() * 3);
+      const staminaLoss = Math.max(2, Math.round(rawStaminaLoss * activeTrainingSpecs.fatigueMultiplier));
       const newCondition = Math.max(25, player.condition - staminaLoss);
 
       return {
@@ -737,7 +793,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
     soundEngine.playClick();
 
     const staffBonuses = computeClubStaffBonuses(club);
-    const ctMultiplier = 1 + (ctLevel - 1) * 0.15;
+    const ctMultiplier = trainingSpecs.xpMultiplier;
     let xpGain = Math.round((28 + Math.floor(Math.random() * 12)) * ctMultiplier);
     if (player.age <= 21) xpGain = Math.round(xpGain * 1.5);
 
@@ -765,7 +821,11 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
     let completedRole: DetailedRole | null = null;
 
     if (nextRetrainTarget) {
-      const retrainGain = Math.round(24 * staffBonuses.retrainingSpeedMultiplier);
+      const retrainGain = Math.round(
+        24 *
+          staffBonuses.retrainingSpeedMultiplier *
+          (1 + trainingSpecs.retrainingSpeedBonusPct / 100)
+      );
       nextRetrainProg += retrainGain;
       if (nextRetrainProg >= 100) {
         completedRole = nextRetrainTarget;
@@ -777,13 +837,14 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
       }
     }
 
+    const individualStaminaCost = Math.max(4, Math.round(10 * trainingSpecs.fatigueMultiplier));
     const updatedSquad = club.squad.map((p) => {
       if (p.id === player.id) {
         return {
           ...p,
           overall: newOverall,
           trainingProgress: Math.min(99, newProgress),
-          condition: Math.max(20, p.condition - 10),
+          condition: Math.max(20, p.condition - individualStaminaCost),
           evolutionsCount: evolutions,
           marketValue: newMarketValue,
           secondaryRoles: nextSecondary,
@@ -824,9 +885,31 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
     }
   };
 
-  // Alterar foco individual
+  // Alterar foco individual (respeitando o limite do nível do CT)
   const handleChangePlayerFocus = (playerId: string, focus: TrainingFocus) => {
     soundEngine.playClick();
+    const targetPlayer = club.squad.find((p) => p.id === playerId);
+    const wasSpecialized =
+      targetPlayer?.individualTrainingFocus &&
+      targetPlayer.individualTrainingFocus !== 'EQUILIBRADO';
+
+    if (focus !== 'EQUILIBRADO' && !wasSpecialized) {
+      if (trainingSpecs.maxIndividualFocuses === 0) {
+        soundEngine.playWhistle(false);
+        showNotification(
+          'Treino individual especializado exige CT de Treinamento Nível 2 ou superior.'
+        );
+        return;
+      }
+      if (activeIndividualFocusCount >= trainingSpecs.maxIndividualFocuses) {
+        soundEngine.playWhistle(false);
+        showNotification(
+          `Limite de ${trainingSpecs.maxIndividualFocuses} atletas com foco individual no CT Nível ${ctLevel}/5 atingido. Defina outro jogador como Equilibrado ou amplie o CT.`
+        );
+        return;
+      }
+    }
+
     const updatedSquad = club.squad.map((p) => {
       if (p.id === playerId) {
         return { ...p, individualTrainingFocus: focus };
@@ -910,12 +993,16 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
                 Centro de Treinamento
               </h2>
               <span className="text-xs font-bold uppercase tracking-wider text-sky-400 tabular-nums">
-                · Estrutura Nível {ctLevel}/5
+                · Nv.{ctLevel}/5 ({trainingSpecs.title})
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-1">
-              Desenvolva o potencial dos atletas do{' '}
-              <strong className="text-sky-300">{club.name}</strong>, corrija carências técnicas por setor e evolua o overall da equipe.
+            <p className="text-xs text-slate-400 mt-1 tabular-nums">
+              XP {trainingSpecs.xpMultiplier.toFixed(2)}x · Desgaste {Math.round(trainingSpecs.fatigueMultiplier * 100)}% · Preparadores {coaches.length}/{trainingSpecs.maxCoaches} (até {trainingSpecs.maxCoachStars}★) · Foco Ind.{' '}
+              {trainingSpecs.maxIndividualFocuses >= 99
+                ? 'Ilimitado'
+                : trainingSpecs.maxIndividualFocuses === 0
+                ? 'Bloqueado (CT Nv.2+)'
+                : `${activeIndividualFocusCount}/${trainingSpecs.maxIndividualFocuses}`}
             </p>
           </div>
         </div>
@@ -1204,7 +1291,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
               </h3>
             </div>
             <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
-              {coaches.length}/6 cargos preenchidos · Preparação física, ataque, defesa, goleiros, médico-chefe e análise tática
+              {coaches.length}/{trainingSpecs.maxCoaches} cargos ativos · Teto de {trainingSpecs.maxCoachStars}★ no CT Nv.{ctLevel}/5 · Preparação física, ataque, defesa, goleiros, médico-chefe e análise tática
             </p>
           </div>
 
@@ -1323,10 +1410,19 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
                 const currentInRole = coaches.find((c) => c.role === cand.role);
                 const totalHireCost =
                   cand.wage * 2 + (currentInRole ? currentInRole.wage * 2 : 0);
+                const starsLocked = cand.stars > trainingSpecs.maxCoachStars;
+                const slotsLocked = !currentInRole && coaches.length >= trainingSpecs.maxCoaches;
+                const isLocked = starsLocked || slotsLocked;
+                const reqLevelForStars =
+                  cand.stars >= 5 ? 4 : cand.stars === 4 ? 3 : cand.stars === 3 ? 2 : 1;
                 return (
                   <div
                     key={cand.id}
-                    className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between gap-3"
+                    className={`rounded-xl p-3.5 flex flex-col justify-between gap-3 border ${
+                      isLocked
+                        ? 'bg-slate-900/40 border-slate-800/60 opacity-75'
+                        : 'bg-slate-900/80 border-slate-800'
+                    }`}
                   >
                     <div>
                       <div className="flex items-center justify-between text-xs">
@@ -1353,10 +1449,24 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
                       </span>
                       <button
                         type="button"
+                        disabled={isLocked}
                         onClick={() => handleHireStaff(cand)}
-                        className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors inline-flex items-center gap-1 ${
+                          isLocked
+                            ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                            : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer'
+                        }`}
                       >
-                        {currentInRole ? 'Substituir Cargo' : 'Contratar'}
+                        {isLocked && <Lock className="w-3 h-3 text-amber-400" />}
+                        <span>
+                          {starsLocked
+                            ? `CT Nv.${reqLevelForStars}+`
+                            : slotsLocked
+                            ? `Limite ${trainingSpecs.maxCoaches} cargos`
+                            : currentInRole
+                            ? 'Substituir Cargo'
+                            : 'Contratar'}
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -1421,7 +1531,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
                 }}
                 className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <span>Ver Base ({youthAcademy.players.length}/{MAX_YOUTH_ACADEMY_PLAYERS})</span>
+                <span>Ver Base ({youthAcademy.players.length}/{maxYouthPlayers})</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </button>
             )}
@@ -1437,40 +1547,60 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
             {(['OFF', 'MONTHLY', 'QUARTERLY', 'ANNUAL'] as AutoTryoutFrequency[]).map((freqKey) => {
               const meta = AUTO_TRYOUT_FREQUENCY_CONFIG[freqKey];
               const isSelected = autoFrequency === freqKey;
+              const isLocked = !youthSpecs.allowedAutoFrequencies.includes(freqKey);
+              const reqLevel = getRequiredYouthLevelForAutoFrequency(freqKey);
 
               return (
                 <div
                   key={freqKey}
                   onClick={() => {
+                    if (isLocked) {
+                      soundEngine.playWhistle(false);
+                      showNotification(
+                        `Automação ${meta.label} desbloqueada a partir do CT da Base Nível ${reqLevel}/5.`
+                      );
+                      return;
+                    }
                     soundEngine.playClick();
                     setAutoFrequency(freqKey);
                     handleSaveAutoTryoutSettings(freqKey);
                   }}
-                  className={`p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
-                    isSelected
-                      ? 'bg-gradient-to-b from-amber-950/50 to-slate-900 border-amber-400 ring-1 ring-amber-400/40 shadow-lg shadow-amber-950/40'
-                      : 'bg-slate-900/60 border-slate-800 hover:bg-slate-900 hover:border-slate-700'
+                  className={`p-3.5 rounded-xl border transition-all flex flex-col justify-between ${
+                    isLocked
+                      ? 'bg-slate-900/30 border-slate-800/60 opacity-65 cursor-not-allowed'
+                      : isSelected
+                      ? 'bg-gradient-to-b from-amber-950/50 to-slate-900 border-amber-400 ring-1 ring-amber-400/40 shadow-lg shadow-amber-950/40 cursor-pointer'
+                      : 'bg-slate-900/60 border-slate-800 hover:bg-slate-900 hover:border-slate-700 cursor-pointer'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-1.5">
                       <span className="text-xl">{meta.icon}</span>
                       <div className="flex items-center gap-1.5">
-                        {meta.days > 0 && (
-                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 tabular-nums">
-                            {meta.days}d
+                        {isLocked ? (
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 inline-flex items-center gap-1 tabular-nums">
+                            <Lock className="w-3 h-3" />
+                            CT Base Nv.{reqLevel}+
                           </span>
-                        )}
-                        {isSelected && (
-                          <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-400 text-slate-950">
-                            Ativo
-                          </span>
+                        ) : (
+                          <>
+                            {meta.days > 0 && (
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 tabular-nums">
+                                {meta.days}d
+                              </span>
+                            )}
+                            {isSelected && (
+                              <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">
+                                · Ativo
+                              </span>
+                            )}
+                          </>
                         )}
                       </div>
                     </div>
                     <h4
                       className={`text-sm font-bold ${
-                        isSelected ? 'text-amber-300' : 'text-white'
+                        isLocked ? 'text-slate-400' : isSelected ? 'text-amber-300' : 'text-white'
                       }`}
                     >
                       {meta.label}
@@ -1484,7 +1614,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
                     <span className="text-slate-500 font-medium">Ciclo:</span>
                     <span
                       className={`font-semibold ${
-                        isSelected ? 'text-amber-400' : 'text-slate-300'
+                        isLocked ? 'text-slate-500' : isSelected ? 'text-amber-400' : 'text-slate-300'
                       }`}
                     >
                       {meta.days === 0 ? 'Manual sob demanda' : `A cada ${meta.days} dias`}
@@ -1519,11 +1649,16 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
               }}
               className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400 cursor-pointer"
             >
-              {(['COMUNITARIA', 'ESTADUAL', 'NACIONAL'] as YouthTryoutTier[]).map((t) => (
-                <option key={t} value={t}>
-                  {YOUTH_TRYOUT_TIERS[t].shortLabel} · {formatMoney(getTryoutCost(club, t))} ({YOUTH_TRYOUT_TIERS[t].candidatesCount} garotos)
-                </option>
-              ))}
+              {(['COMUNITARIA', 'ESTADUAL', 'NACIONAL'] as YouthTryoutTier[]).map((t) => {
+                const locked = !youthSpecs.allowedTiers.includes(t);
+                const reqLv = getRequiredYouthLevelForTryoutTier(t);
+                return (
+                  <option key={t} value={t} disabled={locked}>
+                    {YOUTH_TRYOUT_TIERS[t].shortLabel} · {formatMoney(getTryoutCost(club, t))}
+                    {locked ? ` (Exige CT Base Nv.${reqLv}+)` : ''}
+                  </option>
+                );
+              })}
             </select>
             <p className="text-[11px] text-slate-400 leading-snug">
               {YOUTH_TRYOUT_TIERS[autoTier].gemChanceLabel}.
@@ -1600,7 +1735,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
                 </span>
               </div>
               <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">
-                Se houver vaga livre na base (máx. {MAX_YOUTH_ACADEMY_PLAYERS} atletas), o melhor jovem avaliado da peneira é automaticamente aprovado e matriculado no CT.
+                Se houver vaga livre na base (máx. {maxYouthPlayers} atletas no CT Base Nv.{youthLevel}), o melhor jovem avaliado da peneira é automaticamente aprovado e matriculado no CT.
               </p>
             </div>
           </div>
@@ -1659,7 +1794,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
                 Ocupação da Base
               </span>
               <span className="font-bold text-white tabular-nums">
-                {youthAcademy.players.length} / {MAX_YOUTH_ACADEMY_PLAYERS} atletas
+                {youthAcademy.players.length} / {maxYouthPlayers} atletas
               </span>
             </div>
 

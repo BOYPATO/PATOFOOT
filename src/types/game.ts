@@ -306,6 +306,8 @@ export interface PlayerInjury {
   treatmentPlan: string;
   facilityReductionDays?: number;
   lastReportDate?: string;
+  intensiveTreated?: boolean;
+  intensiveTreatmentDaysSaved?: number;
 }
 
 export type TrainingFocus = 
@@ -634,6 +636,20 @@ export interface ClubBankLoan {
   takenDate: string;
 }
 
+export type FacilityType = 'youth' | 'training' | 'medical' | 'scouting' | 'stadium';
+
+export interface FacilityConstructionProject {
+  id: string;
+  facilityType: FacilityType;
+  facilityName: string;
+  fromLevel: number;
+  targetLevel: number;
+  startedDate: string;
+  completionDate: string;
+  durationDays: number;
+  costPaid: number;
+}
+
 export interface Finances {
   balance: number; // Saldo em caixa R$
   weeklySponsor: number;
@@ -642,6 +658,8 @@ export interface Finances {
   trainingFacilityLevel: number; // Melhora evolução dos atletas
   medicalFacilityLevel: number; // Reduz tempo de lesões
   youthAcademyLevel: number; // Gera melhores promessas
+  scoutingFacilityLevel?: number; // Central de Olheiros & Inteligência (1-5)
+  activeFacilityProjects?: FacilityConstructionProject[]; // Obras em andamento (até 2 simultâneas)
   seasonTicketHolders: number;
   totalIncomeSeason: number;
   totalExpensesSeason: number;

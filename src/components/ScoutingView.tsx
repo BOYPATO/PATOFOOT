@@ -26,9 +26,16 @@ import {
   getUpgradeScoutCost,
 } from '../utils/scoutingEngine';
 import {
-  MAX_YOUTH_ACADEMY_PLAYERS,
   createInitialYouthAcademy,
 } from '../utils/youthAcademyEngine';
+import {
+  getAllowedScoutingContinentsForClub,
+  getClubMaxYouthPlayers,
+  getEffectiveFacilityLevel,
+  getRequiredScoutingLevelForContinent,
+  getRequiredScoutingLevelForDepth,
+  getScoutingFacilitySpecs,
+} from '../utils/clubFacilitiesEngine';
 import { getClubEconomyProfile } from '../utils/clubEconomyScale';
 import { evaluatePlayerClubWillingness } from '../utils/transferWillingnessEngine';
 import { YouthAcademySection } from './YouthAcademySection';
@@ -55,6 +62,7 @@ import {
   ArrowUpRight,
   DollarSign,
   GraduationCap,
+  Lock,
   X,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -161,6 +169,14 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
       setSubTab(initialSubTab);
     }
   }, [initialSubTab]);
+
+  const scoutingLevel = getEffectiveFacilityLevel(userClub, 'scouting');
+  const scoutingSpecs = getScoutingFacilitySpecs(scoutingLevel);
+  const allowedContinents = useMemo(
+    () => getAllowedScoutingContinentsForClub(userClub),
+    [userClub]
+  );
+  const maxYouthPlayers = getClubMaxYouthPlayers(userClub);
 
   const youthRosterCount = useMemo(() => {
     const academy = userClub.youthAcademy || createInitialYouthAcademy(userClub, currentDate);
@@ -526,8 +542,12 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
               <h2 className="text-lg font-bold text-white tracking-tight">
                 Rede de Olheiros & Categorias de Base
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Envie observadores pelo mundo ou organize peneiras para recrutar e desenvolver até {MAX_YOUTH_ACADEMY_PLAYERS} garotos na base do clube.
+              <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
+                <span>Central de Olheiros Nv.{scoutingLevel}/5 ({scoutingSpecs.title})</span>
+                <span className="mx-1.5">·</span>
+                <span>Até {scoutingSpecs.maxSimultaneousMissions} missões simultâneas</span>
+                <span className="mx-1.5">·</span>
+                <span>Base: {youthRosterCount}/{maxYouthPlayers} garotos</span>
               </p>
             </div>
           </div>
@@ -536,7 +556,7 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
             <div>
               <span className="block text-slate-500">Olheiros Livres</span>
               <strong className="text-white text-sm font-semibold">
-                {availableScouts.length}/{scoutingNetwork.scouts.length} disponíveis
+                {availableScouts.length}/{scoutingNetwork.scouts.length} (teto {scoutingSpecs.maxScouts})
               </strong>
             </div>
             <span className="text-slate-800" aria-hidden="true">|</span>
@@ -548,7 +568,7 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
             <div>
               <span className="block text-slate-500">Base do Clube</span>
               <strong className="text-emerald-400 text-sm font-semibold">
-                {youthRosterCount}/{MAX_YOUTH_ACADEMY_PLAYERS} garotos
+                {youthRosterCount}/{maxYouthPlayers} garotos
               </strong>
             </div>
             <span className="text-slate-800" aria-hidden="true">|</span>
@@ -574,7 +594,7 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
                 : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
             }`}
           >
-            Enviar Olheiros {activeMissions.length > 0 ? `(${activeMissions.length} em viagem)` : ''}
+            Enviar Olheiros {activeMissions.length > 0 ? `(${activeMissions.length}/${scoutingSpecs.maxSimultaneousMissions})` : ''}
           </button>
           <button
             onClick={() => {
@@ -589,7 +609,7 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
           >
             <GraduationCap className="w-4 h-4 shrink-0" />
             <span>
-              Base do Clube & Peneiras ({youthRosterCount}/{MAX_YOUTH_ACADEMY_PLAYERS})
+              Base do Clube & Peneiras ({youthRosterCount}/{maxYouthPlayers})
             </span>
           </button>
           <button
@@ -629,7 +649,7 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
                 : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
             }`}
           >
-            Equipe de Olheiros ({scoutingNetwork.scouts.length}/4)
+            Equipe de Olheiros ({scoutingNetwork.scouts.length}/{scoutingSpecs.maxScouts})
           </button>
         </div>
       </div>
@@ -828,14 +848,17 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
                 <div className="max-h-[560px] overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {filteredRegions.map((region) => {
                     const isSelected = region.id === selectedRegion.id;
+                    const isRegionUnlocked = allowedContinents.includes(region.continent);
+                    const reqRegionLv = getRequiredScoutingLevelForContinent(region.continent, userClub);
                     const isSpecialtyMatch =
                       effectiveSelectedScout?.specialtyRegion === region.category;
                     const natInfo = getNationalityInfo(region.country);
                     const showCountryPrefix =
                       region.name.trim().toLowerCase() !== region.country.trim().toLowerCase();
+                    const discountMult = Math.max(0.75, 1 - scoutingSpecs.missionCostDiscountPct / 100);
                     const estimatedCost = Math.max(
                       5_000,
-                      Math.round((region.baseCost * scoutMissionMult) / 1_000) * 1_000
+                      Math.round((region.baseCost * scoutMissionMult * discountMult) / 1_000) * 1_000
                     );
 
                     return (
@@ -847,7 +870,9 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
                           setSelectedRegionId(region.id);
                         }}
                         className={`text-left p-4 rounded-xl border transition-colors cursor-pointer flex flex-col justify-between gap-2.5 ${
-                          isSelected
+                          !isRegionUnlocked
+                            ? 'bg-slate-900/25 border-slate-800/60 text-slate-500 opacity-70'
+                            : isSelected
                             ? 'bg-sky-950/35 border-sky-400 text-white'
                             : 'bg-slate-900/50 border-slate-800/90 text-slate-300 hover:border-slate-700 hover:bg-slate-900'
                         }`}
@@ -855,7 +880,7 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
                         <div>
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <h4 className="font-bold text-sm text-white flex items-center gap-1.5">
+                              <h4 className={`font-bold text-sm flex items-center gap-1.5 ${isRegionUnlocked ? 'text-white' : 'text-slate-400'}`}>
                                 <span className="text-base leading-none shrink-0" aria-hidden="true">
                                   {natInfo.flag}
                                 </span>
@@ -873,13 +898,20 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
                                 )}
                               </p>
                             </div>
-                            <span
-                              className={`text-[10px] font-mono font-semibold shrink-0 pt-0.5 ${
-                                isSelected ? 'text-sky-300' : 'text-slate-500'
-                              }`}
-                            >
-                              {natInfo.code3}
-                            </span>
+                            {!isRegionUnlocked ? (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-400 shrink-0 whitespace-nowrap pt-0.5">
+                                <Lock className="w-3 h-3" />
+                                Central Nv.{reqRegionLv}
+                              </span>
+                            ) : (
+                              <span
+                                className={`text-[10px] font-mono font-semibold shrink-0 pt-0.5 ${
+                                  isSelected ? 'text-sky-300' : 'text-slate-500'
+                                }`}
+                              >
+                                {natInfo.code3}
+                              </span>
+                            )}
                           </div>
 
                           <p className="text-xs text-slate-300 mt-2.5 leading-relaxed">
@@ -1034,7 +1066,9 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
                 <div className="space-y-1.5">
                   {(Object.keys(SCOUT_MISSION_DEPTHS) as ScoutMissionDepth[]).map((key) => {
                     const meta = SCOUT_MISSION_DEPTHS[key];
-                    const active = missionDepth === key;
+                    const isDepthUnlocked = scoutingSpecs.allowedDepths.includes(key);
+                    const reqDepthLv = getRequiredScoutingLevelForDepth(key);
+                    const active = missionDepth === key && isDepthUnlocked;
                     const optionCost = effectiveSelectedScout
                       ? calculateMissionCost(selectedRegion, key, effectiveSelectedScout, userClub)
                       : Math.max(
@@ -1051,21 +1085,34 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
                       <button
                         key={key}
                         type="button"
+                        disabled={!isDepthUnlocked}
                         onClick={() => {
+                          if (!isDepthUnlocked) return;
                           soundEngine.playClick();
                           setMissionDepth(key);
                         }}
-                        className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-sky-950/35 border-sky-400 text-white'
-                            : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700'
+                        className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-colors ${
+                          !isDepthUnlocked
+                            ? 'bg-slate-900/25 border-slate-800/60 text-slate-500 opacity-65 cursor-not-allowed'
+                            : active
+                            ? 'bg-sky-950/35 border-sky-400 text-white cursor-pointer'
+                            : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700 cursor-pointer'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-white">{meta.label}</span>
-                          <span className="text-xs font-mono font-semibold text-emerald-400 tabular-nums">
-                            {formatCurrency(optionCost)}
+                          <span className={`text-xs font-bold ${isDepthUnlocked ? 'text-white' : 'text-slate-400'}`}>
+                            {meta.label}
                           </span>
+                          {!isDepthUnlocked ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-400 whitespace-nowrap shrink-0">
+                              <Lock className="w-3 h-3" />
+                              Central Nv.{reqDepthLv}
+                            </span>
+                          ) : (
+                            <span className="text-xs font-mono font-semibold text-emerald-400 tabular-nums">
+                              {formatCurrency(optionCost)}
+                            </span>
+                          )}
                         </div>
                         <p className="text-[11px] text-slate-400 mt-0.5">{meta.description}</p>
                       </button>
@@ -1075,34 +1122,57 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
               </div>
 
               {/* Cost Summary & Primary Action */}
-              <div className="pt-3 border-t border-slate-800 space-y-3">
-                <div className="flex items-center justify-between text-xs tabular-nums">
-                  <span className="text-slate-400">Custo operacional da missão</span>
-                  <strong className="text-base font-mono font-bold text-white">
-                    {formatCurrency(currentMissionCost)}
-                  </strong>
-                </div>
+              {(() => {
+                const regionLocked = !allowedContinents.includes(selectedRegion.continent);
+                const depthLocked = !scoutingSpecs.allowedDepths.includes(missionDepth);
+                const missionCapHit =
+                  SCOUT_MISSION_DEPTHS[missionDepth].days > 0 &&
+                  activeMissions.length >= scoutingSpecs.maxSimultaneousMissions;
+                const dispatchDisabled =
+                  availableScouts.length === 0 || regionLocked || depthLocked || missionCapHit;
 
-                <button
-                  type="button"
-                  disabled={availableScouts.length === 0}
-                  onClick={handleConfirmDispatch}
-                  className={`w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-2 whitespace-nowrap shrink-0 ${
-                    availableScouts.length === 0
-                      ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                      : 'bg-sky-400 hover:bg-sky-300 text-slate-950 cursor-pointer shadow-lg shadow-sky-500/20'
-                  }`}
-                >
-                  <Compass className="w-4 h-4" />
-                  <span>
-                    {availableScouts.length === 0
-                      ? 'Todos os Olheiros Estão em Viagem'
-                      : missionDepth === 'EXPRESSO'
-                      ? `Gerar Relatório de ${selectedRegion.shortName}`
-                      : `Enviar Olheiro para ${selectedRegion.shortName}`}
-                  </span>
-                </button>
-              </div>
+                return (
+                  <div className="pt-3 border-t border-slate-800 space-y-3">
+                    <div className="flex items-center justify-between text-xs tabular-nums">
+                      <span className="text-slate-400">
+                        Custo operacional da missão
+                        {scoutingSpecs.missionCostDiscountPct > 0
+                          ? ` (-${scoutingSpecs.missionCostDiscountPct}% Central Nv.${scoutingLevel})`
+                          : ''}
+                      </span>
+                      <strong className="text-base font-mono font-bold text-white">
+                        {formatCurrency(currentMissionCost)}
+                      </strong>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={dispatchDisabled}
+                      onClick={handleConfirmDispatch}
+                      className={`w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-2 whitespace-nowrap shrink-0 ${
+                        dispatchDisabled
+                          ? 'bg-slate-800 text-slate-400 cursor-not-allowed'
+                          : 'bg-sky-400 hover:bg-sky-300 text-slate-950 cursor-pointer shadow-lg shadow-sky-500/20'
+                      }`}
+                    >
+                      {regionLocked || depthLocked ? <Lock className="w-4 h-4 text-amber-400" /> : <Compass className="w-4 h-4" />}
+                      <span>
+                        {regionLocked
+                          ? `Requer Central de Olheiros Nv.${getRequiredScoutingLevelForContinent(selectedRegion.continent, userClub)}`
+                          : depthLocked
+                          ? `Requer Central de Olheiros Nv.${getRequiredScoutingLevelForDepth(missionDepth)}`
+                          : missionCapHit
+                          ? `Limite de ${scoutingSpecs.maxSimultaneousMissions} missões simultâneas atingido`
+                          : availableScouts.length === 0
+                          ? 'Todos os Olheiros Estão em Viagem'
+                          : missionDepth === 'EXPRESSO'
+                          ? `Gerar Relatório de ${selectedRegion.shortName}`
+                          : `Enviar Olheiro para ${selectedRegion.shortName}`}
+                      </span>
+                    </button>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>
@@ -1491,6 +1561,7 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
             {scoutingNetwork.scouts.map((scout) => {
               const upgradeCost = getUpgradeScoutCost(scout, userClub);
               const isMaxStars = scout.stars >= 5;
+              const blockedByFacilityStars = scout.stars >= scoutingSpecs.maxScoutStars && !isMaxStars;
 
               return (
                 <div
@@ -1516,7 +1587,7 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
                     <div className="text-right space-y-1">
                       {renderStars(scout.stars)}
                       <p className="text-[11px] text-slate-500 font-mono tabular-nums">
-                        Precisão Nível {scout.stars}/5
+                        Precisão Nível {scout.stars}/5 (teto Central: {scoutingSpecs.maxScoutStars}★)
                       </p>
                     </div>
                   </div>
@@ -1529,6 +1600,11 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
                     {isMaxStars ? (
                       <span className="text-xs font-semibold text-amber-400 whitespace-nowrap shrink-0">
                         Nível Máximo (5★)
+                      </span>
+                    ) : blockedByFacilityStars ? (
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 whitespace-nowrap shrink-0">
+                        <Lock className="w-3.5 h-3.5" />
+                        Central Nv.{Math.min(5, scoutingLevel + 1)}+
                       </span>
                     ) : (
                       <button
@@ -1555,16 +1631,18 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
             })}
           </div>
 
-          {/* Hire 4th Specialist Scout if club currently has < 4 */}
-          {scoutingNetwork.scouts.length < 4 && (
+          {/* Hire Extra Scout up to Central de Olheiros Level cap (1..5) */}
+          {scoutingNetwork.scouts.length < scoutingSpecs.maxScouts ? (
             <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1">
                 <h4 className="text-sm font-bold text-white flex items-center gap-2">
                   <Users className="w-4 h-4 text-sky-400" />
-                  <span>Expandir Departamento de Captação (4º Olheiro)</span>
+                  <span>
+                    Expandir Departamento de Captação ({scoutingNetwork.scouts.length + 1}º Olheiro · teto {scoutingSpecs.maxScouts})
+                  </span>
                 </h4>
                 <p className="text-xs text-slate-400">
-                  Contrate um quarto observador exclusivo para cobrir múltiplos países simultaneamente.
+                  Contrate mais um observador exclusivo para cobrir múltiplos países simultaneamente.
                 </p>
               </div>
 
@@ -1587,16 +1665,27 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
                     setStaffFeedback({
                       type: res.success ? 'success' : 'error',
                       text: res.success
-                        ? 'Novo olheiro contratado! Sua equipe agora conta com 4 observadores ativos.'
+                        ? `Novo olheiro contratado! Sua equipe agora conta com ${scoutingNetwork.scouts.length + 1}/${scoutingSpecs.maxScouts} observadores ativos.`
                         : res.errorMessage || 'Não foi possível contratar o olheiro.',
                     });
                   }}
                   className="py-2 px-4 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
                 >
-                  Contratar 4º Olheiro ({formatCurrency(getHireFourthScoutCost(userClub))})
+                  Contratar {scoutingNetwork.scouts.length + 1}º Olheiro ({formatCurrency(getHireFourthScoutCost(userClub))})
                 </button>
               </div>
             </div>
+          ) : (
+            scoutingLevel < 5 && (
+              <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+                <div className="flex items-center gap-2">
+                  <Lock className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span>
+                    Sua Central de Olheiros Nv.{scoutingLevel}/5 comporta até <strong className="text-white">{scoutingSpecs.maxScouts}</strong> olheiros (teto {scoutingSpecs.maxScoutStars}★). Amplie a Central em Finanças & Estádio para contratar até {getScoutingFacilitySpecs(scoutingLevel + 1).maxScouts} observadores.
+                  </span>
+                </div>
+              </div>
+            )
           )}
         </div>
       )}

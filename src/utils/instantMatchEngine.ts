@@ -26,6 +26,7 @@ import {
 import { isEuropeanCup } from './europeanCupsEngine';
 import { isSouthAmericanCup } from './southAmericanCupsEngine';
 import { isWorldCup } from './worldCupsEngine';
+import { getEffectiveFacilityLevel, getStadiumFacilitySpecs } from './clubFacilitiesEngine';
 import {
   applyPostMatchRatingsToSquad,
   computeLiveMatchRatings,
@@ -98,8 +99,11 @@ function simulateQuickCpuFixture(
   const aClub = clubsMap.get(fix.awayTeamId);
   const hOvr = hClub ? getClubSectorRatings(hClub).overall : 72;
   const aOvr = aClub ? getClubSectorRatings(aClub).overall : 72;
+  const homeStadiumBonus = hClub
+    ? getStadiumFacilitySpecs(getEffectiveFacilityLevel(hClub, 'stadium')).homeStrengthBonusPct * 0.5
+    : 0;
 
-  const diff = hOvr + 2.5 - aOvr;
+  const diff = hOvr + 2.5 + homeStadiumBonus - aOvr;
   const expH = Math.max(0.35, 1.35 + diff * 0.065);
   const expA = Math.max(0.25, 1.05 - diff * 0.055);
 
@@ -441,7 +445,18 @@ export function executeInstantUserMatch(params: {
       }
     }
 
-    const homeWeight = Math.min(0.68, Math.max(0.32, 0.52 + (homeRatings.midfield - awayRatings.midfield) * 0.01));
+    const homeStadiumSpecs = getStadiumFacilitySpecs(
+      getEffectiveFacilityLevel(currentHomeClub, 'stadium')
+    );
+    const homeWeight = Math.min(
+      0.7,
+      Math.max(
+        0.32,
+        0.52 +
+          (homeRatings.midfield - awayRatings.midfield) * 0.01 +
+          homeStadiumSpecs.homeStrengthBonusPct * 0.004
+      )
+    );
     const isHomePoss = Math.random() < homeWeight;
     if (isHomePoss) homePossTicks++;
     else awayPossTicks++;
@@ -470,12 +485,14 @@ export function executeInstantUserMatch(params: {
       const atkRating = isHomePoss ? homeRatings.attack : awayRatings.attack;
       const defRating = isHomePoss ? awayRatings.defense : homeRatings.defense;
       const isCornerAssist = Boolean(atkSpec.cornerTaker) && Math.random() < 0.24;
+      const stadiumConvBonus = isHomePoss ? homeStadiumSpecs.homeStrengthBonusPct * 0.003 : 0;
       const convProb = Math.min(
         0.5,
         Math.max(
           0.22,
           0.33 +
             (atkRating - defRating) * 0.008 +
+            stadiumConvBonus +
             (isCornerAssist && atkSpec.cornerSkill >= 80 ? 0.03 : 0)
         )
       );
@@ -611,7 +628,8 @@ export function executeInstantUserMatch(params: {
     const clubRiskMult = computeClubMatchInjuryMultiplier(
       victimClub,
       victimStaff.injuryRiskMultiplier,
-      starters
+      starters,
+      isHomeInj
     );
     const victim =
       clubRiskMult > 0 && Math.random() < Math.min(1, clubRiskMult)
@@ -858,12 +876,19 @@ export function executeInstantUserMatch(params: {
         const wasSubbedOut = subbedOutIds.has(p.id);
         const wasSubbedIn = subbedInIds.has(p.id);
         const playedFullStarter = p.isStarter && !wasSubbedOut && !wasSubbedIn;
-        const condCost = computeMatchFatigueCost(p, {
+        const rawCondCost = computeMatchFatigueCost(p, {
           playedFullStarter,
           subbedOut: wasSubbedOut,
           subbedIn: wasSubbedIn,
           isHighIntensityContext: Boolean(rivalryInfo || isKnockout),
         });
+        const homePitchFatigueMult = isClubHome
+          ? 1 -
+            getStadiumFacilitySpecs(getEffectiveFacilityLevel(club, 'stadium'))
+              .homeFatigueReductionPct /
+              100
+          : 1;
+        const condCost = Math.max(3, Math.round(rawCondCost * homePitchFatigueMult));
         newCondition = Math.max(25, p.condition - condCost);
       } else {
         newCondition = Math.min(100, p.condition + 4);

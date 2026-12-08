@@ -1,5 +1,6 @@
 import { Club, DetailedRole, InboxMessage, Player, Position } from '../types/game';
 import { computeClubStaffBonuses } from './coachingCarouselEngine';
+import { getEffectiveFacilityLevel, getTrainingFacilitySpecs } from './clubFacilitiesEngine';
 
 export const ROLE_TO_BROAD_POSITION: Record<DetailedRole, Position> = {
   GOL: 'GK',
@@ -37,10 +38,11 @@ export function getAvailableRetrainingRoles(player: Player): DetailedRole[] {
 }
 
 export function computeDailyRetrainingGain(player: Player, club: Club): number {
-  const ctLevel = Math.max(1, Math.min(5, club.finances.trainingFacilityLevel || 2));
+  const ctLevel = getEffectiveFacilityLevel(club, 'training');
+  const trainingSpecs = getTrainingFacilitySpecs(ctLevel);
   const staffBonuses = computeClubStaffBonuses(club);
 
-  let baseDaily = 3.2 + (ctLevel - 1) * 0.65;
+  let baseDaily = 3.2 * (1 + trainingSpecs.retrainingSpeedBonusPct / 100);
   if (player.age <= 21) baseDaily *= 1.35;
   else if (player.age <= 25) baseDaily *= 1.15;
   else if (player.age >= 31) baseDaily *= 0.78;

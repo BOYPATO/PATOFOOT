@@ -18,8 +18,15 @@ import {
 import { ensurePlayerContractFields } from './contractLifecycleEngine';
 import { recordFinanceLedgerMutation } from './financialFairPlayEngine';
 import { getClubEconomyProfile } from './clubEconomyScale';
+import {
+  getClubMaxYouthPlayers,
+  getEffectiveFacilityLevel,
+  getRequiredYouthLevelForAutoFrequency,
+  getRequiredYouthLevelForTryoutTier,
+  getYouthFacilitySpecs,
+} from './clubFacilitiesEngine';
 
-export const MAX_YOUTH_ACADEMY_PLAYERS = 10;
+export const MAX_YOUTH_ACADEMY_PLAYERS = 16;
 export const MIN_YOUTH_PROMOTION_AGE = 16;
 export const YOUTH_TRAINING_COOLDOWN_DAYS = 7;
 
@@ -132,14 +139,17 @@ export function getYouthBoyTrainingRate(
   synergyLabel: 'Sinergia Alta' | 'Sinergia Boa' | 'Padrão';
   synergyBonusPct: number;
 } {
-  const academyLevel = Math.max(1, Math.min(5, club.finances.youthAcademyLevel || 1));
+  const academyLevel = getEffectiveFacilityLevel(club, 'youth');
+  const youthSpecs = getYouthFacilitySpecs(academyLevel);
   const academy = club.youthAcademy;
   const collectiveFocus: YouthTrainingFocus = academy?.trainingFocus || 'EQUILIBRADO';
   const effectiveFocus: YouthTrainingFocus =
     boy.individualFocus && boy.individualFocus !== 'PADRAO'
       ? boy.individualFocus
       : collectiveFocus;
-  const intensity: YouthTrainingIntensity = academy?.trainingIntensity || 'MODERADO';
+  const rawIntensity: YouthTrainingIntensity = academy?.trainingIntensity || 'MODERADO';
+  const intensity: YouthTrainingIntensity =
+    rawIntensity === 'INTENSO' && !youthSpecs.allowIntenseTraining ? 'MODERADO' : rawIntensity;
   const intensityMeta =
     YOUTH_TRAINING_INTENSITIES.find((i) => i.id === intensity) || YOUTH_TRAINING_INTENSITIES[1];
 
@@ -191,7 +201,7 @@ export function getYouthBoyTrainingRate(
 
   // Jovens de 14–16 anos absorvem fundamentos mais rápido na base antes de subir ao profissional
   const ageMult = boy.player.age <= 15 ? 1.22 : boy.player.age <= 17 ? 1.12 : 0.96;
-  const baseDaily = 2.8 + academyLevel * 1.1; // 3.9 (Nv1) até 8.3 (Nv5)
+  const baseDaily = 4.6 * youthSpecs.dailyXpMult; // 3.7 (Nv1) até 7.6+ (Nv5)
   const dailyXp = Math.max(3, Math.round(baseDaily * intensityMeta.multiplier * synergyMult * ageMult));
 
   return {
@@ -646,14 +656,17 @@ export function createInitialYouthAcademy(
   currentDate: string = '2026-01-15'
 ): YouthAcademyState {
   const usedNames = new Set<string>(club.squad.map((p) => p.name));
-  const initialRoles: DetailedRole[] = ['ATA', 'MEI', 'ZAG', 'GOL'];
-  const initialAges = [16, 15, 17, 15];
+  const maxPlayers = getClubMaxYouthPlayers(club);
+  const initialCount = Math.min(maxPlayers, Math.max(2, Math.min(6, Math.round(maxPlayers * 0.55))));
+  const rolePool: DetailedRole[] = ['ATA', 'MEI', 'ZAG', 'GOL', 'LAT', 'VOL'];
+  const agePool = [16, 15, 17, 15, 16, 17];
+  const initialRoles = rolePool.slice(0, initialCount);
 
   const players: YouthAcademyBoy[] = initialRoles.map((role, idx) =>
     buildGeneratedYouthBoy({
       club,
       role,
-      age: initialAges[idx],
+      age: agePool[idx % agePool.length],
       ovrBonus: 1,
       potBonus: 2,
       tryoutSource: 'Formação Interna do CT',
@@ -677,11 +690,13 @@ export function createInitialYouthAcademy(
 
 export function ensureClubYouthAcademy(club: Club, currentDate: string = '2026-01-15'): Club {
   if (club.youthAcademy && Array.isArray(club.youthAcademy.players)) {
+    const maxPlayers = getClubMaxYouthPlayers(club);
+    const keepLimit = Math.max(maxPlayers, club.youthAcademy.players.length);
     return {
       ...club,
       youthAcademy: {
         ...club.youthAcademy,
-        players: club.youthAcademy.players.slice(0, MAX_YOUTH_ACADEMY_PLAYERS).map((b) => ({
+        players: club.youthAcademy.players.slice(0, keepLimit).map((b) => ({
           ...b,
           initialOverall: b.initialOverall ?? Math.max(45, b.player.overall - (b.player.evolutionsCount || 0)),
           individualFocus: b.individualFocus ?? 'PADRAO',
@@ -718,6 +733,20 @@ export function runClubYouthTryout(params: {
 } {
   const { club, tier, roleFocus, ageGroup, currentDate, currentRound } = params;
   const tierMeta = YOUTH_TRYOUT_TIERS[tier];
+  const youthLevel = getEffectiveFacilityLevel(club, 'youth');
+  const youthSpecs = getYouthFacilitySpecs(youthLevel);
+  const maxPlayers = youthSpecs.maxPlayers;
+
+  if (!youthSpecs.allowedTiers.includes(tier)) {
+    const reqLv = getRequiredYouthLevelForTryoutTier(tier);
+    return {
+      success: false,
+      errorMessage: `A ${tierMeta.label} exige CT da Base Nível ${reqLv}/5 (seu clube está no Nv.${youthLevel}). Amplie o CT da Base em Finanças & Estádio.`,
+      updatedClub: club,
+      candidates: [],
+    };
+  }
+
   const cost = getTryoutCost(club, tier);
 
   if (club.finances.balance < cost) {
@@ -745,12 +774,24 @@ export function runClubYouthTryout(params: {
     return pickRandom(ages);
   };
 
+  // Candidate volume scales directly with CT da Base level & tryout scope
+  const [minCand, maxCand] = youthSpecs.candidatesRange;
+  const baseCandCount =
+    minCand === maxCand
+      ? minCand
+      : tier === 'NACIONAL'
+      ? maxCand
+      : tier === 'ESTADUAL'
+      ? Math.round((minCand + maxCand) / 2)
+      : minCand;
+  const candidatesCount = Math.max(2, Math.min(6, baseCandCount));
+
   const candidates: YouthTryoutCandidate[] = Array.from({
-    length: tierMeta.candidatesCount,
+    length: candidatesCount,
   }).map((_, idx) => {
     const chosenRole =
       roleFocus !== 'ALL'
-        ? idx === tierMeta.candidatesCount - 1 && Math.random() > 0.65
+        ? idx === candidatesCount - 1 && Math.random() > 0.65
           ? pickRandom(allRoles)
           : roleFocus
         : pickRandom(allRoles);
@@ -760,7 +801,7 @@ export function runClubYouthTryout(params: {
       role: chosenRole,
       age: pickAge(),
       ovrBonus: tierMeta.ovrBonus,
-      potBonus: tierMeta.potentialBonus,
+      potBonus: tierMeta.potentialBonus + youthSpecs.potentialBonus,
       tryoutSource: tierMeta.shortLabel,
       isNationalOrigin: tier === 'NACIONAL',
       currentDate,
@@ -807,7 +848,7 @@ export function runClubYouthTryout(params: {
   const inboxMessage: InboxMessage = {
     id: `msg_tryout_${Date.now()}`,
     title: `Relatório de Peneira: ${candidates.length} Garotos Selecionados`,
-    message: `A comissão da base concluiu a ${tierMeta.label}. Entre os avaliados, o principal destaque foi ${bestCandidate.player.name} (${bestCandidate.player.detailedRole}, ${bestCandidate.player.age} anos, de ${bestCandidate.originCity} · Potencial ${bestCandidate.player.potential}). Acesse Olheiros & Base para aprovar os garotos até o limite de ${MAX_YOUTH_ACADEMY_PLAYERS} atletas na base.`,
+    message: `A comissão da base concluiu a ${tierMeta.label}. Entre os avaliados, o principal destaque foi ${bestCandidate.player.name} (${bestCandidate.player.detailedRole}, ${bestCandidate.player.age} anos, de ${bestCandidate.originCity} · Potencial ${bestCandidate.player.potential}). Acesse Olheiros & Base para aprovar os garotos até o limite de ${maxPlayers} atletas do seu CT da Base Nv.${youthLevel}.`,
     date: currentDate,
     round: currentRound,
     read: false,
@@ -833,11 +874,17 @@ export function recruitCandidateToAcademy(
   recruitedBoy?: YouthAcademyBoy;
 } {
   const academy = club.youthAcademy || createInitialYouthAcademy(club, currentDate);
+  const youthLevel = getEffectiveFacilityLevel(club, 'youth');
+  const maxPlayers = getClubMaxYouthPlayers(club);
 
-  if (academy.players.length >= MAX_YOUTH_ACADEMY_PLAYERS) {
+  if (academy.players.length >= maxPlayers) {
     return {
       success: false,
-      errorMessage: `A base do clube já atingiu o limite máximo de ${MAX_YOUTH_ACADEMY_PLAYERS} jogadores (${MAX_YOUTH_ACADEMY_PLAYERS}/${MAX_YOUTH_ACADEMY_PLAYERS}). Promova um jovem ao elenco principal ou dispense alguém da base para abrir vaga.`,
+      errorMessage: `O alojamento da base Nv.${youthLevel} atingiu o limite de ${maxPlayers} jogadores (${academy.players.length}/${maxPlayers}). ${
+        youthLevel < 5
+          ? `Amplie o CT da Base para liberar mais vagas ou promova/dispense um garoto.`
+          : 'Promova um jovem ao elenco principal ou dispense alguém da base para abrir vaga.'
+      }`,
       updatedClub: club,
     };
   }
@@ -1001,8 +1048,11 @@ export function checkAndRunAutoTryout(params: {
     return { updatedClub: club, triggered: false, inboxMessages: [] };
   }
 
+  const youthSpecs = getYouthFacilitySpecs(getEffectiveFacilityLevel(club, 'youth'));
+  const maxPlayers = youthSpecs.maxPlayers;
+
   const frequency = academy.autoTryoutFrequency || 'OFF';
-  if (frequency === 'OFF') {
+  if (frequency === 'OFF' || !youthSpecs.allowedAutoFrequencies.includes(frequency)) {
     return { updatedClub: club, triggered: false, inboxMessages: [] };
   }
 
@@ -1025,7 +1075,10 @@ export function checkAndRunAutoTryout(params: {
     return { updatedClub: club, triggered: false, inboxMessages: [] };
   }
 
-  const tier: YouthTryoutTier = academy.autoTryoutTier || 'ESTADUAL';
+  const configuredTier: YouthTryoutTier = academy.autoTryoutTier || 'ESTADUAL';
+  const tier: YouthTryoutTier = youthSpecs.allowedTiers.includes(configuredTier)
+    ? configuredTier
+    : youthSpecs.allowedTiers[youthSpecs.allowedTiers.length - 1] || 'COMUNITARIA';
   const roleFocus: DetailedRole | 'ALL' = academy.autoTryoutRoleFocus || 'ALL';
   const ageGroup: YouthAgeGroupFilter = academy.autoTryoutAgeGroup || 'ALL';
   const autoRecruitBest = academy.autoRecruitBestGem !== false;
@@ -1081,7 +1134,7 @@ export function checkAndRunAutoTryout(params: {
   // Auto-recruit top prodigy if enabled and space exists
   if (autoRecruitBest && tryoutRes.candidates.length > 0) {
     const curPlayersCount = finalClub.youthAcademy?.players.length || 0;
-    if (curPlayersCount < MAX_YOUTH_ACADEMY_PLAYERS) {
+    if (curPlayersCount < maxPlayers) {
       const topBoy = tryoutRes.candidates[0];
       const recruitRes = recruitCandidateToAcademy(finalClub, topBoy.id, currentDate);
       if (recruitRes.success) {
@@ -1100,7 +1153,7 @@ export function checkAndRunAutoTryout(params: {
       inboxMessages.push({
         id: `msg_auto_tryout_full_${Date.now()}`,
         title: `Peneira Automática (${freqConfig.shortLabel}): Base com Capacidade Máxima`,
-        message: `A peneira automática ${freqConfig.shortLabel} avaliou ${tryoutRes.candidates.length} atletas. Como a base já possui ${MAX_YOUTH_ACADEMY_PLAYERS}/10 promessas, nenhum jovem pôde ser matriculado automaticamente. Acesse Olheiros & Base para gerenciar os garotos.`,
+        message: `A peneira automática ${freqConfig.shortLabel} avaliou ${tryoutRes.candidates.length} atletas. Como a base já possui ${curPlayersCount}/${maxPlayers} promessas, nenhum jovem pôde ser matriculado automaticamente. Acesse Olheiros & Base para gerenciar os garotos.`,
         date: currentDate,
         round: currentRound,
         read: false,

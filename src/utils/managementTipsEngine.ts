@@ -14,8 +14,8 @@ import { getTransferWindowStatus } from './transferWindowEngine';
 import {
   getTryoutCost,
   getYouthUpgradeCost,
-  MAX_YOUTH_ACADEMY_PLAYERS,
 } from './youthAcademyEngine';
+import { getClubMaxYouthPlayers } from './clubFacilitiesEngine';
 
 export type ManagementTipCategory =
   | 'CONTRATOS'
@@ -235,7 +235,8 @@ export function buildManagementTipsReport(
         (b.player.potential || 0) - (a.player.potential || 0)
     );
 
-  if (pendingTryoutCandidates.length > 0 && academyPlayers.length < MAX_YOUTH_ACADEMY_PLAYERS) {
+  const maxYouthPlayers = getClubMaxYouthPlayers(userClub);
+  if (pendingTryoutCandidates.length > 0 && academyPlayers.length < maxYouthPlayers) {
     const bestCandidate = [...pendingTryoutCandidates].sort(
       (a, b) =>
         (b.player.potential || 0) - (a.player.potential || 0) ||
@@ -246,12 +247,12 @@ export function buildManagementTipsReport(
       category: 'BASE',
       priority: (bestCandidate?.player.potential || 0) >= 83 ? 'ATENCAO' : 'OPORTUNIDADE',
       title: `${pendingTryoutCandidates.length} garoto(s) da peneira aguardando avaliação`,
-      summary: `Você tem vagas abertas na base (${academyPlayers.length}/${MAX_YOUTH_ACADEMY_PLAYERS}) e ${pendingTryoutCandidates.length} jovens observados na última seletiva${
+      summary: `Você tem vagas abertas na base (${academyPlayers.length}/${maxYouthPlayers}) e ${pendingTryoutCandidates.length} jovens observados na última seletiva${
         bestCandidate
           ? `, liderados por ${bestCandidate.player.name} (${bestCandidate.player.detailedRole}, POT ${bestCandidate.player.potential})`
           : ''
       }.`,
-      metricLabel: `${academyPlayers.length}/${MAX_YOUTH_ACADEMY_PLAYERS} vagas na base`,
+      metricLabel: `${academyPlayers.length}/${maxYouthPlayers} vagas na base`,
       actionLabel: 'Avaliar Peneira',
       actionTarget: 'youth',
     });
@@ -283,22 +284,22 @@ export function buildManagementTipsReport(
       actionLabel: 'Liberar Vagas no Elenco',
       actionTarget: 'squad',
     });
-  } else if (academyPlayers.length <= 3) {
+  } else if (academyPlayers.length < Math.min(maxYouthPlayers, Math.max(2, maxYouthPlayers - 2))) {
     const tryoutCost = getTryoutCost(userClub, 'COMUNITARIA');
     const canAfford = balance >= tryoutCost;
     tips.push({
       id: `youth_low_stock_${academyPlayers.length}`,
       category: 'BASE',
       priority: 'OPORTUNIDADE',
-      title: `Base com ${MAX_YOUTH_ACADEMY_PLAYERS - academyPlayers.length} vagas abertas para novos talentos`,
+      title: `Base com ${maxYouthPlayers - academyPlayers.length} vagas abertas para novos talentos`,
       summary: canAfford
-        ? `Sua academia tem apenas ${academyPlayers.length}/${MAX_YOUTH_ACADEMY_PLAYERS} garotos. Uma Peneira Comunitária custa ${formatCompactBrl(
+        ? `Sua academia tem apenas ${academyPlayers.length}/${maxYouthPlayers} garotos. Uma Peneira Comunitária custa ${formatCompactBrl(
             tryoutCost
           )} e ajuda a revelar ativos baratos para o clube.`
-        : `Sua academia tem apenas ${academyPlayers.length}/${MAX_YOUTH_ACADEMY_PLAYERS} garotos. Assim que reforçar o caixa (${formatCompactBrl(
+        : `Sua academia tem apenas ${academyPlayers.length}/${maxYouthPlayers} garotos. Assim que reforçar o caixa (${formatCompactBrl(
             tryoutCost
           )}), agende uma nova peneira.`,
-      metricLabel: `${academyPlayers.length}/${MAX_YOUTH_ACADEMY_PLAYERS} ocupadas`,
+      metricLabel: `${academyPlayers.length}/${maxYouthPlayers} ocupadas`,
       actionLabel: 'Abrir Categorias de Base',
       actionTarget: 'youth',
     });

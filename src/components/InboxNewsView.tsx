@@ -26,9 +26,17 @@ import { Flame,
   Globe,
   Mic,
   MessageSquare,
+  Zap,
+  Lock,
 } from 'lucide-react';
 import { soundEngine } from '../services/soundEngine';
 import { getMedicalFacilityBonus } from '../utils/medicalEngine';
+import {
+  getActiveIntensiveTreatmentsCount,
+  getEffectiveFacilityLevel,
+  getIntensiveTreatmentCost,
+  getMedicalFacilitySpecs,
+} from '../utils/clubFacilitiesEngine';
 
 interface InboxNewsViewProps {
   messages: InboxMessage[];
@@ -38,6 +46,13 @@ interface InboxNewsViewProps {
   currentRound?: number;
   initialSubTab?: 'inbox' | 'fan_feed';
   onInteractFanPost?: (postId: string, action: 'LIKE' | 'REPLY') => void;
+  onApplyIntensiveTreatment?: (playerId: string) => {
+    success: boolean;
+    errorMessage?: string;
+    daysSaved?: number;
+    newRemainingDays?: number;
+    cost?: number;
+  };
   onNavigateToSquad?: () => void;
   onNavigateToScouting?: () => void;
   onNavigateToHonors?: () => void;
@@ -55,6 +70,7 @@ export const InboxNewsView: React.FC<InboxNewsViewProps> = ({
   currentRound = 1,
   initialSubTab = 'inbox',
   onInteractFanPost,
+  onApplyIntensiveTreatment,
   onNavigateToSquad,
   onNavigateToScouting,
   onNavigateToHonors,
@@ -65,6 +81,10 @@ export const InboxNewsView: React.FC<InboxNewsViewProps> = ({
 }) => {
   const [sectionTab, setSectionTab] = useState<'inbox' | 'fan_feed'>(initialSubTab);
   const [filterType, setFilterType] = useState<string>('ALL');
+  const [medicalFeedback, setMedicalFeedback] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
 
   useEffect(() => {
     setSectionTab(initialSubTab);
@@ -81,8 +101,12 @@ export const InboxNewsView: React.FC<InboxNewsViewProps> = ({
     ? userClub.squad.filter((p) => p.injuryWeeks > 0 || p.injuryDetails)
     : [];
 
-  const medicalFacilityLevel = userClub?.finances.medicalFacilityLevel || 2;
+  const medicalFacilityLevel = userClub
+    ? getEffectiveFacilityLevel(userClub, 'medical')
+    : 2;
+  const medicalSpecs = getMedicalFacilitySpecs(medicalFacilityLevel);
   const facilityBonus = getMedicalFacilityBonus(medicalFacilityLevel);
+  const activeIntensiveCount = userClub ? getActiveIntensiveTreatmentsCount(userClub) : 0;
 
   const filteredMessages = messages.filter((msg) => {
     if (filterType === 'ALL') return true;
@@ -265,8 +289,11 @@ export const InboxNewsView: React.FC<InboxNewsViewProps> = ({
                   Instalações Nível {medicalFacilityLevel}/5
                 </span>
               </div>
-              <p className="text-xs text-slate-300 mt-0.5">
-                {facilityBonus.label}
+              <p className="text-xs text-slate-300 mt-0.5 tabular-nums">
+                {facilityBonus.label} · Risco lesão {Math.round(medicalSpecs.injuryRiskMultiplier * 100)}%
+                {medicalSpecs.intensiveTreatmentSlots > 0
+                  ? ` · Trat. Intensivo ${activeIntensiveCount}/${medicalSpecs.intensiveTreatmentSlots} (-${Math.round(medicalSpecs.intensiveTreatmentCutPct * 100)}% dias)`
+                  : ' · Trat. Intensivo desbloqueia no DM Nv.3+'}
               </p>
             </div>
           </div>
@@ -277,7 +304,7 @@ export const InboxNewsView: React.FC<InboxNewsViewProps> = ({
               <span className="text-xs font-semibold text-slate-300">
                 Atletas no DM:
               </span>
-              <span className={`text-xs font-black font-mono ${injuredPlayersInSquad.length > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
+              <span className={`text-xs font-black font-mono tabular-nums ${injuredPlayersInSquad.length > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
                 {injuredPlayersInSquad.length} {injuredPlayersInSquad.length === 1 ? 'jogador' : 'jogadores'}
               </span>
             </div>
@@ -288,7 +315,7 @@ export const InboxNewsView: React.FC<InboxNewsViewProps> = ({
                   soundEngine.playClick();
                   onNavigateToSquad();
                 }}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold transition-all cursor-pointer"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0"
               >
                 <span>Ver Elenco</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -297,42 +324,121 @@ export const InboxNewsView: React.FC<InboxNewsViewProps> = ({
           </div>
         </div>
 
+        {medicalFeedback && (
+          <div
+            className={`mb-3 px-3.5 py-2 rounded-xl border text-xs flex items-center justify-between gap-2 ${
+              medicalFeedback.type === 'success'
+                ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200'
+                : 'bg-rose-950/40 border-rose-500/40 text-rose-200'
+            }`}
+          >
+            <span>{medicalFeedback.text}</span>
+            <button
+              type="button"
+              onClick={() => setMedicalFeedback(null)}
+              className="text-slate-400 hover:text-white font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Fechar
+            </button>
+          </div>
+        )}
+
         {/* Currently Injured Players Mini-List (if any) */}
         {injuredPlayersInSquad.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {injuredPlayersInSquad.map((p) => {
               const daysLeft = p.injuryDetails ? p.injuryDetails.remainingDays : p.injuryWeeks * 7;
               const totalDays = p.injuryDetails ? p.injuryDetails.initialDays : Math.max(daysLeft, 7);
               const pct = Math.min(100, Math.max(0, Math.round(((totalDays - daysLeft) / totalDays) * 100)));
+              const alreadyTreated = Boolean(p.injuryDetails?.intensiveTreated);
+              const canTreat =
+                Boolean(onApplyIntensiveTreatment) &&
+                medicalSpecs.intensiveTreatmentSlots > 0 &&
+                !alreadyTreated &&
+                activeIntensiveCount < medicalSpecs.intensiveTreatmentSlots &&
+                daysLeft > 2;
 
               return (
                 <div
                   key={p.id}
-                  className="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2"
+                  className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2.5"
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-7 h-7 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 font-black text-xs flex items-center justify-center shrink-0">
-                      {p.squadNumber || p.detailedRole}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-7 h-7 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 font-black text-xs flex items-center justify-center shrink-0">
+                        {p.squadNumber || p.detailedRole}
+                      </div>
+                      <div className="truncate">
+                        <div className="text-xs font-bold text-white truncate flex items-center gap-1.5">
+                          <span>{p.name}</span>
+                          <span className="text-[10px] text-sky-400 font-mono">{p.detailedRole}</span>
+                        </div>
+                        <div className="text-[10px] text-slate-400 truncate">
+                          {p.injuryDetails?.injuryType || 'Lesão Muscular'}
+                        </div>
+                      </div>
                     </div>
-                    <div className="truncate">
-                      <div className="text-xs font-bold text-white truncate flex items-center gap-1.5">
-                        <span>{p.name}</span>
-                        <span className="text-[10px] text-sky-400 font-mono">{p.detailedRole}</span>
-                      </div>
-                      <div className="text-[10px] text-slate-400 truncate">
-                        {p.injuryDetails?.injuryType || 'Lesão Muscular'}
-                      </div>
+
+                    <div className="text-right shrink-0 tabular-nums">
+                      <span className="text-[10px] font-mono font-bold text-rose-400 block">
+                        {daysLeft}d restantes
+                      </span>
+                      <span className="text-[9px] text-slate-500 font-mono">
+                        {pct}% pronto
+                      </span>
                     </div>
                   </div>
 
-                  <div className="text-right shrink-0">
-                    <span className="text-[10px] font-mono font-bold text-rose-400 block">
-                      {daysLeft}d restantes
-                    </span>
-                    <span className="text-[9px] text-slate-500 font-mono">
-                      {pct}% pronto
-                    </span>
-                  </div>
+                  {onApplyIntensiveTreatment && (
+                    <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                      {alreadyTreated ? (
+                        <span className="text-[10px] font-semibold text-emerald-400 tabular-nums">
+                          ✓ Tratamento intensivo aplicado (-{p.injuryDetails?.intensiveTreatmentDaysSaved || 0}d)
+                        </span>
+                      ) : medicalSpecs.intensiveTreatmentSlots <= 0 ? (
+                        <span className="text-[10px] text-slate-500 inline-flex items-center gap-1">
+                          <Lock className="w-3 h-3 text-amber-400" />
+                          Trat. Intensivo exige DM Nv.3+
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={!canTreat}
+                          onClick={() => {
+                            soundEngine.playClick();
+                            const res = onApplyIntensiveTreatment(p.id);
+                            if (res.success) {
+                              soundEngine.playFanfare();
+                              setMedicalFeedback({
+                                type: 'success',
+                                text: `Tratamento intensivo aplicado em ${p.name}! Prazo reduzido em ${res.daysSaved} dias (restam ${res.newRemainingDays}d).`,
+                              });
+                            } else {
+                              soundEngine.playWhistle(false);
+                              setMedicalFeedback({
+                                type: 'error',
+                                text: res.errorMessage || 'Não foi possível aplicar o tratamento intensivo.',
+                              });
+                            }
+                          }}
+                          className={`w-full px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap tabular-nums ${
+                            canTreat
+                              ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 cursor-pointer'
+                              : 'bg-slate-900 border border-slate-800 text-slate-500 cursor-not-allowed'
+                          }`}
+                        >
+                          <Zap className="w-3 h-3 shrink-0" />
+                          <span>
+                            {activeIntensiveCount >= medicalSpecs.intensiveTreatmentSlots
+                              ? `Vagas intensivas lotadas (${activeIntensiveCount}/${medicalSpecs.intensiveTreatmentSlots})`
+                              : `Trat. Intensivo (-${Math.round(medicalSpecs.intensiveTreatmentCutPct * 100)}% · R$ ${(
+                                  (userClub ? getIntensiveTreatmentCost(userClub, p) : 0) / 1000
+                                ).toFixed(0)}k)`}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               );
             })}

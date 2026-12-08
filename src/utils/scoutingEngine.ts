@@ -23,6 +23,13 @@ import {
   ScoutingRegionInfo,
   findScoutingRegionById,
 } from './scoutingRegionsCatalog';
+import {
+  getAllowedScoutingContinentsForClub,
+  getEffectiveFacilityLevel,
+  getRequiredScoutingLevelForContinent,
+  getRequiredScoutingLevelForDepth,
+  getScoutingFacilitySpecs,
+} from './clubFacilitiesEngine';
 
 export { SCOUTING_CONTINENT_TABS, SCOUTING_REGIONS, findScoutingRegionById };
 export type { ScoutingContinent, ScoutingRegionInfo };
@@ -132,16 +139,18 @@ export function getFourthScoutWeeklySalary(club: Club, stars: number): number {
 
 export function createInitialScoutingNetwork(club: Club): ScoutingNetworkState {
   const rep = Math.max(1, Math.min(5, club.reputation || 3));
-  const baseStars = Math.max(1, Math.min(4, rep));
+  const scoutingLv = getEffectiveFacilityLevel(club, 'scouting');
+  const scoutingSpecs = getScoutingFacilitySpecs(scoutingLv);
+  const baseStars = Math.max(1, Math.min(scoutingSpecs.maxScoutStars, rep));
 
-  const scouts: ScoutStaffMember[] = [
+  const fullPool: ScoutStaffMember[] = [
     {
       id: `scout_${club.id}_br`,
       name: 'Ricardo Vasconcelos',
       nationality: 'Brasil',
       specialtyRegion: 'BRASIL',
       specialtyLabel: 'Especialista em Regiões do Brasil',
-      stars: Math.min(5, baseStars + (rep >= 4 ? 1 : 0)),
+      stars: Math.min(scoutingSpecs.maxScoutStars, baseStars + (rep >= 4 ? 1 : 0)),
       weeklySalary: getScoutWeeklySalaryForClub(club, 18000 + baseStars * 6000),
     },
     {
@@ -159,13 +168,13 @@ export function createInitialScoutingNetwork(club: Club): ScoutingNetworkState {
       nationality: 'Portugal',
       specialtyRegion: 'INTERNACIONAL',
       specialtyLabel: 'Observador Internacional & África/Europa',
-      stars: Math.max(1, baseStars - (rep <= 2 ? 1 : 0)),
+      stars: Math.max(1, Math.min(scoutingSpecs.maxScoutStars, baseStars - (rep <= 2 ? 1 : 0))),
       weeklySalary: getScoutWeeklySalaryForClub(club, 22000 + baseStars * 7000),
     },
   ];
 
   return {
-    scouts,
+    scouts: fullPool.slice(0, Math.max(1, Math.min(3, scoutingSpecs.maxScouts))),
     missions: [],
     prospects: [],
   };
@@ -180,8 +189,15 @@ export function calculateMissionCost(
   const depthMeta = SCOUT_MISSION_DEPTHS[depth];
   // Regional specialty grants a 10% logistical efficiency discount
   const specialtyDiscount = scout.specialtyRegion === region.category ? 0.9 : 1.0;
+  const scoutingSpecs = club
+    ? getScoutingFacilitySpecs(getEffectiveFacilityLevel(club, 'scouting'))
+    : null;
+  const facilityDiscount = scoutingSpecs
+    ? Math.max(0.75, 1 - scoutingSpecs.missionCostDiscountPct / 100)
+    : 1.0;
   const missionMult = club ? getClubEconomyProfile(club).scoutMissionMult : 1.0;
-  const raw = region.baseCost * depthMeta.costMultiplier * specialtyDiscount * missionMult;
+  const raw =
+    region.baseCost * depthMeta.costMultiplier * specialtyDiscount * facilityDiscount * missionMult;
   const step = raw < 25_000 ? 1_000 : 5_000;
   return Math.max(5_000, Math.round(raw / step) * step);
 }
@@ -262,8 +278,13 @@ export function generateProspectsForMission(
   const region = findScoutingRegionById(mission.regionId) || SCOUTING_REGIONS[0];
   const depthMeta = SCOUT_MISSION_DEPTHS[mission.depth];
   const ageProfile = SCOUT_AGE_PROFILES[mission.ageFocus];
+  const scoutingSpecs = getScoutingFacilitySpecs(getEffectiveFacilityLevel(club, 'scouting'));
 
-  const count = randomInt(depthMeta.prospectsRange[0], depthMeta.prospectsRange[1]);
+  const facMin = scoutingSpecs.prospectsRange[0];
+  const facMax = scoutingSpecs.prospectsRange[1];
+  const depthCappedMin = Math.max(2, Math.min(facMin, depthMeta.prospectsRange[0]));
+  const depthCappedMax = Math.max(depthCappedMin, Math.min(facMax, depthMeta.prospectsRange[1]));
+  const count = randomInt(depthCappedMin, depthCappedMax);
   const specialtyMatch = scout.specialtyRegion === region.category;
   const effectiveStars = Math.min(5, scout.stars + (specialtyMatch ? 1 : 0));
 
@@ -346,11 +367,22 @@ export function generateProspectsForMission(
 
     const truePotential = Math.max(
       overall + 1,
-      Math.min(95, overall + growthRoom + Math.floor(region.potentialCeilingBonus / 2))
+      Math.min(
+        95,
+        overall +
+          growthRoom +
+          Math.floor(region.potentialCeilingBonus / 2) +
+          Math.floor(scoutingSpecs.potentialCeilingBonus / 2)
+      )
     );
 
-    // Estimated Potential Window (higher scout stars + mission depth = narrower uncertainty)
-    const uncertainty = Math.max(1, 5 - effectiveStars - Math.floor(depthMeta.precisionBonus / 2));
+    // Estimated Potential Window (higher scout stars + mission depth + scouting facility = narrower uncertainty)
+    const uncertainty = Math.max(
+      1,
+      5 -
+        effectiveStars -
+        Math.floor((depthMeta.precisionBonus + scoutingSpecs.precisionBonus) / 2)
+    );
     const potOffsetLow = randomInt(0, uncertainty);
     const potOffsetHigh = randomInt(0, uncertainty);
     const potentialMin = Math.max(overall, truePotential - potOffsetLow);
@@ -577,6 +609,40 @@ export function dispatchScoutMission(params: {
     return {
       success: false,
       errorMessage: 'Região ou país inválido.',
+      updatedNetwork: network,
+      updatedClub: club,
+    };
+  }
+
+  const scoutingLv = getEffectiveFacilityLevel(club, 'scouting');
+  const scoutingSpecs = getScoutingFacilitySpecs(scoutingLv);
+  const allowedContinents = getAllowedScoutingContinentsForClub(club);
+
+  if (!allowedContinents.includes(region.continent)) {
+    const reqLv = getRequiredScoutingLevelForContinent(region.continent, club);
+    return {
+      success: false,
+      errorMessage: `Observar ${region.name} (${region.country}) exige Central de Olheiros Nível ${reqLv}/5 (atual: Nv.${scoutingLv}). Amplie a Central em Finanças & Estádio.`,
+      updatedNetwork: network,
+      updatedClub: club,
+    };
+  }
+
+  if (!scoutingSpecs.allowedDepths.includes(depth)) {
+    const reqLv = getRequiredScoutingLevelForDepth(depth);
+    return {
+      success: false,
+      errorMessage: `A profundidade "${SCOUT_MISSION_DEPTHS[depth].label}" exige Central de Olheiros Nível ${reqLv}/5 (atual: Nv.${scoutingLv}).`,
+      updatedNetwork: network,
+      updatedClub: club,
+    };
+  }
+
+  const activeMissionsCount = network.missions.filter((m) => m.status === 'ACTIVE').length;
+  if (SCOUT_MISSION_DEPTHS[depth].days > 0 && activeMissionsCount >= scoutingSpecs.maxSimultaneousMissions) {
+    return {
+      success: false,
+      errorMessage: `Sua Central de Olheiros Nv.${scoutingLv} comporta até ${scoutingSpecs.maxSimultaneousMissions} missões simultâneas em campo.`,
       updatedNetwork: network,
       updatedClub: club,
     };

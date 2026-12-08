@@ -933,39 +933,71 @@ export function getClubFacilityMonthlyUpkeepBreakdown(club: Club): {
   trainingUpkeep: number;
   medicalUpkeep: number;
   youthUpkeep: number;
+  scoutingUpkeep: number;
   totalMonthlyUpkeep: number;
 } {
   const profile = getClubEconomyProfile(club);
   const mult = profile.facilityMult;
-  const stadiumUpkeep = Math.round((club.stadium.level || club.finances.stadiumLevel || 2) * 85_000 * mult);
-  const trainingUpkeep = Math.round((club.finances.trainingFacilityLevel || 2) * 55_000 * mult);
-  const medicalUpkeep = Math.round((club.finances.medicalFacilityLevel || 2) * 35_000 * mult);
-  const youthUpkeep = Math.round((club.finances.youthAcademyLevel || 2) * 35_000 * mult);
+  const stadiumLv = club.stadium.level || club.finances.stadiumLevel || 2;
+  const trainingLv = club.finances.trainingFacilityLevel || 2;
+  const medicalLv = club.finances.medicalFacilityLevel || 2;
+  const youthLv = club.finances.youthAcademyLevel || 2;
+  const scoutingLv =
+    club.finances.scoutingFacilityLevel ??
+    Math.max(1, Math.min(5, Math.round((trainingLv + youthLv) / 2)));
+
+  const stadiumUpkeep = Math.round(stadiumLv * 85_000 * mult);
+  const trainingUpkeep = Math.round(trainingLv * 55_000 * mult);
+  const medicalUpkeep = Math.round(medicalLv * 35_000 * mult);
+  const youthUpkeep = Math.round(youthLv * 35_000 * mult);
+  const scoutingUpkeep = Math.round(scoutingLv * 32_000 * mult);
 
   return {
     stadiumUpkeep,
     trainingUpkeep,
     medicalUpkeep,
     youthUpkeep,
-    totalMonthlyUpkeep: stadiumUpkeep + trainingUpkeep + medicalUpkeep + youthUpkeep,
+    scoutingUpkeep,
+    totalMonthlyUpkeep:
+      stadiumUpkeep + trainingUpkeep + medicalUpkeep + youthUpkeep + scoutingUpkeep,
   };
 }
 
 export function getClubInfrastructureUpgradeCosts(club: Club): {
   stadiumPlus5k: number;
   stadiumPlus10k: number;
+  stadiumLevelUpgrade: number;
   trainingUpgrade: number;
   medicalUpgrade: number;
   youthUpgrade: number;
+  scoutingUpgrade: number;
 } {
   const profile = getClubEconomyProfile(club);
   const mult = Math.max(0.14, profile.facilityMult);
   const round50k = (val: number) => Math.max(250_000, Math.round(val / 50_000) * 50_000);
+  const levelStepMult = (currentLevel: number) => {
+    const lv = Math.max(1, Math.min(4, currentLevel));
+    if (lv === 1) return 0.65;
+    if (lv === 2) return 1.0;
+    if (lv === 3) return 1.55;
+    return 2.25;
+  };
+
+  const stadiumLv = club.stadium.level || club.finances.stadiumLevel || 2;
+  const trainingLv = club.finances.trainingFacilityLevel || 2;
+  const medicalLv = club.finances.medicalFacilityLevel || 2;
+  const youthLv = club.finances.youthAcademyLevel || 2;
+  const scoutingLv =
+    club.finances.scoutingFacilityLevel ??
+    Math.max(1, Math.min(5, Math.round((trainingLv + youthLv) / 2)));
+
   return {
     stadiumPlus5k: round50k(8_000_000 * mult),
     stadiumPlus10k: round50k(15_000_000 * mult),
-    trainingUpgrade: round50k(6_000_000 * mult),
-    medicalUpgrade: round50k(5_000_000 * mult),
-    youthUpgrade: round50k(7_000_000 * mult),
+    stadiumLevelUpgrade: round50k(8_500_000 * mult * levelStepMult(stadiumLv)),
+    trainingUpgrade: round50k(6_000_000 * mult * levelStepMult(trainingLv)),
+    medicalUpgrade: round50k(5_000_000 * mult * levelStepMult(medicalLv)),
+    youthUpgrade: round50k(6_500_000 * mult * levelStepMult(youthLv)),
+    scoutingUpgrade: round50k(5_200_000 * mult * levelStepMult(scoutingLv)),
   };
 }

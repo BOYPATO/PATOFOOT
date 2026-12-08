@@ -498,13 +498,24 @@ export function calculateMatchDayEconomics(
   const popularRev = Math.round(popularSeats * popular * effectiveMultiplier);
   const cadeiraRev = Math.round(cadeiraSeats * cadeiras * effectiveMultiplier);
   const vipRev = Math.round(vipSeats * vip * (1 - socioShare * (1 - discountFactor) * 0.5));
-  const gateGrossRevenue = popularRev + cadeiraRev + vipRev;
+  const stadiumLvl = Math.max(1, Math.min(5, Math.round(homeClub.stadium.level || 2)));
+  const stadiumTicketMult =
+    stadiumLvl >= 5
+      ? 1.35
+      : stadiumLvl === 4
+      ? 1.24
+      : stadiumLvl === 3
+      ? 1.14
+      : stadiumLvl === 2
+      ? 1.06
+      : 1.0;
+  const gateGrossRevenue = Math.round((popularRev + cadeiraRev + vipRev) * stadiumTicketMult);
 
   // Matchday concession, beverages, VIP boxes, museum & food plaza spending per fan
   const commercialAssetPerFanBonus = getCommercialAssetsMatchdayPerFanBonus(homeClub);
   const perFanConcession =
     homeProfile.perFanConcession +
-    (homeClub.stadium.level || 2) * (homeProfile.facilityMult >= 0.6 ? 2.2 : 1.0) +
+    stadiumLvl * (homeProfile.facilityMult >= 0.6 ? 2.2 : 1.0) +
     commercialAssetPerFanBonus;
   const concessionRevenue = Math.round(attendance * perFanConcession);
   const totalMatchIncome = gateGrossRevenue + concessionRevenue;

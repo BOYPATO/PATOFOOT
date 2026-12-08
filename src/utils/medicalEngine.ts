@@ -9,6 +9,12 @@ import {
   MedicalStage,
   Morale,
 } from '../types/game';
+import {
+  getEffectiveFacilityLevel,
+  getMedicalFacilitySpecs,
+  getStadiumFacilitySpecs,
+  getTrainingFacilitySpecs,
+} from './clubFacilitiesEngine';
 
 export interface InjuryTemplate {
   name: string;
@@ -109,19 +115,15 @@ export function getMedicalFacilityBonus(facilityLevel: number = 2): {
   percent: number;
   label: string;
 } {
-  switch (facilityLevel) {
-    case 5:
-      return { percent: 0.35, label: 'Instituto de Excelência Esportiva (-35% no tempo de recuperação)' };
-    case 4:
-      return { percent: 0.25, label: 'Centro de Fisiologia & Crioterapia Avançada (-25% no tempo)' };
-    case 3:
-      return { percent: 0.18, label: 'Departamento Médico Especializado (-18% no tempo)' };
-    case 2:
-      return { percent: 0.10, label: 'Clínica Integrada com Aparelhagem Moderna (-10% no tempo)' };
-    case 1:
-    default:
-      return { percent: 0.0, label: 'Enfermaria Padrão (Sem aceleração)' };
-  }
+  const specs = getMedicalFacilitySpecs(facilityLevel);
+  const pctInt = Math.round(specs.recoveryReductionPct * 100);
+  return {
+    percent: specs.recoveryReductionPct,
+    label:
+      pctInt > 0
+        ? `${specs.title} (-${pctInt}% no tempo de recuperação)`
+        : `${specs.title} (Sem aceleração clínica)`,
+  };
 }
 
 /**
@@ -227,7 +229,8 @@ export function computeMatchFatigueCost(
 export function computeDailyConditionRecovery(
   player: Player,
   staffDailyBonus: number = 0,
-  isMotivador: boolean = false
+  isMotivador: boolean = false,
+  club?: Club
 ): number {
   const baseByAge =
     player.age <= 23
@@ -246,19 +249,32 @@ export function computeDailyConditionRecovery(
   const scaledStaffBonus = Math.min(2.5, Math.max(0, staffDailyBonus * 0.45));
   const motivatorBonus = isMotivador ? 0.6 : 0;
 
-  return Math.max(3, Math.round(baseByAge + scaledStaffBonus + motivatorBonus));
+  // Bônus das instalações de DM (recuperação entre jogos) e CT (estrutura pós-jogo)
+  let facilityRecoveryBonus = 0;
+  if (club) {
+    const medSpecs = getMedicalFacilitySpecs(getEffectiveFacilityLevel(club, 'medical'));
+    const ctSpecs = getTrainingFacilitySpecs(getEffectiveFacilityLevel(club, 'training'));
+    facilityRecoveryBonus =
+      medSpecs.interMatchEnergyBonus * 0.35 + ctSpecs.postMatchRecoveryBonus * 0.25;
+  }
+
+  return Math.max(
+    3,
+    Math.round(baseByAge + scaledStaffBonus + motivatorBonus + facilityRecoveryBonus)
+  );
 }
 
 /**
  * Calcula o multiplicador de risco de lesão de um clube numa partida:
  * - Protege contra surtos irrealistas no DM (reduz drasticamente risco se já houver 2–3 lesionados)
- * - Considera nível do DM e staff médico contratado
+ * - Considera nível do DM, gramado do estádio (se mandante) e staff médico contratado
  * - Aumenta risco se o técnico insistir em escalar titulares esgotados (< 65% físico)
  */
 export function computeClubMatchInjuryMultiplier(
   club: Club,
   staffInjuryRiskMultiplier: number = 1.0,
-  healthyStarters: Player[] = []
+  healthyStarters: Player[] = [],
+  isHomeClub: boolean = false
 ): number {
   const currentlyInjured = club.squad.filter(
     (p) => p.injuryWeeks > 0 || Boolean(p.injuryDetails)
@@ -271,8 +287,12 @@ export function computeClubMatchInjuryMultiplier(
   else if (currentlyInjured === 2) dmDampener = 0.48;
   else if (currentlyInjured === 1) dmDampener = 0.78;
 
-  const medLevel = Math.max(1, Math.min(5, club.finances.medicalFacilityLevel || 2));
-  const facilityMult = Math.max(0.75, 1.05 - (medLevel - 1) * 0.075);
+  const medLevel = getEffectiveFacilityLevel(club, 'medical');
+  const medSpecs = getMedicalFacilitySpecs(medLevel);
+  const stadiumPitchMult = isHomeClub
+    ? Math.max(0.85, 1 + getStadiumFacilitySpecs(getEffectiveFacilityLevel(club, 'stadium')).homeInjuryRiskDelta)
+    : 1.0;
+  const facilityMult = medSpecs.injuryRiskMultiplier * stadiumPitchMult;
 
   // Fadiga real dos titulares em campo influencia o risco muscular
   const exhaustedCount = healthyStarters.filter((p) => p.condition < 62).length;

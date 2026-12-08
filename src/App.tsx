@@ -683,6 +683,13 @@ import {
   processDueTransferInstallments,
 } from './utils/marketNegotiationEngine';
 import {
+  applyIntensiveMedicalTreatment,
+  getEffectiveFacilityLevel,
+  getScoutingFacilitySpecs,
+  processCompletedFacilityProjects,
+  startFacilityUpgradeProject,
+} from './utils/clubFacilitiesEngine';
+import {
   generateIntercontinentalFixtures,
   stripWorldGuestClubs,
   withWorldGuestClubs,
@@ -904,8 +911,9 @@ function advanceWorldCalendarWithRollover(
               : rawPostTurnState.transferHistory,
         }
       : rawPostTurnState;
+  const postTurnWithFacilities = processCompletedFacilityProjects(postTurnState);
   const postTurnWithInstallments = evaluateWatchlistInboxAlerts(
-    processDueTransferInstallments(postTurnState)
+    processDueTransferInstallments(postTurnWithFacilities)
   );
   const baseEvaluatedState =
     rolledOver ||
@@ -8640,49 +8648,72 @@ export default function App() {
       return { success: false, errorMessage: 'Jogo não carregado.' };
     }
 
-    const currentLevel = Math.max(1, Math.min(5, userClub.finances.youthAcademyLevel || 1));
-    if (currentLevel >= 5) {
-      return { success: false, errorMessage: 'O CT da Base já atingiu o nível máximo (5/5).' };
-    }
-
-    const cost = getYouthUpgradeCost(currentLevel, userClub);
-    if (userClub.finances.balance < cost) {
+    const res = startFacilityUpgradeProject({
+      club: userClub,
+      facilityType: 'youth',
+      currentDate: gameState.currentDate,
+    });
+    if (!res.success || !res.updatedClub || !res.project) {
       return {
         success: false,
-        errorMessage: `Saldo insuficiente em caixa (necessário R$ ${cost.toLocaleString('pt-BR')}).`,
+        errorMessage: res.errorMessage || 'Não foi possível iniciar a obra do CT da Base.',
       };
     }
 
-    const nextLevel = currentLevel + 1;
+    const nextClub = res.updatedClub;
+    const targetLevel = res.project.targetLevel;
     setGameState((prev) => {
       if (!prev) return null;
       return {
         ...prev,
-        clubs: prev.clubs.map((c) =>
-          c.id === userClub.id
-            ? {
-                ...c,
-                finances: recordFinanceLedgerMutation(
-                  {
-                    ...c.finances,
-                    youthAcademyLevel: nextLevel,
-                  },
-                  {
-                    date: prev.currentDate,
-                    category: 'INFRASTRUCTURE',
-                    type: 'EXPENSE',
-                    amount: cost,
-                    description: `Upgrade Categorias de Base (Nível ${nextLevel}/5)`,
-                    applyToBalance: true,
-                  }
-                ),
-              }
-            : c
-        ),
+        clubs: prev.clubs.map((c) => (c.id === userClub.id ? nextClub : c)),
       };
     });
 
-    return { success: true, newLevel: nextLevel };
+    return { success: true, newLevel: targetLevel };
+  };
+
+  const handleApplyIntensiveTreatment = (
+    playerId: string
+  ): {
+    success: boolean;
+    errorMessage?: string;
+    daysSaved?: number;
+    newRemainingDays?: number;
+    cost?: number;
+  } => {
+    if (!gameState) {
+      return { success: false, errorMessage: 'Jogo não carregado.' };
+    }
+
+    const res = applyIntensiveMedicalTreatment({
+      club: userClub,
+      playerId,
+      currentDate: gameState.currentDate,
+    });
+
+    if (!res.success || !res.updatedClub) {
+      return {
+        success: false,
+        errorMessage: res.errorMessage || 'Não foi possível aplicar o tratamento intensivo.',
+      };
+    }
+
+    const updatedClub = res.updatedClub;
+    setGameState((prev) => {
+      if (!prev) return null;
+      return {
+        ...prev,
+        clubs: prev.clubs.map((c) => (c.id === userClub.id ? updatedClub : c)),
+      };
+    });
+
+    return {
+      success: true,
+      daysSaved: res.daysSaved,
+      newRemainingDays: res.newRemainingDays,
+      cost: res.cost,
+    };
   };
 
   // Mark inbox read
@@ -9051,8 +9082,16 @@ export default function App() {
     }
 
     const scout = gameState.scoutingNetwork.scouts.find((s) => s.id === scoutId);
+    const scoutingLevel = getEffectiveFacilityLevel(userClub, 'scouting');
+    const scoutingSpecs = getScoutingFacilitySpecs(scoutingLevel);
     if (!scout || scout.stars >= 5) {
       return { success: false, errorMessage: 'Este olheiro já atingiu o nível máximo.' };
+    }
+    if (scout.stars >= scoutingSpecs.maxScoutStars) {
+      return {
+        success: false,
+        errorMessage: `Sua Central de Olheiros Nível ${scoutingLevel}/5 suporta olheiros até ${scoutingSpecs.maxScoutStars}★. Evolua em Finanças → Infraestrutura.`,
+      };
     }
 
     const cost = getUpgradeScoutCost(scout, userClub);
@@ -9085,7 +9124,7 @@ export default function App() {
         scoutingNetwork: {
           ...prev.scoutingNetwork,
           scouts: prev.scoutingNetwork.scouts.map((s) =>
-            s.id === scoutId ? { ...s, stars: Math.min(5, s.stars + 1) } : s
+            s.id === scoutId ? { ...s, stars: Math.min(scoutingSpecs.maxScoutStars, s.stars + 1) } : s
           ),
         },
       };
@@ -9101,8 +9140,15 @@ export default function App() {
       return { success: false, errorMessage: 'Rede de olheiros indisponível.' };
     }
 
-    if (gameState.scoutingNetwork.scouts.length >= 4) {
-      return { success: false, errorMessage: 'Sua equipe já possui o limite de 4 olheiros.' };
+    const scoutingLevel = getEffectiveFacilityLevel(userClub, 'scouting');
+    const scoutingSpecs = getScoutingFacilitySpecs(scoutingLevel);
+    const currentScoutsCount = gameState.scoutingNetwork.scouts.length;
+
+    if (currentScoutsCount >= scoutingSpecs.maxScouts) {
+      return {
+        success: false,
+        errorMessage: `Limite de ${scoutingSpecs.maxScouts} olheiros da Central de Olheiros Nível ${scoutingLevel}/5 atingido. Evolua em Finanças → Infraestrutura.`,
+      };
     }
 
     const cost = getHireFourthScoutCost(userClub);
@@ -9113,29 +9159,53 @@ export default function App() {
       };
     }
 
-    const candidateBySpecialty: Record<
+    const existingNames = new Set(gameState.scoutingNetwork.scouts.map((s) => s.name));
+    const candidatePools: Record<
       ScoutRegionCategory,
-      { name: string; nationality: string; label: string }
+      Array<{ name: string; nationality: string; label: string }>
     > = {
-      BRASIL: {
-        name: 'Cláudio Albuquerque',
-        nationality: 'Brasil',
-        label: 'Especialista em Regiões do Brasil',
-      },
-      AMERICA_SUL: {
-        name: 'Esteban Domínguez',
-        nationality: 'Argentina',
-        label: 'Especialista em Mercado Sul-Americano',
-      },
-      INTERNACIONAL: {
-        name: 'Moussa Koulibaly',
-        nationality: 'Senegal',
-        label: 'Observador Internacional & África/Europa',
-      },
+      BRASIL: [
+        {
+          name: 'Cláudio Albuquerque',
+          nationality: 'Brasil',
+          label: 'Especialista em Regiões do Brasil',
+        },
+        {
+          name: 'Maurício Vasconcelos',
+          nationality: 'Brasil',
+          label: 'Observador Nacional & Séries B/C',
+        },
+      ],
+      AMERICA_SUL: [
+        {
+          name: 'Esteban Domínguez',
+          nationality: 'Argentina',
+          label: 'Especialista em Mercado Sul-Americano',
+        },
+        {
+          name: 'Diego Santoro',
+          nationality: 'Uruguai',
+          label: 'Olheiro Cone Sul & Ligas Andinas',
+        },
+      ],
+      INTERNACIONAL: [
+        {
+          name: 'Moussa Koulibaly',
+          nationality: 'Senegal',
+          label: 'Observador Internacional & África/Europa',
+        },
+        {
+          name: 'Lukas Lindner',
+          nationality: 'Alemanha',
+          label: 'Scouting Global · Europa & Ásia',
+        },
+      ],
     };
 
-    const meta = candidateBySpecialty[specialty];
-    const stars = Math.max(3, Math.min(4, userClub.reputation));
+    const pool = candidatePools[specialty];
+    const meta = pool.find((c) => !existingNames.has(c.name)) || pool[0];
+    const stars = Math.max(2, Math.min(scoutingSpecs.maxScoutStars, userClub.reputation));
+    const nextNumber = currentScoutsCount + 1;
 
     setGameState((prev) => {
       if (!prev || !prev.scoutingNetwork) return prev;
@@ -9150,7 +9220,7 @@ export default function App() {
                   category: 'STAFF_SCOUTS',
                   type: 'EXPENSE',
                   amount: cost,
-                  description: `Contratação de 4º Olheiro: ${meta.name}`,
+                  description: `Contratação de ${nextNumber}º Olheiro: ${meta.name}`,
                   applyToBalance: true,
                 }),
               }
@@ -9161,7 +9231,7 @@ export default function App() {
           scouts: [
             ...prev.scoutingNetwork.scouts,
             {
-              id: `scout_4th_${Date.now()}`,
+              id: `scout_${nextNumber}_${Date.now()}`,
               name: meta.name,
               nationality: meta.nationality,
               specialtyRegion: specialty,
@@ -9742,7 +9812,8 @@ export default function App() {
                   computeDailyConditionRecovery(
                     p,
                     staffBonuses.dailyConditionBonus,
-                    specialtyForClub?.id === 'MOTIVADOR'
+                    specialtyForClub?.id === 'MOTIVADOR',
+                    c
                   )
               );
 
@@ -12451,7 +12522,8 @@ export default function App() {
           const dailyConditionGain = computeDailyConditionRecovery(
             p,
             staffBonuses.dailyConditionBonus,
-            specialty?.id === 'MOTIVADOR'
+            specialty?.id === 'MOTIVADOR',
+            c
           );
           const condition = Math.min(100, p.condition + dailyConditionGain);
 
@@ -12632,7 +12704,8 @@ export default function App() {
           const dailyConditionGain = computeDailyConditionRecovery(
             p,
             staffBonuses.dailyConditionBonus,
-            specialty?.id === 'MOTIVADOR'
+            specialty?.id === 'MOTIVADOR',
+            c
           );
           const condition = Math.min(100, p.condition + dailyConditionGain);
           const roleMult =
@@ -14404,6 +14477,7 @@ export default function App() {
             currentRound={gameState.currentRound}
             initialSubTab={inboxInitialSubTab}
             onInteractFanPost={handleInteractFanPost}
+            onApplyIntensiveTreatment={handleApplyIntensiveTreatment}
             onNavigateToSquad={() => setActiveTab('squad')}
             onNavigateToScouting={() => setActiveTab('scouting')}
             onNavigateToMarket={() => {
