@@ -1,5 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Club, CompetitionType, MAX_SQUAD_SIZE, Player } from '../types/game';
+import {
+  Club,
+  CompetitionType,
+  MAX_SENIOR_SQUAD_PLAYERS,
+  MAX_SQUAD_SIZE,
+  Player,
+  SQUAD_U22_MAX_AGE,
+} from '../types/game';
 import { soundEngine } from '../services/soundEngine';
 import { PlayerAvatar } from './PlayerAvatar';
 import { ScrollableTabStrip } from './ScrollableTabStrip';
@@ -680,6 +687,25 @@ export const MyPlayersView: React.FC<MyPlayersViewProps> = ({
             >
               {club.squad.length}/{MAX_SQUAD_SIZE}
             </strong>
+            {(() => {
+              const seniorCount = club.squad.filter((p) => p.age > SQUAD_U22_MAX_AGE).length;
+              const u22Count = club.squad.length - seniorCount;
+              return (
+                <span className="text-[10px] font-mono text-slate-400 block mt-0.5">
+                  +{SQUAD_U22_MAX_AGE}a:{' '}
+                  <strong
+                    className={
+                      seniorCount >= MAX_SENIOR_SQUAD_PLAYERS
+                        ? 'text-rose-300'
+                        : 'text-slate-200'
+                    }
+                  >
+                    {seniorCount}/{MAX_SENIOR_SQUAD_PLAYERS}
+                  </strong>{' '}
+                  · Sub-22: <strong className="text-emerald-300">{u22Count}</strong>
+                </span>
+              );
+            })()}
           </div>
           <div className="bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2.5">
             <span className="text-[11px] text-slate-400 block">Titulares</span>

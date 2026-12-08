@@ -873,7 +873,7 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
             {filteredAcademyPlayers.map((boy) => {
               const p = boy.player;
               const pot = p.potential || p.overall + 6;
-              const progress = Math.min(100, p.trainingProgress || 0);
+              const progress = Math.min(100, Math.floor(p.trainingProgress || 0));
               const isConfirmingRelease = confirmReleaseId === boy.id;
               const eligibility = canPromoteYouthBoy(boy);
               const trainRate = getYouthBoyTrainingRate(userClub, boy);
@@ -1005,7 +1005,7 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
                           {trainRate.synergyLabel}
                         </span>
                         <span className="text-slate-600">·</span>
-                        <span className="text-slate-200 font-semibold">+{trainRate.dailyXp}%/dia</span>
+                        <span className="text-slate-200 font-semibold">+{trainRate.dailyXp.toFixed(1)}%/dia</span>
                       </div>
                     </div>
 

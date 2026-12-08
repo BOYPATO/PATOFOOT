@@ -315,12 +315,12 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
     );
 
   if (
-    state.currentDate >= `${calYear}-08-01` &&
+    state.currentDate >= `${calYear}-07-01` &&
     curEuYear < calYear &&
     (!isUserSplit || !hasUnplayedUserEuSeasonFixture)
   ) {
     // Ensure 100% of finishing European/Split-Year group-stage & knockout CPU matches are completed before recording history/trophies!
-    state = simulateCpuFixturesUpToDate(state, `${calYear}-07-31`, true, {
+    state = simulateCpuFixturesUpToDate(state, `${calYear}-06-30`, true, {
       finishHemispherePools: 'EU',
     });
     const nextEuYear = calYear;

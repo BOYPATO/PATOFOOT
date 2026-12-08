@@ -1,4 +1,8 @@
 import { Club, MentorshipPair, Player, SquadChemistryState } from '../types/game';
+import {
+  canPlayerShiftOvrInSeason,
+  getSeasonalProgressionMultiplier,
+} from './clubRatingsEngine';
 
 export const MAX_ACTIVE_MENTORSHIPS = 3;
 
@@ -276,21 +280,30 @@ export function advanceClubMentorships(
     const compat = computeMentorshipCompatibility(mentor, protege);
     const scaledDelta = Math.max(6, Math.round(progressDelta * (0.85 + compat.score / 250)));
     const nextProgress = Math.min(100, pair.progress + scaledDelta);
-    const bonusXp = Math.round(14 + (compat.xpBoostPct / 100) * 18);
+    const upSeasonMult = getSeasonalProgressionMultiplier(protege, 'UP');
+    const rawBonusXp = 3.5 + (compat.xpBoostPct / 100) * 5;
+    const bonusXp = Math.round(rawBonusXp * upSeasonMult * 10) / 10;
+    const maxPot = protege.potential ?? Math.min(94, protege.overall + 5);
 
     let updatedProtege: Player = {
       ...protege,
-      trainingProgress: (protege.trainingProgress || 0) + bonusXp,
+      trainingProgress: Math.min(99, Math.round(((protege.trainingProgress || 0) + bonusXp) * 10) / 10),
     };
 
-    // Level up protégé OVR if trainingProgress threshold crossed
-    if ((updatedProtege.trainingProgress || 0) >= 100 && updatedProtege.overall < 94) {
+    // Level up protégé OVR if trainingProgress threshold crossed within potential and seasonal cap
+    if (
+      (protege.trainingProgress || 0) + bonusXp >= 100 &&
+      protege.overall < maxPot &&
+      protege.overall < 94 &&
+      canPlayerShiftOvrInSeason(protege, 'UP')
+    ) {
+      const overflow = Math.max(0, Math.round(((protege.trainingProgress || 0) + bonusXp - 100) * 10) / 10);
       updatedProtege = {
         ...updatedProtege,
-        overall: Math.min(94, updatedProtege.overall + 1),
-        trainingProgress: (updatedProtege.trainingProgress || 0) - 100,
-        evolutionsCount: (updatedProtege.evolutionsCount || 0) + 1,
-        marketValue: Math.round(updatedProtege.marketValue * 1.12),
+        overall: Math.min(94, protege.overall + 1),
+        trainingProgress: Math.min(99, overflow),
+        evolutionsCount: (protege.evolutionsCount || 0) + 1,
+        marketValue: Math.round(protege.marketValue * 1.1),
       };
       notices.push(
         `🎓 Mentoria: ${protege.name} evoluiu para OVR ${updatedProtege.overall} sob tutela de ${mentor.name}!`

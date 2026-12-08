@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
   BoardGoalStatus,
+  BoardRequestCategory,
+  BoardRequestTone,
   Club,
   ConfederationCode,
   Division,
@@ -30,6 +32,7 @@ import {
   Trophy,
   Crown,
   Flag,
+  Landmark,
 } from 'lucide-react';
 import { formatCurrency } from '../utils/individualAwardsEngine';
 import { formatShortDate } from '../utils/calendarUtils';
@@ -50,6 +53,7 @@ import { evaluateManagerAchievementsAndHallOfFame } from '../utils/careerAchieve
 import { getManagerSpecialtyProfile } from '../utils/managerSpecialtyEngine';
 import { evaluateChallengeStatus } from '../utils/careerChallengesEngine';
 import { LockerRoomPressPanel } from './LockerRoomPressPanel';
+import { BoardRequestsPanel } from './BoardRequestsPanel';
 
 interface BoardCareerViewProps {
   userClub: Club;
@@ -60,6 +64,7 @@ interface BoardCareerViewProps {
   gameState: GameSave;
   initialSubTab?:
     | 'goals'
+    | 'requests'
     | 'locker_room'
     | 'press'
     | 'carousel'
@@ -69,6 +74,10 @@ interface BoardCareerViewProps {
   onAcceptOffer: (offerId: string) => void;
   onDeclineOffer: (offerId: string) => void;
   onRequestBudgetBoost: () => { approved: boolean; feedbackText: string };
+  onSubmitBoardRequest?: (
+    category: BoardRequestCategory,
+    tone: BoardRequestTone
+  ) => { approved: boolean; feedbackText: string };
   onScoutVacancies: () => { foundCount: number; feedbackText: string };
   onAcceptNationalOffer?: (offerId: string) => void;
   onDeclineNationalOffer?: (offerId: string) => void;
@@ -170,6 +179,7 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
   onAcceptOffer,
   onDeclineOffer,
   onRequestBudgetBoost,
+  onSubmitBoardRequest,
   onScoutVacancies,
   onAcceptNationalOffer,
   onDeclineNationalOffer,
@@ -184,7 +194,7 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
   onSubmitPressConference,
 }) => {
   const [subTab, setSubTab] = useState<
-    'goals' | 'locker_room' | 'press' | 'carousel' | 'offers' | 'history' | 'achievements'
+    'goals' | 'requests' | 'locker_room' | 'press' | 'carousel' | 'offers' | 'history' | 'achievements'
   >(initialSubTab || 'goals');
 
   React.useEffect(() => {
@@ -503,6 +513,25 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
               <span>Metas</span>
             </button>
 
+            {onSubmitBoardRequest && (
+              <button
+                type="button"
+                data-tab-active={subTab === 'requests' ? 'true' : undefined}
+                onClick={() => {
+                  soundEngine.playClick();
+                  setSubTab('requests');
+                }}
+                className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  subTab === 'requests'
+                    ? 'bg-emerald-400 text-slate-950 font-bold'
+                    : 'text-emerald-300 hover:text-white hover:bg-slate-900'
+                }`}
+              >
+                <Landmark className="w-3.5 h-3.5 shrink-0" />
+                <span>Reunião & Pedidos</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => {
@@ -784,6 +813,15 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
           </p>
         </div>
       </div>
+
+      {/* SUB-TAB 0: REUNIÃO FORMAL & PEDIDOS À DIRETORIA */}
+      {subTab === 'requests' && onSubmitBoardRequest && (
+        <BoardRequestsPanel
+          userClub={userClub}
+          gameState={gameState}
+          onSubmitBoardRequest={onSubmitBoardRequest}
+        />
+      )}
 
       {/* SUB-TAB 1: METAS DA TEMPORADA & REUNIÃO COM CONSELHO */}
       {subTab === 'goals' && (

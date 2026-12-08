@@ -669,13 +669,13 @@ export function holdIndividualPlayerTalk(params: {
 
   if (tone === 'PRAISE_FORM') {
     nextMorale = shiftMorale(player.morale, 1);
-    nextProgress = Math.min(99, nextProgress + 4);
-    feedbackText = `Conversa individual: ${player.name} agradeceu a confiança da comissão técnica (+Moral e +4% progresso de treino).`;
+    nextProgress = Math.min(99, Math.round((nextProgress + 2) * 10) / 10);
+    feedbackText = `Conversa individual: ${player.name} agradeceu a confiança da comissão técnica (+Moral e +2% progresso de treino).`;
   } else if (tone === 'DEMAND_FOCUS') {
     const respondedWell = player.age >= 23 || player.morale !== 'Péssima';
     nextMorale = respondedWell ? shiftMorale(player.morale, 1) : player.morale;
-    nextProgress = Math.min(99, nextProgress + 7);
-    feedbackText = `Cobrança olho no olho: ${player.name} prometeu foco dobrado nos treinamentos da semana (+7% progresso de evolução).`;
+    nextProgress = Math.min(99, Math.round((nextProgress + 3) * 10) / 10);
+    feedbackText = `Cobrança olho no olho: ${player.name} prometeu foco dobrado nos treinamentos da semana (+3% progresso de evolução).`;
   } else {
     nextCond = Math.min(100, player.condition + 6);
     nextMorale = shiftMorale(player.morale, 1);

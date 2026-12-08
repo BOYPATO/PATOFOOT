@@ -14,9 +14,12 @@ import {
 import { ensureMinimumSquadDepth, trimSquadToMaxPlayers } from '../data/initialData';
 import {
   canClubRegisterNewPlayer,
+  evaluateClubSquadRegistration,
   findPendingTransferForPlayer,
   getClubProjectedSquadSize,
+  getClubSquadQuotaSnapshot,
   getTransferWindowStatus,
+  isSeniorSquadPlayer,
 } from './transferWindowEngine';
 import { resolvePlayerNationality } from './nationalityUtils';
 import { getCachedAiNationality } from '../services/nationalityAiService';
@@ -773,6 +776,32 @@ export function signBosmanPreContract(
     };
   }
 
+  // Verificar também a cota de no máximo 25 atletas acima de 22 anos na próxima temporada
+  if (isSeniorSquadPlayer(player.age)) {
+    const quotaSnap = getClubSquadQuotaSnapshot(userClub, state.pendingTransfers);
+    const preContractsSeniorIn = state.clubs.reduce(
+      (sum, c) =>
+        sum +
+        c.squad.filter((p) => p.preContractClubId === userClub.id && isSeniorSquadPlayer(p.age))
+          .length,
+      0
+    );
+    const departingSeniors = userClub.squad.filter(
+      (p) =>
+        isSeniorSquadPlayer(p.age) &&
+        (p.isLoan || p.retiringAtSeasonEnd || p.contractYears <= 1 || Boolean(p.preContractClubId))
+    ).length;
+    const projectedNextSeniors =
+      quotaSnap.projectedSenior + preContractsSeniorIn - departingSeniors;
+    if (projectedNextSeniors >= quotaSnap.maxSenior) {
+      return {
+        accepted: false,
+        feedbackText: `Limite de ${quotaSnap.maxSenior} jogadores acima de 22 anos atingido para a próxima temporada (${projectedNextSeniors}/${quotaSnap.maxSenior}). As demais ${quotaSnap.reservedU22Slots} vagas são exclusivas para atletas Sub-22.`,
+        updatedState: state,
+      };
+    }
+  }
+
   if (player.contractYears > 1) {
     return {
       accepted: false,
@@ -945,10 +974,17 @@ export function triggerReleaseClausePurchase(
     return { accepted: false, feedbackText: 'Jogador não encontrado.', updatedState: state };
   }
 
-  if (!canClubRegisterNewPlayer(userClub, state.pendingTransfers, false)) {
+  const regCheck = evaluateClubSquadRegistration(
+    userClub,
+    state.pendingTransfers,
+    player.age
+  );
+  if (!regCheck.allowed) {
     return {
       accepted: false,
-      feedbackText: `Seu elenco atingiu o limite máximo de ${MAX_SQUAD_SIZE} jogadores (${userClub.squad.length}/${MAX_SQUAD_SIZE}). Venda ou empreste um atleta antes de acionar multas rescisórias.`,
+      feedbackText:
+        regCheck.reasonMessage ||
+        `Seu elenco atingiu o limite máximo de ${MAX_SQUAD_SIZE} jogadores (${userClub.squad.length}/${MAX_SQUAD_SIZE}). Venda ou empreste um atleta antes de acionar multas rescisórias.`,
       updatedState: state,
     };
   }
@@ -1760,7 +1796,7 @@ export function processAnnualSquadLifecycle(
     const targetMinDepth =
       club.id === userClubId
         ? Math.max(22, Math.min(MAX_SQUAD_SIZE, combinedSquad.length))
-        : MAX_SQUAD_SIZE;
+        : Math.min(30, MAX_SQUAD_SIZE);
     const withDepth = trimSquadToMaxPlayers(
       ensureMinimumSquadDepth(
         club.id,
@@ -1856,8 +1892,9 @@ export function processAnnualSquadLifecycle(
 
   // Step 5: Compose informative Inbox summary for the user
   const lifecycleInboxMessages: InboxMessage[] = [];
-  const isAugustTurn = nextSeasonStartDate.slice(5, 7) === '08';
-  const seasonDisplayLabel = isAugustTurn
+  const isEuropeanTurn =
+    nextSeasonStartDate.slice(5, 7) === '07' || nextSeasonStartDate.slice(5, 7) === '08';
+  const seasonDisplayLabel = isEuropeanTurn
     ? `${nextYear}/${String(nextYear + 1).slice(-2)}`
     : String(nextYear);
   const dateFormatted = /^\d{4}-\d{2}-\d{2}$/.test(nextSeasonStartDate)

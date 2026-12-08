@@ -616,12 +616,12 @@ export function applyOct2026AiSquadToClub(
     }
   }
 
-  // Complete up to 30 players if AI returned 22–29 real players
+  // Complete up to 30 players if AI returned 22–29 real players (while allowing up to MAX_SQUAD_SIZE = 40)
   let full30 = ensureMinimumSquadDepth(
     club.id,
     club.division,
     builtPlayers,
-    MAX_SQUAD_SIZE,
+    Math.min(30, MAX_SQUAD_SIZE),
     false,
     clubCountry
   )

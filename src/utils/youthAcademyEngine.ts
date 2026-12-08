@@ -28,7 +28,7 @@ import {
 
 export const MAX_YOUTH_ACADEMY_PLAYERS = 16;
 export const MIN_YOUTH_PROMOTION_AGE = 16;
-export const YOUTH_TRAINING_COOLDOWN_DAYS = 7;
+export const YOUTH_TRAINING_COOLDOWN_DAYS = 14;
 
 export interface YouthTrainingFocusInfo {
   id: YouthTrainingFocus;
@@ -158,51 +158,52 @@ export function getYouthBoyTrainingRate(
   let synergyLabel: 'Sinergia Alta' | 'Sinergia Boa' | 'Padrão' = 'Padrão';
 
   if (effectiveFocus === 'EQUILIBRADO') {
-    synergyMult = 1.15;
+    synergyMult = 1.1;
     synergyLabel = 'Sinergia Boa';
   } else if (effectiveFocus === 'FINALIZACAO') {
     if (role === 'ATA') {
-      synergyMult = 1.35;
+      synergyMult = 1.24;
       synergyLabel = 'Sinergia Alta';
     } else if (role === 'MEI') {
-      synergyMult = 1.18;
+      synergyMult = 1.12;
       synergyLabel = 'Sinergia Boa';
     }
   } else if (effectiveFocus === 'DEFESA') {
     if (role === 'GOL' || role === 'ZAG' || role === 'LAT' || role === 'VOL') {
-      synergyMult = 1.35;
+      synergyMult = 1.24;
       synergyLabel = 'Sinergia Alta';
     }
   } else if (effectiveFocus === 'TECNICA') {
     if (role === 'MEI' || role === 'ATA' || role === 'LAT') {
-      synergyMult = 1.3;
+      synergyMult = 1.22;
       synergyLabel = 'Sinergia Alta';
     } else if (role === 'VOL') {
-      synergyMult = 1.15;
+      synergyMult = 1.12;
       synergyLabel = 'Sinergia Boa';
     }
   } else if (effectiveFocus === 'TATICO') {
     if (role === 'VOL' || role === 'MEI' || role === 'ZAG' || role === 'GOL') {
-      synergyMult = 1.3;
+      synergyMult = 1.22;
+      synergyLabel = 'Sinergia Alta';
+    } else {
+      synergyMult = 1.1;
+      synergyLabel = 'Sinergia Boa';
+    }
+  } else if (effectiveFocus === 'FISICO') {
+    if (boy.player.age <= 16) {
+      synergyMult = 1.22;
       synergyLabel = 'Sinergia Alta';
     } else {
       synergyMult = 1.12;
       synergyLabel = 'Sinergia Boa';
     }
-  } else if (effectiveFocus === 'FISICO') {
-    if (boy.player.age <= 16) {
-      synergyMult = 1.32;
-      synergyLabel = 'Sinergia Alta';
-    } else {
-      synergyMult = 1.18;
-      synergyLabel = 'Sinergia Boa';
-    }
   }
 
-  // Jovens de 14–16 anos absorvem fundamentos mais rápido na base antes de subir ao profissional
-  const ageMult = boy.player.age <= 15 ? 1.22 : boy.player.age <= 17 ? 1.12 : 0.96;
-  const baseDaily = 4.6 * youthSpecs.dailyXpMult; // 3.7 (Nv1) até 7.6+ (Nv5)
-  const dailyXp = Math.max(3, Math.round(baseDaily * intensityMeta.multiplier * synergyMult * ageMult));
+  // Evolução realista na base (~+2 OVR/ano no Nv.1 até +5/+6 OVR/ano no Nv.5 com foco e intensidade)
+  const ageMult = boy.player.age <= 15 ? 1.12 : boy.player.age <= 17 ? 1.05 : 0.94;
+  const baseDaily = 0.52 * youthSpecs.dailyXpMult; // ~0.42 (Nv1) até ~0.86 (Nv5)
+  const rawDaily = baseDaily * intensityMeta.multiplier * synergyMult * ageMult;
+  const dailyXp = Math.max(0.4, Math.min(1.5, Math.round(rawDaily * 10) / 10));
 
   return {
     dailyXp,
@@ -1277,14 +1278,14 @@ export function runYouthAcademyTrainingSession(
     }
 
     const rate = getYouthBoyTrainingRate(workingClub, boy);
-    const sessionGain = Math.max(14, Math.round(rate.dailyXp * 3.4));
-    let progress = (p.trainingProgress || 0) + sessionGain;
+    const sessionGain = Math.max(3.5, Math.min(9, Math.round(rate.dailyXp * 5 * 10) / 10));
+    let progress = Math.round(((p.trainingProgress || 0) + sessionGain) * 10) / 10;
     let nextOvr = p.overall;
     let evolutions = p.evolutionsCount || 0;
     let deltaThisSession = 0;
 
     while (progress >= 100 && nextOvr < pot) {
-      progress -= 100;
+      progress = Math.round((progress - 100) * 10) / 10;
       nextOvr += 1;
       evolutions += 1;
       deltaThisSession += 1;
@@ -1318,7 +1319,7 @@ export function runYouthAcademyTrainingSession(
       player: {
         ...p,
         overall: nextOvr,
-        trainingProgress: nextOvr >= pot ? 100 : Math.min(99, progress),
+        trainingProgress: nextOvr >= pot ? 100 : Math.min(99, Math.round(progress * 10) / 10),
         evolutionsCount: evolutions,
         marketValue: updatedMarketValue,
         wage: updatedWage,
@@ -1392,12 +1393,12 @@ export function progressYouthAcademyDays(
     }
 
     const rate = getYouthBoyTrainingRate(workingClub, boy);
-    let progress = (p.trainingProgress || 0) + days * rate.dailyXp;
+    let progress = Math.round(((p.trainingProgress || 0) + days * rate.dailyXp) * 10) / 10;
     let nextOvr = p.overall;
     let evolutions = p.evolutionsCount || 0;
 
     while (progress >= 100 && nextOvr < pot) {
-      progress -= 100;
+      progress = Math.round((progress - 100) * 10) / 10;
       nextOvr += 1;
       evolutions += 1;
 
@@ -1423,7 +1424,7 @@ export function progressYouthAcademyDays(
       player: {
         ...p,
         overall: nextOvr,
-        trainingProgress: nextOvr >= pot ? 100 : Math.min(99, progress),
+        trainingProgress: nextOvr >= pot ? 100 : Math.min(99, Math.round(progress * 10) / 10),
         evolutionsCount: evolutions,
         marketValue: updatedMarketValue,
         wage: updatedWage,

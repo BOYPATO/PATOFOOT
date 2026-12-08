@@ -20,6 +20,14 @@ export function getSeasonStartDate(year: number = 2026): string {
 }
 
 /**
+ * Official South America / Brazil career & season rollover start date: January 1 of `year`
+ * (opens the early-January pre-season window for optional 2 preparatory friendlies before official competitions begin).
+ */
+export function getSouthAmericaSeasonStartDate(year: number = 2027): string {
+  return `${year}-01-01`;
+}
+
+/**
  * Returns YYYY-MM-DD for the 1st Sunday of February (Supercopa do Brasil date)
  */
 export function getFirstSundayOfFebruary(year: number = 2026): string {
@@ -649,9 +657,9 @@ export function getCopaBrasilScheduleDates(year: number = 2026): {
     };
   }
   if (year === 2027) {
-    // Calendário Oficial CBF 2027: Copa do Brasil de 06/01/2027 a 05/12/2027 (128 clubes, 9 fases, Final Única)
+    // Calendário Oficial CBF 2027: Copa do Brasil de 13/01/2027 a 05/12/2027 (preserva janela de pré-temporada em início de janeiro)
     return {
-      f1Date: '2027-01-06',
+      f1Date: '2027-01-13',
       f2Date: '2027-01-27',
       f3Date: '2027-02-03',
       f4PlayinDate: '2027-02-07',
@@ -1906,10 +1914,10 @@ export function formatEuropeanSeason(startYear: number = 2026): string {
 }
 
 /**
- * Official European pre-season / Summer Window start date: August 1 of `startYear`
+ * Official European season start & July pre-season window: July 1 of `startYear`
  */
 export function getEuropeanSeasonStartDate(startYear: number = 2026): string {
-  return `${startYear}-08-01`;
+  return `${startYear}-07-01`;
 }
 
 /**
@@ -2664,13 +2672,13 @@ export function getEflLeagueScheduleDates(
 }
 
 /**
- * Helper to resolve split-year season start date (Russia starts July 24; Europe/Saudi/Japan start August 1).
+ * Helper to resolve split-year season start date (Europe and split-calendar leagues all start on July 1 for July pre-season).
  */
 export function getSplitSeasonStartDate(
   startYear: number = 2026,
-  isRussiaLeague: boolean = false
+  _isRussiaLeague: boolean = false
 ): string {
-  return isRussiaLeague ? `${startYear}-07-24` : `${startYear}-08-01`;
+  return `${startYear}-07-01`;
 }
 
 /**

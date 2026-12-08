@@ -72,6 +72,40 @@ import {
   getTrainingFacilitySpecs,
   getYouthFacilitySpecs,
 } from '../utils/clubFacilitiesEngine';
+import {
+  canPlayerShiftOvrInSeason,
+  getSeasonalProgressionMultiplier,
+  recalculatePlayerEconomics,
+} from '../utils/clubRatingsEngine';
+
+const TEAM_TRAINING_COOLDOWN_DAYS = 7;
+const INDIVIDUAL_TRAINING_COOLDOWN_DAYS = 7;
+
+function parseTrainingDateMs(dateStr?: string): number {
+  if (!dateStr) return NaN;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return Date.parse(`${dateStr}T12:00:00Z`);
+  }
+  const brMatch = dateStr.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (brMatch) {
+    return Date.parse(`${brMatch[3]}-${brMatch[2]}-${brMatch[1]}T12:00:00Z`);
+  }
+  return Date.parse(dateStr);
+}
+
+function getTrainingCooldownRemainingDays(
+  lastDate: string | undefined,
+  currentDate: string | undefined,
+  cooldownDays: number
+): number {
+  if (!lastDate || !currentDate) return 0;
+  const lastMs = parseTrainingDateMs(lastDate);
+  const currMs = parseTrainingDateMs(currentDate);
+  if (Number.isNaN(lastMs) || Number.isNaN(currMs)) return 0;
+  const elapsed = Math.floor((currMs - lastMs) / 86400000);
+  if (elapsed < 0) return 0;
+  return Math.max(0, cooldownDays - elapsed);
+}
 
 interface TrainingCenterViewProps {
   club: Club;
@@ -540,12 +574,36 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
     },
   ];
 
+  const currentCalendarDate = gameState?.currentDate;
+  const teamTrainingCooldownDays = getTrainingCooldownRemainingDays(
+    club.lastTeamTrainingDate,
+    currentCalendarDate,
+    TEAM_TRAINING_COOLDOWN_DAYS
+  );
+
   // Executa sessão coletiva sobre um estado de clube (evita estado defasado ao aplicar dica + treinar juntos)
   const executeTeamTrainingOnClub = (baseClub: Club, prefixNote?: string) => {
     const activeFocus: TrainingFocus = baseClub.teamTrainingFocus || 'EQUILIBRADO';
     const activeCoaches = baseClub.coaches || DEFAULT_COACHES;
     const activeCtLevel = getEffectiveFacilityLevel(baseClub, 'training');
     const activeTrainingSpecs = getTrainingFacilitySpecs(activeCtLevel);
+
+    const remainingCooldown = getTrainingCooldownRemainingDays(
+      baseClub.lastTeamTrainingDate,
+      currentCalendarDate,
+      TEAM_TRAINING_COOLDOWN_DAYS
+    );
+    if (remainingCooldown > 0) {
+      if (prefixNote) {
+        onUpdateClub(baseClub);
+      }
+      showNotification(
+        `${prefixNote ? `${prefixNote} · ` : ''}O elenco já concluiu a sessão coletiva desta semana. Nova sessão liberada em ${remainingCooldown} ${
+          remainingCooldown === 1 ? 'dia' : 'dias'
+        }.`
+      );
+      return;
+    }
 
     const avgCondition = Math.round(
       baseClub.squad.reduce((sum, p) => sum + p.condition, 0) /
@@ -566,7 +624,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
       activeCoaches.length > 0
         ? activeCoaches.reduce((acc, c) => acc + c.stars, 0) / Math.max(1, activeTrainingSpecs.maxCoaches)
         : 2.0;
-    const ctMultiplier = activeTrainingSpecs.xpMultiplier * (1 + avgStaffStars * 0.04);
+    const ctMultiplier = activeTrainingSpecs.xpMultiplier * (1 + avgStaffStars * 0.03);
     const physCoach = activeCoaches.find((c) => c.role === 'Preparador Físico');
     const gkCoach = activeCoaches.find((c) => c.role === 'Treinador de Goleiros');
     const defCoach = activeCoaches.find((c) => c.role === 'Treinador de Defesa');
@@ -575,54 +633,77 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
     const newlyEvolved: string[] = [];
 
     const updatedSquad = baseClub.squad.map((player) => {
+      const upSeasonMult = getSeasonalProgressionMultiplier(player, 'UP');
+
       if (activeFocus === 'FISICO') {
         const physBonus = physCoach ? physCoach.stars * 2 : 0;
         const facilityRecBonus = activeTrainingSpecs.postMatchRecoveryBonus;
+        const lightXp = Math.round(1.5 * upSeasonMult * 10) / 10;
         return {
           ...player,
           condition: Math.min(100, player.condition + 14 + physBonus + facilityRecBonus),
-          trainingProgress: Math.min(99, (player.trainingProgress || 0) + 5),
+          trainingProgress: Math.min(
+            99,
+            Math.round(((player.trainingProgress || 0) + lightXp) * 10) / 10
+          ),
         };
       }
 
-      let xpGain = (16 + Math.floor(Math.random() * 8)) * ctMultiplier;
+      // Ganho semanal realista (padronizado com evolução por jogos e curva etária)
+      let xpGain = (4.5 + Math.random() * 2.5) * ctMultiplier;
 
-      if (player.position === 'GK' && gkCoach) xpGain *= 1 + gkCoach.stars * 0.06;
-      if (player.position === 'DF' && defCoach) xpGain *= 1 + defCoach.stars * 0.05;
+      if (player.position === 'GK' && gkCoach) xpGain *= 1 + gkCoach.stars * 0.04;
+      if (player.position === 'DF' && defCoach) xpGain *= 1 + defCoach.stars * 0.035;
       if ((player.position === 'FW' || player.position === 'MF') && attCoach) {
-        xpGain *= 1 + attCoach.stars * 0.05;
+        xpGain *= 1 + attCoach.stars * 0.035;
       }
 
       if (player.age <= 20) {
-        xpGain *= 1.6;
+        xpGain *= 1.25;
       } else if (player.age <= 24) {
-        xpGain *= 1.3;
-      } else if (player.age >= 32) {
-        xpGain *= 0.6;
+        xpGain *= 1.05;
+      } else if (player.age <= 28) {
+        xpGain *= 0.78;
+      } else if (player.age <= 31) {
+        xpGain *= 0.45;
+      } else {
+        xpGain *= 0.25;
       }
 
-      if (activeFocus === 'FINALIZACAO' && player.position === 'FW') xpGain *= 1.4;
-      if (activeFocus === 'DEFESA' && player.position === 'DF') xpGain *= 1.4;
-      if (activeFocus === 'PASSE' && player.position === 'MF') xpGain *= 1.4;
-      if (activeFocus === 'GOLEIRO' && player.position === 'GK') xpGain *= 1.5;
+      if (activeFocus === 'FINALIZACAO' && player.position === 'FW') xpGain *= 1.22;
+      if (activeFocus === 'DEFESA' && player.position === 'DF') xpGain *= 1.22;
+      if (activeFocus === 'PASSE' && player.position === 'MF') xpGain *= 1.22;
+      if (activeFocus === 'GOLEIRO' && player.position === 'GK') xpGain *= 1.25;
 
       if (player.individualTrainingFocus === activeFocus) {
-        xpGain *= 1.25;
+        xpGain *= 1.15;
       }
 
-      let newProgress = (player.trainingProgress || 0) + Math.round(xpGain);
+      xpGain = Math.round(xpGain * upSeasonMult * 10) / 10;
+
+      let newProgress = Math.round(((player.trainingProgress || 0) + xpGain) * 10) / 10;
       let newOverall = player.overall;
       let evolutions = player.evolutionsCount || 0;
       let newMarketValue = player.marketValue;
 
-      const maxPotential = player.potential || 99;
-      if (newProgress >= 100 && newOverall < maxPotential) {
+      const maxPotential = player.potential || 94;
+      if (
+        newProgress >= 100 &&
+        newOverall < maxPotential &&
+        newOverall < 94 &&
+        canPlayerShiftOvrInSeason(player, 'UP')
+      ) {
         newOverall += 1;
-        newProgress = newProgress - 100;
+        newProgress = Math.max(0, Math.round((newProgress - 100) * 10) / 10);
         evolutions += 1;
-        newMarketValue = Math.round(newMarketValue * 1.15);
+        newMarketValue = recalculatePlayerEconomics(
+          newOverall,
+          player.age,
+          baseClub.division,
+          baseClub
+        ).marketValue;
         newlyEvolved.push(`${player.name} (Força ${newOverall})`);
-      } else if (newProgress >= 100 && newOverall >= maxPotential) {
+      } else if (newProgress >= 100) {
         newProgress = 99;
       }
 
@@ -633,7 +714,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
       return {
         ...player,
         overall: newOverall,
-        trainingProgress: Math.min(99, newProgress),
+        trainingProgress: Math.min(99, Math.round(newProgress * 10) / 10),
         condition: newCondition,
         evolutionsCount: evolutions,
         marketValue: newMarketValue,
@@ -642,6 +723,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
 
     onUpdateClub({
       ...baseClub,
+      lastTeamTrainingDate: currentCalendarDate || baseClub.lastTeamTrainingDate,
       squad: updatedSquad,
     });
 
@@ -656,7 +738,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
       showNotification(
         `${
           prefixNote ? `${prefixNote} · ` : ''
-        }Sessão coletiva concluída (${activeFocus}). Os atletas ganharam ritmo e XP.`
+        }Sessão semanal concluída (${activeFocus}). Os atletas evoluíram de forma consistente.`
       );
     }
   };
@@ -781,8 +863,22 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
     );
   };
 
-  // Treino individual intensivo em um jogador específico
+  // Treino individual intensivo em um jogador específico (ciclo semanal por atleta)
   const handleIndividualTrain = (player: Player) => {
+    const remainingCooldown = getTrainingCooldownRemainingDays(
+      club.lastIndividualTrainingDates?.[player.id],
+      currentCalendarDate,
+      INDIVIDUAL_TRAINING_COOLDOWN_DAYS
+    );
+    if (remainingCooldown > 0) {
+      showNotification(
+        `${player.name} está em recuperação do treino individual. Próxima sessão liberada em ${remainingCooldown} ${
+          remainingCooldown === 1 ? 'dia' : 'dias'
+        }.`
+      );
+      return;
+    }
+
     if (player.condition < 35) {
       showNotification(
         `${player.name} está desgastado (condição ${player.condition}%). Aplique foco Físico ou avance o dia antes do treino individual.`
@@ -794,23 +890,44 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
 
     const staffBonuses = computeClubStaffBonuses(club);
     const ctMultiplier = trainingSpecs.xpMultiplier;
-    let xpGain = Math.round((28 + Math.floor(Math.random() * 12)) * ctMultiplier);
-    if (player.age <= 21) xpGain = Math.round(xpGain * 1.5);
+    const upSeasonMult = getSeasonalProgressionMultiplier(player, 'UP');
+    const ageMult =
+      player.age <= 20
+        ? 1.25
+        : player.age <= 24
+        ? 1.05
+        : player.age <= 28
+        ? 0.78
+        : player.age <= 31
+        ? 0.45
+        : 0.25;
+    const rawXp = (7 + Math.random() * 4) * ctMultiplier * ageMult * upSeasonMult;
+    const xpGain = Math.round(rawXp * 10) / 10;
 
-    let newProgress = (player.trainingProgress || 0) + xpGain;
+    let newProgress = Math.round(((player.trainingProgress || 0) + xpGain) * 10) / 10;
     let newOverall = player.overall;
     let evolutions = player.evolutionsCount || 0;
     let newMarketValue = player.marketValue;
     let didEvolve = false;
 
-    const maxPotential = player.potential || 99;
-    if (newProgress >= 100 && newOverall < maxPotential) {
+    const maxPotential = player.potential || 94;
+    if (
+      newProgress >= 100 &&
+      newOverall < maxPotential &&
+      newOverall < 94 &&
+      canPlayerShiftOvrInSeason(player, 'UP')
+    ) {
       newOverall += 1;
-      newProgress = newProgress - 100;
+      newProgress = Math.max(0, Math.round((newProgress - 100) * 10) / 10);
       evolutions += 1;
-      newMarketValue = Math.round(newMarketValue * 1.15);
+      newMarketValue = recalculatePlayerEconomics(
+        newOverall,
+        player.age,
+        club.division,
+        club
+      ).marketValue;
       didEvolve = true;
-    } else if (newProgress >= 100 && newOverall >= maxPotential) {
+    } else if (newProgress >= 100) {
       newProgress = 99;
     }
 
@@ -822,7 +939,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
 
     if (nextRetrainTarget) {
       const retrainGain = Math.round(
-        24 *
+        18 *
           staffBonuses.retrainingSpeedMultiplier *
           (1 + trainingSpecs.retrainingSpeedBonusPct / 100)
       );
@@ -837,13 +954,13 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
       }
     }
 
-    const individualStaminaCost = Math.max(4, Math.round(10 * trainingSpecs.fatigueMultiplier));
+    const individualStaminaCost = Math.max(4, Math.round(9 * trainingSpecs.fatigueMultiplier));
     const updatedSquad = club.squad.map((p) => {
       if (p.id === player.id) {
         return {
           ...p,
           overall: newOverall,
-          trainingProgress: Math.min(99, newProgress),
+          trainingProgress: Math.min(99, Math.round(newProgress * 10) / 10),
           condition: Math.max(20, p.condition - individualStaminaCost),
           evolutionsCount: evolutions,
           marketValue: newMarketValue,
@@ -855,8 +972,14 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
       return p;
     });
 
+    const nextIndividualDates: Record<string, string> = {
+      ...(club.lastIndividualTrainingDates || {}),
+      ...(currentCalendarDate ? { [player.id]: currentCalendarDate } : {}),
+    };
+
     onUpdateClub({
       ...club,
+      lastIndividualTrainingDates: nextIndividualDates,
       squad: updatedSquad,
     });
 
@@ -875,8 +998,9 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
         showNotification(`Evolução confirmada: ${player.name} alcançou Força ${newOverall} (+1 OVR)!`);
       }
     } else {
+      const xpText = xpGain > 0 ? `+${xpGain.toFixed(1)}% XP` : 'teto de evolução da temporada atingido';
       showNotification(
-        `Treino individual aplicado a ${player.name}: +${xpGain}% XP${
+        `Treino individual aplicado a ${player.name}: ${xpText}${
           nextRetrainTarget
             ? ` e avanço na adaptação para ${nextRetrainTarget} (${nextRetrainProg}%)`
             : ''
@@ -1011,11 +1135,24 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
         <div className="flex items-center gap-3">
           <button
             type="button"
+            disabled={teamTrainingCooldownDays > 0}
             onClick={handleExecuteTeamTraining}
-            className="flex items-center gap-2.5 px-6 py-3 rounded-xl bg-gradient-to-r from-sky-400 via-sky-500 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-slate-950 font-black text-sm shadow-xl shadow-sky-500/30 transition-all cursor-pointer"
+            className={`flex items-center gap-2.5 px-6 py-3 rounded-xl font-black text-sm transition-all tabular-nums ${
+              teamTrainingCooldownDays > 0
+                ? 'bg-slate-900 border border-slate-800 text-slate-500 cursor-not-allowed'
+                : 'bg-gradient-to-r from-sky-400 via-sky-500 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-slate-950 shadow-xl shadow-sky-500/30 cursor-pointer'
+            }`}
           >
-            <Sparkles className="w-4 h-4 shrink-0" />
-            <span>REALIZAR SESSÃO DE TREINO</span>
+            {teamTrainingCooldownDays > 0 ? (
+              <Clock className="w-4 h-4 shrink-0" />
+            ) : (
+              <Sparkles className="w-4 h-4 shrink-0" />
+            )}
+            <span>
+              {teamTrainingCooldownDays > 0
+                ? `PRÓXIMA SESSÃO EM ${teamTrainingCooldownDays} ${teamTrainingCooldownDays === 1 ? 'DIA' : 'DIAS'}`
+                : 'REALIZAR SESSÃO SEMANAL'}
+            </span>
           </button>
         </div>
       </div>
@@ -1908,10 +2045,16 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-medium">
               {filteredSquad.map((player) => {
-                const progress = player.trainingProgress || 0;
-                const regRisk = player.regressionProgress || 0;
+                const progress = Math.floor(player.trainingProgress || 0);
+                const regRisk = Math.floor(player.regressionProgress || 0);
                 const potential = player.potential || player.overall + 3;
                 const canEvolve = player.overall < potential;
+                const canShiftUpThisSeason = canPlayerShiftOvrInSeason(player, 'UP');
+                const playerCooldownDays = getTrainingCooldownRemainingDays(
+                  club.lastIndividualTrainingDates?.[player.id],
+                  currentCalendarDate,
+                  INDIVIDUAL_TRAINING_COOLDOWN_DAYS
+                );
                 const availableRetrainRoles = getAvailableRetrainingRoles(player);
                 const learnedRoles = player.secondaryRoles || [];
                 const isRecommendedTarget =
@@ -1996,9 +2139,11 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-[10px] font-mono tabular-nums">
                           <span className="text-slate-400">
-                            {canEvolve
-                              ? `${progress}% para Força ${player.overall + 1}`
-                              : 'Potencial Máximo'}
+                            {!canEvolve
+                              ? 'Potencial Máximo'
+                              : !canShiftUpThisSeason
+                              ? 'Limite anual atingido'
+                              : `${progress}% para Força ${player.overall + 1}`}
                           </span>
                           <span className="text-sky-300 font-bold">{progress}%</span>
                         </div>
@@ -2142,24 +2287,30 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
                         type="button"
                         onClick={() => handleIndividualTrain(player)}
                         disabled={
+                          playerCooldownDays > 0 ||
                           player.condition < 35 ||
-                          (!canEvolve && !player.retrainingTargetRole)
+                          ((!canEvolve || !canShiftUpThisSeason) && !player.retrainingTargetRole)
                         }
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all tabular-nums ${
+                          playerCooldownDays > 0 ||
                           player.condition < 35 ||
-                          (!canEvolve && !player.retrainingTargetRole)
+                          ((!canEvolve || !canShiftUpThisSeason) && !player.retrainingTargetRole)
                             ? 'bg-slate-900 text-slate-600 cursor-not-allowed border border-slate-800'
-                            : 'bg-sky-500/20 hover:bg-sky-500 text-sky-300 hover:text-slate-950 border border-sky-500/40'
+                            : 'bg-sky-500/20 hover:bg-sky-500 text-sky-300 hover:text-slate-950 border border-sky-500/40 cursor-pointer'
                         }`}
                         title={
-                          !canEvolve && !player.retrainingTargetRole
+                          playerCooldownDays > 0
+                            ? `Treino individual disponível novamente em ${playerCooldownDays} dia(s).`
+                            : !canEvolve && !player.retrainingTargetRole
                             ? 'Atleta atingiu seu potencial máximo e não está em reconversão.'
+                            : !canShiftUpThisSeason && !player.retrainingTargetRole
+                            ? 'Atleta já alcançou o limite realista de evolução nesta temporada.'
                             : player.condition < 35
                             ? 'Condição física baixa demais para treino individual.'
-                            : 'Aplicar treino individual focado (+XP e +Adaptação de Posição)'
+                            : 'Aplicar treino individual semanal (+XP e +Adaptação de Posição)'
                         }
                       >
-                        Treinar (+XP)
+                        {playerCooldownDays > 0 ? `Em ${playerCooldownDays}d` : 'Treinar (+XP)'}
                       </button>
                     </td>
                   </tr>

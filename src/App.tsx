@@ -50,11 +50,15 @@ import {
   DynamicDilemmaEvent,
   LegendStaffRole,
   PreSeasonCupId,
+  BoardRequestCategory,
+  BoardRequestTone,
   SavedMarketSearchPreset,
   TransferInstallmentPlan,
 } from './types/game';
 import { DynamicDilemmaModal } from './components/DynamicDilemmaModal';
 import { PreMatchLineupModal } from './components/PreMatchLineupModal';
+import { LoanedPlayersPanel } from './components/LoanedPlayersPanel';
+import { submitBoardRequest } from './utils/boardRequestsEngine';
 import {
   appendFanPulsePost,
   createInitialFanPulseState,
@@ -67,8 +71,11 @@ import {
   resolveDynamicDilemmaChoice,
 } from './utils/fanPulseAndDilemmasEngine';
 import {
+  getPreSeasonHemisphere,
+  getPreSeasonWindowAvailability,
   simulateNextPreSeasonRound,
   startPreSeasonTournament,
+  syncPreSeasonAfterPlayedFixture,
 } from './utils/preSeasonEngine';
 import {
   appointLegendToStaff,
@@ -365,6 +372,7 @@ import {
   daysBetween,
   getUpcomingClubFixture,
   getSeasonStartDate,
+  getSouthAmericaSeasonStartDate,
   formatEuropeanSeason,
   getEuropeanSeasonStartDate,
   getEuropeanSeasonEndCutoffDate,
@@ -436,6 +444,9 @@ import {
   MAX_SEASON_LOANS_IN,
   MAX_SEASON_LOANS_OUT,
   resolveClubActiveSeasonYear,
+  getLoanedOutPlayersForClub,
+  recallLoanedOutPlayer,
+  acceptLoanedOutPermanentSale,
 } from './utils/loanEngine';
 import { checkAndAwardCupPhasePrize } from './utils/prizeEngine';
 import { settleAllSeasonEndPrizes } from './utils/seasonPrizeSettlementEngine';
@@ -738,6 +749,7 @@ import {
   Tag,
   Handshake,
   ArrowRightLeft,
+  ArrowLeftRight,
   PieChart,
   Award,
   Briefcase,
@@ -788,7 +800,7 @@ function hasRemainingPreCutoffSelecaoFixtures(state: GameSave): boolean {
   if (!nextSel || !nextSel.date) return false;
   const activeClub = state.clubs.find((c) => c.id === state.userClubId);
   const calYear = Number(state.currentDate.slice(0, 4)) || state.currentSeasonYear;
-  const cutoff = isSplitCalendarClub(activeClub) ? `${calYear}-07-31` : `${calYear}-12-31`;
+  const cutoff = isSplitCalendarClub(activeClub) ? `${calYear}-06-30` : `${calYear}-12-31`;
   return nextSel.date <= cutoff;
 }
 
@@ -1182,14 +1194,14 @@ function sanitizeSave(save: GameSave): GameSave {
     ? save.europeSeasonYear
     : isUserEu
     ? baseSeasonYear
-    : rawSavedDate && rawSavedDate < `${calYearFromDate}-07-20`
+    : rawSavedDate && rawSavedDate < `${calYearFromDate}-07-01`
     ? calYearFromDate - 1
     : calYearFromDate;
 
   const seasonYear = isUserEu ? europeSeasonYear : saSeasonYear;
   const defaultStartDate = isUserEu
     ? getSplitSeasonStartDate(europeSeasonYear, userWlIdForCal === 'rus_premier')
-    : getSeasonStartDate(saSeasonYear);
+    : getSouthAmericaSeasonStartDate(saSeasonYear);
   const resolvedPreDate =
     needsCalendarMigration &&
     isUserEu &&
@@ -3895,6 +3907,7 @@ function sanitizeSave(save: GameSave): GameSave {
     dilemmasState: ensureDilemmasState(save),
     preSeasonTournament: save.preSeasonTournament ?? null,
     preSeasonHistory: save.preSeasonHistory || [],
+    preSeasonDecision: save.preSeasonDecision ?? null,
     clubPantheon: ensureClubPantheonState(save),
     unlockedAchievementIds: save.unlockedAchievementIds || [],
     managerCareer:
@@ -4165,7 +4178,7 @@ export default function App() {
   const [marketInitialSearch, setMarketInitialSearch] = useState<string | undefined>(undefined);
   const [marketSearchNonce, setMarketSearchNonce] = useState<number>(0);
   const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState<boolean>(false);
-  const [squadSubView, setSquadSubView] = useState<'pitch' | 'table' | 'report' | 'contracts' | 'management'>('pitch');
+  const [squadSubView, setSquadSubView] = useState<'pitch' | 'table' | 'report' | 'contracts' | 'loans' | 'management'>('pitch');
   const [marketInitialTab, setMarketInitialTab] = useState<
     | 'watchlist'
     | 'rumors'
@@ -4183,7 +4196,7 @@ export default function App() {
     | undefined
   >(undefined);
   const [boardSubTab, setBoardSubTab] = useState<
-    'goals' | 'locker_room' | 'press' | 'carousel' | 'offers' | 'achievements' | 'history' | undefined
+    'goals' | 'requests' | 'locker_room' | 'press' | 'carousel' | 'offers' | 'achievements' | 'history' | undefined
   >(undefined);
   const [trophiesSubTab, setTrophiesSubTab] = useState<'trophies' | 'honors' | 'records' | 'pantheon'>('trophies');
   const [inboxInitialSubTab, setInboxInitialSubTab] = useState<'inbox' | 'fan_feed'>('inbox');
@@ -5397,14 +5410,10 @@ export default function App() {
     const isIntercont2026Club = selectedClubId === 'pal' || selectedClubId === 'wl_mex_tol';
     const seasonYear = isUserEu ? europeSeasonYear : saSeasonYear;
     const startDate = isUserEu
-      ? getSplitSeasonStartDate(europeSeasonYear, isUserRussia)
+      ? getSplitSeasonStartDate(europeSeasonYear, isUserRussia) // 01/07 de cada ano na Europa
       : isIntercont2026Club && saSeasonYear === 2027
       ? '2026-12-01'
-      : selectedClubPreview &&
-        ['A', 'B', 'C', 'D', 'EST'].includes(selectedClubPreview.division) &&
-        saSeasonYear === 2027
-      ? `${saSeasonYear}-01-06` // Abertura oficial do calendário brasileiro 2027 (Copa do Brasil)
-      : getSeasonStartDate(saSeasonYear); // 2027-01-10
+      : getSouthAmericaSeasonStartDate(saSeasonYear); // 01/01 de cada ano na América do Sul / Brasil
     const startDateDisplay = `${startDate.slice(8, 10)}/${startDate.slice(5, 7)}/${startDate.slice(0, 4)}`;
 
     const fixturesA = generateLeagueSchedule(serieAClubs, 'serie_a', saSeasonYear);
@@ -5701,6 +5710,7 @@ export default function App() {
       dilemmasState: { activeDilemma: null, history: [], lastTriggeredRound: 0 },
       preSeasonTournament: null,
       preSeasonHistory: [],
+      preSeasonDecision: null,
       clubPantheon: { retiredNumbers: [], legendStaff: [] },
       unlockedAchievementIds: [],
       managerCareer: (() => {
@@ -6628,7 +6638,9 @@ export default function App() {
     const currentUser = gameState.clubs.find((c) => c.id === gameState.userClubId);
     if (!currentUser) return false;
     if (currentUser.finances.balance < target.bargainPrice) return false;
-    if (currentUser.squad.length >= MAX_SQUAD_SIZE) return false;
+    if (!canClubRegisterNewPlayer(currentUser, gameState.pendingTransfers, false, target.player.age)) {
+      return false;
+    }
 
     setGameState((prev) => {
       if (!prev) return null;
@@ -6784,11 +6796,11 @@ export default function App() {
     const sellerClubPreview = fromClubId
       ? gameState?.clubs.find((c) => c.id === fromClubId)
       : undefined;
-    const hasValidSwap = Boolean(
-      swapOutPlayerId &&
-        fromClubId &&
-        activeUserClub.squad.some((p) => p.id === swapOutPlayerId && !p.isLoan)
-    );
+    const swapOutPlayerPreview =
+      swapOutPlayerId && fromClubId
+        ? activeUserClub.squad.find((p) => p.id === swapOutPlayerId && !p.isLoan)
+        : undefined;
+    const hasValidSwap = Boolean(swapOutPlayerPreview);
     const willingness = evaluatePlayerClubWillingness(activeUserClub, player, {
       dealType: sellerClubPreview ? 'PURCHASE' : 'FREE_AGENT',
       sellerClub: sellerClubPreview,
@@ -6796,7 +6808,13 @@ export default function App() {
     if (
       !gameState ||
       !willingness.willing ||
-      !canClubRegisterNewPlayer(activeUserClub, gameState.pendingTransfers, hasValidSwap) ||
+      !canClubRegisterNewPlayer(
+        activeUserClub,
+        gameState.pendingTransfers,
+        hasValidSwap,
+        player.age,
+        swapOutPlayerPreview
+      ) ||
       isClubUnderTransferBan(activeUserClub, gameState.currentDate).banned ||
       findPendingTransferForPlayer(gameState.pendingTransfers, player.id) ||
       (swapOutPlayerId && findPendingTransferForPlayer(gameState.pendingTransfers, swapOutPlayerId))
@@ -7197,7 +7215,12 @@ export default function App() {
       !gameState ||
       !willingness.willing ||
       (loanCounts && loanCounts.loansInCount >= MAX_SEASON_LOANS_IN) ||
-      !canClubRegisterNewPlayer(activeUserClub, gameState.pendingTransfers, false) ||
+      !canClubRegisterNewPlayer(
+        activeUserClub,
+        gameState.pendingTransfers,
+        false,
+        player.age
+      ) ||
       findPendingTransferForPlayer(gameState.pendingTransfers, player.id)
     ) {
       return false;
@@ -7925,6 +7948,73 @@ export default function App() {
       };
     });
     return true;
+  };
+
+  // Recall a loaned-out user player back to userClub early (respecting 40-player & 25-senior quotas)
+  const handleRecallLoanedOutPlayer = (
+    playerId: string
+  ): { success: boolean; message: string } => {
+    if (!gameState) return { success: false, message: 'Jogo não carregado.' };
+    const result = recallLoanedOutPlayer({
+      allClubs: gameState.clubs,
+      userClubId: gameState.userClubId,
+      playerId,
+      currentDate: gameState.currentDate,
+      currentRound: gameState.currentRound,
+      pendingTransfers: gameState.pendingTransfers || [],
+    });
+    if (!result.success) {
+      soundEngine.playWhistle(false);
+      return { success: false, message: result.message };
+    }
+    soundEngine.playClick();
+    setGameState((prev) =>
+      prev
+        ? {
+            ...prev,
+            clubs: result.updatedClubs,
+            inbox: result.inboxMessage ? [result.inboxMessage, ...prev.inbox] : prev.inbox,
+          }
+        : null
+    );
+    return { success: true, message: result.message };
+  };
+
+  // Accept permanent buyout offer from the destination club holding a loaned-out user player
+  const handleSellLoanedOutPlayer = (
+    playerId: string,
+    destinationClubId: string,
+    agreedFee: number
+  ): { success: boolean; message: string } => {
+    if (!gameState) return { success: false, message: 'Jogo não carregado.' };
+    const result = acceptLoanedOutPermanentSale({
+      allClubs: gameState.clubs,
+      userClubId: gameState.userClubId,
+      destinationClubId,
+      playerId,
+      agreedFee,
+      currentDate: gameState.currentDate,
+      currentRound: gameState.currentRound,
+      seasonYear: gameState.currentSeasonYear,
+    });
+    if (!result.success) {
+      soundEngine.playWhistle(false);
+      return { success: false, message: result.message };
+    }
+    soundEngine.playFanfare();
+    setGameState((prev) =>
+      prev
+        ? {
+            ...prev,
+            clubs: result.updatedClubs,
+            transferHistory: result.transferRecord
+              ? [result.transferRecord, ...(prev.transferHistory || [])]
+              : prev.transferHistory,
+            inbox: result.inboxMessage ? [result.inboxMessage, ...prev.inbox] : prev.inbox,
+          }
+        : null
+    );
+    return { success: true, message: result.message };
   };
 
   // Sell Player Directly to Buyer Club
@@ -9822,7 +9912,7 @@ export default function App() {
             condition: nextCondition,
             trainingProgress:
               isUser && comp === 'amistoso_internacional' && (p.isStarter || p.isSubstitute)
-                ? Math.min(99, (p.trainingProgress || 0) + 8)
+                ? Math.min(99, Math.round(((p.trainingProgress || 0) + 3) * 10) / 10)
                 : p.trainingProgress,
           };
         });
@@ -10259,11 +10349,78 @@ export default function App() {
         };
       });
 
+      // Sync scheduled Pre-Season Tournament (EU 3 matches) or 2-Friendly Series (SA) when played on the calendar
+      let preSeasonSyncedTournament = stateWithContractEvents.preSeasonTournament ?? null;
+      let preSeasonSyncedHistory = stateWithContractEvents.preSeasonHistory || [];
+      let preSeasonSyncedClubs = clubsWithBoardAndDerbyBonus;
+      const preSeasonSyncMsgs: InboxMessage[] = [];
+      let preSeasonFanPulse = stateWithContractEvents.fanPulse;
+
+      if (
+        comp === 'amistoso_internacional' &&
+        userFixture.isPreSeasonMatch &&
+        preSeasonSyncedTournament &&
+        !preSeasonSyncedTournament.completed
+      ) {
+        const clubForPreSync = preSeasonSyncedClubs.find((c) => c.id === prev.userClubId);
+        if (clubForPreSync) {
+          const psSync = syncPreSeasonAfterPlayedFixture({
+            tournament: preSeasonSyncedTournament,
+            playedFixture: userFixture,
+            userClub: clubForPreSync,
+            allClubs: preSeasonSyncedClubs,
+            date: nextDate,
+          });
+          if (psSync) {
+            preSeasonSyncedTournament = psSync.updatedTournament;
+            preSeasonSyncedClubs = preSeasonSyncedClubs.map((c) =>
+              c.id === clubForPreSync.id ? psSync.updatedUserClub : c
+            );
+            if (psSync.completedHistoryRecord) {
+              preSeasonSyncedHistory = [psSync.completedHistoryRecord, ...preSeasonSyncedHistory];
+              preSeasonFanPulse = appendFanPulsePost(
+                ensureFanPulseState(stateWithContractEvents, psSync.updatedUserClub),
+                {
+                  authorName: `Nação ${clubForPreSync.shortName}`,
+                  authorHandle: `@nacao_${clubForPreSync.shortName.toLowerCase()}`,
+                  authorRole: 'TORCEDOR',
+                  sentiment: psSync.completedHistoryRecord.userWon ? 'POSITIVE' : 'NEUTRAL',
+                  category: 'PRESEASON',
+                  content: psSync.roundHeadline,
+                  date: nextDate,
+                  round: prev.currentRound,
+                  likes: psSync.completedHistoryRecord.userWon ? 1680 : 620,
+                  reposts: psSync.completedHistoryRecord.userWon ? 340 : 90,
+                },
+                psSync.completedHistoryRecord.userWon ? 6 : 2
+              );
+              preSeasonSyncMsgs.push({
+                id: `preseason_done_${prev.currentSeasonYear}_${Date.now()}`,
+                title: `${preSeasonSyncedTournament.cupName} Concluída`,
+                message: psSync.roundHeadline,
+                date: nextDate,
+                round: prev.currentRound,
+                read: false,
+                type: 'FINANCE',
+              });
+            }
+          }
+        }
+      }
+
       const nextSaveStateBeforeFifa: GameSave = {
         ...stateWithContractEvents,
-        clubs: clubsWithBoardAndDerbyBonus,
+        clubs: preSeasonSyncedClubs,
+        preSeasonTournament: preSeasonSyncedTournament,
+        preSeasonHistory: preSeasonSyncedHistory,
+        fanPulse: preSeasonFanPulse,
         managerCareer: updatedCareer,
-        inbox: [...derbyPrestigeMsgs, ...boardCareerMsgs, ...stateWithContractEvents.inbox],
+        inbox: [
+          ...preSeasonSyncMsgs,
+          ...derbyPrestigeMsgs,
+          ...boardCareerMsgs,
+          ...stateWithContractEvents.inbox,
+        ],
       };
 
       const stateAfterAiMarket = evaluateActiveTransferClausesProgress(
@@ -11095,13 +11252,11 @@ export default function App() {
 
         const newSeasonMsg: InboxMessage = {
           id: `msg_new_eu_season_${nextEuYear}`,
-          title: `Temporada ${nextEuLabel} Aberta: Europa, Ásia/Rússia & Copas Continentais!`,
-          message: `Começa hoje (${
-            nextWlId === 'rus_premier' ? '24/07' : '01/08'
-          }/${nextEuYear}) a temporada oficial ${nextEuLabel} da Europa, Arábia Saudita, Japão e Rússia até Maio de ${
+          title: `Temporada ${nextEuLabel} Aberta (01/07): Europa & Pré-Temporada!`,
+          message: `Começa hoje (01/07/${nextEuYear}) a temporada ${nextEuLabel} da Europa, Arábia Saudita, Japão e Rússia até Maio de ${
             nextEuYear + 1
-          }! Janela aberta, ligas sorteadas e participantes da Champions League, Europa, Conference e AFC Champions League Elite definidos!`,
-          date: `${nextWlId === 'rus_premier' ? '24/07' : '01/08'}/${nextEuYear}`,
+          }! Janela aberta, ligas sorteadas e a opção de disputar um Torneio Amistoso de 3 jogos em Julho já está disponível antes dos campeonatos oficiais!`,
+          date: `01/07/${nextEuYear}`,
           round: 1,
           read: false,
           type: 'BOARD',
@@ -11152,6 +11307,7 @@ export default function App() {
           totalRounds: nextTotalRounds,
           currentDate: nextUserStartDate,
           preSeasonTournament: null,
+          preSeasonDecision: null,
           clubs: euDynRepResult.updatedClubs,
           fixturesEurope: euNextSeasonData.fixturesEurope,
           standingsEurope: euNextSeasonData.standingsEurope,
@@ -11275,11 +11431,7 @@ export default function App() {
 
       const nextYear = curSaYear + 1;
       const activeEuYear = completedPrev.europeSeasonYear ?? curSaYear;
-      const nextUserPreview = completedPrev.clubs.find((c) => c.id === completedPrev.userClubId);
-      const nextSeasonStartDate =
-        nextUserPreview && ['A', 'B', 'C', 'D', 'EST'].includes(nextUserPreview.division)
-          ? `${nextYear}-01-06`
-          : getSeasonStartDate(nextYear);
+      const nextSeasonStartDate = getSouthAmericaSeasonStartDate(nextYear); // 01/01 de cada ano na América do Sul / Brasil
 
       // Extract real champions from the completed SA/BR season for February's Supercopa & Recopa!
       const serieAChampId = completedPrev.standingsA[0]?.teamId;
@@ -11810,6 +11962,7 @@ export default function App() {
         totalRounds: nextTotalRounds,
         currentDate: nextSeasonStartDate,
         preSeasonTournament: null,
+        preSeasonDecision: null,
         clubs: saDynRepResult.updatedClubs,
         fixturesA,
         fixturesB,
@@ -12007,6 +12160,23 @@ export default function App() {
     const result = requestBoardBudgetBoost(gameState);
     if (result.approved) {
       setGameState(result.updatedState);
+    }
+    return { approved: result.approved, feedbackText: result.feedbackText };
+  };
+
+  const handleSubmitBoardRequest = (
+    category: BoardRequestCategory,
+    tone: BoardRequestTone
+  ): { approved: boolean; feedbackText: string } => {
+    if (!gameState) return { approved: false, feedbackText: 'Jogo não carregado.' };
+    const result = submitBoardRequest(gameState, category, tone);
+    if (result.updatedSave !== gameState) {
+      setGameState(result.updatedSave);
+    }
+    if (result.approved) {
+      soundEngine.playFanfare();
+    } else {
+      soundEngine.playWhistle(false);
     }
     return { approved: result.approved, feedbackText: result.feedbackText };
   };
@@ -13287,16 +13457,78 @@ export default function App() {
       if (!prev) return prev;
       const activeClub = prev.clubs.find((c) => c.id === prev.userClubId);
       if (!activeClub) return prev;
-      const tournament = startPreSeasonTournament({
+      const allSaveFixtures = getAllFixturesFromSave(prev);
+      const availability = getPreSeasonWindowAvailability({
+        userClub: activeClub,
+        currentDate: prev.currentDate,
+        seasonYear: prev.currentSeasonYear,
+        allFixtures: allSaveFixtures,
+        tournament: prev.preSeasonTournament ?? null,
+        history: prev.preSeasonHistory || [],
+      });
+      const started = startPreSeasonTournament({
         cupId,
         year: prev.currentSeasonYear,
         userClub: activeClub,
         allClubs: prev.clubs,
         useYouthAndReserves,
+        scheduledDates: availability.scheduledDates,
+        currentDate: prev.currentDate,
       });
       return {
         ...prev,
-        preSeasonTournament: tournament,
+        preSeasonTournament: started.tournament,
+        preSeasonDecision: {
+          seasonYear: prev.currentSeasonYear,
+          hemisphere: getPreSeasonHemisphere(activeClub),
+          status: 'ACCEPTED',
+          decidedDate: prev.currentDate,
+        },
+        fixturesFriendlies: [...(prev.fixturesFriendlies || []), ...started.calendarFixtures],
+        inbox: [started.inboxMessage, ...prev.inbox],
+      };
+    });
+  };
+
+  const handleDeclinePreSeason = () => {
+    soundEngine.playClick();
+    setGameState((prev) => {
+      if (!prev) return prev;
+      const activeClub = prev.clubs.find((c) => c.id === prev.userClubId);
+      if (!activeClub) return prev;
+      const hemisphere = getPreSeasonHemisphere(activeClub);
+      const note: InboxMessage = {
+        id: `msg_preseason_declined_${prev.currentSeasonYear}_${Date.now()}`,
+        title: `Pré-Temporada ${prev.currentSeasonYear}: Foco Exclusivo em Treinos no CT`,
+        message:
+          hemisphere === 'EU'
+            ? `A comissão técnica decidiu dispensar o torneio amistoso de 3 jogos em julho para concentrar o elenco exclusivamente na preparação física e tática no CT antes dos campeonatos oficiais.`
+            : `A comissão técnica decidiu dispensar os 2 amistosos preparatórios em janeiro para concentrar o elenco exclusivamente nos treinos no CT antes da estreia oficial.`,
+        date: prev.currentDate,
+        round: prev.currentRound,
+        read: false,
+        type: 'BOARD',
+      };
+      return {
+        ...prev,
+        preSeasonDecision: {
+          seasonYear: prev.currentSeasonYear,
+          hemisphere,
+          status: 'DECLINED',
+          decidedDate: prev.currentDate,
+        },
+        inbox: [note, ...prev.inbox],
+      };
+    });
+  };
+
+  const handleReconsiderPreSeason = () => {
+    soundEngine.playClick();
+    setGameState((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        preSeasonDecision: null,
       };
     });
   };
@@ -13312,6 +13544,19 @@ export default function App() {
         userClub: activeClub,
         allClubs: prev.clubs,
         date: prev.currentDate,
+      });
+      const calUpdateMap = new Map(
+        sim.simulatedCalendarUpdates.map((u) => [u.calendarFixtureId, u])
+      );
+      const nextFixturesFriendlies = (prev.fixturesFriendlies || []).map((f) => {
+        const upd = calUpdateMap.get(f.id);
+        if (!upd) return f;
+        return {
+          ...f,
+          played: true,
+          homeScore: upd.homeScore,
+          awayScore: upd.awayScore,
+        };
       });
       const nextHistory = sim.completedHistoryRecord
         ? [sim.completedHistoryRecord, ...(prev.preSeasonHistory || [])]
@@ -13350,6 +13595,7 @@ export default function App() {
       return {
         ...prev,
         clubs: prev.clubs.map((c) => (c.id === activeClub.id ? sim.updatedUserClub : c)),
+        fixturesFriendlies: nextFixturesFriendlies,
         preSeasonTournament: sim.updatedTournament,
         preSeasonHistory: nextHistory,
         fanPulse: nextFanPulse,
@@ -13844,6 +14090,16 @@ export default function App() {
                 setCalendarInitialMode('preseason');
                 setActiveTab('calendar');
               }}
+              onDeclinePreSeason={handleDeclinePreSeason}
+              onOpenBoardRequests={() => {
+                setBoardSubTab('requests');
+                setActiveTab('board');
+              }}
+              onOpenLoanedPlayers={() => {
+                setSquadSubView('loans');
+                setActiveTab('squad');
+              }}
+              allFixtures={allCompetitionsFixtures}
               onOpenClubPantheon={() => {
                 setTrophiesSubTab('pantheon');
                 setActiveTab('trophies');
@@ -13886,6 +14142,8 @@ export default function App() {
                     ? 'Relatório de Atletas: Distribuição do Plantel'
                     : squadSubView === 'contracts'
                     ? 'Gestão de Contratos, Multas & Renovação'
+                    : squadSubView === 'loans'
+                    ? 'Painel de Emprestados: Desempenho & Retornos'
                     : 'Mercado do Elenco: Vendas & Empréstimos'}
                 </span>
               </h2>
@@ -13968,6 +14226,28 @@ export default function App() {
                   </span>
                 </button>
                 <button
+                  data-tab-active={squadSubView === 'loans' ? 'true' : undefined}
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setSquadSubView('loans');
+                  }}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0 tabular-nums ${
+                    squadSubView === 'loans'
+                      ? 'bg-sky-400 text-slate-950 shadow-md shadow-sky-500/20 font-black'
+                      : 'text-sky-300 hover:text-white hover:bg-slate-900'
+                  }`}
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                  <span>
+                    Emprestados (
+                    {getLoanedOutPlayersForClub(gameState.clubs, userClub.id).length +
+                      userClub.squad.filter(
+                        (p) => p.isLoan && p.loanParentClubId && p.loanParentClubId !== userClub.id
+                      ).length}
+                    )
+                  </span>
+                </button>
+                <button
                   data-tab-active={squadSubView === 'management' ? 'true' : undefined}
                   onClick={() => {
                     soundEngine.playClick();
@@ -14040,6 +14320,17 @@ export default function App() {
                   setActiveTab('market');
                 }}
               />
+            ) : squadSubView === 'loans' ? (
+              <LoanedPlayersPanel
+                userClub={userClub}
+                allClubs={gameState.clubs}
+                currentDate={gameState.currentDate}
+                onRecallLoanedOutPlayer={handleRecallLoanedOutPlayer}
+                onSellLoanedOutPlayer={handleSellLoanedOutPlayer}
+                onTriggerBuyOption={handleTriggerBuyOption}
+                onTerminateLoanEarly={handleTerminateLoanEarly}
+                onOpenSquadManagement={() => setSquadSubView('management')}
+              />
             ) : (
               <SquadManagementView
                 userClub={userClub}
@@ -14088,9 +14379,12 @@ export default function App() {
             onScheduleFriendlyTour={handleScheduleFriendlyTour}
             preSeasonTournament={gameState.preSeasonTournament ?? null}
             preSeasonHistory={gameState.preSeasonHistory || []}
+            preSeasonDecision={gameState.preSeasonDecision ?? null}
             initialDisplayMode={calendarInitialMode}
             onStartPreSeason={handleStartPreSeason}
             onPlayPreSeasonRound={handlePlayPreSeasonRound}
+            onDeclinePreSeason={handleDeclinePreSeason}
+            onReconsiderPreSeason={handleReconsiderPreSeason}
           />
         )}
 
@@ -14379,6 +14673,7 @@ export default function App() {
             onAcceptOffer={(offerId) => handleAcceptJobOffer(offerId, 'Aceitou Proposta')}
             onDeclineOffer={handleDeclineJobOffer}
             onRequestBudgetBoost={handleRequestBoardBudget}
+            onSubmitBoardRequest={handleSubmitBoardRequest}
             onScoutVacancies={handleScoutCoachingVacancies}
             onAcceptNationalOffer={handleAcceptNationalOffer}
             onDeclineNationalOffer={handleDeclineNationalOffer}

@@ -1,5 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { Club, Player, CompetitionType, MAX_SQUAD_SIZE } from '../types/game';
+import {
+  Club,
+  Player,
+  CompetitionType,
+  MAX_SENIOR_SQUAD_PLAYERS,
+  MAX_SQUAD_SIZE,
+  SQUAD_U22_MAX_AGE,
+} from '../types/game';
 import { soundEngine } from '../services/soundEngine';
 import { getCurrentRealWorldSyncPeriod } from '../services/october2026SquadAiService';
 import { Users, Search, ArrowUpDown, HeartPulse, BatteryCharging, Shield, Sparkles, ShieldAlert, Tag, Handshake, ArrowRightLeft, PieChart, FileSignature, RefreshCw, CheckCircle2, ExternalLink, DollarSign, X, Clock, Scale, AlertTriangle } from 'lucide-react';
@@ -445,6 +452,28 @@ export const SquadTable: React.FC<SquadTableProps> = ({
                 {club.squad.length}/{MAX_SQUAD_SIZE}
               </strong>
             </span>
+            {(() => {
+              const seniorCount = club.squad.filter((p) => p.age > SQUAD_U22_MAX_AGE).length;
+              const u22Count = club.squad.length - seniorCount;
+              return (
+                <>
+                  <span>·</span>
+                  <span title="Máximo de 25 jogadores acima de 22 anos; as outras 15 vagas do elenco são reservadas a Sub-22">
+                    +{SQUAD_U22_MAX_AGE}a:{' '}
+                    <strong
+                      className={
+                        seniorCount >= MAX_SENIOR_SQUAD_PLAYERS
+                          ? 'text-rose-300'
+                          : 'text-slate-200'
+                      }
+                    >
+                      {seniorCount}/{MAX_SENIOR_SQUAD_PLAYERS}
+                    </strong>{' '}
+                    · Sub-22: <strong className="text-emerald-300">{u22Count}</strong>
+                  </span>
+                </>
+              );
+            })()}
             <span>·</span>
             <span>Titulares: <strong className="text-sky-300">{startersCount}/11</strong></span>
             {(tacticalReport.wrongPositionCount > 0 || tacticalReport.criticalCount > 0) && (

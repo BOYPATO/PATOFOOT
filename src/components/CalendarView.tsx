@@ -6,6 +6,7 @@ import {
   InternationalMatchFixture,
   NationalTeamState,
   PreSeasonCupId,
+  PreSeasonDecisionState,
   PreSeasonHistoryRecord,
   PreSeasonTournamentState,
 } from '../types/game';
@@ -830,9 +831,12 @@ interface CalendarViewProps {
   ) => { success: boolean; message: string };
   preSeasonTournament?: PreSeasonTournamentState | null;
   preSeasonHistory?: PreSeasonHistoryRecord[];
+  preSeasonDecision?: PreSeasonDecisionState | null;
   initialDisplayMode?: 'calendar' | 'list' | 'preseason';
   onStartPreSeason?: (cupId: PreSeasonCupId, useYouthAndReserves: boolean) => void;
   onPlayPreSeasonRound?: () => void;
+  onDeclinePreSeason?: () => void;
+  onReconsiderPreSeason?: () => void;
 }
 
 type CalendarListEntry =
@@ -871,9 +875,12 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   onScheduleFriendlyTour,
   preSeasonTournament = null,
   preSeasonHistory = [],
+  preSeasonDecision = null,
   initialDisplayMode = 'calendar',
   onStartPreSeason,
   onPlayPreSeasonRound,
+  onDeclinePreSeason,
+  onReconsiderPreSeason,
 }) => {
   const clubById = useMemo(
     () => new Map<string, Club>(allClubs.map((c) => [c.id, c])),
@@ -2048,13 +2055,18 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           {displayMode === 'preseason' && onStartPreSeason && onPlayPreSeasonRound && (
             <PreSeasonTournamentPanel
               year={seasonYear}
+              currentDate={currentDate}
               currentRound={currentRound}
               userClub={userClub}
               allClubs={allClubs}
+              allFixtures={fixtures}
               tournament={preSeasonTournament}
               history={preSeasonHistory}
+              decision={preSeasonDecision}
               onStartTournament={onStartPreSeason}
               onPlayNextRound={onPlayPreSeasonRound}
+              onDeclinePreSeason={onDeclinePreSeason}
+              onReconsiderPreSeason={onReconsiderPreSeason}
             />
           )}
 

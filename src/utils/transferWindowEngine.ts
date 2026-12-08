@@ -2,9 +2,12 @@ import {
   Club,
   GameSave,
   InboxMessage,
+  MAX_SENIOR_SQUAD_PLAYERS,
   MAX_SQUAD_SIZE,
   PendingTransferDeal,
   Player,
+  RESERVED_U22_SQUAD_SLOTS,
+  SQUAD_U22_MAX_AGE,
 } from '../types/game';
 import { daysBetween, getSeasonStartDate } from './calendarUtils';
 import {
@@ -13,38 +16,153 @@ import {
 } from './contractLifecycleEngine';
 import { computeLoanEndDate } from './loanEngine';
 
-export { MAX_SQUAD_SIZE };
+export {
+  MAX_SQUAD_SIZE,
+  MAX_SENIOR_SQUAD_PLAYERS,
+  SQUAD_U22_MAX_AGE,
+  RESERVED_U22_SQUAD_SLOTS,
+};
 
-export function getClubProjectedSquadSize(
+export function isSeniorSquadPlayer(age: number): boolean {
+  return age > SQUAD_U22_MAX_AGE;
+}
+
+export interface ClubSquadQuotaSnapshot {
+  currentTotal: number;
+  currentSenior: number; // age > 22
+  currentU22: number; // age <= 22
+  projectedTotal: number;
+  projectedSenior: number;
+  projectedU22: number;
+  maxTotal: number;
+  maxSenior: number;
+  reservedU22Slots: number;
+  remainingTotalSlots: number;
+  remainingSeniorSlots: number;
+}
+
+export function getClubSquadQuotaSnapshot(
   club: Club,
   pendingTransfers: PendingTransferDeal[] = []
-): number {
-  let incoming = 0;
-  let outgoing = 0;
+): ClubSquadQuotaSnapshot {
+  const currentTotal = club.squad.length;
+  const currentSenior = club.squad.filter((p) => isSeniorSquadPlayer(p.age)).length;
+  const currentU22 = currentTotal - currentSenior;
+
+  let incomingTotal = 0;
+  let incomingSenior = 0;
+  let outgoingTotal = 0;
+  let outgoingSenior = 0;
+
   for (const deal of pendingTransfers) {
-    if (deal.toClubId === club.id && deal.dealKind !== 'SWAP') {
-      incoming += 1;
+    if (deal.toClubId === club.id) {
+      const incomingAge = deal.player?.age ?? deal.playerAge ?? 24;
+      if (deal.dealKind === 'SWAP') {
+        const swapOut = deal.swapOutPlayerId
+          ? club.squad.find((p) => p.id === deal.swapOutPlayerId)
+          : undefined;
+        if (isSeniorSquadPlayer(incomingAge)) incomingSenior += 1;
+        if (swapOut && isSeniorSquadPlayer(swapOut.age)) outgoingSenior += 1;
+      } else {
+        incomingTotal += 1;
+        if (isSeniorSquadPlayer(incomingAge)) incomingSenior += 1;
+      }
     }
     if (
       deal.fromClubId === club.id &&
       (deal.dealKind === 'SALE_OUT' || deal.dealKind === 'LOAN_OUT')
     ) {
-      outgoing += 1;
+      const outgoingAge =
+        deal.player?.age ??
+        deal.playerAge ??
+        club.squad.find((p) => p.id === deal.playerId)?.age ??
+        24;
+      outgoingTotal += 1;
+      if (isSeniorSquadPlayer(outgoingAge)) outgoingSenior += 1;
     }
   }
-  return Math.max(0, club.squad.length + incoming - outgoing);
+
+  const projectedTotal = Math.max(0, currentTotal + incomingTotal - outgoingTotal);
+  const projectedSenior = Math.max(0, currentSenior + incomingSenior - outgoingSenior);
+  const projectedU22 = Math.max(0, projectedTotal - projectedSenior);
+
+  return {
+    currentTotal,
+    currentSenior,
+    currentU22,
+    projectedTotal,
+    projectedSenior,
+    projectedU22,
+    maxTotal: MAX_SQUAD_SIZE,
+    maxSenior: MAX_SENIOR_SQUAD_PLAYERS,
+    reservedU22Slots: RESERVED_U22_SQUAD_SLOTS,
+    remainingTotalSlots: Math.max(0, MAX_SQUAD_SIZE - projectedTotal),
+    remainingSeniorSlots: Math.max(0, MAX_SENIOR_SQUAD_PLAYERS - projectedSenior),
+  };
+}
+
+export function getClubProjectedSquadSize(
+  club: Club,
+  pendingTransfers: PendingTransferDeal[] = []
+): number {
+  return getClubSquadQuotaSnapshot(club, pendingTransfers).projectedTotal;
+}
+
+export function evaluateClubSquadRegistration(
+  club: Club,
+  pendingTransfers: PendingTransferDeal[] = [],
+  incomingPlayerAge?: number,
+  swapOutPlayer?: Pick<Player, 'id' | 'age'> | null,
+  hasOutgoingSwapFlag?: boolean
+): {
+  allowed: boolean;
+  reasonCode?: 'SQUAD_FULL' | 'SENIOR_QUOTA_FULL';
+  reasonMessage?: string;
+  snapshot: ClubSquadQuotaSnapshot;
+} {
+  const snapshot = getClubSquadQuotaSnapshot(club, pendingTransfers);
+  const hasSwap = Boolean(swapOutPlayer) || Boolean(hasOutgoingSwapFlag);
+  const nextTotal = hasSwap ? snapshot.projectedTotal : snapshot.projectedTotal + 1;
+
+  if (nextTotal > MAX_SQUAD_SIZE) {
+    return {
+      allowed: false,
+      reasonCode: 'SQUAD_FULL',
+      reasonMessage: `Seu elenco atingiu o limite máximo de ${MAX_SQUAD_SIZE} jogadores (${snapshot.projectedTotal}/${MAX_SQUAD_SIZE}). Venda, empreste ou inclua um atleta em troca antes de contratar.`,
+      snapshot,
+    };
+  }
+
+  if (incomingPlayerAge !== undefined && isSeniorSquadPlayer(incomingPlayerAge)) {
+    const swapOutIsSenior = swapOutPlayer ? isSeniorSquadPlayer(swapOutPlayer.age) : false;
+    const nextSenior = snapshot.projectedSenior + 1 - (swapOutIsSenior ? 1 : 0);
+    if (nextSenior > MAX_SENIOR_SQUAD_PLAYERS) {
+      return {
+        allowed: false,
+        reasonCode: 'SENIOR_QUOTA_FULL',
+        reasonMessage: `Limite de ${MAX_SENIOR_SQUAD_PLAYERS} jogadores acima de ${SQUAD_U22_MAX_AGE} anos atingido (${snapshot.projectedSenior}/${MAX_SENIOR_SQUAD_PLAYERS}). As outras ${RESERVED_U22_SQUAD_SLOTS} vagas do elenco de ${MAX_SQUAD_SIZE} atletas são exclusivas para jogadores de até ${SQUAD_U22_MAX_AGE} anos (Sub-22). Venda/empreste um atleta acima de ${SQUAD_U22_MAX_AGE} anos ou contrate um Sub-22.`,
+        snapshot,
+      };
+    }
+  }
+
+  return { allowed: true, snapshot };
 }
 
 export function canClubRegisterNewPlayer(
   club: Club,
   pendingTransfers: PendingTransferDeal[] = [],
-  hasOutgoingSwap: boolean = false
+  hasOutgoingSwap: boolean = false,
+  incomingPlayerAge?: number,
+  swapOutPlayer?: Pick<Player, 'id' | 'age'> | null
 ): boolean {
-  const projected = getClubProjectedSquadSize(club, pendingTransfers);
-  if (hasOutgoingSwap) {
-    return projected <= MAX_SQUAD_SIZE;
-  }
-  return projected < MAX_SQUAD_SIZE;
+  return evaluateClubSquadRegistration(
+    club,
+    pendingTransfers,
+    incomingPlayerAge,
+    swapOutPlayer,
+    hasOutgoingSwap
+  ).allowed;
 }
 
 export interface TransferWindowStatus {

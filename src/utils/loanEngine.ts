@@ -3,15 +3,21 @@ import {
   Player,
   InboxMessage,
   MAX_SQUAD_SIZE,
+  PendingTransferDeal,
   TransferHistoryRecord,
 } from '../types/game';
 import { computeDefaultReleaseClause } from './contractLifecycleEngine';
 import { recordFinanceLedgerMutation } from './financialFairPlayEngine';
 import { isSplitCalendarClub } from './worldLeaguesEngine';
 import { evaluatePlayerClubWillingness } from './transferWillingnessEngine';
+import {
+  canPlayerShiftOvrInSeason,
+  getSeasonalProgressionMultiplier,
+} from './clubRatingsEngine';
+import { evaluateClubSquadRegistration } from './transferWindowEngine';
 
-export const MAX_SEASON_LOANS_IN = 5;
-export const MAX_SEASON_LOANS_OUT = 8;
+export const MAX_SEASON_LOANS_IN = 3;
+export const MAX_SEASON_LOANS_OUT = 10;
 
 export interface ClubSeasonLoanCounts {
   seasonYear: number;
@@ -49,12 +55,18 @@ export function getClubSeasonLoanCounts(params: {
   const activeSeasonYear = resolveClubActiveSeasonYear(params.club, params);
   const history = params.transferHistory || [];
 
-  const loansInCount = history.filter(
+  const seasonLoansIn = history.filter(
     (r) =>
       r.category === 'LOAN_IN' &&
       r.toClubId === targetClubId &&
       r.seasonYear === activeSeasonYear
   ).length;
+
+  // Garante que o clube nunca tenha mais de 3 atletas emprestados ativos no elenco simultaneamente (mesmo entre viradas de temporada)
+  const activeSquadLoansIn = params.club
+    ? params.club.squad.filter((p) => Boolean(p.isLoan)).length
+    : 0;
+  const loansInCount = Math.max(seasonLoansIn, activeSquadLoansIn);
 
   const loansOutCount = history.filter(
     (r) =>
@@ -584,13 +596,19 @@ export function previewLoanProposal(
     };
   }
 
-  if (borrowerClub.squad.length >= MAX_SQUAD_SIZE) {
+  const regCheck = evaluateClubSquadRegistration(borrowerClub, [], player.age);
+  if (!regCheck.allowed) {
     return {
       willAccept: false,
       chancePct: 0,
-      label: 'Elenco Lotado',
+      label:
+        regCheck.reasonCode === 'SENIOR_QUOTA_FULL'
+          ? 'Cota +22 Anos Esgotada'
+          : 'Elenco Lotado',
       tone: 'rose',
-      hint: `Limite de ${MAX_SQUAD_SIZE} jogadores atingido (${borrowerClub.squad.length}/${MAX_SQUAD_SIZE}).`,
+      hint:
+        regCheck.reasonMessage ||
+        `Limite de ${MAX_SQUAD_SIZE} jogadores atingido (${borrowerClub.squad.length}/${MAX_SQUAD_SIZE}).`,
       minWageShare: req.minWageShare,
       minLoanFee: req.minLoanFee,
       minBuyOption: req.minBuyOption,
@@ -704,10 +722,13 @@ export function evaluateLoanProposal(
     };
   }
 
-  if (borrowerClub.squad.length >= MAX_SQUAD_SIZE) {
+  const regCheck = evaluateClubSquadRegistration(borrowerClub, [], player.age);
+  if (!regCheck.allowed) {
     return {
       accepted: false,
-      message: `Seu elenco atingiu o limite máximo de ${MAX_SQUAD_SIZE} jogadores (${borrowerClub.squad.length}/${MAX_SQUAD_SIZE}). Venda ou empreste um atleta antes de fechar novos empréstimos.`,
+      message:
+        regCheck.reasonMessage ||
+        `Seu elenco atingiu o limite máximo de ${MAX_SQUAD_SIZE} jogadores (${borrowerClub.squad.length}/${MAX_SQUAD_SIZE}). Venda ou empreste um atleta antes de fechar novos empréstimos.`,
       rejectionReason: 'SQUAD_FULL',
     };
   }
@@ -873,7 +894,7 @@ function settleLoansInternal(
         const currentRoundsRem = player.loanRoundsRemaining ?? (player.loanDurationMonths === 12 ? 38 : 19);
         const rawDecrementedRounds = mode === 'ROUND' ? currentRoundsRem - 1 : currentRoundsRem;
 
-        // Simulate game time and evolution for players loaned out to CPU clubs only on round ticks
+        // Simulate game time, stats, ratings, and evolution for players loaned out to CPU clubs only on round ticks
         if (mode === 'ROUND' && (isUserOwnedLoan || isCpuToCpuLoan)) {
           const playedThisWeek = Math.random() < (player.isStarter ? 0.9 : 0.72);
           const scoredGoal =
@@ -882,17 +903,77 @@ function settleLoansInternal(
               ? Math.random() < 0.34
               : player.position === 'MF'
               ? Math.random() < 0.14
+              : player.position === 'DF'
+              ? Math.random() < 0.04
               : false);
+          const gotAssist =
+            playedThisWeek &&
+            (player.position === 'MF'
+              ? Math.random() < 0.24
+              : player.position === 'FW'
+              ? Math.random() < 0.18
+              : player.position === 'DF'
+              ? Math.random() < 0.08
+              : false);
+          const matchRating = playedThisWeek
+            ? Math.min(
+                9.2,
+                Math.max(
+                  5.6,
+                  Number(
+                    (
+                      6.35 +
+                      (player.overall - 70) * 0.02 +
+                      (scoredGoal ? 0.85 : 0) +
+                      (gotAssist ? 0.55 : 0) +
+                      (Math.random() - 0.45) * 0.9
+                    ).toFixed(1)
+                  )
+                )
+              )
+            : 0;
+
           const newMatches = player.matches + (playedThisWeek ? 1 : 0);
           const newGoals = player.goals + (scoredGoal ? 1 : 0);
+          const newAssists = (player.assists || 0) + (gotAssist ? 1 : 0);
+          const prevRatingTotal =
+            player.matches > 0 && player.ratingAverage > 0
+              ? player.ratingAverage * player.matches
+              : 0;
+          const newRatingAverage =
+            playedThisWeek && newMatches > 0
+              ? Number(((prevRatingTotal + matchRating) / newMatches).toFixed(2))
+              : player.ratingAverage;
+          const newLoanMatches = (player.loanMatchesPlayed || 0) + (playedThisWeek ? 1 : 0);
+          const newLoanGoals = (player.loanGoals || 0) + (scoredGoal ? 1 : 0);
+          const newLoanAssists = (player.loanAssists || 0) + (gotAssist ? 1 : 0);
+          const newLoanRatingSum = Number(((player.loanRatingSum || 0) + matchRating).toFixed(1));
+          const startOvr = player.loanStartOverall ?? player.overall;
 
           let newOverall = player.overall;
           let newEvolutions = player.evolutionsCount || 0;
-          let newProgress = (player.trainingProgress || 0) + (player.age <= 22 ? 8 : 4);
-          if (newProgress >= 100 && newOverall < (player.potential || 90)) {
+          const upSeasonMult = getSeasonalProgressionMultiplier(player, 'UP');
+          const baseLoanXp = playedThisWeek
+            ? player.age <= 21
+              ? 4.2
+              : player.age <= 24
+              ? 2.8
+              : player.age <= 28
+              ? 1.4
+              : 0.5
+            : player.age <= 21
+            ? 0.9
+            : 0.3;
+          let newProgress =
+            Math.round(((player.trainingProgress || 0) + baseLoanXp * upSeasonMult) * 10) / 10;
+          if (
+            newProgress >= 100 &&
+            newOverall < (player.potential || 90) &&
+            canPlayerShiftOvrInSeason(player, 'UP')
+          ) {
             newOverall += 1;
             newEvolutions += 1;
-            newProgress = 0;
+            newProgress = Math.max(0, Math.round((newProgress - 100) * 10) / 10);
             if (isUserOwnedLoan) {
               loanNotifications.push({
                 id: `msg_loan_evolve_${player.id}_${currentRound}`,
@@ -904,12 +985,22 @@ function settleLoansInternal(
                 type: 'LOAN',
               });
             }
+          } else {
+            newProgress = Math.min(99, newProgress);
           }
 
           player = {
             ...player,
             matches: newMatches,
             goals: newGoals,
+            assists: newAssists,
+            ratingAverage: newRatingAverage,
+            lastMatchRating: playedThisWeek ? matchRating : player.lastMatchRating,
+            loanStartOverall: startOvr,
+            loanMatchesPlayed: newLoanMatches,
+            loanGoals: newLoanGoals,
+            loanAssists: newLoanAssists,
+            loanRatingSum: newLoanRatingSum,
             overall: newOverall,
             evolutionsCount: newEvolutions,
             trainingProgress: newProgress,
@@ -1464,6 +1555,428 @@ export function terminateLoan(
       ...lendingClub,
       squad: [...lendingBaseSquad, cleanPlayer].slice(0, MAX_SQUAD_SIZE),
     },
+  };
+}
+
+function clearLoanFieldsOnPlayer(player: Player, fullWage: number): Player {
+  return {
+    ...player,
+    wage: fullWage,
+    isLoan: false,
+    loanParentClubId: undefined,
+    loanCurrentClubId: undefined,
+    loanRoundsRemaining: undefined,
+    loanDurationMonths: undefined,
+    loanStartDate: undefined,
+    loanEndDate: undefined,
+    loanWageContributionPct: undefined,
+    loanOriginalWage: undefined,
+    loanBuyOptionFee: undefined,
+    loanBuyObligation: undefined,
+    loanObligationMinMatches: undefined,
+    loanMatchesPlayed: undefined,
+    loanStartOverall: undefined,
+    loanGoals: undefined,
+    loanAssists: undefined,
+    loanRatingSum: undefined,
+    loanFeePaid: undefined,
+  };
+}
+
+export interface LoanedOutPlayerReport {
+  player: Player;
+  destinationClub: Club;
+  matches: number;
+  goals: number;
+  assists: number;
+  avgRating: number | null;
+  ovrDelta: number;
+  playingStatus: 'TITULAR' | 'ROTACAO' | 'SEM_ESPACO';
+  estimatedBuyOffer: number;
+  destinationCanAffordBuyout: boolean;
+}
+
+/**
+ * Returns every player currently loaned OUT by `parentClubId` to other clubs,
+ * with live performance stats, average rating, OVR delta, and buyout interest indicators.
+ */
+export function getLoanedOutPlayersForClub(
+  allClubs: Club[],
+  parentClubId: string
+): LoanedOutPlayerReport[] {
+  const reports: LoanedOutPlayerReport[] = [];
+
+  for (const club of allClubs) {
+    if (club.id === parentClubId) continue;
+    for (const player of club.squad) {
+      if (!player.isLoan || player.loanParentClubId !== parentClubId) continue;
+
+      const matches = player.loanMatchesPlayed ?? player.matches ?? 0;
+      const goals = player.loanGoals ?? player.goals ?? 0;
+      const assists = player.loanAssists ?? player.assists ?? 0;
+      const loanRatingSum = player.loanRatingSum ?? 0;
+      const avgRating =
+        matches > 0 && loanRatingSum > 0
+          ? Number((loanRatingSum / matches).toFixed(2))
+          : matches > 0 && player.ratingAverage > 0
+          ? Number(player.ratingAverage.toFixed(2))
+          : null;
+      const ovrDelta =
+        player.loanStartOverall !== undefined
+          ? player.overall - player.loanStartOverall
+          : Math.max(0, player.evolutionsCount || 0);
+
+      const playingStatus: 'TITULAR' | 'ROTACAO' | 'SEM_ESPACO' = player.isStarter
+        ? 'TITULAR'
+        : matches >= 3 || player.isSubstitute
+        ? 'ROTACAO'
+        : 'SEM_ESPACO';
+
+      const formBonus =
+        avgRating !== null && avgRating >= 7.2
+          ? 1.15
+          : avgRating !== null && avgRating >= 6.8
+          ? 1.05
+          : 0.95;
+      const estimatedBuyOffer = player.loanBuyOptionFee
+        ? player.loanBuyOptionFee
+        : Math.max(250_000, Math.round((player.marketValue * formBonus) / 50_000) * 50_000);
+      const destinationCanAffordBuyout = club.finances.balance >= estimatedBuyOffer * 0.7;
+
+      reports.push({
+        player,
+        destinationClub: club,
+        matches,
+        goals,
+        assists,
+        avgRating,
+        ovrDelta,
+        playingStatus,
+        estimatedBuyOffer,
+        destinationCanAffordBuyout,
+      });
+    }
+  }
+
+  return reports.sort((a, b) => b.player.overall - a.player.overall || b.matches - a.matches);
+}
+
+/**
+ * Recalls a player currently loaned OUT by the user back into the user's squad before loan expiration,
+ * enforcing the 40-player squad cap and 25 over-22 senior quota.
+ */
+export function recallLoanedOutPlayer(params: {
+  allClubs: Club[];
+  userClubId: string;
+  playerId: string;
+  currentDate: string;
+  currentRound: number;
+  pendingTransfers?: PendingTransferDeal[];
+}): {
+  success: boolean;
+  message: string;
+  updatedClubs: Club[];
+  inboxMessage?: InboxMessage;
+} {
+  const {
+    allClubs,
+    userClubId,
+    playerId,
+    currentDate,
+    currentRound,
+    pendingTransfers = [],
+  } = params;
+
+  const userClub = allClubs.find((c) => c.id === userClubId);
+  if (!userClub) {
+    return { success: false, message: 'Clube do treinador não encontrado.', updatedClubs: allClubs };
+  }
+
+  let destinationClub: Club | undefined;
+  let targetPlayer: Player | undefined;
+  for (const c of allClubs) {
+    if (c.id === userClubId) continue;
+    const found = c.squad.find((p) => p.id === playerId && p.isLoan && p.loanParentClubId === userClubId);
+    if (found) {
+      destinationClub = c;
+      targetPlayer = found;
+      break;
+    }
+  }
+
+  if (!destinationClub || !targetPlayer) {
+    return {
+      success: false,
+      message: 'Atleta emprestado não encontrado em nenhum clube destino.',
+      updatedClubs: allClubs,
+    };
+  }
+
+  if (targetPlayer.loanBuyObligation) {
+    return {
+      success: false,
+      message: `${targetPlayer.name} possui cláusula de obrigação de compra com o ${destinationClub.shortName} e não pode ser chamado de volta.`,
+      updatedClubs: allClubs,
+    };
+  }
+
+  const regCheck = evaluateClubSquadRegistration(userClub, pendingTransfers, targetPlayer.age);
+  if (!regCheck.allowed) {
+    return {
+      success: false,
+      message:
+        regCheck.reasonMessage ||
+        `Não há vaga no elenco para repatriar ${targetPlayer.name} (${userClub.squad.length}/${MAX_SQUAD_SIZE}).`,
+      updatedClubs: allClubs,
+    };
+  }
+
+  // Remove player from destination club and replace starter if needed
+  let nextDestSquad = destinationClub.squad.filter((p) => p.id !== targetPlayer!.id);
+  if (targetPlayer.isStarter && nextDestSquad.filter((p) => p.isStarter).length < 11) {
+    const replacement =
+      nextDestSquad
+        .filter((p) => !p.isStarter && p.position === targetPlayer!.position && p.injuryWeeks === 0)
+        .sort((a, b) => b.overall - a.overall)[0] ||
+      nextDestSquad.filter((p) => !p.isStarter).sort((a, b) => b.overall - a.overall)[0];
+    if (replacement) {
+      nextDestSquad = nextDestSquad.map((p) =>
+        p.id === replacement.id
+          ? { ...p, isStarter: true, isSubstitute: false, pitchSlot: targetPlayer!.pitchSlot }
+          : p
+      );
+    }
+  }
+
+  const fullWage = resolvePlayerFullMonthlyWage(targetPlayer);
+  const usedNums = new Set(userClub.squad.map((p) => p.squadNumber));
+  let squadNumber = targetPlayer.squadNumber || 23;
+  while (usedNums.has(squadNumber) && squadNumber < 99) {
+    squadNumber++;
+  }
+
+  const returnedPlayer: Player = {
+    ...clearLoanFieldsOnPlayer(targetPlayer, fullWage),
+    squadNumber,
+    isStarter: false,
+    isSubstitute: userClub.squad.filter((p) => !p.isStarter && p.isSubstitute).length < 11,
+    pitchSlot: undefined,
+    morale: 'Regular',
+  };
+
+  const updatedClubs = allClubs.map((c) => {
+    if (c.id === userClubId) {
+      return {
+        ...c,
+        squad: [...c.squad, returnedPlayer],
+      };
+    }
+    if (c.id === destinationClub!.id) {
+      return {
+        ...c,
+        squad: nextDestSquad,
+      };
+    }
+    return c;
+  });
+
+  const inboxMessage: InboxMessage = {
+    id: `loan_recall_${targetPlayer.id}_${Date.now()}`,
+    title: `🔙 Repatriação Concluída: ${targetPlayer.name}`,
+    message: `Você acionou o retorno antecipado de ${targetPlayer.name} (${targetPlayer.detailedRole}, OVR ${targetPlayer.overall}), que estava emprestado ao ${destinationClub.name}. O atleta já está integrado ao elenco do ${userClub.shortName}.`,
+    date: currentDate,
+    round: currentRound,
+    read: false,
+    type: 'LOAN',
+  };
+
+  return {
+    success: true,
+    message: `${targetPlayer.name} foi chamado de volta do ${destinationClub.shortName} e reintegrado ao elenco!`,
+    updatedClubs,
+    inboxMessage,
+  };
+}
+
+/**
+ * Evaluates whether the destination club wants to buy a loaned-out user player permanently right now.
+ */
+export function evaluateDestinationClubPermanentOffer(params: {
+  destinationClub: Club;
+  player: Player;
+}): {
+  interested: boolean;
+  offerFee: number;
+  rationale: string;
+} {
+  const { destinationClub, player } = params;
+  const matches = player.loanMatchesPlayed ?? player.matches ?? 0;
+  const loanRatingSum = player.loanRatingSum ?? 0;
+  const avgRating =
+    matches > 0 && loanRatingSum > 0
+      ? loanRatingSum / matches
+      : matches > 0 && player.ratingAverage > 0
+      ? player.ratingAverage
+      : 6.5;
+
+  const targetFee = player.loanBuyOptionFee
+    ? player.loanBuyOptionFee
+    : Math.max(
+        300_000,
+        Math.round(
+          (player.marketValue * (avgRating >= 7.1 ? 1.12 : avgRating >= 6.7 ? 1.02 : 0.9)) / 50_000
+        ) * 50_000
+      );
+
+  if (destinationClub.finances.balance < targetFee * 0.65) {
+    return {
+      interested: false,
+      offerFee: 0,
+      rationale: `O ${destinationClub.shortName} elogiou ${player.name}, mas informou não ter caixa suficiente no momento para cobrir uma compra definitiva de ${formatMoney(targetFee)}.`,
+    };
+  }
+
+  if (matches < 2 && !player.isStarter && !player.loanBuyOptionFee) {
+    return {
+      interested: false,
+      offerFee: 0,
+      rationale: `O ${destinationClub.shortName} prefere observar ${player.name} em mais partidas antes de apresentar proposta de compra definitiva.`,
+    };
+  }
+
+  const offerFee = Math.min(
+    Math.max(250_000, Math.round((destinationClub.finances.balance * 0.85) / 50_000) * 50_000),
+    targetFee
+  );
+
+  return {
+    interested: true,
+    offerFee,
+    rationale: player.loanBuyOptionFee
+      ? `O ${destinationClub.shortName} aceitou antecipar a opção de compra fixada em ${formatMoney(offerFee)} por ${player.name}!`
+      : `Satisfeito com o rendimento de ${player.name} (${matches} jogos, nota média ${avgRating.toFixed(1)}), o ${destinationClub.shortName} apresentou proposta formal de ${formatMoney(offerFee)} para contratá-lo em definitivo.`,
+  };
+}
+
+/**
+ * Completes the permanent sale of a loaned-out user player to the destination club holding him.
+ */
+export function acceptLoanedOutPermanentSale(params: {
+  allClubs: Club[];
+  userClubId: string;
+  destinationClubId: string;
+  playerId: string;
+  agreedFee: number;
+  currentDate: string;
+  currentRound: number;
+  seasonYear: number;
+}): {
+  success: boolean;
+  message: string;
+  updatedClubs: Club[];
+  transferRecord?: TransferHistoryRecord;
+  inboxMessage?: InboxMessage;
+} {
+  const {
+    allClubs,
+    userClubId,
+    destinationClubId,
+    playerId,
+    agreedFee,
+    currentDate,
+    currentRound,
+    seasonYear,
+  } = params;
+
+  const userClub = allClubs.find((c) => c.id === userClubId);
+  const destClub = allClubs.find((c) => c.id === destinationClubId);
+  const player = destClub?.squad.find(
+    (p) => p.id === playerId && p.isLoan && p.loanParentClubId === userClubId
+  );
+
+  if (!userClub || !destClub || !player) {
+    return {
+      success: false,
+      message: 'Negociação indisponível: atleta emprestado ou clube destino não encontrado.',
+      updatedClubs: allClubs,
+    };
+  }
+
+  const fullWage = resolvePlayerFullMonthlyWage(player);
+  const permanentPlayer: Player = {
+    ...clearLoanFieldsOnPlayer(player, fullWage),
+    contractYears: 3,
+    releaseClause: computeDefaultReleaseClause({ ...player, wage: fullWage }),
+    morale: 'Excelente',
+  };
+
+  const updatedUserFinances = recordFinanceLedgerMutation(userClub.finances, {
+    date: currentDate,
+    category: 'TRANSFERS_IN',
+    type: 'INCOME',
+    amount: agreedFee,
+    description: `Venda definitiva de emprestado: ${player.name} (${destClub.shortName})`,
+    applyToBalance: true,
+  });
+
+  const updatedClubs = allClubs.map((c) => {
+    if (c.id === userClubId) {
+      return {
+        ...c,
+        finances: updatedUserFinances,
+      };
+    }
+    if (c.id === destinationClubId) {
+      return {
+        ...c,
+        finances: {
+          ...c.finances,
+          balance: Math.max(0, c.finances.balance - agreedFee),
+          totalExpensesSeason: c.finances.totalExpensesSeason + agreedFee,
+        },
+        squad: c.squad.map((p) => (p.id === player.id ? permanentPlayer : p)),
+      };
+    }
+    return c;
+  });
+
+  const transferRecord: TransferHistoryRecord = {
+    id: `tr_loan_sale_${Date.now()}_${player.id}`,
+    playerId: player.id,
+    playerName: player.name,
+    playerRole: player.detailedRole,
+    playerOverall: player.overall,
+    playerAge: player.age,
+    fromClubId: userClub.id,
+    fromClubName: userClub.name,
+    toClubId: destClub.id,
+    toClubName: destClub.name,
+    fee: agreedFee,
+    wage: fullWage,
+    date: currentDate,
+    round: currentRound,
+    seasonYear,
+    category: 'BUY_OPTION',
+    direction: 'OUT',
+    notes: `Venda definitiva durante empréstimo ao ${destClub.shortName}`,
+  };
+
+  const inboxMessage: InboxMessage = {
+    id: `msg_loan_sale_${player.id}_${Date.now()}`,
+    title: `💰 Venda Definitiva Concluída: ${player.name} (${destClub.shortName})`,
+    message: `O ${destClub.name} fechou a compra definitiva de ${player.name} (OVR ${player.overall}) por ${formatMoney(agreedFee)}. O valor já foi creditado nos cofres do ${userClub.shortName}.`,
+    date: currentDate,
+    round: currentRound,
+    read: false,
+    type: 'TRANSFER',
+  };
+
+  return {
+    success: true,
+    message: `${player.name} vendido em definitivo ao ${destClub.shortName} por ${formatMoney(agreedFee)}!`,
+    updatedClubs,
+    transferRecord,
+    inboxMessage,
   };
 }
 

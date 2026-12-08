@@ -36,6 +36,10 @@ import { getTransferWindowStatus } from '../utils/transferWindowEngine';
 import { getClubSectorRatings } from '../utils/clubRatingsEngine';
 import { buildOpponentScoutReport } from '../utils/opponentScoutEngine';
 import {
+  getPreSeasonHemisphere,
+  getPreSeasonWindowAvailability,
+} from '../utils/preSeasonEngine';
+import {
   SOUTH_AMERICAN_LEAGUES_META,
   getClubSouthAmericanLeagueId,
 } from '../utils/southAmericaLeaguesEngine';
@@ -140,6 +144,10 @@ interface ClubHubDashboardProps {
   onOpenFanFeed?: () => void;
   onOpenDilemmasModal?: () => void;
   onOpenPreSeason?: () => void;
+  onDeclinePreSeason?: () => void;
+  onOpenBoardRequests?: () => void;
+  onOpenLoanedPlayers?: () => void;
+  allFixtures?: Fixture[];
   onOpenClubPantheon?: () => void;
 }
 
@@ -155,6 +163,10 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
   onOpenFanFeed,
   onOpenDilemmasModal,
   onOpenPreSeason,
+  onDeclinePreSeason,
+  onOpenBoardRequests,
+  onOpenLoanedPlayers,
+  allFixtures = [],
   onOpenClubPantheon,
   onOpenContracts,
   onInspectClub,
@@ -858,6 +870,89 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                   </div>
                 );
               })}
+            </div>
+          </section>
+        );
+      })()}
+
+      {/* Pre-Season Opt-In Prompt (Europe July 3-Match Tournament / South America Jan 2 Friendlies) */}
+      {onOpenPreSeason && (() => {
+        const psHemisphere = getPreSeasonHemisphere(userClub);
+        const isEuPre = psHemisphere === 'EU';
+        const hasDecidedThisSeason =
+          gameState.preSeasonDecision?.seasonYear === gameState.currentSeasonYear;
+        const psAvail = getPreSeasonWindowAvailability({
+          userClub,
+          currentDate: gameState.currentDate,
+          seasonYear: gameState.currentSeasonYear,
+          allFixtures,
+          tournament: gameState.preSeasonTournament ?? null,
+          history: gameState.preSeasonHistory || [],
+        });
+
+        if (!psAvail.isOpen || gameState.preSeasonTournament || hasDecidedThisSeason) {
+          return null;
+        }
+
+        const datesPreview = psAvail.scheduledDates
+          .map((d) => formatCalendarDate(d))
+          .join(' • ');
+
+        return (
+          <section className="bg-slate-900/95 border border-amber-500/45 rounded-2xl px-4 sm:px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                <Trophy className="w-5 h-5 text-amber-400" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                  {isEuPre
+                    ? 'Abertura da Temporada Europeia (Julho)'
+                    : 'Abertura da Temporada Sul-Americana (Janeiro)'}
+                </div>
+                <div className="text-sm sm:text-base font-black text-white mt-0.5">
+                  {isEuPre
+                    ? 'Deseja disputar um Torneio Amistoso de 3 jogos em Julho antes dos campeonatos oficiais?'
+                    : 'Deseja fazer 2 amistosos de pré-temporada em Janeiro antes dos campeonatos oficiais?'}
+                </div>
+                <div className="text-xs text-slate-300 mt-1">
+                  Datas sugeridas: <strong className="text-emerald-300">{datesPreview}</strong>
+                  {psAvail.firstOfficialDate && (
+                    <span className="text-slate-400">
+                      {' '}
+                      · Estreia oficial em {formatCalendarDate(psAvail.firstOfficialDate)}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onOpenPreSeason();
+                }}
+                className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>
+                  {isEuPre ? 'Escolher Torneio (3 Jogos)' : 'Agendar 2 Amistosos'}
+                </span>
+              </button>
+              {onDeclinePreSeason && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onDeclinePreSeason();
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white font-bold text-xs cursor-pointer transition-colors"
+                >
+                  Não Jogar (Só Treinar)
+                </button>
+              )}
             </div>
           </section>
         );
@@ -1739,29 +1834,60 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
               <ArrowRight className="w-3.5 h-3.5 text-slate-500 shrink-0" />
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                onNavigateTab('board');
-              }}
-              className="w-full px-5 py-3.5 text-left hover:bg-slate-900/50 transition-colors cursor-pointer space-y-2"
-            >
-              <div className="flex items-center justify-between text-xs tabular-nums">
-                <span className="text-slate-400">Confiança da Diretoria</span>
-                <strong className="font-mono text-sky-300">{boardConfidence}%</strong>
-              </div>
-              <div className="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden">
-                <div
-                  className="h-full bg-sky-400 rounded-full"
-                  style={{ width: `${Math.max(5, Math.min(100, boardConfidence))}%` }}
-                />
-              </div>
-              <div className="flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
-                <span>Apoio da Torcida: {fanConfidence}%</span>
-                <span className="text-sky-400 font-semibold">Ver metas →</span>
-              </div>
-            </button>
+            <div className="px-5 py-3.5 space-y-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onNavigateTab('board');
+                }}
+                className="w-full text-left hover:opacity-90 transition-opacity cursor-pointer space-y-2"
+              >
+                <div className="flex items-center justify-between text-xs tabular-nums">
+                  <span className="text-slate-400">Confiança da Diretoria</span>
+                  <strong className="font-mono text-sky-300">{boardConfidence}%</strong>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden">
+                  <div
+                    className="h-full bg-sky-400 rounded-full"
+                    style={{ width: `${Math.max(5, Math.min(100, boardConfidence))}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
+                  <span>Apoio da Torcida: {fanConfidence}%</span>
+                  <span className="text-sky-400 font-semibold">Ver metas →</span>
+                </div>
+              </button>
+
+              {(onOpenBoardRequests || onOpenLoanedPlayers) && (
+                <div className="pt-2 border-t border-slate-800/70 flex flex-wrap items-center gap-2">
+                  {onOpenBoardRequests && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        onOpenBoardRequests();
+                      }}
+                      className="flex-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 font-bold text-[11px] whitespace-nowrap cursor-pointer transition-colors"
+                    >
+                      Reunião c/ Diretoria
+                    </button>
+                  )}
+                  {onOpenLoanedPlayers && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        onOpenLoanedPlayers();
+                      }}
+                      className="flex-1 px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 font-bold text-[11px] whitespace-nowrap cursor-pointer transition-colors"
+                    >
+                      Painel Emprestados
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </section>
 
@@ -2101,35 +2227,52 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
               </button>
             )}
 
-            {onOpenPreSeason && (
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  onOpenPreSeason();
-                }}
-                className="bg-[#0c1424] hover:bg-slate-900 border border-slate-800 hover:border-emerald-500/40 rounded-xl p-4 text-left transition-colors cursor-pointer"
-              >
-                <div className="flex items-center justify-between gap-2 text-xs font-bold text-emerald-400">
-                  <span className="flex items-center gap-1.5">
-                    <Globe className="w-3.5 h-3.5" />
-                    <span>Pré-Temporada</span>
-                  </span>
-                  <span className="text-slate-300">
+            {onOpenPreSeason && (() => {
+              const psIsEu = getPreSeasonHemisphere(userClub) === 'EU';
+              const psDeclined =
+                gameState.preSeasonDecision?.seasonYear === gameState.currentSeasonYear &&
+                gameState.preSeasonDecision?.status === 'DECLINED';
+              const psTotal = preSeason?.totalMatches || (psIsEu ? 3 : 2);
+              return (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onOpenPreSeason();
+                  }}
+                  className="bg-[#0c1424] hover:bg-slate-900 border border-slate-800 hover:border-emerald-500/40 rounded-xl p-4 text-left transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs font-bold text-emerald-400">
+                    <span className="flex items-center gap-1.5">
+                      <Globe className="w-3.5 h-3.5" />
+                      <span>Pré-Temporada</span>
+                    </span>
+                    <span className="text-slate-300">
+                      {preSeason
+                        ? preSeason.completed
+                          ? preSeason.mode === 'FRIENDLIES_2'
+                            ? 'Concluída'
+                            : `${preSeason.userFinalRank}º lugar`
+                          : `Jogo ${Math.min(preSeason.currentRound, psTotal)}/${psTotal}`
+                        : psDeclined
+                        ? 'Dispensada'
+                        : psIsEu
+                        ? '3 Jogos (Jul)'
+                        : '2 Amistosos (Jan)'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-300 mt-1.5 line-clamp-2">
                     {preSeason
-                      ? preSeason.completed
-                        ? `${preSeason.userFinalRank}º lugar`
-                        : `Rod. ${preSeason.currentRound}/3`
-                      : 'Disponível'}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-300 mt-1.5 line-clamp-2">
-                  {preSeason
-                    ? `${preSeason.cupName} (${preSeason.locationLabel})`
-                    : 'Escolha entre 4 torneios preparatórios com prêmios em caixa e foco na base.'}
-                </p>
-              </button>
-            )}
+                      ? `${preSeason.cupName} (${preSeason.locationLabel})`
+                      : psDeclined
+                      ? 'Optou por focar apenas nos treinos no CT antes da estreia oficial.'
+                      : psIsEu
+                      ? 'Opcional em julho: dispute um torneio amistoso de 3 jogos antes das ligas oficiais.'
+                      : 'Opcional em janeiro: agende 2 amistosos preparatórios antes da estreia oficial.'}
+                  </p>
+                </button>
+              );
+            })()}
 
             {onOpenClubPantheon && (
               <button

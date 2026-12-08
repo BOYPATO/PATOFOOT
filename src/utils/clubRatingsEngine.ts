@@ -930,10 +930,86 @@ export function calibrateAllClubsRealism(clubs: Club[]): Club[] {
   return clubs.map((club) => calibrateClubSquadRealism(club, aiMap));
 }
 
+export interface SeasonalOvrBounds {
+  maxSeasonUp: number;
+  softTaperUpAt: number;
+  maxSeasonDown: number; // valor negativo (ex: -1, -2, -3)
+  softTaperDownAt: number; // valor negativo
+}
+
+/**
+ * Limites anuais realistas de evolução e queda de OVR por faixa etária (padrão de futebol real):
+ * - Sub-20: até +4 OVR/temporada (desacelera após +2); queda máxima -1
+ * - 21–23: até +3 OVR/temporada (desacelera após +2); queda máxima -1
+ * - 24–28 (Auge): até +2 OVR/temporada (desacelera após +1); queda máxima -1
+ * - 29–31 (Experiente): até +1 OVR/temporada; queda máxima -2 (desacelera após -1)
+ * - 32–34 (Veterano): até +1 OVR/temporada (só em grande fase); queda máxima -2 (desacelera após -1)
+ * - 35+ (Fim de carreira): 0 subida; queda máxima -3 (desacelera após -2)
+ */
+export function getSeasonalOvrBounds(age: number): SeasonalOvrBounds {
+  if (age <= 20) {
+    return { maxSeasonUp: 4, softTaperUpAt: 2, maxSeasonDown: -1, softTaperDownAt: -1 };
+  }
+  if (age <= 23) {
+    return { maxSeasonUp: 3, softTaperUpAt: 2, maxSeasonDown: -1, softTaperDownAt: -1 };
+  }
+  if (age <= 28) {
+    return { maxSeasonUp: 2, softTaperUpAt: 1, maxSeasonDown: -1, softTaperDownAt: -1 };
+  }
+  if (age <= 31) {
+    return { maxSeasonUp: 1, softTaperUpAt: 1, maxSeasonDown: -2, softTaperDownAt: -1 };
+  }
+  if (age <= 34) {
+    return { maxSeasonUp: 1, softTaperUpAt: 1, maxSeasonDown: -2, softTaperDownAt: -1 };
+  }
+  return { maxSeasonUp: 0, softTaperUpAt: 0, maxSeasonDown: -3, softTaperDownAt: -2 };
+}
+
+export function getPlayerInSeasonOvrDelta(player: Player): number {
+  const start = player.seasonStartOverall ?? player.overall;
+  return player.overall - start;
+}
+
+export function canPlayerShiftOvrInSeason(
+  player: Player,
+  direction: 'UP' | 'DOWN'
+): boolean {
+  const bounds = getSeasonalOvrBounds(player.age);
+  const delta = getPlayerInSeasonOvrDelta(player);
+  if (direction === 'UP') {
+    return delta < bounds.maxSeasonUp;
+  }
+  return delta > bounds.maxSeasonDown;
+}
+
+/**
+ * Fator de retorno decrescente dentro da mesma temporada para evitar saltos ou quedas bruscas em poucos meses.
+ */
+export function getSeasonalProgressionMultiplier(
+  player: Player,
+  direction: 'UP' | 'DOWN'
+): number {
+  const bounds = getSeasonalOvrBounds(player.age);
+  const delta = getPlayerInSeasonOvrDelta(player);
+  if (direction === 'UP') {
+    if (delta >= bounds.maxSeasonUp) return 0;
+    if (delta >= bounds.softTaperUpAt) return 0.45;
+    if (delta >= 1 && bounds.maxSeasonUp <= 2) return 0.65;
+    return 1.0;
+  }
+  if (delta <= bounds.maxSeasonDown) return 0;
+  if (delta <= bounds.softTaperDownAt) return 0.45;
+  return 1.0;
+}
+
+function roundProgress1(value: number): number {
+  return Math.max(0, Math.min(99, Math.round(value * 10) / 10));
+}
+
 /**
  * Evolução e regressão dinâmica de um jogador do CLUBE DO USUÁRIO após uma partida,
  * baseada em desempenho real (nota da partida, média na temporada, gols, assistências, saldo defensivo),
- * idade (curva de desenvolvimento/declínio) e sequência de jogos disputados.
+ * idade (curva de desenvolvimento/declínio), ritmo de jogos e teto realista da temporada.
  */
 export function applyUserPlayerPostMatchDynamicRating(
   player: Player,
@@ -965,69 +1041,78 @@ export function applyUserPlayerPostMatchDynamicRating(
   const matchesPlayed = player.matches || 0;
   const seasonAvg = player.ratingAverage || 0;
   const roundNum = params.currentRound || 1;
+  const effectiveTrainingBonus = Math.min(0.25, Math.max(0, params.trainingBonusPct || 0));
 
-  // Curva realista por idade (16-19 explosão, 20-22 alto crescimento, 23-25 firmação, 26-28 auge, 29-31 manutenção, 32+ declínio)
+  // Curva padronizada e gradual por faixa etária (evita saltos ou quedas exageradas em poucos jogos)
   const ageGrowthMult =
     player.age <= 19
-      ? 1.65
+      ? 1.28
       : player.age <= 22
-      ? 1.4
+      ? 1.12
       : player.age <= 25
-      ? 1.15
+      ? 0.92
       : player.age <= 28
-      ? 0.9
+      ? 0.72
       : player.age <= 31
-      ? 0.58
+      ? 0.42
       : player.age <= 34
-      ? 0.3
-      : 0.15;
+      ? 0.22
+      : 0.08;
 
   const ageDeclineMult =
     player.age <= 19
-      ? 0.55
+      ? 0.45
       : player.age <= 22
-      ? 0.7
+      ? 0.58
       : player.age <= 25
-      ? 0.85
+      ? 0.72
       : player.age <= 28
-      ? 1.0
+      ? 0.85
       : player.age <= 31
-      ? 1.2
+      ? 1.05
       : player.age <= 34
-      ? 1.5
-      : 1.8;
+      ? 1.25
+      : 1.45;
+
+  const upSeasonMult = getSeasonalProgressionMultiplier(player, 'UP');
+  const downSeasonMult = getSeasonalProgressionMultiplier(player, 'DOWN');
 
   let reasonTag: string | undefined;
 
   if (!params.participated) {
     // Reserva não utilizado:
-    // - Jovem até 22 anos ganha leve evolução de treino no CT, mas jogar acelera muito mais.
-    // - Jogador maduro/veterano encostado sem ritmo (poucos jogos na temporada) acumula perda de ritmo.
-    if (player.injuryWeeks === 0 && player.age <= 22 && currentOvr < maxPot) {
-      trainProg += Math.round(3 * (1 + params.trainingBonusPct));
+    // - Jovem até 22 anos absorve evolução leve nos treinos do CT, mas precisa de minutos para dar salto.
+    // - Maduro/veterano sem minutagem acumula perda gradual de ritmo ao longo de meses (não semanas).
+    if (player.injuryWeeks === 0 && player.age <= 22 && currentOvr < maxPot && upSeasonMult > 0) {
+      trainProg += 0.9 * (1 + effectiveTrainingBonus) * upSeasonMult;
     }
-    if (player.injuryWeeks === 0 && roundNum >= 8 && matchesPlayed <= Math.max(2, Math.floor(roundNum * 0.18))) {
-      if (player.age >= 31) {
-        regProg += 9;
-      } else if (player.age >= 25) {
-        regProg += 5;
+    if (
+      player.injuryWeeks === 0 &&
+      roundNum >= 10 &&
+      matchesPlayed <= Math.max(2, Math.floor(roundNum * 0.16)) &&
+      downSeasonMult > 0
+    ) {
+      if (player.age >= 32) {
+        regProg += 2.6 * downSeasonMult;
+      } else if (player.age >= 27) {
+        regProg += 1.6 * downSeasonMult;
       }
     }
-    if (player.age >= 32 && player.morale === 'Péssima') {
-      regProg += 7;
+    if (player.age >= 33 && player.morale === 'Péssima' && downSeasonMult > 0) {
+      regProg += 2.0 * downSeasonMult;
     }
   } else {
     // Multiplicador de sequência de jogos + consistência na temporada
     const rhythmMult =
-      matchesPlayed >= 20 && seasonAvg >= 7.1
-        ? 1.3
-        : matchesPlayed >= 10 && seasonAvg >= 6.8
-        ? 1.16
+      matchesPlayed >= 20 && seasonAvg >= 7.15
+        ? 1.18
+        : matchesPlayed >= 10 && seasonAvg >= 6.85
+        ? 1.08
         : matchesPlayed >= 5 && seasonAvg >= 6.5
-        ? 1.05
+        ? 1.0
         : matchesPlayed >= 8 && seasonAvg > 0 && seasonAvg < 6.0
-        ? 0.72
-        : 0.96;
+        ? 0.75
+        : 0.94;
 
     const cleanSheet = params.teamGoalsAgainst === 0;
     const heavyConcede = params.teamGoalsAgainst >= 3;
@@ -1040,90 +1125,108 @@ export function applyUserPlayerPostMatchDynamicRating(
       (bucket === 'DEF' && cleanSheet && params.teamResult !== 'LOSS');
 
     if (strongPerformance) {
-      let gain = 13;
-      if (params.matchRating >= 8.2) gain += 18;
-      else if (params.matchRating >= 7.7) gain += 12;
-      else if (params.matchRating >= 7.2) gain += 7;
+      let gain = 4.2;
+      if (params.matchRating >= 8.2) gain += 5.5;
+      else if (params.matchRating >= 7.7) gain += 3.6;
+      else if (params.matchRating >= 7.2) gain += 2.0;
 
-      if (params.goalsScoredByPlayer > 0) gain += params.goalsScoredByPlayer * 9;
-      if (params.assistsByPlayer > 0) gain += params.assistsByPlayer * 6;
-      if (bucket === 'DEF' && cleanSheet) gain += 9;
-      if (bucket === 'MEI' && params.teamResult === 'WIN') gain += 5;
-      if (params.teamResult === 'WIN') gain += 4;
-      // Consistência de grande temporada acelera o avanço de OVR
-      if (matchesPlayed >= 10 && seasonAvg >= 7.25) gain += 7;
+      if (params.goalsScoredByPlayer > 0) gain += Math.min(3, params.goalsScoredByPlayer) * 2.6;
+      if (params.assistsByPlayer > 0) gain += Math.min(3, params.assistsByPlayer) * 1.8;
+      if (bucket === 'DEF' && cleanSheet) gain += 2.6;
+      if (bucket === 'MEI' && params.teamResult === 'WIN') gain += 1.4;
+      if (params.teamResult === 'WIN') gain += 1.2;
+      // Consistência de grande temporada sustenta o avanço sem explodir
+      if (matchesPlayed >= 12 && seasonAvg >= 7.25) gain += 2.0;
 
-      const totalGain = Math.round(gain * ageGrowthMult * rhythmMult * (1 + params.trainingBonusPct));
+      const totalGain =
+        gain * ageGrowthMult * rhythmMult * (1 + effectiveTrainingBonus) * upSeasonMult;
 
-      // Potencial Dinâmico: destaque jovem ou no auge que estoura na temporada pode quebrar o teto inicial!
+      // Potencial Dinâmico: exige temporada longa e realmente acima da curva para expandir teto
       const eligibleForDynamicPotential =
         currentOvr >= maxPot &&
         maxPot < 93 &&
-        ((player.age <= 25 && matchesPlayed >= 10 && seasonAvg >= 7.25) ||
-          (player.age <= 28 && matchesPlayed >= 16 && seasonAvg >= 7.45) ||
-          (player.age <= 27 && ((player.goals || 0) >= 14 || (player.assists || 0) >= 10)));
+        upSeasonMult > 0 &&
+        ((player.age <= 24 && matchesPlayed >= 18 && seasonAvg >= 7.35) ||
+          (player.age <= 27 && matchesPlayed >= 24 && seasonAvg >= 7.55) ||
+          (player.age <= 26 && ((player.goals || 0) >= 20 || (player.assists || 0) >= 14)));
 
-      if (currentOvr < maxPot || eligibleForDynamicPotential) {
+      if (totalGain > 0 && (currentOvr < maxPot || eligibleForDynamicPotential)) {
         trainProg += totalGain;
       }
-      regProg = Math.max(0, regProg - 30);
-    } else if (params.matchRating <= 5.8 || (params.teamResult === 'LOSS' && params.matchRating < 6.3)) {
-      // 2. Queda de rendimento / má fase
-      let lossRisk = 15;
-      if (params.matchRating <= 5.2) lossRisk += 15;
-      if (bucket === 'DEF' && heavyConcede) lossRisk += 12;
-      if (bucket === 'ATA' && params.teamGoalsFor === 0 && params.teamResult === 'LOSS') lossRisk += 9;
-      if (bucket === 'MEI' && params.teamGoalsAgainst - params.teamGoalsFor >= 2) lossRisk += 9;
-      if (player.morale === 'Baixa' || player.morale === 'Péssima') lossRisk += 8;
-      if (matchesPlayed >= 8 && seasonAvg > 0 && seasonAvg < 6.1) lossRisk += 8;
+      regProg = Math.max(0, regProg - 14);
+    } else if (params.matchRating <= 5.7 || (params.teamResult === 'LOSS' && params.matchRating < 6.1)) {
+      // 2. Queda de rendimento / má fase (progressiva: exige sequência ruim, não 2 jogos ruins)
+      let lossRisk = 4.5;
+      if (params.matchRating <= 5.2) lossRisk += 4.5;
+      if (bucket === 'DEF' && heavyConcede) lossRisk += 3.5;
+      if (bucket === 'ATA' && params.teamGoalsFor === 0 && params.teamResult === 'LOSS') lossRisk += 2.6;
+      if (bucket === 'MEI' && params.teamGoalsAgainst - params.teamGoalsFor >= 2) lossRisk += 2.6;
+      if (player.morale === 'Baixa' || player.morale === 'Péssima') lossRisk += 2.2;
+      if (matchesPlayed >= 10 && seasonAvg > 0 && seasonAvg < 6.05) lossRisk += 2.4;
 
-      regProg += Math.round(lossRisk * ageDeclineMult);
-      trainProg = Math.max(0, trainProg - 12);
-    } else {
-      // Atuação regular com minutos em campo: jovens e titulares regulares ainda progridem
-      if (currentOvr < maxPot) {
-        trainProg += Math.round(7 * ageGrowthMult * rhythmMult * (1 + params.trainingBonusPct));
+      if (downSeasonMult > 0) {
+        regProg += lossRisk * ageDeclineMult * downSeasonMult;
       }
-      regProg = Math.max(0, regProg - 10);
+      trainProg = Math.max(0, trainProg - 4.5);
+    } else {
+      // Atuação regular com minutos em campo: progressão discreta e constante
+      if (currentOvr < maxPot && upSeasonMult > 0) {
+        trainProg += 1.9 * ageGrowthMult * rhythmMult * (1 + effectiveTrainingBonus) * upSeasonMult;
+      }
+      regProg = Math.max(0, regProg - 5);
     }
   }
 
   let deltaOvr: -1 | 0 | 1 = 0;
 
   // Potencial dinâmico aplicado quando o jogador em temporada brilhante bate 100% no teto
-  if (trainProg >= 100 && currentOvr >= maxPot && maxPot < 93) {
+  if (
+    trainProg >= 100 &&
+    currentOvr >= maxPot &&
+    maxPot < 93 &&
+    canPlayerShiftOvrInSeason(player, 'UP')
+  ) {
     const canBreakCeiling =
-      (player.age <= 25 && matchesPlayed >= 10 && seasonAvg >= 7.25) ||
-      (player.age <= 28 && matchesPlayed >= 16 && seasonAvg >= 7.45) ||
-      (player.age <= 27 && ((player.goals || 0) >= 14 || (player.assists || 0) >= 10));
+      (player.age <= 24 && matchesPlayed >= 18 && seasonAvg >= 7.35) ||
+      (player.age <= 27 && matchesPlayed >= 24 && seasonAvg >= 7.55) ||
+      (player.age <= 26 && ((player.goals || 0) >= 20 || (player.assists || 0) >= 14));
     if (canBreakCeiling) {
       maxPot = Math.min(93, maxPot + 1);
     }
   }
 
-  if (trainProg >= 100 && currentOvr < maxPot && currentOvr < 94) {
+  if (
+    trainProg >= 100 &&
+    currentOvr < maxPot &&
+    currentOvr < 94 &&
+    canPlayerShiftOvrInSeason(player, 'UP')
+  ) {
     currentOvr += 1;
     trainProg -= 100;
     regProg = 0;
     evolutionsCount += 1;
     deltaOvr = 1;
     reasonTag =
-      matchesPlayed >= 10 && seasonAvg >= 7.1
-        ? `grande fase na temporada (${matchesPlayed} jogos · média ${seasonAvg.toFixed(1)})`
+      matchesPlayed >= 12 && seasonAvg >= 7.15
+        ? `grande consistência na temporada (${matchesPlayed} jogos · média ${seasonAvg.toFixed(1)})`
         : player.age <= 22
-        ? `evolução acelerada de jovem talento (${player.age} anos · ${matchesPlayed} jogos)`
-        : `boas atuações recentes (${matchesPlayed} jogos · nota ${params.matchRating.toFixed(1)})`;
-  } else if (regProg >= 100 && currentOvr > 46) {
+        ? `evolução contínua de jovem talento (${player.age} anos · ${matchesPlayed} jogos)`
+        : `sequência sólida em campo (${matchesPlayed} jogos · nota ${params.matchRating.toFixed(1)})`;
+  } else if (
+    regProg >= 100 &&
+    currentOvr > 46 &&
+    canPlayerShiftOvrInSeason(player, 'DOWN')
+  ) {
     currentOvr -= 1;
     regProg -= 100;
-    trainProg = Math.min(trainProg, 30);
+    trainProg = Math.min(trainProg, 25);
     evolutionsCount -= 1;
     deltaOvr = -1;
     reasonTag = !params.participated
-      ? `falta de ritmo de jogo (${matchesPlayed} jogos na temporada)`
+      ? `falta prolongada de ritmo de jogo (${matchesPlayed} jogos na temporada)`
       : player.age >= 32
-      ? `desgaste físico e fase irregular (${player.age} anos)`
-      : `sequência de atuações abaixo do esperado (média ${seasonAvg > 0 ? seasonAvg.toFixed(1) : params.matchRating.toFixed(1)})`;
+      ? `desgaste físico gradual (${player.age} anos)`
+      : `sequência prolongada abaixo do esperado (média ${seasonAvg > 0 ? seasonAvg.toFixed(1) : params.matchRating.toFixed(1)})`;
   }
 
   const econ =
@@ -1138,8 +1241,8 @@ export function applyUserPlayerPostMatchDynamicRating(
       ...player,
       overall: currentOvr,
       potential: Math.max(currentOvr, maxPot),
-      trainingProgress: Math.max(0, Math.min(99, trainProg)),
-      regressionProgress: Math.max(0, Math.min(99, regProg)),
+      trainingProgress: roundProgress1(trainProg),
+      regressionProgress: roundProgress1(regProg),
       evolutionsCount,
       marketValue: econ.marketValue,
     },
@@ -1147,9 +1250,10 @@ export function applyUserPlayerPostMatchDynamicRating(
 }
 
 /**
- * Evolução diária realista nos treinos de rotina do CT (substitui o ganho cego igual para todas as idades):
- * - Considera idade (jovens absorvem treino diário; veteranos 32+ dependem de desempenho em campo),
- * - Considera minutos/jogos na temporada e nota média (quem joga bem evolui mais rápido; encostados estagnam).
+ * Evolução diária realista nos treinos de rotina do CT (acumulação fracionada suave):
+ * - Um titular Sub-20 ganha ~0,35 a 0,55 XP/dia (~1,0 a 1,6 OVR/ano de treino passivo),
+ *   precisando de boas atuações e sessões de CT para atingir +3/+4 OVR na temporada.
+ * - Veteranos 32+ mantêm a forma, mas não sobem OVR só com o passar dos dias.
  */
 export function applyDailySquadTrainingProgression(
   player: Player,
@@ -1163,19 +1267,22 @@ export function applyDailySquadTrainingProgression(
 ): Player {
   if (player.injuryWeeks > 0) return player;
 
+  const upSeasonMult = getSeasonalProgressionMultiplier(player, 'UP');
+  if (upSeasonMult <= 0) return player;
+
   // Idade regula a absorção de treino físico/técnico diário
   const ageFactor =
     player.age <= 20
-      ? 1.35
+      ? 1.25
       : player.age <= 23
-      ? 1.05
+      ? 0.95
       : player.age <= 26
-      ? 0.7
+      ? 0.58
       : player.age <= 29
-      ? 0.35
+      ? 0.28
       : player.age <= 31
-      ? 0.15
-      : 0; // 32+ não sobe OVR passivamente só por passar dias; precisa jogar em alto nível
+      ? 0.12
+      : 0; // 32+ não sobe OVR passivamente só por passar dias; depende de atuações em campo
 
   if (ageFactor <= 0) return player;
 
@@ -1183,31 +1290,44 @@ export function applyDailySquadTrainingProgression(
   const avg = player.ratingAverage || 0;
 
   // Ritmo de jogos + desempenho na temporada
-  let formFactor = 1.0;
-  if (matches >= 6 && avg >= 7.1) {
-    formFactor = 1.35;
-  } else if (matches >= 3 && avg >= 6.6) {
-    formFactor = 1.1;
-  } else if (matches >= 5 && avg > 0 && avg < 6.0) {
+  let formFactor = 0.95;
+  if (matches >= 8 && avg >= 7.15) {
+    formFactor = 1.22;
+  } else if (matches >= 4 && avg >= 6.65) {
+    formFactor = 1.06;
+  } else if (matches >= 6 && avg > 0 && avg < 6.0) {
     formFactor = 0.35;
   } else if (params.currentRound >= 10 && matches <= 1 && player.age >= 23) {
     formFactor = 0.2;
   }
 
-  const baseDaily = player.isStarter ? 1.8 : 1.3;
-  const gain = Math.round(baseDaily * ageFactor * formFactor * params.roleMult * params.sub23Mult);
+  // Nível do CT de Treinamento contribui suavemente (Nv.1: 0.92x até Nv.5: 1.24x)
+  const rawCtLevel = params.club?.finances?.trainingFacilityLevel ?? 2;
+  const ctLevelClamped = Math.max(1, Math.min(5, rawCtLevel));
+  const ctDailyMult = 0.84 + ctLevelClamped * 0.08;
+
+  const baseDaily = player.isStarter ? 0.32 : 0.22;
+  const rawGain =
+    baseDaily *
+    ageFactor *
+    formFactor *
+    ctDailyMult *
+    params.roleMult *
+    params.sub23Mult *
+    upSeasonMult;
+  const gain = Math.round(rawGain * 10) / 10;
   if (gain <= 0) return player;
 
-  let trainingProgress = (player.trainingProgress || 0) + gain;
+  let trainingProgress = Math.round(((player.trainingProgress || 0) + gain) * 10) / 10;
   let overall = player.overall;
   let evolutionsCount = player.evolutionsCount || 0;
   const maxPot = player.potential || computeRealisticPotential(overall, player.age, params.division);
 
   if (trainingProgress >= 100) {
-    if (overall < maxPot && overall < 94) {
+    if (overall < maxPot && overall < 94 && canPlayerShiftOvrInSeason(player, 'UP')) {
       overall += 1;
       evolutionsCount += 1;
-      trainingProgress = Math.max(0, trainingProgress - 100);
+      trainingProgress = Math.max(0, Math.round((trainingProgress - 100) * 10) / 10);
     } else {
       trainingProgress = 99;
     }
@@ -1218,13 +1338,13 @@ export function applyDailySquadTrainingProgression(
     return {
       ...player,
       overall,
-      trainingProgress: Math.min(99, trainingProgress),
+      trainingProgress: roundProgress1(trainingProgress),
       evolutionsCount,
       marketValue: econ.marketValue,
     };
   }
 
-  const clampedProgress = Math.min(99, trainingProgress);
+  const clampedProgress = roundProgress1(trainingProgress);
   if (clampedProgress === (player.trainingProgress || 0)) {
     return player;
   }
@@ -1236,10 +1356,10 @@ export function applyDailySquadTrainingProgression(
 }
 
 /**
- * Avaliação completa de fim de temporada de um jogador baseada em:
+ * Consolidação de fim de temporada de um jogador baseada em:
  * 1) Desempenho na temporada (nota média, gols e assistências conforme posição),
  * 2) Quantidade de jogos disputados (ritmo e protagonismo),
- * 3) Curva de idade (16-23 explosão, 24-28 auge/potencial dinâmico, 29-31 estabilidade, 32+ declínio mitigado por grande fase).
+ * 3) Curva de idade + variação já acumulada durante a temporada (`inSeasonDelta`) para nunca empilhar saltos ou quedas duplas!
  */
 export function evaluateSeasonEndPlayerProgression(
   player: Player,
@@ -1259,102 +1379,120 @@ export function evaluateSeasonEndPlayerProgression(
   const goals = player.goals || 0;
   const assists = player.assists || 0;
   const curOvr = player.overall;
+  const seasonStartOvr = player.seasonStartOverall ?? curOvr;
+  const inSeasonDelta = curOvr - seasonStartOvr;
   let maxPot = player.potential ?? computeRealisticPotential(curOvr, newAge, club.division);
 
   // 1. Pontuação por Desempenho (Nota Média + Participações em Gol por posição)
   let perfScore = 0;
-  if (matches >= 4 && avg > 0) {
-    if (avg >= 7.5) perfScore += 42;
-    else if (avg >= 7.15) perfScore += 28;
-    else if (avg >= 6.8) perfScore += 14;
+  if (matches >= 6 && avg > 0) {
+    if (avg >= 7.55) perfScore += 36;
+    else if (avg >= 7.2) perfScore += 24;
+    else if (avg >= 6.85) perfScore += 12;
     else if (avg >= 6.4) perfScore += 2;
-    else if (avg >= 6.0) perfScore -= 14;
-    else perfScore -= 28;
+    else if (avg >= 6.0) perfScore -= 12;
+    else perfScore -= 24;
   }
 
   if (player.position === 'FW') {
-    if (goals >= 20) perfScore += 22;
-    else if (goals >= 12) perfScore += 13;
-    else if (goals >= 7) perfScore += 6;
-    if (goals + assists >= 18) perfScore += 8;
+    if (goals >= 22) perfScore += 18;
+    else if (goals >= 14) perfScore += 11;
+    else if (goals >= 8) perfScore += 5;
+    if (goals + assists >= 20) perfScore += 6;
   } else if (player.position === 'MF') {
-    if (goals + assists >= 14) perfScore += 20;
-    else if (goals + assists >= 8) perfScore += 11;
-    else if (goals + assists >= 4) perfScore += 5;
+    if (goals + assists >= 15) perfScore += 16;
+    else if (goals + assists >= 9) perfScore += 9;
+    else if (goals + assists >= 5) perfScore += 4;
   } else {
     // GK / DF
-    if (matches >= 20 && avg >= 7.05) perfScore += 16;
-    else if (matches >= 14 && avg >= 6.85) perfScore += 9;
+    if (matches >= 22 && avg >= 7.1) perfScore += 14;
+    else if (matches >= 15 && avg >= 6.85) perfScore += 8;
   }
 
   // 2. Pontuação por Jogos Disputados (Minutagem / Ritmo)
   let gamesScore = 0;
-  if (matches >= 28) gamesScore = 20;
-  else if (matches >= 18) gamesScore = 12;
-  else if (matches >= 10) gamesScore = 4;
-  else if (matches >= 4) gamesScore = -6;
-  else gamesScore = newAge <= 21 ? -8 : -18; // Encostado na temporada inteira
+  if (matches >= 30) gamesScore = 16;
+  else if (matches >= 20) gamesScore = 10;
+  else if (matches >= 12) gamesScore = 3;
+  else if (matches >= 5) gamesScore = -5;
+  else gamesScore = newAge <= 21 ? -6 : -14; // Encostado na temporada inteira
 
-  // 3. Curva de Idade
+  // 3. Curva de Idade (limites anuais padronizados)
   let ageScore = 0;
-  let maxUp = 2;
-  let maxDown = -1;
+  let maxEndUp = 1;
+  let maxEndDown = -1;
 
   if (newAge <= 20) {
-    ageScore = 18;
-    maxUp = 3;
-    maxDown = matches >= 6 ? 0 : -1;
+    ageScore = 14;
+    maxEndUp = 2;
+    maxEndDown = matches >= 8 ? 0 : -1;
   } else if (newAge <= 23) {
-    ageScore = 11;
-    maxUp = 3;
-    maxDown = -1;
-  } else if (newAge <= 27) {
+    ageScore = 8;
+    maxEndUp = 2;
+    maxEndDown = -1;
+  } else if (newAge <= 28) {
     ageScore = 0;
-    maxUp = 2;
-    maxDown = -1;
-  } else if (newAge <= 30) {
-    ageScore = -5;
-    maxUp = 1;
-    maxDown = -1;
-  } else if (newAge <= 32) {
-    ageScore = -14;
-    maxUp = 1; // Só sobe se tiver temporada brilhante
-    maxDown = -2;
+    maxEndUp = 1;
+    maxEndDown = -1;
+  } else if (newAge <= 31) {
+    ageScore = -6;
+    maxEndUp = 1;
+    maxEndDown = -1;
   } else if (newAge <= 34) {
-    ageScore = -25;
-    maxUp = 0; // Consegue manter (0) se jogar muito bem!
-    maxDown = -2;
+    ageScore = -16;
+    maxEndUp = 0; // Consegue manter (0) se fizer boa temporada!
+    maxEndDown = -1;
   } else {
-    ageScore = -38;
-    maxUp = 0;
-    maxDown = -3;
+    ageScore = -28;
+    maxEndUp = 0;
+    maxEndDown = -2;
   }
 
   const totalScore = perfScore + gamesScore + ageScore;
 
   let rawDelta = 0;
-  if (totalScore >= 62) rawDelta = 3;
-  else if (totalScore >= 38) rawDelta = 2;
-  else if (totalScore >= 16) rawDelta = 1;
-  else if (totalScore <= -46) rawDelta = -3;
-  else if (totalScore <= -28) rawDelta = -2;
-  else if (totalScore <= -12) rawDelta = -1;
+  if (totalScore >= 54) rawDelta = 2;
+  else if (totalScore >= 22) rawDelta = 1;
+  else if (totalScore <= -40) rawDelta = -2;
+  else if (totalScore <= -16) rawDelta = -1;
 
-  // Respeitar limites da faixa etária
-  rawDelta = Math.max(maxDown, Math.min(maxUp, rawDelta));
+  // Respeitar limites do ajuste de fim de temporada por idade
+  rawDelta = Math.max(maxEndDown, Math.min(maxEndUp, rawDelta));
 
-  // Jogador jovem que quase não jogou não pode subir +2/+3 só pela idade
-  if (matches < 6 && rawDelta > 1) {
-    rawDelta = matches >= 2 && newAge <= 19 ? 1 : 0;
+  // Jogador jovem que quase não jogou não pode subir +2 só pela idade
+  if (matches < 8 && rawDelta > 1) {
+    rawDelta = matches >= 3 && newAge <= 19 ? 1 : 0;
   }
   if (matches === 0 && rawDelta > 0) {
     rawDelta = 0;
   }
 
-  // Potencial Dinâmico no fim de temporada: temporada fora da curva aumenta o potencial!
-  if (rawDelta > 0 && newAge <= 27 && totalScore >= 46 && maxPot < 94) {
-    const potBump = totalScore >= 64 && newAge <= 24 ? 2 : 1;
-    maxPot = Math.min(94, maxPot + potBump);
+  // Envelopar o total anual (variação durante a temporada + consolidação de fim de ano)
+  // Assim evita empilhar +4 na temporada + +3 no fim do ano, ou -3 na temporada + -3 no fim do ano!
+  const annualBounds = getSeasonalOvrBounds(player.age);
+  const annualMaxUp =
+    newAge <= 20 && totalScore >= 58
+      ? annualBounds.maxSeasonUp + 1 // Até +5 apenas em temporada histórica de prodígio Sub-20
+      : annualBounds.maxSeasonUp;
+  const annualMaxDown = annualBounds.maxSeasonDown;
+
+  if (rawDelta > 0) {
+    const remainingUpRoom = Math.max(0, annualMaxUp - inSeasonDelta);
+    rawDelta = Math.min(rawDelta, remainingUpRoom);
+  } else if (rawDelta < 0) {
+    const remainingDownRoom = Math.min(0, annualMaxDown - inSeasonDelta);
+    rawDelta = Math.max(rawDelta, remainingDownRoom);
+  }
+
+  // Potencial Dinâmico no fim de temporada: temporada realmente extraordinária expande teto em +1
+  if (
+    (rawDelta > 0 || inSeasonDelta >= 2) &&
+    newAge <= 26 &&
+    totalScore >= 48 &&
+    matches >= 20 &&
+    maxPot < 94
+  ) {
+    maxPot = Math.min(94, maxPot + 1);
   }
 
   let newOverall = curOvr;
@@ -1378,7 +1516,7 @@ export function evaluateSeasonEndPlayerProgression(
     } else {
       newMarketValue = Math.min(
         newMarketValue,
-        Math.max(updatedEcon.marketValue, Math.round(newMarketValue * 0.85))
+        Math.max(updatedEcon.marketValue, Math.round(newMarketValue * 0.88))
       );
       if (!isUserClub) {
         newWage = Math.max(500, Math.round((newWage * 0.85 + updatedEcon.wage * 0.15) / 500) * 500);
@@ -1388,7 +1526,7 @@ export function evaluateSeasonEndPlayerProgression(
 
   let reason = 'temporada estável';
   if (deltaOvr > 0) {
-    if (matches >= 18 && avg >= 7.1) {
+    if (matches >= 20 && avg >= 7.15) {
       reason = `grande temporada (${matches} jogos · média ${avg.toFixed(1)})`;
     } else if (newAge <= 22) {
       reason = `evolução jovem (${newAge} anos · ${matches} jogos)`;
@@ -1397,7 +1535,7 @@ export function evaluateSeasonEndPlayerProgression(
     }
   } else if (deltaOvr < 0) {
     if (newAge >= 33) {
-      reason = `desgaste físico (${newAge} anos · ${matches} jogos)`;
+      reason = `desgaste físico natural (${newAge} anos · ${matches} jogos)`;
     } else if (matches <= 4) {
       reason = `poucos jogos na temporada (${matches} ${matches === 1 ? 'partida' : 'partidas'})`;
     } else {
@@ -1417,8 +1555,7 @@ export function evaluateSeasonEndPlayerProgression(
 
 /**
  * Evolução e regressão dinâmica para TODOS os clubes da CPU com base nos resultados da rodada!
- * Times da Série D, C, B ou A que emplacam vitórias, saldo de gols e defesas sólidas SOBEM de nível (+DEF/+MEI/+ATA),
- * enquanto times em crise de derrotas, ataques zerados e defesas vazadas CAEM de nível (-DEF/-MEI/-ATA).
+ * Padronizada com a mesma curva realista e limites sazonais do clube do usuário.
  */
 export function applyCpuClubsDynamicRatingsAfterFixtures(
   clubs: Club[],
@@ -1485,8 +1622,8 @@ export function applyCpuClubsDynamicRatingsAfterFixtures(
 
     const ownOvr = clubOvrQuick.get(club.id) ?? 65;
     const avgOppOvr = perf.oppAvgOvr / perf.matches;
-    // Se enfrentou adversário mais forte e pontuou, ganha bônus extra de evolução ("zebra" / ascensão)
-    const underdogBonus = Math.max(-4, Math.min(6, Math.round((avgOppOvr - ownOvr) * 0.5)));
+    // Bônus moderado ao pontuar contra adversário mais forte
+    const underdogBonus = Math.max(-1.5, Math.min(2.5, (avgOppOvr - ownOvr) * 0.2));
 
     const avgGf = perf.gf / perf.matches;
     const avgGa = perf.ga / perf.matches;
@@ -1495,50 +1632,61 @@ export function applyCpuClubsDynamicRatingsAfterFixtures(
 
     const updatedSquad = club.squad.map((p) => {
       if (!p.isStarter && !p.isSubstitute) return p;
-      const partWeight = p.isStarter ? 1.0 : 0.45;
+      const partWeight = p.isStarter ? 1.0 : 0.4;
       const bucket = getPlayerSectorBucket(p);
 
       let trainProg = p.trainingProgress ?? 20;
       let regProg = p.regressionProgress ?? 0;
       let curOvr = p.overall;
       const maxPot = p.potential ?? computeRealisticPotential(curOvr, p.age, club.division);
+      const upSeasonMult = getSeasonalProgressionMultiplier(p, 'UP');
+      const downSeasonMult = getSeasonalProgressionMultiplier(p, 'DOWN');
 
-      // Cálculo por setor
+      // Cálculo por setor (calibrado para ~+1 a +3 OVR/ano em grandes campanhas e -1 a -2 em crises)
       let sectorScore = 0; // positivo = evoluindo, negativo = caindo
       if (bucket === 'DEF') {
-        if (avgGa === 0) sectorScore += 18 + underdogBonus * 2;
-        else if (avgGa <= 1) sectorScore += 6 + underdogBonus;
-        else if (avgGa >= 2.5) sectorScore -= 22 - underdogBonus;
-        else if (avgGa >= 1.8) sectorScore -= 12 - underdogBonus;
+        if (avgGa === 0) sectorScore += 5.2 + underdogBonus;
+        else if (avgGa <= 1) sectorScore += 2.0 + underdogBonus * 0.5;
+        else if (avgGa >= 2.5) sectorScore -= 6.2 - underdogBonus * 0.5;
+        else if (avgGa >= 1.8) sectorScore -= 3.5 - underdogBonus * 0.4;
       } else if (bucket === 'MEI') {
-        if (winRatio >= 0.6) sectorScore += 16 + underdogBonus * 2;
-        else if (lossRatio >= 0.6) sectorScore -= 16 - underdogBonus;
-        else sectorScore += 3 + underdogBonus;
+        if (winRatio >= 0.6) sectorScore += 4.6 + underdogBonus;
+        else if (lossRatio >= 0.6) sectorScore -= 4.8 - underdogBonus * 0.5;
+        else sectorScore += 1.0 + underdogBonus * 0.3;
       } else {
         // ATA
-        if (avgGf >= 2.0) sectorScore += 19 + underdogBonus * 2;
-        else if (avgGf >= 1.0 && winRatio > 0) sectorScore += 10 + underdogBonus;
-        else if (avgGf === 0 && lossRatio >= 0.5) sectorScore -= 20 - underdogBonus;
-        else if (avgGf < 0.6) sectorScore -= 11 - underdogBonus;
+        if (avgGf >= 2.0) sectorScore += 5.6 + underdogBonus;
+        else if (avgGf >= 1.0 && winRatio > 0) sectorScore += 3.0 + underdogBonus * 0.5;
+        else if (avgGf === 0 && lossRatio >= 0.5) sectorScore -= 5.8 - underdogBonus * 0.5;
+        else if (avgGf < 0.6) sectorScore -= 3.0 - underdogBonus * 0.4;
       }
 
-      if (sectorScore > 0) {
-        const ageBoost = p.age <= 22 ? 1.35 : p.age <= 26 ? 1.1 : p.age <= 30 ? 0.8 : 0.45;
-        trainProg += Math.round(sectorScore * partWeight * ageBoost);
-        regProg = Math.max(0, regProg - 18);
-      } else if (sectorScore < 0) {
-        const agePenalty = p.age >= 32 ? 1.4 : p.age >= 29 ? 1.15 : 0.85;
-        regProg += Math.round(Math.abs(sectorScore) * partWeight * agePenalty);
-        trainProg = Math.max(0, trainProg - 8);
+      if (sectorScore > 0 && upSeasonMult > 0) {
+        const ageBoost = p.age <= 21 ? 1.2 : p.age <= 25 ? 0.95 : p.age <= 29 ? 0.65 : 0.3;
+        trainProg += sectorScore * partWeight * ageBoost * upSeasonMult;
+        regProg = Math.max(0, regProg - 8);
+      } else if (sectorScore < 0 && downSeasonMult > 0) {
+        const agePenalty = p.age >= 32 ? 1.25 : p.age >= 29 ? 1.0 : 0.72;
+        regProg += Math.abs(sectorScore) * partWeight * agePenalty * downSeasonMult;
+        trainProg = Math.max(0, trainProg - 3.5);
       }
 
       let evolutionsCount = p.evolutionsCount ?? 0;
-      if (trainProg >= 100 && curOvr < maxPot && curOvr < 92) {
+      if (
+        trainProg >= 100 &&
+        curOvr < maxPot &&
+        curOvr < 92 &&
+        canPlayerShiftOvrInSeason(p, 'UP')
+      ) {
         curOvr += 1;
         trainProg -= 100;
         regProg = 0;
         evolutionsCount += 1;
-      } else if (regProg >= 100 && curOvr > 46) {
+      } else if (
+        regProg >= 100 &&
+        curOvr > 46 &&
+        canPlayerShiftOvrInSeason(p, 'DOWN')
+      ) {
         curOvr -= 1;
         regProg -= 100;
         evolutionsCount -= 1;
@@ -1549,8 +1697,8 @@ export function applyCpuClubsDynamicRatingsAfterFixtures(
         return {
           ...p,
           overall: curOvr,
-          trainingProgress: Math.max(0, Math.min(99, trainProg)),
-          regressionProgress: Math.max(0, Math.min(99, regProg)),
+          trainingProgress: roundProgress1(trainProg),
+          regressionProgress: roundProgress1(regProg),
           evolutionsCount,
           marketValue: econ.marketValue,
         };
@@ -1558,8 +1706,8 @@ export function applyCpuClubsDynamicRatingsAfterFixtures(
 
       return {
         ...p,
-        trainingProgress: Math.max(0, Math.min(99, trainProg)),
-        regressionProgress: Math.max(0, Math.min(99, regProg)),
+        trainingProgress: roundProgress1(trainProg),
+        regressionProgress: roundProgress1(regProg),
       };
     });
 
@@ -1573,7 +1721,8 @@ export function applyCpuClubsDynamicRatingsAfterFixtures(
 /**
  * Ajuste estrutural de virada de temporada (acesso / rebaixamento + baseline da nova temporada):
  * A evolução/queda individual por desempenho, idade e jogos já é calculada em `evaluateSeasonEndPlayerProgression`
- * antes do zeramento das estatísticas. Aqui aplicamos apenas o impulso coletivo de acesso/rebaixamento e atualizamos baselines.
+ * antes do zeramento das estatísticas. Aqui aplicamos apenas um leve ajuste coletivo de acesso/rebaixamento
+ * respeitando o limite anual de cada jogador, e atualizamos os baselines para a nova temporada.
  */
 export function applySeasonEndRatingsTransition(
   clubs: Club[],
@@ -1589,15 +1738,16 @@ export function applySeasonEndRatingsTransition(
       let pot = p.potential ?? computeRealisticPotential(ovr, p.age, club.division);
       let evolutionsCount = p.evolutionsCount ?? 0;
 
-      if (wasPromoted && (p.isStarter || idx < 14)) {
-        // Impulso coletivo de acesso/título de divisão (+1 OVR para a base titular)
-        const boost = 1;
-        pot = Math.min(94, Math.max(pot, ovr + boost));
-        ovr = Math.min(92, ovr + (idx % 2 === 0 || p.age <= 25 ? boost : 0));
-        evolutionsCount += ovr - p.overall;
-      } else if (wasRelegated && (p.isStarter || p.age >= 29)) {
-        // Impacto técnico do rebaixamento nos titulares/experientes
-        if (idx % 2 === 0 || p.age >= 30) {
+      if (wasPromoted && (p.isStarter || idx < 13) && canPlayerShiftOvrInSeason(p, 'UP')) {
+        // Leve impulso coletivo de acesso apenas para quem ainda tem margem anual
+        if ((idx % 3 === 0 || p.age <= 23) && ovr < 92) {
+          pot = Math.min(94, Math.max(pot, ovr + 1));
+          ovr = Math.min(92, ovr + 1);
+          evolutionsCount += ovr - p.overall;
+        }
+      } else if (wasRelegated && (p.isStarter || p.age >= 30) && canPlayerShiftOvrInSeason(p, 'DOWN')) {
+        // Impacto moderado do rebaixamento sem causar quedas duplas acumuladas
+        if (idx % 3 === 0 && ovr > 47) {
           ovr = Math.max(47, ovr - 1);
           evolutionsCount += ovr - p.overall;
         }

@@ -97,8 +97,10 @@ import {
 } from '../utils/aiTransferEngine';
 import {
   canClubRegisterNewPlayer,
+  evaluateClubSquadRegistration,
   findPendingTransferForPlayer,
   getClubProjectedSquadSize,
+  getClubSquadQuotaSnapshot,
   getTransferWindowStatus,
 } from '../utils/transferWindowEngine';
 import {
@@ -1521,12 +1523,21 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       return;
     }
 
-    if (!canClubRegisterNewPlayer(userClub, pendingTransfers, Boolean(selectedSwapPlayer))) {
+    const regCheck = evaluateClubSquadRegistration(
+      userClub,
+      pendingTransfers,
+      player.age,
+      selectedSwapPlayer || null,
+      Boolean(selectedSwapPlayer)
+    );
+    if (!regCheck.allowed) {
       setNegotiationFeedback({
         success: false,
-        msg: club
-          ? `Seu elenco atingiu o limite máximo de ${MAX_SQUAD_SIZE} jogadores (${userClub.squad.length}/${MAX_SQUAD_SIZE}). Selecione um atleta seu na opção de troca abaixo (1 por 1) ou venda/empreste alguém antes de contratar!`
-          : `Seu elenco atingiu o limite máximo de ${MAX_SQUAD_SIZE} jogadores (${userClub.squad.length}/${MAX_SQUAD_SIZE}). Venda ou empreste um atleta antes de assinar com agentes livres!`,
+        msg:
+          regCheck.reasonMessage ||
+          (club
+            ? `Seu elenco atingiu o limite máximo de ${MAX_SQUAD_SIZE} jogadores (${userClub.squad.length}/${MAX_SQUAD_SIZE}). Selecione um atleta seu na opção de troca abaixo (1 por 1) ou venda/empreste alguém antes de contratar!`
+            : `Seu elenco atingiu o limite máximo de ${MAX_SQUAD_SIZE} jogadores (${userClub.squad.length}/${MAX_SQUAD_SIZE}). Venda ou empreste um atleta antes de assinar com agentes livres!`),
       });
       return;
     }
@@ -1820,7 +1831,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
         soundEngine.playWhistle(false);
         setLoanFeedback({
           success: false,
-          msg: `Não foi possível concluir o empréstimo (limite de ${MAX_SEASON_LOANS_IN} por temporada ou negociação pendente).`,
+          msg: `Não foi possível concluir o empréstimo (cota de ${MAX_SEASON_LOANS_IN} emprestados recebidos, limite de 25 atletas acima de 22 anos ou negociação pendente).`,
         });
       }
     } else {
@@ -2154,15 +2165,37 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 : `Próxima abertura em ${windowStatus.nextOpenDisplay} (faltam ${windowStatus.daysUntilChange} dias)`}
             </span>
             <span className="text-slate-600" aria-hidden="true">·</span>
-            <span
-              className={
-                getClubProjectedSquadSize(userClub, pendingTransfers) >= MAX_SQUAD_SIZE
-                  ? 'text-amber-300 font-bold'
-                  : 'text-emerald-300 font-bold'
-              }
-            >
-              Elenco: {getClubProjectedSquadSize(userClub, pendingTransfers)}/{MAX_SQUAD_SIZE} atletas
-            </span>
+            {(() => {
+              const quota = getClubSquadQuotaSnapshot(userClub, pendingTransfers);
+              return (
+                <>
+                  <span
+                    className={
+                      quota.projectedTotal >= quota.maxTotal
+                        ? 'text-amber-300 font-bold'
+                        : 'text-emerald-300 font-bold'
+                    }
+                  >
+                    Elenco: {quota.projectedTotal}/{quota.maxTotal}
+                  </span>
+                  <span className="text-slate-600" aria-hidden="true">·</span>
+                  <span
+                    className={
+                      quota.projectedSenior >= quota.maxSenior
+                        ? 'text-rose-300 font-bold'
+                        : 'text-slate-200 font-bold'
+                    }
+                    title="Máximo de 25 jogadores acima de 22 anos no elenco; as outras 15 vagas são exclusivas para atletas de até 22 anos (Sub-22)"
+                  >
+                    +22 anos: {quota.projectedSenior}/{quota.maxSenior}
+                  </span>
+                  <span className="text-slate-600" aria-hidden="true">·</span>
+                  <span className="text-emerald-300 font-bold">
+                    Sub-22: {quota.projectedU22}
+                  </span>
+                </>
+              );
+            })()}
             <span className="text-slate-600" aria-hidden="true">·</span>
             <span
               className={

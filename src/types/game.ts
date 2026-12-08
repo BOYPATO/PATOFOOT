@@ -1,4 +1,7 @@
-export const MAX_SQUAD_SIZE = 30;
+export const MAX_SQUAD_SIZE = 40;
+export const MAX_SENIOR_SQUAD_PLAYERS = 25; // Máximo de atletas acima de 22 anos (23+) no elenco
+export const SQUAD_U22_MAX_AGE = 22; // Atletas de até 22 anos (Sub-22) podem preencher as 15 vagas restantes (ou mais)
+export const RESERVED_U22_SQUAD_SLOTS = MAX_SQUAD_SIZE - MAX_SENIOR_SQUAD_PLAYERS; // 15 vagas reservadas a Sub-22
 
 export type Position = 'GK' | 'DF' | 'MF' | 'FW';
 
@@ -230,6 +233,10 @@ export interface Player {
   loanBuyObligation?: boolean; // Obrigação automática de compra ao final do empréstimo
   loanObligationMinMatches?: number; // Mínimo de jogos para disparar a obrigação (0 = incondicional)
   loanMatchesPlayed?: number; // Jogos disputados durante o empréstimo atual
+  loanStartOverall?: number; // OVR no início do empréstimo para rastrear evolução
+  loanGoals?: number; // Gols marcados durante o empréstimo atual
+  loanAssists?: number; // Assistências durante o empréstimo atual
+  loanRatingSum?: number; // Soma das notas durante o empréstimo atual
   loanFeePaid?: number; // Upfront compensation fee paid to parent club
   isListedForLoan?: boolean; // Listed as available for loan
   listedLoanBuyOptionFee?: number; // Suggested/fixed buyout option configured when listing for loan
@@ -761,6 +768,8 @@ export interface Club {
   squad: Player[];
   sponsors?: Partial<Record<SponsorSlotType, SponsorContract>>;
   teamTrainingFocus?: TrainingFocus;
+  lastTeamTrainingDate?: string; // YYYY-MM-DD da última sessão coletiva no CT (ciclo semanal)
+  lastIndividualTrainingDates?: Record<string, string>; // playerId -> YYYY-MM-DD do último treino individual
   coaches?: CoachStaff[];
   isUser: boolean;
   managerName: string;
@@ -1069,6 +1078,8 @@ export interface Fixture {
   friendlyCommercialFee?: number;
   friendlyTourId?: string;
   friendlyTourTitle?: string;
+  isPreSeasonMatch?: boolean;
+  preSeasonRound?: 1 | 2 | 3;
 }
 
 export interface Standing {
@@ -2397,11 +2408,25 @@ export type PreSeasonCupId =
   | 'copa_verao_br'
   | 'desafio_sulamericano'
   | 'florida_cup_usa'
-  | 'supercopa_europa';
+  | 'supercopa_europa'
+  | 'copa_atlantica_eu'
+  | 'amistosos_sa_nacional'
+  | 'amistosos_sa_continental';
+
+export type PreSeasonMode = 'TOURNAMENT_3' | 'FRIENDLIES_2';
+
+export interface PreSeasonDecisionState {
+  seasonYear: number;
+  hemisphere: 'EU' | 'SA';
+  status: 'ACCEPTED' | 'DECLINED';
+  decidedDate: string;
+}
 
 export interface PreSeasonFixture {
   id: string;
   round: 1 | 2 | 3;
+  date?: string;
+  calendarFixtureId?: string;
   homeClubId: string;
   awayClubId: string;
   played: boolean;
@@ -2428,6 +2453,10 @@ export interface PreSeasonTournamentState {
   cupId: PreSeasonCupId;
   cupName: string;
   locationLabel: string;
+  mode?: PreSeasonMode;
+  hemisphere?: 'EU' | 'SA';
+  totalMatches?: number;
+  scheduledDates?: string[];
   prizeChampion: number;
   prizeRunnerUp: number;
   prizeParticipation: number;
@@ -2435,7 +2464,7 @@ export interface PreSeasonTournamentState {
   participantClubIds: string[];
   fixtures: PreSeasonFixture[];
   standings: PreSeasonTeamStanding[];
-  currentRound: number; // 1..3, 4 = finished
+  currentRound: number; // 1..totalMatches, totalMatches+1 = finished
   completed: boolean;
   championClubId?: string;
   userFinalRank?: number;
@@ -2447,11 +2476,44 @@ export interface PreSeasonHistoryRecord {
   year: number;
   cupId: PreSeasonCupId;
   cupName: string;
+  mode?: PreSeasonMode;
   championClubId: string;
   championClubName: string;
   userRank: number;
   userWon: boolean;
   prizeEarned: number;
+  summaryText?: string;
+}
+
+export type BoardRequestCategory =
+  | 'TRANSFER_BUDGET'
+  | 'WAGE_SUPPORT'
+  | 'CT_TRAINING_UPGRADE'
+  | 'YOUTH_ACADEMY_UPGRADE'
+  | 'STADIUM_EXPANSION'
+  | 'SCOUTING_NETWORK'
+  | 'BOARD_PATIENCE';
+
+export type BoardRequestTone = 'DIPLOMATIC' | 'RESULTS_BASED' | 'PRESSURE';
+
+export interface BoardRequestRecord {
+  id: string;
+  category: BoardRequestCategory;
+  title: string;
+  tone: BoardRequestTone;
+  date: string;
+  seasonYear: number;
+  approved: boolean;
+  chancePct: number;
+  outcomeText: string;
+  monetaryValue?: number;
+}
+
+export interface BoardRequestsState {
+  history: BoardRequestRecord[];
+  lastRequestDateByCategory: Partial<Record<BoardRequestCategory, string>>;
+  approvedCountSeason: number;
+  lastSeasonYear: number;
 }
 
 export type ClubLegendTier = 'PROMESSA' | 'TITULAR' | 'REFERENCIA' | 'IDOLO' | 'LENDA';
@@ -2658,6 +2720,8 @@ export interface GameSave {
   dilemmasState?: DilemmasState;
   preSeasonTournament?: PreSeasonTournamentState | null;
   preSeasonHistory?: PreSeasonHistoryRecord[];
+  preSeasonDecision?: PreSeasonDecisionState | null;
+  boardRequestsState?: BoardRequestsState;
   clubPantheon?: ClubPantheonState;
   seasonHistoryArchive?: SeasonHistoryRecord[];
   managerCareer?: ManagerCareerState;

@@ -71,6 +71,7 @@ import { formatCalendarDate } from '../utils/calendarUtils';
 import { calculatePitchSlots, getPlayerShortName } from '../utils/matchPitchLayout';
 import {
   canClubRegisterNewPlayer,
+  evaluateClubSquadRegistration,
   findPendingTransferForPlayer,
   getTransferWindowStatus,
 } from '../utils/transferWindowEngine';
@@ -1284,10 +1285,17 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
       return;
     }
 
-    if (!canClubRegisterNewPlayer(userClub, gameState.pendingTransfers, false)) {
+    const purchaseRegCheck = evaluateClubSquadRegistration(
+      userClub,
+      gameState.pendingTransfers,
+      inspectedPlayer.age
+    );
+    if (!purchaseRegCheck.allowed) {
       setDealFeedback({
         success: false,
-        message: `Seu elenco atingiu o limite máximo de ${MAX_SQUAD_SIZE} jogadores (${userClub.squad.length}/${MAX_SQUAD_SIZE}). Venda/empreste um atleta ou faça uma troca no Mercado da Bola antes de contratar.`,
+        message:
+          purchaseRegCheck.reasonMessage ||
+          `Seu elenco atingiu o limite máximo de ${MAX_SQUAD_SIZE} jogadores (${userClub.squad.length}/${MAX_SQUAD_SIZE}). Venda/empreste um atleta ou faça uma troca no Mercado da Bola antes de contratar.`,
       });
       return;
     }
@@ -1400,10 +1408,17 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
     if (!inspectedPlayer || !isCareerClub || isSelectedUserClub) return;
     soundEngine.playClick();
 
-    if (!canClubRegisterNewPlayer(userClub, gameState.pendingTransfers, false)) {
+    const loanRegCheck = evaluateClubSquadRegistration(
+      userClub,
+      gameState.pendingTransfers,
+      inspectedPlayer.age
+    );
+    if (!loanRegCheck.allowed) {
       setDealFeedback({
         success: false,
-        message: `Seu elenco atingiu o limite máximo de ${MAX_SQUAD_SIZE} jogadores (${userClub.squad.length}/${MAX_SQUAD_SIZE}). Venda ou empreste um atleta antes de receber reforços por empréstimo.`,
+        message:
+          loanRegCheck.reasonMessage ||
+          `Seu elenco atingiu o limite máximo de ${MAX_SQUAD_SIZE} jogadores (${userClub.squad.length}/${MAX_SQUAD_SIZE}). Venda ou empreste um atleta antes de receber reforços por empréstimo.`,
       });
       return;
     }
