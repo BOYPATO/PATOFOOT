@@ -1773,11 +1773,17 @@ function sanitizeSave(save: GameSave): GameSave {
   ].some((f) => f.played);
   const hasCbf2027FullCalendar =
     (save.fixturesCopaBrasil || []).some(
-      (f) => f.id === 'cdb_f1_m19' && f.date === '2027-01-13'
+      (f) => f.id === 'cdb_f1_m1' && f.date === '2027-01-05'
+    ) &&
+    (save.fixturesCopaBrasil || []).some(
+      (f) => f.id === 'cdb_f1_m19' && f.date === '2027-01-05'
     ) &&
     !(save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f4_playin') &&
     (save.fixturesCopaBrasil || []).some(
       (f) => f.id === 'cdb_f4_m0' && f.date === '2027-02-10'
+    ) &&
+    (save.fixturesCopaBrasil || []).some(
+      (f) => f.id === 'cdb_semi_m0_ida' && f.date === '2027-10-30'
     ) &&
     (save.fixturesCopaBrasil || []).some(
       (f) => (f.id === 'cdb_final_unica' || f.id === 'cdb_final') && f.date === '2027-12-05'
@@ -1995,19 +2001,25 @@ function sanitizeSave(save: GameSave): GameSave {
   const savedCdbPlayed = (save.fixturesCopaBrasil || []).some((f) => f.played);
   const hasOfficialCopaBrasil2027 =
     saSeasonYear === 2027 &&
-    (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f1_m19' && f.date === '2027-01-13') &&
+    (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f1_m0' && f.date === '2027-01-06') &&
+    (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f1_m1' && f.date === '2027-01-05') &&
+    (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f1_m2' && f.date === '2027-01-07') &&
+    (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f1_m19' && f.date === '2027-01-05') &&
     !(save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f1_m20') &&
     (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f2_m39' && f.date === '2027-01-27') &&
     !(save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f2_m40') &&
-    (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f3_m23' && f.date === '2027-02-03') &&
+    (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f3_m23' && f.date === '2027-02-04') &&
     !(save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f3_m24') &&
     (save.fixturesCopaBrasil || []).some(
-      (f) => f.id === 'cdb_f3_m7' && f.homeTeamId === 'acg' && f.date === '2027-02-03'
+      (f) => f.id === 'cdb_f3_m7' && f.homeTeamId === 'acg' && f.date === '2027-02-02'
     ) &&
     !(save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f4_playin') &&
     (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f4_m0' && f.date === '2027-02-10') &&
     (save.fixturesCopaBrasil || []).some(
       (f) => f.id === 'cdb_f5_m0_ida' && f.date === '2027-02-24'
+    ) &&
+    (save.fixturesCopaBrasil || []).some(
+      (f) => f.id === 'cdb_semi_m0_ida' && f.date === '2027-10-30'
     ) &&
     (save.fixturesCopaBrasil || []).some(
       (f) => f.id === 'cdb_final_unica' && f.date === '2027-12-05'

@@ -2682,27 +2682,43 @@ export function generateCopaBrasilFixtures(
 
   const cdbDates = getCopaBrasilScheduleDates(year);
 
-  const minCdbDate = year === 2027 ? cdbDates.f1Date : getSeasonStartDate(year);
-  const cdbSlot = (baseDate: string, matchIdx: number, roundNum: number, fallbackTime: string) => {
+  const minCdbDate = year === 2027 ? addDays(cdbDates.f1Date, -1) : getSeasonStartDate(year);
+  const cdbSlot = (
+    baseDate: string,
+    matchIdx: number,
+    roundNum: number,
+    fallbackTime: string,
+    forcedDayOffset?: number
+  ) => {
     if (year === 2027) {
       const [y, m, d] = baseDate.split('-').map(Number);
-      const dow = new Date(y, m - 1, d).getDay();
-      // Domingo: 16:00/18:30; Quinta: 19:00; Terça: 19:30; Quarta: 19:30/20:30
+      const baseDow = new Date(y, m - 1, d).getDay();
+      let offset = 0;
+      if (forcedDayOffset !== undefined) {
+        offset = forcedDayOffset;
+      } else if (baseDow === 3) {
+        // Fases de meio de semana: distribui jogos entre Terça (-1), Quarta (0) e Quinta (+1)
+        const midweekOffsets = [0, -1, 1];
+        offset = midweekOffsets[matchIdx % 3];
+      } else if (baseDow === 0) {
+        // Fases de fim de semana: distribui jogos entre Sábado (-1) e Domingo (0)
+        offset = matchIdx % 2 === 0 ? -1 : 0;
+      }
+      const scheduledDate = offset === 0 ? baseDate : addDays(baseDate, offset);
+      const [sy, sm, sd] = scheduledDate.split('-').map(Number);
+      const dow = new Date(sy, sm - 1, sd).getDay();
+      // Sábado/Domingo: 16:00 / 18:30; Terça/Quarta/Quinta: 19:30 / 21:30
       const safeTime =
-        dow === 0
-          ? matchIdx % 2 === 0
+        dow === 0 || dow === 6
+          ? Math.floor(matchIdx / 2) % 2 === 0
             ? '16:00'
             : '18:30'
-          : dow === 4
-          ? '19:00'
-          : dow === 2
-          ? '19:30'
-          : dow === 3
-          ? matchIdx % 2 === 0
+          : dow === 2 || dow === 3 || dow === 4
+          ? Math.floor(matchIdx / 3) % 2 === 0
             ? '19:30'
-            : '20:30'
+            : '21:30'
           : fallbackTime;
-      return { date: baseDate, time: safeTime };
+      return { date: scheduledDate, time: safeTime };
     }
     return assignVariedMatchDaySlot(baseDate, matchIdx, roundNum, 99, `copa_brasil_${year}`, {
       keepLastRoundSimultaneous: false,
@@ -2920,7 +2936,17 @@ export function generateCopaBrasilFixtures(
       ? cdbDates.oitavasVoltaDate2!
       : cdbDates.oitavasVoltaDate;
     const idaSlot = cdbSlot(oitavasIdaDate, i, 7 + roundOffset, '21:30');
-    const voltaSlot = cdbSlot(oitavasVoltaDate, i, 8 + roundOffset, '21:30');
+    // Na janela 2 das Oitavas (Ida Sáb 19/06 e Dom 20/06 -> Volta Ter 22/06, Qua 23/06, Qui 24/06),
+    // garante mínimo de 3 dias de descanso entre ida e volta!
+    const voltaForcedOffset =
+      year === 2027 && useSecondWindow
+        ? i === 4
+          ? -1 // Ida Sáb 19/06 -> Volta Ter 22/06
+          : i === 5 || i === 6
+          ? 0 // Ida Dom 20/06 ou Sáb 19/06 -> Volta Qua 23/06
+          : 1 // Ida Dom 20/06 -> Volta Qui 24/06
+        : undefined;
+    const voltaSlot = cdbSlot(oitavasVoltaDate, i, 8 + roundOffset, '21:30', voltaForcedOffset);
     fixtures.push({
       id: `cdb_oitavas_m${i}_ida`,
       round: 7 + roundOffset,
@@ -2987,10 +3013,12 @@ export function generateCopaBrasilFixtures(
     });
   }
 
-  // Semifinal — 2 two-legged ties (4 clubs)
+  // Semifinal — 2 two-legged ties (4 clubs) — Fim de semana (Sábado e Domingo) em 2027
   const semiIdaDate = cdbDates.semiIdaDate;
   const semiVoltaDate = cdbDates.semiVoltaDate;
   for (let s = 0; s < 2; s++) {
+    const semiIdaSlot = cdbSlot(semiIdaDate, s, 11 + roundOffset, '21:45');
+    const semiVoltaSlot = cdbSlot(semiVoltaDate, s, 12 + roundOffset, '21:45');
     fixtures.push({
       id: `cdb_semi_m${s}_ida`,
       round: 11 + roundOffset,
@@ -3002,8 +3030,8 @@ export function generateCopaBrasilFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: semiIdaDate,
-      time: year === 2027 ? '20:00' : '21:45',
+      date: semiIdaSlot.date,
+      time: year === 2027 ? (s === 0 ? '18:30' : '16:00') : semiIdaSlot.time,
     });
     fixtures.push({
       id: `cdb_semi_m${s}_volta`,
@@ -3016,8 +3044,8 @@ export function generateCopaBrasilFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: semiVoltaDate,
-      time: year === 2027 ? '20:00' : '21:45',
+      date: semiVoltaSlot.date,
+      time: year === 2027 ? (s === 0 ? '18:30' : '16:00') : semiVoltaSlot.time,
     });
   }
 
