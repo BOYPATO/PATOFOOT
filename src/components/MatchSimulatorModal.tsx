@@ -41,6 +41,7 @@ import {
   HeartPulse,
   Flag,
   Crosshair,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { calculatePitchSlots } from '../utils/matchPitchLayout';
 import { getClubSectorRatings } from '../utils/clubRatingsEngine';
@@ -300,6 +301,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     gameSettings.defaultShowSectorMap
   );
   const [showFormationLines, setShowFormationLines] = useState<boolean>(true);
+  const [showMatchOptionsMenu, setShowMatchOptionsMenu] = useState<boolean>(false);
   const [possessionCounts, setPossessionCounts] = useState<{ home: number; away: number }>({
     home: 1,
     away: 1,
@@ -4817,7 +4819,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
 
             {/* Speed buttons */}
             {!isFinished && (
-              <div className="flex items-center bg-slate-900 rounded-lg p-0.5 border border-slate-800">
+              <div className="flex items-center bg-[#090b0f] rounded-lg p-0.5 border border-white/[0.08]">
                 {[1, 2, 4].map((s) => (
                   <button
                     key={s}
@@ -4827,7 +4829,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
                       setSpeed(s);
                     }}
                     className={`px-2.5 py-1 rounded text-xs font-mono font-bold transition-colors cursor-pointer ${
-                      speed === s ? 'bg-sky-400 text-slate-950 shadow' : 'text-slate-400 hover:text-white'
+                      speed === s ? 'bg-[#7ee259] text-[#081206]' : 'text-slate-400 hover:text-white'
                     }`}
                   >
                     {s}x
@@ -4842,120 +4844,145 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
                 type="button"
                 onClick={handleOpenGeneralSubModal}
                 disabled={subsUsed >= MAX_USER_SUBS}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-emerald-400 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#11141b] hover:bg-white/[0.06] border border-white/[0.10] text-xs font-bold text-[#7ee259] cursor-pointer transition-colors whitespace-nowrap shrink-0 disabled:opacity-40"
                 title="Abrir tela de substituição (Atalho: tecla S)"
               >
-                <ArrowLeftRight className="w-3.5 h-3.5 text-emerald-400" />
+                <ArrowLeftRight className="w-3.5 h-3.5" />
                 <span>Substituir ({MAX_USER_SUBS - subsUsed})</span>
               </button>
             )}
 
             {/* 1-Click Quick Sub Tired Players */}
-            {!isFinished && subsUsed < MAX_USER_SUBS && !pendingInjuryStoppage && (
+            {!isFinished && subsUsed < MAX_USER_SUBS && !pendingInjuryStoppage && liveTiredStartersCount > 0 && (
               <button
                 type="button"
                 onClick={handleQuickSubTired}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  liveTiredStartersCount > 0
-                    ? 'bg-amber-400/20 hover:bg-amber-400/30 border-amber-400/50 text-amber-200'
-                    : 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-300 hover:text-white'
-                }`}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 bg-amber-400/15 hover:bg-amber-400/25 border-amber-400/45 text-amber-200"
                 title="Substitui imediatamente em 1 clique os jogadores mais cansados ou amarelados pelos melhores reservas da posição"
               >
                 <HeartPulse className="w-3.5 h-3.5 text-amber-400" />
-                <span>
-                  Trocar Cansados
-                  {liveTiredStartersCount > 0 ? ` (${liveTiredStartersCount})` : ''}
-                </span>
+                <span>Trocar Cansados ({liveTiredStartersCount})</span>
               </button>
             )}
 
             {quickSubToast && (
-              <span className="text-[11px] font-bold text-emerald-300 bg-emerald-950/70 border border-emerald-500/40 px-2.5 py-1 rounded-lg whitespace-nowrap">
+              <span className="text-[11px] font-bold text-[#7ee259] bg-[#7ee259]/10 border border-[#7ee259]/35 px-2.5 py-1 rounded-lg whitespace-nowrap">
                 {quickSubToast}
               </span>
             )}
 
-            {/* Live Assistant Auto-Substitutions Toggle */}
-            {!isFinished && (
+            {/* Secondary Match View & Automation Options Popover */}
+            <div className="relative">
               <button
                 type="button"
                 onClick={() => {
                   soundEngine.playClick();
-                  setAutoSubsActive((prev) => !prev);
+                  setShowMatchOptionsMenu((prev) => !prev);
                 }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  autoSubsActive
-                    ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-300'
-                    : 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-400 hover:text-white'
+                  showMatchOptionsMenu
+                    ? 'bg-[#7ee259] text-[#081206] border-[#7ee259]'
+                    : 'bg-[#11141b] hover:bg-white/[0.06] border-white/[0.10] text-slate-300 hover:text-white'
                 }`}
-                title="Auxiliar Técnico faz automaticamente até 5 trocas no 2º tempo (58'–84') para atletas desgastados ou amarelados"
+                title="Opções de visualização 2D e assistente de partida"
               >
-                <span>Auto-Subs IA: {autoSubsActive ? 'ON' : 'OFF'}</span>
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Opções</span>
               </button>
-            )}
 
-            {/* Interactive Set Pieces Toggle (Corners / Free Kicks / Attacking Throw-Ins) */}
-            {!isFinished && (
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setInteractiveSetPiecesEnabled((prev) => {
-                    const next = !prev;
-                    if (!next && activeSetPiecePrompt) {
-                      handleExecuteSetPieceDecision(activeSetPiecePrompt.defaultDecision);
-                    }
-                    return next;
-                  });
-                }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  interactiveSetPiecesEnabled
-                    ? 'bg-amber-950/70 border-amber-500/45 text-amber-200'
-                    : 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-400 hover:text-white'
-                }`}
-                title="Quando ativado, você escolhe a cobrança em escanteios, faltas perigosas e laterais ofensivos do seu time"
-              >
-                <Flag className="w-3.5 h-3.5" />
-                <span>Bolas Paradas: {interactiveSetPiecesEnabled ? 'Interativo' : 'Auto'}</span>
-              </button>
-            )}
+              {showMatchOptionsMenu && (
+                <div className="absolute left-0 top-full mt-2 z-50 w-64 rounded-xl bg-[#11141b] border border-white/[0.12] shadow-2xl p-2 space-y-1.5">
+                  <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Transmissão &amp; Auxiliar
+                  </div>
 
-            {/* 2D Pitch Tactical Formation Lines & Pass-Chain Overlay Toggle */}
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setShowFormationLines((prev) => !prev);
-              }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                showFormationLines
-                  ? 'bg-emerald-950/80 border-emerald-500/40 text-emerald-300'
-                  : 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-400 hover:text-white'
-              }`}
-              title="Exibir linhas táticas de formação (defesa, meio e ataque) e sequência de passes no gramado 2D"
-            >
-              <Crosshair className="w-3.5 h-3.5" />
-              <span>Linhas Táticas</span>
-            </button>
+                  {!isFinished && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setAutoSubsActive((prev) => !prev);
+                      }}
+                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                        autoSubsActive
+                          ? 'bg-[#7ee259]/15 text-[#7ee259] border border-[#7ee259]/30'
+                          : 'bg-[#090b0f] text-slate-300 hover:text-white border border-white/[0.06]'
+                      }`}
+                    >
+                      <span>Auto-Subs IA (2ºT)</span>
+                      <span className="font-mono text-[11px]">{autoSubsActive ? 'ON' : 'OFF'}</span>
+                    </button>
+                  )}
 
-            {/* 2D Pitch Territorial Sector Overlay Toggle */}
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setShowSectorOverlay((prev) => !prev);
-              }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                showSectorOverlay
-                  ? 'bg-sky-950/80 border-sky-500/40 text-sky-300'
-                  : 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-400 hover:text-white'
-              }`}
-              title="Alternar mapa de domínio territorial por setores no gramado 2D"
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Mapa de Setores</span>
-            </button>
+                  {!isFinished && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setInteractiveSetPiecesEnabled((prev) => {
+                          const next = !prev;
+                          if (!next && activeSetPiecePrompt) {
+                            handleExecuteSetPieceDecision(activeSetPiecePrompt.defaultDecision);
+                          }
+                          return next;
+                        });
+                      }}
+                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                        interactiveSetPiecesEnabled
+                          ? 'bg-amber-400/15 text-amber-200 border border-amber-400/35'
+                          : 'bg-[#090b0f] text-slate-300 hover:text-white border border-white/[0.06]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <Flag className="w-3.5 h-3.5" />
+                        <span>Bolas Paradas</span>
+                      </span>
+                      <span className="font-mono text-[11px]">
+                        {interactiveSetPiecesEnabled ? 'Manual' : 'Auto'}
+                      </span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setShowFormationLines((prev) => !prev);
+                    }}
+                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      showFormationLines
+                        ? 'bg-[#7ee259]/15 text-[#7ee259] border border-[#7ee259]/30'
+                        : 'bg-[#090b0f] text-slate-300 hover:text-white border border-white/[0.06]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <Crosshair className="w-3.5 h-3.5" />
+                      <span>Linhas Táticas</span>
+                    </span>
+                    <span className="font-mono text-[11px]">{showFormationLines ? 'ON' : 'OFF'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setShowSectorOverlay((prev) => !prev);
+                    }}
+                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      showSectorOverlay
+                        ? 'bg-[#7ee259]/15 text-[#7ee259] border border-[#7ee259]/30'
+                        : 'bg-[#090b0f] text-slate-300 hover:text-white border border-white/[0.06]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <Layers className="w-3.5 h-3.5" />
+                      <span>Mapa de Setores</span>
+                    </span>
+                    <span className="font-mono text-[11px]">{showSectorOverlay ? 'ON' : 'OFF'}</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Fast-forward options */}
@@ -4965,19 +4992,19 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
                 <button
                   type="button"
                   onClick={handleSkipToHalftime}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300 transition-colors cursor-pointer whitespace-nowrap"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#11141b] hover:bg-white/[0.06] border border-white/[0.10] text-xs font-bold text-amber-300 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <FastForward className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Ir p/ Intervalo</span>
+                  <span>Intervalo</span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={handleInstantSim}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-sky-950 hover:bg-sky-900 border border-sky-500/40 text-xs font-bold text-sky-300 shadow transition-all cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#11141b] hover:bg-white/[0.06] border border-white/[0.12] text-xs font-bold text-slate-200 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <SkipForward className="w-3.5 h-3.5 text-sky-400" />
-                <span>Resultado Instantâneo</span>
+                <SkipForward className="w-3.5 h-3.5 text-[#7ee259]" />
+                <span>Simular Restante</span>
               </button>
             </div>
           )}

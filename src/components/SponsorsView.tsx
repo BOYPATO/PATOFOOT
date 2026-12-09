@@ -177,58 +177,58 @@ export const SponsorsView: React.FC<SponsorsViewProps> = ({
       )}
 
       {/* Top KPI Summary Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="obsidian-panel rounded-2xl p-4">
           <div className="flex items-center justify-between text-slate-400 mb-1.5">
-            <span className="text-xs font-medium">Cotas Preenchidas</span>
-            <Handshake className="w-4 h-4 text-sky-400" />
+            <span className="text-[11px] font-bold uppercase tracking-wider">Cotas Ativas</span>
+            <Handshake className="w-4 h-4 text-[#7ee259]" />
           </div>
-          <p className="text-xl font-bold text-white font-mono tabular-nums">
-            {activeSponsorsCount} / 4 Patrocinadores
+          <p className="text-lg sm:text-xl font-black text-white font-mono tabular-nums">
+            {activeSponsorsCount} / 4
           </p>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-[11px] text-slate-500 mt-1 truncate">
             {activeSponsorsCount === 4
-              ? 'Todas as 4 cotas comerciais ativas'
-              : `${4 - activeSponsorsCount} cota(s) aberta(s) para escolha`}
+              ? 'Todas as cotas preenchidas'
+              : `${4 - activeSponsorsCount} cota(s) livre(s)`}
           </p>
         </div>
 
-        <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
+        <div className="obsidian-panel rounded-2xl p-4">
           <div className="flex items-center justify-between text-slate-400 mb-1.5">
-            <span className="text-xs font-medium">Receita Fixa / Rodada</span>
-            <DollarSign className="w-4 h-4 text-emerald-400" />
+            <span className="text-[11px] font-bold uppercase tracking-wider">Fixo / Rodada</span>
+            <DollarSign className="w-4 h-4 text-[#7ee259]" />
           </div>
-          <p className="text-xl font-bold text-emerald-400 font-mono tabular-nums">
+          <p className="text-lg sm:text-xl font-black text-[#7ee259] font-mono tabular-nums">
             {formatBRL(totalFixedPerRound)}
           </p>
-          <p className="text-xs text-slate-500 mt-1">
-            Garantido todo jogo das 4 cotas somadas
+          <p className="text-[11px] text-slate-500 mt-1 truncate">
+            Garantido em cada jogo
           </p>
         </div>
 
-        <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
+        <div className="obsidian-panel rounded-2xl p-4">
           <div className="flex items-center justify-between text-slate-400 mb-1.5">
-            <span className="text-xs font-medium">Bônus por Vitória & Gols</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider">Bônus Vitória</span>
             <TrendingUp className="w-4 h-4 text-amber-400" />
           </div>
-          <p className="text-xl font-bold text-amber-400 font-mono tabular-nums">
+          <p className="text-lg sm:text-xl font-black text-amber-400 font-mono tabular-nums">
             +{formatBRL(totalMaxWinBonus)}
           </p>
-          <p className="text-xs text-slate-500 mt-1 tabular-nums">
-            Por vitória · +{formatBRL(totalGoalBonus)} por gol marcado
+          <p className="text-[11px] text-slate-500 mt-1 tabular-nums truncate">
+            +{formatBRL(totalGoalBonus)} por gol
           </p>
         </div>
 
-        <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
+        <div className="obsidian-panel rounded-2xl p-4">
           <div className="flex items-center justify-between text-slate-400 mb-1.5">
-            <span className="text-xs font-medium">Saldo Disponível</span>
-            <Award className="w-4 h-4 text-sky-400" />
+            <span className="text-[11px] font-bold uppercase tracking-wider">Saldo em Caixa</span>
+            <Award className="w-4 h-4 text-[#7ee259]" />
           </div>
-          <p className="text-xl font-bold text-sky-400 font-mono tabular-nums">
+          <p className="text-lg sm:text-xl font-black text-white font-mono tabular-nums">
             {formatBRL(club.finances.balance)}
           </p>
-          <p className="text-xs text-slate-500 mt-1">
-            Luvas entram à vista na assinatura
+          <p className="text-[11px] text-slate-500 mt-1 truncate">
+            Luvas pagas na assinatura
           </p>
         </div>
       </div>
@@ -236,8 +236,8 @@ export const SponsorsView: React.FC<SponsorsViewProps> = ({
       {/* Main Split: Left (Jersey Preview + 4 Active Slots) | Right (Sponsor Proposals Selector) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Official Uniform Preview & 4 Slots Overview */}
-        <div className="lg:col-span-4 bg-slate-950 border border-slate-800 rounded-xl p-5 space-y-5">
-          <div className="border-b border-slate-800 pb-3">
+        <div className="lg:col-span-4 obsidian-panel rounded-2xl p-5 space-y-5">
+          <div className="border-b border-white/[0.06] pb-3">
             <h2 className="text-base font-bold text-white">
               Manto Oficial · {club.shortName}
             </h2>
@@ -247,7 +247,7 @@ export const SponsorsView: React.FC<SponsorsViewProps> = ({
           </div>
 
           {/* Interactive SVG Club Kit with Live 4 Sponsor Brands */}
-          <div className="bg-slate-900/70 rounded-xl p-4 flex flex-col items-center justify-center relative border border-slate-800/80">
+          <div className="bg-[#090b0f] rounded-xl p-4 flex flex-col items-center justify-center relative border border-white/[0.06]">
             <svg
               viewBox="0 0 280 260"
               className="w-full max-w-[230px] h-auto drop-shadow-xl"

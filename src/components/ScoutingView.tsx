@@ -532,49 +532,38 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Overview & Segmented Navigation */}
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+      <div className="obsidian-panel rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#7ee259]/15 border border-[#7ee259]/30 text-[#7ee259] flex items-center justify-center shrink-0">
               <Compass className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white tracking-tight">
-                Rede de Olheiros & Categorias de Base
+              <h2 className="text-base sm:text-lg font-black text-white tracking-tight">
+                Olheiros &amp; Base do Clube
               </h2>
               <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
-                <span>Central de Olheiros Nv.{scoutingLevel}/5 ({scoutingSpecs.title})</span>
-                <span className="mx-1.5">·</span>
-                <span>Até {scoutingSpecs.maxSimultaneousMissions} missões simultâneas</span>
-                <span className="mx-1.5">·</span>
-                <span>Base: {youthRosterCount}/{maxYouthPlayers} garotos</span>
+                Central Nv.{scoutingLevel}/5 ({scoutingSpecs.title}) · até {scoutingSpecs.maxSimultaneousMissions} missões · Base {youthRosterCount}/{maxYouthPlayers}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-5 text-xs text-slate-400 tabular-nums">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 tabular-nums">
             <div>
-              <span className="block text-slate-500">Olheiros Livres</span>
-              <strong className="text-white text-sm font-semibold">
-                {availableScouts.length}/{scoutingNetwork.scouts.length} (teto {scoutingSpecs.maxScouts})
+              <span className="block text-[10px] uppercase tracking-wider text-slate-500">Livres</span>
+              <strong className="text-white text-sm font-bold">
+                {availableScouts.length}/{scoutingNetwork.scouts.length}
               </strong>
             </div>
-            <span className="text-slate-800" aria-hidden="true">|</span>
+            <span className="text-white/10" aria-hidden="true">|</span>
             <div>
-              <span className="block text-slate-500">Talentos Mapeados</span>
-              <strong className="text-sky-400 text-sm font-semibold">{visibleProspects.length} atletas</strong>
+              <span className="block text-[10px] uppercase tracking-wider text-slate-500">Mapeados</span>
+              <strong className="text-[#7ee259] text-sm font-bold">{visibleProspects.length}</strong>
             </div>
-            <span className="text-slate-800" aria-hidden="true">|</span>
+            <span className="text-white/10" aria-hidden="true">|</span>
             <div>
-              <span className="block text-slate-500">Base do Clube</span>
-              <strong className="text-emerald-400 text-sm font-semibold">
-                {youthRosterCount}/{maxYouthPlayers} garotos
-              </strong>
-            </div>
-            <span className="text-slate-800" aria-hidden="true">|</span>
-            <div>
-              <span className="block text-slate-500">Verba em Caixa</span>
-              <strong className="text-emerald-400 text-sm font-mono font-semibold">
+              <span className="block text-[10px] uppercase tracking-wider text-slate-500">Caixa</span>
+              <strong className="text-white text-sm font-mono font-bold">
                 {formatCurrency(userClub.finances.balance)}
               </strong>
             </div>
@@ -582,16 +571,16 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
         </div>
 
         {/* Clean Segmented Control */}
-        <div className="flex items-center gap-1.5 p-1 bg-slate-900 rounded-xl overflow-x-auto">
+        <div className="flex items-center gap-1 p-1 bg-[#090b0f] border border-white/[0.08] rounded-xl overflow-x-auto no-scrollbar">
           <button
             onClick={() => {
               soundEngine.playClick();
               setSubTab('dispatch');
             }}
-            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               subTab === 'dispatch'
-                ? 'bg-sky-400 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                ? 'bg-[#7ee259] text-[#081206]'
+                : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
             }`}
           >
             Enviar Olheiros {activeMissions.length > 0 ? `(${activeMissions.length}/${scoutingSpecs.maxSimultaneousMissions})` : ''}
@@ -601,15 +590,15 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
               soundEngine.playClick();
               setSubTab('academy');
             }}
-            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 tabular-nums ${
+            className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 tabular-nums ${
               subTab === 'academy'
-                ? 'bg-emerald-400 text-slate-950 font-bold shadow-sm'
-                : 'text-emerald-300 hover:text-white hover:bg-slate-800/70'
+                ? 'bg-[#7ee259] text-[#081206]'
+                : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
             }`}
           >
-            <GraduationCap className="w-4 h-4 shrink-0" />
+            <GraduationCap className="w-3.5 h-3.5 shrink-0" />
             <span>
-              Base do Clube & Peneiras ({youthRosterCount}/{maxYouthPlayers})
+              Base ({youthRosterCount}/{maxYouthPlayers})
             </span>
           </button>
           <button
@@ -617,39 +606,39 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
               soundEngine.playClick();
               setSubTab('prospects');
             }}
-            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
               subTab === 'prospects'
-                ? 'bg-sky-400 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                ? 'bg-[#7ee259] text-[#081206]'
+                : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
             }`}
           >
-            Talentos Descobertos ({visibleProspects.length})
+            Descobertos ({visibleProspects.length})
           </button>
           <button
             onClick={() => {
               soundEngine.playClick();
               setSubTab('shortlist');
             }}
-            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
               subTab === 'shortlist'
-                ? 'bg-sky-400 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                ? 'bg-[#7ee259] text-[#081206]'
+                : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
             }`}
           >
-            Lista de Observação ({shortlistedProspects.length})
+            Observados ({shortlistedProspects.length})
           </button>
           <button
             onClick={() => {
               soundEngine.playClick();
               setSubTab('staff');
             }}
-            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
               subTab === 'staff'
-                ? 'bg-sky-400 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                ? 'bg-[#7ee259] text-[#081206]'
+                : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
             }`}
           >
-            Equipe de Olheiros ({scoutingNetwork.scouts.length}/{scoutingSpecs.maxScouts})
+            Equipe ({scoutingNetwork.scouts.length}/{scoutingSpecs.maxScouts})
           </button>
         </div>
       </div>

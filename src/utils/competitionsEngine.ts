@@ -2317,14 +2317,14 @@ export function generateSerieDFixturesAndStandings(
  */
 // Critério 1 — 20 clubes da Série A (entram direto na 5ª Fase)
 export const COPA_BRASIL_2027_SERIE_A_IDS: string[] = [
-  'pal', 'cor', 'sao', 'san', 'rbb', 'mir', 'nov', // SP (7)
-  'fla', 'vas', 'flu',                             // RJ (3)
-  'cam', 'cru',                                    // MG (2)
-  'gre', 'juv',                                    // RS (2)
-  'cap', 'cfc',                                    // PR (2)
-  'bah', 'vit',                                    // BA (2)
-  'vil',                                           // GO (1)
-  'for',                                           // CE (1)
+  'pal', 'cor', 'sao', 'san', 'rbb', 'mir', // SP (6)
+  'fla', 'bot', 'vas', 'flu',               // RJ (4)
+  'cam', 'cru',                             // MG (2)
+  'gre', 'int',                             // RS (2)
+  'cap', 'cfc',                             // PR (2)
+  'bah', 'vit',                             // BA (2)
+  'cha',                                    // SC (1)
+  'rem',                                    // PA (1)
 ];
 
 // 8 clubes que entram direto na 3ª Fase (6 do Critério 2 + Criciúma e Atlético-GO)
@@ -2341,28 +2341,26 @@ export const COPA_BRASIL_2027_PHASE3_IDS: string[] = [
 
 // 60 clubes oficiais que entram direto na 2ª Fase (CBF 2027)
 export const COPA_BRASIL_2027_PHASE2_IDS: string[] = [
-  // SP (3)
-  'bsp', 'gua', 'por',
-  // RJ (3)
-  'bot', 'vre', 'nig',
+  // SP (4)
+  'nov', 'bsp', 'gua', 'por',
+  // RJ (2)
+  'vre', 'nig',
   // MG (3)
   'ame', 'tom', 'pou',
   // RS (4)
-  'int', 'ypi', 'cax', 'rs_slu',
+  'juv', 'ypi', 'cax', 'rs_slu',
   // PR (3)
   'ope', 'lon', 'azu',
-  // SC (2)
-  'cha', 'bar',
+  // SC (1)
+  'bar',
   // BA (2)
   'jac', 'jua',
-  // GO (1)
-  'goi',
-  // CE (3)
-  'cea', 'flo', 'fer',
+  // GO (2)
+  'vil', 'goi',
+  // CE (4)
+  'for', 'cea', 'flo', 'fer',
   // PE (3)
   'nau', 'ret', 'stc',
-  // PA (1)
-  'rem',
   // AL (3)
   'crb', 'csa', 'asa',
   // MT (2)

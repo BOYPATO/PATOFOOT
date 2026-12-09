@@ -444,12 +444,12 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Header Summary & Segmented Navigation */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6">
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
+      {/* Header Summary & Consolidated 4-Pillar Navigation */}
+      <div className="obsidian-panel rounded-2xl p-5 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
             <div
-              className="w-14 h-14 rounded-2xl flex items-center justify-center font-black text-base border border-white/15 shrink-0"
+              className="w-12 h-12 rounded-xl flex items-center justify-center font-black text-sm border border-white/15 shrink-0"
               style={{
                 backgroundColor: userClub.colors.primary,
                 color: userClub.colors.text,
@@ -457,228 +457,288 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
             >
               {userClub.initials}
             </div>
-            <div>
-              <p className="text-xs font-semibold text-sky-400">
-                Sala da Presidência & Gestão de Carreira · Temporada{' '}
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#7ee259]">
+                Diretoria & Carreira · Temporada{' '}
                 <span className="tabular-nums">{seasonYear}</span>
               </p>
-              <h2 className="text-2xl font-bold text-white leading-tight">{managerName}</h2>
-              <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
-                Comando atual: <strong className="text-slate-200">{userClub.name}</strong> · Série{' '}
-                {userClub.division} · Salário{' '}
-                <span className="font-mono text-emerald-400">
+              <h2 className="text-xl font-black text-white leading-tight truncate">{managerName}</h2>
+              <p className="text-xs text-slate-400 mt-0.5 tabular-nums truncate">
+                <strong className="text-slate-200">{userClub.name}</strong> · Série{' '}
+                {userClub.division} ·{' '}
+                <span className="font-mono text-[#7ee259]">
                   {formatCurrency(career.monthlySalary)}/mês
-                </span>
-              </p>
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
-                <span className="text-sky-300 font-semibold">
-                  Especialidade: {managerSpecialty.title}
-                </span>
-                <span className="text-slate-500">·</span>
-                <span className="text-slate-400">
-                  {managerSpecialty.bullets[0]}
-                </span>
+                </span>{' '}
+                · {managerSpecialty.title}
                 {activeChallengeEval && (
-                  <>
-                    <span className="text-slate-600">|</span>
-                    <span className="text-amber-300 font-semibold">
-                      Desafio: {activeChallengeEval.active.title} ({activeChallengeEval.progressText})
-                    </span>
-                  </>
+                  <span className="text-amber-300 font-semibold">
+                    {' '}· Desafio: {activeChallengeEval.active.title} ({activeChallengeEval.progressText})
+                  </span>
                 )}
-              </div>
+              </p>
             </div>
           </div>
 
-          <ScrollableTabStrip
-            activeKey={subTab}
-            ariaLabel="Sub-abas de Diretoria e Carreira"
-            className="w-full xl:w-auto max-w-full self-start xl:self-auto"
-            innerClassName="flex items-center gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800"
-          >
-            <button
-              type="button"
-              data-tab-active={subTab === 'goals' ? 'true' : undefined}
-              onClick={() => {
-                soundEngine.playClick();
-                setSubTab('goals');
-              }}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                subTab === 'goals'
-                  ? 'bg-sky-400 text-slate-950 font-bold'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-900'
-              }`}
-            >
-              <Target className="w-3.5 h-3.5 shrink-0" />
-              <span>Metas</span>
-            </button>
+          {/* 4 Primary Pillars */}
+          {(() => {
+            const activePillar: 'board' | 'locker' | 'market' | 'career' =
+              subTab === 'goals' || subTab === 'requests'
+                ? 'board'
+                : subTab === 'locker_room' || subTab === 'press'
+                ? 'locker'
+                : subTab === 'offers' || subTab === 'carousel'
+                ? 'market'
+                : 'career';
 
-            {onSubmitBoardRequest && (
-              <button
-                type="button"
-                data-tab-active={subTab === 'requests' ? 'true' : undefined}
-                onClick={() => {
-                  soundEngine.playClick();
-                  setSubTab('requests');
-                }}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  subTab === 'requests'
-                    ? 'bg-emerald-400 text-slate-950 font-bold'
-                    : 'text-emerald-300 hover:text-white hover:bg-slate-900'
-                }`}
-              >
-                <Landmark className="w-3.5 h-3.5 shrink-0" />
-                <span>Reunião & Pedidos</span>
-              </button>
-            )}
+            const lockerAlerts = pendingDemandsCount + (lockerRoom.activePressConference ? 1 : 0);
 
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setSubTab('locker_room');
-              }}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                subTab === 'locker_room'
-                  ? 'bg-sky-400 text-slate-950 font-bold'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-900'
-              }`}
-            >
-              <MessageSquare className="w-3.5 h-3.5 shrink-0" />
-              <span>Vestiário</span>
-              {pendingDemandsCount > 0 && (
-                <span
-                  className={`font-mono text-[11px] tabular-nums ${
-                    subTab === 'locker_room' ? 'text-slate-950/80' : 'text-amber-400 font-bold'
+            return (
+              <div className="flex items-center gap-1 bg-[#090b0f] p-1 rounded-xl border border-white/[0.08] overflow-x-auto no-scrollbar shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    if (activePillar !== 'board') setSubTab('goals');
+                  }}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    activePillar === 'board'
+                      ? 'bg-[#7ee259] text-[#081206]'
+                      : 'text-slate-300 hover:text-white hover:bg-white/[0.04]'
                   }`}
                 >
-                  ({pendingDemandsCount})
-                </span>
-              )}
-            </button>
+                  <Target className="w-3.5 h-3.5 shrink-0" />
+                  <span>Diretoria</span>
+                </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setSubTab('press');
-              }}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                subTab === 'press'
-                  ? 'bg-sky-400 text-slate-950 font-bold'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-900'
-              }`}
-            >
-              <Mic className="w-3.5 h-3.5 shrink-0" />
-              <span>Imprensa</span>
-              {lockerRoom.activePressConference && (
-                <span
-                  className={`font-mono text-[11px] tabular-nums ${
-                    subTab === 'press' ? 'text-slate-950/80' : 'text-emerald-400 font-bold'
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    if (activePillar !== 'locker') setSubTab('locker_room');
+                  }}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    activePillar === 'locker'
+                      ? 'bg-[#7ee259] text-[#081206]'
+                      : 'text-slate-300 hover:text-white hover:bg-white/[0.04]'
                   }`}
                 >
-                  (Ao Vivo)
-                </span>
-              )}
-            </button>
+                  <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+                  <span>Vestiário</span>
+                  {lockerAlerts > 0 && (
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        activePillar === 'locker' ? 'text-[#081206]/80' : 'text-amber-400'
+                      }`}
+                    >
+                      ({lockerAlerts})
+                    </span>
+                  )}
+                </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setSubTab('carousel');
-              }}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                subTab === 'carousel'
-                  ? 'bg-sky-400 text-slate-950 font-bold'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-900'
-              }`}
-            >
-              <RefreshCw className="w-3.5 h-3.5 shrink-0" />
-              <span>Dança das Cadeiras & Técnicos</span>
-              <span
-                className={`font-mono text-[11px] tabular-nums ${
-                  subTab === 'carousel' ? 'text-slate-950/80' : 'text-sky-400'
-                }`}
-              >
-                ({carousel.freeAgentCoaches.length})
-              </span>
-            </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    if (activePillar !== 'market') setSubTab(totalPendingOffersCount > 0 ? 'offers' : 'carousel');
+                  }}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    activePillar === 'market'
+                      ? 'bg-[#7ee259] text-[#081206]'
+                      : 'text-slate-300 hover:text-white hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <Briefcase className="w-3.5 h-3.5 shrink-0" />
+                  <span>Técnicos</span>
+                  {totalPendingOffersCount > 0 && (
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        activePillar === 'market' ? 'text-[#081206]/80' : 'text-[#7ee259]'
+                      }`}
+                    >
+                      ({totalPendingOffersCount})
+                    </span>
+                  )}
+                </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setSubTab('offers');
-              }}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                subTab === 'offers'
-                  ? 'bg-sky-400 text-slate-950 font-bold'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-900'
-              }`}
-            >
-              <Briefcase className="w-3.5 h-3.5 shrink-0" />
-              <span>Propostas ({totalPendingOffersCount})</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setSubTab('history');
-              }}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                subTab === 'history'
-                  ? 'bg-sky-400 text-slate-950 font-bold'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-900'
-              }`}
-            >
-              <History className="w-3.5 h-3.5 shrink-0" />
-              <span>Currículo</span>
-              <span
-                className={`font-mono text-[11px] tabular-nums ${
-                  subTab === 'history' ? 'text-slate-950/80' : 'text-slate-500'
-                }`}
-              >
-                ({career.careerStints.length})
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setSubTab('achievements');
-              }}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                subTab === 'achievements'
-                  ? 'bg-amber-400 text-slate-950 font-bold'
-                  : 'text-amber-300 hover:text-white hover:bg-slate-900'
-              }`}
-            >
-              <Award className="w-3.5 h-3.5 shrink-0" />
-              <span>Conquistas & Hall da Fama</span>
-              <span
-                className={`font-mono text-[11px] tabular-nums ${
-                  subTab === 'achievements' ? 'text-slate-950/80' : 'text-amber-400/80'
-                }`}
-              >
-                ({hallOfFameSummary.unlockedCount}/{hallOfFameSummary.totalCount})
-              </span>
-            </button>
-          </ScrollableTabStrip>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    if (activePillar !== 'career') setSubTab('history');
+                  }}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    activePillar === 'career'
+                      ? 'bg-[#7ee259] text-[#081206]'
+                      : 'text-slate-300 hover:text-white hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <Award className="w-3.5 h-3.5 shrink-0" />
+                  <span>Carreira</span>
+                </button>
+              </div>
+            );
+          })()}
         </div>
 
-        {/* Board Evaluation Note & Resignation Control */}
-        <div className="mt-5 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <p className="text-slate-300">
-            <span className="text-slate-500">Parecer do Conselho:</span>{' '}
-            {career.lastEvaluationNote}
-          </p>
+        {/* Contextual Sub-tabs for the Active Pillar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/[0.06]">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            {(subTab === 'goals' || subTab === 'requests') && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setSubTab('goals');
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                    subTab === 'goals'
+                      ? 'bg-white/[0.10] text-white border border-white/[0.14]'
+                      : 'text-slate-400 hover:text-white border border-transparent'
+                  }`}
+                >
+                  <Target className="w-3.5 h-3.5 text-[#7ee259]" />
+                  <span>Metas & Avaliação</span>
+                </button>
+                {onSubmitBoardRequest && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setSubTab('requests');
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                      subTab === 'requests'
+                        ? 'bg-white/[0.10] text-white border border-white/[0.14]'
+                        : 'text-slate-400 hover:text-white border border-transparent'
+                    }`}
+                  >
+                    <Landmark className="w-3.5 h-3.5 text-[#7ee259]" />
+                    <span>Reunião & Pedidos</span>
+                  </button>
+                )}
+              </>
+            )}
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            {(subTab === 'locker_room' || subTab === 'press') && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setSubTab('locker_room');
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                    subTab === 'locker_room'
+                      ? 'bg-white/[0.10] text-white border border-white/[0.14]'
+                      : 'text-slate-400 hover:text-white border border-transparent'
+                  }`}
+                >
+                  <MessageSquare className="w-3.5 h-3.5 text-[#7ee259]" />
+                  <span>Clima & Pedidos</span>
+                  {pendingDemandsCount > 0 && (
+                    <span className="font-mono text-[11px] text-amber-400 tabular-nums">
+                      ({pendingDemandsCount})
+                    </span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setSubTab('press');
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                    subTab === 'press'
+                      ? 'bg-white/[0.10] text-white border border-white/[0.14]'
+                      : 'text-slate-400 hover:text-white border border-transparent'
+                  }`}
+                >
+                  <Mic className="w-3.5 h-3.5 text-[#7ee259]" />
+                  <span>Coletiva de Imprensa</span>
+                  {lockerRoom.activePressConference && (
+                    <span className="text-[10px] font-bold text-[#7ee259]">(Ao Vivo)</span>
+                  )}
+                </button>
+              </>
+            )}
+
+            {(subTab === 'offers' || subTab === 'carousel') && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setSubTab('offers');
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                    subTab === 'offers'
+                      ? 'bg-white/[0.10] text-white border border-white/[0.14]'
+                      : 'text-slate-400 hover:text-white border border-transparent'
+                  }`}
+                >
+                  <Briefcase className="w-3.5 h-3.5 text-[#7ee259]" />
+                  <span>Propostas ({totalPendingOffersCount})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setSubTab('carousel');
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                    subTab === 'carousel'
+                      ? 'bg-white/[0.10] text-white border border-white/[0.14]'
+                      : 'text-slate-400 hover:text-white border border-transparent'
+                  }`}
+                >
+                  <RefreshCw className="w-3.5 h-3.5 text-[#7ee259]" />
+                  <span>Dança das Cadeiras ({carousel.freeAgentCoaches.length})</span>
+                </button>
+              </>
+            )}
+
+            {(subTab === 'history' || subTab === 'achievements') && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setSubTab('history');
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                    subTab === 'history'
+                      ? 'bg-white/[0.10] text-white border border-white/[0.14]'
+                      : 'text-slate-400 hover:text-white border border-transparent'
+                  }`}
+                >
+                  <History className="w-3.5 h-3.5 text-[#7ee259]" />
+                  <span>Currículo ({career.careerStints.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setSubTab('achievements');
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                    subTab === 'achievements'
+                      ? 'bg-white/[0.10] text-white border border-white/[0.14]'
+                      : 'text-slate-400 hover:text-white border border-transparent'
+                  }`}
+                >
+                  <Award className="w-3.5 h-3.5 text-amber-400" />
+                  <span>
+                    Hall da Fama ({hallOfFameSummary.unlockedCount}/{hallOfFameSummary.totalCount})
+                  </span>
+                </button>
+              </>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 text-xs shrink-0">
             <span className="text-slate-400 font-mono tabular-nums">
-              Rodada {currentRound} · Aproveitamento: {careerTotals.pointsPct}%
+              Rodada {currentRound} · {careerTotals.pointsPct}% aprov.
             </span>
 
             {onResignFromClub && (

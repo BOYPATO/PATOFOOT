@@ -1,10 +1,7 @@
 import React from 'react';
 import {
   Building2,
-  CalendarDays,
-  Compass,
-  LayoutDashboard,
-  Mail,
+  PlayCircle,
   ShoppingBag,
   Trophy,
   Users,
@@ -13,8 +10,22 @@ import { soundEngine } from '../services/soundEngine';
 import { ScrollableTabStrip } from './ScrollableTabStrip';
 
 export function resolvePrimaryNavTabId(activeTab: string): string {
-  if (activeTab === 'players' || activeTab === 'tactics') return 'squad';
+  if (activeTab === 'hub' || activeTab === 'calendar' || activeTab === 'inbox') {
+    return 'hub';
+  }
   if (
+    activeTab === 'squad' ||
+    activeTab === 'players' ||
+    activeTab === 'tactics' ||
+    activeTab === 'training'
+  ) {
+    return 'squad';
+  }
+  if (activeTab === 'market' || activeTab === 'scouting' || activeTab === 'youth') {
+    return 'market';
+  }
+  if (
+    activeTab === 'standings' ||
     activeTab === 'comp_stats' ||
     activeTab === 'clubs' ||
     activeTab === 'selecao' ||
@@ -23,8 +34,8 @@ export function resolvePrimaryNavTabId(activeTab: string): string {
   ) {
     return 'standings';
   }
-  if (activeTab === 'youth' || activeTab === 'training') return 'scouting';
   if (
+    activeTab === 'finances' ||
     activeTab === 'sponsors' ||
     activeTab === 'board' ||
     activeTab === 'awards' ||
@@ -69,28 +80,26 @@ export const QuickTabsRibbon: React.FC<QuickTabsRibbonProps> = React.memo(
       (financesAlert ? 1 : 0) +
       jobOffersBadge +
       (!classicFastMode ? openSponsorSlots : 0);
+    const marketTotalBadge = marketBadge + scoutingBadge;
 
     const tabs = [
-      { id: 'hub', label: 'Central', icon: LayoutDashboard },
-      { id: 'squad', label: 'Time', icon: Users },
-      { id: 'calendar', label: 'Calendário', icon: CalendarDays },
+      { id: 'hub', label: 'Jogar', icon: PlayCircle, badge: unreadCount },
+      { id: 'squad', label: 'Elenco', icon: Users },
+      { id: 'market', label: 'Mercado', icon: ShoppingBag, badge: marketTotalBadge },
       { id: 'standings', label: 'Competições', icon: Trophy, badge: selecaoBadge },
-      { id: 'market', label: 'Mercado', icon: ShoppingBag, badge: marketBadge },
-      { id: 'scouting', label: 'Base & Treinos', icon: Compass, badge: scoutingBadge },
       { id: 'finances', label: 'Clube', icon: Building2, badge: clubBadge },
-      { id: 'inbox', label: 'Notícias', icon: Mail, badge: unreadCount },
     ];
 
     return (
       <div
-        className={`mb-3.5 sm:mb-4 bg-[#0b1220]/95 border border-slate-800/80 rounded-xl px-2 py-1.5 ${
+        className={`mb-3.5 border-b border-white/[0.07] pb-2 ${
           sidebarCollapsed ? 'block' : 'lg:hidden'
         }`}
       >
         <ScrollableTabStrip
           activeKey={primaryActive}
-          ariaLabel="Navegação rápida principal"
-          innerClassName="flex items-center gap-1.5"
+          ariaLabel="Navegação principal em 5 áreas"
+          innerClassName="flex items-center gap-1"
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -105,24 +114,34 @@ export const QuickTabsRibbon: React.FC<QuickTabsRibbonProps> = React.memo(
                   soundEngine.playClick();
                   setActiveTab(tab.id);
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                className={`relative inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   isActive
-                    ? 'bg-sky-400 text-slate-950 font-bold shadow-sm'
-                    : 'bg-slate-900/90 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800/80'
+                    ? 'bg-white/[0.08] text-white font-bold'
+                    : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <Icon
+                  className={`w-3.5 h-3.5 shrink-0 ${
+                    isActive ? 'text-[#7ee259]' : 'text-slate-400'
+                  }`}
+                />
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && tab.badge > 0 && (
                   <span
-                    className={`font-mono text-[10px] tabular-nums px-1.5 py-0.2 rounded ${
+                    className={`font-mono text-[10px] tabular-nums px-1.5 py-0.2 rounded-full ${
                       isActive
-                        ? 'bg-slate-950/20 text-slate-950 font-black'
-                        : 'bg-sky-500/20 text-sky-300 font-bold'
+                        ? 'bg-[#7ee259] text-[#081206] font-black'
+                        : 'bg-rose-500/85 text-white font-bold'
                     }`}
                   >
-                    {tab.badge}
+                    {tab.badge > 9 ? '9+' : tab.badge}
                   </span>
+                )}
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-[#7ee259]"
+                  />
                 )}
               </button>
             );

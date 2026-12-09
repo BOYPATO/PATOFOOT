@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Club,
   CompetitionType,
@@ -98,6 +98,12 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
   seasonBestXIHistory = [],
   onClose,
 }) => {
+  const [detailTab, setDetailTab] = useState<'resumo' | 'posicoes' | 'contrato' | 'historico'>('resumo');
+
+  useEffect(() => {
+    setDetailTab('resumo');
+  }, [player.id]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -230,17 +236,24 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
     ? 'No Elenco'
     : 'Livre no Mercado';
 
+  const clubAccent = effectiveClub?.colors.primary || userClub.colors.primary || '#7ee259';
+
   return (
     <div
-      className="fixed inset-0 z-[70] bg-slate-950/85 backdrop-blur-sm flex items-start justify-center p-2 sm:p-5 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] overflow-y-auto"
+      className="fixed inset-0 z-[70] bg-black/85 flex items-start justify-center p-2 sm:p-5 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-[#0b1220] border border-slate-800 rounded-2xl shadow-2xl my-auto overflow-hidden flex flex-col max-h-[92dvh]"
+        className="w-full max-w-2xl bg-[#0d1017] border border-white/[0.09] rounded-2xl shadow-2xl my-auto overflow-hidden flex flex-col max-h-[92dvh]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header Profile Band */}
-        <div className="shrink-0 p-4 sm:p-6 border-b border-slate-800 bg-gradient-to-br from-slate-900/90 via-[#0b1220] to-slate-950">
+        {/* Club-Reactive Header Profile Band */}
+        <div
+          className="shrink-0 p-4 sm:p-6 border-b border-white/[0.07]"
+          style={{
+            background: `radial-gradient(circle at 12% 20%, ${clubAccent}30 0%, transparent 58%), #0a0d13`,
+          }}
+        >
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-4 min-w-0">
               <div className="relative shrink-0">
@@ -251,30 +264,33 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
                   size="xl"
                   showNumberFallback={false}
                   disableInspection
-                  className="ring-2 ring-slate-700"
+                  className="ring-2 ring-white/15"
                 />
                 {livePlayer.squadNumber > 0 && (
-                  <span className="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-md bg-slate-950 border border-slate-700 font-mono text-[10px] font-black text-sky-300 tabular-nums shadow">
+                  <span className="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-md bg-[#090b0f] border border-white/15 font-mono text-[10px] font-black text-white tabular-nums shadow">
                     #{livePlayer.squadNumber}
                   </span>
                 )}
               </div>
 
-              <div className="min-w-0 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/40 text-sky-300 font-mono font-black text-xs">
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                  <span className="font-mono font-black text-[#7ee259] uppercase">
                     {livePlayer.detailedRole}
                   </span>
-                  <span className="text-xs font-semibold text-slate-300">{roleLabel}</span>
+                  <span className="text-slate-600" aria-hidden="true">·</span>
+                  <span className="font-semibold text-slate-300">{roleLabel}</span>
                   {isCalledUpToSelecao && (
-                    <span className="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold">
-                      Seleção
-                    </span>
+                    <>
+                      <span className="text-slate-600" aria-hidden="true">·</span>
+                      <span className="text-amber-300 font-bold">Seleção</span>
+                    </>
                   )}
                   {livePlayer.isLoan && (
-                    <span className="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 text-[11px] font-bold">
-                      Emprestado
-                    </span>
+                    <>
+                      <span className="text-slate-600" aria-hidden="true">·</span>
+                      <span className="text-cyan-300 font-bold">Emprestado</span>
+                    </>
                   )}
                 </div>
 
@@ -330,34 +346,34 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
 
             <div className="flex items-start gap-2.5 shrink-0">
               {/* Overall & Potential Box */}
-              <div className="flex items-center gap-2 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 tabular-nums text-center">
+              <div className="flex items-center gap-3 bg-[#11141b] border border-white/[0.09] rounded-xl px-3.5 py-2 tabular-nums text-center">
                 <div>
-                  <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+                  <span className="block text-[10px] uppercase tracking-wider text-slate-500 font-bold">
                     OVR
                   </span>
                   <span
-                    className={`text-xl font-mono font-black ${
+                    className={`text-2xl font-mono font-black leading-none ${
                       tacticalFit && tacticalFit.overallPenalty > 0
                         ? tacticalFit.isWrongPosition
                           ? 'text-rose-400'
                           : 'text-amber-300'
-                        : 'text-sky-400'
+                        : 'text-white'
                     }`}
                   >
                     {tacticalFit ? tacticalFit.effectiveOverall : livePlayer.overall}
                   </span>
                   {tacticalFit && tacticalFit.overallPenalty > 0 && (
-                    <span className="block text-[9px] text-rose-400 font-bold">
+                    <span className="block text-[9px] text-rose-400 font-bold mt-0.5">
                       Base {livePlayer.overall}
                     </span>
                   )}
                 </div>
-                <div className="h-8 w-px bg-slate-800" aria-hidden="true" />
+                <div className="h-8 w-px bg-white/[0.08]" aria-hidden="true" />
                 <div>
-                  <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+                  <span className="block text-[10px] uppercase tracking-wider text-slate-500 font-bold">
                     POT
                   </span>
-                  <span className="text-xl font-mono font-black text-emerald-400">
+                  <span className="text-2xl font-mono font-black leading-none text-[#7ee259]">
                     {potential}
                   </span>
                 </div>
@@ -370,15 +386,15 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
                   onClose();
                 }}
                 title="Fechar ficha (Esc)"
-                className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-slate-400 hover:text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          {/* Tactical Fit or Compatibility Callout */}
-          {tacticalFit && tacticalFit.isOutOfPosition ? (
+          {/* Out-of-position alert only when relevant */}
+          {tacticalFit && tacticalFit.isOutOfPosition && (
             <div
               className={`mt-3 px-3 py-2 rounded-xl border text-xs flex items-center gap-2 tabular-nums ${
                 tacticalFit.isWrongPosition
@@ -389,27 +405,61 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{tacticalFit.reasonText}</span>
             </div>
-          ) : compatibleFunctionsText ? (
-            <div className="mt-3 px-3 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800 text-[11px] text-slate-300 flex items-center gap-2">
-              <Shield className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-              <span>
-                <strong className="text-slate-200">Versatilidade Tática:</strong>{' '}
-                {compatibleFunctionsText}
-              </span>
-            </div>
-          ) : null}
+          )}
         </div>
 
-        {/* Scrollable Details Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs">
-          {/* 0. Multi-Position Sector Versatility & Effective OVR Matrix */}
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        {/* Clean 4-Tab Bar */}
+        <div className="shrink-0 bg-[#0a0d13] border-b border-white/[0.07] px-4 sm:px-6 flex items-center gap-1 overflow-x-auto">
+          {(
+            [
+              { id: 'resumo' as const, label: 'Resumo' },
+              { id: 'posicoes' as const, label: 'Posições' },
+              { id: 'contrato' as const, label: 'Contrato' },
+              { id: 'historico' as const, label: 'Histórico' },
+            ] as const
+          ).map((tab) => {
+            const isActive = detailTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setDetailTab(tab.id);
+                }}
+                className={`px-3.5 py-2.5 text-xs whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                  isActive
+                    ? 'border-[#7ee259] text-white font-black'
+                    : 'border-transparent text-slate-400 hover:text-slate-200 font-semibold'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Scrollable Details Body (Tabbed) */}
+        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
+          {/* TAB: POSIÇÕES */}
+          {detailTab === 'posicoes' && (
+          <div className="space-y-3">
+            {compatibleFunctionsText && (
+              <div className="px-3 py-2 rounded-xl bg-[#11141b] border border-white/[0.07] text-[11px] text-slate-300 flex items-center gap-2">
+                <Shield className="w-3.5 h-3.5 text-[#7ee259] shrink-0" />
+                <span>
+                  <strong className="text-slate-100">Versatilidade:</strong>{' '}
+                  {compatibleFunctionsText}
+                </span>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-sky-400" />
                 <span>Posições no Setor &amp; Rendimento por Função</span>
               </h3>
-              <span className="text-[10px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-md px-2 py-0.5 font-bold">
+              <span className="text-[10px] font-mono text-[#7ee259] font-bold">
                 Sem perda: {versatilityProfile.allZeroPenaltyCodes.join(' · ')}
               </span>
             </div>
@@ -467,11 +517,13 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
               })}
             </div>
           </div>
+          )}
 
-          {/* 1. Financial & Contract Highlights */}
+          {/* TAB: CONTRATO */}
+          {detailTab === 'contrato' && (
           <div>
             <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
-              <FileSignature className="w-3.5 h-3.5 text-emerald-400" />
+              <FileSignature className="w-3.5 h-3.5 text-[#7ee259]" />
               <span>Contrato & Valores</span>
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
@@ -572,9 +624,36 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
               )}
             </div>
           </div>
+          )}
 
-          {/* 2. Profile, Condition & Status */}
-          <div>
+          {/* TAB: RESUMO */}
+          {detailTab === 'resumo' && (
+          <div className="space-y-4">
+            {/* Quick Season Strip */}
+            <div className="grid grid-cols-4 gap-2 text-center tabular-nums">
+              <div className="bg-[#11141b] border border-white/[0.07] rounded-xl py-2.5 px-2">
+                <span className="text-[10px] uppercase tracking-wider text-slate-500 block">Jogos</span>
+                <strong className="text-base font-mono font-black text-white">{livePlayer.matches || 0}</strong>
+              </div>
+              <div className="bg-[#11141b] border border-white/[0.07] rounded-xl py-2.5 px-2">
+                <span className="text-[10px] uppercase tracking-wider text-slate-500 block">Gols</span>
+                <strong className="text-base font-mono font-black text-[#7ee259]">{livePlayer.goals || 0}</strong>
+              </div>
+              <div className="bg-[#11141b] border border-white/[0.07] rounded-xl py-2.5 px-2">
+                <span className="text-[10px] uppercase tracking-wider text-slate-500 block">Assist.</span>
+                <strong className="text-base font-mono font-black text-sky-400">{livePlayer.assists || 0}</strong>
+              </div>
+              <div className="bg-[#11141b] border border-white/[0.07] rounded-xl py-2.5 px-2">
+                <span className="text-[10px] uppercase tracking-wider text-slate-500 block">Nota</span>
+                <strong className="text-base font-mono font-black text-amber-300">
+                  {livePlayer.matches > 0 && livePlayer.ratingAverage > 0
+                    ? livePlayer.ratingAverage.toFixed(1)
+                    : '—'}
+                </strong>
+              </div>
+            </div>
+
+            <div>
             <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5 text-sky-400" />
               <span>Perfil Atlético & Situação</span>
@@ -683,9 +762,13 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
                 </div>
               </div>
             )}
+            </div>
           </div>
+          )}
 
-          {/* 3. Season & International Statistics */}
+          {/* TAB: HISTÓRICO (Estatísticas + Prêmios Individuais) */}
+          {detailTab === 'historico' && (
+          <div className="space-y-5">
           <div>
             <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
               <Award className="w-3.5 h-3.5 text-amber-400" />
@@ -849,6 +932,8 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
               </div>
             );
           })()}
+          </div>
+          )}
         </div>
 
         {/* Practical Action Footer */}
@@ -918,12 +1003,24 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
                   onClick={() => {
                     soundEngine.playClick();
                     onClose();
+                    onNavigateUserArea('pitch');
+                  }}
+                  className="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Shield className="w-3.5 h-3.5 text-[#7ee259]" />
+                  <span>Escalar</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onClose();
                     onNavigateUserArea('contracts');
                   }}
-                  className="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  className="px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-amber-300 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <FileSignature className="w-3.5 h-3.5" />
-                  <span>Contratos</span>
+                  <span>Renovar</span>
                 </button>
                 <button
                   type="button"
@@ -932,7 +1029,7 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
                     onClose();
                     onNavigateUserArea('training');
                   }}
-                  className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  className="px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-slate-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Dumbbell className="w-3.5 h-3.5 text-sky-400" />
                   <span>Treinar</span>
@@ -944,7 +1041,7 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
                     onClose();
                     onNavigateUserArea('management');
                   }}
-                  className="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  className="px-3 py-2 rounded-xl bg-[#7ee259]/15 hover:bg-[#7ee259]/25 border border-[#7ee259]/35 text-[#7ee259] font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Tag className="w-3.5 h-3.5" />
                   <span>Vender / Emprestar</span>
@@ -960,7 +1057,7 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
                   onClose();
                   onOpenMarketForPlayer(livePlayer);
                 }}
-                className="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                className="lime-cta-btn px-4 py-2 rounded-xl font-black text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
                 <span>Negociar no Mercado</span>
@@ -975,9 +1072,9 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
                   onClose();
                   onInspectClub(effectiveClub.id);
                 }}
-                className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                className="px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-slate-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <Briefcase className="w-3.5 h-3.5 text-sky-400" />
+                <Briefcase className="w-3.5 h-3.5 text-[#7ee259]" />
                 <span>Ver Clube</span>
               </button>
             )}

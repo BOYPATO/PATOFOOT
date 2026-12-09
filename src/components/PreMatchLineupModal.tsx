@@ -103,19 +103,24 @@ export const PreMatchLineupModal: React.FC<PreMatchLineupModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/88 backdrop-blur-sm p-2 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Escalação Pré-Jogo"
     >
-      <div className="bg-[#0b1220] border border-slate-800 rounded-2xl w-full max-w-6xl h-[94vh] flex flex-col overflow-hidden shadow-2xl tabular-nums">
-        {/* Top Matchday Header */}
-        <div className="px-4 sm:px-6 py-3.5 border-b border-slate-800 bg-slate-950/90 shrink-0">
+      <div className="bg-[#0d1017] border border-white/[0.09] rounded-2xl w-full max-w-6xl h-[94vh] flex flex-col overflow-hidden shadow-2xl tabular-nums">
+        {/* Top Matchday Header with Dual-Club Ambient Glow */}
+        <div
+          className="px-4 sm:px-6 py-4 border-b border-white/[0.07] shrink-0"
+          style={{
+            background: `radial-gradient(circle at 10% 50%, ${homeClub.colors.primary}30 0%, transparent 46%), radial-gradient(circle at 86% 50%, ${awayClub.colors.primary}26 0%, transparent 46%), #0a0d13`,
+          }}
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Matchup Info */}
             <div className="min-w-0">
               <div className="text-xs text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span className="font-semibold text-emerald-400">
+                <span className="font-bold text-[#7ee259]">
                   {compMeta?.name || fixture.competition}
                 </span>
                 <span aria-hidden="true">·</span>
@@ -237,7 +242,7 @@ export const PreMatchLineupModal: React.FC<PreMatchLineupModalProps> = ({
         </div>
 
         {/* Scrollable Interactive Tactical Pitch Body */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-5 bg-[#0a101d]">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-5 bg-[#090b0f]">
           <PitchTacticsView
             club={userClub}
             upcomingCompetition={fixture.competition}
@@ -251,7 +256,7 @@ export const PreMatchLineupModal: React.FC<PreMatchLineupModalProps> = ({
         </div>
 
         {/* Fixed Bottom Kickoff Footer */}
-        <div className="px-4 sm:px-6 py-3.5 border-t border-slate-800 bg-slate-950/95 shrink-0 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-3.5 border-t border-white/[0.07] bg-[#0a0d13] shrink-0 flex flex-wrap items-center justify-between gap-3">
           <div className="text-xs text-slate-400 flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <span className="font-semibold text-white">
               {starters.length}/11 Titulares
@@ -281,7 +286,7 @@ export const PreMatchLineupModal: React.FC<PreMatchLineupModalProps> = ({
                 soundEngine.playClick();
                 onClose();
               }}
-              className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="px-4 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-semibold text-slate-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               Voltar
             </button>
@@ -294,13 +299,13 @@ export const PreMatchLineupModal: React.FC<PreMatchLineupModalProps> = ({
                   soundEngine.playClick();
                   onInstantSimulate();
                 }}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
                   canKickoff
-                    ? 'bg-slate-900 hover:bg-slate-800 border-sky-500/40 text-sky-300 cursor-pointer'
-                    : 'bg-slate-900/50 border-slate-800 text-slate-600 cursor-not-allowed'
+                    ? 'bg-white/[0.04] hover:bg-white/[0.09] border-white/[0.1] text-white cursor-pointer'
+                    : 'bg-white/[0.02] border-white/[0.05] text-slate-600 cursor-not-allowed'
                 }`}
               >
-                <FastForward className="w-3.5 h-3.5" />
+                <FastForward className="w-3.5 h-3.5 text-[#7ee259]" />
                 <span>Resultado Rápido</span>
               </button>
             )}
@@ -312,10 +317,10 @@ export const PreMatchLineupModal: React.FC<PreMatchLineupModalProps> = ({
                 soundEngine.playClick();
                 onConfirmKickoff();
               }}
-              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs sm:text-sm font-black transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-colors whitespace-nowrap shrink-0 ${
                 canKickoff
-                  ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 cursor-pointer'
-                  : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                  ? 'lime-cta-btn cursor-pointer'
+                  : 'bg-white/[0.05] text-slate-500 cursor-not-allowed'
               }`}
             >
               <Play className="w-4 h-4 fill-current" />

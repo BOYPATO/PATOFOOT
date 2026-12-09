@@ -2142,387 +2142,332 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
   }, [userClub.squad, aiOutgoingSearch]);
 
   return (
-    <div className="space-y-6">
-      {/* Official Transfer Window Status Banner (Jan-Feb & Jul-Aug) */}
-      <div
-        className={`bg-slate-950 border rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 ${
-          windowStatus.isOpen ? 'border-emerald-500/40' : 'border-amber-500/40'
-        }`}
-      >
-        <div className="space-y-1 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums">
-            <span
-              className={`font-black uppercase tracking-wider ${
-                windowStatus.isOpen ? 'text-emerald-400' : 'text-amber-300'
-              }`}
-            >
-              {windowStatus.windowTitle}
-            </span>
-            <span className="text-slate-600" aria-hidden="true">·</span>
-            <span className="text-slate-300">
-              {windowStatus.isOpen
-                ? `Inscrições imediatas liberadas até ${windowStatus.closesOnDisplay} (${windowStatus.daysUntilChange}d restantes)`
-                : `Próxima abertura em ${windowStatus.nextOpenDisplay} (faltam ${windowStatus.daysUntilChange} dias)`}
-            </span>
-            <span className="text-slate-600" aria-hidden="true">·</span>
-            {(() => {
-              const quota = getClubSquadQuotaSnapshot(userClub, pendingTransfers);
-              return (
-                <>
-                  <span
-                    className={
-                      quota.projectedTotal >= quota.maxTotal
-                        ? 'text-amber-300 font-bold'
-                        : 'text-emerald-300 font-bold'
-                    }
-                  >
-                    Elenco: {quota.projectedTotal}/{quota.maxTotal}
-                  </span>
-                  <span className="text-slate-600" aria-hidden="true">·</span>
-                  <span
-                    className={
-                      quota.projectedSenior >= quota.maxSenior
-                        ? 'text-rose-300 font-bold'
-                        : 'text-slate-200 font-bold'
-                    }
-                    title="Máximo de 25 jogadores acima de 22 anos no elenco; as outras 15 vagas são exclusivas para atletas de até 22 anos (Sub-22)"
-                  >
-                    +22 anos: {quota.projectedSenior}/{quota.maxSenior}
-                  </span>
-                  <span className="text-slate-600" aria-hidden="true">·</span>
-                  <span className="text-emerald-300 font-bold">
-                    Sub-22: {quota.projectedU22}
-                  </span>
-                </>
-              );
-            })()}
-            <span className="text-slate-600" aria-hidden="true">·</span>
-            <span
-              className={
-                seasonLoanCounts.loansInCount >= MAX_SEASON_LOANS_IN
-                  ? 'text-rose-300 font-bold'
-                  : 'text-sky-300 font-bold'
-              }
-            >
-              Empr. Recebidos: {seasonLoanCounts.loansInCount}/{MAX_SEASON_LOANS_IN}
-            </span>
-            <span className="text-slate-600" aria-hidden="true">·</span>
-            <span
-              className={
-                seasonLoanCounts.loansOutCount >= MAX_SEASON_LOANS_OUT
-                  ? 'text-rose-300 font-bold'
-                  : 'text-amber-300 font-bold'
-              }
-            >
-              Cedidos: {seasonLoanCounts.loansOutCount}/{MAX_SEASON_LOANS_OUT}
-            </span>
-          </div>
-          <p className="text-xs text-slate-300 leading-relaxed">
-            {userClub.division === 'EU'
-              ? windowStatus.isOpen
-                ? 'Na Europa, as janelas oficiais abrem de 01/01 a 31/01 e de 01/07 a 31/08. Compras, vendas e empréstimos fechados agora entram em vigor imediatamente.'
-                : 'A janela europeia está fechada (abre somente de 01/01 a 31/01 e de 01/07 a 31/08). Compras, vendas e empréstimos fechados fora desse período ficam agendados e o jogador só vai para o novo clube quando a janela abrir.'
-              : windowStatus.isOpen
-              ? 'As janelas oficiais estão abertas. Qualquer reforço contratado agora entra imediatamente no seu elenco.'
-              : 'A janela de registros está fechada. Você pode negociar compras, vendas e empréstimos normalmente agora, mas os jogadores só mudam de time quando a janela abrir.'}
-          </p>
-        </div>
+    <div className="space-y-4">
+      {/* Compact 1-Line Obsidian Market Status & Navigation Hub */}
+      {(() => {
+        const quota = getClubSquadQuotaSnapshot(userClub, pendingTransfers);
+        const activePillar: 'search' | 'deals' | 'squad' | 'watchlist' | 'records' =
+          activeTab === 'all' ||
+          activeTab === 'free' ||
+          activeTab === 'bosman' ||
+          activeTab === 'loans' ||
+          activeTab === 'rumors'
+            ? 'search'
+            : activeTab === 'ai_director' ||
+              activeTab === 'pending_window' ||
+              activeTab === 'deadline_day'
+            ? 'deals'
+            : activeTab === 'sell_squad' || activeTab === 'my_loans'
+            ? 'squad'
+            : activeTab === 'watchlist'
+            ? 'watchlist'
+            : 'records';
 
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playClick();
-            setActiveTab('pending_window');
-          }}
-          className={`px-4 py-2 rounded-xl font-bold text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors flex items-center gap-2 tabular-nums ${
-            activeTab === 'pending_window'
-              ? 'bg-sky-400 text-slate-950 font-black'
-              : pendingTransfers.length > 0
-              ? 'bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40'
-              : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800'
-          }`}
-        >
-          <Calendar className="w-4 h-4 shrink-0" />
-          <span>Aguardando Janela ({pendingTransfers.length})</span>
-        </button>
-      </div>
+        const dealsAlertCount = pendingOffers.length + pendingTransfers.length;
 
-      {/* Deadline Day Live Alert Banner when inside closing week */}
-      {isDeadlineWindow && activeTab !== 'deadline_day' && (
-        <div className="bg-slate-950 border border-amber-500/40 rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 text-xs">
-            <Clock className="w-5 h-5 text-amber-400 shrink-0" />
-            <div>
-              <div className="font-black text-amber-300 tabular-nums">
-                DEADLINE DAY ATIVO · Reta Final da Janela (Fecha em {windowStatus.closesOnDisplay})
+        return (
+          <div className="obsidian-panel rounded-2xl p-3.5 sm:p-4 space-y-3">
+            {/* Row 1: Window Status + Quota + Available Budget + Quick Links */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-white/[0.07] text-xs tabular-nums">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
+                <span
+                  className={`font-extrabold uppercase tracking-wider ${
+                    windowStatus.isOpen ? 'text-[#8fea6c]' : 'text-amber-300'
+                  }`}
+                >
+                  {windowStatus.isOpen ? 'Janela Aberta' : 'Janela Fechada'}
+                </span>
+                <span className="text-slate-600" aria-hidden="true">·</span>
+                <span className="text-slate-300">
+                  {windowStatus.isOpen
+                    ? `até ${windowStatus.closesOnDisplay} (${windowStatus.daysUntilChange}d)`
+                    : `abre ${windowStatus.nextOpenDisplay} (${windowStatus.daysUntilChange}d)`}
+                </span>
+                <span className="text-slate-600" aria-hidden="true">·</span>
+                <span
+                  className={
+                    quota.projectedTotal >= quota.maxTotal
+                      ? 'text-amber-300 font-bold'
+                      : 'text-slate-200 font-semibold'
+                  }
+                  title={`+22 anos: ${quota.projectedSenior}/${quota.maxSenior} · Sub-22: ${quota.projectedU22} · Empr. recebidos: ${seasonLoanCounts.loansInCount}/${MAX_SEASON_LOANS_IN} · Cedidos: ${seasonLoanCounts.loansOutCount}/${MAX_SEASON_LOANS_OUT}`}
+                >
+                  Elenco {quota.projectedTotal}/{quota.maxTotal}
+                </span>
+                <span className="text-slate-600 hidden md:inline" aria-hidden="true">·</span>
+                <span className="text-slate-400 hidden md:inline">
+                  +22: {quota.projectedSenior}/{quota.maxSenior} · Empr: {seasonLoanCounts.loansInCount}/{MAX_SEASON_LOANS_IN}
+                </span>
               </div>
-              <div className="text-slate-400 mt-0.5">
-                Oportunidades relâmpago com 20% de desconto e propostas urgentes de clubes rivais com +22% de ágio!
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-white font-mono font-bold">
+                  <DollarSign className="w-3.5 h-3.5 text-[#7ee259]" />
+                  <span>{formatCurrency(userClub.finances.balance)}</span>
+                </div>
+
+                {isDeadlineWindow && activeTab !== 'deadline_day' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setActiveTab('deadline_day');
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black whitespace-nowrap cursor-pointer transition-colors flex items-center gap-1"
+                  >
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>Deadline Day</span>
+                  </button>
+                )}
+
+                {onOpenScouting && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      onOpenScouting();
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-200 hover:text-white font-semibold whitespace-nowrap cursor-pointer transition-colors flex items-center gap-1.5"
+                  >
+                    <Compass className="w-3.5 h-3.5 text-[#7ee259]" />
+                    <span>Olheiros</span>
+                  </button>
+                )}
+
+                {onSyncNationalitiesWithAI && (
+                  <button
+                    type="button"
+                    disabled={isSyncingNationalities}
+                    onClick={() => {
+                      soundEngine.playClick();
+                      onSyncNationalitiesWithAI();
+                    }}
+                    title="Conferir nacionalidades reais com IA"
+                    className="px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] disabled:opacity-60 border border-white/[0.08] text-slate-300 hover:text-white font-semibold whitespace-nowrap cursor-pointer transition-colors flex items-center gap-1"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 text-[#7ee259] ${isSyncingNationalities ? 'animate-spin' : ''}`} />
+                    <span className="hidden sm:inline">{isSyncingNationalities ? 'IA...' : 'Nac. IA'}</span>
+                  </button>
+                )}
               </div>
             </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.playClick();
-              setActiveTab('deadline_day');
-            }}
-            className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs whitespace-nowrap shrink-0 cursor-pointer transition-colors"
-          >
-            Abrir Plantão Deadline Day
-          </button>
-        </div>
-      )}
 
-      {/* Top Banner & Tab Controls */}
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col gap-3 shadow-xl">
-        <ScrollableTabStrip
-          activeKey={activeTab}
-          ariaLabel="Abas do Mercado da Bola"
-          innerClassName="flex items-center gap-2"
-        >
-          <button
-            data-tab-active={activeTab === 'all' ? 'true' : undefined}
-            onClick={() => {
-              soundEngine.playClick();
-              setActiveTab('all');
-              setMarketDisplayLimit(48);
-            }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
-              activeTab === 'all'
-                ? 'bg-sky-400 text-slate-950 font-black shadow-lg shadow-sky-500/30'
-                : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
-            }`}
-          >
-            <ShoppingBag className="w-4 h-4" />
-            <span>Mercado Aberto</span>
-          </button>
-          <button
-            onClick={() => {
-              soundEngine.playClick();
-              setActiveTab('rumors');
-            }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 tabular-nums ${
-              activeTab === 'rumors'
-                ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-500/25'
-                : 'bg-slate-900 text-amber-300 border border-amber-500/35 hover:bg-slate-800'
-            }`}
-          >
-            <Newspaper className="w-4 h-4" />
-            <span>
-              Rumores IA{transferRumors.length > 0 ? ` (${transferRumors.length})` : ''}
-            </span>
-          </button>
-          <button
-            onClick={() => {
-              soundEngine.playClick();
-              setActiveTab('loans');
-              setMarketDisplayLimit(48);
-            }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 tabular-nums ${
-              activeTab === 'loans'
-                ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-500/30'
-                : 'bg-slate-900 text-amber-300 border border-amber-500/30 hover:bg-slate-800'
-            }`}
-          >
-            <Handshake className="w-4 h-4" />
-            <span>Empréstimos ({availableLoanPlayers.length})</span>
-          </button>
-          <button
-            onClick={() => {
-              soundEngine.playClick();
-              setActiveTab('free');
-            }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'free'
-                ? 'bg-sky-400 text-slate-950 font-black shadow-lg shadow-sky-500/30'
-                : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
-            }`}
-          >
-            Jogadores Livres
-          </button>
-          <button
-            onClick={() => {
-              soundEngine.playClick();
-              setActiveTab('bosman');
-              setMarketDisplayLimit(48);
-            }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 tabular-nums ${
-              activeTab === 'bosman'
-                ? 'bg-emerald-400 text-slate-950 font-black shadow-lg shadow-emerald-500/30'
-                : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
-            }`}
-          >
-            <FileSignature className="w-4 h-4" />
-            <span>Pré-Contrato ({filteredBosmanPlayers.length})</span>
-          </button>
-          <button
-            onClick={() => {
-              soundEngine.playClick();
-              setActiveTab('sell_squad');
-            }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 tabular-nums ${
-              activeTab === 'sell_squad'
-                ? 'bg-emerald-400 text-slate-950 font-black shadow-lg shadow-emerald-500/25'
-                : 'bg-slate-900 text-emerald-300 border border-emerald-500/35 hover:bg-slate-800'
-            }`}
-          >
-            <Tag className="w-4 h-4" />
-            <span>Vender & Ceder Elenco ({userClub.squad.filter((p) => !p.isLoan).length})</span>
-          </button>
-          <button
-            onClick={() => {
-              soundEngine.playClick();
-              setActiveTab('my_loans');
-            }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 tabular-nums ${
-              activeTab === 'my_loans'
-                ? 'bg-emerald-400 text-slate-950 font-black shadow-lg shadow-emerald-500/30'
-                : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
-            }`}
-          >
-            <ArrowRightLeft className="w-4 h-4" />
-            <span>Meus Empréstimos ({borrowedPlayers.length + loanedOutPlayers.length})</span>
-          </button>
-          <button
-            onClick={() => {
-              soundEngine.playClick();
-              setActiveTab('ai_director');
-            }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 tabular-nums ${
-              activeTab === 'ai_director'
-                ? 'bg-emerald-400 text-slate-950 font-black shadow-lg shadow-emerald-500/25'
-                : pendingOffers.length > 0
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25'
-                : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'
-            }`}
-          >
-            <Zap className="w-4 h-4" />
-            <span>
-              Central IA & Propostas
-              {pendingOffers.length > 0 ? ` (${pendingOffers.length})` : ''}
-            </span>
-          </button>
-          <button
-            onClick={() => {
-              soundEngine.playClick();
-              setActiveTab('pending_window');
-            }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 tabular-nums ${
-              activeTab === 'pending_window'
-                ? 'bg-sky-400 text-slate-950 font-black shadow-lg shadow-sky-500/25'
-                : pendingTransfers.length > 0
-                ? 'bg-sky-500/15 text-sky-300 border border-sky-500/40 hover:bg-sky-500/25'
-                : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'
-            }`}
-          >
-            <Calendar className="w-4 h-4" />
-            <span>Aguardando Janela ({pendingTransfers.length})</span>
-          </button>
-          <button
-            onClick={() => {
-              soundEngine.playClick();
-              setActiveTab('deadline_day');
-            }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 tabular-nums ${
-              activeTab === 'deadline_day'
-                ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-500/25'
-                : isDeadlineWindow
-                ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25'
-                : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'
-            }`}
-          >
-            <Clock className="w-4 h-4" />
-            <span>{isDeadlineWindow ? 'Deadline Day (AO VIVO)' : 'Deadline Day'}</span>
-          </button>
-          <button
-            onClick={() => {
-              soundEngine.playClick();
-              setActiveTab('watchlist');
-            }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 tabular-nums ${
-              activeTab === 'watchlist'
-                ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-500/25'
-                : resolvedWatchlist.length > 0
-                ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25'
-                : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
-            }`}
-          >
-            <Bookmark className="w-4 h-4" />
-            <span>Observados ({resolvedWatchlist.length})</span>
-          </button>
-          <button
-            onClick={() => {
-              soundEngine.playClick();
-              setActiveTab('clauses');
-            }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 tabular-nums ${
-              activeTab === 'clauses'
-                ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-500/25'
-                : activeTransferClauses.length > 0
-                ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25'
-                : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'
-            }`}
-          >
-            <Percent className="w-4 h-4" />
-            <span>Cláusulas ({activeTransferClauses.length})</span>
-          </button>
-          <button
-            onClick={() => {
-              soundEngine.playClick();
-              setActiveTab('history');
-            }}
-            className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 tabular-nums ${
-              activeTab === 'history'
-                ? 'bg-sky-400 text-slate-950 font-black shadow-lg shadow-sky-500/30'
-                : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'
-            }`}
-          >
-            <History className="w-4 h-4" />
-            <span>Histórico ({seasonHistory.length})</span>
-          </button>
-          {onOpenScouting && (
-            <button
-              onClick={() => {
-                soundEngine.playClick();
-                onOpenScouting();
-              }}
-              className="px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 bg-slate-900 text-sky-300 border border-sky-500/30 hover:bg-slate-800"
+            {/* Row 2: 5 Clean Primary Pillars */}
+            <ScrollableTabStrip
+              activeKey={activePillar}
+              ariaLabel="Seções do Mercado da Bola"
+              innerClassName="flex items-center gap-1.5"
             >
-              <Compass className="w-4 h-4 text-sky-400" />
-              <span>Olheiros</span>
-            </button>
-          )}
-        </ScrollableTabStrip>
+              <button
+                type="button"
+                data-tab-active={activePillar === 'search' ? 'true' : undefined}
+                onClick={() => {
+                  soundEngine.playClick();
+                  if (activePillar !== 'search') {
+                    setActiveTab('all');
+                    setMarketDisplayLimit(48);
+                  }
+                }}
+                className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                  activePillar === 'search'
+                    ? 'bg-[#7ee259] text-[#081206]'
+                    : 'bg-white/[0.03] text-slate-300 hover:text-white hover:bg-white/[0.07] border border-white/[0.07]'
+                }`}
+              >
+                <ShoppingBag className="w-4 h-4" />
+                <span>Buscar</span>
+              </button>
 
-        {/* Budget & AI Nationality Sync controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          {onSyncNationalitiesWithAI && (
-            <button
-              type="button"
-              disabled={isSyncingNationalities}
-              onClick={() => {
-                soundEngine.playClick();
-                onSyncNationalitiesWithAI();
-              }}
-              title="Usar IA para conferir a nacionalidade real de cada jogador no mercado"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 border border-emerald-500/35 text-emerald-300 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 text-emerald-400 ${isSyncingNationalities ? 'animate-spin' : ''}`} />
-              <span>{isSyncingNationalities ? 'Verificando IA...' : 'Nacionalidades IA'}</span>
-            </button>
-          )}
-          <div className="flex items-center gap-2 bg-sky-950/40 border border-sky-500/40 px-3 py-1.5 rounded-xl text-sky-300 text-xs font-semibold shadow-inner tabular-nums">
-            <DollarSign className="w-4 h-4 text-sky-400" />
-            <span>Verba disponível: {formatCurrency(userClub.finances.balance)}</span>
+              <button
+                type="button"
+                data-tab-active={activePillar === 'deals' ? 'true' : undefined}
+                onClick={() => {
+                  soundEngine.playClick();
+                  if (activePillar !== 'deals') {
+                    setActiveTab(isDeadlineWindow && pendingOffers.length === 0 ? 'deadline_day' : 'ai_director');
+                  }
+                }}
+                className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 tabular-nums ${
+                  activePillar === 'deals'
+                    ? 'bg-[#7ee259] text-[#081206]'
+                    : dealsAlertCount > 0 || isDeadlineWindow
+                    ? 'bg-[#7ee259]/12 text-[#8fea6c] border border-[#7ee259]/30 hover:bg-[#7ee259]/20'
+                    : 'bg-white/[0.03] text-slate-300 hover:text-white hover:bg-white/[0.07] border border-white/[0.07]'
+                }`}
+              >
+                <Zap className="w-4 h-4" />
+                <span>
+                  Propostas{dealsAlertCount > 0 ? ` (${dealsAlertCount})` : ''}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                data-tab-active={activePillar === 'squad' ? 'true' : undefined}
+                onClick={() => {
+                  soundEngine.playClick();
+                  if (activePillar !== 'squad') setActiveTab('sell_squad');
+                }}
+                className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 tabular-nums ${
+                  activePillar === 'squad'
+                    ? 'bg-[#7ee259] text-[#081206]'
+                    : 'bg-white/[0.03] text-slate-300 hover:text-white hover:bg-white/[0.07] border border-white/[0.07]'
+                }`}
+              >
+                <Tag className="w-4 h-4" />
+                <span>Meu Elenco</span>
+              </button>
+
+              <button
+                type="button"
+                data-tab-active={activePillar === 'watchlist' ? 'true' : undefined}
+                onClick={() => {
+                  soundEngine.playClick();
+                  setActiveTab('watchlist');
+                }}
+                className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 tabular-nums ${
+                  activePillar === 'watchlist'
+                    ? 'bg-[#7ee259] text-[#081206]'
+                    : 'bg-white/[0.03] text-slate-300 hover:text-white hover:bg-white/[0.07] border border-white/[0.07]'
+                }`}
+              >
+                <Bookmark className="w-4 h-4" />
+                <span>Observados ({resolvedWatchlist.length})</span>
+              </button>
+
+              <button
+                type="button"
+                data-tab-active={activePillar === 'records' ? 'true' : undefined}
+                onClick={() => {
+                  soundEngine.playClick();
+                  if (activePillar !== 'records') setActiveTab('history');
+                }}
+                className={`px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 tabular-nums ${
+                  activePillar === 'records'
+                    ? 'bg-[#7ee259] text-[#081206]'
+                    : 'bg-white/[0.03] text-slate-300 hover:text-white hover:bg-white/[0.07] border border-white/[0.07]'
+                }`}
+              >
+                <History className="w-4 h-4" />
+                <span>Registros</span>
+              </button>
+            </ScrollableTabStrip>
+
+            {/* Row 3: Contextual Sub-Tabs (only shown for pillars with multiple views) */}
+            {activePillar === 'search' && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pt-1 text-xs">
+                {[
+                  { id: 'all' as const, label: 'Mercado Aberto' },
+                  { id: 'free' as const, label: 'Livres' },
+                  { id: 'bosman' as const, label: `Pré-Contrato (${filteredBosmanPlayers.length})` },
+                  { id: 'loans' as const, label: `Empréstimos (${availableLoanPlayers.length})` },
+                  { id: 'rumors' as const, label: `Rumores IA${transferRumors.length > 0 ? ` (${transferRumors.length})` : ''}` },
+                ].map((sub) => (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setActiveTab(sub.id);
+                      if (sub.id === 'all' || sub.id === 'bosman' || sub.id === 'loans') {
+                        setMarketDisplayLimit(48);
+                      }
+                    }}
+                    className={`px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+                      activeTab === sub.id
+                        ? 'bg-white/[0.12] text-white'
+                        : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    {sub.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {activePillar === 'deals' && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pt-1 text-xs">
+                {[
+                  { id: 'ai_director' as const, label: `Central IA & Propostas${pendingOffers.length > 0 ? ` (${pendingOffers.length})` : ''}` },
+                  { id: 'pending_window' as const, label: `Aguardando Janela (${pendingTransfers.length})` },
+                  { id: 'deadline_day' as const, label: isDeadlineWindow ? 'Deadline Day (AO VIVO)' : 'Deadline Day' },
+                ].map((sub) => (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setActiveTab(sub.id);
+                    }}
+                    className={`px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+                      activeTab === sub.id
+                        ? 'bg-white/[0.12] text-white'
+                        : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    {sub.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {activePillar === 'squad' && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pt-1 text-xs">
+                {[
+                  { id: 'sell_squad' as const, label: `Vender & Ceder (${userClub.squad.filter((p) => !p.isLoan).length})` },
+                  { id: 'my_loans' as const, label: `Meus Empréstimos (${borrowedPlayers.length + loanedOutPlayers.length})` },
+                ].map((sub) => (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setActiveTab(sub.id);
+                    }}
+                    className={`px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+                      activeTab === sub.id
+                        ? 'bg-white/[0.12] text-white'
+                        : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    {sub.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {activePillar === 'records' && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pt-1 text-xs">
+                {[
+                  { id: 'history' as const, label: `Histórico (${seasonHistory.length})` },
+                  { id: 'clauses' as const, label: `Cláusulas (${activeTransferClauses.length})` },
+                ].map((sub) => (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setActiveTab(sub.id);
+                    }}
+                    className={`px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+                      activeTab === sub.id
+                        ? 'bg-white/[0.12] text-white'
+                        : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    {sub.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
-      </div>
+        );
+      })()}
 
       {nationalitySyncFeedback && (
-        <div className="bg-emerald-950/40 border border-emerald-500/40 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-emerald-200">
+        <div className="bg-[#7ee259]/10 border border-[#7ee259]/30 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-[#8fea6c]">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#7ee259] shrink-0" />
             <span>{nationalitySyncFeedback}</span>
           </div>
           {onDismissNationalitySyncFeedback && (
@@ -2537,40 +2482,13 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
         </div>
       )}
 
-      {/* Compact Rumor Highlight Strip in Open Market */}
-      {activeTab === 'all' && teaserRumor && (
-        <div className="bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="min-w-0 flex items-start sm:items-center gap-3">
-            <Newspaper className="w-4 h-4 text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
-            <div className="min-w-0">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
-                Plantão de Rumores · {teaserRumor.sourceOutlet}
-              </div>
-              <div className="text-xs sm:text-sm font-bold text-white truncate">
-                {teaserRumor.headline}
-              </div>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.playClick();
-              setActiveTab('rumors');
-            }}
-            className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
-          >
-            Ler Rumores com IA
-          </button>
-        </div>
-      )}
-
       {/* Filter Bar (for 'all', 'free', 'bosman', and 'loans' tabs) */}
       {(activeTab === 'all' || activeTab === 'free' || activeTab === 'bosman' || activeTab === 'loans') && (
-        <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-xl text-xs">
-          {/* Row 1: Search, Position, Nationality, Watchlist */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="obsidian-panel rounded-2xl p-3.5 sm:p-4 space-y-3 text-xs">
+          {/* Row 1: Essential Search, Position, Sort & Toggle More Filters */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
             {/* Search by name */}
-            <div className="relative">
+            <div className="relative lg:col-span-4">
               <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
               <input
                 type="text"
@@ -2580,22 +2498,22 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                   setSearchQuery(e.target.value);
                   setMarketDisplayLimit(48);
                 }}
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+                className="w-full bg-black/35 border border-white/[0.09] rounded-xl pl-9 pr-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-[#7ee259]/50"
               />
             </div>
 
             {/* Role Filter */}
-            <div className="flex items-center gap-1.5">
-              <span className="text-slate-400 font-semibold shrink-0">Posição:</span>
+            <div className="lg:col-span-2">
               <select
+                aria-label="Posição"
                 value={selectedRole}
                 onChange={(e) => {
                   setSelectedRole(e.target.value);
                   setMarketDisplayLimit(48);
                 }}
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white focus:outline-none focus:border-sky-400"
+                className="w-full bg-black/35 border border-white/[0.09] rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-[#7ee259]/50"
               >
-                <option value="ALL">Todas as Posições</option>
+                <option value="ALL">Todas Posições</option>
                 <option value="GOL">Goleiro (GOL)</option>
                 <option value="LAT">Lateral (LAT)</option>
                 <option value="ZAG">Zagueiro (ZAG)</option>
@@ -2605,135 +2523,171 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               </select>
             </div>
 
-            {/* Nationality Filter */}
-            <div className="flex items-center gap-1.5">
-              <span className="text-slate-400 font-semibold shrink-0">Nacionalidade:</span>
+            {/* Sort Order */}
+            <div className="lg:col-span-3">
               <select
-                value={selectedNationality}
+                aria-label="Ordenar jogadores"
+                value={sortBy}
                 onChange={(e) => {
-                  setSelectedNationality(e.target.value);
-                  setMarketDisplayLimit(48);
-                }}
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white focus:outline-none focus:border-sky-400"
-              >
-                <option value="ALL">Todas Nacionalidades</option>
-                <option value="FOREIGN">Apenas Estrangeiros</option>
-                {availableMarketNationalities.map(([nat, count]) => {
-                  const info = getNationalityInfo(nat);
-                  return (
-                    <option key={nat} value={nat}>
-                      {info.flag} {info.country} ({count})
-                    </option>
+                  setSortBy(
+                    e.target.value as
+                      | 'OVR_DESC'
+                      | 'OVR_ASC'
+                      | 'POS_ASC'
+                      | 'PRICE_ASC'
+                      | 'PRICE_DESC'
+                      | 'AGE_ASC'
+                      | 'AGE_DESC'
+                      | 'WAGE_ASC'
+                      | 'WAGE_DESC'
                   );
-                })}
+                }}
+                className="w-full bg-black/35 border border-white/[0.09] rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-[#7ee259]/50"
+              >
+                <option value="OVR_DESC">Maior OVR → Menor</option>
+                <option value="OVR_ASC">Menor OVR → Maior</option>
+                <option value="POS_ASC">Posição (GOL → ATA)</option>
+                <option value="PRICE_ASC">Menor Valor</option>
+                <option value="PRICE_DESC">Maior Valor</option>
+                <option value="AGE_ASC">Mais Jovens</option>
+                <option value="AGE_DESC">Mais Experientes</option>
+                <option value="WAGE_ASC">Menor Salário</option>
+                <option value="WAGE_DESC">Maior Salário</option>
               </select>
             </div>
 
-            {/* Watchlist Quick Filter */}
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setOnlyWatchlisted((prev) => !prev);
-                setMarketDisplayLimit(48);
-              }}
-              className={`px-3 py-2 rounded-lg border font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
-                onlyWatchlisted
-                  ? 'bg-amber-400 text-slate-950 border-amber-300 font-black'
-                  : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-400/50 hover:text-amber-200'
-              }`}
-            >
-              <Bookmark className="w-3.5 h-3.5 shrink-0" />
-              <span>Só na Lista ({resolvedWatchlist.length})</span>
-            </button>
+            {/* Quick Budget + Advanced Filters Toggle */}
+            <div className="lg:col-span-3 flex items-center gap-2">
+              {activeTab !== 'free' && activeTab !== 'bosman' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setOnlyWithinBudget((prev) => !prev);
+                    setMarketDisplayLimit(48);
+                  }}
+                  className={`flex-1 px-2.5 py-2 rounded-xl border font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    onlyWithinBudget
+                      ? 'bg-[#7ee259] text-[#081206] border-[#7ee259]'
+                      : 'bg-black/35 text-slate-300 border-white/[0.09] hover:text-white'
+                  }`}
+                >
+                  No Caixa
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setShowAdvancedFilters((prev) => !prev);
+                }}
+                className={`flex-1 px-2.5 py-2 rounded-xl border font-bold transition-colors cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 ${
+                  showAdvancedFilters || activeAdvancedFilterCount > 0
+                    ? 'bg-[#7ee259]/15 text-[#8fea6c] border-[#7ee259]/40'
+                    : 'bg-black/35 text-slate-300 border-white/[0.09] hover:text-white'
+                }`}
+              >
+                <Filter className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  Filtros{activeAdvancedFilterCount > 0 ? ` (${activeAdvancedFilterCount})` : ''}
+                </span>
+              </button>
+            </div>
           </div>
 
-          {/* Row 1.5: Club Country → League → Club Cascading Filter */}
-          {activeTab !== 'free' && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-800/80">
-              {/* Club Country Filter */}
-              <div className="flex items-center gap-1.5">
-                <span className="text-slate-400 font-semibold shrink-0">País:</span>
+          {/* Collapsible Extended Filters (Liga, Clube, OVR, Idade, Nacionalidade, Multa) */}
+          {showAdvancedFilters && (
+            <div className="space-y-3 pt-3 border-t border-white/[0.07]">
+              {/* Country / League / Club / Nationality */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 <select
-                  value={selectedClubCountry}
+                  value={selectedNationality}
                   onChange={(e) => {
-                    const nextCountry = e.target.value;
-                    setSelectedClubCountry(nextCountry);
-                    setSelectedLeagueId('ALL');
-                    setSelectedClubId('ALL');
+                    setSelectedNationality(e.target.value);
                     setMarketDisplayLimit(48);
                   }}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white focus:outline-none focus:border-sky-400"
+                  className="w-full bg-black/35 border border-white/[0.09] rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-[#7ee259]/50"
                 >
-                  <option value="ALL">Todos os Países ({availableClubCountries.length})</option>
-                  {availableClubCountries.map((c) => (
-                    <option key={c.country} value={c.country}>
-                      {c.flag} {c.country} ({c.clubCount} {c.clubCount === 1 ? 'clube' : 'clubes'})
-                    </option>
-                  ))}
+                  <option value="ALL">Todas Nacionalidades</option>
+                  <option value="FOREIGN">Apenas Estrangeiros</option>
+                  {availableMarketNationalities.map(([nat, count]) => {
+                    const info = getNationalityInfo(nat);
+                    return (
+                      <option key={nat} value={nat}>
+                        {info.flag} {info.country} ({count})
+                      </option>
+                    );
+                  })}
                 </select>
+
+                {activeTab !== 'free' && (
+                  <>
+                    <select
+                      value={selectedClubCountry}
+                      onChange={(e) => {
+                        setSelectedClubCountry(e.target.value);
+                        setSelectedLeagueId('ALL');
+                        setSelectedClubId('ALL');
+                        setMarketDisplayLimit(48);
+                      }}
+                      className="w-full bg-black/35 border border-white/[0.09] rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-[#7ee259]/50"
+                    >
+                      <option value="ALL">Todos Países ({availableClubCountries.length})</option>
+                      {availableClubCountries.map((c) => (
+                        <option key={c.country} value={c.country}>
+                          {c.flag} {c.country} ({c.clubCount})
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      value={selectedLeagueId}
+                      onChange={(e) => {
+                        setSelectedLeagueId(e.target.value);
+                        setSelectedClubId('ALL');
+                        setMarketDisplayLimit(48);
+                      }}
+                      className="w-full bg-black/35 border border-white/[0.09] rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-[#7ee259]/50"
+                    >
+                      <option value="ALL">Todas Ligas ({availableMarketLeagues.length})</option>
+                      {availableMarketLeagues.map((lg) => (
+                        <option key={lg.id} value={lg.id}>
+                          {lg.name} ({lg.clubCount})
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      value={selectedClubId}
+                      onChange={(e) => {
+                        const nextClubId = e.target.value;
+                        setSelectedClubId(nextClubId);
+                        if (nextClubId !== 'ALL' && minOverall === 50) setMinOverall(40);
+                        setMarketDisplayLimit(48);
+                      }}
+                      className="w-full bg-black/35 border border-white/[0.09] rounded-xl px-2.5 py-2 text-white focus:outline-none focus:border-[#7ee259]/50"
+                    >
+                      <option value="ALL">Todos Clubes ({availableMarketClubs.length})</option>
+                      {availableMarketClubs.map((cl) => (
+                        <option key={cl.id} value={cl.id}>
+                          {cl.name} ({cl.playerCount})
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                )}
               </div>
 
-              {/* League Filter */}
-              <div className="flex items-center gap-1.5">
-                <span className="text-slate-400 font-semibold shrink-0">Liga:</span>
-                <select
-                  value={selectedLeagueId}
-                  onChange={(e) => {
-                    const nextLeague = e.target.value;
-                    setSelectedLeagueId(nextLeague);
-                    setSelectedClubId('ALL');
-                    setMarketDisplayLimit(48);
-                  }}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white focus:outline-none focus:border-sky-400"
-                >
-                  <option value="ALL">Todas as Ligas ({availableMarketLeagues.length})</option>
-                  {availableMarketLeagues.map((lg) => (
-                    <option key={lg.id} value={lg.id}>
-                      {lg.name} ({lg.clubCount})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Club Filter */}
-              <div className="flex items-center gap-1.5">
-                <span className="text-slate-400 font-semibold shrink-0">Clube:</span>
-                <select
-                  value={selectedClubId}
-                  onChange={(e) => {
-                    const nextClubId = e.target.value;
-                    setSelectedClubId(nextClubId);
-                    if (nextClubId !== 'ALL' && minOverall === 50) {
-                      setMinOverall(40);
-                    }
-                    setMarketDisplayLimit(48);
-                  }}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white focus:outline-none focus:border-sky-400"
-                >
-                  <option value="ALL">Todos os Clubes ({availableMarketClubs.length})</option>
-                  {availableMarketClubs.map((cl) => (
-                    <option key={cl.id} value={cl.id}>
-                      {cl.name} ({cl.playerCount})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          )}
-
-          {/* Row 2: Overall (Força Mín / Máx) & Age (Idade Mín / Máx) Range Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80 tabular-nums">
-            {/* Min / Max Overall */}
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-slate-300 font-semibold shrink-0">Força (OVR):</span>
-              <div className="flex items-center gap-1.5">
-                <label className="flex items-center gap-1 text-slate-400">
-                  <span>Mín</span>
+              {/* Overall & Age Range Controls */}
+              <div className="flex flex-wrap items-center justify-between gap-3 tabular-nums">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-slate-400 font-semibold shrink-0">OVR:</span>
                   <input
                     type="number"
                     min={40}
                     max={99}
+                    aria-label="OVR mínimo"
                     value={minOverall}
                     onChange={(e) => {
                       const raw = Number(e.target.value);
@@ -2743,16 +2697,14 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                       if (clamped > maxOverall) setMaxOverall(clamped);
                       setMarketDisplayLimit(48);
                     }}
-                    className="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-mono font-bold text-sky-300 focus:outline-none focus:border-sky-400"
+                    className="w-14 bg-black/35 border border-white/[0.09] rounded-lg px-2 py-1 text-center font-mono font-bold text-[#8fea6c]"
                   />
-                </label>
-                <span className="text-slate-500">até</span>
-                <label className="flex items-center gap-1 text-slate-400">
-                  <span>Máx</span>
+                  <span className="text-slate-500">–</span>
                   <input
                     type="number"
                     min={40}
                     max={99}
+                    aria-label="OVR máximo"
                     value={maxOverall}
                     onChange={(e) => {
                       const raw = Number(e.target.value);
@@ -2762,124 +2714,113 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                       if (clamped < minOverall) setMinOverall(clamped);
                       setMarketDisplayLimit(48);
                     }}
-                    className="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-mono font-bold text-sky-300 focus:outline-none focus:border-sky-400"
+                    className="w-14 bg-black/35 border border-white/[0.09] rounded-lg px-2 py-1 text-center font-mono font-bold text-[#8fea6c]"
                   />
-                </label>
+                  <div className="flex items-center gap-1 bg-black/35 border border-white/[0.07] rounded-lg p-0.5">
+                    {(
+                      [
+                        { label: 'Todos', min: 50, max: 99 },
+                        { label: '70–77', min: 70, max: 77 },
+                        { label: '78–84', min: 78, max: 84 },
+                        { label: '85+', min: 85, max: 99 },
+                      ] as const
+                    ).map((preset) => {
+                      const isActive = minOverall === preset.min && maxOverall === preset.max;
+                      return (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            setMinOverall(preset.min);
+                            setMaxOverall(preset.max);
+                            setMarketDisplayLimit(48);
+                          }}
+                          className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                            isActive
+                              ? 'bg-[#7ee259] text-[#081206]'
+                              : 'text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-slate-400 font-semibold shrink-0">Idade:</span>
+                  <input
+                    type="number"
+                    min={16}
+                    max={42}
+                    aria-label="Idade mínima"
+                    value={minAge}
+                    onChange={(e) => {
+                      const raw = Number(e.target.value);
+                      if (Number.isNaN(raw)) return;
+                      const clamped = Math.max(16, Math.min(42, raw));
+                      setMinAge(clamped);
+                      if (clamped > maxAge) setMaxAge(clamped);
+                      setMarketDisplayLimit(48);
+                    }}
+                    className="w-14 bg-black/35 border border-white/[0.09] rounded-lg px-2 py-1 text-center font-mono font-bold text-slate-200"
+                  />
+                  <span className="text-slate-500">–</span>
+                  <input
+                    type="number"
+                    min={16}
+                    max={42}
+                    aria-label="Idade máxima"
+                    value={maxAge}
+                    onChange={(e) => {
+                      const raw = Number(e.target.value);
+                      if (Number.isNaN(raw)) return;
+                      const clamped = Math.max(16, Math.min(42, raw));
+                      setMaxAge(clamped);
+                      if (clamped < minAge) setMinAge(clamped);
+                      setMarketDisplayLimit(48);
+                    }}
+                    className="w-14 bg-black/35 border border-white/[0.09] rounded-lg px-2 py-1 text-center font-mono font-bold text-slate-200"
+                  />
+                  <div className="flex items-center gap-1 bg-black/35 border border-white/[0.07] rounded-lg p-0.5">
+                    {(
+                      [
+                        { label: 'Todas', min: 16, max: 42 },
+                        { label: 'Sub-21', min: 16, max: 21 },
+                        { label: 'Sub-23', min: 16, max: 23 },
+                        { label: '30+', min: 30, max: 42 },
+                      ] as const
+                    ).map((preset) => {
+                      const isActive = minAge === preset.min && maxAge === preset.max;
+                      return (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            setMinAge(preset.min);
+                            setMaxAge(preset.max);
+                            setMarketDisplayLimit(48);
+                          }}
+                          className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                            isActive
+                              ? 'bg-[#7ee259] text-[#081206]'
+                              : 'text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
 
-              {/* Quick OVR range presets */}
-              <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-0.5">
-                {(
-                  [
-                    { label: 'Todos', min: 50, max: 99 },
-                    { label: '55–69', min: 55, max: 69 },
-                    { label: '70–77', min: 70, max: 77 },
-                    { label: '78–84', min: 78, max: 84 },
-                    { label: '85+', min: 85, max: 99 },
-                  ] as const
-                ).map((preset) => {
-                  const isActive = minOverall === preset.min && maxOverall === preset.max;
-                  return (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => {
-                        soundEngine.playClick();
-                        setMinOverall(preset.min);
-                        setMaxOverall(preset.max);
-                        setMarketDisplayLimit(48);
-                      }}
-                      className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                        isActive
-                          ? 'bg-sky-400 text-slate-950 font-black'
-                          : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Min / Max Age */}
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-slate-300 font-semibold shrink-0">Idade:</span>
-              <div className="flex items-center gap-1.5">
-                <input
-                  type="number"
-                  min={16}
-                  max={42}
-                  aria-label="Idade mínima"
-                  value={minAge}
-                  onChange={(e) => {
-                    const raw = Number(e.target.value);
-                    if (Number.isNaN(raw)) return;
-                    const clamped = Math.max(16, Math.min(42, raw));
-                    setMinAge(clamped);
-                    if (clamped > maxAge) setMaxAge(clamped);
-                    setMarketDisplayLimit(48);
-                  }}
-                  className="w-14 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-mono font-bold text-slate-200 focus:outline-none focus:border-sky-400"
-                />
-                <span className="text-slate-500">a</span>
-                <input
-                  type="number"
-                  min={16}
-                  max={42}
-                  aria-label="Idade máxima"
-                  value={maxAge}
-                  onChange={(e) => {
-                    const raw = Number(e.target.value);
-                    if (Number.isNaN(raw)) return;
-                    const clamped = Math.max(16, Math.min(42, raw));
-                    setMaxAge(clamped);
-                    if (clamped < minAge) setMinAge(clamped);
-                    setMarketDisplayLimit(48);
-                  }}
-                  className="w-14 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-mono font-bold text-slate-200 focus:outline-none focus:border-sky-400"
-                />
-              </div>
-              <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-0.5">
-                {(
-                  [
-                    { label: 'Todas', min: 16, max: 42 },
-                    { label: 'Sub-21', min: 16, max: 21 },
-                    { label: 'Sub-23', min: 16, max: 23 },
-                    { label: '30+', min: 30, max: 42 },
-                  ] as const
-                ).map((preset) => {
-                  const isActive = minAge === preset.min && maxAge === preset.max;
-                  return (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => {
-                        soundEngine.playClick();
-                        setMinAge(preset.min);
-                        setMaxAge(preset.max);
-                        setMarketDisplayLimit(48);
-                      }}
-                      className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                        isActive
-                          ? 'bg-emerald-400 text-slate-950 font-black'
-                          : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Row 3: Region, Sort Order, Quick OVR Flip, Budget, Loan Mode, Clear */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80">
-            <div className="flex flex-wrap items-center gap-2.5">
-              {activeTab !== 'free' && (
-                <div className="flex items-center gap-1.5">
-                  <span className="text-slate-400 font-semibold">Região:</span>
+              {/* Region & Watchlist toggles */}
+              <div className="flex flex-wrap items-center gap-2">
+                {activeTab !== 'free' && (
                   <select
                     value={selectedRegion}
                     onChange={(e) => {
@@ -2889,82 +2830,34 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                       setSelectedClubId('ALL');
                       setMarketDisplayLimit(48);
                     }}
-                    className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-sky-400"
+                    className="bg-black/35 border border-white/[0.09] rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-[#7ee259]/50"
                   >
-                    <option value="ALL">Todas as Regiões</option>
-                    <option value="BR">Brasil (Séries A–D e Estaduais)</option>
+                    <option value="ALL">Todas Regiões</option>
+                    <option value="BR">Brasil</option>
                     <option value="SA">América do Sul</option>
                     <option value="EU">Europa</option>
                     <option value="WL">Resto do Mundo</option>
                   </select>
-                </div>
-              )}
+                )}
 
-              <div className="flex items-center gap-1.5">
-                <span className="text-slate-400 font-semibold">Ordenar:</span>
-                <select
-                  value={sortBy}
-                  onChange={(e) => {
-                    setSortBy(
-                      e.target.value as
-                        | 'OVR_DESC'
-                        | 'OVR_ASC'
-                        | 'POS_ASC'
-                        | 'PRICE_ASC'
-                        | 'PRICE_DESC'
-                        | 'AGE_ASC'
-                        | 'AGE_DESC'
-                        | 'WAGE_ASC'
-                        | 'WAGE_DESC'
-                    );
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setOnlyWatchlisted((prev) => !prev);
+                    setMarketDisplayLimit(48);
                   }}
-                  className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-sky-400"
+                  className={`px-2.5 py-1.5 rounded-lg border font-bold flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
+                    onlyWatchlisted
+                      ? 'bg-amber-400 text-slate-950 border-amber-300'
+                      : 'bg-black/35 text-slate-300 border-white/[0.09] hover:text-white'
+                  }`}
                 >
-                  <option value="OVR_DESC">Maior OVR → Menor OVR</option>
-                  <option value="OVR_ASC">Menor OVR → Maior OVR</option>
-                  <option value="POS_ASC">Posição (GOL → ATA)</option>
-                  <option value="PRICE_ASC">Menor Valor de Mercado</option>
-                  <option value="PRICE_DESC">Maior Valor de Mercado</option>
-                  <option value="AGE_ASC">Mais Jovens → Mais Velhos</option>
-                  <option value="AGE_DESC">Mais Experientes → Mais Jovens</option>
-                  <option value="WAGE_ASC">Menor Salário</option>
-                  <option value="WAGE_DESC">Maior Salário</option>
-                </select>
-              </div>
+                  <Bookmark className="w-3.5 h-3.5 shrink-0" />
+                  <span>Só na Lista ({resolvedWatchlist.length})</span>
+                </button>
 
-              {/* Quick 1-click OVR direction flip */}
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setSortBy((prev) => (prev === 'OVR_ASC' ? 'OVR_DESC' : 'OVR_ASC'));
-                }}
-                className={`px-2.5 py-1.5 rounded-lg border font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                  sortBy === 'OVR_ASC'
-                    ? 'bg-sky-400 text-slate-950 border-sky-300 font-black'
-                    : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-sky-400/50 hover:text-sky-200'
-                }`}
-              >
-                {sortBy === 'OVR_ASC' ? 'OVR: Menor → Maior ↑' : 'OVR: Maior → Menor ↓'}
-              </button>
-
-              {activeTab !== 'free' && activeTab !== 'bosman' && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      setOnlyWithinBudget((prev) => !prev);
-                      setMarketDisplayLimit(48);
-                    }}
-                    className={`px-3 py-1.5 rounded-lg border font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                      onlyWithinBudget
-                        ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-black'
-                        : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-emerald-500/40'
-                    }`}
-                  >
-                    Cabe no Caixa
-                  </button>
+                {activeTab !== 'free' && activeTab !== 'bosman' && (
                   <button
                     type="button"
                     onClick={() => {
@@ -2974,95 +2867,104 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                       );
                       setMarketDisplayLimit(48);
                     }}
-                    className={`px-3 py-1.5 rounded-lg border font-bold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1 ${
+                    className={`px-2.5 py-1.5 rounded-lg border font-bold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1 ${
                       statusFilter === 'CLAUSE_AFFORDABLE'
-                        ? 'bg-sky-400 text-slate-950 border-sky-300 font-black'
-                        : 'bg-slate-900 text-sky-300 border-slate-700 hover:border-sky-400/50'
+                        ? 'bg-[#7ee259] text-[#081206] border-[#7ee259]'
+                        : 'bg-black/35 text-slate-300 border-white/[0.09] hover:text-white'
                     }`}
                   >
                     <Zap className="w-3 h-3 shrink-0" />
                     <span>Multa no Caixa</span>
                   </button>
-                </>
-              )}
+                )}
+              </div>
+            </div>
+          )}
 
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setShowAdvancedFilters((prev) => !prev);
-                }}
-                className={`px-3 py-1.5 rounded-lg border font-bold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
-                  showAdvancedFilters || activeAdvancedFilterCount > 0
-                    ? 'bg-indigo-500/20 text-indigo-200 border-indigo-400/50'
-                    : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-indigo-400/40'
-                }`}
-              >
-                <Filter className="w-3 h-3 shrink-0" />
-                <span>
-                  Filtros Avançados{activeAdvancedFilterCount > 0 ? ` (${activeAdvancedFilterCount})` : ''}
-                </span>
-              </button>
+          {/* Contextual Loan Mode & Clear Filters Strip */}
+          {(activeTab === 'loans' ||
+            searchQuery ||
+            selectedRole !== 'ALL' ||
+            selectedNationality !== 'ALL' ||
+            selectedRegion !== 'ALL' ||
+            selectedClubCountry !== 'ALL' ||
+            selectedLeagueId !== 'ALL' ||
+            selectedClubId !== 'ALL' ||
+            preferredFootFilter !== 'ALL' ||
+            minMarketValueM.trim() !== '' ||
+            maxMarketValueM.trim() !== '' ||
+            maxWageK.trim() !== '' ||
+            statusFilter !== 'ALL' ||
+            onlyWithinBudget ||
+            onlyWatchlisted ||
+            minOverall !== 50 ||
+            maxOverall !== 99 ||
+            minAge !== 16 ||
+            maxAge !== 42 ||
+            sortBy !== 'OVR_DESC' ||
+            loanFilterMode !== 'ALL') && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.06]">
+              <div className="flex flex-wrap items-center gap-2">
+                {activeTab === 'loans' && (
+                  <div className="flex items-center gap-1 bg-black/35 border border-white/[0.08] rounded-lg p-0.5">
+                    {(
+                      [
+                        { id: 'ALL', label: 'Todos Negociáveis' },
+                        { id: 'EASY', label: 'Aceite Fácil' },
+                        { id: 'U23', label: 'Jovens Sub-23' },
+                      ] as const
+                    ).map((mode) => (
+                      <button
+                        key={mode.id}
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setLoanFilterMode(mode.id);
+                          setMarketDisplayLimit(48);
+                        }}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                          loanFilterMode === mode.id
+                            ? 'bg-[#7ee259] text-[#081206]'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {mode.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
 
-              {activeTab === 'loans' && (
-                <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-0.5">
-                  {(
-                    [
-                      { id: 'ALL', label: 'Todos Negociáveis' },
-                      { id: 'EASY', label: 'Aceite Fácil' },
-                      { id: 'U23', label: 'Jovens Sub-23' },
-                    ] as const
-                  ).map((mode) => (
-                    <button
-                      key={mode.id}
-                      type="button"
-                      onClick={() => {
-                        soundEngine.playClick();
-                        setLoanFilterMode(mode.id);
-                        setMarketDisplayLimit(48);
-                      }}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                        loanFilterMode === mode.id
-                          ? 'bg-amber-400 text-slate-950 font-black'
-                          : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      {mode.label}
-                    </button>
-                  ))}
-                </div>
+              {(searchQuery ||
+                selectedRole !== 'ALL' ||
+                selectedNationality !== 'ALL' ||
+                selectedRegion !== 'ALL' ||
+                selectedClubCountry !== 'ALL' ||
+                selectedLeagueId !== 'ALL' ||
+                selectedClubId !== 'ALL' ||
+                preferredFootFilter !== 'ALL' ||
+                minMarketValueM.trim() !== '' ||
+                maxMarketValueM.trim() !== '' ||
+                maxWageK.trim() !== '' ||
+                statusFilter !== 'ALL' ||
+                onlyWithinBudget ||
+                onlyWatchlisted ||
+                minOverall !== 50 ||
+                maxOverall !== 99 ||
+                minAge !== 16 ||
+                maxAge !== 42 ||
+                sortBy !== 'OVR_DESC' ||
+                loanFilterMode !== 'ALL') && (
+                <button
+                  type="button"
+                  onClick={resetAllMarketFilters}
+                  className="px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-300 font-semibold cursor-pointer whitespace-nowrap"
+                >
+                  Limpar Filtros
+                </button>
               )}
             </div>
-
-            {(searchQuery ||
-              selectedRole !== 'ALL' ||
-              selectedNationality !== 'ALL' ||
-              selectedRegion !== 'ALL' ||
-              selectedClubCountry !== 'ALL' ||
-              selectedLeagueId !== 'ALL' ||
-              selectedClubId !== 'ALL' ||
-              preferredFootFilter !== 'ALL' ||
-              minMarketValueM.trim() !== '' ||
-              maxMarketValueM.trim() !== '' ||
-              maxWageK.trim() !== '' ||
-              statusFilter !== 'ALL' ||
-              onlyWithinBudget ||
-              onlyWatchlisted ||
-              minOverall !== 50 ||
-              maxOverall !== 99 ||
-              minAge !== 16 ||
-              maxAge !== 42 ||
-              sortBy !== 'OVR_DESC' ||
-              loanFilterMode !== 'ALL') && (
-              <button
-                type="button"
-                onClick={resetAllMarketFilters}
-                className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-semibold cursor-pointer whitespace-nowrap"
-              >
-                Limpar Filtros
-              </button>
-            )}
-          </div>
+          )}
 
           {/* Row 4: Advanced Profile & Budget Filters */}
           {showAdvancedFilters && (

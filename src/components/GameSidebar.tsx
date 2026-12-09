@@ -10,15 +10,12 @@ import { formatShortDate } from '../utils/calendarUtils';
 import { COMPETITIONS_CATALOG } from '../utils/competitionsEngine';
 import {
   Building2,
-  CalendarDays,
-  Compass,
   Globe,
   HelpCircle,
-  LayoutDashboard,
   LogOut,
-  Mail,
   PanelLeftClose,
   PanelLeftOpen,
+  PlayCircle,
   RefreshCw,
   Settings,
   ShoppingBag,
@@ -107,47 +104,36 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
     (jobOffersBadge || 0) +
     (!classicFastMode ? openSponsorSlots : 0);
 
+  const marketTotalBadge = (marketBadge || 0) + (scoutingBadge || 0);
+
   const navGroups: NavGroupConfig[] = [
     {
-      groupTitle: 'Dia a Dia',
+      groupTitle: 'Menu Principal',
       items: [
-        { id: 'hub', label: 'Central', icon: LayoutDashboard },
-        { id: 'squad', label: 'Time', icon: Users },
-        { id: 'calendar', label: 'Calendário', icon: CalendarDays },
+        {
+          id: 'hub',
+          label: 'Jogar',
+          icon: PlayCircle,
+          badge: unreadCount > 0 ? unreadCount : undefined,
+        },
+        { id: 'squad', label: 'Elenco', icon: Users },
+        {
+          id: 'market',
+          label: 'Mercado',
+          icon: ShoppingBag,
+          badge: marketTotalBadge > 0 ? marketTotalBadge : undefined,
+        },
         {
           id: 'standings',
           label: 'Competições',
           icon: Trophy,
           badge: selecaoBadge && selecaoBadge > 0 ? selecaoBadge : undefined,
         },
-      ],
-    },
-    {
-      groupTitle: 'Gestão',
-      items: [
-        {
-          id: 'market',
-          label: 'Mercado',
-          icon: ShoppingBag,
-          badge: marketBadge && marketBadge > 0 ? marketBadge : undefined,
-        },
-        {
-          id: 'scouting',
-          label: 'Base & Treinos',
-          icon: Compass,
-          badge: scoutingBadge && scoutingBadge > 0 ? scoutingBadge : undefined,
-        },
         {
           id: 'finances',
           label: 'Clube',
           icon: Building2,
           badge: clubBadgeCount > 0 ? clubBadgeCount : undefined,
-        },
-        {
-          id: 'inbox',
-          label: 'Notícias',
-          icon: Mail,
-          badge: unreadCount > 0 ? unreadCount : undefined,
         },
       ],
     },
@@ -165,13 +151,13 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
 
   const renderNavContent = (isCompact: boolean, isMobileDrawer: boolean) => (
     <div
-      className={`flex flex-col h-full bg-[#090f1d] border-r border-slate-800/80 text-slate-200 select-none ${
+      className={`flex flex-col h-full bg-[#0b0e14] border-r border-white/[0.07] text-slate-200 select-none ${
         isMobileDrawer ? 'pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]' : ''
       }`}
     >
       {/* Brand Header */}
       <div
-        className={`${isMobileDrawer ? 'h-14' : 'h-16'} px-4 border-b border-slate-800/80 flex items-center ${
+        className={`${isMobileDrawer ? 'h-14' : 'h-[62px]'} px-4 border-b border-white/[0.06] flex items-center ${
           isCompact ? 'justify-center' : 'justify-between'
         } shrink-0`}
       >
@@ -181,9 +167,9 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
             onClick={() => handleSelect('hub')}
             className="flex items-center gap-2.5 min-w-0 cursor-pointer group"
           >
-            <PatoLogo size={32} className="border border-sky-400/40" />
-            <span className="font-extrabold text-sm tracking-tight text-white group-hover:text-sky-300 transition-colors whitespace-nowrap font-display">
-              PATO<span className="text-sky-400">FOOT</span>
+            <PatoLogo size={30} className="border border-[#7ee259]/40" />
+            <span className="font-extrabold text-sm tracking-tight text-white group-hover:text-[#7ee259] transition-colors whitespace-nowrap font-display">
+              PATO<span className="text-[#7ee259]">FOOT</span>
             </span>
           </button>
         )}
@@ -193,7 +179,7 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
             type="button"
             onClick={onCloseMobile}
             title="Fechar menu"
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 transition-colors cursor-pointer"
+            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -205,10 +191,10 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
               onToggleCollapsed();
             }}
             title={isCompact ? 'Expandir menu lateral' : 'Recolher menu lateral'}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 transition-colors cursor-pointer"
+            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             {isCompact ? (
-              <PanelLeftOpen className="w-4 h-4 text-sky-400" />
+              <PanelLeftOpen className="w-4 h-4 text-[#7ee259]" />
             ) : (
               <PanelLeftClose className="w-4 h-4" />
             )}
@@ -216,12 +202,33 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
         )}
       </div>
 
+      {/* Club Identity Pill Card (Expanded Sidebar) */}
+      {!isCompact && (
+        <div className="px-3 pt-3 pb-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => handleSelect('hub')}
+            className="w-full rounded-xl club-banner-surface border border-white/[0.08] px-3 py-2.5 flex items-center gap-2.5 text-left cursor-pointer hover:border-white/[0.16] transition-colors"
+          >
+            <ClubCrest club={userClub} size="sm" rounded="lg" />
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-extrabold text-white truncate">
+                {userClub.shortName}
+              </div>
+              <div className="text-[10px] text-slate-400 truncate mt-0.5">
+                {userClub.squad.length} atletas · {userClub.tactics.formation}
+              </div>
+            </div>
+          </button>
+        </div>
+      )}
+
       {/* Grouped Navigation Links (8 streamlined items) */}
       <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
         {navGroups.map((group) => (
           <div key={group.groupTitle} className="space-y-1">
             {!isCompact && (
-              <div className="px-2.5 pb-1 text-[11px] font-semibold text-slate-500 whitespace-nowrap">
+              <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
                 {group.groupTitle}
               </div>
             )}
@@ -243,14 +250,14 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
                       : 'justify-between px-3 py-2.5'
                   } rounded-xl text-[13px] transition-colors relative cursor-pointer ${
                     isActive
-                      ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold'
-                      : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 border border-transparent font-medium'
+                      ? 'bg-[#7ee259]/12 text-[#8fea6c] border border-[#7ee259]/25 font-semibold'
+                      : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent font-medium'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Icon
                       className={`w-4 h-4 shrink-0 ${
-                        isActive ? 'text-sky-400' : 'text-slate-400'
+                        isActive ? 'text-[#7ee259]' : 'text-slate-400'
                       }`}
                     />
                     {!isCompact && (
@@ -264,9 +271,9 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
                         isCompact
                           ? 'absolute top-1 right-1 w-4 h-4 text-[9px]'
                           : 'px-1.5 py-0.5 text-[10px] min-w-[20px]'
-                      } rounded-md bg-sky-500 text-slate-950 font-mono font-bold tabular-nums flex items-center justify-center shrink-0`}
+                      } rounded-full bg-rose-500 text-white font-mono font-bold tabular-nums flex items-center justify-center shrink-0`}
                     >
-                      {item.badge}
+                      {item.badge > 9 ? '9+' : item.badge}
                     </span>
                   )}
                 </button>
@@ -277,7 +284,7 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
 
         {/* Quick 1-Click Mode Switch (Clássico vs Completo) */}
         {onToggleClassicFastMode && (
-          <div className="pt-2 border-t border-slate-800/70">
+          <div className="pt-2 border-t border-white/[0.06]">
             <button
               type="button"
               onClick={() => {
@@ -447,7 +454,7 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
 
       {/* Bottom Next Match Mini-Card (Expanded Mode) */}
       {!isCompact && upcomingFixture && upcomingOpponent && (
-        <div className="p-3 border-t border-slate-800/80 shrink-0">
+        <div className="p-3 border-t border-white/[0.06] shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -459,12 +466,12 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
               }
             }}
             title={`Inspecionar ${upcomingOpponent.name}`}
-            className="w-full text-left p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 transition-colors cursor-pointer"
+            className="w-full text-left p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] transition-colors cursor-pointer"
           >
             <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
               <span className="truncate">{compMeta?.shortName || 'Próximo Jogo'}</span>
               {upcomingFixture.date && (
-                <span className="font-mono tabular-nums text-sky-400 shrink-0">
+                <span className="font-mono tabular-nums text-[#7ee259] shrink-0">
                   {formatShortDate(upcomingFixture.date)}
                 </span>
               )}

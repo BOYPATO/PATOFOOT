@@ -6,6 +6,16 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+:root {
+  --club-primary: #22c55e;
+  --club-secondary: #f8fafc;
+  --club-spotlight: #22c55e;
+  --club-glow-strong: rgba(34, 197, 94, 0.24);
+  --club-glow-soft: rgba(34, 197, 94, 0.08);
+  --club-glow-secondary: rgba(248, 250, 252, 0.08);
+  --club-accent-line: linear-gradient(90deg, #22c55e 0%, #f8fafc 55%, #22c55e 100%);
+}
+
 @layer base {
   html,
   body {
@@ -15,12 +25,12 @@
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     scrollbar-width: thin;
-    scrollbar-color: #334155 #070c16;
+    scrollbar-color: #272c38 #090b0f;
   }
 
   body {
     @apply text-slate-100 antialiased;
-    background-color: #070c16;
+    background-color: #090b0f;
     font-family: var(--font-sans);
     letter-spacing: 0.005em;
   }
@@ -52,20 +62,50 @@
   }
 
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
   }
   ::-webkit-scrollbar-track {
-    background: #070c16;
+    background: #090b0f;
   }
   ::-webkit-scrollbar-thumb {
-    background: #334155;
+    background: #272c38;
     border-radius: 9999px;
-    border: 1px solid #070c16;
+    border: 1px solid #090b0f;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #38bdf8;
+    background: #7ee259;
   }
+}
+
+/* Club-reactive obsidian hero surfaces & lime primary CTA */
+.club-hero-surface {
+  background:
+    radial-gradient(68% 90% at 50% -12%, var(--club-glow-strong) 0%, var(--club-glow-soft) 48%, transparent 78%),
+    radial-gradient(45% 60% at 88% 12%, var(--club-glow-secondary) 0%, transparent 70%),
+    linear-gradient(180deg, #12151e 0%, #0d1016 100%);
+}
+
+.club-banner-surface {
+  background:
+    radial-gradient(62% 130% at 12% 0%, var(--club-glow-strong) 0%, transparent 66%),
+    radial-gradient(50% 120% at 92% 20%, var(--club-glow-soft) 0%, transparent 68%),
+    linear-gradient(135deg, #131722 0%, #0e1118 65%, #0b0e14 100%);
+}
+
+.obsidian-panel {
+  background-color: #11141b;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.lime-cta-btn {
+  background-color: #7ee259;
+  color: #081206;
+  box-shadow: 0 10px 26px -10px rgba(126, 226, 89, 0.45);
+}
+
+.lime-cta-btn:hover {
+  background-color: #8fea6c;
 }
 
 /* Universal smooth 2-axis scroll guarantees for every tab page, table, and horizontal bar */
@@ -86,31 +126,31 @@
   overscroll-behavior-x: contain;
   touch-action: pan-x pan-y;
   scrollbar-width: thin;
-  scrollbar-color: #0284c7 #0f172a;
+  scrollbar-color: #2f3545 #0e1118;
 }
 
 .overflow-x-auto::-webkit-scrollbar,
 .overflow-auto::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 .overflow-x-auto::-webkit-scrollbar-track,
 .overflow-auto::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: #0e1118;
   border-radius: 9999px;
 }
 
 .overflow-x-auto::-webkit-scrollbar-thumb,
 .overflow-auto::-webkit-scrollbar-thumb {
-  background: #0369a1;
+  background: #2f3545;
   border-radius: 9999px;
-  border: 1px solid #0f172a;
+  border: 1px solid #0e1118;
 }
 
 .overflow-x-auto::-webkit-scrollbar-thumb:hover,
 .overflow-auto::-webkit-scrollbar-thumb:hover {
-  background: #38bdf8;
+  background: #7ee259;
 }
 
 .overflow-y-auto {
@@ -137,23 +177,23 @@
 
 .horizontal-league-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #0284c7 #0f172a;
+  scrollbar-color: #2f3545 #0e1118;
   -webkit-overflow-scrolling: touch;
 }
 .horizontal-league-scroll::-webkit-scrollbar {
-  height: 8px;
+  height: 7px;
 }
 .horizontal-league-scroll::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: #0e1118;
   border-radius: 9999px;
 }
 .horizontal-league-scroll::-webkit-scrollbar-thumb {
-  background: #0369a1;
+  background: #2f3545;
   border-radius: 9999px;
-  border: 1px solid #0f172a;
+  border: 1px solid #0e1118;
 }
 .horizontal-league-scroll::-webkit-scrollbar-thumb:hover {
-  background: #38bdf8;
+  background: #7ee259;
 }
 
 /* Prevent Chromium/WebKit GPU compositor surface eviction (screen going dark/black and flashing back)

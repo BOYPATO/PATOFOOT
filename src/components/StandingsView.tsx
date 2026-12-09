@@ -737,6 +737,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   });
 
   const [folderSearch, setFolderSearch] = useState<string>('');
+  const [showFolderExplorer, setShowFolderExplorer] = useState<boolean>(false);
   const [isFolderGridExpanded, setIsFolderGridExpanded] = useState<boolean>(false);
   const [continentalSubCategory, setContinentalSubCategory] = useState<
     'ALL' | 'CONMEBOL' | 'UEFA' | 'MUNDIAL'
@@ -822,6 +823,9 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   const [overallSortBy, setOverallSortBy] = useState<'points' | 'efficiency'>('points');
   const [selectedBracketPhase, setSelectedBracketPhase] = useState<string>('ALL');
   const [mlsTableView, setMlsTableView] = useState<'conferences' | 'overall'>('conferences');
+  const [tableSliceFilter, setTableSliceFilter] = useState<
+    'geral' | 'turno1' | 'turno2' | 'casa' | 'fora'
+  >('geral');
   const [isDrawModalOpen, setIsDrawModalOpen] = useState<boolean>(false);
   const [conmebolSpotsViewMode, setConmebolSpotsViewMode] = useState<'clubs' | 'matrix'>('clubs');
 
@@ -859,6 +863,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   useEffect(() => {
     setStatsSeasonScope('LIVE');
     setStatsSearchQuery('');
+    setTableSliceFilter('geral');
   }, [selectedComp, selectedEstadualGroup]);
 
   const supportsCupDraw =
@@ -1988,11 +1993,129 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Top Competition Bar: Pastas por Continente -> Pastas por País (A–Z) com Ligas Continentais primeiro */}
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xl space-y-3.5">
+    <div className="space-y-5">
+      {/* Compact 1-Line Competition Picker + Expandable Full League Explorer */}
+      <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl p-3 sm:p-3.5 shadow-xl space-y-3">
+        {/* Always-Visible Clean 1-Row Selector */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+            <div className="shrink-0">
+              <CompetitionCrest
+                meta={compMeta}
+                size="sm"
+              />
+            </div>
+
+            <select
+              value={activeFolder}
+              onChange={(e) => {
+                soundEngine.playClick();
+                const folderId = e.target.value;
+                const folder = getLeagueFolderById(folderId);
+                setActiveContinent(folder.continentId);
+                setActiveFolder(folder.id);
+                setFolderSearch('');
+                if (!folder.competitions.includes(selectedComp)) {
+                  const nextComp = folder.competitions[0];
+                  setSelectedComp(nextComp);
+                  setTotwRound(null);
+                  setSelectedBracketPhase('ALL');
+                  setActiveTab(isPureKnockoutComp(nextComp) ? 'bracket' : 'table');
+                }
+              }}
+              aria-label="Selecionar país ou região"
+              className="bg-[#090b0f] border border-white/[0.08] hover:border-white/20 rounded-xl px-3 py-2 text-xs font-bold text-slate-200 focus:outline-none focus:border-[#7ee259] cursor-pointer max-w-[190px] truncate"
+            >
+              {ORDERED_LEAGUE_FOLDERS.map((folder) => (
+                <option key={folder.id} value={folder.id}>
+                  {folder.flag} {folder.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={selectedComp}
+              onChange={(e) => {
+                soundEngine.playClick();
+                const cKey = e.target.value as CompetitionType;
+                const meta = COMPETITIONS_CATALOG[cKey];
+                setSelectedComp(cKey);
+                setTotwRound(null);
+                setSelectedBracketPhase('ALL');
+                if (isPureKnockoutComp(cKey) && activeTab === 'table') {
+                  setActiveTab('bracket');
+                } else if (
+                  activeTab === 'bracket' &&
+                  !meta.isCup &&
+                  cKey !== 'eng_championship' &&
+                  cKey !== 'eng_league_two' &&
+                  cKey !== 'eng_league_one' &&
+                  cKey !== 'ger_bundesliga' &&
+                  cKey !== 'ger_bundesliga2' &&
+                  cKey !== 'fra_ligue1' &&
+                  cKey !== 'fra_ligue2' &&
+                  cKey !== 'esp_laliga2' &&
+                  cKey !== 'ita_serie_b' &&
+                  cKey !== 'serie_b' &&
+                  cKey !== 'serie_c' &&
+                  cKey !== 'usa_mls'
+                ) {
+                  setActiveTab('table');
+                } else if (
+                  !isPureKnockoutComp(cKey) &&
+                  isPureKnockoutComp(selectedComp) &&
+                  activeTab === 'bracket'
+                ) {
+                  setActiveTab('table');
+                }
+              }}
+              aria-label="Selecionar competição"
+              className="bg-[#090b0f] border border-white/[0.08] hover:border-white/20 rounded-xl px-3 py-2 text-xs font-black text-white focus:outline-none focus:border-[#7ee259] cursor-pointer flex-1 min-w-[180px] sm:max-w-[280px] truncate"
+            >
+              {activeFolderEntry.competitions.map((cKey) => {
+                const meta = COMPETITIONS_CATALOG[cKey];
+                return (
+                  <option key={cKey} value={cKey}>
+                    {meta.shortName} ({meta.officialClubsCount})
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <span className="hidden sm:inline text-[11px] text-slate-400 font-mono tabular-nums">
+              {playedInSelectedComp}/{currentFixtures.length} jogos
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setShowFolderExplorer((prev) => !prev);
+              }}
+              aria-expanded={showFolderExplorer}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                showFolderExplorer
+                  ? 'bg-white/[0.1] border-white/20 text-white'
+                  : 'bg-[#090b0f] border-white/[0.08] text-slate-300 hover:text-white hover:border-white/15'
+              }`}
+            >
+              <FolderOpen className="w-3.5 h-3.5 text-[#7ee259]" />
+              <span>Explorar ligas</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform ${
+                  showFolderExplorer ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+
+        {/* On-Demand Full Continent & Country Folder Explorer */}
+        {showFolderExplorer && (
+          <div className="pt-3 border-t border-white/[0.07] space-y-3.5">
         {/* Header Row: Title + Quick Search + Expand Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-800/80 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2">
             <FolderOpen className="w-4 h-4 text-sky-400 shrink-0" />
             <span className="text-xs font-black text-white uppercase tracking-wider">
@@ -2517,6 +2640,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             })()}
           </ScrollableTabStrip>
         </div>
+          </div>
+        )}
 
         {(wlAiFeedback || saAiFeedback || euAiFeedback) && (
           <div className="px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-emerald-300 flex flex-wrap items-center justify-between gap-2">
@@ -4763,7 +4888,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             /* Single League Table (Brasil A/B/C, 9 Ligas Sul-Americanas, 13 Ligas Europeias & 3 Ligas Continentais UEFA de 36 Clubes) */
             (() => {
               const isUefaLeaguePhase = isUefaContinental(selectedComp);
-              const orderedTableStandings = isUefaLeaguePhase
+              const baseOrderedStandings = isUefaLeaguePhase
                 ? [...currentStandings].sort(
                     (a, b) =>
                       b.points - a.points ||
@@ -4772,6 +4897,81 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       b.goalsFor - a.goalsFor
                   )
                 : currentStandings;
+
+              // Dynamic split standings computation (1º Turno · 2º Turno · Em casa · Fora)
+              const regularLeagueFixtures = currentFixtures.filter(
+                (f) => !f.cupPhase || isUefaLeaguePhase
+              );
+              const maxLeagueRound = regularLeagueFixtures.reduce(
+                (max, f) => Math.max(max, f.round || 0),
+                0
+              );
+              const halfRoundCutoff = Math.max(1, Math.ceil(maxLeagueRound / 2));
+
+              const orderedTableStandings: Standing[] =
+                tableSliceFilter === 'geral'
+                  ? baseOrderedStandings
+                  : baseOrderedStandings
+                      .map((baseSt) => {
+                        let played = 0;
+                        let won = 0;
+                        let drawn = 0;
+                        let lost = 0;
+                        let goalsFor = 0;
+                        let goalsAgainst = 0;
+                        let points = 0;
+                        const form: ('V' | 'E' | 'D')[] = [];
+
+                        for (const f of regularLeagueFixtures) {
+                          if (!f.played || f.homeScore === null || f.awayScore === null) continue;
+                          if (tableSliceFilter === 'turno1' && f.round > halfRoundCutoff) continue;
+                          if (tableSliceFilter === 'turno2' && f.round <= halfRoundCutoff) continue;
+
+                          const isHome = f.homeTeamId === baseSt.teamId;
+                          const isAway = f.awayTeamId === baseSt.teamId;
+                          if (!isHome && !isAway) continue;
+                          if (tableSliceFilter === 'casa' && !isHome) continue;
+                          if (tableSliceFilter === 'fora' && !isAway) continue;
+
+                          const gf = isHome ? f.homeScore : f.awayScore;
+                          const ga = isHome ? f.awayScore : f.homeScore;
+                          played += 1;
+                          goalsFor += gf;
+                          goalsAgainst += ga;
+                          if (gf > ga) {
+                            won += 1;
+                            points += 3;
+                            form.push('V');
+                          } else if (gf === ga) {
+                            drawn += 1;
+                            points += 1;
+                            form.push('E');
+                          } else {
+                            lost += 1;
+                            form.push('D');
+                          }
+                        }
+
+                        return {
+                          ...baseSt,
+                          played,
+                          won,
+                          drawn,
+                          lost,
+                          goalsFor,
+                          goalsAgainst,
+                          goalDifference: goalsFor - goalsAgainst,
+                          points,
+                          form: form.slice(-5),
+                        };
+                      })
+                      .sort(
+                        (a, b) =>
+                          b.points - a.points ||
+                          b.won - a.won ||
+                          b.goalDifference - a.goalDifference ||
+                          b.goalsFor - a.goalsFor
+                      );
 
               const leagueQual = conmebolReport.byLeague[selectedComp];
               const libEntryByClub = new Map(
@@ -4815,9 +5015,67 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 selectedSaMeta || selectedEuMeta || selectedWlMeta || isUefaLeaguePhase
               );
 
+              const sliceTabs: Array<{
+                id: 'geral' | 'turno1' | 'turno2' | 'casa' | 'fora';
+                label: string;
+              }> = isUefaLeaguePhase
+                ? [
+                    { id: 'geral', label: 'Geral' },
+                    { id: 'casa', label: 'Em casa' },
+                    { id: 'fora', label: 'Fora' },
+                  ]
+                : [
+                    { id: 'geral', label: 'Geral' },
+                    { id: 'turno1', label: '1º turno' },
+                    { id: 'turno2', label: '2º turno' },
+                    { id: 'casa', label: 'Em casa' },
+                    { id: 'fora', label: 'Fora' },
+                  ];
+
               return (
-                <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
-                  <div className="p-4 bg-black border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl overflow-hidden shadow-xl">
+                  {/* Minimalist Quick Filter Bar (Geral · 1º turno · 2º turno · Em casa · Fora) */}
+                  <div className="px-4 pt-3.5 pb-3 border-b border-white/[0.06] bg-[#0d1017] flex flex-wrap items-center justify-between gap-3">
+                    <div className="inline-flex items-center gap-1 bg-[#161a24] border border-white/[0.06] p-1 rounded-xl overflow-x-auto max-w-full">
+                      {sliceTabs.map((tab) => {
+                        const isActive = tableSliceFilter === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              setTableSliceFilter(tab.id);
+                            }}
+                            className={`relative px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                              isActive
+                                ? 'bg-white/[0.09] text-white'
+                                : 'text-slate-400 hover:text-white'
+                            }`}
+                          >
+                            <span>{tab.label}</span>
+                            {isActive && (
+                              <span className="absolute left-3 right-3 bottom-0.5 h-[2px] rounded-full bg-[#7ee259]" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="text-[11px] text-slate-400 font-mono tabular-nums">
+                      {tableSliceFilter === 'geral'
+                        ? `${orderedTableStandings.length} clubes`
+                        : tableSliceFilter === 'turno1'
+                        ? `Rodadas 1–${halfRoundCutoff}`
+                        : tableSliceFilter === 'turno2'
+                        ? `Rodadas ${halfRoundCutoff + 1}–${maxLeagueRound}`
+                        : tableSliceFilter === 'casa'
+                        ? 'Desempenho como Mandante'
+                        : 'Desempenho como Visitante'}
+                    </div>
+                  </div>
+
+                  <div className="px-4 py-3 bg-[#0b0e14] border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs">
                     <h2 className="font-bold text-white text-sm flex items-center gap-2">
                       <CompetitionCrest meta={compMeta} size="xs" />
                       <span>
@@ -5118,14 +5376,14 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[700px] text-left text-xs">
-                      <thead className="bg-black text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
+                      <thead className="bg-[#0a0d13] text-slate-400 uppercase tracking-wider font-semibold border-b border-white/[0.06]">
                         <tr>
                           <th className="py-3 px-3 w-12 text-center">#</th>
-                          <th className="py-3 px-4">Clube</th>
+                          <th className="py-3 px-4">Time</th>
                           {showInternationalColumns && (
                             <th className="py-3 px-3 text-center whitespace-nowrap">Nível</th>
                           )}
-                          <th className="py-3 px-3 text-center font-bold text-sky-300">P</th>
+                          <th className="py-3 px-3 text-center font-black text-white">PG</th>
                           <th className="py-3 px-3 text-center">J</th>
                           <th className="py-3 px-3 text-center">V</th>
                           <th className="py-3 px-3 text-center">E</th>
@@ -5137,7 +5395,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           <th className="py-3 px-4 text-center whitespace-nowrap">Últimos Jogos</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800/60 font-medium">
+                      <tbody className="divide-y divide-white/[0.05] font-medium">
                         {orderedTableStandings.map((st, index) => {
                           const club = clubsByIdMap.get(st.teamId);
                           if (!club) return null;
@@ -5380,7 +5638,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                             <tr
                               key={st.teamId}
                               className={`transition-colors ${uefaCutoffBorder} ${
-                                isUser ? 'bg-sky-500/10 font-bold' : 'hover:bg-slate-900/50'
+                                isUser ? 'bg-[#7ee259]/[0.09] font-bold' : 'hover:bg-white/[0.025]'
                               }`}
                             >
                               <td className="py-3 px-3 text-center">
@@ -5410,8 +5668,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                       <span
                                         className={`${
                                           isUser
-                                            ? 'text-sky-300 font-black'
-                                            : 'text-white group-hover:text-sky-300 transition-colors'
+                                            ? 'text-[#7ee259] font-black'
+                                            : 'text-white group-hover:text-[#7ee259] transition-colors'
                                         }`}
                                       >
                                         {club.name}

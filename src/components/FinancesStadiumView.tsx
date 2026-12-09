@@ -19,6 +19,7 @@ import {
 import { soundEngine } from '../services/soundEngine';
 import { CommercialRevenueHub } from './CommercialRevenueHub';
 import { ScrollableTabStrip } from './ScrollableTabStrip';
+import { SegmentedLevelBar } from './SegmentedLevelBar';
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -26,6 +27,7 @@ import {
   ArrowUpRight,
   Ban,
   Building2,
+  ChevronDown,
   Clock,
   Coins,
   Compass,
@@ -165,6 +167,7 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
   const [activeTab, setActiveTab] = useState<FinanceTabId>('overview');
   const [chartMode, setChartMode] = useState<'balance' | 'flows'>('balance');
   const [showProjection, setShowProjection] = useState<boolean>(true);
+  const [showDetailedOverview, setShowDetailedOverview] = useState<boolean>(false);
   const [selectedMonth, setSelectedMonth] = useState<number>(() => {
     return parseDateYearMonth(currentDate, seasonYear).month;
   });
@@ -719,231 +722,298 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
       )}
 
       {/* Top Financial Executive KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {/* KPI 1: Saldo em Caixa */}
         <div
-          className={`bg-[#0c1424] border rounded-2xl p-4 ${
-            isInRedNow ? 'border-rose-500/50' : 'border-slate-800/80'
+          className={`obsidian-panel rounded-2xl p-4 ${
+            isInRedNow ? '!border-rose-500/40' : ''
           }`}
         >
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+          <div className="flex items-center justify-between text-slate-400 mb-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Saldo em Caixa
             </span>
-            <Wallet className={`w-4 h-4 ${isInRedNow ? 'text-rose-400' : 'text-sky-400'}`} />
+            <Wallet className={`w-4 h-4 ${isInRedNow ? 'text-rose-400' : 'text-[#7ee259]'}`} />
           </div>
           <p
-            className={`text-xl font-black font-mono tabular-nums ${
-              isInRedNow ? 'text-rose-400' : 'text-sky-400'
+            className={`text-lg sm:text-xl font-black font-mono tabular-nums ${
+              isInRedNow ? 'text-rose-400' : 'text-white'
             }`}
           >
             {formatCurrency(club.finances.balance)}
           </p>
-          <span className="text-[11px] text-slate-400 mt-1 block tabular-nums">
+          <span className="text-[11px] text-slate-400 mt-1 block tabular-nums truncate">
             {isInRedNow
-              ? `No vermelho · Juros 3,5%/mês (${formatBrlCompact(fixedFlow.monthlyOverdraftInterest)})`
+              ? `No vermelho · 3,5%/mês (${formatBrlCompact(fixedFlow.monthlyOverdraftInterest)})`
               : club.finances.bankLoan && club.finances.bankLoan.principalRemaining > 0
-              ? `Dívida bancária: ${formatBrlCompact(club.finances.bankLoan.principalRemaining)} (${club.finances.bankLoan.monthsRemaining}x)`
-              : `Cheque especial até -${formatBrlCompact(overdraftLimit)}`}
+              ? `Dívida: ${formatBrlCompact(club.finances.bankLoan.principalRemaining)} (${club.finances.bankLoan.monthsRemaining}x)`
+              : `Limite especial -${formatBrlCompact(overdraftLimit)}`}
           </span>
         </div>
 
         {/* KPI 2: Resultado no Ano */}
         <div
-          className={`bg-[#0c1424] border rounded-2xl p-4 ${
-            spendingMoreThanEarning ? 'border-amber-500/40' : 'border-slate-800/80'
+          className={`obsidian-panel rounded-2xl p-4 ${
+            spendingMoreThanEarning ? '!border-amber-500/35' : ''
           }`}
         >
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+          <div className="flex items-center justify-between text-slate-400 mb-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Resultado no Ano
             </span>
             {operationalNet >= 0 ? (
-              <TrendingUp className="w-4 h-4 text-emerald-400" />
+              <TrendingUp className="w-4 h-4 text-[#7ee259]" />
             ) : (
               <TrendingDown className="w-4 h-4 text-amber-400" />
             )}
           </div>
           <p
-            className={`text-xl font-black font-mono tabular-nums ${
-              operationalNet >= 0 ? 'text-emerald-400' : 'text-amber-400'
+            className={`text-lg sm:text-xl font-black font-mono tabular-nums ${
+              operationalNet >= 0 ? 'text-[#7ee259]' : 'text-amber-400'
             }`}
           >
             {operationalNet >= 0 ? '+' : ''}
             {formatCurrency(operationalNet)}
           </p>
-          <span className="text-[11px] text-slate-400 mt-1 block tabular-nums">
-            Entrou {formatBrlCompact(totalIncomeSeason)} · Saiu {formatBrlCompact(totalExpensesSeason)}
+          <span className="text-[11px] text-slate-400 mt-1 block tabular-nums truncate">
+            +{formatBrlCompact(totalIncomeSeason)} · -{formatBrlCompact(totalExpensesSeason)}
           </span>
         </div>
 
         {/* KPI 3: Custo Mensal & Peso da Folha */}
-        <div className="bg-[#0c1424] border border-slate-800/80 rounded-2xl p-4">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-              Despesa Fixa Mensal
+        <div className="obsidian-panel rounded-2xl p-4">
+          <div className="flex items-center justify-between text-slate-400 mb-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Despesa Fixa / Mês
             </span>
             <Users className="w-4 h-4 text-rose-400" />
           </div>
-          <p className="text-xl font-black text-rose-400 font-mono tabular-nums">
+          <p className="text-lg sm:text-xl font-black text-rose-400 font-mono tabular-nums">
             {formatCurrency(fixedFlow.totalMonthlyFixedExpenses)}
           </p>
-          <span className="text-[11px] text-slate-400 mt-1 block tabular-nums">
-            Elenco {formatBrlCompact(fixedFlow.monthlySquadWages)} ·{' '}
+          <span className="text-[11px] text-slate-400 mt-1 block tabular-nums truncate">
+            Folha {formatBrlCompact(fixedFlow.monthlySquadWages)} ·{' '}
             <span
               className={
                 wageToRevenueRatio > 70
                   ? 'text-rose-400 font-semibold'
                   : wageToRevenueRatio > 55
                   ? 'text-amber-300 font-semibold'
-                  : 'text-emerald-400 font-semibold'
+                  : 'text-[#7ee259] font-semibold'
               }
             >
-              {wageToRevenueRatio}% da receita
+              {wageToRevenueRatio}% rec.
             </span>
           </span>
         </div>
 
-        {/* KPI 4: Receitas Recorrentes (Sócios + TV + Patrocínios) */}
-        <div className="bg-[#0c1424] border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
-                Receita Fixa Mensal
-              </span>
-              <Handshake className="w-4 h-4 text-cyan-400" />
-            </div>
-            <p className="text-xl font-black text-emerald-400 font-mono tabular-nums">
-              +{formatCurrency(fixedFlow.totalMonthlyFixedIncome)}
-            </p>
-            <span className="text-[11px] text-slate-400 mt-1 block tabular-nums">
-              Sócios {formatBrlCompact(fixedFlow.monthlySocioRevenue)} · TV{' '}
-              {formatBrlCompact(fixedFlow.monthlyBroadcastBase)} · {countActiveSponsors(club.sponsors)}/4 patrocínios
+        {/* KPI 4: Receitas Recorrentes */}
+        <div className="obsidian-panel rounded-2xl p-4">
+          <div className="flex items-center justify-between text-slate-400 mb-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Receita Fixa / Mês
             </span>
+            <Handshake className="w-4 h-4 text-[#7ee259]" />
           </div>
+          <p className="text-lg sm:text-xl font-black text-[#7ee259] font-mono tabular-nums">
+            +{formatCurrency(fixedFlow.totalMonthlyFixedIncome)}
+          </p>
+          <span className="text-[11px] text-slate-400 mt-1 block tabular-nums truncate">
+            Sócios {formatBrlCompact(fixedFlow.monthlySocioRevenue)} · {countActiveSponsors(club.sponsors)}/4 patr.
+          </span>
         </div>
       </div>
 
-      {/* Sub-navigation Tabs */}
-      <ScrollableTabStrip
-        activeKey={activeTab}
-        ariaLabel="Sub-abas de Finanças e Estádio"
-        className="border-b border-slate-800/80 pb-2"
-        innerClassName="flex items-center gap-2"
-      >
-        <button
-          type="button"
-          data-tab-active={activeTab === 'overview' ? 'true' : undefined}
-          onClick={() => {
-            soundEngine.playClick();
-            setActiveTab('overview');
-          }}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            activeTab === 'overview'
-              ? 'bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/20'
-              : 'bg-[#0c1424] text-slate-300 hover:text-white border border-slate-800'
-          }`}
-        >
-          <LineChartIcon className="w-4 h-4" />
-          <span>Visão Geral & DRE</span>
-        </button>
+      {/* Consolidated 4-Pillar Navigation + Contextual Sub-tabs */}
+      {(() => {
+        const activePillar: 'summary' | 'income' | 'expenses' | 'club' =
+          activeTab === 'overview' || activeTab === 'ledger'
+            ? 'summary'
+            : activeTab === 'revenue' || activeTab === 'commercial'
+            ? 'income'
+            : activeTab === 'expenses'
+            ? 'expenses'
+            : 'club';
 
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playClick();
-            setActiveTab('revenue');
-          }}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            activeTab === 'revenue'
-              ? 'bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20'
-              : 'bg-[#0c1424] text-slate-300 hover:text-white border border-slate-800'
-          }`}
-        >
-          <Ticket className="w-4 h-4" />
-          <span>Receitas: Sócios, Bilheteria & Patrocínios</span>
-        </button>
+        return (
+          <div className="obsidian-panel rounded-2xl p-2 space-y-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  if (activePillar !== 'summary') setActiveTab('overview');
+                }}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activePillar === 'summary'
+                    ? 'bg-[#7ee259] text-[#081206]'
+                    : 'text-slate-300 hover:text-white hover:bg-white/[0.04]'
+                }`}
+              >
+                <LineChartIcon className="w-4 h-4" />
+                <span>Resumo</span>
+              </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playClick();
-            setActiveTab('commercial');
-          }}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            activeTab === 'commercial'
-              ? 'bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20'
-              : 'bg-[#0c1424] text-slate-300 hover:text-white border border-slate-800'
-          }`}
-        >
-          <Coins className="w-4 h-4" />
-          <span>Expansão Comercial (8 Fontes)</span>
-        </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  if (activePillar !== 'income') setActiveTab('revenue');
+                }}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activePillar === 'income'
+                    ? 'bg-[#7ee259] text-[#081206]'
+                    : 'text-slate-300 hover:text-white hover:bg-white/[0.04]'
+                }`}
+              >
+                <Ticket className="w-4 h-4" />
+                <span>Receitas</span>
+              </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playClick();
-            setActiveTab('expenses');
-          }}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            activeTab === 'expenses'
-              ? 'bg-rose-400 text-slate-950 shadow-lg shadow-rose-500/20'
-              : 'bg-[#0c1424] text-slate-300 hover:text-white border border-slate-800'
-          }`}
-        >
-          <CreditCard className="w-4 h-4" />
-          <span>Gastos, Folha & Crédito</span>
-        </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setActiveTab('expenses');
+                }}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activePillar === 'expenses'
+                    ? 'bg-[#7ee259] text-[#081206]'
+                    : 'text-slate-300 hover:text-white hover:bg-white/[0.04]'
+                }`}
+              >
+                <CreditCard className="w-4 h-4" />
+                <span>Despesas & Crédito</span>
+              </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playClick();
-            setActiveTab('ledger');
-          }}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            activeTab === 'ledger'
-              ? 'bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/20'
-              : 'bg-[#0c1424] text-slate-300 hover:text-white border border-slate-800'
-          }`}
-        >
-          <FileText className="w-4 h-4" />
-          <span>Extrato Bancário</span>
-        </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  if (activePillar !== 'club') setActiveTab('infrastructure');
+                }}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activePillar === 'club'
+                    ? 'bg-[#7ee259] text-[#081206]'
+                    : 'text-slate-300 hover:text-white hover:bg-white/[0.04]'
+                }`}
+              >
+                <Building2 className="w-4 h-4" />
+                <span>Estádio & Clube</span>
+              </button>
+            </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playClick();
-            setActiveTab('infrastructure');
-          }}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            activeTab === 'infrastructure'
-              ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20'
-              : 'bg-[#0c1424] text-slate-300 hover:text-white border border-slate-800'
-          }`}
-        >
-          <Building2 className="w-4 h-4" />
-          <span>Estádio, CT & Premiações</span>
-        </button>
+            {activePillar !== 'expenses' && (
+              <div className="flex items-center gap-1.5 pt-2 border-t border-white/[0.06] overflow-x-auto no-scrollbar">
+                {activePillar === 'summary' && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveTab('overview');
+                      }}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                        activeTab === 'overview'
+                          ? 'bg-white/[0.10] text-white border border-white/[0.14]'
+                          : 'text-slate-400 hover:text-white border border-transparent'
+                      }`}
+                    >
+                      <LineChartIcon className="w-3.5 h-3.5 text-[#7ee259]" />
+                      <span>Visão Geral & DRE</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveTab('ledger');
+                      }}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                        activeTab === 'ledger'
+                          ? 'bg-white/[0.10] text-white border border-white/[0.14]'
+                          : 'text-slate-400 hover:text-white border border-transparent'
+                      }`}
+                    >
+                      <FileText className="w-3.5 h-3.5 text-[#7ee259]" />
+                      <span>Extrato Bancário</span>
+                    </button>
+                  </>
+                )}
 
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playClick();
-            setActiveTab('kits_stadium');
-          }}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            activeTab === 'kits_stadium'
-              ? 'bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/20'
-              : 'bg-[#0c1424] text-slate-300 hover:text-white border border-slate-800'
-          }`}
-        >
-          <Shirt className="w-4 h-4" />
-          <span>Uniformes & Estádio</span>
-        </button>
-      </ScrollableTabStrip>
+                {activePillar === 'income' && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveTab('revenue');
+                      }}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                        activeTab === 'revenue'
+                          ? 'bg-white/[0.10] text-white border border-white/[0.14]'
+                          : 'text-slate-400 hover:text-white border border-transparent'
+                      }`}
+                    >
+                      <Ticket className="w-3.5 h-3.5 text-[#7ee259]" />
+                      <span>Sócios, Bilheteria & Patrocínios</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveTab('commercial');
+                      }}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                        activeTab === 'commercial'
+                          ? 'bg-white/[0.10] text-white border border-white/[0.14]'
+                          : 'text-slate-400 hover:text-white border border-transparent'
+                      }`}
+                    >
+                      <Coins className="w-3.5 h-3.5 text-[#7ee259]" />
+                      <span>Expansão Comercial</span>
+                    </button>
+                  </>
+                )}
+
+                {activePillar === 'club' && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveTab('infrastructure');
+                      }}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                        activeTab === 'infrastructure'
+                          ? 'bg-white/[0.10] text-white border border-white/[0.14]'
+                          : 'text-slate-400 hover:text-white border border-transparent'
+                      }`}
+                    >
+                      <Building2 className="w-3.5 h-3.5 text-[#7ee259]" />
+                      <span>Estádio, CT & Premiações</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveTab('kits_stadium');
+                      }}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                        activeTab === 'kits_stadium'
+                          ? 'bg-white/[0.10] text-white border border-white/[0.14]'
+                          : 'text-slate-400 hover:text-white border border-transparent'
+                      }`}
+                    >
+                      <Shirt className="w-3.5 h-3.5 text-[#7ee259]" />
+                      <span>Uniformes & Estádio</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* TAB 1: VISÃO GERAL, DRE & FLUXO DE CAIXA */}
       {activeTab === 'overview' && (
@@ -1207,6 +1277,63 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
             </div>
           </div>
 
+          {/* Collapsible DRE, Projeção 12 Meses & Monitor de Fair Play Financeiro */}
+          <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl overflow-hidden">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setShowDetailedOverview((prev) => !prev);
+              }}
+              aria-expanded={showDetailedOverview}
+              className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                {isInRedNow ? (
+                  <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0" />
+                ) : spendingMoreThanEarning || willEndInRedProjected ? (
+                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+                ) : (
+                  <ShieldCheck className="w-4 h-4 text-[#7ee259] shrink-0" />
+                )}
+                <div className="min-w-0">
+                  <div className="text-xs font-black text-white truncate">
+                    DRE Detalhado, Projeção Anual & Fair Play Financeiro
+                  </div>
+                  <div className="text-[11px] text-slate-400 font-mono tabular-nums truncate">
+                    Receitas {formatBrlCompact(totalIncomeSeason)} · Despesas {formatBrlCompact(totalExpensesSeason)} · Fair Play:{' '}
+                    <span
+                      className={
+                        isInRedNow
+                          ? 'text-rose-400 font-bold'
+                          : spendingMoreThanEarning || willEndInRedProjected
+                          ? 'text-amber-300 font-bold'
+                          : 'text-[#7ee259] font-bold'
+                      }
+                    >
+                      {isInRedNow
+                        ? 'Alerta Vermelho'
+                        : spendingMoreThanEarning || willEndInRedProjected
+                        ? 'Atenção'
+                        : 'Regular'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0 text-xs font-bold text-slate-300">
+                <span className="hidden sm:inline">
+                  {showDetailedOverview ? 'Ocultar detalhes' : 'Ver detalhes'}
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-400 transition-transform ${
+                    showDetailedOverview ? 'rotate-180' : ''
+                  }`}
+                />
+              </div>
+            </button>
+
+            {showDetailedOverview && (
+              <div className="border-t border-white/[0.07] p-4 sm:p-5 space-y-6">
           {/* DRE por Categoria */}
           <div className="bg-[#0c1424] border border-slate-800/80 rounded-2xl p-5 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-800/80">
@@ -1784,6 +1911,9 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
                 </div>
               </div>
             </div>
+          </div>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -2872,16 +3002,16 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
               return (
                 <div
                   key={item.type}
-                  className="bg-[#0c1424] border border-slate-800/80 rounded-2xl p-5 flex flex-col justify-between gap-4"
+                  className="bg-[#11141b] border border-white/[0.07] rounded-2xl p-5 flex flex-col justify-between gap-4"
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-3 border-b border-slate-800/80 pb-3">
-                      <div className="flex items-start gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-[#070c16] border border-slate-800 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="space-y-3.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center shrink-0 mt-0.5">
                           {item.icon}
                         </div>
                         <div className="min-w-0">
-                          <h3 className="text-sm font-bold text-white truncate">
+                          <h3 className="text-sm font-black text-white truncate">
                             {item.title}
                           </h3>
                           <p className="text-xs text-slate-400 mt-0.5 truncate tabular-nums">
@@ -2889,13 +3019,18 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
                           </p>
                         </div>
                       </div>
-                      <span className={`text-xs font-mono font-black whitespace-nowrap shrink-0 tabular-nums ${item.accentText}`}>
+                      <span className="text-xs font-mono font-black whitespace-nowrap shrink-0 tabular-nums text-[#7ee259]">
                         Nv.{currentLevel}/5
                       </span>
                     </div>
 
+                    {/* Segmented Level Bar (Screenshot 4 style) */}
+                    <div className="pb-2 border-b border-white/[0.06]">
+                      <SegmentedLevelBar level={currentLevel} maxLevel={5} accentColor="#7ee259" compact />
+                    </div>
+
                     {/* Structured Before -> Next Level Comparison */}
-                    <div className="divide-y divide-slate-800/70">
+                    <div className="divide-y divide-white/[0.05]">
                       {rows.map((row) => (
                         <div
                           key={row.label}
@@ -2907,7 +3042,7 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
                             {row.nextValue && row.nextValue !== row.currentValue && (
                               <>
                                 <ArrowRight className="w-3 h-3 inline mx-1.5 text-slate-500" />
-                                <span className="text-emerald-400 font-semibold">
+                                <span className="text-[#7ee259] font-semibold">
                                   {row.nextValue}
                                 </span>
                               </>

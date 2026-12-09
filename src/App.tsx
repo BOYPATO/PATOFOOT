@@ -58,6 +58,8 @@ import {
 import { DynamicDilemmaModal } from './components/DynamicDilemmaModal';
 import { PreMatchLineupModal } from './components/PreMatchLineupModal';
 import { LoanedPlayersPanel } from './components/LoanedPlayersPanel';
+import { SquadClubBanner } from './components/SquadClubBanner';
+import { resolveClubTheme } from './utils/clubTheme';
 import { submitBoardRequest } from './utils/boardRequestsEngine';
 import {
   appendFanPulsePost,
@@ -769,6 +771,10 @@ import {
   Sliders,
   UserCheck,
   BarChart3,
+  LayoutDashboard,
+  Calendar,
+  Mail,
+  ShoppingBag,
 } from 'lucide-react';
 import {
   CareerSaveKey,
@@ -13765,7 +13771,10 @@ export default function App() {
       onChangeLanguage={handleChangeLanguage}
     >
     <PlayerInspectionProvider onInspectPlayer={handleInspectPlayerGlobal}>
-    <div className="min-h-[100dvh] overflow-x-clip bg-[#070c16] text-slate-100 flex font-sans selection:bg-sky-400 selection:text-slate-950">
+    <div
+      style={resolveClubTheme(userClub).cssVars}
+      className="min-h-[100dvh] overflow-x-clip bg-[#090b0f] text-slate-100 flex font-sans selection:bg-[#7ee259] selection:text-[#081206]"
+    >
       {/* Categorized Left Navigation Sidebar & Mobile Drawer */}
       <GameSidebar
         userClub={userClub}
@@ -13861,7 +13870,7 @@ export default function App() {
             classicFastMode={Boolean(gameSettings.classicFastMode)}
           />
 
-          {/* Contextual Sub-Tab Bar for the 4 Grouped Domains (Time, Competições, Base & Treinos, Clube) */}
+          {/* Contextual Sub-Tab Bar for the 5 Unified Pillars (Jogar, Elenco, Mercado, Competições, Clube) */}
           {(() => {
             const subTabGroup: Array<{
               id: string;
@@ -13869,11 +13878,41 @@ export default function App() {
               icon: React.ComponentType<{ className?: string }>;
               badge?: number;
             }> | null =
-              activeTab === 'squad' || activeTab === 'players' || activeTab === 'tactics'
+              activeTab === 'hub' || activeTab === 'calendar' || activeTab === 'inbox'
                 ? [
-                    { id: 'squad', label: 'Escalação & Campo', icon: Users },
-                    { id: 'players', label: 'Meus Jogadores', icon: UserCheck },
+                    { id: 'hub', label: 'Início', icon: LayoutDashboard },
+                    { id: 'calendar', label: 'Calendário', icon: Calendar },
+                    {
+                      id: 'inbox',
+                      label: 'Notícias',
+                      icon: Mail,
+                      badge: unreadMessagesCount,
+                    },
+                  ]
+                : activeTab === 'squad' ||
+                  activeTab === 'players' ||
+                  activeTab === 'tactics' ||
+                  activeTab === 'training'
+                ? [
+                    { id: 'squad', label: 'Escalação', icon: Users },
+                    { id: 'players', label: 'Jogadores', icon: UserCheck },
                     { id: 'tactics', label: 'Táticas', icon: Sliders },
+                    { id: 'training', label: 'Treino & CT', icon: Dumbbell },
+                  ]
+                : activeTab === 'market' || activeTab === 'scouting' || activeTab === 'youth'
+                ? [
+                    {
+                      id: 'market',
+                      label: 'Transferências',
+                      icon: ShoppingBag,
+                      badge: pendingTransferOffersCount,
+                    },
+                    {
+                      id: 'scouting',
+                      label: 'Olheiros & Base',
+                      icon: Compass,
+                      badge: activeScoutingMissionsCount,
+                    },
                   ]
                 : activeTab === 'standings' ||
                   activeTab === 'comp_stats' ||
@@ -13883,25 +13922,15 @@ export default function App() {
                   activeTab === 'selecao_mundo'
                 ? [
                     { id: 'standings', label: 'Classificação', icon: Trophy },
-                    { id: 'comp_stats', label: 'Estatísticas & Artilheiros', icon: BarChart3 },
-                    { id: 'clubs', label: 'Outros Times', icon: Shield },
+                    { id: 'comp_stats', label: 'Artilharia & Stats', icon: BarChart3 },
+                    { id: 'clubs', label: 'Clubes', icon: Shield },
                     {
                       id: 'selecao_minha',
                       label: 'Minha Seleção',
                       icon: Crown,
                       badge: selecaoActionCount,
                     },
-                    { id: 'selecao_mundo', label: 'Seleções & FIFA', icon: Globe },
-                  ]
-                : activeTab === 'scouting' || activeTab === 'youth' || activeTab === 'training'
-                ? [
-                    {
-                      id: 'scouting',
-                      label: 'Olheiros & Base',
-                      icon: Compass,
-                      badge: activeScoutingMissionsCount,
-                    },
-                    { id: 'training', label: 'Treinos & CT', icon: Dumbbell },
+                    { id: 'selecao_mundo', label: 'FIFA & Seleções', icon: Globe },
                   ]
                 : activeTab === 'finances' ||
                   activeTab === 'sponsors' ||
@@ -13924,11 +13953,11 @@ export default function App() {
                     },
                     {
                       id: 'board',
-                      label: 'Diretoria & Carreira',
+                      label: 'Diretoria',
                       icon: Briefcase,
                       badge: pendingJobOffersCount,
                     },
-                    { id: 'awards', label: 'Premiações & Melhor 11', icon: Crown },
+                    { id: 'awards', label: 'Prêmios', icon: Crown },
                     { id: 'trophies', label: 'Troféus', icon: Award },
                     { id: 'history', label: 'Histórico', icon: History },
                   ]
@@ -13943,11 +13972,11 @@ export default function App() {
                 : activeTab;
 
             return (
-              <div className="mb-4 bg-[#0b1220]/90 border border-slate-800/80 rounded-xl px-2 py-1.5">
+              <div className="mb-4 bg-[#11141b] border border-white/[0.07] rounded-2xl px-2 py-1.5">
                 <ScrollableTabStrip
                   activeKey={normalizedSubActive}
                   ariaLabel="Sub-seções da área atual"
-                  innerClassName="flex items-center gap-1.5"
+                  innerClassName="flex items-center gap-1"
                 >
                   {subTabGroup.map((sub) => {
                     const SubIcon = sub.icon;
@@ -13961,13 +13990,13 @@ export default function App() {
                           soundEngine.playClick();
                           setActiveTab(sub.id);
                         }}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                        className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                           isSubActive
-                            ? 'bg-sky-500/20 text-sky-200 border border-sky-400/40 font-bold'
-                            : 'text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent'
+                            ? 'bg-white/[0.08] text-white font-bold'
+                            : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
                         }`}
                       >
-                        <SubIcon className={`w-3.5 h-3.5 shrink-0 ${isSubActive ? 'text-sky-400' : 'text-slate-400'}`} />
+                        <SubIcon className={`w-3.5 h-3.5 shrink-0 ${isSubActive ? 'text-[#7ee259]' : 'text-slate-400'}`} />
                         <span>{sub.label}</span>
                         {sub.badge !== undefined && sub.badge > 0 && (
                           <span className="font-mono text-[10px] tabular-nums px-1.5 py-0.2 rounded bg-sky-500/25 text-sky-300 font-bold">
@@ -14139,10 +14168,24 @@ export default function App() {
           {/* Tab: Squad (Escalação) */}
           {activeTab === 'squad' && (
           <div className="space-y-4">
+            <SquadClubBanner
+              userClub={userClub}
+              managerName={gameState.managerName}
+              seasonYear={gameState.currentSeasonYear}
+              currentDate={gameState.currentDate}
+              upcomingFixture={upcomingUserFixture}
+              upcomingOpponent={upcomingOpponentClub}
+              onInspectOpponent={(clubId) => {
+                setInspectedClubId(clubId);
+                setActiveTab('clubs');
+              }}
+              onNavigateTab={setActiveTab}
+            />
+
             {/* View toggle (Pitch vs Table vs Athlete Report vs Contracts vs Management) */}
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <h2 className="text-lg font-black text-white flex items-center gap-2">
-                <Users className="w-5 h-5 text-sky-400" />
+              <h2 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                <Users className="w-4 h-4 text-[#7ee259]" />
                 <span>
                   {squadSubView === 'pitch'
                     ? 'Escalação & Prancheta Tática'
@@ -14162,7 +14205,7 @@ export default function App() {
                 activeKey={squadSubView}
                 ariaLabel="Sub-abas de Escalação e Elenco"
                 className="w-full xl:w-auto max-w-full"
-                innerClassName="flex items-center gap-1 bg-slate-950 border border-slate-800 p-1 rounded-xl shadow-lg"
+                innerClassName="flex items-center gap-1 bg-[#11141b] border border-white/[0.07] p-1 rounded-xl"
               >
                 <button
                   data-tab-active={squadSubView === 'pitch' ? 'true' : undefined}
@@ -14170,10 +14213,10 @@ export default function App() {
                     soundEngine.playClick();
                     setSquadSubView('pitch');
                   }}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0 ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                     squadSubView === 'pitch'
-                      ? 'bg-sky-500 text-slate-950 shadow-md shadow-sky-500/20 font-black'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                      ? 'bg-[#7ee259] text-[#081206] font-extrabold'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
                   }`}
                 >
                   <Grid className="w-3.5 h-3.5" />
@@ -14185,10 +14228,10 @@ export default function App() {
                     soundEngine.playClick();
                     setSquadSubView('table');
                   }}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0 ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                     squadSubView === 'table'
-                      ? 'bg-sky-500 text-slate-950 shadow-md shadow-sky-500/20 font-black'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                      ? 'bg-[#7ee259] text-[#081206] font-extrabold'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
                   }`}
                 >
                   <List className="w-3.5 h-3.5" />
@@ -14200,10 +14243,10 @@ export default function App() {
                     soundEngine.playClick();
                     setSquadSubView('report');
                   }}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0 ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                     squadSubView === 'report'
-                      ? 'bg-sky-500 text-slate-950 shadow-md shadow-sky-500/20 font-black'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                      ? 'bg-[#7ee259] text-[#081206] font-extrabold'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
                   }`}
                 >
                   <PieChart className="w-3.5 h-3.5" />
@@ -14215,15 +14258,15 @@ export default function App() {
                     soundEngine.playClick();
                     setSquadSubView('contracts');
                   }}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0 tabular-nums ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                     squadSubView === 'contracts'
-                      ? 'bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 font-black'
-                      : 'text-amber-300 hover:text-white hover:bg-slate-900'
+                      ? 'bg-amber-400 text-slate-950 font-extrabold'
+                      : 'text-amber-300 hover:text-white hover:bg-white/[0.05]'
                   }`}
                 >
                   <FileSignature className="w-3.5 h-3.5" />
                   <span>
-                    Contratos & Multas
+                    Contratos &amp; Multas
                     {userClub.squad.filter(
                       (p) => !p.isLoan && p.contractYears <= 1 && !p.retiringAtSeasonEnd && !p.preContractClubId
                     ).length > 0
@@ -14241,10 +14284,10 @@ export default function App() {
                     soundEngine.playClick();
                     setSquadSubView('loans');
                   }}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0 tabular-nums ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                     squadSubView === 'loans'
-                      ? 'bg-sky-400 text-slate-950 shadow-md shadow-sky-500/20 font-black'
-                      : 'text-sky-300 hover:text-white hover:bg-slate-900'
+                      ? 'bg-[#7ee259] text-[#081206] font-extrabold'
+                      : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
                   }`}
                 >
                   <ArrowLeftRight className="w-3.5 h-3.5" />

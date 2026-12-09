@@ -968,18 +968,18 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Top Controls: Formations, Tactical Zones Toggle, Reset & Auto Escalar + Live Sector Ratings */}
-      <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 shadow-xl space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      {/* Top Controls: Formations, Actions & Live Sector Ratings */}
+      <div className="obsidian-panel rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Formation Picker */}
           <ScrollableTabStrip
             activeKey={club.tactics.formation}
             ariaLabel="Esquemas táticos"
             className="w-full xl:w-auto xl:flex-1 max-w-full"
-            innerClassName="flex items-center gap-2"
+            innerClassName="flex items-center gap-1.5"
           >
-            <span className="text-xs font-semibold text-sky-400 shrink-0">
-              Esquema Base:
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">
+              Esquema
             </span>
             {FORMATIONS.map((f) => {
               const isActivePreset = club.tactics.formation === f && !hasCustomPositioning;
@@ -990,7 +990,6 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
                   data-tab-active={isActivePreset || isBaseOfCustom ? 'true' : undefined}
                   onClick={() => {
                     soundEngine.playClick();
-                    // Clear any custom positions so the chosen preset takes immediate shape
                     if (hasCustomPositioning) {
                       const resetSquad = club.squad.map((p) => ({
                         ...p,
@@ -1002,12 +1001,12 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
                     }
                     onUpdateFormation(f);
                   }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer tabular-nums whitespace-nowrap shrink-0 ${
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer tabular-nums whitespace-nowrap shrink-0 ${
                     isActivePreset
-                      ? 'bg-sky-400 text-slate-950 shadow-md shadow-sky-500/30 font-black'
+                      ? 'bg-[#7ee259] text-[#081206] font-black'
                       : isBaseOfCustom
-                      ? 'bg-sky-500/20 text-sky-300 border border-sky-400/50'
-                      : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+                      ? 'bg-[#7ee259]/15 text-[#7ee259] border border-[#7ee259]/40'
+                      : 'bg-[#090b0f] text-slate-300 hover:text-white border border-white/[0.06]'
                   }`}
                 >
                   {f}
@@ -1016,40 +1015,40 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
             })}
 
             {hasCustomPositioning && (
-              <span className="text-xs text-emerald-400 font-semibold whitespace-nowrap pl-1 tabular-nums">
+              <span className="text-xs text-[#7ee259] font-semibold whitespace-nowrap pl-1 tabular-nums">
                 · Livre ({liveFormationShape})
               </span>
             )}
           </ScrollableTabStrip>
 
           {/* Action buttons */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => {
                 soundEngine.playClick();
                 setShowPitchZones((prev) => !prev);
               }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border whitespace-nowrap shrink-0 ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border whitespace-nowrap shrink-0 ${
                 showPitchZones
-                  ? 'bg-sky-500/15 border-sky-500/40 text-sky-300 hover:bg-sky-500/25'
-                  : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                  ? 'bg-[#7ee259]/15 border-[#7ee259]/40 text-[#7ee259]'
+                  : 'bg-[#090b0f] border-white/[0.08] text-slate-400 hover:text-white'
               }`}
               title="Mostrar ou ocultar as posições táticas disponíveis no gramado"
             >
               <Crosshair className="w-3.5 h-3.5" />
-              <span>Posições no Campo</span>
+              <span>Zonas</span>
             </button>
 
             {hasCustomPositioning && (
               <button
                 type="button"
                 onClick={handleResetCustomPositions}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#090b0f] hover:bg-white/[0.06] border border-white/[0.08] text-slate-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 title={`Realinhar jogadores ao desenho padrão ${club.tactics.formation}`}
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Resetar Desenho</span>
+                <span>Resetar</span>
               </button>
             )}
 
@@ -1057,19 +1056,19 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedPlayerId(null)}
-                className="px-3 py-1.5 rounded-lg text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="px-2.5 py-1.5 rounded-lg text-xs bg-[#090b0f] hover:bg-white/[0.06] text-slate-300 border border-white/[0.08] transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
-                Cancelar Seleção
+                Cancelar
               </button>
             )}
 
             {club.tactics.autoLineupAssistantEnabled && (
               <span
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 whitespace-nowrap shrink-0"
-                title="O Assistente Técnico IA está configurado no painel de Táticas para escalar automaticamente o melhor time antes de cada jogo"
+                className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[#7ee259]/10 border border-[#7ee259]/30 text-[11px] font-bold text-[#7ee259] whitespace-nowrap shrink-0"
+                title="O Assistente Técnico IA está ativo para escalar o melhor time antes de cada jogo"
               >
-                <Bot className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Assistente IA Pré-Jogo: Ativo</span>
+                <Bot className="w-3.5 h-3.5" />
+                <span>Auto IA</span>
               </span>
             )}
 
@@ -1078,10 +1077,10 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
                 type="button"
                 onClick={handleFixUnavailable}
                 title="Substitui automaticamente os titulares lesionados ou suspensos pelo melhor reserva da função"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black bg-rose-500 hover:bg-rose-400 text-white shadow-md shadow-rose-500/20 transition-all cursor-pointer whitespace-nowrap shrink-0"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-black bg-rose-500 hover:bg-rose-400 text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <ShieldAlert className="w-3.5 h-3.5" />
-                <span>Corrigir Indisponíveis ({readiness.unavailableCount})</span>
+                <span>Corrigir ({readiness.unavailableCount})</span>
               </button>
             )}
 
@@ -1089,15 +1088,15 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
               type="button"
               onClick={handleRotateTired}
               title="Poupa automaticamente titulares com físico abaixo de 75% colocando reservas descansados da posição"
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border whitespace-nowrap shrink-0 ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer border whitespace-nowrap shrink-0 ${
                 readiness.tiredStarters75.length > 0
-                  ? 'bg-amber-400/20 hover:bg-amber-400/30 border-amber-400/50 text-amber-200'
-                  : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200'
+                  ? 'bg-amber-400/15 hover:bg-amber-400/25 border-amber-400/45 text-amber-200'
+                  : 'bg-[#090b0f] hover:bg-white/[0.06] border-white/[0.08] text-slate-300'
               }`}
             >
               <HeartPulse className="w-3.5 h-3.5 text-amber-400" />
               <span>
-                Poupar Cansados
+                Poupar
                 {readiness.tiredStarters75.length > 0 ? ` (${readiness.tiredStarters75.length})` : ''}
               </span>
             </button>
@@ -1105,7 +1104,7 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
             <button
               type="button"
               onClick={handleAutoPick}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black bg-gradient-to-r from-sky-400 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-slate-950 shadow-md shadow-sky-500/20 transition-all cursor-pointer whitespace-nowrap shrink-0"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black bg-[#7ee259] hover:bg-[#8fea6c] text-[#081206] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Melhor 11</span>
@@ -1113,123 +1112,48 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
           </div>
         </div>
 
-        {/* Perfis Rápidos de Escalação (Time A Titular vs Time B Misto/Reserva) */}
-        {(onSaveLineupProfile || onLoadLineupProfile) && (
-          <div className="pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-            <div className="flex items-center gap-1.5 text-slate-400">
-              <Bookmark className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-              <span className="font-semibold text-slate-300">Perfis Rápidos de Elenco:</span>
-              <span className="hidden md:inline text-[11px] text-slate-500">
-                Salve seu Time A (titular) e Time B (reserva/rodízio) para alternar em 1 clique.
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {([
-                { slot: 'A' as const, label: 'Time A', subtitle: 'Titular', saved: savedProfileA },
-                { slot: 'B' as const, label: 'Time B', subtitle: 'Misto', saved: savedProfileB },
-              ]).map(({ slot, label, subtitle, saved }) => (
-                <div
-                  key={slot}
-                  className="flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-lg p-1"
-                >
-                  {saved && onLoadLineupProfile ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          soundEngine.playClick();
-                          onLoadLineupProfile(saved);
-                          setSelectedPlayerId(null);
-                          showFeedback(`${saved.name} (${saved.formation}) aplicado à prancheta!`);
-                        }}
-                        title={`Carregar ${saved.name} (${saved.formation})`}
-                        className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 font-bold text-[11px] cursor-pointer transition-colors whitespace-nowrap"
-                      >
-                        <BookmarkCheck className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                        <span>Usar {label}</span>
-                        <span className="font-mono text-sky-400 text-[10px]">{saved.formation}</span>
-                      </button>
-                      {onSaveLineupProfile && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            soundEngine.playClick();
-                            onSaveLineupProfile(slot);
-                            showFeedback(`${label} (${subtitle}) atualizado com os 11 titulares atuais!`);
-                          }}
-                          title={`Sobrescrever ${label} com a escalação atual`}
-                          className="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap"
-                        >
-                          Salvar
-                        </button>
-                      )}
-                    </>
-                  ) : (
-                    onSaveLineupProfile && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          soundEngine.playClick();
-                          onSaveLineupProfile(slot);
-                          showFeedback(`${label} (${subtitle}) salvo com os 11 titulares atuais!`);
-                        }}
-                        title={`Salvar escalação atual como ${label} (${subtitle})`}
-                        className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-semibold text-[11px] cursor-pointer transition-colors whitespace-nowrap"
-                      >
-                        <Bookmark className="w-3 h-3 text-slate-400 shrink-0" />
-                        <span>Salvar {label} ({subtitle})</span>
-                      </button>
-                    )
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Live Sector Ratings & Positional Fit Telemetry Strip */}
-        <div className="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-4 text-xs tabular-nums">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono">
+        {/* Live Sector Ratings, Quick Profiles & Positional Fit Strip */}
+        <div className="pt-2.5 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3 text-xs tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 font-mono">
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-400 font-sans">OVR Efetivo:</span>
+              <span className="text-slate-400 font-sans">OVR</span>
               <strong
                 className={`text-sm font-black ${
                   totalWrongOrCritical > 0
                     ? 'text-rose-400'
                     : tacticalReport.adaptedCount > 0
                     ? 'text-amber-300'
-                    : 'text-sky-300'
+                    : 'text-[#7ee259]'
                 }`}
               >
                 {clubSectors.overall}
               </strong>
               {tacticalReport.avgPenaltyDelta < 0 && (
                 <span className="text-[11px] text-rose-400 font-bold">
-                  ({tacticalReport.avgPenaltyDelta} média)
+                  ({tacticalReport.avgPenaltyDelta})
                 </span>
               )}
             </div>
-            <span className="text-slate-700" aria-hidden="true">·</span>
+            <span className="text-white/15" aria-hidden="true">·</span>
             <div>
-              <span className="text-slate-400 font-sans">DEF </span>
-              <strong className="text-indigo-300">{clubSectors.defense}</strong>
+              <span className="text-slate-500 font-sans">DEF </span>
+              <strong className="text-slate-200">{clubSectors.defense}</strong>
             </div>
             <div>
-              <span className="text-slate-400 font-sans">MEI </span>
-              <strong className="text-sky-300">{clubSectors.midfield}</strong>
+              <span className="text-slate-500 font-sans">MEI </span>
+              <strong className="text-slate-200">{clubSectors.midfield}</strong>
             </div>
             <div>
-              <span className="text-slate-400 font-sans">ATA </span>
-              <strong className="text-emerald-300">{clubSectors.attack}</strong>
+              <span className="text-slate-500 font-sans">ATA </span>
+              <strong className="text-slate-200">{clubSectors.attack}</strong>
             </div>
-            <span className="text-slate-700" aria-hidden="true">·</span>
+            <span className="text-white/15" aria-hidden="true">·</span>
             <div>
-              <span className="text-slate-400 font-sans">Físico XI: </span>
+              <span className="text-slate-500 font-sans">Físico </span>
               <strong
                 className={
                   avgStarterCondition >= 80
-                    ? 'text-emerald-300'
+                    ? 'text-[#7ee259]'
                     : avgStarterCondition >= 68
                     ? 'text-amber-300'
                     : 'text-rose-400'
@@ -1238,31 +1162,99 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
                 {avgStarterCondition}%
               </strong>
             </div>
+            <span className="hidden md:inline-flex items-center gap-1 text-[11px] text-slate-500 font-sans">
+              <Move className="w-3 h-3" />
+              <span>Arraste ou clique no campo</span>
+            </span>
           </div>
 
-          <div className="flex items-center gap-2 font-mono">
-            {totalWrongOrCritical > 0 ? (
-              <span className="inline-flex items-center gap-1.5 text-rose-300 font-bold">
-                <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                <span>
-                  {totalWrongOrCritical} em posição errada
-                  {tacticalReport.adaptedCount > 0 ? ` · ${tacticalReport.adaptedCount} adaptado(s)` : ''}
-                  {` (−${tacticalReport.totalPenaltyPoints} OVR total)`}
-                </span>
-              </span>
-            ) : tacticalReport.adaptedCount > 0 ? (
-              <span className="inline-flex items-center gap-1.5 text-amber-300 font-semibold">
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span>
-                  {tacticalReport.adaptedCount} adaptado(s) (−{tacticalReport.totalPenaltyPoints} OVR)
-                </span>
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                <span>Encaixe Tático Limpo (11/11 Ideais)</span>
-              </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Compact Time A / Time B quick presets */}
+            {(onSaveLineupProfile || onLoadLineupProfile) && (
+              <div className="flex items-center gap-1">
+                {([
+                  { slot: 'A' as const, label: 'Time A', subtitle: 'Titular', saved: savedProfileA },
+                  { slot: 'B' as const, label: 'Time B', subtitle: 'Misto', saved: savedProfileB },
+                ]).map(({ slot, label, subtitle, saved }) => (
+                  <div
+                    key={slot}
+                    className="flex items-center gap-0.5 bg-[#090b0f] border border-white/[0.08] rounded-lg p-0.5"
+                  >
+                    {saved && onLoadLineupProfile ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            onLoadLineupProfile(saved);
+                            setSelectedPlayerId(null);
+                            showFeedback(`${saved.name} (${saved.formation}) aplicado à prancheta!`);
+                          }}
+                          title={`Carregar ${saved.name} (${saved.formation})`}
+                          className="flex items-center gap-1 px-2 py-1 rounded-md hover:bg-white/[0.08] text-slate-200 font-bold text-[11px] cursor-pointer transition-colors whitespace-nowrap"
+                        >
+                          <BookmarkCheck className="w-3 h-3 text-[#7ee259] shrink-0" />
+                          <span>{label}</span>
+                        </button>
+                        {onSaveLineupProfile && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              onSaveLineupProfile(slot);
+                              showFeedback(`${label} (${subtitle}) atualizado!`);
+                            }}
+                            title={`Sobrescrever ${label} com os 11 atuais`}
+                            className="px-1.5 py-1 rounded-md text-slate-500 hover:text-white text-[10px] font-semibold cursor-pointer transition-colors"
+                          >
+                            Atualizar
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      onSaveLineupProfile && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            onSaveLineupProfile(slot);
+                            showFeedback(`${label} (${subtitle}) salvo!`);
+                          }}
+                          title={`Salvar escalação atual como ${label} (${subtitle})`}
+                          className="flex items-center gap-1 px-2 py-1 rounded-md text-slate-400 hover:text-white text-[11px] font-semibold cursor-pointer transition-colors whitespace-nowrap"
+                        >
+                          <Bookmark className="w-3 h-3 shrink-0" />
+                          <span>Salvar {label}</span>
+                        </button>
+                      )
+                    )}
+                  </div>
+                ))}
+              </div>
             )}
+
+            <div className="font-mono">
+              {totalWrongOrCritical > 0 ? (
+                <span className="inline-flex items-center gap-1.5 text-rose-300 font-bold">
+                  <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                  <span>
+                    {totalWrongOrCritical} fora de posição (−{tacticalReport.totalPenaltyPoints} OVR)
+                  </span>
+                </span>
+              ) : tacticalReport.adaptedCount > 0 ? (
+                <span className="inline-flex items-center gap-1.5 text-amber-300 font-semibold">
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span>
+                    {tacticalReport.adaptedCount} adaptado(s) (−{tacticalReport.totalPenaltyPoints} OVR)
+                  </span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 text-[#7ee259] font-semibold">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>11/11 Ideais</span>
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -1351,18 +1343,7 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
         </div>
       )}
 
-      {/* Helpful Drag & Drop Instruction Banner */}
-      <div className="bg-sky-950/30 border border-sky-500/30 rounded-xl px-4 py-2 flex items-center justify-between gap-3 text-xs text-sky-300">
-        <div className="flex items-center gap-2">
-          <Move className="w-4 h-4 text-sky-400 shrink-0" />
-          <span>
-            <strong>Posicionamento Livre &amp; Versatilidade por Setor:</strong> Jogadores atuam em várias posições do seu setor sem perder OVR (ex: LAT ↔ ZAG, VOL ↔ MC, Ponta ↔ ME/MD/CA). Improvisar fora do setor reduz o Overall em tempo real.
-          </span>
-        </div>
-        <span className="hidden md:inline-block text-[11px] text-sky-400/80 font-mono shrink-0">
-          Arraste ou clique no campo
-        </span>
-      </div>
+
 
       {/* Dynamic Feedback Toast */}
       {feedbackMsg && (

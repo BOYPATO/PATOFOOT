@@ -39,6 +39,7 @@ import {
   Info,
   Filter,
   Lock,
+  ChevronDown,
 } from 'lucide-react';
 import {
   computeClubStaffBonuses,
@@ -57,6 +58,8 @@ import {
 } from '../utils/trainingAdviceEngine';
 import { SeasonalTrainingFocusCard } from './SeasonalTrainingFocusCard';
 import { ChemistryMentorshipPanel } from './ChemistryMentorshipPanel';
+import { SegmentedLevelBar } from './SegmentedLevelBar';
+import { PlayerAvatar } from './PlayerAvatar';
 import {
   AUTO_TRYOUT_FREQUENCY_CONFIG,
   calculateNextAutoTryoutDate,
@@ -175,6 +178,9 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
   const [, setEvolvedPlayers] = useState<string[]>([]);
   const [showStaffMarket, setShowStaffMarket] = useState<boolean>(false);
   const [staffRoleFilter, setStaffRoleFilter] = useState<string>('ALL');
+  const [showAssistantReport, setShowAssistantReport] = useState<boolean>(false);
+  const [showStaffPanel, setShowStaffPanel] = useState<boolean>(false);
+  const [showAutoTryoutPanel, setShowAutoTryoutPanel] = useState<boolean>(false);
 
   const staffSectionRef = useRef<HTMLDivElement | null>(null);
   const squadTableRef = useRef<HTMLDivElement | null>(null);
@@ -1104,58 +1110,190 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Top Banner: Centro de Treinamento Status & Action Button */}
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl flex flex-wrap items-center justify-between gap-6">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-sky-400 to-cyan-300 text-slate-950 flex items-center justify-center font-black text-2xl shadow-xl shadow-sky-500/20 shrink-0">
-            <Dumbbell className="w-8 h-8" />
+      {/* Top Banner: Centro de Treinamento — Clean Obsidian & Segmented Level Bar */}
+      <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl p-5 sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-[#7ee259] text-[#090b0f] flex items-center justify-center shrink-0 shadow-lg shadow-[#7ee259]/20">
+              <Dumbbell className="w-7 h-7" />
+            </div>
+
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                  Nível {ctLevel} de 5
+                </h2>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#7ee259]">
+                  · {trainingSpecs.title}
+                </span>
+              </div>
+              <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
+                XP {trainingSpecs.xpMultiplier.toFixed(2)}x · Desgaste{' '}
+                {Math.round(trainingSpecs.fatigueMultiplier * 100)}% · Preparadores{' '}
+                {coaches.length}/{trainingSpecs.maxCoaches} (até {trainingSpecs.maxCoachStars}★) ·
+                Foco Ind.{' '}
+                {trainingSpecs.maxIndividualFocuses >= 99
+                  ? 'Ilimitado'
+                  : trainingSpecs.maxIndividualFocuses === 0
+                  ? 'Bloqueado (CT Nv.2+)'
+                  : `${activeIndividualFocusCount}/${trainingSpecs.maxIndividualFocuses}`}
+              </p>
+            </div>
           </div>
 
-          <div>
-            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-              <h2 className="text-xl sm:text-2xl font-black text-white">
-                Centro de Treinamento
-              </h2>
-              <span className="text-xs font-bold uppercase tracking-wider text-sky-400 tabular-nums">
-                · Nv.{ctLevel}/5 ({trainingSpecs.title})
+          {/* Action Buttons */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {onNavigateToFinances && ctLevel < 5 && (
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onNavigateToFinances();
+                }}
+                className="px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-bold text-slate-200 transition-colors cursor-pointer"
+              >
+                Evoluir CT
+              </button>
+            )}
+
+            <button
+              type="button"
+              disabled={teamTrainingCooldownDays > 0}
+              onClick={handleExecuteTeamTraining}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-black text-xs sm:text-sm transition-all tabular-nums ${
+                teamTrainingCooldownDays > 0
+                  ? 'bg-white/[0.04] border border-white/[0.07] text-slate-500 cursor-not-allowed'
+                  : 'lime-cta-btn cursor-pointer'
+              }`}
+            >
+              {teamTrainingCooldownDays > 0 ? (
+                <Clock className="w-4 h-4 shrink-0" />
+              ) : (
+                <Sparkles className="w-4 h-4 shrink-0" />
+              )}
+              <span>
+                {teamTrainingCooldownDays > 0
+                  ? `Próxima sessão em ${teamTrainingCooldownDays} ${
+                      teamTrainingCooldownDays === 1 ? 'dia' : 'dias'
+                    }`
+                  : 'Realizar Sessão Semanal'}
               </span>
-            </div>
-            <p className="text-xs text-slate-400 mt-1 tabular-nums">
-              XP {trainingSpecs.xpMultiplier.toFixed(2)}x · Desgaste {Math.round(trainingSpecs.fatigueMultiplier * 100)}% · Preparadores {coaches.length}/{trainingSpecs.maxCoaches} (até {trainingSpecs.maxCoachStars}★) · Foco Ind.{' '}
-              {trainingSpecs.maxIndividualFocuses >= 99
-                ? 'Ilimitado'
-                : trainingSpecs.maxIndividualFocuses === 0
-                ? 'Bloqueado (CT Nv.2+)'
-                : `${activeIndividualFocusCount}/${trainingSpecs.maxIndividualFocuses}`}
-            </p>
+            </button>
           </div>
         </div>
 
-        {/* Action Button: Executar Treino Coletivo */}
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            disabled={teamTrainingCooldownDays > 0}
-            onClick={handleExecuteTeamTraining}
-            className={`flex items-center gap-2.5 px-6 py-3 rounded-xl font-black text-sm transition-all tabular-nums ${
-              teamTrainingCooldownDays > 0
-                ? 'bg-slate-900 border border-slate-800 text-slate-500 cursor-not-allowed'
-                : 'bg-gradient-to-r from-sky-400 via-sky-500 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-slate-950 shadow-xl shadow-sky-500/30 cursor-pointer'
-            }`}
-          >
-            {teamTrainingCooldownDays > 0 ? (
-              <Clock className="w-4 h-4 shrink-0" />
-            ) : (
-              <Sparkles className="w-4 h-4 shrink-0" />
-            )}
-            <span>
-              {teamTrainingCooldownDays > 0
-                ? `PRÓXIMA SESSÃO EM ${teamTrainingCooldownDays} ${teamTrainingCooldownDays === 1 ? 'DIA' : 'DIAS'}`
-                : 'REALIZAR SESSÃO SEMANAL'}
-            </span>
-          </button>
+        {/* Segmented Level Progress Bar (Screenshot 4 style) */}
+        <div className="pt-1">
+          <SegmentedLevelBar level={ctLevel} maxLevel={5} accentColor="#7ee259" />
         </div>
       </div>
+
+      {/* Treino Especial — Compact Highlight Panel (Screenshot 4 style) */}
+      {(() => {
+        const specialTrainees = [...club.squad]
+          .sort((a, b) => {
+            const aSpec = a.individualTrainingFocus && a.individualTrainingFocus !== 'EQUILIBRADO' ? 1 : 0;
+            const bSpec = b.individualTrainingFocus && b.individualTrainingFocus !== 'EQUILIBRADO' ? 1 : 0;
+            if (bSpec !== aSpec) return bSpec - aSpec;
+            const aYoung = a.age <= 22 ? 1 : 0;
+            const bYoung = b.age <= 22 ? 1 : 0;
+            if (bYoung !== aYoung) return bYoung - aYoung;
+            return (b.trainingProgress || 0) - (a.trainingProgress || 0);
+          })
+          .slice(0, 3);
+
+        if (specialTrainees.length === 0) return null;
+
+        return (
+          <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                Treino Especial · Evolução Individual
+              </span>
+              <span className="text-xs font-mono text-slate-300 tabular-nums">
+                {activeIndividualFocusCount}/
+                {trainingSpecs.maxIndividualFocuses >= 99
+                  ? '∞'
+                  : trainingSpecs.maxIndividualFocuses}{' '}
+                ativos
+              </span>
+            </div>
+
+            <div className="divide-y divide-white/[0.05]">
+              {specialTrainees.map((p) => {
+                const prog = Math.round(p.trainingProgress || 0);
+                const posColor =
+                  p.position === 'GK'
+                    ? 'text-amber-400'
+                    : p.position === 'DF'
+                    ? 'text-[#7ee259]'
+                    : p.position === 'MF'
+                    ? 'text-sky-400'
+                    : 'text-rose-400';
+                const statusLabel =
+                  prog >= 75
+                    ? `Quase subindo (${prog}%)`
+                    : prog >= 30
+                    ? `Em evolução (${prog}%)`
+                    : `Começando a evoluir (${prog}%)`;
+
+                return (
+                  <div
+                    key={p.id}
+                    className="py-2.5 flex items-center justify-between gap-3 text-xs tabular-nums"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <PlayerAvatar
+                        player={p}
+                        club={club}
+                        clubPrimaryColor={club.colors.primary}
+                        clubTextColor={club.colors.text}
+                        size="sm"
+                      />
+                      <span className={`font-mono text-[11px] font-black w-8 shrink-0 ${posColor}`}>
+                        {p.detailedRole}
+                      </span>
+                      <span className="font-bold text-white truncate">{p.name}</span>
+                      <span className="hidden sm:inline text-slate-500 font-mono">
+                        OVR {p.overall} · {p.age}a
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <span className="text-slate-400 text-[11px] flex items-center gap-1.5">
+                        <span
+                          className={`w-2 h-2 rounded-full ${
+                            prog >= 75
+                              ? 'bg-[#7ee259]'
+                              : prog >= 30
+                              ? 'bg-sky-400'
+                              : 'bg-white/25'
+                          }`}
+                        />
+                        <span>{statusLabel}</span>
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  squadTableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-bold text-slate-200 transition-colors cursor-pointer"
+              >
+                <Dumbbell className="w-3.5 h-3.5 text-[#7ee259]" />
+                <span>Abrir treino individual do elenco</span>
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Dynamic Feedback Banner */}
       {feedback && (
@@ -1165,35 +1303,72 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
         </div>
       )}
 
-      {/* Seasonal Training Focus Recommendation (Físico · Tático · Técnico) */}
-      <SeasonalTrainingFocusCard
-        recommendation={adviceReport.seasonalFocusRecommendation}
-        currentTeamFocus={teamFocus}
-        onSelectFocus={(focus, runSessionNow) => {
-          if (runSessionNow) {
-            const nextClub: Club = {
-              ...club,
-              teamTrainingFocus: focus,
-            };
-            executeTeamTrainingOnClub(nextClub, `Foco ${focus} aplicado`);
-          } else {
-            handleSelectFocus(focus);
-          }
-        }}
-      />
-
-      {/* Assistant Coach Training Tips & Squad Weakness Diagnostic */}
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-        {/* Header */}
-        <div className="p-5 sm:p-6 flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1 max-w-3xl">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-400">
-              <ClipboardCheck className="w-4 h-4 shrink-0" />
-              <span>Dicas de Treinamento · Relatório do Auxiliar Técnico</span>
+      {/* Collapsible Assistant Coach Diagnostic & Seasonal Recommendation */}
+      <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl overflow-hidden">
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playClick();
+            setShowAssistantReport((prev) => !prev);
+          }}
+          aria-expanded={showAssistantReport}
+          className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] transition-colors cursor-pointer"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <ClipboardCheck className="w-4 h-4 text-[#7ee259] shrink-0" />
+            <div className="min-w-0">
+              <div className="text-xs font-black text-white truncate">
+                Relatório do Auxiliar & Recomendação Sazonal
+              </div>
+              <div className="text-[11px] text-slate-400 truncate">
+                {adviceReport.assistantHeadline}
+                {adviceReport.unalignedIndividualCount > 0
+                  ? ` · ${adviceReport.unalignedIndividualCount} focos para alinhar`
+                  : ''}
+              </div>
             </div>
-            <h3 className="text-base sm:text-lg font-bold text-white">
-              {adviceReport.assistantHeadline}
-            </h3>
+          </div>
+          <div className="flex items-center gap-2 shrink-0 text-xs font-bold text-slate-300">
+            <span className="hidden sm:inline">{showAssistantReport ? 'Ocultar' : 'Ver relatório'}</span>
+            <ChevronDown
+              className={`w-4 h-4 text-slate-400 transition-transform ${
+                showAssistantReport ? 'rotate-180' : ''
+              }`}
+            />
+          </div>
+        </button>
+
+        {showAssistantReport && (
+          <div className="border-t border-white/[0.07] p-4 sm:p-5 space-y-5">
+            {/* Seasonal Training Focus Recommendation (Físico · Tático · Técnico) */}
+            <SeasonalTrainingFocusCard
+              recommendation={adviceReport.seasonalFocusRecommendation}
+              currentTeamFocus={teamFocus}
+              onSelectFocus={(focus, runSessionNow) => {
+                if (runSessionNow) {
+                  const nextClub: Club = {
+                    ...club,
+                    teamTrainingFocus: focus,
+                  };
+                  executeTeamTrainingOnClub(nextClub, `Foco ${focus} aplicado`);
+                } else {
+                  handleSelectFocus(focus);
+                }
+              }}
+            />
+
+            {/* Assistant Coach Training Tips & Squad Weakness Diagnostic */}
+            <div className="bg-[#090b0f] border border-white/[0.07] rounded-2xl overflow-hidden">
+              {/* Header */}
+              <div className="p-5 sm:p-6 flex flex-wrap items-start justify-between gap-4">
+                <div className="space-y-1 max-w-3xl">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-400">
+                    <ClipboardCheck className="w-4 h-4 shrink-0" />
+                    <span>Dicas de Treinamento · Relatório do Auxiliar Técnico</span>
+                  </div>
+                  <h3 className="text-base sm:text-lg font-bold text-white">
+                    {adviceReport.assistantHeadline}
+                  </h3>
             <p className="text-xs text-slate-400 leading-relaxed">
               {adviceReport.assistantSummary}
             </p>
@@ -1352,6 +1527,9 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
           })}
         </div>
       </div>
+          </div>
+        )}
+      </div>
 
       {/* Team Training Focus Selector */}
       <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
@@ -1414,21 +1592,47 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
         </div>
       </div>
 
-      {/* Coaching Staff (Comissão Técnica) */}
+      {/* Collapsible Coaching Staff (Comissão Técnica) */}
       <div
         ref={staffSectionRef}
-        className="bg-slate-950 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl"
+        className="bg-[#11141b] border border-white/[0.07] rounded-2xl overflow-hidden"
       >
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playClick();
+            setShowStaffPanel((prev) => !prev);
+          }}
+          aria-expanded={showStaffPanel}
+          className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] transition-colors cursor-pointer"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <Award className="w-4 h-4 text-sky-400 shrink-0" />
+            <div className="min-w-0">
+              <div className="text-xs font-black text-white truncate">
+                Comissão Técnica & Preparadores
+              </div>
+              <div className="text-[11px] text-slate-400 font-mono tabular-nums truncate">
+                {coaches.length}/{trainingSpecs.maxCoaches} cargos ativos · Teto {trainingSpecs.maxCoachStars}★ no CT Nv.{ctLevel}/5
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0 text-xs font-bold text-slate-300">
+            <span className="hidden sm:inline">{showStaffPanel ? 'Ocultar' : 'Gerenciar'}</span>
+            <ChevronDown
+              className={`w-4 h-4 text-slate-400 transition-transform ${
+                showStaffPanel ? 'rotate-180' : ''
+              }`}
+            />
+          </div>
+        </button>
+
+        {showStaffPanel && (
+          <div className="border-t border-white/[0.07] p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4 border-b border-slate-800 pb-3">
           <div>
-            <div className="flex items-center gap-2">
-              <Award className="w-5 h-5 text-sky-400" />
-              <h3 className="text-base font-bold text-white">
-                Comissão Técnica & Preparadores Reais
-              </h3>
-            </div>
-            <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
-              {coaches.length}/{trainingSpecs.maxCoaches} cargos ativos · Teto de {trainingSpecs.maxCoachStars}★ no CT Nv.{ctLevel}/5 · Preparação física, ataque, defesa, goleiros, médico-chefe e análise tática
+            <p className="text-xs text-slate-400 tabular-nums">
+              Preparação física, ataque, defesa, goleiros, médico-chefe e análise tática
             </p>
           </div>
 
@@ -1612,10 +1816,47 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
             </div>
           </div>
         )}
+          </div>
+        )}
       </div>
 
-      {/* Auto Tryouts & Youth Academy Automation Section */}
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+      {/* Collapsible Auto Tryouts & Youth Academy Automation Section */}
+      <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl overflow-hidden">
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playClick();
+            setShowAutoTryoutPanel((prev) => !prev);
+          }}
+          aria-expanded={showAutoTryoutPanel}
+          className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] transition-colors cursor-pointer"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <GraduationCap className="w-4 h-4 text-amber-400 shrink-0" />
+            <div className="min-w-0">
+              <div className="text-xs font-black text-white truncate">
+                Peneiras Automáticas da Base (Tryouts)
+              </div>
+              <div className="text-[11px] text-slate-400 font-mono tabular-nums truncate">
+                {autoFrequency === 'OFF'
+                  ? 'Automação pausada'
+                  : `Frequência: ${AUTO_TRYOUT_FREQUENCY_CONFIG[autoFrequency].shortLabel}`}{' '}
+                · Base {youthAcademy.players.length}/{maxYouthPlayers} · CT Base Nv.{club.finances.youthAcademyLevel || 1}/5
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0 text-xs font-bold text-slate-300">
+            <span className="hidden sm:inline">{showAutoTryoutPanel ? 'Ocultar' : 'Configurar'}</span>
+            <ChevronDown
+              className={`w-4 h-4 text-slate-400 transition-transform ${
+                showAutoTryoutPanel ? 'rotate-180' : ''
+              }`}
+            />
+          </div>
+        </button>
+
+        {showAutoTryoutPanel && (
+          <div className="border-t border-white/[0.07] p-5 sm:p-6">
         {/* Section Header */}
         <div className="flex flex-wrap items-start justify-between gap-4 mb-5 border-b border-slate-800 pb-4">
           <div className="flex items-start gap-3.5">
@@ -1974,6 +2215,8 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
             </button>
           </div>
         </div>
+          </div>
+        )}
       </div>
 
       {/* Individual Players Evolution Table */}

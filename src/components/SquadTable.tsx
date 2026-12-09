@@ -9,7 +9,7 @@ import {
 } from '../types/game';
 import { soundEngine } from '../services/soundEngine';
 import { getCurrentRealWorldSyncPeriod } from '../services/october2026SquadAiService';
-import { Users, Search, ArrowUpDown, HeartPulse, BatteryCharging, Shield, Sparkles, ShieldAlert, Tag, Handshake, ArrowRightLeft, PieChart, FileSignature, RefreshCw, CheckCircle2, ExternalLink, DollarSign, X, Clock, Scale, AlertTriangle } from 'lucide-react';
+import { Users, Search, ArrowUpDown, HeartPulse, BatteryCharging, Shield, Sparkles, ShieldAlert, Tag, Handshake, ArrowRightLeft, PieChart, FileSignature, RefreshCw, CheckCircle2, ExternalLink, DollarSign, X, Clock, Scale, AlertTriangle, Zap, Star, LayoutList, Table2, MoreHorizontal } from 'lucide-react';
 import { isPlayerSuspendedInCompetition, getPlayerSuspensionInCompetition } from '../utils/suspensionEngine';
 import { COMPETITIONS_CATALOG } from '../utils/competitionsEngine';
 import { SquadReportPanel } from './SquadReportPanel';
@@ -99,7 +99,9 @@ export const SquadTable: React.FC<SquadTableProps> = ({
   const [filterLoansOnly, setFilterLoansOnly] = useState<boolean>(false);
   const [sortField, setSortField] = useState<keyof Player>('position');
   const [sortAsc, setSortAsc] = useState<boolean>(true);
-  const [showReportPanel, setShowReportPanel] = useState<boolean>(true);
+  const [showReportPanel, setShowReportPanel] = useState<boolean>(false);
+  const [viewMode, setViewMode] = useState<'sectors' | 'table'>('sectors');
+  const [showMoreActions, setShowMoreActions] = useState<boolean>(false);
 
   // Modal: Exercise Active Buyout Clause (choose 1..5 contract years + permanent wage)
   const [buyoutModalPlayer, setBuyoutModalPlayer] = useState<Player | null>(null);
@@ -375,238 +377,669 @@ export const SquadTable: React.FC<SquadTableProps> = ({
         </div>
       )}
 
-      {/* Top Filter & Actions */}
-      <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-xl">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1.5 overflow-x-auto">
-            {CANONICAL_SECTOR_FILTER_OPTIONS.map((opt) => (
+      {/* Top Filter & Actions (Clean 1-Row Bar + Discreet "Mais" Menu) */}
+      <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl p-3 sm:p-3.5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 overflow-x-auto bg-[#090b0f] border border-white/[0.06] p-1 rounded-xl">
+              {CANONICAL_SECTOR_FILTER_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setFilterRole(opt.id);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    filterRole === opt.id
+                      ? 'bg-[#7ee259] text-[#090b0f] font-black'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="inline-flex items-center gap-1 bg-[#090b0f] border border-white/[0.06] p-1 rounded-xl">
               <button
-                key={opt.id}
+                type="button"
                 onClick={() => {
                   soundEngine.playClick();
-                  setFilterRole(opt.id);
+                  setViewMode('sectors');
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  filterRole === opt.id
-                    ? 'bg-sky-400 text-slate-950 font-black shadow-md shadow-sky-500/20'
-                    : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  viewMode === 'sectors'
+                    ? 'bg-white/[0.1] text-white'
+                    : 'text-slate-400 hover:text-white'
                 }`}
+                title="Visualização limpa agrupada por setores"
               >
-                {opt.label}
+                <LayoutList className="w-3.5 h-3.5" />
+                <span>Setores</span>
               </button>
-            ))}
-          </div>
-
-          <select
-            value={filterNationality}
-            onChange={(e) => {
-              soundEngine.playClick();
-              setFilterNationality(e.target.value);
-            }}
-            aria-label="Filtrar por nacionalidade"
-            className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-400 cursor-pointer"
-          >
-            <option value="ALL">Todas Nacionalidades ({club.squad.length})</option>
-            {foreignPlayersCount > 0 && (
-              <option value="FOREIGN">Estrangeiros ({foreignPlayersCount})</option>
-            )}
-            {squadNationalities.map(([nat, count]) => {
-              const info = getNationalityInfo(nat);
-              return (
-                <option key={nat} value={nat}>
-                  {info.flag} {info.country} ({count})
-                </option>
-              );
-            })}
-          </select>
-
-          {loanPlayersCount > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setFilterLoansOnly((prev) => !prev);
-              }}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
-                filterLoansOnly
-                  ? 'bg-amber-400 text-slate-950 border-amber-300 font-black'
-                  : 'bg-slate-900 text-amber-300 border-amber-500/40 hover:bg-slate-800'
-              }`}
-            >
-              <Handshake className="w-3.5 h-3.5" />
-              <span>
-                Emprestados ({loanPlayersCount}
-                {activeBuyOptionsCount > 0 ? ` · ${activeBuyOptionsCount} c/ opção` : ''})
-              </span>
-            </button>
-          )}
-
-          <div className="text-xs text-slate-400 font-mono tabular-nums flex flex-wrap items-center gap-2 pl-1">
-            <span>
-              Elenco:{' '}
-              <strong
-                className={
-                  club.squad.length >= MAX_SQUAD_SIZE ? 'text-amber-300' : 'text-emerald-300'
-                }
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setViewMode('table');
+                }}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  viewMode === 'table'
+                    ? 'bg-white/[0.1] text-white'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+                title="Tabela completa com todas as colunas"
               >
-                {club.squad.length}/{MAX_SQUAD_SIZE}
-              </strong>
-            </span>
-            {(() => {
-              const seniorCount = club.squad.filter((p) => p.age > SQUAD_U22_MAX_AGE).length;
-              const u22Count = club.squad.length - seniorCount;
-              return (
+                <Table2 className="w-3.5 h-3.5" />
+                <span>Tabela</span>
+              </button>
+            </div>
+
+            <div className="text-xs text-slate-400 font-mono tabular-nums flex items-center gap-2 pl-1">
+              <span>
+                <strong
+                  className={
+                    club.squad.length >= MAX_SQUAD_SIZE ? 'text-amber-300' : 'text-white'
+                  }
+                >
+                  {club.squad.length}/{MAX_SQUAD_SIZE}
+                </strong>
+              </span>
+              <span className="text-slate-700">·</span>
+              <span>
+                Tit. <strong className="text-[#7ee259]">{startersCount}/11</strong>
+              </span>
+              {(tacticalReport.wrongPositionCount > 0 || tacticalReport.criticalCount > 0) && (
                 <>
-                  <span>·</span>
-                  <span title="Máximo de 25 jogadores acima de 22 anos; as outras 15 vagas do elenco são reservadas a Sub-22">
-                    +{SQUAD_U22_MAX_AGE}a:{' '}
-                    <strong
-                      className={
-                        seniorCount >= MAX_SENIOR_SQUAD_PLAYERS
-                          ? 'text-rose-300'
-                          : 'text-slate-200'
-                      }
-                    >
-                      {seniorCount}/{MAX_SENIOR_SQUAD_PLAYERS}
-                    </strong>{' '}
-                    · Sub-22: <strong className="text-emerald-300">{u22Count}</strong>
+                  <span className="text-slate-700">·</span>
+                  <span
+                    title="Titulares escalados fora da posição natural sofrem redução de Overall"
+                    className="inline-flex items-center gap-1 text-rose-400 font-bold"
+                  >
+                    <AlertTriangle className="w-3 h-3 shrink-0" />
+                    <span>
+                      {tacticalReport.wrongPositionCount + tacticalReport.criticalCount} fora pos.
+                    </span>
                   </span>
                 </>
-              );
-            })()}
-            <span>·</span>
-            <span>Titulares: <strong className="text-sky-300">{startersCount}/11</strong></span>
-            {(tacticalReport.wrongPositionCount > 0 || tacticalReport.criticalCount > 0) && (
-              <>
-                <span>·</span>
-                <span
-                  title="Titulares escalados fora da posição natural sofrem redução de Overall"
-                  className="inline-flex items-center gap-1 text-rose-400 font-bold"
-                >
-                  <AlertTriangle className="w-3 h-3 shrink-0" />
-                  <span>
-                    {tacticalReport.wrongPositionCount + tacticalReport.criticalCount} na pos. errada
-                  </span>
-                </span>
-              </>
-            )}
-            <span>·</span>
-            <span>Banco: <strong className="text-amber-300">{benchCount}/11</strong></span>
-            {foreignPlayersCount > 0 && (
-              <>
-                <span>·</span>
-                <span>Estrangeiros: <strong className="text-slate-200">{foreignPlayersCount}</strong></span>
-              </>
-            )}
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleRecoverCondition}
+              className="lime-cta-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-black text-xs transition-all cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <BatteryCharging className="w-3.5 h-3.5" />
+              <span>Fisioterapia (+20%)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setShowMoreActions((prev) => !prev);
+              }}
+              aria-expanded={showMoreActions}
+              title="Filtros avançados, relatórios, contratos e sincronização IA"
+              className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                showMoreActions
+                  ? 'bg-white/[0.1] border-white/20 text-white'
+                  : 'bg-[#090b0f] border-white/[0.08] text-slate-300 hover:text-white hover:border-white/15'
+              }`}
+            >
+              <MoreHorizontal className="w-4 h-4" />
+              <span>Mais</span>
+              {(filterNationality !== 'ALL' || filterLoansOnly || showReportPanel) && (
+                <span className="w-1.5 h-1.5 rounded-full bg-[#7ee259]" />
+              )}
+            </button>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {onSyncOct2026SquadWithAI && (
-            <button
-              type="button"
-              disabled={isSyncingOct2026Squad}
-              onClick={() => {
-                soundEngine.playClick();
-                onSyncOct2026SquadWithAI();
-              }}
-              title={`Pesquisar com IA o elenco real atualizado de ${getCurrentRealWorldSyncPeriod().fullLabel} e completar até 30 jogadores`}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 disabled:opacity-60 text-sky-300 border border-sky-400/40 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Sparkles className={`w-3.5 h-3.5 text-sky-400 ${isSyncingOct2026Squad ? 'animate-spin' : ''}`} />
-              <span>
-                {isSyncingOct2026Squad
-                  ? `Pesquisando ${getCurrentRealWorldSyncPeriod().shortLabel}...`
-                  : `Elenco ${getCurrentRealWorldSyncPeriod().shortLabel} IA (30)`}
-              </span>
-            </button>
-          )}
+        {/* Expandable "Mais (⋯)" Secondary Utilities Drawer */}
+        {showMoreActions && (
+          <div className="pt-3 border-t border-white/[0.06] space-y-3">
+            {/* Row 1: Advanced filters & squad composition limits */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={filterNationality}
+                  onChange={(e) => {
+                    soundEngine.playClick();
+                    setFilterNationality(e.target.value);
+                  }}
+                  aria-label="Filtrar por nacionalidade"
+                  className="bg-[#090b0f] border border-white/[0.08] rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#7ee259] cursor-pointer"
+                >
+                  <option value="ALL">Todas Nacionalidades ({club.squad.length})</option>
+                  {foreignPlayersCount > 0 && (
+                    <option value="FOREIGN">Estrangeiros ({foreignPlayersCount})</option>
+                  )}
+                  {squadNationalities.map(([nat, count]) => {
+                    const info = getNationalityInfo(nat);
+                    return (
+                      <option key={nat} value={nat}>
+                        {info.flag} {info.country} ({count})
+                      </option>
+                    );
+                  })}
+                </select>
 
-          {onOpenOct2026GlobalSyncModal && (
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                onOpenOct2026GlobalSyncModal();
-              }}
-              title={`Atualizar elencos de todos os clubes do jogo com IA (${getCurrentRealWorldSyncPeriod().fullLabel})`}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/40 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <RefreshCw className="w-3.5 h-3.5 text-sky-400" />
-              <span>Todos os Times ({getCurrentRealWorldSyncPeriod().shortLabel})</span>
-            </button>
-          )}
+                {loanPlayersCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setFilterLoansOnly((prev) => !prev);
+                    }}
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+                      filterLoansOnly
+                        ? 'bg-amber-400 text-slate-950 border-amber-300 font-black'
+                        : 'bg-[#090b0f] text-amber-300 border-amber-500/35 hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    <Handshake className="w-3.5 h-3.5" />
+                    <span>
+                      Emprestados ({loanPlayersCount}
+                      {activeBuyOptionsCount > 0 ? ` · ${activeBuyOptionsCount} c/ opção` : ''})
+                    </span>
+                  </button>
+                )}
+              </div>
 
-          {onSyncNationalitiesWithAI && (
-            <button
-              type="button"
-              disabled={isSyncingNationalities}
-              onClick={() => {
-                soundEngine.playClick();
-                onSyncNationalitiesWithAI();
-              }}
-              title="Verificar nacionalidade real de cada jogador com Inteligência Artificial"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-emerald-300 border border-emerald-500/35 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 text-emerald-400 ${isSyncingNationalities ? 'animate-spin' : ''}`} />
-              <span>{isSyncingNationalities ? 'Verificando IA...' : 'Nacionalidades IA'}</span>
-            </button>
-          )}
+              <div className="text-[11px] text-slate-400 font-mono tabular-nums flex flex-wrap items-center gap-2">
+                {(() => {
+                  const seniorCount = club.squad.filter((p) => p.age > SQUAD_U22_MAX_AGE).length;
+                  const u22Count = club.squad.length - seniorCount;
+                  return (
+                    <span title="Máximo de 25 jogadores acima de 22 anos; as outras 15 vagas do elenco são reservadas a Sub-22">
+                      +{SQUAD_U22_MAX_AGE}a:{' '}
+                      <strong
+                        className={
+                          seniorCount >= MAX_SENIOR_SQUAD_PLAYERS
+                            ? 'text-rose-300'
+                            : 'text-slate-200'
+                        }
+                      >
+                        {seniorCount}/{MAX_SENIOR_SQUAD_PLAYERS}
+                      </strong>{' '}
+                      · Sub-22: <strong className="text-[#7ee259]">{u22Count}</strong>
+                    </span>
+                  );
+                })()}
+                <span className="text-slate-700">·</span>
+                <span>
+                  Banco: <strong className="text-amber-300">{benchCount}/11</strong>
+                </span>
+                {foreignPlayersCount > 0 && (
+                  <>
+                    <span className="text-slate-700">·</span>
+                    <span>
+                      Estrangeiros: <strong className="text-slate-200">{foreignPlayersCount}</strong>
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.playClick();
-              setShowReportPanel((prev) => !prev);
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <PieChart className="w-3.5 h-3.5 text-sky-400" />
-            <span>{showReportPanel ? 'Ocultar Relatório' : 'Relatório de Atletas'}</span>
-          </button>
+            {/* Row 2: Secondary management & AI sync actions */}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setShowReportPanel((prev) => !prev);
+                }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  showReportPanel
+                    ? 'bg-sky-500/20 text-sky-200 border-sky-400/40'
+                    : 'bg-[#090b0f] hover:bg-white/[0.05] text-slate-300 border-white/[0.08]'
+                }`}
+              >
+                <PieChart className="w-3.5 h-3.5 text-sky-400" />
+                <span>{showReportPanel ? 'Ocultar Relatório' : 'Relatório de Atletas'}</span>
+              </button>
 
-          {onOpenContracts && (
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                onOpenContracts();
-              }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <FileSignature className="w-3.5 h-3.5 text-amber-400" />
-              <span>Contratos & Multas</span>
-            </button>
-          )}
+              {onOpenContracts && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onOpenContracts();
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#090b0f] hover:bg-white/[0.05] text-amber-300 border border-amber-500/30 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <FileSignature className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Contratos & Multas</span>
+                </button>
+              )}
 
-          {onOpenManagement && (
-            <button
-              onClick={() => {
-                soundEngine.playClick();
-                onOpenManagement();
-              }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0"
-            >
-              <Tag className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Vender / Emprestar</span>
-            </button>
-          )}
+              {onOpenManagement && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onOpenManagement();
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#090b0f] hover:bg-white/[0.05] text-emerald-300 border border-emerald-500/30 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <Tag className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Vender / Emprestar</span>
+                </button>
+              )}
 
-          <button
-            onClick={handleRecoverCondition}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-sky-400 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-slate-950 font-black text-xs shadow-md shadow-sky-500/20 transition-all cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <BatteryCharging className="w-3.5 h-3.5" />
-            <span>Sessão de Fisioterapia (+20% Físico)</span>
-          </button>
-        </div>
+              {onSyncOct2026SquadWithAI && (
+                <button
+                  type="button"
+                  disabled={isSyncingOct2026Squad}
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onSyncOct2026SquadWithAI();
+                  }}
+                  title={`Pesquisar com IA o elenco real atualizado de ${getCurrentRealWorldSyncPeriod().fullLabel} e completar até 30 jogadores`}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 disabled:opacity-60 text-sky-300 border border-sky-400/30 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <Sparkles className={`w-3.5 h-3.5 text-sky-400 ${isSyncingOct2026Squad ? 'animate-spin' : ''}`} />
+                  <span>
+                    {isSyncingOct2026Squad
+                      ? `Pesquisando ${getCurrentRealWorldSyncPeriod().shortLabel}...`
+                      : `Elenco ${getCurrentRealWorldSyncPeriod().shortLabel} IA`}
+                  </span>
+                </button>
+              )}
+
+              {onOpenOct2026GlobalSyncModal && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onOpenOct2026GlobalSyncModal();
+                  }}
+                  title={`Atualizar elencos de todos os clubes do jogo com IA (${getCurrentRealWorldSyncPeriod().fullLabel})`}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#090b0f] hover:bg-white/[0.05] text-sky-300 border border-white/[0.08] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <RefreshCw className="w-3.5 h-3.5 text-sky-400" />
+                  <span>Todos os Times ({getCurrentRealWorldSyncPeriod().shortLabel})</span>
+                </button>
+              )}
+
+              {onSyncNationalitiesWithAI && (
+                <button
+                  type="button"
+                  disabled={isSyncingNationalities}
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onSyncNationalitiesWithAI();
+                  }}
+                  title="Verificar nacionalidade real de cada jogador com Inteligência Artificial"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#090b0f] hover:bg-white/[0.05] disabled:opacity-60 text-emerald-300 border border-white/[0.08] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 text-emerald-400 ${isSyncingNationalities ? 'animate-spin' : ''}`} />
+                  <span>{isSyncingNationalities ? 'Verificando IA...' : 'Nacionalidades IA'}</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Roster Table */}
-      <div className="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
+      {/* CLEAN SECTOR-GROUPED ROSTER VIEW (Default — Obsidian & Club-Focused) */}
+      {viewMode === 'sectors' && (() => {
+        const formatCompactMoney = (val: number) => {
+          if (val >= 1_000_000) return `R$ ${(val / 1_000_000).toFixed(1)}M`;
+          if (val >= 1_000) return `R$ ${Math.round(val / 1_000)}k`;
+          return `R$ ${val}`;
+        };
+
+        const sectorDefs: Array<{
+          key: 'GK' | 'DF' | 'MF' | 'FW';
+          title: string;
+          headerColor: string;
+          posColor: string;
+        }> = [
+          { key: 'GK', title: 'Goleiros', headerColor: 'text-amber-400', posColor: 'text-amber-400' },
+          { key: 'DF', title: 'Defensores', headerColor: 'text-[#7ee259]', posColor: 'text-[#7ee259]' },
+          { key: 'MF', title: 'Meias', headerColor: 'text-sky-400', posColor: 'text-sky-400' },
+          { key: 'FW', title: 'Atacantes', headerColor: 'text-rose-400', posColor: 'text-rose-400' },
+        ];
+
+        const activeSectors = sectorDefs
+          .map((sec) => ({
+            ...sec,
+            players: sortedSquad.filter((p) => p.position === sec.key),
+          }))
+          .filter((sec) => sec.players.length > 0);
+
+        return (
+          <div className="space-y-4">
+            {/* Quick Sort Bar for Sector View */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-400">
+              <span className="font-medium tabular-nums">
+                Exibindo <strong className="text-white">{sortedSquad.length}</strong> atletas · clique no jogador para ficha completa
+              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-500">Ordenar:</span>
+                {(
+                  [
+                    { id: 'position', label: 'Posição' },
+                    { id: 'overall', label: 'Força' },
+                    { id: 'age', label: 'Idade' },
+                    { id: 'condition', label: 'Energia' },
+                    { id: 'marketValue', label: 'Valor' },
+                  ] as Array<{ id: keyof Player; label: string }>
+                ).map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => handleSort(s.id)}
+                    className={`px-2 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
+                      sortField === s.id
+                        ? 'bg-white/[0.09] text-[#7ee259]'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {activeSectors.map((sector) => (
+              <div
+                key={sector.key}
+                className="bg-[#11141b] border border-white/[0.07] rounded-2xl overflow-hidden"
+              >
+                {/* Crisp Sector Header */}
+                <div className="px-4 py-2.5 bg-white/[0.02] border-b border-white/[0.06] flex items-center justify-between">
+                  <span className={`text-xs font-black uppercase tracking-[0.12em] ${sector.headerColor}`}>
+                    {sector.title}
+                  </span>
+                  <span className="font-mono text-xs font-bold text-slate-400 tabular-nums">
+                    {sector.players.length}
+                  </span>
+                </div>
+
+                {/* Clean Player Rows */}
+                <div className="divide-y divide-white/[0.05]">
+                  {sector.players.map((player) => {
+                    const isInjured = player.injuryWeeks > 0 || Boolean(player.injuryDetails);
+                    const daysLeft = player.injuryDetails
+                      ? player.injuryDetails.remainingDays
+                      : player.injuryWeeks * 7;
+                    const isSuspended = upcomingCompetition
+                      ? isPlayerSuspendedInCompetition(player, upcomingCompetition)
+                      : isPlayerSuspendedInCompetition(player);
+                    const activeSusp = upcomingCompetition
+                      ? getPlayerSuspensionInCompetition(player, upcomingCompetition)
+                      : player.suspensions?.find((s) => s.matchesRemaining > 0);
+                    const starterFit = player.isStarter
+                      ? tacticalReport.assignmentByPlayerId.get(player.id)?.fit
+                      : undefined;
+                    const isPenalized = Boolean(starterFit && starterFit.overallPenalty > 0);
+                    const natInfo = getNationalityInfo(
+                      resolvePlayerNationality(player, clubCountry)
+                    );
+                    const roleCode =
+                      player.detailedRole === 'LAT' &&
+                      (player.pitchRoleCode === 'LD' || player.pitchRoleCode === 'LE')
+                        ? player.pitchRoleCode
+                        : player.detailedRole;
+                    const loanSched = player.isLoan
+                      ? resolveLoanScheduleInfo(player, currentDate)
+                      : null;
+
+                    return (
+                      <div
+                        key={player.id}
+                        className={`px-3.5 sm:px-4 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 transition-colors ${
+                          isInjured
+                            ? 'bg-rose-950/15 hover:bg-rose-950/25'
+                            : isSuspended
+                            ? 'bg-red-950/15 hover:bg-red-950/25'
+                            : 'hover:bg-white/[0.025]'
+                        }`}
+                      >
+                        {/* Left: Avatar + Number + Pos + Name + Subtitle */}
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <div className="shrink-0">
+                            <PlayerAvatar
+                              player={player}
+                              club={club}
+                              clubPrimaryColor={club.colors.primary}
+                              clubTextColor={club.colors.text}
+                              size="sm"
+                            />
+                          </div>
+
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="font-mono text-xs font-bold text-slate-500 w-5 text-right shrink-0 tabular-nums">
+                                {player.squadNumber}
+                              </span>
+                              <span
+                                className={`font-mono text-[11px] font-black uppercase w-8 shrink-0 ${
+                                  isPenalized ? 'text-amber-400' : sector.posColor
+                                }`}
+                              >
+                                {roleCode}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  soundEngine.playClick();
+                                  inspection?.inspectPlayer(player, club);
+                                }}
+                                className="font-bold text-sm text-white hover:text-[#7ee259] transition-colors truncate text-left cursor-pointer"
+                                title={`Abrir ficha completa de ${player.name}`}
+                              >
+                                {player.name}
+                              </button>
+                              {player.isStarter && (
+                                <Star
+                                  className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0"
+                                  aria-label="Titular"
+                                />
+                              )}
+                              {selecaoCalledUpIds.includes(player.id) && (
+                                <span className="text-[10px] font-bold text-amber-300 shrink-0">
+                                  · Seleção
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Clean single-line metadata subtitle */}
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400 mt-0.5 pl-7 tabular-nums">
+                              <span title={natInfo.country}>
+                                {natInfo.flag} {natInfo.code}
+                              </span>
+                              {player.specialSkill && (
+                                <>
+                                  <span className="text-slate-600">·</span>
+                                  <span className="text-slate-300 truncate max-w-[160px]">
+                                    {player.specialSkill}
+                                  </span>
+                                </>
+                              )}
+                              {isInjured ? (
+                                <>
+                                  <span className="text-slate-600">·</span>
+                                  <span className="text-rose-400 font-semibold">
+                                    DM ({daysLeft}d)
+                                  </span>
+                                </>
+                              ) : isSuspended && activeSusp ? (
+                                <>
+                                  <span className="text-slate-600">·</span>
+                                  <span className="text-rose-400 font-semibold">
+                                    Suspenso ({COMPETITIONS_CATALOG[activeSusp.competition]?.shortName || activeSusp.competition})
+                                  </span>
+                                </>
+                              ) : player.isLoan && loanSched ? (
+                                <>
+                                  <span className="text-slate-600">·</span>
+                                  <span className="text-amber-300 font-semibold">
+                                    Emprestado até {loanSched.endDateShortBR}
+                                    {player.loanBuyOptionFee
+                                      ? ` · Passe ${formatCompactMoney(player.loanBuyOptionFee)}`
+                                      : ''}
+                                  </span>
+                                </>
+                              ) : player.contractYears <= 1 ? (
+                                <>
+                                  <span className="text-slate-600">·</span>
+                                  <span className="text-amber-400 font-medium">
+                                    Último ano contrato
+                                  </span>
+                                </>
+                              ) : null}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Middle/Right: Compact Stats + Inline Actions + Bold OVR */}
+                        <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-5 w-full sm:w-auto pl-11 sm:pl-0 tabular-nums">
+                          {/* Age · Market Value · Wage */}
+                          <div className="flex items-center gap-3 text-xs text-slate-300 font-mono">
+                            <span className="text-slate-400">{player.age}a</span>
+                            <span className="hidden md:inline text-slate-300">
+                              {formatCompactMoney(player.marketValue)}
+                            </span>
+                            <span className="hidden lg:inline text-slate-500">
+                              {formatCompactMoney(player.wage)}/m
+                            </span>
+                          </div>
+
+                          {/* Compact Status / Quick Actions */}
+                          <div className="flex items-center gap-1.5">
+                            {!isInjured && !isSuspended && !player.isStarter && (
+                              <button
+                                type="button"
+                                disabled={!player.isSubstitute && benchCount >= 11}
+                                onClick={() => handleToggleBenchStatus(player)}
+                                className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-colors whitespace-nowrap ${
+                                  player.isSubstitute
+                                    ? 'bg-amber-400/15 text-amber-300 hover:bg-rose-500/20 hover:text-rose-300 cursor-pointer'
+                                    : benchCount >= 11
+                                    ? 'bg-white/[0.03] text-slate-600 cursor-not-allowed'
+                                    : 'bg-white/[0.04] hover:bg-white/[0.09] text-slate-400 hover:text-white cursor-pointer'
+                                }`}
+                                title={
+                                  player.isSubstitute
+                                    ? 'Retirar do banco de reservas'
+                                    : 'Relacionar para o banco'
+                                }
+                              >
+                                {player.isSubstitute ? 'Banco' : '+ Banco'}
+                              </button>
+                            )}
+
+                            {player.isLoan && player.loanBuyOptionFee && onTriggerBuyOption && (
+                              <button
+                                type="button"
+                                onClick={() => openBuyoutModal(player)}
+                                className="px-2 py-1 rounded-lg bg-[#7ee259] hover:bg-[#8ef069] text-[#090b0f] text-[10px] font-black cursor-pointer whitespace-nowrap"
+                              >
+                                Exercer
+                              </button>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                soundEngine.playClick();
+                                setComparingPlayer(player);
+                              }}
+                              className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] text-slate-400 hover:text-white transition-colors cursor-pointer"
+                              title="Comparar atleta"
+                            >
+                              <Scale className="w-3.5 h-3.5" />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (onOpenSaleModal) onOpenSaleModal(player);
+                                else if (onOpenManagement) onOpenManagement();
+                              }}
+                              className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                                player.isListedForSale
+                                  ? 'bg-[#7ee259]/15 text-[#7ee259]'
+                                  : 'bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 hover:text-white'
+                              }`}
+                              title="Gerenciar venda"
+                            >
+                              {player.isListedForSale ? 'À Venda' : 'Vender'}
+                            </button>
+
+                            {!player.isLoan && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (onOpenLoanModal) onOpenLoanModal(player);
+                                  else if (onOpenManagement) onOpenManagement();
+                                }}
+                                className={`hidden sm:inline-flex px-2 py-1 rounded-lg text-[10px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                                  player.isListedForLoan
+                                    ? 'bg-amber-400/15 text-amber-300'
+                                    : 'bg-white/[0.04] hover:bg-white/[0.09] text-slate-400 hover:text-white'
+                                }`}
+                                title="Emprestar jogador"
+                              >
+                                {player.isListedForLoan ? 'P/ Emp.' : 'Emprestar'}
+                              </button>
+                            )}
+                          </div>
+
+                          {/* Energy + Prominent OVR (Screenshots 2 & 7 style) */}
+                          <div className="flex items-center gap-3 shrink-0">
+                            <div className="flex flex-col items-end leading-none">
+                              <span
+                                className={`font-mono font-black text-lg sm:text-xl ${
+                                  isPenalized ? 'text-amber-400' : 'text-white'
+                                }`}
+                                title={
+                                  isPenalized && starterFit
+                                    ? starterFit.reasonText
+                                    : `Força (Overall) ${player.overall}`
+                                }
+                              >
+                                {isPenalized && starterFit
+                                  ? starterFit.effectiveOverall
+                                  : player.overall}
+                              </span>
+                              <span
+                                className={`inline-flex items-center gap-0.5 font-mono text-[10px] font-bold mt-0.5 ${
+                                  player.condition >= 80
+                                    ? 'text-[#7ee259]'
+                                    : player.condition >= 60
+                                    ? 'text-amber-400'
+                                    : 'text-rose-400'
+                                }`}
+                              >
+                                <Zap className="w-2.5 h-2.5 fill-current" />
+                                {player.condition}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
+
+      {/* Roster Full Table (Toggleable) */}
+      {viewMode === 'table' && (
+      <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px] text-left text-xs">
-            <thead className="bg-black text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
+            <thead className="bg-[#0a0d13] text-slate-400 uppercase tracking-wider font-semibold border-b border-white/[0.07]">
               <tr>
                 <th className="py-3 px-3 w-10 text-center">#</th>
                 <th className="py-3 px-3 cursor-pointer" onClick={() => handleSort('name')}>
@@ -1244,6 +1677,7 @@ export const SquadTable: React.FC<SquadTableProps> = ({
           </table>
         </div>
       </div>
+      )}
 
       {/* MODAL 1: EXERCER CLÁUSULA DE OPÇÃO DE COMPRA (ESCOLHER 1 A 5 ANOS DE CONTRATO) */}
       {buyoutModalPlayer && (

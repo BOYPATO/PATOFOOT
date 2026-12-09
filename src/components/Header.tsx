@@ -206,8 +206,14 @@ export const Header: React.FC<HeaderProps> = React.memo(({
   };
 
   return (
-    <header className="sticky top-0 z-20 bg-[#090f1d]/95 backdrop-blur-md border-b border-slate-800/80 text-white pt-[env(safe-area-inset-top)]">
-      <div className="h-14 sm:h-16 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
+    <header className="sticky top-0 z-20 bg-[#0b0e14]/95 backdrop-blur-md border-b border-white/[0.07] text-white pt-[env(safe-area-inset-top)]">
+      {/* Club-reactive 2px top identity trim */}
+      <div
+        aria-hidden="true"
+        className="h-[2px] w-full"
+        style={{ background: 'var(--club-accent-line)' }}
+      />
+      <div className="h-14 sm:h-15 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left Zone: Mobile Menu + Club Identity & Clean Context */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
           <button
@@ -218,7 +224,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
             }}
             title="Abrir menu de navegação"
             aria-label="Abrir menu de navegação"
-            className="lg:hidden p-2 -ml-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            className="lg:hidden p-2 -ml-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259]"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -230,7 +236,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
               setActiveTab('hub');
             }}
             title={`${userClub.name} · DEF ${clubSectors.defense} · MEI ${clubSectors.midfield} · ATA ${clubSectors.attack}${managerName ? ` · Técnico: ${managerName}` : ''}`}
-            className="flex items-center gap-2.5 text-left min-w-0 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-lg"
+            className="flex items-center gap-2.5 text-left min-w-0 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259] rounded-lg"
           >
             <div className="shrink-0 sm:hidden">
               <ClubCrest club={userClub} size="sm" />
@@ -241,7 +247,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
 
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[13px] sm:text-sm font-bold text-white leading-tight truncate">
-                <span className="truncate group-hover:text-sky-300 transition-colors">
+                <span className="truncate group-hover:text-[#7ee259] transition-colors">
                   {userClub.name}
                 </span>
                 <span className="hidden md:inline text-slate-600 font-normal" aria-hidden="true">
@@ -257,13 +263,13 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                 <span className="text-slate-600" aria-hidden="true">
                   ·
                 </span>
-                <span className="font-mono tabular-nums text-emerald-400 font-semibold shrink-0">
+                <span className="font-mono tabular-nums text-[#8fea6c] font-semibold shrink-0">
                   OVR {clubSectors.overall}
                   {deltaText && (
                     <span
                       className={
                         clubSectors.deltaOverall > 0
-                          ? 'text-emerald-300 ml-0.5'
+                          ? 'text-[#7ee259] ml-0.5'
                           : 'text-rose-400 ml-0.5'
                       }
                     >
@@ -287,7 +293,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
             className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-slate-200 hover:text-white hover:bg-slate-800/70 font-medium transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
             title="Abrir Calendário Completo"
           >
-            <Calendar className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+            <Calendar className="w-3.5 h-3.5 text-[#7ee259] shrink-0" />
             <span className="font-mono tabular-nums">
               {formatShortDate(currentDate)}/{currentDate.slice(2, 4)}
             </span>
@@ -301,14 +307,14 @@ export const Header: React.FC<HeaderProps> = React.memo(({
 
           {onAdvanceDay && (
             <>
-              <span className="h-4 w-px bg-slate-800" aria-hidden="true" />
+              <span className="h-4 w-px bg-white/[0.08]" aria-hidden="true" />
               <button
                 type="button"
                 onClick={() => {
                   soundEngine.playClick();
                   onAdvanceDay();
                 }}
-                className="px-2.5 py-1.5 rounded-lg text-emerald-300 hover:text-emerald-200 hover:bg-emerald-500/15 text-xs font-semibold transition-colors flex items-center gap-1 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                className="px-2.5 py-1.5 rounded-lg text-[#8fea6c] hover:text-white hover:bg-[#7ee259]/12 text-xs font-semibold transition-colors flex items-center gap-1 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259]"
                 title="Avançar 1 Dia de Treino e Descanso (+20% Físico para o elenco)"
               >
                 <Plus className="w-3.5 h-3.5 shrink-0" />
@@ -327,13 +333,13 @@ export const Header: React.FC<HeaderProps> = React.memo(({
               setActiveTab('finances');
             }}
             title="Ver Finanças & Estádio"
-            className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-slate-800/70 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+            className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-white/[0.06] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259] ${
               isNegativeBalance ? 'text-rose-300' : 'text-slate-200'
             }`}
           >
             <Wallet
               className={`w-3.5 h-3.5 shrink-0 ${
-                isNegativeBalance ? 'text-rose-400' : 'text-sky-400'
+                isNegativeBalance ? 'text-rose-400' : 'text-[#7ee259]'
               }`}
             />
             <span className="font-mono tabular-nums">
@@ -341,7 +347,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
             </span>
           </button>
 
-          <span className="hidden sm:block h-4 w-px bg-slate-800 mx-0.5" aria-hidden="true" />
+          <span className="hidden sm:block h-4 w-px bg-white/[0.08] mx-0.5" aria-hidden="true" />
 
           <button
             type="button"
@@ -608,7 +614,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                 soundEngine.playClick();
                 onFinishSeason();
               }}
-              className="ml-1 flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              className="ml-1 flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
             >
               <Trophy className="w-4 h-4 shrink-0" />
               <span className="sm:hidden">Encerrar</span>
@@ -621,11 +627,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                 soundEngine.playClick();
                 onOpenMatchModal();
               }}
-              className={`ml-1 flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-slate-950 font-bold text-xs sm:text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
-                isTodayMatchDay
-                  ? 'bg-emerald-400 hover:bg-emerald-300 focus-visible:ring-emerald-300'
-                  : 'bg-sky-400 hover:bg-sky-300 focus-visible:ring-sky-300'
-              }`}
+              className="ml-1 flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl lime-cta-btn font-extrabold text-xs sm:text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259]"
             >
               <PlayCircle className="w-4 h-4 shrink-0" />
               <span className="sm:hidden">{isTodayMatchDay ? 'Jogar' : 'Rodada'}</span>
@@ -638,7 +640,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
       </div>
 
       {/* Slim Mobile & Tablet Utility Bar (< xl) */}
-      <div className="xl:hidden border-t border-slate-800/60 bg-slate-950/50 px-3 sm:px-6 py-1.5 flex items-center justify-between gap-2 text-[11px] overflow-x-auto no-native-scrollbar">
+      <div className="xl:hidden border-t border-white/[0.06] bg-black/30 px-3 sm:px-6 py-1.5 flex items-center justify-between gap-2 text-[11px] overflow-x-auto no-native-scrollbar">
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
@@ -646,9 +648,9 @@ export const Header: React.FC<HeaderProps> = React.memo(({
               soundEngine.playClick();
               setActiveTab('calendar');
             }}
-            className="inline-flex items-center gap-1.5 text-slate-200 hover:text-sky-300 font-medium whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-slate-200 hover:text-[#7ee259] font-medium whitespace-nowrap cursor-pointer"
           >
-            <Calendar className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+            <Calendar className="w-3.5 h-3.5 text-[#7ee259] shrink-0" />
             <span className="font-mono tabular-nums">
               {formatShortDate(currentDate)}/{currentDate.slice(2, 4)}
             </span>
@@ -674,7 +676,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
             </span>
             <Wallet
               className={`w-3 h-3 shrink-0 ${
-                isNegativeBalance ? 'text-rose-400' : 'text-sky-400'
+                isNegativeBalance ? 'text-rose-400' : 'text-[#7ee259]'
               }`}
             />
             <span>{formatCurrency(userClub.finances.balance)}</span>
@@ -689,7 +691,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
               onAdvanceDay();
             }}
             title="Avançar 1 Dia de Treino e Descanso (+20% Físico)"
-            className="px-2 py-0.5 rounded-md text-emerald-300 hover:bg-emerald-500/15 text-[11px] font-semibold transition-colors inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-2 py-0.5 rounded-md text-[#8fea6c] hover:bg-[#7ee259]/12 text-[11px] font-semibold transition-colors inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-3 h-3 shrink-0" />
             <span>+1 Dia</span>
