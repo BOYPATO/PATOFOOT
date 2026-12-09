@@ -108,7 +108,9 @@ export const CURRENT_MEXICO_2026_ROSTER_VERSION = 2;
 export const CURRENT_USA_MLS_2026_ROSTER_VERSION = 2;
 export const CURRENT_CANADA_2026_ROSTER_VERSION = 2;
 export const CURRENT_RUSSIA_2026_ROSTER_VERSION = 2;
-export const CURRENT_PREMIER_LEAGUE_2026_ROSTER_VERSION = 2;
+export const CURRENT_PREMIER_LEAGUE_2026_ROSTER_VERSION = 3;
+export const CURRENT_LALIGA_2026_ROSTER_VERSION = 1;
+export const CURRENT_BUNDESLIGA_2026_ROSTER_VERSION = 1;
 
 // === CURATED CLUB ID SETS ===
 export const SERIE_A_2026_CURATED_CLUB_IDS = new Set<string>(
@@ -170,6 +172,12 @@ export const RUSSIA_2026_CURATED_CLUB_IDS = new Set<string>(
 );
 export const PREMIER_LEAGUE_2026_CURATED_CLUB_IDS = new Set<string>(
   Object.keys(WORLD_CURATED_ROSTERS_2026.premierLeague || {})
+);
+export const LALIGA_2026_CURATED_CLUB_IDS = new Set<string>(
+  Object.keys(WORLD_CURATED_ROSTERS_2026.laLiga || {})
+);
+export const BUNDESLIGA_2026_CURATED_CLUB_IDS = new Set<string>(
+  Object.keys(WORLD_CURATED_ROSTERS_2026.bundesliga || {})
 );
 
 // === HELPER UTILITIES ===
@@ -1005,6 +1013,14 @@ export function applyOfficialPremierLeague2026RosterToClub(club: Club, forceFull
   return applyCuratedRosterMapToClub(club, WORLD_CURATED_ROSTERS_2026.premierLeague, 'epl26', forceFullRebuild);
 }
 
+export function applyOfficialLaLiga2026RosterToClub(club: Club, forceFullRebuild: boolean = false): Club {
+  return applyCuratedRosterMapToClub(club, WORLD_CURATED_ROSTERS_2026.laLiga, 'esp26', forceFullRebuild);
+}
+
+export function applyOfficialBundesliga2026RosterToClub(club: Club, forceFullRebuild: boolean = false): Club {
+  return applyCuratedRosterMapToClub(club, WORLD_CURATED_ROSTERS_2026.bundesliga, 'ger26', forceFullRebuild);
+}
+
 // === RIVALRIES ===
 const DEFAULT_RIVAL_PAIRS: Array<[string, string]> = [
   ['fla', 'flu'], ['fla', 'vas'], ['fla', 'bot'], ['flu', 'bot'], ['flu', 'vas'], ['vas', 'bot'],
@@ -1281,9 +1297,19 @@ function buildEuClub(params: {
   const isEplCurated =
     params.europeanLeagueId === 'eng_premier' &&
     Boolean(WORLD_CURATED_ROSTERS_2026.premierLeague?.[params.id]);
+  const isLaLigaCurated =
+    params.europeanLeagueId === 'esp_laliga' &&
+    Boolean(WORLD_CURATED_ROSTERS_2026.laLiga?.[params.id]);
+  const isBundesligaCurated =
+    params.europeanLeagueId === 'ger_bundesliga' &&
+    Boolean(WORLD_CURATED_ROSTERS_2026.bundesliga?.[params.id]);
 
   const finalTuples: CuratedPlayerTuple[] = isEplCurated
     ? WORLD_CURATED_ROSTERS_2026.premierLeague[params.id]
+    : isLaLigaCurated
+    ? WORLD_CURATED_ROSTERS_2026.laLiga[params.id]
+    : isBundesligaCurated
+    ? WORLD_CURATED_ROSTERS_2026.bundesliga[params.id]
     : params.tuples.map((t) => [t[0], t[1], t[2], t[3], t[4], t[5]]);
 
   const clubContext = {
@@ -1294,7 +1320,13 @@ function buildEuClub(params: {
     europeanLeagueId: params.europeanLeagueId,
   };
 
-  const tag = isEplCurated ? 'epl26' : params.tag || 'eu26';
+  const tag = isEplCurated
+    ? 'epl26'
+    : isLaLigaCurated
+    ? 'esp26'
+    : isBundesligaCurated
+    ? 'ger26'
+    : params.tag || 'eu26';
   const squad = buildCuratedPlayersForClub(params.id, tag, finalTuples, clubContext);
 
   const econ = getClubEconomyProfile(clubContext);

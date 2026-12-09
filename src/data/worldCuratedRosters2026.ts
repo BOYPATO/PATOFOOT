@@ -19899,4348 +19899,1676 @@ export const WORLD_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPl
   },
   "premierLeague": {
     "eu_mci": [
-      [
-        "Gianluigi Donnarumma",
-        "GOL",
-        86,
-        27,
-        1,
-        "Itália"
-      ],
-      [
-        "Gerónimo Rulli",
-        "GOL",
-        82,
-        34,
-        28,
-        "Argentina"
-      ],
-      [
-        "Marcus Bettinelli",
-        "GOL",
-        77,
-        34,
-        13,
-        "Inglaterra"
-      ],
-      [
-        "Marc Guéhi",
-        "ZAG",
-        88,
-        26,
-        6,
-        "Inglaterra"
-      ],
-      [
-        "Josko Gvardiol",
-        "LAT",
-        88,
-        24,
-        24,
-        "Croácia"
-      ],
-      [
-        "Nico O'Reilly",
-        "LAT",
-        88,
-        21,
-        33,
-        "Inglaterra"
-      ],
-      [
-        "Elliot Anderson",
-        "VOL",
-        88,
-        23,
-        5,
-        "Inglaterra"
-      ],
-      [
-        "Ayyoub Bouaddi",
-        "VOL",
-        88,
-        19,
-        32,
-        "Marrocos"
-      ],
-      [
-        "Enzo Fernández",
-        "MEI",
-        87,
-        25,
-        17,
-        "Argentina"
-      ],
-      [
-        "Rayan Cherki",
-        "MEI",
-        87,
-        23,
-        10,
-        "França"
-      ],
-      [
-        "Phil Foden",
-        "MEI",
-        87,
-        26,
-        47,
-        "Inglaterra"
-      ],
-      [
-        "Jérémy Doku",
-        "ATA",
-        87,
-        24,
-        11,
-        "Bélgica"
-      ],
-      [
-        "Iliman Ndiaye",
-        "ATA",
-        87,
-        26,
-        7,
-        "Senegal"
-      ],
-      [
-        "Antoine Semenyo",
-        "ATA",
-        87,
-        26,
-        42,
-        "Gana"
-      ],
-      [
-        "Erling Haaland",
-        "ATA",
-        87,
-        26,
-        9,
-        "Noruega"
-      ],
-      [
-        "Rúben Dias",
-        "ZAG",
-        86,
-        29,
-        3,
-        "Portugal"
-      ],
-      [
-        "Abdukodir Khusanov",
-        "ZAG",
-        86,
-        22,
-        45,
-        "Uzbequistão"
-      ],
-      [
-        "Matheus Nunes",
-        "LAT",
-        86,
-        28,
-        27,
-        "Portugal"
-      ],
-      [
-        "Vitor Reis",
-        "ZAG",
-        85,
-        20,
-        22,
-        "Brasil"
-      ],
-      [
-        "Rayan Aït-Nouri",
-        "LAT",
-        85,
-        25,
-        21,
-        "Argélia"
-      ],
-      [
-        "Rico Lewis",
-        "LAT",
-        84,
-        21,
-        82,
-        "Inglaterra"
-      ],
-      [
-        "Allan",
-        "ATA",
-        84,
-        22,
-        37,
-        "Brasil"
-      ],
-      [
-        "Mateo Kovacic",
-        "MEI",
-        81,
-        32,
-        8,
-        "Croácia"
-      ],
-      [
-        "Ryan McAidoo",
-        "ATA",
-        81,
-        18,
-        56,
-        "Inglaterra"
-      ]
+      ["Gianluigi Donnarumma","GOL",85,27,1,"Itália"],
+      ["Gerónimo Rulli","GOL",80,34,28,"Argentina"],
+      ["Marcus Bettinelli","GOL",71,34,13,"Inglaterra"],
+      ["Marc Guéhi","ZAG",86,26,6,"Inglaterra"],
+      ["Rúben Dias","ZAG",84,29,3,"Portugal"],
+      ["Abdukodir Khusanov","ZAG",84,22,45,"Uzbequistão"],
+      ["Vitor Reis","ZAG",81,20,22,"Brasil"],
+      ["Josko Gvardiol","LAT",86,24,24,"Croácia"],
+      ["Nico O'Reilly","LAT",85,21,33,"Inglaterra"],
+      ["Rayan Aït-Nouri","LAT",82,25,21,"Argélia"],
+      ["Matheus Nunes","LAT",83,28,27,"Portugal"],
+      ["Rico Lewis","LAT",80,21,82,"Inglaterra"],
+      ["Elliot Anderson","VOL",88,23,5,"Inglaterra"],
+      ["Ayyoub Bouaddi","VOL",84,19,32,"Marrocos"],
+      ["Enzo Fernández","MEI",88,25,17,"Argentina"],
+      ["Mateo Kovacic","MEI",80,32,8,"Croácia"],
+      ["Rayan Cherki","MEI",88,23,10,"França"],
+      ["Phil Foden","MEI",85,26,47,"Inglaterra"],
+      ["Jérémy Doku","ATA",86,24,11,"Bélgica"],
+      ["Iliman Ndiaye","ATA",85,26,7,"Senegal"],
+      ["Antoine Semenyo","ATA",86,26,42,"Gana"],
+      ["Allan","ATA",81,22,37,"Brasil"],
+      ["Ryan McAidoo","ATA",74,18,56,"Inglaterra"],
+      ["Erling Haaland","ATA",91,26,9,"Noruega"]
     ],
     "eu_ars": [
-      [
-        "David Raya",
-        "GOL",
-        85,
-        31,
-        1,
-        "Espanha"
-      ],
-      [
-        "Illan Meslier",
-        "GOL",
-        82,
-        26,
-        30,
-        "França"
-      ],
-      [
-        "Kepa Arrizabalaga",
-        "GOL",
-        82,
-        32,
-        13,
-        "Espanha"
-      ],
-      [
-        "William Saliba",
-        "ZAG",
-        88,
-        25,
-        2,
-        "França"
-      ],
-      [
-        "Gabriel",
-        "ZAG",
-        88,
-        28,
-        6,
-        "Brasil"
-      ],
-      [
-        "Riccardo Calafiori",
-        "LAT",
-        88,
-        24,
-        33,
-        "Itália"
-      ],
-      [
-        "Jurriën Timber",
-        "LAT",
-        88,
-        25,
-        12,
-        "Holanda"
-      ],
-      [
-        "Martín Zubimendi",
-        "VOL",
-        88,
-        27,
-        36,
-        "Espanha"
-      ],
-      [
-        "Myles Lewis-Skelly",
-        "VOL",
-        88,
-        20,
-        49,
-        "Inglaterra"
-      ],
-      [
-        "Declan Rice",
-        "MEI",
-        88,
-        27,
-        41,
-        "Inglaterra"
-      ],
-      [
-        "Bruno Guimarães",
-        "MEI",
-        87,
-        28,
-        39,
-        "Brasil"
-      ],
-      [
-        "Martin Ødegaard",
-        "MEI",
-        87,
-        27,
-        8,
-        "Noruega"
-      ],
-      [
-        "Bukayo Saka",
-        "ATA",
-        87,
-        25,
-        7,
-        "Inglaterra"
-      ],
-      [
-        "Piero Hincapié",
-        "ZAG",
-        86,
-        24,
-        5,
-        "Equador"
-      ],
-      [
-        "Ezri Konsa",
-        "ZAG",
-        86,
-        29,
-        15,
-        "Inglaterra"
-      ],
-      [
-        "Cristhian Mosquera",
-        "ZAG",
-        85,
-        22,
-        3,
-        "Espanha"
-      ],
-      [
-        "Ben White",
-        "LAT",
-        85,
-        29,
-        4,
-        "Inglaterra"
-      ],
-      [
-        "Eberechi Eze",
-        "MEI",
-        85,
-        28,
-        10,
-        "Inglaterra"
-      ],
-      [
-        "Max Dowman",
-        "ATA",
-        85,
-        16,
-        56,
-        "Inglaterra"
-      ],
-      [
-        "Noni Madueke",
-        "ATA",
-        85,
-        24,
-        20,
-        "Inglaterra"
-      ],
-      [
-        "Kai Havertz",
-        "ATA",
-        85,
-        27,
-        29,
-        "Alemanha"
-      ],
-      [
-        "Viktor Gyökeres",
-        "ATA",
-        85,
-        28,
-        14,
-        "Suécia"
-      ],
-      [
-        "Cristo Tzolis",
-        "ATA",
-        84,
-        24,
-        17,
-        "Grécia"
-      ],
-      [
-        "Mikel Merino",
-        "MEI",
-        83,
-        30,
-        23,
-        "Espanha"
-      ]
+      ["David Raya","GOL",85,31,1,"Espanha"],
+      ["Illan Meslier","GOL",76,26,30,"França"],
+      ["Kepa Arrizabalaga","GOL",78,32,13,"Espanha"],
+      ["William Saliba","ZAG",87,25,2,"França"],
+      ["Gabriel Magalhães","ZAG",86,28,6,"Brasil"],
+      ["Piero Hincapié","ZAG",84,24,5,"Equador"],
+      ["Ezri Konsa","ZAG",84,29,15,"Inglaterra"],
+      ["Cristhian Mosquera","ZAG",83,22,3,"Espanha"],
+      ["Riccardo Calafiori","LAT",85,24,33,"Itália"],
+      ["Jurriën Timber","LAT",85,25,12,"Holanda"],
+      ["Ben White","LAT",82,29,4,"Inglaterra"],
+      ["Martín Zubimendi","VOL",85,27,36,"Espanha"],
+      ["Myles Lewis-Skelly","VOL",85,20,49,"Inglaterra"],
+      ["Declan Rice","MEI",88,27,41,"Inglaterra"],
+      ["Bruno Guimarães","MEI",86,28,39,"Brasil"],
+      ["Mikel Merino","MEI",82,30,23,"Espanha"],
+      ["Martin Ødegaard","MEI",86,27,8,"Noruega"],
+      ["Eberechi Eze","MEI",85,28,10,"Inglaterra"],
+      ["Christos Tzolis","ATA",83,24,17,"Grécia"],
+      ["Bukayo Saka","ATA",88,25,7,"Inglaterra"],
+      ["Max Dowman","ATA",77,16,56,"Inglaterra"],
+      ["Noni Madueke","ATA",83,24,20,"Inglaterra"],
+      ["Kai Havertz","ATA",85,27,29,"Alemanha"],
+      ["Viktor Gyökeres","ATA",84,28,14,"Suécia"]
     ],
     "eu_che": [
-      [
-        "Mike Penders",
-        "GOL",
-        83,
-        21,
-        39,
-        "Bélgica"
-      ],
-      [
-        "Emiliano Martínez",
-        "GOL",
-        81,
-        34,
-        1,
-        "Argentina"
-      ],
-      [
-        "Gabriel Slonina",
-        "GOL",
-        79,
-        22,
-        44,
-        "Estados Unidos"
-      ],
-      [
-        "Moisés Caicedo",
-        "VOL",
-        87,
-        25,
-        25,
-        "Equador"
-      ],
-      [
-        "Morgan Rogers",
-        "MEI",
-        87,
-        24,
-        17,
-        "Inglaterra"
-      ],
-      [
-        "Cole Palmer",
-        "MEI",
-        87,
-        24,
-        10,
-        "Inglaterra"
-      ],
-      [
-        "Estêvão",
-        "ATA",
-        87,
-        19,
-        41,
-        "Brasil"
-      ],
-      [
-        "João Pedro",
-        "ATA",
-        87,
-        25,
-        9,
-        "Brasil"
-      ],
-      [
-        "Maxence Lacroix",
-        "ZAG",
-        86,
-        26,
-        5,
-        "França"
-      ],
-      [
-        "Levi Colwill",
-        "ZAG",
-        86,
-        23,
-        6,
-        "Inglaterra"
-      ],
-      [
-        "Jorrel Hato",
-        "LAT",
-        86,
-        20,
-        21,
-        "Holanda"
-      ],
-      [
-        "Reece James",
-        "LAT",
-        86,
-        26,
-        24,
-        "Inglaterra"
-      ],
-      [
-        "Marco Palestra",
-        "LAT",
-        86,
-        21,
-        2,
-        "Itália"
-      ],
-      [
-        "Pedro Neto",
-        "ATA",
-        85,
-        26,
-        7,
-        "Portugal"
-      ],
-      [
-        "Wesley Fofana",
-        "ZAG",
-        84,
-        25,
-        3,
-        "França"
-      ],
-      [
-        "Josh Acheampong",
-        "ZAG",
-        84,
-        20,
-        34,
-        "Inglaterra"
-      ],
-      [
-        "Malo Gusto",
-        "LAT",
-        84,
-        23,
-        27,
-        "França"
-      ],
-      [
-        "Valentín Barco",
-        "MEI",
-        83,
-        22,
-        4,
-        "Argentina"
-      ],
-      [
-        "Geovany Quenda",
-        "ATA",
-        83,
-        19,
-        23,
-        "Portugal"
-      ],
-      [
-        "Pep Chavarría",
-        "LAT",
-        82,
-        28,
-        29,
-        "Espanha"
-      ],
-      [
-        "Roméo Lavia",
-        "VOL",
-        82,
-        22,
-        45,
-        "Bélgica"
-      ],
-      [
-        "Jamie Gittens",
-        "ATA",
-        82,
-        22,
-        11,
-        "Inglaterra"
-      ],
-      [
-        "Emmanuel Emegha",
-        "ATA",
-        82,
-        23,
-        22,
-        "Holanda"
-      ],
-      [
-        "Aarón Anselmino",
-        "ZAG",
-        81,
-        21,
-        30,
-        "Argentina"
-      ],
-      [
-        "Mahdi Nicoll-Jazuli",
-        "MEI",
-        78,
-        16,
-        32,
-        "Inglaterra"
-      ],
-      [
-        "Danny Welbeck",
-        "ATA",
-        78,
-        35,
-        18,
-        "Inglaterra"
-      ],
-      [
-        "Jordan Henderson",
-        "MEI",
-        77,
-        36,
-        14,
-        "Inglaterra"
-      ]
+      ["Mike Penders","GOL",82,21,39,"Bélgica"],
+      ["Emiliano Martínez","GOL",83,34,1,"Argentina"],
+      ["Gabriel Slonina","GOL",74,22,44,"Estados Unidos"],
+      ["Teddy Sharman-Lowe","GOL",69,23,28,"Inglaterra"],
+      ["Maxence Lacroix","ZAG",85,26,5,"França"],
+      ["Levi Colwill","ZAG",84,23,6,"Inglaterra"],
+      ["Wesley Fofana","ZAG",81,25,3,"França"],
+      ["Josh Acheampong","ZAG",81,20,34,"Inglaterra"],
+      ["Aarón Anselmino","ZAG",77,21,30,"Argentina"],
+      ["Jorrel Hato","LAT",83,20,21,"Holanda"],
+      ["Pep Chavarría","LAT",79,28,29,"Espanha"],
+      ["Reece James","LAT",85,26,24,"Inglaterra"],
+      ["Marco Palestra","LAT",83,21,2,"Itália"],
+      ["Malo Gusto","LAT",82,23,27,"França"],
+      ["Moisés Caicedo","VOL",87,25,25,"Equador"],
+      ["Roméo Lavia","VOL",80,22,45,"Bélgica"],
+      ["Valentín Barco","MEI",83,22,4,"Argentina"],
+      ["Mahdi Nicoll-Jazuli","MEI",70,16,32,"Inglaterra"],
+      ["Jordan Henderson","MEI",75,36,14,"Inglaterra"],
+      ["Morgan Rogers","MEI",88,24,17,"Inglaterra"],
+      ["Cole Palmer","MEI",88,24,10,"Inglaterra"],
+      ["Jamie Gittens","ATA",80,22,11,"Inglaterra"],
+      ["Estêvão","ATA",84,19,41,"Brasil"],
+      ["Pedro Neto","ATA",85,26,7,"Portugal"],
+      ["Geovany Quenda","ATA",82,19,23,"Portugal"],
+      ["João Pedro","ATA",87,25,9,"Brasil"],
+      ["Emmanuel Emegha","ATA",79,23,22,"Holanda"],
+      ["Danny Welbeck","ATA",77,35,18,"Inglaterra"]
     ],
     "eu_liv": [
-      [
-        "Giorgi Mamardashvili",
-        "GOL",
-        84,
-        26,
-        25,
-        "Geórgia"
-      ],
-      [
-        "Alisson",
-        "GOL",
-        83,
-        34,
-        1,
-        "Brasil"
-      ],
-      [
-        "Vítězslav Jaroš",
-        "GOL",
-        81,
-        25,
-        56,
-        "República Tcheca"
-      ],
-      [
-        "Jérémy Jacquet",
-        "ZAG",
-        88,
-        21,
-        5,
-        "França"
-      ],
-      [
-        "Ryan Gravenberch",
-        "VOL",
-        87,
-        24,
-        38,
-        "Holanda"
-      ],
-      [
-        "Alexis Mac Allister",
-        "MEI",
-        87,
-        27,
-        10,
-        "Argentina"
-      ],
-      [
-        "Dominik Szoboszlai",
-        "MEI",
-        87,
-        26,
-        8,
-        "Hungria"
-      ],
-      [
-        "Florian Wirtz",
-        "MEI",
-        87,
-        23,
-        7,
-        "Alemanha"
-      ],
-      [
-        "Bradley Barcola",
-        "ATA",
-        87,
-        24,
-        29,
-        "França"
-      ],
-      [
-        "Cody Gakpo",
-        "ATA",
-        87,
-        27,
-        18,
-        "Holanda"
-      ],
-      [
-        "Alexander Isak",
-        "ATA",
-        87,
-        27,
-        9,
-        "Suécia"
-      ],
-      [
-        "Hugo Ekitiké",
-        "ATA",
-        87,
-        24,
-        22,
-        "França"
-      ],
-      [
-        "Milos Kerkez",
-        "LAT",
-        85,
-        22,
-        6,
-        "Hungria"
-      ],
-      [
-        "Jeremie Frimpong",
-        "LAT",
-        85,
-        25,
-        30,
-        "Holanda"
-      ],
-      [
-        "Rio Ngumoha",
-        "ATA",
-        85,
-        18,
-        73,
-        "Inglaterra"
-      ],
-      [
-        "Giovanni Leoni",
-        "ZAG",
-        84,
-        19,
-        15,
-        "Itália"
-      ],
-      [
-        "Ronald Araújo",
-        "ZAG",
-        84,
-        27,
-        33,
-        "Uruguai"
-      ],
-      [
-        "Víctor Muñoz",
-        "ATA",
-        84,
-        23,
-        23,
-        "Espanha"
-      ],
-      [
-        "Virgil van Dijk",
-        "ZAG",
-        83,
-        35,
-        4,
-        "Holanda"
-      ],
-      [
-        "Conor Bradley",
-        "LAT",
-        83,
-        23,
-        12,
-        "Irlanda do Norte"
-      ],
-      [
-        "Joe Gomez",
-        "ZAG",
-        82,
-        29,
-        2,
-        "Inglaterra"
-      ],
-      [
-        "Trey Nyoni",
-        "MEI",
-        82,
-        19,
-        42,
-        "Inglaterra"
-      ],
-      [
-        "Konstantinos Tsimikas",
-        "LAT",
-        81,
-        30,
-        21,
-        "Grécia"
-      ],
-      [
-        "Federico Chiesa",
-        "ATA",
-        81,
-        29,
-        14,
-        "Itália"
-      ],
-      [
-        "Lewis Koumas",
-        "ATA",
-        81,
-        21,
-        67,
-        "País de Gales"
-      ],
-      [
-        "Wataru Endo",
-        "VOL",
-        80,
-        33,
-        3,
-        "Japão"
-      ],
-      [
-        "Luke Chambers",
-        "LAT",
-        79,
-        22,
-        44,
-        "Inglaterra"
-      ],
-      [
-        "James McConnell",
-        "MEI",
-        78,
-        22,
-        53,
-        "Inglaterra"
-      ],
-      [
-        "Jayden Danns",
-        "ATA",
-        77,
-        20,
-        76,
-        "Inglaterra"
-      ]
+      ["Giorgi Mamardashvili","GOL",83,26,25,"Geórgia"],
+      ["Alisson","GOL",85,34,1,"Brasil"],
+      ["Vítězslav Jaroš","GOL",76,25,56,"República Checa"],
+      ["Freddie Woodman","GOL",74,29,28,"Inglaterra"],
+      ["Harvey Davies","GOL",69,23,95,"Inglaterra"],
+      ["Jérémy Jacquet","ZAG",85,21,5,"França"],
+      ["Giovanni Leoni","ZAG",79,19,15,"Itália"],
+      ["Ronald Araújo","ZAG",80,27,33,"Uruguai"],
+      ["Virgil van Dijk","ZAG",83,35,4,"Holanda"],
+      ["Joe Gomez","ZAG",77,29,2,"Inglaterra"],
+      ["Milos Kerkez","LAT",82,22,6,"Hungria"],
+      ["Konstantinos Tsimikas","LAT",75,30,21,"Grécia"],
+      ["Luke Chambers","LAT",70,22,44,"Inglaterra"],
+      ["Jeremie Frimpong","LAT",81,25,30,"Holanda"],
+      ["Conor Bradley","LAT",79,23,12,"Irlanda do Norte"],
+      ["Ryan Gravenberch","VOL",86,24,38,"Holanda"],
+      ["Wataru Endo","VOL",75,33,3,"Japão"],
+      ["Alexis Mac Allister","MEI",85,27,10,"Argentina"],
+      ["Trey Nyoni","MEI",78,19,42,"Inglaterra"],
+      ["James McConnell","MEI",71,22,53,"Inglaterra"],
+      ["Dominik Szoboszlai","MEI",87,26,8,"Hungria"],
+      ["Florian Wirtz","MEI",86,23,7,"Alemanha"],
+      ["Bradley Barcola","ATA",87,24,29,"França"],
+      ["Cody Gakpo","ATA",86,27,18,"Holanda"],
+      ["Rio Ngumoha","ATA",80,18,73,"Inglaterra"],
+      ["Víctor Muñoz","ATA",83,23,23,"Espanha"],
+      ["Federico Chiesa","ATA",77,29,14,"Itália"],
+      ["Alexander Isak","ATA",87,27,9,"Suécia"],
+      ["Hugo Ekitiké","ATA",86,24,22,"França"],
+      ["Lewis Koumas","ATA",76,21,67,"País de Gales"],
+      ["Jayden Danns","ATA",69,20,76,"Inglaterra"]
     ],
     "eu_mun": [
-      [
-        "Senne Lammens",
-        "GOL",
-        84,
-        24,
-        1,
-        "Bélgica"
-      ],
-      [
-        "Dermot Mee",
-        "GOL",
-        82,
-        23,
-        45,
-        "Irlanda do Norte"
-      ],
-      [
-        "Karl Darlow",
-        "GOL",
-        74,
-        36,
-        12,
-        "País de Gales"
-      ],
-      [
-        "Carlos Baleba",
-        "VOL",
-        88,
-        22,
-        20,
-        "Camarões"
-      ],
-      [
-        "Kobbie Mainoo",
-        "MEI",
-        87,
-        21,
-        37,
-        "Inglaterra"
-      ],
-      [
-        "Bryan Mbeumo",
-        "ATA",
-        87,
-        27,
-        19,
-        "Camarões"
-      ],
-      [
-        "Matheus Cunha",
-        "ATA",
-        87,
-        27,
-        10,
-        "Brasil"
-      ],
-      [
-        "Benjamin Šeško",
-        "ATA",
-        87,
-        23,
-        30,
-        "Eslovênia"
-      ],
-      [
-        "Lisandro Martínez",
-        "ZAG",
-        86,
-        28,
-        6,
-        "Argentina"
-      ],
-      [
-        "Leny Yoro",
-        "ZAG",
-        86,
-        20,
-        15,
-        "França"
-      ],
-      [
-        "André Santos",
-        "VOL",
-        85,
-        22,
-        17,
-        "Brasil"
-      ],
-      [
-        "Amad Diallo",
-        "ATA",
-        85,
-        24,
-        16,
-        "Costa do Marfim"
-      ],
-      [
-        "Ayden Heaven",
-        "ZAG",
-        84,
-        20,
-        26,
-        "Inglaterra"
-      ],
-      [
-        "Diogo Dalot",
-        "LAT",
-        84,
-        27,
-        2,
-        "Portugal"
-      ],
-      [
-        "Youri Tielemans",
-        "MEI",
-        83,
-        29,
-        18,
-        "Bélgica"
-      ],
-      [
-        "Bruno Fernandes",
-        "MEI",
-        83,
-        32,
-        8,
-        "Portugal"
-      ],
-      [
-        "Marco Rashford",
-        "ATA",
-        83,
-        29,
-        9,
-        "Inglaterra"
-      ],
-      [
-        "Patrick Dorgu",
-        "ATA",
-        83,
-        22,
-        13,
-        "Dinamarca"
-      ],
-      [
-        "Matthijs de Ligt",
-        "ZAG",
-        82,
-        27,
-        4,
-        "Holanda"
-      ],
-      [
-        "Noussair Mazraoui",
-        "LAT",
-        81,
-        28,
-        3,
-        "Marrocos"
-      ],
-      [
-        "Manuel Ugarte",
-        "VOL",
-        81,
-        25,
-        25,
-        "Uruguai"
-      ],
-      [
-        "Monte Mason",
-        "MEI",
-        81,
-        27,
-        7,
-        "Inglaterra"
-      ],
-      [
-        "Josué Zirkzee",
-        "ATA",
-        81,
-        25,
-        11,
-        "Holanda"
-      ],
-      [
-        "Harry Maguire",
-        "ZAG",
-        80,
-        33,
-        5,
-        "Inglaterra"
-      ],
-      [
-        "Luke Shaw",
-        "LAT",
-        80,
-        31,
-        23,
-        "Inglaterra"
-      ],
-      [
-        "Harry Amassa",
-        "LAT",
-        80,
-        19,
-        41,
-        "Inglaterra"
-      ],
-      [
-        "Shea Lacey",
-        "ATA",
-        80,
-        19,
-        31,
-        "Inglaterra"
-      ],
-      [
-        "Tyler Fletcher",
-        "MEI",
-        77,
-        19,
-        39,
-        "Escócia"
-      ]
+      ["Senne Lammens","GOL",84,24,1,"Bélgica"],
+      ["Karl Darlow","GOL",71,36,12,"País de Gales"],
+      ["Tom Heaton","GOL",69,40,22,"Inglaterra"],
+      ["Dermot Mee","GOL",67,23,45,"Irlanda do Norte"],
+      ["Lisandro Martínez","ZAG",83,28,6,"Argentina"],
+      ["Leny Yoro","ZAG",83,20,15,"França"],
+      ["Ayden Heaven","ZAG",81,20,26,"Inglaterra"],
+      ["Matthijs de Ligt","ZAG",80,27,4,"Holanda"],
+      ["Harry Maguire","ZAG",79,33,5,"Inglaterra"],
+      ["Luke Shaw","LAT",77,31,23,"Inglaterra"],
+      ["Harry Amass","LAT",74,19,41,"Inglaterra"],
+      ["Diogo Dalot","LAT",81,27,2,"Portugal"],
+      ["Noussair Mazraoui","LAT",79,28,3,"Marrocos"],
+      ["Carlos Baleba","VOL",85,22,20,"Camarões"],
+      ["Andrey Santos","VOL",83,22,17,"Brasil"],
+      ["Manuel Ugarte","VOL",79,25,25,"Uruguai"],
+      ["Kobbie Mainoo","MEI",86,21,37,"Inglaterra"],
+      ["Youri Tielemans","MEI",83,29,18,"Bélgica"],
+      ["Tyler Fletcher","MEI",71,19,39,"Escócia"],
+      ["Bruno Fernandes","MEI",86,32,8,"Portugal"],
+      ["Mason Mount","MEI",80,27,7,"Inglaterra"],
+      ["Marcus Rashford","ATA",82,29,9,"Inglaterra"],
+      ["Patrick Dorgu","ATA",82,22,13,"Dinamarca"],
+      ["Bryan Mbeumo","ATA",86,27,19,"Camarões"],
+      ["Amad Diallo","ATA",83,24,16,"Costa do Marfim"],
+      ["Shea Lacey","ATA",76,19,31,"Inglaterra"],
+      ["Matheus Cunha","ATA",86,27,10,"Brasil"],
+      ["Benjamin Šeško","ATA",86,23,30,"Eslovênia"],
+      ["Joshua Zirkzee","ATA",79,25,11,"Holanda"]
     ],
     "eu_tot": [
-      [
-        "Antonín Kinský",
-        "GOL",
-        81,
-        23,
-        31,
-        "República Tcheca"
-      ],
-      [
-        "Brandon Austin",
-        "GOL",
-        76,
-        27,
-        40,
-        "Inglaterra"
-      ],
-      [
-        "Martin Dúbravka",
-        "GOL",
-        75,
-        37,
-        39,
-        "Eslováquia"
-      ],
-      [
-        "Sandro Tonali",
-        "VOL",
-        88,
-        26,
-        16,
-        "Itália"
-      ],
-      [
-        "Mateus Fernandes",
-        "MEI",
-        87,
-        22,
-        18,
-        "Portugal"
-      ],
-      [
-        "Jan Paul van Hecke",
-        "ZAG",
-        86,
-        26,
-        6,
-        "Holanda"
-      ],
-      [
-        "Micky van de Ven",
-        "ZAG",
-        86,
-        25,
-        37,
-        "Holanda"
-      ],
-      [
-        "Pedro Porro",
-        "LAT",
-        86,
-        27,
-        23,
-        "Espanha"
-      ],
-      [
-        "Sávio",
-        "ATA",
-        85,
-        22,
-        17,
-        "Brasil"
-      ],
-      [
-        "Mohammed Kudus",
-        "ATA",
-        85,
-        26,
-        20,
-        "Gana"
-      ],
-      [
-        "Omar Marmoush",
-        "ATA",
-        85,
-        27,
-        22,
-        "Egito"
-      ],
-      [
-        "Archie Gray",
-        "LAT",
-        84,
-        20,
-        14,
-        "Inglaterra"
-      ],
-      [
-        "Lucas Bergvall",
-        "MEI",
-        83,
-        20,
-        15,
-        "Suécia"
-      ],
-      [
-        "Conor Gallagher",
-        "MEI",
-        83,
-        26,
-        8,
-        "Inglaterra"
-      ],
-      [
-        "Xavi Simons",
-        "MEI",
-        83,
-        23,
-        7,
-        "Holanda"
-      ],
-      [
-        "Marcos Senesi",
-        "ZAG",
-        82,
-        29,
-        5,
-        "Argentina"
-      ],
-      [
-        "Destino Udogie",
-        "LAT",
-        82,
-        23,
-        13,
-        "Itália"
-      ],
-      [
-        "Tosin Adarabioyo",
-        "ZAG",
-        81,
-        29,
-        4,
-        "Inglaterra"
-      ],
-      [
-        "Rodrigo Bentancur",
-        "VOL",
-        81,
-        29,
-        30,
-        "Uruguai"
-      ],
-      [
-        "Mathys Tel",
-        "ATA",
-        81,
-        21,
-        11,
-        "França"
-      ],
-      [
-        "Dominic Solanke",
-        "ATA",
-        81,
-        29,
-        19,
-        "Inglaterra"
-      ],
-      [
-        "André Robertson",
-        "LAT",
-        80,
-        32,
-        3,
-        "Escócia"
-      ],
-      [
-        "James Maddison",
-        "MEI",
-        80,
-        29,
-        10,
-        "Inglaterra"
-      ],
-      [
-        "Dejan Kulusevski",
-        "MEI",
-        80,
-        26,
-        21,
-        "Suécia"
-      ],
-      [
-        "Wilson Odobert",
-        "ATA",
-        80,
-        21,
-        28,
-        "França"
-      ],
-      [
-        "Mykhaylo Mudryk",
-        "ATA",
-        80,
-        25,
-        27,
-        "Ucrânia"
-      ],
-      [
-        "Richarlison",
-        "ATA",
-        80,
-        29,
-        9,
-        "Brasil"
-      ],
-      [
-        "Ben Davies",
-        "ZAG",
-        79,
-        33,
-        33,
-        "País de Gales"
-      ]
+      ["Antonín Kinský","GOL",80,23,31,"República Checa"],
+      ["Martin Dúbravka","GOL",73,37,39,"Eslováquia"],
+      ["Brandon Austin","GOL",69,27,40,"Inglaterra"],
+      ["Jan Paul van Hecke","ZAG",85,26,6,"Holanda"],
+      ["Micky van de Ven","ZAG",84,25,37,"Holanda"],
+      ["Marcos Senesi","ZAG",79,29,5,"Argentina"],
+      ["Tosin Adarabioyo","ZAG",78,29,4,"Inglaterra"],
+      ["Ben Davies","ZAG",75,33,33,"País de Gales"],
+      ["Destiny Udogie","LAT",80,23,13,"Itália"],
+      ["Andrew Robertson","LAT",78,32,3,"Escócia"],
+      ["Pedro Porro","LAT",83,27,23,"Espanha"],
+      ["Archie Gray","LAT",82,20,14,"Inglaterra"],
+      ["Sandro Tonali","VOL",87,26,16,"Itália"],
+      ["Rodrigo Bentancur","VOL",79,29,30,"Uruguai"],
+      ["Mateus Fernandes","MEI",85,22,18,"Portugal"],
+      ["Lucas Bergvall","MEI",83,20,15,"Suécia"],
+      ["Conor Gallagher","MEI",81,26,8,"Inglaterra"],
+      ["Xavi Simons","MEI",83,23,7,"Holanda"],
+      ["James Maddison","MEI",79,29,10,"Inglaterra"],
+      ["Dejan Kulusevski","MEI",78,26,21,"Suécia"],
+      ["Sávio","ATA",84,22,17,"Brasil"],
+      ["Mathys Tel","ATA",80,21,11,"França"],
+      ["Wilson Odobert","ATA",79,21,28,"França"],
+      ["Mykhaylo Mudryk","ATA",78,25,27,"Ucrânia"],
+      ["Mohammed Kudus","ATA",83,26,20,"Gana"],
+      ["Omar Marmoush","ATA",84,27,22,"Egito"],
+      ["Dominic Solanke","ATA",80,29,19,"Inglaterra"],
+      ["Richarlison","ATA",78,29,9,"Brasil"]
     ],
     "eu_new": [
-      [
-        "Lukas Hornicek",
-        "GOL",
-        82,
-        24,
-        21,
-        "República Tcheca"
-      ],
-      [
-        "Ewen Jaouen",
-        "GOL",
-        81,
-        20,
-        24,
-        "França"
-      ],
-      [
-        "Nick Pope",
-        "GOL",
-        79,
-        34,
-        1,
-        "Inglaterra"
-      ],
-      [
-        "Malick Thiaw",
-        "ZAG",
-        86,
-        25,
-        12,
-        "Alemanha"
-      ],
-      [
-        "Lewis Hall",
-        "LAT",
-        86,
-        22,
-        3,
-        "Inglaterra"
-      ],
-      [
-        "Tino Livramento",
-        "LAT",
-        86,
-        23,
-        2,
-        "Inglaterra"
-      ],
-      [
-        "Nico González",
-        "VOL",
-        86,
-        24,
-        6,
-        "Espanha"
-      ],
-      [
-        "Bazoumana Touré",
-        "ATA",
-        85,
-        20,
-        17,
-        "Costa do Marfim"
-      ],
-      [
-        "Matias Fernandez-Pardo",
-        "ATA",
-        85,
-        21,
-        20,
-        "Bélgica"
-      ],
-      [
-        "Sven Botman",
-        "ZAG",
-        84,
-        26,
-        4,
-        "Holanda"
-      ],
-      [
-        "Amar Dedic",
-        "LAT",
-        84,
-        24,
-        37,
-        "Bósnia e Herzegovina"
-      ],
-      [
-        "Jacob Ramsey",
-        "MEI",
-        84,
-        25,
-        41,
-        "Inglaterra"
-      ],
-      [
-        "Lewis Miley",
-        "MEI",
-        83,
-        20,
-        67,
-        "Inglaterra"
-      ],
-      [
-        "Harvey Barnes",
-        "ATA",
-        83,
-        28,
-        11,
-        "Inglaterra"
-      ],
-      [
-        "Anthony Elanga",
-        "ATA",
-        83,
-        24,
-        19,
-        "Suécia"
-      ],
-      [
-        "William Osula",
-        "ATA",
-        83,
-        23,
-        10,
-        "Dinamarca"
-      ],
-      [
-        "Aladji Bamba",
-        "VOL",
-        82,
-        20,
-        8,
-        "França"
-      ],
-      [
-        "Sean Steur",
-        "MEI",
-        81,
-        18,
-        14,
-        "Holanda"
-      ],
-      [
-        "Joelinton",
-        "MEI",
-        81,
-        30,
-        7,
-        "Brasil"
-      ],
-      [
-        "Yoane Wissa",
-        "ATA",
-        81,
-        30,
-        9,
-        "RD Congo"
-      ],
-      [
-        "Joe Willock",
-        "MEI",
-        80,
-        27,
-        28,
-        "Inglaterra"
-      ],
-      [
-        "Dan Burn",
-        "ZAG",
-        79,
-        34,
-        33,
-        "Inglaterra"
-      ],
-      [
-        "Fabian Schär",
-        "ZAG",
-        79,
-        34,
-        5,
-        "Suíça"
-      ],
-      [
-        "Jacob Murphy",
-        "ATA",
-        79,
-        31,
-        23,
-        "Inglaterra"
-      ]
+      ["Lukas Hornicek","GOL",82,24,21,"República Checa"],
+      ["Ewen Jaouen","GOL",80,20,24,"França"],
+      ["Nick Pope","GOL",78,34,1,"Inglaterra"],
+      ["Mark Gillespie","GOL",68,34,29,"Inglaterra"],
+      ["Malick Thiaw","ZAG",84,25,12,"Alemanha"],
+      ["Sven Botman","ZAG",82,26,4,"Holanda"],
+      ["Dan Burn","ZAG",78,34,33,"Inglaterra"],
+      ["Fabian Schär","ZAG",77,34,5,"Suíça"],
+      ["Lewis Hall","LAT",84,22,3,"Inglaterra"],
+      ["Tino Livramento","LAT",83,23,2,"Inglaterra"],
+      ["Amar Dedic","LAT",81,24,37,"Bósnia e Herzegovina"],
+      ["Nico González","VOL",84,24,6,"Espanha"],
+      ["Aladji Bamba","VOL",80,20,8,"França"],
+      ["Jacob Ramsey","MEI",82,25,41,"Inglaterra"],
+      ["Lewis Miley","MEI",81,20,67,"Inglaterra"],
+      ["Sean Steur","MEI",78,18,14,"Holanda"],
+      ["Joelinton","MEI",81,30,7,"Brasil"],
+      ["Joe Willock","MEI",79,27,28,"Inglaterra"],
+      ["Bazoumana Touré","ATA",84,20,17,"Costa do Marfim"],
+      ["Harvey Barnes","ATA",82,28,11,"Inglaterra"],
+      ["Anthony Elanga","ATA",82,24,19,"Suécia"],
+      ["Jacob Murphy","ATA",78,31,23,"Inglaterra"],
+      ["Matias Fernandez-Pardo","ATA",84,21,20,"Bélgica"],
+      ["William Osula","ATA",81,23,10,"Dinamarca"],
+      ["Yoane Wissa","ATA",82,30,9,"RD Congo"]
     ],
     "eu_bha": [
-      [
-        "Bart Verbruggen",
-        "GOL",
-        84,
-        24,
-        1,
-        "Holanda"
-      ],
-      [
-        "Tom McGill",
-        "GOL",
-        74,
-        26,
-        38,
-        "Canadá"
-      ],
-      [
-        "Jason Steele",
-        "GOL",
-        73,
-        36,
-        23,
-        "Inglaterra"
-      ],
-      [
-        "Luka Vuskovic",
-        "ZAG",
-        88,
-        19,
-        44,
-        "Croácia"
-      ],
-      [
-        "Yasin Ayari",
-        "MEI",
-        85,
-        23,
-        26,
-        "Suécia"
-      ],
-      [
-        "Yankuba Minteh",
-        "ATA",
-        85,
-        22,
-        11,
-        "Gâmbia"
-      ],
-      [
-        "Ferdi Kadıoğlu",
-        "LAT",
-        84,
-        27,
-        24,
-        "Turquia"
-      ],
-      [
-        "Maxim De Cuyper",
-        "LAT",
-        84,
-        25,
-        29,
-        "Bélgica"
-      ],
-      [
-        "Jack Hinshelwood",
-        "VOL",
-        84,
-        21,
-        8,
-        "Inglaterra"
-      ],
-      [
-        "Diego Gómez",
-        "MEI",
-        83,
-        23,
-        25,
-        "Paraguai"
-      ],
-      [
-        "Charalampos Kostoulas",
-        "ATA",
-        83,
-        19,
-        19,
-        "Grécia"
-      ],
-      [
-        "Georginio Rutter",
-        "ATA",
-        83,
-        24,
-        10,
-        "França"
-      ],
-      [
-        "Mats Wieffer",
-        "LAT",
-        82,
-        26,
-        27,
-        "Holanda"
-      ],
-      [
-        "Zadok Yohanna",
-        "ATA",
-        81,
-        19,
-        36,
-        "Nigéria"
-      ],
-      [
-        "Pascal Struijk",
-        "ZAG",
-        80,
-        27,
-        4,
-        "Holanda"
-      ],
-      [
-        "Olivier Boscagli",
-        "ZAG",
-        80,
-        28,
-        21,
-        "França"
-      ],
-      [
-        "Jaouen Hadjam",
-        "LAT",
-        79,
-        23,
-        3,
-        "Argélia"
-      ],
-      [
-        "Costinha",
-        "LAT",
-        79,
-        26,
-        20,
-        "Portugal"
-      ],
-      [
-        "Chema Andrés",
-        "VOL",
-        79,
-        21,
-        14,
-        "Espanha"
-      ],
-      [
-        "Malick Yalcouyé",
-        "MEI",
-        79,
-        20,
-        35,
-        "Costa do Marfim"
-      ],
-      [
-        "Kaoru Mitoma",
-        "ATA",
-        79,
-        29,
-        7,
-        "Japão"
-      ],
-      [
-        "Promessa David",
-        "ATA",
-        79,
-        25,
-        12,
-        "Canadá"
-      ],
-      [
-        "Michael Svoboda",
-        "ZAG",
-        78,
-        28,
-        30,
-        "Áustria"
-      ],
-      [
-        "Matt O'Riley",
-        "MEI",
-        78,
-        25,
-        33,
-        "Dinamarca"
-      ],
-      [
-        "Ibrahim Osman",
-        "ATA",
-        78,
-        21,
-        15,
-        "Gana"
-      ],
-      [
-        "Femi Azeez",
-        "ATA",
-        78,
-        25,
-        39,
-        "Nigéria"
-      ],
-      [
-        "Stefanos Tzimas",
-        "ATA",
-        78,
-        20,
-        9,
-        "Grécia"
-      ],
-      [
-        "Evan Ferguson",
-        "ATA",
-        78,
-        22,
-        28,
-        "Irlanda"
-      ],
-      [
-        "Lewis Dunk",
-        "ZAG",
-        77,
-        34,
-        5,
-        "Inglaterra"
-      ],
-      [
-        "Pascal Gross",
-        "MEI",
-        76,
-        35,
-        13,
-        "Alemanha"
-      ]
+      ["Bart Verbruggen","GOL",84,24,1,"Holanda"],
+      ["Jason Steele","GOL",73,36,23,"Inglaterra"],
+      ["Tom McGill","GOL",69,26,38,"Canadá"],
+      ["Luka Vuskovic","ZAG",84,19,44,"Croácia"],
+      ["Pascal Struijk","ZAG",80,27,4,"Holanda"],
+      ["Olivier Boscagli","ZAG",79,28,21,"França"],
+      ["Michael Svoboda","ZAG",74,28,30,"Áustria"],
+      ["Lewis Dunk","ZAG",77,34,5,"Inglaterra"],
+      ["Ferdi Kadıoğlu","LAT",83,27,24,"Turquia"],
+      ["Maxim De Cuyper","LAT",81,25,29,"Bélgica"],
+      ["Jaouen Hadjam","LAT",77,23,3,"Argélia"],
+      ["Mats Wieffer","LAT",80,26,27,"Holanda"],
+      ["Costinha","LAT",77,26,20,"Portugal"],
+      ["Jack Hinshelwood","VOL",82,21,8,"Inglaterra"],
+      ["Chema Andrés","VOL",80,21,14,"Espanha"],
+      ["Yasin Ayari","MEI",83,23,26,"Suécia"],
+      ["Diego Gómez","MEI",81,23,25,"Paraguai"],
+      ["Malick Yalcouyé","MEI",80,20,35,"Costa do Marfim"],
+      ["Matt O'Riley","MEI",79,25,33,"Dinamarca"],
+      ["Pascal Gross","MEI",76,35,13,"Alemanha"],
+      ["Kaoru Mitoma","ATA",80,29,7,"Japão"],
+      ["Ibrahim Osman","ATA",77,21,15,"Gana"],
+      ["Yankuba Minteh","ATA",84,22,11,"Gâmbia"],
+      ["Zadok Yohanna","ATA",79,19,36,"Nigéria"],
+      ["Femi Azeez","ATA",78,25,39,"Nigéria"],
+      ["Charalampos Kostoulas","ATA",81,19,19,"Grécia"],
+      ["Georginio Rutter","ATA",81,24,10,"França"],
+      ["Promise David","ATA",79,25,12,"Canadá"],
+      ["Stefanos Tzimas","ATA",79,20,9,"Grécia"],
+      ["Evan Ferguson","ATA",78,22,28,"Irlanda"]
     ],
     "eu_bre": [
-      [
-        "Caoimhín Kelleher",
-        "GOL",
-        84,
-        27,
-        1,
-        "Irlanda"
-      ],
-      [
-        "Hákon Valdimarsson",
-        "GOL",
-        76,
-        25,
-        12,
-        "Islândia"
-      ],
-      [
-        "Ellery Balcombe",
-        "GOL",
-        73,
-        27,
-        31,
-        "Inglaterra"
-      ],
-      [
-        "Igor Thiago",
-        "ATA",
-        87,
-        25,
-        9,
-        "Brasil"
-      ],
-      [
-        "Mamadou Sangaré",
-        "MEI",
-        85,
-        24,
-        18,
-        "Mali"
-      ],
-      [
-        "Kevin Schade",
-        "ATA",
-        85,
-        24,
-        7,
-        "Alemanha"
-      ],
-      [
-        "Sepp van den Berg",
-        "ZAG",
-        84,
-        24,
-        4,
-        "Holanda"
-      ],
-      [
-        "Nathan Collins",
-        "ZAG",
-        84,
-        25,
-        22,
-        "Irlanda"
-      ],
-      [
-        "El Hadji Malick Diouf",
-        "LAT",
-        84,
-        21,
-        25,
-        "Senegal"
-      ],
-      [
-        "Keane Lewis-Potter",
-        "LAT",
-        84,
-        25,
-        23,
-        "Inglaterra"
-      ],
-      [
-        "Michael Kayode",
-        "LAT",
-        84,
-        22,
-        33,
-        "Itália"
-      ],
-      [
-        "Yegor Yarmolyuk",
-        "MEI",
-        83,
-        22,
-        6,
-        "Ucrânia"
-      ],
-      [
-        "Mikkel Damsgaard",
-        "MEI",
-        83,
-        26,
-        24,
-        "Dinamarca"
-      ],
-      [
-        "Dango Ouattara",
-        "ATA",
-        83,
-        24,
-        11,
-        "Burkina Faso"
-      ],
-      [
-        "Kristoffer Ajer",
-        "ZAG",
-        82,
-        28,
-        20,
-        "Noruega"
-      ],
-      [
-        "Jannik Schuster",
-        "ZAG",
-        79,
-        20,
-        44,
-        "Áustria"
-      ],
-      [
-        "Aaron Hickey",
-        "LAT",
-        79,
-        24,
-        2,
-        "Escócia"
-      ],
-      [
-        "Vitaly Janelt",
-        "VOL",
-        78,
-        28,
-        27,
-        "Alemanha"
-      ],
-      [
-        "Jaidon Anthony",
-        "ATA",
-        78,
-        26,
-        19,
-        "Inglaterra"
-      ],
-      [
-        "Rico Henry",
-        "LAT",
-        77,
-        29,
-        3,
-        "Jamaica"
-      ],
-      [
-        "Antoni Milambo",
-        "MEI",
-        77,
-        21,
-        17,
-        "Holanda"
-      ],
-      [
-        "Ji-soo Kim",
-        "ZAG",
-        76,
-        21,
-        36,
-        "Coreia do Sul"
-      ],
-      [
-        "Mathias Jensen",
-        "MEI",
-        76,
-        30,
-        8,
-        "Dinamarca"
-      ],
-      [
-        "Fábio Carvalho",
-        "MEI",
-        76,
-        24,
-        14,
-        "Portugal"
-      ],
-      [
-        "Gustavo Nunes",
-        "ATA",
-        76,
-        20,
-        39,
-        "Brasil"
-      ],
-      [
-        "Kaye Furo",
-        "ATA",
-        76,
-        19,
-        47,
-        "Bélgica"
-      ],
-      [
-        "Callum Wilson",
-        "ATA",
-        75,
-        34,
-        13,
-        "Inglaterra"
-      ],
-      [
-        "Benjamin Fredrick",
-        "ZAG",
-        74,
-        21,
-        48,
-        "Nigéria"
-      ],
-      [
-        "Josh Dasilva",
-        "MEI",
-        74,
-        28,
-        10,
-        "Inglaterra"
-      ]
+      ["Caoimhín Kelleher","GOL",83,27,1,"Irlanda"],
+      ["Hákon Valdimarsson","GOL",73,25,12,"Islândia"],
+      ["Ellery Balcombe","GOL",68,27,31,"Inglaterra"],
+      ["Sepp van den Berg","ZAG",81,24,4,"Holanda"],
+      ["Nathan Collins","ZAG",81,25,22,"Irlanda"],
+      ["Kristoffer Ajer","ZAG",80,28,20,"Noruega"],
+      ["Jannik Schuster","ZAG",80,20,44,"Áustria"],
+      ["Ji-soo Kim","ZAG",71,21,36,"Coreia do Sul"],
+      ["Benjamin Fredrick","ZAG",68,21,48,"Nigéria"],
+      ["El Hadji Malick Diouf","LAT",82,21,25,"Senegal"],
+      ["Keane Lewis-Potter","LAT",81,25,23,"Inglaterra"],
+      ["Rico Henry","LAT",77,29,3,"Jamaica"],
+      ["Michael Kayode","LAT",83,22,33,"Itália"],
+      ["Aaron Hickey","LAT",79,24,2,"Escócia"],
+      ["Vitaly Janelt","VOL",79,28,27,"Alemanha"],
+      ["Mamadou Sangaré","MEI",84,24,18,"Mali"],
+      ["Yegor Yarmolyuk","MEI",81,22,6,"Ucrânia"],
+      ["Mathias Jensen","MEI",77,30,8,"Dinamarca"],
+      ["Josh Dasilva","MEI",71,28,10,"Inglaterra"],
+      ["Mikkel Damsgaard","MEI",81,26,24,"Dinamarca"],
+      ["Antoni Milambo","MEI",78,21,17,"Holanda"],
+      ["Fábio Carvalho","MEI",76,24,14,"Portugal"],
+      ["Kevin Schade","ATA",84,24,7,"Alemanha"],
+      ["Jaidon Anthony","ATA",79,26,19,"Inglaterra"],
+      ["Gustavo Nunes","ATA",75,20,39,"Brasil"],
+      ["Dango Ouattara","ATA",82,24,11,"Burkina Faso"],
+      ["Igor Thiago","ATA",85,25,9,"Brasil"],
+      ["Kaye Furo","ATA",75,19,47,"Bélgica"],
+      ["Callum Wilson","ATA",78,34,13,"Inglaterra"]
     ],
     "eu_avl": [
-      [
-        "Zion Suzuki",
-        "GOL",
-        84,
-        24,
-        1,
-        "Japão"
-      ],
-      [
-        "Marco Bizot",
-        "GOL",
-        77,
-        35,
-        40,
-        "Holanda"
-      ],
-      [
-        "James Wright",
-        "GOL",
-        74,
-        21,
-        42,
-        "Inglaterra"
-      ],
-      [
-        "Johan Manzambi",
-        "MEI",
-        87,
-        21,
-        44,
-        "Suíça"
-      ],
-      [
-        "Boubacar Kamara",
-        "VOL",
-        86,
-        26,
-        8,
-        "França"
-      ],
-      [
-        "Ibrahim Mbaye",
-        "ATA",
-        85,
-        18,
-        19,
-        "Senegal"
-      ],
-      [
-        "Nicolas Jackson",
-        "ATA",
-        85,
-        25,
-        11,
-        "Senegal"
-      ],
-      [
-        "Ian Maatsen",
-        "LAT",
-        84,
-        24,
-        22,
-        "Holanda"
-      ],
-      [
-        "Amadou Onana",
-        "VOL",
-        84,
-        25,
-        24,
-        "Bélgica"
-      ],
-      [
-        "João Gomes",
-        "MEI",
-        83,
-        25,
-        35,
-        "Brasil"
-      ],
-      [
-        "Taylor Harwood-Bellis",
-        "ZAG",
-        82,
-        24,
-        4,
-        "Inglaterra"
-      ],
-      [
-        "Matteo Ruggeri",
-        "LAT",
-        82,
-        24,
-        13,
-        "Itália"
-      ],
-      [
-        "Pau Torres",
-        "ZAG",
-        81,
-        29,
-        14,
-        "Espanha"
-      ],
-      [
-        "Matty Cash",
-        "LAT",
-        81,
-        29,
-        2,
-        "Polônia"
-      ],
-      [
-        "Aaron Wan-Bissaka",
-        "LAT",
-        81,
-        28,
-        29,
-        "RD Congo"
-      ],
-      [
-        "Lamare Bogarde",
-        "VOL",
-        80,
-        22,
-        26,
-        "Holanda"
-      ],
-      [
-        "João McGinn",
-        "MEI",
-        80,
-        32,
-        7,
-        "Escócia"
-      ],
-      [
-        "Emiliano Buendía",
-        "MEI",
-        80,
-        29,
-        10,
-        "Argentina"
-      ],
-      [
-        "Alejandro Garnacho",
-        "ATA",
-        80,
-        22,
-        17,
-        "Argentina"
-      ],
-      [
-        "George Hemmings",
-        "ATA",
-        80,
-        19,
-        53,
-        "Inglaterra"
-      ],
-      [
-        "Alysson",
-        "ATA",
-        80,
-        20,
-        47,
-        "Brasil"
-      ],
-      [
-        "Brian Madjo",
-        "ATA",
-        80,
-        17,
-        39,
-        "Inglaterra"
-      ],
-      [
-        "Tammy Abraham",
-        "ATA",
-        80,
-        29,
-        18,
-        "Inglaterra"
-      ],
-      [
-        "Modou Kéba Cissé",
-        "ZAG",
-        79,
-        21,
-        48,
-        "Senegal"
-      ],
-      [
-        "Victor Lindelöf",
-        "ZAG",
-        79,
-        32,
-        3,
-        "Suécia"
-      ],
-      [
-        "Leon Goretzka",
-        "MEI",
-        79,
-        31,
-        27,
-        "Alemanha"
-      ],
-      [
-        "Tyrone Mings",
-        "ZAG",
-        78,
-        33,
-        5,
-        "Inglaterra"
-      ],
-      [
-        "Ross Barkley",
-        "MEI",
-        77,
-        32,
-        6,
-        "Inglaterra"
-      ]
+      ["Zion Suzuki","GOL",83,24,1,"Japão"],
+      ["Marco Bizot","GOL",76,35,40,"Holanda"],
+      ["James Wright","GOL",67,21,42,"Inglaterra"],
+      ["Taylor Harwood-Bellis","ZAG",80,24,4,"Inglaterra"],
+      ["Pau Torres","ZAG",79,29,14,"Espanha"],
+      ["Modou Kéba Cissé","ZAG",75,21,48,"Senegal"],
+      ["Victor Lindelöf","ZAG",77,32,3,"Suécia"],
+      ["Tyrone Mings","ZAG",75,33,5,"Inglaterra"],
+      ["Ian Maatsen","LAT",82,24,22,"Holanda"],
+      ["Matteo Ruggeri","LAT",81,24,13,"Itália"],
+      ["Matty Cash","LAT",80,29,2,"Polônia"],
+      ["Aaron Wan-Bissaka","LAT",78,28,29,"RD Congo"],
+      ["Boubacar Kamara","VOL",84,26,8,"França"],
+      ["Amadou Onana","VOL",83,25,24,"Bélgica"],
+      ["Lamare Bogarde","VOL",79,22,26,"Holanda"],
+      ["João Gomes","MEI",83,25,35,"Brasil"],
+      ["Leon Goretzka","MEI",78,31,27,"Alemanha"],
+      ["Ross Barkley","MEI",76,32,6,"Inglaterra"],
+      ["John McGinn","MEI",81,32,7,"Escócia"],
+      ["Johan Manzambi","MEI",85,21,44,"Suíça"],
+      ["Emiliano Buendía","MEI",78,29,10,"Argentina"],
+      ["Alejandro Garnacho","ATA",80,22,17,"Argentina"],
+      ["George Hemmings","ATA",77,19,53,"Inglaterra"],
+      ["Ibrahim Mbaye","ATA",80,18,19,"Senegal"],
+      ["Alysson","ATA",78,20,47,"Brasil"],
+      ["Nicolas Jackson","ATA",83,25,11,"Senegal"],
+      ["Brian Madjo","ATA",77,17,39,"Inglaterra"],
+      ["Tammy Abraham","ATA",79,29,18,"Inglaterra"]
     ],
     "eu_bou": [
-      [
-        "Djordje Petrović",
-        "GOL",
-        82,
-        27,
-        1,
-        "Sérvia"
-      ],
-      [
-        "Michele Di Gregorio",
-        "GOL",
-        77,
-        29,
-        20,
-        "Itália"
-      ],
-      [
-        "Fraser Forster",
-        "GOL",
-        72,
-        38,
-        17,
-        "Inglaterra"
-      ],
-      [
-        "Alex Scott",
-        "MEI",
-        87,
-        23,
-        8,
-        "Inglaterra"
-      ],
-      [
-        "Kroupi Júnior",
-        "ATA",
-        87,
-        20,
-        22,
-        "França"
-      ],
-      [
-        "Rayan",
-        "ATA",
-        85,
-        20,
-        37,
-        "Brasil"
-      ],
-      [
-        "James Hill",
-        "ZAG",
-        84,
-        24,
-        5,
-        "Inglaterra"
-      ],
-      [
-        "António Silva",
-        "ZAG",
-        84,
-        23,
-        14,
-        "Portugal"
-      ],
-      [
-        "Adrien Truffert",
-        "LAT",
-        84,
-        24,
-        3,
-        "França"
-      ],
-      [
-        "Tyler Adams",
-        "VOL",
-        84,
-        27,
-        12,
-        "Estados Unidos"
-      ],
-      [
-        "Marco Tavernier",
-        "MEI",
-        83,
-        27,
-        16,
-        "Inglaterra"
-      ],
-      [
-        "Evanilson",
-        "ATA",
-        83,
-        27,
-        9,
-        "Brasil"
-      ],
-      [
-        "Justin Kluiver",
-        "MEI",
-        81,
-        27,
-        19,
-        "Holanda"
-      ],
-      [
-        "Bafodé Diakité",
-        "ZAG",
-        79,
-        25,
-        18,
-        "França"
-      ],
-      [
-        "Veljko Milosavljević",
-        "ZAG",
-        79,
-        19,
-        44,
-        "Sérvia"
-      ],
-      [
-        "Amine Adli",
-        "ATA",
-        78,
-        26,
-        21,
-        "Marrocos"
-      ],
-      [
-        "Álvaro Rodríguez",
-        "ATA",
-        78,
-        22,
-        30,
-        "Uruguai"
-      ],
-      [
-        "Júlio Soler",
-        "LAT",
-        77,
-        21,
-        6,
-        "Argentina"
-      ],
-      [
-        "Juanlu Sánchez",
-        "LAT",
-        77,
-        23,
-        24,
-        "Espanha"
-      ],
-      [
-        "Julián Araújo",
-        "LAT",
-        77,
-        25,
-        2,
-        "México"
-      ],
-      [
-        "Alex Tóth",
-        "MEI",
-        77,
-        21,
-        27,
-        "Hungria"
-      ],
-      [
-        "Ben Gannon-Doak",
-        "ATA",
-        77,
-        20,
-        11,
-        "Escócia"
-      ],
-      [
-        "David Brooks",
-        "ATA",
-        77,
-        29,
-        7,
-        "País de Gales"
-      ],
-      [
-        "Max Aarons",
-        "LAT",
-        76,
-        26,
-        28,
-        "Inglaterra"
-      ],
-      [
-        "Lewis Cook",
-        "MEI",
-        76,
-        29,
-        4,
-        "Inglaterra"
-      ],
-      [
-        "Ryan Christie",
-        "MEI",
-        76,
-        31,
-        10,
-        "Escócia"
-      ],
-      [
-        "Daniel Jebbison",
-        "ATA",
-        76,
-        23,
-        29,
-        "Canadá"
-      ],
-      [
-        "Adam Smith",
-        "LAT",
-        72,
-        35,
-        15,
-        "Inglaterra"
-      ]
+      ["Djordje Petrović","GOL",83,27,1,"Sérvia"],
+      ["Michele Di Gregorio","GOL",77,29,20,"Itália"],
+      ["Fraser Forster","GOL",73,38,17,"Inglaterra"],
+      ["James Hill","ZAG",81,24,5,"Inglaterra"],
+      ["António Silva","ZAG",81,23,14,"Portugal"],
+      ["Bafodé Diakité","ZAG",80,25,18,"França"],
+      ["Veljko Milosavljević","ZAG",78,19,44,"Sérvia"],
+      ["Adrien Truffert","LAT",82,24,3,"França"],
+      ["Júlio Soler","LAT",75,21,6,"Argentina"],
+      ["Juanlu Sánchez","LAT",77,23,24,"Espanha"],
+      ["Julián Araújo","LAT",75,25,2,"México"],
+      ["Max Aarons","LAT",72,26,28,"Inglaterra"],
+      ["Adam Smith","LAT",70,35,15,"Inglaterra"],
+      ["Tyler Adams","VOL",81,27,12,"Estados Unidos"],
+      ["Alex Scott","MEI",85,23,8,"Inglaterra"],
+      ["Alex Tóth","MEI",77,21,27,"Hungria"],
+      ["Lewis Cook","MEI",77,29,4,"Inglaterra"],
+      ["Ryan Christie","MEI",77,31,10,"Escócia"],
+      ["Marcus Tavernier","MEI",81,27,16,"Inglaterra"],
+      ["Justin Kluivert","MEI",80,27,19,"Holanda"],
+      ["Amine Adli","ATA",79,26,21,"Marrocos"],
+      ["Rayan","ATA",85,20,37,"Brasil"],
+      ["Ben Gannon-Doak","ATA",78,20,11,"Escócia"],
+      ["David Brooks","ATA",77,29,7,"País de Gales"],
+      ["Kroupi Júnior","ATA",85,20,22,"França"],
+      ["Evanilson","ATA",82,27,9,"Brasil"],
+      ["Álvaro Rodríguez","ATA",79,22,30,"Uruguai"],
+      ["Daniel Jebbison","ATA",76,23,29,"Canadá"]
     ],
     "eu_cry": [
-      [
-        "Dean Henderson",
-        "GOL",
-        82,
-        29,
-        1,
-        "Inglaterra"
-      ],
-      [
-        "Walter Benítez",
-        "GOL",
-        77,
-        33,
-        44,
-        "Argentina"
-      ],
-      [
-        "Remi Matthews",
-        "GOL",
-        73,
-        32,
-        31,
-        "Inglaterra"
-      ],
-      [
-        "Adam Wharton",
-        "VOL",
-        88,
-        22,
-        20,
-        "Inglaterra"
-      ],
-      [
-        "Ismaïla Sarr",
-        "ATA",
-        85,
-        28,
-        7,
-        "Senegal"
-      ],
-      [
-        "Honest Ahanor",
-        "ZAG",
-        84,
-        18,
-        21,
-        "Itália"
-      ],
-      [
-        "Jaydee Canvot",
-        "ZAG",
-        84,
-        20,
-        6,
-        "França"
-      ],
-      [
-        "Yéremy Pino",
-        "ATA",
-        83,
-        24,
-        10,
-        "Espanha"
-      ],
-      [
-        "Jørgen Strand Larsen",
-        "ATA",
-        83,
-        26,
-        22,
-        "Noruega"
-      ],
-      [
-        "Jean-Philippe Mateta",
-        "ATA",
-        83,
-        29,
-        14,
-        "França"
-      ],
-      [
-        "Chris Richards",
-        "ZAG",
-        82,
-        26,
-        26,
-        "Estados Unidos"
-      ],
-      [
-        "Tyrick Mitchell",
-        "LAT",
-        82,
-        27,
-        3,
-        "Inglaterra"
-      ],
-      [
-        "Quinten Timber",
-        "MEI",
-        81,
-        25,
-        23,
-        "Holanda"
-      ],
-      [
-        "Anan Khalaili",
-        "LAT",
-        80,
-        22,
-        25,
-        "Israel"
-      ],
-      [
-        "Chadi Riad",
-        "ZAG",
-        79,
-        23,
-        4,
-        "Marrocos"
-      ],
-      [
-        "Axel Disasi",
-        "ZAG",
-        79,
-        28,
-        5,
-        "França"
-      ],
-      [
-        "Óscar Mingueza",
-        "LAT",
-        79,
-        27,
-        30,
-        "Espanha"
-      ],
-      [
-        "Dwight McNeil",
-        "ATA",
-        79,
-        26,
-        11,
-        "Inglaterra"
-      ],
-      [
-        "Darío Osório",
-        "ATA",
-        79,
-        22,
-        24,
-        "Chile"
-      ],
-      [
-        "Evann Guessand",
-        "ATA",
-        79,
-        25,
-        29,
-        "Costa do Marfim"
-      ],
-      [
-        "Takehiro Tomiyasu",
-        "ZAG",
-        78,
-        27,
-        17,
-        "Japão"
-      ],
-      [
-        "Ben Chilwell",
-        "LAT",
-        78,
-        29,
-        33,
-        "Inglaterra"
-      ],
-      [
-        "Zavier Gozo",
-        "ATA",
-        78,
-        19,
-        12,
-        "Estados Unidos"
-      ],
-      [
-        "Eddie Nketiah",
-        "ATA",
-        78,
-        27,
-        9,
-        "Inglaterra"
-      ],
-      [
-        "Cheick Doucouré",
-        "VOL",
-        77,
-        26,
-        28,
-        "Mali"
-      ],
-      [
-        "Jefferson Lerma",
-        "VOL",
-        77,
-        32,
-        8,
-        "Colômbia"
-      ],
-      [
-        "Daichi Kamada",
-        "MEI",
-        77,
-        30,
-        18,
-        "Japão"
-      ],
-      [
-        "Will Hughes",
-        "MEI",
-        77,
-        31,
-        19,
-        "Inglaterra"
-      ]
+      ["Dean Henderson","GOL",83,29,1,"Inglaterra"],
+      ["Walter Benítez","GOL",77,33,44,"Argentina"],
+      ["Remi Matthews","GOL",68,32,31,"Inglaterra"],
+      ["Honest Ahanor","ZAG",80,18,21,"Itália"],
+      ["Jaydee Canvot","ZAG",82,20,6,"França"],
+      ["Chris Richards","ZAG",81,26,26,"Estados Unidos"],
+      ["Chadi Riad","ZAG",78,23,4,"Marrocos"],
+      ["Axel Disasi","ZAG",78,28,5,"França"],
+      ["Takehiro Tomiyasu","ZAG",74,27,17,"Japão"],
+      ["Tyrick Mitchell","LAT",80,27,3,"Inglaterra"],
+      ["Ben Chilwell","LAT",77,29,33,"Inglaterra"],
+      ["Anan Khalaili","LAT",80,22,25,"Israel"],
+      ["Óscar Mingueza","LAT",78,27,30,"Espanha"],
+      ["Adam Wharton","VOL",86,22,20,"Inglaterra"],
+      ["Cheick Doucouré","VOL",75,26,28,"Mali"],
+      ["Jefferson Lerma","VOL",77,32,8,"Colômbia"],
+      ["Quinten Timber","MEI",80,25,23,"Holanda"],
+      ["Daichi Kamada","MEI",78,30,18,"Japão"],
+      ["Will Hughes","MEI",76,31,19,"Inglaterra"],
+      ["Yéremy Pino","ATA",81,24,10,"Espanha"],
+      ["Dwight McNeil","ATA",80,26,11,"Inglaterra"],
+      ["Ismaïla Sarr","ATA",83,28,7,"Senegal"],
+      ["Darío Osório","ATA",79,22,24,"Chile"],
+      ["Evann Guessand","ATA",79,25,29,"Costa do Marfim"],
+      ["Zavier Gozo","ATA",76,19,12,"Estados Unidos"],
+      ["Jørgen Strand Larsen","ATA",83,26,22,"Noruega"],
+      ["Jean-Philippe Mateta","ATA",81,29,14,"França"],
+      ["Eddie Nketiah","ATA",78,27,9,"Inglaterra"]
     ],
     "eu_nfo": [
-      [
-        "João Victor",
-        "GOL",
-        77,
-        30,
-        12,
-        "Brasil"
-      ],
-      [
-        "Matz Sels",
-        "GOL",
-        77,
-        34,
-        26,
-        "Bélgica"
-      ],
-      [
-        "Steven Benda",
-        "GOL",
-        75,
-        28,
-        33,
-        "Alemanha"
-      ],
-      [
-        "Morgan Gibbs-White",
-        "MEI",
-        87,
-        26,
-        10,
-        "Inglaterra"
-      ],
-      [
-        "Murillo",
-        "ZAG",
-        86,
-        24,
-        5,
-        "Brasil"
-      ],
-      [
-        "Ousmane Diomande",
-        "ZAG",
-        84,
-        22,
-        2,
-        "Costa do Marfim"
-      ],
-      [
-        "Neco Williams",
-        "LAT",
-        84,
-        25,
-        3,
-        "País de Gales"
-      ],
-      [
-        "Dan Ndoye",
-        "ATA",
-        83,
-        26,
-        14,
-        "Suíça"
-      ],
-      [
-        "Liam Delap",
-        "ATA",
-        83,
-        23,
-        19,
-        "Inglaterra"
-      ],
-      [
-        "Nikola Milenković",
-        "ZAG",
-        82,
-        29,
-        31,
-        "Sérvia"
-      ],
-      [
-        "Jair Cunha",
-        "ZAG",
-        82,
-        21,
-        23,
-        "Brasil"
-      ],
-      [
-        "Callum Hudson-Odoi",
-        "ATA",
-        81,
-        25,
-        7,
-        "Inglaterra"
-      ],
-      [
-        "Igor Jesus",
-        "ATA",
-        81,
-        25,
-        11,
-        "Brasil"
-      ],
-      [
-        "Daniel Muñoz",
-        "LAT",
-        80,
-        30,
-        27,
-        "Colômbia"
-      ],
-      [
-        "Ibrahim Sangaré",
-        "VOL",
-        80,
-        28,
-        6,
-        "Costa do Marfim"
-      ],
-      [
-        "Olá Aina",
-        "LAT",
-        79,
-        30,
-        34,
-        "Nigéria"
-      ],
-      [
-        "Nicolò Savona",
-        "LAT",
-        79,
-        23,
-        37,
-        "Itália"
-      ],
-      [
-        "Xaver Schlager",
-        "MEI",
-        79,
-        29,
-        21,
-        "Áustria"
-      ],
-      [
-        "James McAtee",
-        "MEI",
-        79,
-        24,
-        24,
-        "Inglaterra"
-      ],
-      [
-        "Arnaud Kalimuendo",
-        "ATA",
-        79,
-        24,
-        15,
-        "França"
-      ],
-      [
-        "Luca Netz",
-        "LAT",
-        78,
-        23,
-        25,
-        "Alemanha"
-      ],
-      [
-        "Nicolás Domínguez",
-        "MEI",
-        78,
-        28,
-        8,
-        "Argentina"
-      ],
-      [
-        "Ryan Yates",
-        "MEI",
-        77,
-        28,
-        22,
-        "Inglaterra"
-      ],
-      [
-        "Chris Wood",
-        "ATA",
-        76,
-        34,
-        9,
-        "Inglaterra"
-      ]
+      ["João Victor","GOL",76,30,12,"Brasil"],
+      ["Matz Sels","GOL",79,34,26,"Bélgica"],
+      ["Steven Benda","GOL",71,28,33,"Alemanha"],
+      ["Murillo","ZAG",84,24,5,"Brasil"],
+      ["Ousmane Diomande","ZAG",83,22,2,"Costa do Marfim"],
+      ["Nikola Milenković","ZAG",81,29,31,"Sérvia"],
+      ["Jair Cunha","ZAG",80,21,23,"Brasil"],
+      ["Neco Williams","LAT",81,25,3,"País de Gales"],
+      ["Luca Netz","LAT",76,23,25,"Alemanha"],
+      ["Daniel Muñoz","LAT",81,30,27,"Colômbia"],
+      ["Ola Aina","LAT",80,30,34,"Nigéria"],
+      ["Nicolò Savona","LAT",78,23,37,"Itália"],
+      ["Ibrahim Sangaré","VOL",79,28,6,"Costa do Marfim"],
+      ["Xaver Schlager","MEI",78,29,21,"Áustria"],
+      ["Nicolás Domínguez","MEI",78,28,8,"Argentina"],
+      ["Ryan Yates","MEI",75,28,22,"Inglaterra"],
+      ["Morgan Gibbs-White","MEI",86,26,10,"Inglaterra"],
+      ["James McAtee","MEI",80,24,24,"Inglaterra"],
+      ["Callum Hudson-Odoi","ATA",80,25,7,"Inglaterra"],
+      ["Dan Ndoye","ATA",82,26,14,"Suíça"],
+      ["Liam Delap","ATA",83,23,19,"Inglaterra"],
+      ["Igor Jesus","ATA",80,25,11,"Brasil"],
+      ["Arnaud Kalimuendo","ATA",79,24,15,"França"],
+      ["Chris Wood","ATA",78,34,9,"Nova Zelândia"]
     ],
     "eu_sun": [
-      [
-        "Robin Roefs",
-        "GOL",
-        84,
-        23,
-        22,
-        "Holanda"
-      ],
-      [
-        "Melker Ellborg",
-        "GOL",
-        74,
-        23,
-        31,
-        "Suécia"
-      ],
-      [
-        "Simon Moore",
-        "GOL",
-        70,
-        36,
-        21,
-        "Inglaterra"
-      ],
-      [
-        "Brian Brobbey",
-        "ATA",
-        85,
-        24,
-        9,
-        "Holanda"
-      ],
-      [
-        "Noah Sadiki",
-        "MEI",
-        83,
-        21,
-        27,
-        "RD Congo"
-      ],
-      [
-        "Habib Diarra",
-        "MEI",
-        83,
-        22,
-        19,
-        "Senegal"
-      ],
-      [
-        "Enzo Le Fée",
-        "MEI",
-        83,
-        26,
-        28,
-        "França"
-      ],
-      [
-        "Malick Fofana",
-        "ATA",
-        83,
-        21,
-        39,
-        "Bélgica"
-      ],
-      [
-        "Dan Ballard",
-        "ZAG",
-        82,
-        27,
-        5,
-        "Irlanda do Norte"
-      ],
-      [
-        "Dayann Méthalie",
-        "LAT",
-        82,
-        20,
-        6,
-        "França"
-      ],
-      [
-        "Chris Rigg",
-        "MEI",
-        81,
-        19,
-        11,
-        "Inglaterra"
-      ],
-      [
-        "Chemsdine Talbi",
-        "ATA",
-        81,
-        21,
-        7,
-        "Marrocos"
-      ],
-      [
-        "Kevin Danso",
-        "ZAG",
-        78,
-        28,
-        4,
-        "Áustria"
-      ],
-      [
-        "Trai Hume",
-        "LAT",
-        78,
-        24,
-        32,
-        "Irlanda do Norte"
-      ],
-      [
-        "Nordi Mukiele",
-        "LAT",
-        77,
-        29,
-        20,
-        "França"
-      ],
-      [
-        "Nilson Angulo",
-        "ATA",
-        77,
-        23,
-        10,
-        "Equador"
-      ],
-      [
-        "Omar Alderete",
-        "ZAG",
-        76,
-        29,
-        15,
-        "Paraguai"
-      ],
-      [
-        "Granito Xhaka",
-        "VOL",
-        76,
-        34,
-        34,
-        "Suíça"
-      ],
-      [
-        "Wilson Isidor",
-        "ATA",
-        76,
-        26,
-        18,
-        "Haiti"
-      ],
-      [
-        "Reinildo Mandava",
-        "LAT",
-        74,
-        32,
-        17,
-        "Moçambique"
-      ],
-      [
-        "Jules Ahoka",
-        "VOL",
-        74,
-        20,
-        29,
-        "RD Congo"
-      ],
-      [
-        "Romaine Mundle",
-        "ATA",
-        74,
-        23,
-        14,
-        "Inglaterra"
-      ],
-      [
-        "Thomas Meunier",
-        "LAT",
-        73,
-        35,
-        12,
-        "Bélgica"
-      ],
-      [
-        "Jocelin Ta Bi",
-        "ATA",
-        73,
-        21,
-        37,
-        "Costa do Marfim"
-      ],
-      [
-        "Luke O'Nien",
-        "ZAG",
-        72,
-        31,
-        13,
-        "Inglaterra"
-      ],
-      [
-        "Aji Alese",
-        "ZAG",
-        72,
-        25,
-        42,
-        "Inglaterra"
-      ],
-      [
-        "Alan Browne",
-        "MEI",
-        72,
-        31,
-        8,
-        "Irlanda"
-      ],
-      [
-        "Abdullah Ba",
-        "ATA",
-        72,
-        23,
-        46,
-        "França"
-      ],
-      [
-        "Timur Tuterov",
-        "ATA",
-        70,
-        21,
-        57,
-        "Ucrânia"
-      ]
+      ["Robin Roefs","GOL",83,23,22,"Holanda"],
+      ["Melker Ellborg","GOL",74,23,31,"Suécia"],
+      ["Simon Moore","GOL",68,36,21,"Inglaterra"],
+      ["Dan Ballard","ZAG",80,27,5,"Irlanda do Norte"],
+      ["Kevin Danso","ZAG",79,28,4,"Áustria"],
+      ["Omar Alderete","ZAG",77,29,15,"Paraguai"],
+      ["Luke O'Nien","ZAG",70,31,13,"Inglaterra"],
+      ["Aji Alese","ZAG",69,25,42,"Inglaterra"],
+      ["Dayann Méthalie","LAT",80,20,6,"França"],
+      ["Reinildo Mandava","LAT",76,32,17,"Moçambique"],
+      ["Trai Hume","LAT",80,24,32,"Irlanda do Norte"],
+      ["Nordi Mukiele","LAT",79,29,20,"França"],
+      ["Thomas Meunier","LAT",74,35,12,"Bélgica"],
+      ["Granit Xhaka","VOL",80,34,34,"Suíça"],
+      ["Jules Ahoka","VOL",75,20,29,"RD Congo"],
+      ["Noah Sadiki","MEI",83,21,27,"RD Congo"],
+      ["Habib Diarra","MEI",82,22,19,"Senegal"],
+      ["Enzo Le Fée","MEI",81,26,28,"França"],
+      ["Alan Browne","MEI",71,31,8,"Irlanda"],
+      ["Chris Rigg","MEI",79,19,11,"Inglaterra"],
+      ["Malick Fofana","ATA",81,21,39,"Bélgica"],
+      ["Nilson Angulo","ATA",79,23,10,"Equador"],
+      ["Romaine Mundle","ATA",74,23,14,"Inglaterra"],
+      ["Timur Tuterov","ATA",67,21,57,"Ucrânia"],
+      ["Chemsdine Talbi","ATA",80,21,7,"Marrocos"],
+      ["Jocelin Ta Bi","ATA",72,21,37,"Costa do Marfim"],
+      ["Abdullah Ba","ATA",71,23,46,"Mauritânia"],
+      ["Brian Brobbey","ATA",84,24,9,"Holanda"],
+      ["Wilson Isidor","ATA",79,26,18,"Haiti"]
     ],
     "eu_lee": [
-      [
-        "James Trafford",
-        "GOL",
-        84,
-        24,
-        1,
-        "Inglaterra"
-      ],
-      [
-        "Michael Zetterer",
-        "GOL",
-        75,
-        31,
-        16,
-        "Alemanha"
-      ],
-      [
-        "Alex Cairns",
-        "GOL",
-        70,
-        33,
-        21,
-        "Inglaterra"
-      ],
-      [
-        "Tarik Muharemović",
-        "ZAG",
-        84,
-        23,
-        5,
-        "Bósnia e Herzegovina"
-      ],
-      [
-        "Ethan Ampadu",
-        "VOL",
-        84,
-        26,
-        4,
-        "País de Gales"
-      ],
-      [
-        "Anton Stach",
-        "VOL",
-        84,
-        27,
-        18,
-        "Alemanha"
-      ],
-      [
-        "Noah Okafor",
-        "ATA",
-        83,
-        26,
-        19,
-        "Suíça"
-      ],
-      [
-        "Gabriel Gudmundsson",
-        "LAT",
-        82,
-        27,
-        3,
-        "Suécia"
-      ],
-      [
-        "Jean-Mattéo Bahoya",
-        "ATA",
-        81,
-        21,
-        23,
-        "França"
-      ],
-      [
-        "Dominic Calvert-Lewin",
-        "ATA",
-        81,
-        29,
-        9,
-        "Inglaterra"
-      ],
-      [
-        "Jaka Bijol",
-        "ZAG",
-        78,
-        27,
-        15,
-        "Eslovênia"
-      ],
-      [
-        "Joe Rodon",
-        "ZAG",
-        77,
-        29,
-        6,
-        "País de Gales"
-      ],
-      [
-        "Nico Elvedi",
-        "ZAG",
-        77,
-        30,
-        30,
-        "Suíça"
-      ],
-      [
-        "Jayden Bogle",
-        "LAT",
-        77,
-        26,
-        2,
-        "Inglaterra"
-      ],
-      [
-        "James Justin",
-        "LAT",
-        77,
-        28,
-        24,
-        "Inglaterra"
-      ],
-      [
-        "Ilia Gruev",
-        "VOL",
-        77,
-        26,
-        44,
-        "Bulgária"
-      ],
-      [
-        "Brenden Aaronson",
-        "MEI",
-        77,
-        26,
-        11,
-        "Estados Unidos"
-      ],
-      [
-        "Harry Wilson",
-        "ATA",
-        77,
-        29,
-        10,
-        "País de Gales"
-      ],
-      [
-        "Melvin Bard",
-        "LAT",
-        76,
-        25,
-        26,
-        "França"
-      ],
-      [
-        "Ao Tanaka",
-        "MEI",
-        76,
-        28,
-        22,
-        "Japão"
-      ],
-      [
-        "Sean Longstaff",
-        "MEI",
-        76,
-        29,
-        8,
-        "Inglaterra"
-      ],
-      [
-        "Daniel James",
-        "ATA",
-        75,
-        28,
-        7,
-        "País de Gales"
-      ],
-      [
-        "Lukas Nmecha",
-        "ATA",
-        75,
-        27,
-        14,
-        "Alemanha"
-      ],
-      [
-        "Mateo Joseph",
-        "ATA",
-        74,
-        23,
-        12,
-        "Espanha"
-      ]
+      ["James Trafford","GOL",84,24,1,"Inglaterra"],
+      ["Michael Zetterer","GOL",76,31,16,"Alemanha"],
+      ["Alex Cairns","GOL",67,33,21,"Inglaterra"],
+      ["Tarik Muharemović","ZAG",83,23,5,"Bósnia e Herzegovina"],
+      ["Jaka Bijol","ZAG",79,27,15,"Eslovênia"],
+      ["Joe Rodon","ZAG",79,29,6,"País de Gales"],
+      ["Nico Elvedi","ZAG",79,30,30,"Suíça"],
+      ["Gabriel Gudmundsson","LAT",80,27,3,"Suécia"],
+      ["Melvin Bard","LAT",77,25,26,"França"],
+      ["Jayden Bogle","LAT",79,26,2,"Inglaterra"],
+      ["James Justin","LAT",78,28,24,"Inglaterra"],
+      ["Ethan Ampadu","VOL",82,26,4,"País de Gales"],
+      ["Anton Stach","VOL",81,27,18,"Alemanha"],
+      ["Ilia Gruev","VOL",77,26,44,"Bulgária"],
+      ["Ao Tanaka","MEI",78,28,22,"Japão"],
+      ["Sean Longstaff","MEI",77,29,8,"Inglaterra"],
+      ["Brenden Aaronson","MEI",80,26,11,"Estados Unidos"],
+      ["Noah Okafor","ATA",81,26,19,"Suíça"],
+      ["Jean-Mattéo Bahoya","ATA",80,21,23,"França"],
+      ["Harry Wilson","ATA",80,29,10,"País de Gales"],
+      ["Daniel James","ATA",77,28,7,"País de Gales"],
+      ["Dominic Calvert-Lewin","ATA",80,29,9,"Inglaterra"],
+      ["Lukas Nmecha","ATA",77,27,14,"Alemanha"],
+      ["Mateo Joseph","ATA",73,23,20,"Espanha"]
     ],
     "eu_eve": [
-      [
-        "Jordan Pickford",
-        "GOL",
-        78,
-        32,
-        1,
-        "Inglaterra"
-      ],
-      [
-        "Mark Travers",
-        "GOL",
-        76,
-        27,
-        12,
-        "Irlanda"
-      ],
-      [
-        "Tom King",
-        "GOL",
-        71,
-        31,
-        31,
-        "País de Gales"
-      ],
-      [
-        "Jarrad Branthwaite",
-        "ZAG",
-        86,
-        24,
-        4,
-        "Inglaterra"
-      ],
-      [
-        "James Garner",
-        "VOL",
-        86,
-        25,
-        37,
-        "Inglaterra"
-      ],
-      [
-        "Hayden Hackney",
-        "VOL",
-        84,
-        24,
-        30,
-        "Inglaterra"
-      ],
-      [
-        "Harrison Armstrong",
-        "MEI",
-        84,
-        19,
-        45,
-        "Inglaterra"
-      ],
-      [
-        "Kiernan Dewsbury-Hall",
-        "MEI",
-        83,
-        28,
-        8,
-        "Inglaterra"
-      ],
-      [
-        "Thierno Barry",
-        "ATA",
-        83,
-        24,
-        11,
-        "França"
-      ],
-      [
-        "Vitaliy Mykolenko",
-        "LAT",
-        82,
-        27,
-        16,
-        "Ucrânia"
-      ],
-      [
-        "Tyrique George",
-        "ATA",
-        81,
-        20,
-        19,
-        "Inglaterra"
-      ],
-      [
-        "Brennan Johnson",
-        "ATA",
-        81,
-        25,
-        22,
-        "País de Gales"
-      ],
-      [
-        "Merlin Röhl",
-        "MEI",
-        79,
-        24,
-        34,
-        "Alemanha"
-      ],
-      [
-        "Jake O'Brien",
-        "LAT",
-        78,
-        25,
-        15,
-        "Irlanda"
-      ],
-      [
-        "Jack Grealish",
-        "ATA",
-        78,
-        31,
-        10,
-        "Inglaterra"
-      ],
-      [
-        "James Tarkowski",
-        "ZAG",
-        77,
-        33,
-        6,
-        "Inglaterra"
-      ],
-      [
-        "Ainsley Maitland-Niles",
-        "LAT",
-        77,
-        29,
-        2,
-        "Inglaterra"
-      ],
-      [
-        "Christian Nørgaard",
-        "VOL",
-        77,
-        32,
-        23,
-        "Dinamarca"
-      ],
-      [
-        "Charly Alcaraz",
-        "MEI",
-        77,
-        23,
-        24,
-        "Argentina"
-      ],
-      [
-        "Tyler Dibling",
-        "ATA",
-        77,
-        20,
-        20,
-        "Inglaterra"
-      ],
-      [
-        "Michael Keane",
-        "ZAG",
-        76,
-        33,
-        5,
-        "Inglaterra"
-      ],
-      [
-        "Braiden Graham",
-        "ATA",
-        73,
-        18,
-        58,
-        "Irlanda do Norte"
-      ]
+      ["Jordan Pickford","GOL",82,32,1,"Inglaterra"],
+      ["Mark Travers","GOL",74,27,12,"Irlanda"],
+      ["Tom King","GOL",67,31,31,"País de Gales"],
+      ["Jarrad Branthwaite","ZAG",83,24,4,"Inglaterra"],
+      ["James Tarkowski","ZAG",77,33,6,"Inglaterra"],
+      ["Michael Keane","ZAG",75,33,5,"Inglaterra"],
+      ["Vitaliy Mykolenko","LAT",80,27,16,"Ucrânia"],
+      ["Jake O'Brien","LAT",79,25,15,"Irlanda"],
+      ["Ainsley Maitland-Niles","LAT",77,29,2,"Inglaterra"],
+      ["James Garner","VOL",84,25,37,"Inglaterra"],
+      ["Hayden Hackney","VOL",81,24,30,"Inglaterra"],
+      ["Christian Nørgaard","VOL",77,32,23,"Dinamarca"],
+      ["Harrison Armstrong","MEI",80,19,45,"Inglaterra"],
+      ["Merlin Röhl","MEI",79,24,34,"Alemanha"],
+      ["Charly Alcaraz","MEI",78,23,24,"Argentina"],
+      ["Kiernan Dewsbury-Hall","MEI",83,28,8,"Inglaterra"],
+      ["Tyrique George","ATA",80,20,19,"Inglaterra"],
+      ["Jack Grealish","ATA",81,31,10,"Inglaterra"],
+      ["Brennan Johnson","ATA",80,25,22,"País de Gales"],
+      ["Tyler Dibling","ATA",79,20,20,"Inglaterra"],
+      ["Thierno Barry","ATA",82,24,11,"França"],
+      ["Braiden Graham","ATA",68,18,58,"Irlanda do Norte"]
     ],
     "eu_ful": [
-      [
-        "Bernd Leno",
-        "GOL",
-        77,
-        34,
-        1,
-        "Alemanha"
-      ],
-      [
-        "Alex Borto",
-        "GOL",
-        77,
-        22,
-        36,
-        "Estados Unidos"
-      ],
-      [
-        "Benjamin Lecomte",
-        "GOL",
-        74,
-        35,
-        23,
-        "França"
-      ],
-      [
-        "Josh King",
-        "MEI",
-        83,
-        19,
-        24,
-        "Inglaterra"
-      ],
-      [
-        "Gonzalo García",
-        "ATA",
-        83,
-        22,
-        7,
-        "Espanha"
-      ],
-      [
-        "Calvin Bassey",
-        "ZAG",
-        82,
-        26,
-        3,
-        "Nigéria"
-      ],
-      [
-        "Montanhas Sander",
-        "VOL",
-        82,
-        28,
-        16,
-        "Noruega"
-      ],
-      [
-        "Shea Charles",
-        "VOL",
-        82,
-        22,
-        19,
-        "Irlanda do Norte"
-      ],
-      [
-        "Kevin",
-        "ATA",
-        81,
-        23,
-        11,
-        "Brasil"
-      ],
-      [
-        "Oscar Bobb",
-        "ATA",
-        81,
-        23,
-        14,
-        "Noruega"
-      ],
-      [
-        "David Affengruber",
-        "ZAG",
-        79,
-        25,
-        22,
-        "Áustria"
-      ],
-      [
-        "Ryan Sessegnon",
-        "LAT",
-        79,
-        26,
-        30,
-        "Inglaterra"
-      ],
-      [
-        "Antonee Robinson",
-        "LAT",
-        79,
-        29,
-        33,
-        "Estados Unidos"
-      ],
-      [
-        "Alex Iwobi",
-        "VOL",
-        79,
-        30,
-        17,
-        "Nigéria"
-      ],
-      [
-        "Joaquim Andersen",
-        "ZAG",
-        78,
-        30,
-        5,
-        "Dinamarca"
-      ],
-      [
-        "Hugo Larsson",
-        "MEI",
-        78,
-        22,
-        15,
-        "Suécia"
-      ],
-      [
-        "Rodrigo Muniz",
-        "ATA",
-        78,
-        25,
-        9,
-        "Brasil"
-      ],
-      [
-        "Jorge Cuenca",
-        "ZAG",
-        77,
-        26,
-        4,
-        "Espanha"
-      ],
-      [
-        "Timothy Castagne",
-        "LAT",
-        77,
-        30,
-        21,
-        "Bélgica"
-      ],
-      [
-        "Kenny Tete",
-        "LAT",
-        77,
-        31,
-        2,
-        "Holanda"
-      ],
-      [
-        "Emile Smith Rowe",
-        "MEI",
-        77,
-        26,
-        32,
-        "Inglaterra"
-      ],
-      [
-        "César Palacios",
-        "MEI",
-        77,
-        21,
-        8,
-        "Espanha"
-      ],
-      [
-        "Manuel Ángel",
-        "MEI",
-        76,
-        22,
-        20,
-        "Espanha"
-      ],
-      [
-        "Jonah Kusi-Asare",
-        "ATA",
-        76,
-        19,
-        18,
-        "Suécia"
-      ],
-      [
-        "Harrison Reed",
-        "MEI",
-        74,
-        31,
-        6,
-        "Inglaterra"
-      ],
-      [
-        "Tom Cairnney",
-        "MEI",
-        72,
-        35,
-        10,
-        "Escócia"
-      ]
+      ["Bernd Leno","GOL",81,34,1,"Alemanha"],
+      ["Benjamin Lecomte","GOL",73,35,23,"França"],
+      ["Alex Borto","GOL",67,22,36,"Estados Unidos"],
+      ["Calvin Bassey","ZAG",81,26,3,"Nigéria"],
+      ["David Affengruber","ZAG",79,25,22,"Áustria"],
+      ["Joachim Andersen","ZAG",80,30,5,"Dinamarca"],
+      ["Jorge Cuenca","ZAG",76,26,4,"Espanha"],
+      ["Ryan Sessegnon","LAT",80,26,30,"Inglaterra"],
+      ["Antonee Robinson","LAT",80,29,33,"Estados Unidos"],
+      ["Timothy Castagne","LAT",77,30,21,"Bélgica"],
+      ["Kenny Tete","LAT",76,31,2,"Holanda"],
+      ["Sander Berge","VOL",80,28,16,"Noruega"],
+      ["Shea Charles","VOL",80,22,19,"Irlanda do Norte"],
+      ["Alex Iwobi","VOL",81,30,17,"Nigéria"],
+      ["Hugo Larsson","MEI",80,22,15,"Suécia"],
+      ["Manuel Ángel","MEI",74,22,20,"Espanha"],
+      ["Harrison Reed","MEI",71,31,6,"Inglaterra"],
+      ["Tom Cairney","MEI",71,35,10,"Escócia"],
+      ["Josh King","MEI",81,19,24,"Inglaterra"],
+      ["Emile Smith Rowe","MEI",79,26,32,"Inglaterra"],
+      ["César Palacios","MEI",77,21,8,"Espanha"],
+      ["Kevin","ATA",80,23,11,"Brasil"],
+      ["Oscar Bobb","ATA",81,23,14,"Noruega"],
+      ["Gonzalo García","ATA",82,22,7,"Espanha"],
+      ["Rodrigo Muniz","ATA",79,25,9,"Brasil"],
+      ["Jonah Kusi-Asare","ATA",74,19,18,"Suécia"]
     ],
     "eu_ips": [
-      [
-        "Kjell Scherpen",
-        "GOL",
-        77,
-        26,
-        37,
-        "Holanda"
-      ],
-      [
-        "Christian Walton",
-        "GOL",
-        74,
-        30,
-        28,
-        "Inglaterra"
-      ],
-      [
-        "Alex Palmer",
-        "GOL",
-        73,
-        30,
-        1,
-        "Inglaterra"
-      ],
-      [
-        "Julio Enciso",
-        "MEI",
-        83,
-        22,
-        10,
-        "Paraguai"
-      ],
-      [
-        "Leif Davis",
-        "LAT",
-        82,
-        26,
-        3,
-        "Inglaterra"
-      ],
-      [
-        "Exequiel Palacios",
-        "MEI",
-        82,
-        28,
-        25,
-        "Argentina"
-      ],
-      [
-        "Emersonn",
-        "ATA",
-        81,
-        22,
-        19,
-        "Brasil"
-      ],
-      [
-        "Dara O'Shea",
-        "ZAG",
-        78,
-        27,
-        26,
-        "Irlanda"
-      ],
-      [
-        "Jacob Greaves",
-        "ZAG",
-        77,
-        26,
-        24,
-        "Inglaterra"
-      ],
-      [
-        "Abdoul Ouattara",
-        "LAT",
-        77,
-        21,
-        42,
-        "Costa do Marfim"
-      ],
-      [
-        "Florentino",
-        "VOL",
-        77,
-        27,
-        12,
-        "Portugal"
-      ],
-      [
-        "Azor Matusiwa",
-        "VOL",
-        77,
-        28,
-        5,
-        "Holanda"
-      ],
-      [
-        "Jaden Philogene",
-        "ATA",
-        77,
-        24,
-        11,
-        "Inglaterra"
-      ],
-      [
-        "Jack Clarke",
-        "ATA",
-        77,
-        25,
-        47,
-        "Inglaterra"
-      ],
-      [
-        "Abdul Fatawu",
-        "ATA",
-        77,
-        22,
-        7,
-        "Gana"
-      ],
-      [
-        "Issa Diop",
-        "ZAG",
-        76,
-        29,
-        6,
-        "Marrocos"
-      ],
-      [
-        "Marcelino Núñez",
-        "MEI",
-        76,
-        26,
-        32,
-        "Chile"
-      ],
-      [
-        "Anis Mehmeti",
-        "MEI",
-        76,
-        25,
-        33,
-        "Albânia"
-      ],
-      [
-        "Daizen Maeda",
-        "ATA",
-        76,
-        29,
-        38,
-        "Japão"
-      ],
-      [
-        "Sindre Walle Egeli",
-        "ATA",
-        76,
-        20,
-        8,
-        "Noruega"
-      ],
-      [
-        "Zian Flemming",
-        "ATA",
-        76,
-        28,
-        9,
-        "Holanda"
-      ],
-      [
-        "Saša Lukić",
-        "MEI",
-        75,
-        30,
-        23,
-        "Sérvia"
-      ],
-      [
-        "Kasey McAteer",
-        "ATA",
-        75,
-        24,
-        20,
-        "Irlanda"
-      ],
-      [
-        "Cédric Kipré",
-        "ZAG",
-        74,
-        29,
-        4,
-        "Costa do Marfim"
-      ],
-      [
-        "Darnell Furlong",
-        "LAT",
-        74,
-        31,
-        2,
-        "Inglaterra"
-      ],
-      [
-        "Jack Taylor",
-        "MEI",
-        73,
-        28,
-        14,
-        "Irlanda"
-      ],
-      [
-        "Chuba Akpom",
-        "ATA",
-        73,
-        31,
-        29,
-        "Inglaterra"
-      ]
+      ["Kjell Scherpen","GOL",79,26,37,"Holanda"],
+      ["Christian Walton","GOL",74,30,28,"Inglaterra"],
+      ["Alex Palmer","GOL",72,30,1,"Inglaterra"],
+      ["David Button","GOL",67,37,27,"Inglaterra"],
+      ["Dara O'Shea","ZAG",79,27,26,"Irlanda"],
+      ["Jacob Greaves","ZAG",79,26,24,"Inglaterra"],
+      ["Issa Diop","ZAG",77,29,6,"Marrocos"],
+      ["Cédric Kipré","ZAG",73,29,4,"Costa do Marfim"],
+      ["Leif Davis","LAT",80,26,3,"Inglaterra"],
+      ["Abdoul Ouattara","LAT",79,21,42,"Costa do Marfim"],
+      ["Darnell Furlong","LAT",73,31,2,"Inglaterra"],
+      ["Florentino","VOL",78,27,12,"Portugal"],
+      ["Azor Matusiwa","VOL",77,28,5,"Holanda"],
+      ["Exequiel Palacios","MEI",80,28,25,"Argentina"],
+      ["Marcelino Núñez","MEI",78,26,32,"Chile"],
+      ["Saša Lukić","MEI",78,30,23,"Sérvia"],
+      ["Jack Taylor","MEI",72,28,14,"Irlanda"],
+      ["Julio Enciso","MEI",81,22,10,"Paraguai"],
+      ["Anis Mehmeti","MEI",78,25,33,"Albânia"],
+      ["Jaden Philogene","ATA",79,24,11,"Inglaterra"],
+      ["Jack Clarke","ATA",79,25,47,"Inglaterra"],
+      ["Daizen Maeda","ATA",78,29,38,"Japão"],
+      ["Abdul Fatawu","ATA",80,22,7,"Gana"],
+      ["Sindre Walle Egeli","ATA",78,20,8,"Noruega"],
+      ["Kasey McAteer","ATA",77,24,20,"Irlanda"],
+      ["Emersonn","ATA",80,22,19,"Brasil"],
+      ["Zian Flemming","ATA",79,28,9,"Holanda"],
+      ["Chuba Akpom","ATA",74,31,29,"Inglaterra"]
     ],
     "eu_cov": [
-      [
-        "Carl Rushworth",
-        "GOL",
-        77,
-        25,
-        19,
-        "Inglaterra"
-      ],
-      [
-        "Dan Bentley",
-        "GOL",
-        72,
-        33,
-        25,
-        "Inglaterra"
-      ],
-      [
-        "Ben Wilson",
-        "GOL",
-        70,
-        34,
-        13,
-        "Inglaterra"
-      ],
-      [
-        "Bobby Thomas",
-        "ZAG",
-        77,
-        25,
-        4,
-        "Inglaterra"
-      ],
-      [
-        "Milan van Ewijk",
-        "LAT",
-        77,
-        26,
-        27,
-        "Holanda"
-      ],
-      [
-        "Aurèle Amenda",
-        "ZAG",
-        76,
-        23,
-        24,
-        "Suíça"
-      ],
-      [
-        "Jay Dasilva",
-        "LAT",
-        76,
-        28,
-        3,
-        "País de Gales"
-      ],
-      [
-        "Caleb Yirenkyi",
-        "MEI",
-        76,
-        20,
-        8,
-        "Gana"
-      ],
-      [
-        "Jack Rudoni",
-        "MEI",
-        76,
-        25,
-        5,
-        "Inglaterra"
-      ],
-      [
-        "Sidiki Chérif",
-        "ATA",
-        76,
-        19,
-        49,
-        "França"
-      ],
-      [
-        "Matt Grimes",
-        "VOL",
-        75,
-        31,
-        6,
-        "Inglaterra"
-      ],
-      [
-        "Victor Torp",
-        "MEI",
-        75,
-        27,
-        29,
-        "Dinamarca"
-      ],
-      [
-        "Ephron Mason-Clark",
-        "ATA",
-        75,
-        27,
-        10,
-        "Jamaica"
-      ],
-      [
-        "Yann Gboho",
-        "ATA",
-        75,
-        25,
-        34,
-        "Costa do Marfim"
-      ],
-      [
-        "Loum Tchaouna",
-        "ATA",
-        75,
-        23,
-        17,
-        "França"
-      ],
-      [
-        "Haji Wright",
-        "ATA",
-        75,
-        28,
-        11,
-        "Estados Unidos"
-      ],
-      [
-        "Brandon Thomas-Asante",
-        "ATA",
-        75,
-        27,
-        23,
-        "Gana"
-      ],
-      [
-        "Ellis Simms",
-        "ATA",
-        75,
-        25,
-        9,
-        "Inglaterra"
-      ],
-      [
-        "Ethan Pinnock",
-        "ZAG",
-        74,
-        33,
-        2,
-        "Jamaica"
-      ],
-      [
-        "Stephen Mfuni",
-        "ZAG",
-        74,
-        18,
-        12,
-        "Inglaterra"
-      ],
-      [
-        "Joel Latibeaudiere",
-        "ZAG",
-        74,
-        26,
-        22,
-        "Jamaica"
-      ],
-      [
-        "Kaine Kesler-Hayden",
-        "LAT",
-        74,
-        24,
-        20,
-        "Inglaterra"
-      ],
-      [
-        "Gustavo Hamer",
-        "MEI",
-        74,
-        29,
-        38,
-        "Holanda"
-      ],
-      [
-        "Josh Eccles",
-        "MEI",
-        74,
-        26,
-        28,
-        "Inglaterra"
-      ],
-      [
-        "Frank Onyeka",
-        "MEI",
-        74,
-        28,
-        16,
-        "Nigéria"
-      ],
-      [
-        "Taiwo Awoniyi",
-        "ATA",
-        74,
-        29,
-        14,
-        "Nigéria"
-      ],
-      [
-        "Luke Woolfenden",
-        "ZAG",
-        73,
-        28,
-        26,
-        "Inglaterra"
-      ],
-      [
-        "Tatsuhiro Sakamoto",
-        "ATA",
-        73,
-        30,
-        7,
-        "Japão"
-      ],
-      [
-        "Jake Bidwell",
-        "LAT",
-        72,
-        33,
-        21,
-        "Inglaterra"
-      ]
+      ["Carl Rushworth","GOL",81,25,19,"Inglaterra"],
+      ["Dan Bentley","GOL",72,33,25,"Inglaterra"],
+      ["Ben Wilson","GOL",71,34,13,"Inglaterra"],
+      ["Bobby Thomas","ZAG",79,25,4,"Inglaterra"],
+      ["Aurèle Amenda","ZAG",78,23,24,"Suíça"],
+      ["Ethan Pinnock","ZAG",75,33,2,"Jamaica"],
+      ["Stephen Mfuni","ZAG",71,18,12,"Inglaterra"],
+      ["Joel Latibeaudiere","ZAG",73,26,22,"Jamaica"],
+      ["Luke Woolfenden","ZAG",71,28,26,"Inglaterra"],
+      ["Jay Dasilva","LAT",77,28,3,"País de Gales"],
+      ["Jake Bidwell","LAT",70,33,21,"Inglaterra"],
+      ["Milan van Ewijk","LAT",80,26,27,"Holanda"],
+      ["Kaine Kesler-Hayden","LAT",73,24,20,"Inglaterra"],
+      ["Matt Grimes","VOL",76,31,6,"Inglaterra"],
+      ["Caleb Yirenkyi","MEI",80,20,8,"Gana"],
+      ["Victor Torp","MEI",78,27,29,"Dinamarca"],
+      ["Gustavo Hamer","MEI",77,29,38,"Holanda"],
+      ["Josh Eccles","MEI",76,26,28,"Inglaterra"],
+      ["Frank Onyeka","MEI",76,28,16,"Nigéria"],
+      ["Jack Rudoni","MEI",79,25,5,"Inglaterra"],
+      ["Ephron Mason-Clark","ATA",78,27,10,"Jamaica"],
+      ["Yann Gboho","ATA",78,25,34,"Costa do Marfim"],
+      ["Loum Tchaouna","ATA",79,23,17,"França"],
+      ["Tatsuhiro Sakamoto","ATA",75,30,7,"Japão"],
+      ["Sidiki Chérif","ATA",79,19,49,"França"],
+      ["Haji Wright","ATA",78,28,11,"Estados Unidos"],
+      ["Brandon Thomas-Asante","ATA",78,27,23,"Gana"],
+      ["Ellis Simms","ATA",77,25,9,"Inglaterra"],
+      ["Taiwo Awoniyi","ATA",76,29,14,"Nigéria"]
     ],
     "eu_hul": [
-      [
-        "Constantino Tzolakis",
-        "GOL",
-        77,
-        23,
-        19,
-        "Grécia"
-      ],
-      [
-        "Jack Butland",
-        "GOL",
-        73,
-        33,
-        1,
-        "Inglaterra"
-      ],
-      [
-        "Dillon Phillips",
-        "GOL",
-        70,
-        31,
-        12,
-        "Inglaterra"
-      ],
-      [
-        "Nobel Mendy",
-        "ZAG",
-        77,
-        22,
-        32,
-        "Senegal"
-      ],
-      [
-        "Lucas Herrington",
-        "ZAG",
-        76,
-        19,
-        22,
-        "Austrália"
-      ],
-      [
-        "Ryan Giles",
-        "LAT",
-        76,
-        26,
-        3,
-        "Inglaterra"
-      ],
-      [
-        "Brooke Norton-Cuffy",
-        "LAT",
-        76,
-        22,
-        18,
-        "Inglaterra"
-      ],
-      [
-        "Cristo Mouzakitis",
-        "MEI",
-        76,
-        19,
-        36,
-        "Grécia"
-      ],
-      [
-        "Charlie Hughes",
-        "ZAG",
-        75,
-        23,
-        4,
-        "Inglaterra"
-      ],
-      [
-        "Regan Slater",
-        "VOL",
-        75,
-        27,
-        27,
-        "Inglaterra"
-      ],
-      [
-        "Tim Iroegbunam",
-        "MEI",
-        75,
-        23,
-        42,
-        "Inglaterra"
-      ],
-      [
-        "Sorba Thomas",
-        "ATA",
-        75,
-        27,
-        7,
-        "País de Gales"
-      ],
-      [
-        "Mohamed Belloumi",
-        "ATA",
-        75,
-        24,
-        10,
-        "Argélia"
-      ],
-      [
-        "Mohamed-Ali Cho",
-        "ATA",
-        75,
-        22,
-        50,
-        "França"
-      ],
-      [
-        "Robinio Vaz",
-        "ATA",
-        75,
-        19,
-        47,
-        "França"
-      ],
-      [
-        "Ilyas Ansah",
-        "ATA",
-        75,
-        21,
-        28,
-        "Alemanha"
-      ],
-      [
-        "Joe Gelhardt",
-        "ATA",
-        75,
-        24,
-        11,
-        "Inglaterra"
-      ],
-      [
-        "Matt Targett",
-        "LAT",
-        74,
-        31,
-        23,
-        "Inglaterra"
-      ],
-      [
-        "Lucas Gourna-Douath",
-        "VOL",
-        74,
-        23,
-        29,
-        "França"
-      ],
-      [
-        "Jens Hjertø-Dahl",
-        "MEI",
-        74,
-        21,
-        14,
-        "Noruega"
-      ],
-      [
-        "Hidemasa Morita",
-        "MEI",
-        74,
-        31,
-        5,
-        "Japão"
-      ],
-      [
-        "Elliot Stroud",
-        "ATA",
-        74,
-        24,
-        21,
-        "Suécia"
-      ],
-      [
-        "Oli McBurnie",
-        "ATA",
-        74,
-        30,
-        9,
-        "Escócia"
-      ],
-      [
-        "John Egan",
-        "ZAG",
-        73,
-        34,
-        15,
-        "Irlanda"
-      ],
-      [
-        "Paddy McNair",
-        "ZAG",
-        73,
-        31,
-        17,
-        "Irlanda do Norte"
-      ],
-      [
-        "Semi Ajayi",
-        "ZAG",
-        73,
-        32,
-        6,
-        "Nigéria"
-      ],
-      [
-        "Lewie Coyle",
-        "LAT",
-        73,
-        31,
-        2,
-        "Inglaterra"
-      ],
-      [
-        "Óscar Zambrano",
-        "VOL",
-        72,
-        22,
-        20,
-        "Equador"
-      ],
-      [
-        "Darko Gyabi",
-        "MEI",
-        72,
-        22,
-        24,
-        "Inglaterra"
-      ],
-      [
-        "Eliot Matazo",
-        "MEI",
-        72,
-        24,
-        8,
-        "Bélgica"
-      ]
+      ["Konstantinos Tzolakis","GOL",81,23,19,"Grécia"],
+      ["Jack Butland","GOL",74,33,1,"Inglaterra"],
+      ["Dillon Phillips","GOL",68,31,12,"Inglaterra"],
+      ["Nobel Mendy","ZAG",79,22,32,"Senegal"],
+      ["Lucas Herrington","ZAG",77,19,22,"Austrália"],
+      ["Charlie Hughes","ZAG",77,23,4,"Inglaterra"],
+      ["John Egan","ZAG",74,34,15,"Irlanda"],
+      ["Paddy McNair","ZAG",72,31,17,"Irlanda do Norte"],
+      ["Semi Ajayi","ZAG",72,32,6,"Nigéria"],
+      ["Ryan Giles","LAT",78,26,3,"Inglaterra"],
+      ["Matt Targett","LAT",74,31,23,"Inglaterra"],
+      ["Brooke Norton-Cuffy","LAT",78,22,18,"Inglaterra"],
+      ["Lewie Coyle","LAT",73,31,2,"Inglaterra"],
+      ["Regan Slater","VOL",77,27,27,"Inglaterra"],
+      ["Lucas Gourna-Douath","VOL",76,23,29,"França"],
+      ["Óscar Zambrano","VOL",71,22,20,"Equador"],
+      ["Christos Mouzakitis","MEI",78,19,36,"Grécia"],
+      ["Tim Iroegbunam","MEI",78,23,42,"Inglaterra"],
+      ["Jens Hjertø-Dahl","MEI",77,21,14,"Noruega"],
+      ["Hidemasa Morita","MEI",76,31,5,"Japão"],
+      ["Darko Gyabi","MEI",72,22,24,"Inglaterra"],
+      ["Eliot Matazo","MEI",71,24,8,"Bélgica"],
+      ["Matt Crooks","MEI",72,32,25,"Inglaterra"],
+      ["Kieran Dowell","MEI",68,29,26,"Inglaterra"],
+      ["Sorba Thomas","ATA",78,27,7,"País de Gales"],
+      ["Elliot Stroud","ATA",76,24,21,"Suécia"],
+      ["Mohamed Belloumi","ATA",79,24,10,"Argélia"],
+      ["Mohamed-Ali Cho","ATA",78,22,50,"França"],
+      ["Abdülkadir Ömür","ATA",71,27,33,"Turquia"],
+      ["Robinio Vaz","ATA",78,19,47,"França"],
+      ["Ilyas Ansah","ATA",78,21,28,"Alemanha"],
+      ["Joe Gelhardt","ATA",78,24,11,"Inglaterra"],
+      ["Oli McBurnie","ATA",77,30,9,"Escócia"]
+    ]
+  },
+  "laLiga": {
+    "eu_rma": [
+      ["Thibaut Courtois","GOL",85,34,1,"Bélgica"],
+      ["Andriy Lunin","GOL",79,27,13,"Ucrânia"],
+      ["Dean Huijsen","ZAG",85,21,4,"Espanha"],
+      ["Ibrahima Konaté","ZAG",83,27,16,"França"],
+      ["Raúl Asencio","ZAG",79,23,2,"Espanha"],
+      ["Éder Militão","ZAG",79,28,3,"Brasil"],
+      ["Antonio Rüdiger","ZAG",77,33,22,"Alemanha"],
+      ["Marc Cucurella","LAT",85,28,17,"Espanha"],
+      ["Álvaro Carreras","LAT",84,23,18,"Espanha"],
+      ["Ferland Mendy","LAT",75,31,23,"França"],
+      ["Trent Alexander-Arnold","LAT",85,28,12,"Inglaterra"],
+      ["Denzel Dumfries","LAT",82,30,24,"Holanda"],
+      ["Aurélien Tchouameni","VOL",85,26,14,"França"],
+      ["Federico Valverde","MEI",87,28,8,"Uruguai"],
+      ["Eduardo Camavinga","MEI",84,23,6,"França"],
+      ["Thiago Pitarch","MEI",78,19,27,"Espanha"],
+      ["Jorge Cestero","MEI",76,20,29,"Espanha"],
+      ["Jude Bellingham","MEI",89,23,5,"Inglaterra"],
+      ["Arda Güler","MEI",87,21,15,"Turquia"],
+      ["Bernardo Silva","MEI",83,32,20,"Portugal"],
+      ["Vinicius Júnior","ATA",89,26,7,"Brasil"],
+      ["Yan Diomande","ATA",84,19,25,"Costa do Marfim"],
+      ["Rodrygo","ATA",83,25,11,"Brasil"],
+      ["Brahim Diaz","ATA",82,27,21,"Marrocos"],
+      ["Kylian Mbappé","ATA",91,27,10,"França"],
+      ["Endrick","ATA",83,20,9,"Brasil"],
+      ["Carlos Espí","ATA",83,21,19,"Espanha"]
+    ],
+    "eu_fcb": [
+      ["Joan García","GOL",85,25,1,"Espanha"],
+      ["Dominik Livakovic","GOL",76,31,25,"Croácia"],
+      ["Wojciech Szczęsny","GOL",75,36,13,"Polônia"],
+      ["Pau Cubarsí","ZAG",84,19,5,"Espanha"],
+      ["Eric García","ZAG",83,25,24,"Espanha"],
+      ["Gerard Martín","ZAG",83,24,18,"Espanha"],
+      ["Andreas Christensen","ZAG",77,30,15,"Dinamarca"],
+      ["Alejandro Balde","LAT",83,23,3,"Espanha"],
+      ["Jules Koundé","LAT",84,27,23,"França"],
+      ["Xavi Espart","LAT",79,19,12,"Espanha"],
+      ["João Cancelo","LAT",78,32,2,"Portugal"],
+      ["Rodri","VOL",86,30,16,"Espanha"],
+      ["Marc Bernal","VOL",81,19,22,"Espanha"],
+      ["Pedri","MEI",89,23,8,"Espanha"],
+      ["Gavi","MEI",80,22,6,"Espanha"],
+      ["Frenkie de Jong","MEI",80,29,21,"Holanda"],
+      ["Brian Fariñas","MEI",74,20,4,"Espanha"],
+      ["Fermín López","MEI",88,23,7,"Espanha"],
+      ["Dani Olmo","MEI",85,28,20,"Espanha"],
+      ["Anthony Gordon","ATA",86,25,17,"Inglaterra"],
+      ["Jesse Bisiwu","ATA",74,18,27,"Bélgica"],
+      ["Lamine Yamal","ATA",91,19,10,"Espanha"],
+      ["Karim Adeyemi","ATA",83,24,14,"Alemanha"],
+      ["Roony Bardghji","ATA",76,20,19,"Suécia"],
+      ["Raphinha","ATA",85,29,11,"Brasil"],
+      ["Gabriel Jesus","ATA",79,29,9,"Brasil"],
+      ["Hamza Abdelkarim","ATA",74,18,29,"Egito"]
+    ],
+    "eu_atm": [
+      ["Jan Oblak","GOL",83,33,13,"Eslovênia"],
+      ["Juan Musso","GOL",76,32,1,"Argentina"],
+      ["Salvi Esquivel","GOL",71,21,25,"Espanha"],
+      ["Marc Pubill","ZAG",84,23,18,"Espanha"],
+      ["Cristian Romero","ZAG",83,28,21,"Argentina"],
+      ["David Hancko","ZAG",82,28,17,"Eslováquia"],
+      ["Robin Le Normand","ZAG",79,29,24,"Espanha"],
+      ["Jorge Domínguez","ZAG",73,16,27,"Espanha"],
+      ["Alejandro Grimaldo","LAT",81,31,22,"Espanha"],
+      ["Dani Martínez","LAT",72,22,30,"Espanha"],
+      ["Marcos Llorente","LAT",81,31,14,"Espanha"],
+      ["Morten Hjulmand","VOL",83,27,23,"Dinamarca"],
+      ["Pablo Barrios","MEI",85,23,8,"Espanha"],
+      ["Rodrigo Mendoza","MEI",79,21,4,"Espanha"],
+      ["Johnny Cardoso","MEI",79,25,5,"Estados Unidos"],
+      ["Otto Vargas","MEI",77,21,3,"México"],
+      ["Koke","MEI",79,34,6,"Espanha"],
+      ["Kang-in Lee","MEI",82,25,7,"Coreia do Sul"],
+      ["Álex Baena","ATA",83,25,10,"Espanha"],
+      ["Ademola Lookman","ATA",83,29,11,"Nigéria"],
+      ["Arnau Ortiz","ATA",75,25,16,"Espanha"],
+      ["Giuliano Simeone","ATA",83,23,20,"Argentina"],
+      ["Julián Álvarez","ATA",88,26,19,"Argentina"],
+      ["Jonathan David","ATA",81,26,15,"Canadá"],
+      ["Alexander Sørloth","ATA",80,30,9,"Noruega"]
+    ],
+    "eu_vil": [
+      ["Luiz Júnior","GOL",79,25,1,"Brasil"],
+      ["Péter Gulácsi","GOL",76,36,25,"Hungria"],
+      ["Rubén Gómez","GOL",68,24,13,"Espanha"],
+      ["Renato Veiga","ZAG",81,23,12,"Portugal"],
+      ["Logan Costa","ZAG",78,25,2,"Cabo Verde"],
+      ["Pau Navarro","ZAG",78,21,6,"Espanha"],
+      ["Juan Foyth","ZAG",76,28,8,"Argentina"],
+      ["Carlos Romero","LAT",80,25,20,"Espanha"],
+      ["Sergi Cardona","LAT",76,27,23,"Espanha"],
+      ["Santiago Mouriño","LAT",79,24,15,"Uruguai"],
+      ["Alex Freeman","LAT",78,22,3,"Estados Unidos"],
+      ["Pape Gueye","MEI",83,27,18,"Senegal"],
+      ["Carlos Macià","MEI",76,18,16,"Espanha"],
+      ["Nathan Saliba","MEI",78,22,24,"Canadá"],
+      ["Santi Comesaña","MEI",77,30,14,"Espanha"],
+      ["Alassane Diatta","MEI",74,21,5,"Senegal"],
+      ["Alberto Moleiro","ATA",84,23,10,"Espanha"],
+      ["Nízar El Jmili","ATA",67,21,27,"Espanha"],
+      ["Ilias Akhomach","ATA",77,22,11,"Marrocos"],
+      ["Tajon Buchanan","ATA",77,27,17,"Canadá"],
+      ["Nicolas Pépé","ATA",76,31,19,"Costa do Marfim"],
+      ["Georges Mikautadze","ATA",83,26,9,"Geórgia"],
+      ["Tani Oluwaseyi","ATA",75,26,21,"Canadá"],
+      ["Ayoze Pérez","ATA",77,33,22,"Espanha"],
+      ["Gerard Moreno","ATA",76,34,7,"Espanha"]
+    ],
+    "eu_rso": [
+      ["Álex Remiro","GOL",79,31,1,"Espanha"],
+      ["Unai Marrero","GOL",71,25,13,"Espanha"],
+      ["Jon Martín","ZAG",80,20,6,"Espanha"],
+      ["Mamadou Sarr","ZAG",80,21,19,"Senegal"],
+      ["Igor Zubeldia","ZAG",75,29,5,"Espanha"],
+      ["Jon Pacheco","ZAG",74,25,16,"Espanha"],
+      ["Luken Beitia","ZAG",72,22,34,"Espanha"],
+      ["Sergio Gómez","LAT",78,26,17,"Espanha"],
+      ["Aihen Muñoz","LAT",72,29,3,"Espanha"],
+      ["Jon Aramburu","LAT",78,24,2,"Venezuela"],
+      ["Héctor Fort","LAT",78,20,22,"Espanha"],
+      ["Álvaro Odriozola","LAT",70,30,20,"Espanha"],
+      ["Jon Gorrotxategi","VOL",80,24,4,"Espanha"],
+      ["Beñat Turrientes","MEI",77,24,8,"Espanha"],
+      ["Carlos Soler","MEI",75,29,18,"Espanha"],
+      ["Yangel Herrera","MEI",75,28,21,"Venezuela"],
+      ["Luka Sucic","MEI",78,24,24,"Croácia"],
+      ["Arsen Zakharyan","MEI",76,23,23,"Rússia"],
+      ["Pablo Marín","MEI",75,23,15,"Espanha"],
+      ["Ander Barrenetxea","ATA",79,24,7,"Espanha"],
+      ["Gonçalo Guedes","ATA",75,29,11,"Portugal"],
+      ["Álex Marchal","ATA",72,19,29,"Espanha"],
+      ["Takefusa Kubo","ATA",79,25,14,"Japão"],
+      ["Job Ochieng","ATA",74,23,12,"Quênia"],
+      ["Mikel Oyarzabal","ATA",80,29,10,"Espanha"],
+      ["Orri Óskarsson","ATA",79,22,9,"Islândia"]
+    ],
+    "eu_bet": [
+      ["Álvaro Valles","GOL",78,29,1,"Espanha"],
+      ["Diego Conde","GOL",74,28,13,"Espanha"],
+      ["Natan","ZAG",81,25,4,"Brasil"],
+      ["Valentín Gómez","ZAG",77,23,16,"Argentina"],
+      ["Diego Llorente","ZAG",74,33,3,"Espanha"],
+      ["Marc Bartra","ZAG",73,35,5,"Espanha"],
+      ["Fran García","LAT",76,27,11,"Espanha"],
+      ["Junior Firpo","LAT",74,30,23,"República Dominicana"],
+      ["Ángel Ortiz","LAT",75,22,12,"Espanha"],
+      ["Héctor Bellerín","LAT",73,31,2,"Espanha"],
+      ["Facundo Bernal","VOL",77,23,6,"Uruguai"],
+      ["Marc Roca","VOL",74,29,21,"Espanha"],
+      ["Nelson Deossa","MEI",76,26,18,"Colômbia"],
+      ["Pablo Fornals","MEI",77,30,8,"Espanha"],
+      ["Dani Ceballos","MEI",76,30,25,"Espanha"],
+      ["Álvaro Fidalgo","MEI",74,29,15,"México"],
+      ["Giovani Lo Celso","MEI",77,30,20,"Argentina"],
+      ["Isco","MEI",77,34,22,"Espanha"],
+      ["Iker Losada","MEI",71,25,14,"Espanha"],
+      ["Abde Ezzalzouli","ATA",83,24,10,"Marrocos"],
+      ["Rodrigo Riquelme","ATA",74,26,17,"Espanha"],
+      ["Antony","ATA",83,26,7,"Brasil"],
+      ["Aitor Ruibal","ATA",75,30,24,"Espanha"],
+      ["Troy Parrott","ATA",79,24,19,"Irlanda"],
+      ["Cucho Hernández","ATA",79,27,9,"Colômbia"]
+    ],
+    "eu_cel": [
+      ["Ionuț Radu","GOL",78,29,13,"Romênia"],
+      ["Altay Bayındır","GOL",75,28,1,"Turquia"],
+      ["Iván Villar","GOL",70,29,25,"Espanha"],
+      ["Javi Rodríguez","ZAG",79,23,20,"Espanha"],
+      ["Yoel Lago","ZAG",76,22,18,"Espanha"],
+      ["Carl Starfelt","ZAG",75,31,2,"Suécia"],
+      ["Abdoulaye Faye","ZAG",74,22,4,"Senegal"],
+      ["Sebastián Cáceres","ZAG",74,27,21,"Uruguai"],
+      ["Marcos Alonso","ZAG",74,35,3,"Espanha"],
+      ["Javi Galán","LAT",72,31,22,"Espanha"],
+      ["Sergio Carreira","LAT",77,26,5,"Espanha"],
+      ["Javi Rueda","LAT",75,24,17,"Espanha"],
+      ["Álvaro Núñez","LAT",74,26,15,"Espanha"],
+      ["Ilaix Moriba","MEI",78,23,6,"Guiné"],
+      ["Miguel Román","MEI",78,23,8,"Espanha"],
+      ["Aleix Febas","MEI",76,30,14,"Espanha"],
+      ["Hugo Burcio","MEI",72,20,30,"Espanha"],
+      ["Williot Swedberg","ATA",79,22,19,"Suécia"],
+      ["Hugo Álvarez","ATA",76,23,23,"Espanha"],
+      ["Couhaib Driouech","ATA",76,24,24,"Marrocos"],
+      ["Ferran Jutglà","ATA",77,27,9,"Espanha"],
+      ["Jones El-Abdellaoui","ATA",76,20,39,"Marrocos"],
+      ["Hugo González","ATA",73,23,16,"Espanha"],
+      ["Pablo Durán","ATA",74,25,11,"Espanha"],
+      ["Borja Iglesias","ATA",74,33,7,"Espanha"],
+      ["Iago Aspas","ATA",76,39,10,"Espanha"]
+    ],
+    "eu_sev": [
+      ["Odysseas Vlachodimos","GOL",76,32,1,"Grécia"],
+      ["Fran González","GOL",74,21,13,"Espanha"],
+      ["Kike Salas","ZAG",78,24,4,"Espanha"],
+      ["Andrés Castrín","ZAG",76,23,5,"Espanha"],
+      ["Arouna Sangante","ZAG",76,24,12,"Senegal"],
+      ["Marcão","ZAG",73,30,23,"Brasil"],
+      ["Fábio Cardoso","ZAG",73,32,15,"Portugal"],
+      ["Gabriel Suazo","LAT",75,29,17,"Chile"],
+      ["Julio Díaz","LAT",72,21,3,"Espanha"],
+      ["José Ángel Carmona","LAT",77,24,22,"Espanha"],
+      ["Juan Iglesias","LAT",75,28,2,"Espanha"],
+      ["Lucien Agoumé","VOL",79,24,6,"França"],
+      ["Youssouf Fofana","MEI",78,27,24,"França"],
+      ["Giorgi Kochorashvili","MEI",74,27,8,"Geórgia"],
+      ["Nico Guillén","MEI",70,18,27,"Espanha"],
+      ["Jon Guridi","MEI",72,31,18,"Espanha"],
+      ["Manu Bueno","MEI",71,22,14,"Espanha"],
+      ["Rubén Vargas","ATA",78,28,11,"Suíça"],
+      ["Félix Correia","ATA",77,25,20,"Portugal"],
+      ["Chidera Ejuke","ATA",74,28,21,"Nigéria"],
+      ["Alfon González","ATA",73,27,7,"Espanha"],
+      ["Miguel Sierra","ATA",75,22,30,"Espanha"],
+      ["Peque Fernández","ATA",73,24,10,"Espanha"],
+      ["Lucas Stassin","ATA",78,21,19,"Bélgica"],
+      ["Robbie Ure","ATA",75,22,9,"Escócia"],
+      ["Isaac Romero","ATA",74,26,16,"Espanha"]
+    ],
+    "eu_val": [
+      ["Kayne van Oevelen","GOL",75,23,25,"Holanda"],
+      ["Stole Dimitrievski","GOL",75,32,1,"Macedônia do Norte"],
+      ["Cristian Rivero","GOL",67,28,13,"Espanha"],
+      ["César Tárrega","ZAG",76,24,5,"Espanha"],
+      ["Justin de Haas","ZAG",75,26,12,"Holanda"],
+      ["José Copete","ZAG",74,27,3,"Espanha"],
+      ["Mouctar Diakhaby","ZAG",71,29,4,"Guiné"],
+      ["Iker Córdoba","ZAG",70,20,36,"Espanha"],
+      ["José Gayà","LAT",75,31,14,"Espanha"],
+      ["Jesús Vázquez","LAT",74,23,21,"Espanha"],
+      ["Arnau Martínez","LAT",77,23,22,"Espanha"],
+      ["Pablo Maffeo","LAT",72,29,24,"Argentina"],
+      ["Dimitri Foulquier","LAT",70,33,20,"Guadalupe"],
+      ["Pepelu","VOL",76,28,18,"Espanha"],
+      ["Guido Rodríguez","VOL",76,32,2,"Argentina"],
+      ["Aliou Dieng","VOL",73,29,15,"Mali"],
+      ["Javi Guerra","MEI",80,23,8,"Espanha"],
+      ["Filip Ugrinic","MEI",75,27,23,"Suíça"],
+      ["Aaron Mayol","MEI",73,18,33,"Espanha"],
+      ["Harvey Elliott","MEI",79,23,10,"Inglaterra"],
+      ["Ryunosuke Sato","ATA",74,20,39,"Japão"],
+      ["Arnaut Danjuma","ATA",73,29,7,"Holanda"],
+      ["Sergi Canós","ATA",68,29,26,"Espanha"],
+      ["Diego López","ATA",76,24,27,"Espanha"],
+      ["David Otorbi","ATA",73,19,28,"Espanha"],
+      ["Luis Rioja","ATA",73,33,11,"Espanha"],
+      ["Dani Raba","ATA",71,31,19,"Espanha"],
+      ["Hugo Duro","ATA",77,26,9,"Espanha"],
+      ["Umar Sadiq","ATA",73,29,6,"Nigéria"]
+    ],
+    "eu_esp": [
+      ["Marko Dmitrović","GOL",73,34,13,"Sérvia"],
+      ["Ángel Fortuño","GOL",68,25,1,"Espanha"],
+      ["Vanja Drkusic","ZAG",74,27,16,"Eslovênia"],
+      ["Clemens Riedel","ZAG",74,23,5,"Alemanha"],
+      ["Unai Núñez","ZAG",73,29,14,"Espanha"],
+      ["Leandro Cabrera","ZAG",73,35,6,"Uruguai"],
+      ["Quilindschy Hartman","LAT",77,24,3,"Holanda"],
+      ["Roger Hinojo","LAT",73,21,21,"Espanha"],
+      ["Omar El Hilali","LAT",78,23,23,"Marrocos"],
+      ["Andoni Gorosabel","LAT",74,30,2,"Espanha"],
+      ["Urko González de Zárate","VOL",77,25,4,"Espanha"],
+      ["Gabriel Moscardo","VOL",75,21,20,"Brasil"],
+      ["Pol Lozano","MEI",75,27,10,"Espanha"],
+      ["Edu Exposito","MEI",76,30,8,"Espanha"],
+      ["Rafael Bauzà","MEI",70,21,26,"Espanha"],
+      ["Javi Hernández","MEI",75,22,28,"Espanha"],
+      ["Álex Calatrava","MEI",74,26,22,"Espanha"],
+      ["Bryan Zaragoza","ATA",76,25,15,"Espanha"],
+      ["Javi Puado","ATA",76,28,7,"Espanha"],
+      ["Pere Milla","ATA",73,34,11,"Espanha"],
+      ["Tyrhys Dolan","ATA",77,24,24,"Inglaterra"],
+      ["Jofre Carreras","ATA",73,25,17,"Espanha"],
+      ["Roberto Fernández","ATA",79,24,9,"Espanha"],
+      ["Marcos Fernández","ATA",72,23,18,"Espanha"],
+      ["Kike García","ATA",72,36,19,"Espanha"]
+    ],
+    "eu_dep": [
+      ["Leo Román","GOL",78,26,13,"Espanha"],
+      ["Álvaro Ferllo","GOL",72,28,25,"Espanha"],
+      ["Germán Parreño","GOL",68,33,1,"Espanha"],
+      ["José María Giménéz","ZAG",76,31,20,"Uruguai"],
+      ["Bright Ede","ZAG",74,19,22,"Polônia"],
+      ["Lucas Noubi","ZAG",73,21,4,"Bélgica"],
+      ["Dani Barcia","ZAG",70,23,5,"Espanha"],
+      ["Arnau Comas","ZAG",68,26,3,"Espanha"],
+      ["Giacomo Quagliata","LAT",74,26,12,"Itália"],
+      ["Angeliño","LAT",74,29,17,"Espanha"],
+      ["Adrià Altimira","LAT",71,25,2,"Espanha"],
+      ["Miguel Loureiro","LAT",70,29,15,"Espanha"],
+      ["Ximo Navarro","LAT",68,36,23,"Espanha"],
+      ["Marc Casadó","VOL",78,23,6,"Espanha"],
+      ["Lorenzo Amatucci","VOL",77,22,16,"Itália"],
+      ["Riki Rodríguez","MEI",71,29,14,"Espanha"],
+      ["Diego Villares","MEI",71,30,8,"Espanha"],
+      ["Noé Carrillo","MEI",69,19,37,"Espanha"],
+      ["Jonathan Asp Jensen","MEI",75,20,18,"Dinamarca"],
+      ["Mario Soriano","MEI",75,24,21,"Espanha"],
+      ["Yeremay Hernández","ATA",80,23,10,"Espanha"],
+      ["David Mella","ATA",74,21,11,"Espanha"],
+      ["Adama Traoré","ATA",75,30,24,"Espanha"],
+      ["Luismi Cruz","ATA",72,25,19,"Espanha"],
+      ["Bil Nsongo","ATA",74,22,32,"Camarões"],
+      ["Pierre-Emerick Aubameyang","ATA",77,37,7,"Gabão"],
+      ["Zakaria Eddahchouri","ATA",72,26,9,"Holanda"]
+    ],
+    "eu_rcs": [
+      ["Julen Agirrezabala","GOL",76,25,13,"Espanha"],
+      ["Simon Eriksson","GOL",73,20,1,"Suécia"],
+      ["Jeanuël Belocian","ZAG",77,21,24,"França"],
+      ["Facundo González","ZAG",73,23,16,"Uruguai"],
+      ["Pedro Felipe","ZAG",71,22,22,"Brasil"],
+      ["Manu Hernando","ZAG",71,28,4,"Espanha"],
+      ["Pablo Ramón","ZAG",71,25,5,"Espanha"],
+      ["Jorge Salinas","LAT",76,19,17,"Espanha"],
+      ["Aarón Martín","LAT",74,29,3,"Espanha"],
+      ["Álvaro Mantilla","LAT",70,26,2,"Espanha"],
+      ["Matteo Prati","VOL",75,22,18,"Itália"],
+      ["Maguette Gueye","VOL",72,23,14,"Senegal"],
+      ["Iván Martín","MEI",73,27,23,"Espanha"],
+      ["Íñigo Sainz-Maza","MEI",70,28,6,"Espanha"],
+      ["André Almeida","MEI",74,26,8,"Portugal"],
+      ["Sergio Canales","MEI",77,35,20,"Espanha"],
+      ["Íñigo Vicente","ATA",75,28,10,"Espanha"],
+      ["Giorgi Guliashvili","ATA",73,25,7,"Geórgia"],
+      ["Andrés Martín","ATA",76,27,11,"Espanha"],
+      ["Pablo García","ATA",76,20,15,"Espanha"],
+      ["Iker Luque","ATA",72,21,19,"Espanha"],
+      ["Yassir Zabiri","ATA",79,21,21,"Marrocos"],
+      ["Asier Villalibre","ATA",71,29,12,"Espanha"],
+      ["Juan Carlos Arana","ATA",70,26,9,"Espanha"]
+    ],
+    "eu_ray": [
+      ["Augusto Batalla","GOL",77,30,13,"Argentina"],
+      ["Emil Audero","GOL",74,29,25,"Indonésia"],
+      ["Dani Cárdenas","GOL",72,29,1,"Espanha"],
+      ["Mujaid Sadick","ZAG",74,26,15,"Espanha"],
+      ["Marash Kumbulla","ZAG",73,26,3,"Albânia"],
+      ["Luiz Felipe","ZAG",72,29,5,"Itália"],
+      ["Jozhua Vertrouwd","ZAG",72,22,33,"Holanda"],
+      ["Florian Lejeune","ZAG",75,35,24,"França"],
+      ["Pelayo Fernández","ZAG",68,23,22,"Espanha"],
+      ["Adrià Pedrosa","LAT",73,28,17,"Espanha"],
+      ["Andrei Rațiu","LAT",80,28,2,"Romênia"],
+      ["Iván Balliu","LAT",73,34,20,"Albânia"],
+      ["Pedro Diaz","MEI",73,28,4,"Espanha"],
+      ["Unai López","MEI",73,31,8,"Espanha"],
+      ["Óscar Valentín","MEI",74,32,23,"Espanha"],
+      ["Pathé Ciss","MEI",73,32,6,"Senegal"],
+      ["Gnangoro Bouare","MEI",70,22,36,"Espanha"],
+      ["Isi Palazón","MEI",74,31,7,"Espanha"],
+      ["Randy Nteka","MEI",70,28,11,"Angola"],
+      ["Rayane Belaid","MEI",68,21,37,"Espanha"],
+      ["Álvaro García","ATA",74,34,18,"Espanha"],
+      ["Jorge de Frutos","ATA",77,29,19,"Espanha"],
+      ["Giorgi Tsitaishvili","ATA",73,25,14,"Geórgia"],
+      ["Fran Pérez","ATA",72,24,21,"Espanha"],
+      ["Sergio Camello","ATA",77,25,10,"Espanha"],
+      ["Alemão","ATA",74,28,9,"Brasil"],
+      ["Raúl de Tomás","ATA",69,32,26,"Espanha"]
+    ],
+    "eu_get": [
+      ["David Soria","GOL",76,33,13,"Espanha"],
+      ["Jiri Letacek","GOL",73,27,1,"República Checa"],
+      ["Zaid Romero","ZAG",74,26,24,"Argentina"],
+      ["Abdel Abqar","ZAG",73,27,5,"Marrocos"],
+      ["Sebastián Boselli","ZAG",71,22,15,"Uruguai"],
+      ["Dakonam Djené","ZAG",74,34,2,"Togo"],
+      ["Saba Sazonov","ZAG",69,24,4,"Geórgia"],
+      ["Jean Ives Valou","ZAG",68,20,26,"Costa do Marfim"],
+      ["Davinchi","LAT",71,19,3,"Espanha"],
+      ["Johan Mojica","LAT",74,34,22,"Colômbia"],
+      ["Andrés García","LAT",75,23,21,"Espanha"],
+      ["Daniel Carvajal","LAT",77,34,14,"Espanha"],
+      ["Kiko Femenía","LAT",71,35,17,"Espanha"],
+      ["Mario Martín","VOL",77,22,6,"Espanha"],
+      ["Orel Mangala","VOL",76,28,23,"Bélgica"],
+      ["Nemanja Gudelj","VOL",75,34,8,"Sérvia"],
+      ["Ramón Terrats","MEI",73,26,11,"Espanha"],
+      ["Franco Serrano","MEI",73,25,16,"Espanha"],
+      ["Alberto Risco","MEI",69,21,28,"Espanha"],
+      ["Juanmi","ATA",72,33,7,"Espanha"],
+      ["Martín Satriano","ATA",77,25,10,"Uruguai"],
+      ["Christantus Uche","ATA",76,23,18,"Nigéria"],
+      ["Iván Azón","ATA",76,23,20,"Espanha"],
+      ["Enes Ünal","ATA",75,29,19,"Turquia"],
+      ["Borja Mayoral","ATA",74,29,9,"Espanha"]
+    ],
+    "eu_lev": [
+      ["Mathew Ryan","GOL",76,34,13,"Austrália"],
+      ["Pablo Campos","GOL",72,24,1,"Espanha"],
+      ["Axel Tape","ZAG",75,19,16,"França"],
+      ["Adrián Dela","ZAG",74,27,4,"Espanha"],
+      ["Ifeanyi Ndukwe","ZAG",71,18,3,"Áustria"],
+      ["Aïssa Mandi","ZAG",73,35,2,"Argélia"],
+      ["Jorge Cabello","ZAG",70,22,14,"Espanha"],
+      ["Manu Sánchez","LAT",75,26,23,"Espanha"],
+      ["Marc Santos","LAT",66,15,33,"Espanha"],
+      ["Jeremy Toljan","LAT",74,32,22,"Alemanha"],
+      ["Nacho Pérez","LAT",70,18,29,"Espanha"],
+      ["Oriol Rey","VOL",71,28,20,"Espanha"],
+      ["Enzo Bardeli","MEI",75,25,18,"França"],
+      ["Hugo Sotelo","MEI",74,22,5,"Espanha"],
+      ["Jon Ander Olasagasti","MEI",72,26,8,"Espanha"],
+      ["Dani Requena","MEI",71,22,6,"Espanha"],
+      ["Thiago Fernández","ATA",74,22,24,"Argentina"],
+      ["Roger Brugué","ATA",74,30,7,"Espanha"],
+      ["Paco Cortés","ATA",71,19,27,"Espanha"],
+      ["Víctor García","ATA",71,29,17,"Espanha"],
+      ["Petar Ratkov","ATA",76,23,10,"Sérvia"],
+      ["Karl Etta Eyong","ATA",76,23,21,"Camarões"],
+      ["Iván Romero","ATA",76,25,9,"Espanha"],
+      ["Yanis Musuayi","ATA",72,19,11,"Bélgica"]
+    ],
+    "eu_osa": [
+      ["Sergio Herrera","GOL",76,33,1,"Espanha"],
+      ["Aitor Fernández","GOL",71,35,13,"Espanha"],
+      ["Enzo Boyomo","ZAG",78,25,22,"Camarões"],
+      ["Jorge Herrando","ZAG",73,25,5,"Espanha"],
+      ["Rockson Yeboah","ZAG",73,22,48,"Gana"],
+      ["Alejandro Catena","ZAG",74,32,24,"Espanha"],
+      ["Unai Santos","ZAG",69,21,35,"Espanha"],
+      ["Abel Bretones","LAT",73,26,23,"Espanha"],
+      ["Diego Rico","LAT",71,33,15,"Espanha"],
+      ["Valentin Rosier","LAT",74,30,19,"França"],
+      ["Íñigo Arguibide","LAT",72,21,27,"Espanha"],
+      ["Lucas Torró","VOL",74,32,6,"Espanha"],
+      ["Iker Muñoz","VOL",72,24,8,"Espanha"],
+      ["Jon Moncayola","MEI",75,28,7,"Espanha"],
+      ["Asier Osambela","MEI",72,22,29,"Espanha"],
+      ["Mauro Echegoyen","MEI",67,21,26,"Espanha"],
+      ["Aimar Oroz","MEI",76,24,10,"Espanha"],
+      ["Moi Gómez","MEI",73,32,16,"Espanha"],
+      ["Raúl Moro","ATA",73,23,18,"Espanha"],
+      ["Romain Del Castillo","ATA",76,30,20,"França"],
+      ["Jonathan Dubasin","ATA",74,26,21,"Espanha"],
+      ["Rubén García","ATA",73,33,14,"Espanha"],
+      ["Kike Barja","ATA",71,29,11,"Espanha"],
+      ["Raúl García","ATA",73,26,9,"Espanha"],
+      ["Ante Budimir","ATA",76,35,17,"Croácia"]
+    ],
+    "eu_elc": [
+      ["Alejandro Iturbe","GOL",72,23,13,"Espanha"],
+      ["Matías Dituro","GOL",69,39,1,"Argentina"],
+      ["Kevin Lomónaco","ZAG",74,24,15,"Argentina"],
+      ["Víctor Chust","ZAG",72,26,23,"Espanha"],
+      ["Matia Barzic","ZAG",70,22,26,"Croácia"],
+      ["Bambo Diaby","ZAG",69,28,4,"Espanha"],
+      ["Pedro Bigas","ZAG",71,36,6,"Espanha"],
+      ["Roy Revivo","LAT",74,23,3,"Israel"],
+      ["Buba Sangaré","LAT",74,19,2,"Espanha"],
+      ["Rubén Sánchez","LAT",71,25,22,"Espanha"],
+      ["Marc Aguado","VOL",73,26,8,"Espanha"],
+      ["Federico Redondo","VOL",72,23,5,"Argentina"],
+      ["Martim Neto","MEI",74,23,16,"Portugal"],
+      ["Javi Morcillo","MEI",72,20,47,"Espanha"],
+      ["Gonzalo Villar","MEI",71,28,12,"Espanha"],
+      ["Facundo Buonanotte","MEI",77,21,10,"Argentina"],
+      ["Thomas Lemar","MEI",72,30,18,"França"],
+      ["Germán Valera","ATA",75,24,11,"Espanha"],
+      ["Lucas Cepeda","ATA",72,24,21,"Chile"],
+      ["Tete Morente","ATA",71,29,20,"Espanha"],
+      ["Yago Santiago","ATA",70,23,7,"Espanha"],
+      ["Grady Diangana","ATA",72,28,19,"RD Congo"],
+      ["Josan","ATA",68,36,17,"Espanha"],
+      ["Adam Boayar","ATA",69,21,32,"Marrocos"],
+      ["Ali Houary","ATA",68,21,29,"Marrocos"],
+      ["Ezequiel Ponce","ATA",74,29,9,"Argentina"],
+      ["Fer Niño","ATA",74,26,14,"Espanha"],
+      ["Abiel Osório","ATA",71,24,24,"Argentina"]
+    ],
+    "eu_ala": [
+      ["Antonio Sivera","GOL",77,30,1,"Espanha"],
+      ["Adrián Rodríguez","GOL",67,25,13,"Argentina"],
+      ["Ville Koski","ZAG",74,24,16,"Finlândia"],
+      ["Nicolás Valentini","ZAG",73,25,2,"Argentina"],
+      ["Facundo Garcés","ZAG",67,27,5,"Malásia"],
+      ["Youssef Enríquez","LAT",74,21,3,"Marrocos"],
+      ["Nahuel Tenaglia","LAT",74,30,14,"Argentina"],
+      ["Jonny Otto","LAT",74,32,17,"Espanha"],
+      ["Hugo Novoa","LAT",69,23,12,"Espanha"],
+      ["Antonio Blanco","VOL",77,26,8,"Espanha"],
+      ["Carlos Protesoni","VOL",70,28,23,"Uruguai"],
+      ["Pablo Ibáñez","MEI",74,28,19,"Espanha"],
+      ["Ander Guevara","MEI",72,29,6,"Espanha"],
+      ["Carles Aleñá","MEI",72,28,10,"Espanha"],
+      ["Selu Diallo","MEI",70,23,24,"Guiné"],
+      ["Mikel Rodriguez","MEI",69,24,18,"Espanha"],
+      ["Denis Suárez","MEI",72,32,4,"Espanha"],
+      ["Abde Rebbach","ATA",72,28,21,"Argélia"],
+      ["Ángel Pérez","ATA",74,24,7,"Espanha"],
+      ["Miguel Rodríguez","ATA",74,23,22,"Espanha"],
+      ["Toni Martínez","ATA",76,29,11,"Espanha"],
+      ["Lucas Boyé","ATA",76,30,15,"Argentina"],
+      ["Aitor Mañas","ATA",68,23,20,"Espanha"],
+      ["Mariano Diaz","ATA",70,33,9,"República Dominicana"]
+    ],
+    "eu_mlg": [
+      ["Alfonso Herrero","GOL",70,32,1,"Espanha"],
+      ["Carlos López","GOL",67,21,13,"Espanha"],
+      ["Fernando Calero","ZAG",73,31,20,"Espanha"],
+      ["Diego Murillo","ZAG",71,25,16,"Espanha"],
+      ["Juan Berrocal","ZAG",71,27,25,"Espanha"],
+      ["Angel Recio","ZAG",70,23,15,"Espanha"],
+      ["Einar Galileia","ZAG",69,32,4,"Espanha"],
+      ["Álex Pastor","ZAG",67,27,5,"Espanha"],
+      ["Adam Aznou","LAT",75,20,39,"Marrocos"],
+      ["José Salinas","LAT",72,26,12,"Espanha"],
+      ["Rafita Garrido","LAT",71,21,31,"Espanha"],
+      ["Carlos Puga","LAT",70,25,3,"Espanha"],
+      ["Jens Cajuste","VOL",75,27,2,"Suécia"],
+      ["Izan Merino","MEI",74,20,23,"Espanha"],
+      ["Pablo Martínez","MEI",73,28,18,"Espanha"],
+      ["Carlos Dotor","MEI",70,25,8,"Espanha"],
+      ["Ramón Enríquez","MEI",68,25,6,"Espanha"],
+      ["Dani Lorenzo","MEI",72,23,22,"Espanha"],
+      ["Rafa Rodríguez","MEI",70,23,14,"Espanha"],
+      ["Aaron Ochoa","MEI",68,19,35,"Irlanda"],
+      ["Joaquín Muñoz","ATA",72,27,11,"Espanha"],
+      ["Juan Cruz","ATA",71,26,19,"Espanha"],
+      ["Julen Lobete","ATA",70,26,24,"Espanha"],
+      ["David Larrubia","ATA",75,24,10,"Espanha"],
+      ["Haitam Abaida","ATA",67,24,7,"Marrocos"],
+      ["Chupete","ATA",77,22,9,"Espanha"],
+      ["Adrián Niño","ATA",72,22,21,"Espanha"],
+      ["Eneko Jauregi","ATA",70,30,17,"Espanha"]
+    ]
+  },
+  "bundesliga": {
+    "eu_bay": [
+      ["Jonas Urbig","GOL",81,23,40,"Alemanha"],
+      ["Manuel Neuer","GOL",80,40,1,"Alemanha"],
+      ["Sven Ulreich","GOL",72,38,26,"Alemanha"],
+      ["Dayot Upamecano","ZAG",85,28,2,"França"],
+      ["Jonathan Tah","ZAG",82,30,4,"Alemanha"],
+      ["Min-jae Kim","ZAG",81,30,3,"Coreia do Sul"],
+      ["Hiroki Ito","ZAG",79,27,21,"Japão"],
+      ["Nathaniel Brown","LAT",84,23,11,"Alemanha"],
+      ["Alphonso Davies","LAT",83,26,19,"Canadá"],
+      ["Josip Stanišić","LAT",82,26,44,"Croácia"],
+      ["Konrad Laimer","LAT",81,29,27,"Áustria"],
+      ["Sacha Boey","LAT",75,26,23,"França"],
+      ["Aleksandar Pavlović","VOL",86,22,45,"Alemanha"],
+      ["Joshua Kimmich","VOL",83,31,6,"Alemanha"],
+      ["David Santos Daiber","VOL",73,19,47,"Portugal"],
+      ["Tom Bischof","MEI",83,21,8,"Alemanha"],
+      ["Bara Sapoko Ndiaye","MEI",76,18,39,"Senegal"],
+      ["Lennart Karl","MEI",83,18,42,"Alemanha"],
+      ["Ismael Saibari","MEI",84,25,34,"Marrocos"],
+      ["Jamal Musiala","MEI",84,23,10,"Alemanha"],
+      ["Luis Díaz","ATA",85,29,14,"Colômbia"],
+      ["Michael Olise","ATA",90,24,17,"França"],
+      ["Tim Binder","ATA",70,19,46,"Alemanha"],
+      ["Serge Gnabry","ATA",80,31,7,"Alemanha"],
+      ["Harry Kane","ATA",87,33,9,"Inglaterra"],
+      ["Noah Codjo-Evora","ATA",66,19,36,"França"]
+    ],
+    "eu_bvb": [
+      ["Gregor Kobel","GOL",84,29,1,"Suíça"],
+      ["Alexander Meyer","GOL",71,35,33,"Alemanha"],
+      ["Patrick Drewes","GOL",69,33,30,"Alemanha"],
+      ["Silas Ostrzinski","GOL",67,23,31,"Alemanha"],
+      ["Nico Schlotterbeck","ZAG",84,27,4,"Alemanha"],
+      ["Joane Gadou","ZAG",80,19,22,"França"],
+      ["Waldemar Anton","ZAG",80,30,3,"Alemanha"],
+      ["Luca Reggiani","ZAG",77,18,49,"Itália"],
+      ["Ramy Bensebaini","ZAG",76,31,5,"Argélia"],
+      ["Filippo Mané","ZAG",75,21,39,"Itália"],
+      ["Emre Can","ZAG",75,32,23,"Alemanha"],
+      ["Daniel Svensson","LAT",80,24,24,"Suécia"],
+      ["Kauã Prates","LAT",77,18,36,"Brasil"],
+      ["Julian Ryerson","LAT",81,29,26,"Noruega"],
+      ["Mussa Kaba","VOL",66,18,48,"Alemanha"],
+      ["Felix Nmecha","MEI",84,26,8,"Alemanha"],
+      ["Jobe Bellingham","MEI",82,21,7,"Inglaterra"],
+      ["Joey Veerman","MEI",81,28,25,"Holanda"],
+      ["Carney Chukwuemeka","MEI",79,23,17,"Áustria"],
+      ["Marcel Sabitzer","MEI",77,32,20,"Áustria"],
+      ["Enzo dos Santos","MEI",70,17,44,"Luxemburgo"],
+      ["Ethan Nwaneri","MEI",81,19,18,"Inglaterra"],
+      ["Konstantinos Karetsas","MEI",81,19,19,"Grécia"],
+      ["Giannis Konstantelias","MEI",80,23,45,"Grécia"],
+      ["Justin Lerma","MEI",73,18,28,"Equador"],
+      ["Mathis Albert","ATA",75,17,41,"Estados Unidos"],
+      ["Maximilian Beier","ATA",82,24,14,"Alemanha"],
+      ["Samuele Inácio","ATA",78,18,40,"Itália"],
+      ["Serhou Guirassy","ATA",82,30,9,"Guiné"],
+      ["Fábio Silva","ATA",80,24,21,"Portugal"]
+    ],
+    "eu_b04": [
+      ["Mark Flekken","GOL",78,33,1,"Holanda"],
+      ["Janis Blaswich","GOL",72,35,28,"Alemanha"],
+      ["Niklas Lomb","GOL",68,33,36,"Alemanha"],
+      ["Jarell Quansah","ZAG",84,23,4,"Inglaterra"],
+      ["Edmond Tapsoba","ZAG",82,27,12,"Burkina Faso"],
+      ["Facundo Medina","ZAG",80,27,2,"Argentina"],
+      ["Loïc Badé","ZAG",79,26,5,"França"],
+      ["Tim Oermann","ZAG",74,23,15,"Alemanha"],
+      ["Miguel Gutiérrez","LAT",81,25,3,"Espanha"],
+      ["Guéla Doué","LAT",81,24,20,"Costa do Marfim"],
+      ["Lucas Vázquez","LAT",73,35,17,"Espanha"],
+      ["Equi Fernández","VOL",79,24,6,"Argentina"],
+      ["Kennet Eichhorn","VOL",78,17,18,"Alemanha"],
+      ["Robert Andrich","VOL",76,32,8,"Alemanha"],
+      ["Aleix García","MEI",79,29,24,"Espanha"],
+      ["Ibrahim Maza","MEI",84,21,30,"Argélia"],
+      ["Malik Tillman","MEI",81,24,10,"Estados Unidos"],
+      ["Jonas Hofmann","MEI",73,34,7,"Alemanha"],
+      ["Afonso Moreira","ATA",81,21,9,"Portugal"],
+      ["Eliesse Ben Seghir","ATA",79,21,29,"Marrocos"],
+      ["Martin Terrier","ATA",76,29,11,"França"],
+      ["Moussa Diaby","ATA",81,27,19,"França"],
+      ["Nathan Tella","ATA",78,27,23,"Nigéria"],
+      ["Montrell Culbreath","ATA",78,19,42,"Alemanha"],
+      ["Christian Kofane","ATA",82,20,35,"Camarões"],
+      ["Patrik Schick","ATA",80,30,14,"República Checa"],
+      ["Victor Boniface","ATA",75,25,22,"Nigéria"],
+      ["Ndjicoura Bomba","ATA",70,18,50,"Mali"]
+    ],
+    "eu_rbl": [
+      ["Maarten Vandevoordt","GOL",80,24,26,"Bélgica"],
+      ["Ørjan Nyland","GOL",73,36,1,"Noruega"],
+      ["Leopold Zingerle","GOL",69,32,25,"Alemanha"],
+      ["Castello Lukeba","ZAG",84,23,23,"França"],
+      ["Maxime Estève","ZAG",81,24,3,"França"],
+      ["Abdoul Koné","ZAG",78,21,2,"França"],
+      ["Willi Orbán","ZAG",77,34,4,"Hungria"],
+      ["Lucas Klostermann","ZAG",74,30,16,"Alemanha"],
+      ["David Raum","LAT",81,28,22,"Alemanha"],
+      ["Max Finkgräfe","LAT",75,22,35,"Alemanha"],
+      ["Ridle Baku","LAT",78,28,17,"Alemanha"],
+      ["Benjamin Henrichs","LAT",75,29,39,"Alemanha"],
+      ["Neil El Aynaoui","VOL",81,25,21,"Marrocos"],
+      ["Nicolas Seiwald","VOL",81,25,13,"Áustria"],
+      ["Benno Kaltefleiter","VOL",66,18,37,"Alemanha"],
+      ["Ezechiel Banzuzi","MEI",80,21,6,"RD Congo"],
+      ["Assan Ouédraogo","MEI",80,20,8,"Alemanha"],
+      ["Rocco Reitz","MEI",79,24,20,"Alemanha"],
+      ["Christoph Baumgartner","MEI",82,27,14,"Áustria"],
+      ["Brajan Gruda","MEI",81,22,10,"Alemanha"],
+      ["Andrija Maksimovic","MEI",76,19,30,"Sérvia"],
+      ["Viggo Gebel","MEI",67,19,47,"Alemanha"],
+      ["Antonio Nusa","ATA",83,21,7,"Noruega"],
+      ["Tidiam Gomis","ATA",78,20,27,"França"],
+      ["Johan Bakayoko","ATA",79,23,11,"Bélgica"],
+      ["Rômulo","ATA",81,24,40,"Brasil"],
+      ["Christopher Nkunku","ATA",81,29,28,"França"],
+      ["Marc Guiu","ATA",78,20,9,"Espanha"],
+      ["Samba Konaté","ATA",75,17,45,"França"]
+    ],
+    "eu_vfb": [
+      ["Dennis Seimen","GOL",78,21,41,"Alemanha"],
+      ["Fabian Bredlow","GOL",71,31,1,"Alemanha"],
+      ["Marius Funk","GOL",68,30,33,"Alemanha"],
+      ["Stefan Drljaca","GOL",68,27,46,"Alemanha"],
+      ["Finn Jeltsch","ZAG",82,20,29,"Alemanha"],
+      ["Ramon Hendriks","ZAG",81,25,3,"Holanda"],
+      ["Jeff Chabot","ZAG",78,28,24,"Alemanha"],
+      ["Luca Jaquez","ZAG",77,23,14,"Suíça"],
+      ["Ameen Al-Dakhil","ZAG",73,24,2,"Bélgica"],
+      ["Dan-Axel Zagadou","ZAG",72,27,23,"França"],
+      ["Maximilian Mittelstädt","LAT",79,29,7,"Alemanha"],
+      ["Josha Vagnoman","LAT",78,25,4,"Alemanha"],
+      ["Lorenz Assignon","LAT",76,26,22,"França"],
+      ["Leonidas Stergiou","LAT",72,24,20,"Suíça"],
+      ["Angelo Stiller","VOL",83,25,6,"Alemanha"],
+      ["Atakan Karazor","VOL",75,30,16,"Turquia"],
+      ["Nikolas Nartey","MEI",77,26,28,"Dinamarca"],
+      ["Yanik Spalt","MEI",74,19,47,"Áustria"],
+      ["Grischa Prömel","MEI",74,31,21,"Alemanha"],
+      ["Ertugrul Yigit","MEI",69,17,39,"Alemanha"],
+      ["Bilal El Khannouss","MEI",82,22,11,"Marrocos"],
+      ["Jarzinho Malanga","MEI",70,20,43,"Alemanha"],
+      ["Leo Sauer","ATA",78,20,44,"Eslováquia"],
+      ["Chris Führich","ATA",78,28,10,"Alemanha"],
+      ["Justin Diehl","ATA",70,22,31,"Alemanha"],
+      ["Jamie Leweling","ATA",82,25,18,"Alemanha"],
+      ["Tiago Tomás","ATA",78,24,8,"Portugal"],
+      ["Dzenan Pejcinovic","ATA",81,21,17,"Alemanha"],
+      ["Ermedin Demirovic","ATA",80,28,9,"Bósnia e Herzegovina"],
+      ["Deniz Undav","ATA",81,30,26,"Alemanha"]
+    ],
+    "eu_sge": [
+      ["Noah Atubolu","GOL",81,24,1,"Alemanha"],
+      ["Kauã Santos","GOL",74,23,40,"Brasil"],
+      ["Amil Siljevic","GOL",68,19,39,"Bósnia e Herzegovina"],
+      ["Jens Grahl","GOL",70,38,33,"Alemanha"],
+      ["Nnamdi Collins","ZAG",79,22,34,"Alemanha"],
+      ["Lilian Brassier","ZAG",77,27,3,"Togo"],
+      ["Robin Koch","ZAG",78,30,4,"Alemanha"],
+      ["Otávio","ZAG",73,21,5,"Brasil"],
+      ["Jeremias Maluze","ZAG",72,22,37,"Alemanha"],
+      ["Keita Kosugi","LAT",75,20,26,"Japão"],
+      ["Elias Baum","LAT",75,21,2,"Alemanha"],
+      ["Timothy Chandler","LAT",70,36,22,"Estados Unidos"],
+      ["Raphael Onyedika","VOL",79,25,25,"Nigéria"],
+      ["Noël Aséko","VOL",78,21,15,"Alemanha"],
+      ["Oscar Højlund","MEI",78,21,6,"Dinamarca"],
+      ["Can Uzun","MEI",83,21,42,"Turquia"],
+      ["Farès Chaïbi","MEI",78,24,8,"Argélia"],
+      ["Niko Ilicevic","MEI",75,16,23,"Alemanha"],
+      ["Love Arrhov","MEI",75,18,31,"Suécia"],
+      ["Mario Götze","MEI",75,34,27,"Alemanha"],
+      ["Ritsu Doan","ATA",79,28,20,"Japão"],
+      ["Ansgar Knauff","ATA",78,24,7,"Alemanha"],
+      ["Ayoube Amaimouni-Echghouyab","ATA",77,22,29,"Marrocos"],
+      ["Jonathan Burkardt","ATA",81,26,9,"Alemanha"],
+      ["Younes Ebnoutalib","ATA",79,23,11,"Alemanha"],
+      ["Malik Pimpong","ATA",74,18,35,"Dinamarca"],
+      ["Jessic Ngankam","ATA",69,26,50,"Alemanha"]
+    ],
+    "eu_tsg": [
+      ["Oliver Baumann","GOL",77,36,1,"Alemanha"],
+      ["Luca Philipp","GOL",70,26,37,"Alemanha"],
+      ["Lukas Petersson","GOL",69,22,36,"Islândia"],
+      ["Albian Hajdari","ZAG",81,23,21,"Kosovo"],
+      ["Ozan Kabak","ZAG",78,26,5,"Turquia"],
+      ["Robin Hranac","ZAG",77,26,2,"República Checa"],
+      ["Koki Machida","ZAG",75,29,28,"Japão"],
+      ["Sean Dulic","ZAG",70,21,4,"Alemanha"],
+      ["Mats Rots","LAT",78,20,39,"Holanda"],
+      ["Bernardo","LAT",75,31,13,"Brasil"],
+      ["Valentin Gendrey","LAT",75,26,15,"França"],
+      ["Vladimir Coufal","LAT",75,34,34,"República Checa"],
+      ["Natnael Abraha","LAT",69,18,29,"Alemanha"],
+      ["Leon Avdullahu","VOL",81,22,7,"Kosovo"],
+      ["Wouter Burger","VOL",79,25,18,"Holanda"],
+      ["Cajetan Lenz","VOL",77,20,32,"Alemanha"],
+      ["Luis Engelns","VOL",72,19,16,"Alemanha"],
+      ["Nathan De Cat","MEI",79,18,17,"Bélgica"],
+      ["Alexander Prass","MEI",76,25,22,"Áustria"],
+      ["Bambasé Conté","MEI",75,23,20,"Alemanha"],
+      ["Adam Daghim","ATA",78,21,14,"Dinamarca"],
+      ["Patrick Wimmer","ATA",78,25,8,"Áustria"],
+      ["Andrej Kramarić","ATA",75,35,27,"Croácia"],
+      ["Fisnik Asllani","ATA",81,24,11,"Kosovo"],
+      ["Tim Lemperle","ATA",79,24,19,"Alemanha"],
+      ["Adam Hlozek","ATA",77,24,10,"República Checa"],
+      ["Max Moerstedt","ATA",75,20,9,"Alemanha"]
+    ],
+    "eu_scf": [
+      ["Mio Backhaus","GOL",80,22,1,"Alemanha"],
+      ["Florian Müller","GOL",71,29,21,"Alemanha"],
+      ["Jannik Huth","GOL",69,32,24,"Alemanha"],
+      ["Bruno Ogbus","ZAG",78,20,43,"Suíça"],
+      ["Philipp Lienhart","ZAG",78,30,3,"Áustria"],
+      ["Max Rosenfelder","ZAG",76,23,37,"Alemanha"],
+      ["Matthias Ginter","ZAG",76,32,28,"Alemanha"],
+      ["Anthony Jung","ZAG",70,35,5,"Alemanha"],
+      ["Jordy Makengo","LAT",77,25,33,"RD Congo"],
+      ["Berkay Yılmaz","LAT",75,21,27,"Turquia"],
+      ["Christian Günter","LAT",73,33,30,"Alemanha"],
+      ["Philipp Treu","LAT",79,26,29,"Alemanha"],
+      ["Lukas Kübler","LAT",73,34,17,"Alemanha"],
+      ["Yannik Engelhardt","VOL",78,25,16,"Alemanha"],
+      ["Patrick Osterhage","VOL",77,26,6,"Alemanha"],
+      ["Rihito Yamamoto","VOL",75,24,20,"Japão"],
+      ["Maximilian Eggestein","MEI",78,30,8,"Alemanha"],
+      ["Rouven Tarnutzer","MEI",68,19,39,"Suíça"],
+      ["Derry Scherhant","ATA",79,24,7,"Alemanha"],
+      ["Vincenzo Grifo","ATA",75,33,32,"Itália"],
+      ["Florent Muslija","ATA",69,28,23,"Kosovo"],
+      ["Niklas Beste","ATA",77,27,19,"Alemanha"],
+      ["Cyriaque Irié","ATA",76,21,22,"Burkina Faso"],
+      ["Yuito Suzuki","ATA",81,25,14,"Japão"],
+      ["Igor Matanovic","ATA",81,23,31,"Croácia"],
+      ["Keisuke Goto","ATA",77,21,42,"Japão"],
+      ["Lucas Höler","ATA",75,32,9,"Alemanha"]
+    ],
+    "eu_fca": [
+      ["Finn Dahmen","GOL",79,28,1,"Alemanha"],
+      ["Nediljko Labrović","GOL",72,27,22,"Croácia"],
+      ["Tom Wisbereit","GOL",67,19,48,"Alemanha"],
+      ["Chrislain Matsima","ZAG",81,24,5,"França"],
+      ["Noahkai Banks","ZAG",81,20,40,"Alemanha"],
+      ["Juma Bah","ZAG",77,20,35,"Serra Leoa"],
+      ["Calvin Brackelmann","ZAG",74,27,2,"Alemanha"],
+      ["Jeffrey Gouweleeuw","ZAG",72,35,6,"Holanda"],
+      ["Hennes Behrens","LAT",76,21,16,"Alemanha"],
+      ["Young-woo Seol","LAT",75,28,7,"Coreia do Sul"],
+      ["Marius Wolf","LAT",73,31,27,"Alemanha"],
+      ["Yannik Keitel","VOL",72,26,14,"Alemanha"],
+      ["Tim Breithaupt","VOL",69,24,18,"Alemanha"],
+      ["Tim Schnitzer","VOL",68,18,37,"Alemanha"],
+      ["Fabian Rieder","MEI",78,24,32,"Suíça"],
+      ["Han-Noah Massengo","MEI",77,25,4,"França"],
+      ["Sima Suso","MEI",72,21,8,"Alemanha"],
+      ["Loris Husic","MEI",66,18,38,"Áustria"],
+      ["Robin Fellhauer","MEI",74,28,19,"Alemanha"],
+      ["Anton Kade","MEI",78,22,30,"Alemanha"],
+      ["Mert Kömür","MEI",78,21,10,"Alemanha"],
+      ["Alexis Claude-Maurice","MEI",78,28,20,"França"],
+      ["Arijon Ibrahimovic","MEI",77,20,21,"Alemanha"],
+      ["Faik Sakar","ATA",66,18,23,"Alemanha"],
+      ["Rodrigo Ribeiro","ATA",75,21,9,"Portugal"],
+      ["Uchenna Ogundu","ATA",74,20,39,"Nigéria"],
+      ["Michael Gregoritsch","ATA",72,32,11,"Áustria"],
+      ["Steve Mounié","ATA",71,32,15,"Benim"]
+    ],
+    "eu_m05": [
+      ["Robin Zentner","GOL",75,32,27,"Alemanha"],
+      ["Alexander Schwolow","GOL",70,34,1,"Alemanha"],
+      ["Maximilian Kinzig","GOL",66,23,40,"Alemanha"],
+      ["Kacper Potulski","ZAG",79,19,48,"Polônia"],
+      ["Stefan Posch","ZAG",75,29,4,"Áustria"],
+      ["Fabio Gruber","ZAG",75,24,3,"Peru"],
+      ["Dominik Kohr","ZAG",73,32,31,"Alemanha"],
+      ["Danny da Costa","ZAG",72,33,21,"Alemanha"],
+      ["Stefan Bell","ZAG",70,35,16,"Alemanha"],
+      ["Phillipp Mwene","LAT",72,32,2,"Áustria"],
+      ["Rael Nakuzola","LAT",68,19,47,"Alemanha"],
+      ["Anthony Caci","LAT",75,29,19,"França"],
+      ["Silvan Widmer","LAT",70,33,30,"Suíça"],
+      ["Kaishu Sano","VOL",82,25,6,"Japão"],
+      ["Eric Martel","VOL",76,24,5,"Alemanha"],
+      ["Lennard Maloney","VOL",72,27,15,"Estados Unidos"],
+      ["Sota Kawasaki","VOL",72,25,24,"Japão"],
+      ["Paul Nebel","MEI",79,24,8,"Alemanha"],
+      ["Nadiem Amiri","MEI",80,30,10,"Alemanha"],
+      ["Jae-sung Lee","MEI",74,34,7,"Coreia do Sul"],
+      ["Otto Ruoppi","MEI",72,20,20,"Finlândia"],
+      ["Sheraldo Becker","ATA",72,31,23,"Suriname"],
+      ["Silas","ATA",72,28,26,"RD Congo"],
+      ["Benedict Hollerbach","ATA",76,25,17,"Alemanha"],
+      ["Phillip Tietz","ATA",75,29,9,"Alemanha"],
+      ["Ransford Königsdörffer","ATA",75,25,11,"Gana"],
+      ["Alynho Haidara","ATA",68,18,39,"Costa do Marfim"]
+    ],
+    "eu_koe": [
+      ["Marvin Schwäbe","GOL",75,31,1,"Alemanha"],
+      ["Ron-Robert Zieler","GOL",72,37,20,"Alemanha"],
+      ["Martin James","GOL",68,18,21,"França"],
+      ["Matthias Köbbing","GOL",66,29,44,"Alemanha"],
+      ["Jahmai Simpson-Pusey","ZAG",76,21,22,"Inglaterra"],
+      ["Rav van den Berg","ZAG",75,22,33,"Holanda"],
+      ["Luka Lochoshvili","ZAG",74,28,24,"Geórgia"],
+      ["Joël Schmied","ZAG",72,28,2,"Suíça"],
+      ["Timo Hübers","ZAG",71,30,4,"Alemanha"],
+      ["Gideon Mensah","LAT",74,28,14,"Gana"],
+      ["Borna Sosa","LAT",73,28,3,"Croácia"],
+      ["Sebastian Sebulonsen","LAT",75,26,28,"Noruega"],
+      ["Alessio Castro-Montes","LAT",72,29,17,"Bélgica"],
+      ["Tom Krauß","VOL",74,25,5,"Alemanha"],
+      ["Ellyes Skhiri","VOL",73,31,6,"Tunísia"],
+      ["Paul Okon-Engstler","VOL",72,21,23,"Austrália"],
+      ["Isak Jóhannesson","MEI",76,23,8,"Islândia"],
+      ["Gil Neves","MEI",67,18,31,"Portugal"],
+      ["Said El Mala","ATA",84,20,10,"Alemanha"],
+      ["Reigan Heskey","ATA",72,18,11,"Inglaterra"],
+      ["Marius Bülter","ATA",73,33,30,"Alemanha"],
+      ["Mikey Moore","ATA",79,19,47,"Inglaterra"],
+      ["Jan Thielmann","ATA",73,24,29,"Alemanha"],
+      ["Linton Maina","ATA",73,27,37,"Alemanha"],
+      ["Ragnar Ache","ATA",76,28,9,"Alemanha"],
+      ["Thijs Dallinga","ATA",76,26,27,"Holanda"],
+      ["Luca Waldschmidt","ATA",72,30,7,"Alemanha"],
+      ["Imad Rondic","ATA",69,27,15,"Bósnia e Herzegovina"],
+      ["Malek El Mala","ATA",67,21,19,"Alemanha"]
+    ],
+    "eu_hsv": [
+      ["Sander Tangvik","GOL",73,24,12,"Noruega"],
+      ["Daniel Heuer Fernandes","GOL",74,34,1,"Portugal"],
+      ["Fernando Dickes","GOL",68,19,41,"Alemanha"],
+      ["Elias Lahti","GOL",66,17,40,"Finlândia"],
+      ["Nicolás Capaldo","ZAG",76,28,24,"Argentina"],
+      ["Sebastiaan Bornauw","ZAG",75,27,33,"Bélgica"],
+      ["Warmed Omari","ZAG",74,26,17,"Comores"],
+      ["Jordan Torunarigha","ZAG",74,29,23,"Nigéria"],
+      ["Shafiq Nandja","ZAG",70,19,43,"Alemanha"],
+      ["Mario Vušković","ZAG",68,25,44,"Croácia"],
+      ["Jason Bissi-Mouelle","ZAG",67,18,48,"Alemanha"],
+      ["David Møller Wolfe","LAT",78,24,3,"Noruega"],
+      ["Luis Lemke","LAT",75,17,37,"Alemanha"],
+      ["Miro Muheim","LAT",74,28,28,"Suíça"],
+      ["Zakaria El Ouahdi","LAT",78,24,7,"Marrocos"],
+      ["Nicolai Remberg","VOL",76,26,21,"Alemanha"],
+      ["Kofi Amoako","VOL",74,21,22,"Alemanha"],
+      ["Albert Sambi Lokonga","MEI",78,27,6,"Bélgica"],
+      ["Bilal Nadir","MEI",76,23,4,"Marrocos"],
+      ["Bakery Jatta","MEI",69,28,18,"Gâmbia"],
+      ["Fábio Vieira","MEI",78,26,20,"Portugal"],
+      ["Martin Adeline","MEI",76,23,5,"França"],
+      ["Albert Grønbæk","MEI",75,25,11,"Dinamarca"],
+      ["Immanuel Pherai","MEI",70,25,10,"Suriname"],
+      ["Alexander Røssing-Lelesiit","ATA",75,19,38,"Noruega"],
+      ["Terem Moffi","ATA",75,27,9,"Nigéria"],
+      ["Otto Stange","ATA",75,19,19,"Alemanha"],
+      ["Patson Daka","ATA",73,28,27,"Zâmbia"],
+      ["Yussuf Poulsen","ATA",71,32,15,"Dinamarca"]
+    ],
+    "eu_bmg": [
+      ["Moritz Nicolas","GOL",77,29,1,"Alemanha"],
+      ["Jan Olschowsky","GOL",68,25,23,"Alemanha"],
+      ["Daniel Batz","GOL",70,35,33,"Alemanha"],
+      ["Tobias Sippel","GOL",71,38,21,"Alemanha"],
+      ["Kevin Diks","ZAG",75,30,4,"Indonésia"],
+      ["Ko Itakura","ZAG",74,29,6,"Japão"],
+      ["Fabio Chiarodia","ZAG",73,21,2,"Itália"],
+      ["Jan Leszczyński","ZAG",73,19,5,"Polônia"],
+      ["Lucas Ullrich","LAT",75,22,26,"Alemanha"],
+      ["David Herold","LAT",74,23,20,"Alemanha"],
+      ["Yukhym Konoplya","LAT",75,27,22,"Ucrânia"],
+      ["Joe Scally","LAT",75,23,29,"Estados Unidos"],
+      ["Daiki Hashioka","LAT",70,27,14,"Japão"],
+      ["Philipp Sander","VOL",74,28,16,"Alemanha"],
+      ["Zento Uno","VOL",69,23,47,"Japão"],
+      ["Jens Castrop","MEI",77,23,17,"Coreia do Sul"],
+      ["Enzo Leopold","MEI",74,26,8,"Alemanha"],
+      ["Mathieu Nguefack","MEI",73,18,34,"Alemanha"],
+      ["Florian Neuhaus","MEI",72,29,10,"Alemanha"],
+      ["Wael Mohya","MEI",78,17,36,"Alemanha"],
+      ["Kevin Stöger","MEI",73,33,7,"Áustria"],
+      ["Fritz Fleck","MEI",67,19,27,"Alemanha"],
+      ["Hugo Bolin","ATA",76,23,38,"Suécia"],
+      ["Robin Hack","ATA",75,28,25,"Alemanha"],
+      ["Nicolas Kühn","ATA",77,26,19,"Alemanha"],
+      ["Franck Honorat","ATA",76,30,9,"França"],
+      ["Tim Kleindienst","ATA",77,31,11,"Alemanha"],
+      ["Isaac Lidberg","ATA",75,28,3,"Suécia"],
+      ["Shuto Machino","ATA",73,27,18,"Japão"],
+      ["Iaia Manco Danfa","ATA",67,19,39,"Guiné-Bissau"]
+    ],
+    "eu_svw": [
+      ["Karl Hein","GOL",75,24,1,"Estônia"],
+      ["Alexander Schlager","GOL",72,30,30,"Áustria"],
+      ["Markus Kolke","GOL",70,36,25,"Alemanha"],
+      ["Stefan Smarkalev","GOL",66,19,37,"Bulgária"],
+      ["Marco Friedl","ZAG",77,28,32,"Áustria"],
+      ["Oskar Wójcik","ZAG",75,23,3,"Polônia"],
+      ["Amos Pieper","ZAG",74,28,5,"Alemanha"],
+      ["Mick Schmetgens","ZAG",73,19,33,"Alemanha"],
+      ["Niklas Stark","ZAG",72,31,4,"Alemanha"],
+      ["Olivier Deman","LAT",75,26,2,"Bélgica"],
+      ["Moussa Ndiaye","LAT",74,24,16,"Senegal"],
+      ["Felix Agu","LAT",73,27,27,"Nigéria"],
+      ["Arthur","LAT",76,23,13,"Brasil"],
+      ["Senne Lynen","VOL",76,27,14,"Bélgica"],
+      ["Youri Regeer","VOL",75,23,44,"Holanda"],
+      ["Dariusz Stalmach","VOL",72,21,23,"Polônia"],
+      ["Skelly Alvero","VOL",69,24,28,"França"],
+      ["Jens Stage","MEI",78,30,6,"Dinamarca"],
+      ["Ludovit Reis","MEI",73,26,15,"Eslováquia"],
+      ["Mitchell Weiser","MEI",75,32,8,"Alemanha"],
+      ["Chuki","MEI",77,22,20,"Espanha"],
+      ["Darwin Soylu","MEI",68,19,34,"Turquia"],
+      ["Marco Grüll","ATA",75,28,17,"Áustria"],
+      ["Eren Dinkçi","ATA",75,24,18,"Turquia"],
+      ["Justin Njinmah","ATA",75,26,11,"Alemanha"],
+      ["Paul Erevbenagie","ATA",70,19,38,"Alemanha"],
+      ["Niclas Füllkrug","ATA",75,33,10,"Alemanha"],
+      ["Keke Topp","ATA",73,22,9,"Alemanha"],
+      ["Kenny Quetant","ATA",73,20,19,"Haiti"],
+      ["Salim Musah","ATA",72,20,29,"Alemanha"],
+      ["Cedric Itten","ATA",71,29,26,"Suíça"]
+    ],
+    "eu_fcu": [
+      ["Frederik Rönnow","GOL",75,34,1,"Dinamarca"],
+      ["Matheo Raab","GOL",70,27,31,"Alemanha"],
+      ["Carl Klaus","GOL",69,32,25,"Alemanha"],
+      ["Leopold Querfeld","ZAG",79,22,14,"Áustria"],
+      ["Zeno Van Den Bosch","ZAG",75,23,4,"Bélgica"],
+      ["Felix Uduokhai","ZAG",72,29,2,"Alemanha"],
+      ["Stanley Nsoki","ZAG",72,27,34,"França"],
+      ["Marvin Friedrich","ZAG",72,30,5,"Alemanha"],
+      ["Tom Rothe","LAT",77,22,15,"Alemanha"],
+      ["Derrick Köhn","LAT",74,27,17,"Gana"],
+      ["Andrik Markgraf","LAT",67,20,3,"Alemanha"],
+      ["Josip Juranovic","LAT",72,31,18,"Croácia"],
+      ["Christopher Trimmel","LAT",72,39,28,"Áustria"],
+      ["Aljoscha Kemlein","VOL",78,22,6,"Alemanha"],
+      ["Rani Khedira","VOL",73,32,8,"Tunísia"],
+      ["András Schäfer","MEI",74,27,13,"Hungria"],
+      ["Michel Aebischer","MEI",74,29,20,"Suíça"],
+      ["Janik Haberer","MEI",73,32,19,"Alemanha"],
+      ["Kastriot Imeri","MEI",72,26,30,"Suíça"],
+      ["Robert Skov","MEI",71,30,24,"Dinamarca"],
+      ["Woo-yeong Jeong","MEI",73,27,11,"Coreia do Sul"],
+      ["Livan Burcu","ATA",74,22,9,"Turquia"],
+      ["Linus Güther","ATA",69,16,49,"Alemanha"],
+      ["Julien Friedrich","ATA",66,20,38,"Alemanha"],
+      ["Emmanuel Latte Lath","ATA",77,27,29,"Costa do Marfim"],
+      ["Andrej Ilic","ATA",76,26,23,"Sérvia"],
+      ["Oliver Burke","ATA",73,29,7,"Escócia"],
+      ["Marin Ljubičić","ATA",72,24,27,"Croácia"],
+      ["Tim Skarke","ATA",71,30,21,"Alemanha"],
+      ["Mekhi Gray","ATA",68,19,32,"Jamaica"]
+    ],
+    "eu_s04": [
+      ["Loris Karius","GOL",72,33,1,"Alemanha"],
+      ["Kevin Müller","GOL",69,35,22,"Alemanha"],
+      ["Johannes Siebeking","GOL",66,20,36,"Alemanha"],
+      ["Mertcan Ayhan","ZAG",76,20,43,"Turquia"],
+      ["Maximilian Wöber","ZAG",73,28,39,"Áustria"],
+      ["Hasan Kuruçay","ZAG",72,29,4,"Turquia"],
+      ["Nikola Katic","ZAG",72,30,25,"Bósnia e Herzegovina"],
+      ["Timo Becker","ZAG",70,29,5,"Alemanha"],
+      ["Robin Gosens","LAT",75,32,8,"Alemanha"],
+      ["Vitalie Becker","LAT",73,21,33,"Alemanha"],
+      ["Adrian Gantenbein","LAT",69,25,17,"Suíça"],
+      ["Satoshi Tanaka","VOL",74,24,13,"Japão"],
+      ["Dejan Ljubicic","VOL",73,29,21,"Áustria"],
+      ["Ron Schallenberg","VOL",72,28,6,"Alemanha"],
+      ["Luca Vozar","VOL",69,19,38,"Alemanha"],
+      ["Soufiane El-Faouzi","MEI",78,24,23,"Marrocos"],
+      ["Janik Bachmann","MEI",68,30,14,"Alemanha"],
+      ["Junior Dina Ebimbe","MEI",74,26,29,"Camarões"],
+      ["Adil Aouchiche","MEI",75,24,24,"Argélia"],
+      ["Kenan Karaman","MEI",73,32,19,"Turquia"],
+      ["Finn Porath","MEI",69,29,27,"Alemanha"],
+      ["Moussa Sylla","ATA",75,27,9,"Mali"],
+      ["Hee-chan Hwang","ATA",73,30,7,"Coreia do Sul"],
+      ["Junior Adamu","ATA",72,25,20,"Áustria"],
+      ["Edin Džeko","ATA",73,40,10,"Bósnia e Herzegovina"],
+      ["Bryan Lasme","ATA",68,28,11,"França"],
+      ["Emil Højlund","ATA",68,21,15,"Dinamarca"]
+    ],
+    "eu_elv": [
+      ["Nicolas Kristof","GOL",73,26,20,"Áustria"],
+      ["Tim Boss","GOL",68,33,28,"Alemanha"],
+      ["Frank Lehmann","GOL",68,37,1,"Alemanha"],
+      ["Elias Etringer","GOL",66,19,12,"Alemanha"],
+      ["Lukas Pinckert","ZAG",72,26,19,"Alemanha"],
+      ["Luca Sirch","ZAG",72,27,26,"Alemanha"],
+      ["Maximilian Rohr","ZAG",70,31,31,"Alemanha"],
+      ["Florian Le Joncour","ZAG",68,31,3,"França"],
+      ["Luis Seifert","ZAG",66,22,4,"Alemanha"],
+      ["Lasse Günther","LAT",74,23,21,"Alemanha"],
+      ["Nicholas Mickelson","LAT",69,27,2,"Tailândia"],
+      ["Jan Gyamerah","LAT",70,31,30,"Gana"],
+      ["Felix Keidel","VOL",75,23,43,"Alemanha"],
+      ["Lukasz Poreba","VOL",74,26,8,"Polônia"],
+      ["Amara Condé","VOL",69,29,6,"Alemanha"],
+      ["Frederik Schmahl","MEI",69,23,17,"Alemanha"],
+      ["Francis Onyeka","MEI",78,19,40,"Alemanha"],
+      ["Noah Darvich","MEI",75,20,10,"Alemanha"],
+      ["Maurice Krattenmacher","ATA",75,21,7,"Alemanha"],
+      ["Tom Zimmerschied","ATA",70,28,29,"Alemanha"],
+      ["Cole Campbell","ATA",75,20,39,"Estados Unidos"],
+      ["Lukas Petkov","ATA",74,26,25,"Bulgária"],
+      ["Raif Adam","ATA",68,21,15,"Alemanha"],
+      ["David Mokwa","ATA",75,22,42,"França"],
+      ["Noel Futkeu","ATA",75,24,9,"Alemanha"],
+      ["Luca Pfeiffer","ATA",68,30,16,"Alemanha"],
+      ["Luca Schnellbacher","ATA",69,32,24,"Alemanha"]
+    ],
+    "eu_pad": [
+      ["Nahuel Noll","GOL",73,23,15,"Alemanha"],
+      ["Markus Schubert","GOL",69,28,1,"Alemanha"],
+      ["Florian Pruhs","GOL",66,20,31,"Alemanha"],
+      ["Mattes Hansen","ZAG",72,22,22,"Alemanha"],
+      ["Tjark Scheller","ZAG",72,24,25,"Alemanha"],
+      ["Felix Götze","ZAG",72,28,20,"Alemanha"],
+      ["Jano ter Horst","ZAG",71,24,21,"Alemanha"],
+      ["Marcel Hoffmeier","ZAG",69,27,33,"Alemanha"],
+      ["Jonas Sticker","ZAG",69,22,3,"Alemanha"],
+      ["Nyamekye Awortwie-Grant","ZAG",67,26,4,"Alemanha"],
+      ["Tristan Zobel","ZAG",67,23,50,"Alemanha"],
+      ["Santiago Castañeda","VOL",75,22,5,"Estados Unidos"],
+      ["Tom Baack","VOL",68,27,6,"Alemanha"],
+      ["Laurin Ulrich","MEI",74,21,28,"Alemanha"],
+      ["Sebastian Klaas","MEI",69,28,26,"Alemanha"],
+      ["Luka Duric","MEI",69,23,8,"Bósnia e Herzegovina"],
+      ["Timur Gayret","MEI",68,28,44,"Alemanha"],
+      ["Laurin Curda","MEI",75,25,17,"Alemanha"],
+      ["Ruben Müller","MEI",69,21,2,"Alemanha"],
+      ["Clemens Lippmann","MEI",69,20,29,"Alemanha"],
+      ["Raphael Obermair","MEI",70,30,23,"Filipinas"],
+      ["Niklas Mohr","MEI",68,22,24,"Alemanha"],
+      ["Deniz Zeitler","ATA",74,19,38,"Alemanha"],
+      ["Gabriel Vidović","ATA",73,23,40,"Croácia"],
+      ["Oliver Batista Meier","ATA",70,25,7,"Alemanha"],
+      ["Albert Millgramm","ATA",66,22,19,"Alemanha"],
+      ["Rayan Philippe","ATA",74,26,9,"França"],
+      ["Sven Michel","ATA",69,36,11,"Alemanha"],
+      ["Marvin Pieringer","ATA",73,27,18,"Alemanha"],
+      ["Stefano Marino","ATA",70,22,30,"Alemanha"],
+      ["Steffen Tigges","ATA",69,28,27,"Alemanha"],
+      ["Lasse Eickel","ATA",66,18,32,"Alemanha"]
     ]
   }
 };

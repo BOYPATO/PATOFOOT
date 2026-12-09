@@ -26,6 +26,7 @@ export function resolvePrimaryNavTabId(activeTab: string): string {
   }
   if (
     activeTab === 'standings' ||
+    activeTab === 'champions_archive' ||
     activeTab === 'comp_stats' ||
     activeTab === 'clubs' ||
     activeTab === 'selecao' ||

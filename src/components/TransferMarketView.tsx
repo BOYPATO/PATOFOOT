@@ -390,6 +390,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
   const [maxWageK, setMaxWageK] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<MarketStatusFilter>('ALL');
   const [showAdvancedFilters, setShowAdvancedFilters] = useState<boolean>(false);
+  const [hideQuickScoutCard, setHideQuickScoutCard] = useState<boolean>(false);
   const [savedPresets, setSavedPresets] = useState<SavedMarketSearchPreset[]>(() =>
     loadSavedMarketPresets(gameState?.savedMarketPresets)
   );
@@ -2595,6 +2596,125 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               </button>
             </div>
           </div>
+
+          {/* Row 1.5: 1-Tap Smart Quick Filters */}
+          {activeTab === 'all' && (() => {
+            const starterAvg = aiReport?.diagnosis.avgStarterOverall ?? 74;
+            const weakestRole = aiReport?.diagnosis.weakestRole;
+            const roleNames: Record<string, string> = {
+              GOL: 'Goleiro',
+              ZAG: 'Zagueiro',
+              LAT: 'Lateral',
+              VOL: 'Volante',
+              MEI: 'Meia',
+              ATA: 'Atacante',
+            };
+            const goodCheapMinOvr = Math.max(66, starterAvg - 4);
+            const starterMinOvr = Math.max(70, starterAvg);
+
+            const isExpiring = statusFilter === 'LAST_YEAR';
+            const isWonderkid = statusFilter === 'WONDERKID';
+            const isListedSale = statusFilter === 'LISTED_SALE';
+            const isGoodAndCheap =
+              onlyWithinBudget &&
+              minOverall === goodCheapMinOvr &&
+              sortBy === 'PRICE_ASC' &&
+              statusFilter === 'ALL';
+            const isImmediateStarter =
+              onlyWithinBudget &&
+              minOverall === starterMinOvr &&
+              sortBy === 'OVR_DESC' &&
+              statusFilter === 'ALL';
+            const isWeakestNeed =
+              Boolean(weakestRole) &&
+              selectedRole === weakestRole &&
+              onlyWithinBudget &&
+              statusFilter === 'ALL';
+
+            const applyQuick = (kind: string) => {
+              soundEngine.playClick();
+              setMarketDisplayLimit(48);
+              if (kind === 'LAST_YEAR') {
+                setStatusFilter((prev) => (prev === 'LAST_YEAR' ? 'ALL' : 'LAST_YEAR'));
+              } else if (kind === 'WONDERKID') {
+                setStatusFilter((prev) => (prev === 'WONDERKID' ? 'ALL' : 'WONDERKID'));
+              } else if (kind === 'LISTED_SALE') {
+                setStatusFilter((prev) => (prev === 'LISTED_SALE' ? 'ALL' : 'LISTED_SALE'));
+              } else if (kind === 'GOOD_CHEAP') {
+                if (isGoodAndCheap) {
+                  setOnlyWithinBudget(false);
+                  setMinOverall(50);
+                  setSortBy('OVR_DESC');
+                } else {
+                  setStatusFilter('ALL');
+                  setOnlyWithinBudget(true);
+                  setMinOverall(goodCheapMinOvr);
+                  setMaxAge(42);
+                  setSortBy('PRICE_ASC');
+                }
+              } else if (kind === 'STARTER') {
+                if (isImmediateStarter) {
+                  setOnlyWithinBudget(false);
+                  setMinOverall(50);
+                } else {
+                  setStatusFilter('ALL');
+                  setOnlyWithinBudget(true);
+                  setMinOverall(starterMinOvr);
+                  setMaxAge(42);
+                  setSortBy('OVR_DESC');
+                }
+              } else if (kind === 'WEAKEST' && weakestRole) {
+                if (isWeakestNeed) {
+                  setSelectedRole('ALL');
+                  setOnlyWithinBudget(false);
+                } else {
+                  setSelectedRole(weakestRole);
+                  setOnlyWithinBudget(true);
+                  setStatusFilter('ALL');
+                  setSortBy('OVR_DESC');
+                }
+              }
+            };
+
+            const quickBtns = [
+              ...(weakestRole
+                ? [
+                    {
+                      id: 'WEAKEST',
+                      label: `Reforçar ${roleNames[weakestRole] || weakestRole}`,
+                      active: isWeakestNeed,
+                    },
+                  ]
+                : []),
+              { id: 'LAST_YEAR', label: 'Fim de contrato', active: isExpiring },
+              { id: 'WONDERKID', label: 'Jovens promessas', active: isWonderkid },
+              { id: 'GOOD_CHEAP', label: 'Bons e baratos', active: isGoodAndCheap },
+              { id: 'STARTER', label: 'Titular imediato', active: isImmediateStarter },
+              { id: 'LISTED_SALE', label: 'À venda', active: isListedSale },
+            ];
+
+            return (
+              <div className="flex items-center gap-1.5 overflow-x-auto no-native-scrollbar pt-1">
+                <span className="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0 mr-1">
+                  Atalhos:
+                </span>
+                {quickBtns.map((btn) => (
+                  <button
+                    key={btn.id}
+                    type="button"
+                    onClick={() => applyQuick(btn.id)}
+                    className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      btn.active
+                        ? 'bg-[#7ee259] text-[#081206] border-[#7ee259]'
+                        : 'bg-black/30 text-slate-300 border-white/[0.08] hover:border-white/20 hover:text-white'
+                    }`}
+                  >
+                    {btn.label}
+                  </button>
+                ))}
+              </div>
+            );
+          })()}
 
           {/* Collapsible Extended Filters (Liga, Clube, OVR, Idade, Nacionalidade, Multa) */}
           {showAdvancedFilters && (
@@ -4886,6 +5006,122 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       {/* TAB 1: ALL PLAYERS (MERCADO ABERTO) */}
       {activeTab === 'all' && (
         <div className="space-y-4">
+          {/* Compact Weakest-Position Scout Suggestion Strip */}
+          {aiReport &&
+            !hideQuickScoutCard &&
+            !searchQuery.trim() &&
+            aiReport.recommendedSignings.length > 0 && (() => {
+              const roleLabels: Record<string, string> = {
+                GOL: 'Goleiro',
+                ZAG: 'Zagueiro',
+                LAT: 'Lateral',
+                VOL: 'Volante',
+                MEI: 'Meia',
+                ATA: 'Atacante',
+              };
+              const weakRole = aiReport.diagnosis.weakestRole;
+              const weakRoleLabel = roleLabels[weakRole] || weakRole;
+              const prioritized = [
+                ...aiReport.recommendedSignings.filter(
+                  (r) => r.player.detailedRole === weakRole
+                ),
+                ...aiReport.recommendedSignings.filter(
+                  (r) => r.player.detailedRole !== weakRole
+                ),
+              ].slice(0, 3);
+
+              return (
+                <section className="obsidian-panel rounded-2xl p-3.5 sm:p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs min-w-0">
+                      <Compass className="w-4 h-4 text-[#7ee259] shrink-0" />
+                      <span className="font-bold text-white whitespace-nowrap">
+                        Olheiro · Prioridade: {weakRoleLabel}
+                      </span>
+                      <span className="text-slate-600" aria-hidden="true">·</span>
+                      <span className="text-slate-400 tabular-nums">
+                        Média atual do setor: {aiReport.diagnosis.weakestRoleAvgOvr} OVR (time: {aiReport.diagnosis.avgStarterOverall})
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setSelectedRole(weakRole);
+                          setOnlyWithinBudget(true);
+                          setSortBy('OVR_DESC');
+                          setMarketDisplayLimit(48);
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-[11px] font-bold text-slate-200 transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        Filtrar {weakRoleLabel}s no caixa
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setHideQuickScoutCard(true);
+                        }}
+                        className="text-[11px] font-semibold text-slate-500 hover:text-slate-300 px-1.5 py-1 cursor-pointer whitespace-nowrap"
+                      >
+                        Ocultar
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                    {prioritized.map((rec) => {
+                      const dealLabel =
+                        rec.dealMode === 'FREE_AGENT'
+                          ? 'Livre'
+                          : rec.dealMode === 'BOSMAN'
+                          ? 'Pré-contrato'
+                          : rec.dealMode === 'LOAN'
+                          ? 'Empréstimo'
+                          : formatCurrency(rec.suggestedFee);
+                      return (
+                        <div
+                          key={rec.player.id}
+                          className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-black/35 border border-white/[0.08] hover:border-white/[0.16] transition-colors"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <PlayerAvatar player={rec.player} size="sm" />
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span className="text-xs font-bold text-white truncate">
+                                  {rec.player.name}
+                                </span>
+                                <span className="text-[11px] font-mono font-extrabold text-[#8fea6c] tabular-nums shrink-0">
+                                  {rec.player.overall}
+                                </span>
+                              </div>
+                              <div className="text-[11px] text-slate-400 truncate tabular-nums">
+                                {rec.player.detailedRole} · {rec.player.age}a ·{' '}
+                                {rec.sellerClub?.shortName || 'Sem clube'}
+                              </div>
+                              <div className="text-[11px] font-mono text-slate-300 tabular-nums truncate">
+                                {dealLabel}
+                                {rec.upgradeDeltaOvr > 0 ? ` · +${rec.upgradeDeltaOvr} OVR` : ''}
+                              </div>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => handleOpenAiRecommendedSigning(rec)}
+                            className="px-2.5 py-1.5 rounded-lg bg-[#7ee259] hover:bg-[#8fea6c] text-[#081206] text-[11px] font-extrabold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                          >
+                            Negociar
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              );
+            })()}
           {filteredMarket.length === 0 ? (
             <div className="bg-slate-950 border border-slate-800 rounded-2xl p-8 text-center space-y-2 text-xs text-slate-400">
               <p>Nenhum jogador encontrado no mercado para os filtros aplicados.</p>

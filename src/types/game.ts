@@ -2091,12 +2091,82 @@ export interface CompetitionSeasonSummarySnapshot {
   totalRedCards: number;
 }
 
+export interface SeasonCompetitionStandingRow {
+  rank: number;
+  clubId: string;
+  clubName: string;
+  clubShortName: string;
+  clubColors?: { primary: string; secondary: string; text: string };
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  goalDifference: number;
+  points: number;
+  group?: string;
+}
+
+export interface SeasonCompetitionFinalGoalScorer {
+  minute: number;
+  playerId?: string;
+  playerName: string;
+  teamId: string;
+  isHomeTeam: boolean;
+  isPenalty?: boolean;
+  isOwnGoal?: boolean;
+}
+
+export interface SeasonCompetitionFinalLeg {
+  fixtureId: string;
+  label: string;
+  date?: string;
+  stadiumName?: string;
+  homeClubId: string;
+  homeClubName: string;
+  homeClubShortName: string;
+  homeColors?: { primary: string; secondary: string; text: string };
+  awayClubId: string;
+  awayClubName: string;
+  awayClubShortName: string;
+  awayColors?: { primary: string; secondary: string; text: string };
+  homeScore: number;
+  awayScore: number;
+  penaltiesHome?: number;
+  penaltiesAway?: number;
+  scorers: SeasonCompetitionFinalGoalScorer[];
+}
+
+export interface SeasonCompetitionSemiFinalSummary {
+  label: string;
+  homeClubId: string;
+  homeClubName: string;
+  homeClubShortName: string;
+  awayClubId: string;
+  awayClubName: string;
+  awayClubShortName: string;
+  scoreLabel: string;
+  winnerClubId?: string;
+}
+
+export interface SeasonCompetitionFinalDetails {
+  isTwoLegged: boolean;
+  legs: SeasonCompetitionFinalLeg[];
+  aggregateText?: string;
+  semifinals?: SeasonCompetitionSemiFinalSummary[];
+}
+
 export interface SeasonCompetitionArchive {
   competitionId: string;
   competitionName: string;
   shortName: string;
   region: SeasonCompetitionRegion;
   tier: SeasonCompetitionTier;
+  format?: 'LEAGUE' | 'KNOCKOUT';
+  countryKey?: string;
+  countryLabel?: string;
+  countryFlag?: string;
   isDecided: boolean;
   championClubId?: string;
   championClubName: string;
@@ -2106,6 +2176,9 @@ export interface SeasonCompetitionArchive {
   runnerUpClubName: string;
   userWon: boolean;
   campaignSummary?: string;
+  finalStandings?: SeasonCompetitionStandingRow[];
+  finalDetails?: SeasonCompetitionFinalDetails;
+  teamOfTheYear?: SeasonTeamOfTheYearSlot[];
   summary?: CompetitionSeasonSummarySnapshot;
   playerStats?: CompetitionSeasonPlayerStatSnapshot[];
   clubStats?: CompetitionSeasonClubStatSnapshot[];
@@ -2175,6 +2248,7 @@ export interface SeasonTeamOfTheYearSlot {
   matches: number;
   seasonRating: number;
   isPlayerOfTheYear: boolean;
+  isTopScorer?: boolean;
 }
 
 export type SeasonMajorHonorCategory =
@@ -2620,6 +2694,8 @@ export interface GameSave {
   canada2026RosterVersion?: number;
   russia2026RosterVersion?: number;
   premierLeague2026RosterVersion?: number;
+  laLiga2026RosterVersion?: number;
+  bundesliga2026RosterVersion?: number;
   concacafChampions2026Version?: number;
   afcChampions2026Version?: number;
   shakhtarSpecial1Version?: number;

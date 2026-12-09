@@ -177,6 +177,12 @@ import {
   applyOfficialPremierLeague2026RosterToClub,
   CURRENT_PREMIER_LEAGUE_2026_ROSTER_VERSION,
   PREMIER_LEAGUE_2026_CURATED_CLUB_IDS,
+  applyOfficialLaLiga2026RosterToClub,
+  CURRENT_LALIGA_2026_ROSTER_VERSION,
+  LALIGA_2026_CURATED_CLUB_IDS,
+  applyOfficialBundesliga2026RosterToClub,
+  CURRENT_BUNDESLIGA_2026_ROSTER_VERSION,
+  BUNDESLIGA_2026_CURATED_CLUB_IDS,
   trimSquadToMaxPlayers,
 } from './data/initialData';
 import {
@@ -319,6 +325,9 @@ const Oct2026GlobalSyncModal = lazy(() =>
 );
 const SeasonHistoryView = lazy(() =>
   import('./components/SeasonHistoryView').then((m) => ({ default: m.SeasonHistoryView }))
+);
+const ChampionsArchiveView = lazy(() =>
+  import('./components/ChampionsArchiveView').then((m) => ({ default: m.ChampionsArchiveView }))
 );
 const SeasonYearbookModal = lazy(() =>
   import('./components/SeasonYearbookModal').then((m) => ({ default: m.SeasonYearbookModal }))
@@ -1076,6 +1085,10 @@ function sanitizeSave(save: GameSave): GameSave {
     (save.russia2026RosterVersion ?? 0) < CURRENT_RUSSIA_2026_ROSTER_VERSION;
   const needsPremierLeague2026RosterMigration =
     (save.premierLeague2026RosterVersion ?? 0) < CURRENT_PREMIER_LEAGUE_2026_ROSTER_VERSION;
+  const needsLaLiga2026RosterMigration =
+    (save.laLiga2026RosterVersion ?? 0) < CURRENT_LALIGA_2026_ROSTER_VERSION;
+  const needsBundesliga2026RosterMigration =
+    (save.bundesliga2026RosterVersion ?? 0) < CURRENT_BUNDESLIGA_2026_ROSTER_VERSION;
   const remapLegacySaId = (id: string, club?: Club): string => {
     if (needsEcuador2026RosterMigration) {
       if (id === 'equ_elf') return 'equ_gua';
@@ -1450,6 +1463,30 @@ function sanitizeSave(save: GameSave): GameSave {
       needsPremierLeague2026RosterMigration
     ) {
       clubWorking = applyOfficialPremierLeague2026RosterToClub(
+        {
+          ...club,
+          division: resolvedDivision,
+          country: clubCountry,
+        },
+        true
+      );
+    } else if (
+      LALIGA_2026_CURATED_CLUB_IDS.has(club.id) &&
+      needsLaLiga2026RosterMigration
+    ) {
+      clubWorking = applyOfficialLaLiga2026RosterToClub(
+        {
+          ...club,
+          division: resolvedDivision,
+          country: clubCountry,
+        },
+        true
+      );
+    } else if (
+      BUNDESLIGA_2026_CURATED_CLUB_IDS.has(club.id) &&
+      needsBundesliga2026RosterMigration
+    ) {
+      clubWorking = applyOfficialBundesliga2026RosterToClub(
         {
           ...club,
           division: resolvedDivision,
@@ -3606,6 +3643,8 @@ function sanitizeSave(save: GameSave): GameSave {
     canada2026RosterVersion: CURRENT_CANADA_2026_ROSTER_VERSION,
     russia2026RosterVersion: CURRENT_RUSSIA_2026_ROSTER_VERSION,
     premierLeague2026RosterVersion: CURRENT_PREMIER_LEAGUE_2026_ROSTER_VERSION,
+    laLiga2026RosterVersion: CURRENT_LALIGA_2026_ROSTER_VERSION,
+    bundesliga2026RosterVersion: CURRENT_BUNDESLIGA_2026_ROSTER_VERSION,
     shakhtarSpecial1Version: CURRENT_SHAKHTAR_SP1_VERSION,
     afcChampions2026Version: CURRENT_AFC_CHAMPIONS_2026_VERSION,
     potiguarCopaBrasilQualifiedIds,
@@ -5628,6 +5667,8 @@ export default function App() {
       canada2026RosterVersion: CURRENT_CANADA_2026_ROSTER_VERSION,
       russia2026RosterVersion: CURRENT_RUSSIA_2026_ROSTER_VERSION,
       premierLeague2026RosterVersion: CURRENT_PREMIER_LEAGUE_2026_ROSTER_VERSION,
+      laLiga2026RosterVersion: CURRENT_LALIGA_2026_ROSTER_VERSION,
+      bundesliga2026RosterVersion: CURRENT_BUNDESLIGA_2026_ROSTER_VERSION,
       shakhtarSpecial1Version: CURRENT_SHAKHTAR_SP1_VERSION,
       afcChampions2026Version: CURRENT_AFC_CHAMPIONS_2026_VERSION,
       potiguarCopaBrasilQualifiedIds: ['abc', 'arn', 'rn_scn'],
@@ -13915,6 +13956,7 @@ export default function App() {
                     },
                   ]
                 : activeTab === 'standings' ||
+                  activeTab === 'champions_archive' ||
                   activeTab === 'comp_stats' ||
                   activeTab === 'clubs' ||
                   activeTab === 'selecao' ||
@@ -13922,6 +13964,7 @@ export default function App() {
                   activeTab === 'selecao_mundo'
                 ? [
                     { id: 'standings', label: 'Classificação', icon: Trophy },
+                    { id: 'champions_archive', label: 'Campeões & Time do Ano', icon: Award },
                     { id: 'comp_stats', label: 'Artilharia & Stats', icon: BarChart3 },
                     { id: 'clubs', label: 'Clubes', icon: Shield },
                     {
@@ -14948,6 +14991,38 @@ export default function App() {
             onInspectPlayer={(player) =>
               setInspectedGlobalPlayer({ player, club: userClub })
             }
+          />
+        )}
+
+        {/* Tab: Campeões por Ano, Time do Ano, Classificação Final & Finais */}
+        {activeTab === 'champions_archive' && (
+          <ChampionsArchiveView
+            gameState={gameState}
+            userClub={userClub}
+            onInspectClub={(clubId) => {
+              setInspectedClubId(clubId);
+              setInspectedPlayerId(undefined);
+              setClubInspectNonce((n) => n + 1);
+              setActiveTab('clubs');
+            }}
+            onInspectPlayer={(playerId, clubId) => {
+              const foundClub = clubId
+                ? gameState.clubs.find((c) => c.id === clubId) || null
+                : gameState.clubs.find((c) => c.squad.some((p) => p.id === playerId)) || null;
+              const foundPlayer = foundClub?.squad.find((p) => p.id === playerId);
+              if (foundPlayer) {
+                setInspectedGlobalPlayer({ player: foundPlayer, club: foundClub });
+              } else if (clubId) {
+                setInspectedClubId(clubId);
+                setInspectedPlayerId(playerId);
+                setClubInspectNonce((n) => n + 1);
+                setActiveTab('clubs');
+              }
+            }}
+            onOpenUserSquad={() => {
+              setSquadSubView('table');
+              setActiveTab('squad');
+            }}
           />
         )}
 

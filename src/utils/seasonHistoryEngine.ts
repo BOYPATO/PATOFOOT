@@ -11,7 +11,12 @@ import {
   Player,
   Position,
   SeasonCompetitionArchive,
+  SeasonCompetitionFinalDetails,
+  SeasonCompetitionFinalGoalScorer,
+  SeasonCompetitionFinalLeg,
   SeasonCompetitionRegion,
+  SeasonCompetitionSemiFinalSummary,
+  SeasonCompetitionStandingRow,
   SeasonCompetitionTier,
   SeasonContinentScope,
   SeasonHistoryRecord,
@@ -141,6 +146,613 @@ const DEFAULT_COLORS = {
   text: '#f8fafc',
 };
 
+export interface CompetitionCountryMeta {
+  countryKey: string;
+  countryLabel: string;
+  countryFlag: string;
+}
+
+const COUNTRY_BY_PREFIX: Array<{ prefix: string; meta: CompetitionCountryMeta }> = [
+  { prefix: 'eng_', meta: { countryKey: 'england', countryLabel: 'Inglaterra', countryFlag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' } },
+  { prefix: 'esp_', meta: { countryKey: 'spain', countryLabel: 'Espanha', countryFlag: '🇪🇸' } },
+  { prefix: 'ita_', meta: { countryKey: 'italy', countryLabel: 'Itália', countryFlag: '🇮🇹' } },
+  { prefix: 'ger_', meta: { countryKey: 'germany', countryLabel: 'Alemanha', countryFlag: '🇩🇪' } },
+  { prefix: 'fra_', meta: { countryKey: 'france', countryLabel: 'França', countryFlag: '🇫🇷' } },
+  { prefix: 'por_', meta: { countryKey: 'portugal', countryLabel: 'Portugal', countryFlag: '🇵🇹' } },
+  { prefix: 'ned_', meta: { countryKey: 'netherlands', countryLabel: 'Holanda', countryFlag: '🇳🇱' } },
+  { prefix: 'bel_', meta: { countryKey: 'belgium', countryLabel: 'Bélgica', countryFlag: '🇧🇪' } },
+  { prefix: 'tur_', meta: { countryKey: 'turkey', countryLabel: 'Turquia', countryFlag: '🇹🇷' } },
+  { prefix: 'gre_', meta: { countryKey: 'greece', countryLabel: 'Grécia', countryFlag: '🇬🇷' } },
+  { prefix: 'nor_', meta: { countryKey: 'norway', countryLabel: 'Noruega', countryFlag: '🇳🇴' } },
+  { prefix: 'den_', meta: { countryKey: 'denmark', countryLabel: 'Dinamarca', countryFlag: '🇩🇰' } },
+  { prefix: 'sui_', meta: { countryKey: 'switzerland', countryLabel: 'Suíça', countryFlag: '🇨🇭' } },
+  { prefix: 'swe_', meta: { countryKey: 'sweden', countryLabel: 'Suécia', countryFlag: '🇸🇪' } },
+  { prefix: 'sco_', meta: { countryKey: 'scotland', countryLabel: 'Escócia', countryFlag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿' } },
+  { prefix: 'eu_sp', meta: { countryKey: 'europe_continental', countryLabel: 'Europa (UEFA / Especial)', countryFlag: '🇪🇺' } },
+  { prefix: 'sa_copa_argentina', meta: { countryKey: 'argentina', countryLabel: 'Argentina', countryFlag: '🇦🇷' } },
+  { prefix: 'sa_supercopa_argentina', meta: { countryKey: 'argentina', countryLabel: 'Argentina', countryFlag: '🇦🇷' } },
+  { prefix: 'sa_copa_colombia', meta: { countryKey: 'colombia', countryLabel: 'Colômbia', countryFlag: '🇨🇴' } },
+  { prefix: 'sa_superliga_colombia', meta: { countryKey: 'colombia', countryLabel: 'Colômbia', countryFlag: '🇨🇴' } },
+  { prefix: 'sa_copa_uruguay', meta: { countryKey: 'uruguay', countryLabel: 'Uruguai', countryFlag: '🇺🇾' } },
+  { prefix: 'sa_supercopa_uruguay', meta: { countryKey: 'uruguay', countryLabel: 'Uruguai', countryFlag: '🇺🇾' } },
+  { prefix: 'sa_copa_ecuador', meta: { countryKey: 'ecuador', countryLabel: 'Equador', countryFlag: '🇪🇨' } },
+  { prefix: 'sa_supercopa_ecuador', meta: { countryKey: 'ecuador', countryLabel: 'Equador', countryFlag: '🇪🇨' } },
+  { prefix: 'sa_copa_chile', meta: { countryKey: 'chile', countryLabel: 'Chile', countryFlag: '🇨🇱' } },
+  { prefix: 'sa_supercopa_chile', meta: { countryKey: 'chile', countryLabel: 'Chile', countryFlag: '🇨🇱' } },
+  { prefix: 'sa_copa_paraguay', meta: { countryKey: 'paraguay', countryLabel: 'Paraguai', countryFlag: '🇵🇾' } },
+  { prefix: 'sa_supercopa_paraguay', meta: { countryKey: 'paraguay', countryLabel: 'Paraguai', countryFlag: '🇵🇾' } },
+  { prefix: 'sa_copa_peru', meta: { countryKey: 'peru', countryLabel: 'Peru', countryFlag: '🇵🇪' } },
+  { prefix: 'sa_supercopa_peru', meta: { countryKey: 'peru', countryLabel: 'Peru', countryFlag: '🇵🇪' } },
+  { prefix: 'sa_copa_bolivia', meta: { countryKey: 'bolivia', countryLabel: 'Bolívia', countryFlag: '🇧🇴' } },
+  { prefix: 'sa_supercopa_bolivia', meta: { countryKey: 'bolivia', countryLabel: 'Bolívia', countryFlag: '🇧🇴' } },
+  { prefix: 'sa_copa_venezuela', meta: { countryKey: 'venezuela', countryLabel: 'Venezuela', countryFlag: '🇻🇪' } },
+  { prefix: 'sa_supercopa_venezuela', meta: { countryKey: 'venezuela', countryLabel: 'Venezuela', countryFlag: '🇻🇪' } },
+  { prefix: 'wl_cup_usa', meta: { countryKey: 'usa', countryLabel: 'Estados Unidos', countryFlag: '🇺🇸' } },
+  { prefix: 'wl_cup_mex', meta: { countryKey: 'mexico', countryLabel: 'México', countryFlag: '🇲🇽' } },
+  { prefix: 'wl_cup_can', meta: { countryKey: 'canada', countryLabel: 'Canadá', countryFlag: '🇨🇦' } },
+  { prefix: 'wl_cup_sau', meta: { countryKey: 'saudi_arabia', countryLabel: 'Arábia Saudita', countryFlag: '🇸🇦' } },
+  { prefix: 'wl_cup_jpn', meta: { countryKey: 'japan', countryLabel: 'Japão', countryFlag: '🇯🇵' } },
+  { prefix: 'wl_cup_rus', meta: { countryKey: 'russia', countryLabel: 'Rússia', countryFlag: '🇷🇺' } },
+  { prefix: 'wl_cup_egy', meta: { countryKey: 'egypt', countryLabel: 'Egito', countryFlag: '🇪🇬' } },
+  { prefix: 'wl_cup_mar', meta: { countryKey: 'morocco', countryLabel: 'Marrocos', countryFlag: '🇲🇦' } },
+];
+
+export function resolveCompetitionCountryMeta(
+  competitionId: string,
+  region: SeasonCompetitionRegion,
+  competitionName?: string
+): CompetitionCountryMeta {
+  // 1. World / Continental headline tournaments
+  if (
+    competitionId === 'super_mundial_clubes' ||
+    competitionId === 'intercontinental' ||
+    region === 'MUNDIAL'
+  ) {
+    return { countryKey: 'world', countryLabel: 'Mundial (FIFA)', countryFlag: '🌍' };
+  }
+  if (
+    competitionId === 'libertadores' ||
+    competitionId === 'sulamericana' ||
+    competitionId === 'recopa_sulamericana'
+  ) {
+    return { countryKey: 'conmebol', countryLabel: 'América do Sul (CONMEBOL)', countryFlag: '🌎' };
+  }
+  if (
+    competitionId === 'champions_league' ||
+    competitionId === 'europa_league' ||
+    competitionId === 'conference_league' ||
+    competitionId === 'uefa_supercup'
+  ) {
+    return { countryKey: 'europe_continental', countryLabel: 'Europa (UEFA)', countryFlag: '🇪🇺' };
+  }
+  if (
+    competitionId === 'concacaf_champions' ||
+    competitionId === 'copa_internacional' ||
+    competitionId === 'afc_champions'
+  ) {
+    return { countryKey: 'international_cups', countryLabel: 'Continentais (CONCACAF / AFC)', countryFlag: '🌐' };
+  }
+
+  // 2. Brazil national, cup & state competitions
+  if (
+    region === 'BRASIL' ||
+    competitionId === 'serie_a' ||
+    competitionId === 'serie_b' ||
+    competitionId === 'serie_c' ||
+    competitionId === 'serie_d' ||
+    competitionId === 'copa_brasil' ||
+    competitionId === 'supercopa_brasil' ||
+    competitionId === 'copa_nordeste' ||
+    competitionId === 'copa_verde' ||
+    competitionId.startsWith('estadual_')
+  ) {
+    return { countryKey: 'brazil', countryLabel: 'Brasil', countryFlag: '🇧🇷' };
+  }
+
+  // 3. Direct lookup from official league metadata tables
+  const euMeta = EUROPEAN_LEAGUES_META[competitionId as EuropeanLeagueId];
+  if (euMeta) {
+    if (euMeta.country === 'Europa') {
+      return { countryKey: 'europe_continental', countryLabel: 'Europa (UEFA / Especial)', countryFlag: '🇪🇺' };
+    }
+    return {
+      countryKey: euMeta.country.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '_'),
+      countryLabel: euMeta.country,
+      countryFlag: euMeta.flagEmoji,
+    };
+  }
+
+  const saMeta = SOUTH_AMERICAN_LEAGUES_META[competitionId as SouthAmericanLeagueId];
+  if (saMeta) {
+    return {
+      countryKey: saMeta.country.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '_'),
+      countryLabel: saMeta.country,
+      countryFlag: saMeta.flagEmoji,
+    };
+  }
+
+  const wlMeta = WORLD_LEAGUES_META[competitionId as keyof typeof WORLD_LEAGUES_META];
+  if (wlMeta) {
+    return {
+      countryKey: wlMeta.country.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '_'),
+      countryLabel: wlMeta.country,
+      countryFlag: wlMeta.flagEmoji,
+    };
+  }
+
+  // 4. Prefix-based cup matching
+  for (const item of COUNTRY_BY_PREFIX) {
+    if (competitionId.startsWith(item.prefix)) {
+      return item.meta;
+    }
+  }
+
+  // 5. Fallback by region
+  if (region === 'EUROPA') {
+    return { countryKey: 'europe_continental', countryLabel: 'Europa', countryFlag: '🇪🇺' };
+  }
+  if (region === 'SUL_AMERICANA') {
+    return { countryKey: 'conmebol', countryLabel: 'América do Sul', countryFlag: '🌎' };
+  }
+  if (competitionName?.toLowerCase().includes('brasil')) {
+    return { countryKey: 'brazil', countryLabel: 'Brasil', countryFlag: '🇧🇷' };
+  }
+  return { countryKey: 'world', countryLabel: 'Internacional', countryFlag: '🌍' };
+}
+
+function mapStandingsToArchiveRows(
+  standings: Standing[] | undefined,
+  clubsMap: Map<string, Club>
+): SeasonCompetitionStandingRow[] | undefined {
+  if (!standings || standings.length === 0) return undefined;
+  const sorted = [...standings].sort((a, b) => {
+    if (b.points !== a.points) return b.points - a.points;
+    if (b.won !== a.won) return b.won - a.won;
+    if (b.goalDifference !== a.goalDifference) return b.goalDifference - a.goalDifference;
+    return b.goalsFor - a.goalsFor;
+  });
+
+  const rows: SeasonCompetitionStandingRow[] = [];
+  for (let i = 0; i < sorted.length; i++) {
+    const st = sorted[i];
+    const club = clubsMap.get(st.teamId);
+    if (!club) continue;
+    rows.push({
+      rank: rows.length + 1,
+      clubId: club.id,
+      clubName: club.name,
+      clubShortName: club.shortName,
+      clubColors: club.colors,
+      played: st.played,
+      won: st.won,
+      drawn: st.drawn,
+      lost: st.lost,
+      goalsFor: st.goalsFor,
+      goalsAgainst: st.goalsAgainst,
+      goalDifference: st.goalDifference,
+      points: st.points,
+      group: st.group,
+    });
+  }
+  return rows.length > 0 ? rows : undefined;
+}
+
+function extractGoalScorersFromFixture(fixture: Fixture): SeasonCompetitionFinalGoalScorer[] {
+  if (!fixture.events || fixture.events.length === 0) return [];
+  return fixture.events
+    .filter(
+      (ev) => ev.type === 'GOL' || ev.type === 'PENALTI_GOL' || ev.type === 'GOL_CONTRA'
+    )
+    .sort((a, b) => a.minute - b.minute)
+    .map((ev) => ({
+      minute: ev.minute,
+      playerId: ev.playerId,
+      playerName: ev.playerName,
+      teamId: ev.teamId,
+      isHomeTeam: ev.isHomeTeam,
+      isPenalty: ev.type === 'PENALTI_GOL' || undefined,
+      isOwnGoal: ev.type === 'GOL_CONTRA' || undefined,
+    }));
+}
+
+function buildFinalLegSummary(
+  fixture: Fixture,
+  label: string,
+  clubsMap: Map<string, Club>
+): SeasonCompetitionFinalLeg | null {
+  const homeClub = clubsMap.get(fixture.homeTeamId);
+  const awayClub = clubsMap.get(fixture.awayTeamId);
+  if (!homeClub || !awayClub) return null;
+  return {
+    fixtureId: fixture.id,
+    label,
+    date: fixture.date,
+    stadiumName: fixture.stadiumName,
+    homeClubId: homeClub.id,
+    homeClubName: homeClub.name,
+    homeClubShortName: homeClub.shortName,
+    homeColors: homeClub.colors,
+    awayClubId: awayClub.id,
+    awayClubName: awayClub.name,
+    awayClubShortName: awayClub.shortName,
+    awayColors: awayClub.colors,
+    homeScore: fixture.homeScore ?? 0,
+    awayScore: fixture.awayScore ?? 0,
+    penaltiesHome: fixture.penaltiesHome,
+    penaltiesAway: fixture.penaltiesAway,
+    scorers: extractGoalScorersFromFixture(fixture),
+  };
+}
+
+function extractSemiFinalsSummary(
+  fixtures: Fixture[],
+  finalIds: Set<string>,
+  clubsMap: Map<string, Club>
+): SeasonCompetitionSemiFinalSummary[] | undefined {
+  const semiFixtures = fixtures.filter((f) => {
+    if (!f.played || finalIds.has(f.id)) return false;
+    const idLow = f.id.toLowerCase();
+    const phaseLow = (f.cupPhase || '').toLowerCase();
+    return (
+      idLow.includes('semi') ||
+      phaseLow.includes('semifinal') ||
+      phaseLow.includes('semi-final')
+    );
+  });
+
+  if (semiFixtures.length === 0) return undefined;
+
+  // Group two-legged ties by unordered club pair
+  const pairMap = new Map<string, Fixture[]>();
+  for (const f of semiFixtures) {
+    const key = [f.homeTeamId, f.awayTeamId].sort().join('__');
+    const arr = pairMap.get(key) || [];
+    arr.push(f);
+    pairMap.set(key, arr);
+  }
+
+  const summaries: SeasonCompetitionSemiFinalSummary[] = [];
+  let idx = 1;
+  for (const pairFixes of pairMap.values()) {
+    pairFixes.sort((a, b) => (a.leg || 1) - (b.leg || 1) || (a.date || '').localeCompare(b.date || ''));
+    const first = pairFixes[0];
+    const second = pairFixes[1];
+    const clubA = clubsMap.get(first.homeTeamId);
+    const clubB = clubsMap.get(first.awayTeamId);
+    if (!clubA || !clubB) continue;
+
+    if (second) {
+      const goalsA = (first.homeScore ?? 0) + (second.homeTeamId === clubA.id ? (second.homeScore ?? 0) : (second.awayScore ?? 0));
+      const goalsB = (first.awayScore ?? 0) + (second.homeTeamId === clubB.id ? (second.homeScore ?? 0) : (second.awayScore ?? 0));
+      const pen =
+        second.penaltiesHome !== undefined &&
+        second.penaltiesAway !== undefined &&
+        second.penaltiesHome !== second.penaltiesAway
+          ? ` (${Math.max(second.penaltiesHome, second.penaltiesAway)}-${Math.min(second.penaltiesHome, second.penaltiesAway)} pên.)`
+          : '';
+      const winnerClubId =
+        second.aggregateWinnerId ||
+        (goalsA > goalsB ? clubA.id : goalsB > goalsA ? clubB.id : undefined);
+      summaries.push({
+        label: `Semifinal ${idx++}`,
+        homeClubId: clubA.id,
+        homeClubName: clubA.name,
+        homeClubShortName: clubA.shortName,
+        awayClubId: clubB.id,
+        awayClubName: clubB.name,
+        awayClubShortName: clubB.shortName,
+        scoreLabel: `${goalsA} x ${goalsB}${pen}`,
+        winnerClubId,
+      });
+    } else {
+      const h = first.homeScore ?? 0;
+      const a = first.awayScore ?? 0;
+      const pen =
+        first.penaltiesHome !== undefined &&
+        first.penaltiesAway !== undefined &&
+        first.penaltiesHome !== first.penaltiesAway
+          ? ` (${first.penaltiesHome}-${first.penaltiesAway} pên.)`
+          : '';
+      const winnerClubId =
+        first.aggregateWinnerId ||
+        (first.penaltiesHome !== undefined &&
+        first.penaltiesAway !== undefined &&
+        first.penaltiesHome !== first.penaltiesAway
+          ? first.penaltiesHome > first.penaltiesAway
+            ? clubA.id
+            : clubB.id
+          : h > a
+          ? clubA.id
+          : a > h
+          ? clubB.id
+          : undefined);
+      summaries.push({
+        label: `Semifinal ${idx++}`,
+        homeClubId: clubA.id,
+        homeClubName: clubA.name,
+        homeClubShortName: clubA.shortName,
+        awayClubId: clubB.id,
+        awayClubName: clubB.name,
+        awayClubShortName: clubB.shortName,
+        scoreLabel: `${h} x ${a}${pen}`,
+        winnerClubId,
+      });
+    }
+  }
+
+  return summaries.length > 0 ? summaries.slice(0, 2) : undefined;
+}
+
+function extractCupFinalDetails(params: {
+  fixtures: Fixture[];
+  singleFinal?: Fixture;
+  twoLegged?: { ida?: Fixture; volta?: Fixture };
+  clubsMap: Map<string, Club>;
+  aggregateText?: string;
+}): SeasonCompetitionFinalDetails | undefined {
+  const { fixtures, singleFinal, twoLegged, clubsMap, aggregateText } = params;
+  const legs: SeasonCompetitionFinalLeg[] = [];
+  const finalIds = new Set<string>();
+  let isTwoLegged = false;
+
+  if (singleFinal?.played) {
+    finalIds.add(singleFinal.id);
+    const leg = buildFinalLegSummary(singleFinal, 'Final (Jogo Único)', clubsMap);
+    if (leg) legs.push(leg);
+  } else if (twoLegged?.ida?.played || twoLegged?.volta?.played) {
+    isTwoLegged = true;
+    if (twoLegged.ida?.played) {
+      finalIds.add(twoLegged.ida.id);
+      const leg1 = buildFinalLegSummary(twoLegged.ida, 'Final — Ida', clubsMap);
+      if (leg1) legs.push(leg1);
+    }
+    if (twoLegged.volta?.played) {
+      finalIds.add(twoLegged.volta.id);
+      const leg2 = buildFinalLegSummary(twoLegged.volta, 'Final — Volta', clubsMap);
+      if (leg2) legs.push(leg2);
+    }
+  }
+
+  const semifinals = extractSemiFinalsSummary(fixtures, finalIds, clubsMap);
+  if (legs.length === 0 && !semifinals) return undefined;
+
+  return {
+    isTwoLegged,
+    legs,
+    aggregateText,
+    semifinals,
+  };
+}
+
+function buildCompetitionTeamOfTheYearFromEntries(params: {
+  entries: ReturnType<typeof computeCompetitionPlayerStats>['entries'];
+  championClubId?: string;
+  topScorerPlayerId?: string;
+  mvpPlayerId?: string;
+}): SeasonTeamOfTheYearSlot[] | undefined {
+  const { entries, championClubId, topScorerPlayerId, mvpPlayerId } = params;
+  if (!entries || entries.length < 7) return undefined;
+
+  interface Candidate {
+    entry: (typeof entries)[number];
+    score: number;
+  }
+
+  const candidates: Candidate[] = entries.map((e) => {
+    const champBonus = championClubId && e.club.id === championClubId ? 10 : 0;
+    let rolePerf = 0;
+    if (e.player.position === 'GK' || e.player.detailedRole === 'GOL') {
+      rolePerf = e.cleanSheets * 4.5 + e.saves * 0.65 + e.avgRating * 6.5;
+    } else if (e.player.position === 'DF') {
+      rolePerf = e.cleanSheets * 2.2 + e.goals * 4.5 + e.assists * 3.8 + e.avgRating * 5.8;
+    } else if (e.player.detailedRole === 'VOL') {
+      rolePerf = e.cleanSheets * 1.3 + e.goals * 3.8 + e.assists * 3.6 + e.avgRating * 5.5;
+    } else if (e.player.position === 'MF') {
+      rolePerf = e.goals * 3.9 + e.assists * 4.1 + e.avgRating * 5.2;
+    } else {
+      rolePerf = e.goals * 4.8 + e.assists * 2.8 + e.avgRating * 4.8;
+    }
+
+    const score =
+      rolePerf +
+      e.motmCount * 3.2 +
+      e.player.overall * 0.95 +
+      Math.min(18, e.matchesPlayed * 0.45) +
+      champBonus;
+
+    return { entry: e, score };
+  });
+
+  candidates.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (b.entry.goals + b.entry.assists !== a.entry.goals + a.entry.assists) {
+      return b.entry.goals + b.entry.assists - (a.entry.goals + a.entry.assists);
+    }
+    return b.entry.player.overall - a.entry.player.overall;
+  });
+
+  const usedIds = new Set<string>();
+  const pick = (
+    primary: (c: Candidate) => boolean,
+    fallback: (c: Candidate) => boolean,
+    customSort?: (a: Candidate, b: Candidate) => number
+  ): Candidate | null => {
+    const src = customSort ? [...candidates].sort(customSort) : candidates;
+    const p = src.find((c) => !usedIds.has(c.entry.player.id) && primary(c));
+    if (p) {
+      usedIds.add(p.entry.player.id);
+      return p;
+    }
+    const f = src.find((c) => !usedIds.has(c.entry.player.id) && fallback(c));
+    if (f) {
+      usedIds.add(f.entry.player.id);
+      return f;
+    }
+    const anyLeft = src.find((c) => !usedIds.has(c.entry.player.id));
+    if (anyLeft) {
+      usedIds.add(anyLeft.entry.player.id);
+      return anyLeft;
+    }
+    return null;
+  };
+
+  // Classic 4-3-3 / Brasfoot-style clear role codes: GOL, LD, ZD, ZE, LE, VOL, MC, MEI, AE, CA, AD
+  const slotDefs: Array<{
+    slotId: string;
+    slotLabel: string;
+    pitchX: number;
+    pitchY: number;
+    primary: (c: Candidate) => boolean;
+    fallback: (c: Candidate) => boolean;
+    customSort?: (a: Candidate, b: Candidate) => number;
+  }> = [
+    {
+      slotId: 'GK',
+      slotLabel: 'GOL',
+      pitchX: 50,
+      pitchY: 88,
+      primary: (c) => c.entry.player.position === 'GK' || c.entry.player.detailedRole === 'GOL',
+      fallback: (c) => c.entry.player.position === 'GK',
+    },
+    {
+      slotId: 'RB',
+      slotLabel: 'LD',
+      pitchX: 84,
+      pitchY: 67,
+      primary: (c) => c.entry.player.detailedRole === 'LAT',
+      fallback: (c) => c.entry.player.position === 'DF',
+    },
+    {
+      slotId: 'CB1',
+      slotLabel: 'ZD',
+      pitchX: 62,
+      pitchY: 72,
+      primary: (c) => c.entry.player.detailedRole === 'ZAG',
+      fallback: (c) => c.entry.player.position === 'DF',
+    },
+    {
+      slotId: 'CB2',
+      slotLabel: 'ZE',
+      pitchX: 38,
+      pitchY: 72,
+      primary: (c) => c.entry.player.detailedRole === 'ZAG',
+      fallback: (c) => c.entry.player.position === 'DF',
+    },
+    {
+      slotId: 'LB',
+      slotLabel: 'LE',
+      pitchX: 16,
+      pitchY: 67,
+      primary: (c) => c.entry.player.detailedRole === 'LAT',
+      fallback: (c) => c.entry.player.position === 'DF',
+    },
+    {
+      slotId: 'CDM',
+      slotLabel: 'VOL',
+      pitchX: 50,
+      pitchY: 53,
+      primary: (c) => c.entry.player.detailedRole === 'VOL',
+      fallback: (c) => c.entry.player.position === 'MF',
+    },
+    {
+      slotId: 'CM1',
+      slotLabel: 'MC',
+      pitchX: 28,
+      pitchY: 42,
+      primary: (c) => c.entry.player.detailedRole === 'MEI' || c.entry.player.detailedRole === 'VOL',
+      fallback: (c) => c.entry.player.position === 'MF',
+    },
+    {
+      slotId: 'CM2',
+      slotLabel: 'MEI',
+      pitchX: 72,
+      pitchY: 42,
+      primary: (c) => c.entry.player.detailedRole === 'MEI',
+      fallback: (c) => c.entry.player.position === 'MF',
+    },
+    {
+      slotId: 'ST',
+      slotLabel: 'CA',
+      pitchX: 50,
+      pitchY: 14,
+      primary: (c) => c.entry.player.position === 'FW' || c.entry.player.detailedRole === 'ATA',
+      fallback: (c) => c.entry.player.position === 'MF',
+      customSort: (a, b) => {
+        if (b.entry.goals !== a.entry.goals) return b.entry.goals - a.entry.goals;
+        return b.score - a.score;
+      },
+    },
+    {
+      slotId: 'LW',
+      slotLabel: 'AE',
+      pitchX: 20,
+      pitchY: 20,
+      primary: (c) => c.entry.player.position === 'FW' || c.entry.player.detailedRole === 'ATA',
+      fallback: (c) => c.entry.player.position === 'MF',
+    },
+    {
+      slotId: 'RW',
+      slotLabel: 'AD',
+      pitchX: 80,
+      pitchY: 20,
+      primary: (c) => c.entry.player.position === 'FW' || c.entry.player.detailedRole === 'ATA',
+      fallback: (c) => c.entry.player.position === 'MF',
+    },
+  ];
+
+  const pickedMap = new Map<string, { def: (typeof slotDefs)[number]; chosen: Candidate }>();
+  for (const def of slotDefs) {
+    const chosen = pick(def.primary, def.fallback, def.customSort);
+    if (chosen) {
+      pickedMap.set(def.slotId, { def, chosen });
+    }
+  }
+
+  let effectiveMvpId = mvpPlayerId || '';
+  if (!effectiveMvpId || !Array.from(pickedMap.values()).some((p) => p.chosen.entry.player.id === effectiveMvpId)) {
+    let bestScore = -1;
+    pickedMap.forEach(({ chosen }) => {
+      if (chosen.score > bestScore) {
+        bestScore = chosen.score;
+        effectiveMvpId = chosen.entry.player.id;
+      }
+    });
+  }
+
+  const displayOrder = ['GK', 'RB', 'CB1', 'CB2', 'LB', 'CDM', 'CM1', 'CM2', 'LW', 'ST', 'RW'];
+  const result: SeasonTeamOfTheYearSlot[] = [];
+  for (const slotId of displayOrder) {
+    const item = pickedMap.get(slotId);
+    if (!item) continue;
+    const { def, chosen } = item;
+    const e = chosen.entry;
+    result.push({
+      slotId: def.slotId,
+      slotLabel: def.slotLabel,
+      pitchX: def.pitchX,
+      pitchY: def.pitchY,
+      playerId: e.player.id,
+      playerName: e.player.name,
+      position: e.player.position,
+      detailedRole: e.player.detailedRole,
+      age: e.player.age,
+      overall: e.player.overall,
+      clubId: e.club.id,
+      clubName: e.club.name,
+      clubShortName: e.club.shortName,
+      clubColors: e.club.colors,
+      goals: e.goals,
+      assists: e.assists,
+      matches: e.matchesPlayed,
+      seasonRating: Math.round(e.avgRating * 10) / 10,
+      isPlayerOfTheYear: e.player.id === effectiveMvpId,
+      isTopScorer: Boolean(topScorerPlayerId && e.player.id === topScorerPlayerId && e.goals > 0),
+    });
+  }
+
+  return result.length >= 7 ? result : undefined;
+}
+
 function resolveTwoOrSingleFinalResult(
   leg1: Fixture | undefined,
   leg2OrSingle: Fixture | undefined
@@ -251,6 +863,7 @@ function extractCompetitionIndividualHighlights(
   | 'topAssister'
   | 'bestPlayer'
   | 'bestGoalkeeper'
+  | 'teamOfTheYear'
 > {
   const { entries, summary } = computeCompetitionPlayerStats(fixtures, clubs);
   const { clubSnapshots, records } = computeClubStatsAndRecordsFromFixtures(fixtures, clubs);
@@ -386,11 +999,19 @@ function extractCompetitionIndividualHighlights(
   const mvp = sortedMvp[0];
   const bestGk = sortedGoalkeepers[0];
 
+  const teamOfTheYear = buildCompetitionTeamOfTheYearFromEntries({
+    entries,
+    championClubId,
+    topScorerPlayerId: topS?.player.id,
+    mvpPlayerId: mvp?.player.id,
+  });
+
   return {
     summary,
     playerStats: Array.from(snapshotMap.values()),
     clubStats: clubSnapshots.length > 0 ? clubSnapshots : undefined,
     records: Object.keys(records).length > 0 ? records : undefined,
+    teamOfTheYear,
     topScorer: topS
       ? {
           playerId: topS.player.id,
@@ -497,6 +1118,8 @@ function buildLeagueCompetitionArchive(params: {
     allClubs,
     isDecided ? leaderClub.id : undefined
   );
+  const countryMeta = resolveCompetitionCountryMeta(competitionId, region, competitionName);
+  const finalStandings = mapStandingsToArchiveRows(standings, clubsMap);
 
   return {
     competitionId,
@@ -504,6 +1127,10 @@ function buildLeagueCompetitionArchive(params: {
     shortName,
     region,
     tier,
+    format: 'LEAGUE',
+    countryKey: countryMeta.countryKey,
+    countryLabel: countryMeta.countryLabel,
+    countryFlag: countryMeta.countryFlag,
     isDecided,
     championClubId: leaderClub.id,
     championClubName: leaderClub.name,
@@ -513,6 +1140,7 @@ function buildLeagueCompetitionArchive(params: {
     runnerUpClubName: runnerClub?.name || 'A definir',
     userWon: isDecided && leaderClub.id === userClubId,
     campaignSummary,
+    finalStandings,
     ...highlights,
   };
 }
@@ -562,6 +1190,15 @@ function buildCupCompetitionArchive(params: {
     allClubs,
     resolvedFinal?.champId
   );
+  const countryMeta = resolveCompetitionCountryMeta(competitionId, region, competitionName);
+  const finalDetails = extractCupFinalDetails({
+    fixtures,
+    singleFinal,
+    twoLegged,
+    clubsMap,
+    aggregateText: resolvedFinal?.summary,
+  });
+  const finalStandings = mapStandingsToArchiveRows(fallbackStandings, clubsMap);
 
   if (resolvedFinal) {
     const champClub = clubsMap.get(resolvedFinal.champId);
@@ -574,6 +1211,10 @@ function buildCupCompetitionArchive(params: {
       shortName,
       region,
       tier,
+      format: 'KNOCKOUT',
+      countryKey: countryMeta.countryKey,
+      countryLabel: countryMeta.countryLabel,
+      countryFlag: countryMeta.countryFlag,
       isDecided: true,
       championClubId: champClub.id,
       championClubName: champClub.name,
@@ -583,6 +1224,8 @@ function buildCupCompetitionArchive(params: {
       runnerUpClubName: runnerClub?.name || 'Vice-Campeão',
       userWon: champClub.id === userClubId,
       campaignSummary: resolvedFinal.summary,
+      finalStandings,
+      finalDetails,
       ...highlights,
     };
   }
@@ -600,6 +1243,10 @@ function buildCupCompetitionArchive(params: {
       shortName,
       region,
       tier,
+      format: 'KNOCKOUT',
+      countryKey: countryMeta.countryKey,
+      countryLabel: countryMeta.countryLabel,
+      countryFlag: countryMeta.countryFlag,
       isDecided: false,
       championClubId: teamA?.id,
       championClubName: teamA ? `${teamA.shortName} / Em disputa` : 'A definir',
@@ -609,6 +1256,7 @@ function buildCupCompetitionArchive(params: {
       runnerUpClubName: teamB?.name || 'A definir',
       userWon: false,
       campaignSummary: 'Aguardando início',
+      finalStandings,
     };
   }
 
@@ -639,6 +1287,10 @@ function buildCupCompetitionArchive(params: {
     shortName,
     region,
     tier,
+    format: 'KNOCKOUT',
+    countryKey: countryMeta.countryKey,
+    countryLabel: countryMeta.countryLabel,
+    countryFlag: countryMeta.countryFlag,
     isDecided: false,
     championClubId: provisionalLeader?.id,
     championClubName: provisionalLeader ? provisionalLeader.name : 'Em andamento',
@@ -648,6 +1300,8 @@ function buildCupCompetitionArchive(params: {
     runnerUpClubName: provisionalRunner?.name || 'Mata-mata em andamento',
     userWon: false,
     campaignSummary: `Em andamento (${playedCount}/${fixtures.length} jogos)`,
+    finalStandings,
+    finalDetails,
     ...highlights,
   };
 }
@@ -1009,15 +1663,18 @@ export function buildContinentSeasonArchive(
       continentFixtures.push(...state.fixturesSuperMundial);
       const smwcArc = buildCupCompetitionArchive({
         competitionId: 'super_mundial_clubes',
-        competitionName: 'Super Mundial de Clubes FIFA (32 Clubes)',
-        shortName: 'Super Mundial FIFA',
+        competitionName: COMPETITIONS_CATALOG.super_mundial_clubes.name,
+        shortName: COMPETITIONS_CATALOG.super_mundial_clubes.shortName,
         region: 'MUNDIAL',
         tier: 'MUNDIAL',
         fixtures: state.fixturesSuperMundial,
         fallbackStandings: state.standingsSuperMundial,
-        singleFinalFinder: (list) => list.find((f) => f.id === 'smwc_grande_final'),
+        singleFinalFinder: (list) =>
+          list.find((f) => f.id === 'smwc_grande_final') ||
+          list.find((f) => f.id.includes('_final') && !f.id.endsWith('_ida') && !f.id.endsWith('_volta')) ||
+          list.find((f) => (f.cupPhase || '').toLowerCase() === 'final'),
         clubsMap,
-        allClubs: state.clubs,
+        allClubs: allClubsWithGuests,
         userClubId: state.userClubId,
       });
       if (smwcArc) competitions.push(smwcArc);
@@ -1415,26 +2072,7 @@ export function buildContinentSeasonArchive(
       if (cvArc) competitions.push(cvArc);
     }
 
-    // 5b. Super Mundial de Clubes FIFA (quadrienal)
-    if (state.fixturesSuperMundial && state.fixturesSuperMundial.length > 0) {
-      continentFixtures.push(...state.fixturesSuperMundial);
-      const smwcArc = buildCupCompetitionArchive({
-        competitionId: 'super_mundial_clubes',
-        competitionName: COMPETITIONS_CATALOG.super_mundial_clubes.name,
-        shortName: COMPETITIONS_CATALOG.super_mundial_clubes.shortName,
-        region: 'MUNDIAL',
-        tier: 'MUNDIAL',
-        fixtures: state.fixturesSuperMundial,
-        fallbackStandings: state.standingsSuperMundial,
-        singleFinalFinder: (list) =>
-          list.find((f) => f.id.includes('_final') && !f.id.endsWith('_ida') && !f.id.endsWith('_volta')) ||
-          list.find((f) => (f.cupPhase || '').toLowerCase() === 'final'),
-        clubsMap,
-        allClubs: allClubsWithGuests,
-        userClubId: state.userClubId,
-      });
-      if (smwcArc) competitions.push(smwcArc);
-    }
+    // 5b. Super Mundial de Clubes FIFA já arquivado no topo do ciclo SA_BR (evita duplicidade)
 
     // 5c. Copas Nacionais Sul-Americanas (Argentina, Colômbia, Uruguai, Chile, Paraguai, Equador, Peru, Bolívia, Venezuela)
     if (state.fixturesSouthAmericanCups) {

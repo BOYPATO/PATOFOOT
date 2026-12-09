@@ -30,7 +30,7 @@ import {
   XCircle,
 } from 'lucide-react';
 
-type RetrospectiveTab = 'board' | 'campaign' | 'squad_finance' | 'honors';
+type RetrospectiveTab = 'summary' | 'board' | 'campaign' | 'squad_finance' | 'honors';
 
 export interface SeasonYearbookModalProps {
   seasonLabel: string;
@@ -266,7 +266,7 @@ export const SeasonYearbookModal: React.FC<SeasonYearbookModalProps> = ({
   onOpenHistory,
   onStartNextSeason,
 }) => {
-  const [activeTab, setActiveTab] = useState<RetrospectiveTab>('board');
+  const [activeTab, setActiveTab] = useState<RetrospectiveTab>('summary');
   const [shareStatus, setShareStatus] = useState<string | null>(null);
 
   const userDiv =
@@ -283,6 +283,7 @@ export const SeasonYearbookModal: React.FC<SeasonYearbookModalProps> = ({
   );
 
   const tabs: Array<{ id: RetrospectiveTab; label: string; Icon: React.ElementType }> = [
+    { id: 'summary', label: 'Resumo do Ano', Icon: Award },
     { id: 'board', label: 'Metas vs. Desempenho', Icon: Target },
     { id: 'campaign', label: 'Campanha & Números', Icon: BarChart3 },
     { id: 'squad_finance', label: 'Elenco & Finanças', Icon: Users },
@@ -325,7 +326,12 @@ export const SeasonYearbookModal: React.FC<SeasonYearbookModalProps> = ({
     <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
       <div className="bg-[#0b1220] border border-slate-800 rounded-2xl w-full max-w-5xl my-auto max-h-[94vh] shadow-2xl flex flex-col overflow-hidden">
         {/* Top Executive Header */}
-        <header className="px-5 sm:px-7 pt-5 pb-4 border-b border-slate-800 shrink-0 bg-[#0d1628]">
+        <header
+          className="px-5 sm:px-7 pt-5 pb-4 border-b border-slate-800 shrink-0"
+          style={{
+            background: `linear-gradient(120deg, ${userClub.colors.primary}22 0%, #0d1628 48%, #0b1220 100%)`,
+          }}
+        >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4 min-w-0">
               <ClubCrest club={userClub} size="lg" rounded="xl" />
@@ -420,6 +426,217 @@ export const SeasonYearbookModal: React.FC<SeasonYearbookModalProps> = ({
 
         {/* Scrollable Content Body */}
         <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-7 py-5 space-y-6">
+          {/* TAB 0: RESUMO DO ANO (RETROSPECTIVA RÁPIDA) */}
+          {activeTab === 'summary' && (() => {
+            const myTitles = championsSummary.filter((c) => c.isUser);
+            const myAwards = filteredAwards.filter((a) => a.userWon || a.clubId === userClub.id);
+            return (
+              <div className="space-y-5">
+                {/* Club-Colored Season Story Hero */}
+                <section
+                  className="rounded-2xl border border-slate-800 p-5 sm:p-6 space-y-5"
+                  style={{
+                    background: `radial-gradient(circle at top right, ${userClub.colors.primary}20 0%, rgba(11,18,32,0.92) 60%)`,
+                  }}
+                >
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-400">
+                        <span className="font-bold text-amber-300">
+                          Retrospectiva {seasonLabel}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{retrospective.leagueName}</span>
+                        {trophiesWonCount > 0 && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="text-emerald-300 font-semibold">
+                              {trophiesWonCount}{' '}
+                              {trophiesWonCount === 1 ? 'título conquistado' : 'títulos conquistados'}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                      <h3 className="text-xl sm:text-2xl font-extrabold text-white leading-tight [text-wrap:balance]">
+                        {userWon
+                          ? `Temporada histórica: ${userClub.shortName} levanta taça em ${seasonLabel}!`
+                          : leagueContext.position
+                          ? `${userClub.shortName} encerra ${seasonLabel} em ${leagueContext.position}º lugar`
+                          : `Fim de ciclo em ${seasonLabel} — ${boardVerdictTitle}`}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+                        {boardVerdictSummary}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-4 shrink-0 border-t md:border-t-0 border-slate-800/80 pt-3 md:pt-0 tabular-nums">
+                      <div className="text-left md:text-right">
+                        <div className="text-[11px] text-slate-400">Posição na Liga</div>
+                        <div className="text-2xl sm:text-3xl font-extrabold font-mono text-white">
+                          {leagueContext.position ? `${leagueContext.position}º` : '—'}
+                        </div>
+                        <div className="text-[11px] font-mono text-slate-400">
+                          {leagueContext.points ? `${leagueContext.points} pts` : `${overall.played} jogos`}
+                        </div>
+                      </div>
+                      <div className="h-10 w-px bg-slate-800" />
+                      <div className="text-left md:text-right">
+                        <div className="text-[11px] text-slate-400">Aproveitamento</div>
+                        <div className="text-2xl sm:text-3xl font-extrabold font-mono text-sky-300">
+                          {overall.winRatePct}%
+                        </div>
+                        <div className="text-[11px] font-mono text-slate-400">
+                          {overall.won}V · {overall.drawn}E · {overall.lost}D
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Quick Titles Lifted Banner (if any) */}
+                  {myTitles.length > 0 && (
+                    <div className="pt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                      <span className="inline-flex items-center gap-1.5 font-bold text-amber-300">
+                        <Trophy className="w-4 h-4 shrink-0" />
+                        <span>Taças do Ano:</span>
+                      </span>
+                      <span className="font-semibold text-white">
+                        {myTitles.map((t) => t.competition).join(' · ')}
+                      </span>
+                    </div>
+                  )}
+                </section>
+
+                {/* 3-Column Headline Highlights: Top Scorer, MVP, Finance & Evolution */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 tabular-nums">
+                  {/* Artilheiro do Time */}
+                  <div className="p-4 rounded-xl border border-slate-800 bg-slate-950/60 space-y-1.5">
+                    <div className="text-[11px] font-semibold text-emerald-400">
+                      Artilheiro do Elenco
+                    </div>
+                    {squadSnapshot.topScorer ? (
+                      <>
+                        <div className="text-base font-extrabold text-white truncate">
+                          {squadSnapshot.topScorer.playerName}
+                        </div>
+                        <div className="text-xs font-mono font-bold text-emerald-300">
+                          {squadSnapshot.topScorer.primaryMetric}
+                        </div>
+                        <div className="text-[11px] text-slate-400 truncate">
+                          {squadSnapshot.topScorer.role} · {squadSnapshot.topScorer.secondaryMetric}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="text-xs text-slate-500">Sem gols oficiais registrados.</div>
+                    )}
+                  </div>
+
+                  {/* Craque do Elenco (MVP) */}
+                  <div className="p-4 rounded-xl border border-slate-800 bg-slate-950/60 space-y-1.5">
+                    <div className="text-[11px] font-semibold text-amber-300">
+                      Craque da Temporada (MVP)
+                    </div>
+                    {squadSnapshot.mvpPlayer ? (
+                      <>
+                        <div className="text-base font-extrabold text-white truncate">
+                          {squadSnapshot.mvpPlayer.playerName}
+                        </div>
+                        <div className="text-xs font-mono font-bold text-amber-200">
+                          {squadSnapshot.mvpPlayer.primaryMetric}
+                        </div>
+                        <div className="text-[11px] text-slate-400 truncate">
+                          {squadSnapshot.mvpPlayer.role} · {squadSnapshot.mvpPlayer.secondaryMetric}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="text-xs text-slate-500">Sem média mínima registrada.</div>
+                    )}
+                  </div>
+
+                  {/* Evolução do Caixa */}
+                  <div className="p-4 rounded-xl border border-slate-800 bg-slate-950/60 space-y-1.5">
+                    <div className="text-[11px] font-semibold text-sky-300">
+                      Saldo em Caixa p/ {nextSeasonLabel}
+                    </div>
+                    <div
+                      className={`text-base font-extrabold font-mono truncate ${
+                        financeSummary.closingBalance >= 0 ? 'text-white' : 'text-rose-400'
+                      }`}
+                    >
+                      {formatCurrency(financeSummary.closingBalance)}
+                    </div>
+                    <div
+                      className={`text-xs font-mono font-bold ${
+                        financeSummary.operationalResult >= 0
+                          ? 'text-emerald-400'
+                          : 'text-rose-400'
+                      }`}
+                    >
+                      Balanço do ano: {formatSignedCurrency(financeSummary.operationalResult)}
+                    </div>
+                    <div className="text-[11px] text-slate-400 truncate">
+                      {squadSnapshot.mostImproved
+                        ? `Maior evolução: ${squadSnapshot.mostImproved.playerName} (${squadSnapshot.mostImproved.primaryMetric})`
+                        : `Metas cumpridas: ${goalsAchievedCount}/${goalsTotal} · Confiança ${boardConfidence}%`}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Compact Honors + Drill-Down Bar */}
+                <div className="p-4 rounded-xl border border-slate-800 bg-slate-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  <div className="space-y-1 min-w-0">
+                    <div className="font-bold text-slate-200">
+                      {myAwards.length > 0
+                        ? `Premiações Individuais do Seu Elenco (${myAwards.length})`
+                        : biggestWin
+                        ? `Destaque em Campo · Maior Vitória: ${biggestWin.scoreline}`
+                        : `Gols na Temporada: ${overall.goalsFor} pró · ${overall.goalsAgainst} contra (${overall.cleanSheets} jogos sem sofrer gol)`}
+                    </div>
+                    <div className="text-slate-400 truncate">
+                      {myAwards.length > 0
+                        ? myAwards
+                            .slice(0, 3)
+                            .map((a) => `${a.awardTitle}: ${a.playerName}`)
+                            .join(' · ')
+                        : biggestWin
+                        ? `${biggestWin.competitionLabel} · ${biggestWin.dateDisplay} · Maior invencibilidade: ${longestUnbeatenStreak} jogos`
+                        : `Campeão da liga: ${championName}`}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveTab('board');
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      Ver Metas ({goalsAchievedCount}/{goalsTotal})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveTab('squad_finance');
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      Elenco & Caixa
+                    </button>
+                  </div>
+                </div>
+
+                {financialWarning && (
+                  <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200 flex items-start gap-2.5">
+                    <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <span>{financialWarning}</span>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
           {/* TAB 1: METAS VS. DESEMPENHO */}
           {activeTab === 'board' && (
             <div className="space-y-6">

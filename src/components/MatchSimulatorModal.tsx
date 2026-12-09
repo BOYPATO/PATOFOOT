@@ -227,6 +227,21 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
   const [shotRecords, setShotRecords] = useState<MatchShotRecord[]>([]);
   const [showPostMatchAnalysis, setShowPostMatchAnalysis] = useState<boolean>(false);
   const [activeVarReview, setActiveVarReview] = useState<ActiveVarReview | null>(null);
+  const [liveGoalAlert, setLiveGoalAlert] = useState<{
+    id: string;
+    minute: number;
+    scorerName: string;
+    assistName?: string;
+    isOwnGoal: boolean;
+    isPenalty: boolean;
+    isHomeTeam: boolean;
+    club: Club;
+  } | null>(null);
+  const [liveSubAlert, setLiveSubAlert] = useState<{
+    id: string;
+    minute: number;
+    description: string;
+  } | null>(null);
   const varChecksDoneRef = useRef<number>(0);
   const varFinishCallbackRef = useRef<(() => void) | null>(null);
 
@@ -3168,6 +3183,37 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
 
   const addEvent = (event: MatchEvent) => {
     setEvents((prev) => [...prev, event]);
+    if (
+      event.type === 'GOL' ||
+      event.type === 'PENALTI_GOL' ||
+      event.type === 'GOL_CONTRA'
+    ) {
+      const scoringClub = event.isHomeTeam ? homeClub : awayClub;
+      const alertId = event.id;
+      setLiveGoalAlert({
+        id: alertId,
+        minute: event.minute,
+        scorerName: event.playerName || 'Gol',
+        assistName: event.assistPlayerName,
+        isOwnGoal: event.type === 'GOL_CONTRA',
+        isPenalty: event.type === 'PENALTI_GOL',
+        isHomeTeam: event.isHomeTeam,
+        club: scoringClub,
+      });
+      scheduleSafeTimeout(() => {
+        setLiveGoalAlert((curr) => (curr && curr.id === alertId ? null : curr));
+      }, 4500);
+    } else if (event.type === 'SUBSTITUICAO' && event.teamId === userClub.id) {
+      const alertId = event.id;
+      setLiveSubAlert({
+        id: alertId,
+        minute: event.minute,
+        description: event.description,
+      });
+      scheduleSafeTimeout(() => {
+        setLiveSubAlert((curr) => (curr && curr.id === alertId ? null : curr));
+      }, 3200);
+    }
   };
 
   // Fast-forward 1st half up to 45' and pause at Halftime
@@ -4526,7 +4572,19 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
 
             {/* Placar Central */}
             <div className="col-span-2 flex flex-col items-center justify-center">
-              <div className="bg-black border border-sky-900/60 px-2.5 sm:px-4 py-1 rounded-xl shadow-lg flex items-center gap-1.5 sm:gap-2.5">
+              <div
+                className={`bg-black border px-2.5 sm:px-4 py-1 rounded-xl shadow-lg flex items-center gap-1.5 sm:gap-2.5 transition-transform duration-200 ${
+                  liveGoalAlert ? 'scale-[1.06]' : 'border-sky-900/60'
+                }`}
+                style={
+                  liveGoalAlert
+                    ? {
+                        borderColor: liveGoalAlert.club.colors.primary,
+                        boxShadow: `0 0 18px -4px ${liveGoalAlert.club.colors.primary}`,
+                      }
+                    : undefined
+                }
+              >
                 <span className="text-xl sm:text-3xl font-black font-mono text-sky-300 tabular-nums">
                   {homeScore}
                 </span>
@@ -4580,6 +4638,69 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Live Goal Broadcast Celebration Banner */}
+        {liveGoalAlert && !isFinished && (
+          <div
+            className="px-4 sm:px-6 py-2 border-b shrink-0 flex items-center justify-between gap-3 transition-opacity duration-200"
+            style={{
+              background: `linear-gradient(90deg, ${liveGoalAlert.club.colors.primary}26 0%, rgba(9,13,22,0.96) 55%, ${liveGoalAlert.club.colors.primary}18 100%)`,
+              borderColor: `${liveGoalAlert.club.colors.primary}66`,
+            }}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <ClubCrest club={liveGoalAlert.club} size="xs" />
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
+                <span
+                  className="text-xs sm:text-sm font-black tracking-tight whitespace-nowrap"
+                  style={{ color: liveGoalAlert.club.colors.primary }}
+                >
+                  {liveGoalAlert.isOwnGoal
+                    ? 'GOL CONTRA!'
+                    : liveGoalAlert.isPenalty
+                    ? 'GOL DE PÊNALTI!'
+                    : 'GOOOOL!'}
+                </span>
+                <span className="text-xs sm:text-sm font-extrabold text-white truncate">
+                  {liveGoalAlert.scorerName}
+                </span>
+                <span className="text-xs font-mono font-bold text-slate-300 tabular-nums whitespace-nowrap">
+                  {liveGoalAlert.minute}&apos;
+                </span>
+                {liveGoalAlert.assistName && (
+                  <>
+                    <span className="text-slate-600 hidden sm:inline" aria-hidden="true">·</span>
+                    <span className="text-[11px] text-slate-300 truncate hidden sm:inline">
+                      Assist.: {liveGoalAlert.assistName}
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0 font-mono text-xs sm:text-sm font-black tabular-nums text-white">
+              <span className="text-slate-400 text-[11px] font-sans font-semibold hidden sm:inline">
+                {liveGoalAlert.club.shortName}
+              </span>
+              <span>
+                {homeScore} × {awayScore}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Quick Live Substitution Feedback Strip */}
+        {!liveGoalAlert && liveSubAlert && !isFinished && (
+          <div className="px-4 sm:px-6 py-1.5 bg-slate-950/95 border-b border-emerald-500/30 shrink-0 flex items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <ArrowLeftRight className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span className="font-bold text-emerald-300 whitespace-nowrap">
+                Substituição {liveSubAlert.minute}&apos;
+              </span>
+              <span className="text-slate-600" aria-hidden="true">·</span>
+              <span className="text-slate-200 truncate">{liveSubAlert.description}</span>
+            </div>
+          </div>
+        )}
 
         {/* Knockout Tie Shootout Alert Banner */}
         {isFinished && isTiedKnockout && !penaltyResult && (
@@ -5235,9 +5356,18 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
                         disabled={isFinished}
                         onClick={() => handleChangeInGameTactic(t.id as InGameTacticOrder)}
                         title={t.tip}
+                        style={
+                          isActive
+                            ? {
+                                backgroundColor: userClub.colors.primary,
+                                color: userClub.colors.text || '#ffffff',
+                                borderColor: userClub.colors.primary,
+                              }
+                            : undefined
+                        }
                         className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer border whitespace-nowrap ${
                           isActive
-                            ? 'bg-indigo-600 text-white border-indigo-400 shadow-sm'
+                            ? 'shadow-sm font-bold'
                             : 'bg-slate-950/80 hover:bg-slate-800 text-slate-300 border-slate-800'
                         }`}
                       >
@@ -5250,7 +5380,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
               </div>
 
               {/* Row 2: Touchline Shouts + On-Pitch Specialists */}
-              <div className="pt-2 border-t border-slate-800/80 hidden sm:flex flex-col xl:flex-row xl:items-center justify-between gap-2">
+              <div className="pt-2 border-t border-slate-800/80 flex flex-col xl:flex-row xl:items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs tabular-nums min-w-0">
                   <Megaphone className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                   <span className="font-bold text-slate-200 whitespace-nowrap">Gritos</span>
@@ -5269,7 +5399,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
                   )}
                 </div>
 
-                <div className="grid grid-cols-4 gap-1.5 flex-1 xl:max-w-2xl">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 flex-1 xl:max-w-2xl">
                   {TOUCHLINE_SHOUTS.map((sh) => {
                     const isShoutActive =
                       activeShout?.type === sh.id && minute <= activeShout.expiresMinute;
