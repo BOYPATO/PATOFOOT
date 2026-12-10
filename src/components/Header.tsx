@@ -369,6 +369,24 @@ export const Header: React.FC<HeaderProps> = React.memo(({
           <button
             type="button"
             onClick={() => {
+              onToggleMute();
+              soundEngine.playClick();
+            }}
+            title={isMuted ? 'Ativar Som do Jogo' : 'Silenciar Som do Jogo'}
+            aria-label={isMuted ? 'Ativar Som do Jogo' : 'Silenciar Som do Jogo'}
+            aria-pressed={isMuted}
+            className={`p-2 rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+              isMuted
+                ? 'bg-rose-500/15 text-rose-400 hover:bg-rose-500/25'
+                : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+            }`}
+          >
+            {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
               soundEngine.playClick();
               onOpenSaveModal();
             }}

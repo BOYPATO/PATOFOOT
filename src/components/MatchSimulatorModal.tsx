@@ -47,6 +47,8 @@ import {
   Flag,
   Crosshair,
   SlidersHorizontal,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { calculatePitchSlots } from '../utils/matchPitchLayout';
 import { getClubSectorRatings } from '../utils/clubRatingsEngine';
@@ -103,6 +105,7 @@ import {
   resolveActiveTakersOnPitch,
   shiftPlayerMoraleStep,
 } from '../utils/matchExperienceEngine';
+import { getPlayerMatchPlayStyleBoost } from '../utils/playerAttributesEngine';
 import { generateMatchWeather, getWeatherBadgeColors } from '../utils/matchWeatherVarEngine';
 import {
   advanceClubMentorships,
@@ -120,6 +123,8 @@ interface MatchSimulatorModalProps {
   preMatchDerbyPosture?: PreMatchDerbyPosture;
   fanConfidence?: number;
   managerSpecialty?: ManagerSpecialtyId;
+  isMuted?: boolean;
+  onToggleMute?: () => void;
   onFinishRound: (
     userFixture: Fixture, 
     allRoundFixtures: Fixture[], 
@@ -158,9 +163,34 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
   preMatchDerbyPosture = 'PADRAO',
   fanConfidence = 68,
   managerSpecialty,
+  isMuted: propMuted,
+  onToggleMute,
   onFinishRound,
   onClose,
 }) => {
+  const [liveMuted, setLiveMuted] = useState<boolean>(
+    propMuted !== undefined ? propMuted : soundEngine.getMuted()
+  );
+
+  useEffect(() => {
+    if (propMuted !== undefined) {
+      setLiveMuted(propMuted);
+    }
+  }, [propMuted]);
+
+  const handleToggleMatchMute = () => {
+    if (onToggleMute) {
+      onToggleMute();
+      const next = !liveMuted;
+      setLiveMuted(next);
+      if (!next) soundEngine.playClick();
+    } else {
+      const next = soundEngine.toggleMute();
+      setLiveMuted(next);
+      if (!next) soundEngine.playClick();
+    }
+  };
+
   const specialtyProfile = useMemo(
     () => getManagerSpecialtyProfile(managerSpecialty),
     [managerSpecialty]
@@ -897,7 +927,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
   // Continuous stadium crowd ambience during active live play
   useEffect(() => {
     const shouldRunAmbience =
-      isPlaying && !isHalftime && !isFinished && !isPenaltyShootoutActive;
+      !liveMuted && isPlaying && !isHalftime && !isFinished && !isPenaltyShootoutActive;
     if (shouldRunAmbience) {
       soundEngine.startStadiumAmbience();
     } else {
@@ -906,7 +936,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     return () => {
       soundEngine.stopStadiumAmbience();
     };
-  }, [isPlaying, isHalftime, isFinished, isPenaltyShootoutActive]);
+  }, [liveMuted, isPlaying, isHalftime, isFinished, isPenaltyShootoutActive]);
 
   // Initialize other matches quick sim + derby kickoff atmosphere
   useEffect(() => {
@@ -2060,13 +2090,19 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     const sectorDuelDiff = atkSectors.rawAttack - defSectors.rawDefense;
     const sectorChanceShift = Math.max(-0.024, Math.min(0.028, sectorDuelDiff * 0.0014));
 
+    const defendingStartersPre = isAttackingHome ? currentAwayStarters : currentHomeStarters;
+    const xerifeCount = defendingStartersPre.filter(
+      (p) => !redCardPlayerIds.has(p.id) && getPlayerMatchPlayStyleBoost(p).playStyle.id === 'XERIFE'
+    ).length;
+    const xerifeSuppression = Math.min(0.008, xerifeCount * 0.003);
+
     if ((currentMin >= 74 || atkTrailing) && atkSpec.captainLeadership >= 80) {
       chanceThreshold += 0.005;
     }
     if (currentMin >= 74 && defSpec.captainLeadership >= 82) {
       chanceThreshold = Math.max(0.015, chanceThreshold - 0.004);
     }
-    chanceThreshold = Math.max(0.015, Math.min(0.11, chanceThreshold + sectorChanceShift));
+    chanceThreshold = Math.max(0.015, Math.min(0.11, chanceThreshold + sectorChanceShift - xerifeSuppression));
 
     const chanceRoll = Math.random();
     if (chanceRoll < chanceThreshold) {
@@ -2075,18 +2111,30 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       const attackingStarters = isAttackingHome ? currentHomeStarters : currentAwayStarters;
       const defendingStarters = isAttackingHome ? currentAwayStarters : currentHomeStarters;
 
-      // Select shooter (usually FW or MF)
-      const forwards = attackingStarters.filter((p) => p.position === 'FW');
-      const midfielders = attackingStarters.filter((p) => p.position === 'MF');
-      const pool = forwards.length > 0 ? forwards : midfielders.length > 0 ? midfielders : attackingStarters;
-      const shooter = pool[Math.floor(Math.random() * pool.length)] || attackingStarters[0];
+      // Select shooter weighted by role & PlayStyle (MATADOR / VELOCISTA)
+      const activeAttackers = attackingStarters.filter((p) => !redCardPlayerIds.has(p.id));
+      const shooterCandidates = activeAttackers.length > 0 ? activeAttackers : attackingStarters;
+      const weightedShooterPool = shooterCandidates.flatMap((p) => {
+        const ps = getPlayerMatchPlayStyleBoost(p);
+        const roleWeight = p.position === 'FW' ? 4 : p.position === 'MF' ? 2 : p.position === 'DF' ? 1 : 0;
+        const copies = Math.max(0, Math.round(roleWeight * ps.goalSelectionWeight));
+        return Array(copies).fill(p) as Player[];
+      });
+      const shooter =
+        weightedShooterPool[Math.floor(Math.random() * weightedShooterPool.length)] ||
+        shooterCandidates[0] ||
+        attackingStarters[0];
 
       // Corner / Set-Piece Assist (~25% of chances come from designated Corner Taker!)
       const isCornerPlay = Boolean(atkSpec.cornerTaker) && Math.random() < 0.25;
-      const assisterPool = attackingStarters.filter((p) => p.id !== shooter?.id && p.position !== 'GK');
-      const weightedAssisters = assisterPool.flatMap((p) =>
-        p.position === 'MF' || p.detailedRole === 'LAT' ? [p, p, p] : p.position === 'FW' ? [p, p] : [p]
+      const assisterPool = attackingStarters.filter(
+        (p) => p.id !== shooter?.id && p.position !== 'GK' && !redCardPlayerIds.has(p.id)
       );
+      const weightedAssisters = assisterPool.flatMap((p) => {
+        const ps = getPlayerMatchPlayStyleBoost(p);
+        const baseWeight = p.position === 'MF' || p.detailedRole === 'LAT' ? 3 : p.position === 'FW' ? 2 : 1;
+        return Array(Math.max(1, Math.round(baseWeight * ps.assistSelectionWeight))).fill(p) as Player[];
+      });
       const hasAssist = weightedAssisters.length > 0 && Math.random() < 0.76;
       const assister =
         isCornerPlay && atkSpec.cornerTaker && atkSpec.cornerTaker.id !== shooter?.id
@@ -2105,6 +2153,8 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
 
       // Goalkeeper
       const keeper = defendingStarters.find((p) => p.position === 'GK') || defendingStarters[0];
+      const shooterBoost = getPlayerMatchPlayStyleBoost(shooter);
+      const keeperBoost = getPlayerMatchPlayStyleBoost(keeper);
 
       // Update shots stats
       setStats((prev) => ({
@@ -2138,7 +2188,16 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
         goalThreshold = Math.min(0.55, Math.max(0.18, goalThreshold + halftimePepTalk.goalConversionBonus));
       }
       const sectorFinishShift = Math.max(-0.08, Math.min(0.09, sectorDuelDiff * 0.004));
-      goalThreshold = Math.min(0.58, Math.max(0.16, goalThreshold + sectorFinishShift));
+      goalThreshold = Math.min(
+        0.58,
+        Math.max(
+          0.16,
+          goalThreshold +
+            sectorFinishShift +
+            shooterBoost.goalConversionBonus -
+            keeperBoost.keeperSaveBonus * 0.7
+        )
+      );
 
       const shotXG = Math.round(Math.min(0.62, Math.max(0.06, goalThreshold * 0.65 + (Math.random() - 0.5) * 0.06)) * 100) / 100;
       setStats((prev) => ({
@@ -2445,6 +2504,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
         const taker = atkSpec.penaltyTaker;
         const penConvProb = Math.min(0.88, Math.max(0.62, 0.72 + (atkSpec.penaltySkill - 75) * 0.006));
         soundEngine.playWhistle(false);
+        soundEngine.playPenaltyTension();
         soundEngine.playBallKick();
 
         setStats((prev) => ({
@@ -2779,7 +2839,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
 
         if (hasYellowAlready && cardRoll < 0.24) {
           // Second Yellow -> EXPULSION / RED CARD (1 match out)!
-          soundEngine.playWhistle(false);
+          soundEngine.playCardWhistle(true);
           showRefereeCallout(
             'FALTA',
             `EXPULSÃO · ${committingClub.shortName}`,
@@ -2804,7 +2864,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           });
         } else if (cardRoll < 0.022) {
           // Direct RED CARD (1 match out)!
-          soundEngine.playWhistle(false);
+          soundEngine.playCardWhistle(true);
           showRefereeCallout(
             'FALTA',
             `CARTÃO VERMELHO · ${committingClub.shortName}`,
@@ -2829,7 +2889,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           });
         } else if (!hasYellowAlready && cardRoll < 0.41) {
           // Yellow Card (3 accumulated yellows = 1 match out)
-          soundEngine.playWhistle(false);
+          soundEngine.playCardWhistle(false);
           showRefereeCallout(
             'FALTA',
             `FALTA & AMARELO · ${committingClub.shortName}`,
@@ -3843,7 +3903,11 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           : finalAwayScore > finalHomeScore;
 
     if (userWon) {
-      soundEngine.playFanfare();
+      if (isKnockoutMatch) {
+        soundEngine.playTrophyLift();
+      } else {
+        soundEngine.playFanfare();
+      }
       if (gameSettings.enableConfetti) {
         confetti({
           particleCount: 100,
@@ -3886,7 +3950,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     setEvents((prev) => [...prev, ...shootoutEvents, recapEvent]);
 
     if (winnerClubId === userClub.id) {
-      soundEngine.playFanfare();
+      soundEngine.playTrophyLift();
       if (gameSettings.enableConfetti) {
         confetti({
           particleCount: 160,
@@ -4408,7 +4472,8 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
             const weatherFatigueMult = isClubHome
               ? matchWeather.fatigueMultiplierHome
               : matchWeather.fatigueMultiplierAway;
-            const condCost = Math.round(baseCondCost * weatherFatigueMult);
+            const playStyleStaminaMult = getPlayerMatchPlayStyleBoost(p).staminaDrainMultiplier;
+            const condCost = Math.round(baseCondCost * weatherFatigueMult * playStyleStaminaMult);
             newCondition = Math.max(25, p.condition - condCost);
           } else {
             newCondition = Math.min(100, p.condition + 4);
@@ -5039,6 +5104,22 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
                 {quickSubToast}
               </span>
             )}
+
+            {/* 1-Click Stadium Audio Mute Button */}
+            <button
+              type="button"
+              onClick={handleToggleMatchMute}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                liveMuted
+                  ? 'bg-rose-500/15 border-rose-500/35 text-rose-300 hover:bg-rose-500/25'
+                  : 'bg-[#11141b] hover:bg-white/[0.06] border-white/[0.10] text-slate-300 hover:text-white'
+              }`}
+              title={liveMuted ? 'Ativar áudio do estádio' : 'Silenciar áudio do estádio'}
+              aria-label={liveMuted ? 'Ativar áudio do estádio' : 'Silenciar áudio do estádio'}
+            >
+              {liveMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline">{liveMuted ? 'Mudo' : 'Som'}</span>
+            </button>
 
             {/* Secondary Match View & Automation Options Popover */}
             <div className="relative">

@@ -31,6 +31,7 @@ import {
   pickManOfTheMatch,
   resolveActiveTakersOnPitch,
 } from './matchExperienceEngine';
+import { getPlayerMatchPlayStyleBoost } from './playerAttributesEngine';
 
 export interface InstantMatchExecutionResult {
   completedUserFixture: Fixture;
@@ -428,28 +429,52 @@ export function executeInstantUserMatch(params: {
     else zoneBuckets.center++;
 
     const atkSpec = isHomePoss ? homeSpecialists : awaySpecialists;
+    const atkStartersCurrent = isHomePoss ? homeStartersList : awayStartersList;
+    const defStartersCurrent = isHomePoss ? awayStartersList : homeStartersList;
+    const xerifeCount = defStartersCurrent.filter(
+      (p) => !matchRedIds.has(p.id) && getPlayerMatchPlayStyleBoost(p).playStyle.id === 'XERIFE'
+    ).length;
     const leadershipBoost = atkSpec.captainLeadership >= 80 && m >= 70 ? 0.004 : 0;
+    const xerifeSuppression = Math.min(0.008, xerifeCount * 0.003);
     const chanceProb =
       (isHomePoss ? Math.max(0.018, baseHomeChance) : Math.max(0.018, baseAwayChance)) +
-      leadershipBoost;
+      leadershipBoost -
+      xerifeSuppression;
 
     if (Math.random() < chanceProb) {
       if (isHomePoss) homeShots++;
       else awayShots++;
 
       const atkClub = isHomePoss ? currentHomeClub : currentAwayClub;
-      const atkStarters = isHomePoss ? homeStartersList : awayStartersList;
+      const atkStarters = atkStartersCurrent;
       const atkRating = isHomePoss ? homeRatings.attack : awayRatings.attack;
       const defRating = isHomePoss ? awayRatings.defense : homeRatings.defense;
       const isCornerAssist = Boolean(atkSpec.cornerTaker) && Math.random() < 0.24;
       const stadiumConvBonus = isHomePoss ? homeStadiumSpecs.homeStrengthBonusPct * 0.003 : 0;
+
+      const activeAtkStarters = atkStarters.filter((p) => !matchRedIds.has(p.id));
+      const scorerBase = activeAtkStarters.length > 0 ? activeAtkStarters : atkStarters;
+      const weightedScorers = scorerBase.flatMap((p) => {
+        const ps = getPlayerMatchPlayStyleBoost(p);
+        const roleCopies = p.position === 'FW' ? 4 : p.position === 'MF' ? 2 : p.position === 'DF' ? 1 : 0;
+        const copies = Math.max(0, Math.round(roleCopies * ps.goalSelectionWeight));
+        return Array(copies).fill(p) as Player[];
+      });
+      const shooter =
+        weightedScorers[Math.floor(Math.random() * weightedScorers.length)] || scorerBase[0];
+      const defKeeper = defStartersCurrent.find((p) => p.position === 'GK');
+      const shooterBoost = getPlayerMatchPlayStyleBoost(shooter);
+      const keeperBoost = getPlayerMatchPlayStyleBoost(defKeeper);
+
       const convProb = Math.min(
-        0.5,
+        0.54,
         Math.max(
-          0.22,
+          0.2,
           0.33 +
             (atkRating - defRating) * 0.008 +
             stadiumConvBonus +
+            shooterBoost.goalConversionBonus -
+            keeperBoost.keeperSaveBonus * 0.7 +
             (isCornerAssist && atkSpec.cornerSkill >= 80 ? 0.03 : 0)
         )
       );
@@ -463,23 +488,21 @@ export function executeInstantUserMatch(params: {
           awayOnTarget++;
         }
 
-        const activeAtkStarters = atkStarters.filter((p) => !matchRedIds.has(p.id));
-        const scorerBase = activeAtkStarters.length > 0 ? activeAtkStarters : atkStarters;
-        const weightedScorers = scorerBase.flatMap((p) =>
-          p.position === 'FW' ? [p, p, p, p] : p.position === 'MF' ? [p, p] : p.position === 'DF' ? [p] : []
-        );
-        const scorer =
-          weightedScorers[Math.floor(Math.random() * weightedScorers.length)] || scorerBase[0];
-        const assistCandidates = scorerBase.filter(
-          (p) => p.id !== scorer?.id && p.position !== 'GK'
-        );
+        const scorer = shooter;
+        const assistCandidates = scorerBase
+          .filter((p) => p.id !== scorer?.id && p.position !== 'GK')
+          .flatMap((p) => {
+            const ps = getPlayerMatchPlayStyleBoost(p);
+            const baseCopies = p.position === 'MF' || p.detailedRole === 'LAT' ? 3 : p.position === 'FW' ? 2 : 1;
+            return Array(Math.max(1, Math.round(baseCopies * ps.assistSelectionWeight))).fill(p) as Player[];
+          });
         const assister =
           isCornerAssist &&
           atkSpec.cornerTaker &&
           atkSpec.cornerTaker.id !== scorer?.id &&
           !matchRedIds.has(atkSpec.cornerTaker.id)
             ? atkSpec.cornerTaker
-            : assistCandidates.length > 0 && Math.random() < 0.72
+            : assistCandidates.length > 0 && Math.random() < 0.74
             ? assistCandidates[Math.floor(Math.random() * assistCandidates.length)]
             : undefined;
 
@@ -845,7 +868,14 @@ export function executeInstantUserMatch(params: {
               .homeFatigueReductionPct /
               100
           : 1;
-        const condCost = Math.max(3, Math.round(rawCondCost * homePitchFatigueMult));
+        const condCost = Math.max(
+          3,
+          Math.round(
+            rawCondCost *
+              homePitchFatigueMult *
+              getPlayerMatchPlayStyleBoost(p).staminaDrainMultiplier
+          )
+        );
         newCondition = Math.max(25, p.condition - condCost);
       } else {
         newCondition = Math.min(100, p.condition + 4);

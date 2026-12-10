@@ -1465,14 +1465,14 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     );
     setPreContractFeedback({ success: res.accepted, msg: res.feedbackText });
     if (res.accepted) {
-      soundEngine.playFanfare();
+      soundEngine.playContractSigned();
       confetti({ particleCount: 85, spread: 80 });
       setTimeout(() => {
         setPreContractModalPlayer(null);
         setPreContractFeedback(null);
       }, 1700);
     } else {
-      soundEngine.playWhistle(false);
+      soundEngine.playOfferRejectedCue();
     }
   };
 
@@ -1487,14 +1487,14 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     );
     setNegotiationFeedback({ success: res.accepted, msg: res.feedbackText });
     if (res.accepted) {
-      soundEngine.playFanfare();
+      soundEngine.playContractSigned();
       confetti({ particleCount: 95, spread: 85 });
       setTimeout(() => {
         setNegotiatingPlayer(null);
         setNegotiationFeedback(null);
       }, 1700);
     } else {
-      soundEngine.playWhistle(false);
+      soundEngine.playOfferRejectedCue();
     }
   };
 
@@ -1568,7 +1568,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       sellerClub: club,
     });
     if (!willingness.willing) {
-      soundEngine.playWhistle(false);
+      soundEngine.playOfferRejectedCue();
       setNegotiationFeedback({
         success: false,
         msg:
@@ -1628,7 +1628,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
           { installmentPlan: 'CASH', signingBonus, guaranteedStarter }
         );
         if (ok) {
-          soundEngine.playFanfare();
+          soundEngine.playContractSigned();
           confetti({ particleCount: 70, spread: 70 });
           setActiveCounterOffer(null);
           setNegotiationFeedback({
@@ -1642,14 +1642,18 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
             setNegotiatingPlayer(null);
           }, 1900);
         } else {
-          soundEngine.playWhistle(false);
+          soundEngine.playOfferRejectedCue();
           setNegotiationFeedback({
             success: false,
             msg: 'Não foi possível registrar o jogador no momento (verifique elenco ou pendências).',
           });
         }
       } else {
-        soundEngine.playWhistle(false);
+        if (roundEval.counterOffer && !roundEval.counterOffer.walkedAway) {
+          soundEngine.playTransferCounterCue();
+        } else {
+          soundEngine.playOfferRejectedCue();
+        }
         setActiveCounterOffer(roundEval.counterOffer || null);
         setNegotiationRound((r) => Math.min(3, r + 1));
         setNegotiationFeedback({
@@ -1709,7 +1713,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
         { installmentPlan, signingBonus, guaranteedStarter }
       );
       if (signed) {
-        soundEngine.playFanfare();
+        soundEngine.playContractSigned();
         confetti({ particleCount: 80, spread: 80 });
         setActiveCounterOffer(null);
         const planSummary =
@@ -1732,7 +1736,11 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
         }, 2000);
       }
     } else {
-      soundEngine.playWhistle(false);
+      if (roundEval.counterOffer && !roundEval.counterOffer.walkedAway) {
+        soundEngine.playTransferCounterCue();
+      } else {
+        soundEngine.playOfferRejectedCue();
+      }
       setActiveCounterOffer(roundEval.counterOffer || null);
       setNegotiationRound((r) => Math.min(3, r + 1));
       setNegotiationFeedback({
@@ -1745,16 +1753,21 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
   };
 
   // Open Loan In Negotiation (pre-populated with recommended accepted terms!)
-  const openLoanModal = (player: Player, club: Club) => {
+  const openLoanModal = (player: Player, club: Club, presetObligation: boolean = false) => {
     soundEngine.playClick();
     const recTerms = computeRecommendedLoanTerms(player, 19);
+    const step = player.marketValue < 250_000 ? 10_000 : 50_000;
+    const obligationFee = Math.max(
+      10_000,
+      Math.round((player.marketValue * 0.85) / step) * step
+    );
     setLoanModalPlayer({ player, club });
     setLoanDuration(recTerms.durationRounds);
-    setLoanWageShare(recTerms.wageSharePct);
-    setLoanFee(recTerms.loanFee);
+    setLoanWageShare(presetObligation ? Math.max(50, recTerms.wageSharePct - 10) : recTerms.wageSharePct);
+    setLoanFee(presetObligation ? 0 : recTerms.loanFee);
     setEnableBuyOption(true);
-    setBuyOptionValue(recTerms.buyOptionFee);
-    setLoanBuyObligation(false);
+    setBuyOptionValue(presetObligation ? obligationFee : recTerms.buyOptionFee);
+    setLoanBuyObligation(presetObligation);
     setLoanSuggestedBuyout(null);
     setLoanSuggestedWageShare(null);
     setLoanSuggestedFee(null);
@@ -1814,7 +1827,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
         );
       }
       if (ok) {
-        soundEngine.playFanfare();
+        soundEngine.playContractSigned();
         confetti({ particleCount: 90, spread: 80 });
         setLoanSuggestedBuyout(null);
         setLoanSuggestedWageShare(null);
@@ -1829,14 +1842,18 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
           setLoanModalPlayer(null);
         }, 1800);
       } else {
-        soundEngine.playWhistle(false);
+        soundEngine.playOfferRejectedCue();
         setLoanFeedback({
           success: false,
           msg: `Não foi possível concluir o empréstimo (cota de ${MAX_SEASON_LOANS_IN} emprestados recebidos, limite de 25 atletas acima de 22 anos ou negociação pendente).`,
         });
       }
     } else {
-      soundEngine.playWhistle(false);
+      if (result.suggestedFee || result.suggestedWageShare || result.suggestedLoanFee) {
+        soundEngine.playTransferCounterCue();
+      } else {
+        soundEngine.playOfferRejectedCue();
+      }
       setLoanSuggestedBuyout(result.suggestedFee ?? null);
       setLoanSuggestedWageShare(result.suggestedWageShare ?? null);
       setLoanSuggestedFee(result.suggestedLoanFee ?? null);
@@ -5211,7 +5228,9 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                                 (player.contractYears || 2) <= 1 ? 'text-amber-400 font-semibold' : 'text-slate-400'
                               }`}
                             >
-                              {player.contractYears || 2} {(player.contractYears || 2) === 1 ? 'ano' : 'anos'}
+                              {(player.contractYears || 2) <= 1 && !player.preContractClubId && !player.retiringAtSeasonEnd
+                                ? 'Último ano · Pré-contrato livre'
+                                : `${player.contractYears || 2} ${(player.contractYears || 2) === 1 ? 'ano' : 'anos'}`}
                             </span>
                           </div>
                         </div>
@@ -5232,6 +5251,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                             !player.retiringAtSeasonEnd &&
                             onSignPreContract ? (
                               <button
+                                type="button"
                                 onClick={() => openPreContractModal(player, club)}
                                 className="py-2 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-bold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0"
                               >
@@ -5240,6 +5260,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                               </button>
                             ) : (
                               <button
+                                type="button"
                                 onClick={() => openLoanModal(player, club)}
                                 className="py-2 px-2.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0"
                               >
@@ -5248,31 +5269,46 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                               </button>
                             )}
                             <button
+                              type="button"
                               onClick={() => openNegotiation(player, club)}
                               className="py-2 px-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1 transition-all shadow-md cursor-pointer whitespace-nowrap shrink-0"
                             >
                               <span>{windowStatus.isOpen ? 'Comprar' : 'Contratar p/ Janela'}</span>
                             </button>
                           </div>
-                          {onPayReleaseClause && (() => {
-                            const clauseVal =
-                              player.releaseClause || computeDefaultReleaseClause(player, club);
-                            const fitsBudget = clauseVal > 0 && clauseVal <= maxSpendBudget;
-                            return (
+
+                          <div className={`grid ${eligibleSwapPlayers.length > 0 && onPayReleaseClause ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5`}>
+                            {eligibleSwapPlayers.length > 0 && (
                               <button
                                 type="button"
-                                onClick={() => openNegotiation(player, club, 1, false, true)}
-                                className={`w-full py-1.5 px-2.5 rounded-lg border font-bold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer tabular-nums ${
-                                  fitsBudget
-                                    ? 'bg-cyan-500/15 hover:bg-cyan-500/25 border-cyan-500/45 text-cyan-200'
-                                    : 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-400 hover:text-slate-200'
-                                }`}
+                                onClick={() => openNegotiation(player, club, 1, true)}
+                                title="Propor troca de jogador do seu elenco + volta em dinheiro"
+                                className="w-full py-1.5 px-2.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-bold text-[11px] flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
                               >
-                                <Zap className="w-3 h-3 text-cyan-400 shrink-0" />
-                                <span>Pagar Multa ({formatCurrency(clauseVal)})</span>
+                                <ArrowRightLeft className="w-3 h-3 text-indigo-300 shrink-0" />
+                                <span>Trocar Atleta</span>
                               </button>
-                            );
-                          })()}
+                            )}
+                            {onPayReleaseClause && (() => {
+                              const clauseVal =
+                                player.releaseClause || computeDefaultReleaseClause(player, club);
+                              const fitsBudget = clauseVal > 0 && clauseVal <= maxSpendBudget;
+                              return (
+                                <button
+                                  type="button"
+                                  onClick={() => openNegotiation(player, club, 1, false, true)}
+                                  className={`w-full py-1.5 px-2.5 rounded-lg border font-bold text-[11px] flex items-center justify-center gap-1 transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
+                                    fitsBudget
+                                      ? 'bg-cyan-500/15 hover:bg-cyan-500/25 border-cyan-500/45 text-cyan-200'
+                                      : 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-400 hover:text-slate-200'
+                                  }`}
+                                >
+                                  <Zap className="w-3 h-3 text-cyan-400 shrink-0" />
+                                  <span>Multa ({formatCurrency(clauseVal)})</span>
+                                </button>
+                              );
+                            })()}
+                          </div>
                         </div>
                       )}
                     </div>
@@ -5756,25 +5792,34 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                           Acordo fechado · Chega em {pendingDeal.arrivalDisplayDate}
                         </div>
                       ) : (
-                        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80">
+                        <div className="space-y-1.5 pt-2 border-t border-slate-800/80">
+                          <div className="grid grid-cols-3 gap-2">
+                            <button
+                              type="button"
+                              onClick={() => openNegotiation(player, club)}
+                              className="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
+                            >
+                              Comprar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openLoanModal(player, club, false)}
+                              className="col-span-2 py-2 px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+                            >
+                              <Handshake className="w-3.5 h-3.5 text-slate-950 shrink-0" />
+                              <span>
+                                {windowStatus.isOpen
+                                  ? 'Empréstimo c/ Opção'
+                                  : `Empréstimo (${windowStatus.nextOpenDisplay})`}
+                              </span>
+                            </button>
+                          </div>
                           <button
                             type="button"
-                            onClick={() => openNegotiation(player, club)}
-                            className="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
+                            onClick={() => openLoanModal(player, club, true)}
+                            className="w-full py-1.5 px-2.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 text-emerald-300 font-bold text-[11px] transition-colors cursor-pointer whitespace-nowrap"
                           >
-                            Comprar
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openLoanModal(player, club)}
-                            className="col-span-2 py-2 px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
-                          >
-                            <Handshake className="w-3.5 h-3.5 text-slate-950 shrink-0" />
-                            <span>
-                              {windowStatus.isOpen
-                                ? 'Pedir Empréstimo'
-                                : `Empréstimo (${windowStatus.nextOpenDisplay})`}
-                            </span>
+                            Empréstimo c/ Obrigação de Compra (-12% passe)
                           </button>
                         </div>
                       )}

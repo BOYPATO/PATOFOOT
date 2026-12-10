@@ -6,6 +6,7 @@ import {
 } from '../utils/playerComparisonEngine';
 import { formatPlayerNationalityFull } from '../utils/nationalityUtils';
 import { getPlayerVersatilityProfile } from '../utils/tacticalPositioningEngine';
+import { resolvePlayerPlayStyle } from '../utils/playerAttributesEngine';
 import { soundEngine } from '../services/soundEngine';
 import {
   ArrowLeftRight,
@@ -79,6 +80,12 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
     right: number;
   }[] = [
     {
+      key: 'pac',
+      label: 'Velocidade & Explosão',
+      left: report.leftAttrs.pace,
+      right: report.rightAttrs.pace,
+    },
+    {
       key: 'fin',
       label: refPlayer.position === 'GK' && targetPlayer.position === 'GK' ? 'Jogo c/ os Pés' : 'Finalização & Ataque',
       left: report.leftAttrs.finishing,
@@ -98,7 +105,7 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
     },
     {
       key: 'phy',
-      label: 'Velocidade & Físico',
+      label: 'Físico & Resistência',
       left: report.leftAttrs.physical,
       right: report.rightAttrs.physical,
     },
@@ -391,14 +398,14 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
             </div>
 
             <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-3">
-              <div className="font-sans text-[11px] text-slate-400">Condição & Especialidade</div>
+              <div className="font-sans text-[11px] text-slate-400">Condição &amp; Estilo</div>
               <div className="mt-1 flex items-center justify-between gap-2">
                 <span className="text-sky-300 font-bold">{refPlayer.condition}%</span>
                 <span className="text-slate-600">vs</span>
                 <span className="text-emerald-300 font-bold">{targetPlayer.condition}%</span>
               </div>
               <div className="font-sans text-[11px] text-slate-300 mt-1 truncate">
-                {targetPlayer.specialSkill || 'Atleta Polivalente'}
+                {resolvePlayerPlayStyle(refPlayer).name} vs {resolvePlayerPlayStyle(targetPlayer).name}
               </div>
             </div>
           </div>

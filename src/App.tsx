@@ -3578,7 +3578,7 @@ function sanitizeSave(save: GameSave): GameSave {
 
   const needsRatingsMigration = (save.ratingsVersion ?? 0) < CURRENT_RATINGS_VERSION;
   const baseCalibratedClubs = needsRatingsMigration
-    ? calibrateAllClubsRealism(sanitizedClubs)
+    ? calibrateAllClubsRealism(sanitizedClubs, { preserveUserProgress: true })
     : sanitizedClubs;
   const saCalibratedClubs = applyCalibratedSouthAmericaProfilesToClubs(
     baseCalibratedClubs,
@@ -5652,6 +5652,7 @@ export default function App() {
     const rawNewSave: GameSave = {
       version: '1.0',
       calendarVersion: 6,
+      ratingsVersion: CURRENT_RATINGS_VERSION,
       squadSizeVersion: 1,
       flamengoRosterVersion: CURRENT_FLAMENGO_ROSTER_VERSION,
       palmeirasRosterVersion: CURRENT_PALMEIRAS_ROSTER_VERSION,
@@ -14464,6 +14465,7 @@ export default function App() {
                 onUpdateFormation={(formation: FormationType) =>
                   handleUpdateTactics({ ...userClub.tactics, formation })
                 }
+                onUpdateTactics={handleUpdateTactics}
                 onSaveLineupProfile={handleSaveLineupProfile}
                 onLoadLineupProfile={handleLoadLineupProfile}
               />
@@ -15231,6 +15233,12 @@ export default function App() {
           preMatchDerbyPosture={preMatchDerbyPosture}
           fanConfidence={gameState.managerCareer?.fanConfidence ?? 68}
           managerSpecialty={gameState.managerSpecialty}
+          isMuted={isMuted}
+          onToggleMute={() => {
+            const nextMuted = soundEngine.toggleMute();
+            setIsMuted(nextMuted);
+            handleUpdateSettings({ ...gameSettings, isMuted: nextMuted });
+          }}
           onFinishRound={handleFinishRound}
           onClose={() => setIsMatchModalOpen(false)}
         />

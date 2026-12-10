@@ -107,13 +107,17 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({
   };
 
   useEffect(() => {
-    soundEngine.playFanfare();
+    if (celebration.kind === 'TROPHY') {
+      soundEngine.playTrophyLift();
+    } else {
+      soundEngine.playFanfare();
+    }
     return () => {
       if (shareTimerRef.current !== null) {
         window.clearTimeout(shareTimerRef.current);
       }
     };
-  }, []);
+  }, [celebration.kind]);
 
   const handleShareBallonDor = async () => {
     if (!celebration.ballonDor) return;

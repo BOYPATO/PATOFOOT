@@ -5,8 +5,10 @@ import {
   computeFreekickSkillScore,
   computePenaltySkillScore,
 } from './matchExperienceEngine';
+import { resolvePlayerAttributes } from './playerAttributesEngine';
 
 export interface DerivedPlayerAttributes {
+  pace: number;
   finishing: number;
   passing: number;
   defending: number;
@@ -33,68 +35,10 @@ function clampAttr(v: number): number {
 }
 
 export function computeDerivedPlayerAttributes(player: Player): DerivedPlayerAttributes {
-  const ovr = player.overall;
-  const skill = (player.specialSkill || '').toLowerCase();
-
-  let finishing = ovr * 0.78;
-  let passing = ovr * 0.8;
-  let defending = ovr * 0.72;
-  let physical = ovr * 0.82 + Math.max(-8, Math.min(8, (27 - player.age) * 0.75));
-
-  switch (player.detailedRole) {
-    case 'ATA':
-      finishing = ovr * 0.99 + 3;
-      passing = ovr * 0.84;
-      defending = ovr * 0.48;
-      physical = ovr * 0.9 + (player.age <= 25 ? 4 : 0);
-      break;
-    case 'MEI':
-      finishing = ovr * 0.88 + 2;
-      passing = ovr * 1.0 + 3;
-      defending = ovr * 0.62;
-      physical = ovr * 0.84;
-      break;
-    case 'VOL':
-      finishing = ovr * 0.72;
-      passing = ovr * 0.9 + 1;
-      defending = ovr * 0.95 + 2;
-      physical = ovr * 0.92 + 2;
-      break;
-    case 'LAT':
-      finishing = ovr * 0.74;
-      passing = ovr * 0.88 + 2;
-      defending = ovr * 0.89 + 1;
-      physical = ovr * 0.95 + 3;
-      break;
-    case 'ZAG':
-      finishing = ovr * 0.58;
-      passing = ovr * 0.76;
-      defending = ovr * 1.0 + 3;
-      physical = ovr * 0.93 + 2;
-      break;
-    case 'GOL':
-      finishing = 38;
-      passing = ovr * 0.74;
-      defending = ovr * 1.01 + 3; // Reflexo & Posicionamento
-      physical = ovr * 0.88 + 2;
-      break;
-  }
-
-  if (skill.includes('finaliz') || skill.includes('artilheiro') || skill.includes('clínico')) {
-    finishing += 5;
-  }
-  if (skill.includes('maestro') || skill.includes('passe') || skill.includes('garçom')) {
-    passing += 5;
-  }
-  if (skill.includes('xerife') || skill.includes('paredão') || skill.includes('cão de guarda')) {
-    defending += 5;
-  }
-  if (skill.includes('veloc') || skill.includes('motor') || skill.includes('explos')) {
-    physical += 5;
-  }
-
+  const attrs = resolvePlayerAttributes(player);
   const setPieces = clampAttr(
     Math.max(
+      attrs.setPieces,
       computePenaltySkillScore(player),
       computeFreekickSkillScore(player),
       computeCornerSkillScore(player)
@@ -103,10 +47,11 @@ export function computeDerivedPlayerAttributes(player: Player): DerivedPlayerAtt
   const leadership = computeCaptainLeadershipScore(player);
 
   return {
-    finishing: clampAttr(finishing),
-    passing: clampAttr(passing),
-    defending: clampAttr(defending),
-    physical: clampAttr(physical),
+    pace: attrs.pace,
+    finishing: attrs.shooting,
+    passing: attrs.passing,
+    defending: attrs.defending,
+    physical: attrs.physical,
     setPieces,
     leadership,
   };

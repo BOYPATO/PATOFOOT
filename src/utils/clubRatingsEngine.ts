@@ -4,12 +4,16 @@ import { SOUTH_AMERICA_SECTOR_TARGETS } from '../data/southAmericaSectorTargets'
 import { EUROPE_SECTOR_TARGETS } from '../data/europeSectorTargets';
 import { WORLD_LEAGUES_SECTOR_TARGETS } from '../data/worldLeaguesData';
 import {
+  EA_FC_CLUB_PLAYER_RATINGS,
+  EA_FC_GLOBAL_PLAYER_RATINGS,
+} from '../data/eaFc27RatingsCatalog';
+import {
   getSectorBucketFromRole,
   PlayerSlotFitEvaluation,
   resolveClubLineupTacticalReport,
 } from './tacticalPositioningEngine';
 
-export const CURRENT_RATINGS_VERSION = 2;
+export const CURRENT_RATINGS_VERSION = 3;
 export const AI_OVERALL_CACHE_STORAGE_KEY = 'patofoot_ai_overalls_v1';
 
 export interface ClubSectorRatings {
@@ -37,285 +41,180 @@ export interface ClubTargetSectorProfile {
 }
 
 /**
- * Perfis reais calibrados por setor (DEF, MEI, ATA) para clubes brasileiros e sul-americanos (Temporada 2026).
- * Escala realista inspirada em EA FC / Football Manager:
- * - Série A: ~73 a 84
- * - Série B: ~66 a 73
- * - Série C: ~60 a 66
- * - Série D: ~53 a 60
- * - América do Sul (Libertadores/Sul-Americana): ~71 a 82
+ * Perfis reais calibrados por setor (DEF, MEI, ATA) para clubes brasileiros e mundiais (Temporada 2026/27).
+ * Escala realista alinhada a EA FC 26/27 & Opta Power Rankings:
+ * - Série A: ~70 a 80 (média ~75.1, compatível com Ligas Top 5 entre 75.5 e 79.2)
+ * - Série B: ~65 a 72 (média ~67.6)
+ * - Série C: ~60 a 65 (média ~62.8)
+ * - Série D: ~55 a 60 (média ~57.0)
  */
 export const REAL_CLUB_SECTOR_TARGETS: Record<string, ClubTargetSectorProfile> = {
-  // === SÉRIE A (73 - 84) ===
-  fla: { def: 82, mei: 84, ata: 84 },
-  pal: { def: 83, mei: 82, ata: 84 },
-  bot: { def: 81, mei: 81, ata: 83 },
-  cam: { def: 78, mei: 79, ata: 82 },
-  int: { def: 79, mei: 81, ata: 80 },
-  sao: { def: 79, mei: 79, ata: 80 },
-  cor: { def: 77, mei: 79, ata: 81 },
-  cru: { def: 78, mei: 80, ata: 79 },
-  bah: { def: 77, mei: 80, ata: 78 },
-  flu: { def: 78, mei: 78, ata: 78 },
-  gre: { def: 76, mei: 77, ata: 78 },
-  vas: { def: 75, mei: 77, ata: 78 },
-  san: { def: 75, mei: 77, ata: 79 },
-  rbb: { def: 76, mei: 76, ata: 76 },
-  cap: { def: 76, mei: 76, ata: 76 },
-  vit: { def: 74, mei: 74, ata: 75 },
-  cfc: { def: 74, mei: 74, ata: 74 },
-  mir: { def: 74, mei: 74, ata: 73 },
-  cha: { def: 73, mei: 73, ata: 73 },
-  rem: { def: 72, mei: 73, ata: 73 },
+  // === SÉRIE A (20 clubes — média ~75.1) ===
+  fla: { def: 79, mei: 80, ata: 80 },
+  pal: { def: 79, mei: 79, ata: 80 },
+  cru: { def: 77, mei: 78, ata: 78 },
+  bot: { def: 77, mei: 77, ata: 78 },
+  cam: { def: 76, mei: 77, ata: 78 },
+  cor: { def: 76, mei: 77, ata: 78 },
+  bah: { def: 76, mei: 77, ata: 77 },
+  sao: { def: 76, mei: 76, ata: 77 },
+  int: { def: 76, mei: 76, ata: 77 },
+  flu: { def: 75, mei: 76, ata: 76 },
+  gre: { def: 75, mei: 75, ata: 76 },
+  vas: { def: 74, mei: 75, ata: 76 },
+  san: { def: 74, mei: 75, ata: 76 },
+  cap: { def: 74, mei: 75, ata: 75 },
+  rbb: { def: 74, mei: 74, ata: 75 },
+  vit: { def: 72, mei: 73, ata: 73 },
+  cfc: { def: 72, mei: 72, ata: 72 },
+  mir: { def: 72, mei: 72, ata: 72 },
+  cha: { def: 71, mei: 71, ata: 71 },
+  rem: { def: 70, mei: 71, ata: 71 },
 
-  // === SÉRIE B (66 - 73) ===
-  for: { def: 73, mei: 73, ata: 74 },
-  cea: { def: 71, mei: 72, ata: 72 },
-  spo: { def: 71, mei: 72, ata: 72 },
-  juv: { def: 71, mei: 71, ata: 71 },
-  ame: { def: 70, mei: 71, ata: 70 },
-  goi: { def: 71, mei: 70, ata: 70 },
-  cui: { def: 71, mei: 70, ata: 70 },
-  cri: { def: 70, mei: 70, ata: 70 },
-  acg: { def: 69, mei: 70, ata: 70 },
-  nov: { def: 70, mei: 70, ata: 69 },
-  ava: { def: 69, mei: 69, ata: 69 },
-  vil: { def: 69, mei: 69, ata: 68 },
-  crb: { def: 68, mei: 68, ata: 69 },
-  ope: { def: 69, mei: 68, ata: 67 },
-  pon: { def: 68, mei: 68, ata: 68 },
-  nau: { def: 67, mei: 68, ata: 68 },
-  lon: { def: 67, mei: 67, ata: 67 },
-  bsp: { def: 67, mei: 67, ata: 66 },
-  sbe: { def: 67, mei: 66, ata: 66 },
-  ath: { def: 66, mei: 66, ata: 67 },
+  // === SÉRIE B (20 clubes — média ~67.6) ===
+  for: { def: 72, mei: 72, ata: 73 },
+  juv: { def: 70, mei: 70, ata: 70 },
+  cea: { def: 69, mei: 70, ata: 70 },
+  spo: { def: 69, mei: 70, ata: 70 },
+  goi: { def: 69, mei: 69, ata: 69 },
+  cui: { def: 69, mei: 69, ata: 69 },
+  cri: { def: 69, mei: 69, ata: 69 },
+  acg: { def: 68, mei: 69, ata: 69 },
+  nov: { def: 68, mei: 68, ata: 68 },
+  vil: { def: 67, mei: 68, ata: 68 },
+  crb: { def: 67, mei: 67, ata: 68 },
+  ope: { def: 67, mei: 67, ata: 67 },
+  nau: { def: 66, mei: 67, ata: 67 },
+  bsp: { def: 66, mei: 66, ata: 66 },
+  sbe: { def: 66, mei: 66, ata: 66 },
+  ath: { def: 66, mei: 66, ata: 66 },
+  afe: { def: 66, mei: 66, ata: 66 },
+  mga: { def: 65, mei: 66, ata: 66 },
+  stc: { def: 65, mei: 66, ata: 66 },
+  lim: { def: 65, mei: 65, ata: 65 },
 
-  // === SÉRIE C (60 - 66) ===
-  pay: { def: 65, mei: 65, ata: 66 },
-  gua: { def: 65, mei: 65, ata: 65 },
-  fig: { def: 64, mei: 65, ata: 64 },
-  ama: { def: 64, mei: 64, ata: 65 },
-  stc: { def: 63, mei: 64, ata: 65 },
-  vre: { def: 64, mei: 64, ata: 64 },
-  afe: { def: 64, mei: 64, ata: 63 },
-  itu: { def: 63, mei: 63, ata: 63 },
-  bru: { def: 63, mei: 63, ata: 62 },
-  cax: { def: 63, mei: 62, ata: 62 },
+  // === SÉRIE C (24 clubes — média ~62.8) ===
+  ame: { def: 65, mei: 65, ata: 65 },
+  ava: { def: 64, mei: 65, ata: 65 },
+  pay: { def: 64, mei: 64, ata: 65 },
+  gua: { def: 64, mei: 64, ata: 64 },
+  pon: { def: 64, mei: 64, ata: 64 },
+  lon: { def: 63, mei: 64, ata: 64 },
+  fig: { def: 63, mei: 63, ata: 63 },
+  ama: { def: 63, mei: 63, ata: 63 },
+  vre: { def: 63, mei: 63, ata: 63 },
+  itu: { def: 62, mei: 63, ata: 63 },
+  bru: { def: 62, mei: 62, ata: 62 },
+  cax: { def: 62, mei: 62, ata: 62 },
   ypi: { def: 62, mei: 62, ata: 62 },
-  mga: { def: 62, mei: 62, ata: 63 },
   bpb: { def: 62, mei: 62, ata: 62 },
-  con: { def: 61, mei: 61, ata: 62 },
-  lim: { def: 61, mei: 61, ata: 61 },
-  flo: { def: 61, mei: 60, ata: 60 },
-  ana: { def: 60, mei: 61, ata: 60 },
-  ita: { def: 60, mei: 60, ata: 61 },
-  mar: { def: 60, mei: 60, ata: 60 },
-  bar: { def: 60, mei: 60, ata: 60 },
+  abc: { def: 62, mei: 62, ata: 62 },
+  flo: { def: 61, mei: 61, ata: 61 },
+  ana: { def: 61, mei: 61, ata: 61 },
+  mar: { def: 61, mei: 61, ata: 61 },
+  bar: { def: 61, mei: 61, ata: 61 },
+  asa: { def: 61, mei: 61, ata: 61 },
+  ube: { def: 61, mei: 61, ata: 61 },
+  gam: { def: 61, mei: 61, ata: 61 },
+  gtb: { def: 60, mei: 60, ata: 60 },
+  nam: { def: 60, mei: 60, ata: 60 },
 
-  // === SÉRIE D DESTAQUES (54 - 60) ===
-  ret: { def: 60, mei: 60, ata: 60 },
-  csa: { def: 59, mei: 60, ata: 60 },
-  abc: { def: 59, mei: 59, ata: 59 },
-  arn: { def: 59, mei: 59, ata: 59 },
-  sam: { def: 59, mei: 59, ata: 59 },
-  fer: { def: 58, mei: 59, ata: 59 },
-  por: { def: 59, mei: 59, ata: 59 },
-  man: { def: 58, mei: 58, ata: 59 },
-  trz: { def: 58, mei: 58, ata: 58 },
-  sou: { def: 58, mei: 57, ata: 58 },
-  cmp: { def: 57, mei: 58, ata: 58 },
-  asa: { def: 58, mei: 57, ata: 58 },
-  bsb: { def: 58, mei: 58, ata: 59 },
+  // === SÉRIE D DESTAQUES (55 - 60) ===
+  con: { def: 60, mei: 60, ata: 60 },
+  ita: { def: 59, mei: 59, ata: 60 },
+  ret: { def: 59, mei: 59, ata: 59 },
+  csa: { def: 59, mei: 59, ata: 59 },
+  arn: { def: 58, mei: 59, ata: 59 },
+  sam: { def: 58, mei: 58, ata: 58 },
+  fer: { def: 58, mei: 58, ata: 58 },
+  por: { def: 58, mei: 58, ata: 58 },
+  man: { def: 58, mei: 58, ata: 58 },
+  trz: { def: 57, mei: 57, ata: 57 },
+  sou: { def: 57, mei: 57, ata: 57 },
+  cmp: { def: 57, mei: 57, ata: 57 },
+  bsb: { def: 57, mei: 57, ata: 58 },
 
-  // === AMÉRICA DO SUL (71 - 82) ===
-  riv: { def: 81, mei: 82, ata: 82 },
-  boc: { def: 79, mei: 80, ata: 81 },
-  rac: { def: 78, mei: 79, ata: 80 },
-  pen: { def: 77, mei: 77, ata: 78 },
-  nac: { def: 76, mei: 77, ata: 77 },
-  idv: { def: 76, mei: 78, ata: 77 },
-  ldu: { def: 76, mei: 76, ata: 77 },
-  est: { def: 77, mei: 77, ata: 76 },
-  vel: { def: 77, mei: 77, ata: 77 },
-  slo: { def: 75, mei: 75, ata: 75 },
-  ind: { def: 75, mei: 75, ata: 75 },
-  col: { def: 75, mei: 76, ata: 76 },
-  atn: { def: 75, mei: 76, ata: 76 },
-  oli: { def: 74, mei: 75, ata: 75 },
-  cer: { def: 74, mei: 74, ata: 75 },
-  lib: { def: 74, mei: 75, ata: 75 },
-  bol: { def: 73, mei: 75, ata: 76 },
   ...SOUTH_AMERICA_SECTOR_TARGETS,
   ...EUROPE_SECTOR_TARGETS,
   ...WORLD_LEAGUES_SECTOR_TARGETS,
 };
 
 /**
- * Overalls reais de referência (2026) para craques conhecidos do futebol brasileiro e sul-americano,
- * garantindo realismo imediato mesmo antes da sincronização em segundo plano com Gemini IA.
+ * Âncoras nominais extras para futebol sul-americano (nomes completos inequívocos;
+ * nomes curtos/homônimos ficam em EA_FC_CLUB_PLAYER_RATINGS com chave clubId::nome).
  */
 const REAL_PLAYER_OVERALL_REFERENCE: Record<string, number> = {
-  // Flamengo (Elenco 27 Jogadores)
-  'pedro': 86,
-  'de arrascaeta': 86,
-  'giorgian de arrascaeta': 86,
-  'arrascaeta': 86,
-  'lucas paqueta': 85,
-  'leo ortiz': 84,
-  'rossi': 83,
-  'agustin rossi': 83,
-  'jorginho': 83,
-  'de la cruz': 83,
-  'nicolas de la cruz': 83,
-  'samuel lino': 83,
-  'saul': 82,
-  'saul niguez': 82,
-  'leo pereira': 82,
-  'vitao': 82,
-  'vitão': 82,
-  'alex sandro': 81,
-  'luiz araujo': 81,
-  'gonzalo plata': 81,
-  'emerson royal': 80,
-  'danilo': 80,
-  'ayrton lucas': 80,
-  'bruno henrique': 80,
-  'jorge carrascal': 80,
-  'varela': 79,
-  'guillermo varela': 79,
-  'erick pulgar': 82,
-  'andrew': 77,
-  'evertton araujo': 76,
-  'anthony valencia': 75,
-  'joao victor': 73,
-  'joaquin freitas': 73,
-  'dyogo alves': 72,
-  'gerson': 84,
-  'fabricio bruno': 80,
-  'everton cebolinha': 80,
-  'michael': 78,
-
-  // Palmeiras (Elenco 25 Jogadores)
-  'gustavo gomez': 85,
-  'jhon arias': 85,
-  'andreas pereira': 84,
-  'paulinho': 84,
-  'vitor roque': 84,
-  'joaquin piquerez': 83,
-  'piquerez': 83,
-  'alexander barboza': 82,
-  'marlon freitas': 82,
-  'murilo': 82,
-  'mauricio': 82,
-  'flaco lopez': 82,
-  'carlos miguel': 81,
-  'felipe anderson': 81,
-  'ramon sosa': 81,
-  'agustin giay': 80,
-  'bruno fuchs': 79,
-  'khellven': 79,
-  'lucas evangelista': 79,
-  'jefte': 77,
-  'marcelo lomba': 75,
-  'benedetti': 74,
-  'bruno bertinato': 73,
-  'larson': 73,
-  'arthur': 73,
-  'estevao': 84,
-  'raphael veiga': 84,
-  'weverton': 82,
-  'anibal moreno': 81,
-  'richard rios': 81,
-  'facundo torres': 79,
-
-  // Botafogo
-  'luiz henrique': 84,
-  'igor jesus': 82,
-  'jefferson savarino': 82,
-  'savarino': 82,
-  'thiago almada': 83,
-  'bastos': 81,
-  'john': 81,
-  'gregore': 81,
-  'alex telles': 80,
-  'jair cunha': 79,
-  'vitinho': 79,
-
-  // Corinthians, São Paulo, Santos, Atlético-MG, Cruzeiro, Inter, Grêmio, Fluminense, Vasco, Bahia
-  'memphis depay': 83,
-  'rodrigo garro': 83,
-  'yuri alberto': 81,
-  'hugo souza': 80,
-  'andre ramalho': 79,
+  'giorgian de arrascaeta': 81,
+  'de arrascaeta': 81,
+  'lucas paqueta': 81,
+  'leo ortiz': 80,
+  'agustin rossi': 80,
+  'nicolas de la cruz': 78,
+  'samuel lino': 80,
+  'leo pereira': 79,
+  'alex sandro': 77,
+  'luiz araujo': 78,
+  'gonzalo plata': 78,
+  'emerson royal': 77,
+  'ayrton lucas': 77,
+  'jorge carrascal': 78,
+  'guillermo varela': 76,
+  'erick pulgar': 78,
+  'fabricio bruno': 79,
+  'everton cebolinha': 77,
+  'gustavo gomez': 80,
+  'jhon arias': 80,
+  'andreas pereira': 80,
+  'vitor roque': 81,
+  'joaquin piquerez': 79,
+  'alexander barboza': 78,
+  'marlon freitas': 78,
+  'flaco lopez': 79,
+  'carlos miguel': 79,
+  'felipe anderson': 77,
+  'ramon sosa': 78,
+  'agustin giay': 77,
+  'raphael veiga': 78,
+  'anibal moreno': 78,
+  'memphis depay': 80,
+  'rodrigo garro': 79,
+  'yuri alberto': 79,
+  'hugo souza': 78,
   'breno bidon': 77,
-  'lucas moura': 82,
-  'oscar': 81,
-  'jonathan calleri': 80,
-  'calleri': 80,
-  'luciano': 79,
-  'arboleda': 80,
-  'rafael': 79,
-  'alisson': 79,
-  'pablo maia': 79,
-  'neymar': 85,
-  'neymar jr': 85,
-  'guilherme': 77,
-  'joao schmidt': 76,
-  'gabriel brazao': 77,
-  'soteldo': 78,
-  'hulk': 84,
-  'guilherme arana': 82,
-  'everson': 80,
-  'gustavo scarpa': 81,
-  'junior alonso': 80,
-  'rony': 78,
-  'matheus pereira': 83,
-  'cassio': 79,
-  'kaio jorge': 78,
-  'gabigol': 81,
-  'gabriel barbosa': 81,
-  'dudu': 79,
-  'fabricio bruno (cru)': 80,
-  'alan patrick': 83,
-  'rafael borre': 81,
-  'borre': 81,
-  'enner valencia': 80,
-  'sergio rochet': 81,
-  'rochet': 81,
-  'clayton sampaio': 79,
-  'wesley': 79,
-  'martin braithwaite': 79,
-  'braithwaite': 79,
-  'cristaldo': 79,
-  'villasanti': 80,
-  'marchesin': 78,
-  'thiago silva': 82,
-  'fabio': 80,
-  'ph ganso': 78,
-  'ganso': 78,
-  'german cano': 79,
-  'cano': 79,
-  'pablo vegetti': 80,
-  'vegetti': 80,
-  'philippe coutinho': 79,
-  'leo jardim': 80,
-  'lucas piton': 79,
-  'everton ribeiro': 80,
-  'jean lucas': 79,
-  'cauly': 79,
-  'luciano juba': 78,
-  'erick': 78,
-
-  // Sul-Americanos
-  'edinson cavani': 80,
-  'miguel borja': 81,
-  'franco armani': 80,
-  'german pezzella': 81,
-  'marcos acuna': 81,
-  'franco mastantuono': 78,
-  'juanfer quintero': 80,
-  'adrian martinez': 80,
-  'leonardo fernandez': 80,
+  'lucas moura': 79,
+  'jonathan calleri': 78,
+  'robert arboleda': 78,
+  'pablo maia': 77,
+  'neymar': 82,
+  'neymar jr': 82,
+  'gabriel brazao': 78,
+  'guilherme arana': 79,
+  'gustavo scarpa': 78,
+  'junior alonso': 78,
+  'kaio jorge': 79,
+  'alan patrick': 79,
+  'rafael borre': 78,
+  'enner valencia': 77,
+  'sergio rochet': 78,
+  'martin braithwaite': 77,
+  'franco cristaldo': 77,
+  'mathias villasanti': 78,
+  'thiago silva': 80,
+  'german cano': 77,
+  'ph ganso': 76,
+  'pablo vegetti': 78,
+  'philippe coutinho': 77,
+  'leo jardim': 78,
+  'lucas piton': 77,
+  'everton ribeiro': 77,
+  'jean lucas': 77,
+  'edinson cavani': 78,
+  'miguel merentiel': 78,
+  'leandro paredes': 80,
+  'franco armani': 78,
+  'german pezzella': 78,
+  'marcos acuna': 79,
+  'thiago almada': 80,
 };
 
 function normalizePlayerLookupKey(name: string): string {
@@ -371,41 +270,44 @@ export function makeAiOverallLookupKey(clubId: string, playerName: string): stri
  * levando em conta sua divisão, reputação e identidade histórica.
  */
 export function getBaselineClubSectorTarget(
-  club: Pick<Club, 'id' | 'division' | 'reputation' | 'europeanLeagueId'>
+  club: Pick<Club, 'id' | 'division' | 'reputation' | 'europeanLeagueId' | 'southAmericanLeagueId' | 'worldLeagueId'>
 ): ClubTargetSectorProfile {
   const known = REAL_CLUB_SECTOR_TARGETS[club.id];
   if (known) return known;
 
   const h = deterministicHash(club.id);
-  const defBias = (h % 3) - 1; // -1, 0, +1
+  const defBias = (h % 3) - 1;
   const meiBias = ((h >> 3) % 3) - 1;
   const ataBias = ((h >> 6) % 3) - 1;
 
   let base = 60;
   if (club.division === 'A') {
-    base = club.reputation >= 5 ? 81 : club.reputation === 4 ? 78 : 74;
+    base = club.reputation >= 5 ? 77 : club.reputation === 4 ? 75 : 72;
   } else if (club.division === 'B') {
-    base = club.reputation >= 4 ? 72 : club.reputation === 3 ? 69 : 67;
+    base = club.reputation >= 4 ? 71 : club.reputation === 3 ? 68 : 66;
   } else if (club.division === 'C') {
     base = club.reputation >= 3 ? 64 : 61;
   } else if (club.division === 'D') {
-    base = club.reputation >= 2 ? 58 : 55;
+    base = club.reputation >= 2 ? 58 : 56;
   } else if (club.division === 'EST') {
-    base = club.reputation >= 2 ? 56 : 53;
+    base = club.reputation >= 2 ? 55 : 53;
   } else if (club.division === 'SA') {
     if (club.id.startsWith('sa_arg2_')) {
-      base = club.reputation >= 3 ? 65 : 61;
+      base = club.reputation >= 3 ? 65 : 63;
     } else {
-      base = club.reputation >= 5 ? 80 : club.reputation === 4 ? 75 : club.reputation === 3 ? 70 : 65;
+      base = club.reputation >= 5 ? 77 : club.reputation === 4 ? 72 : club.reputation === 3 ? 68 : 65;
     }
   } else if (club.division === 'EU') {
     if (club.id.startsWith('eu_eng5_')) {
-      base = club.reputation >= 2 ? 56 : 51;
+      base = club.reputation >= 2 ? 55 : 53;
     } else if (
       club.id.startsWith('eu_esp3_') ||
       club.id.startsWith('eu_ita3_') ||
       club.id.startsWith('eu_fra3_') ||
-      club.id.startsWith('eu_ger3_') ||
+      club.id.startsWith('eu_ger3_')
+    ) {
+      base = club.reputation >= 3 ? 64 : 61;
+    } else if (
       club.id.startsWith('eu_por2_') ||
       club.id.startsWith('eu_ned2_') ||
       club.id.startsWith('eu_bel2_') ||
@@ -417,24 +319,34 @@ export function getBaselineClubSectorTarget(
       club.id.startsWith('eu_swe2_') ||
       club.id.startsWith('eu_sco2_')
     ) {
-      base = club.reputation >= 3 ? 66 : 62;
+      base = club.reputation >= 3 ? 63 : 60;
     } else if (club.europeanLeagueId === 'eng_league_two') {
-      base = club.reputation >= 2 ? 60 : 57;
+      base = club.reputation >= 2 ? 62 : 60;
     } else if (club.europeanLeagueId === 'eng_league_one') {
-      base = club.reputation >= 3 ? 67 : 63;
+      base = club.reputation >= 3 ? 66 : 64;
+    } else if (club.europeanLeagueId === 'eng_championship') {
+      base = club.reputation >= 4 ? 74 : 71;
     } else if (
-      club.europeanLeagueId === 'eng_championship' ||
       club.europeanLeagueId === 'ger_bundesliga2' ||
-      club.europeanLeagueId === 'fra_ligue2' ||
       club.europeanLeagueId === 'esp_laliga2' ||
       club.europeanLeagueId === 'ita_serie_b'
     ) {
-      base = club.reputation >= 4 ? 75 : 71;
+      base = club.reputation >= 4 ? 72 : club.reputation === 3 ? 69 : 67;
+    } else if (club.europeanLeagueId === 'fra_ligue2') {
+      base = club.reputation >= 4 ? 71 : club.reputation === 3 ? 68 : 66;
     } else {
-      base = club.reputation >= 5 ? 86 : club.reputation === 4 ? 79 : club.reputation === 3 ? 74 : 70;
+      base = club.reputation >= 5 ? 83 : club.reputation === 4 ? 77 : club.reputation === 3 ? 72 : 68;
     }
   } else if (club.division === 'WL') {
-    base = club.reputation >= 5 ? 82 : club.reputation === 4 ? 77 : club.reputation === 3 ? 72 : 69;
+    if (club.worldLeagueId === 'can_cpl') {
+      base = 64;
+    } else if (club.worldLeagueId === 'egy_premier' || club.worldLeagueId === 'mar_botola') {
+      base = club.reputation >= 4 ? 72 : club.reputation === 3 ? 67 : 64;
+    } else if (club.worldLeagueId === 'jpn_j1') {
+      base = club.reputation >= 4 ? 71 : club.reputation === 3 ? 68 : 66;
+    } else {
+      base = club.reputation >= 5 ? 78 : club.reputation === 4 ? 73 : club.reputation === 3 ? 69 : 66;
+    }
   }
 
   return {
@@ -694,201 +606,270 @@ export function getClubSectorRatings(
   };
 }
 
+function getDivisionOverallBounds(club: Club): { minDiv: number; maxDiv: number } {
+  if (club.division === 'EU') {
+    if (club.id.startsWith('eu_eng5_')) return { minDiv: 46, maxDiv: 62 };
+    if (
+      club.id.startsWith('eu_esp3_') ||
+      club.id.startsWith('eu_ita3_') ||
+      club.id.startsWith('eu_fra3_') ||
+      club.id.startsWith('eu_ger3_')
+    ) {
+      return { minDiv: 52, maxDiv: 71 };
+    }
+    if (
+      club.id.startsWith('eu_por2_') ||
+      club.id.startsWith('eu_ned2_') ||
+      club.id.startsWith('eu_bel2_') ||
+      club.id.startsWith('eu_tur2_') ||
+      club.id.startsWith('eu_gre2_') ||
+      club.id.startsWith('eu_nor2_') ||
+      club.id.startsWith('eu_den2_') ||
+      club.id.startsWith('eu_sui2_') ||
+      club.id.startsWith('eu_swe2_') ||
+      club.id.startsWith('eu_sco2_')
+    ) {
+      return { minDiv: 52, maxDiv: 70 };
+    }
+    if (club.europeanLeagueId === 'eng_league_two') return { minDiv: 53, maxDiv: 68 };
+    if (club.europeanLeagueId === 'eng_league_one') return { minDiv: 57, maxDiv: 74 };
+    if (club.europeanLeagueId === 'eng_championship') return { minDiv: 61, maxDiv: 79 };
+    if (
+      club.europeanLeagueId === 'ger_bundesliga2' ||
+      club.europeanLeagueId === 'fra_ligue2' ||
+      club.europeanLeagueId === 'esp_laliga2' ||
+      club.europeanLeagueId === 'ita_serie_b'
+    ) {
+      return { minDiv: 59, maxDiv: 78 };
+    }
+    if (
+      club.europeanLeagueId === 'eng_premier' ||
+      club.europeanLeagueId === 'esp_laliga' ||
+      club.europeanLeagueId === 'ita_serie_a' ||
+      club.europeanLeagueId === 'ger_bundesliga' ||
+      club.europeanLeagueId === 'fra_ligue1'
+    ) {
+      return { minDiv: 64, maxDiv: 93 };
+    }
+    return { minDiv: 59, maxDiv: 84 };
+  }
+
+  if (club.division === 'WL') {
+    if (club.worldLeagueId === 'can_cpl') return { minDiv: 56, maxDiv: 71 };
+    if (
+      club.worldLeagueId === 'jpn_j1' ||
+      club.worldLeagueId === 'egy_premier' ||
+      club.worldLeagueId === 'mar_botola'
+    ) {
+      return { minDiv: 59, maxDiv: 79 };
+    }
+    return { minDiv: 61, maxDiv: 83 };
+  }
+
+  if (club.division === 'A') return { minDiv: 64, maxDiv: 83 };
+  if (club.division === 'B') return { minDiv: 59, maxDiv: 76 };
+  if (club.division === 'C') return { minDiv: 54, maxDiv: 70 };
+  if (club.division === 'D') return { minDiv: 49, maxDiv: 64 };
+  if (club.division === 'EST') return { minDiv: 47, maxDiv: 62 };
+
+  // SA
+  if (club.id.startsWith('sa_arg2_')) return { minDiv: 55, maxDiv: 72 };
+  if (club.southAmericanLeagueId === 'liga_arg') return { minDiv: 62, maxDiv: 82 };
+  if (
+    club.southAmericanLeagueId === 'liga_per' ||
+    club.southAmericanLeagueId === 'liga_bol' ||
+    club.southAmericanLeagueId === 'liga_ven'
+  ) {
+    return { minDiv: 58, maxDiv: 77 };
+  }
+  return { minDiv: 60, maxDiv: 80 };
+}
+
 /**
- * Calibra o elenco de um clube para refletir fielmente a hierarquia das divisões (Série A > B > C > D)
- * e os perfis reais de Defesa, Meio e Ataque, preservando destaques reais e cache da IA Gemini.
+ * Calibra o elenco de um clube para refletir fielmente a hierarquia das ligas e divisões
+ * (padrão EA FC 26/27 + Opta Power Rankings), mantendo âncoras individuais de estrelas,
+ * corrigindo inflações artificiais de reservas/jogadores secundários e ajustando DEF/MEI/ATA.
  */
 export function calibrateClubSquadRealism(
   club: Club,
-  aiCacheOverride?: Record<string, number>
+  aiCacheOverride?: Record<string, number>,
+  options?: { preserveUserProgress?: boolean }
 ): Club {
-  // Preserve exact overalls and market values for official Série A / B / C / Ecuador / Colombia 2026 curated squads
-  if (
-    club.squad.some(
-      (p) =>
-        p.id.includes('_sa26_') ||
-        p.id.includes('_sb26_') ||
-        p.id.includes('_sc26_') ||
-        p.id.includes('_pot26_') ||
-        p.id.includes('_equ26_') ||
-        p.id.includes('_col26_') ||
-        p.id.includes('_uru26_') ||
-        p.id.includes('_chi26_') ||
-        p.id.includes('_par26_') ||
-        p.id.includes('_per26_') ||
-        p.id.includes('_bol26_') ||
-        p.id.includes('_ven26_') ||
-        p.id.includes('_arg26_') ||
-        p.id.includes('_sau26_') ||
-        p.id.includes('_mex26_') ||
-        p.id.includes('_epl26_')
-    )
-  ) {
-    const sectors = getClubSectorRatings(club);
-    return {
-      ...club,
-      seasonStartSectorRatings: club.seasonStartSectorRatings || {
-        overall: sectors.overall,
-        defense: sectors.defense,
-        midfield: sectors.midfield,
-        attack: sectors.attack,
-      },
-    };
-  }
-
   const aiMap = aiCacheOverride ?? getCachedAiOverallMap();
   const target = getBaselineClubSectorTarget(club);
+  const { minDiv, maxDiv } = getDivisionOverallBounds(club);
+  const preserveUserProgress = Boolean(options?.preserveUserProgress);
 
-  // Ordena ou identifica titulares por setor para calibrar titulares vs reservas de modo natural
-  const calibratedSquad = club.squad.map((player, idx) => {
+  const canApplySaBrazilRef =
+    club.division === 'A' || club.division === 'B' || club.division === 'SA';
+
+  const isLowerDivisionClub =
+    club.division === 'EST' ||
+    club.division === 'D' ||
+    club.division === 'C' ||
+    club.id.startsWith('sa_arg2_') ||
+    club.worldLeagueId === 'can_cpl' ||
+    club.europeanLeagueId === 'eng_league_two' ||
+    club.europeanLeagueId === 'eng_league_one' ||
+    club.id.startsWith('eu_eng5_') ||
+    club.id.startsWith('eu_esp3_') ||
+    club.id.startsWith('eu_ita3_') ||
+    club.id.startsWith('eu_fra3_') ||
+    club.id.startsWith('eu_ger3_') ||
+    club.id.startsWith('eu_por2_') ||
+    club.id.startsWith('eu_ned2_') ||
+    club.id.startsWith('eu_bel2_') ||
+    club.id.startsWith('eu_tur2_') ||
+    club.id.startsWith('eu_gre2_') ||
+    club.id.startsWith('eu_nor2_') ||
+    club.id.startsWith('eu_den2_') ||
+    club.id.startsWith('eu_sui2_') ||
+    club.id.startsWith('eu_swe2_') ||
+    club.id.startsWith('eu_sco2_');
+
+  // Pass 1: Resolve âncoras explícitas (cache IA > catálogo por clube EA FC > catálogo global EA FC > ref Brasil/SA)
+  // e sanitiza discrepâncias gritantes de jogadores não ancorados antes da normalização por setor.
+  const pass1 = club.squad.map((player) => {
     const aiKey = makeAiOverallLookupKey(club.id, player.name);
     const normName = normalizePlayerLookupKey(player.name);
 
     const isGenericGenerated =
-      player.id.includes('_gen_') ||
-      player.id.includes('_depth_') ||
-      player.id.includes('_p_') ||
-      player.id.includes('regen_');
+      player.id.startsWith(`${club.id}_gen_`) ||
+      player.id.startsWith(`${club.id}_depth_`) ||
+      player.id.startsWith(`${club.id}_p_`) ||
+      player.id.startsWith('regen_');
 
     const cachedAiOvr = aiMap[aiKey];
-    const canApplyRealRef =
-      !isGenericGenerated &&
-      (club.division === 'A' ||
-        club.division === 'B' ||
-        club.division === 'SA' ||
-        (club.division === 'EU' && club.reputation >= 3) ||
-        (club.division === 'WL' && club.reputation >= 3));
-    const refRealOvr = canApplyRealRef
-      ? club.id === 'fla' && normName === 'erick'
-        ? 82
-        : club.id === 'pal' && normName === 'emiliano martinez'
-        ? 80
-        : REAL_PLAYER_OVERALL_REFERENCE[normName]
-      : undefined;
+    const clubCatalogOvr = !isGenericGenerated ? EA_FC_CLUB_PLAYER_RATINGS[aiKey] : undefined;
+
+    const rawGlobalOvr =
+      !isGenericGenerated && !isLowerDivisionClub
+        ? EA_FC_GLOBAL_PLAYER_RATINGS[normName]
+        : undefined;
+    const globalCatalogOvr =
+      typeof rawGlobalOvr === 'number' &&
+      player.overall >= 71 &&
+      rawGlobalOvr - player.overall <= 13
+        ? rawGlobalOvr
+        : undefined;
+
+    const rawSaRefOvr =
+      !isGenericGenerated && canApplySaBrazilRef
+        ? club.id === 'fla' && normName === 'erick'
+          ? 77
+          : club.id === 'pal' && normName === 'emiliano martinez'
+          ? 76
+          : REAL_PLAYER_OVERALL_REFERENCE[normName]
+        : undefined;
+    const saRefOvr =
+      typeof rawSaRefOvr === 'number' &&
+      player.overall >= 69 &&
+      rawSaRefOvr - player.overall <= 12
+        ? rawSaRefOvr
+        : undefined;
+
     const bucket = getPlayerSectorBucket(player);
     const sectorTarget =
       bucket === 'DEF' ? target.def : bucket === 'MEI' ? target.mei : target.ata;
 
-    let newOverall = player.overall;
-
+    let anchorOvr: number | undefined;
     if (typeof cachedAiOvr === 'number' && cachedAiOvr >= 45 && cachedAiOvr <= 95) {
-      newOverall = Math.round(cachedAiOvr);
-    } else if (typeof refRealOvr === 'number') {
-      newOverall = refRealOvr;
-    } else {
-      const seed = deterministicHash(`${club.id}_${player.id}_${player.name}`);
-      const spread = (seed % 5) - 2; // -2 a +2
-      const starterOffset = player.isStarter ? 0 : player.isSubstitute ? -3 : -5;
-      const computedTarget = sectorTarget + starterOffset + spread;
-
-      if (isGenericGenerated) {
-        newOverall = computedTarget;
-      } else if (club.division === 'EU' || club.division === 'WL') {
-        newOverall = Math.round(player.overall * 0.86 + computedTarget * 0.14);
-      } else {
-        // Jogador real sem entrada explícita na tabela: aproxima suavemente da faixa real do setor do clube
-        newOverall = Math.round(player.overall * 0.45 + computedTarget * 0.55);
-      }
+      anchorOvr = Math.round(cachedAiOvr);
+    } else if (typeof clubCatalogOvr === 'number') {
+      anchorOvr = clubCatalogOvr;
+    } else if (typeof globalCatalogOvr === 'number') {
+      anchorOvr = globalCatalogOvr;
+    } else if (typeof saRefOvr === 'number') {
+      anchorOvr = saRefOvr;
     }
 
-    // Limites realistas por divisão para evitar distorções absurdas no início
-    const minDiv =
-      club.division === 'EU'
-        ? club.id.startsWith('eu_eng5_')
-          ? 46
-          : club.id.startsWith('eu_esp3_') ||
-            club.id.startsWith('eu_ita3_') ||
-            club.id.startsWith('eu_fra3_') ||
-            club.id.startsWith('eu_ger3_') ||
-            club.id.startsWith('eu_por2_') ||
-            club.id.startsWith('eu_ned2_') ||
-            club.id.startsWith('eu_bel2_') ||
-            club.id.startsWith('eu_tur2_') ||
-            club.id.startsWith('eu_gre2_') ||
-            club.id.startsWith('eu_nor2_') ||
-            club.id.startsWith('eu_den2_') ||
-            club.id.startsWith('eu_sui2_') ||
-            club.id.startsWith('eu_swe2_') ||
-            club.id.startsWith('eu_sco2_')
-          ? 52
-          : club.europeanLeagueId === 'eng_league_two'
-          ? 52
-          : club.europeanLeagueId === 'eng_league_one'
-          ? 57
-          : club.europeanLeagueId === 'eng_championship' ||
-            club.europeanLeagueId === 'ger_bundesliga2' ||
-            club.europeanLeagueId === 'fra_ligue2' ||
-            club.europeanLeagueId === 'esp_laliga2' ||
-            club.europeanLeagueId === 'ita_serie_b'
-          ? 63
-          : 66
-        : club.division === 'WL'
-        ? 63
-        : club.division === 'A'
-        ? 65
-        : club.division === 'SA'
-        ? club.id.startsWith('sa_arg2_')
-          ? 54
-          : 64
-        : club.division === 'B'
-        ? 59
-        : club.division === 'C'
-        ? 53
-        : 48;
-    const canBypassDivCap =
-      typeof cachedAiOvr === 'number' ||
-      (typeof refRealOvr === 'number' &&
-        (club.division === 'A' ||
-          club.division === 'SA' ||
-          club.division === 'EU' ||
-          club.division === 'WL'));
-    const maxDiv =
-      canBypassDivCap
-        ? 94
-        : club.division === 'EU'
-        ? club.id.startsWith('eu_eng5_')
-          ? 65
-          : club.id.startsWith('eu_esp3_') ||
-            club.id.startsWith('eu_ita3_') ||
-            club.id.startsWith('eu_fra3_') ||
-            club.id.startsWith('eu_ger3_') ||
-            club.id.startsWith('eu_por2_') ||
-            club.id.startsWith('eu_ned2_') ||
-            club.id.startsWith('eu_bel2_') ||
-            club.id.startsWith('eu_tur2_') ||
-            club.id.startsWith('eu_gre2_') ||
-            club.id.startsWith('eu_nor2_') ||
-            club.id.startsWith('eu_den2_') ||
-            club.id.startsWith('eu_sui2_') ||
-            club.id.startsWith('eu_swe2_') ||
-            club.id.startsWith('eu_sco2_')
-          ? 73
-          : club.europeanLeagueId === 'eng_league_two'
-          ? 68
-          : club.europeanLeagueId === 'eng_league_one'
-          ? 74
-          : club.europeanLeagueId === 'eng_championship' ||
-            club.europeanLeagueId === 'ger_bundesliga2' ||
-            club.europeanLeagueId === 'fra_ligue2' ||
-            club.europeanLeagueId === 'esp_laliga2' ||
-            club.europeanLeagueId === 'ita_serie_b'
-          ? 81
-          : 93
-        : club.division === 'WL'
-        ? 90
-        : club.division === 'A'
-        ? 85
-        : club.division === 'SA'
-        ? club.id.startsWith('sa_arg2_')
-          ? 73
-          : 84
-        : club.division === 'B'
-        ? 76
-        : club.division === 'C'
-        ? 69
-        : 63;
+    let baseOvr = player.overall;
+    if (typeof anchorOvr === 'number') {
+      baseOvr = anchorOvr;
+    } else if (isGenericGenerated) {
+      const seed = deterministicHash(`${club.id}_${player.id}_${player.name}`);
+      const spread = (seed % 5) - 2; // -2 a +2
+      const roleBias = player.isStarter ? 1 : player.isSubstitute ? -2 : -5;
+      baseOvr = sectorTarget + roleBias + spread;
+    } else {
+      // Jogador real sem entrada individual explícita: evita extremos irreais em relação ao nível do clube
+      const maxNonAnchor = Math.min(maxDiv, sectorTarget + (player.isStarter ? 4 : player.isSubstitute ? 1 : -1));
+      const minNonAnchor = Math.max(minDiv, sectorTarget - (player.isStarter ? 6 : player.isSubstitute ? 8 : 11));
+      baseOvr = Math.max(minNonAnchor, Math.min(maxNonAnchor, player.overall));
+    }
 
-    newOverall = Math.max(minDiv, Math.min(maxDiv, newOverall));
+    return {
+      player,
+      bucket,
+      sectorTarget,
+      baseOvr,
+      isAnchored: typeof anchorOvr === 'number',
+    };
+  });
+
+  // Pass 2: Alinhamento fino dos setores (DEF, MEI, ATA) dos titulares ao perfil do clube,
+  // deslocando apenas jogadores não ancorados para que times sem estrelas catalogadas também fiquem no nível real.
+  const activeIndices = new Set<number>();
+  const starterIndices = pass1
+    .map((entry, idx) => ({ idx, isStarter: entry.player.isStarter, ovr: entry.baseOvr }))
+    .filter((x) => x.isStarter)
+    .map((x) => x.idx);
+
+  if (starterIndices.length >= 8) {
+    starterIndices.forEach((i) => activeIndices.add(i));
+  } else {
+    [...pass1]
+      .map((entry, idx) => ({ idx, ovr: entry.baseOvr }))
+      .sort((a, b) => b.ovr - a.ovr)
+      .slice(0, Math.min(11, pass1.length))
+      .forEach((x) => activeIndices.add(x.idx));
+  }
+
+  const sectorShiftByBucket: Record<'DEF' | 'MEI' | 'ATA', number> = {
+    DEF: 0,
+    MEI: 0,
+    ATA: 0,
+  };
+
+  (['DEF', 'MEI', 'ATA'] as const).forEach((bucketKey) => {
+    const bucketActive = pass1.filter((entry, idx) => activeIndices.has(idx) && entry.bucket === bucketKey);
+    if (bucketActive.length === 0) return;
+
+    const bucketTarget =
+      bucketKey === 'DEF' ? target.def : bucketKey === 'MEI' ? target.mei : target.ata;
+
+    const unanchoredCount = bucketActive.filter((e) => !e.isAnchored).length;
+    if (unanchoredCount === 0) return;
+
+    const curSum = bucketActive.reduce((s, e) => s + e.baseOvr, 0);
+    const desiredSum = bucketTarget * bucketActive.length;
+    const rawShiftPerUnanchored = (desiredSum - curSum) / unanchoredCount;
+    sectorShiftByBucket[bucketKey] = Math.max(-9, Math.min(9, Math.round(rawShiftPerUnanchored)));
+  });
+
+  const calibratedSquad = pass1.map((entry, idx) => {
+    const { player, bucket, sectorTarget, baseOvr, isAnchored } = entry;
+    let newOverall = baseOvr;
+
+    if (!isAnchored) {
+      const shift = sectorShiftByBucket[bucket];
+      // Reservas absorvem 75% do deslocamento para preservar hierarquia natural titular > banco > reserva
+      const appliedShift = activeIndices.has(idx) ? shift : Math.round(shift * 0.75);
+      newOverall = baseOvr + appliedShift;
+      const nonAnchorUpperCap = Math.min(
+        maxDiv,
+        sectorTarget + (player.isStarter ? 4 : player.isSubstitute ? 1 : -1)
+      );
+      newOverall = Math.min(nonAnchorUpperCap, newOverall);
+    }
+
+    if (preserveUserProgress && (player.evolutionsCount ?? 0) !== 0) {
+      const earnedDelta = Math.max(-2, Math.min(3, player.evolutionsCount ?? 0));
+      newOverall += earnedDelta;
+    }
+
+    const effectiveMaxDiv = isAnchored ? Math.max(maxDiv, baseOvr) : maxDiv;
+    newOverall = Math.max(minDiv, Math.min(effectiveMaxDiv, Math.round(newOverall)));
 
     const econ = recalculatePlayerEconomics(newOverall, player.age, club.division, club);
     const potential = Math.max(
@@ -925,9 +906,12 @@ export function calibrateClubSquadRealism(
   };
 }
 
-export function calibrateAllClubsRealism(clubs: Club[]): Club[] {
+export function calibrateAllClubsRealism(
+  clubs: Club[],
+  options?: { preserveUserProgress?: boolean }
+): Club[] {
   const aiMap = getCachedAiOverallMap();
-  return clubs.map((club) => calibrateClubSquadRealism(club, aiMap));
+  return clubs.map((club) => calibrateClubSquadRealism(club, aiMap, options));
 }
 
 export interface SeasonalOvrBounds {

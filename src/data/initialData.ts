@@ -15,6 +15,7 @@ import {
 } from '../types/game';
 import { getClubEconomyProfile } from '../utils/clubEconomyScale';
 import {
+  calibrateAllClubsRealism,
   computeRealisticPotential,
   recalculatePlayerEconomics,
 } from '../utils/clubRatingsEngine';
@@ -1851,7 +1852,7 @@ export function generateInitialClubs(): Club[] {
     seen.add(club.id);
     uniqueClubs.push(club);
   }
-  return applyVerifiedClubCrestsToClubs(uniqueClubs);
+  return calibrateAllClubsRealism(applyVerifiedClubCrestsToClubs(uniqueClubs));
 }
 
 export function getBaseInitialClubsReadonly(): Club[] {

@@ -5,6 +5,7 @@ import {
   FormationType,
   CompetitionType,
   SavedLineupProfile,
+  TacticalSettings,
 } from '../types/game';
 import { soundEngine } from '../services/soundEngine';
 import {
@@ -23,6 +24,9 @@ import {
   ShieldAlert,
   Bookmark,
   BookmarkCheck,
+  Crown,
+  Flag,
+  Target,
 } from 'lucide-react';
 import {
   isPlayerSuspendedInCompetition,
@@ -56,6 +60,15 @@ import { comparePlayersByPosition } from '../utils/playerOrdering';
 import { PlayerAvatar } from './PlayerAvatar';
 import { ScrollableTabStrip } from './ScrollableTabStrip';
 import { usePlayerInspection } from '../context/PlayerInspectionContext';
+import {
+  computeCaptainLeadershipScore,
+  computeCornerSkillScore,
+  computeFreekickSkillScore,
+  computePenaltySkillScore,
+  computeSetPieceTacticalSummary,
+  pickOptimalSetPieceTakers,
+  resolveActiveTakersOnPitch,
+} from '../utils/matchExperienceEngine';
 
 const MAX_BENCH_PLAYERS = 11;
 
@@ -64,6 +77,7 @@ interface PitchTacticsViewProps {
   upcomingCompetition?: CompetitionType;
   onUpdateSquad: (updatedSquad: Player[]) => void;
   onUpdateFormation: (formation: FormationType) => void;
+  onUpdateTactics?: (updatedTactics: TacticalSettings) => void;
   onSaveLineupProfile?: (slot: 'A' | 'B') => void;
   onLoadLineupProfile?: (profile: SavedLineupProfile) => void;
 }
@@ -75,6 +89,7 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
   upcomingCompetition,
   onUpdateSquad,
   onUpdateFormation,
+  onUpdateTactics,
   onSaveLineupProfile,
   onLoadLineupProfile,
 }) => {
@@ -92,11 +107,18 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
 
   const tacticalReport = useMemo(() => resolveClubLineupTacticalReport(club), [club]);
   const clubSectors = useMemo(() => getClubSectorRatings(club), [club]);
+  const activeSpecialists = useMemo(() => resolveActiveTakersOnPitch(club), [club]);
+  const setPieceSummary = useMemo(() => computeSetPieceTacticalSummary(club), [club]);
 
   // Map starters to the 11 tactical slots cleanly using the shared tactical report
   const starterSlots: (Player | null)[] = useMemo(
     () => tacticalReport.slotAssignments.map((a) => (a ? a.player : null)),
     [tacticalReport]
+  );
+
+  const pitchStartersOrdered = useMemo(
+    () => starterSlots.filter((p): p is Player => Boolean(p)),
+    [starterSlots]
   );
 
   // Effective pitch coordinates for each of the 11 slots (respects custom pitchX / pitchY!)
@@ -911,6 +933,46 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
     showFeedback(result.summaryText);
   };
 
+  const handleAssignSpecialist = (
+    role: 'captainId' | 'penaltyTakerId' | 'freekickTakerId' | 'cornerLeftTakerId',
+    playerId: string
+  ) => {
+    if (!onUpdateTactics) return;
+    soundEngine.playClick();
+    const target = club.squad.find((p) => p.id === playerId);
+    const nextTactics: TacticalSettings = {
+      ...club.tactics,
+      [role]: playerId,
+    };
+    if (role === 'cornerLeftTakerId') {
+      nextTactics.cornerTakerId = playerId;
+      if (!club.tactics.cornerRightTakerId) {
+        nextTactics.cornerRightTakerId = playerId;
+      }
+    }
+    onUpdateTactics(nextTactics);
+    if (target) {
+      const roleLabels: Record<typeof role, string> = {
+        captainId: 'Capitão oficial',
+        penaltyTakerId: 'Batedor de Pênaltis',
+        freekickTakerId: 'Cobrador de Faltas',
+        cornerLeftTakerId: 'Cobrador de Escanteios',
+      };
+      showFeedback(`${target.name} definido como ${roleLabels[role]}!`);
+    }
+  };
+
+  const handleAutoAssignSpecialists = () => {
+    if (!onUpdateTactics) return;
+    soundEngine.playClick();
+    const optimal = pickOptimalSetPieceTakers(pitchStartersOrdered);
+    onUpdateTactics({
+      ...club.tactics,
+      ...optimal,
+    });
+    showFeedback('Capitão e cobradores de bola parada otimizados pelos atributos do 11 titular!');
+  };
+
   const getOverallColor = (ovr: number) => {
     if (ovr >= 84) return 'bg-sky-400 text-slate-950 font-black';
     if (ovr >= 79) return 'bg-cyan-400 text-slate-950 font-bold';
@@ -1257,6 +1319,111 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Captain & Official Set-Piece Takers Quick Strip */}
+        {onUpdateTactics && pitchStartersOrdered.length > 0 && (
+          <div className="pt-2.5 border-t border-white/[0.06] space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 text-slate-300 font-bold">
+                <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>Capitão &amp; Cobradores Oficiais</span>
+                <span className="hidden sm:inline text-[11px] font-mono font-normal text-slate-400 tabular-nums">
+                  · Pên. {setPieceSummary.penaltyConversionPct}% · Falta {setPieceSummary.freekickDangerPct}% · Esc. {setPieceSummary.cornerAccuracyPct}% · {setPieceSummary.leadershipAuraLabel}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleAutoAssignSpecialists}
+                className="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-[11px] font-bold text-[#7ee259] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                title="Escolher automaticamente pelos maiores atributos de liderança, finalização e bola parada"
+              >
+                Auto Cobradores
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs tabular-nums">
+              <div className="bg-[#090b0f] border border-white/[0.07] rounded-lg px-2.5 py-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1 mb-0.5">
+                  <Crown className="w-3 h-3" />
+                  <span>Capitão (©)</span>
+                </label>
+                <select
+                  value={activeSpecialists.captain?.id || ''}
+                  onChange={(e) => handleAssignSpecialist('captainId', e.target.value)}
+                  className="w-full bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer"
+                >
+                  {[...pitchStartersOrdered]
+                    .sort((a, b) => computeCaptainLeadershipScore(b) - computeCaptainLeadershipScore(a))
+                    .map((p) => (
+                      <option key={p.id} value={p.id} className="bg-slate-950 text-white">
+                        {p.name} (Lider {computeCaptainLeadershipScore(p)})
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              <div className="bg-[#090b0f] border border-white/[0.07] rounded-lg px-2.5 py-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-[#7ee259] flex items-center gap-1 mb-0.5">
+                  <Target className="w-3 h-3" />
+                  <span>Pênaltis (P)</span>
+                </label>
+                <select
+                  value={activeSpecialists.penaltyTaker?.id || ''}
+                  onChange={(e) => handleAssignSpecialist('penaltyTakerId', e.target.value)}
+                  className="w-full bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer"
+                >
+                  {[...pitchStartersOrdered]
+                    .sort((a, b) => computePenaltySkillScore(b) - computePenaltySkillScore(a))
+                    .map((p) => (
+                      <option key={p.id} value={p.id} className="bg-slate-950 text-white">
+                        {p.name} ({computePenaltySkillScore(p)})
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              <div className="bg-[#090b0f] border border-white/[0.07] rounded-lg px-2.5 py-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1 mb-0.5">
+                  <Sparkles className="w-3 h-3" />
+                  <span>Faltas (F)</span>
+                </label>
+                <select
+                  value={activeSpecialists.freekickTaker?.id || ''}
+                  onChange={(e) => handleAssignSpecialist('freekickTakerId', e.target.value)}
+                  className="w-full bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer"
+                >
+                  {[...pitchStartersOrdered]
+                    .sort((a, b) => computeFreekickSkillScore(b) - computeFreekickSkillScore(a))
+                    .map((p) => (
+                      <option key={p.id} value={p.id} className="bg-slate-950 text-white">
+                        {p.name} ({computeFreekickSkillScore(p)})
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              <div className="bg-[#090b0f] border border-white/[0.07] rounded-lg px-2.5 py-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-violet-300 flex items-center gap-1 mb-0.5">
+                  <Flag className="w-3 h-3" />
+                  <span>Escanteios (E)</span>
+                </label>
+                <select
+                  value={activeSpecialists.cornerLeftTaker?.id || activeSpecialists.cornerTaker?.id || ''}
+                  onChange={(e) => handleAssignSpecialist('cornerLeftTakerId', e.target.value)}
+                  className="w-full bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer"
+                >
+                  {[...pitchStartersOrdered]
+                    .sort((a, b) => computeCornerSkillScore(b) - computeCornerSkillScore(a))
+                    .map((p) => (
+                      <option key={p.id} value={p.id} className="bg-slate-950 text-white">
+                        {p.name} ({computeCornerSkillScore(p)})
+                      </option>
+                    ))}
+                </select>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Out-of-Position Alert Banner with Quick Inspection & 1-Click Fix */}
@@ -1371,7 +1538,55 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
               ). Clique em outro jogador ou zona do campo para posicionar!
             </span>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            {onUpdateTactics && selectedPlayer.isStarter && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleAssignSpecialist('captainId', selectedPlayer.id)}
+                  className={`px-2 py-1 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    activeSpecialists.captain?.id === selectedPlayer.id
+                      ? 'bg-amber-400 text-slate-950 border-amber-300'
+                      : 'bg-slate-900/90 hover:bg-slate-800 border-amber-500/40 text-amber-300'
+                  }`}
+                >
+                  © Capitão
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAssignSpecialist('penaltyTakerId', selectedPlayer.id)}
+                  className={`px-2 py-1 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    activeSpecialists.penaltyTaker?.id === selectedPlayer.id
+                      ? 'bg-[#7ee259] text-slate-950 border-[#7ee259]'
+                      : 'bg-slate-900/90 hover:bg-slate-800 border-emerald-500/40 text-emerald-300'
+                  }`}
+                >
+                  P Pênalti
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAssignSpecialist('freekickTakerId', selectedPlayer.id)}
+                  className={`px-2 py-1 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    activeSpecialists.freekickTaker?.id === selectedPlayer.id
+                      ? 'bg-sky-400 text-slate-950 border-sky-300'
+                      : 'bg-slate-900/90 hover:bg-slate-800 border-sky-500/40 text-sky-300'
+                  }`}
+                >
+                  F Falta
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAssignSpecialist('cornerLeftTakerId', selectedPlayer.id)}
+                  className={`px-2 py-1 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    activeSpecialists.cornerTaker?.id === selectedPlayer.id
+                      ? 'bg-violet-400 text-slate-950 border-violet-300'
+                      : 'bg-slate-900/90 hover:bg-slate-800 border-violet-500/40 text-violet-300'
+                  }`}
+                >
+                  E Escanteio
+                </button>
+              </>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -1749,6 +1964,47 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
                           }
                           return null;
                         })()}
+
+                        {/* Pitch Role Badges: Captain (©) & Set-Piece Takers (P, F, E) */}
+                        {(activeSpecialists.captain?.id === player.id ||
+                          activeSpecialists.penaltyTaker?.id === player.id ||
+                          activeSpecialists.freekickTaker?.id === player.id ||
+                          activeSpecialists.cornerTaker?.id === player.id) && (
+                          <div className="absolute -bottom-1.5 -right-2 flex items-center gap-0.5 pointer-events-none">
+                            {activeSpecialists.captain?.id === player.id && (
+                              <span
+                                className="w-4 h-4 rounded-full bg-amber-400 text-slate-950 border border-slate-950 text-[9px] font-black flex items-center justify-center shadow"
+                                title="Capitão Oficial"
+                              >
+                                C
+                              </span>
+                            )}
+                            {activeSpecialists.penaltyTaker?.id === player.id && (
+                              <span
+                                className="w-4 h-4 rounded-full bg-[#7ee259] text-slate-950 border border-slate-950 text-[8px] font-black flex items-center justify-center shadow"
+                                title="Batedor de Pênaltis"
+                              >
+                                P
+                              </span>
+                            )}
+                            {activeSpecialists.freekickTaker?.id === player.id && (
+                              <span
+                                className="w-4 h-4 rounded-full bg-sky-400 text-slate-950 border border-slate-950 text-[8px] font-black flex items-center justify-center shadow"
+                                title="Cobrador de Faltas"
+                              >
+                                F
+                              </span>
+                            )}
+                            {activeSpecialists.cornerTaker?.id === player.id && (
+                              <span
+                                className="w-4 h-4 rounded-full bg-violet-400 text-slate-950 border border-slate-950 text-[8px] font-black flex items-center justify-center shadow"
+                                title="Cobrador de Escanteios"
+                              >
+                                E
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       {/* Player Name & Current Pitch Position Label */}

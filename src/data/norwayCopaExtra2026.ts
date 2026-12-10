@@ -126,7 +126,7 @@ function generateNorwegianSquad(
     const jitter = Math.floor(nextRand() * 3) - 1;
     const ovr = Math.max(56, Math.min(73, baseOvr + slot.ovrOffset + jitter));
     const age = Math.max(18, Math.min(35, slot.baseAge + Math.floor(nextRand() * 3) - 1));
-    return [fullName, slot.role, age, ovr, slot.shirt, 'Noruega'];
+    return [fullName, slot.role, ovr, age, slot.shirt, 'Noruega'];
   });
 }
 

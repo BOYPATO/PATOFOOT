@@ -1,5 +1,6 @@
 import { Club, MatchEvent, Morale, Player, TouchlineShoutType } from '../types/game';
 import { resolveClubLineupTacticalReport } from './tacticalPositioningEngine';
+import { resolvePlayerAttributes, resolvePlayerPlayStyle } from './playerAttributesEngine';
 
 export interface TouchlineShoutConfig {
   id: TouchlineShoutType;
@@ -138,21 +139,27 @@ export function shiftPlayerMoraleStep(morale: Morale, step: -1 | 0 | 1): Morale 
 }
 
 export function computeCaptainLeadershipScore(player: Player): number {
-  let score = player.overall * 0.72;
-  score += Math.min(18, Math.max(0, (player.age - 21) * 1.35));
+  const attrs = resolvePlayerAttributes(player);
+  const ps = resolvePlayerPlayStyle(player);
+  let score = player.overall * 0.56 + attrs.physical * 0.16 + attrs.passing * 0.08;
+  score += Math.min(16, Math.max(0, (player.age - 21) * 1.25));
   if (player.detailedRole === 'ZAG' || player.detailedRole === 'VOL' || player.position === 'GK') {
     score += 4.5;
   }
-  const skill = (player.specialSkill || '').toLowerCase();
-  if (
-    skill.includes('xerife') ||
-    skill.includes('líder') ||
-    skill.includes('lider') ||
-    skill.includes('maestro') ||
-    skill.includes('capit') ||
-    skill.includes('paredão')
-  ) {
-    score += 7;
+  if (ps.id === 'XERIFE' || ps.id === 'MAESTRO' || ps.id === 'PAREDAO') {
+    score += 6;
+  } else {
+    const skill = (player.specialSkill || '').toLowerCase();
+    if (
+      skill.includes('xerife') ||
+      skill.includes('líder') ||
+      skill.includes('lider') ||
+      skill.includes('maestro') ||
+      skill.includes('capit') ||
+      skill.includes('paredão')
+    ) {
+      score += 6;
+    }
   }
   if (player.morale === 'Excelente') score += 3;
   else if (player.morale === 'Boa') score += 1.5;
@@ -160,45 +167,44 @@ export function computeCaptainLeadershipScore(player: Player): number {
 }
 
 export function computePenaltySkillScore(player: Player): number {
-  let score = player.overall * 0.85;
-  if (player.position === 'FW') score += 9;
-  else if (player.detailedRole === 'MEI') score += 7;
-  else if (player.position === 'MF') score += 4;
-  else if (player.position === 'GK') score -= 12;
+  const attrs = resolvePlayerAttributes(player);
+  const ps = resolvePlayerPlayStyle(player);
+  let score = attrs.shooting * 0.45 + attrs.setPieces * 0.40 + player.overall * 0.15;
+  if (player.position === 'FW') score += 4;
+  else if (player.detailedRole === 'MEI') score += 3;
+  else if (player.position === 'GK') score -= 18;
 
-  const skill = (player.specialSkill || '').toLowerCase();
-  if (
-    skill.includes('finalizador') ||
-    skill.includes('artilheiro') ||
-    skill.includes('clínico') ||
-    skill.includes('clinico') ||
-    skill.includes('bola parada') ||
-    skill.includes('frieza')
-  ) {
-    score += 8;
+  if (ps.id === 'MATADOR' || ps.id === 'BOLA_PARADA') {
+    score += 6;
+  } else {
+    const skill = (player.specialSkill || '').toLowerCase();
+    if (
+      skill.includes('finalizador') ||
+      skill.includes('artilheiro') ||
+      skill.includes('clínico') ||
+      skill.includes('clinico') ||
+      skill.includes('bola parada') ||
+      skill.includes('frieza')
+    ) {
+      score += 5;
+    }
   }
   if (player.preferredFoot === 'Ambidestro') score += 3;
   return Math.min(99, Math.max(45, Math.round(score)));
 }
 
 export function computeFreekickSkillScore(player: Player): number {
-  let score = player.overall * 0.84;
-  if (player.detailedRole === 'MEI') score += 10;
-  else if (player.detailedRole === 'LAT') score += 6;
-  else if (player.position === 'FW') score += 5.5;
-  else if (player.detailedRole === 'VOL') score += 4;
-  else if (player.position === 'GK') score -= 15;
+  const attrs = resolvePlayerAttributes(player);
+  const ps = resolvePlayerPlayStyle(player);
+  let score = attrs.setPieces * 0.52 + attrs.passing * 0.24 + attrs.shooting * 0.24;
+  if (player.detailedRole === 'MEI') score += 4;
+  else if (player.detailedRole === 'LAT') score += 2.5;
+  else if (player.position === 'FW') score += 2;
+  else if (player.position === 'GK') score -= 22;
 
-  const skill = (player.specialSkill || '').toLowerCase();
-  if (
-    skill.includes('maestro') ||
-    skill.includes('bola parada') ||
-    skill.includes('passe') ||
-    skill.includes('chute') ||
-    skill.includes('canhotinha')
-  ) {
-    score += 8;
-  }
+  if (ps.id === 'BOLA_PARADA') score += 7;
+  else if (ps.id === 'MAESTRO' || ps.id === 'GARCOM') score += 4;
+
   if (player.preferredFoot === 'Canhoto' || player.preferredFoot === 'Ambidestro') {
     score += 2.5;
   }
@@ -206,23 +212,17 @@ export function computeFreekickSkillScore(player: Player): number {
 }
 
 export function computeCornerSkillScore(player: Player): number {
-  let score = player.overall * 0.83;
-  if (player.detailedRole === 'MEI') score += 10;
-  else if (player.detailedRole === 'LAT') score += 9;
-  else if (player.detailedRole === 'VOL') score += 4;
-  else if (player.detailedRole === 'ZAG') score -= 8; // Zagueiros vão para a área cabecear
-  else if (player.position === 'GK') score -= 20;
+  const attrs = resolvePlayerAttributes(player);
+  const ps = resolvePlayerPlayStyle(player);
+  let score = attrs.setPieces * 0.45 + attrs.passing * 0.45 + player.overall * 0.1;
+  if (player.detailedRole === 'MEI') score += 4;
+  else if (player.detailedRole === 'LAT') score += 3.5;
+  else if (player.detailedRole === 'ZAG') score -= 12; // Zagueiros vão para a área cabecear
+  else if (player.position === 'GK') score -= 24;
 
-  const skill = (player.specialSkill || '').toLowerCase();
-  if (
-    skill.includes('maestro') ||
-    skill.includes('cruzamento') ||
-    skill.includes('garçom') ||
-    skill.includes('garcom') ||
-    skill.includes('passe')
-  ) {
-    score += 7;
-  }
+  if (ps.id === 'BOLA_PARADA' || ps.id === 'GARCOM') score += 6;
+  else if (ps.id === 'MAESTRO') score += 4.5;
+
   return Math.min(99, Math.max(45, Math.round(score)));
 }
 

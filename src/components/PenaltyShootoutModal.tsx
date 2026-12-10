@@ -190,6 +190,7 @@ export const PenaltyShootoutModal: React.FC<PenaltyShootoutModalProps> = ({
   ) => {
     if (kickState.isShooting || isDecided) return;
 
+    soundEngine.playPenaltyTension();
     soundEngine.playBallKick();
 
     // 1. Calculate outcome based on shooter attributes vs keeper attributes & dive choice
@@ -272,7 +273,7 @@ export const PenaltyShootoutModal: React.FC<PenaltyShootoutModalProps> = ({
         bannerText = 'DEFENDEU O GOLEIRO! 🧤';
         bannerSub = `Espetacular defesa de ${currentDefendingKeeper.name}!`;
       } else if (outcome === 'TRAVE') {
-        soundEngine.playWhistle(false);
+        soundEngine.playWoodworkHit();
         bannerText = 'NA TRAVE! 💥';
         bannerSub = `A bola explode no poste e não entra!`;
       } else {

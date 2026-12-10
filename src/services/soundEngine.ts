@@ -598,6 +598,123 @@ class SoundEngine {
       osc.stop(t + 0.45);
     });
   }
+
+  /**
+   * Crisp two-note referee card whistle (yellow warning vs sharp red expulsion burst)
+   */
+  public playCardWhistle(isRedCard: boolean = false): void {
+    if (this.isMuted || this.masterVolume <= 0) return;
+    this.playWhistle(false);
+    setTimeout(() => {
+      this.playWhistle(isRedCard);
+    }, isRedCard ? 220 : 260);
+  }
+
+  /**
+   * Subtle tense stadium heartbeat buildup ahead of penalty kicks
+   */
+  public playPenaltyTension(): void {
+    if (this.isMuted || this.masterVolume <= 0) return;
+    this.initContext();
+    const out = this.getOutputNode();
+    if (!this.ctx || !out) return;
+
+    const now = this.ctx.currentTime;
+    [0, 0.24].forEach((offset, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+      const t = now + offset;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(idx === 0 ? 78 : 92, t);
+      osc.frequency.exponentialRampToValueAtTime(42, t + 0.16);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.26, t + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.connect(gain);
+      gain.connect(out);
+      osc.start(t);
+      osc.stop(t + 0.2);
+    });
+  }
+
+  /**
+   * Warm two-tone alert when receiving a transfer counter-offer
+   */
+  public playTransferCounterCue(): void {
+    if (this.isMuted || this.masterVolume <= 0) return;
+    this.initContext();
+    const out = this.getOutputNode();
+    if (!this.ctx || !out) return;
+
+    const now = this.ctx.currentTime;
+    [440, 523.25].forEach((freq, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+      const t = now + idx * 0.085;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.14, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      osc.connect(gain);
+      gain.connect(out);
+      osc.start(t);
+      osc.stop(t + 0.24);
+    });
+  }
+
+  /**
+   * Subtle descending tone when a transfer bid or contract is rejected
+   */
+  public playOfferRejectedCue(): void {
+    if (this.isMuted || this.masterVolume <= 0) return;
+    this.initContext();
+    const out = this.getOutputNode();
+    if (!this.ctx || !out) return;
+
+    const now = this.ctx.currentTime;
+    [330, 246.94].forEach((freq, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+      const t = now + idx * 0.095;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.13, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      osc.connect(gain);
+      gain.connect(out);
+      osc.start(t);
+      osc.stop(t + 0.26);
+    });
+  }
+
+  /**
+   * Celebratory major brass-like chord arpeggio for trophy lifts & titles
+   */
+  public playTrophyLift(): void {
+    if (this.isMuted || this.masterVolume <= 0) return;
+    this.initContext();
+    const out = this.getOutputNode();
+    if (!this.ctx || !out) return;
+
+    const now = this.ctx.currentTime;
+    const notes = [261.63, 392.0, 523.25, 659.25, 783.99];
+    notes.forEach((freq, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+      const t = now + idx * 0.09;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.19, t + 0.035);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
+      osc.connect(gain);
+      gain.connect(out);
+      osc.start(t);
+      osc.stop(t + 0.9);
+    });
+  }
 }
 
 export const soundEngine = new SoundEngine();

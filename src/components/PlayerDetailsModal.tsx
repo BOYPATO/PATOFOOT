@@ -31,6 +31,10 @@ import {
 } from '../utils/tacticalPositioningEngine';
 import { ROLE_FULL_LABEL_PT } from '../utils/playerOrdering';
 import {
+  resolvePlayerAttributes,
+  resolvePlayerPlayStyle,
+} from '../utils/playerAttributesEngine';
+import {
   AlertTriangle,
   Award,
   BatteryCharging,
@@ -237,6 +241,8 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
     : 'Livre no Mercado';
 
   const clubAccent = effectiveClub?.colors.primary || userClub.colors.primary || '#7ee259';
+  const playerAttrs = useMemo(() => resolvePlayerAttributes(livePlayer), [livePlayer]);
+  const playStyleMeta = useMemo(() => resolvePlayerPlayStyle(livePlayer), [livePlayer]);
 
   return (
     <div
@@ -653,6 +659,71 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
               </div>
             </div>
 
+            {/* Technical Attributes & PlayStyle Section */}
+            <div className="bg-[#11141b] border border-white/[0.07] rounded-xl p-3.5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Sparkles className="w-3.5 h-3.5 text-[#7ee259] shrink-0" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                    Estilo: <strong className="text-[#7ee259]">{playStyleMeta.name}</strong>
+                  </span>
+                </div>
+                <span className="text-[11px] text-slate-400">
+                  {playStyleMeta.matchEffectSummary}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5 tabular-nums">
+                {(
+                  [
+                    { label: 'Velocidade', value: playerAttrs.pace },
+                    {
+                      label: livePlayer.position === 'GK' ? 'Jogo c/ Pés' : 'Finalização',
+                      value: playerAttrs.shooting,
+                    },
+                    { label: 'Passe & Visão', value: playerAttrs.passing },
+                    {
+                      label: livePlayer.position === 'GK' ? 'Reflexos / Defesa' : 'Marcação / Defesa',
+                      value: playerAttrs.defending,
+                    },
+                    { label: 'Físico & Fôlego', value: playerAttrs.physical },
+                    { label: 'Bola Parada', value: playerAttrs.setPieces },
+                  ] as const
+                ).map((attr) => {
+                  const barTone =
+                    attr.value >= 84
+                      ? 'bg-[#7ee259]'
+                      : attr.value >= 75
+                      ? 'bg-sky-400'
+                      : attr.value >= 65
+                      ? 'bg-amber-400'
+                      : 'bg-slate-500';
+                  const textTone =
+                    attr.value >= 84
+                      ? 'text-[#7ee259]'
+                      : attr.value >= 75
+                      ? 'text-sky-300'
+                      : attr.value >= 65
+                      ? 'text-amber-300'
+                      : 'text-slate-300';
+                  return (
+                    <div key={attr.label} className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-slate-400 font-medium truncate">{attr.label}</span>
+                        <strong className={`font-mono font-black ${textTone}`}>{attr.value}</strong>
+                      </div>
+                      <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${barTone}`}
+                          style={{ width: `${Math.max(8, Math.min(100, attr.value))}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
             <div>
             <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5 text-sky-400" />
@@ -672,10 +743,13 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
               <div className="bg-slate-900/60 border border-slate-800/90 rounded-xl p-3">
                 <span className="text-[11px] text-slate-400 flex items-center gap-1">
                   <Sparkles className="w-3 h-3 text-amber-400" />
-                  <span>Habilidade Especial</span>
+                  <span>Estilo & Especialidade</span>
                 </span>
-                <strong className="text-sky-300 font-bold block mt-1 truncate">
-                  {livePlayer.specialSkill || 'Equilibrado'}
+                <strong className="text-sky-300 font-bold block mt-1 truncate" title={playStyleMeta.description}>
+                  {playStyleMeta.name}
+                  {livePlayer.specialSkill && livePlayer.specialSkill.toLowerCase() !== playStyleMeta.name.toLowerCase()
+                    ? ` · ${livePlayer.specialSkill}`
+                    : ''}
                 </strong>
               </div>
 

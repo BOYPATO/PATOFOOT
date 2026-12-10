@@ -167,6 +167,26 @@ export interface PlayerSuspension {
   notes?: string;
 }
 
+export type PlayerPlayStyleId =
+  | 'MATADOR'
+  | 'MAESTRO'
+  | 'VELOCISTA'
+  | 'PAREDAO'
+  | 'XERIFE'
+  | 'GARCOM'
+  | 'MOTORZINHO'
+  | 'BOLA_PARADA'
+  | 'VERSATIL';
+
+export interface PlayerAttributes {
+  pace: number;       // Velocidade & Explosão (35-99)
+  shooting: number;   // Finalização & Chute (35-99)
+  passing: number;    // Passe & Criação (35-99)
+  defending: number;  // Defesa / Reflexos (GOL) (35-99)
+  physical: number;   // Físico & Resistência (35-99)
+  setPieces: number;  // Bola Parada & Precisão (35-99)
+}
+
 export interface Player {
   id: string;
   name: string;
@@ -184,6 +204,8 @@ export interface Player {
   contractYears: number;
   preferredFoot: 'Destro' | 'Canhoto' | 'Ambidestro';
   specialSkill: string; // Ex: 'Finalizador Clínico', 'Paredão', 'Maestro'
+  playStyle?: PlayerPlayStyleId; // Arquétipo tático oficial em campo
+  attributes?: PlayerAttributes; // Atributos técnicos detalhados (velocidade, chute, passe, defesa, físico, bola parada)
   
   // Season Stats & Disciplinary
   matches: number;
