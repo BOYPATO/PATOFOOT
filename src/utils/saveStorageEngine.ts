@@ -184,6 +184,39 @@ function compactFixtureList(
       changed = true;
       continue;
     }
+    const phaseLow = (f.cupPhase || '').toLowerCase();
+    const idLow = (f.id || '').toLowerCase();
+    const isFinalFixture =
+      (phaseLow.includes('final') && !phaseLow.includes('semi') && !phaseLow.includes('quartas') && !phaseLow.includes('oitavas')) ||
+      idLow.includes('grande_final') ||
+      idLow.endsWith('_final') ||
+      idLow.includes('_final_ida') ||
+      idLow.includes('_final_volta');
+    if (isFinalFixture && f.events && f.events.length > 0) {
+      const compactFinalGoals = f.events
+        .filter((ev) => ev.type === 'GOL' || ev.type === 'PENALTI_GOL' || ev.type === 'GOL_CONTRA')
+        .map((ev) => ({ ...ev, description: '' }));
+      if (
+        !f.stats &&
+        !f.penaltyKicks &&
+        f.events.length === compactFinalGoals.length &&
+        f.events.every((e) => !e.description)
+      ) {
+        next[i] = f;
+        continue;
+      }
+      const slimFinal: Fixture = { ...f };
+      if (compactFinalGoals.length > 0) {
+        slimFinal.events = compactFinalGoals;
+      } else {
+        delete slimFinal.events;
+      }
+      delete slimFinal.stats;
+      delete slimFinal.penaltyKicks;
+      next[i] = slimFinal;
+      changed = true;
+      continue;
+    }
     if (!f.events && !f.stats && !f.penaltyKicks) {
       next[i] = f;
       continue;

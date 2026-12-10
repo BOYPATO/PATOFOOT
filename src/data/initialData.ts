@@ -1072,6 +1072,7 @@ function buildProceduralSquad(params: {
     'ATA', 'ATA', 'ATA', 'ATA',
   ];
   const usedNames = new Set<string>();
+  const usedNums = new Set<number>();
   const players: Player[] = templateRoles.map((role, idx) => {
     const seed = stableHash(`${params.id}_proc_${idx}`);
     let name = generateDeterministicPlayerName(seed, params.country);
@@ -1089,7 +1090,11 @@ function buildProceduralSquad(params: {
       : minOvr + (seed % (Math.max(2, Math.floor(span * 0.7)) + 1));
     const clampedOvr = Math.max(48, Math.min(maxOvr + (params.reputation >= 4 ? 1 : 0), rawOvr));
     const age = role === 'GOL' ? 22 + (seed % 14) : 18 + (seed % 15);
-    const num = role === 'GOL' ? (idx === 0 ? 1 : idx === 1 ? 12 : 22) : idx + 2;
+    let num = role === 'GOL' ? (idx === 0 ? 1 : idx === 1 ? 12 : 22) : idx + 2;
+    while (usedNums.has(num) || num < 1 || num > 99) {
+      num = (num % 98) + 1;
+    }
+    usedNums.add(num);
 
     return createPlayer(
       `${params.id}_p_${idx + 1}`,

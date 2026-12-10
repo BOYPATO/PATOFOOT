@@ -6862,8 +6862,18 @@ export default function App() {
       dealType: sellerClubPreview ? 'PURCHASE' : 'FREE_AGENT',
       sellerClub: sellerClubPreview,
     });
+    const swapWouldLeaveNoGk =
+      Boolean(swapOutPlayerPreview) &&
+      swapOutPlayerPreview!.position === 'GK' &&
+      player.position !== 'GK' &&
+      activeUserClub.squad.filter((p) => p.position === 'GK').length <= 1;
     if (
       !gameState ||
+      !Number.isFinite(transferFee) ||
+      transferFee < 0 ||
+      !Number.isFinite(wage) ||
+      wage < 0 ||
+      swapWouldLeaveNoGk ||
       !willingness.willing ||
       !canClubRegisterNewPlayer(
         activeUserClub,
@@ -6886,6 +6896,15 @@ export default function App() {
       const currentUserClub =
         prev.clubs.find((c) => c.id === prev.userClubId) || userClub;
       const sellerClub = fromClubId ? prev.clubs.find((c) => c.id === fromClubId) : undefined;
+      // Double-click & stale-state guard: ensure player isn't already in user squad or pending, and still exists at source
+      if (
+        currentUserClub.squad.some((p) => p.id === player.id) ||
+        findPendingTransferForPlayer(prev.pendingTransfers, player.id) ||
+        (sellerClub && !sellerClub.squad.some((p) => p.id === player.id)) ||
+        (!sellerClub && !prev.transferMarket.some((p) => p.id === player.id))
+      ) {
+        return prev;
+      }
       const swapOutPlayer =
         swapOutPlayerId && sellerClub
           ? currentUserClub.squad.find((p) => p.id === swapOutPlayerId && !p.isLoan)
@@ -6901,6 +6920,9 @@ export default function App() {
         prev.currentDate
       );
       const upfrontCashOut = installmentBreakdown.upfrontAmount + signingBonus;
+      if (upfrontCashOut > 0 && currentUserClub.finances.balance < upfrontCashOut) {
+        return prev;
+      }
       const sellerUpfrontIn = installmentBreakdown.upfrontAmount;
       const effectiveTotalFee = installmentBreakdown.totalWithPlan + signingBonus;
       const newInstallments =
@@ -7521,10 +7543,19 @@ export default function App() {
         })
       : null;
 
+    const preLoanPlayer = activeUserClub.squad.find((p) => p.id === playerId);
+    const loanOutLeavesNoGk =
+      Boolean(preLoanPlayer) &&
+      preLoanPlayer!.position === 'GK' &&
+      activeUserClub.squad.filter((p) => p.position === 'GK').length <= 1;
+
     if (
       !gameState ||
+      !preLoanPlayer ||
+      preLoanPlayer.isLoan ||
+      activeUserClub.squad.length <= 16 ||
+      loanOutLeavesNoGk ||
       (loanCounts && loanCounts.loansOutCount >= MAX_SEASON_LOANS_OUT) ||
-      !activeUserClub.squad.some((p) => p.id === playerId) ||
       findPendingTransferForPlayer(gameState.pendingTransfers, playerId)
     ) {
       return false;
@@ -7540,7 +7571,17 @@ export default function App() {
         prev.clubs.find((c) => c.id === prev.userClubId) || userClub;
       const playerToLoan = currentUserClub.squad.find((p) => p.id === playerId);
       const toClub = prev.clubs.find((c) => c.id === toClubId);
-      if (!playerToLoan || !toClub) return prev;
+      if (
+        !playerToLoan ||
+        !toClub ||
+        playerToLoan.isLoan ||
+        currentUserClub.squad.length <= 16 ||
+        (playerToLoan.position === 'GK' &&
+          currentUserClub.squad.filter((p) => p.position === 'GK').length <= 1) ||
+        findPendingTransferForPlayer(prev.pendingTransfers, playerId)
+      ) {
+        return prev;
+      }
 
       const activeSeasonYear = resolveClubActiveSeasonYear(currentUserClub, prev);
       const winStatus = getTransferWindowStatus(prev.currentDate, currentUserClub);
@@ -8084,11 +8125,18 @@ export default function App() {
     const preUserClub = gameState.clubs.find((c) => c.id === gameState.userClubId) || userClub;
     const prePlayer = preUserClub.squad.find((p) => p.id === playerId);
     const preBuyer = gameState.clubs.find((c) => c.id === buyerClubId);
+    const sellLeavesNoGk =
+      Boolean(prePlayer) &&
+      prePlayer!.position === 'GK' &&
+      preUserClub.squad.filter((p) => p.position === 'GK').length <= 1;
     if (
       !prePlayer ||
       !preBuyer ||
+      !Number.isFinite(salePrice) ||
+      salePrice < 0 ||
       prePlayer.isLoan ||
       preUserClub.squad.length <= 16 ||
+      sellLeavesNoGk ||
       findPendingTransferForPlayer(gameState.pendingTransfers, playerId)
     ) {
       return false;
@@ -8099,7 +8147,15 @@ export default function App() {
       const liveUserClub = prev.clubs.find((c) => c.id === prev.userClubId) || userClub;
       const playerToSell = liveUserClub.squad.find((p) => p.id === playerId);
       const buyerClub = prev.clubs.find((c) => c.id === buyerClubId);
-      if (!playerToSell || !buyerClub || playerToSell.isLoan || liveUserClub.squad.length <= 16) {
+      if (
+        !playerToSell ||
+        !buyerClub ||
+        playerToSell.isLoan ||
+        liveUserClub.squad.length <= 16 ||
+        (playerToSell.position === 'GK' &&
+          liveUserClub.squad.filter((p) => p.position === 'GK').length <= 1) ||
+        findPendingTransferForPlayer(prev.pendingTransfers, playerId)
+      ) {
         return prev;
       }
 

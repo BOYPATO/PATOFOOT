@@ -724,10 +724,13 @@ export function resolveCupChampionId(fixtures: Fixture[] = []): string | undefin
         (f.cupPhase || '').toLowerCase().includes('recopa'))
   );
   if (finalVolta && finalVolta.played) {
+    const normFinalPhase = (finalVolta.cupPhase || '').replace(/\s*\((ida|volta)\)\s*/gi, '').trim().toLowerCase();
     const finalIda = fixtures.find(
       (f) =>
         f.leg === 1 &&
-        (f.id === finalVolta.id.replace('_volta', '_ida') || f.cupPhase === finalVolta.cupPhase)
+        (f.id === finalVolta.id.replace('_volta', '_ida') ||
+          (f.cupPhase || '').replace(/\s*\((ida|volta)\)\s*/gi, '').trim().toLowerCase() === normFinalPhase ||
+          (f.homeTeamId === finalVolta.awayTeamId && f.awayTeamId === finalVolta.homeTeamId))
     );
     return resolveTieWinner(finalIda, finalVolta) || undefined;
   }
@@ -5528,12 +5531,13 @@ export function simulateCpuFixturesUpToDate(
     if (waveHasLeg2) {
       leg1ById = new Map<string, Fixture>();
       leg1ByPair = new Map<string, Fixture>();
+      const normPhase = (s?: string) => (s || '').replace(/\s*\((ida|volta)\)\s*/gi, '').trim().toLowerCase();
       for (let i = 0; i < allPools.length; i++) {
         const prev = allPools[i];
         if (prev.leg === 1) {
           leg1ById.set(prev.id, prev);
           leg1ByPair.set(
-            `${prev.competition}|${prev.cupPhase || ''}|${prev.homeTeamId}|${prev.awayTeamId}`,
+            `${prev.competition}|${normPhase(prev.cupPhase)}|${prev.homeTeamId}|${prev.awayTeamId}`,
             prev
           );
         }
@@ -5549,10 +5553,11 @@ export function simulateCpuFixturesUpToDate(
       const a = clubsMap.get(f.awayTeamId) || buildFallbackSyntheticClub(f.awayTeamId, templateClub);
       let leg1: Fixture | undefined;
       if (f.leg === 2 && leg1ById && leg1ByPair) {
+        const normP = (f.cupPhase || '').replace(/\s*\((ida|volta)\)\s*/gi, '').trim().toLowerCase();
         leg1 =
           leg1ById.get(f.id.replace('_volta', '_ida')) ||
           leg1ByPair.get(
-            `${f.competition}|${f.cupPhase || ''}|${f.awayTeamId}|${f.homeTeamId}`
+            `${f.competition}|${normP}|${f.awayTeamId}|${f.homeTeamId}`
           );
       }
       return simulateQuickMatch(h, a, f, leg1);

@@ -2,6 +2,72 @@ import { Club, MatchEvent, MatchStats, Fixture, Standing } from '../types/game';
 import { getMatchRivalryInfo } from '../utils/rivalryEngine';
 import { getClubSectorRatings } from '../utils/clubRatingsEngine';
 import { generateSeededQuickMatchEvents } from '../utils/statsCentralEngine';
+import { isEuropeanCup } from '../utils/europeanCupsEngine';
+import { isSouthAmericanCup } from '../utils/southAmericanCupsEngine';
+import { isWorldCup } from '../utils/worldCupsEngine';
+
+export function normalizeCupPhaseBase(cupPhase?: string): string {
+  return (cupPhase || '')
+    .replace(/\s*\((ida|volta)\)\s*/gi, '')
+    .trim()
+    .toLowerCase();
+}
+
+export function isKnockoutFixture(fixture?: Fixture | null): boolean {
+  if (!fixture) return false;
+  const phaseLower = (fixture.cupPhase || '').toLowerCase();
+  if (phaseLower.includes('fase de grupos') || phaseLower.includes('grupo')) {
+    return false;
+  }
+  const comp = fixture.competition;
+  if (
+    comp === 'copa_brasil' ||
+    comp === 'supercopa_brasil' ||
+    comp === 'recopa_sulamericana' ||
+    comp === 'uefa_supercup' ||
+    comp === 'intercontinental' ||
+    comp === 'concacaf_champions' ||
+    comp === 'eng_community_shield' ||
+    comp === 'eng_fa_cup' ||
+    comp === 'eng_efl_cup' ||
+    comp === 'eng_efl_trophy' ||
+    isEuropeanCup(comp) ||
+    isSouthAmericanCup(comp) ||
+    isWorldCup(comp)
+  ) {
+    return true;
+  }
+  return Boolean(
+    (comp === 'afc_champions' && (fixture.leg !== undefined || fixture.round >= 9)) ||
+    (comp === 'usa_mls' && fixture.id.includes('_po_')) ||
+    fixture.id.includes('_playoff_') ||
+    fixture.leg !== undefined ||
+    phaseLower.includes('play-off') ||
+    phaseLower.includes('playoff') ||
+    phaseLower.includes('barrage') ||
+    phaseLower.includes('1ª fase') ||
+    phaseLower.includes('2ª fase') ||
+    phaseLower.includes('3ª fase') ||
+    phaseLower.includes('4ª fase') ||
+    phaseLower.includes('5ª fase') ||
+    phaseLower.includes('1ª rodada') ||
+    phaseLower.includes('2ª rodada') ||
+    phaseLower.includes('preliminar') ||
+    phaseLower.includes('wild card') ||
+    phaseLower.includes('primeira rodada') ||
+    phaseLower.includes('supercup') ||
+    phaseLower.includes('trophée') ||
+    phaseLower.includes('derby') ||
+    phaseLower.includes('challenger') ||
+    phaseLower.includes('final') ||
+    phaseLower.includes('semifinal') ||
+    phaseLower.includes('semi') ||
+    phaseLower.includes('oitavas') ||
+    phaseLower.includes('quartas') ||
+    phaseLower.includes('decisão') ||
+    phaseLower.includes('3º lugar')
+  );
+}
 
 // Helper to calculate team's starting lineup power across Defense, Midfield, and Attack
 export function getLineupPower(club: Club): { attack: number; midfield: number; defense: number; overall: number } {
@@ -167,35 +233,7 @@ export function simulateQuickMatch(
   let aggregateHomeScore: number | undefined = undefined;
   let aggregateAwayScore: number | undefined = undefined;
 
-  const phaseLower = (fixture.cupPhase || '').toLowerCase();
-  const isKnockout = Boolean(
-    fixture.competition === 'copa_brasil' ||
-    fixture.competition === 'supercopa_brasil' ||
-    fixture.competition === 'recopa_sulamericana' ||
-    fixture.competition === 'uefa_supercup' ||
-    fixture.competition === 'intercontinental' ||
-    fixture.competition === 'concacaf_champions' ||
-    (fixture.competition === 'afc_champions' && (fixture.leg !== undefined || fixture.round >= 9)) ||
-    (fixture.competition === 'usa_mls' && fixture.id.includes('_po_')) ||
-    fixture.id.includes('_playoff_') ||
-    fixture.leg !== undefined ||
-    phaseLower.includes('play-off') ||
-    phaseLower.includes('playoff') ||
-    phaseLower.includes('barrage') ||
-    phaseLower.includes('1ª fase') ||
-    phaseLower.includes('2ª fase') ||
-    phaseLower.includes('3ª fase') ||
-    phaseLower.includes('4ª fase') ||
-    phaseLower.includes('5ª fase') ||
-    phaseLower.includes('wild card') ||
-    phaseLower.includes('primeira rodada') ||
-    phaseLower.includes('final') ||
-    phaseLower.includes('semifinal') ||
-    phaseLower.includes('oitavas') ||
-    phaseLower.includes('quartas') ||
-    phaseLower.includes('decisão') ||
-    phaseLower.includes('3º lugar')
-  );
+  const isKnockout = isKnockoutFixture(fixture);
 
   let needsPenalties = false;
   if (isKnockout && fixture.leg === 2 && leg1Fixture && leg1Fixture.played) {

@@ -23,9 +23,7 @@ import {
   calculateMatchDayEconomics,
   recordFinanceLedgerMutation,
 } from './financialFairPlayEngine';
-import { isEuropeanCup } from './europeanCupsEngine';
-import { isSouthAmericanCup } from './southAmericanCupsEngine';
-import { isWorldCup } from './worldCupsEngine';
+import { isKnockoutFixture } from '../services/matchSimulation';
 import { getEffectiveFacilityLevel, getStadiumFacilitySpecs } from './clubFacilitiesEngine';
 import {
   applyPostMatchRatingsToSquad,
@@ -45,48 +43,7 @@ export interface InstantMatchExecutionResult {
 }
 
 function isKnockoutCompetitionFixture(fix: Fixture): boolean {
-  const phase = (fix.cupPhase || '').toLowerCase();
-  if (phase.includes('fase de grupos') || phase.includes('grupo')) {
-    return false;
-  }
-  const comp = fix.competition;
-  if (
-    comp === 'copa_brasil' ||
-    comp === 'supercopa_brasil' ||
-    comp === 'recopa_sulamericana' ||
-    comp === 'uefa_supercup' ||
-    comp === 'intercontinental' ||
-    comp === 'concacaf_champions' ||
-    comp === 'eng_community_shield' ||
-    comp === 'eng_fa_cup' ||
-    comp === 'eng_efl_cup' ||
-    isEuropeanCup(comp) ||
-    isSouthAmericanCup(comp) ||
-    isWorldCup(comp)
-  ) {
-    return true;
-  }
-  return (
-    phase.includes('playoff') ||
-    phase.includes('1ª fase') ||
-    phase.includes('2ª fase') ||
-    phase.includes('3ª fase') ||
-    phase.includes('4ª fase') ||
-    phase.includes('5ª fase') ||
-    phase.includes('1ª rodada') ||
-    phase.includes('2ª rodada') ||
-    phase.includes('preliminar') ||
-    phase.includes('wild card') ||
-    phase.includes('primeira rodada') ||
-    phase.includes('oitavas') ||
-    phase.includes('quartas') ||
-    phase.includes('semi') ||
-    phase.includes('final') ||
-    phase.includes('decisão') ||
-    phase.includes('3º lugar') ||
-    phase.includes('derby') ||
-    phase.includes('challenger')
-  );
+  return isKnockoutFixture(fix);
 }
 
 function simulateQuickCpuFixture(

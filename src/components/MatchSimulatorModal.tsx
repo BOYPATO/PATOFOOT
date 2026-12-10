@@ -19,7 +19,12 @@ import {
 } from '../types/game';
 import { getManagerSpecialtyProfile } from '../utils/managerSpecialtyEngine';
 import { soundEngine } from '../services/soundEngine';
-import { COMMENTARY_TEMPLATES, simulateQuickMatch } from '../services/matchSimulation';
+import {
+  COMMENTARY_TEMPLATES,
+  isKnockoutFixture,
+  normalizeCupPhaseBase,
+  simulateQuickMatch,
+} from '../services/matchSimulation';
 import confetti from 'canvas-confetti';
 import { 
   Play, 
@@ -164,6 +169,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
 
   const managedTimersRef = useRef<Set<number>>(new Set());
   const matchFinishedOnceRef = useRef<boolean>(false);
+  const hasCommittedFinishRef = useRef<boolean>(false);
 
   const scheduleSafeTimeout = (fn: () => void, delayMs: number) => {
     const id = window.setTimeout(() => {
@@ -348,56 +354,18 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
   } | null>(null);
 
   // Knockout match checks & Leg 1 tie resolution
-  const matchPhaseLower = (userFixture?.cupPhase || '').toLowerCase();
-  const isGroupPhaseMatch =
-    matchPhaseLower.includes('fase de grupos') || matchPhaseLower.includes('grupo');
-  const isKnockoutMatch = !isGroupPhaseMatch && Boolean(
-    userFixture?.competition === 'copa_brasil' ||
-    userFixture?.competition === 'supercopa_brasil' ||
-    userFixture?.competition === 'recopa_sulamericana' ||
-    userFixture?.competition === 'uefa_supercup' ||
-    userFixture?.competition === 'concacaf_champions' ||
-    userFixture?.competition === 'intercontinental' ||
-    userFixture?.competition === 'eng_community_shield' ||
-    userFixture?.competition === 'eng_fa_cup' ||
-    userFixture?.competition === 'eng_efl_cup' ||
-    userFixture?.competition === 'eng_efl_trophy' ||
-    (userFixture?.competition && isEuropeanCup(userFixture.competition)) ||
-    (userFixture?.competition && isSouthAmericanCup(userFixture.competition)) ||
-    (userFixture?.competition && isWorldCup(userFixture.competition)) ||
-    (userFixture?.competition === 'usa_mls' && userFixture?.id.includes('_po_')) ||
-    Boolean(userFixture?.id.includes('_playoff_')) ||
-    userFixture?.leg !== undefined ||
-    matchPhaseLower.includes('play-off') ||
-    matchPhaseLower.includes('playoff') ||
-    matchPhaseLower.includes('barrage') ||
-    matchPhaseLower.includes('1ª fase') ||
-    matchPhaseLower.includes('2ª fase') ||
-    matchPhaseLower.includes('3ª fase') ||
-    matchPhaseLower.includes('4ª fase') ||
-    matchPhaseLower.includes('5ª fase') ||
-    matchPhaseLower.includes('1ª rodada') ||
-    matchPhaseLower.includes('2ª rodada') ||
-    matchPhaseLower.includes('preliminar') ||
-    matchPhaseLower.includes('wild card') ||
-    matchPhaseLower.includes('primeira rodada') ||
-    matchPhaseLower.includes('final') ||
-    matchPhaseLower.includes('semifinal') ||
-    matchPhaseLower.includes('oitavas') ||
-    matchPhaseLower.includes('quartas') ||
-    matchPhaseLower.includes('decisão') ||
-    matchPhaseLower.includes('3º lugar')
-  );
+  const isKnockoutMatch = isKnockoutFixture(userFixture);
 
   const leg1Fixture = useMemo(() => {
     if (!userFixture || userFixture.leg !== 2 || !allFixtures || allFixtures.length === 0) return null;
     const expectedLeg1Id = userFixture.id.replace('_volta', '_ida');
+    const targetBasePhase = normalizeCupPhaseBase(userFixture.cupPhase);
     return allFixtures.find(
       (f) =>
         f.competition === userFixture.competition &&
         f.leg === 1 &&
         (f.id === expectedLeg1Id ||
-          (f.cupPhase === userFixture.cupPhase &&
+          (normalizeCupPhaseBase(f.cupPhase) === targetBasePhase &&
             f.homeTeamId === userFixture.awayTeamId &&
             f.awayTeamId === userFixture.homeTeamId))
     );
@@ -974,10 +942,11 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
             ? allFixtures.find(
                 (prev) =>
                   prev.competition === f.competition &&
-                  prev.cupPhase === f.cupPhase &&
                   prev.leg === 1 &&
-                  ((prev.homeTeamId === f.awayTeamId && prev.awayTeamId === f.homeTeamId) ||
-                    prev.id === f.id.replace('_volta', '_ida'))
+                  (prev.id === f.id.replace('_volta', '_ida') ||
+                    (normalizeCupPhaseBase(prev.cupPhase) === normalizeCupPhaseBase(f.cupPhase) &&
+                      prev.homeTeamId === f.awayTeamId &&
+                      prev.awayTeamId === f.homeTeamId))
               )
             : undefined;
         return simulateQuickMatch(h, a, f, leg1);
@@ -1776,8 +1745,12 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
 
   // Simulate probabilistic events and ball trajectory for the given minute
   const simulateMinuteEvent = (currentMin: number) => {
-    const currentHomeStarters = currentHomeClub.squad.filter((p) => p.isStarter);
-    const currentAwayStarters = currentAwayClub.squad.filter((p) => p.isStarter);
+    const currentHomeStarters = currentHomeClub.squad.filter(
+      (p) => p.isStarter && !redCardPlayerIds.has(p.id)
+    );
+    const currentAwayStarters = currentAwayClub.squad.filter(
+      (p) => p.isStarter && !redCardPlayerIds.has(p.id)
+    );
 
     // Determine current attack direction based on half
     const isSecondHalfLocal = currentMin > 45;
@@ -3251,8 +3224,17 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     const htYellowIds = new Set<string>(yellowCardPlayerIds);
     const htRedIds = new Set<string>(redCardPlayerIds);
 
+    const htHomeSectors = getClubSectorRatings(currentHomeClub, { matchReady: true });
+    const htAwaySectors = getClubSectorRatings(currentAwayClub, { matchReady: true });
+    const htBaseMidDiff = (htHomeSectors.rawMidfield + 2.0) - htAwaySectors.rawMidfield;
     for (let m = minute + 1; m <= 45; m++) {
-      const isHome = Math.random() < 0.52;
+      const htHomeRedCount = homeStartersList.filter((p) => htRedIds.has(p.id)).length;
+      const htAwayRedCount = awayStartersList.filter((p) => htRedIds.has(p.id)).length;
+      const htHomePossProb = Math.max(
+        0.26,
+        Math.min(0.74, 0.5 + htBaseMidDiff * 0.011 + (htAwayRedCount - htHomeRedCount) * 0.07)
+      );
+      const isHome = Math.random() < htHomePossProb;
       if (isHome) {
         addHomePoss++;
         if (Math.random() < 0.45) addAwayThird++;
@@ -3509,6 +3491,12 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     const addAwayZones = { left: 0, center: 0, right: 0 };
     const simYellowIds = new Set<string>(yellowCardPlayerIds);
     const simRedIds = new Set<string>(redCardPlayerIds);
+    let localSubsUsed = subsUsed;
+    const localSubbedOutIds = new Set<string>(subbedOutIds);
+    const localSubbedInIds = new Set<string>(subbedInPlayerIds);
+    const simHomeSectors = getClubSectorRatings(currentHomeClub, { matchReady: true });
+    const simAwaySectors = getClubSectorRatings(currentAwayClub, { matchReady: true });
+    const simBaseMidDiff = (simHomeSectors.rawMidfield + 2.0) - simAwaySectors.rawMidfield;
 
     for (let m = minute + 1; m <= 90; m++) {
       if (m === 45) {
@@ -3535,21 +3523,18 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
         });
       }
 
-      if (autoSubsActive && (m === 62 || m === 71 || m === 79) && subsUsed < MAX_USER_SUBS) {
+      if (autoSubsActive && (m === 62 || m === 71 || m === 79) && localSubsUsed < MAX_USER_SUBS) {
         const myClubInstant = isUserHome ? currentHomeClub : currentAwayClub;
         const myStartersList = isUserHome ? homeStartersList : awayStartersList;
-        const alreadySubbedInIds = new Set(
-          simEvents
-            .filter((ev) => ev.type === 'SUBSTITUICAO' && ev.teamId === userClub.id && ev.playerId)
-            .map((ev) => ev.playerId as string)
+        const outfieldOnPitch = myStartersList.filter(
+          (p) => p.position !== 'GK' && !simRedIds.has(p.id)
         );
-        const outfieldOnPitch = myStartersList.filter((p) => p.position !== 'GK');
         const benchCandidates = myClubInstant.squad.filter(
           (p) =>
             p.isSubstitute &&
             !p.isStarter &&
-            !subbedOutIds.has(p.id) &&
-            !alreadySubbedInIds.has(p.id) &&
+            !localSubbedOutIds.has(p.id) &&
+            !localSubbedInIds.has(p.id) &&
             p.position !== 'GK' &&
             p.injuryWeeks === 0 &&
             !p.injuryDetails
@@ -3568,7 +3553,10 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
             if (idx !== -1) {
               myStartersList[idx] = freshIn;
             }
-            setSubsUsed((prev) => Math.min(MAX_USER_SUBS, prev + 1));
+            localSubsUsed += 1;
+            localSubbedOutIds.add(tiredOut.id);
+            localSubbedInIds.add(freshIn.id);
+            setSubsUsed(Math.min(MAX_USER_SUBS, localSubsUsed));
             setSubbedOutIds((prev) => new Set(prev).add(tiredOut.id));
             setSubHistory((prev) => [
               ...prev,
@@ -3588,11 +3576,19 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
         }
       }
 
-      let homePossWeight = 0.52;
-      if (isUserHome && inGameTactic === 'SEGURAR_RESULTADO') homePossWeight = 0.58;
-      else if (!isUserHome && inGameTactic === 'SEGURAR_RESULTADO') homePossWeight = 0.42;
+      const simHomeRedCount = homeStartersList.filter((p) => simRedIds.has(p.id)).length;
+      const simAwayRedCount = awayStartersList.filter((p) => simRedIds.has(p.id)).length;
+      let homePossWeight = Math.max(
+        0.26,
+        Math.min(0.74, 0.5 + simBaseMidDiff * 0.011 + (simAwayRedCount - simHomeRedCount) * 0.07)
+      );
+      if (isUserHome && inGameTactic === 'SEGURAR_RESULTADO') homePossWeight = Math.min(0.76, homePossWeight + 0.05);
+      else if (!isUserHome && inGameTactic === 'SEGURAR_RESULTADO') homePossWeight = Math.max(0.24, homePossWeight - 0.05);
       if (m > 45 && halftimePepTalk) {
-        homePossWeight += isUserHome ? halftimePepTalk.possessionShift : -halftimePepTalk.possessionShift;
+        homePossWeight = Math.max(
+          0.24,
+          Math.min(0.76, homePossWeight + (isUserHome ? halftimePepTalk.possessionShift : -halftimePepTalk.possessionShift))
+        );
       }
       const isHome = Math.random() < homePossWeight;
       const isUserAtk = (isHome && isUserHome) || (!isHome && !isUserHome);
@@ -3637,7 +3633,9 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
         }
         if (Math.random() < convRate) {
           const club = isHome ? currentHomeClub : currentAwayClub;
-          const starters = isHome ? homeStartersList : awayStartersList;
+          const starters = (isHome ? homeStartersList : awayStartersList).filter(
+            (p) => !simRedIds.has(p.id)
+          );
           const scorerPool = starters.flatMap((p) =>
             p.position === 'FW' ? [p, p, p, p] : p.position === 'MF' ? [p, p] : p.position === 'DF' ? [p] : []
           );
@@ -3907,7 +3905,17 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
   ) => {
     if (!subs || subs.length === 0 || subsUsed >= MAX_USER_SUBS) return;
     const allowedCount = Math.min(subs.length, MAX_USER_SUBS - subsUsed);
-    const validPairs = subs.slice(0, allowedCount);
+    const validPairs = subs
+      .filter(
+        (pair) =>
+          pair.outPlayer.id !== pair.inPlayer.id &&
+          !redCardPlayerIds.has(pair.outPlayer.id) &&
+          !subbedOutIds.has(pair.inPlayer.id) &&
+          pair.inPlayer.injuryWeeks <= 0 &&
+          !pair.inPlayer.injuryDetails
+      )
+      .slice(0, allowedCount);
+    if (validPairs.length === 0) return;
 
     const outById = new Map(validPairs.map((pair) => [pair.outPlayer.id, pair]));
     const inById = new Map(validPairs.map((pair) => [pair.inPlayer.id, pair]));
@@ -4301,6 +4309,8 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
 
   // Close & advance round
   const handleConfirmFinish = () => {
+    if (hasCommittedFinishRef.current) return;
+    hasCommittedFinishRef.current = true;
     soundEngine.playClick();
     const attendance = matchAttendance;
     const ticketRevenue = matchTicketRevenue;
@@ -4308,6 +4318,28 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     const finalMatchRatings: MatchPlayerRatingSummary[] = Array.from(
       liveRatingsMap.values()
     ).sort((a, b) => b.rating - a.rating);
+
+    const computedKnockoutWinnerId =
+      penaltyResult?.winnerId ||
+      (userFixture?.leg === 2 &&
+      aggregateHomeScore !== undefined &&
+      aggregateAwayScore !== undefined
+        ? aggregateHomeScore > aggregateAwayScore
+          ? homeClub.id
+          : aggregateAwayScore > aggregateHomeScore
+            ? awayClub.id
+            : usesAwayGoalsTiebreak && leg1HomeGoals !== awayScore
+              ? leg1HomeGoals > awayScore
+                ? homeClub.id
+                : awayClub.id
+              : usesHomeAdvantageTiebreak
+                ? homeClub.id
+                : undefined
+        : isKnockoutMatch && userFixture?.leg !== 1 && homeScore !== awayScore
+          ? homeScore > awayScore
+            ? homeClub.id
+            : awayClub.id
+          : undefined);
 
     // Build completed user fixture with penalties, attack zones, match ratings & live possession
     const completedUserFixture: Fixture = {
@@ -4320,19 +4352,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       events,
       penaltiesHome: penaltyResult?.penaltiesHome,
       penaltiesAway: penaltyResult?.penaltiesAway,
-      aggregateWinnerId:
-        penaltyResult?.winnerId ||
-        (userFixture?.leg === 2 &&
-        aggregateHomeScore !== undefined &&
-        aggregateAwayScore !== undefined
-          ? aggregateHomeScore > aggregateAwayScore
-            ? homeClub.id
-            : aggregateAwayScore > aggregateHomeScore
-              ? awayClub.id
-              : usesHomeAdvantageTiebreak
-                ? homeClub.id
-                : undefined
-          : undefined),
+      aggregateWinnerId: computedKnockoutWinnerId,
       aggregateHomeScore,
       aggregateAwayScore,
       penaltyKicks: penaltyResult?.penaltyKicks,
@@ -4421,7 +4441,35 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           };
         });
 
-        const updatedSquad = applyPostMatchRatingsToSquad(updatedSquadRaw, liveRatingsMap);
+        let updatedSquad = applyPostMatchRatingsToSquad(updatedSquadRaw, liveRatingsMap);
+
+        // If an opponent CPU starter got injured during the match, auto-promote healthy cover so CPU never starts next round with <11 players
+        if (club.id !== userClub.id) {
+          const starterCount = updatedSquad.filter((p) => p.isStarter).length;
+          if (starterCount < 11) {
+            const need = 11 - starterCount;
+            const hasGkStarter = updatedSquad.some((p) => p.isStarter && p.position === 'GK');
+            const promoteIds = new Set<string>();
+            if (!hasGkStarter) {
+              const healthyGk = updatedSquad
+                .filter((p) => !p.isStarter && p.position === 'GK' && p.injuryWeeks <= 0 && !p.injuryDetails)
+                .sort((a, b) => b.overall - a.overall)[0];
+              if (healthyGk) promoteIds.add(healthyGk.id);
+            }
+            const healthyOutfield = updatedSquad
+              .filter((p) => !p.isStarter && !promoteIds.has(p.id) && p.position !== 'GK' && p.injuryWeeks <= 0 && !p.injuryDetails)
+              .sort((a, b) => b.overall - a.overall);
+            for (const cand of healthyOutfield) {
+              if (promoteIds.size >= need) break;
+              promoteIds.add(cand.id);
+            }
+            if (promoteIds.size > 0) {
+              updatedSquad = updatedSquad.map((p) =>
+                promoteIds.has(p.id) ? { ...p, isStarter: true, isSubstitute: false } : p
+              );
+            }
+          }
+        }
 
         // Add matchday ticket + concession revenue and debit matchday/travel operational expenses
         const matchDateStr = userFixture?.date || new Date().toISOString().slice(0, 10);
