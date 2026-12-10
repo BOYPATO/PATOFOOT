@@ -1,5 +1,6 @@
 import { Club, DetailedRole, Player, Position } from '../types/game';
 import { resolvePlayerNationality } from '../utils/nationalityUtils';
+import { getVerifiedClubCrestUrl } from './clubCrestsCatalog';
 
 export const CONCACAF_CARIBBEAN_CHAMP_ID = 'guest_conc_mtp';
 export const CONCACAF_CENTRAL_AMERICA_CHAMP_ID = 'guest_conc_ala';
@@ -121,6 +122,7 @@ function buildConcacafGuestClub(params: {
     squad,
     isUser: false,
     managerName: params.managerName,
+    logoUrl: getVerifiedClubCrestUrl(params.id),
   };
 }
 

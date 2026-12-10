@@ -571,6 +571,33 @@ class SoundEngine {
       osc.stop(t + 0.24);
     });
   }
+
+  /**
+   * Subtle broadcast stadium chord when kicking off from the Opening Scene
+   */
+  public playOpeningFanfare() {
+    if (this.isMuted || this.masterVolume <= 0) return;
+    this.initContext();
+    const out = this.getOutputNode();
+    if (!this.ctx || !out) return;
+
+    const now = this.ctx.currentTime;
+    const notes = [261.63, 329.63, 392.0, 523.25]; // C4 - E4 - G4 - C5 warm stadium chord
+    notes.forEach((freq, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const gain = this.ctx!.createGain();
+      const t = now + idx * 0.055;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.14, t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+      osc.connect(gain);
+      gain.connect(out);
+      osc.start(t);
+      osc.stop(t + 0.45);
+    });
+  }
 }
 
 export const soundEngine = new SoundEngine();

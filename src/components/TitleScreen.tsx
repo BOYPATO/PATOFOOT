@@ -128,6 +128,7 @@ interface TitleScreenProps {
   onOpenOfficialSite?: () => void;
   onOpenLeaderboard?: () => void;
   onOpenSupport?: () => void;
+  onReplayOpening?: () => void;
   onOpenOct2026GlobalSyncModal?: () => void;
   isSyncingOct2026Global?: boolean;
   oct2026SyncedCount?: number;
@@ -372,6 +373,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
   onOpenOfficialSite,
   onOpenLeaderboard,
   onOpenSupport,
+  onReplayOpening,
   onOpenOct2026GlobalSyncModal,
   isSyncingOct2026Global = false,
   oct2026SyncedCount = 0,
@@ -2273,6 +2275,20 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                 <Play className="w-4 h-4 fill-current text-emerald-400 shrink-0" />
                 <span className="truncate">Vídeo: Como Jogar (48s)</span>
               </button>
+
+              {onReplayOpening && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onReplayOpening();
+                  }}
+                  className="py-2.5 px-3.5 rounded-xl bg-slate-950/90 hover:bg-slate-900 border border-slate-800 text-xs font-bold text-slate-200 hover:text-white flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <Zap className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span className="truncate">Rever Abertura</span>
+                </button>
+              )}
 
               {onOpenGuide && (
                 <button

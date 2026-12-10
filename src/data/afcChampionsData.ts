@@ -1,5 +1,6 @@
 import { Club, DetailedRole, Player, Position } from '../types/game';
 import { resolvePlayerNationality } from '../utils/nationalityUtils';
+import { getVerifiedClubCrestUrl } from './clubCrestsCatalog';
 
 export const AFC_CENTRALIZED_SAUDI_VENUES: string[] = [
   'King Abdullah Sports City (Jeddah)',
@@ -100,6 +101,7 @@ function buildAfcGuestClub(params: {
     squad,
     isUser: false,
     managerName: params.managerName,
+    logoUrl: getVerifiedClubCrestUrl(params.id),
   };
 }
 

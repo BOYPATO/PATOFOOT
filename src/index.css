@@ -220,6 +220,68 @@ html[data-perf="lite"] .animate-bounce {
   animation-duration: 2.4s;
 }
 
+@keyframes patofoot-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes patofoot-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes patofoot-intro-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.patofoot-marquee-left {
+  animation: patofoot-marquee-left 34s linear infinite;
+  will-change: transform;
+}
+
+.patofoot-marquee-right {
+  animation: patofoot-marquee-right 38s linear infinite;
+  will-change: transform;
+}
+
+.patofoot-intro-rise {
+  animation: patofoot-intro-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.patofoot-intro-rise-delayed {
+  animation: patofoot-intro-rise 560ms cubic-bezier(0.16, 1, 0.3, 1) 110ms both;
+}
+
+.patofoot-opening-ambient {
+  background:
+    radial-gradient(ellipse 75% 50% at 50% 18%, rgba(16, 185, 129, 0.2), transparent 68%),
+    radial-gradient(ellipse 60% 40% at 80% 85%, rgba(245, 158, 11, 0.12), transparent 70%);
+}
+
+.patofoot-opening-crest-glow {
+  background: radial-gradient(
+    circle,
+    rgba(16, 185, 129, 0.38) 0%,
+    rgba(245, 158, 11, 0.18) 60%,
+    transparent 100%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

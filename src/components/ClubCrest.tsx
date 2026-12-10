@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Club } from '../types/game';
 import { CompetitionMeta } from '../utils/competitionsEngine';
+import { getVerifiedClubCrestUrl } from '../data/clubCrestsCatalog';
 
 interface ClubCrestProps {
-  club?: Pick<Club, 'name' | 'shortName' | 'initials' | 'colors' | 'logoUrl'> | null;
+  club?: (Pick<Club, 'name' | 'shortName' | 'initials' | 'colors' | 'logoUrl'> & { id?: string }) | null;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
   className?: string;
   rounded?: 'md' | 'lg' | 'xl' | '2xl' | 'full';
@@ -41,11 +42,15 @@ export const ClubCrest: React.FC<ClubCrestProps> = ({
   className = '',
   rounded = 'xl',
 }) => {
+  const effectiveLogoUrl = club?.logoUrl?.startsWith('data:image/')
+    ? club.logoUrl
+    : getVerifiedClubCrestUrl(club?.id) || club?.logoUrl;
+
   const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
     setImgError(false);
-  }, [club?.logoUrl]);
+  }, [effectiveLogoUrl]);
 
   const sizeCls = SIZE_CLASSES[size];
   const roundedCls = ROUNDED_CLASSES[rounded];
@@ -60,16 +65,17 @@ export const ClubCrest: React.FC<ClubCrestProps> = ({
     );
   }
 
-  if (club.logoUrl && !imgError) {
+  if (effectiveLogoUrl && !imgError) {
     return (
       <div
         className={`inline-flex items-center justify-center shrink-0 bg-white/95 border border-white/20 shadow-sm overflow-hidden ${sizeCls} ${IMG_PADDING[size]} ${roundedCls} ${className}`}
         title={club.shortName || club.name}
       >
         <img
-          src={club.logoUrl}
+          src={effectiveLogoUrl}
           alt={club.shortName || club.name}
           loading="lazy"
+          referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className="w-full h-full object-contain select-none pointer-events-none drop-shadow-xs"
         />
@@ -132,6 +138,7 @@ export const CompetitionCrest: React.FC<CompetitionCrestProps> = ({
           src={meta.logoUrl}
           alt={meta.shortName || meta.name}
           loading="lazy"
+          referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className="w-full h-full object-contain select-none pointer-events-none"
         />

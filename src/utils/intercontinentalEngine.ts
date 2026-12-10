@@ -1,6 +1,7 @@
 import { Club, DetailedRole, Fixture, Player, Position, Standing, WorldLeagueId } from '../types/game';
 import { AFC_GUEST_CLUBS } from '../data/afcChampionsData';
 import { CONCACAF_GUEST_CLUBS } from '../data/concacafChampionsData';
+import { getVerifiedClubCrestUrl } from '../data/clubCrestsCatalog';
 import { resolvePlayerNationality } from './nationalityUtils';
 import { computeWorldInternationalQualifiers } from './worldLeaguesEngine';
 
@@ -157,6 +158,7 @@ function createWorldGuestClub(params: {
     squad,
     isUser: false,
     managerName: params.managerName,
+    logoUrl: getVerifiedClubCrestUrl(params.id),
   };
 }
 

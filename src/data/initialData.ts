@@ -33,6 +33,7 @@ import { BRAZIL_CURATED_ROSTERS_2026, CuratedPlayerTuple } from './brazilCurated
 import { SA_CURATED_ROSTERS_2026 } from './southAmericaCuratedRosters2026';
 import { WORLD_CURATED_ROSTERS_2026 } from './worldCuratedRosters2026';
 import { ESTADUAIS_2026_CONFIG } from './estaduais2026Config';
+import { applyVerifiedClubCrestsToClubs } from './clubCrestsCatalog';
 import {
   BRAZIL_SERIES_A_B_C_META,
   BRAZIL_SERIE_D_META,
@@ -1850,7 +1851,7 @@ export function generateInitialClubs(): Club[] {
     seen.add(club.id);
     uniqueClubs.push(club);
   }
-  return uniqueClubs;
+  return applyVerifiedClubCrestsToClubs(uniqueClubs);
 }
 
 export function getBaseInitialClubsReadonly(): Club[] {

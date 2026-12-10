@@ -1,4 +1,5 @@
 import soccerWikiRaw from '../data/soccerWikiBrasil.json';
+import { getVerifiedClubCrestUrl } from '../data/clubCrestsCatalog';
 import { Club, GameSave, Player } from '../types/game';
 
 export const CURRENT_SOCCERWIKI_BRASIL_VERSION = 1;
@@ -145,8 +146,7 @@ export const CLUB_ID_TO_SOCCERWIKI_ID: Record<string, number> = {
   vre: 2475,
   ypi: 2850,
 
-  // Série D (96)
-  tun: 4768,
+  // Série D (verificados 100% no pacote SoccerWiki Brasil)
   agm: 2216,
   cmt: 3505,
   cst: 3848,
@@ -159,9 +159,7 @@ export const CLUB_ID_TO_SOCCERWIKI_ID: Record<string, number> = {
   man: 5536,
   nam: 2424,
   srr: 3795,
-  pve: 3777,
   rba: 3038,
-  toc: 3793,
   sam: 2395,
   alt: 4758,
   fer: 3032,
@@ -176,18 +174,14 @@ export const CLUB_ID_TO_SOCCERWIKI_ID: Record<string, number> = {
   ser: 4764,
   ret: 5833,
   cen: 2797,
-  pet: 3794,
   mgy: 7117,
   afo: 3532,
   sal: 2013,
-  dec: 3086,
   jua: 3067,
   jac: 4341,
   aal: 3511,
   bfe: 4794,
-  jeq: 3479,
   bil: 3257,
-  pba: 5595,
   vco: 3040,
   luv: 2494,
   mix: 2537,
@@ -196,18 +190,12 @@ export const CLUB_ID_TO_SOCCERWIKI_ID: Record<string, number> = {
   cei: 3492,
   oms: 3772,
   rbr: 4792,
-  des: 5974,
   apa: 2620,
   gna: 3493,
-  gtb: 4793,
   cra: 2446,
   anp: 3249,
-  jat: 2490,
-  inh: 3842,
-  abe: 3074,
   tom: 3005,
   pou: 5513,
-  ube: 4485,
   vnm: 3438,
   dgv: 4791,
   bet: 6664,
@@ -217,9 +205,7 @@ export const CLUB_ID_TO_SOCCERWIKI_ID: Record<string, number> = {
   prj: 4288,
   mad: 2378,
   boa: 3018,
-  ban: 2815,
   mrc: 7119,
-  srj: 5056,
   por: 1232,
   ags: 3503,
   prc: 301,
@@ -234,14 +220,10 @@ export const CLUB_ID_TO_SOCCERWIKI_ID: Record<string, number> = {
   hlu: 5772,
   ccd: 3967,
   cvg: 3414,
-  sca: 3036,
   bpe: 2478,
-  sjr: 3502,
   ave: 3672,
   pel: 3059,
   nha: 3246,
-  mon: 3251,
-  gba: 3500,
 };
 
 function normKey(value: string): string {
@@ -439,16 +421,13 @@ function ensureClubIndex() {
 export function resolveSoccerWikiClubData(
   clubId: string,
   clubName?: string,
-  shortName?: string
+  _shortName?: string
 ): { soccerWikiId: number; logoUrl?: string; officialName: string; officialShortName: string } | null {
   ensureClubIndex();
   const explicitId = CLUB_ID_TO_SOCCERWIKI_ID[clubId];
   let matched = explicitId ? clubByIdMap!.get(explicitId) : undefined;
   if (!matched && clubName) {
     matched = clubByNameMap!.get(normKey(clubName));
-  }
-  if (!matched && shortName) {
-    matched = clubByNameMap!.get(normKey(shortName));
   }
   if (!matched) return null;
   return {
@@ -722,11 +701,14 @@ export function enrichClubWithSoccerWikiBrasil(club: Club): Club {
   );
 
   const customLogo = CUSTOM_BRAZIL_CLUB_LOGOS[cleanClub.id];
+  const verifiedLogo = getVerifiedClubCrestUrl(cleanClub.id);
+  const preserveUserDataLogo =
+    cleanClub.logoUrl && cleanClub.logoUrl.startsWith('data:image/') ? cleanClub.logoUrl : undefined;
 
   return {
     ...cleanClub,
     soccerWikiId: cleanClub.soccerWikiId ?? resolvedClub?.soccerWikiId,
-    logoUrl: customLogo || cleanClub.logoUrl || resolvedClub?.logoUrl,
+    logoUrl: preserveUserDataLogo || verifiedLogo || customLogo || cleanClub.logoUrl || resolvedClub?.logoUrl,
     squad: enrichedSquad,
   };
 }

@@ -59,6 +59,7 @@ import { DynamicDilemmaModal } from './components/DynamicDilemmaModal';
 import { PreMatchLineupModal } from './components/PreMatchLineupModal';
 import { LoanedPlayersPanel } from './components/LoanedPlayersPanel';
 import { SquadClubBanner } from './components/SquadClubBanner';
+import { GameOpeningScene } from './components/GameOpeningScene';
 import { resolveClubTheme } from './utils/clubTheme';
 import { submitBoardRequest } from './utils/boardRequestsEngine';
 import {
@@ -197,6 +198,7 @@ import {
   CURRENT_SOCCERWIKI_ENGLAND_VERSION,
   upgradeSaveWithSoccerWikiEngland,
 } from './utils/soccerWikiEnglandEngine';
+import { applyVerifiedClubCrestsToClubs } from './data/clubCrestsCatalog';
 import { soundEngine } from './services/soundEngine';
 import { Header } from './components/Header';
 import { GameSidebar } from './components/GameSidebar';
@@ -4038,7 +4040,11 @@ function sanitizeSave(save: GameSave): GameSave {
     withSoccerWikiBrasil,
     initialClubById
   );
-  const withRebalancedEconomy = rebalanceSaveEconomy(withSoccerWikiEngland);
+  const withVerifiedCrests: GameSave = {
+    ...withSoccerWikiEngland,
+    clubs: applyVerifiedClubCrestsToClubs(withSoccerWikiEngland.clubs || []),
+  };
+  const withRebalancedEconomy = rebalanceSaveEconomy(withVerifiedCrests);
 
   // Guarantee complete European leagues, English/European domestic cups & global schedules before retroactive catch-up
   const withHealthySchedules = ensureEuropeanAndDomesticSchedulesInSave(withRebalancedEconomy);
@@ -4159,6 +4165,10 @@ export default function App() {
       return false;
     }
   });
+
+  const [showOpeningScene, setShowOpeningScene] = useState<boolean>(
+    () => !getOfficialSiteRouteState().wantsSite
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -5832,15 +5842,17 @@ export default function App() {
 
     // Synchronize real-world FIFA nationalities & calibrate save economy across all clubs before Day 1 simulation
     const initialClubsMap = new Map(finalClubs.map((c) => [c.id, c]));
-    const syncedNewSave = rebalanceSaveEconomy(
-      upgradeSaveWithSoccerWikiEngland(
-        upgradeSaveWithSoccerWikiBrasil(
-          applyResolvedNationalitiesToSave(rawNewSave, {}).save,
-          initialClubsMap
-        ),
+    const syncedWithSoccerWiki = upgradeSaveWithSoccerWikiEngland(
+      upgradeSaveWithSoccerWikiBrasil(
+        applyResolvedNationalitiesToSave(rawNewSave, {}).save,
         initialClubsMap
-      )
+      ),
+      initialClubsMap
     );
+    const syncedNewSave = rebalanceSaveEconomy({
+      ...syncedWithSoccerWiki,
+      clubs: applyVerifiedClubCrestsToClubs(syncedWithSoccerWiki.clubs || []),
+    });
 
     // Pre-simulate the other hemisphere's already-elapsed fixtures & international dates up to `startDate` so both calendars coexist authentically from Day 1!
     const ensuredNewSave = ensureEuropeanAndDomesticSchedulesInSave(syncedNewSave);
@@ -6127,6 +6139,32 @@ export default function App() {
     </div>
   );
 
+  if (showOpeningScene) {
+    return (
+      <LanguageProvider
+        language={gameSettings.language || 'pt-BR'}
+        onChangeLanguage={handleChangeLanguage}
+      >
+        <GameOpeningScene
+          savedCareer={gameState}
+          savedClub={activeUserClub ?? null}
+          isHydratingSave={isHydratingSave}
+          onEnterSavedCareer={() => {
+            setShowOpeningScene(false);
+            handleExitOfficialSiteToGame(false);
+            setIsAtTitleScreen(false);
+          }}
+          onEnterTitleMenu={() => {
+            setShowOpeningScene(false);
+            handleExitOfficialSiteToGame(true);
+          }}
+        />
+        <OfflineIndicator />
+        <PWAUpdatePrompt />
+      </LanguageProvider>
+    );
+  }
+
   if (isHydratingSave) {
     return bootSplashFallback;
   }
@@ -6205,6 +6243,7 @@ export default function App() {
               setSettingsInitialSection('support');
               setIsSettingsModalOpen(true);
             }}
+            onReplayOpening={() => setShowOpeningScene(true)}
             onOpenOct2026GlobalSyncModal={handleOpenTitleOct2026Modal}
             isSyncingOct2026Global={isSyncingOct2026Global}
             oct2026SyncedCount={titleCoverage.syncedClubs}
