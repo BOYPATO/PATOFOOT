@@ -893,15 +893,6 @@ function getEffectiveScopesForFixture(
   ) {
     return ['BRA_RR'];
   }
-  // 1ª rodada do Paranaense 2027 (06/01): nenhum clube paranaense joga a 1ª Fase da Copa do Brasil (06/01),
-  // então coexiste sem sobreposição de clubes (descanso mínimo de 66h mantido).
-  if (
-    meta.compKey === 'estadual' &&
-    f.groupName === 'Campeonato Paranaense' &&
-    f.date === '2027-01-06'
-  ) {
-    return ['BRA_PR'];
-  }
   if (meta.scopes.length > 0) return meta.scopes;
   // Friendlies: resolve dynamically from both clubs' country scopes
   const out: string[] = [];

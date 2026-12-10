@@ -868,8 +868,9 @@ export function regenerateClubCompetitionDraw(
     const f2DirectFixtures = existingFixtures.filter(
       (f) => f.cupPhase === '2ª Fase' && f.homeTeamId !== 'tbd' && f.awayTeamId !== 'tbd'
     );
-    const f1Homes = shuffleArray(f1Fixtures.map((f) => f.homeTeamId));
-    const f1Aways = shuffleArray(f1Fixtures.map((f) => f.awayTeamId));
+    const keepOfficial2027F1 = year === 2027;
+    const f1Homes = keepOfficial2027F1 ? f1Fixtures.map((f) => f.homeTeamId) : shuffleArray(f1Fixtures.map((f) => f.homeTeamId));
+    const f1Aways = keepOfficial2027F1 ? f1Fixtures.map((f) => f.awayTeamId) : shuffleArray(f1Fixtures.map((f) => f.awayTeamId));
     const f2DirectHomes = shuffleArray(f2DirectFixtures.map((f) => f.homeTeamId));
     const f2DirectAways = shuffleArray(f2DirectFixtures.map((f) => f.awayTeamId));
 
@@ -911,7 +912,9 @@ export function regenerateClubCompetitionDraw(
         drawnCompetitions: nextDrawn,
       },
       regenerated: true,
-      feedback: `Sorteio oficial da Copa do Brasil ${year} gerado! Chaves da 1ª e 2ª Fase sorteadas.`,
+      feedback: keepOfficial2027F1
+        ? `Confrontos oficiais da 1ª Fase (EY) confirmados e chaves da 2ª Fase da Copa do Brasil ${year} sorteadas!`
+        : `Sorteio oficial da Copa do Brasil ${year} gerado! Chaves da 1ª e 2ª Fase sorteadas.`,
     };
   }
 

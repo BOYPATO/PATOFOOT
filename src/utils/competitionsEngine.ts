@@ -147,7 +147,7 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Copa do Brasil',
     shortName: 'Copa do Brasil',
     description:
-      'Regulamento oficial CBF 2027 com recorde de 128 clubes em 9 fases eliminatórias! 40 clubes na 1ª Fase (20 jogos), +60 na 2ª Fase (80 clubes / 40 jogos), +8 na 3ª Fase (48 clubes / 24 jogos), 4ª Fase (24 clubes / 12 jogos), +20 clubes da Série A na 5ª Fase (32 clubes em ida e volta), Oitavas, Quartas, Semifinal e Grande Final em jogo único.',
+      'Regulamento oficial CBF 2027 com 128 clubes em 9 fases eliminatórias: 40 clubes na 1ª Fase em confrontos regionalizados sorteados pela EY (20 jogos únicos), +60 na 2ª Fase (80 clubes / 40 jogos), +8 na 3ª Fase (Maringá, Uberlândia, Sport, Paysandu, Anápolis, Avaí, Criciúma e Atlético-GO), 4ª Fase (24 clubes), +20 clubes da Série A na 5ª Fase (ida e volta), Oitavas, Quartas, Semifinal e Final Única (sem gol fora; empate vai aos pênaltis).',
     badgeEmoji: '🇧🇷',
     logoUrl: SOCCERWIKI_COMPETITION_LOGOS.copa_brasil,
     primaryColor: '#10b981',
@@ -155,7 +155,7 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     isCup: true,
     category: 'national',
     officialClubsCount: 128,
-    formatSummary: '128 clubes (40 F1 · +60 F2 · +8 F3 · +20 Série A F5) · 9 fases · Final única',
+    formatSummary: '128 clubes (40 F1 · +60 F2 · +8 F3 · +20 Série A F5) · 9 fases · Final única (05/12)',
   },
   libertadores: {
     id: 'libertadores',
@@ -2315,52 +2315,54 @@ export function generateSerieDFixturesAndStandings(
  *   - Oitavas (16 -> 8), Quartas (8 -> 4), Semifinal (4 -> 2), Grande Final (Jogo Único em campo neutro)
  * - 2026 (126 clubes em 9 fases): 28 na 1ª Fase + 74 na 2ª Fase + 4 na 3ª Fase + 20 da Série A na 5ª Fase.
  */
-// Critério 1 — 20 clubes da Série A (entram direto na 5ª Fase)
+// Critério 1 — 20 clubes da Série A 2027 (entram direto na 5ª Fase)
 export const COPA_BRASIL_2027_SERIE_A_IDS: string[] = [
-  'pal', 'cor', 'sao', 'san', 'rbb', 'mir', // SP (6)
-  'fla', 'bot', 'vas', 'flu',               // RJ (4)
-  'cam', 'cru',                             // MG (2)
-  'gre', 'int',                             // RS (2)
-  'cap', 'cfc',                             // PR (2)
-  'bah', 'vit',                             // BA (2)
-  'cha',                                    // SC (1)
-  'rem',                                    // PA (1)
+  'pal', 'cor', 'sao', 'san', 'rbb', 'mir', 'nov', // SP (7)
+  'fla', 'vas', 'flu',                             // RJ (3)
+  'cam', 'cru',                                    // MG (2)
+  'gre', 'juv',                                    // RS (2)
+  'cap', 'cfc',                                    // PR (2)
+  'bah', 'vit',                                    // BA (2)
+  'for',                                           // CE (1 - promovido da Série B)
+  'vil',                                           // GO (1 - promovido da Série B)
 ];
 
-// 8 clubes que entram direto na 3ª Fase (6 do Critério 2 + Criciúma e Atlético-GO)
+// 8 clubes que entram direto na 3ª Fase (campeões Série C/D, Copas Regionais e 2 melhores da Série B sem acesso)
 export const COPA_BRASIL_2027_PHASE3_IDS: string[] = [
   'spo', // Sport (PE) - Copa do Nordeste
-  'pay', // Paysandu (PA) - Copa Norte
+  'pay', // Paysandu (PA) - Copa Verde
   'ana', // Anápolis (GO) - Copa Centro-Oeste
   'ava', // Avaí (SC) - Copa Sul-Sudeste
   'mga', // Maringá (PR) - Brasileiro Série C
   'ube', // Uberlândia (MG) - Brasileiro Série D
-  'cri', // Criciúma (SC) - Estadual / 3ª Fase
-  'acg', // Atlético-GO (GO) - Estadual / 3ª Fase
+  'cri', // Criciúma (SC) - Série B 2026 sem acesso
+  'acg', // Atlético-GO (GO) - Série B 2026 sem acesso
 ];
 
-// 60 clubes oficiais que entram direto na 2ª Fase (CBF 2027)
+// 60 clubes oficiais que entram direto na 2ª Fase (CBF 2027 — inclui Botafogo, Internacional, Chapecoense e Remo)
 export const COPA_BRASIL_2027_PHASE2_IDS: string[] = [
-  // SP (4)
-  'nov', 'bsp', 'gua', 'por',
-  // RJ (2)
-  'vre', 'nig',
+  // SP (3)
+  'bsp', 'gua', 'por',
+  // RJ (3)
+  'bot', 'vre', 'nig',
   // MG (3)
   'ame', 'tom', 'pou',
   // RS (4)
-  'juv', 'ypi', 'cax', 'rs_slu',
+  'int', 'ypi', 'cax', 'rs_slu',
   // PR (3)
   'ope', 'lon', 'azu',
-  // SC (1)
-  'bar',
+  // SC (2)
+  'cha', 'bar',
   // BA (2)
   'jac', 'jua',
-  // GO (2)
-  'vil', 'goi',
-  // CE (4)
-  'for', 'cea', 'flo', 'fer',
+  // GO (1)
+  'goi',
+  // CE (3)
+  'cea', 'flo', 'fer',
   // PE (3)
   'nau', 'ret', 'stc',
+  // PA (1)
+  'rem',
   // AL (3)
   'crb', 'csa', 'asa',
   // MT (2)
@@ -2395,55 +2397,32 @@ export const COPA_BRASIL_2027_PHASE2_IDS: string[] = [
   'est_ap_san',
 ];
 
-// 40 clubes oficiais que entram na 1ª Fase (CBF 2027)
-export const COPA_BRASIL_2027_PHASE1_IDS: string[] = [
-  // SP (3)
-  'sp_pri', 'sp_cap', 'sp_usj',
-  // RJ (3)
-  'mad', 'boa', 'rj_ban',
-  // MG (2)
-  'urt', 'mg_nor',
-  // RS (1)
-  'nha',
-  // PR (2)
-  'sjs', 'prc',
-  // SC (1)
-  'mdi',
-  // BA (2)
-  'pba', 'jeq',
-  // GO (2)
-  'abe', 'anp',
-  // CE (1)
-  'ce_ica',
-  // PE (1)
-  'dec',
-  // PA (3)
-  'cst', 'cmt', 'est_pa_cap',
-  // AL (1)
-  'est_al_cse',
-  // MT (2)
-  'luv', 'mt_ssi',
-  // RN (1)
-  'rn_pot',
-  // DF (1)
-  'est_df_sob',
-  // PI (1)
-  'est_pi_cap',
-  // ES (2)
-  'es_vit', 'est_es_ser',
-  // AC (2)
-  'rba', 'est_ac_gal',
-  // TO (2)
-  'est_to_uni', 'est_to_gup',
-  // RO (2)
-  'est_ro_ji', 'est_ro_ari',
-  // RR (1)
-  'est_rr_bar',
-  // MS (2)
-  'ms_bat', 'est_ms_nav',
-  // AP (2)
-  'est_ap_ora', 'ap_sjo',
+// 20 confrontos oficiais sorteados pela CBF/EY para a 1ª Fase da Copa do Brasil 2027 (Mandante x Visitante)
+export const COPA_BRASIL_2027_PHASE1_MATCHUPS: Array<[string, string]> = [
+  ['pba', 'es_vit'],          // Jogo 1: Porto-BA x Vitória-ES
+  ['est_ro_ji', 'est_ac_gal'], // Jogo 2: Ji-Paraná-RO x Galvez-AC
+  ['est_to_gup', 'luv'],      // Jogo 3: Gurupi-TO x Luverdense-MT
+  ['est_ro_ari', 'rba'],      // Jogo 4: Rondoniense-RO x Rio Branco-AC
+  ['ap_sjo', 'cst'],          // Jogo 5: São José-AP x Castanhal-PA
+  ['dec', 'ce_ica'],          // Jogo 6: Decisão-PE x Icasa-CE
+  ['est_ap_ora', 'cmt'],      // Jogo 7: Oratório-AP x Cametá-PA
+  ['rn_pot', 'est_al_cse'],   // Jogo 8: Potiguar-RN x CSE-AL
+  ['est_rr_bar', 'abe'],      // Jogo 9: Baré-RR x Agro-GO
+  ['est_to_uni', 'mt_ssi'],   // Jogo 10: União-TO x Sport Sinop-MT
+  ['nha', 'prc'],             // Jogo 11: Novo Hamburgo-RS x Paraná-PR
+  ['est_pa_cap', 'est_pi_cap'], // Jogo 12: Capitão Poço-PA x Atlético-PI
+  ['jeq', 'mg_nor'],          // Jogo 13: Jequié-BA x North-MG
+  ['ms_bat', 'sp_cap'],       // Jogo 14: Bataguassu-MS x Capivariano-SP
+  ['est_df_sob', 'anp'],      // Jogo 15: Sobradinho-DF x Anapolina-GO
+  ['est_es_ser', 'mad'],      // Jogo 16: Serra-ES x Madureira-RJ
+  ['est_ms_nav', 'sjs'],      // Jogo 17: Naviraiense-MS x São Joseense-PR
+  ['rj_ban', 'sp_usj'],       // Jogo 18: Bangu-RJ x União São João-SP
+  ['boa', 'urt'],             // Jogo 19: Boavista-RJ x URT-MG
+  ['mdi', 'sp_pri'],          // Jogo 20: Marcílio Dias-SC x Primavera-SP
 ];
+
+// 40 clubes oficiais que entram na 1ª Fase (CBF 2027)
+export const COPA_BRASIL_2027_PHASE1_IDS: string[] = COPA_BRASIL_2027_PHASE1_MATCHUPS.flat();
 
 // Todos os 102 clubes classificados pelo Critério 3 (Competições Estaduais) em 2027
 export const COPA_BRASIL_2027_ESTADUAIS_IDS: string[] = [
@@ -2584,7 +2563,6 @@ export function generateCopaBrasilFixtures(
       }
     }
     phase2Seeds.sort(rankBrClub);
-    phase1Clubs.sort(rankBrClub);
   } else {
     const stateQuotaTotal = 102;
     const stateQualifiedPool: Club[] = [];
@@ -2731,16 +2709,21 @@ export function generateCopaBrasilFixtures(
   // 1ª Fase — 20 jogos únicos (40 clubes -> 20 avançam) em 2027+; 14 jogos (28 clubes) em 2026
   const f1Date = cdbDates.f1Date;
   for (let i = 0; i < f1TiesCount; i++) {
-    const higherSeed = phase1Clubs[i]?.id || 'tbd';
-    const lowerSeed = phase1Clubs[phase1Clubs.length - 1 - i]?.id || 'tbd';
+    const officialMatchup = isOfficial2027Edition ? COPA_BRASIL_2027_PHASE1_MATCHUPS[i] : undefined;
+    const homeId = officialMatchup
+      ? (clubById.has(officialMatchup[0]) ? officialMatchup[0] : phase1Clubs[i * 2]?.id || 'tbd')
+      : (phase1Clubs[phase1Clubs.length - 1 - i]?.id || 'tbd');
+    const awayId = officialMatchup
+      ? (clubById.has(officialMatchup[1]) ? officialMatchup[1] : phase1Clubs[i * 2 + 1]?.id || 'tbd')
+      : (phase1Clubs[i]?.id || 'tbd');
     const slot = cdbSlot(f1Date, i, 1, i % 2 === 0 ? '19:30' : '20:30');
     fixtures.push({
       id: `cdb_f1_m${i}`,
       round: 1,
       competition: 'copa_brasil',
       cupPhase: '1ª Fase',
-      homeTeamId: lowerSeed,
-      awayTeamId: higherSeed,
+      homeTeamId: homeId,
+      awayTeamId: awayId,
       homeScore: null,
       awayScore: null,
       played: false,
@@ -2791,7 +2774,8 @@ export function generateCopaBrasilFixtures(
   const f3Date = cdbDates.f3Date;
   const f3PairTiesCount = f3TotalTiesCount - phase3TargetCount; // 16 em 2027+, 20 em 2026
   for (let i = 0; i < phase3TargetCount; i++) {
-    const slot = cdbSlot(f3Date, i, 3, '20:00');
+    const forcedOffset = year === 2027 && phase3Seeds[i]?.id === 'pay' ? 0 : undefined;
+    const slot = cdbSlot(f3Date, i, 3, '20:00', forcedOffset);
     fixtures.push({
       id: `cdb_f3_m${i}`,
       round: 3,
@@ -6040,19 +6024,33 @@ export function generateEstadualFixtures(
             finalDates: [`${year}-02-28`, `${year}-03-07`],
           }
         : cfg.key === 'paranaense'
-        ? {
-            groupDates: [
-              `${year}-01-06`,
-              `${year}-01-09`,
-              `${year}-01-13`,
-              `${year}-01-16`,
-              `${year}-01-20`,
-              `${year}-01-23`,
-            ],
-            qfDates: [`${year}-01-31`, `${year}-02-06`],
-            sfDates: [`${year}-02-14`, `${year}-02-21`],
-            finalDates: [`${year}-02-28`, `${year}-03-07`],
-          }
+        ? year === 2027
+          ? {
+              groupDates: [
+                '2027-01-10',
+                '2027-01-13',
+                '2027-01-17',
+                '2027-01-20',
+                '2027-01-23',
+                '2027-01-31',
+              ],
+              qfDates: ['2027-02-07', '2027-02-14'],
+              sfDates: ['2027-02-18', '2027-02-21'],
+              finalDates: ['2027-02-28', '2027-03-07'],
+            }
+          : {
+              groupDates: [
+                `${year}-01-06`,
+                `${year}-01-09`,
+                `${year}-01-13`,
+                `${year}-01-16`,
+                `${year}-01-20`,
+                `${year}-01-24`,
+              ],
+              qfDates: [`${year}-01-31`, `${year}-02-06`],
+              sfDates: [`${year}-02-14`, `${year}-02-21`],
+              finalDates: [`${year}-02-28`, `${year}-03-07`],
+            }
         : cfg.key === 'catarinense'
         ? year === 2027
           ? {
@@ -6476,8 +6474,8 @@ export function generateEstadualFixtures(
             }
             return;
           }
-          // Em 2027, Santa Cruz-RN joga CdB Fase 1 em 06/01 20:30 -> R1 no dia 10/01 garante >90h de descanso
-          if (year === 2027 && roundNum === 1 && (hId === 'rn_scn' || aId === 'rn_scn')) {
+          // Em 2027, Potiguar-RN joga CdB Fase 1 em 06/01 19:30 -> R1 no dia 10/01 garante >=88h de descanso
+          if (year === 2027 && roundNum === 1 && (hId === 'rn_pot' || aId === 'rn_pot')) {
             assignedDates[mIdx] = day2;
             day2Count++;
             return;
@@ -6651,11 +6649,11 @@ export function generateEstadualFixtures(
             (awayTeamId === 'for' && (homeTeamId === 'cea' || homeTeamId === 'fer')) ||
             (homeTeamId === 'cea' && awayTeamId === 'fer') ||
             (awayTeamId === 'cea' && homeTeamId === 'fer');
-          // Em 2027 o Horizonte disputa a 1ª Fase da Copa do Brasil em 06/01; adia-se sua estreia da R1 para 04/02 (janela livre).
+          // Em 2027 o Icasa disputa a 1ª Fase da Copa do Brasil em 06/01; adia-se sua estreia da R1 para 04/02 (janela livre).
           const matchDate =
             year === 2027 &&
             roundNum === 1 &&
-            (homeTeamId === 'est_ce_hcr' || awayTeamId === 'est_ce_hcr')
+            (homeTeamId === 'ce_ica' || awayTeamId === 'ce_ica')
               ? '2027-02-04'
               : dStr;
           fixtures.push({

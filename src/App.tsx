@@ -1818,10 +1818,27 @@ function sanitizeSave(save: GameSave): GameSave {
   ].some((f) => f.played);
   const hasCbf2027FullCalendar =
     (save.fixturesCopaBrasil || []).some(
+      (f) =>
+        f.id === 'cdb_f1_m0' &&
+        f.homeTeamId === 'pba' &&
+        f.awayTeamId === 'es_vit' &&
+        f.date === '2027-01-06'
+    ) &&
+    (save.fixturesCopaBrasil || []).some(
       (f) => f.id === 'cdb_f1_m1' && f.date === '2027-01-05'
     ) &&
     (save.fixturesCopaBrasil || []).some(
-      (f) => f.id === 'cdb_f1_m19' && f.date === '2027-01-05'
+      (f) =>
+        f.id === 'cdb_f1_m19' &&
+        f.homeTeamId === 'mdi' &&
+        f.awayTeamId === 'sp_pri' &&
+        f.date === '2027-01-05'
+    ) &&
+    (save.fixturesCopaBrasil || []).some(
+      (f) => f.cupPhase === '5ª Fase' && (f.homeTeamId === 'for' || f.awayTeamId === 'for')
+    ) &&
+    !(save.fixturesCopaBrasil || []).some(
+      (f) => f.cupPhase === '5ª Fase' && (f.homeTeamId === 'bot' || f.awayTeamId === 'bot')
     ) &&
     !(save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f4_playin') &&
     (save.fixturesCopaBrasil || []).some(
@@ -1947,7 +1964,7 @@ function sanitizeSave(save: GameSave): GameSave {
   const potiguarCopaBrasilQualifiedIds =
     save.potiguarCopaBrasilQualifiedIds && save.potiguarCopaBrasilQualifiedIds.length > 0
       ? save.potiguarCopaBrasilQualifiedIds
-      : ['abc', 'arn', 'rn_scn'];
+      : ['abc', 'arn', 'rn_pot'];
   const potiguarCopaNordesteQualifiedIds =
     save.potiguarCopaNordesteQualifiedIds && save.potiguarCopaNordesteQualifiedIds.length > 0
       ? save.potiguarCopaNordesteQualifiedIds
@@ -2046,10 +2063,22 @@ function sanitizeSave(save: GameSave): GameSave {
   const savedCdbPlayed = (save.fixturesCopaBrasil || []).some((f) => f.played);
   const hasOfficialCopaBrasil2027 =
     saSeasonYear === 2027 &&
-    (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f1_m0' && f.date === '2027-01-06') &&
+    (save.fixturesCopaBrasil || []).some(
+      (f) =>
+        f.id === 'cdb_f1_m0' &&
+        f.homeTeamId === 'pba' &&
+        f.awayTeamId === 'es_vit' &&
+        f.date === '2027-01-06'
+    ) &&
     (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f1_m1' && f.date === '2027-01-05') &&
     (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f1_m2' && f.date === '2027-01-07') &&
-    (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f1_m19' && f.date === '2027-01-05') &&
+    (save.fixturesCopaBrasil || []).some(
+      (f) =>
+        f.id === 'cdb_f1_m19' &&
+        f.homeTeamId === 'mdi' &&
+        f.awayTeamId === 'sp_pri' &&
+        f.date === '2027-01-05'
+    ) &&
     !(save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f1_m20') &&
     (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f2_m39' && f.date === '2027-01-27') &&
     !(save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f2_m40') &&
@@ -2057,6 +2086,12 @@ function sanitizeSave(save: GameSave): GameSave {
     !(save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f3_m24') &&
     (save.fixturesCopaBrasil || []).some(
       (f) => f.id === 'cdb_f3_m7' && f.homeTeamId === 'acg' && f.date === '2027-02-02'
+    ) &&
+    (save.fixturesCopaBrasil || []).some(
+      (f) => f.cupPhase === '5ª Fase' && (f.homeTeamId === 'for' || f.awayTeamId === 'for')
+    ) &&
+    !(save.fixturesCopaBrasil || []).some(
+      (f) => f.cupPhase === '5ª Fase' && (f.homeTeamId === 'bot' || f.awayTeamId === 'bot')
     ) &&
     !(save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f4_playin') &&
     (save.fixturesCopaBrasil || []).some((f) => f.id === 'cdb_f4_m0' && f.date === '2027-02-10') &&
@@ -5682,7 +5717,7 @@ export default function App() {
       bundesliga2026RosterVersion: CURRENT_BUNDESLIGA_2026_ROSTER_VERSION,
       shakhtarSpecial1Version: CURRENT_SHAKHTAR_SP1_VERSION,
       afcChampions2026Version: CURRENT_AFC_CHAMPIONS_2026_VERSION,
-      potiguarCopaBrasilQualifiedIds: ['abc', 'arn', 'rn_scn'],
+      potiguarCopaBrasilQualifiedIds: ['abc', 'arn', 'rn_pot'],
       potiguarCopaNordesteQualifiedIds: ['abc', 'arn'],
       soccerWikiBrasilVersion: CURRENT_SOCCERWIKI_BRASIL_VERSION,
       soccerWikiEnglandVersion: CURRENT_SOCCERWIKI_ENGLAND_VERSION,
