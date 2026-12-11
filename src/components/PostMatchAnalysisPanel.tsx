@@ -91,7 +91,7 @@ export const PostMatchAnalysisPanel: React.FC<PostMatchAnalysisPanelProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-5xl bg-[#0d1017] border border-white/[0.09] rounded-2xl shadow-2xl my-auto overflow-hidden flex flex-col max-h-[92dvh]"
+        className="w-full max-w-5xl bg-slate-900 border border-slate-800 rounded-xl my-auto overflow-hidden flex flex-col max-h-[92dvh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Dual Club-Color Header */}
@@ -178,7 +178,7 @@ export const PostMatchAnalysisPanel: React.FC<PostMatchAnalysisPanelProps> = ({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* 2D Shot Map */}
-            <div className="lg:col-span-7 bg-[#11141b] border border-white/[0.07] rounded-2xl p-4 space-y-3">
+            <div className="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-xs font-bold text-white flex items-center gap-1.5">
                   <Flame className="w-3.5 h-3.5 text-[#7ee259]" />
@@ -388,7 +388,7 @@ export const PostMatchAnalysisPanel: React.FC<PostMatchAnalysisPanelProps> = ({
             </div>
 
             {/* Individual Player Ratings */}
-            <div className="lg:col-span-5 bg-[#11141b] border border-white/[0.07] rounded-2xl p-4 flex flex-col">
+            <div className="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="text-xs font-bold text-white flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-amber-400" />

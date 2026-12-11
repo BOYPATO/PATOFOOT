@@ -378,7 +378,7 @@ export const SquadTable: React.FC<SquadTableProps> = ({
       )}
 
       {/* Top Filter & Actions (Clean 1-Row Bar + Discreet "Mais" Menu) */}
-      <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl p-3 sm:p-3.5 space-y-3">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-3.5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1 overflow-x-auto bg-[#090b0f] border border-white/[0.06] p-1 rounded-xl">
@@ -749,7 +749,7 @@ export const SquadTable: React.FC<SquadTableProps> = ({
             {activeSectors.map((sector) => (
               <div
                 key={sector.key}
-                className="bg-[#11141b] border border-white/[0.07] rounded-2xl overflow-hidden"
+                className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden"
               >
                 {/* Crisp Sector Header */}
                 <div className="px-4 py-2.5 bg-white/[0.02] border-b border-white/[0.06] flex items-center justify-between">
@@ -1036,10 +1036,10 @@ export const SquadTable: React.FC<SquadTableProps> = ({
 
       {/* Roster Full Table (Toggleable) */}
       {viewMode === 'table' && (
-      <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl overflow-hidden shadow-xl">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px] text-left text-xs">
-            <thead className="bg-[#0a0d13] text-slate-400 uppercase tracking-wider font-semibold border-b border-white/[0.07]">
+            <thead className="bg-slate-950 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
               <tr>
                 <th className="py-3 px-3 w-10 text-center">#</th>
                 <th className="py-3 px-3 cursor-pointer" onClick={() => handleSort('name')}>
@@ -1143,7 +1143,7 @@ export const SquadTable: React.FC<SquadTableProps> = ({
                       title={player.injuryDetails?.injuryType || 'No Departamento Médico'}
                       className="text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-black inline-flex items-center gap-1 whitespace-nowrap"
                     >
-                      <HeartPulse className="w-3 h-3 text-rose-400 shrink-0 animate-pulse" />
+                      <HeartPulse className="w-3 h-3 text-rose-400 shrink-0" />
                       <span>DM ({daysLeft}d)</span>
                     </span>
                   );
@@ -1570,7 +1570,7 @@ export const SquadTable: React.FC<SquadTableProps> = ({
                         <span
                           className={`px-1.5 py-0.5 rounded text-[10px] font-bold flex items-center gap-0.5 ${
                             isPendurado
-                              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50 animate-pulse'
+                              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50'
                               : compYellows > 0
                               ? 'bg-slate-900 text-slate-300 border border-slate-800'
                               : 'text-slate-600'
@@ -1682,7 +1682,7 @@ export const SquadTable: React.FC<SquadTableProps> = ({
       {/* MODAL 1: EXERCER CLÁUSULA DE OPÇÃO DE COMPRA (ESCOLHER 1 A 5 ANOS DE CONTRATO) */}
       {buyoutModalPlayer && (
         <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-950 border border-emerald-500/40 rounded-2xl w-full max-w-md p-6 my-auto shadow-2xl space-y-4">
+          <div className="bg-slate-900 border border-emerald-500/40 rounded-xl w-full max-w-md p-6 my-auto space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
@@ -1835,7 +1835,7 @@ export const SquadTable: React.FC<SquadTableProps> = ({
       {/* MODAL 2: FIXAR OU RENEGOCIAR OPÇÃO DE COMPRA COM O CLUBE DETENTOR */}
       {clauseModalPlayer && (
         <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-950 border border-amber-500/40 rounded-2xl w-full max-w-md p-6 my-auto shadow-2xl space-y-4">
+          <div className="bg-slate-900 border border-amber-500/40 rounded-xl w-full max-w-md p-6 my-auto space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold text-amber-400 uppercase tracking-wider">

@@ -893,7 +893,7 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
   return (
     <div className="space-y-5">
       {/* Header & Main Segmented Mode Control */}
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
@@ -918,7 +918,7 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
               }}
               className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
                 viewMode === 'all_competitions'
-                  ? 'bg-sky-400 text-slate-950 font-bold'
+                  ? 'bg-emerald-400 text-slate-950 font-bold'
                   : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
               }`}
             >
@@ -933,7 +933,7 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
               }}
               className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
                 viewMode === 'individual'
-                  ? 'bg-sky-400 text-slate-950 font-bold'
+                  ? 'bg-emerald-400 text-slate-950 font-bold'
                   : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
               }`}
             >
@@ -963,7 +963,7 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
               }}
               className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
                 viewMode === 'global_leaders'
-                  ? 'bg-sky-400 text-slate-950 font-bold'
+                  ? 'bg-emerald-400 text-slate-950 font-bold'
                   : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
               }`}
             >
@@ -1002,7 +1002,7 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
       {viewMode === 'all_competitions' && (
         <div className="space-y-5">
           {/* Global Filters Toolbar */}
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
               {/* Search */}
               <div className="md:col-span-5 relative">
@@ -1162,7 +1162,7 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
           </div>
 
           {/* All Competitions Master Table */}
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
             <div className="px-4 py-3.5 bg-black/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-bold text-white">
@@ -1341,7 +1341,7 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
       {viewMode === 'individual' && activeIndividualComp && activeIndividualSlice && (
         <div className="space-y-5">
           {/* Individual Competition Selector Bar */}
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 text-xs text-slate-400">
@@ -1726,7 +1726,7 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
           </div>
 
           {/* Individual Competition Rankings Table */}
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
             <div className="p-4 bg-black/70 border-b border-slate-800 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -1752,7 +1752,7 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
                       }}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         statCategory === cat.id
-                          ? 'bg-sky-400 text-slate-950 font-bold'
+                          ? 'bg-emerald-400 text-slate-950 font-bold'
                           : 'text-slate-400 hover:text-white'
                       }`}
                     >
@@ -1814,7 +1814,7 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
           </div>
 
           {/* Season-by-Season History Ledger of THIS Specific Competition */}
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
             <div className="px-4 py-3.5 bg-black/70 border-b border-slate-800 flex items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -1969,7 +1969,7 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
       {viewMode === 'global_leaders' && (
         <div className="space-y-5">
           {/* Global Leaderboard Filters */}
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
               <div className="md:col-span-4 relative">
                 <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5 pointer-events-none" />
@@ -2062,7 +2062,7 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                     continentFilter === tab.id
-                      ? 'bg-sky-400 text-slate-950 font-bold'
+                      ? 'bg-emerald-400 text-slate-950 font-bold'
                       : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
                   }`}
                 >
@@ -2072,7 +2072,7 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
             </div>
           </div>
 
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
             <div className="p-4 bg-black/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-bold text-white flex items-center gap-2">

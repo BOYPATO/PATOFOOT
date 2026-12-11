@@ -445,7 +445,7 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Summary & Consolidated 4-Pillar Navigation */}
-      <div className="obsidian-panel rounded-2xl p-5 space-y-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
             <div
@@ -885,7 +885,7 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
 
       {/* SUB-TAB 1: METAS DA TEMPORADA & REUNIÃO COM CONSELHO */}
       {subTab === 'goals' && (
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800">
             <div>
               <h3 className="text-base font-bold text-white">
@@ -1975,7 +1975,7 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
       {subTab === 'achievements' && (
         <div className="space-y-6">
           {/* Hall of Fame Summary Strip */}
-          <div className="bg-slate-900/90 border border-amber-500/35 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="bg-slate-900 border border-amber-500/35 rounded-xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div>
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400">
                 <Crown className="w-4 h-4 shrink-0" />
@@ -2035,10 +2035,10 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
             const topTitle = userTrophies[0];
 
             return (
-              <div className="bg-[#0c1424] border border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-4 min-w-0">
                   <div
-                    className={`w-14 h-14 rounded-2xl border flex flex-col items-center justify-center shrink-0 font-mono ${legacyGrade.color}`}
+                    className={`w-14 h-14 rounded-xl border flex flex-col items-center justify-center shrink-0 font-mono ${legacyGrade.color}`}
                   >
                     <span className="text-xl font-black leading-none">{legacyGrade.code}</span>
                     <span className="text-[9px] uppercase tracking-wider mt-0.5 font-sans font-bold">

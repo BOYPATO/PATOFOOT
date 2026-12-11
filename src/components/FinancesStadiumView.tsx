@@ -699,7 +699,7 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
 
       {/* Active STJD Punishment Banner if serving sanctions */}
       {club.finances.activePunishment && (
-        <div className="bg-rose-950/35 border border-rose-500/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-rose-950/35 border border-rose-500/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 shrink-0">
               <Ban className="w-5 h-5" />
@@ -725,7 +725,7 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {/* KPI 1: Saldo em Caixa */}
         <div
-          className={`obsidian-panel rounded-2xl p-4 ${
+          className={`bg-slate-900 border border-slate-800 rounded-xl p-4 ${
             isInRedNow ? '!border-rose-500/40' : ''
           }`}
         >
@@ -1019,7 +1019,7 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
       {activeTab === 'overview' && (
         <div className="space-y-6">
           {/* Histórico Mensal do Saldo — Últimos 6 Meses (Recharts LineChart) */}
-          <div className="bg-[#0c1424] border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
               <div>
                 <div className="flex items-center gap-2">
@@ -1132,7 +1132,7 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
                       if (!pt) return null;
                       const isNeg = pt.saldo < 0;
                       return (
-                        <div className="bg-[#090f1d] border border-slate-700/90 rounded-xl p-3.5 shadow-2xl text-xs min-w-[230px]">
+                        <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs min-w-[230px]">
                           <div className="flex items-center justify-between gap-3 pb-2 mb-2 border-b border-slate-800">
                             <span className="font-bold text-white">{pt.fullMonthLabel}</span>
                             <span
@@ -1278,7 +1278,7 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
           </div>
 
           {/* Collapsible DRE, Projeção 12 Meses & Monitor de Fair Play Financeiro */}
-          <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl overflow-hidden">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
             <button
               type="button"
               onClick={() => {
@@ -1787,12 +1787,12 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
             {/* Right 4 Cols: Fair Play Financeiro */}
             <div className="xl:col-span-4 space-y-4">
               <div
-                className={`bg-[#0c1424] border rounded-2xl p-5 ${
+                className={`bg-slate-900 border rounded-xl p-5 ${
                   isInRedNow
                     ? 'border-rose-500/50'
                     : spendingMoreThanEarning || willEndInRedProjected
                     ? 'border-amber-500/40'
-                    : 'border-slate-800/80'
+                    : 'border-slate-800'
                 }`}
               >
                 <div className="flex items-center gap-2.5 pb-3.5 border-b border-slate-800/80">
@@ -3192,7 +3192,7 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
           </div>
 
           {/* Quadro Oficial de Premiações — Todas as Ligas e Copas (Participação + Posição) */}
-          <div className="bg-[#0c1424] border border-amber-500/30 rounded-2xl p-5 sm:p-6 space-y-6">
+          <div className="bg-slate-900 border border-amber-500/30 rounded-xl p-5 sm:p-6 space-y-6">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">

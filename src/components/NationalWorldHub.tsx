@@ -426,7 +426,7 @@ export const NationalWorldHub: React.FC<NationalWorldHubProps> = ({
       {worldSubTab === 'nations' && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           {/* LEFT 4 COLS: SEARCH + CONFEDERATION FILTER + NATIONS LIST */}
-          <div className="xl:col-span-4 bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+          <div className="xl:col-span-4 bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
             <div className="p-4 bg-black border-b border-slate-800 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-black text-white">Seleções Nacionais</h2>
@@ -621,7 +621,7 @@ export const NationalWorldHub: React.FC<NationalWorldHubProps> = ({
             )}
 
             {inspectDetailTab === 'squad' && (
-              <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+              <div className="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
                 <div className="p-4 bg-black border-b border-slate-800 flex items-center justify-between text-xs">
                   <span className="font-black text-white">
                     Elenco Convocado (26) · {inspectTeam.name}
@@ -682,7 +682,7 @@ export const NationalWorldHub: React.FC<NationalWorldHubProps> = ({
             )}
 
             {inspectDetailTab === 'matches' && (
-              <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+              <div className="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
                 <div className="p-4 bg-black border-b border-slate-800 flex items-center justify-between text-xs">
                   <span className="font-black text-white">
                     Calendário {calendarYear} · {inspectTeam.name}
@@ -743,7 +743,7 @@ export const NationalWorldHub: React.FC<NationalWorldHubProps> = ({
       {/* ==================================================================== */}
       {worldSubTab === 'wc_qualifiers' && activeQualifiers && (
         <div className="space-y-5">
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-black text-white">
                 Eliminatórias da Copa do Mundo FIFA {activeQualifiers.targetWorldCupYear}
@@ -837,7 +837,7 @@ export const NationalWorldHub: React.FC<NationalWorldHubProps> = ({
             );
             if (!wcQualDone || !wcDrawInfo || !wcDrawInfo.canDrawGroups) return null;
             return (
-              <div className="bg-amber-500/10 border border-amber-400/35 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="bg-amber-500/10 border border-amber-400/35 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <div className="p-2 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 shrink-0">
                     <Sparkles className="w-5 h-5" />
@@ -994,7 +994,7 @@ export const NationalWorldHub: React.FC<NationalWorldHubProps> = ({
 
               return (
                 <div className="space-y-5">
-                  <div className="bg-slate-950 border border-emerald-500/35 rounded-2xl p-4 space-y-2">
+                  <div className="bg-slate-900 border border-emerald-500/35 rounded-xl p-4 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-sm font-black text-emerald-300">
                         Repescagem Intercontinental FIFA · Copa {activeQualifiers.targetWorldCupYear} (6 Seleções → 2 Vagas)
@@ -2631,7 +2631,7 @@ export const NationalWorldHub: React.FC<NationalWorldHubProps> = ({
                     soundEngine.playClick();
                     setSelectedContinental(meta.id);
                   }}
-                  className={`text-left p-4 rounded-2xl border transition-colors cursor-pointer ${
+                  className={`text-left p-4 rounded-xl border transition-colors cursor-pointer ${
                     active
                       ? 'bg-amber-500/10 border-amber-400 text-white'
                       : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
@@ -2794,7 +2794,7 @@ export const NationalWorldHub: React.FC<NationalWorldHubProps> = ({
       {worldSubTab === 'ranking' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 rounded-2xl bg-slate-950 border border-amber-500/35">
+            <div className="p-4 rounded-xl bg-slate-900 border border-amber-500/35">
               <div className="flex items-center justify-between text-xs text-amber-400 font-bold mb-1">
                 <span>Líder do Ranking Mundial</span>
                 <Crown className="w-4 h-4 text-amber-400" />

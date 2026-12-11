@@ -170,7 +170,7 @@ export const CoachTipsBar: React.FC<CoachTipsBarProps> = ({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       aria-label="Dicas do Treinador"
-      className={`rounded-2xl border ${style.border} ${style.bg} px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors`}
+      className={`rounded-xl border ${style.border} bg-slate-900 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors`}
     >
       <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
         <div

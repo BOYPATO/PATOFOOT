@@ -269,10 +269,10 @@ export const TrophyCabinetView: React.FC<TrophyCabinetViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Manager Career Header */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+            <div className="w-14 h-14 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
               <Trophy className="w-7 h-7" />
             </div>
             <div>
@@ -650,7 +650,7 @@ export const TrophyCabinetView: React.FC<TrophyCabinetViewProps> = ({
           </div>
 
           {/* WORLD BALLON D'OR & BEST PLAYER IN THE WORLD */}
-          <div className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-6 shadow-xl space-y-5">
+          <div className="bg-slate-900 border border-amber-500/30 rounded-xl p-6 space-y-5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-800">
               <div>
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400">

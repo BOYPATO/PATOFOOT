@@ -183,7 +183,7 @@ function TeamCrest({
   const [imgErr, setImgErr] = useState(false);
   const dims =
     size === 'lg'
-      ? 'w-14 h-14 rounded-2xl text-sm'
+      ? 'w-14 h-14 rounded-xl text-sm'
       : size === 'sm'
       ? 'w-6 h-6 rounded text-[10px]'
       : 'w-8 h-8 rounded-lg text-xs';
@@ -1238,7 +1238,7 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
     return (
       <div className="space-y-5">
         {edition.status === 'COMPLETED' && champTeam && (
-          <div className="bg-slate-950 border border-amber-500/40 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="bg-slate-900 border border-amber-500/40 rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <TeamCrest team={champTeam} size="lg" />
               <div>
@@ -1265,7 +1265,7 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
           (edition.compId === 'nations_league' &&
           edition.groups.some((g) => g.startsWith('Grupo A')) ? (
             <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-2xl p-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-xl p-3">
                 <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 overflow-x-auto">
                   {(nlHasLeagueD
                     ? ([
@@ -1850,7 +1850,7 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
   return (
     <div className="space-y-6">
       {/* TOP HEADER: CENTRAL DE SELEÇÕES FIFA */}
-      <div className="bg-slate-950 border border-amber-500/35 rounded-2xl p-5 sm:p-6 shadow-2xl">
+      <div className="bg-slate-900 border border-amber-500/35 rounded-xl p-5 sm:p-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex items-start sm:items-center gap-4">
             <TeamCrest team={focusTeam} size="lg" />
@@ -2460,7 +2460,7 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
       {areaMode === 'MY_TEAM' && subTab === 'command' && (
         <div className="space-y-5">
           {readySelecaoDrawInfo && (
-            <div className="bg-amber-500/10 border border-amber-400/40 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="bg-amber-500/10 border border-amber-400/40 rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 <div className="p-2.5 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 shrink-0">
                   <Sparkles className="w-5 h-5" />
@@ -2691,7 +2691,7 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
                   return (
                     <div
                       key={fix.id}
-                      className={`bg-slate-950 rounded-2xl p-5 border flex flex-col justify-between gap-4 ${
+                      className={`bg-slate-900 rounded-xl p-5 border flex flex-col justify-between gap-4 ${
                         isReady ? 'border-amber-400/75' : 'border-slate-800'
                       }`}
                     >
@@ -4601,7 +4601,7 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
                     return (
                       <div
                         key={yr}
-                        className={`bg-slate-950 border rounded-2xl overflow-hidden ${
+                        className={`bg-slate-900 border rounded-xl overflow-hidden ${
                           isCurrentSeason ? 'border-amber-400/50' : 'border-slate-800'
                         }`}
                       >
@@ -6747,7 +6747,7 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
       {/* ==================================================================== */}
       {showJobMarketModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-950 border border-slate-800 rounded-3xl w-full max-w-3xl my-auto max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-3xl my-auto max-h-[90vh] flex flex-col overflow-hidden">
             <div className="shrink-0 p-5 bg-black border-b border-slate-800 flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-base sm:text-lg font-black text-white">
@@ -6794,7 +6794,7 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
                     </div>
 
                     {pendingOffers.length > 0 ? (
-                      <div className="divide-y divide-slate-800 border border-slate-800 rounded-2xl bg-slate-900/60 px-4">
+                      <div className="divide-y divide-slate-800 border border-slate-800 rounded-xl bg-slate-950 px-4">
                         {pendingOffers.map((offer) => (
                           <div
                             key={offer.id}
@@ -6851,7 +6851,7 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
                         ))}
                       </div>
                     ) : (
-                      <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 text-xs text-slate-400">
+                      <div className="rounded-xl border border-slate-800 bg-slate-950 p-4 text-xs text-slate-400">
                         Nenhuma proposta pendente no momento. Continue vencendo partidas e títulos para elevar seu nível de técnico ou clique em <strong className="text-slate-200">Sondar Federações Disponíveis</strong> para receber propostas compatíveis com seu nível ({managerReputation}/100).
                       </div>
                     )}
@@ -6996,7 +6996,7 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
           return (
             <div className="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-start justify-center p-3 sm:p-5 overflow-y-auto">
               <div
-                className={`bg-slate-950 border border-amber-500/45 rounded-3xl w-full shadow-2xl overflow-hidden my-4 ${
+                className={`bg-slate-900 border border-amber-500/45 rounded-xl w-full overflow-hidden my-4 ${
                   livePhaseState === 'PRE_MATCH' ? 'max-w-6xl' : 'max-w-4xl'
                 }`}
               >
@@ -7025,7 +7025,7 @@ export const NationalTeamView: React.FC<NationalTeamViewProps> = ({
                   </div>
 
                   {/* Scoreboard */}
-                  <div className="py-4 px-5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-4">
+                  <div className="py-4 px-5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <TeamCrest team={myTeam} size="lg" />
                       <div className="min-w-0">

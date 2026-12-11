@@ -54,7 +54,7 @@ export const SeasonalTrainingFocusCard: React.FC<SeasonalTrainingFocusCardProps>
   return (
     <section
       aria-label="Sugestão de Foco de Treino para o Momento da Temporada"
-      className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-xl"
+      className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden"
     >
       {/* Header */}
       <div className="p-5 sm:p-6 flex flex-wrap items-start justify-between gap-4">

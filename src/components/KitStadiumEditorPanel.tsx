@@ -169,7 +169,7 @@ export const KitStadiumEditorPanel: React.FC<KitStadiumEditorPanelProps> = ({
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         {/* Left: Live Home & Away Kit Showcase */}
-        <div className="xl:col-span-5 bg-[#0c1424] border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between gap-6">
+        <div className="xl:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col justify-between gap-6">
           <div>
             <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-800/80">
               <div>

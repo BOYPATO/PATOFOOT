@@ -938,21 +938,33 @@ export function getEuropeanRoundDate(
   return fallback;
 }
 
+function shuffleEuTeamIds(items: readonly string[]): string[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 export function generateEuropeanLeagueSchedule(
   teamIds: string[],
   leagueId: EuropeanLeagueId,
   seasonYear: number = 2026
 ): Fixture[] {
   const fixtures: Fixture[] = [];
-  const cleanIds = [...teamIds];
+  const cleanIds = shuffleEuTeamIds(teamIds);
   if (cleanIds.length < 4) return fixtures;
 
-  // Marquee Round 1 openers positioned BEFORE Berger rotation so round 1 match 0 naturally has zero collisions:
-  const marqueeOpeners: Partial<Record<EuropeanLeagueId, [string, string, string]>> = {
-    eng_premier: ['eu_ars', 'eu_cov', '12:30'],
-    esp_laliga: ['eu_rma', 'eu_rso', '21:00'],
-    ger_bundesliga: ['eu_bay', 'eu_vfb', '20:30'],
-  };
+  // Marquee Round 1 openers positioned BEFORE Berger rotation on initial 2026 season only:
+  const marqueeOpeners: Partial<Record<EuropeanLeagueId, [string, string, string]>> =
+    seasonYear === 2026
+      ? {
+          eng_premier: ['eu_ars', 'eu_cov', '12:30'],
+          esp_laliga: ['eu_rma', 'eu_rso', '21:00'],
+          ger_bundesliga: ['eu_bay', 'eu_vfb', '20:30'],
+        }
+      : {};
   const marqueeSpec = marqueeOpeners[leagueId];
   if (marqueeSpec && cleanIds.length % 2 === 0) {
     const [mHome, mAway] = marqueeSpec;

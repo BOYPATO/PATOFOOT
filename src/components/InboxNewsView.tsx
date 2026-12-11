@@ -265,10 +265,10 @@ export const InboxNewsView: React.FC<InboxNewsViewProps> = ({
     return (
       <div
         key={msg.id}
-        className={`rounded-2xl border transition-colors overflow-hidden ${
+        className={`rounded-xl border transition-colors overflow-hidden ${
           msg.read
-            ? 'bg-[#11141b]/65 border-white/[0.06] hover:bg-[#11141b]'
-            : 'bg-[#11141b] border-white/[0.11] hover:bg-white/[0.025]'
+            ? 'bg-slate-900/75 border-slate-800 hover:bg-slate-900'
+            : 'bg-slate-900 border-slate-700 hover:bg-slate-800/80'
         }`}
       >
         {/* Clean compact headline row */}
@@ -562,7 +562,7 @@ export const InboxNewsView: React.FC<InboxNewsViewProps> = ({
   return (
     <div className="space-y-4">
       {/* Clean Obsidian Header */}
-      <div className="obsidian-panel rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-xl bg-[#7ee259]/12 border border-[#7ee259]/30 flex items-center justify-center text-[#7ee259] shrink-0">
             <Mail className="w-5 h-5" />

@@ -105,7 +105,7 @@ export const ChemistryMentorshipPanel: React.FC<ChemistryMentorshipPanelProps> =
   );
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5">
+    <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-base font-bold text-white flex items-center gap-2">

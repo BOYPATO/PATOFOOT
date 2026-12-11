@@ -608,7 +608,7 @@ export const MyPlayersView: React.FC<MyPlayersViewProps> = ({
   return (
     <div className="space-y-4">
       {/* Top Header & Quick Navigation Actions */}
-      <div className="bg-[#0b1220] border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-black text-white flex items-center gap-2">
@@ -746,7 +746,7 @@ export const MyPlayersView: React.FC<MyPlayersViewProps> = ({
       </div>
 
       {/* Filter, Search, Sort & View Toolbar */}
-      <div className="bg-[#0b1220] border border-slate-800 rounded-xl p-4 space-y-3">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Canonical Sector Pills */}
           <ScrollableTabStrip
@@ -766,8 +766,8 @@ export const MyPlayersView: React.FC<MyPlayersViewProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                   sectorFilter === opt.id
-                    ? 'bg-sky-400 text-slate-950 font-black'
-                    : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+                    ? 'bg-emerald-400 text-slate-950 font-black'
+                    : 'bg-slate-950 border border-slate-800 text-slate-300 hover:text-white'
                 }`}
               >
                 {opt.label} ({sectorCounts[opt.id] ?? 0})
@@ -776,7 +776,7 @@ export const MyPlayersView: React.FC<MyPlayersViewProps> = ({
           </ScrollableTabStrip>
 
           {/* View Mode Toggle */}
-          <div className="flex items-center gap-1 p-1 bg-slate-900 rounded-lg shrink-0">
+          <div className="flex items-center gap-1 p-1 bg-slate-950 border border-slate-800 rounded-lg shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -785,7 +785,7 @@ export const MyPlayersView: React.FC<MyPlayersViewProps> = ({
               }}
               className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                 viewMode === 'GROUPED'
-                  ? 'bg-sky-400 text-slate-950 font-bold'
+                  ? 'bg-emerald-400 text-slate-950 font-bold'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -800,7 +800,7 @@ export const MyPlayersView: React.FC<MyPlayersViewProps> = ({
               }}
               className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                 viewMode === 'TABLE'
-                  ? 'bg-sky-400 text-slate-950 font-bold'
+                  ? 'bg-emerald-400 text-slate-950 font-bold'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -862,7 +862,7 @@ export const MyPlayersView: React.FC<MyPlayersViewProps> = ({
 
       {/* Players List / Grouped Sections */}
       {filteredAndSortedPlayers.length === 0 ? (
-        <div className="bg-[#0b1220] border border-slate-800 rounded-2xl p-10 text-center space-y-3">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-10 text-center space-y-3">
           <p className="text-sm font-semibold text-slate-300">
             Nenhum jogador encontrado com os filtros atuais.
           </p>
@@ -884,7 +884,7 @@ export const MyPlayersView: React.FC<MyPlayersViewProps> = ({
           {groupedSections.map((section) => (
             <section
               key={section.id}
-              className="bg-[#0b1220] border border-slate-800 rounded-2xl overflow-hidden shadow-lg"
+              className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden"
             >
               <div
                 className={`px-4 py-2.5 bg-slate-950/80 border-b ${section.accentClass} flex items-center justify-between gap-2`}
@@ -915,7 +915,7 @@ export const MyPlayersView: React.FC<MyPlayersViewProps> = ({
           ))}
         </div>
       ) : (
-        <div className="bg-[#0b1220] border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-xs">
               {renderTableHeader()}

@@ -105,7 +105,7 @@ export const StatsHeadToHeadModal: React.FC<StatsHeadToHeadModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl bg-[#0b1220] border border-slate-800 rounded-2xl shadow-2xl overflow-hidden my-auto"
+        className="w-full max-w-3xl bg-slate-900 border border-slate-800 rounded-xl overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

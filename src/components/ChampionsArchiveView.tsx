@@ -568,7 +568,7 @@ export const ChampionsArchiveView: React.FC<ChampionsArchiveViewProps> = ({
   return (
     <div className="space-y-4">
       {/* Header Bar */}
-      <div className="obsidian-panel rounded-2xl p-4 sm:p-5">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#7ee259]/12 border border-[#7ee259]/25 flex items-center justify-center shrink-0">

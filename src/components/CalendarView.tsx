@@ -9,8 +9,10 @@ import {
   PreSeasonDecisionState,
   PreSeasonHistoryRecord,
   PreSeasonTournamentState,
+  SmartAdvanceSummary,
 } from '../types/game';
 import { PreSeasonTournamentPanel } from './PreSeasonTournamentPanel';
+import { ClubCrest } from './ClubCrest';
 import { soundEngine } from '../services/soundEngine';
 import {
   Calendar as CalendarIcon,
@@ -18,28 +20,27 @@ import {
   ChevronRight,
   Play,
   FastForward,
-  Clock,
-  MapPin,
   Dumbbell,
   Trophy,
   List,
   Grid,
   Globe,
   Plane,
-  Users,
-  AlertTriangle,
   Zap,
   X,
+  CheckCircle2,
+  ShieldAlert,
 } from 'lucide-react';
 import {
   MONTH_NAMES,
   WEEKDAY_NAMES,
-  formatCalendarDate,
+  addDays,
   formatShortDate,
   daysBetween,
   getMonthCalendarGrid,
   toDateString,
   formatEuropeanSeason,
+  getEuropeanSeasonEndCutoffDate,
 } from '../utils/calendarUtils';
 import { COMPETITIONS_CATALOG } from '../utils/competitionsEngine';
 import { getMatchRivalryInfo } from '../utils/rivalryEngine';
@@ -48,7 +49,6 @@ import {
   getHoursBetweenFixtures,
 } from '../utils/scheduleConflictResolver';
 import {
-  FIFA_SOLIDARITY_COMPENSATION_PER_PLAYER,
   FifaCalendarWindow,
   getAllInternationalFixtures,
   getClubReleasedPlayersForFifa,
@@ -65,6 +65,11 @@ import {
   getFriendlyPackagesForClub,
 } from '../utils/friendlyTourEngine';
 import { isSplitCalendarClub } from '../utils/worldLeaguesEngine';
+
+const MONTH_SHORT_LABELS = [
+  'JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN',
+  'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ',
+];
 
 export interface OfficialFifaScheduleItem {
   id: string;
@@ -826,6 +831,10 @@ interface CalendarViewProps {
   onPlayMatch: () => void;
   onInstantResult?: () => void;
   onFinishSeason?: () => void;
+  onSimulateUntilDate?: (targetDate: string) => void;
+  onSimulateSeason?: () => void;
+  simulationSummary?: SmartAdvanceSummary | null;
+  onDismissSimulationSummary?: () => void;
   onScheduleFriendlyTour?: (
     pkgId: FriendlyPackageId
   ) => { success: boolean; message: string };
@@ -872,6 +881,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   onPlayMatch,
   onInstantResult,
   onFinishSeason,
+  onSimulateUntilDate,
+  onSimulateSeason,
+  simulationSummary = null,
+  onDismissSimulationSummary,
   onScheduleFriendlyTour,
   preSeasonTournament = null,
   preSeasonHistory = [],
@@ -911,8 +924,16 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const [viewYear, setViewYear] = useState<number>(currentYear);
   const [viewMonth, setViewMonth] = useState<number>(currentMonth);
   const [selectedDate, setSelectedDate] = useState<string>(currentDate);
+  const [simTargetDate, setSimTargetDate] = useState<string>('');
   const [displayMode, setDisplayMode] = useState<'calendar' | 'list' | 'preseason'>(initialDisplayMode);
   const [filterMode, setFilterMode] = useState<'my_club' | 'selecao' | 'all'>('my_club');
+
+  const seasonMaxSimDate = useMemo(() => {
+    if (isSplitCalendarClub(userClub)) {
+      return getEuropeanSeasonEndCutoffDate(europeSeasonYear ?? seasonYear);
+    }
+    return `${seasonYear}-12-31`;
+  }, [userClub, europeSeasonYear, seasonYear]);
 
   useEffect(() => {
     setDisplayMode(initialDisplayMode);
@@ -923,6 +944,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     setViewYear(currentYear);
     setViewMonth(currentMonth);
     setSelectedDate(currentDate);
+    setSimTargetDate((prev) => (prev && prev < currentDate ? '' : prev));
   }, [currentDate, currentYear, currentMonth]);
 
   const handlePrevMonth = () => {
@@ -1485,89 +1507,467 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     }
   };
 
+  // Upcoming agenda items for right sidebar ("Próximos compromissos")
+  const upcomingAgendaItems = useMemo(() => {
+    const items: Array<
+      | {
+          kind: 'club';
+          id: string;
+          date: string;
+          time: string;
+          opponent: Club | null;
+          isHome: boolean;
+          compName: string;
+          phaseOrRound: string;
+        }
+      | {
+          kind: 'selecao';
+          id: string;
+          date: string;
+          time: string;
+          oppNtCode: string;
+          oppNtName: string;
+          oppBg: string;
+          oppText: string;
+          isHome: boolean;
+          compName: string;
+          phaseOrRound: string;
+        }
+    > = [];
+
+    fixtures
+      .filter(
+        (f) =>
+          !f.played &&
+          Boolean(f.date) &&
+          f.date! >= currentDate &&
+          (f.homeTeamId === userClub.id || f.awayTeamId === userClub.id)
+      )
+      .forEach((f) => {
+        const isHome = f.homeTeamId === userClub.id;
+        const oppId = isHome ? f.awayTeamId : f.homeTeamId;
+        const opp = clubById.get(oppId) ?? null;
+        const compInfo = getCompetitionDisplayInfo(f);
+        items.push({
+          kind: 'club',
+          id: f.id,
+          date: f.date!,
+          time: f.time || '16:00',
+          opponent: opp,
+          isHome,
+          compName: compInfo.compName,
+          phaseOrRound: compInfo.phaseOrRound,
+        });
+      });
+
+    if (coachedTeamId) {
+      coachedSelecaoFixtures
+        .filter((sf) => !sf.played && Boolean(sf.date) && sf.date! >= currentDate)
+        .forEach((sf) => {
+          const isHome = sf.homeTeamId === coachedTeamId;
+          const oppNt = getNationalTeamById(isHome ? sf.awayTeamId : sf.homeTeamId);
+          const sInfo = getInternationalCompDisplayInfo(sf);
+          items.push({
+            kind: 'selecao',
+            id: sf.id,
+            date: sf.date!,
+            time: sf.time || '20:00',
+            oppNtCode: oppNt.code,
+            oppNtName: oppNt.name,
+            oppBg: oppNt.primaryColor,
+            oppText: oppNt.textColor,
+            isHome,
+            compName: sInfo.compName,
+            phaseOrRound: sInfo.phaseOrRound,
+          });
+        });
+    }
+
+    return items
+      .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
+      .slice(0, 14);
+  }, [fixtures, currentDate, userClub.id, clubById, coachedTeamId, coachedSelecaoFixtures]);
+
+  const isSimTargetValid = Boolean(simTargetDate && simTargetDate >= currentDate);
+
+  const fmtWindowTarget = useMemo(() => {
+    if (windowStatus.isOpen) {
+      return `${windowStatus.daysUntilChange} dias até o fechamento · ${windowStatus.closesOnDisplay}`;
+    }
+    return `Reabre em ${windowStatus.daysUntilChange} dias · ${windowStatus.nextOpenDisplay}`;
+  }, [windowStatus]);
+
+  const currentDateBR = formatShortDate(currentDate);
+
+  const userClubMatchDates = useMemo(() => {
+    const set = new Set<string>();
+    fixtures.forEach((f) => {
+      if (!f.date) return;
+      if (f.homeTeamId === userClub.id || f.awayTeamId === userClub.id) {
+        set.add(f.date);
+      }
+    });
+    return set;
+  }, [fixtures, userClub.id]);
+
+  const userFixtureMonthsInViewYear = useMemo(() => {
+    const set = new Set<number>();
+    const prefix = `${viewYear}-`;
+    fixtures.forEach((f) => {
+      if (!f.date || !f.date.startsWith(prefix)) return;
+      if (f.homeTeamId === userClub.id || f.awayTeamId === userClub.id) {
+        const m = Number(f.date.slice(5, 7)) - 1;
+        if (!Number.isNaN(m)) set.add(m);
+      }
+    });
+    return set;
+  }, [fixtures, userClub.id, viewYear]);
+
+  const seasonLabelText =
+    userClub.division === 'EU'
+      ? `Calendário Europeu ${formatEuropeanSeason(europeSeasonYear ?? seasonYear)}`
+      : isSplitCalendarClub(userClub)
+      ? `Temporada ${formatEuropeanSeason(europeSeasonYear ?? seasonYear)}`
+      : `Temporada ${seasonYear}`;
+
   return (
-    <div className="space-y-6">
-      {/* Top Banner: Current Game Date, Next Match Countdown & Action CTAs */}
-      <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-black border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          {/* Current Date Lockup */}
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums">
-              <span className="text-xs font-bold uppercase tracking-wider text-sky-400">
-                {userClub.division === 'EU'
-                  ? `Calendário Europeu ${formatEuropeanSeason(europeSeasonYear ?? seasonYear)}`
-                  : isSplitCalendarClub(userClub)
-                  ? `Temporada ${formatEuropeanSeason(europeSeasonYear ?? seasonYear)}`
-                  : `Temporada ${seasonYear}`}
+    <div className="space-y-4">
+      {/* Top Action Toolbar: Simular até a data / Simular temporada */}
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm sm:text-base font-black text-white tracking-tight">
+                Avançar calendário
+              </h2>
+              <span className="text-[11px] font-mono text-slate-400 tabular-nums">
+                · {seasonLabelText} · Rodada {currentRound}/{totalRounds}
               </span>
-              <span className="text-xs text-slate-500 font-bold" aria-hidden="true">·</span>
-              <span className="text-xs font-bold text-slate-300">
-                Rodada {currentRound} de {totalRounds}
-              </span>
-              <span className="text-xs text-slate-500 font-bold" aria-hidden="true">·</span>
-              <span
-                className={`text-xs font-bold ${
-                  windowStatus.isOpen ? 'text-emerald-400' : 'text-amber-300'
-                }`}
-              >
-                {windowStatus.shortBadge}
-              </span>
-              {coachedSelecao && (
-                <>
-                  <span className="text-xs text-slate-500 font-bold" aria-hidden="true">·</span>
-                  <span className="text-xs font-bold text-amber-400">
-                    Seleção: {coachedSelecao.name} ({coachedSelecao.code})
-                  </span>
-                </>
-              )}
-              {pendingTransfersCount > 0 && (
-                <>
-                  <span className="text-xs text-slate-500 font-bold" aria-hidden="true">·</span>
-                  <span className="text-xs font-bold text-sky-300">
-                    {pendingTransfersCount} acordo(s) aguardando janela
-                  </span>
-                </>
-              )}
             </div>
-            <h1 className="text-xl sm:text-3xl font-black text-white capitalize">
-              {formatCalendarDate(currentDate)}
-            </h1>
             <p className="text-xs text-slate-400">
-              {isTodaySelecaoMatchDay && nextSelecaoFixture && coachedSelecao
-                ? `Dia de Jogo da Seleção (${coachedSelecao.name}) · ${nextSelecaoFixture.competitionName} (${nextSelecaoFixture.phase}).`
-                : isTodayClubMatchDay
-                ? 'Hoje é dia de jogo oficial do clube! O vestiário está pronto e a torcida lota o estádio.'
-                : currentDayFifaWindow
-                ? `Período reservado · ${currentDayFifaWindow.name} (${formatShortDate(
-                    currentDayFifaWindow.releaseStartDate
-                  )} a ${formatShortDate(currentDayFifaWindow.endDate)}). ${
-                    releasedClubPlayers.length > 0
-                      ? `${releasedClubPlayers.length} atleta(s) do ${userClub.shortName} liberados às Seleções.`
-                      : `Elenco do ${userClub.shortName} integralmente disponível no CT.`
-                  }`
-                : daysToNextMatch !== null && daysToNextMatch > 0
-                ? `Dia de treino e preparação. Faltam ${daysToNextMatch} dia(s) para o próximo confronto (${
-                    nextCombinedEvent?.kind === 'selecao'
-                      ? `Seleção · ${coachedSelecao?.name}`
-                      : userClub.shortName
-                  }).`
-                : 'Temporada em andamento.'}
+              Rodízio automático abaixo de 75% de condição física · Escalação salva preservada com até 5 substituições por partida.
             </p>
           </div>
 
-          {/* Action CTAs */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            {/* Advance 1 Day Button */}
+          <div className="flex flex-wrap items-end gap-2.5 shrink-0">
+            <div>
+              <label
+                htmlFor="calendar-sim-target-date"
+                className="block text-[11px] font-semibold text-slate-400 mb-1"
+              >
+                Data de destino
+              </label>
+              <input
+                id="calendar-sim-target-date"
+                type="date"
+                min={currentDate}
+                max={seasonMaxSimDate}
+                value={simTargetDate}
+                onChange={(e) => setSimTargetDate(e.target.value)}
+                className="h-9 px-3 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 tabular-nums [color-scheme:dark]"
+              />
+            </div>
+
             <button
+              type="button"
+              disabled={!isSimTargetValid || !onSimulateUntilDate}
+              onClick={() => {
+                if (!isSimTargetValid || !onSimulateUntilDate) return;
+                soundEngine.playClick();
+                onSimulateUntilDate(simTargetDate);
+              }}
+              className={`h-9 px-4 rounded-lg text-xs font-black whitespace-nowrap shrink-0 transition-colors flex items-center gap-1.5 ${
+                isSimTargetValid && onSimulateUntilDate
+                  ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950 cursor-pointer'
+                  : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+              }`}
+            >
+              <FastForward className="w-3.5 h-3.5" />
+              <span>Simular até a data</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={!onSimulateSeason && !onFinishSeason}
               onClick={() => {
                 soundEngine.playClick();
-                onAdvanceDay();
+                if (onSimulateSeason) {
+                  onSimulateSeason();
+                } else if (onFinishSeason) {
+                  onFinishSeason();
+                }
               }}
-              className="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-200 hover:text-white font-bold text-xs sm:text-sm cursor-pointer transition-all shadow-md active:scale-95"
+              className="h-9 px-4 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-100 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
             >
-              <CalendarIcon className="w-4 h-4 text-sky-400" />
-              <span>Avançar Dia (+1)</span>
+              Simular temporada
             </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Simulation Digest Card */}
+      {simulationSummary && (
+        <div className="bg-slate-900 border border-emerald-500/40 rounded-xl p-4 sm:p-5 space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <h3 className="text-sm font-black text-white">Simulação concluída</h3>
+                <span className="text-xs font-mono text-emerald-300 tabular-nums">
+                  {formatShortDate(simulationSummary.fromDate)} → {formatShortDate(simulationSummary.toDate)} ({simulationSummary.daysAdvanced}{' '}
+                  {simulationSummary.daysAdvanced === 1 ? 'dia' : 'dias'})
+                </span>
+              </div>
+              {simulationSummary.pausedReason && (
+                <p className="text-xs text-amber-300">{simulationSummary.pausedReason}</p>
+              )}
+              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-300 tabular-nums pt-0.5">
+                {simulationSummary.playedMatchesSummary && simulationSummary.playedMatchesSummary.length > 0 && (() => {
+                  const wins = simulationSummary.playedMatchesSummary!.filter((m) => m.outcome === 'W').length;
+                  const draws = simulationSummary.playedMatchesSummary!.filter((m) => m.outcome === 'D').length;
+                  const losses = simulationSummary.playedMatchesSummary!.filter((m) => m.outcome === 'L').length;
+                  return (
+                    <span className="font-bold text-white">
+                      {simulationSummary.playedMatchesSummary!.length} jogo(s):{' '}
+                      <span className="text-emerald-400">{wins}V</span> ·{' '}
+                      <span className="text-amber-300">{draws}E</span> ·{' '}
+                      <span className="text-rose-400">{losses}D</span>
+                    </span>
+                  );
+                })()}
+                {typeof simulationSummary.autoRotatedMatchesCount === 'number' &&
+                  simulationSummary.autoRotatedMatchesCount > 0 && (
+                    <span className="text-sky-300">
+                      Rodízio automático aplicado em {simulationSummary.autoRotatedMatchesCount}{' '}
+                      {simulationSummary.autoRotatedMatchesCount === 1 ? 'jogo' : 'jogos'}
+                    </span>
+                  )}
+                {simulationSummary.offersReceived > 0 && (
+                  <span className="text-amber-300">
+                    {simulationSummary.offersReceived} proposta(s) recebida(s)
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {onDismissSimulationSummary && (
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onDismissSimulationSummary();
+                }}
+                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 cursor-pointer shrink-0"
+                title="Fechar resumo"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {simulationSummary.trophiesWon && simulationSummary.trophiesWon.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 text-xs text-amber-300 font-bold bg-amber-950/30 border border-amber-500/30 rounded-lg px-3 py-2">
+              <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>Títulos conquistados: {simulationSummary.trophiesWon.join(' · ')}</span>
+            </div>
+          )}
+
+          {simulationSummary.playedMatchesSummary && simulationSummary.playedMatchesSummary.length > 0 && (
+            <div className="max-h-44 overflow-y-auto border border-slate-800 rounded-lg divide-y divide-slate-800/80 bg-slate-950/60">
+              {simulationSummary.playedMatchesSummary.map((m, i) => (
+                <div
+                  key={`${m.date}-${i}`}
+                  className="px-3 py-2 flex items-center justify-between gap-3 text-xs tabular-nums"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="font-mono text-slate-400 shrink-0">
+                      {formatShortDate(m.date)}
+                    </span>
+                    <span className="text-[11px] text-slate-500 shrink-0">
+                      {m.isHome ? 'Casa' : 'Fora'}
+                    </span>
+                    <span className="font-bold text-white truncate">
+                      vs {m.opponentShortName}
+                    </span>
+                    <span className="text-[11px] text-slate-400 truncate hidden sm:inline">
+                      ({m.competitionName})
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0 font-mono">
+                    {m.rotatedCount > 0 && (
+                      <span className="text-[11px] text-sky-400 font-sans">
+                        {m.rotatedCount} alt.
+                      </span>
+                    )}
+                    <span
+                      className={`font-black px-1.5 py-0.5 rounded ${
+                        m.outcome === 'W'
+                          ? 'bg-emerald-500/15 text-emerald-300'
+                          : m.outcome === 'D'
+                          ? 'bg-amber-500/15 text-amber-300'
+                          : 'bg-rose-500/15 text-rose-300'
+                      }`}
+                    >
+                      {m.homeScore} x {m.awayScore}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {(simulationSummary.medicalRecoveries.length > 0 ||
+            simulationSummary.newInjuries.length > 0 ||
+            simulationSummary.squadEvolutions.length > 0) && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px] text-slate-300">
+              {simulationSummary.medicalRecoveries.length > 0 && (
+                <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-2.5">
+                  <div className="font-bold text-emerald-400 mb-0.5">Altas médicas</div>
+                  <div className="text-slate-300 truncate" title={simulationSummary.medicalRecoveries.join(', ')}>
+                    {simulationSummary.medicalRecoveries.slice(0, 3).join(', ')}
+                    {simulationSummary.medicalRecoveries.length > 3
+                      ? ` +${simulationSummary.medicalRecoveries.length - 3}`
+                      : ''}
+                  </div>
+                </div>
+              )}
+              {simulationSummary.newInjuries.length > 0 && (
+                <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-2.5">
+                  <div className="font-bold text-rose-400 mb-0.5">Lesões no período</div>
+                  <div className="text-slate-300 truncate" title={simulationSummary.newInjuries.join(', ')}>
+                    {simulationSummary.newInjuries.slice(0, 3).join(', ')}
+                    {simulationSummary.newInjuries.length > 3
+                      ? ` +${simulationSummary.newInjuries.length - 3}`
+                      : ''}
+                  </div>
+                </div>
+              )}
+              {simulationSummary.squadEvolutions.length > 0 && (
+                <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-2.5">
+                  <div className="font-bold text-sky-400 mb-0.5">Evolução do elenco</div>
+                  <div className="text-slate-300 truncate" title={simulationSummary.squadEvolutions.join(', ')}>
+                    {simulationSummary.squadEvolutions.slice(0, 3).join(', ')}
+                    {simulationSummary.squadEvolutions.length > 3
+                      ? ` +${simulationSummary.squadEvolutions.length - 3}`
+                      : ''}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Main Matchday Calendar Card */}
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
+        {/* Month Header & Controls */}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div className="flex items-baseline gap-2.5">
+            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+              {MONTH_NAMES[viewMonth]}
+            </h2>
+            <span className="text-lg sm:text-xl font-bold text-slate-400 font-mono tabular-nums">
+              {viewYear}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Scope Switcher */}
+            <div className="inline-flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setFilterMode('my_club');
+                }}
+                className={`px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                  filterMode === 'my_club'
+                    ? 'bg-slate-800 text-white'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Meu Time
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setFilterMode('selecao');
+                }}
+                className={`px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                  filterMode === 'selecao'
+                    ? 'bg-slate-800 text-amber-300'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Seleções
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setFilterMode('all');
+                }}
+                className={`px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                  filterMode === 'all'
+                    ? 'bg-slate-800 text-white'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Todos
+              </button>
+            </div>
+
+            {/* View Switcher */}
+            <div className="inline-flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setDisplayMode('calendar');
+                }}
+                className={`px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors ${
+                  displayMode === 'calendar'
+                    ? 'bg-slate-800 text-white'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Grid className="w-3.5 h-3.5" />
+                <span>Mês</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setDisplayMode('list');
+                }}
+                className={`px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors ${
+                  displayMode === 'list'
+                    ? 'bg-slate-800 text-white'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <List className="w-3.5 h-3.5" />
+                <span>Lista</span>
+              </button>
+              {onStartPreSeason && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setDisplayMode('preseason');
+                  }}
+                  className={`px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors ${
+                    displayMode === 'preseason'
+                      ? 'bg-amber-400 text-slate-950 font-black'
+                      : 'text-amber-300 hover:text-white'
+                  }`}
+                >
+                  <Trophy className="w-3.5 h-3.5" />
+                  <span>Pré-Temp.</span>
+                </button>
+              )}
+            </div>
 
             {onScheduleFriendlyTour && (
               <button
@@ -1577,2208 +1977,1013 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   setFriendlyFeedback(null);
                   setShowFriendlyModal(true);
                 }}
-                className="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-500/40 text-emerald-300 hover:text-white font-bold text-xs sm:text-sm cursor-pointer transition-all shadow-md active:scale-95 whitespace-nowrap shrink-0"
+                className="h-8 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5"
               >
-                <Plane className="w-4 h-4 text-emerald-400" />
-                <span>Excursões & Amistosos</span>
+                <Plane className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Amistosos</span>
               </button>
             )}
 
-            {/* Advance to Next Match (Club OR Coached Seleção, whichever is sooner) */}
-            {!isTodayAnyMatchDay && nextCombinedEvent && (
-              <button
-                onClick={() => {
-                  soundEngine.playClick();
-                  onAdvanceToMatch();
-                }}
-                className={`flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl border font-bold text-xs sm:text-sm cursor-pointer transition-all shadow-md active:scale-95 ${
-                  nextCombinedEvent.kind === 'selecao'
-                    ? 'bg-amber-950/70 hover:bg-amber-900/80 border-amber-500/40 text-amber-300 hover:text-white shadow-amber-950/40'
-                    : 'bg-sky-950/80 hover:bg-sky-900/90 border-sky-500/40 text-sky-300 hover:text-white shadow-sky-950/40'
-                }`}
-              >
-                <FastForward
-                  className={`w-4 h-4 ${
-                    nextCombinedEvent.kind === 'selecao' ? 'text-amber-400' : 'text-sky-400'
-                  }`}
-                />
-                <span className="tabular-nums">
-                  Avançar até {nextCombinedEvent.kind === 'selecao' ? 'Jogo da Seleção' : 'o Jogo'} (
-                  {daysToNextMatch}d · +{Math.min(100, (daysToNextMatch || 1) * 20)}% Físico)
-                </span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setShowFifaScheduleModal(true);
+              }}
+              className="h-8 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5"
+            >
+              <Globe className="w-3.5 h-3.5 text-violet-400" />
+              <span>Datas FIFA</span>
+            </button>
 
-            {/* Today's Coached Seleção Match CTA */}
-            {isTodaySelecaoMatchDay && nextSelecaoFixture && (
+            <div className="inline-flex items-center gap-1.5">
               <button
-                onClick={() => triggerPlaySelecao(nextSelecaoFixture.id)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-black text-xs sm:text-sm shadow-xl cursor-pointer transition-all active:scale-95 bg-gradient-to-r from-amber-400 via-yellow-400 to-emerald-400 text-slate-950 shadow-amber-500/30 hover:scale-105 ring-2 ring-amber-300"
+                type="button"
+                onClick={handleJumpToCurrent}
+                className="h-8 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Play className="w-4 h-4 fill-slate-950" />
-                <span>JOGAR PELA SELEÇÃO HOJE!</span>
+                Hoje
               </button>
-            )}
-
-            {/* Play Club Match or Finish Season Button */}
-            {nextUserFixture ? (
-              <>
-                {onInstantResult && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      onInstantResult();
-                    }}
-                    title="Simular a partida em 1 clique e ver o resumo completo"
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 hover:text-amber-200 cursor-pointer transition-all active:scale-95 whitespace-nowrap shrink-0"
-                  >
-                    <Zap className="w-4 h-4 text-amber-400" />
-                    <span>Resultado Instantâneo</span>
-                  </button>
-                )}
-
-                <button
-                  onClick={() => {
-                    soundEngine.playClick();
-                    onPlayMatch();
-                  }}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-black text-xs sm:text-sm shadow-xl cursor-pointer transition-all active:scale-95 ${
-                    isTodayClubMatchDay
-                      ? 'bg-gradient-to-r from-emerald-400 via-sky-400 to-cyan-400 text-slate-950 shadow-sky-500/30 hover:scale-105 ring-2 ring-sky-300'
-                      : 'bg-gradient-to-r from-sky-400 to-cyan-400 text-slate-950 shadow-sky-500/20 hover:from-sky-300 hover:to-cyan-300'
-                  }`}
-                >
-                  <Play className="w-4 h-4 fill-slate-950" />
-                  <span>{isTodayClubMatchDay ? 'ENTRAR EM CAMPO HOJE!' : 'JOGAR RODADA'}</span>
-                </button>
-              </>
-            ) : !hasSummerSelecaoMatchesLeft && onFinishSeason ? (
               <button
-                onClick={() => {
-                  soundEngine.playClick();
-                  onFinishSeason();
-                }}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-black text-xs sm:text-sm shadow-xl cursor-pointer transition-all active:scale-95 bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 hover:from-amber-300 hover:to-yellow-300"
+                type="button"
+                onClick={handlePrevMonth}
+                className="h-8 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1"
               >
-                <Trophy className="w-4 h-4" />
-                <span>ENCERRAR TEMPORADA {seasonYear}</span>
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Mês Anterior</span>
               </button>
-            ) : null}
+              <button
+                type="button"
+                onClick={handleNextMonth}
+                className="h-8 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1"
+              >
+                <span className="hidden sm:inline">Próximo Mês</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Next Club Match Teaser Card */}
-        {nextUserFixture && (() => {
-          const nextCompInfo = getCompetitionDisplayInfo(nextUserFixture);
-          return (
-            <div className="mt-4 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="text-xs uppercase font-bold tracking-wider text-sky-400">
-                  Próximo Jogo do Clube
-                </span>
-                <span className="text-slate-600" aria-hidden="true">·</span>
-                <span
-                  className="text-xs font-extrabold"
-                  style={{ color: nextCompInfo.color }}
-                >
-                  {nextCompInfo.compName}
-                </span>
-                <span className="text-xs text-slate-400 tabular-nums">
-                  ({nextCompInfo.phaseOrRound})
-                </span>
-                <span className="text-slate-600" aria-hidden="true">·</span>
-                <div className="flex items-center gap-2">
-                  <div
-                    className="w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs shadow border border-white/20"
-                    style={{
-                      backgroundColor: nextOpponent ? nextOpponent.colors.primary : '#1e293b',
-                      color: nextOpponent ? nextOpponent.colors.text : '#94a3b8',
-                    }}
-                  >
-                    {nextOpponent ? nextOpponent.initials : 'TBD'}
-                  </div>
-                  <span className="font-extrabold text-white text-sm">
-                    {nextOpponent ? nextOpponent.name : 'Adversário a Definir'}
-                  </span>
-                  <span className="text-xs text-slate-400">
-                    ({nextUserFixture.homeTeamId === userClub.id ? 'Em Casa' : 'Fora de Casa'})
-                  </span>
-                </div>
-                {nextMatchRivalry && (
-                  <>
-                    <span className="text-slate-600" aria-hidden="true">·</span>
-                    <span className="text-xs font-bold text-amber-400">
-                      {nextMatchRivalry.derbyName} · Casa Cheia
-                    </span>
-                  </>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300 font-mono tabular-nums">
-                <div className="flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-sky-400" />
-                  <span>
-                    {formatShortDate(nextUserFixture.date || '')} às {nextUserFixture.time || '16:00'}
-                  </span>
-                </div>
-                {nextMatchRestHours !== null && (
-                  <>
-                    <span className="text-slate-600" aria-hidden="true">·</span>
-                    <span
-                      className="text-xs font-semibold text-emerald-400"
-                      title={`Regra oficial de descanso mínimo de ${MIN_MATCH_REST_HOURS}h entre partidas`}
-                    >
-                      Descanso: {nextMatchRestHours}h (mín. {MIN_MATCH_REST_HOURS}h)
-                    </span>
-                  </>
-                )}
-                <span className="text-slate-600" aria-hidden="true">·</span>
-                <div className="flex items-center gap-1.5 font-sans">
-                  <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                  <span>
-                    {nextUserFixture.stadiumName ||
-                      (nextUserFixture.homeTeamId === userClub.id
-                        ? userClub.stadium.name
-                        : nextOpponent?.stadium.name || 'Local a Definir')}
-                  </span>
-                </div>
-              </div>
-            </div>
-          );
-        })()}
-
-        {/* National Team / International Competition Strip */}
-        {nationalTeam && (() => {
-          const focusNtId = nationalTeam.isUserCoach
-            ? nationalTeam.userTeamId || 'nt_bra'
-            : 'nt_bra';
-          const focusNt = getNationalTeamById(focusNtId);
-          const allFocusMatches = getTeamAllInternationalFixtures(nationalTeam, focusNtId);
-          const nextNtFix =
-            allFocusMatches.find((f) => !f.played && f.status === 'READY_FOR_USER') ||
-            allFocusMatches.find((f) => !f.played && (f.date ? f.date >= currentDate : true));
-          if (!nextNtFix) return null;
-          const oppNt = getNationalTeamById(
-            nextNtFix.homeTeamId === focusNtId ? nextNtFix.awayTeamId : nextNtFix.homeTeamId
-          );
-          const isReadyNow =
-            nationalTeam.isUserCoach &&
-            (nextNtFix.status === 'READY_FOR_USER' || nextNtFix.date === currentDate);
-
-          return (
-            <div className="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-bold text-amber-400">
-                  {nationalTeam.isUserCoach
-                    ? isReadyNow
-                      ? `Jogo Hoje · Minha Seleção (${focusNt.code})`
-                      : `Próximo Jogo da Seleção (${focusNt.code})`
-                    : 'Calendário FIFA de Seleções'}
-                </span>
-                <span className="text-slate-600" aria-hidden="true">·</span>
-                <span className="font-bold text-white">{nextNtFix.competitionName}</span>
-                <span className="text-slate-400">({nextNtFix.phase})</span>
-                <span className="text-slate-600" aria-hidden="true">·</span>
-                <span className="text-slate-200 font-semibold">
-                  {focusNt.name} vs {oppNt.name}
-                </span>
-                {nextNtFix.date && (
-                  <>
-                    <span className="text-slate-600" aria-hidden="true">·</span>
-                    <span className="text-amber-300 font-mono tabular-nums font-bold">
-                      {formatShortDate(nextNtFix.date)} às {nextNtFix.time || '20:00'}
-                    </span>
-                  </>
-                )}
-              </div>
-
-              {(onOpenSelecaoTab || onPlaySelecaoMatch) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (isReadyNow) {
-                      triggerPlaySelecao(nextNtFix.id);
-                    } else if (onOpenSelecaoTab) {
-                      soundEngine.playClick();
-                      onOpenSelecaoTab();
-                    }
-                  }}
-                  className={`px-3.5 py-1.5 rounded-xl font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    isReadyNow
-                      ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 font-black'
-                      : 'bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200'
-                  }`}
-                >
-                  {isReadyNow ? 'Escalar e Jogar pela Seleção' : 'Abrir Central de Seleções'}
-                </button>
-              )}
-            </div>
-          );
-        })()}
-
-        {/* Data FIFA & Mandatory Club Athlete Release Radar */}
-        {activeOrUpcomingFifa && (() => {
-          const { window: fifaWin, isActiveNow, daysUntilRelease } = activeOrUpcomingFifa;
-          const isTournament =
-            fifaWin.kind === 'WORLD_CUP' || fifaWin.kind === 'CONTINENTAL_CUP';
-          const previewNames = releasedClubPlayers
-            .slice(0, 4)
-            .map((p) => `${p.playerName} (${p.nationalTeamCode})`)
-            .join(', ');
-          const extraCount = Math.max(0, releasedClubPlayers.length - 4);
-
-          return (
-            <div
-              className={`mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs ${
-                isActiveNow ? 'text-violet-200' : 'text-slate-300'
-              }`}
-            >
-              <div className="space-y-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Plane
-                    className={`w-3.5 h-3.5 shrink-0 ${
-                      isTournament
-                        ? 'text-amber-400'
-                        : isActiveNow
-                        ? 'text-violet-400'
-                        : 'text-violet-400/80'
-                    }`}
-                  />
-                  <span
-                    className={`font-bold ${
-                      isTournament
-                        ? 'text-amber-300'
-                        : isActiveNow
-                        ? 'text-violet-300'
-                        : 'text-violet-400'
-                    }`}
-                  >
-                    {isActiveNow
-                      ? `Período Reservado Ativo · ${fifaWin.name}`
-                      : `Próxima Liberação Data FIFA · ${fifaWin.name}`}
-                  </span>
-                  <span className="text-slate-600" aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums text-slate-200 font-semibold">
-                    {formatShortDate(fifaWin.releaseStartDate)} até {formatShortDate(fifaWin.endDate)}
-                  </span>
-                  <span className="text-slate-600" aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums text-slate-400">
-                    {isActiveNow
-                      ? `Reapresentação no CT em ${formatShortDate(fifaWin.returnDate)}`
-                      : `Apresentação em ${daysUntilRelease} dia(s)`}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
-                  {releasedClubPlayers.length > 0 ? (
-                    <>
-                      <span className="text-violet-300 font-semibold tabular-nums">
-                        {releasedClubPlayers.length} atleta(s) do {userClub.shortName}{' '}
-                        {isActiveNow ? 'liberados às Seleções' : 'convocados para liberação'}
-                        {releasedStartersCount > 0 ? ` (${releasedStartersCount} titulares)` : ''}
-                      </span>
-                      <span className="text-slate-600" aria-hidden="true">·</span>
-                      <span className="text-slate-300 truncate max-w-xl">
-                        {previewNames}
-                        {extraCount > 0 ? ` +${extraCount}` : ''}
-                      </span>
-                    </>
-                  ) : (
-                    <span>
-                      Nenhum atleta do {userClub.shortName} convocado no momento · Elenco 100% disponível no CT durante a janela
-                    </span>
-                  )}
-                </div>
-              </div>
-
+        {/* 12-Month Horizontal Selector Strip */}
+        <div className="grid grid-cols-6 sm:grid-cols-12 gap-1.5">
+          {MONTH_SHORT_LABELS.map((shortLabel, idx) => {
+            const isActiveMonth = idx === viewMonth;
+            const hasClubMatchInMonth = userFixtureMonthsInViewYear.has(idx);
+            return (
               <button
-                type="button"
-                onClick={() =>
-                  jumpToCalendarDate(isActiveNow ? currentDate : fifaWin.releaseStartDate)
-                }
-                className="px-3.5 py-1.5 rounded-xl bg-violet-950/50 hover:bg-violet-900/60 border border-violet-500/40 text-violet-200 font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
-              >
-                {isActiveNow ? 'Inspecionar Período FIFA' : 'Ver Data de Liberação'}
-              </button>
-            </div>
-          );
-        })()}
-      </div>
-
-      {/* Main Grid: Calendar Grid & Agenda / Match Preview */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column (8 cols): Interactive Calendar Grid or List View */}
-        <div className="lg:col-span-8 space-y-4">
-          {/* Controls Bar: Month Switcher, Today Jump & View Toggles */}
-          <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handlePrevMonth}
-                className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 cursor-pointer transition-colors"
-                title="Mês Anterior"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-
-              <h2 className="font-black text-sm sm:text-base text-white px-2 min-w-[155px] text-center tabular-nums">
-                {MONTH_NAMES[viewMonth]} {viewYear}
-              </h2>
-
-              <button
-                onClick={handleNextMonth}
-                className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 cursor-pointer transition-colors"
-                title="Próximo Mês"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-
-              <button
-                onClick={handleJumpToCurrent}
-                className="ml-1 px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-sky-400 text-xs font-bold border border-slate-800 cursor-pointer"
-              >
-                Mês Atual
-              </button>
-
-              <button
+                key={shortLabel}
                 type="button"
                 onClick={() => {
                   soundEngine.playClick();
-                  setShowFifaScheduleModal(true);
+                  setViewMonth(idx);
                 }}
-                className="ml-1 px-2.5 py-1 rounded-md bg-emerald-950/70 hover:bg-emerald-900 text-emerald-300 hover:text-white text-xs font-bold border border-emerald-500/40 cursor-pointer transition-colors flex items-center gap-1.5 shadow"
-                title="Calendário Oficial de Datas FIFA & Marcos (2026–2030) · CONMEBOL, UEFA e Mundiais"
+                className={`h-8 rounded-lg text-xs font-bold tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                  isActiveMonth
+                    ? 'bg-emerald-400 text-slate-950 font-black'
+                    : 'bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800'
+                }`}
               >
-                <Globe className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="hidden sm:inline">Datas FIFA & Marcos (2026–2030)</span>
-                <span className="sm:hidden">FIFA</span>
+                <span>{shortLabel}</span>
+                {hasClubMatchInMonth && !isActiveMonth && (
+                  <span className="w-1 h-1 rounded-full bg-emerald-400/80" />
+                )}
               </button>
-            </div>
+            );
+          })}
+        </div>
 
-            {/* View toggles & Filter */}
-            <div className="flex flex-wrap items-center gap-2">
-              {/* Filter: Clube & Seleção | Seleção | Todos */}
-              <div className="flex items-center bg-slate-900 rounded-lg p-0.5 border border-slate-800 text-xs">
-                <button
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setFilterMode('my_club');
-                  }}
-                  className={`px-2.5 py-1 rounded font-bold transition-all cursor-pointer ${
-                    filterMode === 'my_club'
-                      ? 'bg-sky-400 text-slate-950 font-black shadow'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {coachedSelecao ? 'Clube & Seleção' : 'Meu Time'}
-                </button>
-                <button
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setFilterMode('selecao');
-                  }}
-                  className={`px-2.5 py-1 rounded font-bold transition-all cursor-pointer ${
-                    filterMode === 'selecao'
-                      ? 'bg-amber-400 text-slate-950 font-black shadow'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {coachedSelecao ? `Seleção (${coachedSelecao.code})` : 'Seleções'}
-                </button>
-                <button
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setFilterMode('all');
-                  }}
-                  className={`px-2.5 py-1 rounded font-bold transition-all cursor-pointer ${
-                    filterMode === 'all'
-                      ? 'bg-sky-400 text-slate-950 font-black shadow'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Todos
-                </button>
-              </div>
+        {/* Main 12-Column Split Grid: Calendar Left (8) + Agenda Rail Right (4) */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+          {/* Left 8 Columns */}
+          <div className="xl:col-span-8 min-w-0">
+            {displayMode === 'preseason' && onStartPreSeason && onPlayPreSeasonRound ? (
+              <PreSeasonTournamentPanel
+                year={seasonYear}
+                currentDate={currentDate}
+                currentRound={currentRound}
+                userClub={userClub}
+                allClubs={allClubs}
+                allFixtures={fixtures}
+                tournament={preSeasonTournament}
+                history={preSeasonHistory}
+                decision={preSeasonDecision}
+                onStartTournament={onStartPreSeason}
+                onPlayNextRound={onPlayPreSeasonRound}
+                onDeclinePreSeason={onDeclinePreSeason}
+                onReconsiderPreSeason={onReconsiderPreSeason}
+              />
+            ) : displayMode === 'list' ? (
+              <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-950/70 divide-y divide-slate-800/80 max-h-[680px] overflow-y-auto">
+                {chronologicalEntries.length === 0 ? (
+                  <div className="p-8 text-center text-xs text-slate-400">
+                    Nenhum compromisso encontrado para o filtro selecionado.
+                  </div>
+                ) : (
+                  chronologicalEntries.map((entry, idx) => {
+                    if (entry.kind === 'fifa_release') {
+                      return (
+                        <div
+                          key={`fifa-${entry.date}-${idx}`}
+                          onClick={() => jumpToCalendarDate(entry.date)}
+                          className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-900/80 cursor-pointer text-xs"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="font-mono text-slate-400 tabular-nums shrink-0">
+                              {formatShortDate(entry.date)}
+                            </span>
+                            <Plane className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+                            <span className="font-bold text-violet-200 truncate">
+                              {entry.win.name} · Liberação de convocados
+                            </span>
+                          </div>
+                          <span className="text-[11px] font-mono text-slate-400 shrink-0">
+                            até {formatShortDate(entry.win.endDate)}
+                          </span>
+                        </div>
+                      );
+                    }
 
-              {/* Display Mode */}
-              <div className="flex items-center bg-slate-900 rounded-lg p-0.5 border border-slate-800">
-                <button
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setDisplayMode('calendar');
-                  }}
-                  className={`p-1.5 rounded cursor-pointer ${
-                    displayMode === 'calendar'
-                      ? 'bg-sky-500 text-slate-950'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                  title="Visão Calendário"
-                >
-                  <Grid className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setDisplayMode('list');
-                  }}
-                  className={`p-1.5 rounded cursor-pointer ${
-                    displayMode === 'list'
-                      ? 'bg-sky-500 text-slate-950'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                  title="Visão Lista de Jogos"
-                >
-                  <List className="w-3.5 h-3.5" />
-                </button>
-                {onStartPreSeason && onPlayPreSeasonRound && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      setDisplayMode('preseason');
-                    }}
-                    className={`px-2 py-1 rounded text-[11px] font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap ${
-                      displayMode === 'preseason'
-                        ? 'bg-amber-400 text-slate-950'
-                        : 'text-amber-300 hover:text-white'
-                    }`}
-                    title="Torneio de Pré-Temporada"
-                  >
-                    <Trophy className="w-3 h-3" />
-                    <span>Pré-Temporada</span>
-                  </button>
+                    if (entry.kind === 'cup_reserved') {
+                      return (
+                        <div
+                          key={`cup-${entry.date}-${idx}`}
+                          onClick={() => jumpToCalendarDate(entry.date)}
+                          className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-900/80 cursor-pointer text-xs"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="font-mono text-slate-400 tabular-nums shrink-0">
+                              {formatShortDate(entry.date)}
+                            </span>
+                            <Trophy className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            <span className="font-bold text-slate-200 truncate">
+                              {entry.compName} · {entry.phaseOrRound}
+                            </span>
+                          </div>
+                          <span className="text-[11px] text-emerald-400 shrink-0">
+                            Data reservada
+                          </span>
+                        </div>
+                      );
+                    }
+
+                    if (entry.kind === 'intl') {
+                      const sf = entry.fix;
+                      const h = getNationalTeamById(sf.homeTeamId);
+                      const a = getNationalTeamById(sf.awayTeamId);
+                      const info = getInternationalCompDisplayInfo(sf);
+                      const isCoached =
+                        coachedTeamId &&
+                        (sf.homeTeamId === coachedTeamId || sf.awayTeamId === coachedTeamId);
+                      return (
+                        <div
+                          key={`intl-${sf.id}-${idx}`}
+                          onClick={() => jumpToCalendarDate(entry.date)}
+                          className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-900/80 cursor-pointer text-xs"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="font-mono text-slate-400 tabular-nums shrink-0">
+                              {formatShortDate(entry.date)}
+                            </span>
+                            <Globe className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                            <div className="min-w-0">
+                              <div className="font-bold text-white truncate">
+                                {h.name} x {a.name}
+                              </div>
+                              <div className="text-[11px] text-slate-400 truncate">
+                                {info.compName} · {info.phaseOrRound}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0 font-mono tabular-nums">
+                            {sf.played ? (
+                              <span className="font-black text-amber-300">
+                                {sf.homeScore} x {sf.awayScore}
+                              </span>
+                            ) : (
+                              <span className="text-slate-400">{sf.time || '20:00'}</span>
+                            )}
+                            {isCoached && !sf.played && sf.date === currentDate && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  triggerPlaySelecao(sf.id);
+                                }}
+                                className="px-2.5 py-1 rounded bg-amber-400 text-slate-950 font-black text-[11px] cursor-pointer font-sans"
+                              >
+                                Jogar
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    const f = entry.fix;
+                    const home = clubById.get(f.homeTeamId);
+                    const away = clubById.get(f.awayTeamId);
+                    const info = getCompetitionDisplayInfo(f);
+                    const isUserFixture =
+                      f.homeTeamId === userClub.id || f.awayTeamId === userClub.id;
+                    const opp = f.homeTeamId === userClub.id ? away : home;
+
+                    return (
+                      <div
+                        key={`club-${f.id}-${idx}`}
+                        onClick={() => jumpToCalendarDate(entry.date)}
+                        className={`px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-900/80 cursor-pointer text-xs ${
+                          f.date === currentDate ? 'bg-emerald-950/20' : ''
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="font-mono text-slate-400 tabular-nums shrink-0">
+                            {formatShortDate(entry.date)}
+                          </span>
+                          <ClubCrest club={isUserFixture ? opp : home} size="xs" />
+                          <div className="min-w-0">
+                            <div className="font-bold text-white truncate">
+                              {isUserFixture
+                                ? `${f.homeTeamId === userClub.id ? 'vs' : '@'} ${opp?.name || 'A definir'}`
+                                : `${home?.shortName || f.homeTeamId} x ${away?.shortName || f.awayTeamId}`}
+                            </div>
+                            <div
+                              className="text-[11px] truncate font-medium"
+                              style={{ color: info.color }}
+                            >
+                              {info.compName} · {info.phaseOrRound}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0 font-mono tabular-nums">
+                          {f.played ? (
+                            <span className="font-black text-slate-200">
+                              {f.homeScore} x {f.awayScore}
+                            </span>
+                          ) : (
+                            <span className="text-slate-400">{f.time || '16:00'}</span>
+                          )}
+                          {isUserFixture && !f.played && f.date === currentDate && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                soundEngine.playClick();
+                                onPlayMatch();
+                              }}
+                              className="px-2.5 py-1 rounded bg-emerald-400 text-slate-950 font-black text-[11px] cursor-pointer font-sans"
+                            >
+                              Jogar
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })
                 )}
               </div>
-            </div>
-          </div>
-
-          {displayMode === 'preseason' && onStartPreSeason && onPlayPreSeasonRound && (
-            <PreSeasonTournamentPanel
-              year={seasonYear}
-              currentDate={currentDate}
-              currentRound={currentRound}
-              userClub={userClub}
-              allClubs={allClubs}
-              allFixtures={fixtures}
-              tournament={preSeasonTournament}
-              history={preSeasonHistory}
-              decision={preSeasonDecision}
-              onStartTournament={onStartPreSeason}
-              onPlayNextRound={onPlayPreSeasonRound}
-              onDeclinePreSeason={onDeclinePreSeason}
-              onReconsiderPreSeason={onReconsiderPreSeason}
-            />
-          )}
-
-          {/* Calendar Grid View */}
-          {displayMode === 'calendar' && (
-            <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 shadow-xl overflow-hidden space-y-3">
-              {/* Visual Legend & Viewed Month FIFA Summary */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80 text-[11px]">
-                <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-slate-300">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-emerald-400 inline-block" />
-                    <span>Hoje</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-sky-400 inline-block" />
-                    <span>Jogo do Clube</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Globe className="w-3 h-3 text-amber-400" />
-                    <span className="text-amber-200 font-semibold">Jogos de Seleção</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Plane className="w-3 h-3 text-violet-400" />
-                    <span className="text-violet-200 font-semibold">
-                      Data FIFA · Liberação de Atletas
-                    </span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <AlertTriangle className="w-3 h-3 text-amber-400" />
-                    <span className="text-slate-400">Clube em Data FIFA</span>
-                  </span>
-                </div>
-
+            ) : (
+              <div className="space-y-2">
                 {viewedMonthFifaWindows.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono tabular-nums">
-                    {viewedMonthFifaWindows.map((w) => (
-                      <span
-                        key={w.id}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-sans text-[10px] font-bold ${
-                          w.isSuperFifaWindow
-                            ? 'bg-fuchsia-950/60 border border-fuchsia-500/50 text-fuchsia-300'
-                            : w.kind === 'CONTINENTAL_CUP' || w.kind === 'WORLD_CUP'
-                            ? 'bg-amber-950/60 border border-amber-500/50 text-amber-300'
-                            : 'bg-violet-950/60 border border-violet-500/40 text-violet-300'
-                        }`}
-                        title={w.detailNote || w.competitionSummary}
-                      >
-                        {w.isSuperFifaWindow ? (
-                          <>
-                            <Zap className="w-2.5 h-2.5 text-fuchsia-400" />
-                            <span>Super Data FIFA ({formatShortDate(w.releaseStartDate)} a {formatShortDate(w.endDate)})</span>
-                          </>
-                        ) : (
-                          <>
-                            <Plane className="w-2.5 h-2.5 text-violet-400" />
-                            <span>
-                              {w.shortLabel}: {formatShortDate(w.releaseStartDate)} a {formatShortDate(w.endDate)}
-                            </span>
-                          </>
-                        )}
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950/80 border border-slate-800 text-xs">
+                    <div className="flex flex-wrap items-center gap-3 text-violet-300">
+                      <span className="font-bold flex items-center gap-1.5">
+                        <Plane className="w-3.5 h-3.5 text-violet-400" />
+                        Data FIFA neste mês:
                       </span>
-                    ))}
+                      {viewedMonthFifaWindows.map((win) => (
+                        <span key={win.id} className="text-slate-300 tabular-nums">
+                          {win.shortLabel} ({formatShortDate(win.releaseStartDate)} a{' '}
+                          {formatShortDate(win.endDate)})
+                        </span>
+                      ))}
+                    </div>
                     <button
                       type="button"
                       onClick={() => {
                         soundEngine.playClick();
                         setShowFifaScheduleModal(true);
                       }}
-                      className="text-[10px] text-violet-300 hover:text-white underline cursor-pointer ml-1"
+                      className="text-[11px] font-bold text-violet-300 hover:text-white underline cursor-pointer shrink-0"
                     >
-                      Guia 2026–2030
+                      Ver guia FIFA
                     </button>
                   </div>
                 )}
-              </div>
 
-              {/* Scrollable 7-Day Monthly Calendar Grid */}
-              <div className="overflow-x-auto pb-1.5">
-                <div className="min-w-[640px] space-y-2">
-                  {/* Day of Week Headers */}
-                  <div className="grid grid-cols-7 gap-1.5 text-center">
-                    {WEEKDAY_NAMES.map((name, i) => (
-                      <div
-                        key={name}
-                        className={`py-1 text-[11px] font-black uppercase tracking-wider ${
-                          i === 0 || i === 6 ? 'text-sky-400' : 'text-slate-400'
-                        }`}
-                      >
-                        {name}
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* 35 or 42 Day Cells Grid */}
-                  <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
-                {calendarGrid.map((dateObj, idx) => {
-                  const dateStr = toDateString(dateObj);
-                  const isCurrentMonth = dateObj.getMonth() === viewMonth;
-                  const isToday = dateStr === currentDate;
-                  const isSelected = dateStr === selectedDate;
-                  const dayNum = dateObj.getDate();
-
-                  const fifaWindow = getFifaWindowForDate(dateStr);
-                  const isFifaReleaseStart = fifaWindow?.releaseStartDate === dateStr;
-                  const isMajorSummerTournament =
-                    fifaWindow?.kind === 'WORLD_CUP' || fifaWindow?.kind === 'CONTINENTAL_CUP';
-
-                  const userMatchesOnDay =
-                    filterMode !== 'selecao'
-                      ? fixtures.filter(
-                          (f) =>
-                            f.date === dateStr &&
-                            (f.homeTeamId === userClub.id || f.awayTeamId === userClub.id)
-                        )
-                      : [];
-                  const userMatch =
-                    userMatchesOnDay.find((f) => !f.played) || userMatchesOnDay[0];
-
-                  const selecaoMatch = coachedTeamId
-                    ? (coachedSelecaoByDate.get(dateStr) || [])[0]
-                    : undefined;
-
-                  // Always surface official international matchdays on the calendar grid
-                  const allIntlMatchesOnDay = intlFixturesByDate.get(dateStr) || [];
-                  const hasGlobalIntlMatch = allIntlMatchesOnDay.length > 0;
-                  const clubPlayersInIntlMatchesCount = allIntlMatchesOnDay.filter(
-                    (m) => releasedNtIds.has(m.homeTeamId) || releasedNtIds.has(m.awayTeamId)
-                  ).length;
-
-                  const clubMatchesOnDay =
-                    filterMode === 'all' ? fixturesByDate.get(dateStr) || [] : [];
-                  const hasOtherClubMatches = clubMatchesOnDay.length > 0;
-
-                  const oppClub = userMatch
-                    ? clubById.get(
-                        userMatch.homeTeamId === userClub.id
-                          ? userMatch.awayTeamId
-                          : userMatch.homeTeamId
-                      ) ?? null
-                    : null;
-
-                  const isHomeClubMatch = userMatch?.homeTeamId === userClub.id;
-                  const userMatchCompInfo = userMatch
-                    ? getCompetitionDisplayInfo(userMatch)
-                    : null;
-
-                  const selecaoOpp =
-                    selecaoMatch && coachedTeamId
-                      ? getNationalTeamById(
-                          selecaoMatch.homeTeamId === coachedTeamId
-                            ? selecaoMatch.awayTeamId
-                            : selecaoMatch.homeTeamId
-                        )
-                      : null;
-                  const isSelecaoHome =
-                    selecaoMatch && coachedTeamId
-                      ? selecaoMatch.homeTeamId === coachedTeamId
-                      : false;
-                  const selecaoCompInfo = selecaoMatch
-                    ? getInternationalCompDisplayInfo(selecaoMatch)
-                    : null;
-
-                  const distinctIntlComps = hasGlobalIntlMatch
-                    ? Array.from(
-                        new Set(
-                          allIntlMatchesOnDay.map(
-                            (m) => getInternationalCompDisplayInfo(m).compactCompName
-                          )
-                        )
-                      )
-                    : [];
-
-                  const distinctClubComps = hasOtherClubMatches
-                    ? Array.from(
-                        new Set(
-                          clubMatchesOnDay.map((m) => getCompetitionDisplayInfo(m).compactCompName)
-                        )
-                      )
-                    : [];
-
-                  const reservedCupsOnDay =
-                    filterMode !== 'selecao'
-                      ? reservedDomesticCupDatesByDate.get(dateStr) || []
-                      : [];
-                  const primaryReservedCup =
-                    !userMatch && !selecaoMatch && reservedCupsOnDay.length > 0
-                      ? reservedCupsOnDay[0]
-                      : null;
-
-                  const cellTitle =
-                    selecaoMatch && selecaoCompInfo && selecaoOpp
-                      ? `Seleção (${coachedSelecao?.code}) · ${selecaoCompInfo.compName} (${selecaoCompInfo.phaseOrRound}) — vs ${selecaoOpp.name}`
-                      : userMatch && userMatchCompInfo && fifaWindow
-                      ? `${userMatchCompInfo.compName} vs ${
-                          oppClub ? oppClub.name : 'A Definir'
-                        } · Atenção: Período ${fifaWindow.name} (${releasedClubPlayers.length} atleta(s) convocado(s))`
-                      : userMatch && userMatchCompInfo
-                      ? `${userMatchCompInfo.compName} · ${userMatchCompInfo.phaseOrRound} — vs ${
-                          oppClub ? oppClub.name : 'A Definir'
-                        }`
-                      : primaryReservedCup
-                      ? `Copa Nacional · Data Reservada (A definir): ${primaryReservedCup.compName} (${primaryReservedCup.phaseOrRound})`
-                      : hasGlobalIntlMatch
-                      ? `Jogos de Seleções · ${distinctIntlComps.join(', ')} (${allIntlMatchesOnDay.length} confronto(s))${
-                          releasedClubPlayers.length > 0
-                            ? ` · ${releasedClubPlayers.length} atleta(s) do ${userClub.shortName} liberados`
-                            : ''
-                        }`
-                      : fifaWindow
-                      ? `${
-                          isFifaReleaseStart
-                            ? 'Apresentação e Liberação Obrigatória de Atletas · '
-                            : 'Dia Reservado · '
-                        }${fifaWindow.name} (${formatShortDate(
-                          fifaWindow.releaseStartDate
-                        )} a ${formatShortDate(fifaWindow.endDate)})`
-                      : undefined;
-
-                  return (
-                    <div
-                      key={idx}
-                      onClick={() => {
-                        soundEngine.playClick();
-                        setSelectedDate(dateStr);
-                      }}
-                      title={cellTitle}
-                      className={`min-h-[96px] sm:min-h-[112px] p-1.5 sm:p-2 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
-                        isSelected
-                          ? 'border-sky-400 bg-sky-950/45 shadow-lg shadow-sky-950/50 ring-1 ring-sky-400'
-                          : isToday
-                          ? 'border-emerald-400 bg-emerald-950/35 shadow-md ring-1 ring-emerald-400'
-                          : selecaoMatch
-                          ? 'border-amber-400/70 bg-amber-950/35 hover:border-amber-300'
-                          : userMatch && fifaWindow
-                          ? 'border-amber-500/60 bg-gradient-to-br from-slate-900/95 via-slate-900/90 to-violet-950/45 hover:border-amber-400'
-                          : userMatch
-                          ? 'border-slate-700 bg-slate-900/90 hover:border-sky-500/60'
-                          : primaryReservedCup && isCurrentMonth
-                          ? 'border-emerald-500/35 bg-emerald-950/20 hover:border-emerald-400/70'
-                          : hasGlobalIntlMatch && isCurrentMonth
-                          ? 'border-amber-500/45 bg-violet-950/35 hover:border-amber-400/80'
-                          : fifaWindow && isCurrentMonth
-                          ? isFifaReleaseStart
-                            ? 'border-violet-400/70 bg-violet-950/40 hover:border-violet-300'
-                            : isMajorSummerTournament
-                            ? 'border-amber-500/30 bg-amber-950/15 hover:bg-amber-950/25 hover:border-amber-400/50'
-                            : 'border-violet-500/35 bg-violet-950/20 hover:bg-violet-950/35 hover:border-violet-400/60'
-                          : isCurrentMonth
-                          ? 'border-slate-850 bg-slate-900/40 hover:bg-slate-900/70 hover:border-slate-700'
-                          : fifaWindow
-                          ? 'border-violet-900/40 bg-violet-950/15 opacity-45 hover:opacity-80'
-                          : 'border-slate-900/60 bg-black/40 opacity-30 hover:opacity-70'
-                      }`}
-                    >
-                      {/* Top Bar of Day Cell */}
-                      <div className="flex items-center justify-between gap-1">
-                        <span
-                          className={`text-xs font-black rounded-md px-1 py-0.2 font-mono tabular-nums ${
-                            isToday
-                              ? 'bg-emerald-400 text-slate-950 font-black'
-                              : isSelected
-                              ? 'bg-sky-400 text-slate-950 font-black'
-                              : selecaoMatch
-                              ? 'bg-amber-400/20 text-amber-200'
-                              : isFifaReleaseStart && isCurrentMonth
-                              ? 'bg-violet-400/25 text-violet-200'
-                              : isCurrentMonth
-                              ? 'text-slate-200'
-                              : 'text-slate-500'
+                <div className="overflow-x-auto pb-1">
+                  <div className="min-w-[610px] space-y-1.5">
+                    {/* Weekday Header Row */}
+                    <div className="grid grid-cols-7 gap-1.5 text-center">
+                      {WEEKDAY_NAMES.map((name, i) => (
+                        <div
+                          key={name}
+                          className={`py-1.5 text-[11px] font-bold uppercase tracking-wider ${
+                            i === 0 || i === 6 ? 'text-slate-300' : 'text-slate-500'
                           }`}
                         >
-                          {dayNum}
-                        </span>
-
-                        {isToday ? (
-                          <span className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase text-emerald-400 tracking-wider">
-                            {selecaoMatch || hasGlobalIntlMatch ? (
-                              <Globe className="w-2.5 h-2.5 text-amber-400" />
-                            ) : fifaWindow ? (
-                              <Plane className="w-2.5 h-2.5 text-violet-300" />
-                            ) : null}
-                            <span>HOJE</span>
-                          </span>
-                        ) : selecaoMatch ? (
-                          <span className="inline-flex items-center gap-0.5 text-[8px] font-black uppercase text-amber-300 tracking-wider">
-                            <Globe className="w-2.5 h-2.5 text-amber-400" />
-                            <span>{coachedSelecao?.code || 'SEL'}</span>
-                          </span>
-                        ) : userMatch && fifaWindow ? (
-                          <span
-                            className="inline-flex items-center gap-0.5 text-[8px] font-black uppercase text-amber-300 tracking-wider"
-                            title="Partida do clube durante período reservado Data FIFA"
-                          >
-                            <AlertTriangle className="w-2.5 h-2.5 text-amber-400" />
-                            <span className="font-mono tabular-nums">R{userMatch.round}</span>
-                          </span>
-                        ) : userMatch ? (
-                          <span className="text-[9px] font-bold font-mono tabular-nums text-slate-400">
-                            R{userMatch.round}
-                            {userMatchesOnDay.length > 1 ? ` +${userMatchesOnDay.length - 1}` : ''}
-                          </span>
-                        ) : primaryReservedCup ? (
-                          <span className="text-[8px] font-bold uppercase text-emerald-300 tracking-wider">
-                            COPA
-                          </span>
-                        ) : hasGlobalIntlMatch ? (
-                          <span className="inline-flex items-center gap-0.5 text-[8px] font-black uppercase text-amber-300 tracking-wider">
-                            <Globe className="w-2.5 h-2.5 text-amber-400" />
-                            <span>FIFA</span>
-                          </span>
-                        ) : isFifaReleaseStart ? (
-                          <span className="inline-flex items-center gap-0.5 text-[8px] font-black uppercase text-violet-300 tracking-wider">
-                            <Plane className="w-2.5 h-2.5 text-violet-300" />
-                            <span>LIBERAR</span>
-                          </span>
-                        ) : fifaWindow ? (
-                          <span
-                            className={`inline-flex items-center gap-0.5 text-[8px] font-bold uppercase tracking-wider ${
-                              isMajorSummerTournament ? 'text-amber-300/90' : 'text-violet-300/90'
-                            }`}
-                          >
-                            <Users className="w-2.5 h-2.5" />
-                            <span>{fifaWindow.kind === 'WORLD_CUP' ? 'COPA' : 'FIFA'}</span>
-                          </span>
-                        ) : null}
-                      </div>
-
-                      {/* Middle Content: Club Match, Coached Seleção Match, FIFA Matchday, Reserved Data FIFA Release, or Training */}
-                      <div className="my-1 space-y-1">
-                        {userMatch && userMatchCompInfo && (
-                          <div className="space-y-0.5">
-                            <div
-                              className="text-[9px] font-extrabold truncate leading-tight"
-                              style={{ color: userMatchCompInfo.color }}
-                            >
-                              {userMatchCompInfo.compactCompName}
-                            </div>
-
-                            <div className="flex items-center gap-1">
-                              <div
-                                className="w-3.5 h-3.5 rounded shrink-0 flex items-center justify-center font-black text-[8px]"
-                                style={{
-                                  backgroundColor: oppClub ? oppClub.colors.primary : '#1e293b',
-                                  color: oppClub ? oppClub.colors.text : '#94a3b8',
-                                }}
-                              >
-                                {oppClub ? oppClub.initials.slice(0, 2) : '?'}
-                              </div>
-                              <span className="text-[10px] font-extrabold text-white truncate max-w-[58px]">
-                                {oppClub ? oppClub.shortName : 'A Definir'}
-                              </span>
-                            </div>
-
-                            <div className="flex items-center justify-between text-[9px] font-mono tabular-nums">
-                              <span className="text-slate-400 font-bold">
-                                {isHomeClubMatch ? '(C)' : '(F)'}
-                              </span>
-                              {userMatch.played ? (
-                                <span
-                                  className={`px-1 rounded font-black ${
-                                    (isHomeClubMatch &&
-                                      (userMatch.homeScore ?? 0) > (userMatch.awayScore ?? 0)) ||
-                                    (!isHomeClubMatch &&
-                                      (userMatch.awayScore ?? 0) > (userMatch.homeScore ?? 0))
-                                      ? 'bg-emerald-500/20 text-emerald-300'
-                                      : userMatch.homeScore === userMatch.awayScore
-                                      ? 'bg-amber-500/20 text-amber-300'
-                                      : 'bg-rose-500/20 text-rose-300'
-                                  }`}
-                                >
-                                  {userMatch.homeScore}x{userMatch.awayScore}
-                                </span>
-                              ) : (
-                                <span className="text-sky-300">{userMatch.time || '16:00'}</span>
-                              )}
-                            </div>
-
-                            {fifaWindow && !selecaoMatch && (
-                              <div className="pt-0.5 border-t border-violet-500/30 flex items-center gap-1 text-[8px] font-bold text-violet-300 truncate">
-                                <Plane className="w-2.5 h-2.5 shrink-0 text-violet-400" />
-                                <span className="truncate tabular-nums">
-                                  {releasedClubPlayers.length > 0
-                                    ? `${releasedClubPlayers.length} convocado(s)`
-                                    : 'Data FIFA'}
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {selecaoMatch && selecaoCompInfo && selecaoOpp && (
-                          <div
-                            className={
-                              userMatch
-                                ? 'pt-1 border-t border-amber-500/30 space-y-0.5'
-                                : 'space-y-0.5'
-                            }
-                          >
-                            <div
-                              className="text-[9px] font-extrabold truncate leading-tight"
-                              style={{ color: selecaoCompInfo.color }}
-                            >
-                              {selecaoCompInfo.compactCompName}
-                            </div>
-
-                            <div className="flex items-center gap-1">
-                              <div
-                                className="w-3.5 h-3.5 rounded shrink-0 flex items-center justify-center font-black text-[7px]"
-                                style={{
-                                  backgroundColor: selecaoOpp.primaryColor,
-                                  color: selecaoOpp.textColor,
-                                }}
-                              >
-                                {selecaoOpp.code.slice(0, 2)}
-                              </div>
-                              <span className="text-[10px] font-extrabold text-amber-100 truncate max-w-[58px]">
-                                {selecaoOpp.name}
-                              </span>
-                            </div>
-
-                            <div className="flex items-center justify-between text-[9px] font-mono tabular-nums">
-                              <span className="text-amber-400/90 font-bold">
-                                {selecaoMatch.competition === 'world_cup' ||
-                                selecaoMatch.competition === 'finalissima'
-                                  ? '(N)'
-                                  : isSelecaoHome
-                                  ? '(C)'
-                                  : '(F)'}
-                              </span>
-                              {selecaoMatch.played ? (
-                                <span
-                                  className={`px-1 rounded font-black ${
-                                    (isSelecaoHome &&
-                                      (selecaoMatch.homeScore ?? 0) >
-                                        (selecaoMatch.awayScore ?? 0)) ||
-                                    (!isSelecaoHome &&
-                                      (selecaoMatch.awayScore ?? 0) >
-                                        (selecaoMatch.homeScore ?? 0)) ||
-                                    selecaoMatch.winnerTeamId === coachedTeamId
-                                      ? 'bg-emerald-500/20 text-emerald-300'
-                                      : selecaoMatch.homeScore === selecaoMatch.awayScore &&
-                                        !selecaoMatch.winnerTeamId
-                                      ? 'bg-amber-500/20 text-amber-300'
-                                      : 'bg-rose-500/20 text-rose-300'
-                                  }`}
-                                >
-                                  {selecaoMatch.homeScore}x{selecaoMatch.awayScore}
-                                </span>
-                              ) : (
-                                <span className="text-amber-300">
-                                  {selecaoMatch.time || '20:00'}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        )}
-
-                        {!userMatch && !selecaoMatch && hasGlobalIntlMatch && (
-                          <div className="space-y-0.5">
-                            <div className="text-[9px] font-extrabold text-amber-300 truncate leading-tight">
-                              {distinctIntlComps[0]}
-                              {distinctIntlComps.length > 1
-                                ? ` +${distinctIntlComps.length - 1}`
-                                : ''}
-                            </div>
-                            <div className="text-[9px] text-violet-200 font-semibold truncate font-mono tabular-nums">
-                              {allIntlMatchesOnDay.length}{' '}
-                              {allIntlMatchesOnDay.length === 1 ? 'jogo FIFA' : 'jogos FIFA'}
-                            </div>
-                            {clubPlayersInIntlMatchesCount > 0 && (
-                              <div className="text-[8px] text-amber-300/90 font-bold truncate">
-                                Convocados em ação
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {!userMatch &&
-                          !selecaoMatch &&
-                          !hasGlobalIntlMatch &&
-                          hasOtherClubMatches && (
-                            <div className="space-y-0.5">
-                              <div className="text-[9px] font-bold text-sky-400 truncate leading-tight">
-                                {distinctClubComps[0]}
-                                {distinctClubComps.length > 1
-                                  ? ` +${distinctClubComps.length - 1}`
-                                  : ''}
-                              </div>
-                              <div className="text-[9px] text-slate-400 font-semibold truncate font-mono tabular-nums">
-                                {clubMatchesOnDay.length}{' '}
-                                {clubMatchesOnDay.length === 1 ? 'jogo' : 'jogos'}
-                              </div>
-                            </div>
-                          )}
-
-                        {!userMatch &&
-                          !selecaoMatch &&
-                          !hasGlobalIntlMatch &&
-                          !hasOtherClubMatches &&
-                          fifaWindow && (
-                            <div className="space-y-0.5">
-                              <div
-                                className={`text-[9px] font-extrabold truncate leading-tight flex items-center gap-1 ${
-                                  fifaWindow.specialEventDate === dateStr
-                                    ? 'text-amber-300 font-black'
-                                    : fifaWindow.isSuperFifaWindow
-                                    ? 'text-fuchsia-300'
-                                    : isFifaReleaseStart
-                                    ? 'text-violet-200'
-                                    : isMajorSummerTournament
-                                    ? 'text-amber-200'
-                                    : 'text-violet-300'
-                                }`}
-                              >
-                                {fifaWindow.specialEventDate === dateStr ? (
-                                  <span>🏆 Abertura 2030</span>
-                                ) : isFifaReleaseStart ? (
-                                  <span>Liberar Atletas</span>
-                                ) : fifaWindow.isSuperFifaWindow ? (
-                                  <span className="flex items-center gap-0.5">
-                                    <Zap className="w-2 h-2 text-fuchsia-400" />
-                                    Super FIFA
-                                  </span>
-                                ) : isMajorSummerTournament ? (
-                                  <span>{fifaWindow.shortLabel}</span>
-                                ) : (
-                                  <span>Data FIFA</span>
-                                )}
-                              </div>
-                              <div className="text-[8px] text-slate-300/90 font-medium truncate tabular-nums">
-                                {fifaWindow.specialEventDate === dateStr
-                                  ? 'Centenário Copa'
-                                  : fifaWindow.isSuperFifaWindow
-                                  ? '16 dias / 4 jogos'
-                                  : releasedClubPlayers.length > 0
-                                  ? `${releasedClubPlayers.length} convocado(s)`
-                                  : 'Reservado Seleções'}
-                              </div>
-                            </div>
-                          )}
-
-                        {!userMatch &&
-                          !selecaoMatch &&
-                          !hasGlobalIntlMatch &&
-                          !hasOtherClubMatches &&
-                          !fifaWindow &&
-                          primaryReservedCup && (
-                            <div className="space-y-0.5">
-                              <div
-                                className="text-[9px] font-extrabold truncate leading-tight"
-                                style={{ color: primaryReservedCup.color }}
-                              >
-                                {primaryReservedCup.shortName}
-                              </div>
-                              <div className="text-[9px] text-emerald-200 font-semibold truncate">
-                                Data Reservada
-                              </div>
-                              <div className="text-[8px] text-slate-400 truncate">
-                                A definir
-                              </div>
-                            </div>
-                          )}
-
-                        {!userMatch &&
-                          !selecaoMatch &&
-                          !hasGlobalIntlMatch &&
-                          !hasOtherClubMatches &&
-                          !fifaWindow &&
-                          !primaryReservedCup && (
-                            <div className="text-[9px] text-slate-600 flex items-center gap-1">
-                              <Dumbbell className="w-2.5 h-2.5 text-slate-600" />
-                              <span>Treino</span>
-                            </div>
-                          )}
-                      </div>
-
-                      {/* Bottom indicator strip */}
-                      <div className="h-1 rounded-full overflow-hidden w-full bg-slate-800 flex">
-                        {userMatch && (
-                          <div
-                            className="h-full flex-1"
-                            style={{
-                              backgroundColor: userMatch.played
-                                ? '#38bdf8'
-                                : userMatchCompInfo?.color || '#34d399',
-                            }}
-                          />
-                        )}
-                        {(selecaoMatch || hasGlobalIntlMatch) && (
-                          <div
-                            className="h-full flex-1"
-                            style={{
-                              backgroundColor: selecaoCompInfo?.color || '#fbbf24',
-                            }}
-                          />
-                        )}
-                        {fifaWindow && !selecaoMatch && !hasGlobalIntlMatch && (
-                          <div
-                            className="h-full flex-1"
-                            style={{
-                              backgroundColor: isMajorSummerTournament ? '#f59e0b' : '#a78bfa',
-                            }}
-                          />
-                        )}
-                        {primaryReservedCup && !fifaWindow && (
-                          <div
-                            className="h-full flex-1 opacity-75"
-                            style={{ backgroundColor: primaryReservedCup.color || '#34d399' }}
-                          />
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* List View of Fixtures (Club + Coached Seleção merged chronologically) */}
-          {displayMode === 'list' && (
-            <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-2 max-h-[600px] overflow-y-auto">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-800 text-xs font-bold text-slate-400">
-                <span>
-                  {filterMode === 'selecao'
-                    ? coachedSelecao
-                      ? `AGENDA COMPLETA · SELEÇÃO DE ${coachedSelecao.name.toUpperCase()}`
-                      : `CALENDÁRIO INTERNACIONAL FIFA ${viewYear}`
-                    : coachedSelecao
-                    ? `CONFRONTOS DO CLUBE, SELEÇÃO (${coachedSelecao.code}) & DATAS FIFA`
-                    : `CONFRONTOS DA TEMPORADA ${seasonYear} & DATAS FIFA`}
-                </span>
-                <span className="font-mono tabular-nums">
-                  {chronologicalEntries.filter((e) => e.kind !== 'fifa_release').length} jogos ·{' '}
-                  {chronologicalEntries.filter((e) => e.kind === 'fifa_release').length} janelas FIFA
-                </span>
-              </div>
-
-              {chronologicalEntries.map((entry) => {
-                if (entry.kind === 'fifa_release') {
-                  const win = entry.win;
-                  const isWinActiveNow =
-                    currentDate >= win.releaseStartDate && currentDate <= win.endDate;
-                  const isTournament =
-                    win.kind === 'WORLD_CUP' || win.kind === 'CONTINENTAL_CUP';
-
-                  return (
-                    <div
-                      key={`fifa_win_${win.id}`}
-                      onClick={() => jumpToCalendarDate(win.releaseStartDate)}
-                      className={`p-3 rounded-xl border transition-all cursor-pointer flex flex-wrap items-center justify-between gap-3 ${
-                        isWinActiveNow
-                          ? 'bg-violet-950/45 border-violet-400 ring-1 ring-violet-400/60'
-                          : isTournament
-                          ? 'bg-amber-950/20 border-amber-500/40 hover:border-amber-400/70'
-                          : 'bg-violet-950/20 border-violet-500/35 hover:border-violet-400/70'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-[230px]">
-                        <div className="w-16 text-center font-mono tabular-nums text-xs shrink-0">
-                          <span className="block font-black text-violet-200">
-                            {formatShortDate(win.releaseStartDate)}
-                          </span>
-                          <span className="text-[10px] text-violet-400">Liberação</span>
-                        </div>
-                        <div className="min-w-0 border-l border-violet-500/30 pl-3">
-                          <div className="flex items-center gap-1.5">
-                            <Plane
-                              className={`w-3.5 h-3.5 shrink-0 ${
-                                isTournament ? 'text-amber-400' : 'text-violet-400'
-                              }`}
-                            />
-                            <span
-                              className={`block text-xs font-extrabold leading-tight truncate ${
-                                isTournament ? 'text-amber-200' : 'text-violet-200'
-                              }`}
-                            >
-                              {win.name}
-                            </span>
-                          </div>
-                          <span className="block text-[10px] text-slate-400 leading-tight truncate mt-0.5 tabular-nums">
-                            Reservado até {formatShortDate(win.endDate)} · Retorno ao CT em{' '}
-                            {formatShortDate(win.returnDate)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 text-xs text-slate-200">
-                        <Users className="w-3.5 h-3.5 text-violet-400 shrink-0" />
-                        {releasedClubPlayers.length > 0 ? (
-                          <span className="font-semibold tabular-nums">
-                            Liberar {releasedClubPlayers.length} atleta(s) do {userClub.shortName}
-                            {releasedStartersCount > 0 ? ` (${releasedStartersCount} titulares)` : ''}
-                          </span>
-                        ) : (
-                          <span className="text-slate-400">
-                            Sem atletas do {userClub.shortName} convocados
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="text-xs font-bold text-right min-w-[95px]">
-                        {isWinActiveNow ? (
-                          <span className="text-violet-300 text-[11px] font-black">
-                            EM ANDAMENTO
-                          </span>
-                        ) : currentDate > win.endDate ? (
-                          <span className="text-slate-500 text-[11px]">Concluída</span>
-                        ) : (
-                          <span className="text-violet-400 text-[11px]">Data FIFA</span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                }
-
-                if (entry.kind === 'cup_reserved') {
-                  return (
-                    <div
-                      key={`cup_res_${entry.compKey}_${entry.date}`}
-                      onClick={() => jumpToCalendarDate(entry.date)}
-                      className="p-3 rounded-xl border bg-emerald-950/15 border-emerald-500/35 hover:border-emerald-400/70 transition-all cursor-pointer flex flex-wrap items-center justify-between gap-3"
-                    >
-                      <div className="flex items-center gap-3 min-w-[230px]">
-                        <div className="w-16 text-center font-mono tabular-nums text-xs shrink-0">
-                          <span className="block font-black text-emerald-200">
-                            {formatShortDate(entry.date)}
-                          </span>
-                          <span className="text-[10px] text-emerald-400">Reservada</span>
-                        </div>
-                        <div className="min-w-0 border-l border-emerald-500/30 pl-3">
-                          <div className="flex items-center gap-1.5">
-                            <Trophy className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                            <span
-                              className="block text-xs font-extrabold leading-tight truncate"
-                              style={{ color: entry.color }}
-                            >
-                              {entry.compName}
-                            </span>
-                          </div>
-                          <span className="block text-[10px] text-slate-400 leading-tight truncate mt-0.5">
-                            Copa Nacional · Data Reservada ({entry.phaseOrRound})
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="text-xs text-slate-300">
-                        Confronto e adversário a definir conforme chaveamento
-                      </div>
-
-                      <div className="text-xs font-bold text-right min-w-[95px]">
-                        <span className="text-emerald-300 text-[11px]">A definir</span>
-                      </div>
-                    </div>
-                  );
-                }
-
-                if (entry.kind === 'club') {
-                  const fix = entry.fix;
-                  const home = clubById.get(fix.homeTeamId);
-                  const away = clubById.get(fix.awayTeamId);
-                  const isUserGame =
-                    fix.homeTeamId === userClub.id || fix.awayTeamId === userClub.id;
-                  const isCurrentGameDay = fix.date === currentDate;
-                  const compInfo = getCompetitionDisplayInfo(fix);
-                  const fixFifaWindow = fix.date ? getFifaWindowForDate(fix.date) : null;
-
-                  return (
-                    <div
-                      key={`club_${fix.id}`}
-                      onClick={() => {
-                        if (fix.date) {
-                          soundEngine.playClick();
-                          setSelectedDate(fix.date);
-                        }
-                      }}
-                      className={`p-3 rounded-xl border transition-all cursor-pointer flex flex-wrap items-center justify-between gap-3 ${
-                        isCurrentGameDay
-                          ? 'bg-emerald-950/40 border-emerald-400 ring-1 ring-emerald-400'
-                          : isUserGame && fixFifaWindow
-                          ? 'bg-slate-900/90 border-amber-500/45 hover:border-amber-400'
-                          : isUserGame
-                          ? 'bg-slate-900/80 border-slate-800 hover:border-slate-700'
-                          : 'bg-slate-950/60 border-slate-900 opacity-75'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-[225px]">
-                        <div className="w-16 text-center font-mono tabular-nums text-xs shrink-0">
-                          <span className="block font-black text-white">
-                            {formatShortDate(fix.date || '')}
-                          </span>
-                          <span className="text-[10px] text-slate-400">{fix.time || '16:00'}</span>
-                        </div>
-                        <div className="min-w-0 border-l border-slate-800 pl-3">
-                          <span
-                            className="block text-xs font-extrabold leading-tight truncate"
-                            style={{ color: compInfo.color }}
-                          >
-                            {compInfo.compName}
-                          </span>
-                          <span className="block text-[10px] text-slate-400 leading-tight truncate mt-0.5 tabular-nums">
-                            {compInfo.phaseOrRound}
-                            {fixFifaWindow
-                              ? ` · Em Data FIFA${
-                                  releasedClubPlayers.length > 0
-                                    ? ` (${releasedClubPlayers.length} fora)`
-                                    : ''
-                                }`
-                              : ''}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-4 flex-1 justify-center min-w-[220px]">
-                        <div className="flex items-center gap-2 justify-end w-36">
-                          <span
-                            className={`text-xs font-extrabold truncate ${
-                              !home
-                                ? 'text-slate-400 italic'
-                                : fix.homeTeamId === userClub.id
-                                ? 'text-sky-300'
-                                : 'text-white'
-                            }`}
-                          >
-                            {home ? home.shortName : 'A Definir'}
-                          </span>
-                          <div
-                            className="w-5 h-5 rounded flex items-center justify-center font-black text-[9px] shrink-0"
-                            style={{
-                              backgroundColor: home ? home.colors.primary : '#1e293b',
-                              color: home ? home.colors.text : '#94a3b8',
-                            }}
-                          >
-                            {home ? home.initials.slice(0, 2) : 'TB'}
-                          </div>
-                        </div>
-
-                        <div className="font-mono font-black text-sm px-3 py-1 bg-black rounded-lg border border-slate-800 text-center min-w-[60px] tabular-nums">
-                          {fix.played ? (
-                            <span className="text-sky-300">
-                              {fix.homeScore} x {fix.awayScore}
-                            </span>
-                          ) : (
-                            <span className="text-slate-500 font-normal text-xs">vs</span>
-                          )}
-                        </div>
-
-                        <div className="flex items-center gap-2 justify-start w-36">
-                          <div
-                            className="w-5 h-5 rounded flex items-center justify-center font-black text-[9px] shrink-0"
-                            style={{
-                              backgroundColor: away ? away.colors.primary : '#1e293b',
-                              color: away ? away.colors.text : '#94a3b8',
-                            }}
-                          >
-                            {away ? away.initials.slice(0, 2) : 'TB'}
-                          </div>
-                          <span
-                            className={`text-xs font-extrabold truncate ${
-                              !away
-                                ? 'text-slate-400 italic'
-                                : fix.awayTeamId === userClub.id
-                                ? 'text-sky-300'
-                                : 'text-white'
-                            }`}
-                          >
-                            {away ? away.shortName : 'A Definir'}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="text-xs font-bold text-right min-w-[80px]">
-                        {fix.played ? (
-                          <span className="text-slate-400 text-[11px]">Finalizado</span>
-                        ) : isCurrentGameDay ? (
-                          <span className="text-emerald-400 text-[11px] font-black">
-                            HOJE!
-                          </span>
-                        ) : (
-                          <span className="text-slate-500 text-[11px]">Agendado</span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                }
-
-                // International / Seleção Fixture Row
-                const sFix = entry.fix;
-                const homeNt = getNationalTeamById(sFix.homeTeamId);
-                const awayNt = getNationalTeamById(sFix.awayTeamId);
-                const isCoachedGame =
-                  coachedTeamId !== null &&
-                  (sFix.homeTeamId === coachedTeamId || sFix.awayTeamId === coachedTeamId);
-                const hasClubPlayerInGame =
-                  releasedNtIds.has(sFix.homeTeamId) || releasedNtIds.has(sFix.awayTeamId);
-                const isCurrentGameDay = sFix.date === currentDate;
-                const sCompInfo = getInternationalCompDisplayInfo(sFix);
-
-                return (
-                  <div
-                    key={`intl_${sFix.id}`}
-                    onClick={() => {
-                      if (sFix.date) {
-                        soundEngine.playClick();
-                        const [yy, mm] = sFix.date.split('-').map(Number);
-                        if (yy && mm) {
-                          setViewYear(yy);
-                          setViewMonth(mm - 1);
-                        }
-                        setSelectedDate(sFix.date);
-                      }
-                    }}
-                    className={`p-3 rounded-xl border transition-all cursor-pointer flex flex-wrap items-center justify-between gap-3 ${
-                      isCurrentGameDay && isCoachedGame
-                        ? 'bg-amber-950/40 border-amber-400 ring-1 ring-amber-400'
-                        : isCoachedGame
-                        ? 'bg-amber-950/20 border-amber-500/45 hover:border-amber-400/80'
-                        : hasClubPlayerInGame
-                        ? 'bg-violet-950/25 border-violet-500/40 hover:border-violet-400/70'
-                        : 'bg-slate-950/60 border-slate-900 opacity-80 hover:opacity-100'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-[225px]">
-                      <div className="w-16 text-center font-mono tabular-nums text-xs shrink-0">
-                        <span className="block font-black text-amber-200">
-                          {formatShortDate(sFix.date || '')}
-                        </span>
-                        <span className="text-[10px] text-slate-400">{sFix.time || '20:00'}</span>
-                      </div>
-                      <div className="min-w-0 border-l border-amber-500/30 pl-3">
-                        <div className="flex items-center gap-1.5">
-                          <Globe className="w-3 h-3 text-amber-400 shrink-0" />
-                          <span
-                            className="block text-xs font-extrabold leading-tight truncate"
-                            style={{ color: sCompInfo.color }}
-                          >
-                            {sCompInfo.compName}
-                          </span>
-                        </div>
-                        <span className="block text-[10px] text-slate-400 leading-tight truncate mt-0.5 tabular-nums">
-                          {sCompInfo.phaseOrRound}
-                          {isCoachedGame
-                            ? ' · Minha Seleção'
-                            : hasClubPlayerInGame
-                            ? ` · Atleta(s) do ${userClub.shortName}`
-                            : ''}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-4 flex-1 justify-center min-w-[220px]">
-                      <div className="flex items-center gap-2 justify-end w-36">
-                        <span
-                          className={`text-xs font-extrabold truncate ${
-                            sFix.homeTeamId === coachedTeamId ? 'text-amber-300' : 'text-white'
-                          }`}
-                        >
-                          {homeNt.name}
-                        </span>
-                        <div
-                          className="w-5 h-5 rounded flex items-center justify-center font-black text-[8px] shrink-0"
-                          style={{
-                            backgroundColor: homeNt.primaryColor,
-                            color: homeNt.textColor,
-                          }}
-                        >
-                          {homeNt.code}
-                        </div>
-                      </div>
-
-                      <div className="font-mono font-black text-sm px-3 py-1 bg-black rounded-lg border border-slate-800 text-center min-w-[64px] tabular-nums">
-                        {sFix.played ? (
-                          <span className="text-amber-300">
-                            {sFix.homeScore} x {sFix.awayScore}
-                            {sFix.penaltiesHome !== undefined
-                              ? ` (${sFix.penaltiesHome}-${sFix.penaltiesAway})`
-                              : ''}
-                          </span>
-                        ) : (
-                          <span className="text-slate-500 font-normal text-xs">vs</span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-2 justify-start w-36">
-                        <div
-                          className="w-5 h-5 rounded flex items-center justify-center font-black text-[8px] shrink-0"
-                          style={{
-                            backgroundColor: awayNt.primaryColor,
-                            color: awayNt.textColor,
-                          }}
-                        >
-                          {awayNt.code}
-                        </div>
-                        <span
-                          className={`text-xs font-extrabold truncate ${
-                            sFix.awayTeamId === coachedTeamId ? 'text-amber-300' : 'text-white'
-                          }`}
-                        >
-                          {awayNt.name}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="text-xs font-bold text-right min-w-[80px]">
-                      {sFix.played ? (
-                        <span className="text-slate-400 text-[11px]">Finalizado</span>
-                      ) : isCurrentGameDay && isCoachedGame ? (
-                        <span className="text-amber-400 text-[11px] font-black">
-                          SELEÇÃO HOJE!
-                        </span>
-                      ) : (
-                        <span className="text-amber-400/80 text-[11px]">Jogo Seleção</span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Right Column (4 cols): Selected Day Agenda & Match Details */}
-        <div className="lg:col-span-4 space-y-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
-            <div className="pb-3 border-b border-slate-800">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-400">
-                  AGENDA DO DIA SELECIONADO
-                </span>
-                {selectedDate === currentDate && (
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black border border-emerald-500/30">
-                    HOJE
-                  </span>
-                )}
-              </div>
-              <h3 className="text-lg font-black text-white capitalize leading-tight">
-                {formatCalendarDate(selectedDate)}
-              </h3>
-            </div>
-
-            {/* 0. Selected Day Reserved Data FIFA & Club Athlete Release Panel */}
-            {selectedDayFifaWindow && (() => {
-              const isReleaseDay = selectedDayFifaWindow.releaseStartDate === selectedDate;
-              const isTournament =
-                selectedDayFifaWindow.kind === 'WORLD_CUP' ||
-                selectedDayFifaWindow.kind === 'CONTINENTAL_CUP';
-              const compensationPerGame =
-                releasedClubPlayers.length * FIFA_SOLIDARITY_COMPENSATION_PER_PLAYER;
-
-              return (
-                <div
-                  className={`bg-slate-950 p-4 rounded-xl border space-y-3 ${
-                    isTournament ? 'border-amber-500/45' : 'border-violet-500/45'
-                  }`}
-                >
-                  <div className="space-y-2 pb-2 border-b border-slate-900">
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      {selectedDayFifaWindow.seasonLabel && (
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
-                          {selectedDayFifaWindow.seasonLabel}
-                        </span>
-                      )}
-                      {selectedDayFifaWindow.matchCountSummary && (
-                        <span
-                          className={`text-[10px] px-2 py-0.5 rounded font-black border ${
-                            selectedDayFifaWindow.isSuperFifaWindow
-                              ? 'bg-fuchsia-950/60 text-fuchsia-300 border-fuchsia-500/40'
-                              : 'bg-violet-950/60 text-violet-300 border-violet-500/40'
-                          }`}
-                        >
-                          {selectedDayFifaWindow.matchCountSummary}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-1.5">
-                        {isReleaseDay ? (
-                          <Plane
-                            className={`w-4 h-4 shrink-0 ${
-                              isTournament ? 'text-amber-400' : 'text-violet-400'
-                            }`}
-                          />
-                        ) : selectedDayFifaWindow.isSuperFifaWindow ? (
-                          <Zap className="w-4 h-4 shrink-0 text-fuchsia-400" />
-                        ) : (
-                          <Globe
-                            className={`w-4 h-4 shrink-0 ${
-                              isTournament ? 'text-amber-400' : 'text-violet-400'
-                            }`}
-                          />
-                        )}
-                        <span
-                          className={`text-xs font-black leading-tight ${
-                            isTournament
-                              ? 'text-amber-300'
-                              : selectedDayFifaWindow.isSuperFifaWindow
-                              ? 'text-fuchsia-300'
-                              : 'text-violet-300'
-                          }`}
-                        >
-                          {selectedDayFifaWindow.name}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-300 leading-snug">
-                        {selectedDayFifaWindow.competitionSummary}
-                      </p>
-                    </div>
-
-                    {selectedDate === '2030-06-08' && (
-                      <div className="p-2.5 rounded-lg bg-amber-950/60 border border-amber-500/50 text-amber-200 text-xs leading-relaxed">
-                        <strong className="text-amber-300 block font-black">
-                          🏆 Abertura Oficial · Copa do Mundo FIFA 2030
-                        </strong>
-                        8 de junho de 2030: Primeiros jogos comemorativos do Centenário na América do Sul (Uruguai, Argentina e Paraguai), antes do torneio seguir para a Espanha, Portugal e Marrocos.
-                      </div>
-                    )}
-
-                    {selectedDayFifaWindow.isSuperFifaWindow && (
-                      <div className="p-2.5 rounded-lg bg-fuchsia-950/40 border border-fuchsia-500/35 text-fuchsia-200 text-[11px] leading-relaxed flex items-start gap-1.5">
-                        <Zap className="w-3.5 h-3.5 text-fuchsia-400 shrink-0 mt-0.5" />
-                        <span>
-                          <strong>Super Data FIFA Oficial:</strong> Janela estendida de 16 dias com até 4 partidas de Seleções, substituindo as paradas separadas de setembro e outubro.
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Release & Return Schedule */}
-                  <div className="grid grid-cols-3 gap-2 text-center bg-slate-900/70 border border-slate-800/80 rounded-lg p-2 font-mono tabular-nums">
-                    <div>
-                      <span className="block text-[9px] font-sans uppercase text-slate-400">
-                        Liberação
-                      </span>
-                      <span className="text-[11px] font-bold text-violet-200">
-                        {formatShortDate(selectedDayFifaWindow.releaseStartDate)}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="block text-[9px] font-sans uppercase text-slate-400">
-                        Encerramento
-                      </span>
-                      <span className="text-[11px] font-bold text-slate-200">
-                        {formatShortDate(selectedDayFifaWindow.endDate)}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="block text-[9px] font-sans uppercase text-slate-400">
-                        Retorno CT
-                      </span>
-                      <span className="text-[11px] font-bold text-emerald-300">
-                        {formatShortDate(selectedDayFifaWindow.returnDate)}
-                      </span>
-                    </div>
-                  </div>
-
-                  {isReleaseDay && (
-                    <p className="text-[11px] text-violet-200 bg-violet-950/40 border border-violet-500/30 rounded-lg px-2.5 py-2 leading-relaxed">
-                      Data oficial de apresentação FIFA: atletas convocados precisam ser liberados hoje às suas Seleções.
-                    </p>
-                  )}
-
-                  {selectedUserFixture && releasedClubPlayers.length > 0 && (
-                    <div className="flex items-start gap-2 text-[11px] text-amber-200 bg-amber-950/35 border border-amber-500/35 rounded-lg px-2.5 py-2 leading-relaxed">
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
-                      <span>
-                        Partida do {userClub.shortName} dentro de período reservado Data FIFA com{' '}
-                        <strong className="tabular-nums">{releasedClubPlayers.length}</strong>{' '}
-                        atleta(s) convocado(s). Fique atento ao desgaste físico pós-jogo de Seleção.
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Club Athletes Released List */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-bold text-slate-300">
-                        Atletas do {userClub.shortName} Liberados
-                      </span>
-                      <span className="font-mono tabular-nums font-bold text-violet-300">
-                        {releasedClubPlayers.length} convocado(s)
-                        {releasedStartersCount > 0 ? ` · ${releasedStartersCount} titular(es)` : ''}
-                      </span>
-                    </div>
-
-                    {releasedClubPlayers.length > 0 ? (
-                      <>
-                        <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
-                          {releasedClubPlayers.map((cp) => (
-                            <div
-                              key={cp.playerId}
-                              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px]"
-                            >
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span className="font-mono font-bold text-[10px] text-slate-400 w-7 shrink-0">
-                                  {cp.detailedRole}
-                                </span>
-                                <span className="font-bold text-white truncate">
-                                  {cp.playerName}
-                                </span>
-                                {cp.isClubStarter && (
-                                  <span className="text-[10px] text-sky-400 shrink-0">
-                                    · Titular
-                                  </span>
-                                )}
-                              </div>
-
-                              <div className="flex items-center gap-2 shrink-0 font-mono tabular-nums">
-                                <span className="text-[10px] text-slate-300 font-bold">
-                                  OVR {cp.overall}
-                                </span>
-                                <span
-                                  className="px-1.5 py-0.5 rounded text-[9px] font-black"
-                                  style={{
-                                    backgroundColor: cp.nationalTeamPrimaryColor,
-                                    color: cp.nationalTeamTextColor,
-                                  }}
-                                  title={`Convocado por ${cp.nationalTeamName}`}
-                                >
-                                  {cp.nationalTeamCode}
-                                </span>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-
-                        {compensationPerGame > 0 && (
-                          <p className="text-[10px] text-slate-400 font-mono tabular-nums">
-                            Compensação FIFA Solidariedade: +
-                            {new Intl.NumberFormat('pt-BR', {
-                              style: 'currency',
-                              currency: 'BRL',
-                              maximumFractionDigits: 0,
-                            }).format(FIFA_SOLIDARITY_COMPENSATION_PER_PLAYER)}{' '}
-                            por atleta convocado à Seleção Brasileira/comandada.
-                          </p>
-                        )}
-                      </>
-                    ) : (
-                      <p className="text-[11px] text-slate-400 leading-relaxed">
-                        Nenhum jogador do elenco atual do {userClub.shortName} está convocado nesta janela. Todos os atletas permanecem à disposição no clube.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              );
-            })()}
-
-            {/* 1. Selected Day Coached Seleção Match Card (if any) */}
-            {selectedSelecaoFixture && coachedSelecao && (() => {
-              const sCompInfo = getInternationalCompDisplayInfo(selectedSelecaoFixture);
-              const homeNt = getNationalTeamById(selectedSelecaoFixture.homeTeamId);
-              const awayNt = getNationalTeamById(selectedSelecaoFixture.awayTeamId);
-              const canPlaySelecaoNow =
-                !selectedSelecaoFixture.played &&
-                (selectedDate === currentDate ||
-                  selectedSelecaoFixture.status === 'READY_FOR_USER');
-
-              return (
-                <div className="space-y-3">
-                  <div className="bg-slate-950 p-4 rounded-xl border border-amber-500/40 space-y-3">
-                    <div className="flex items-start justify-between gap-2 text-xs text-slate-400 pb-2 border-b border-slate-900">
-                      <div className="min-w-0">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-amber-400 block mb-0.5">
-                          Partida da Minha Seleção · {coachedSelecao.name}
-                        </span>
-                        <span
-                          className="block font-black text-xs leading-tight"
-                          style={{ color: sCompInfo.color }}
-                        >
-                          {sCompInfo.fullCompName}
-                        </span>
-                        <span className="block text-[11px] text-slate-400 mt-0.5 tabular-nums">
-                          {sCompInfo.phaseOrRound}
-                        </span>
-                      </div>
-                      <span className="font-mono tabular-nums shrink-0 text-amber-300 font-bold">
-                        {selectedSelecaoFixture.time || '20:00'}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 py-2">
-                      <div className="flex flex-col items-center text-center w-28">
-                        <div
-                          className="w-12 h-12 rounded-xl flex items-center justify-center font-black text-sm shadow border-2 border-white/20 mb-1"
-                          style={{
-                            backgroundColor: homeNt.primaryColor,
-                            color: homeNt.textColor,
-                          }}
-                        >
-                          {homeNt.code}
-                        </div>
-                        <span className="font-extrabold text-xs text-white truncate max-w-full">
-                          {homeNt.name}
-                        </span>
-                        <span className="text-[10px] text-slate-400">
-                          {selectedSelecaoFixture.competition === 'world_cup'
-                            ? 'Seleção A'
-                            : 'Mandante'}
-                        </span>
-                      </div>
-
-                      <div className="text-center font-mono tabular-nums">
-                        {selectedSelecaoFixture.played ? (
-                          <div className="text-xl font-black text-amber-300 bg-black px-3 py-1 rounded-lg border border-slate-800">
-                            {selectedSelecaoFixture.homeScore} x {selectedSelecaoFixture.awayScore}
-                          </div>
-                        ) : (
-                          <div className="text-xs font-bold text-amber-400 bg-slate-900 px-3 py-1 rounded-lg border border-amber-500/20">
-                            VS
-                          </div>
-                        )}
-                        {selectedSelecaoFixture.penaltiesHome !== undefined && (
-                          <span className="text-[10px] text-amber-300 font-bold block mt-1">
-                            Pênaltis: {selectedSelecaoFixture.penaltiesHome}–
-                            {selectedSelecaoFixture.penaltiesAway}
-                          </span>
-                        )}
-                        <span className="text-[10px] text-slate-500 block mt-1">
-                          {selectedSelecaoFixture.played ? 'Encerrado' : 'Convocação FIFA'}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-col items-center text-center w-28">
-                        <div
-                          className="w-12 h-12 rounded-xl flex items-center justify-center font-black text-sm shadow border-2 border-white/20 mb-1"
-                          style={{
-                            backgroundColor: awayNt.primaryColor,
-                            color: awayNt.textColor,
-                          }}
-                        >
-                          {awayNt.code}
-                        </div>
-                        <span className="font-extrabold text-xs text-white truncate max-w-full">
-                          {awayNt.name}
-                        </span>
-                        <span className="text-[10px] text-slate-400">
-                          {selectedSelecaoFixture.competition === 'world_cup'
-                            ? 'Seleção B'
-                            : 'Visitante'}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="text-[11px] text-slate-400 flex items-center justify-center gap-1.5 pt-2 border-t border-slate-900">
-                      <MapPin className="w-3.5 h-3.5 text-amber-400/80" />
-                      <span className="truncate">{selectedSelecaoFixture.stadiumName}</span>
-                    </div>
-                  </div>
-
-                  {canPlaySelecaoNow ? (
-                    <button
-                      onClick={() => triggerPlaySelecao(selectedSelecaoFixture.id)}
-                      className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-emerald-400 hover:from-amber-300 hover:to-emerald-300 text-slate-950 font-black text-sm shadow-xl shadow-amber-500/20 cursor-pointer flex items-center justify-center gap-2 transition-all hover:scale-[1.02]"
-                    >
-                      <Play className="w-4 h-4 fill-slate-950" />
-                      <span>ESCALAR E JOGAR PELA SELEÇÃO</span>
-                    </button>
-                  ) : !selectedSelecaoFixture.played && onOpenSelecaoTab ? (
-                    <button
-                      onClick={() => {
-                        soundEngine.playClick();
-                        onOpenSelecaoTab();
-                      }}
-                      className="w-full py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-bold text-xs cursor-pointer flex items-center justify-center gap-2 transition-colors"
-                    >
-                      <Globe className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Revisar Convocação (26 Atletas)</span>
-                    </button>
-                  ) : null}
-                </div>
-              );
-            })()}
-
-            {/* 2. Selected Day User Club Match Card (if any) */}
-            {selectedUserFixture ? (
-              <div className="space-y-4">
-                <div className="bg-slate-950 p-4 rounded-xl border border-sky-950 space-y-3">
-                  <div className="flex items-start justify-between gap-2 text-xs text-slate-400 pb-2 border-b border-slate-900">
-                    {(() => {
-                      const compInfo = getCompetitionDisplayInfo(selectedUserFixture);
-                      return (
-                        <div className="min-w-0">
-                          <span
-                            className="block font-black text-xs leading-tight"
-                            style={{ color: compInfo.color }}
-                          >
-                            {compInfo.fullCompName}
-                          </span>
-                          <span className="block text-[11px] text-slate-400 mt-0.5 tabular-nums">
-                            {compInfo.phaseOrRound}
-                          </span>
-                        </div>
-                      );
-                    })()}
-                    <span className="font-mono tabular-nums shrink-0">
-                      {selectedUserFixture.time || '16:00'}
-                    </span>
-                  </div>
-
-                  {(() => {
-                    const home = clubById.get(selectedUserFixture.homeTeamId);
-                    const away = clubById.get(selectedUserFixture.awayTeamId);
-                    const selectedRivalry = getMatchRivalryInfo(home, away);
-
-                    return (
-                      <>
-                        {selectedRivalry && (
-                          <div className="py-1.5 px-3 rounded-lg bg-amber-950/30 border border-amber-500/30 text-center">
-                            <p className="text-xs font-bold text-amber-300">
-                              {selectedRivalry.derbyName}
-                            </p>
-                            <p className="text-[11px] text-slate-400 mt-0.5">
-                              {selectedRivalry.atmosphereSubtitle}
-                            </p>
-                          </div>
-                        )}
-                        <div className="flex items-center justify-between gap-2 py-2">
-                          <div className="flex flex-col items-center text-center w-28">
-                            <div
-                              className="w-12 h-12 rounded-xl flex items-center justify-center font-black text-base shadow border-2 border-white/20 mb-1"
-                              style={{
-                                backgroundColor: home ? home.colors.primary : '#1e293b',
-                                color: home ? home.colors.text : '#94a3b8',
-                              }}
-                            >
-                              {home ? home.initials : 'TBD'}
-                            </div>
-                            <span className="font-extrabold text-xs text-white truncate max-w-full">
-                              {home ? home.name : 'A Definir'}
-                            </span>
-                            <span className="text-[10px] text-slate-400">Mandante</span>
-                          </div>
-
-                          <div className="text-center font-mono tabular-nums">
-                            {selectedUserFixture.played ? (
-                              <div className="text-xl font-black text-sky-300 bg-black px-3 py-1 rounded-lg border border-slate-800">
-                                {selectedUserFixture.homeScore} x {selectedUserFixture.awayScore}
-                              </div>
-                            ) : (
-                              <div className="text-xs font-bold text-slate-500 bg-slate-900 px-3 py-1 rounded-lg">
-                                VS
-                              </div>
-                            )}
-                            <span className="text-[10px] text-slate-500 block mt-1">
-                              {selectedUserFixture.played ? 'Encerrado' : 'A Disputar'}
-                            </span>
-                          </div>
-
-                          <div className="flex flex-col items-center text-center w-28">
-                            <div
-                              className="w-12 h-12 rounded-xl flex items-center justify-center font-black text-base shadow border-2 border-white/20 mb-1"
-                              style={{
-                                backgroundColor: away ? away.colors.primary : '#1e293b',
-                                color: away ? away.colors.text : '#94a3b8',
-                              }}
-                            >
-                              {away ? away.initials : 'TBD'}
-                            </div>
-                            <span className="font-extrabold text-xs text-white truncate max-w-full">
-                              {away ? away.name : 'A Definir'}
-                            </span>
-                            <span className="text-[10px] text-slate-400">Visitante</span>
-                          </div>
-                        </div>
-                      </>
-                    );
-                  })()}
-
-                  <div className="text-[11px] text-slate-400 flex items-center justify-center gap-1.5 pt-2 border-t border-slate-900">
-                    <MapPin className="w-3.5 h-3.5 text-slate-500" />
-                    <span>
-                      {selectedUserFixture.stadiumName ||
-                        (selectedUserFixture.homeTeamId === userClub.id
-                          ? userClub.stadium.name
-                          : clubById.get(selectedUserFixture.homeTeamId)?.stadium
-                              .name || 'Local a Definir')}
-                    </span>
-                  </div>
-                </div>
-
-                {selectedDate === currentDate && !selectedUserFixture.played && (
-                  <button
-                    onClick={() => {
-                      soundEngine.playClick();
-                      onPlayMatch();
-                    }}
-                    className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 via-sky-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-sm shadow-xl shadow-sky-500/20 cursor-pointer flex items-center justify-center gap-2 transition-all hover:scale-[1.02]"
-                  >
-                    <Play className="w-4 h-4 fill-slate-950" />
-                    <span>INICIAR ESTA PARTIDA AGORA</span>
-                  </button>
-                )}
-              </div>
-            ) : !selectedSelecaoFixture ? (
-              /* Non-match day */
-              <div className="space-y-4">
-                {filterMode !== 'selecao' &&
-                  (reservedDomesticCupDatesByDate.get(selectedDate) || []).length > 0 && (
-                    <div className="bg-emerald-950/20 p-4 rounded-xl border border-emerald-500/35 space-y-2">
-                      <div className="flex items-center gap-2 text-emerald-300">
-                        <Trophy className="w-4 h-4 shrink-0" />
-                        <span className="font-bold text-xs uppercase tracking-wider">
-                          Copa Nacional · Data Reservada (A definir)
-                        </span>
-                      </div>
-                      {(reservedDomesticCupDatesByDate.get(selectedDate) || []).map((slot) => (
-                        <div
-                          key={`${slot.compKey}_${selectedDate}`}
-                          className="text-xs text-slate-300 bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2"
-                        >
-                          <div className="min-w-0">
-                            <div className="font-bold truncate" style={{ color: slot.color }}>
-                              {slot.compName}
-                            </div>
-                            <div className="text-[11px] text-slate-400 truncate">
-                              {slot.phaseOrRound} · Adversário definido após conclusão da fase anterior
-                            </div>
-                          </div>
-                          <span className="text-[11px] font-semibold text-emerald-300 whitespace-nowrap shrink-0">
-                            Reservado
-                          </span>
+                          {name}
                         </div>
                       ))}
                     </div>
-                  )}
 
-                <div className="bg-slate-950/80 p-4 rounded-xl border border-slate-800 space-y-3">
-                  <div className="flex items-center gap-2.5 text-sky-400">
-                    <Dumbbell className="w-5 h-5" />
-                    <span className="font-extrabold text-xs uppercase tracking-wider">
-                      {selectedDayFifaWindow
-                        ? 'TREINO NO CT · PAUSA PARA DATA FIFA'
-                        : 'DIA DE TREINAMENTO & RECUPERAÇÃO'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    {selectedDayFifaWindow && releasedClubPlayers.length > 0
-                      ? `Enquanto ${releasedClubPlayers.length} atleta(s) servem suas Seleções na ${selectedDayFifaWindow.name}, o restante do elenco trabalha normalmente no CT e recupera energia física (+20% por dia).`
-                      : `Nenhum jogo oficial agendado para o seu clube${
-                          coachedSelecao ? ` ou para ${coachedSelecao.name}` : ''
-                        } nesta data. Seus jogadores realizam trabalhos regenerativos e recuperam energia física (+20% de físico por dia passado).`}
-                  </p>
+                    {/* Monthly Calendar Cells */}
+                    <div className="grid grid-cols-7 gap-1.5">
+                      {calendarGrid.map((dateObj, idx) => {
+                        const dateStr = toDateString(dateObj);
+                        const isCurrentMonth = dateObj.getMonth() === viewMonth;
+                        const isToday = dateStr === currentDate;
+                        const isSelected = dateStr === selectedDate;
+                        const dayNum = dateObj.getDate();
 
-                  <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px] text-slate-400 space-y-1">
-                    <div className="flex justify-between">
-                      <span>Foco Geral:</span>
-                      <strong className="text-sky-300">
-                        {userClub.teamTrainingFocus || 'Equilibrado'}
-                      </strong>
-                    </div>
-                    <div className="flex justify-between font-mono tabular-nums">
-                      <span className="font-sans">Atletas no CT Hoje:</span>
-                      <strong className="text-slate-200">
-                        {selectedDayFifaWindow
-                          ? `${Math.max(0, userClub.squad.length - releasedClubPlayers.length)} / ${userClub.squad.length}`
-                          : `${userClub.squad.length} / ${userClub.squad.length}`}
-                      </strong>
-                    </div>
-                    <div className="flex justify-between font-mono tabular-nums">
-                      <span className="font-sans">Condição Média do Elenco:</span>
-                      <strong className="text-emerald-400">
-                        {Math.round(
-                          userClub.squad.reduce((acc, p) => acc + p.condition, 0) /
-                            userClub.squad.length
-                        )}
-                        %
-                      </strong>
-                    </div>
-                  </div>
-                </div>
+                        const fifaWindow = getFifaWindowForDate(dateStr);
+                        const isFifaReleaseStart = fifaWindow?.releaseStartDate === dateStr;
+                        const dayWindowStatus = getTransferWindowStatus(dateStr, userClub);
 
-                {selectedDate === currentDate && (
-                  <button
-                    onClick={() => {
-                      soundEngine.playClick();
-                      onAdvanceDay();
-                    }}
-                    className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs cursor-pointer border border-slate-700 flex items-center justify-center gap-2 transition-all hover:border-emerald-500/50"
-                  >
-                    <CalendarIcon className="w-4 h-4 text-emerald-400" />
-                    <span>Concluir Treinos e Avançar para Amanhã (+20% Físico)</span>
-                  </button>
-                )}
-              </div>
-            ) : null}
+                        const userMatchesOnDay =
+                          filterMode !== 'selecao'
+                            ? fixtures.filter(
+                                (f) =>
+                                  f.date === dateStr &&
+                                  (f.homeTeamId === userClub.id || f.awayTeamId === userClub.id)
+                              )
+                            : [];
+                        const userMatch =
+                          userMatchesOnDay.find((f) => !f.played) || userMatchesOnDay[0];
 
-            {/* 3. Other Club Matches on this date */}
-            {selectedDateClubFixtures.length > (selectedUserFixture ? 1 : 0) && (
-              <div className="pt-3 border-t border-slate-800 space-y-2">
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                  Outros Jogos de Clubes ({selectedDateClubFixtures.length - (selectedUserFixture ? 1 : 0)})
-                </span>
-                <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1 text-xs">
-                  {selectedDateClubFixtures
-                    .filter((f) => f.id !== selectedUserFixture?.id)
-                    .map((m) => {
-                      const h = clubById.get(m.homeTeamId);
-                      const a = clubById.get(m.awayTeamId);
-                      const mCompInfo = getCompetitionDisplayInfo(m);
+                        const selecaoMatch = coachedTeamId
+                          ? (coachedSelecaoByDate.get(dateStr) || [])[0]
+                          : undefined;
 
-                      return (
-                        <div
-                          key={m.id}
-                          className="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 space-y-1 text-[11px]"
-                        >
-                          <div className="flex items-center justify-between gap-2 text-[10px]">
-                            <span
-                              className="font-bold truncate"
-                              style={{ color: mCompInfo.color }}
-                            >
-                              {mCompInfo.compName}
-                            </span>
-                            <span className="text-slate-500 truncate tabular-nums">
-                              {mCompInfo.phaseOrRound}
-                            </span>
+                        const allIntlMatchesOnDay = intlFixturesByDate.get(dateStr) || [];
+                        const hasGlobalIntlMatch = allIntlMatchesOnDay.length > 0;
+
+                        const clubMatchesOnDay =
+                          filterMode === 'all' ? fixturesByDate.get(dateStr) || [] : [];
+                        const hasOtherClubMatches = clubMatchesOnDay.length > 0;
+
+                        const oppClub = userMatch
+                          ? clubById.get(
+                              userMatch.homeTeamId === userClub.id
+                                ? userMatch.awayTeamId
+                                : userMatch.homeTeamId
+                            ) ?? null
+                          : null;
+
+                        const isHomeClubMatch = userMatch?.homeTeamId === userClub.id;
+                        const userMatchCompInfo = userMatch
+                          ? getCompetitionDisplayInfo(userMatch)
+                          : null;
+
+                        const selecaoOpp =
+                          selecaoMatch && coachedTeamId
+                            ? getNationalTeamById(
+                                selecaoMatch.homeTeamId === coachedTeamId
+                                  ? selecaoMatch.awayTeamId
+                                  : selecaoMatch.homeTeamId
+                              )
+                            : null;
+                        const isSelecaoHome =
+                          selecaoMatch && coachedTeamId
+                            ? selecaoMatch.homeTeamId === coachedTeamId
+                            : false;
+                        const selecaoCompInfo = selecaoMatch
+                          ? getInternationalCompDisplayInfo(selecaoMatch)
+                          : null;
+
+                        const reservedCupsOnDay =
+                          filterMode !== 'selecao'
+                            ? reservedDomesticCupDatesByDate.get(dateStr) || []
+                            : [];
+                        const primaryReservedCup =
+                          !userMatch && !selecaoMatch && reservedCupsOnDay.length > 0
+                            ? reservedCupsOnDay[0]
+                            : null;
+
+                        const prevDateStr = addDays(dateStr, -1);
+                        const nextDateStr = addDays(dateStr, 1);
+                        const routineLabel =
+                          !isCurrentMonth ||
+                          userMatch ||
+                          selecaoMatch ||
+                          hasGlobalIntlMatch ||
+                          fifaWindow ||
+                          primaryReservedCup
+                            ? null
+                            : userClubMatchDates.has(nextDateStr)
+                            ? 'Preparação'
+                            : userClubMatchDates.has(prevDateStr)
+                            ? 'Recuperação'
+                            : dateObj.getDay() === 0
+                            ? 'Descanso'
+                            : 'Treino';
+
+                        const distinctIntlComps = hasGlobalIntlMatch
+                          ? Array.from(
+                              new Set(
+                                allIntlMatchesOnDay.map(
+                                  (m) => getInternationalCompDisplayInfo(m).compactCompName
+                                )
+                              )
+                            )
+                          : [];
+
+                        const distinctClubComps = hasOtherClubMatches
+                          ? Array.from(
+                              new Set(
+                                clubMatchesOnDay.map((m) => getCompetitionDisplayInfo(m).compactCompName)
+                              )
+                            )
+                          : [];
+
+                        return (
+                          <div
+                            key={idx}
+                            onClick={() => {
+                              soundEngine.playClick();
+                              setSelectedDate(dateStr);
+                            }}
+                            className={`min-h-[104px] p-2 rounded-lg border transition-colors cursor-pointer flex flex-col justify-between ${
+                              isToday
+                                ? 'border-emerald-400 ring-1 ring-emerald-400 bg-slate-950'
+                                : isSelected
+                                ? 'border-sky-400 ring-1 ring-sky-400 bg-slate-950'
+                                : isCurrentMonth
+                                ? 'border-slate-800 bg-slate-950/75 hover:border-slate-700 hover:bg-slate-900/90'
+                                : 'border-slate-800/40 bg-slate-950/35 opacity-45 hover:opacity-80'
+                            }`}
+                          >
+                            {/* Top Cell Row */}
+                            <div className="space-y-0.5">
+                              <div className="flex items-center justify-between gap-1">
+                                <span
+                                  className={`text-xs font-black font-mono tabular-nums ${
+                                    isToday
+                                      ? 'text-emerald-400'
+                                      : isSelected
+                                      ? 'text-sky-300'
+                                      : isCurrentMonth
+                                      ? 'text-slate-200'
+                                      : 'text-slate-600'
+                                  }`}
+                                >
+                                  {dayNum}
+                                </span>
+
+                                {isToday ? (
+                                  <span className="text-[9px] font-black uppercase tracking-wider text-emerald-400">
+                                    HOJE
+                                  </span>
+                                ) : userMatch ? (
+                                  <span className="text-[9px] font-mono text-slate-400 tabular-nums">
+                                    R{userMatch.round}
+                                  </span>
+                                ) : selecaoMatch ? (
+                                  <span className="text-[9px] font-black uppercase text-amber-300">
+                                    {coachedSelecao?.code || 'SEL'}
+                                  </span>
+                                ) : primaryReservedCup ? (
+                                  <span className="text-[8px] font-bold uppercase text-emerald-400">
+                                    COPA
+                                  </span>
+                                ) : fifaWindow && isCurrentMonth ? (
+                                  <span className="text-[8px] font-bold uppercase text-violet-300">
+                                    FIFA
+                                  </span>
+                                ) : null}
+                              </div>
+
+                              {isCurrentMonth && dayWindowStatus.isOpen && (
+                                <div className="text-[8px] font-bold uppercase tracking-wider text-slate-500 truncate">
+                                  Mercado aberto
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Center Cell Content */}
+                            <div className="my-1 space-y-1">
+                              {userMatch && userMatchCompInfo && (
+                                <div className="bg-slate-900 border border-slate-800 rounded-md p-1.5 space-y-1">
+                                  <div
+                                    className="text-[9px] font-bold truncate leading-none"
+                                    style={{ color: userMatchCompInfo.color }}
+                                  >
+                                    {isHomeClubMatch ? 'CASA' : 'FORA'} · {userMatchCompInfo.compactCompName}
+                                  </div>
+                                  <div className="flex items-center gap-1.5 min-w-0">
+                                    <ClubCrest club={oppClub} size="xs" />
+                                    <span className="text-[11px] font-bold text-white truncate">
+                                      {oppClub ? oppClub.shortName : 'A Definir'}
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center justify-between text-[10px] font-mono tabular-nums">
+                                    {userMatch.played ? (
+                                      <span
+                                        className={`font-black ${
+                                          (isHomeClubMatch &&
+                                            (userMatch.homeScore ?? 0) > (userMatch.awayScore ?? 0)) ||
+                                          (!isHomeClubMatch &&
+                                            (userMatch.awayScore ?? 0) > (userMatch.homeScore ?? 0))
+                                            ? 'text-emerald-400'
+                                            : userMatch.homeScore === userMatch.awayScore
+                                            ? 'text-amber-300'
+                                            : 'text-rose-400'
+                                        }`}
+                                      >
+                                        {userMatch.homeScore} x {userMatch.awayScore}
+                                      </span>
+                                    ) : (
+                                      <>
+                                        <span className="text-slate-400">
+                                          {userMatch.time || '16:00'}
+                                        </span>
+                                        <span className="text-[9px] font-sans text-slate-400">
+                                          Ver detalhes
+                                        </span>
+                                      </>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+
+                              {selecaoMatch && selecaoCompInfo && selecaoOpp && (
+                                <div className="bg-slate-900 border border-amber-500/35 rounded-md p-1.5 space-y-0.5">
+                                  <div
+                                    className="text-[9px] font-bold truncate leading-none"
+                                    style={{ color: selecaoCompInfo.color }}
+                                  >
+                                    {selecaoCompInfo.compactCompName}
+                                  </div>
+                                  <div className="text-[11px] font-bold text-amber-100 truncate">
+                                    {isSelecaoHome ? 'vs' : '@'} {selecaoOpp.name}
+                                  </div>
+                                  <div className="text-[10px] font-mono tabular-nums text-amber-300">
+                                    {selecaoMatch.played
+                                      ? `${selecaoMatch.homeScore} x ${selecaoMatch.awayScore}`
+                                      : selecaoMatch.time || '20:00'}
+                                  </div>
+                                </div>
+                              )}
+
+                              {!userMatch && !selecaoMatch && hasGlobalIntlMatch && (
+                                <div className="text-[10px] text-amber-300/90 font-semibold truncate">
+                                  {distinctIntlComps[0]} · {allIntlMatchesOnDay.length}j
+                                </div>
+                              )}
+
+                              {!userMatch &&
+                                !selecaoMatch &&
+                                !hasGlobalIntlMatch &&
+                                hasOtherClubMatches && (
+                                  <div className="text-[10px] text-sky-300/90 font-semibold truncate">
+                                    {distinctClubComps[0]} · {clubMatchesOnDay.length}j
+                                  </div>
+                                )}
+
+                              {!userMatch &&
+                                !selecaoMatch &&
+                                !hasGlobalIntlMatch &&
+                                !hasOtherClubMatches &&
+                                fifaWindow && (
+                                  <div className="text-[10px] text-violet-300 font-semibold truncate">
+                                    {isFifaReleaseStart ? 'Liberar convocados' : fifaWindow.shortLabel}
+                                  </div>
+                                )}
+
+                              {!userMatch &&
+                                !selecaoMatch &&
+                                !hasGlobalIntlMatch &&
+                                !hasOtherClubMatches &&
+                                !fifaWindow &&
+                                primaryReservedCup && (
+                                  <div className="text-[10px] text-emerald-300/90 font-semibold truncate">
+                                    {primaryReservedCup.shortName} · Copa
+                                  </div>
+                                )}
+                            </div>
+
+                            {/* Bottom Cell Footer */}
+                            <div className="min-h-[14px] flex items-center justify-between">
+                              {routineLabel && (
+                                <span
+                                  className={`text-[10px] font-medium ${
+                                    routineLabel === 'Preparação'
+                                      ? 'text-sky-400/90'
+                                      : routineLabel === 'Recuperação'
+                                      ? 'text-emerald-400/80'
+                                      : 'text-slate-500'
+                                  }`}
+                                >
+                                  {routineLabel}
+                                </span>
+                              )}
+                            </div>
                           </div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-slate-200 truncate w-24">
-                              {h ? h.shortName : 'A Definir'}
-                            </span>
-                            <span className="font-mono font-bold text-sky-400 tabular-nums shrink-0">
-                              {m.played ? `${m.homeScore} x ${m.awayScore}` : m.time || '16:00'}
-                            </span>
-                            <span className="font-semibold text-slate-200 truncate w-24 text-right">
-                              {a ? a.shortName : 'A Definir'}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
+          </div>
 
-            {/* 4. Other International / FIFA Matches on this date */}
-            {(() => {
-              const otherIntlOnDay = (intlFixturesByDate.get(selectedDate) || []).filter(
-                (f) => f.id !== selectedSelecaoFixture?.id
-              );
-              if (otherIntlOnDay.length === 0) {
-                return null;
-              }
-              return (
-                <div className="pt-3 border-t border-slate-800 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold text-amber-400/90 uppercase tracking-wider">
-                      Jogos de Seleções Nesta Data ({otherIntlOnDay.length})
-                    </span>
-                    {onOpenSelecaoTab && (
+          {/* Right 4 Columns: Matchday Agenda Rail */}
+          <div className="xl:col-span-4 space-y-3">
+            {/* DATA ATUAL */}
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Data Atual
+                </span>
+                <CalendarIcon className="w-3.5 h-3.5 text-slate-500" />
+              </div>
+              <div className="text-lg font-black text-white font-mono tabular-nums">
+                {currentDateBR}
+              </div>
+
+              {currentDayFifaWindow ? (
+                <div className="text-[11px] text-violet-300 bg-violet-950/35 border border-violet-500/30 rounded-lg px-2.5 py-1.5">
+                  Período ativo: {currentDayFifaWindow.name}
+                  {releasedStartersCount > 0
+                    ? ` (${releasedStartersCount} titular(es) convocado(s))`
+                    : ''}
+                </div>
+              ) : activeOrUpcomingFifa ? (
+                <button
+                  type="button"
+                  onClick={() => jumpToCalendarDate(activeOrUpcomingFifa.window.releaseStartDate)}
+                  className="text-[11px] text-slate-400 hover:text-violet-300 text-left cursor-pointer transition-colors"
+                >
+                  Próx. Data FIFA: {activeOrUpcomingFifa.window.shortLabel} (
+                  {formatShortDate(activeOrUpcomingFifa.window.releaseStartDate)})
+                </button>
+              ) : null}
+
+              <div className="flex flex-wrap gap-2 pt-0.5">
+                {isTodayClubMatchDay ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        onPlayMatch();
+                      }}
+                      className="flex-1 h-9 px-3 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      <span>Jogar Hoje</span>
+                    </button>
+                    {onInstantResult && (
                       <button
                         type="button"
                         onClick={() => {
                           soundEngine.playClick();
-                          onOpenSelecaoTab();
+                          onInstantResult();
                         }}
-                        className="text-[11px] font-bold text-amber-300 hover:text-amber-200 cursor-pointer"
+                        className="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-100 cursor-pointer whitespace-nowrap"
                       >
-                        Ver Seleções
+                        Simular
                       </button>
                     )}
-                  </div>
-                  <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1 text-xs">
-                    {otherIntlOnDay.map((m) => {
-                      const h = getNationalTeamById(m.homeTeamId);
-                      const a = getNationalTeamById(m.awayTeamId);
-                      const mCompInfo = getInternationalCompDisplayInfo(m);
-                      const involvesClubAthlete =
-                        releasedNtIds.has(m.homeTeamId) || releasedNtIds.has(m.awayTeamId);
+                  </>
+                ) : isTodaySelecaoMatchDay ? (
+                  <button
+                    type="button"
+                    onClick={() => triggerPlaySelecao(nextSelecaoFixture?.id)}
+                    className="flex-1 h-9 px-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>Jogar Seleção</span>
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        onAdvanceDay();
+                      }}
+                      className="flex-1 h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white cursor-pointer whitespace-nowrap"
+                    >
+                      Avançar +1 dia
+                    </button>
+                    {nextCombinedEvent && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          onAdvanceToMatch();
+                        }}
+                        className="h-9 px-3 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs cursor-pointer whitespace-nowrap flex items-center gap-1"
+                      >
+                        <FastForward className="w-3.5 h-3.5" />
+                        <span>Próx. Jogo</span>
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
 
-                      return (
-                        <div
-                          key={m.id}
-                          className={`p-2.5 rounded-lg border space-y-1 text-[11px] ${
-                            involvesClubAthlete
-                              ? 'bg-violet-950/30 border-violet-500/40'
-                              : 'bg-slate-950/60 border-slate-800'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2 text-[10px]">
-                            <span
-                              className="font-bold truncate"
-                              style={{ color: mCompInfo.color }}
-                            >
-                              {mCompInfo.compactCompName}
-                            </span>
-                            <span className="text-slate-400 truncate tabular-nums">
-                              {mCompInfo.phaseOrRound}
-                              {involvesClubAthlete ? ' · Atleta do clube' : ''}
-                            </span>
+            {/* JANELA DE TRANSFERÊNCIAS */}
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-1.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Janela de Transferências
+              </div>
+              <div
+                className={`text-sm font-black tracking-wide ${
+                  windowStatus.isOpen ? 'text-emerald-400' : 'text-slate-300'
+                }`}
+              >
+                {windowStatus.isOpen ? 'ABERTA' : 'FECHADA'}
+              </div>
+              <div className="text-xs text-slate-400 tabular-nums">{fmtWindowTarget}</div>
+              {pendingTransfersCount > 0 && (
+                <div className="text-xs text-amber-300 font-semibold pt-0.5">
+                  {pendingTransfersCount} proposta(s) aguardando decisão
+                </div>
+              )}
+            </div>
+
+            {/* PRÓXIMO COMPROMISSO */}
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Próximo Compromisso
+                </span>
+                {daysToNextMatch !== null && (
+                  <span className="text-[11px] font-mono font-bold text-emerald-400 tabular-nums">
+                    {daysToNextMatch === 0 ? 'Hoje' : `Em ${daysToNextMatch}d`}
+                  </span>
+                )}
+              </div>
+
+              {nextUserFixture ? (
+                (() => {
+                  const nextComp = getCompetitionDisplayInfo(nextUserFixture);
+                  const isHome = nextUserFixture.homeTeamId === userClub.id;
+                  return (
+                    <div
+                      onClick={() => nextUserFixture.date && jumpToCalendarDate(nextUserFixture.date)}
+                      className="space-y-2.5 cursor-pointer group"
+                    >
+                      <div className="flex items-center gap-3">
+                        <ClubCrest club={nextOpponent} size="md" />
+                        <div className="min-w-0">
+                          <div className="text-sm font-black text-white truncate group-hover:text-emerald-300 transition-colors">
+                            {nextOpponent ? nextOpponent.name : 'Adversário a definir'}
                           </div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-slate-200 truncate w-24">
-                              {h.name}
-                            </span>
-                            <span className="font-mono font-bold text-amber-300 tabular-nums shrink-0">
-                              {m.played
-                                ? `${m.homeScore} x ${m.awayScore}`
-                                : m.time || '20:00'}
-                            </span>
-                            <span className="font-semibold text-slate-200 truncate w-24 text-right">
-                              {a.name}
-                            </span>
+                          <div className="text-xs text-slate-400 truncate">
+                            {nextComp.compName} · {nextComp.phaseOrRound} · {isHome ? 'Casa' : 'Fora'}
                           </div>
                         </div>
-                      );
-                    })}
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 tabular-nums border-t border-slate-800/80 pt-2">
+                        <span>{nextUserFixture.date ? formatShortDate(nextUserFixture.date) : '-'}</span>
+                        <span>{nextUserFixture.time || '16:00'}</span>
+                      </div>
+                      {nextMatchRivalry?.isDerby && (
+                        <div className="text-[11px] font-bold text-amber-300">
+                          Clássico · {nextMatchRivalry.derbyName}
+                        </div>
+                      )}
+                      {nextMatchRestHours !== null && nextMatchRestHours < MIN_MATCH_REST_HOURS && (
+                        <div className="flex items-center gap-1.5 text-[11px] text-amber-300">
+                          <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                          <span>Intervalo curto ({nextMatchRestHours}h de descanso)</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()
+              ) : nextSelecaoFixture ? (
+                (() => {
+                  const selOpp = getNationalTeamById(
+                    nextSelecaoFixture.homeTeamId === coachedTeamId
+                      ? nextSelecaoFixture.awayTeamId
+                      : nextSelecaoFixture.homeTeamId
+                  );
+                  const selComp = getInternationalCompDisplayInfo(nextSelecaoFixture);
+                  return (
+                    <div
+                      onClick={() => nextSelecaoFixture.date && jumpToCalendarDate(nextSelecaoFixture.date)}
+                      className="space-y-2 cursor-pointer"
+                    >
+                      <div className="text-sm font-black text-amber-200">{selOpp.name}</div>
+                      <div className="text-xs text-slate-400">
+                        {selComp.compName} · {selComp.phaseOrRound}
+                      </div>
+                      <div className="text-[11px] font-mono text-slate-400 tabular-nums">
+                        {nextSelecaoFixture.date ? formatShortDate(nextSelecaoFixture.date) : '-'} ·{' '}
+                        {nextSelecaoFixture.time || '20:00'}
+                      </div>
+                    </div>
+                  );
+                })()
+              ) : (
+                <div className="text-xs text-slate-400 space-y-1">
+                  <div>
+                    {hasSummerSelecaoMatchesLeft
+                      ? 'Aguardando próximo compromisso de Seleção.'
+                      : 'Sem partidas restantes no calendário do clube.'}
                   </div>
                 </div>
-              );
-            })()}
+              )}
+            </div>
+
+            {/* AGENDA · Próximos compromissos */}
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+              <div className="space-y-0.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Agenda
+                </div>
+                <div className="text-sm font-black text-white">Próximos compromissos</div>
+              </div>
+
+              {upcomingAgendaItems.length === 0 ? (
+                <div className="text-xs text-slate-500">Nenhum compromisso futuro agendado.</div>
+              ) : (
+                <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                  {upcomingAgendaItems.map((item) => {
+                    if (item.kind === 'selecao') {
+                      return (
+                        <button
+                          key={`agenda-sel-${item.id}`}
+                          type="button"
+                          onClick={() => jumpToCalendarDate(item.date)}
+                          className="w-full text-left p-2.5 rounded-lg bg-slate-900/70 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/40 transition-colors cursor-pointer space-y-1"
+                        >
+                          <div className="text-[11px] font-mono text-amber-300 tabular-nums">
+                            {formatShortDate(item.date)} · {item.time}
+                          </div>
+                          <div className="text-xs font-bold text-white truncate">
+                            {item.oppNtName}
+                          </div>
+                          <div className="text-[11px] text-slate-400 truncate">
+                            {item.compName} · {item.phaseOrRound}
+                          </div>
+                        </button>
+                      );
+                    }
+
+                    return (
+                      <button
+                        key={`agenda-club-${item.id}`}
+                        type="button"
+                        onClick={() => jumpToCalendarDate(item.date)}
+                        className="w-full text-left p-2.5 rounded-lg bg-slate-900/70 hover:bg-slate-900 border border-slate-800 hover:border-slate-700 transition-colors cursor-pointer flex items-center gap-2.5"
+                      >
+                        <ClubCrest club={item.opponent} size="sm" />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[11px] font-mono text-emerald-400 tabular-nums">
+                            {formatShortDate(item.date)} · {item.time}
+                          </div>
+                          <div className="text-xs font-bold text-white truncate">
+                            {item.opponent ? item.opponent.name : 'A definir'}
+                          </div>
+                          <div className="text-[11px] text-slate-400 truncate">
+                            {item.compName} · {item.phaseOrRound} · {item.isHome ? 'Casa' : 'Fora'}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* DIA SELECIONADO */}
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Dia Selecionado
+                </span>
+                <span className="text-xs font-mono font-bold text-sky-300 tabular-nums">
+                  {formatShortDate(selectedDate)}
+                </span>
+              </div>
+
+              {selectedUserFixture &&
+                (() => {
+                  const info = getCompetitionDisplayInfo(selectedUserFixture);
+                  const home = clubById.get(selectedUserFixture.homeTeamId);
+                  const away = clubById.get(selectedUserFixture.awayTeamId);
+                  return (
+                    <div className="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-bold" style={{ color: info.color }}>
+                          {info.fullCompName}
+                        </span>
+                        <span className="text-slate-400 font-mono">{info.phaseOrRound}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold text-white">
+                        <span className="truncate">{home?.shortName || 'A definir'}</span>
+                        <span className="font-mono text-emerald-400 tabular-nums shrink-0">
+                          {selectedUserFixture.played
+                            ? `${selectedUserFixture.homeScore} x ${selectedUserFixture.awayScore}`
+                            : selectedUserFixture.time || '16:00'}
+                        </span>
+                        <span className="truncate text-right">{away?.shortName || 'A definir'}</span>
+                      </div>
+                      {!selectedUserFixture.played && selectedDate === currentDate && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            onPlayMatch();
+                          }}
+                          className="w-full h-8 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs cursor-pointer"
+                        >
+                          Ir para a partida
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
+
+              {selectedSelecaoFixture &&
+                (() => {
+                  const info = getInternationalCompDisplayInfo(selectedSelecaoFixture);
+                  const h = getNationalTeamById(selectedSelecaoFixture.homeTeamId);
+                  const a = getNationalTeamById(selectedSelecaoFixture.awayTeamId);
+                  return (
+                    <div className="p-3 rounded-lg bg-slate-900 border border-amber-500/35 space-y-1.5">
+                      <div className="text-[11px] font-bold" style={{ color: info.color }}>
+                        {info.compName} · {info.phaseOrRound}
+                      </div>
+                      <div className="flex items-center justify-between text-xs font-bold text-white">
+                        <span>{h.name}</span>
+                        <span className="font-mono text-amber-300 tabular-nums">
+                          {selectedSelecaoFixture.played
+                            ? `${selectedSelecaoFixture.homeScore} x ${selectedSelecaoFixture.awayScore}`
+                            : selectedSelecaoFixture.time || '20:00'}
+                        </span>
+                        <span>{a.name}</span>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+              {!selectedUserFixture &&
+                !selectedSelecaoFixture &&
+                selectedDateClubFixtures.length === 0 &&
+                selectedDateIntlFixtures.length === 0 && (
+                  <div className="text-xs text-slate-400 flex items-center gap-2">
+                    <Dumbbell className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                    <span>
+                      {selectedDayFifaWindow
+                        ? `${selectedDayFifaWindow.name} (${formatShortDate(
+                            selectedDayFifaWindow.releaseStartDate
+                          )} a ${formatShortDate(selectedDayFifaWindow.endDate)})`
+                        : 'Dia de preparação, recuperação física e rotina do elenco.'}
+                    </span>
+                  </div>
+                )}
+
+              {selectedDateClubFixtures.length > 0 && !selectedUserFixture && (
+                <div className="text-xs text-slate-300">
+                  {selectedDateClubFixtures.length} partida(s) programada(s) no calendário geral nesta data.
+                </div>
+              )}
+
+              {selectedDate > currentDate && onSimulateUntilDate && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onSimulateUntilDate(selectedDate);
+                  }}
+                  className="w-full h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300 hover:text-emerald-200 cursor-pointer transition-colors"
+                >
+                  Simular até {formatShortDate(selectedDate)}
+                </button>
+              )}
+            </div>
+
+            {/* LEGENDA DO CALENDÁRIO */}
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Legenda do Calendário
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-emerald-400 shrink-0" />
+                  <span>Dia atual</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-sky-400 shrink-0" />
+                  <span>Dia selecionado</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-slate-700 border border-slate-500 shrink-0" />
+                  <span>Jogo do clube</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-violet-400 shrink-0" />
+                  <span>Data FIFA / Seleção</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -4062,7 +3267,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
                                 <div className="shrink-0 flex flex-col items-end gap-1">
                                   {isNow ? (
-                                    <span className="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-500 text-slate-950 animate-pulse">
+                                    <span className="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-500 text-slate-950">
                                       EM ANDAMENTO
                                     </span>
                                   ) : isPast ? (

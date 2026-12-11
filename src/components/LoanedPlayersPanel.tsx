@@ -305,7 +305,7 @@ export const LoanedPlayersPanel: React.FC<LoanedPlayersPanelProps> = ({
       {/* TAB 1: LOANED OUT PLAYERS */}
       {subFilter === 'out' ? (
         loanedOutReports.length === 0 ? (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-8 text-center space-y-2">
             <Users className="w-9 h-9 text-slate-600 mx-auto" />
             <h3 className="text-sm font-bold text-white">
               Nenhum jogador emprestado a outros clubes

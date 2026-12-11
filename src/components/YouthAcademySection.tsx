@@ -297,7 +297,7 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
       )}
 
       {/* Youth Academy Capacity & Infrastructure Overview */}
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div className="bg-slate-950 border border-slate-800 rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">

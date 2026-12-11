@@ -250,7 +250,7 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-[#0d1017] border border-white/[0.09] rounded-2xl shadow-2xl my-auto overflow-hidden flex flex-col max-h-[92dvh]"
+        className="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-xl my-auto overflow-hidden flex flex-col max-h-[92dvh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Club-Reactive Header Profile Band */}

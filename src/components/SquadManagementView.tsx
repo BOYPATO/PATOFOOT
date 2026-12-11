@@ -478,7 +478,7 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Header Card with Squad Overview */}
-      <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-sky-950/40 border border-slate-800 rounded-2xl p-5 shadow-2xl">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-sky-400 shadow-inner">
@@ -540,7 +540,7 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
       </div>
 
       {/* Filters & Search Toolbar */}
-      <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
         {/* Role Filters */}
         <div className="flex items-center gap-1.5 overflow-x-auto">
           {CANONICAL_SECTOR_FILTER_OPTIONS.map((opt) => (
@@ -550,10 +550,10 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
                 soundEngine.playClick();
                 setFilterRole(opt.id);
               }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                 filterRole === opt.id
-                  ? 'bg-sky-500 text-slate-950 font-black shadow-md shadow-sky-500/20'
-                  : 'bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-850'
+                  ? 'bg-emerald-400 text-slate-950 font-black'
+                  : 'bg-slate-950 border border-slate-800 text-slate-400 hover:text-white'
               }`}
             >
               {opt.label}
@@ -643,14 +643,14 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
           return (
             <div
               key={player.id}
-              className={`rounded-2xl p-4 flex flex-col justify-between transition-all border shadow-lg ${
+              className={`rounded-xl p-4 flex flex-col justify-between transition-colors border ${
                 pendingDeal
-                  ? 'bg-slate-950 border-sky-500/40'
+                  ? 'bg-slate-900 border-sky-500/40'
                   : isListedSale
-                  ? 'bg-gradient-to-b from-emerald-950/20 to-slate-950 border-emerald-500/40 shadow-emerald-500/10'
+                  ? 'bg-slate-900 border-emerald-500/40'
                   : isListedLoan
-                  ? 'bg-gradient-to-b from-amber-950/20 to-slate-950 border-amber-500/40 shadow-amber-500/10'
-                  : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                  ? 'bg-slate-900 border-amber-500/40'
+                  : 'bg-slate-900 border-slate-800 hover:border-slate-700'
               }`}
             >
               <div>
@@ -828,7 +828,7 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
       {/* MODAL 1: COLOCAR À VENDA & NEGOCIAR PROPOSTAS */}
       {saleModalPlayer && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-950 border border-emerald-500/40 rounded-2xl max-w-2xl w-full p-6 my-auto shadow-2xl relative space-y-5 animate-in fade-in duration-200">
+          <div className="bg-slate-900 border border-emerald-500/40 rounded-xl max-w-2xl w-full p-6 my-auto relative space-y-5 animate-in fade-in duration-200">
             {/* Close Button */}
             <button
               onClick={() => setSaleModalPlayer(null)}
@@ -1146,7 +1146,7 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
                 <button
                   type="button"
                   onClick={handleConfirmListForSale}
-                  className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs shadow-lg transition-all cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs transition-colors cursor-pointer"
                 >
                   Confirmar Jogador à Venda por {formatCurrency(customAskingPrice)}
                 </button>
@@ -1159,7 +1159,7 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
       {/* MODAL 2: PROPOSTAS DE EMPRÉSTIMO RECEBIDAS DE CLUBES INTERESSADOS */}
       {loanModalPlayer && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-950 border border-amber-500/40 rounded-2xl max-w-2xl w-full p-6 my-auto shadow-2xl relative space-y-5 animate-in fade-in duration-200">
+          <div className="bg-slate-900 border border-amber-500/40 rounded-xl max-w-2xl w-full p-6 my-auto relative space-y-5 animate-in fade-in duration-200">
             {/* Close Button */}
             <button
               onClick={() => setLoanModalPlayer(null)}

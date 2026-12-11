@@ -123,7 +123,7 @@ export const GoldenBootPanel: React.FC<GoldenBootPanelProps> = ({
   return (
     <div className="space-y-5 tabular-nums">
       {/* Toolbar */}
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">

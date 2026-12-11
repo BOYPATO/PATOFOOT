@@ -247,7 +247,7 @@ export const CommercialRevenueHub: React.FC<CommercialRevenueHubProps> = ({
     <div className="space-y-6">
       {/* KPI Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="bg-[#0c1424] border border-slate-800/80 rounded-2xl p-4">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
           <div className="text-xs text-slate-400">Receita Extra Mensal Ativa</div>
           <div className="text-2xl font-bold font-mono tabular-nums text-emerald-400 mt-1">
             +{formatBrlCompact(monthlySummary.totalExtraMonthlyIncome)}

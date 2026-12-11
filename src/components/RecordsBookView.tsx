@@ -161,7 +161,7 @@ export const RecordsBookView: React.FC<RecordsBookViewProps> = ({
       </div>
 
       {/* Main Breakable Records Catalog */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800">
           <div>
             <h3 className="text-base font-black text-white flex items-center gap-2">
@@ -254,7 +254,7 @@ export const RecordsBookView: React.FC<RecordsBookViewProps> = ({
       {/* Era Top Scorers & Broken History */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Era Top Scorers */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
             <h4 className="text-sm font-black text-white flex items-center gap-2">
               <Users className="w-4 h-4 text-emerald-400 shrink-0" />

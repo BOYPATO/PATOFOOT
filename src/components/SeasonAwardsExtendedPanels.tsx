@@ -47,7 +47,7 @@ export const AwardFinancialBonusesCard: React.FC<{
 }> = ({ bonuses, userClubName }) => {
   if (bonuses.items.length === 0) {
     return (
-      <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <Wallet className="w-4 h-4 text-emerald-400 shrink-0" />
           <div className="min-w-0">
@@ -67,7 +67,7 @@ export const AwardFinancialBonusesCard: React.FC<{
   }
 
   return (
-    <div className="bg-slate-900/75 border border-emerald-500/35 rounded-2xl p-4 sm:p-5 space-y-3">
+    <div className="bg-slate-900 border border-emerald-500/35 rounded-xl p-4 sm:p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
         <div className="flex items-center gap-2.5 min-w-0">
           <Wallet className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -130,7 +130,7 @@ export const WorldBallonDorPanel: React.FC<{
 
   if (!liveBallonDor) {
     return (
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-8 text-center">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-8 text-center">
         <Globe className="w-10 h-10 text-amber-400 mx-auto mb-3 opacity-80" />
         <h3 className="text-base font-black text-white">Bola de Ouro Mundial</h3>
         <p className="text-xs text-slate-400 max-w-md mx-auto mt-1">
@@ -149,7 +149,7 @@ export const WorldBallonDorPanel: React.FC<{
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="bg-slate-900/80 border border-amber-500/35 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-slate-900 border border-amber-500/35 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center shrink-0">
             <Globe className="w-5 h-5 text-amber-400" />
@@ -202,7 +202,7 @@ export const WorldBallonDorPanel: React.FC<{
               key={`${label}_${cand.playerId}`}
               type="button"
               onClick={() => inspectCandidate(cand.clubId, cand.playerId)}
-              className={`rounded-2xl border p-4 text-left transition-colors hover:border-amber-400/60 cursor-pointer ${accent}`}
+              className={`rounded-xl border p-4 text-left transition-colors hover:border-amber-400/60 cursor-pointer ${accent}`}
             >
               <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider">
                 <span>{label}</span>
@@ -244,7 +244,7 @@ export const WorldBallonDorPanel: React.FC<{
       </div>
 
       {/* Full Top 10 World Table */}
-      <div className="bg-slate-900/75 border border-slate-800 rounded-2xl overflow-hidden">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
         <div className="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
           <h4 className="text-sm font-black text-white">Top 10 Mundial — Bola de Ouro</h4>
           <span className="text-xs text-slate-400">Clique no atleta para abrir a ficha completa</span>
@@ -400,7 +400,7 @@ export const ManagersMonthlyAndRecordsPanel: React.FC<{
       {/* Row 1: Melhor Técnico da Temporada + Técnico do Mês */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Melhor Técnico da Temporada */}
-        <div className="lg:col-span-7 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <Briefcase className="w-4 h-4 text-sky-400 shrink-0" />

@@ -108,7 +108,7 @@ export const PreMatchLineupModal: React.FC<PreMatchLineupModalProps> = ({
       aria-modal="true"
       aria-label="Escalação Pré-Jogo"
     >
-      <div className="bg-[#0d1017] border border-white/[0.09] rounded-2xl w-full max-w-6xl h-[94vh] flex flex-col overflow-hidden shadow-2xl tabular-nums">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-6xl h-[94vh] flex flex-col overflow-hidden tabular-nums">
         {/* Top Matchday Header with Dual-Club Ambient Glow */}
         <div
           className="px-4 sm:px-6 py-4 border-b border-white/[0.07] shrink-0"

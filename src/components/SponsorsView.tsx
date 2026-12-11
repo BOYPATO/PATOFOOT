@@ -178,7 +178,7 @@ export const SponsorsView: React.FC<SponsorsViewProps> = ({
 
       {/* Top KPI Summary Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="obsidian-panel rounded-2xl p-4">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
           <div className="flex items-center justify-between text-slate-400 mb-1.5">
             <span className="text-[11px] font-bold uppercase tracking-wider">Cotas Ativas</span>
             <Handshake className="w-4 h-4 text-[#7ee259]" />
@@ -250,7 +250,7 @@ export const SponsorsView: React.FC<SponsorsViewProps> = ({
           <div className="bg-[#090b0f] rounded-xl p-4 flex flex-col items-center justify-center relative border border-white/[0.06]">
             <svg
               viewBox="0 0 280 260"
-              className="w-full max-w-[230px] h-auto drop-shadow-xl"
+              className="w-full max-w-[230px] h-auto"
               role="img"
               aria-label={`Uniforme do ${club.name} com patrocinadores`}
             >

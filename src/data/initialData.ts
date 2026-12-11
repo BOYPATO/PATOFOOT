@@ -1863,13 +1863,22 @@ export function getBaseInitialClubsReadonly(): Club[] {
 }
 
 // === LEAGUE SCHEDULE & STANDINGS ===
+function shuffleLeagueTeamIds(items: readonly string[]): string[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 export function generateLeagueSchedule(
   clubIds: string[],
   competition: CompetitionType,
   seasonYear: number = 2026
 ): Fixture[] {
   if (clubIds.length < 2) return [];
-  const teams = [...clubIds];
+  const teams = shuffleLeagueTeamIds(clubIds);
   if (teams.length % 2 !== 0) {
     teams.push('BYE');
   }

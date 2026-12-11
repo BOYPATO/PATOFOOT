@@ -532,7 +532,7 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Overview & Segmented Navigation */}
-      <div className="obsidian-panel rounded-2xl p-4 sm:p-5 space-y-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#7ee259]/15 border border-[#7ee259]/30 text-[#7ee259] flex items-center justify-center shrink-0">
@@ -674,7 +674,7 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
         <div className="space-y-6">
           {/* Active Expeditions Progress Bar (if any) */}
           {activeMissions.length > 0 && (
-            <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-bold text-white flex items-center gap-2">

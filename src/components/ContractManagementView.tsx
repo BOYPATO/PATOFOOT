@@ -211,7 +211,7 @@ export const ContractManagementView: React.FC<ContractManagementViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Top Summary Section */}
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+      <div className="bg-slate-950 border border-slate-800 rounded-xl p-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-800">
           <div>
             <h2 className="text-lg font-bold text-white flex items-center gap-2">

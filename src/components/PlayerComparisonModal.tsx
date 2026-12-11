@@ -131,7 +131,7 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-slate-950 border border-slate-800 rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden my-auto"
+        className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-3xl overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

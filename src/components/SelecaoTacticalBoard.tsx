@@ -637,7 +637,7 @@ export const SelecaoTacticalBoard: React.FC<SelecaoTacticalBoardProps> = ({
     <div className="space-y-4">
       {/* Ready Match Banner if there is an unplayed match waiting (outside Pre-Match modal) */}
       {!isPreMatchMode && isEditable && readyFixture && readyOpponent && onLaunchReadyMatch && (
-        <div className="bg-slate-950 border border-amber-400/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-slate-900 border border-amber-400/50 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="text-xs text-amber-300 font-bold">
               Próximo Jogo Liberado · {readyFixture.competitionName} ({readyFixture.phase})
@@ -662,7 +662,7 @@ export const SelecaoTacticalBoard: React.FC<SelecaoTacticalBoardProps> = ({
       )}
 
       {/* Top Tactical Controls Strip */}
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm sm:text-base font-black text-white flex items-center gap-2">
@@ -853,7 +853,7 @@ export const SelecaoTacticalBoard: React.FC<SelecaoTacticalBoardProps> = ({
       {/* Out-of-Position Alert Banner */}
       {sectorMetrics.outOfPositionItems.length > 0 && (
         <div
-          className={`rounded-2xl border px-4 py-3 space-y-2.5 ${
+          className={`rounded-xl border px-4 py-3 space-y-2.5 ${
             sectorMetrics.wrongCount > 0
               ? 'bg-rose-950/35 border-rose-500/45'
               : 'bg-amber-950/30 border-amber-500/40'
@@ -964,7 +964,7 @@ export const SelecaoTacticalBoard: React.FC<SelecaoTacticalBoardProps> = ({
       {/* Main Split Grid: Left 7 cols Tactical Grass Pitch | Right 5 cols Mentality, Captain & 15 Bench */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT: INTERACTIVE 2D TACTICAL GRASS PITCH */}
-        <div className="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl p-3 sm:p-4">
+        <div className="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-4">
           <div className="flex items-center justify-between text-xs text-slate-400 mb-3 px-1">
             <span>
               <strong className="text-white">11 Titulares em Campo</strong> · Camisas 1 a 11
@@ -995,7 +995,7 @@ export const SelecaoTacticalBoard: React.FC<SelecaoTacticalBoardProps> = ({
             onDragLeave={handlePitchDragLeave}
             onDrop={handleDropOnPitchGrass}
             onClick={handlePitchGrassClick}
-            className={`relative w-full aspect-[3/4] sm:aspect-[4/4.6] rounded-2xl overflow-hidden border border-emerald-500/30 select-none ${
+            className={`relative w-full aspect-[3/4] sm:aspect-[4/4.6] rounded-xl overflow-hidden border border-emerald-500/30 select-none ${
               selectedPlayer && isEditable && onMovePlayerToPitchCoords ? 'cursor-crosshair' : ''
             }`}
             style={{
@@ -1391,7 +1391,7 @@ export const SelecaoTacticalBoard: React.FC<SelecaoTacticalBoardProps> = ({
         {/* RIGHT: TACTICAL STYLE, CAPTAIN & 15-PLAYER BENCH */}
         <div className="lg:col-span-5 space-y-5">
           {/* Postura Tática & Braçadeira de Capitão */}
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
             <div>
               <h3 className="text-xs font-black text-white uppercase tracking-wider mb-2.5">
                 Modelo de Jogo da Seleção
@@ -1455,7 +1455,7 @@ export const SelecaoTacticalBoard: React.FC<SelecaoTacticalBoardProps> = ({
           </div>
 
           {/* 15 BENCH PLAYERS (SUPLENTES OFICIAIS · CAMISAS 12 A 26) */}
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
             <div className="p-3.5 bg-black border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-xs font-black text-white">

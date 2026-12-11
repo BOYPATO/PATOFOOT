@@ -254,7 +254,7 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
   return (
     <div className="space-y-4">
       {/* Compact Collapsible Bar: Opponent Scouting Tips, Saved Presets & AI Assistant */}
-      <div className="obsidian-panel rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -359,7 +359,7 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
 
       {/* Collapsible 2: 3 Saved Tactical Presets */}
       {showPresetsDrawer && (onSaveTacticalPreset || onLoadTacticalPreset) && (
-        <section className="obsidian-panel rounded-2xl p-5 space-y-4">
+        <section className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
             <div className="flex items-center gap-2.5">
               <Bookmark className="w-5 h-5 text-[#7ee259] shrink-0" />
@@ -492,8 +492,8 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
       {/* Collapsible 3: AI Assistant Coach Pre-Match Auto-Lineup Card */}
       {showAutoLineupDrawer && (
       <div
-        className={`obsidian-panel rounded-2xl p-5 transition-colors ${
-          autoEnabled ? '!border-[#7ee259]/40' : ''
+        className={`bg-slate-900 border rounded-xl p-5 transition-colors ${
+          autoEnabled ? 'border-[#7ee259]/40' : 'border-slate-800'
         }`}
       >
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.06] pb-4">
@@ -710,7 +710,7 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
       )}
 
       {/* Formation & Mentality Selector */}
-      <div className="bg-slate-950 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-5">
         {/* Quick Formation Picker */}
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3 border-b border-slate-800 pb-2.5">
@@ -759,10 +759,10 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
                   soundEngine.playClick();
                   onUpdateTactics({ ...club.tactics, mentality: m.id });
                 }}
-                className={`p-3.5 rounded-xl text-left border transition-all cursor-pointer flex flex-col justify-between ${
+                className={`p-3.5 rounded-xl text-left border transition-colors cursor-pointer flex flex-col justify-between ${
                   isSelected
-                    ? 'bg-sky-950/60 border-sky-400 ring-2 ring-sky-400/30 shadow-lg shadow-sky-950/50'
-                    : 'bg-slate-900/60 border-slate-800 hover:bg-slate-900 hover:border-slate-700'
+                    ? 'bg-emerald-400/10 border-emerald-400 text-white'
+                    : 'bg-slate-950 border-slate-800 hover:border-slate-700'
                 }`}
               >
                 <div>
@@ -789,7 +789,7 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
       {/* Marking & Passing Style in 2 Columns */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Marking Style */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
           <div className="flex items-center gap-2 mb-4 border-b border-slate-800 pb-3">
             <Shield className="w-5 h-5 text-sky-400" />
             <h2 className="text-base font-bold text-white">Estilo de Marcação</h2>
@@ -827,7 +827,7 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
         </div>
 
         {/* Passing Style */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
           <div className="flex items-center gap-2 mb-4 border-b border-slate-800 pb-3">
             <Target className="w-5 h-5 text-teal-400" />
             <h2 className="text-base font-bold text-white">Estilo de Passe</h2>
@@ -866,7 +866,7 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
       </div>
 
       {/* Set-Piece Takers (Cobradores & Capitão) */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4 border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <Crosshair className="w-5 h-5 text-rose-400" />

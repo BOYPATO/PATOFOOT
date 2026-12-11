@@ -254,7 +254,7 @@ const ScrollableLeagueBar: React.FC<ScrollableLeagueBarProps> = ({
   };
 
   return (
-    <div className="bg-slate-950/95 border border-slate-800 rounded-2xl p-2.5 sm:p-3 shadow-lg space-y-2">
+    <div className="bg-slate-950/95 border border-slate-800 rounded-xl p-2.5 sm:p-3 shadow-lg space-y-2">
       {title && (
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2 min-w-0">
@@ -1525,7 +1525,7 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
   return (
     <div className="space-y-5">
       {/* Top Page Title & Global Summary Bar */}
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
             <Globe className="w-6 h-6" />
@@ -1562,7 +1562,7 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
                 soundEngine.playClick();
                 onOpenOct2026GlobalSyncModal();
               }}
-              className="px-3.5 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-black transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer shadow-md shadow-sky-500/20"
+              className="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-black transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 shrink-0 ${
@@ -3232,7 +3232,7 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
       {/* ========================================================================= */}
       {inspectedPlayer && (
         <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-auto">
+          <div className="bg-slate-950 border border-slate-800 rounded-2xl w-full max-w-xl overflow-hidden my-auto">
             <div className="p-5 border-b border-slate-800 flex items-start justify-between gap-4 bg-black/60">
               <div className="flex items-center gap-3.5 min-w-0">
                 <div

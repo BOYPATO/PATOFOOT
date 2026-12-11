@@ -511,7 +511,7 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
             className="fixed inset-0 bg-slate-950/80 backdrop-blur-xs"
             onClick={onCloseMobile}
           />
-          <div className="relative w-72 max-w-[85vw] h-[100dvh] z-10 shadow-2xl">
+          <div className="relative w-72 max-w-[85vw] h-[100dvh] z-10 border-r border-slate-800">
             {renderNavContent(false, true)}
           </div>
         </div>

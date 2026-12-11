@@ -306,8 +306,25 @@ export function generateAfcChampionsFixtures(
     })),
   ];
 
+  const shuffleAfcConfByPots = (ids: string[]) => {
+    const shuffleSlice = (slice: string[]) => {
+      const arr = [...slice];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    };
+    return [
+      ...shuffleSlice(ids.slice(0, 4)),
+      ...shuffleSlice(ids.slice(4, 8)),
+      ...shuffleSlice(ids.slice(8, 12)),
+      ...shuffleSlice(ids.slice(12, 16)),
+    ];
+  };
+
   const westFixtures = buildBalancedEightRoundConferenceFixtures(
-    plan.westClubIds,
+    shuffleAfcConfByPots(plan.westClubIds),
     'Conferência Oeste',
     'west',
     seasonYear,
@@ -316,7 +333,7 @@ export function generateAfcChampionsFixtures(
   );
 
   const eastFixtures = buildBalancedEightRoundConferenceFixtures(
-    plan.eastClubIds,
+    shuffleAfcConfByPots(plan.eastClubIds),
     'Conferência Leste',
     'east',
     seasonYear,

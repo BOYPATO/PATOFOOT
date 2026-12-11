@@ -419,7 +419,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
               {isSyncingOct2026Global && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"
+                  className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-sky-400"
                 />
               )}
             </button>

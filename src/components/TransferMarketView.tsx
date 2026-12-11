@@ -2184,7 +2184,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
         const dealsAlertCount = pendingOffers.length + pendingTransfers.length;
 
         return (
-          <div className="obsidian-panel rounded-2xl p-3.5 sm:p-4 space-y-3">
+          <div className="obsidian-panel rounded-xl p-3.5 sm:p-4 space-y-3">
             {/* Row 1: Window Status + Quota + Available Budget + Quick Links */}
             <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-white/[0.07] text-xs tabular-nums">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
@@ -3285,7 +3285,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       {activeTab === 'watchlist' && (
         <div className="space-y-5">
           {/* Header & Live Metrics */}
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 flex flex-wrap items-start justify-between gap-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1 max-w-2xl">
               <div className="text-xs font-semibold text-amber-400">
                 Caderno de Alvos do Treinador · Atualizado em Tempo Real
@@ -6549,7 +6549,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
           </div>
 
           {/* Season Completed Transfers Ledger */}
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm sm:text-base font-black text-white">
@@ -6925,7 +6925,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               {[0, 1, 2, 3].map((idx) => (
                 <div
                   key={idx}
-                  className="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-3 animate-pulse"
+                  className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3"
                 >
                   <div className="h-3 w-48 bg-slate-800 rounded" />
                   <div className="h-5 w-11/12 bg-slate-800 rounded" />
@@ -7000,7 +7000,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 return (
                   <article
                     key={rumor.id}
-                    className={`bg-slate-950 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 border ${
+                    className={`bg-slate-900 rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-4 border ${
                       isOwnedByUser
                         ? 'border-amber-500/40'
                         : rumor.category === 'OPPORTUNITY'
@@ -7232,7 +7232,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
 
         return (
           <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-            <div className="bg-slate-900 border-2 border-amber-500/60 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden p-6 my-auto">
+            <div className="bg-slate-900 border border-amber-500/50 rounded-xl w-full max-w-lg overflow-hidden p-6 my-auto">
               <div className="flex items-start justify-between gap-3 mb-1">
                 <div className="flex items-center gap-2 text-amber-400">
                   <Handshake className="w-5 h-5" />
@@ -7252,7 +7252,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               )}
 
               {/* Player Card Info */}
-              <div className="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 mb-3.5 text-xs space-y-2">
+              <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 mb-3.5 text-xs space-y-2">
                 <div className="flex justify-between items-center gap-2">
                   <div className="min-w-0">
                     <h4 className="font-extrabold text-white text-sm truncate">{loanModalPlayer.player.name}</h4>
@@ -7436,7 +7436,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               </div>
 
               {/* Fixed Buy Option Clause */}
-              <div className="mb-3.5 bg-slate-950 p-3 rounded-2xl border border-slate-800 space-y-2 tabular-nums">
+              <div className="mb-3.5 bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2 tabular-nums">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <input
@@ -7653,7 +7653,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSendLoanProposal()}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs shadow-lg transition-all cursor-pointer flex items-center gap-1.5"
+                  className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition-colors cursor-pointer flex items-center gap-1.5"
                 >
                   <Handshake className="w-4 h-4" />
                   <span>Enviar Proposta de Empréstimo</span>
@@ -7667,7 +7667,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       {/* INCOMING LOAN OFFERS MODAL (PROPOSTAS IMEDIATAS DE CLUBES INTERESSADOS) */}
       {loanOutPlayer && (
         <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-900 border border-sky-500/50 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden p-6 my-auto space-y-4">
+          <div className="bg-slate-900 border border-sky-500/50 rounded-xl w-full max-w-2xl overflow-hidden p-6 my-auto space-y-4">
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
               <div className="flex items-center gap-3 min-w-0">
                 <PlayerAvatar
@@ -8412,7 +8412,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       {/* BOSMAN PRE-CONTRACT MODAL */}
       {preContractModalPlayer && (
         <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl p-6 my-auto space-y-4">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-6 my-auto space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-base font-bold text-white flex items-center gap-2">

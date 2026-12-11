@@ -274,11 +274,19 @@ export function generateUsaMlsSeason(
   }
 
   const clubMap = new Map<string, Club>([...east15, ...west15].map((c) => [c.id, c]));
+  const shuffleMlsIds = (items: readonly string[]): string[] => {
+    const arr = [...items];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
   const eastIds = east15.map((c) => c.id);
   const westIds = west15.map((c) => c.id);
 
-  const eastHalf = buildBerger15SingleHalf(eastIds);
-  const westHalf = buildBerger15SingleHalf(westIds);
+  const eastHalf = buildBerger15SingleHalf(shuffleMlsIds(eastIds));
+  const westHalf = buildBerger15SingleHalf(shuffleMlsIds(westIds));
 
   const fixtures: Fixture[] = [];
 

@@ -82,7 +82,7 @@ export const SquadClubBanner: React.FC<SquadClubBannerProps> = React.memo(
       : null;
 
     return (
-      <section className="relative overflow-hidden rounded-2xl club-banner-surface border border-white/[0.08]">
+      <section className="relative overflow-hidden rounded-xl club-banner-surface border border-slate-800">
         {/* Top club-color razor trim */}
         <div
           aria-hidden="true"
@@ -168,7 +168,7 @@ export const SquadClubBanner: React.FC<SquadClubBannerProps> = React.memo(
                 showShorts={false}
               />
             </div>
-            <div className="relative z-10 group-hover:scale-105 transition-transform duration-200 drop-shadow-[0_10px_18px_rgba(0,0,0,0.55)]">
+            <div className="relative z-10 group-hover:scale-105 transition-transform duration-200">
               <ClubKitSvg
                 kit={kits.home}
                 initials={userClub.initials}

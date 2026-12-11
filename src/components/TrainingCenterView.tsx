@@ -1111,10 +1111,10 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner: Centro de Treinamento — Clean Obsidian & Segmented Level Bar */}
-      <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl p-5 sm:p-6 space-y-5">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-[#7ee259] text-[#090b0f] flex items-center justify-center shrink-0 shadow-lg shadow-[#7ee259]/20">
+            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-xl bg-[#7ee259] text-[#090b0f] flex items-center justify-center shrink-0">
               <Dumbbell className="w-7 h-7" />
             </div>
 
@@ -1205,7 +1205,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
         if (specialTrainees.length === 0) return null;
 
         return (
-          <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
                 Treino Especial · Evolução Individual
@@ -1304,7 +1304,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
       )}
 
       {/* Collapsible Assistant Coach Diagnostic & Seasonal Recommendation */}
-      <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl overflow-hidden">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
         <button
           type="button"
           onClick={() => {
@@ -1358,7 +1358,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
             />
 
             {/* Assistant Coach Training Tips & Squad Weakness Diagnostic */}
-            <div className="bg-[#090b0f] border border-white/[0.07] rounded-2xl overflow-hidden">
+            <div className="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
               {/* Header */}
               <div className="p-5 sm:p-6 flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1 max-w-3xl">
@@ -1532,7 +1532,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
       </div>
 
       {/* Team Training Focus Selector */}
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4 border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <Target className="w-5 h-5 text-sky-400" />
@@ -1595,7 +1595,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
       {/* Collapsible Coaching Staff (Comissão Técnica) */}
       <div
         ref={staffSectionRef}
-        className="bg-[#11141b] border border-white/[0.07] rounded-2xl overflow-hidden"
+        className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden"
       >
         <button
           type="button"
@@ -1821,7 +1821,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
       </div>
 
       {/* Collapsible Auto Tryouts & Youth Academy Automation Section */}
-      <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl overflow-hidden">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
         <button
           type="button"
           onClick={() => {
@@ -1860,7 +1860,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
         {/* Section Header */}
         <div className="flex flex-wrap items-start justify-between gap-4 mb-5 border-b border-slate-800 pb-4">
           <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-400 to-amber-200 text-slate-950 flex items-center justify-center font-black shadow-lg shadow-amber-500/20 shrink-0 mt-0.5">
+            <div className="w-11 h-11 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black shrink-0 mt-0.5">
               <GraduationCap className="w-6 h-6" />
             </div>
             <div>
@@ -1943,12 +1943,12 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
                     setAutoFrequency(freqKey);
                     handleSaveAutoTryoutSettings(freqKey);
                   }}
-                  className={`p-3.5 rounded-xl border transition-all flex flex-col justify-between ${
+                  className={`p-3.5 rounded-xl border transition-colors flex flex-col justify-between ${
                     isLocked
-                      ? 'bg-slate-900/30 border-slate-800/60 opacity-65 cursor-not-allowed'
+                      ? 'bg-slate-950/60 border-slate-800/60 opacity-65 cursor-not-allowed'
                       : isSelected
-                      ? 'bg-gradient-to-b from-amber-950/50 to-slate-900 border-amber-400 ring-1 ring-amber-400/40 shadow-lg shadow-amber-950/40 cursor-pointer'
-                      : 'bg-slate-900/60 border-slate-800 hover:bg-slate-900 hover:border-slate-700 cursor-pointer'
+                      ? 'bg-amber-500/10 border-amber-400 cursor-pointer'
+                      : 'bg-slate-950 border-slate-800 hover:border-slate-700 cursor-pointer'
                   }`}
                 >
                   <div>
@@ -2208,7 +2208,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
             <button
               type="button"
               onClick={() => handleSaveAutoTryoutSettings()}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 text-xs font-black inline-flex items-center gap-1.5 transition-all shadow-md shadow-amber-500/20 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Check className="w-4 h-4 shrink-0" />
               <span>Salvar Preferências</span>
@@ -2222,7 +2222,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
       {/* Individual Players Evolution Table */}
       <div
         ref={squadTableRef}
-        className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl"
+        className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden"
       >
         {/* Table Filters & Header */}
         <div className="p-4 sm:p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4">
@@ -2256,10 +2256,10 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
                   }
                   setFilterRole(tab.id);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap tabular-nums ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
                   filterRole === tab.id
-                    ? 'bg-sky-400 text-slate-950 font-black shadow-md shadow-sky-500/20'
-                    : 'bg-slate-900 text-slate-400 hover:text-white'
+                    ? 'bg-emerald-400 text-slate-950 font-black'
+                    : 'bg-slate-950 border border-slate-800 text-slate-400 hover:text-white'
                 }`}
               >
                 {tab.label}
@@ -2394,7 +2394,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
                           <div
                             className={`h-full transition-all duration-500 rounded-full ${
                               progress > 85
-                                ? 'bg-gradient-to-r from-sky-400 to-cyan-300'
+                                ? 'bg-emerald-400'
                                 : 'bg-sky-500'
                             }`}
                             style={{ width: `${Math.min(100, progress)}%` }}

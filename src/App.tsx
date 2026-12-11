@@ -44,6 +44,7 @@ import {
   TacticalPreset,
   SavedLineupProfile,
   SmartAdvanceSummary,
+  SmartAdvancePlayedMatchSummary,
   ManagerSpecialtyId,
   CareerChallengeId,
   DynamicDilemmaChoice,
@@ -441,6 +442,7 @@ import { buildAssistantOptimalLineup } from './utils/assistantLineupEngine';
 import {
   applySavedLineupProfile,
   buildFixedUnavailableLineup,
+  buildRotatedRestedLineup,
   createSavedLineupProfile,
 } from './utils/quickLineupEngine';
 import {
@@ -2747,9 +2749,10 @@ function sanitizeSave(save: GameSave): GameSave {
     savedBaianoFixtures.some(
       (f) => f.id === 'est_baiano_r1_m0' && f.date === `${saSeasonYear}-01-09`
     ) &&
-    savedBaianoFixtures.some(
-      (f) => f.round === 5 && f.homeTeamId === 'bah' && f.awayTeamId === 'vit'
-    ) &&
+    (saSeasonYear !== 2027 ||
+      savedBaianoFixtures.some(
+        (f) => f.round === 5 && f.homeTeamId === 'bah' && f.awayTeamId === 'vit'
+      )) &&
     savedBaianoFixtures.some(
       (f) => f.id === 'est_final_baiano' && f.date === `${saSeasonYear}-03-07` && !f.stadiumName
     );
@@ -9525,22 +9528,37 @@ export default function App() {
     return { success: true };
   };
 
-  // Finish Round Execution
-  const handleFinishRound = (
+  // Pure round completion processor shared by manual play, 1-click instant result, and FIFA-style batch calendar simulation
+  const applyCompletedClubRoundToState = (
+    prev: GameSave,
     userFixture: Fixture,
     allRoundFixtures: Fixture[],
     updatedClubs: Club[],
-    matchMedicalMessages: InboxMessage[] = []
-  ) => {
-    setIsPreMatchLineupOpen(false);
-    setIsMatchModalOpen(false);
-
-    setGameState((prev) => {
-      if (!prev) return null;
-
+    matchMedicalMessages: InboxMessage[] = [],
+    options?: { batchMode?: boolean }
+  ): {
+    nextSave: GameSave;
+    wasSacked: boolean;
+    trophiesWon: string[];
+    wonCupPrize: boolean;
+    ovrChanges: string[];
+    financialAuditReport: SeasonFinancialAuditReport | null;
+    seasonEndModalData: {
+      championName: string;
+      userWon: boolean;
+      seasonAwards: IndividualAwardRecord[];
+      worldBallonDorAward?: WorldBallonDorAward | null;
+      financialWarning?: string;
+    } | null;
+  } => {
+      const batchMode = Boolean(options?.batchMode);
+      const activeBaseUserClub =
+        prev.clubs.find((c) => c.id === prev.userClubId) || prev.clubs[0];
       const domesticUpdatedClubs = stripWorldGuestClubs(updatedClubs);
       const allCompleted = [userFixture, ...allRoundFixtures];
       const comp = userFixture.competition;
+      const trophiesWon: string[] = [];
+      const ovrChanges: string[] = [];
 
       // 1. Merge completed fixtures across all 11 competitions
       const mergedFixtures = mergeCompletedFixturesIntoState(prev, allCompleted);
@@ -9661,7 +9679,7 @@ export default function App() {
       const isNationalLeagueMatch =
         isClassic38League ||
         comp === 'serie_d' ||
-        (comp === 'estadual' && userClub.division === 'EST') ||
+        (comp === 'estadual' && activeBaseUserClub.division === 'EST') ||
         isSaNationalLeague ||
         isEuNationalLeague ||
         isWlNationalLeague;
@@ -9728,26 +9746,28 @@ export default function App() {
             : comp === 'serie_c'
             ? sC
             : sD;
-          userWon = divStandings[0]?.teamId === userClub.id;
+          userWon = divStandings[0]?.teamId === activeBaseUserClub.id;
           const runnerUpId = divStandings[1]?.teamId;
           runnerUpName = clubsWithCpuStats.find((c) => c.id === runnerUpId)?.name || 'Vice-Campeão';
         } else {
           userWon = userFixture.aggregateWinnerId
-            ? userFixture.aggregateWinnerId === userClub.id
+            ? userFixture.aggregateWinnerId === activeBaseUserClub.id
             : userFixture.penaltiesHome !== undefined && userFixture.penaltiesAway !== undefined
-            ? userFixture.homeTeamId === userClub.id
+            ? userFixture.homeTeamId === activeBaseUserClub.id
               ? userFixture.penaltiesHome > userFixture.penaltiesAway
               : userFixture.penaltiesAway > userFixture.penaltiesHome
             : userFixture.aggregateHomeScore !== undefined && userFixture.aggregateAwayScore !== undefined
-            ? userFixture.homeTeamId === userClub.id
+            ? userFixture.homeTeamId === activeBaseUserClub.id
               ? userFixture.aggregateHomeScore > userFixture.aggregateAwayScore
               : userFixture.aggregateAwayScore > userFixture.aggregateHomeScore
-            : userFixture.homeTeamId === userClub.id
+            : userFixture.homeTeamId === activeBaseUserClub.id
             ? (userFixture.homeScore ?? 0) > (userFixture.awayScore ?? 0)
             : (userFixture.awayScore ?? 0) > (userFixture.homeScore ?? 0);
 
           const oppId =
-            userFixture.homeTeamId === userClub.id ? userFixture.awayTeamId : userFixture.homeTeamId;
+            userFixture.homeTeamId === activeBaseUserClub.id
+              ? userFixture.awayTeamId
+              : userFixture.homeTeamId;
           runnerUpName =
             withWorldGuestClubs(clubsWithCpuStats).find((c) => c.id === oppId)?.name ||
             'Vice-Campeão';
@@ -9777,14 +9797,12 @@ export default function App() {
                 : comp === 'usa_mls' && userFixture.id === 'usa_mls_po_final'
                 ? 'Major League Soccer (MLS Cup)'
                 : compMeta.name,
-            championTeamName: userClub.name,
+            championTeamName: activeBaseUserClub.name,
             runnerUpTeamName: runnerUpName,
             userWon: true,
           };
           newTrophyHistory.push(trophyRecord);
-
-          soundEngine.playFanfare();
-          confetti({ particleCount: 160, spread: 90 });
+          trophiesWon.push(trophyRecord.competition);
         }
       }
 
@@ -9913,7 +9931,7 @@ export default function App() {
       // Dynamic performance-driven player progression (+OVR) & regression (-OVR)
       // (CPU clubs already updated via applyCpuClubsDynamicRatingsAfterFixtures in creditCpuPlayersFromFixtures)
       const evolutionInboxMsgs: InboxMessage[] = [];
-      const isUserHomeInMatch = userFixture.homeTeamId === userClub.id;
+      const isUserHomeInMatch = userFixture.homeTeamId === activeBaseUserClub.id;
       const userGoalsFor = (isUserHomeInMatch ? userFixture.homeScore : userFixture.awayScore) ?? 0;
       const userGoalsAgainst =
         (isUserHomeInMatch ? userFixture.awayScore : userFixture.homeScore) ?? 0;
@@ -9925,7 +9943,7 @@ export default function App() {
           : 'LOSS';
 
       const clubsWithEvolutions = clubsWithDisciplinary.map((club) => {
-        if (club.id !== userClub.id) {
+        if (club.id !== activeBaseUserClub.id) {
           return club;
         }
 
@@ -10006,6 +10024,7 @@ export default function App() {
           });
 
           if (deltaOvr === 1) {
+            ovrChanges.push(`${player.name} (+1 OVR → ${updatedPlayer.overall})`);
             evolutionInboxMsgs.push({
               id: `train_evo_${Date.now()}_${player.id}`,
               title: `📈 EVOLUÇÃO: ${player.name} subiu para Força ${updatedPlayer.overall}!`,
@@ -10016,6 +10035,7 @@ export default function App() {
               type: 'BOARD',
             });
           } else if (deltaOvr === -1) {
+            ovrChanges.push(`${player.name} (-1 OVR → ${updatedPlayer.overall})`);
             evolutionInboxMsgs.push({
               id: `train_reg_${Date.now()}_${player.id}`,
               title: `📉 QUEDA DE FASE: ${player.name} caiu para Força ${updatedPlayer.overall}`,
@@ -10051,7 +10071,7 @@ export default function App() {
         friendlyRevenueMsgs.push({
           id: `friendly_fee_${Date.now()}_${userFixture.id}`,
           title: `✈️ Cota Comercial Recebida (${userFixture.friendlyTourTitle || 'Amistoso'}): ${fmtFriendly}`,
-          message: `Pela realização da partida amistosa internacional (${userFixture.friendlyTourTitle || 'Excursão Comercial'}), o ${userClub.name} recebeu ${fmtFriendly} livres em caixa, além de ganho extra de ritmo e evolução técnica para os atletas utilizados!`,
+          message: `Pela realização da partida amistosa internacional (${userFixture.friendlyTourTitle || 'Excursão Comercial'}), o ${activeBaseUserClub.name} recebeu ${fmtFriendly} livres em caixa, além de ganho extra de ritmo e evolução técnica para os atletas utilizados!`,
           date: nextDate,
           round: prev.currentRound,
           read: false,
@@ -10157,9 +10177,7 @@ export default function App() {
       // Season-end league + cup participation/position prizes are settled cleanly at season conclusion
       // via settleAllSeasonEndPrizes (covering ALL leagues & cups without partial/duplicate payouts).
 
-      if (prizeInboxMsgs.length > 0) {
-        soundEngine.playFanfare();
-      }
+      const wonCupPrize = prizeInboxMsgs.length > 0;
 
       // Process active 4-sponsor contracts (round payout + win/goal bonuses + contract countdown)
       const { updatedClubs: clubsWithSponsors, sponsorInboxMessages } = processRoundSponsors(
@@ -10171,7 +10189,7 @@ export default function App() {
       );
 
       // In Classic/Fast Mode, silently refill any expired sponsor slots so routine renewal doesn't slow down gameplay
-      const finalClubsAfterMarket = gameSettings.classicFastMode
+      const finalClubsAfterMarket = gameSettings.classicFastMode || batchMode
         ? clubsWithSponsors.map((clubItem) => {
             if (clubItem.id !== prev.userClubId) return clubItem;
             let updatedUserClub = clubItem;
@@ -10320,7 +10338,7 @@ export default function App() {
       }
 
       const userClubAfterMarket =
-        clubsAfterTotw.find((c) => c.id === prev.userClubId) || userClub;
+        clubsAfterTotw.find((c) => c.id === prev.userClubId) || activeBaseUserClub;
       const {
         updatedNetwork: progressedScoutingNetwork,
         generatedInboxMessages: scoutingInboxMsgs,
@@ -10651,7 +10669,8 @@ export default function App() {
 
       // Evaluate Career Achievements & Hall of Fame progression and notify on newly unlocked milestones
       const activeClubAfterRound =
-        nextSaveStatePreAch.clubs.find((c) => c.id === nextSaveStatePreAch.userClubId) || userClub;
+        nextSaveStatePreAch.clubs.find((c) => c.id === nextSaveStatePreAch.userClubId) ||
+        activeBaseUserClub;
       const prevUnlockedSet = new Set(nextSaveStatePreAch.unlockedAchievementIds || []);
       const achEval = evaluateManagerAchievementsAndHallOfFame(
         nextSaveStatePreAch,
@@ -10767,10 +10786,6 @@ export default function App() {
             : stateWithRecords.inbox,
       };
 
-      if (wasSacked) {
-        setTimeout(() => setSackedModal(true), 350);
-      }
-
       // Check whether any unplayed non-TBD user club fixture remains right now
       const isRealClubTeam = (id?: string) =>
         Boolean(id && id !== 'tbd' && !id.startsWith('TBD'));
@@ -10794,8 +10809,6 @@ export default function App() {
           : `${nextSaveState.saSeasonYear ?? nextSaveState.currentSeasonYear}-12-31`;
 
         // CRITICAL: Before concluding the season, simulate remaining CPU matches with `stopAtUserFixture: true`!
-        // If CPU group-stage or earlier-round results unlock a NEW knockout tie for the user
-        // (e.g. Oitavas, Quartas, Semifinal, Final, Playoffs, or Intercontinental), DO NOT end the season!
         const probedAfterCpu = resolveCrossCompetitionScheduleConflicts(
           simulateCpuFixturesUpToDate(nextSaveState, seasonCutoffDate, true, {
             stopAtUserFixture: true,
@@ -10810,30 +10823,54 @@ export default function App() {
         );
 
         if (newlyUnlockedUserMatch) {
-          return probedAfterCpu;
+          return {
+            nextSave: probedAfterCpu,
+            wasSacked,
+            trophiesWon,
+            wonCupPrize,
+            ovrChanges,
+            financialAuditReport: null,
+            seasonEndModalData: null,
+          };
         }
 
-        if (hasRemainingPreCutoffSelecaoFixtures(probedAfterCpu)) {
+        if (!batchMode && hasRemainingPreCutoffSelecaoFixtures(probedAfterCpu)) {
           const summerNoticeId = `msg_selecao_summer_active_${probedAfterCpu.currentSeasonYear}`;
           if (!probedAfterCpu.inbox.some((m) => m.id === summerNoticeId)) {
             return {
-              ...probedAfterCpu,
-              inbox: [
-                {
-                  id: summerNoticeId,
-                  title: 'Calendário de Seleções Ativo antes do Fim da Temporada!',
-                  message:
-                    'Você concluiu todos os compromissos do seu clube, mas sua Seleção ainda possui jogos oficiais agendados neste ciclo (Copa do Mundo, Copa Continental ou Eliminatórias)! Use o Calendário para avançar até a Data FIFA e comandar sua Seleção antes de encerrar a temporada.',
-                  date: probedAfterCpu.currentDate,
-                  round: probedAfterCpu.currentRound,
-                  read: false,
-                  type: 'NATIONAL_TEAM',
-                },
-                ...probedAfterCpu.inbox,
-              ],
+              nextSave: {
+                ...probedAfterCpu,
+                inbox: [
+                  {
+                    id: summerNoticeId,
+                    title: 'Calendário de Seleções Ativo antes do Fim da Temporada!',
+                    message:
+                      'Você concluiu todos os compromissos do seu clube, mas sua Seleção ainda possui jogos oficiais agendados neste ciclo (Copa do Mundo, Copa Continental ou Eliminatórias)! Use o Calendário para avançar até a Data FIFA e comandar sua Seleção antes de encerrar a temporada.',
+                    date: probedAfterCpu.currentDate,
+                    round: probedAfterCpu.currentRound,
+                    read: false,
+                    type: 'NATIONAL_TEAM',
+                  },
+                  ...probedAfterCpu.inbox,
+                ],
+              },
+              wasSacked,
+              trophiesWon,
+              wonCupPrize,
+              ovrChanges,
+              financialAuditReport: null,
+              seasonEndModalData: null,
             };
           }
-          return probedAfterCpu;
+          return {
+            nextSave: probedAfterCpu,
+            wasSacked,
+            trophiesWon,
+            wonCupPrize,
+            ovrChanges,
+            financialAuditReport: null,
+            seasonEndModalData: null,
+          };
         }
 
         const fullyFinishedSeasonRaw = syncOffContinentCalendarRollover(
@@ -10928,25 +10965,81 @@ export default function App() {
         );
 
         if (auditReport.wasSackedForFinances) {
-          setTimeout(() => {
-            setFinancialAuditModal(auditReport);
-          }, 400);
-          return auditedSeason;
+          return {
+            nextSave: auditedSeason,
+            wasSacked: true,
+            trophiesWon,
+            wonCupPrize,
+            ovrChanges,
+            financialAuditReport: auditReport,
+            seasonEndModalData: null,
+          };
         }
 
-        setTimeout(() => {
-          setSeasonEndModal({
+        return {
+          nextSave: auditedSeason,
+          wasSacked,
+          trophiesWon,
+          wonCupPrize,
+          ovrChanges,
+          financialAuditReport: null,
+          seasonEndModalData: {
             championName: champClub?.name || 'Campeão da Liga',
             userWon: userWonAnyThisYear || champClubId === prev.userClubId,
             seasonAwards,
             worldBallonDorAward,
             financialWarning: auditReport.warningOnlyMessage,
-          });
-        }, 400);
-        return auditedSeason;
+          },
+        };
       }
 
-      return nextSaveState;
+      return {
+        nextSave: nextSaveState,
+        wasSacked,
+        trophiesWon,
+        wonCupPrize,
+        ovrChanges,
+        financialAuditReport: null,
+        seasonEndModalData: null,
+      };
+  };
+
+  // Finish Round Execution
+  const handleFinishRound = (
+    userFixture: Fixture,
+    allRoundFixtures: Fixture[],
+    updatedClubs: Club[],
+    matchMedicalMessages: InboxMessage[] = []
+  ) => {
+    setIsPreMatchLineupOpen(false);
+    setIsMatchModalOpen(false);
+
+    setGameState((prev) => {
+      if (!prev) return null;
+      const result = applyCompletedClubRoundToState(
+        prev,
+        userFixture,
+        allRoundFixtures,
+        updatedClubs,
+        matchMedicalMessages,
+        { batchMode: false }
+      );
+
+      if (result.trophiesWon.length > 0) {
+        soundEngine.playFanfare();
+        confetti({ particleCount: 160, spread: 90 });
+      } else if (result.wonCupPrize) {
+        soundEngine.playFanfare();
+      }
+      if (result.financialAuditReport?.wasSackedForFinances) {
+        setTimeout(() => setFinancialAuditModal(result.financialAuditReport), 400);
+      } else if (result.wasSacked) {
+        setTimeout(() => setSackedModal(true), 350);
+      } else if (result.seasonEndModalData) {
+        setTimeout(() => setSeasonEndModal(result.seasonEndModalData), 400);
+      }
+
+      return result.nextSave;
     });
   };
 
@@ -13273,6 +13366,627 @@ export default function App() {
     }
   };
 
+  // FIFA-style Calendar Simulation: Simulates day-by-day up to a target date OR the full remaining season,
+  // preserving the user's defined XI core while smartly rotating injured/suspended/<75% fatigued starters
+  // before kickoff and performing up to 5 substitutions during each match.
+  const runBatchCalendarSimulation = (
+    mode: 'UNTIL_DATE' | 'FULL_SEASON',
+    explicitTargetDate?: string
+  ) => {
+    if (!gameState) return;
+    soundEngine.playWhistle(false);
+    setSmartAdvanceNotice(null);
+    setSmartAdvanceSummary(null);
+
+    let workingState: GameSave = gameState;
+    const startDate = workingState.currentDate;
+    const startUserClub =
+      workingState.clubs.find((c) => c.id === workingState.userClubId) || userClub;
+    const isSplitUser = isSplitCalendarClub(startUserClub);
+    const seasonCutoffDate = isSplitUser
+      ? getEuropeanSeasonEndCutoffDate(
+          workingState.europeSeasonYear ?? workingState.currentSeasonYear
+        )
+      : `${workingState.saSeasonYear ?? workingState.currentSeasonYear}-12-31`;
+
+    const targetDate =
+      mode === 'FULL_SEASON'
+        ? seasonCutoffDate
+        : explicitTargetDate && explicitTargetDate >= startDate
+        ? explicitTargetDate
+        : startDate;
+
+    // Capture the user's defined Starting XI & formation so rotated backups return once stars rest/recover
+    const preferredSlotById = new Map<string, number>();
+    startUserClub.squad
+      .filter((p) => p.isStarter)
+      .forEach((p, idx) => {
+        preferredSlotById.set(
+          p.id,
+          p.pitchSlot !== undefined && p.pitchSlot >= 0 && p.pitchSlot <= 10
+            ? p.pitchSlot
+            : idx
+        );
+      });
+    const preferredFormation = startUserClub.tactics.formation;
+
+    const applyPreferredXiOverlay = (clubToPrep: Club): Club => {
+      if (preferredSlotById.size === 0) return clubToPrep;
+      const squadIds = new Set(clubToPrep.squad.map((p) => p.id));
+      const usedSlots = new Set<number>();
+      const slotByPid = new Map<string, number>();
+      for (const [pid, slot] of preferredSlotById.entries()) {
+        if (squadIds.has(pid) && !usedSlots.has(slot)) {
+          slotByPid.set(pid, slot);
+          usedSlots.add(slot);
+        }
+      }
+      const openSlots: number[] = [];
+      for (let s = 0; s <= 10; s++) {
+        if (!usedSlots.has(s)) openSlots.push(s);
+      }
+      if (openSlots.length > 0) {
+        const fillers = clubToPrep.squad
+          .filter((p) => !slotByPid.has(p.id))
+          .sort(
+            (a, b) =>
+              (b.isStarter ? 10 : 0) +
+              b.overall -
+              ((a.isStarter ? 10 : 0) + a.overall)
+          );
+        for (let i = 0; i < openSlots.length && i < fillers.length; i++) {
+          slotByPid.set(fillers[i].id, openSlots[i]);
+        }
+      }
+      return {
+        ...clubToPrep,
+        squad: clubToPrep.squad.map((p) => {
+          const slot = slotByPid.get(p.id);
+          return slot !== undefined
+            ? { ...p, isStarter: true, isSubstitute: false, pitchSlot: slot }
+            : { ...p, isStarter: false, pitchSlot: undefined };
+        }),
+        tactics: {
+          ...clubToPrep.tactics,
+          formation: preferredFormation,
+        },
+      };
+    };
+
+    const playedMatchesSummary: SmartAdvancePlayedMatchSummary[] = [];
+    const digestMedicalRecoveries: string[] = [];
+    const digestNewInjuries: string[] = [];
+    const digestSquadEvolutions: string[] = [];
+    const digestYouthUpdates: string[] = [];
+    const digestScoutingUpdates: string[] = [];
+    const digestRetrainingUpdates: string[] = [];
+    const trophiesWonList: string[] = [];
+    let digestOffersReceived = 0;
+    let digestJobOffersReceived = 0;
+    let autoRotatedMatchesCount = 0;
+    let pausedReason: string | null = null;
+    let finalWasSacked = false;
+    let finalAuditReport: SeasonFinancialAuditReport | null = null;
+    let finalSeasonEndModal: {
+      championName: string;
+      userWon: boolean;
+      seasonAwards: IndividualAwardRecord[];
+      worldBallonDorAward?: WorldBallonDorAward | null;
+      financialWarning?: string;
+    } | null = null;
+
+    const advanceOneNonMatchDay = (stateIn: GameSave): GameSave => {
+      const prevDate = stateIn.currentDate;
+      const nextDate = addDays(prevDate, 1);
+      const prevPendingOffers = (stateIn.transferOffers || []).filter(
+        (o) => o.status === 'PENDING'
+      ).length;
+      const prevPendingJobs = (stateIn.managerCareer?.jobOffers || []).filter(
+        (o) => o.status === 'PENDING'
+      ).length;
+      const newMedicalMessages: InboxMessage[] = [];
+
+      const updatedClubs = stateIn.clubs.map((c) => {
+        const isUser = c.id === stateIn.userClubId;
+        const staffBonuses = computeClubStaffBonuses(c);
+        const specialty = isUser
+          ? getManagerSpecialtyProfile(stateIn.managerSpecialty)
+          : null;
+        const medDaysToHeal =
+          1 +
+          (staffBonuses.extraMedicalRecoveryChance > 0 &&
+          Math.random() < staffBonuses.extraMedicalRecoveryChance
+            ? 1
+            : 0);
+
+        const { updatedSquad: medSquad, generatedInboxMessages } = progressSquadMedicalDay(
+          c.squad,
+          medDaysToHeal,
+          nextDate,
+          stateIn.currentRound,
+          c.finances.medicalFacilityLevel || 2,
+          isUser
+        );
+        if (isUser && generatedInboxMessages.length > 0) {
+          newMedicalMessages.push(...generatedInboxMessages);
+        }
+
+        let squadChanged = medSquad !== c.squad;
+        const updatedSquad = new Array<Player>(medSquad.length);
+        for (let i = 0; i < medSquad.length; i++) {
+          const p = medSquad[i];
+          const dailyConditionGain = computeDailyConditionRecovery(
+            p,
+            staffBonuses.dailyConditionBonus,
+            specialty?.id === 'MOTIVADOR',
+            c
+          );
+          const condition = Math.min(100, p.condition + dailyConditionGain);
+          const roleMult =
+            p.position === 'GK'
+              ? staffBonuses.gkXpMultiplier
+              : p.position === 'DF'
+              ? staffBonuses.defXpMultiplier
+              : p.position === 'FW'
+              ? staffBonuses.attXpMultiplier
+              : 1;
+          const sub23Mult =
+            isUser && specialty && p.age <= 23 ? specialty.trainingSub23Multiplier : 1;
+          const progressedPlayer = applyDailySquadTrainingProgression(p, {
+            roleMult,
+            sub23Mult,
+            currentRound: stateIn.currentRound,
+            division: c.division,
+            club: c,
+          });
+          if (isUser && progressedPlayer.overall !== p.overall) {
+            const delta = progressedPlayer.overall - p.overall;
+            digestSquadEvolutions.push(
+              `${p.name} (${delta > 0 ? `+${delta}` : delta} OVR → ${progressedPlayer.overall})`
+            );
+          }
+          if (progressedPlayer === p && condition === p.condition) {
+            updatedSquad[i] = p;
+          } else {
+            squadChanged = true;
+            updatedSquad[i] =
+              condition === progressedPlayer.condition
+                ? progressedPlayer
+                : { ...progressedPlayer, condition };
+          }
+        }
+        return squadChanged ? { ...c, squad: updatedSquad } : c;
+      });
+
+      const currentUserForStep =
+        updatedClubs.find((c) => c.id === stateIn.userClubId) || startUserClub;
+      const {
+        updatedNetwork: progressedScouting,
+        generatedInboxMessages: scoutingDayMsgs,
+      } = progressScoutingMissions(
+        stateIn.scoutingNetwork,
+        currentUserForStep,
+        1,
+        nextDate,
+        stateIn.currentRound
+      );
+      const {
+        updatedClub: userClubAfterYouthDay,
+        inboxMessages: youthDayMsgs,
+      } = progressYouthAcademyDays(
+        ensureClubYouthAcademy(currentUserForStep, nextDate),
+        1,
+        nextDate,
+        stateIn.currentRound,
+        true
+      );
+      const retrainDay = progressClubSquadPositionRetraining({
+        club: userClubAfterYouthDay,
+        days: 1,
+        currentDate: nextDate,
+        currentRound: stateIn.currentRound,
+        isUserClub: true,
+      });
+      const userClubWithRetrainDay: Club = {
+        ...userClubAfterYouthDay,
+        squad: retrainDay.updatedSquad,
+      };
+      const clubsWithYouthDay = updatedClubs.map((c) =>
+        c.id === stateIn.userClubId ? userClubWithRetrainDay : c
+      );
+
+      const nextState: GameSave = {
+        ...stateIn,
+        currentDate: nextDate,
+        clubs: clubsWithYouthDay,
+        scoutingNetwork: progressedScouting,
+        inbox: [
+          ...retrainDay.inboxMessages,
+          ...youthDayMsgs,
+          ...scoutingDayMsgs,
+          ...newMedicalMessages,
+          ...stateIn.inbox,
+        ],
+      };
+
+      const rolled = advanceWorldCalendarWithRollover(
+        prevDate,
+        nextState,
+        nextDate,
+        true,
+        true
+      );
+
+      for (const m of newMedicalMessages) {
+        if (/alta|liberad|recuperad|apt[oa]/i.test(m.title)) {
+          digestMedicalRecoveries.push(m.title.replace(/^🏥\s*|^✅\s*/, '').slice(0, 48));
+        } else if (/les[aã]o|dm|contus|fratura|estiramento/i.test(m.title)) {
+          digestNewInjuries.push(m.title.replace(/^🏥\s*|^🚑\s*/, '').slice(0, 48));
+        }
+      }
+      if (youthDayMsgs.length > 0) {
+        digestYouthUpdates.push(...youthDayMsgs.map((m) => m.title));
+      }
+      if (scoutingDayMsgs.length > 0) {
+        digestScoutingUpdates.push(...scoutingDayMsgs.map((m) => m.title));
+      }
+      if (retrainDay.inboxMessages.length > 0) {
+        digestRetrainingUpdates.push(...retrainDay.inboxMessages.map((m) => m.title));
+      }
+
+      const afterOffers = (rolled.transferOffers || []).filter(
+        (o) => o.status === 'PENDING'
+      ).length;
+      const afterJobs = (rolled.managerCareer?.jobOffers || []).filter(
+        (o) => o.status === 'PENDING'
+      ).length;
+      if (afterOffers > prevPendingOffers) {
+        digestOffersReceived += afterOffers - prevPendingOffers;
+      }
+      if (afterJobs > prevPendingJobs) {
+        digestJobOffersReceived += afterJobs - prevPendingJobs;
+      }
+
+      return rolled;
+    };
+
+    const maxIterations = 430;
+    for (let iter = 0; iter < maxIterations; iter++) {
+      // Ensure any due domestic/continental cup draws are generated on or before currentDate
+      const dueDraw = autoDrawDueClubCompetitions(workingState, workingState.currentDate);
+      if (dueDraw.autoDrawnCompetitions.length > 0) {
+        workingState = resolveCrossCompetitionScheduleConflicts(dueDraw.updatedSave);
+      }
+
+      // Check for unplayed user club fixture scheduled ON currentDate (or earlier if unlocked)
+      const allPools = getAllFixturesFromSave(workingState);
+      const dueUserFixturesOnDate = allPools
+        .filter(
+          (f) =>
+            !f.played &&
+            Boolean(f.date) &&
+            f.date! <= workingState.currentDate &&
+            f.homeTeamId !== 'tbd' &&
+            f.awayTeamId !== 'tbd' &&
+            !f.homeTeamId.startsWith('TBD') &&
+            !f.awayTeamId.startsWith('TBD') &&
+            (f.homeTeamId === workingState.userClubId ||
+              f.awayTeamId === workingState.userClubId)
+        )
+        .sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.round - b.round);
+
+      if (dueUserFixturesOnDate.length > 0) {
+        const matchFix = dueUserFixturesOnDate[0];
+        const liveUserClub =
+          workingState.clubs.find((c) => c.id === workingState.userClubId) || startUserClub;
+        const preparedUserClubBase = applyPreferredXiOverlay(liveUserClub);
+        const smartLineup = buildRotatedRestedLineup(
+          preparedUserClubBase,
+          matchFix.competition,
+          75
+        );
+        if (smartLineup.swappedCount > 0) {
+          autoRotatedMatchesCount++;
+        }
+
+        const rotatedUserClub: Club = {
+          ...preparedUserClubBase,
+          squad: smartLineup.updatedSquad,
+          tactics: smartLineup.updatedTactics,
+        };
+        const clubsWithRotatedUser = workingState.clubs.map((c) =>
+          c.id === rotatedUserClub.id ? rotatedUserClub : c
+        );
+        const allClubsWithGuests = withWorldGuestClubs(clubsWithRotatedUser);
+        const roundFixtures = getSimultaneousMatchdayFixtures(workingState, matchFix);
+
+        const instRes = executeInstantUserMatch({
+          userClub: rotatedUserClub,
+          allClubs: allClubsWithGuests,
+          userFixture: matchFix,
+          currentRoundFixtures: roundFixtures,
+          allFixtures: allPools,
+          gameSettings,
+          preMatchDerbyPosture: 'PADRAO',
+          fanConfidence: workingState.managerCareer?.fanConfidence ?? 68,
+          forceAutoSubs: true,
+        });
+
+        for (const msg of instRes.matchMedicalMessages) {
+          digestNewInjuries.push(msg.title.replace(/^🏥\s*|^🚑\s*/, '').slice(0, 48));
+        }
+
+        const roundResult = applyCompletedClubRoundToState(
+          { ...workingState, clubs: clubsWithRotatedUser },
+          instRes.completedUserFixture,
+          instRes.otherMatches,
+          instRes.updatedClubs,
+          instRes.matchMedicalMessages,
+          { batchMode: true }
+        );
+
+        workingState = roundResult.nextSave;
+        trophiesWonList.push(...roundResult.trophiesWon);
+        digestSquadEvolutions.push(...roundResult.ovrChanges);
+
+        const isHome = instRes.completedUserFixture.homeTeamId === rotatedUserClub.id;
+        const hScore = instRes.completedUserFixture.homeScore ?? 0;
+        const aScore = instRes.completedUserFixture.awayScore ?? 0;
+        const myGoals = isHome ? hScore : aScore;
+        const oppGoals = isHome ? aScore : hScore;
+        const oppClubObj = allClubsWithGuests.find(
+          (c) =>
+            c.id ===
+            (isHome
+              ? instRes.completedUserFixture.awayTeamId
+              : instRes.completedUserFixture.homeTeamId)
+        );
+        const compShort =
+          COMPETITIONS_CATALOG[matchFix.competition]?.shortName || matchFix.competition;
+        const subsCount = (instRes.completedUserFixture.events || []).filter(
+          (e) => e.type === 'SUBSTITUICAO' && e.teamId === rotatedUserClub.id
+        ).length;
+
+        playedMatchesSummary.push({
+          date: matchFix.date || workingState.currentDate,
+          competitionName: compShort,
+          opponentShortName: oppClubObj?.shortName || 'Adversário',
+          homeScore: hScore,
+          awayScore: aScore,
+          isHome,
+          outcome: myGoals > oppGoals ? 'W' : myGoals === oppGoals ? 'D' : 'L',
+          rotatedCount: smartLineup.swappedCount,
+          subsUsed: subsCount,
+        });
+
+        if (roundResult.financialAuditReport?.wasSackedForFinances) {
+          finalAuditReport = roundResult.financialAuditReport;
+          finalWasSacked = true;
+          pausedReason = 'Demissão determinada pela auditoria de Fair Play Financeiro.';
+          break;
+        }
+        if (roundResult.wasSacked) {
+          finalWasSacked = true;
+          pausedReason = `Demissão confirmada em ${formatShortDate(workingState.currentDate)} após avaliação da diretoria.`;
+          break;
+        }
+        if (roundResult.seasonEndModalData) {
+          finalSeasonEndModal = roundResult.seasonEndModalData;
+          break;
+        }
+
+        // If we are simulating UNTIL_DATE and already stepped past targetDate after playing the targetDate match, stop!
+        if (mode === 'UNTIL_DATE' && workingState.currentDate > targetDate) {
+          break;
+        }
+        continue;
+      }
+
+      // No unplayed user match on workingState.currentDate
+      if (workingState.currentDate >= targetDate) {
+        break;
+      }
+
+      workingState = advanceOneNonMatchDay(workingState);
+
+      if (mode === 'UNTIL_DATE' && workingState.currentDate > targetDate) {
+        break;
+      }
+    }
+
+    // If user clicked "Simular temporada" and we reached the cutoff without closing yet,
+    // finish any unlocked CPU pools / conclusion awards identically to handleFinishSeason
+    if (
+      mode === 'FULL_SEASON' &&
+      !finalWasSacked &&
+      !finalSeasonEndModal &&
+      !finalAuditReport
+    ) {
+      const activeUserForEnd =
+        workingState.clubs.find((c) => c.id === workingState.userClubId) || startUserClub;
+      const isUserEuAtEnd = isSplitCalendarClub(activeUserForEnd);
+      const probedSeason = resolveCrossCompetitionScheduleConflicts(
+        simulateCpuFixturesUpToDate(workingState, seasonCutoffDate, true, {
+          stopAtUserFixture: false,
+          minCurrentDate: workingState.currentDate,
+          finishHemispherePools: isUserEuAtEnd ? 'EU' : 'SA_BR',
+        })
+      );
+      const completedSeasonRaw = syncOffContinentCalendarRollover(
+        syncNationalTeamByDate(probedSeason, seasonCutoffDate, true)
+      );
+      const {
+        updatedState: seasonWithAwards,
+        newlyAwarded: seasonAwards,
+      } = processSeasonEndIndividualAwards(completedSeasonRaw);
+      const finalBoardSync = seasonWithAwards.managerCareer
+        ? syncBoardGoalsAndBonuses(seasonWithAwards, seasonWithAwards.managerCareer, true)
+        : null;
+      const completedSeason: GameSave = finalBoardSync
+        ? {
+            ...seasonWithAwards,
+            clubs:
+              finalBoardSync.newlyClaimedBonus > 0
+                ? seasonWithAwards.clubs.map((c) =>
+                    c.id === seasonWithAwards.userClubId
+                      ? {
+                          ...c,
+                          finances: recordFinanceLedgerMutation(c.finances, {
+                            date: seasonWithAwards.currentDate,
+                            category: 'PRIZES',
+                            type: 'INCOME',
+                            amount: finalBoardSync.newlyClaimedBonus,
+                            description: `Bônus de metas da temporada (${seasonWithAwards.currentSeasonYear})`,
+                            applyToBalance: true,
+                          }),
+                        }
+                      : c
+                  )
+                : seasonWithAwards.clubs,
+            managerCareer: {
+              ...seasonWithAwards.managerCareer!,
+              seasonGoals: finalBoardSync.updatedGoals,
+            },
+            inbox: [...finalBoardSync.goalMessages, ...seasonWithAwards.inbox],
+          }
+        : seasonWithAwards;
+
+      const activeUserYear = isUserEuAtEnd
+        ? workingState.europeSeasonYear ?? workingState.currentSeasonYear
+        : workingState.saSeasonYear ?? workingState.currentSeasonYear;
+      const prizeSettlementDate = isUserEuAtEnd
+        ? `${activeUserYear + 1}-05-31`
+        : `${activeUserYear}-12-31`;
+      const { updatedState: completedSeasonWithPrizes } = settleAllSeasonEndPrizes(
+        completedSeason,
+        isUserEuAtEnd ? 'EU' : 'SA_BR',
+        prizeSettlementDate
+      );
+      const { updatedState: auditedSeasonRaw, auditReport } =
+        evaluateAndApplySeasonEndFinancialFairPlay(completedSeasonWithPrizes);
+      const { updatedState: auditedSeasonWithBd, award: worldBallonDorAward } =
+        processWorldBallonDorCeremony(
+          auditedSeasonRaw,
+          activeUserYear,
+          isUserEuAtEnd ? `31/05/${activeUserYear + 1}` : `31/12/${activeUserYear}`
+        );
+      const { updatedState: auditedSeason } = archiveSeasonBestXIAndApplyCareerAwards(
+        auditedSeasonWithBd,
+        activeUserYear,
+        prizeSettlementDate,
+        worldBallonDorAward
+      );
+      workingState = auditedSeason;
+
+      if (auditReport.wasSackedForFinances) {
+        finalAuditReport = auditReport;
+        finalWasSacked = true;
+      } else {
+        const userEndClub = auditedSeason.clubs.find(
+          (c) => c.id === auditedSeason.userClubId
+        );
+        const endEuId = userEndClub ? getClubEuropeanLeagueId(userEndClub) : null;
+        const endSaId = userEndClub ? getClubSouthAmericanLeagueId(userEndClub) : null;
+        const endWlId = userEndClub ? getClubWorldLeagueId(userEndClub) : null;
+        const champClubId =
+          userEndClub?.division === 'EU' && endEuId
+            ? auditedSeason.standingsEurope?.[endEuId]?.[0]?.teamId
+            : userEndClub?.division === 'SA' && endSaId
+            ? auditedSeason.standingsSouthAmerica?.[endSaId]?.[0]?.teamId
+            : userEndClub?.division === 'WL' && endWlId
+            ? resolveWorldLeagueChampionId(
+                endWlId,
+                auditedSeason.standingsWorldLeagues,
+                auditedSeason.fixturesWorldLeagues
+              )
+            : auditedSeason.standingsA[0]?.teamId;
+        const champClub = auditedSeason.clubs.find((c) => c.id === champClubId);
+        const userWonAnyThisYear = auditedSeason.trophyHistory.some(
+          (t) => t.year === activeUserYear && t.userWon
+        );
+        finalSeasonEndModal = {
+          championName: champClub?.name || 'Campeão da Liga',
+          userWon: userWonAnyThisYear || champClubId === auditedSeason.userClubId,
+          seasonAwards,
+          worldBallonDorAward,
+          financialWarning: auditReport.warningOnlyMessage,
+        };
+      }
+    }
+
+    // Restore the user's defined XI in Tactics (safely patching only any injured/suspended starters)
+    if (!finalWasSacked && !finalSeasonEndModal) {
+      const nextUpcomingFix = getUpcomingClubFixture(
+        getAllFixturesFromSave(workingState),
+        workingState.userClubId,
+        workingState.currentDate
+      );
+      workingState = {
+        ...workingState,
+        clubs: workingState.clubs.map((c) => {
+          if (c.id !== workingState.userClubId) return c;
+          const overlaid = applyPreferredXiOverlay(c);
+          const fixed = buildFixedUnavailableLineup(overlaid, nextUpcomingFix?.competition);
+          return {
+            ...overlaid,
+            squad: fixed.updatedSquad,
+            tactics: fixed.updatedTactics,
+          };
+        }),
+      };
+    }
+
+    if (gameSettings.classicFastMode) {
+      workingState = autoDelegateClassicSponsors(workingState);
+    }
+
+    const totalDaysAdvanced = Math.max(0, daysBetween(startDate, workingState.currentDate));
+    setGameState(workingState);
+    if (pausedReason) {
+      setSmartAdvanceNotice(pausedReason);
+    }
+    setSmartAdvanceSummary({
+      daysAdvanced: totalDaysAdvanced,
+      fromDate: startDate,
+      toDate: workingState.currentDate,
+      pausedReason,
+      medicalRecoveries: digestMedicalRecoveries,
+      newInjuries: digestNewInjuries,
+      squadEvolutions: digestSquadEvolutions,
+      youthUpdates: digestYouthUpdates,
+      scoutingUpdates: digestScoutingUpdates,
+      retrainingUpdates: digestRetrainingUpdates,
+      offersReceived: digestOffersReceived,
+      jobOffersReceived: digestJobOffersReceived,
+      playedMatchesSummary,
+      trophiesWon: trophiesWonList,
+      autoRotatedMatchesCount,
+    });
+
+    if (trophiesWonList.length > 0) {
+      soundEngine.playFanfare();
+      confetti({ particleCount: 160, spread: 90 });
+    } else {
+      soundEngine.playWhistle(true);
+    }
+
+    if (finalAuditReport?.wasSackedForFinances) {
+      setTimeout(() => setFinancialAuditModal(finalAuditReport), 350);
+    } else if (finalWasSacked) {
+      setTimeout(() => setSackedModal(true), 350);
+    } else if (finalSeasonEndModal) {
+      setTimeout(() => setSeasonEndModal(finalSeasonEndModal), 350);
+    }
+  };
+
+  const handleSimulateUntilDate = (targetDate: string) => {
+    runBatchCalendarSimulation('UNTIL_DATE', targetDate);
+  };
+
+  const handleSimulateSeason = () => {
+    runBatchCalendarSimulation('FULL_SEASON');
+  };
+
   // Open match modal with date alignment, bracket resolution, and lineup sanitization
   const handleOpenMatchModalWithDateCheck = () => {
     if (!gameState) return;
@@ -14146,7 +14860,7 @@ export default function App() {
                 : activeTab;
 
             return (
-              <div className="mb-4 bg-[#11141b] border border-white/[0.07] rounded-2xl px-2 py-1.5">
+              <div className="mb-4 bg-slate-900 border border-slate-800 rounded-xl px-2 py-1.5">
                 <ScrollableTabStrip
                   activeKey={normalizedSubActive}
                   ariaLabel="Sub-seções da área atual"
@@ -14187,7 +14901,7 @@ export default function App() {
 
           {/* Special Pre-Match Rivalry Alert Banner when next match is a Derby */}
           {activeTab !== 'hub' && upcomingRivalry && upcomingOpponentClub && upcomingUserFixture && (
-            <div className="mb-5 bg-[#0c1424] border border-amber-500/40 rounded-2xl px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="mb-4 bg-slate-900 border border-amber-500/35 rounded-xl px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div
                   className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs border border-white/20 shrink-0"
@@ -14480,10 +15194,10 @@ export default function App() {
                     soundEngine.playClick();
                     setSquadSubView('management');
                   }}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0 ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                     squadSubView === 'management'
-                      ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md shadow-emerald-500/20 font-black'
-                      : 'text-emerald-400 hover:text-white hover:bg-slate-900'
+                      ? 'bg-[#7ee259] text-[#081206] font-extrabold'
+                      : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
                   }`}
                 >
                   <Tag className="w-3.5 h-3.5" />
@@ -14604,6 +15318,10 @@ export default function App() {
             onPlayMatch={handleOpenMatchModalWithDateCheck}
             onInstantResult={() => handleInstantSimulateNextMatch()}
             onFinishSeason={handleFinishSeason}
+            onSimulateUntilDate={handleSimulateUntilDate}
+            onSimulateSeason={handleSimulateSeason}
+            simulationSummary={smartAdvanceSummary}
+            onDismissSimulationSummary={() => setSmartAdvanceSummary(null)}
             onScheduleFriendlyTour={handleScheduleFriendlyTour}
             preSeasonTournament={gameState.preSeasonTournament ?? null}
             preSeasonHistory={gameState.preSeasonHistory || []}
@@ -15585,9 +16303,9 @@ export default function App() {
       {/* Fiscal Audit Judgment, STJD Punishments & Manager Dismissal Modal */}
       {financialAuditModal && gameState.managerCareer && (
         <div className="fixed inset-0 z-50 bg-slate-950/94 flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-[#0c1424] border border-rose-500/50 rounded-3xl w-full max-w-2xl shadow-2xl p-6 sm:p-8 my-auto">
+          <div className="bg-slate-900 border border-rose-500/50 rounded-xl w-full max-w-2xl p-6 sm:p-8 my-auto">
             <div className="text-center pb-5 border-b border-slate-800">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-500/15 text-rose-400 border border-rose-500/40 flex items-center justify-center mb-3">
+              <div className="w-14 h-14 mx-auto rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/40 flex items-center justify-center mb-3">
                 <Scale className="w-7 h-7" />
               </div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-rose-400">
@@ -15633,7 +16351,7 @@ export default function App() {
 
             {/* Official STJD & Board Punishments Box */}
             {financialAuditModal.punishment && (
-              <div className="mt-4 bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 text-xs space-y-1.5">
+              <div className="mt-4 bg-rose-500/10 border border-rose-500/30 rounded-xl p-4 text-xs space-y-1.5">
                 <div className="flex items-center gap-2 font-bold text-rose-300 uppercase tracking-wider text-[11px] mb-1">
                   <Ban className="w-4 h-4 text-rose-400 shrink-0" />
                   <span>Sanções Impostas pelo STJD & Conselho</span>
@@ -15723,9 +16441,9 @@ export default function App() {
       {/* Board Dismissal & Immediate Next-Club Selection Modal */}
       {sackedModal && gameState.managerCareer && (
         <div className="fixed inset-0 z-50 bg-slate-950/94 flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-900 border border-rose-500/40 rounded-3xl w-full max-w-2xl shadow-2xl p-6 sm:p-8 my-auto">
+          <div className="bg-slate-900 border border-rose-500/40 rounded-xl w-full max-w-2xl p-6 sm:p-8 my-auto">
             <div className="text-center pb-5 border-b border-slate-800">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-500/15 text-rose-400 border border-rose-500/40 flex items-center justify-center mb-3">
+              <div className="w-14 h-14 mx-auto rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/40 flex items-center justify-center mb-3">
                 <Briefcase className="w-7 h-7" />
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-white">
@@ -15871,9 +16589,9 @@ export default function App() {
         gameState.nationalTeam?.lastDismissal &&
         !gameState.nationalTeam.lastDismissal.acknowledged && (
           <div className="fixed inset-0 z-50 bg-slate-950/94 flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-            <div className="bg-slate-900 border border-rose-500/40 rounded-3xl w-full max-w-2xl shadow-2xl p-6 sm:p-8 my-auto">
+            <div className="bg-slate-900 border border-rose-500/40 rounded-xl w-full max-w-2xl p-6 sm:p-8 my-auto">
               <div className="text-center pb-5 border-b border-slate-800">
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-500/15 text-rose-400 border border-rose-500/40 flex items-center justify-center mb-3">
+                <div className="w-14 h-14 mx-auto rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/40 flex items-center justify-center mb-3">
                   <Flag className="w-7 h-7" />
                 </div>
                 <h2 className="text-xl sm:text-2xl font-black text-white">
@@ -15999,10 +16717,10 @@ export default function App() {
           const calledCount = gameState.nationalTeam!.calledUpPlayerIds.length;
           return (
             <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-              <div className="bg-slate-900 border border-amber-500/40 rounded-3xl w-full max-w-xl shadow-2xl p-6 sm:p-7 my-auto">
+              <div className="bg-slate-900 border border-amber-500/40 rounded-xl w-full max-w-xl p-6 sm:p-7 my-auto">
                 <div className="flex items-start gap-4 pb-5 border-b border-slate-800">
                   <div
-                    className="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-sm border border-white/15 shrink-0"
+                    className="w-12 h-12 rounded-xl flex items-center justify-center font-black text-sm border border-white/15 shrink-0"
                     style={{
                       backgroundColor: notice.primaryColor,
                       color: notice.textColor,
@@ -16038,7 +16756,7 @@ export default function App() {
                     <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                       Compromissos previstos ({notice.fixtures.length})
                     </div>
-                    <div className="divide-y divide-slate-800/80 rounded-2xl border border-slate-800 bg-slate-950/60 px-3.5">
+                    <div className="divide-y divide-slate-800/80 rounded-xl border border-slate-800 bg-slate-950/60 px-3.5">
                       {notice.fixtures.slice(0, 4).map((fix) => (
                         <div
                           key={fix.id}
@@ -16125,10 +16843,10 @@ export default function App() {
             freshOffer.evaluatedManagerLevel ?? computeNationalManagerLevel(gameState);
           return (
             <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-              <div className="bg-slate-900 border border-emerald-500/40 rounded-3xl w-full max-w-xl shadow-2xl p-6 sm:p-7 my-auto">
+              <div className="bg-slate-900 border border-emerald-500/40 rounded-xl w-full max-w-xl p-6 sm:p-7 my-auto">
                 <div className="flex items-start gap-4 pb-5 border-b border-slate-800">
                   <div
-                    className="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-sm border border-white/15 shrink-0"
+                    className="w-12 h-12 rounded-xl flex items-center justify-center font-black text-sm border border-white/15 shrink-0"
                     style={{
                       backgroundColor: freshOffer.primaryColor,
                       color: freshOffer.textColor,
@@ -16149,7 +16867,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="mt-4 grid grid-cols-3 gap-3 text-xs font-mono tabular-nums bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5">
+                <div className="mt-4 grid grid-cols-3 gap-3 text-xs font-mono tabular-nums bg-slate-950/70 border border-slate-800 rounded-xl p-3.5">
                   <div>
                     <span className="text-slate-400 block text-[11px] font-sans">Seu Nível Avaliado</span>
                     <strong className="text-emerald-300 text-sm">{managerLvl}/100</strong>

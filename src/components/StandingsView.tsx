@@ -1909,7 +1909,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     ];
 
     return (
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 shadow-xl">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs font-extrabold text-slate-300 mr-1">
@@ -1974,7 +1974,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
                   isSelected
-                    ? 'bg-teal-400 text-slate-950 font-black shadow'
+                    ? 'bg-emerald-400 text-slate-950 font-black'
                     : isUserState
                     ? 'bg-slate-900 text-sky-300 border border-sky-500/40 hover:bg-slate-800'
                     : 'bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800'
@@ -1995,7 +1995,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Compact 1-Line Competition Picker + Expandable Full League Explorer */}
-      <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl p-3 sm:p-3.5 shadow-xl space-y-3">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-3.5 space-y-3">
         {/* Always-Visible Clean 1-Row Selector */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
@@ -2621,7 +2621,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                     }}
                     className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-gradient-to-r from-sky-400 to-cyan-400 text-slate-950 shadow-lg shadow-sky-500/25'
+                        ? 'bg-emerald-400 text-slate-950'
                         : 'bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800'
                     }`}
                   >
@@ -2690,18 +2690,13 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
       {/* Competition Header Banner */}
       <div
-        className="rounded-2xl p-5 border shadow-2xl relative overflow-hidden"
+        className="bg-slate-900 rounded-xl p-5 border relative overflow-hidden"
         style={{
-          background: `linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.98))`,
           borderColor: compMeta.primaryColor + '40',
         }}
       >
-        <div
-          className="absolute top-0 right-0 w-64 h-64 rounded-full blur-[100px] pointer-events-none opacity-20"
-          style={{ backgroundColor: compMeta.primaryColor }}
-        />
 
-        <div className="flex flex-wrap items-center justify-between gap-4 relative z-10">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <CompetitionCrest meta={compMeta} size="xl" />
             <div>
@@ -3096,7 +3091,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       </div>
 
       {canGenerateActiveDraw && !isActiveCompDrawn && (
-        <div className="bg-amber-500/10 border border-amber-400/35 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-amber-500/10 border border-amber-400/35 rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="p-2.5 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 shrink-0">
               <Sparkles className="w-5 h-5" />
@@ -3140,7 +3135,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
           {/* Active Estadual Official Format, Prizes & CBF Berths Summary Header */}
           {selectedComp === 'estadual' && activeEstadualCfg && (
-            <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1">
                   <div className="text-xs font-mono font-bold text-teal-400 tabular-nums">
@@ -3902,7 +3897,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
                     return (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                        <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
                           <div className="p-3 bg-black border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
                             <span className="font-extrabold text-white text-xs">
                               Quadrangular da Queda · Gauchão
@@ -4559,7 +4554,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 rows: Standing[],
                 isOverall: boolean
               ) => (
-                <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+                <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
                   <div className="p-4 bg-black border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div>
                       <h3 className="font-black text-white text-sm flex items-center gap-2">
@@ -5033,10 +5028,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   ];
 
               return (
-                <div className="bg-[#11141b] border border-white/[0.07] rounded-2xl overflow-hidden shadow-xl">
+                <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
                   {/* Minimalist Quick Filter Bar (Geral · 1º turno · 2º turno · Em casa · Fora) */}
-                  <div className="px-4 pt-3.5 pb-3 border-b border-white/[0.06] bg-[#0d1017] flex flex-wrap items-center justify-between gap-3">
-                    <div className="inline-flex items-center gap-1 bg-[#161a24] border border-white/[0.06] p-1 rounded-xl overflow-x-auto max-w-full">
+                  <div className="px-4 pt-3.5 pb-3 border-b border-slate-800 bg-slate-950 flex flex-wrap items-center justify-between gap-3">
+                    <div className="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 p-1 rounded-xl overflow-x-auto max-w-full">
                       {sliceTabs.map((tab) => {
                         const isActive = tableSliceFilter === tab.id;
                         return (
@@ -5844,7 +5839,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
         const estadualLeader = estaduaisOverallRanking.rows[0];
 
         return (
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-2xl space-y-5">
+          <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-5">
             {/* Header + Primary Mode Toggle */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800">
               <div>
@@ -6394,7 +6389,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
       {/* TAB: Mapa Oficial de Vagas das Ligas Continentais & Mundial de Clubes FIFA */}
       {activeTab === 'world_spots' && (
-        <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-6">
+        <div className="bg-slate-950 border border-slate-800 rounded-xl p-5 sm:p-6 shadow-2xl space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-800">
             <div>
               <div className="text-xs text-emerald-400 font-bold font-mono">
@@ -9055,7 +9050,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               {/* Right Column: Craque da Rodada Highlight + Full 11 Ideais Table */}
               <div className="lg:col-span-5 flex flex-col gap-4">
                 {teamOfTheRound.playerOfTheRound && (
-                  <div className="bg-slate-950 border border-amber-500/40 rounded-2xl p-5">
+                  <div className="bg-slate-900 border border-amber-500/40 rounded-xl p-5">
                     <div className="flex items-center justify-between gap-2 text-xs text-amber-300 font-semibold">
                       <span>Craque da Rodada {teamOfTheRound.round}</span>
                       <span className="font-mono tabular-nums text-slate-400">
@@ -9312,7 +9307,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                 {/* Left 7: Player of the Season Spotlight */}
                 {seasonAwards.playerOfTheSeason && (
-                  <div className="lg:col-span-7 bg-slate-950 border border-amber-500/40 rounded-2xl p-5 flex flex-col justify-between">
+                  <div className="lg:col-span-7 bg-slate-900 border border-amber-500/40 rounded-xl p-5 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between gap-2 text-xs text-amber-300 font-semibold">
                         <span className="flex items-center gap-1.5">
@@ -9331,7 +9326,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-3.5 min-w-0">
                           <div
-                            className="w-14 h-14 rounded-2xl flex items-center justify-center font-black text-base shrink-0 border border-amber-400/50"
+                            className="w-14 h-14 rounded-xl flex items-center justify-center font-black text-base shrink-0 border border-amber-400/50"
                             style={{
                               backgroundColor: seasonAwards.playerOfTheSeason.club.colors.primary,
                               color: seasonAwards.playerOfTheSeason.club.colors.text,
@@ -9798,7 +9793,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
           {renderEstadualSelectorBar(() => setViewRound(1))}
 
           {/* Round Selector Bar */}
-          <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+          <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-sky-400" />
               <span className="text-xs font-bold text-slate-300">

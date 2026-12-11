@@ -172,7 +172,7 @@ const BestXITacticalPitch: React.FC<{
 
   if (slots.length === 0) {
     return (
-      <div className="bg-slate-900/75 border border-slate-800 rounded-2xl p-8 text-center">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-8 text-center">
         <Users className="w-9 h-9 text-slate-500 mx-auto mb-2.5" />
         <h4 className="text-sm font-bold text-white">
           Melhor 11 da Temporada {seasonLabel}
@@ -243,7 +243,7 @@ const BestXITacticalPitch: React.FC<{
   };
 
   return (
-    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
+    <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
       {/* Header + Interactive Pitch Controls */}
       <div className="px-5 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -1144,7 +1144,7 @@ export const ClubAwardsHubView: React.FC<ClubAwardsHubViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Top Header & Year-by-Year Archive Bar */}
-      <div className="bg-[#0d1526] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-xs text-amber-400 font-semibold">
@@ -1347,7 +1347,7 @@ export const ClubAwardsHubView: React.FC<ClubAwardsHubViewProps> = ({
               {/* Hero 2-Column Split: Melhor Jogador do Ano + Melhor Time da Temporada */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
                 {/* Left: Melhor Jogador do Ano (Mundo + Liga) */}
-                <div className="bg-[#0d1526] border border-amber-500/35 rounded-2xl p-5 flex flex-col justify-between gap-4">
+                <div className="bg-slate-900 border border-amber-500/35 rounded-xl p-5 flex flex-col justify-between gap-4">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-bold text-amber-400 flex items-center gap-1.5">
@@ -1792,7 +1792,7 @@ export const ClubAwardsHubView: React.FC<ClubAwardsHubViewProps> = ({
           {/* INTERACTIVE MANAGER BALLOT (VOTO DO TÉCNICO) */}
           {liveSubView === 'vote' && (
             <div className="space-y-5">
-              <div className="bg-[#0d1526] border border-sky-500/35 rounded-2xl p-5 space-y-4">
+              <div className="bg-slate-900 border border-sky-500/35 rounded-xl p-5 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="text-xs font-bold text-sky-400 flex items-center gap-1.5">
@@ -2332,7 +2332,7 @@ export const ClubAwardsHubView: React.FC<ClubAwardsHubViewProps> = ({
 
           {/* Saved Manager Vote Record for that Year (if the user voted) */}
           {selectedYearData.managerVote && (
-            <div className="bg-[#0d1526] border border-sky-500/30 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 text-xs">
+            <div className="bg-slate-900 border border-sky-500/30 rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 text-xs">
               <div className="space-y-1">
                 <div className="font-bold text-sky-400 flex items-center gap-1.5">
                   <Vote className="w-3.5 h-3.5 shrink-0" />

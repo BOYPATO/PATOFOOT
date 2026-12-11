@@ -166,7 +166,7 @@ export const ManagementTipsPanel: React.FC<ManagementTipsPanelProps> = ({
   ];
 
   return (
-    <section className="bg-[#0c1424] border border-slate-800/80 rounded-2xl overflow-hidden">
+    <section className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
       {/* Header */}
       <div className="px-5 py-4 sm:px-6 border-b border-slate-800/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">

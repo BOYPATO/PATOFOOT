@@ -284,6 +284,10 @@ export function generateWorldLeagueSchedule(
   const matchesPerRound = count / 2;
 
   const teamIds = evenTeams.map((c) => c.id);
+  for (let i = teamIds.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [teamIds[i], teamIds[j]] = [teamIds[j], teamIds[i]];
+  }
   const clubMap = new Map<string, Club>();
   evenTeams.forEach((c) => clubMap.set(c.id, c));
 

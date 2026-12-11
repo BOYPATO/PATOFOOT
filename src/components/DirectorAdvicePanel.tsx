@@ -208,7 +208,7 @@ export const DirectorAdvicePanel: React.FC<DirectorAdvicePanelProps> = ({
   };
 
   return (
-    <section className="bg-[#0c1424] border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+    <section className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6">
       {/* Top Header & Navigation Controls */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
         <div className="min-w-0">

@@ -3583,7 +3583,7 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
         });
       }
 
-      if (autoSubsActive && (m === 62 || m === 71 || m === 79) && localSubsUsed < MAX_USER_SUBS) {
+      if (autoSubsActive && (m === 56 || m === 63 || m === 70 || m === 77 || m === 83) && localSubsUsed < MAX_USER_SUBS) {
         const myClubInstant = isUserHome ? currentHomeClub : currentAwayClub;
         const myStartersList = isUserHome ? homeStartersList : awayStartersList;
         const outfieldOnPitch = myStartersList.filter(

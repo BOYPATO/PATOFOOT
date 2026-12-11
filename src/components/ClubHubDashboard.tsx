@@ -494,7 +494,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
   return (
     <div className="space-y-5">
       {/* HERO: Club-Reactive Command Showcase (Inspired by clean football manager hub) */}
-      <section className="relative overflow-hidden rounded-3xl club-hero-surface border border-white/[0.08]">
+      <section className="relative overflow-hidden rounded-xl club-hero-surface border border-slate-800">
         {/* Razor-thin top club-color accent line */}
         <div
           aria-hidden="true"
@@ -559,7 +559,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                     showShorts={false}
                   />
                 </div>
-                <div className="relative z-10 group-hover:scale-105 transition-transform duration-200 drop-shadow-[0_12px_20px_rgba(0,0,0,0.6)]">
+                <div className="relative z-10 group-hover:scale-105 transition-transform duration-200">
                   <ClubKitSvg
                     kit={clubKits.home}
                     initials={userClub.initials}
@@ -579,7 +579,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                   soundEngine.playClick();
                   onNavigateTab('squad');
                 }}
-                className="text-left rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] hover:border-white/[0.15] px-3.5 py-3 transition-colors cursor-pointer group"
+                className="text-left rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] hover:border-white/[0.15] px-3.5 py-3 transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
                   <Users className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#7ee259] transition-colors shrink-0" />
@@ -599,7 +599,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                   soundEngine.playClick();
                   onNavigateTab('tactics');
                 }}
-                className="text-left rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] hover:border-white/[0.15] px-3.5 py-3 transition-colors cursor-pointer group"
+                className="text-left rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] hover:border-white/[0.15] px-3.5 py-3 transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
                   <Zap className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#7ee259] transition-colors shrink-0" />
@@ -776,10 +776,10 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                     soundEngine.playClick();
                     onPlayMatch();
                   }}
-                  className="w-full lime-cta-btn rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 transition-all duration-150 active:scale-[0.99] cursor-pointer text-left"
+                  className="w-full lime-cta-btn rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 transition-all duration-150 active:scale-[0.99] cursor-pointer text-left"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-black/15 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-black/15 flex items-center justify-center shrink-0">
                       <PlayCircle className="w-5 h-5 text-[#081206]" />
                     </div>
                     <div className="min-w-0">
@@ -1144,7 +1144,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
 
       {/* Time-Sensitive Alert 2: Deadline Day Live Plantão (Only on Deadline Day) */}
       {isDeadlineDayOpen && onOpenDeadlineDay && (
-        <section className="rounded-2xl px-4 sm:px-5 py-3.5 bg-gradient-to-r from-rose-950/50 via-[#141118] to-amber-950/35 border border-rose-500/40 flex flex-wrap items-center justify-between gap-3">
+        <section className="rounded-xl px-4 sm:px-5 py-3.5 bg-slate-900 border border-rose-500/40 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Flame className="w-5 h-5 text-rose-400 shrink-0" />
             <div className="min-w-0">

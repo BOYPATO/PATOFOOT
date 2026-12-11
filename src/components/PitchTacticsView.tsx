@@ -1031,7 +1031,7 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
   return (
     <div className="space-y-4">
       {/* Top Controls: Formations, Actions & Live Sector Ratings */}
-      <div className="obsidian-panel rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-3.5 sm:p-4 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Formation Picker */}
           <ScrollableTabStrip
@@ -1618,7 +1618,7 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
             onDragLeave={handlePitchDragLeave}
             onDrop={handleDropOnPitchGrass}
             onClick={handlePitchGrassClick}
-            className={`relative w-full max-w-xl aspect-[3/4] rounded-2xl overflow-hidden shadow-2xl border-4 border-slate-900 select-none bg-gradient-to-b from-slate-950 via-slate-900 to-black ${
+            className={`relative w-full max-w-xl aspect-[3/4] rounded-xl overflow-hidden border-2 border-slate-800 select-none bg-gradient-to-b from-slate-950 via-slate-900 to-black ${
               selectedPlayer ? 'cursor-crosshair' : ''
             }`}
           >
@@ -2124,9 +2124,9 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
               if (hoverTarget === 'bench') setHoverTarget(null);
             }}
             onDrop={(e) => handleDropOnBench(e)}
-            className={`bg-slate-950 border rounded-xl p-4 shadow-xl transition-all ${
+            className={`bg-slate-900 border rounded-xl p-4 transition-colors ${
               hoverTarget === 'bench'
-                ? 'border-sky-400 ring-2 ring-sky-400/40 bg-sky-950/20 shadow-sky-500/20'
+                ? 'border-sky-400 ring-2 ring-sky-400/40 bg-sky-950/20'
                 : 'border-slate-800'
             }`}
           >
@@ -2365,7 +2365,7 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
               if (hoverTarget === 'reserves') setHoverTarget(null);
             }}
             onDrop={(e) => handleDropOnReserves(e)}
-            className={`bg-slate-950 border rounded-xl p-4 shadow-xl transition-all ${
+            className={`bg-slate-900 border rounded-xl p-4 transition-colors ${
               hoverTarget === 'reserves'
                 ? 'border-rose-400 ring-2 ring-rose-400/40 bg-rose-950/20'
                 : 'border-slate-800'

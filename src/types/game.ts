@@ -453,6 +453,18 @@ export interface SavedLineupProfile {
   savedAtLabel?: string;
 }
 
+export interface SmartAdvancePlayedMatchSummary {
+  date: string;
+  competitionName: string;
+  opponentShortName: string;
+  homeScore: number;
+  awayScore: number;
+  isHome: boolean;
+  outcome: 'W' | 'D' | 'L';
+  rotatedCount: number;
+  subsUsed?: number;
+}
+
 export interface SmartAdvanceSummary {
   daysAdvanced: number;
   fromDate: string;
@@ -466,6 +478,9 @@ export interface SmartAdvanceSummary {
   retrainingUpdates: string[];
   offersReceived: number;
   jobOffersReceived: number;
+  playedMatchesSummary?: SmartAdvancePlayedMatchSummary[];
+  trophiesWon?: string[];
+  autoRotatedMatchesCount?: number;
 }
 
 export interface Stadium {

@@ -90,7 +90,7 @@ export const LockerRoomPressPanel: React.FC<LockerRoomPressPanelProps> = ({
         )}
 
         {/* Squad Harmony Overview */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2">

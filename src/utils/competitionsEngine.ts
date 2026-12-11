@@ -2114,7 +2114,9 @@ export function generateSerieDFixturesAndStandings(
   standings: Standing[];
 } {
   const serieDClubs = clubs.filter((c) => c.division === 'D').slice(0, 96);
-  const regionalGroups = buildSerieDRegionalizedGroups(serieDClubs);
+  const regionalGroups = buildSerieDRegionalizedGroups(serieDClubs, {
+    shuffleWithinRegion: true,
+  });
 
   const fixtures: Fixture[] = [];
   const standings: Standing[] = [];
@@ -2159,7 +2161,7 @@ export function generateSerieDFixturesAndStandings(
   for (let gIdx = 0; gIdx < regionalGroups.length; gIdx++) {
     const groupCode = String(gIdx + 1).padStart(2, '0');
     const groupName = `Grupo A${groupCode}`;
-    const groupSlice = regionalGroups[gIdx];
+    const groupSlice = shuffleItems(regionalGroups[gIdx]);
     if (groupSlice.length === 0) continue;
 
     groupSlice.forEach((club) => {
@@ -2654,6 +2656,13 @@ export function generateCopaBrasilFixtures(
   );
   if (!isOfficial2027Edition && userBrClub && !isAlreadyInCdb(userBrClub.id) && phase1Clubs.length > 0) {
     phase1Clubs[phase1Clubs.length - 1] = userBrClub;
+  }
+
+  if (!isOfficial2027Edition) {
+    phase1Clubs = shuffleItems(phase1Clubs);
+    phase2Seeds = shuffleItems(phase2Seeds);
+    phase3Seeds.splice(0, phase3Seeds.length, ...shuffleItems(phase3Seeds));
+    serieASeeds.splice(0, serieASeeds.length, ...shuffleItems(serieASeeds));
   }
 
   const cdbDates = getCopaBrasilScheduleDates(year);
@@ -4050,11 +4059,11 @@ export function build36ClubUefaLeagueCompetition(params: {
   const uefaCal = getUefaCompetitionCalendarDates(year);
 
   if (leagueRoundsCount === 8 && teams.length === 36) {
-    // 4 Potes de 9 clubes (P0 = Pote 1, P1 = Pote 2, P2 = Pote 3, P3 = Pote 4)
-    const P0 = teams.slice(0, 9);
-    const P1 = teams.slice(9, 18);
-    const P2 = teams.slice(18, 27);
-    const P3 = teams.slice(27, 36);
+    // 4 Potes de 9 clubes (P0 = Pote 1, P1 = Pote 2, P2 = Pote 3, P3 = Pote 4) embaralhados a cada edição
+    const P0 = shuffleItems(teams.slice(0, 9));
+    const P1 = shuffleItems(teams.slice(9, 18));
+    const P2 = shuffleItems(teams.slice(18, 27));
+    const P3 = shuffleItems(teams.slice(27, 36));
     const leagueDates =
       competition === 'europa_league' ? uefaCal.uelLeagueDates : uefaCal.uclLeagueDates;
 
@@ -4143,7 +4152,7 @@ export function build36ClubUefaLeagueCompetition(params: {
     });
   } else if (teams.length === 36) {
     // Conference League: 6 Potes de 6 clubes (6 rodadas Out–Dez: 3 em casa + 3 fora contra 1 rival de cada Pote 1–6)
-    const Q = Array.from({ length: 6 }, (_, p) => teams.slice(p * 6, (p + 1) * 6));
+    const Q = Array.from({ length: 6 }, (_, p) => shuffleItems(teams.slice(p * 6, (p + 1) * 6)));
     const roundPairings: Array<Array<[string, string]>> = [];
 
     // Rodada 1 (confronto dentro do próprio pote: índices 0..2 mandantes vs 3..5 visitantes)
@@ -6749,20 +6758,31 @@ export function generateEstadualFixtures(
         }
       });
 
-      // Para temporadas futuras (2028+), mantém os 4 grandes nos slots de clássicos e rotaciona os outros 12 clubes
+      // Para temporadas futuras (2028+), embaralha os 12 clubes fora dos 4 grandes, embaralha os 4 grandes entre si e aleatoriza mandos e ordem das rodadas
       if (year !== 2027) {
+        const big4Keys = PAULISTAO_2027_OFFICIAL_CLUB_IDS.filter((cid) => big4Set.has(cid));
+        const shuffledBig4Vals = shuffleItems(big4Keys.map((cid) => slotMap.get(cid) || cid));
+        big4Keys.forEach((canonId, idx) => {
+          slotMap.set(canonId, shuffledBig4Vals[idx]);
+        });
         const nonBig4Keys = PAULISTAO_2027_OFFICIAL_CLUB_IDS.filter((cid) => !big4Set.has(cid));
-        const nonBig4Vals = nonBig4Keys.map((cid) => slotMap.get(cid) || cid);
-        const shift = (((year - 2027) * 5) % nonBig4Vals.length + nonBig4Vals.length) % nonBig4Vals.length;
+        const shuffledNonBig4Vals = shuffleItems(nonBig4Keys.map((cid) => slotMap.get(cid) || cid));
         nonBig4Keys.forEach((canonId, idx) => {
-          slotMap.set(canonId, nonBig4Vals[(idx + shift) % nonBig4Vals.length]);
+          slotMap.set(canonId, shuffledNonBig4Vals[idx]);
         });
       }
 
-      const flipHomeAway = year !== 2027 && year % 2 === 0;
+      const flipHomeAway = year !== 2027 && Math.random() < 0.5;
       const supercopa2027Clubs = new Set(['fla', 'pal']);
+      const paulistaoRounds =
+        year === 2027
+          ? PAULISTAO_2027_OFFICIAL_ROUNDS
+          : shuffleItems([...PAULISTAO_2027_OFFICIAL_ROUNDS]).map((spec, idx) => ({
+              ...spec,
+              round: idx + 1,
+            }));
 
-      for (const roundSpec of PAULISTAO_2027_OFFICIAL_ROUNDS) {
+      for (const roundSpec of paulistaoRounds) {
         const mappedPairs: Array<[string, string]> = roundSpec.matches.map(([hCanon, aCanon]) => {
           const hId = slotMap.get(hCanon) || hCanon;
           const aId = slotMap.get(aCanon) || aCanon;
@@ -6802,10 +6822,11 @@ export function generateEstadualFixtures(
       resolvedSubGroups.length === 2 &&
       resolvedSubGroups[0].teamIds.length === resolvedSubGroups[1].teamIds.length
     ) {
-      const gA = resolvedSubGroups[0].teamIds;
-      const gB = resolvedSubGroups[1].teamIds;
+      const gA = shuffleItems(resolvedSubGroups[0].teamIds);
+      const gB = shuffleItems(resolvedSubGroups[1].teamIds);
       const k = gA.length; // 6 for RJ/RS/PR/PA, 5 for SE (10 rounds ida e volta)
       const rounds = Math.min(cfg.firstPhaseRounds, k * 2);
+      const flipCrossHome = Math.random() < 0.5;
       for (let r = 0; r < rounds; r++) {
         const baseR = r % k;
         const isReturn = r >= k;
@@ -6813,7 +6834,8 @@ export function generateEstadualFixtures(
         for (let m = 0; m < k; m++) {
           const teamA = gA[m];
           const teamB = gB[(m + baseR) % k];
-          const swap = isReturn ? !(baseR % 2 === 1) : baseR % 2 === 1;
+          const baseSwap = isReturn ? !(baseR % 2 === 1) : baseR % 2 === 1;
+          const swap = flipCrossHome ? !baseSwap : baseSwap;
           pairs.push(swap ? [teamB, teamA] : [teamA, teamB]);
         }
         pushFirstPhaseRound(r + 1, pairs);
@@ -6824,7 +6846,7 @@ export function generateEstadualFixtures(
     ) {
       // Turno único dentro de cada grupo (ex: Goianão 2 grupos de 6 = 5 rodadas intra-grupo)
       const groupSchedules = resolvedSubGroups.map((sg) => {
-        const rr = [...sg.teamIds];
+        const rr = shuffleItems(sg.teamIds);
         if (rr.length % 2 !== 0) rr.push('__BYE__');
         const n = rr.length;
         const half = n / 2;
@@ -6861,9 +6883,9 @@ export function generateEstadualFixtures(
       resolvedSubGroups.every((g) => g.teamIds.length === 4)
     ) {
       // Exact 1-factorization of K_{4,4,4}: 8 rounds, 6 matches/round, each club faces the 8 clubs outside its group (4H / 4A)
-      const A = resolvedSubGroups[0].teamIds;
-      const B = resolvedSubGroups[1].teamIds;
-      const C = resolvedSubGroups[2].teamIds;
+      const A = shuffleItems(resolvedSubGroups[0].teamIds);
+      const B = shuffleItems(resolvedSubGroups[1].teamIds);
+      const C = shuffleItems(resolvedSubGroups[2].teamIds);
       const A0: [string, string] = [A[0], A[1]];
       const A1: [string, string] = [A[2], A[3]];
       const B0: [string, string] = [B[0], B[1]];
@@ -6871,7 +6893,7 @@ export function generateEstadualFixtures(
       const C0: [string, string] = [C[0], C[1]];
       const C1: [string, string] = [C[2], C[3]];
 
-      const blocks: Array<Array<[[string, string], [string, string]]>> = [
+      const blocks: Array<Array<[[string, string], [string, string]]>> = shuffleItems([
         [
           [A0, B0],
           [B1, C0],
@@ -6892,7 +6914,7 @@ export function generateEstadualFixtures(
           [B1, A1],
           [C0, B0],
         ],
-      ];
+      ]);
 
       let roundCounter = 1;
       for (const block of blocks) {
@@ -6907,43 +6929,51 @@ export function generateEstadualFixtures(
       }
     } else {
       // Berger Round-Robin (covers SINGLE_ROUND_ROBIN, SINGLE_TABLE_POT_8R, TWO_GROUPS_FULL_7R)
-      // No Cearense/Paraibano (10 clubes) e Maranhense (8 clubes), índices pares na tabela de Berger fazem 1 mando a mais;
-      // intercalamos os cabeças de mando nas posições pares (5H/4H no CE e PB; 4H/3H no MA).
+      // Ordem aleatória dos clubes a cada temporada para variar confrontos e mandos em todos os Estaduais (ex: Potiguar, Capixaba, etc.)
       const rrTeams =
         (cfg.key === 'cearense' || cfg.key === 'paraibano') && participantIds.length === 10
-          ? [
-              participantIds[0],
-              participantIds[5],
-              participantIds[1],
-              participantIds[6],
-              participantIds[2],
-              participantIds[7],
-              participantIds[3],
-              participantIds[8],
-              participantIds[4],
-              participantIds[9],
-            ]
+          ? (() => {
+              const top5 = shuffleItems(participantIds.slice(0, 5));
+              const bot5 = shuffleItems(participantIds.slice(5, 10));
+              return [
+                top5[0],
+                bot5[0],
+                top5[1],
+                bot5[1],
+                top5[2],
+                bot5[2],
+                top5[3],
+                bot5[3],
+                top5[4],
+                bot5[4],
+              ];
+            })()
           : cfg.key === 'maranhense' && participantIds.length === 8
-          ? [
-              participantIds[0],
-              participantIds[4],
-              participantIds[1],
-              participantIds[5],
-              participantIds[2],
-              participantIds[6],
-              participantIds[3],
-              participantIds[7],
-            ]
+          ? (() => {
+              const top4 = shuffleItems(participantIds.slice(0, 4));
+              const bot4 = shuffleItems(participantIds.slice(4, 8));
+              return [
+                top4[0],
+                bot4[0],
+                top4[1],
+                bot4[1],
+                top4[2],
+                bot4[2],
+                top4[3],
+                bot4[3],
+              ];
+            })()
           : cfg.key === 'baiano' &&
+            year === 2027 &&
             participantIds.length === 10 &&
             participantIds.includes('bah') &&
             participantIds.includes('vit')
           ? (() => {
-              // Garante Clássico Ba-Vi na 5ª rodada (r=4) com mando do Bahia (index 0 vs index 5 na tabela Berger)
-              const others = participantIds.filter((id) => id !== 'bah' && id !== 'vit');
+              // Em 2027 garante Clássico Ba-Vi na 5ª rodada (r=4) com mando do Bahia, embaralhando os demais 8 clubes
+              const others = shuffleItems(participantIds.filter((id) => id !== 'bah' && id !== 'vit'));
               return ['bah', others[0], others[1], others[2], others[3], 'vit', others[4], others[5], others[6], others[7]];
             })()
-          : [...participantIds];
+          : shuffleItems(participantIds);
       if (rrTeams.length % 2 !== 0) {
         rrTeams.push('__BYE__');
       }
@@ -7763,7 +7793,7 @@ export function buildCopaNordeste20Competition(
 
     if (gTeams.length < 2) continue;
 
-    const teams = [...gTeams];
+    const teams = shuffleItems(gTeams);
     if (teams.length % 2 !== 0) teams.push('__BYE__');
     const n = teams.length;
     const half = n / 2;
@@ -8122,16 +8152,32 @@ export function build24ClubCopaVerdeCompetition(
   const dates = getCopaNordesteScheduleDates(year);
   const minRegDate = getSeasonStartDate(year);
 
+  const shuffledNorthTop = shuffleItems(northIds.slice(0, 6));
+  const shuffledNorthBot = shuffleItems(northIds.slice(6, 12));
+  const mixedNorthIds = [
+    ...shuffledNorthTop.flatMap((id, idx) =>
+      shuffledNorthBot[idx] ? [id, shuffledNorthBot[idx]] : [id]
+    ),
+    ...shuffledNorthBot.slice(shuffledNorthTop.length),
+  ];
   const northA: string[] = [];
   const northB: string[] = [];
-  northIds.slice(0, 12).forEach((id, idx) => {
+  mixedNorthIds.slice(0, 12).forEach((id, idx) => {
     if (idx % 2 === 0) northA.push(id);
     else northB.push(id);
   });
 
+  const shuffledCwTop = shuffleItems(centerWestIds.slice(0, 6));
+  const shuffledCwBot = shuffleItems(centerWestIds.slice(6, 12));
+  const mixedCwIds = [
+    ...shuffledCwTop.flatMap((id, idx) =>
+      shuffledCwBot[idx] ? [id, shuffledCwBot[idx]] : [id]
+    ),
+    ...shuffledCwBot.slice(shuffledCwTop.length),
+  ];
   const cwA: string[] = [];
   const cwB: string[] = [];
-  centerWestIds.slice(0, 12).forEach((id, idx) => {
+  mixedCwIds.slice(0, 12).forEach((id, idx) => {
     if (idx % 2 === 0) cwA.push(id);
     else cwB.push(id);
   });
@@ -8178,7 +8224,7 @@ export function build24ClubCopaVerdeCompetition(
     });
 
     if (spec.teamIds.length < 2) continue;
-    const teams = [...spec.teamIds];
+    const teams = shuffleItems(spec.teamIds);
     if (teams.length % 2 !== 0) teams.push('__BYE__');
     const n = teams.length;
     const half = n / 2;
@@ -8547,7 +8593,8 @@ export function generateCopaInternacionalFixtures(
   const seededGroups = seedContinentalGroupsWithCountryProtection(
     qualifiedIds.slice(0, 32),
     clubs,
-    defendingChampId
+    defendingChampId,
+    { shufflePots: true }
   );
 
   const groupLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];

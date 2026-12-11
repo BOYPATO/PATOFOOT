@@ -270,7 +270,7 @@ export const SquadReportPanel: React.FC<SquadReportPanelProps> = ({
   );
 
   return (
-    <section className="bg-slate-950 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-6">
+    <section className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 space-y-6">
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
         <div className="space-y-1">

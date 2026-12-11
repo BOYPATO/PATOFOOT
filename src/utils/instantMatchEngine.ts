@@ -221,6 +221,7 @@ export function executeInstantUserMatch(params: {
   gameSettings: GameSettings;
   preMatchDerbyPosture?: PreMatchDerbyPosture;
   fanConfidence?: number;
+  forceAutoSubs?: boolean;
 }): InstantMatchExecutionResult {
   const {
     userClub,
@@ -231,6 +232,7 @@ export function executeInstantUserMatch(params: {
     gameSettings,
     preMatchDerbyPosture = 'PADRAO',
     fanConfidence = 68,
+    forceAutoSubs = false,
   } = params;
 
   const clubsMap = new Map(allClubs.map((c) => [c.id, c]));
@@ -329,6 +331,8 @@ export function executeInstantUserMatch(params: {
   const awayStartersList = [...currentAwayClub.squad.filter((p) => p.isStarter)];
   const subbedInIds = new Set<string>();
   const subbedOutIds = new Set<string>();
+  const subsUsedByClub = new Map<string, number>();
+  const MAX_MATCH_SUBS = 5;
   const events: MatchEvent[] = [];
   const matchMedicalMessages: InboxMessage[] = [];
 
@@ -349,57 +353,174 @@ export function executeInstantUserMatch(params: {
   const homeZoneCounts = { left: 1, center: 1, right: 1 };
   const awayZoneCounts = { left: 1, center: 1, right: 1 };
 
-  const autoSubsForUser = Boolean(userClub.tactics.autoMatchSubsEnabled ?? true);
+  const autoSubsForUser = Boolean(forceAutoSubs || (userClub.tactics.autoMatchSubsEnabled ?? true));
   const matchYellowIds = new Set<string>();
   const matchRedIds = new Set<string>();
 
-  for (let m = 1; m <= 90; m++) {
-    // Perform realistic 2nd half substitutions (User assistant + CPU)
-    if (m === 62 || m === 72 || m === 81) {
-      const doSub = (club: Club, activeStarters: Player[], isHomeSide: boolean) => {
-        const outfield = activeStarters.filter((p) => p.position !== 'GK');
-        const bench = club.squad.filter(
-          (p) =>
-            p.isSubstitute &&
-            !p.isStarter &&
-            !subbedInIds.has(p.id) &&
-            !subbedOutIds.has(p.id) &&
-            p.position !== 'GK' &&
-            p.injuryWeeks === 0 &&
-            !p.injuryDetails
-        );
-        const tired = [...outfield].sort((a, b) => a.condition - b.condition)[0];
-        if (!tired || bench.length === 0) return;
-        const replacement = [...bench].sort((a, b) => {
-          const fitA =
-            a.detailedRole === tired.detailedRole ? 15 : a.position === tired.position ? 8 : 0;
-          const fitB =
-            b.detailedRole === tired.detailedRole ? 15 : b.position === tired.position ? 8 : 0;
-          return fitB + b.overall - (fitA + a.overall);
-        })[0];
-        if (!replacement) return;
-        const idx = activeStarters.findIndex((p) => p.id === tired.id);
-        if (idx !== -1) activeStarters[idx] = replacement;
-        subbedOutIds.add(tired.id);
-        subbedInIds.add(replacement.id);
-        events.push({
-          id: `inst_sub_${club.id}_${m}_${replacement.id}`,
-          minute: m,
-          type: 'SUBSTITUICAO',
-          teamId: club.id,
-          playerId: replacement.id,
-          playerName: replacement.name,
-          description: `🔄 Substituição no ${club.shortName} aos ${m}': Sai ${tired.name} e entra ${replacement.name}.`,
-          isHomeTeam: isHomeSide,
-        });
-      };
+  const performMatchSub = (
+    club: Club,
+    activeStarters: Player[],
+    isHomeSide: boolean,
+    minute: number,
+    forcedOutPlayerId?: string
+  ): boolean => {
+    const used = subsUsedByClub.get(club.id) || 0;
+    if (used >= MAX_MATCH_SUBS) return false;
 
+    let outPlayer: Player | undefined;
+    if (forcedOutPlayerId) {
+      outPlayer = activeStarters.find((p) => p.id === forcedOutPlayerId);
+    } else {
+      const outfield = activeStarters.filter((p) => p.position !== 'GK' && !matchRedIds.has(p.id));
+      outPlayer = [...outfield].sort((a, b) => {
+        const effA =
+          (a.condition ?? 100) -
+          minute * 0.34 -
+          (matchYellowIds.has(a.id) ? 14 : 0) -
+          (subbedInIds.has(a.id) ? -40 : 0);
+        const effB =
+          (b.condition ?? 100) -
+          minute * 0.34 -
+          (matchYellowIds.has(b.id) ? 14 : 0) -
+          (subbedInIds.has(b.id) ? -40 : 0);
+        return effA - effB;
+      })[0];
+    }
+    if (!outPlayer) return false;
+
+    const needsGk = outPlayer.position === 'GK';
+    const bench = club.squad.filter(
+      (p) =>
+        p.isSubstitute &&
+        !p.isStarter &&
+        !subbedInIds.has(p.id) &&
+        !subbedOutIds.has(p.id) &&
+        (needsGk ? p.position === 'GK' : p.position !== 'GK') &&
+        p.injuryWeeks === 0 &&
+        !p.injuryDetails
+    );
+    const fallbackBench =
+      bench.length > 0 || !needsGk
+        ? bench
+        : club.squad.filter(
+            (p) =>
+              p.isSubstitute &&
+              !p.isStarter &&
+              !subbedInIds.has(p.id) &&
+              !subbedOutIds.has(p.id) &&
+              p.injuryWeeks === 0 &&
+              !p.injuryDetails
+          );
+    if (fallbackBench.length === 0) return false;
+
+    const replacement = [...fallbackBench].sort((a, b) => {
+      const fitA =
+        a.detailedRole === outPlayer!.detailedRole
+          ? 18
+          : a.position === outPlayer!.position
+          ? 10
+          : 0;
+      const fitB =
+        b.detailedRole === outPlayer!.detailedRole
+          ? 18
+          : b.position === outPlayer!.position
+          ? 10
+          : 0;
+      return fitB + b.overall + (b.condition ?? 100) * 0.2 - (fitA + a.overall + (a.condition ?? 100) * 0.2);
+    })[0];
+    if (!replacement) return false;
+
+    const idx = activeStarters.findIndex((p) => p.id === outPlayer!.id);
+    if (idx !== -1) activeStarters[idx] = replacement;
+    subbedOutIds.add(outPlayer.id);
+    subbedInIds.add(replacement.id);
+    subsUsedByClub.set(club.id, used + 1);
+    events.push({
+      id: `inst_sub_${club.id}_${minute}_${replacement.id}`,
+      minute,
+      type: 'SUBSTITUICAO',
+      teamId: club.id,
+      playerId: replacement.id,
+      playerName: replacement.name,
+      description: forcedOutPlayerId
+        ? `🔄 Substituição por lesão no ${club.shortName} aos ${minute}': Sai ${outPlayer.name} e entra ${replacement.name}.`
+        : `🔄 Substituição no ${club.shortName} aos ${minute}': Sai ${outPlayer.name} e entra ${replacement.name}.`,
+      isHomeTeam: isHomeSide,
+    });
+    return true;
+  };
+
+  // Pre-schedule realistic in-match injury timing (~4.5% base, scaled by DM/staff/fatigue) so injured starter gets subbed cleanly
+  const plannedInjuryRoll = Math.random() < 0.045;
+  const plannedInjuryMin = plannedInjuryRoll ? Math.floor(Math.random() * 64) + 18 : -1;
+  const plannedInjuryHome = Math.random() < 0.5;
+  const subCheckMinutes = new Set([55, 62, 69, 76, 82]);
+
+  for (let m = 1; m <= 90; m++) {
+    // Handle in-match injury + immediate substitution when slots remain
+    if (m === plannedInjuryMin) {
+      const victimClub = plannedInjuryHome ? currentHomeClub : currentAwayClub;
+      const victimStarters = plannedInjuryHome ? homeStartersList : awayStartersList;
+      const starters = victimStarters.filter(
+        (p) => p.injuryWeeks <= 0 && !p.injuryDetails && !matchRedIds.has(p.id)
+      );
+      const victimStaff = computeClubStaffBonuses(victimClub);
+      const clubRiskMult = computeClubMatchInjuryMultiplier(
+        victimClub,
+        victimStaff.injuryRiskMultiplier,
+        starters,
+        plannedInjuryHome
+      );
+      const victim =
+        clubRiskMult > 0 && Math.random() < Math.min(1, clubRiskMult)
+          ? pickWeightedInjuryVictim(starters)
+          : undefined;
+      if (victim) {
+        const { updatedPlayer: injuredPlayer, inboxMessage } = diagnosePlayerInjury(
+          victim,
+          userFixture.date || new Date().toISOString().slice(0, 10),
+          userFixture.round,
+          victimClub.finances.medicalFacilityLevel || 2
+        );
+        if (plannedInjuryHome) {
+          currentHomeClub = {
+            ...currentHomeClub,
+            squad: currentHomeClub.squad.map((p) => (p.id === victim.id ? injuredPlayer : p)),
+          };
+        } else {
+          currentAwayClub = {
+            ...currentAwayClub,
+            squad: currentAwayClub.squad.map((p) => (p.id === victim.id ? injuredPlayer : p)),
+          };
+        }
+        if (victimClub.id === userClub.id) {
+          matchMedicalMessages.push(inboxMessage);
+        }
+        events.push({
+          id: `inst_inj_${m}_${victim.id}`,
+          minute: m,
+          type: 'LESAO',
+          teamId: victimClub.id,
+          playerId: victim.id,
+          playerName: victim.name,
+          description: `🚑 ${victim.name} (${victimClub.shortName}) sentiu desconforto muscular aos ${m}'.`,
+          isHomeTeam: plannedInjuryHome,
+        });
+        const isVictimUser = victimClub.id === userClub.id;
+        if (!isVictimUser || autoSubsForUser) {
+          performMatchSub(victimClub, victimStarters, plannedInjuryHome, m, victim.id);
+        }
+      }
+    }
+
+    // Perform up to 5 realistic 2nd half substitutions (User assistant + CPU)
+    if (subCheckMinutes.has(m)) {
       if (isUserHome) {
-        if (autoSubsForUser) doSub(currentHomeClub, homeStartersList, true);
-        doSub(currentAwayClub, awayStartersList, false);
+        if (autoSubsForUser) performMatchSub(currentHomeClub, homeStartersList, true, m);
+        performMatchSub(currentAwayClub, awayStartersList, false, m);
       } else {
-        doSub(currentHomeClub, homeStartersList, true);
-        if (autoSubsForUser) doSub(currentAwayClub, awayStartersList, false);
+        performMatchSub(currentHomeClub, homeStartersList, true, m);
+        if (autoSubsForUser) performMatchSub(currentAwayClub, awayStartersList, false, m);
       }
     }
 
@@ -594,59 +715,6 @@ export function executeInstantUserMatch(params: {
           });
         }
       }
-    }
-  }
-
-  // Small realistic injury roll (~4.5% base, scaled by DM count, staff, medical level & fatigue)
-  if (Math.random() < 0.045) {
-    const isHomeInj = Math.random() < 0.5;
-    const victimClub = isHomeInj ? currentHomeClub : currentAwayClub;
-    const starters = (isHomeInj ? homeStartersList : awayStartersList).filter(
-      (p) => p.injuryWeeks <= 0 && !p.injuryDetails
-    );
-    const victimStaff = computeClubStaffBonuses(victimClub);
-    const clubRiskMult = computeClubMatchInjuryMultiplier(
-      victimClub,
-      victimStaff.injuryRiskMultiplier,
-      starters,
-      isHomeInj
-    );
-    const victim =
-      clubRiskMult > 0 && Math.random() < Math.min(1, clubRiskMult)
-        ? pickWeightedInjuryVictim(starters)
-        : undefined;
-    if (victim) {
-      const injMin = Math.floor(Math.random() * 65) + 18;
-      const { updatedPlayer: injuredPlayer, inboxMessage } = diagnosePlayerInjury(
-        victim,
-        userFixture.date || new Date().toISOString().slice(0, 10),
-        userFixture.round,
-        victimClub.finances.medicalFacilityLevel || 2
-      );
-      if (isHomeInj) {
-        currentHomeClub = {
-          ...currentHomeClub,
-          squad: currentHomeClub.squad.map((p) => (p.id === victim.id ? injuredPlayer : p)),
-        };
-      } else {
-        currentAwayClub = {
-          ...currentAwayClub,
-          squad: currentAwayClub.squad.map((p) => (p.id === victim.id ? injuredPlayer : p)),
-        };
-      }
-      if (victimClub.id === userClub.id) {
-        matchMedicalMessages.push(inboxMessage);
-      }
-      events.push({
-        id: `inst_inj_${injMin}_${victim.id}`,
-        minute: injMin,
-        type: 'LESAO',
-        teamId: victimClub.id,
-        playerId: victim.id,
-        playerName: victim.name,
-        description: `🚑 ${victim.name} (${victimClub.shortName}) sentiu desconforto muscular aos ${injMin}'.`,
-        isHomeTeam: isHomeInj,
-      });
     }
   }
 

@@ -287,7 +287,7 @@ export const SeasonHistoryView: React.FC<SeasonHistoryViewProps> = ({
   ) => {
     if (lineup.length === 0) {
       return (
-        <div className="bg-[#090f1d] border border-slate-800 rounded-2xl p-8 text-center">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-8 text-center">
           <Users className="w-8 h-8 text-slate-600 mx-auto mb-2" />
           <p className="text-sm font-bold text-slate-300">
             Seleção dos 11 Ideais indisponível para este registro
@@ -302,7 +302,7 @@ export const SeasonHistoryView: React.FC<SeasonHistoryViewProps> = ({
     return (
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* Visual 4-3-3 Pitch */}
-        <div className="xl:col-span-6 bg-[#07111a] border border-slate-800 rounded-2xl overflow-hidden">
+        <div className="xl:col-span-6 bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-800 bg-[#090f1d] flex items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="text-xs font-extrabold text-white truncate">{pitchTitle}</div>

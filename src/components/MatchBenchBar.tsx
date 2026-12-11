@@ -113,7 +113,7 @@ export const MatchBenchBar: React.FC<MatchBenchBarProps> = ({
   const subsUsed = maxSubs - subsRemaining;
 
   return (
-    <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 sm:p-4 shadow-xl space-y-3">
+    <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-4 space-y-3">
       {/* Bench Header & Subs Counter */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-900">
         <div className="flex items-center gap-2.5">
