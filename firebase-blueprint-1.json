@@ -1,0 +1,618 @@
+{
+  "entities": {
+    "TrainerProfile": {
+      "title": "TrainerProfile",
+      "description": "Perfil persistente do treinador autenticado no PATOFOOT 2026.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Identificador unico do usuario autenticado.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nome de exibicao do treinador escolhido no cadastro.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "usernameKey": {
+          "type": "string",
+          "description": "Identificador normalizado de login do treinador.",
+          "minLength": 2,
+          "maxLength": 60,
+          "pattern": "^[a-z0-9._\\-]+$"
+        },
+        "favoriteClubId": {
+          "type": "string",
+          "description": "Identificador do ultimo clube assumido na carreira.",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor de criacao do acesso."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor da ultima atualizacao do perfil."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "usernameKey",
+        "favoriteClubId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudSaveHeader": {
+      "title": "CloudSaveHeader",
+      "description": "Cabecalho de metadados de um slot de carreira salvo na nuvem pelo treinador.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "UID do treinador proprietario do save na nuvem.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slotId": {
+          "type": "string",
+          "description": "Identificador do slot na nuvem (autosave, slot_1, slot_2, slot_3, slot_4 ou slot_5).",
+          "enum": ["autosave", "slot_1", "slot_2", "slot_3", "slot_4", "slot_5"],
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "clubId": {
+          "type": "string",
+          "description": "ID do clube comandado pelo usuario neste save.",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clubName": {
+          "type": "string",
+          "description": "Nome completo do clube comandado.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "clubShortName": {
+          "type": "string",
+          "description": "Nome curto do clube comandado.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "clubPrimaryColor": {
+          "type": "string",
+          "description": "Cor primaria hexadecimal do clube.",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "clubSecondaryColor": {
+          "type": "string",
+          "description": "Cor secundaria ou de texto hexadecimal do clube.",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "division": {
+          "type": "string",
+          "description": "Divisao ou liga principal do clube.",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "managerName": {
+          "type": "string",
+          "description": "Nome do treinador na carreira salva.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "seasonYear": {
+          "type": "number",
+          "description": "Ano corrente da temporada."
+        },
+        "round": {
+          "type": "number",
+          "description": "Rodada atual da temporada."
+        },
+        "currentDate": {
+          "type": "string",
+          "description": "Data corrente do calendario no formato YYYY-MM-DD.",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "clubBalance": {
+          "type": "number",
+          "description": "Saldo financeiro atual do clube."
+        },
+        "partCount": {
+          "type": "number",
+          "description": "Numero de documentos de segmento nativos vinculados ao slot."
+        },
+        "segmentIds": {
+          "type": "array",
+          "description": "Lista ordenada dos IDs de segmentos pertencentes a este save."
+        },
+        "formatVersion": {
+          "type": "number",
+          "description": "Versao do formato nativo segmentado em nuvem."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor de criacao do slot."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor da ultima gravacao no slot."
+        }
+      },
+      "required": [
+        "uid",
+        "slotId",
+        "clubId",
+        "clubName",
+        "clubShortName",
+        "clubPrimaryColor",
+        "clubSecondaryColor",
+        "division",
+        "managerName",
+        "seasonYear",
+        "round",
+        "currentDate",
+        "clubBalance",
+        "partCount",
+        "segmentIds",
+        "formatVersion",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudSaveSegment": {
+      "title": "CloudSaveSegment",
+      "description": "Segmento de dados nativos Firestore (Maps e Lists) de um save de carreira.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "UID do treinador proprietario do segmento.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slotId": {
+          "type": "string",
+          "description": "Slot pai ao qual o segmento pertence.",
+          "enum": ["autosave", "slot_1", "slot_2", "slot_3", "slot_4", "slot_5"],
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "segmentId": {
+          "type": "string",
+          "description": "Identificador do segmento dentro do slot.",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderIndex": {
+          "type": "number",
+          "description": "Indice sequencial do segmento na reconstrucao."
+        },
+        "section": {
+          "type": "string",
+          "description": "Secao logica armazenada neste segmento (core, clubs, fixtures, nationalTeam).",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "payload": {
+          "type": "object",
+          "description": "Mapa nativo do Firestore contendo as entidades serializadas sem strings JSON."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor da ultima atualizacao do segmento."
+        }
+      },
+      "required": [
+        "uid",
+        "slotId",
+        "segmentId",
+        "orderIndex",
+        "section",
+        "payload",
+        "updatedAt"
+      ]
+    },
+    "ErrorLog": {
+      "title": "ErrorLog",
+      "description": "Registro estruturado de excecao critica ou falha do jogo capturada em tempo real para monitoramento de estabilidade entre dispositivos.",
+      "type": "object",
+      "properties": {
+        "logId": {
+          "type": "string",
+          "description": "Identificador unico do registro de erro.",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "UID do usuario autenticado que reportou a falha.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fingerprint": {
+          "type": "string",
+          "description": "Assinatura deterministica para agrupar falhas recorrentes.",
+          "minLength": 4,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "severity": {
+          "type": "string",
+          "description": "Nivel de severidade da excecao capturada.",
+          "enum": ["critical", "error", "warning"],
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "source": {
+          "type": "string",
+          "description": "Origem tecnica da captura da excecao.",
+          "enum": [
+            "react_boundary",
+            "window_error",
+            "unhandled_rejection",
+            "firestore",
+            "game_engine",
+            "manual_test"
+          ],
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "message": {
+          "type": "string",
+          "description": "Mensagem principal resumida da excecao.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "stack": {
+          "type": "string",
+          "description": "Stack trace ou component stack truncado para diagnostico.",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "route": {
+          "type": "string",
+          "description": "Rota e aba ativa do jogo no momento do erro.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "appVersion": {
+          "type": "string",
+          "description": "Versao do build do aplicativo.",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9._\\-]+$"
+        },
+        "deviceType": {
+          "type": "string",
+          "description": "Categoria do dispositivo onde ocorreu o erro.",
+          "enum": ["mobile", "tablet", "desktop"],
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "os": {
+          "type": "string",
+          "description": "Sistema operacional detectado.",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "browser": {
+          "type": "string",
+          "description": "Navegador ou WebView detectado.",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "displayMode": {
+          "type": "string",
+          "description": "Modo de execucao (navegador ou app PWA standalone).",
+          "enum": ["browser", "pwa_standalone"],
+          "minLength": 4,
+          "maxLength": 24
+        },
+        "viewport": {
+          "type": "string",
+          "description": "Dimensoes da tela em pixels (LxA).",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[0-9]{2,5}x[0-9]{2,5}$"
+        },
+        "userAgent": {
+          "type": "string",
+          "description": "Resumo truncado do User-Agent do dispositivo.",
+          "minLength": 2,
+          "maxLength": 240
+        },
+        "online": {
+          "type": "boolean",
+          "description": "Indica se o dispositivo estava online no momento da captura."
+        },
+        "status": {
+          "type": "string",
+          "description": "Estado de triagem do erro no painel de estabilidade.",
+          "enum": ["open", "resolved", "ignored"],
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor de registro da falha."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor da ultima atualizacao de triagem."
+        }
+      },
+      "required": [
+        "logId",
+        "uid",
+        "fingerprint",
+        "severity",
+        "source",
+        "message",
+        "stack",
+        "route",
+        "appVersion",
+        "deviceType",
+        "os",
+        "browser",
+        "displayMode",
+        "viewport",
+        "userAgent",
+        "online",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ManagerLeaderboardEntry": {
+      "title": "ManagerLeaderboardEntry",
+      "description": "Entrada publica sem PII do treinador no Ranking Global do PATOFOOT.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "UID do treinador proprietario da entrada.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nome de exibicao publico do treinador.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "clubId": {
+          "type": "string",
+          "description": "ID do clube atual da carreira publicada.",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clubName": {
+          "type": "string",
+          "description": "Nome do clube atual do treinador.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "clubShortName": {
+          "type": "string",
+          "description": "Sigla ou nome curto do clube.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "clubPrimaryColor": {
+          "type": "string",
+          "description": "Cor primaria do clube.",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "clubSecondaryColor": {
+          "type": "string",
+          "description": "Cor secundaria do clube.",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "division": {
+          "type": "string",
+          "description": "Divisao ou liga atual do clube.",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "careerScore": {
+          "type": "number",
+          "description": "Pontuacao total calculada da carreira do treinador."
+        },
+        "trophiesCount": {
+          "type": "number",
+          "description": "Total de titulos oficiais conquistados na carreira."
+        },
+        "seasonsPlayed": {
+          "type": "number",
+          "description": "Quantidade de temporadas disputadas na carreira."
+        },
+        "winsCount": {
+          "type": "number",
+          "description": "Total de vitorias oficiais acumuladas."
+        },
+        "challengesCompleted": {
+          "type": "number",
+          "description": "Quantidade de desafios de carreira concluidos."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Indica que o treinador optou por aparecer no Ranking Global."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor da primeira publicacao no ranking."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor da ultima atualizacao no ranking."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "clubId",
+        "clubName",
+        "clubShortName",
+        "clubPrimaryColor",
+        "clubSecondaryColor",
+        "division",
+        "careerScore",
+        "trophiesCount",
+        "seasonsPlayed",
+        "winsCount",
+        "challengesCompleted",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlayerFeedback": {
+      "title": "PlayerFeedback",
+      "description": "Relato de bug ou sugestao enviado por um jogador autenticado no PATOFOOT.",
+      "type": "object",
+      "properties": {
+        "feedbackId": {
+          "type": "string",
+          "description": "Identificador unico do feedback.",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "UID do jogador que enviou o feedback.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nome do treinador no momento do envio.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "category": {
+          "type": "string",
+          "description": "Categoria do feedback enviado.",
+          "enum": ["bug", "suggestion", "balance", "praise"],
+          "minLength": 3,
+          "maxLength": 16
+        },
+        "title": {
+          "type": "string",
+          "description": "Titulo resumido do relato ou sugestao.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "description": "Descricao detalhada do bug ou sugestao.",
+          "minLength": 10,
+          "maxLength": 1500
+        },
+        "appVersion": {
+          "type": "string",
+          "description": "Versao atual do aplicativo.",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9._\\-]+$"
+        },
+        "context": {
+          "type": "string",
+          "description": "Tela ou contexto ativo do jogo no envio.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "description": "Estado de triagem do feedback.",
+          "enum": ["open", "reviewed", "resolved"],
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor de criacao do relato."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor da ultima atualizacao do relato."
+        }
+      },
+      "required": [
+        "feedbackId",
+        "uid",
+        "displayName",
+        "category",
+        "title",
+        "message",
+        "appVersion",
+        "context",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "TrainerProfile",
+      "description": "Documento privado do perfil de acesso do treinador autenticado."
+    },
+    "/users/{userId}/cloudSaves/{slotId}": {
+      "schema": "CloudSaveHeader",
+      "description": "Cabecalho dos slots de salvamento em nuvem privados do treinador."
+    },
+    "/users/{userId}/cloudSaves/{slotId}/segments/{segmentId}": {
+      "schema": "CloudSaveSegment",
+      "description": "Subcolecao de segmentos nativos do estado completo da carreira."
+    },
+    "/errorLogs/{logId}": {
+      "schema": "ErrorLog",
+      "description": "Logs em tempo real de excecoes criticas e estabilidade por dispositivo."
+    },
+    "/managerLeaderboard/{userId}": {
+      "schema": "ManagerLeaderboardEntry",
+      "description": "Ranking global publico (sem PII) das carreiras dos treinadores do PATOFOOT."
+    },
+    "/playerFeedback/{feedbackId}": {
+      "schema": "PlayerFeedback",
+      "description": "Relatos de bugs e sugestoes enviados pelos jogadores para triagem."
+    }
+  }
+}
