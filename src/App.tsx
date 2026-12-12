@@ -1523,7 +1523,7 @@ function sanitizeSave(save: GameSave): GameSave {
         managerName: templateClub.managerName || club.managerName,
         stadium: templateClub.stadium || club.stadium,
         colors: templateClub.colors || club.colors,
-        europeanLeagueId: 'eu_special_2',
+        europeanLeagueId: 'ukr_premier',
         squad: templateClub.squad,
       };
     } else if (needsShakhtarSpecial1Migration && club.id === 'eu_sp1_cel') {
@@ -1696,7 +1696,8 @@ function sanitizeSave(save: GameSave): GameSave {
         clubWorking.id.startsWith('eu_den2_') ||
         clubWorking.id.startsWith('eu_sui2_') ||
         clubWorking.id.startsWith('eu_swe2_') ||
-        clubWorking.id.startsWith('eu_sco2_')
+        clubWorking.id.startsWith('eu_sco2_') ||
+        clubWorking.id.startsWith('eu_ukr2_')
           ? undefined
           : clubWorking.europeanLeagueId || templateClub?.europeanLeagueId,
       southAmericanLeagueId: clubWorking.id.startsWith('sa_arg2_')
@@ -3338,11 +3339,10 @@ function sanitizeSave(save: GameSave): GameSave {
     const rawSavedStd = save.standingsEurope?.[leagueId];
     const shouldRestoreCeljeInSp1 =
       needsShakhtarSpecial1Migration && leagueId === 'eu_special_1';
-    const shouldSwapHapoelToShakhtarInSp2 =
-      needsShakhtarSpecial1Migration && leagueId === 'eu_special_2';
+    const shouldSwapHapoelToBateInSp2 = leagueId === 'eu_special_2';
     const remapSpTeamId = (teamId: string): string => {
       if (shouldRestoreCeljeInSp1 && teamId === 'eu_shk') return 'eu_sp1_cel';
-      if (shouldSwapHapoelToShakhtarInSp2 && teamId === 'eu_sp2_hbs') return 'eu_shk';
+      if (shouldSwapHapoelToBateInSp2 && (teamId === 'eu_sp2_hbs' || teamId === 'eu_shk')) return 'eu_sp2_bat';
       return teamId;
     };
     const savedFix = Array.isArray(rawSavedFix)
@@ -3450,8 +3450,8 @@ function sanitizeSave(save: GameSave): GameSave {
       if (needsShakhtarSpecial1Migration && cupId === 'eu_sp1_cup' && teamId === 'eu_shk') {
         return 'eu_sp1_cel';
       }
-      if (needsShakhtarSpecial1Migration && cupId === 'eu_sp2_cup' && teamId === 'eu_sp2_hbs') {
-        return 'eu_shk';
+      if (cupId === 'eu_sp2_cup' && (teamId === 'eu_sp2_hbs' || teamId === 'eu_shk')) {
+        return 'eu_sp2_bat';
       }
       return teamId;
     };

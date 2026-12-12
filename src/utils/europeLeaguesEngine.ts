@@ -67,6 +67,7 @@ export const EUROPEAN_LEAGUE_IDS: EuropeanLeagueId[] = [
   'sui_super_league',
   'swe_allsvenskan',
   'sco_premiership',
+  'ukr_premier',
   'eu_special_1',
   'eu_special_2',
 ];
@@ -87,6 +88,7 @@ export const EUROPEAN_TOP_DIVISION_IDS: EuropeanLeagueId[] = [
   'sui_super_league',
   'swe_allsvenskan',
   'sco_premiership',
+  'ukr_premier',
   'eu_special_1',
   'eu_special_2',
 ];
@@ -251,6 +253,7 @@ export const EUROPEAN_LEAGUE_DOMESTIC_CUP: Partial<
   sui_super_league: { cupId: 'sui_schweizer_cup', cupName: 'Copa da Suíça' },
   swe_allsvenskan: { cupId: 'swe_svenska_cupen', cupName: 'Svenska Cupen' },
   sco_premiership: { cupId: 'sco_scottish_cup', cupName: 'Scottish Cup' },
+  ukr_premier: { cupId: 'ukr_cup', cupName: 'Copa da Ucrânia' },
   eu_special_1: { cupId: 'eu_sp1_cup', cupName: 'Taça Especial 1' },
   eu_special_2: { cupId: 'eu_sp2_cup', cupName: 'Taça Especial 2' },
 };
@@ -775,6 +778,29 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     formatSummary:
       '12 clubes em pontos corridos (22 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Scottish Cup), 3º e 4º na Conference League e 2 rebaixados.',
   },
+  ukr_premier: {
+    id: 'ukr_premier',
+    name: 'Premier Liha (Ucrânia)',
+    shortName: 'Premier Liha',
+    country: 'Ucrânia',
+    flagCode: 'UKR',
+    flagEmoji: '🇺🇦',
+    federation: 'UAF',
+    tier: 1,
+    clubsCount: 16,
+    totalRounds: 30,
+    uclBerths: 1,
+    uelBerths: 1,
+    ueclBerths: 2,
+    promotionSlots: 0,
+    relegationSlots: 2,
+    championPrize: 35_000_000,
+    runnerUpPrize: 20_000_000,
+    primaryColor: '#0057B7',
+    secondaryColor: '#FFD700',
+    formatSummary:
+      '16 clubes em pontos corridos (30 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Copa da Ucrânia), 3º e 4º na Conference League e 2 rebaixados.',
+  },
   eu_special_1: {
     id: 'eu_special_1',
     name: 'Liga Especial Europa 1',
@@ -851,7 +877,8 @@ export function getClubEuropeanLeagueId(club?: Club | null): EuropeanLeagueId | 
     club.id.startsWith('eu_den2_') ||
     club.id.startsWith('eu_sui2_') ||
     club.id.startsWith('eu_swe2_') ||
-    club.id.startsWith('eu_sco2_')
+    club.id.startsWith('eu_sco2_') ||
+    club.id.startsWith('eu_ukr2_')
   ) {
     return null; // Participantes exclusivos continentais UEFA ou copas nacionais (divisões inferiores)
   }
@@ -859,7 +886,7 @@ export function getClubEuropeanLeagueId(club?: Club | null): EuropeanLeagueId | 
     return club.europeanLeagueId;
   }
   if (club.id.startsWith('eu_sp1_')) return 'eu_special_1';
-  if (club.id === 'eu_shk' || club.id.startsWith('eu_sp2_')) return 'eu_special_2';
+  if (club.id.startsWith('eu_sp2_')) return 'eu_special_2';
   const byCountry: Record<string, EuropeanLeagueId> = {
     Inglaterra: 'eng_premier',
     'País de Gales': 'eng_championship',
@@ -877,6 +904,7 @@ export function getClubEuropeanLeagueId(club?: Club | null): EuropeanLeagueId | 
     Suíça: 'sui_super_league',
     Suécia: 'swe_allsvenskan',
     Escócia: 'sco_premiership',
+    Ucrânia: 'ukr_premier',
   };
   return byCountry[club.country || ''] || 'eng_premier';
 }

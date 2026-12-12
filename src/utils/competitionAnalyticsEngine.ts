@@ -51,6 +51,7 @@ const TIER2_STRONG_IDS = new Set<string>([
   'por_primeira',
   'ned_eredivisie',
   'bel_pro_league',
+  'ukr_premier',
   'tur_super_lig',
   'sco_premiership',
   'rus_premier',

@@ -178,6 +178,22 @@ const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
     cupsHighlights: ['Croky Cup', 'Supercopa da Bélgica', 'Vagas nas competições da UEFA'],
   },
   {
+    id: 'UKR',
+    name: 'Ucrânia',
+    flag: '🇺🇦',
+    continentId: 'EUROPA',
+    regionTag: 'EUROPA',
+    euLeagueIds: ['ukr_premier'],
+    competitions: ['ukr_premier', 'ukr_cup', 'ukr_supercup'],
+    description: 'Premier Liha, Copa da Ucrânia (32 clubes) & Supercopa da Ucrânia',
+    clubsSummary: '16 clubes na liga · 32 clubes na copa + Supercopa',
+    headline: 'Premier Liha com Shakhtar, Dynamo Kyiv, Polissya e Karpaty Lviv',
+    leaguesDetail: [
+      { name: 'Premier Liha', detail: 'Shakhtar Donetsk, Dynamo Kyiv, Polissya Zhytomyr, Karpaty Lviv, Metalist 1925, LNZ Cherkasy, Zorya, Kryvbas e mais', clubs: '16 clubes' },
+    ],
+    cupsHighlights: ['Copa da Ucrânia com 32 clubes', 'Supercopa da Ucrânia no início da temporada', 'Vagas nas competições da UEFA'],
+  },
+  {
     id: 'BOL',
     name: 'Bolívia',
     flag: '🇧🇴',

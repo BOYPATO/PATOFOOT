@@ -34,6 +34,8 @@ export const EUROPEAN_CUP_IDS: EuropeanCupId[] = [
   'sui_schweizer_cup',
   'swe_svenska_cupen',
   'sco_scottish_cup',
+  'ukr_cup',
+  'ukr_supercup',
   'eu_sp1_cup',
   'eu_sp2_cup',
 ];
@@ -2777,6 +2779,240 @@ export function generateBelgianSupercupFixtures(clubs: Club[], seasonYear: numbe
 }
 
 // ==========================================
+// 7B. UCRÂNIA: Copa da Ucrânia (32 clubes) & Supercopa da Ucrânia
+// ==========================================
+
+export function generateUkrainianCupFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
+  const nextYear = seasonYear + 1;
+  const ukrDiv1 = getClubsForEuropeanLeague(clubs, 'ukr_premier').slice(0, 16);
+  const ukrDiv2 = clubs.filter((c) => c.id.startsWith('eu_ukr2_')).slice(0, 16);
+  const fixtures: Fixture[] = [];
+
+  const avgSquadOvr = (c: Club) =>
+    c.squad && c.squad.length > 0
+      ? c.squad.reduce((acc, p) => acc + (p.overall || 0), 0) / c.squad.length
+      : 0;
+  const sortedDiv1 = [...ukrDiv1].sort(
+    (a, b) =>
+      (b.reputation || 0) - (a.reputation || 0) ||
+      avgSquadOvr(b) - avgSquadOvr(a) ||
+      a.id.localeCompare(b.id)
+  );
+  const crossCount = Math.min(sortedDiv1.length, ukrDiv2.length);
+  const potDiv1 = pseudoShuffle(sortedDiv1.slice(0, crossCount), seasonYear * 67 + 11);
+  const potDiv2 = pseudoShuffle(ukrDiv2.slice(0, crossCount), seasonYear * 67 + 23);
+  const remainingClubs = pseudoShuffle(
+    [...sortedDiv1.slice(crossCount), ...ukrDiv2.slice(crossCount)],
+    seasonYear * 67 + 37
+  );
+
+  const rawPairs: Array<[Club | undefined, Club | undefined]> = [];
+  for (let i = 0; i < crossCount; i++) {
+    rawPairs.push([potDiv2[i], potDiv1[i]]);
+  }
+  for (let i = 0; i + 1 < remainingClubs.length && rawPairs.length < 16; i += 2) {
+    rawPairs.push([remainingClubs[i], remainingClubs[i + 1]]);
+  }
+  const r32Pairs = pseudoShuffle(rawPairs, seasonYear * 67 + 53);
+
+  // 1ª FASE (16avos de Final) - 32 clubes, 16 confrontos em IDA E VOLTA
+  const r32IdaDates = [`${seasonYear}-10-20`, `${seasonYear}-10-21`, `${seasonYear}-10-22`];
+  const r32VoltaDates = [`${seasonYear}-11-03`, `${seasonYear}-11-04`, `${seasonYear}-11-05`];
+  for (let i = 0; i < 16; i++) {
+    const [home, away] = r32Pairs[i] || [undefined, undefined];
+    fixtures.push({
+      id: `ukr_cup_r32_m${i}_ida`,
+      round: 1,
+      leg: 1,
+      competition: 'ukr_cup',
+      homeTeamId: home?.id || 'tbd',
+      awayTeamId: away?.id || 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r32IdaDates[i % r32IdaDates.length],
+      time: i % 2 === 0 ? '18:00' : '20:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '1ª Fase - Ida',
+      groupName: 'Copa da Ucrânia · 1ª Fase (Ida)',
+    });
+    fixtures.push({
+      id: `ukr_cup_r32_m${i}_volta`,
+      round: 2,
+      leg: 2,
+      competition: 'ukr_cup',
+      homeTeamId: away?.id || 'tbd',
+      awayTeamId: home?.id || 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r32VoltaDates[i % r32VoltaDates.length],
+      time: i % 2 === 0 ? '18:00' : '20:00',
+      stadiumName: getClubStadiumName(away),
+      cupPhase: '1ª Fase - Volta',
+      groupName: 'Copa da Ucrânia · 1ª Fase (Volta)',
+    });
+  }
+
+  // OITAVAS DE FINAL - 8 confrontos ida e volta
+  const r16IdaDates = [`${seasonYear}-12-01`, `${seasonYear}-12-02`];
+  const r16VoltaDates = [`${seasonYear}-12-15`, `${seasonYear}-12-16`];
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `ukr_cup_r16_m${i}_ida`,
+      round: 3,
+      leg: 1,
+      competition: 'ukr_cup',
+      homeTeamId: `TBD_UKR_R32_W${i * 2}`,
+      awayTeamId: `TBD_UKR_R32_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r16IdaDates[i % r16IdaDates.length],
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas - Ida',
+      groupName: 'Copa da Ucrânia · Oitavas (Ida)',
+    });
+    fixtures.push({
+      id: `ukr_cup_r16_m${i}_volta`,
+      round: 4,
+      leg: 2,
+      competition: 'ukr_cup',
+      homeTeamId: `TBD_UKR_R32_W${i * 2 + 1}`,
+      awayTeamId: `TBD_UKR_R32_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r16VoltaDates[i % r16VoltaDates.length],
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas - Volta',
+      groupName: 'Copa da Ucrânia · Oitavas (Volta)',
+    });
+  }
+
+  // QUARTAS DE FINAL - 4 confrontos ida e volta
+  const qfIdaDates = [`${nextYear}-03-02`, `${nextYear}-03-03`];
+  const qfVoltaDates = [`${nextYear}-03-16`, `${nextYear}-03-17`];
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `ukr_cup_qf_m${i}_ida`,
+      round: 5,
+      leg: 1,
+      competition: 'ukr_cup',
+      homeTeamId: `TBD_UKR_R16_W${i * 2}`,
+      awayTeamId: `TBD_UKR_R16_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: qfIdaDates[i % qfIdaDates.length],
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas - Ida',
+      groupName: 'Copa da Ucrânia · Quartas (Ida)',
+    });
+    fixtures.push({
+      id: `ukr_cup_qf_m${i}_volta`,
+      round: 6,
+      leg: 2,
+      competition: 'ukr_cup',
+      homeTeamId: `TBD_UKR_R16_W${i * 2 + 1}`,
+      awayTeamId: `TBD_UKR_R16_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: qfVoltaDates[i % qfVoltaDates.length],
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas - Volta',
+      groupName: 'Copa da Ucrânia · Quartas (Volta)',
+    });
+  }
+
+  // SEMIFINAL - 2 confrontos ida e volta
+  const sfIdaDates = [`${nextYear}-04-14`, `${nextYear}-04-15`];
+  const sfVoltaDates = [`${nextYear}-04-28`, `${nextYear}-04-29`];
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `ukr_cup_sf_m${i}_ida`,
+      round: 7,
+      leg: 1,
+      competition: 'ukr_cup',
+      homeTeamId: `TBD_UKR_QF_W${i * 2}`,
+      awayTeamId: `TBD_UKR_QF_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: sfIdaDates[i % sfIdaDates.length],
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal - Ida',
+      groupName: 'Copa da Ucrânia · Semifinal (Ida)',
+    });
+    fixtures.push({
+      id: `ukr_cup_sf_m${i}_volta`,
+      round: 8,
+      leg: 2,
+      competition: 'ukr_cup',
+      homeTeamId: `TBD_UKR_QF_W${i * 2 + 1}`,
+      awayTeamId: `TBD_UKR_QF_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: sfVoltaDates[i % sfVoltaDates.length],
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal - Volta',
+      groupName: 'Copa da Ucrânia · Semifinal (Volta)',
+    });
+  }
+
+  // GRANDE FINAL - JOGO ÚNICO EM KIEV
+  fixtures.push({
+    id: 'ukr_cup_final',
+    round: 9,
+    competition: 'ukr_cup',
+    homeTeamId: 'TBD_UKR_SF_W0',
+    awayTeamId: 'TBD_UKR_SF_W1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${nextYear}-05-19`,
+    time: '20:00',
+    stadiumName: 'Olimpiysky NSC (Kiev)',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da Ucrânia · Final Única em Kiev',
+  });
+
+  return fixtures;
+}
+
+export function generateUkrainianSupercupFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
+  const ukr = getClubsForEuropeanLeague(clubs, 'ukr_premier');
+  const shk = ukr.find((c) => c.id === 'eu_shk')?.id || 'eu_shk';
+  const dyn = ukr.find((c) => c.id === 'eu_ukr_dyn')?.id || 'eu_ukr_dyn';
+
+  return [
+    {
+      id: 'ukr_super_final',
+      round: 1,
+      competition: 'ukr_supercup',
+      homeTeamId: shk,
+      awayTeamId: dyn,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-07-25`,
+      time: '19:30',
+      stadiumName: 'Olimpiysky NSC (Kiev)',
+      cupPhase: 'Supercopa da Ucrânia',
+      groupName: 'Supercopa da Ucrânia · Campeão da Liga x Campeão da Copa',
+    },
+  ];
+}
+
+// ==========================================
 // 8. TURQUIA: Türkiye Kupası & Süper Kupa
 // ==========================================
 
@@ -4735,6 +4971,8 @@ const CUP_TO_EUROPEAN_LEAGUE: Record<EuropeanCupId, EuropeanLeagueId> = {
   sui_schweizer_cup: 'sui_super_league',
   swe_svenska_cupen: 'swe_allsvenskan',
   sco_scottish_cup: 'sco_premiership',
+  ukr_cup: 'ukr_premier',
+  ukr_supercup: 'ukr_premier',
   eu_sp1_cup: 'eu_special_1',
   eu_sp2_cup: 'eu_special_2',
 };
@@ -4792,6 +5030,7 @@ export function resolveEuropeanCupsMapConflicts(
     'sui_schweizer_cup',
     'swe_svenska_cupen',
     'sco_scottish_cup',
+    'ukr_supercup', 'ukr_cup',
     'eu_sp1_cup',
     'eu_sp2_cup',
   ];
@@ -4873,6 +5112,8 @@ export function generateAllEuropeanCupsFixtures(
     sui_schweizer_cup: generateSchweizerCupFixtures(clubs, seasonYear),
     swe_svenska_cupen: generateSvenskaCupenFixtures(clubs, seasonYear),
     sco_scottish_cup: generateScottishCupFixtures(clubs, seasonYear),
+    ukr_cup: generateUkrainianCupFixtures(clubs, seasonYear),
+    ukr_supercup: generateUkrainianSupercupFixtures(clubs, seasonYear),
     eu_sp1_cup: generateSpecial1CupFixtures(clubs, seasonYear),
     eu_sp2_cup: generateSpecial2CupFixtures(clubs, seasonYear),
   };
@@ -5792,6 +6033,62 @@ export function syncEuropeanCupsKnockoutBrackets(params: {
       }
     }
     result.bel_croky_cup = cc;
+  }
+
+  // 8B. UCRÂNIA - Copa da Ucrânia (32 clubes ida e volta + final única em Kiev)
+  if (result.ukr_cup) {
+    let uc = [...result.ukr_cup];
+    for (let i = 0; i < 8; i++) {
+      const w0 = resolveTieWinner(
+        getFix(uc, `ukr_cup_r32_m${i * 2}_ida`),
+        getFix(uc, `ukr_cup_r32_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(uc, `ukr_cup_r32_m${i * 2 + 1}_ida`),
+        getFix(uc, `ukr_cup_r32_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        uc = assignTwoLeggedSlots(uc, `ukr_cup_r16_m${i}_ida`, `ukr_cup_r16_m${i}_volta`, w0, w1);
+        uc = updateStadiumIfKnown(uc, `ukr_cup_r16_m${i}_ida`, w0);
+        uc = updateStadiumIfKnown(uc, `ukr_cup_r16_m${i}_volta`, w1);
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const w0 = resolveTieWinner(
+        getFix(uc, `ukr_cup_r16_m${i * 2}_ida`),
+        getFix(uc, `ukr_cup_r16_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(uc, `ukr_cup_r16_m${i * 2 + 1}_ida`),
+        getFix(uc, `ukr_cup_r16_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        uc = assignTwoLeggedSlots(uc, `ukr_cup_qf_m${i}_ida`, `ukr_cup_qf_m${i}_volta`, w0, w1);
+        uc = updateStadiumIfKnown(uc, `ukr_cup_qf_m${i}_ida`, w0);
+        uc = updateStadiumIfKnown(uc, `ukr_cup_qf_m${i}_volta`, w1);
+      }
+    }
+    for (let i = 0; i < 2; i++) {
+      const w0 = resolveTieWinner(
+        getFix(uc, `ukr_cup_qf_m${i * 2}_ida`),
+        getFix(uc, `ukr_cup_qf_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(uc, `ukr_cup_qf_m${i * 2 + 1}_ida`),
+        getFix(uc, `ukr_cup_qf_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        uc = assignTwoLeggedSlots(uc, `ukr_cup_sf_m${i}_ida`, `ukr_cup_sf_m${i}_volta`, w0, w1);
+        uc = updateStadiumIfKnown(uc, `ukr_cup_sf_m${i}_ida`, w0);
+        uc = updateStadiumIfKnown(uc, `ukr_cup_sf_m${i}_volta`, w1);
+      }
+    }
+    const sf0W = resolveTieWinner(getFix(uc, 'ukr_cup_sf_m0_ida'), getFix(uc, 'ukr_cup_sf_m0_volta'));
+    const sf1W = resolveTieWinner(getFix(uc, 'ukr_cup_sf_m1_ida'), getFix(uc, 'ukr_cup_sf_m1_volta'));
+    if (sf0W || sf1W) {
+      uc = assignSingleLegSlots(uc, 'ukr_cup_final', sf0W, sf1W);
+    }
+    result.ukr_cup = uc;
   }
 
   // 9. TURQUIA - Türkiye Kupası (32 clubes ida e volta + final única; com suporte ao formato legado 16 clubes)

@@ -49,6 +49,7 @@ export type EuropeanLeagueId =
   | 'sui_super_league'
   | 'swe_allsvenskan'
   | 'sco_premiership'
+  | 'ukr_premier'
   | 'eu_special_1'
   | 'eu_special_2';
 
@@ -99,6 +100,8 @@ export type EuropeanCupId =
   | 'sui_schweizer_cup'
   | 'swe_svenska_cupen'
   | 'sco_scottish_cup'
+  | 'ukr_cup'
+  | 'ukr_supercup'
   | 'eu_sp1_cup'
   | 'eu_sp2_cup';
 

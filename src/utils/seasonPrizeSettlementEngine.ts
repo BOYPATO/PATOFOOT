@@ -594,6 +594,7 @@ const DOMESTIC_CUP_DISPLAY_NAMES: Record<string, string> = {
   sui_schweizer_cup: 'Schweizer Cup',
   swe_svenska_cupen: 'Svenska Cupen',
   sco_scottish_cup: 'Scottish Cup',
+  ukr_cup: 'Copa da Ucrânia',
   eu_sp1_cup: 'Taça Especial Europa 1',
   eu_sp2_cup: 'Taça Especial Europa 2',
   sa_copa_argentina: 'Copa Argentina',

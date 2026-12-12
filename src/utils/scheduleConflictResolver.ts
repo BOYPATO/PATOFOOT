@@ -100,6 +100,7 @@ const EU_LEAGUE_TO_SCOPE: Record<string, string> = {
   sui_super_league: 'SUI',
   swe_allsvenskan: 'SWE',
   sco_premiership: 'SCO',
+  ukr_premier: 'UKR',
   eu_special_1: 'SP1',
   eu_special_2: 'SP2',
 };
@@ -128,6 +129,8 @@ const EU_CUP_TO_SCOPE: Record<string, string> = {
   den_dbu_pokalen: 'DEN',
   sui_schweizer_cup: 'SUI',
   swe_svenska_cupen: 'SWE',
+  ukr_cup: 'UKR',
+  ukr_supercup: 'UKR',
   sco_scottish_cup: 'SCO',
   eu_sp1_cup: 'SP1',
   eu_sp2_cup: 'SP2',

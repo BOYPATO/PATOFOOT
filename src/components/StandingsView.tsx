@@ -333,6 +333,13 @@ export const EUROPE_COUNTRY_FOLDERS: EuropeCountryFolder[] = [
     description: 'Jupiler Pro League, Croky Cup & Supercopa da Bélgica (3 competições)',
   },
   {
+    id: 'UKR',
+    name: 'Ucrânia',
+    flag: '🇺🇦',
+    competitions: ['ukr_premier', 'ukr_cup', 'ukr_supercup'],
+    description: 'Premier Liha, Copa da Ucrânia (32 clubes) & Supercopa da Ucrânia (3 competições)',
+  },
+  {
     id: 'TUR',
     name: 'Turquia',
     flag: '🇹🇷',
@@ -434,6 +441,9 @@ export const EUROPE_COUNTRY_FOLDERS: EuropeCountryFolder[] = [
       'bel_pro_league',
       'bel_croky_cup',
       'bel_supercup',
+      'ukr_premier',
+      'ukr_cup',
+      'ukr_supercup',
       'tur_super_lig',
       'tur_turkiye_kupasi',
       'tur_super_kupa',

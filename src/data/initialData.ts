@@ -79,6 +79,8 @@ import { DENMARK_COPA_EXTRA_2026 } from './denmarkCopaExtra2026';
 import { SWITZERLAND_COPA_EXTRA_2026 } from './switzerlandCopaExtra2026';
 import { SWEDEN_COPA_EXTRA_2026 } from './swedenCopaExtra2026';
 import { SCOTLAND_COPA_EXTRA_2026 } from './scotlandCopaExtra2026';
+import { UKRAINE_LEAGUE_2026 } from './ukraine2026Rosters';
+import { UKRAINE_COPA_EXTRA_2026 } from './ukraineCopaExtra2026';
 import { UEFA_CONFERENCE_EXTRA_2026 } from './uefaConferenceExtra2026';
 import { ARGENTINA_COPA_EXTRA_2026 } from './argentinaCopaExtra2026';
 import {
@@ -1452,8 +1454,9 @@ function buildAllEuropeanClubs(): Club[] {
   pushEuLeague(SWITZERLAND_LEAGUE_2026, 'sui_super_league', 'Suíça', 'SUI');
   pushEuLeague(DENMARK_LEAGUE_2026, 'den_superliga', 'Dinamarca', 'DEN');
   pushEuLeague(SWEDEN_LEAGUE_2026, 'swe_allsvenskan', 'Suécia', 'SWE');
+  pushEuLeague(UKRAINE_LEAGUE_2026, 'ukr_premier', 'Ucrânia', 'UKR');
   pushEuLeague(SPECIAL_LEAGUE_1_2026, 'eu_special_1', 'Áustria', 'EUR');
-  pushEuLeague(SPECIAL_LEAGUE_2_2026, 'eu_special_2', 'Ucrânia', 'EUR');
+  pushEuLeague(SPECIAL_LEAGUE_2_2026, 'eu_special_2', 'Leste Europeu', 'EUR');
   pushEuLeague(CHAMPIONSHIP_LEAGUE_2026, 'eng_championship', 'Inglaterra', 'ENG');
   pushEuLeague(LEAGUE_ONE_2026, 'eng_league_one', 'Inglaterra', 'ENG');
   pushEuLeague(LEAGUE_TWO_2026, 'eng_league_two', 'Inglaterra', 'ENG');
@@ -1610,6 +1613,25 @@ function buildAllEuropeanClubs(): Club[] {
         stadiumName: c.stadiumName,
         tuples: c.players,
         tag: 'bel2_26',
+      })
+    );
+  }
+
+  // 16 clubes ucranianos de divisões inferiores exclusivos da Copa da Ucrânia (32 clubes)
+  for (const c of UKRAINE_COPA_EXTRA_2026) {
+    euClubs.push(
+      buildEuClub({
+        id: c.id,
+        name: c.name,
+        shortName: c.shortName,
+        country: 'Ucrânia',
+        state: 'UKR',
+        reputation: c.reputation,
+        primaryColor: c.primaryColor,
+        managerName: c.managerName,
+        stadiumName: c.stadiumName,
+        tuples: c.players,
+        tag: 'ukr2_26',
       })
     );
   }

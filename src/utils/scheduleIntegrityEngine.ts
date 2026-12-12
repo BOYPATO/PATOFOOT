@@ -86,6 +86,8 @@ const EUROPEAN_CUP_MIN_COUNTS: Record<EuropeanCupId, number> = {
   sui_schweizer_cup: 62,
   swe_svenska_cupen: 62,
   sco_scottish_cup: 62,
+  ukr_cup: 61,
+  ukr_supercup: 1,
   eu_sp1_cup: 15,
   eu_sp2_cup: 15,
 };
