@@ -266,10 +266,10 @@ export const LOCKED_CURATED_CLUB_IDS = new Set<string>([
   'rbb', 'sao', 'gre', 'vit', 'cfc', 'mir', 'for', 'juv', 'nov', 'vil',
   // Série B (20)
   'bot', 'int', 'rem', 'cha', 'spo', 'cea', 'ath', 'cri', 'crb', 'cui',
-  'acg', 'ope', 'sbe', 'bsp', 'nau', 'goi', 'ava', 'ame', 'lon', 'pon',
+  'acg', 'ope', 'sbe', 'bsp', 'nau', 'goi', 'afe', 'lim', 'mga', 'stc',
   // Série C (20)
-  'fig', 'bru', 'pay', 'bar', 'cax', 'flo', 'bpb', 'con', 'ama', 'lim',
-  'mar', 'mga', 'ana', 'ypi', 'afe', 'ita', 'itu', 'vre', 'stc', 'gua',
+  'fig', 'bru', 'pay', 'bar', 'cax', 'flo', 'bpb', 'con', 'ama', 'ava',
+  'mar', 'ame', 'ana', 'ypi', 'lon', 'ita', 'itu', 'vre', 'pon', 'gua',
   // Campeonato Potiguar 2026 (12)
   'abc', 'arn', 'rn_scn', 'rn_lag', 'rn_pot', 'rn_glo', 'rn_brn', 'rn_qfc', 'rn_pcn', 'rn_ale', 'rn_ass', 'rn_mos',
   // Premier League Inglaterra 2026/27 (20)

@@ -172,44 +172,6 @@ export const BRAZIL_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedP
       ["David","ATA",75,31,7,"Brasil"],
       ["Loide Augusto","ATA",73,26,45,"Angola"]
     ],
-    "bot": [
-      ["Gabriel Batista","GOL",79,28,12,"Brasil"],
-      ["Warleson","GOL",78,30,17,"Brasil"],
-      ["Christian Loor","GOL",70,20,40,"Equador"],
-      ["Arthur Chaves","ZAG",79,25,3,"Brasil"],
-      ["Nahuel Ferraresi","ZAG",79,27,5,"Venezuela"],
-      ["Kaio","ZAG",77,31,31,"Brasil"],
-      ["Lucas Monzón","ZAG",75,25,33,"Uruguai"],
-      ["Gabriel Justino","ZAG",74,20,34,"Brasil"],
-      ["Antônio","ZAG",69,21,26,"Brasil"],
-      ["Kawan","ZAG",66,23,35,"Brasil"],
-      ["Vitinho","LAT",81,27,2,"Brasil"],
-      ["Alex Telles","LAT",80,33,13,"Brasil"],
-      ["Mateo Ponte","LAT",77,23,4,"Uruguai"],
-      ["Marçal","LAT",74,37,21,"Brasil"],
-      ["Kadu Santos","LAT",71,21,42,"Brasil"],
-      ["Paulinho","LAT",71,31,29,"Brasil"],
-      ["Jhoan Hernández","LAT",69,20,67,"Colômbia"],
-      ["Allan","VOL",78,35,25,"Brasil"],
-      ["Huguinho","VOL",76,19,75,"Brasil"],
-      ["Domingos Andrade","VOL",74,23,91,"Angola"],
-      ["Wallace Davis","VOL",72,19,55,"Brasil"],
-      ["Danilo","MEI",84,25,8,"Brasil"],
-      ["Cristian Medina","MEI",80,24,6,"Argentina"],
-      ["Jordan Barrera","MEI",75,20,14,"Colômbia"],
-      ["Edenilson","MEI",74,36,88,"Brasil"],
-      ["Álvaro Montoro","ATA",81,19,10,"Argentina"],
-      ["Arthur Cabral","ATA",80,28,19,"Brasil"],
-      ["Matheus Martins","ATA",79,23,11,"Brasil"],
-      ["Júnior Santos","ATA",79,32,7,"Brasil"],
-      ["Hakim Ziyech","ATA",79,33,22,"Marrocos"],
-      ["Tiquinho Soares","ATA",77,35,9,"Brasil"],
-      ["Lucas Emanuel","ATA",74,17,79,"Brasil"],
-      ["Kadir Barría","ATA",74,19,37,"Panamá"],
-      ["Kauan Toledo","ATA",74,20,59,"Brasil"],
-      ["Lucas Villalba","ATA",74,25,77,"Uruguai"],
-      ["Danilo","ATA",74,27,90,"Brasil"]
-    ],
     "bah": [
       ["Guido Herrera","GOL",79,34,17,"Argentina"],
       ["Ronaldo","GOL",77,30,1,"Brasil"],
@@ -503,39 +465,6 @@ export const BRAZIL_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedP
       ["Jovane Cabral","ATA",74,28,77,"Cabo Verde"],
       ["Roger","ATA",71,18,47,"Brasil"]
     ],
-    "int": [
-      ["Sérgio Rochet","GOL",79,33,1,"Uruguai"],
-      ["Anthoni","GOL",78,24,12,"Brasil"],
-      ["Matheus Cunha","GOL",77,25,23,"Brasil"],
-      ["Diego Esser","GOL",66,21,32,"Brasil"],
-      ["Kauan","GOL",65,23,22,"Brasil"],
-      ["Victor Gabriel","ZAG",78,22,41,"Brasil"],
-      ["Guillermo Maripán","ZAG",78,32,3,"Chile"],
-      ["Félix Torres","ZAG",73,29,4,"Equador"],
-      ["Juninho","ZAG",73,31,18,"Brasil"],
-      ["Gabriel Mercado","ZAG",72,39,25,"Argentina"],
-      ["Bruno Gomes","LAT",80,25,15,"Brasil"],
-      ["Alexandro Bernabei","LAT",80,26,26,"Argentina"],
-      ["Brian Aguirre","LAT",76,26,35,"Argentina"],
-      ["Matheus Bahia","LAT",76,27,6,"Brasil"],
-      ["Rodrigo Villagra","VOL",77,25,5,"Argentina"],
-      ["Thiago Maia","VOL",76,29,29,"Brasil"],
-      ["Ronaldo","VOL",76,30,16,"Brasil"],
-      ["Benjamin","VOL",65,20,33,"Gana"],
-      ["Alan Patrick","MEI",80,35,10,"Brasil"],
-      ["Niclas Eliasson","MEI",77,30,17,"Suécia"],
-      ["Bruno Henrique","MEI",75,37,8,"Brasil"],
-      ["Calebe","MEI",74,26,30,"Brasil"],
-      ["Paulinho Paula","MEI",73,29,27,"Brasil"],
-      ["Allex","MEI",72,20,31,"Brasil"],
-      ["Yago Noal","MEI",69,19,37,"Brasil"],
-      ["Johan Carbonero","ATA",79,27,7,"Colômbia"],
-      ["Kayky","ATA",77,23,11,"Brasil"],
-      ["Vitinho","ATA",77,27,28,"Brasil"],
-      ["Alerrandro","ATA",76,26,9,"Brasil"],
-      ["Antonio Sanabria","ATA",76,30,19,"Paraguai"],
-      ["Raykkonen","ATA",72,18,48,"Brasil"]
-    ],
     "vit": [
       ["Lucas Arcanjo","GOL",78,28,1,"Brasil"],
       ["Fintelman","GOL",66,25,35,"Brasil"],
@@ -644,81 +573,6 @@ export const BRAZIL_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedP
       ["Bruno Santos","ATA",67,29,30,"Brasil"],
       ["Luiz Filipe","ATA",65,25,35,"Brasil"]
     ],
-    "rem": [
-      ["Ivan","GOL",72,29,97,"Brasil"],
-      ["Marcelo Rangel","GOL",70,38,88,"Brasil"],
-      ["Ygor Vinhas","GOL",66,32,94,"Brasil"],
-      ["Zé Ivaldo","ZAG",74,29,27,"Brasil"],
-      ["Tchamba","ZAG",72,28,18,"Camarões"],
-      ["Marlon","ZAG",72,34,13,"Brasil"],
-      ["Matheus Felipe","ZAG",70,27,4,"Brasil"],
-      ["Cristian Tassano","ZAG",69,30,17,"Uruguai"],
-      ["Léo Andrade","ZAG",68,28,5,"Brasil"],
-      ["João Lucas","LAT",72,28,37,"Brasil"],
-      ["Matheus Alexandre","LAT",71,27,2,"Brasil"],
-      ["Marcelinho","LAT",70,28,79,"Brasil"],
-      ["Marlon","LAT",70,32,6,"Brasil"],
-      ["Mayk","LAT",69,27,98,"Brasil"],
-      ["Edson Kauã","LAT",63,22,36,"Brasil"],
-      ["Leonel Picco","VOL",75,28,14,"Argentina"],
-      ["Zé Welison","VOL",73,31,28,"Brasil"],
-      ["David Braga","VOL",70,24,26,"Brasil"],
-      ["Zé Ricardo","VOL",69,27,55,"Brasil"],
-      ["Edson Fernando","VOL",68,28,35,"Brasil"],
-      ["Vitor Bueno","MEI",74,32,15,"Brasil"],
-      ["Patrick","MEI",72,34,8,"Brasil"],
-      ["Franco Catarozzi","MEI",68,26,23,"Uruguai"],
-      ["Antonio Galeano","ATA",75,26,21,"Paraguai"],
-      ["Jajá","ATA",73,27,7,"Brasil"],
-      ["Gabriel Taliari","ATA",73,29,19,"Brasil"],
-      ["Yago Pikachu","ATA",73,34,22,"Brasil"],
-      ["Alef Manga","ATA",71,31,11,"Brasil"],
-      ["Jáderson","ATA",70,26,10,"Brasil"],
-      ["Gabriel Poveda","ATA",68,28,99,"Brasil"],
-      ["Eduardo Melo","ATA",66,25,39,"Brasil"],
-      ["Tico","ATA",62,20,61,"Brasil"]
-    ],
-    "cha": [
-      ["Anderson","GOL",70,28,98,"Brasil"],
-      ["Rafael Santos","GOL",70,37,1,"Brasil"],
-      ["Matheus Aurélio","GOL",68,27,30,"Brasil"],
-      ["Gabriel Werner","GOL",63,23,14,"Brasil"],
-      ["Doma","ZAG",73,28,3,"Brasil"],
-      ["João Paulo","ZAG",71,29,4,"Brasil"],
-      ["Victor Caetano","ZAG",71,29,25,"Brasil"],
-      ["Rafael Thyere","ZAG",70,33,15,"Brasil"],
-      ["Kauan Faria","ZAG",66,23,21,"Brasil"],
-      ["Vinicius Eduardo","ZAG",63,21,35,"Brasil"],
-      ["Dudu","LAT",71,29,23,"Brasil"],
-      ["Bruno Pacheco","LAT",71,34,91,"Brasil"],
-      ["Mancha","LAT",69,25,6,"Brasil"],
-      ["Heitor","LAT",69,25,5,"Brasil"],
-      ["Fernando","LAT",69,27,12,"Brasil"],
-      ["Everton","LAT",69,31,26,"Brasil"],
-      ["Da Silva","LAT",63,26,48,"Brasil"],
-      ["Carvalheira","VOL",75,27,99,"Brasil"],
-      ["Camilo","VOL",74,27,27,"Brasil"],
-      ["Vinicius Balieiro","VOL",68,27,17,"Brasil"],
-      ["Rosivan","VOL",63,26,55,"Brasil"],
-      ["Yago Felipe","MEI",74,31,88,"Brasil"],
-      ["Robert Santos","MEI",72,23,8,"Brasil"],
-      ["Giovanni Augusto","MEI",71,37,10,"Brasil"],
-      ["Máximo","MEI",70,25,22,"Brasil"],
-      ["Bruno Matias","MEI",69,27,16,"Brasil"],
-      ["David Antunes","MEI",66,21,19,"Brasil"],
-      ["Miguel Carvalho","MEI",66,21,80,"Espanha"],
-      ["Túlio Eduardo","ATA",73,22,9,"Brasil"],
-      ["Franco Rossi","ATA",73,24,29,"Uruguai"],
-      ["Dylan Borrero","ATA",72,24,77,"Colômbia"],
-      ["Marcinho","ATA",72,31,7,"Brasil"],
-      ["Maurício Garcez","ATA",71,29,31,"Brasil"],
-      ["Kevin Ramírez","ATA",71,32,94,"Uruguai"],
-      ["Yannick Bolasie","ATA",71,37,11,"RD do Congo"],
-      ["Bruno Tubarão","ATA",70,31,20,"Brasil"],
-      ["Rubens","ATA",69,23,70,"Brasil"]
-    ]
-  },
-  "serieB": {
     "for": [
       [
         "Magrão",
@@ -958,248 +812,6 @@ export const BRAZIL_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedP
         69,
         36,
         17,
-        "Brasil"
-      ]
-    ],
-    "spo": [
-      [
-        "Thiago Couto",
-        "GOL",
-        71,
-        27,
-        26,
-        "Brasil"
-      ],
-      [
-        "Adriano",
-        "GOL",
-        71,
-        23,
-        42,
-        "Brasil"
-      ],
-      [
-        "Brenno",
-        "GOL",
-        70,
-        27,
-        21,
-        "Brasil"
-      ],
-      [
-        "Marcelo Benevenuto",
-        "ZAG",
-        71,
-        30,
-        5,
-        "Brasil"
-      ],
-      [
-        "Habraão",
-        "ZAG",
-        71,
-        25,
-        28,
-        "Brasil"
-      ],
-      [
-        "Kayky Almeida",
-        "ZAG",
-        71,
-        21,
-        33,
-        "Brasil"
-      ],
-      [
-        "Marcelo Ajul",
-        "ZAG",
-        71,
-        24,
-        3,
-        "Brasil"
-      ],
-      [
-        "Matheus Baraka",
-        "ZAG",
-        71,
-        23,
-        40,
-        "Brasil"
-      ],
-      [
-        "Patrick",
-        "ZAG",
-        71,
-        21,
-        63,
-        "Brasil"
-      ],
-      [
-        "Felipinho",
-        "LAT",
-        71,
-        29,
-        60,
-        "Brasil"
-      ],
-      [
-        "Claudinho",
-        "LAT",
-        71,
-        26,
-        27,
-        "Brasil"
-      ],
-      [
-        "Patrick de Paula",
-        "VOL",
-        71,
-        27,
-        7,
-        "Brasil"
-      ],
-      [
-        "Chrystian Barletta",
-        "ATA",
-        71,
-        25,
-        30,
-        "Brasil"
-      ],
-      [
-        "Raí",
-        "LAT",
-        70,
-        26,
-        76,
-        "Brasil"
-      ],
-      [
-        "Augusto Pucci",
-        "LAT",
-        70,
-        19,
-        68,
-        "Brasil"
-      ],
-      [
-        "Luciano",
-        "VOL",
-        70,
-        23,
-        1,
-        "Brasil"
-      ],
-      [
-        "Fernando Sobral",
-        "MEI",
-        70,
-        31,
-        88,
-        "Brasil"
-      ],
-      [
-        "Juan Alano",
-        "MEI",
-        70,
-        30,
-        8,
-        "Brasil"
-      ],
-      [
-        "Kervin Andrade",
-        "MEI",
-        70,
-        21,
-        80,
-        "Venezuela"
-      ],
-      [
-        "Diego Hernández",
-        "ATA",
-        70,
-        26,
-        20,
-        "Uruguai"
-      ],
-      [
-        "Carlos de Pena",
-        "ATA",
-        70,
-        34,
-        10,
-        "Uruguai"
-      ],
-      [
-        "Clayson",
-        "ATA",
-        70,
-        31,
-        25,
-        "Brasil"
-      ],
-      [
-        "Dudu Teodora",
-        "ATA",
-        70,
-        27,
-        77,
-        "Brasil"
-      ],
-      [
-        "Perotti",
-        "ATA",
-        70,
-        28,
-        9,
-        "Brasil"
-      ],
-      [
-        "Zé Gabriel",
-        "VOL",
-        69,
-        27,
-        23,
-        "Brasil"
-      ],
-      [
-        "Murilo Rhikman",
-        "VOL",
-        69,
-        20,
-        15,
-        "Brasil"
-      ],
-      [
-        "Fábio Matheus",
-        "MEI",
-        69,
-        23,
-        47,
-        "Brasil"
-      ],
-      [
-        "Biel Fonseca",
-        "MEI",
-        69,
-        24,
-        6,
-        "Brasil"
-      ],
-      [
-        "Marlon",
-        "ATA",
-        69,
-        29,
-        31,
-        "Brasil"
-      ],
-      [
-        "Neto Pessoa",
-        "ATA",
-        69,
-        32,
-        19,
         "Brasil"
       ]
     ],
@@ -1445,248 +1057,6 @@ export const BRAZIL_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedP
         "Brasil"
       ]
     ],
-    "cea": [
-      [
-        "Caíque França",
-        "GOL",
-        71,
-        31,
-        23,
-        "Brasil"
-      ],
-      [
-        "Matheus Nogueira",
-        "GOL",
-        69,
-        29,
-        22,
-        "Brasil"
-      ],
-      [
-        "Ricardo Costa",
-        "GOL",
-        68,
-        35,
-        1,
-        "Brasil"
-      ],
-      [
-        "Stanley Boateng",
-        "ZAG",
-        71,
-        21,
-        19,
-        "Gana"
-      ],
-      [
-        "Pedro Gilmar",
-        "ZAG",
-        71,
-        20,
-        63,
-        "Brasil"
-      ],
-      [
-        "Zanocelo",
-        "VOL",
-        71,
-        25,
-        25,
-        "Brasil"
-      ],
-      [
-        "Wendel",
-        "ATA",
-        71,
-        26,
-        9,
-        "Brasil"
-      ],
-      [
-        "Luizão",
-        "ZAG",
-        70,
-        34,
-        4,
-        "Brasil"
-      ],
-      [
-        "Thalisson",
-        "ZAG",
-        70,
-        24,
-        3,
-        "Brasil"
-      ],
-      [
-        "Júlio César",
-        "ZAG",
-        70,
-        23,
-        18,
-        "Brasil"
-      ],
-      [
-        "Sávio",
-        "LAT",
-        70,
-        31,
-        6,
-        "Brasil"
-      ],
-      [
-        "Rafael Ramos",
-        "LAT",
-        70,
-        31,
-        2,
-        "Portugal"
-      ],
-      [
-        "Enzo Lodovico",
-        "LAT",
-        70,
-        20,
-        60,
-        "Brasil"
-      ],
-      [
-        "João Gabriel",
-        "VOL",
-        70,
-        20,
-        81,
-        "Brasil"
-      ],
-      [
-        "Matheus Araújo",
-        "MEI",
-        70,
-        24,
-        8,
-        "Brasil"
-      ],
-      [
-        "Lenny Lobato",
-        "ATA",
-        70,
-        25,
-        77,
-        "Brasil"
-      ],
-      [
-        "Nicolás Ferreira",
-        "ATA",
-        70,
-        24,
-        11,
-        "Uruguai"
-      ],
-      [
-        "Rian Santana",
-        "ATA",
-        70,
-        25,
-        16,
-        "Brasil"
-      ],
-      [
-        "Kauã",
-        "ATA",
-        70,
-        20,
-        90,
-        "Brasil"
-      ],
-      [
-        "Saulo Mineiro",
-        "ATA",
-        70,
-        29,
-        73,
-        "Brasil"
-      ],
-      [
-        "Renzo López",
-        "ATA",
-        70,
-        32,
-        94,
-        "Uruguai"
-      ],
-      [
-        "Lucca",
-        "ATA",
-        70,
-        23,
-        99,
-        "Brasil"
-      ],
-      [
-        "Éder",
-        "ZAG",
-        69,
-        31,
-        33,
-        "Brasil"
-      ],
-      [
-        "Bryan Borges",
-        "LAT",
-        69,
-        30,
-        31,
-        "Brasil"
-      ],
-      [
-        "Giovanni Pavani",
-        "MEI",
-        69,
-        29,
-        7,
-        "Brasil"
-      ],
-      [
-        "Vina",
-        "MEI",
-        68,
-        35,
-        29,
-        "Brasil"
-      ],
-      [
-        "Lucas Mugni",
-        "MEI",
-        68,
-        34,
-        10,
-        "Argentina"
-      ],
-      [
-        "Sánchez",
-        "LAT",
-        67,
-        31,
-        12,
-        "Brasil"
-      ],
-      [
-        "Richardson",
-        "VOL",
-        67,
-        35,
-        26,
-        "Brasil"
-      ],
-      [
-        "Melk",
-        "MEI",
-        67,
-        20,
-        40,
-        "Brasil"
-      ]
-    ],
     "nov": [
       [
         "Lucas",
@@ -1926,6 +1296,734 @@ export const BRAZIL_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedP
         66,
         34,
         2,
+        "Brasil"
+      ]
+    ],
+    "vil": [
+      [
+        "Dalberson",
+        "GOL",
+        69,
+        29,
+        29,
+        "Brasil"
+      ],
+      [
+        "Gabriel Átila",
+        "GOL",
+        68,
+        23,
+        30,
+        "Brasil"
+      ],
+      [
+        "Helton Leite",
+        "GOL",
+        67,
+        36,
+        1,
+        "Brasil"
+      ],
+      [
+        "Douglas Mendes",
+        "ZAG",
+        69,
+        22,
+        4,
+        "Brasil"
+      ],
+      [
+        "Jonathan Costa",
+        "ZAG",
+        69,
+        31,
+        5,
+        "Brasil"
+      ],
+      [
+        "Breno Bora",
+        "ZAG",
+        69,
+        24,
+        23,
+        "Brasil"
+      ],
+      [
+        "Higor",
+        "LAT",
+        69,
+        21,
+        6,
+        "Brasil"
+      ],
+      [
+        "Hayner",
+        "LAT",
+        69,
+        31,
+        22,
+        "Brasil"
+      ],
+      [
+        "Higor Meritão",
+        "VOL",
+        69,
+        32,
+        21,
+        "Brasil"
+      ],
+      [
+        "Willian Maranhão",
+        "VOL",
+        69,
+        30,
+        8,
+        "Brasil"
+      ],
+      [
+        "Everton Galdino",
+        "ATA",
+        69,
+        29,
+        17,
+        "Brasil"
+      ],
+      [
+        "Anderson",
+        "ZAG",
+        68,
+        31,
+        14,
+        "Brasil"
+      ],
+      [
+        "Willian Formiga",
+        "LAT",
+        68,
+        31,
+        13,
+        "Brasil"
+      ],
+      [
+        "Igor Cariús",
+        "LAT",
+        68,
+        33,
+        16,
+        "Brasil"
+      ],
+      [
+        "João Vieira",
+        "VOL",
+        68,
+        28,
+        7,
+        "Brasil"
+      ],
+      [
+        "Dudu",
+        "VOL",
+        68,
+        24,
+        15,
+        "Brasil"
+      ],
+      [
+        "Ryan",
+        "ATA",
+        68,
+        25,
+        11,
+        "Brasil"
+      ],
+      [
+        "Emerson Urso",
+        "ATA",
+        68,
+        25,
+        70,
+        "Brasil"
+      ],
+      [
+        "Janderson",
+        "ATA",
+        68,
+        27,
+        99,
+        "Brasil"
+      ],
+      [
+        "André Luis",
+        "ATA",
+        68,
+        29,
+        9,
+        "Brasil"
+      ],
+      [
+        "João Lucas",
+        "ATA",
+        68,
+        26,
+        12,
+        "Brasil"
+      ],
+      [
+        "Lincoln",
+        "ATA",
+        68,
+        25,
+        19,
+        "Brasil"
+      ],
+      [
+        "Dellatorre",
+        "ATA",
+        68,
+        34,
+        49,
+        "Brasil"
+      ],
+      [
+        "Nathan Camargo",
+        "VOL",
+        67,
+        21,
+        20,
+        "Brasil"
+      ],
+      [
+        "Bruno Xavier",
+        "MEI",
+        67,
+        29,
+        33,
+        "Brasil"
+      ],
+      [
+        "Rafa Silva",
+        "ATA",
+        67,
+        34,
+        25,
+        "Brasil"
+      ],
+      [
+        "Tiago Pagnussat",
+        "ZAG",
+        66,
+        36,
+        3,
+        "Brasil"
+      ],
+      [
+        "Enzo",
+        "VOL",
+        66,
+        23,
+        18,
+        "Brasil"
+      ],
+      [
+        "Gustavo Cabral",
+        "MEI",
+        66,
+        25,
+        2,
+        "Brasil"
+      ],
+      [
+        "Dodô",
+        "ATA",
+        66,
+        32,
+        31,
+        "Brasil"
+      ]
+    ]
+  },
+  "serieB": {
+    "spo": [
+      [
+        "Thiago Couto",
+        "GOL",
+        71,
+        27,
+        26,
+        "Brasil"
+      ],
+      [
+        "Adriano",
+        "GOL",
+        71,
+        23,
+        42,
+        "Brasil"
+      ],
+      [
+        "Brenno",
+        "GOL",
+        70,
+        27,
+        21,
+        "Brasil"
+      ],
+      [
+        "Marcelo Benevenuto",
+        "ZAG",
+        71,
+        30,
+        5,
+        "Brasil"
+      ],
+      [
+        "Habraão",
+        "ZAG",
+        71,
+        25,
+        28,
+        "Brasil"
+      ],
+      [
+        "Kayky Almeida",
+        "ZAG",
+        71,
+        21,
+        33,
+        "Brasil"
+      ],
+      [
+        "Marcelo Ajul",
+        "ZAG",
+        71,
+        24,
+        3,
+        "Brasil"
+      ],
+      [
+        "Matheus Baraka",
+        "ZAG",
+        71,
+        23,
+        40,
+        "Brasil"
+      ],
+      [
+        "Patrick",
+        "ZAG",
+        71,
+        21,
+        63,
+        "Brasil"
+      ],
+      [
+        "Felipinho",
+        "LAT",
+        71,
+        29,
+        60,
+        "Brasil"
+      ],
+      [
+        "Claudinho",
+        "LAT",
+        71,
+        26,
+        27,
+        "Brasil"
+      ],
+      [
+        "Patrick de Paula",
+        "VOL",
+        71,
+        27,
+        7,
+        "Brasil"
+      ],
+      [
+        "Chrystian Barletta",
+        "ATA",
+        71,
+        25,
+        30,
+        "Brasil"
+      ],
+      [
+        "Raí",
+        "LAT",
+        70,
+        26,
+        76,
+        "Brasil"
+      ],
+      [
+        "Augusto Pucci",
+        "LAT",
+        70,
+        19,
+        68,
+        "Brasil"
+      ],
+      [
+        "Luciano",
+        "VOL",
+        70,
+        23,
+        1,
+        "Brasil"
+      ],
+      [
+        "Fernando Sobral",
+        "MEI",
+        70,
+        31,
+        88,
+        "Brasil"
+      ],
+      [
+        "Juan Alano",
+        "MEI",
+        70,
+        30,
+        8,
+        "Brasil"
+      ],
+      [
+        "Kervin Andrade",
+        "MEI",
+        70,
+        21,
+        80,
+        "Venezuela"
+      ],
+      [
+        "Diego Hernández",
+        "ATA",
+        70,
+        26,
+        20,
+        "Uruguai"
+      ],
+      [
+        "Carlos de Pena",
+        "ATA",
+        70,
+        34,
+        10,
+        "Uruguai"
+      ],
+      [
+        "Clayson",
+        "ATA",
+        70,
+        31,
+        25,
+        "Brasil"
+      ],
+      [
+        "Dudu Teodora",
+        "ATA",
+        70,
+        27,
+        77,
+        "Brasil"
+      ],
+      [
+        "Perotti",
+        "ATA",
+        70,
+        28,
+        9,
+        "Brasil"
+      ],
+      [
+        "Zé Gabriel",
+        "VOL",
+        69,
+        27,
+        23,
+        "Brasil"
+      ],
+      [
+        "Murilo Rhikman",
+        "VOL",
+        69,
+        20,
+        15,
+        "Brasil"
+      ],
+      [
+        "Fábio Matheus",
+        "MEI",
+        69,
+        23,
+        47,
+        "Brasil"
+      ],
+      [
+        "Biel Fonseca",
+        "MEI",
+        69,
+        24,
+        6,
+        "Brasil"
+      ],
+      [
+        "Marlon",
+        "ATA",
+        69,
+        29,
+        31,
+        "Brasil"
+      ],
+      [
+        "Neto Pessoa",
+        "ATA",
+        69,
+        32,
+        19,
+        "Brasil"
+      ]
+    ],
+    "cea": [
+      [
+        "Caíque França",
+        "GOL",
+        71,
+        31,
+        23,
+        "Brasil"
+      ],
+      [
+        "Matheus Nogueira",
+        "GOL",
+        69,
+        29,
+        22,
+        "Brasil"
+      ],
+      [
+        "Ricardo Costa",
+        "GOL",
+        68,
+        35,
+        1,
+        "Brasil"
+      ],
+      [
+        "Stanley Boateng",
+        "ZAG",
+        71,
+        21,
+        19,
+        "Gana"
+      ],
+      [
+        "Pedro Gilmar",
+        "ZAG",
+        71,
+        20,
+        63,
+        "Brasil"
+      ],
+      [
+        "Zanocelo",
+        "VOL",
+        71,
+        25,
+        25,
+        "Brasil"
+      ],
+      [
+        "Wendel",
+        "ATA",
+        71,
+        26,
+        9,
+        "Brasil"
+      ],
+      [
+        "Luizão",
+        "ZAG",
+        70,
+        34,
+        4,
+        "Brasil"
+      ],
+      [
+        "Thalisson",
+        "ZAG",
+        70,
+        24,
+        3,
+        "Brasil"
+      ],
+      [
+        "Júlio César",
+        "ZAG",
+        70,
+        23,
+        18,
+        "Brasil"
+      ],
+      [
+        "Sávio",
+        "LAT",
+        70,
+        31,
+        6,
+        "Brasil"
+      ],
+      [
+        "Rafael Ramos",
+        "LAT",
+        70,
+        31,
+        2,
+        "Portugal"
+      ],
+      [
+        "Enzo Lodovico",
+        "LAT",
+        70,
+        20,
+        60,
+        "Brasil"
+      ],
+      [
+        "João Gabriel",
+        "VOL",
+        70,
+        20,
+        81,
+        "Brasil"
+      ],
+      [
+        "Matheus Araújo",
+        "MEI",
+        70,
+        24,
+        8,
+        "Brasil"
+      ],
+      [
+        "Lenny Lobato",
+        "ATA",
+        70,
+        25,
+        77,
+        "Brasil"
+      ],
+      [
+        "Nicolás Ferreira",
+        "ATA",
+        70,
+        24,
+        11,
+        "Uruguai"
+      ],
+      [
+        "Rian Santana",
+        "ATA",
+        70,
+        25,
+        16,
+        "Brasil"
+      ],
+      [
+        "Kauã",
+        "ATA",
+        70,
+        20,
+        90,
+        "Brasil"
+      ],
+      [
+        "Saulo Mineiro",
+        "ATA",
+        70,
+        29,
+        73,
+        "Brasil"
+      ],
+      [
+        "Renzo López",
+        "ATA",
+        70,
+        32,
+        94,
+        "Uruguai"
+      ],
+      [
+        "Lucca",
+        "ATA",
+        70,
+        23,
+        99,
+        "Brasil"
+      ],
+      [
+        "Éder",
+        "ZAG",
+        69,
+        31,
+        33,
+        "Brasil"
+      ],
+      [
+        "Bryan Borges",
+        "LAT",
+        69,
+        30,
+        31,
+        "Brasil"
+      ],
+      [
+        "Giovanni Pavani",
+        "MEI",
+        69,
+        29,
+        7,
+        "Brasil"
+      ],
+      [
+        "Vina",
+        "MEI",
+        68,
+        35,
+        29,
+        "Brasil"
+      ],
+      [
+        "Lucas Mugni",
+        "MEI",
+        68,
+        34,
+        10,
+        "Argentina"
+      ],
+      [
+        "Sánchez",
+        "LAT",
+        67,
+        31,
+        12,
+        "Brasil"
+      ],
+      [
+        "Richardson",
+        "VOL",
+        67,
+        35,
+        26,
+        "Brasil"
+      ],
+      [
+        "Melk",
+        "MEI",
+        67,
+        20,
+        40,
         "Brasil"
       ]
     ],
@@ -2655,248 +2753,6 @@ export const BRAZIL_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedP
         "Brasil"
       ]
     ],
-    "vil": [
-      [
-        "Dalberson",
-        "GOL",
-        69,
-        29,
-        29,
-        "Brasil"
-      ],
-      [
-        "Gabriel Átila",
-        "GOL",
-        68,
-        23,
-        30,
-        "Brasil"
-      ],
-      [
-        "Helton Leite",
-        "GOL",
-        67,
-        36,
-        1,
-        "Brasil"
-      ],
-      [
-        "Douglas Mendes",
-        "ZAG",
-        69,
-        22,
-        4,
-        "Brasil"
-      ],
-      [
-        "Jonathan Costa",
-        "ZAG",
-        69,
-        31,
-        5,
-        "Brasil"
-      ],
-      [
-        "Breno Bora",
-        "ZAG",
-        69,
-        24,
-        23,
-        "Brasil"
-      ],
-      [
-        "Higor",
-        "LAT",
-        69,
-        21,
-        6,
-        "Brasil"
-      ],
-      [
-        "Hayner",
-        "LAT",
-        69,
-        31,
-        22,
-        "Brasil"
-      ],
-      [
-        "Higor Meritão",
-        "VOL",
-        69,
-        32,
-        21,
-        "Brasil"
-      ],
-      [
-        "Willian Maranhão",
-        "VOL",
-        69,
-        30,
-        8,
-        "Brasil"
-      ],
-      [
-        "Everton Galdino",
-        "ATA",
-        69,
-        29,
-        17,
-        "Brasil"
-      ],
-      [
-        "Anderson",
-        "ZAG",
-        68,
-        31,
-        14,
-        "Brasil"
-      ],
-      [
-        "Willian Formiga",
-        "LAT",
-        68,
-        31,
-        13,
-        "Brasil"
-      ],
-      [
-        "Igor Cariús",
-        "LAT",
-        68,
-        33,
-        16,
-        "Brasil"
-      ],
-      [
-        "João Vieira",
-        "VOL",
-        68,
-        28,
-        7,
-        "Brasil"
-      ],
-      [
-        "Dudu",
-        "VOL",
-        68,
-        24,
-        15,
-        "Brasil"
-      ],
-      [
-        "Ryan",
-        "ATA",
-        68,
-        25,
-        11,
-        "Brasil"
-      ],
-      [
-        "Emerson Urso",
-        "ATA",
-        68,
-        25,
-        70,
-        "Brasil"
-      ],
-      [
-        "Janderson",
-        "ATA",
-        68,
-        27,
-        99,
-        "Brasil"
-      ],
-      [
-        "André Luis",
-        "ATA",
-        68,
-        29,
-        9,
-        "Brasil"
-      ],
-      [
-        "João Lucas",
-        "ATA",
-        68,
-        26,
-        12,
-        "Brasil"
-      ],
-      [
-        "Lincoln",
-        "ATA",
-        68,
-        25,
-        19,
-        "Brasil"
-      ],
-      [
-        "Dellatorre",
-        "ATA",
-        68,
-        34,
-        49,
-        "Brasil"
-      ],
-      [
-        "Nathan Camargo",
-        "VOL",
-        67,
-        21,
-        20,
-        "Brasil"
-      ],
-      [
-        "Bruno Xavier",
-        "MEI",
-        67,
-        29,
-        33,
-        "Brasil"
-      ],
-      [
-        "Rafa Silva",
-        "ATA",
-        67,
-        34,
-        25,
-        "Brasil"
-      ],
-      [
-        "Tiago Pagnussat",
-        "ZAG",
-        66,
-        36,
-        3,
-        "Brasil"
-      ],
-      [
-        "Enzo",
-        "VOL",
-        66,
-        23,
-        18,
-        "Brasil"
-      ],
-      [
-        "Gustavo Cabral",
-        "MEI",
-        66,
-        25,
-        2,
-        "Brasil"
-      ],
-      [
-        "Dodô",
-        "ATA",
-        66,
-        32,
-        31,
-        "Brasil"
-      ]
-    ],
     "cui": [
       [
         "Gustavo Busatto",
@@ -3615,248 +3471,6 @@ export const BRAZIL_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedP
         "Brasil"
       ]
     ],
-    "ava": [
-      [
-        "Igor Bohn",
-        "GOL",
-        68,
-        30,
-        1,
-        "Brasil"
-      ],
-      [
-        "Bruno Ferreira",
-        "GOL",
-        68,
-        32,
-        94,
-        "Brasil"
-      ],
-      [
-        "Otávio",
-        "GOL",
-        67,
-        33,
-        21,
-        "Brasil"
-      ],
-      [
-        "Guilherme Aquino",
-        "ZAG",
-        69,
-        22,
-        15,
-        "Brasil"
-      ],
-      [
-        "Allyson",
-        "ZAG",
-        69,
-        36,
-        3,
-        "Brasil"
-      ],
-      [
-        "Reynaldo",
-        "ZAG",
-        69,
-        29,
-        40,
-        "Brasil"
-      ],
-      [
-        "Gabriel Simples",
-        "ZAG",
-        69,
-        21,
-        4,
-        "Brasil"
-      ],
-      [
-        "João Vitor",
-        "LAT",
-        69,
-        24,
-        22,
-        "Brasil"
-      ],
-      [
-        "Paulo Vitor",
-        "VOL",
-        69,
-        22,
-        25,
-        "Brasil"
-      ],
-      [
-        "Leo Chu",
-        "ATA",
-        69,
-        26,
-        7,
-        "Brasil"
-      ],
-      [
-        "Jefferson",
-        "ZAG",
-        68,
-        23,
-        38,
-        "Brasil"
-      ],
-      [
-        "Quaresma",
-        "LAT",
-        68,
-        30,
-        66,
-        "Brasil"
-      ],
-      [
-        "Wallison",
-        "LAT",
-        68,
-        25,
-        2,
-        "Brasil"
-      ],
-      [
-        "Zé Ricardo",
-        "VOL",
-        68,
-        30,
-        77,
-        "Brasil"
-      ],
-      [
-        "Wenderson",
-        "MEI",
-        68,
-        27,
-        95,
-        "Brasil"
-      ],
-      [
-        "Pedro Cuiabá",
-        "MEI",
-        68,
-        24,
-        27,
-        "Brasil"
-      ],
-      [
-        "Daniel Penha",
-        "MEI",
-        68,
-        28,
-        14,
-        "Brasil"
-      ],
-      [
-        "Rildo",
-        "MEI",
-        68,
-        26,
-        37,
-        "Brasil"
-      ],
-      [
-        "Juan Rocha",
-        "ATA",
-        68,
-        22,
-        17,
-        "Brasil"
-      ],
-      [
-        "Isaías",
-        "ATA",
-        68,
-        22,
-        20,
-        "Brasil"
-      ],
-      [
-        "Gabriel Cipriano",
-        "ATA",
-        68,
-        26,
-        23,
-        "Brasil"
-      ],
-      [
-        "Filipino",
-        "ATA",
-        68,
-        20,
-        59,
-        "Brasil"
-      ],
-      [
-        "Caio Suassuna",
-        "ATA",
-        68,
-        19,
-        19,
-        "Brasil"
-      ],
-      [
-        "Pedrão",
-        "ZAG",
-        67,
-        22,
-        35,
-        "Brasil"
-      ],
-      [
-        "Romildo Del Piage",
-        "MEI",
-        67,
-        26,
-        5,
-        "Brasil"
-      ],
-      [
-        "Hyan",
-        "MEI",
-        67,
-        22,
-        18,
-        "Brasil"
-      ],
-      [
-        "Luiz Henrique",
-        "MEI",
-        67,
-        27,
-        8,
-        "Brasil"
-      ],
-      [
-        "Jean Lucas",
-        "MEI",
-        67,
-        31,
-        10,
-        "Brasil"
-      ],
-      [
-        "Gaspar",
-        "ATA",
-        67,
-        24,
-        70,
-        "Brasil"
-      ],
-      [
-        "Felipe Vizeu",
-        "ATA",
-        67,
-        29,
-        11,
-        "Brasil"
-      ]
-    ],
     "sbe": [
       [
         "Júnior Oliveira",
@@ -4341,716 +3955,6 @@ export const BRAZIL_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedP
         "Brasil"
       ]
     ],
-    "ame": [
-      [
-        "William",
-        "GOL",
-        70,
-        28,
-        19,
-        "Brasil"
-      ],
-      [
-        "Italo Brito",
-        "GOL",
-        70,
-        20,
-        52,
-        "Brasil"
-      ],
-      [
-        "Gustavo",
-        "GOL",
-        68,
-        33,
-        1,
-        "Brasil"
-      ],
-      [
-        "Luca Sosa",
-        "ZAG",
-        70,
-        32,
-        3,
-        "Argentina"
-      ],
-      [
-        "Thallyson",
-        "ZAG",
-        70,
-        20,
-        44,
-        "Brasil"
-      ],
-      [
-        "Fábio",
-        "LAT",
-        70,
-        25,
-        31,
-        "Brasil"
-      ],
-      [
-        "Gonzalo Mastriani",
-        "ATA",
-        70,
-        33,
-        17,
-        "Uruguai"
-      ],
-      [
-        "Heitor",
-        "LAT",
-        69,
-        22,
-        13,
-        "Brasil"
-      ],
-      [
-        "Jorge Jiménez",
-        "VOL",
-        69,
-        33,
-        93,
-        "Paraguai"
-      ],
-      [
-        "Gabriel Domingos",
-        "MEI",
-        69,
-        25,
-        6,
-        "Brasil"
-      ],
-      [
-        "Otávio Gonçalves",
-        "MEI",
-        69,
-        20,
-        55,
-        "Brasil"
-      ],
-      [
-        "Matías Segovia",
-        "ATA",
-        69,
-        23,
-        77,
-        "Paraguai"
-      ],
-      [
-        "Guilherme Parede",
-        "ATA",
-        69,
-        31,
-        7,
-        "Brasil"
-      ],
-      [
-        "Marcelo Maçola",
-        "ATA",
-        69,
-        24,
-        99,
-        "Brasil"
-      ],
-      [
-        "Ricardo Silva",
-        "ZAG",
-        68,
-        34,
-        45,
-        "Brasil"
-      ],
-      [
-        "Tobias Ostchega",
-        "LAT",
-        68,
-        28,
-        25,
-        "Argentina"
-      ],
-      [
-        "Alex Silva",
-        "LAT",
-        68,
-        32,
-        15,
-        "Brasil"
-      ],
-      [
-        "Val Soares",
-        "VOL",
-        68,
-        29,
-        97,
-        "Brasil"
-      ],
-      [
-        "Felipe Amaral",
-        "MEI",
-        68,
-        23,
-        8,
-        "Brasil"
-      ],
-      [
-        "Rafa Barcelos",
-        "ZAG",
-        67,
-        22,
-        4,
-        "Brasil"
-      ],
-      [
-        "Gustavo Barreto",
-        "VOL",
-        67,
-        30,
-        88,
-        "Brasil"
-      ],
-      [
-        "Fernando Elizari",
-        "MEI",
-        67,
-        35,
-        5,
-        "Argentina"
-      ],
-      [
-        "Paulo Victor",
-        "ATA",
-        67,
-        25,
-        20,
-        "Brasil"
-      ],
-      [
-        "Rodrigo Piñeiro",
-        "ATA",
-        67,
-        27,
-        14,
-        "Uruguai"
-      ],
-      [
-        "Manoel",
-        "ZAG",
-        66,
-        36,
-        26,
-        "Brasil"
-      ],
-      [
-        "Emerson",
-        "ZAG",
-        66,
-        31,
-        2,
-        "Brasil"
-      ],
-      [
-        "Eduardo Person",
-        "MEI",
-        66,
-        29,
-        21,
-        "Brasil"
-      ],
-      [
-        "Alê",
-        "VOL",
-        65,
-        36,
-        16,
-        "Brasil"
-      ]
-    ],
-    "lon": [
-      [
-        "Luan Ribeiro",
-        "GOL",
-        67,
-        29,
-        1,
-        "Brasil"
-      ],
-      [
-        "Zanella",
-        "GOL",
-        67,
-        22,
-        12,
-        "Brasil"
-      ],
-      [
-        "Mauricio Kozlinski",
-        "GOL",
-        66,
-        35,
-        30,
-        "Brasil"
-      ],
-      [
-        "André Dhominique",
-        "LAT",
-        68,
-        23,
-        13,
-        "Brasil"
-      ],
-      [
-        "Garça",
-        "ZAG",
-        67,
-        26,
-        34,
-        "Brasil"
-      ],
-      [
-        "Gabriel Lacerda",
-        "ZAG",
-        67,
-        27,
-        15,
-        "Brasil"
-      ],
-      [
-        "Wallace",
-        "ZAG",
-        67,
-        38,
-        4,
-        "Brasil"
-      ],
-      [
-        "Caio",
-        "ZAG",
-        67,
-        22,
-        44,
-        "Brasil"
-      ],
-      [
-        "Kevyn",
-        "LAT",
-        67,
-        28,
-        33,
-        "Brasil"
-      ],
-      [
-        "Rafael Monteiro",
-        "LAT",
-        67,
-        22,
-        6,
-        "Brasil"
-      ],
-      [
-        "Arthur",
-        "LAT",
-        67,
-        32,
-        22,
-        "Brasil"
-      ],
-      [
-        "Rafael Soares",
-        "LAT",
-        67,
-        21,
-        2,
-        "Brasil"
-      ],
-      [
-        "Weverton",
-        "LAT",
-        67,
-        27,
-        3,
-        "Brasil"
-      ],
-      [
-        "Nino Paraíba",
-        "LAT",
-        67,
-        40,
-        5,
-        "Brasil"
-      ],
-      [
-        "João Vitor",
-        "MEI",
-        67,
-        28,
-        21,
-        "Brasil"
-      ],
-      [
-        "Thalis",
-        "MEI",
-        67,
-        30,
-        96,
-        "Brasil"
-      ],
-      [
-        "Kauê Leonardo",
-        "LAT",
-        66,
-        21,
-        75,
-        "Brasil"
-      ],
-      [
-        "Chumbino",
-        "VOL",
-        66,
-        23,
-        55,
-        "Brasil"
-      ],
-      [
-        "João Tavares",
-        "VOL",
-        66,
-        22,
-        32,
-        "Brasil"
-      ],
-      [
-        "Victor Feitosa",
-        "VOL",
-        66,
-        30,
-        8,
-        "Brasil"
-      ],
-      [
-        "André Cardoso",
-        "VOL",
-        66,
-        23,
-        17,
-        "Brasil"
-      ],
-      [
-        "Murilo Chico",
-        "VOL",
-        66,
-        21,
-        27,
-        "Brasil"
-      ],
-      [
-        "Geovane Meurer",
-        "MEI",
-        66,
-        24,
-        38,
-        "Brasil"
-      ],
-      [
-        "Lucas Marques",
-        "MEI",
-        66,
-        31,
-        9,
-        "Brasil"
-      ],
-      [
-        "Juninho",
-        "MEI",
-        66,
-        27,
-        18,
-        "Brasil"
-      ],
-      [
-        "Guilherme Português",
-        "MEI",
-        66,
-        28,
-        77,
-        "Brasil"
-      ],
-      [
-        "Guilherme Cachoeira",
-        "ATA",
-        66,
-        24,
-        29,
-        "Brasil"
-      ],
-      [
-        "Raí Nascimento",
-        "ATA",
-        66,
-        28,
-        31,
-        "Brasil"
-      ],
-      [
-        "Athyrson",
-        "ATA",
-        66,
-        22,
-        10,
-        "Brasil"
-      ],
-      [
-        "Fabricio",
-        "ATA",
-        66,
-        22,
-        23,
-        "Brasil"
-      ]
-    ],
-    "pon": [
-      [
-        "Vinicius Ferrari",
-        "GOL",
-        68,
-        23,
-        30,
-        "Brasil"
-      ],
-      [
-        "José Luiz",
-        "GOL",
-        68,
-        18,
-        1,
-        "Brasil"
-      ],
-      [
-        "Guilherme Viana",
-        "GOL",
-        68,
-        23,
-        2,
-        "Brasil"
-      ],
-      [
-        "Lucas Cunha",
-        "ZAG",
-        70,
-        29,
-        3,
-        "Brasil"
-      ],
-      [
-        "Sérgio Palacios",
-        "ZAG",
-        69,
-        21,
-        23,
-        "Colômbia"
-      ],
-      [
-        "Kevyson",
-        "LAT",
-        69,
-        22,
-        32,
-        "Brasil"
-      ],
-      [
-        "Gabriel Caran",
-        "ZAG",
-        68,
-        28,
-        15,
-        "Brasil"
-      ],
-      [
-        "Diego Leão",
-        "ZAG",
-        68,
-        21,
-        4,
-        "Brasil"
-      ],
-      [
-        "Gustavo Almeida",
-        "ZAG",
-        68,
-        20,
-        44,
-        "Brasil"
-      ],
-      [
-        "Jota",
-        "LAT",
-        68,
-        24,
-        6,
-        "Brasil"
-      ],
-      [
-        "Guilherme Martins",
-        "LAT",
-        68,
-        21,
-        5,
-        "Brasil"
-      ],
-      [
-        "Kawann",
-        "LAT",
-        68,
-        21,
-        7,
-        "Brasil"
-      ],
-      [
-        "Júlio",
-        "LAT",
-        67,
-        19,
-        8,
-        "Brasil"
-      ],
-      [
-        "Di Mauro",
-        "LAT",
-        67,
-        20,
-        33,
-        "Brasil"
-      ],
-      [
-        "Gustavo Telles",
-        "VOL",
-        67,
-        21,
-        35,
-        "Brasil"
-      ],
-      [
-        "Karl",
-        "MEI",
-        67,
-        33,
-        16,
-        "Brasil"
-      ],
-      [
-        "Denis",
-        "MEI",
-        67,
-        22,
-        22,
-        "Brasil"
-      ],
-      [
-        "Diogo Mora",
-        "MEI",
-        67,
-        24,
-        12,
-        "Brasil"
-      ],
-      [
-        "Manu",
-        "MEI",
-        67,
-        20,
-        17,
-        "Brasil"
-      ],
-      [
-        "Miguel Morais",
-        "MEI",
-        67,
-        21,
-        18,
-        "Brasil"
-      ],
-      [
-        "David da Hora",
-        "ATA",
-        67,
-        26,
-        19,
-        "Brasil"
-      ],
-      [
-        "Peu",
-        "ATA",
-        67,
-        23,
-        24,
-        "Brasil"
-      ],
-      [
-        "Vítor Ribeiro",
-        "ATA",
-        67,
-        27,
-        26,
-        "Brasil"
-      ],
-      [
-        "Danilo Barcelos",
-        "LAT",
-        66,
-        35,
-        14,
-        "Brasil"
-      ],
-      [
-        "Diego Porfírio",
-        "LAT",
-        66,
-        27,
-        13,
-        "Brasil"
-      ],
-      [
-        "André Lima",
-        "VOL",
-        66,
-        26,
-        9,
-        "Brasil"
-      ],
-      [
-        "Murilo",
-        "VOL",
-        66,
-        27,
-        20,
-        "Brasil"
-      ],
-      [
-        "Brandão",
-        "ATA",
-        66,
-        22,
-        25,
-        "Brasil"
-      ],
-      [
-        "Elvis",
-        "MEI",
-        64,
-        36,
-        11,
-        "Brasil"
-      ],
-      [
-        "Jonathan Cafu",
-        "ATA",
-        64,
-        35,
-        21,
-        "Brasil"
-      ]
-    ],
     "nau": [
       [
         "Gastón Guruceaga",
@@ -5436,6 +4340,1118 @@ export const BRAZIL_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedP
         68,
         27,
         19,
+        "Brasil"
+      ]
+    ],
+    "bot": [
+      ["Gabriel Batista","GOL",79,28,12,"Brasil"],
+      ["Warleson","GOL",78,30,17,"Brasil"],
+      ["Christian Loor","GOL",70,20,40,"Equador"],
+      ["Arthur Chaves","ZAG",79,25,3,"Brasil"],
+      ["Nahuel Ferraresi","ZAG",79,27,5,"Venezuela"],
+      ["Kaio","ZAG",77,31,31,"Brasil"],
+      ["Lucas Monzón","ZAG",75,25,33,"Uruguai"],
+      ["Gabriel Justino","ZAG",74,20,34,"Brasil"],
+      ["Antônio","ZAG",69,21,26,"Brasil"],
+      ["Kawan","ZAG",66,23,35,"Brasil"],
+      ["Vitinho","LAT",81,27,2,"Brasil"],
+      ["Alex Telles","LAT",80,33,13,"Brasil"],
+      ["Mateo Ponte","LAT",77,23,4,"Uruguai"],
+      ["Marçal","LAT",74,37,21,"Brasil"],
+      ["Kadu Santos","LAT",71,21,42,"Brasil"],
+      ["Paulinho","LAT",71,31,29,"Brasil"],
+      ["Jhoan Hernández","LAT",69,20,67,"Colômbia"],
+      ["Allan","VOL",78,35,25,"Brasil"],
+      ["Huguinho","VOL",76,19,75,"Brasil"],
+      ["Domingos Andrade","VOL",74,23,91,"Angola"],
+      ["Wallace Davis","VOL",72,19,55,"Brasil"],
+      ["Danilo","MEI",84,25,8,"Brasil"],
+      ["Cristian Medina","MEI",80,24,6,"Argentina"],
+      ["Jordan Barrera","MEI",75,20,14,"Colômbia"],
+      ["Edenilson","MEI",74,36,88,"Brasil"],
+      ["Álvaro Montoro","ATA",81,19,10,"Argentina"],
+      ["Arthur Cabral","ATA",80,28,19,"Brasil"],
+      ["Matheus Martins","ATA",79,23,11,"Brasil"],
+      ["Júnior Santos","ATA",79,32,7,"Brasil"],
+      ["Hakim Ziyech","ATA",79,33,22,"Marrocos"],
+      ["Tiquinho Soares","ATA",77,35,9,"Brasil"],
+      ["Lucas Emanuel","ATA",74,17,79,"Brasil"],
+      ["Kadir Barría","ATA",74,19,37,"Panamá"],
+      ["Kauan Toledo","ATA",74,20,59,"Brasil"],
+      ["Lucas Villalba","ATA",74,25,77,"Uruguai"],
+      ["Danilo","ATA",74,27,90,"Brasil"]
+    ],
+    "int": [
+      ["Sérgio Rochet","GOL",79,33,1,"Uruguai"],
+      ["Anthoni","GOL",78,24,12,"Brasil"],
+      ["Matheus Cunha","GOL",77,25,23,"Brasil"],
+      ["Diego Esser","GOL",66,21,32,"Brasil"],
+      ["Kauan","GOL",65,23,22,"Brasil"],
+      ["Victor Gabriel","ZAG",78,22,41,"Brasil"],
+      ["Guillermo Maripán","ZAG",78,32,3,"Chile"],
+      ["Félix Torres","ZAG",73,29,4,"Equador"],
+      ["Juninho","ZAG",73,31,18,"Brasil"],
+      ["Gabriel Mercado","ZAG",72,39,25,"Argentina"],
+      ["Bruno Gomes","LAT",80,25,15,"Brasil"],
+      ["Alexandro Bernabei","LAT",80,26,26,"Argentina"],
+      ["Brian Aguirre","LAT",76,26,35,"Argentina"],
+      ["Matheus Bahia","LAT",76,27,6,"Brasil"],
+      ["Rodrigo Villagra","VOL",77,25,5,"Argentina"],
+      ["Thiago Maia","VOL",76,29,29,"Brasil"],
+      ["Ronaldo","VOL",76,30,16,"Brasil"],
+      ["Benjamin","VOL",65,20,33,"Gana"],
+      ["Alan Patrick","MEI",80,35,10,"Brasil"],
+      ["Niclas Eliasson","MEI",77,30,17,"Suécia"],
+      ["Bruno Henrique","MEI",75,37,8,"Brasil"],
+      ["Calebe","MEI",74,26,30,"Brasil"],
+      ["Paulinho Paula","MEI",73,29,27,"Brasil"],
+      ["Allex","MEI",72,20,31,"Brasil"],
+      ["Yago Noal","MEI",69,19,37,"Brasil"],
+      ["Johan Carbonero","ATA",79,27,7,"Colômbia"],
+      ["Kayky","ATA",77,23,11,"Brasil"],
+      ["Vitinho","ATA",77,27,28,"Brasil"],
+      ["Alerrandro","ATA",76,26,9,"Brasil"],
+      ["Antonio Sanabria","ATA",76,30,19,"Paraguai"],
+      ["Raykkonen","ATA",72,18,48,"Brasil"]
+    ],
+    "cha": [
+      ["Anderson","GOL",70,28,98,"Brasil"],
+      ["Rafael Santos","GOL",70,37,1,"Brasil"],
+      ["Matheus Aurélio","GOL",68,27,30,"Brasil"],
+      ["Gabriel Werner","GOL",63,23,14,"Brasil"],
+      ["Doma","ZAG",73,28,3,"Brasil"],
+      ["João Paulo","ZAG",71,29,4,"Brasil"],
+      ["Victor Caetano","ZAG",71,29,25,"Brasil"],
+      ["Rafael Thyere","ZAG",70,33,15,"Brasil"],
+      ["Kauan Faria","ZAG",66,23,21,"Brasil"],
+      ["Vinicius Eduardo","ZAG",63,21,35,"Brasil"],
+      ["Dudu","LAT",71,29,23,"Brasil"],
+      ["Bruno Pacheco","LAT",71,34,91,"Brasil"],
+      ["Mancha","LAT",69,25,6,"Brasil"],
+      ["Heitor","LAT",69,25,5,"Brasil"],
+      ["Fernando","LAT",69,27,12,"Brasil"],
+      ["Everton","LAT",69,31,26,"Brasil"],
+      ["Da Silva","LAT",63,26,48,"Brasil"],
+      ["Carvalheira","VOL",75,27,99,"Brasil"],
+      ["Camilo","VOL",74,27,27,"Brasil"],
+      ["Vinicius Balieiro","VOL",68,27,17,"Brasil"],
+      ["Rosivan","VOL",63,26,55,"Brasil"],
+      ["Yago Felipe","MEI",74,31,88,"Brasil"],
+      ["Robert Santos","MEI",72,23,8,"Brasil"],
+      ["Giovanni Augusto","MEI",71,37,10,"Brasil"],
+      ["Máximo","MEI",70,25,22,"Brasil"],
+      ["Bruno Matias","MEI",69,27,16,"Brasil"],
+      ["David Antunes","MEI",66,21,19,"Brasil"],
+      ["Miguel Carvalho","MEI",66,21,80,"Espanha"],
+      ["Túlio Eduardo","ATA",73,22,9,"Brasil"],
+      ["Franco Rossi","ATA",73,24,29,"Uruguai"],
+      ["Dylan Borrero","ATA",72,24,77,"Colômbia"],
+      ["Marcinho","ATA",72,31,7,"Brasil"],
+      ["Maurício Garcez","ATA",71,29,31,"Brasil"],
+      ["Kevin Ramírez","ATA",71,32,94,"Uruguai"],
+      ["Yannick Bolasie","ATA",71,37,11,"RD do Congo"],
+      ["Bruno Tubarão","ATA",70,31,20,"Brasil"],
+      ["Rubens","ATA",69,23,70,"Brasil"]
+    ],
+    "rem": [
+      ["Ivan","GOL",72,29,97,"Brasil"],
+      ["Marcelo Rangel","GOL",70,38,88,"Brasil"],
+      ["Ygor Vinhas","GOL",66,32,94,"Brasil"],
+      ["Zé Ivaldo","ZAG",74,29,27,"Brasil"],
+      ["Tchamba","ZAG",72,28,18,"Camarões"],
+      ["Marlon","ZAG",72,34,13,"Brasil"],
+      ["Matheus Felipe","ZAG",70,27,4,"Brasil"],
+      ["Cristian Tassano","ZAG",69,30,17,"Uruguai"],
+      ["Léo Andrade","ZAG",68,28,5,"Brasil"],
+      ["João Lucas","LAT",72,28,37,"Brasil"],
+      ["Matheus Alexandre","LAT",71,27,2,"Brasil"],
+      ["Marcelinho","LAT",70,28,79,"Brasil"],
+      ["Marlon","LAT",70,32,6,"Brasil"],
+      ["Mayk","LAT",69,27,98,"Brasil"],
+      ["Edson Kauã","LAT",63,22,36,"Brasil"],
+      ["Leonel Picco","VOL",75,28,14,"Argentina"],
+      ["Zé Welison","VOL",73,31,28,"Brasil"],
+      ["David Braga","VOL",70,24,26,"Brasil"],
+      ["Zé Ricardo","VOL",69,27,55,"Brasil"],
+      ["Edson Fernando","VOL",68,28,35,"Brasil"],
+      ["Vitor Bueno","MEI",74,32,15,"Brasil"],
+      ["Patrick","MEI",72,34,8,"Brasil"],
+      ["Franco Catarozzi","MEI",68,26,23,"Uruguai"],
+      ["Antonio Galeano","ATA",75,26,21,"Paraguai"],
+      ["Jajá","ATA",73,27,7,"Brasil"],
+      ["Gabriel Taliari","ATA",73,29,19,"Brasil"],
+      ["Yago Pikachu","ATA",73,34,22,"Brasil"],
+      ["Alef Manga","ATA",71,31,11,"Brasil"],
+      ["Jáderson","ATA",70,26,10,"Brasil"],
+      ["Gabriel Poveda","ATA",68,28,99,"Brasil"],
+      ["Eduardo Melo","ATA",66,25,39,"Brasil"],
+      ["Tico","ATA",62,20,61,"Brasil"]
+    ],
+    "afe": [
+      [
+        "Denis Júnior",
+        "GOL",
+        64,
+        28,
+        1,
+        "Brasil"
+      ],
+      [
+        "Fábio Rampi",
+        "GOL",
+        64,
+        37,
+        2,
+        "Brasil"
+      ],
+      [
+        "Gustavo Jundi",
+        "GOL",
+        64,
+        22,
+        3,
+        "Brasil"
+      ],
+      [
+        "Zé Vítor",
+        "ZAG",
+        64,
+        24,
+        4,
+        "Brasil"
+      ],
+      [
+        "Gustavo Medina",
+        "ZAG",
+        64,
+        25,
+        13,
+        "Brasil"
+      ],
+      [
+        "Erik Nascimento",
+        "ZAG",
+        64,
+        21,
+        83,
+        "Brasil"
+      ],
+      [
+        "Carlão",
+        "ZAG",
+        64,
+        26,
+        5,
+        "Brasil"
+      ],
+      [
+        "Guilherme Ferreira",
+        "ZAG",
+        64,
+        26,
+        6,
+        "Brasil"
+      ],
+      [
+        "Gadu",
+        "ZAG",
+        64,
+        21,
+        7,
+        "Brasil"
+      ],
+      [
+        "Rhuan",
+        "LAT",
+        64,
+        26,
+        8,
+        "Brasil"
+      ],
+      [
+        "Vinicius Kauê",
+        "LAT",
+        64,
+        23,
+        9,
+        "Brasil"
+      ],
+      [
+        "Eduardo Oliveira",
+        "LAT",
+        64,
+        19,
+        10,
+        "Brasil"
+      ],
+      [
+        "Felipe Rodrigues",
+        "LAT",
+        64,
+        31,
+        11,
+        "Brasil"
+      ],
+      [
+        "Lucas Rodrigues",
+        "LAT",
+        64,
+        27,
+        12,
+        "Brasil"
+      ],
+      [
+        "Rafael Carrilho",
+        "VOL",
+        63,
+        31,
+        14,
+        "Brasil"
+      ],
+      [
+        "Igor Henrique",
+        "MEI",
+        63,
+        34,
+        15,
+        "Brasil"
+      ],
+      [
+        "Ricardinho",
+        "MEI",
+        63,
+        37,
+        16,
+        "Brasil"
+      ],
+      [
+        "Alencar",
+        "MEI",
+        63,
+        24,
+        17,
+        "Brasil"
+      ],
+      [
+        "Raoni",
+        "MEI",
+        63,
+        21,
+        18,
+        "Brasil"
+      ],
+      [
+        "Juninho",
+        "MEI",
+        63,
+        31,
+        19,
+        "Brasil"
+      ],
+      [
+        "Albano",
+        "MEI",
+        63,
+        29,
+        20,
+        "Brasil"
+      ],
+      [
+        "David",
+        "MEI",
+        63,
+        22,
+        21,
+        "Brasil"
+      ],
+      [
+        "Alan Stence",
+        "MEI",
+        63,
+        24,
+        22,
+        "Brasil"
+      ],
+      [
+        "Jhonatan Garcia",
+        "MEI",
+        63,
+        22,
+        23,
+        "Brasil"
+      ],
+      [
+        "Denilson",
+        "ATA",
+        63,
+        23,
+        24,
+        "Brasil"
+      ],
+      [
+        "Vitor Barreto",
+        "ATA",
+        63,
+        26,
+        25,
+        "Brasil"
+      ],
+      [
+        "Fábio Soares",
+        "ATA",
+        63,
+        21,
+        80,
+        "Brasil"
+      ],
+      [
+        "Douglas Skilo",
+        "ATA",
+        63,
+        31,
+        26,
+        "Brasil"
+      ],
+      [
+        "Vinni Faria",
+        "ATA",
+        63,
+        26,
+        27,
+        "Brasil"
+      ],
+      [
+        "Maranhão",
+        "ATA",
+        63,
+        30,
+        28,
+        "Brasil"
+      ]
+    ],
+    "lim": [
+      [
+        "Saulo",
+        "GOL",
+        61,
+        41,
+        1,
+        "Brasil"
+      ],
+      [
+        "Renan Bragança",
+        "GOL",
+        61,
+        28,
+        2,
+        "Brasil"
+      ],
+      [
+        "Emerson Junior",
+        "GOL",
+        61,
+        26,
+        3,
+        "Brasil"
+      ],
+      [
+        "Alemão",
+        "ZAG",
+        61,
+        36,
+        6,
+        "Brasil"
+      ],
+      [
+        "Robson",
+        "ZAG",
+        61,
+        33,
+        7,
+        "Brasil"
+      ],
+      [
+        "Lucas Santos",
+        "ZAG",
+        61,
+        33,
+        8,
+        "Brasil"
+      ],
+      [
+        "Léo Paraíso",
+        "ZAG",
+        61,
+        26,
+        9,
+        "Brasil"
+      ],
+      [
+        "Heitor Roca",
+        "LAT",
+        61,
+        28,
+        10,
+        "Brasil"
+      ],
+      [
+        "Juan Tavares",
+        "LAT",
+        61,
+        24,
+        11,
+        "Brasil"
+      ],
+      [
+        "César Morais",
+        "LAT",
+        61,
+        29,
+        12,
+        "Brasil"
+      ],
+      [
+        "Nassom",
+        "LAT",
+        61,
+        23,
+        13,
+        "Brasil"
+      ],
+      [
+        "Gabriel Dias",
+        "LAT",
+        61,
+        32,
+        14,
+        "Brasil"
+      ],
+      [
+        "Vidal",
+        "LAT",
+        60,
+        30,
+        15,
+        "Brasil"
+      ],
+      [
+        "Yan Silva",
+        "LAT",
+        60,
+        29,
+        16,
+        "Brasil"
+      ],
+      [
+        "Emerson Santos",
+        "VOL",
+        60,
+        34,
+        17,
+        "Brasil"
+      ],
+      [
+        "Alef",
+        "VOL",
+        60,
+        31,
+        18,
+        "Brasil"
+      ],
+      [
+        "Ronaldo Henrique",
+        "VOL",
+        60,
+        32,
+        19,
+        "Brasil"
+      ],
+      [
+        "Gustavo Bochecha",
+        "VOL",
+        60,
+        30,
+        20,
+        "Brasil"
+      ],
+      [
+        "Lucas Buchecha",
+        "VOL",
+        60,
+        26,
+        21,
+        "Brasil"
+      ],
+      [
+        "Fabricio Dias",
+        "VOL",
+        60,
+        22,
+        22,
+        "Brasil"
+      ],
+      [
+        "Romarinho",
+        "MEI",
+        60,
+        32,
+        23,
+        "Brasil"
+      ],
+      [
+        "Marco Antônio",
+        "MEI",
+        60,
+        29,
+        24,
+        "Brasil"
+      ],
+      [
+        "Gabriel Santiago",
+        "MEI",
+        60,
+        26,
+        25,
+        "Brasil"
+      ],
+      [
+        "Claudinho",
+        "MEI",
+        60,
+        25,
+        26,
+        "Brasil"
+      ],
+      [
+        "Luiz Guilherme",
+        "MEI",
+        60,
+        22,
+        27,
+        "Brasil"
+      ],
+      [
+        "Vitor Leque",
+        "ATA",
+        60,
+        25,
+        28,
+        "Brasil"
+      ],
+      [
+        "Rafael Oller",
+        "ATA",
+        60,
+        31,
+        29,
+        "Brasil"
+      ],
+      [
+        "Felipe Saraiva",
+        "ATA",
+        60,
+        28,
+        30,
+        "Brasil"
+      ],
+      [
+        "Robinho",
+        "ATA",
+        60,
+        28,
+        31,
+        "Brasil"
+      ],
+      [
+        "Richard",
+        "ATA",
+        60,
+        24,
+        32,
+        "Brasil"
+      ]
+    ],
+    "mga": [
+      [
+        "Neto",
+        "GOL",
+        62,
+        31,
+        23,
+        "Brasil"
+      ],
+      [
+        "Gabriel Afonso",
+        "GOL",
+        62,
+        27,
+        1,
+        "Brasil"
+      ],
+      [
+        "Romário",
+        "GOL",
+        62,
+        25,
+        12,
+        "Brasil"
+      ],
+      [
+        "Jesiel",
+        "ZAG",
+        62,
+        32,
+        2,
+        "Brasil"
+      ],
+      [
+        "Wendel Lomar",
+        "ZAG",
+        62,
+        30,
+        3,
+        "Brasil"
+      ],
+      [
+        "Ronald Carvalho",
+        "ZAG",
+        62,
+        26,
+        4,
+        "Brasil"
+      ],
+      [
+        "Gabriel Santos",
+        "ZAG",
+        62,
+        25,
+        5,
+        "Brasil"
+      ],
+      [
+        "Jonathan",
+        "ZAG",
+        62,
+        23,
+        6,
+        "Brasil"
+      ],
+      [
+        "Kevin",
+        "ZAG",
+        62,
+        24,
+        13,
+        "Brasil"
+      ],
+      [
+        "Felipe",
+        "ZAG",
+        62,
+        22,
+        14,
+        "Brasil"
+      ],
+      [
+        "Thiago Rosa",
+        "LAT",
+        62,
+        24,
+        7,
+        "Brasil"
+      ],
+      [
+        "Gabriel Souza",
+        "LAT",
+        62,
+        23,
+        8,
+        "Brasil"
+      ],
+      [
+        "Kelvi Gomes",
+        "VOL",
+        62,
+        24,
+        15,
+        "Brasil"
+      ],
+      [
+        "Paulinho",
+        "VOL",
+        62,
+        28,
+        24,
+        "Brasil"
+      ],
+      [
+        "Lucas Bonifácio",
+        "VOL",
+        61,
+        25,
+        28,
+        "Brasil"
+      ],
+      [
+        "Buga",
+        "MEI",
+        61,
+        25,
+        9,
+        "Brasil"
+      ],
+      [
+        "Adelson Maranhão",
+        "MEI",
+        61,
+        28,
+        10,
+        "Brasil"
+      ],
+      [
+        "Serginho",
+        "MEI",
+        61,
+        35,
+        11,
+        "Brasil"
+      ],
+      [
+        "Danielzinho",
+        "MEI",
+        61,
+        24,
+        16,
+        "Brasil"
+      ],
+      [
+        "Iago Santana",
+        "MEI",
+        61,
+        27,
+        17,
+        "Brasil"
+      ],
+      [
+        "Bruno Cheron",
+        "MEI",
+        61,
+        22,
+        20,
+        "Brasil"
+      ],
+      [
+        "Júlio Rodrigues",
+        "ATA",
+        61,
+        25,
+        18,
+        "Brasil"
+      ],
+      [
+        "Rafina",
+        "ATA",
+        61,
+        26,
+        19,
+        "Brasil"
+      ],
+      [
+        "Edison Negueba",
+        "ATA",
+        61,
+        26,
+        21,
+        "Brasil"
+      ],
+      [
+        "Guilherme Pira",
+        "ATA",
+        61,
+        26,
+        22,
+        "Brasil"
+      ],
+      [
+        "Ronald Camarão",
+        "ATA",
+        61,
+        26,
+        25,
+        "Brasil"
+      ],
+      [
+        "Pedrinho",
+        "ATA",
+        61,
+        23,
+        26,
+        "Brasil"
+      ],
+      [
+        "Giovanni Gomez",
+        "ATA",
+        61,
+        31,
+        27,
+        "Brasil"
+      ],
+      [
+        "Raí",
+        "ATA",
+        61,
+        21,
+        29,
+        "Brasil"
+      ],
+      [
+        "Caíque Calito",
+        "ATA",
+        61,
+        26,
+        99,
+        "Brasil"
+      ]
+    ],
+    "stc": [
+      [
+        "Felipe Alves",
+        "GOL",
+        64,
+        38,
+        1,
+        "Brasil"
+      ],
+      [
+        "Thiago Coelho",
+        "GOL",
+        64,
+        31,
+        2,
+        "Brasil"
+      ],
+      [
+        "Gabriel Souza",
+        "GOL",
+        64,
+        22,
+        25,
+        "Brasil"
+      ],
+      [
+        "William Alves",
+        "ZAG",
+        64,
+        39,
+        5,
+        "Brasil"
+      ],
+      [
+        "Eurico",
+        "ZAG",
+        64,
+        32,
+        6,
+        "Brasil"
+      ],
+      [
+        "Jeferson Bahia",
+        "ZAG",
+        64,
+        34,
+        7,
+        "Brasil"
+      ],
+      [
+        "Matheus Vinícius",
+        "ZAG",
+        64,
+        27,
+        8,
+        "Brasil"
+      ],
+      [
+        "Edson Miranda",
+        "ZAG",
+        64,
+        27,
+        9,
+        "Brasil"
+      ],
+      [
+        "Ruan Robert",
+        "ZAG",
+        64,
+        23,
+        10,
+        "Brasil"
+      ],
+      [
+        "Zé Mário",
+        "LAT",
+        64,
+        34,
+        11,
+        "Brasil"
+      ],
+      [
+        "Alex Ruan",
+        "LAT",
+        64,
+        33,
+        12,
+        "Brasil"
+      ],
+      [
+        "Rodrigues",
+        "LAT",
+        64,
+        26,
+        13,
+        "Brasil"
+      ],
+      [
+        "Thiago Ennes",
+        "LAT",
+        63,
+        30,
+        14,
+        "Brasil"
+      ],
+      [
+        "Pedro Costa",
+        "LAT",
+        63,
+        33,
+        15,
+        "Brasil"
+      ],
+      [
+        "Fabinho",
+        "VOL",
+        63,
+        39,
+        16,
+        "Brasil"
+      ],
+      [
+        "Andrey",
+        "VOL",
+        63,
+        28,
+        17,
+        "Brasil"
+      ],
+      [
+        "Silva",
+        "VOL",
+        63,
+        31,
+        18,
+        "Brasil"
+      ],
+      [
+        "Arilson",
+        "VOL",
+        63,
+        32,
+        19,
+        "Brasil"
+      ],
+      [
+        "Léo Costa",
+        "VOL",
+        63,
+        30,
+        20,
+        "Brasil"
+      ],
+      [
+        "Pedro Favela",
+        "VOL",
+        63,
+        27,
+        21,
+        "Brasil"
+      ],
+      [
+        "Régis",
+        "MEI",
+        63,
+        33,
+        22,
+        "Brasil"
+      ],
+      [
+        "Patrick Allan",
+        "MEI",
+        63,
+        31,
+        23,
+        "Brasil"
+      ],
+      [
+        "João Pedro",
+        "MEI",
+        63,
+        28,
+        24,
+        "Brasil"
+      ],
+      [
+        "Willian Júnior",
+        "MEI",
+        63,
+        27,
+        26,
+        "Brasil"
+      ],
+      [
+        "Matheus Melo",
+        "MEI",
+        63,
+        27,
+        27,
+        "Brasil"
+      ],
+      [
+        "Renato",
+        "ATA",
+        63,
+        36,
+        28,
+        "Brasil"
+      ],
+      [
+        "Everaldo",
+        "ATA",
+        63,
+        32,
+        29,
+        "Brasil"
+      ],
+      [
+        "Thiaguinho",
+        "ATA",
+        63,
+        28,
+        30,
+        "Brasil"
+      ],
+      [
+        "Vini Hora",
+        "ATA",
+        63,
+        21,
+        31,
+        "Brasil"
+      ],
+      [
+        "Robinho",
+        "ATA",
+        63,
+        31,
+        32,
         "Brasil"
       ]
     ]
@@ -7531,248 +7547,6 @@ export const BRAZIL_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedP
         "Brasil"
       ]
     ],
-    "lim": [
-      [
-        "Saulo",
-        "GOL",
-        61,
-        41,
-        1,
-        "Brasil"
-      ],
-      [
-        "Renan Bragança",
-        "GOL",
-        61,
-        28,
-        2,
-        "Brasil"
-      ],
-      [
-        "Emerson Junior",
-        "GOL",
-        61,
-        26,
-        3,
-        "Brasil"
-      ],
-      [
-        "Alemão",
-        "ZAG",
-        61,
-        36,
-        6,
-        "Brasil"
-      ],
-      [
-        "Robson",
-        "ZAG",
-        61,
-        33,
-        7,
-        "Brasil"
-      ],
-      [
-        "Lucas Santos",
-        "ZAG",
-        61,
-        33,
-        8,
-        "Brasil"
-      ],
-      [
-        "Léo Paraíso",
-        "ZAG",
-        61,
-        26,
-        9,
-        "Brasil"
-      ],
-      [
-        "Heitor Roca",
-        "LAT",
-        61,
-        28,
-        10,
-        "Brasil"
-      ],
-      [
-        "Juan Tavares",
-        "LAT",
-        61,
-        24,
-        11,
-        "Brasil"
-      ],
-      [
-        "César Morais",
-        "LAT",
-        61,
-        29,
-        12,
-        "Brasil"
-      ],
-      [
-        "Nassom",
-        "LAT",
-        61,
-        23,
-        13,
-        "Brasil"
-      ],
-      [
-        "Gabriel Dias",
-        "LAT",
-        61,
-        32,
-        14,
-        "Brasil"
-      ],
-      [
-        "Vidal",
-        "LAT",
-        60,
-        30,
-        15,
-        "Brasil"
-      ],
-      [
-        "Yan Silva",
-        "LAT",
-        60,
-        29,
-        16,
-        "Brasil"
-      ],
-      [
-        "Emerson Santos",
-        "VOL",
-        60,
-        34,
-        17,
-        "Brasil"
-      ],
-      [
-        "Alef",
-        "VOL",
-        60,
-        31,
-        18,
-        "Brasil"
-      ],
-      [
-        "Ronaldo Henrique",
-        "VOL",
-        60,
-        32,
-        19,
-        "Brasil"
-      ],
-      [
-        "Gustavo Bochecha",
-        "VOL",
-        60,
-        30,
-        20,
-        "Brasil"
-      ],
-      [
-        "Lucas Buchecha",
-        "VOL",
-        60,
-        26,
-        21,
-        "Brasil"
-      ],
-      [
-        "Fabricio Dias",
-        "VOL",
-        60,
-        22,
-        22,
-        "Brasil"
-      ],
-      [
-        "Romarinho",
-        "MEI",
-        60,
-        32,
-        23,
-        "Brasil"
-      ],
-      [
-        "Marco Antônio",
-        "MEI",
-        60,
-        29,
-        24,
-        "Brasil"
-      ],
-      [
-        "Gabriel Santiago",
-        "MEI",
-        60,
-        26,
-        25,
-        "Brasil"
-      ],
-      [
-        "Claudinho",
-        "MEI",
-        60,
-        25,
-        26,
-        "Brasil"
-      ],
-      [
-        "Luiz Guilherme",
-        "MEI",
-        60,
-        22,
-        27,
-        "Brasil"
-      ],
-      [
-        "Vitor Leque",
-        "ATA",
-        60,
-        25,
-        28,
-        "Brasil"
-      ],
-      [
-        "Rafael Oller",
-        "ATA",
-        60,
-        31,
-        29,
-        "Brasil"
-      ],
-      [
-        "Felipe Saraiva",
-        "ATA",
-        60,
-        28,
-        30,
-        "Brasil"
-      ],
-      [
-        "Robinho",
-        "ATA",
-        60,
-        28,
-        31,
-        "Brasil"
-      ],
-      [
-        "Richard",
-        "ATA",
-        60,
-        24,
-        32,
-        "Brasil"
-      ]
-    ],
     "mar": [
       [
         "Jean",
@@ -7964,248 +7738,6 @@ export const BRAZIL_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedP
         59,
         25,
         22,
-        "Brasil"
-      ]
-    ],
-    "mga": [
-      [
-        "Neto",
-        "GOL",
-        62,
-        31,
-        23,
-        "Brasil"
-      ],
-      [
-        "Gabriel Afonso",
-        "GOL",
-        62,
-        27,
-        1,
-        "Brasil"
-      ],
-      [
-        "Romário",
-        "GOL",
-        62,
-        25,
-        12,
-        "Brasil"
-      ],
-      [
-        "Jesiel",
-        "ZAG",
-        62,
-        32,
-        2,
-        "Brasil"
-      ],
-      [
-        "Wendel Lomar",
-        "ZAG",
-        62,
-        30,
-        3,
-        "Brasil"
-      ],
-      [
-        "Ronald Carvalho",
-        "ZAG",
-        62,
-        26,
-        4,
-        "Brasil"
-      ],
-      [
-        "Gabriel Santos",
-        "ZAG",
-        62,
-        25,
-        5,
-        "Brasil"
-      ],
-      [
-        "Jonathan",
-        "ZAG",
-        62,
-        23,
-        6,
-        "Brasil"
-      ],
-      [
-        "Kevin",
-        "ZAG",
-        62,
-        24,
-        13,
-        "Brasil"
-      ],
-      [
-        "Felipe",
-        "ZAG",
-        62,
-        22,
-        14,
-        "Brasil"
-      ],
-      [
-        "Thiago Rosa",
-        "LAT",
-        62,
-        24,
-        7,
-        "Brasil"
-      ],
-      [
-        "Gabriel Souza",
-        "LAT",
-        62,
-        23,
-        8,
-        "Brasil"
-      ],
-      [
-        "Kelvi Gomes",
-        "VOL",
-        62,
-        24,
-        15,
-        "Brasil"
-      ],
-      [
-        "Paulinho",
-        "VOL",
-        62,
-        28,
-        24,
-        "Brasil"
-      ],
-      [
-        "Lucas Bonifácio",
-        "VOL",
-        61,
-        25,
-        28,
-        "Brasil"
-      ],
-      [
-        "Buga",
-        "MEI",
-        61,
-        25,
-        9,
-        "Brasil"
-      ],
-      [
-        "Adelson Maranhão",
-        "MEI",
-        61,
-        28,
-        10,
-        "Brasil"
-      ],
-      [
-        "Serginho",
-        "MEI",
-        61,
-        35,
-        11,
-        "Brasil"
-      ],
-      [
-        "Danielzinho",
-        "MEI",
-        61,
-        24,
-        16,
-        "Brasil"
-      ],
-      [
-        "Iago Santana",
-        "MEI",
-        61,
-        27,
-        17,
-        "Brasil"
-      ],
-      [
-        "Bruno Cheron",
-        "MEI",
-        61,
-        22,
-        20,
-        "Brasil"
-      ],
-      [
-        "Júlio Rodrigues",
-        "ATA",
-        61,
-        25,
-        18,
-        "Brasil"
-      ],
-      [
-        "Rafina",
-        "ATA",
-        61,
-        26,
-        19,
-        "Brasil"
-      ],
-      [
-        "Edison Negueba",
-        "ATA",
-        61,
-        26,
-        21,
-        "Brasil"
-      ],
-      [
-        "Guilherme Pira",
-        "ATA",
-        61,
-        26,
-        22,
-        "Brasil"
-      ],
-      [
-        "Ronald Camarão",
-        "ATA",
-        61,
-        26,
-        25,
-        "Brasil"
-      ],
-      [
-        "Pedrinho",
-        "ATA",
-        61,
-        23,
-        26,
-        "Brasil"
-      ],
-      [
-        "Giovanni Gomez",
-        "ATA",
-        61,
-        31,
-        27,
-        "Brasil"
-      ],
-      [
-        "Raí",
-        "ATA",
-        61,
-        21,
-        29,
-        "Brasil"
-      ],
-      [
-        "Caíque Calito",
-        "ATA",
-        61,
-        26,
-        99,
         "Brasil"
       ]
     ],
@@ -8609,248 +8141,6 @@ export const BRAZIL_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedP
         "ATA",
         61,
         24,
-        28,
-        "Brasil"
-      ]
-    ],
-    "afe": [
-      [
-        "Denis Júnior",
-        "GOL",
-        64,
-        28,
-        1,
-        "Brasil"
-      ],
-      [
-        "Fábio Rampi",
-        "GOL",
-        64,
-        37,
-        2,
-        "Brasil"
-      ],
-      [
-        "Gustavo Jundi",
-        "GOL",
-        64,
-        22,
-        3,
-        "Brasil"
-      ],
-      [
-        "Zé Vítor",
-        "ZAG",
-        64,
-        24,
-        4,
-        "Brasil"
-      ],
-      [
-        "Gustavo Medina",
-        "ZAG",
-        64,
-        25,
-        13,
-        "Brasil"
-      ],
-      [
-        "Erik Nascimento",
-        "ZAG",
-        64,
-        21,
-        83,
-        "Brasil"
-      ],
-      [
-        "Carlão",
-        "ZAG",
-        64,
-        26,
-        5,
-        "Brasil"
-      ],
-      [
-        "Guilherme Ferreira",
-        "ZAG",
-        64,
-        26,
-        6,
-        "Brasil"
-      ],
-      [
-        "Gadu",
-        "ZAG",
-        64,
-        21,
-        7,
-        "Brasil"
-      ],
-      [
-        "Rhuan",
-        "LAT",
-        64,
-        26,
-        8,
-        "Brasil"
-      ],
-      [
-        "Vinicius Kauê",
-        "LAT",
-        64,
-        23,
-        9,
-        "Brasil"
-      ],
-      [
-        "Eduardo Oliveira",
-        "LAT",
-        64,
-        19,
-        10,
-        "Brasil"
-      ],
-      [
-        "Felipe Rodrigues",
-        "LAT",
-        64,
-        31,
-        11,
-        "Brasil"
-      ],
-      [
-        "Lucas Rodrigues",
-        "LAT",
-        64,
-        27,
-        12,
-        "Brasil"
-      ],
-      [
-        "Rafael Carrilho",
-        "VOL",
-        63,
-        31,
-        14,
-        "Brasil"
-      ],
-      [
-        "Igor Henrique",
-        "MEI",
-        63,
-        34,
-        15,
-        "Brasil"
-      ],
-      [
-        "Ricardinho",
-        "MEI",
-        63,
-        37,
-        16,
-        "Brasil"
-      ],
-      [
-        "Alencar",
-        "MEI",
-        63,
-        24,
-        17,
-        "Brasil"
-      ],
-      [
-        "Raoni",
-        "MEI",
-        63,
-        21,
-        18,
-        "Brasil"
-      ],
-      [
-        "Juninho",
-        "MEI",
-        63,
-        31,
-        19,
-        "Brasil"
-      ],
-      [
-        "Albano",
-        "MEI",
-        63,
-        29,
-        20,
-        "Brasil"
-      ],
-      [
-        "David",
-        "MEI",
-        63,
-        22,
-        21,
-        "Brasil"
-      ],
-      [
-        "Alan Stence",
-        "MEI",
-        63,
-        24,
-        22,
-        "Brasil"
-      ],
-      [
-        "Jhonatan Garcia",
-        "MEI",
-        63,
-        22,
-        23,
-        "Brasil"
-      ],
-      [
-        "Denilson",
-        "ATA",
-        63,
-        23,
-        24,
-        "Brasil"
-      ],
-      [
-        "Vitor Barreto",
-        "ATA",
-        63,
-        26,
-        25,
-        "Brasil"
-      ],
-      [
-        "Fábio Soares",
-        "ATA",
-        63,
-        21,
-        80,
-        "Brasil"
-      ],
-      [
-        "Douglas Skilo",
-        "ATA",
-        63,
-        31,
-        26,
-        "Brasil"
-      ],
-      [
-        "Vinni Faria",
-        "ATA",
-        63,
-        26,
-        27,
-        "Brasil"
-      ],
-      [
-        "Maranhão",
-        "ATA",
-        63,
-        30,
         28,
         "Brasil"
       ]
@@ -9501,248 +8791,6 @@ export const BRAZIL_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedP
         "Brasil"
       ]
     ],
-    "stc": [
-      [
-        "Felipe Alves",
-        "GOL",
-        64,
-        38,
-        1,
-        "Brasil"
-      ],
-      [
-        "Thiago Coelho",
-        "GOL",
-        64,
-        31,
-        2,
-        "Brasil"
-      ],
-      [
-        "Gabriel Souza",
-        "GOL",
-        64,
-        22,
-        25,
-        "Brasil"
-      ],
-      [
-        "William Alves",
-        "ZAG",
-        64,
-        39,
-        5,
-        "Brasil"
-      ],
-      [
-        "Eurico",
-        "ZAG",
-        64,
-        32,
-        6,
-        "Brasil"
-      ],
-      [
-        "Jeferson Bahia",
-        "ZAG",
-        64,
-        34,
-        7,
-        "Brasil"
-      ],
-      [
-        "Matheus Vinícius",
-        "ZAG",
-        64,
-        27,
-        8,
-        "Brasil"
-      ],
-      [
-        "Edson Miranda",
-        "ZAG",
-        64,
-        27,
-        9,
-        "Brasil"
-      ],
-      [
-        "Ruan Robert",
-        "ZAG",
-        64,
-        23,
-        10,
-        "Brasil"
-      ],
-      [
-        "Zé Mário",
-        "LAT",
-        64,
-        34,
-        11,
-        "Brasil"
-      ],
-      [
-        "Alex Ruan",
-        "LAT",
-        64,
-        33,
-        12,
-        "Brasil"
-      ],
-      [
-        "Rodrigues",
-        "LAT",
-        64,
-        26,
-        13,
-        "Brasil"
-      ],
-      [
-        "Thiago Ennes",
-        "LAT",
-        63,
-        30,
-        14,
-        "Brasil"
-      ],
-      [
-        "Pedro Costa",
-        "LAT",
-        63,
-        33,
-        15,
-        "Brasil"
-      ],
-      [
-        "Fabinho",
-        "VOL",
-        63,
-        39,
-        16,
-        "Brasil"
-      ],
-      [
-        "Andrey",
-        "VOL",
-        63,
-        28,
-        17,
-        "Brasil"
-      ],
-      [
-        "Silva",
-        "VOL",
-        63,
-        31,
-        18,
-        "Brasil"
-      ],
-      [
-        "Arilson",
-        "VOL",
-        63,
-        32,
-        19,
-        "Brasil"
-      ],
-      [
-        "Léo Costa",
-        "VOL",
-        63,
-        30,
-        20,
-        "Brasil"
-      ],
-      [
-        "Pedro Favela",
-        "VOL",
-        63,
-        27,
-        21,
-        "Brasil"
-      ],
-      [
-        "Régis",
-        "MEI",
-        63,
-        33,
-        22,
-        "Brasil"
-      ],
-      [
-        "Patrick Allan",
-        "MEI",
-        63,
-        31,
-        23,
-        "Brasil"
-      ],
-      [
-        "João Pedro",
-        "MEI",
-        63,
-        28,
-        24,
-        "Brasil"
-      ],
-      [
-        "Willian Júnior",
-        "MEI",
-        63,
-        27,
-        26,
-        "Brasil"
-      ],
-      [
-        "Matheus Melo",
-        "MEI",
-        63,
-        27,
-        27,
-        "Brasil"
-      ],
-      [
-        "Renato",
-        "ATA",
-        63,
-        36,
-        28,
-        "Brasil"
-      ],
-      [
-        "Everaldo",
-        "ATA",
-        63,
-        32,
-        29,
-        "Brasil"
-      ],
-      [
-        "Thiaguinho",
-        "ATA",
-        63,
-        28,
-        30,
-        "Brasil"
-      ],
-      [
-        "Vini Hora",
-        "ATA",
-        63,
-        21,
-        31,
-        "Brasil"
-      ],
-      [
-        "Robinho",
-        "ATA",
-        63,
-        31,
-        32,
-        "Brasil"
-      ]
-    ],
     "gua": [
       [
         "André Ventura",
@@ -10092,6 +9140,958 @@ export const BRAZIL_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedP
       ["Marquinhos Brazion","ATA",61,26,28,"Brasil"],
       ["Mbappé da Shopee","ATA",60,20,29,"Brasil"],
       ["Iago","ATA",60,20,30,"Brasil"]
+    ],
+    "ava": [
+      [
+        "Igor Bohn",
+        "GOL",
+        68,
+        30,
+        1,
+        "Brasil"
+      ],
+      [
+        "Bruno Ferreira",
+        "GOL",
+        68,
+        32,
+        94,
+        "Brasil"
+      ],
+      [
+        "Otávio",
+        "GOL",
+        67,
+        33,
+        21,
+        "Brasil"
+      ],
+      [
+        "Guilherme Aquino",
+        "ZAG",
+        69,
+        22,
+        15,
+        "Brasil"
+      ],
+      [
+        "Allyson",
+        "ZAG",
+        69,
+        36,
+        3,
+        "Brasil"
+      ],
+      [
+        "Reynaldo",
+        "ZAG",
+        69,
+        29,
+        40,
+        "Brasil"
+      ],
+      [
+        "Gabriel Simples",
+        "ZAG",
+        69,
+        21,
+        4,
+        "Brasil"
+      ],
+      [
+        "João Vitor",
+        "LAT",
+        69,
+        24,
+        22,
+        "Brasil"
+      ],
+      [
+        "Paulo Vitor",
+        "VOL",
+        69,
+        22,
+        25,
+        "Brasil"
+      ],
+      [
+        "Leo Chu",
+        "ATA",
+        69,
+        26,
+        7,
+        "Brasil"
+      ],
+      [
+        "Jefferson",
+        "ZAG",
+        68,
+        23,
+        38,
+        "Brasil"
+      ],
+      [
+        "Quaresma",
+        "LAT",
+        68,
+        30,
+        66,
+        "Brasil"
+      ],
+      [
+        "Wallison",
+        "LAT",
+        68,
+        25,
+        2,
+        "Brasil"
+      ],
+      [
+        "Zé Ricardo",
+        "VOL",
+        68,
+        30,
+        77,
+        "Brasil"
+      ],
+      [
+        "Wenderson",
+        "MEI",
+        68,
+        27,
+        95,
+        "Brasil"
+      ],
+      [
+        "Pedro Cuiabá",
+        "MEI",
+        68,
+        24,
+        27,
+        "Brasil"
+      ],
+      [
+        "Daniel Penha",
+        "MEI",
+        68,
+        28,
+        14,
+        "Brasil"
+      ],
+      [
+        "Rildo",
+        "MEI",
+        68,
+        26,
+        37,
+        "Brasil"
+      ],
+      [
+        "Juan Rocha",
+        "ATA",
+        68,
+        22,
+        17,
+        "Brasil"
+      ],
+      [
+        "Isaías",
+        "ATA",
+        68,
+        22,
+        20,
+        "Brasil"
+      ],
+      [
+        "Gabriel Cipriano",
+        "ATA",
+        68,
+        26,
+        23,
+        "Brasil"
+      ],
+      [
+        "Filipino",
+        "ATA",
+        68,
+        20,
+        59,
+        "Brasil"
+      ],
+      [
+        "Caio Suassuna",
+        "ATA",
+        68,
+        19,
+        19,
+        "Brasil"
+      ],
+      [
+        "Pedrão",
+        "ZAG",
+        67,
+        22,
+        35,
+        "Brasil"
+      ],
+      [
+        "Romildo Del Piage",
+        "MEI",
+        67,
+        26,
+        5,
+        "Brasil"
+      ],
+      [
+        "Hyan",
+        "MEI",
+        67,
+        22,
+        18,
+        "Brasil"
+      ],
+      [
+        "Luiz Henrique",
+        "MEI",
+        67,
+        27,
+        8,
+        "Brasil"
+      ],
+      [
+        "Jean Lucas",
+        "MEI",
+        67,
+        31,
+        10,
+        "Brasil"
+      ],
+      [
+        "Gaspar",
+        "ATA",
+        67,
+        24,
+        70,
+        "Brasil"
+      ],
+      [
+        "Felipe Vizeu",
+        "ATA",
+        67,
+        29,
+        11,
+        "Brasil"
+      ]
+    ],
+    "ame": [
+      [
+        "William",
+        "GOL",
+        70,
+        28,
+        19,
+        "Brasil"
+      ],
+      [
+        "Italo Brito",
+        "GOL",
+        70,
+        20,
+        52,
+        "Brasil"
+      ],
+      [
+        "Gustavo",
+        "GOL",
+        68,
+        33,
+        1,
+        "Brasil"
+      ],
+      [
+        "Luca Sosa",
+        "ZAG",
+        70,
+        32,
+        3,
+        "Argentina"
+      ],
+      [
+        "Thallyson",
+        "ZAG",
+        70,
+        20,
+        44,
+        "Brasil"
+      ],
+      [
+        "Fábio",
+        "LAT",
+        70,
+        25,
+        31,
+        "Brasil"
+      ],
+      [
+        "Gonzalo Mastriani",
+        "ATA",
+        70,
+        33,
+        17,
+        "Uruguai"
+      ],
+      [
+        "Heitor",
+        "LAT",
+        69,
+        22,
+        13,
+        "Brasil"
+      ],
+      [
+        "Jorge Jiménez",
+        "VOL",
+        69,
+        33,
+        93,
+        "Paraguai"
+      ],
+      [
+        "Gabriel Domingos",
+        "MEI",
+        69,
+        25,
+        6,
+        "Brasil"
+      ],
+      [
+        "Otávio Gonçalves",
+        "MEI",
+        69,
+        20,
+        55,
+        "Brasil"
+      ],
+      [
+        "Matías Segovia",
+        "ATA",
+        69,
+        23,
+        77,
+        "Paraguai"
+      ],
+      [
+        "Guilherme Parede",
+        "ATA",
+        69,
+        31,
+        7,
+        "Brasil"
+      ],
+      [
+        "Marcelo Maçola",
+        "ATA",
+        69,
+        24,
+        99,
+        "Brasil"
+      ],
+      [
+        "Ricardo Silva",
+        "ZAG",
+        68,
+        34,
+        45,
+        "Brasil"
+      ],
+      [
+        "Tobias Ostchega",
+        "LAT",
+        68,
+        28,
+        25,
+        "Argentina"
+      ],
+      [
+        "Alex Silva",
+        "LAT",
+        68,
+        32,
+        15,
+        "Brasil"
+      ],
+      [
+        "Val Soares",
+        "VOL",
+        68,
+        29,
+        97,
+        "Brasil"
+      ],
+      [
+        "Felipe Amaral",
+        "MEI",
+        68,
+        23,
+        8,
+        "Brasil"
+      ],
+      [
+        "Rafa Barcelos",
+        "ZAG",
+        67,
+        22,
+        4,
+        "Brasil"
+      ],
+      [
+        "Gustavo Barreto",
+        "VOL",
+        67,
+        30,
+        88,
+        "Brasil"
+      ],
+      [
+        "Fernando Elizari",
+        "MEI",
+        67,
+        35,
+        5,
+        "Argentina"
+      ],
+      [
+        "Paulo Victor",
+        "ATA",
+        67,
+        25,
+        20,
+        "Brasil"
+      ],
+      [
+        "Rodrigo Piñeiro",
+        "ATA",
+        67,
+        27,
+        14,
+        "Uruguai"
+      ],
+      [
+        "Manoel",
+        "ZAG",
+        66,
+        36,
+        26,
+        "Brasil"
+      ],
+      [
+        "Emerson",
+        "ZAG",
+        66,
+        31,
+        2,
+        "Brasil"
+      ],
+      [
+        "Eduardo Person",
+        "MEI",
+        66,
+        29,
+        21,
+        "Brasil"
+      ],
+      [
+        "Alê",
+        "VOL",
+        65,
+        36,
+        16,
+        "Brasil"
+      ]
+    ],
+    "lon": [
+      [
+        "Luan Ribeiro",
+        "GOL",
+        67,
+        29,
+        1,
+        "Brasil"
+      ],
+      [
+        "Zanella",
+        "GOL",
+        67,
+        22,
+        12,
+        "Brasil"
+      ],
+      [
+        "Mauricio Kozlinski",
+        "GOL",
+        66,
+        35,
+        30,
+        "Brasil"
+      ],
+      [
+        "André Dhominique",
+        "LAT",
+        68,
+        23,
+        13,
+        "Brasil"
+      ],
+      [
+        "Garça",
+        "ZAG",
+        67,
+        26,
+        34,
+        "Brasil"
+      ],
+      [
+        "Gabriel Lacerda",
+        "ZAG",
+        67,
+        27,
+        15,
+        "Brasil"
+      ],
+      [
+        "Wallace",
+        "ZAG",
+        67,
+        38,
+        4,
+        "Brasil"
+      ],
+      [
+        "Caio",
+        "ZAG",
+        67,
+        22,
+        44,
+        "Brasil"
+      ],
+      [
+        "Kevyn",
+        "LAT",
+        67,
+        28,
+        33,
+        "Brasil"
+      ],
+      [
+        "Rafael Monteiro",
+        "LAT",
+        67,
+        22,
+        6,
+        "Brasil"
+      ],
+      [
+        "Arthur",
+        "LAT",
+        67,
+        32,
+        22,
+        "Brasil"
+      ],
+      [
+        "Rafael Soares",
+        "LAT",
+        67,
+        21,
+        2,
+        "Brasil"
+      ],
+      [
+        "Weverton",
+        "LAT",
+        67,
+        27,
+        3,
+        "Brasil"
+      ],
+      [
+        "Nino Paraíba",
+        "LAT",
+        67,
+        40,
+        5,
+        "Brasil"
+      ],
+      [
+        "João Vitor",
+        "MEI",
+        67,
+        28,
+        21,
+        "Brasil"
+      ],
+      [
+        "Thalis",
+        "MEI",
+        67,
+        30,
+        96,
+        "Brasil"
+      ],
+      [
+        "Kauê Leonardo",
+        "LAT",
+        66,
+        21,
+        75,
+        "Brasil"
+      ],
+      [
+        "Chumbino",
+        "VOL",
+        66,
+        23,
+        55,
+        "Brasil"
+      ],
+      [
+        "João Tavares",
+        "VOL",
+        66,
+        22,
+        32,
+        "Brasil"
+      ],
+      [
+        "Victor Feitosa",
+        "VOL",
+        66,
+        30,
+        8,
+        "Brasil"
+      ],
+      [
+        "André Cardoso",
+        "VOL",
+        66,
+        23,
+        17,
+        "Brasil"
+      ],
+      [
+        "Murilo Chico",
+        "VOL",
+        66,
+        21,
+        27,
+        "Brasil"
+      ],
+      [
+        "Geovane Meurer",
+        "MEI",
+        66,
+        24,
+        38,
+        "Brasil"
+      ],
+      [
+        "Lucas Marques",
+        "MEI",
+        66,
+        31,
+        9,
+        "Brasil"
+      ],
+      [
+        "Juninho",
+        "MEI",
+        66,
+        27,
+        18,
+        "Brasil"
+      ],
+      [
+        "Guilherme Português",
+        "MEI",
+        66,
+        28,
+        77,
+        "Brasil"
+      ],
+      [
+        "Guilherme Cachoeira",
+        "ATA",
+        66,
+        24,
+        29,
+        "Brasil"
+      ],
+      [
+        "Raí Nascimento",
+        "ATA",
+        66,
+        28,
+        31,
+        "Brasil"
+      ],
+      [
+        "Athyrson",
+        "ATA",
+        66,
+        22,
+        10,
+        "Brasil"
+      ],
+      [
+        "Fabricio",
+        "ATA",
+        66,
+        22,
+        23,
+        "Brasil"
+      ]
+    ],
+    "pon": [
+      [
+        "Vinicius Ferrari",
+        "GOL",
+        68,
+        23,
+        30,
+        "Brasil"
+      ],
+      [
+        "José Luiz",
+        "GOL",
+        68,
+        18,
+        1,
+        "Brasil"
+      ],
+      [
+        "Guilherme Viana",
+        "GOL",
+        68,
+        23,
+        2,
+        "Brasil"
+      ],
+      [
+        "Lucas Cunha",
+        "ZAG",
+        70,
+        29,
+        3,
+        "Brasil"
+      ],
+      [
+        "Sérgio Palacios",
+        "ZAG",
+        69,
+        21,
+        23,
+        "Colômbia"
+      ],
+      [
+        "Kevyson",
+        "LAT",
+        69,
+        22,
+        32,
+        "Brasil"
+      ],
+      [
+        "Gabriel Caran",
+        "ZAG",
+        68,
+        28,
+        15,
+        "Brasil"
+      ],
+      [
+        "Diego Leão",
+        "ZAG",
+        68,
+        21,
+        4,
+        "Brasil"
+      ],
+      [
+        "Gustavo Almeida",
+        "ZAG",
+        68,
+        20,
+        44,
+        "Brasil"
+      ],
+      [
+        "Jota",
+        "LAT",
+        68,
+        24,
+        6,
+        "Brasil"
+      ],
+      [
+        "Guilherme Martins",
+        "LAT",
+        68,
+        21,
+        5,
+        "Brasil"
+      ],
+      [
+        "Kawann",
+        "LAT",
+        68,
+        21,
+        7,
+        "Brasil"
+      ],
+      [
+        "Júlio",
+        "LAT",
+        67,
+        19,
+        8,
+        "Brasil"
+      ],
+      [
+        "Di Mauro",
+        "LAT",
+        67,
+        20,
+        33,
+        "Brasil"
+      ],
+      [
+        "Gustavo Telles",
+        "VOL",
+        67,
+        21,
+        35,
+        "Brasil"
+      ],
+      [
+        "Karl",
+        "MEI",
+        67,
+        33,
+        16,
+        "Brasil"
+      ],
+      [
+        "Denis",
+        "MEI",
+        67,
+        22,
+        22,
+        "Brasil"
+      ],
+      [
+        "Diogo Mora",
+        "MEI",
+        67,
+        24,
+        12,
+        "Brasil"
+      ],
+      [
+        "Manu",
+        "MEI",
+        67,
+        20,
+        17,
+        "Brasil"
+      ],
+      [
+        "Miguel Morais",
+        "MEI",
+        67,
+        21,
+        18,
+        "Brasil"
+      ],
+      [
+        "David da Hora",
+        "ATA",
+        67,
+        26,
+        19,
+        "Brasil"
+      ],
+      [
+        "Peu",
+        "ATA",
+        67,
+        23,
+        24,
+        "Brasil"
+      ],
+      [
+        "Vítor Ribeiro",
+        "ATA",
+        67,
+        27,
+        26,
+        "Brasil"
+      ],
+      [
+        "Danilo Barcelos",
+        "LAT",
+        66,
+        35,
+        14,
+        "Brasil"
+      ],
+      [
+        "Diego Porfírio",
+        "LAT",
+        66,
+        27,
+        13,
+        "Brasil"
+      ],
+      [
+        "André Lima",
+        "VOL",
+        66,
+        26,
+        9,
+        "Brasil"
+      ],
+      [
+        "Murilo",
+        "VOL",
+        66,
+        27,
+        20,
+        "Brasil"
+      ],
+      [
+        "Brandão",
+        "ATA",
+        66,
+        22,
+        25,
+        "Brasil"
+      ],
+      [
+        "Elvis",
+        "MEI",
+        64,
+        36,
+        11,
+        "Brasil"
+      ],
+      [
+        "Jonathan Cafu",
+        "ATA",
+        64,
+        35,
+        21,
+        "Brasil"
+      ]
     ]
   },
   "potiguar": {
