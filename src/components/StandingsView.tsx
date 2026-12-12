@@ -1111,6 +1111,23 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     }
   }
 
+  // Antes da bola rolar (nenhum jogo disputado), a tabela aparece em ordem alfabética.
+  // Depois do primeiro jogo, volta a valer a ordenação normal por pontos e critérios de desempate.
+  if (
+    currentStandings.length > 1 &&
+    currentStandings.every((st) => (st.played || 0) === 0 && (st.points || 0) === 0)
+  ) {
+    const alphaName = (teamId: string) => {
+      const c = clubs.find((cl) => cl.id === teamId);
+      return (c?.shortName || c?.name || teamId).toString();
+    };
+    currentStandings = [...currentStandings].sort(
+      (a, b) =>
+        alphaName(a.teamId).localeCompare(alphaName(b.teamId), 'pt-BR', { sensitivity: 'base' }) ||
+        a.teamId.localeCompare(b.teamId)
+    );
+  }
+
   const hasPlayedActiveFixture = currentFixtures.some((f) => f.played);
   const canGenerateActiveDraw =
     supportsCupDraw &&
