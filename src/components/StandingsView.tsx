@@ -727,6 +727,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   };
 
   const [selectedComp, setSelectedComp] = useState<CompetitionType>(defaultUserComp);
+  const [showCompHeaderDetails, setShowCompHeaderDetails] = useState<boolean>(false);
+  const [showEstadualSelector, setShowEstadualSelector] = useState<boolean>(false);
   const [activeContinent, setActiveContinent] = useState<ContinentFolderId>(() => {
     if (initialCompetition) return getContinentFolderForCompetition(initialCompetition).id;
     return getContinentFolderForCompetition(defaultUserComp).id;
@@ -1925,86 +1927,124 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       },
     ];
 
+    const currentEstadualCfg =
+      ESTADUAIS_2026_CONFIG.find((c) => c.name === activeEstadualGroup) ||
+      ESTADUAIS_2026_CONFIG[0];
+
     return (
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-extrabold text-slate-300 mr-1">
-              Campeonatos Estaduais 2026:
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Estadual:
             </span>
-            {regionPills.map((rp) => {
-              const active = estadualMacroRegion === rp.id;
-              return (
-                <button
-                  key={rp.id}
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setEstadualMacroRegion(rp.id);
-                    const nextList =
-                      rp.id === 'ALL'
-                        ? ESTADUAIS_2026_CONFIG
-                        : ESTADUAIS_2026_CONFIG.filter((c) => c.region === rp.id);
-                    if (
-                      nextList.length > 0 &&
-                      !nextList.some((c) => c.name === activeEstadualGroup)
-                    ) {
-                      setSelectedEstadualGroup(nextList[0].name);
-                      onAfterSelect?.();
-                    }
-                  }}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    active
-                      ? 'bg-emerald-400 text-slate-950 font-black'
-                      : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
-                  }`}
-                >
-                  <span>{rp.label}</span>{' '}
-                  <span className="font-mono tabular-nums opacity-75">({rp.count})</span>
-                </button>
-              );
-            })}
+            <span className="text-xs font-black text-emerald-300 truncate">
+              {currentEstadualCfg?.shortName || activeEstadualGroup}
+            </span>
+            {currentEstadualCfg && (
+              <span className="text-[11px] font-mono text-slate-400">
+                ({currentEstadualCfg.uf} · {currentEstadualCfg.region})
+              </span>
+            )}
           </div>
-          <span className="text-[11px] text-slate-400 font-mono tabular-nums">
-            27 Estaduais Oficiais · Vagas CBF Série D, Copa do Brasil, Nordestão & Copa Verde
-          </span>
+
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              setShowEstadualSelector((prev) => !prev);
+            }}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-200 transition-colors cursor-pointer shrink-0"
+          >
+            <span>{showEstadualSelector ? 'Ocultar estaduais' : 'Trocar Estadual (27)'}</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
+                showEstadualSelector ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
         </div>
 
-        <ScrollableTabStrip
-          activeKey={activeEstadualGroup}
-          ariaLabel="Campeonatos Estaduais"
-          innerClassName="flex items-center gap-1.5"
-        >
-          {orderedEstadualConfigs.map((cfg) => {
-            const clubCountInGrp = groupedStandings[cfg.name]?.length || cfg.clubsCount;
-            const isSelected = activeEstadualGroup === cfg.name;
-            const isUserState = userEstadualGroup === cfg.name;
-            return (
-              <button
-                key={cfg.uf}
-                type="button"
-                data-tab-active={isSelected ? 'true' : undefined}
-                onClick={() => {
-                  soundEngine.playClick();
-                  setSelectedEstadualGroup(cfg.name);
-                  onAfterSelect?.();
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
-                  isSelected
-                    ? 'bg-emerald-400 text-slate-950 font-black'
-                    : isUserState
-                    ? 'bg-slate-900 text-sky-300 border border-sky-500/40 hover:bg-slate-800'
-                    : 'bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800'
-                }`}
-              >
-                <span>{cfg.shortName}</span>
-                <span className="font-mono tabular-nums opacity-75 text-[11px]">
-                  ({clubCountInGrp})
-                </span>
-              </button>
-            );
-          })}
-        </ScrollableTabStrip>
+        {showEstadualSelector && (
+          <div className="pt-2.5 border-t border-slate-800 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {regionPills.map((rp) => {
+                  const active = estadualMacroRegion === rp.id;
+                  return (
+                    <button
+                      key={rp.id}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setEstadualMacroRegion(rp.id);
+                        const nextList =
+                          rp.id === 'ALL'
+                            ? ESTADUAIS_2026_CONFIG
+                            : ESTADUAIS_2026_CONFIG.filter((c) => c.region === rp.id);
+                        if (
+                          nextList.length > 0 &&
+                          !nextList.some((c) => c.name === activeEstadualGroup)
+                        ) {
+                          setSelectedEstadualGroup(nextList[0].name);
+                          onAfterSelect?.();
+                        }
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                        active
+                          ? 'bg-emerald-400 text-slate-950 font-black'
+                          : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                      }`}
+                    >
+                      <span>{rp.label}</span>{' '}
+                      <span className="font-mono tabular-nums opacity-75">({rp.count})</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="text-[11px] text-slate-400 font-mono tabular-nums">
+                27 Estaduais Oficiais · Série D, Copa do Brasil, Nordestão & Copa Verde
+              </span>
+            </div>
+
+            <ScrollableTabStrip
+              activeKey={activeEstadualGroup}
+              ariaLabel="Campeonatos Estaduais"
+              innerClassName="flex items-center gap-1.5"
+            >
+              {orderedEstadualConfigs.map((cfg) => {
+                const clubCountInGrp = groupedStandings[cfg.name]?.length || cfg.clubsCount;
+                const isSelected = activeEstadualGroup === cfg.name;
+                const isUserState = userEstadualGroup === cfg.name;
+                return (
+                  <button
+                    key={cfg.uf}
+                    type="button"
+                    data-tab-active={isSelected ? 'true' : undefined}
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setSelectedEstadualGroup(cfg.name);
+                      setShowEstadualSelector(false);
+                      onAfterSelect?.();
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
+                      isSelected
+                        ? 'bg-emerald-400 text-slate-950 font-black'
+                        : isUserState
+                        ? 'bg-slate-950 text-sky-300 border border-sky-500/40 hover:bg-slate-800'
+                        : 'bg-slate-950 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800'
+                    }`}
+                  >
+                    <span>{cfg.shortName}</span>
+                    <span className="font-mono tabular-nums opacity-75 text-[11px]">
+                      ({clubCountInGrp})
+                    </span>
+                  </button>
+                );
+              })}
+            </ScrollableTabStrip>
+          </div>
+        )}
       </div>
     );
   };
@@ -2707,17 +2747,16 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
       {/* Competition Header Banner */}
       <div
-        className="bg-slate-900 rounded-xl p-5 border relative overflow-hidden"
+        className="bg-slate-900 rounded-xl p-4 border relative overflow-hidden space-y-3"
         style={{
           borderColor: compMeta.primaryColor + '40',
         }}
       >
-
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <CompetitionCrest meta={compMeta} size="xl" />
-            <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 font-mono tabular-nums">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <CompetitionCrest meta={compMeta} size="lg" />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400 font-mono tabular-nums">
                 <span className="font-bold" style={{ color: compMeta.primaryColor }}>
                   {compMeta.category === 'world'
                     ? 'FIFA · Mundial de Clubes / Intercontinental'
@@ -2756,19 +2795,40 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       })`
                     : `${saSeasonYear ?? seasonYear} (Jan–Dez)`}
                 </span>
-                <span aria-hidden="true">·</span>
-                <span className="text-slate-300">{compMeta.formatSummary}</span>
               </div>
-              <h1 className="text-xl sm:text-2xl font-black text-white mt-0.5">
+              <h1 className="text-lg sm:text-xl font-black text-white leading-tight truncate">
                 {compMeta.name}
               </h1>
-              <p className="text-xs text-slate-300 max-w-2xl mt-1">
-                {compMeta.description}
-              </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              setShowCompHeaderDetails((prev) => !prev);
+            }}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-300 transition-colors cursor-pointer shrink-0"
+          >
+            <span>{showCompHeaderDetails ? 'Ocultar detalhes' : 'Detalhes'}</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
+                showCompHeaderDetails ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+        </div>
+
+        {showCompHeaderDetails && (
+          <div className="pt-2 border-t border-slate-800 text-xs text-slate-300 space-y-1">
+            <div className="text-[11px] font-mono text-slate-400">
+              {compMeta.formatSummary}
+            </div>
+            <p className="max-w-3xl leading-relaxed">{compMeta.description}</p>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
             {onSyncCompetitionOct2026Squads &&
               (selectedComp === 'serie_a' ||
                 selectedComp === 'serie_b' ||
@@ -2904,8 +2964,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               </button>
             )}
 
-            {/* View Mode Tabs */}
-            <div className="flex flex-wrap items-center gap-1 bg-slate-900 p-1.5 rounded-xl border border-slate-800">
+            {/* View Mode Tabs (Single Clean Scrollable Row) */}
+            <div className="w-full overflow-x-auto bg-slate-950/80 p-1 rounded-xl border border-slate-800 flex items-center gap-1 flex-nowrap">
               {!isPureKnockoutComp(selectedComp) && (
                 <button
                   onClick={() => {
@@ -3104,7 +3164,6 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               </button>
             </div>
           </div>
-        </div>
       </div>
 
       {canGenerateActiveDraw && !isActiveCompDrawn && (

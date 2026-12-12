@@ -68,7 +68,9 @@ export const SOCCERWIKI_COMPETITION_LOGOS: Record<string, string> = {
   serie_c: 'https://cdn.soccerwiki.org/images/logos/leagues/151.png',
   serie_d: 'https://cdn.soccerwiki.org/images/logos/leagues/181.png',
   copa_brasil: 'https://cdn.soccerwiki.org/images/logos/cups/9.png',
-  estadual: 'https://cdn.soccerwiki.org/images/logos/cups/203.jpg',
+  estadual: '/assets/aistudio/CAMPEOANTOS_ESTADUAIS_52e6d946.jpeg',
+  copa_nordeste: '/assets/aistudio/Copa_do_Nordeste_9d8cc1cf.png',
+  copa_verde: '/assets/aistudio/2015_Copa_Verde_logo_28771bf2.png',
 };
 
 export const SOCCERWIKI_BRAZIL_NT_LOGO =

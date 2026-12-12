@@ -236,6 +236,7 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     description:
       'A tradicional Lampions League reunindo 20 clubes dos 9 Estados do Nordeste (BA, CE, PE, AL, RN, MA, PB, SE e PI)! Quatro grupos de 5 times em turno e returno (8 jogos por clube), classificando os 2 melhores de cada grupo para Quartas de Final, Semifinal e Final todas em jogos de ida e volta, valendo vaga direta na 3ª Fase da Copa do Brasil.',
     badgeEmoji: '🌵',
+    logoUrl: SOCCERWIKI_COMPETITION_LOGOS.copa_nordeste,
     primaryColor: '#f59e0b',
     secondaryColor: '#d97706',
     isCup: true,
@@ -251,6 +252,7 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     description:
       'Copa regional oficial da CBF reunindo 24 clubes classificados pelos Estaduais da Copa Norte (PA:3, AM:2, AC:2, RO:2, RR:2, AP:1) e da Copa Centro-Oeste (GO:3, MT:2, DF:2, ES:2, TO:2, MS:1)! Quatro grupos de 6 clubes (2 no Norte e 2 no Centro-Oeste) + Semifinais Regionais, Finais Regionais e Grande Final em ida e volta, valendo vaga na 3ª Fase da Copa do Brasil.',
     badgeEmoji: '🌿',
+    logoUrl: SOCCERWIKI_COMPETITION_LOGOS.copa_verde,
     primaryColor: '#10b981',
     secondaryColor: '#047857',
     isCup: true,
