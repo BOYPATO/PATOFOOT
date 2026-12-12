@@ -1,0 +1,365 @@
+import React, { useEffect, useRef } from 'react';
+
+export interface ActiveGoalCelebration {
+  eventId: string;
+  scorerName: string;
+  assistName?: string;
+  minute: number;
+  teamName: string;
+  primaryColor: string;
+  secondaryColor: string;
+  isPenalty?: boolean;
+}
+
+interface GoalCelebrationOverlayProps {
+  celebration: ActiveGoalCelebration | null;
+  onComplete: (eventId: string) => void;
+}
+
+interface ConfettiParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  aspect: number;
+  rotation: number;
+  vr: number;
+  color: string;
+  life: number;
+  maxLife: number;
+  wobble: number;
+  wobbleSpeed: number;
+}
+
+interface FireworkRocket {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  targetY: number;
+  color: string;
+  trail: Array<{ x: number; y: number }>;
+}
+
+interface FireworkSpark {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  color: string;
+  size: number;
+  life: number;
+  maxLife: number;
+  gravity: number;
+}
+
+const CELEBRATION_DURATION_MS = 4400;
+
+export const GoalCelebrationOverlay: React.FC<GoalCelebrationOverlayProps> = ({
+  celebration,
+  onComplete,
+}) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+
+  useEffect(() => {
+    if (!celebration) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const eventId = celebration.eventId;
+    const palette = [
+      celebration.primaryColor || '#10b981',
+      celebration.secondaryColor || '#f8fafc',
+      '#facc15',
+      '#ffffff',
+      '#34d399',
+      '#38bdf8',
+    ];
+
+    let rafId = 0;
+    let width = canvas.clientWidth || 800;
+    let height = canvas.clientHeight || 480;
+
+    const resize = () => {
+      const parent = canvas.parentElement;
+      const w = parent?.clientWidth || canvas.clientWidth || 800;
+      const h = parent?.clientHeight || canvas.clientHeight || 480;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = w;
+      height = h;
+      canvas.width = Math.max(1, Math.floor(w * dpr));
+      canvas.height = Math.max(1, Math.floor(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+
+    const confetti: ConfettiParticle[] = [];
+    const rockets: FireworkRocket[] = [];
+    const sparks: FireworkSpark[] = [];
+
+    const spawnConfettiBurst = (originX: number, originY: number, dirX: number, count: number) => {
+      for (let i = 0; i < count; i++) {
+        const angle = (dirX > 0 ? -Math.PI * 0.34 : -Math.PI * 0.66) + (Math.random() - 0.5) * 0.85;
+        const speed = 5.2 + Math.random() * 6.8;
+        confetti.push({
+          x: originX + (Math.random() - 0.5) * 18,
+          y: originY + (Math.random() - 0.5) * 12,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - Math.random() * 2.5,
+          size: 5 + Math.random() * 6,
+          aspect: 0.45 + Math.random() * 0.4,
+          rotation: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.25,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          life: 0,
+          maxLife: 135 + Math.random() * 85,
+          wobble: Math.random() * Math.PI * 2,
+          wobbleSpeed: 0.08 + Math.random() * 0.09,
+        });
+      }
+    };
+
+    const spawnTopConfettiShower = (count: number) => {
+      for (let i = 0; i < count; i++) {
+        confetti.push({
+          x: Math.random() * width,
+          y: -15 - Math.random() * 90,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: 1.6 + Math.random() * 2.6,
+          size: 4 + Math.random() * 5.5,
+          aspect: 0.45 + Math.random() * 0.45,
+          rotation: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.2,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          life: 0,
+          maxLife: 150 + Math.random() * 90,
+          wobble: Math.random() * Math.PI * 2,
+          wobbleSpeed: 0.06 + Math.random() * 0.08,
+        });
+      }
+    };
+
+    const spawnFireworkRocket = (xRatio: number, targetYRatio: number) => {
+      rockets.push({
+        x: width * xRatio,
+        y: height + 10,
+        vx: (Math.random() - 0.5) * 1.6,
+        vy: -(8.2 + Math.random() * 2.8),
+        targetY: height * targetYRatio,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        trail: [],
+      });
+    };
+
+    const explodeFirework = (x: number, y: number, baseColor: string) => {
+      const secondary = palette[Math.floor(Math.random() * palette.length)];
+      const count = 42 + Math.floor(Math.random() * 18);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+        const speed = 1.8 + Math.random() * 4.4;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? baseColor : secondary,
+          size: 1.8 + Math.random() * 2.2,
+          life: 0,
+          maxLife: 48 + Math.random() * 34,
+          gravity: 0.065 + Math.random() * 0.03,
+        });
+      }
+    };
+
+    // Initial celebratory cannons & fireworks
+    spawnConfettiBurst(width * 0.06, height * 0.96, 1, 56);
+    spawnConfettiBurst(width * 0.94, height * 0.96, -1, 56);
+    spawnTopConfettiShower(45);
+    spawnFireworkRocket(0.22, 0.24);
+    spawnFireworkRocket(0.78, 0.22);
+
+    const startTime = performance.now();
+    let wave2Fired = false;
+    let wave3Fired = false;
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+
+      if (!wave2Fired && elapsed >= 680) {
+        wave2Fired = true;
+        spawnFireworkRocket(0.5, 0.19);
+        spawnFireworkRocket(0.16, 0.34);
+        spawnFireworkRocket(0.84, 0.32);
+        spawnConfettiBurst(width * 0.12, height * 0.96, 1, 28);
+        spawnConfettiBurst(width * 0.88, height * 0.96, -1, 28);
+      }
+
+      if (!wave3Fired && elapsed >= 1550) {
+        wave3Fired = true;
+        spawnFireworkRocket(0.35, 0.26);
+        spawnFireworkRocket(0.65, 0.25);
+        spawnTopConfettiShower(32);
+      }
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Update & render fireworks rockets
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 7) r.trail.shift();
+
+        r.x += r.vx;
+        r.y += r.vy;
+        r.vy *= 0.985;
+
+        if (r.trail.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(r.trail[0].x, r.trail[0].y);
+          for (let t = 1; t < r.trail.length; t++) {
+            ctx.lineTo(r.trail[t].x, r.trail[t].y);
+          }
+          ctx.strokeStyle = r.color;
+          ctx.lineWidth = 2.2;
+          ctx.globalAlpha = 0.7;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = 0.95;
+        ctx.fill();
+
+        if (r.y <= r.targetY || r.vy >= -1.2) {
+          explodeFirework(r.x, r.y, r.color);
+          rockets.splice(i, 1);
+        }
+      }
+
+      // Update & render fireworks sparks
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.life += 1;
+        if (s.life >= s.maxLife) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        s.vx *= 0.97;
+        s.vy = s.vy * 0.97 + s.gravity;
+        s.x += s.vx;
+        s.y += s.vy;
+
+        const alpha = Math.max(0, 1 - s.life / s.maxLife);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size * (0.5 + 0.5 * alpha), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Update & render confetti
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const p = confetti[i];
+        p.life += 1;
+        if (p.life >= p.maxLife || p.y > height + 30) {
+          confetti.splice(i, 1);
+          continue;
+        }
+        p.wobble += p.wobbleSpeed;
+        p.vx *= 0.985;
+        p.vy = Math.min(4.6, p.vy * 0.992 + 0.11);
+        p.x += p.vx + Math.sin(p.wobble) * 0.7;
+        p.y += p.vy;
+        p.rotation += p.vr;
+
+        const fadeStart = p.maxLife * 0.72;
+        const alpha =
+          p.life < fadeStart
+            ? 0.96
+            : Math.max(0, 0.96 * (1 - (p.life - fadeStart) / (p.maxLife - fadeStart)));
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.scale(1, Math.cos(p.wobble));
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -(p.size * p.aspect) / 2, p.size, p.size * p.aspect);
+        ctx.restore();
+      }
+
+      ctx.globalAlpha = 1;
+
+      if (elapsed < CELEBRATION_DURATION_MS) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        ctx.clearRect(0, 0, width, height);
+        onCompleteRef.current(eventId);
+      }
+    };
+
+    window.addEventListener('resize', resize);
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+    };
+  }, [celebration]);
+
+  if (!celebration) return null;
+
+  return (
+    <div
+      className="absolute inset-0 z-40 pointer-events-none flex items-center justify-center overflow-hidden"
+      aria-live="polite"
+    >
+      {/* Fireworks & Confetti Canvas */}
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
+
+      {/* Crisp Broadcast Goal Scorer Banner */}
+      <div
+        className="relative px-6 py-4 rounded-xl bg-slate-950/90 border-2 text-center animate-in zoom-in-90 fade-in duration-300 max-w-[90%]"
+        style={{
+          borderColor: celebration.primaryColor || '#10b981',
+        }}
+      >
+        <div className="flex items-center justify-center gap-2 mb-1">
+          <span className="text-[11px] font-black uppercase tracking-[0.22em] text-amber-300">
+            {celebration.isPenalty ? 'GOL DE PÊNALTI!' : 'GOOOOL!'}
+          </span>
+          <span className="text-[11px] font-mono font-bold text-slate-300 tabular-nums">
+            {celebration.minute}&apos;
+          </span>
+        </div>
+
+        <div className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight truncate">
+          {celebration.scorerName}
+        </div>
+
+        <div className="mt-1 flex items-center justify-center gap-2 text-xs font-bold text-slate-300">
+          <span
+            className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/30"
+            style={{ backgroundColor: celebration.primaryColor || '#10b981' }}
+          />
+          <span className="truncate">{celebration.teamName}</span>
+          {celebration.assistName && (
+            <>
+              <span className="text-slate-500">·</span>
+              <span className="text-emerald-300 truncate">
+                Assist.: {celebration.assistName}
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

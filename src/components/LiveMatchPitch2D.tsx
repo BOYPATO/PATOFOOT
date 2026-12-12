@@ -23,6 +23,10 @@ import {
   stageInteractiveSetPiece,
   stepLiveMatchEngine,
 } from '../utils/liveMatchMovementEngine';
+import {
+  ActiveGoalCelebration,
+  GoalCelebrationOverlay,
+} from './GoalCelebrationOverlay';
 
 export interface ActiveRefereeCallout {
   id: string;
@@ -212,6 +216,47 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
   const lastStagedIdRef = useRef<string | null>(null);
   const lastExecutedIdRef = useRef<string | null>(null);
   const [, setRenderTick] = useState<number>(0);
+
+  // Confetti + fireworks celebration whenever the user's team scores live
+  const [activeGoalCelebration, setActiveGoalCelebration] =
+    useState<ActiveGoalCelebration | null>(null);
+  const seenGoalIdsRef = useRef<Set<string> | null>(null);
+
+  useEffect(() => {
+    const userClub = isUserHome ? homeClub : awayClub;
+    const userGoalEvents = events.filter(
+      (ev) =>
+        (ev.type === 'GOL' || ev.type === 'PENALTI_GOL') &&
+        ev.teamId === userClub.id
+    );
+
+    if (seenGoalIdsRef.current === null) {
+      seenGoalIdsRef.current = new Set(userGoalEvents.map((ev) => ev.id));
+      return;
+    }
+
+    const unseenGoals = userGoalEvents.filter(
+      (ev) => !seenGoalIdsRef.current!.has(ev.id)
+    );
+    if (unseenGoals.length === 0) return;
+
+    unseenGoals.forEach((ev) => seenGoalIdsRef.current!.add(ev.id));
+
+    // Only play live celebration on single real-time goals while the match is active
+    if (isFinished || unseenGoals.length !== 1) return;
+
+    const goal = unseenGoals[0];
+    setActiveGoalCelebration({
+      eventId: goal.id,
+      scorerName: goal.playerName || 'Gol do Time',
+      assistName: goal.assistPlayerName,
+      minute: goal.minute,
+      teamName: userClub.shortName || userClub.name,
+      primaryColor: userClub.colors.primary || '#10b981',
+      secondaryColor: userClub.colors.secondary || '#f8fafc',
+      isPenalty: goal.type === 'PENALTI_GOL',
+    });
+  }, [events, isUserHome, homeClub, awayClub, isFinished]);
 
   // Resolve kit clash automatically for away team if needed
   const awayKitColors = useMemo(() => {
@@ -1480,6 +1525,14 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
           }}
         />
       )}
+
+      {/* Confetti & Fireworks Goal Celebration Overlay (User Team Goals) */}
+      <GoalCelebrationOverlay
+        celebration={activeGoalCelebration}
+        onComplete={(eventId) =>
+          setActiveGoalCelebration((prev) => (prev?.eventId === eventId ? null : prev))
+        }
+      />
 
       {/* Broadcast Interactive VAR Monitor Overlay */}
       {activeVarReview && (
