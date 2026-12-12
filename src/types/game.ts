@@ -50,6 +50,10 @@ export type EuropeanLeagueId =
   | 'swe_allsvenskan'
   | 'sco_premiership'
   | 'ukr_premier'
+  | 'cze_chance_liga'
+  | 'aut_bundesliga'
+  | 'pol_ekstraklasa'
+  | 'srb_superliga'
   | 'eu_special_1'
   | 'eu_special_2';
 
@@ -102,6 +106,14 @@ export type EuropeanCupId =
   | 'sco_scottish_cup'
   | 'ukr_cup'
   | 'ukr_supercup'
+  | 'cze_mol_cup'
+  | 'cze_supercup'
+  | 'aut_ofb_cup'
+  | 'aut_supercup'
+  | 'pol_puchar_polski'
+  | 'pol_supercup'
+  | 'srb_kup_srbije'
+  | 'srb_supercup'
   | 'eu_sp1_cup'
   | 'eu_sp2_cup';
 

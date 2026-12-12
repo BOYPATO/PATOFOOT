@@ -68,6 +68,10 @@ export const EUROPEAN_LEAGUE_IDS: EuropeanLeagueId[] = [
   'swe_allsvenskan',
   'sco_premiership',
   'ukr_premier',
+  'cze_chance_liga',
+  'aut_bundesliga',
+  'pol_ekstraklasa',
+  'srb_superliga',
   'eu_special_1',
   'eu_special_2',
 ];
@@ -89,6 +93,10 @@ export const EUROPEAN_TOP_DIVISION_IDS: EuropeanLeagueId[] = [
   'swe_allsvenskan',
   'sco_premiership',
   'ukr_premier',
+  'cze_chance_liga',
+  'aut_bundesliga',
+  'pol_ekstraklasa',
+  'srb_superliga',
   'eu_special_1',
   'eu_special_2',
 ];
@@ -254,6 +262,10 @@ export const EUROPEAN_LEAGUE_DOMESTIC_CUP: Partial<
   swe_allsvenskan: { cupId: 'swe_svenska_cupen', cupName: 'Svenska Cupen' },
   sco_premiership: { cupId: 'sco_scottish_cup', cupName: 'Scottish Cup' },
   ukr_premier: { cupId: 'ukr_cup', cupName: 'Copa da Ucrânia' },
+  cze_chance_liga: { cupId: 'cze_mol_cup', cupName: 'MOL Cup (Copa Tcheca)' },
+  aut_bundesliga: { cupId: 'aut_ofb_cup', cupName: 'ÖFB-Cup (Copa da Áustria)' },
+  pol_ekstraklasa: { cupId: 'pol_puchar_polski', cupName: 'Copa da Polônia' },
+  srb_superliga: { cupId: 'srb_kup_srbije', cupName: 'Copa da Sérvia' },
   eu_special_1: { cupId: 'eu_sp1_cup', cupName: 'Taça Especial 1' },
   eu_special_2: { cupId: 'eu_sp2_cup', cupName: 'Taça Especial 2' },
 };
@@ -801,6 +813,98 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     formatSummary:
       '16 clubes em pontos corridos (30 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Copa da Ucrânia), 3º e 4º na Conference League e 2 rebaixados.',
   },
+  cze_chance_liga: {
+    id: 'cze_chance_liga',
+    name: 'Chance Liga (República Tcheca)',
+    shortName: 'Chance Liga',
+    country: 'República Tcheca',
+    flagCode: 'CZE',
+    flagEmoji: '🇨🇿',
+    federation: 'FAČR',
+    tier: 1,
+    clubsCount: 16,
+    totalRounds: 30,
+    uclBerths: 1,
+    uelBerths: 1,
+    ueclBerths: 2,
+    promotionSlots: 0,
+    relegationSlots: 2,
+    championPrize: 32_000_000,
+    runnerUpPrize: 18_000_000,
+    primaryColor: '#11457E',
+    secondaryColor: '#D7141A',
+    formatSummary:
+      '16 clubes em pontos corridos (30 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Copa Tcheca), 3º e 4º na Conference League e 2 rebaixados.',
+  },
+  aut_bundesliga: {
+    id: 'aut_bundesliga',
+    name: 'Bundesliga (Áustria)',
+    shortName: 'Bundesliga AUT',
+    country: 'Áustria',
+    flagCode: 'AUT',
+    flagEmoji: '🇦🇹',
+    federation: 'ÖFB',
+    tier: 1,
+    clubsCount: 12,
+    totalRounds: 22,
+    uclBerths: 1,
+    uelBerths: 1,
+    ueclBerths: 2,
+    promotionSlots: 0,
+    relegationSlots: 2,
+    championPrize: 34_000_000,
+    runnerUpPrize: 19_000_000,
+    primaryColor: '#ED2939',
+    secondaryColor: '#FFFFFF',
+    formatSummary:
+      '12 clubes em turno e returno (22 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Copa da Áustria), 3º e 4º na Conference League e 2 rebaixados.',
+  },
+  pol_ekstraklasa: {
+    id: 'pol_ekstraklasa',
+    name: 'Ekstraklasa (Polônia)',
+    shortName: 'Ekstraklasa',
+    country: 'Polônia',
+    flagCode: 'POL',
+    flagEmoji: '🇵🇱',
+    federation: 'PZPN',
+    tier: 1,
+    clubsCount: 18,
+    totalRounds: 34,
+    uclBerths: 1,
+    uelBerths: 1,
+    ueclBerths: 2,
+    promotionSlots: 0,
+    relegationSlots: 3,
+    championPrize: 36_000_000,
+    runnerUpPrize: 21_000_000,
+    primaryColor: '#DC143C',
+    secondaryColor: '#FFFFFF',
+    formatSummary:
+      '18 clubes em pontos corridos (34 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Copa da Polônia), 3º e 4º na Conference League e 3 rebaixados.',
+  },
+  srb_superliga: {
+    id: 'srb_superliga',
+    name: 'SuperLiga (Sérvia)',
+    shortName: 'SuperLiga SRB',
+    country: 'Sérvia',
+    flagCode: 'SRB',
+    flagEmoji: '🇷🇸',
+    federation: 'FSS',
+    tier: 1,
+    clubsCount: 14,
+    totalRounds: 26,
+    uclBerths: 1,
+    uelBerths: 1,
+    ueclBerths: 2,
+    promotionSlots: 0,
+    relegationSlots: 2,
+    championPrize: 28_000_000,
+    runnerUpPrize: 16_000_000,
+    primaryColor: '#C6363C',
+    secondaryColor: '#0C4076',
+    formatSummary:
+      '14 clubes em turno e returno (26 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Copa da Sérvia), 3º e 4º na Conference League e 2 rebaixados.',
+  },
   eu_special_1: {
     id: 'eu_special_1',
     name: 'Liga Especial Europa 1',
@@ -878,9 +982,37 @@ export function getClubEuropeanLeagueId(club?: Club | null): EuropeanLeagueId | 
     club.id.startsWith('eu_sui2_') ||
     club.id.startsWith('eu_swe2_') ||
     club.id.startsWith('eu_sco2_') ||
-    club.id.startsWith('eu_ukr2_')
+    club.id.startsWith('eu_ukr2_') ||
+    club.id.startsWith('eu_cze2_') ||
+    club.id.startsWith('eu_aut2_') ||
+    club.id.startsWith('eu_pol2_') ||
+    club.id.startsWith('eu_srb2_')
   ) {
     return null; // Participantes exclusivos continentais UEFA ou copas nacionais (divisões inferiores)
+  }
+  if (
+    club.id === 'eu_sp1_lec' ||
+    club.id === 'eu_sp1_jag'
+  ) {
+    return 'pol_ekstraklasa';
+  }
+  if (club.id === 'eu_sp2_est') {
+    return 'srb_superliga';
+  }
+  if (
+    club.id === 'eu_sp1_lask' ||
+    club.id === 'eu_sp1_rbs' ||
+    club.id === 'eu_sp1_stu'
+  ) {
+    return 'aut_bundesliga';
+  }
+  if (
+    club.id === 'eu_sp1_sla' ||
+    club.id === 'eu_sp1_spa' ||
+    club.id === 'eu_sp1_plz' ||
+    club.id === 'eu_sp2_jab'
+  ) {
+    return 'cze_chance_liga';
   }
   if (club.europeanLeagueId && isEuropeanLeague(club.europeanLeagueId)) {
     return club.europeanLeagueId;
@@ -905,6 +1037,10 @@ export function getClubEuropeanLeagueId(club?: Club | null): EuropeanLeagueId | 
     Suécia: 'swe_allsvenskan',
     Escócia: 'sco_premiership',
     Ucrânia: 'ukr_premier',
+    'República Tcheca': 'cze_chance_liga',
+    Áustria: 'aut_bundesliga',
+    Polônia: 'pol_ekstraklasa',
+    Sérvia: 'srb_superliga',
   };
   return byCountry[club.country || ''] || 'eng_premier';
 }

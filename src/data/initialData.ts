@@ -81,6 +81,14 @@ import { SWEDEN_COPA_EXTRA_2026 } from './swedenCopaExtra2026';
 import { SCOTLAND_COPA_EXTRA_2026 } from './scotlandCopaExtra2026';
 import { UKRAINE_LEAGUE_2026 } from './ukraine2026Rosters';
 import { UKRAINE_COPA_EXTRA_2026 } from './ukraineCopaExtra2026';
+import { CZECH_LEAGUE_2026 } from './czech2026Rosters';
+import { CZECH_COPA_EXTRA_2026 } from './czechCopaExtra2026';
+import { AUSTRIA_LEAGUE_2026 } from './austria2026Rosters';
+import { AUSTRIA_COPA_EXTRA_2026 } from './austriaCopaExtra2026';
+import { POLAND_LEAGUE_2026 } from './poland2026Rosters';
+import { POLAND_COPA_EXTRA_2026 } from './polandCopaExtra2026';
+import { SERBIA_LEAGUE_2026 } from './serbia2026Rosters';
+import { SERBIA_COPA_EXTRA_2026 } from './serbiaCopaExtra2026';
 import { UEFA_CONFERENCE_EXTRA_2026 } from './uefaConferenceExtra2026';
 import { ARGENTINA_COPA_EXTRA_2026 } from './argentinaCopaExtra2026';
 import {
@@ -1455,7 +1463,11 @@ function buildAllEuropeanClubs(): Club[] {
   pushEuLeague(DENMARK_LEAGUE_2026, 'den_superliga', 'Dinamarca', 'DEN');
   pushEuLeague(SWEDEN_LEAGUE_2026, 'swe_allsvenskan', 'Suécia', 'SWE');
   pushEuLeague(UKRAINE_LEAGUE_2026, 'ukr_premier', 'Ucrânia', 'UKR');
-  pushEuLeague(SPECIAL_LEAGUE_1_2026, 'eu_special_1', 'Áustria', 'EUR');
+  pushEuLeague(CZECH_LEAGUE_2026, 'cze_chance_liga', 'República Tcheca', 'CZE');
+  pushEuLeague(AUSTRIA_LEAGUE_2026, 'aut_bundesliga', 'Áustria', 'AUT');
+  pushEuLeague(POLAND_LEAGUE_2026, 'pol_ekstraklasa', 'Polônia', 'POL');
+  pushEuLeague(SERBIA_LEAGUE_2026, 'srb_superliga', 'Sérvia', 'SRB');
+  pushEuLeague(SPECIAL_LEAGUE_1_2026, 'eu_special_1', 'Europa Central', 'EUR');
   pushEuLeague(SPECIAL_LEAGUE_2_2026, 'eu_special_2', 'Leste Europeu', 'EUR');
   pushEuLeague(CHAMPIONSHIP_LEAGUE_2026, 'eng_championship', 'Inglaterra', 'ENG');
   pushEuLeague(LEAGUE_ONE_2026, 'eng_league_one', 'Inglaterra', 'ENG');
@@ -1632,6 +1644,82 @@ function buildAllEuropeanClubs(): Club[] {
         stadiumName: c.stadiumName,
         tuples: c.players,
         tag: 'ukr2_26',
+      })
+    );
+  }
+
+  // 16 clubes tchecos de divisões inferiores exclusivos da Copa da República Tcheca (32 clubes)
+  for (const c of CZECH_COPA_EXTRA_2026) {
+    euClubs.push(
+      buildEuClub({
+        id: c.id,
+        name: c.name,
+        shortName: c.shortName,
+        country: 'República Tcheca',
+        state: 'CZE',
+        reputation: c.reputation,
+        primaryColor: c.primaryColor,
+        managerName: c.managerName,
+        stadiumName: c.stadiumName,
+        tuples: c.players,
+        tag: 'cze2_26',
+      })
+    );
+  }
+
+  // 16 clubes austríacos da 2ª divisão exclusivos da Copa da Áustria (28 clubes)
+  for (const c of AUSTRIA_COPA_EXTRA_2026) {
+    euClubs.push(
+      buildEuClub({
+        id: c.id,
+        name: c.name,
+        shortName: c.shortName,
+        country: 'Áustria',
+        state: 'AUT',
+        reputation: c.reputation,
+        primaryColor: c.primaryColor,
+        managerName: c.managerName,
+        stadiumName: c.stadiumName,
+        tuples: c.players,
+        tag: 'aut2_26',
+      })
+    );
+  }
+
+  // 14 clubes poloneses de divisões inferiores exclusivos da Copa da Polônia (32 clubes)
+  for (const c of POLAND_COPA_EXTRA_2026) {
+    euClubs.push(
+      buildEuClub({
+        id: c.id,
+        name: c.name,
+        shortName: c.shortName,
+        country: 'Polônia',
+        state: 'POL',
+        reputation: c.reputation,
+        primaryColor: c.primaryColor,
+        managerName: c.managerName,
+        stadiumName: c.stadiumName,
+        tuples: c.players,
+        tag: 'pol2_26',
+      })
+    );
+  }
+
+  // 18 clubes sérvios de divisões inferiores exclusivos da Copa da Sérvia (32 clubes)
+  for (const c of SERBIA_COPA_EXTRA_2026) {
+    euClubs.push(
+      buildEuClub({
+        id: c.id,
+        name: c.name,
+        shortName: c.shortName,
+        country: 'Sérvia',
+        state: 'SRB',
+        reputation: c.reputation,
+        primaryColor: c.primaryColor,
+        managerName: c.managerName,
+        stadiumName: c.stadiumName,
+        tuples: c.players,
+        tag: 'srb2_26',
       })
     );
   }

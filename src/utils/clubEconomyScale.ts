@@ -24,6 +24,10 @@ const EU_COUNTRY_TO_LEAGUE: Record<string, EuropeanLeagueId> = {
   Suécia: 'swe_allsvenskan',
   Escócia: 'sco_premiership',
   Ucrânia: 'ukr_premier',
+  'República Tcheca': 'cze_chance_liga',
+  Áustria: 'aut_bundesliga',
+  Polônia: 'pol_ekstraklasa',
+  Sérvia: 'srb_superliga',
 };
 
 const SA_COUNTRY_TO_LEAGUE: Record<string, SouthAmericanLeagueId> = {
@@ -72,9 +76,34 @@ function resolveEuLeagueId(club?: ClubEconomyContext | null): EuropeanLeagueId |
     club.id?.startsWith('eu_sui2_') ||
     club.id?.startsWith('eu_swe2_') ||
     club.id?.startsWith('eu_sco2_') ||
-    club.id?.startsWith('eu_ukr2_')
+    club.id?.startsWith('eu_ukr2_') ||
+    club.id?.startsWith('eu_cze2_') ||
+    club.id?.startsWith('eu_aut2_') ||
+    club.id?.startsWith('eu_pol2_') ||
+    club.id?.startsWith('eu_srb2_')
   ) {
     return null;
+  }
+  if (
+    club.id === 'eu_sp1_lask' ||
+    club.id === 'eu_sp1_rbs' ||
+    club.id === 'eu_sp1_stu'
+  ) {
+    return 'aut_bundesliga';
+  }
+  if (
+    club.id === 'eu_sp1_sla' ||
+    club.id === 'eu_sp1_spa' ||
+    club.id === 'eu_sp1_plz' ||
+    club.id === 'eu_sp2_jab'
+  ) {
+    return 'cze_chance_liga';
+  }
+  if (club.id === 'eu_sp1_lec' || club.id === 'eu_sp1_jag') {
+    return 'pol_ekstraklasa';
+  }
+  if (club.id === 'eu_sp2_est') {
+    return 'srb_superliga';
   }
   if (club.europeanLeagueId) return club.europeanLeagueId;
   if (club.id?.startsWith('eu_sp1_')) return 'eu_special_1';

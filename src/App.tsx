@@ -1697,7 +1697,11 @@ function sanitizeSave(save: GameSave): GameSave {
         clubWorking.id.startsWith('eu_sui2_') ||
         clubWorking.id.startsWith('eu_swe2_') ||
         clubWorking.id.startsWith('eu_sco2_') ||
-        clubWorking.id.startsWith('eu_ukr2_')
+        clubWorking.id.startsWith('eu_ukr2_') ||
+        clubWorking.id.startsWith('eu_cze2_') ||
+        clubWorking.id.startsWith('eu_aut2_') ||
+        clubWorking.id.startsWith('eu_pol2_') ||
+        clubWorking.id.startsWith('eu_srb2_')
           ? undefined
           : clubWorking.europeanLeagueId || templateClub?.europeanLeagueId,
       southAmericanLeagueId: clubWorking.id.startsWith('sa_arg2_')

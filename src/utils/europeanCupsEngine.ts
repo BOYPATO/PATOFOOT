@@ -36,6 +36,14 @@ export const EUROPEAN_CUP_IDS: EuropeanCupId[] = [
   'sco_scottish_cup',
   'ukr_cup',
   'ukr_supercup',
+  'cze_mol_cup',
+  'cze_supercup',
+  'aut_ofb_cup',
+  'aut_supercup',
+  'pol_puchar_polski',
+  'pol_supercup',
+  'srb_kup_srbije',
+  'srb_supercup',
   'eu_sp1_cup',
   'eu_sp2_cup',
 ];
@@ -3013,6 +3021,909 @@ export function generateUkrainianSupercupFixtures(clubs: Club[], seasonYear: num
 }
 
 // ==========================================
+// 7C. REPÚBLICA TCHECA: Copa da República Tcheca (32 clubes) & Supercopa Tcheca
+// ==========================================
+
+export function generateCzechMolCupFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
+  const nextYear = seasonYear + 1;
+  const czeDiv1 = getClubsForEuropeanLeague(clubs, 'cze_chance_liga').slice(0, 16);
+  const czeDiv2 = clubs.filter((c) => c.id.startsWith('eu_cze2_')).slice(0, 16);
+  const fixtures: Fixture[] = [];
+
+  const avgSquadOvr = (c: Club) =>
+    c.squad && c.squad.length > 0
+      ? c.squad.reduce((acc, p) => acc + (p.overall || 0), 0) / c.squad.length
+      : 0;
+  const sortedDiv1 = [...czeDiv1].sort(
+    (a, b) =>
+      (b.reputation || 0) - (a.reputation || 0) ||
+      avgSquadOvr(b) - avgSquadOvr(a) ||
+      a.id.localeCompare(b.id)
+  );
+  const crossCount = Math.min(sortedDiv1.length, czeDiv2.length);
+  const potDiv1 = pseudoShuffle(sortedDiv1.slice(0, crossCount), seasonYear * 71 + 13);
+  const potDiv2 = pseudoShuffle(czeDiv2.slice(0, crossCount), seasonYear * 71 + 29);
+  const remainingClubs = pseudoShuffle(
+    [...sortedDiv1.slice(crossCount), ...czeDiv2.slice(crossCount)],
+    seasonYear * 71 + 41
+  );
+
+  const rawPairs: Array<[Club | undefined, Club | undefined]> = [];
+  for (let i = 0; i < crossCount; i++) {
+    rawPairs.push([potDiv2[i], potDiv1[i]]);
+  }
+  for (let i = 0; i + 1 < remainingClubs.length && rawPairs.length < 16; i += 2) {
+    rawPairs.push([remainingClubs[i], remainingClubs[i + 1]]);
+  }
+  const r32Pairs = pseudoShuffle(rawPairs, seasonYear * 71 + 59);
+
+  // 1ª FASE (16avos de Final) - 32 clubes, 16 confrontos em IDA E VOLTA
+  const r32IdaDates = [`${seasonYear}-10-14`, `${seasonYear}-10-15`, `${seasonYear}-10-16`];
+  const r32VoltaDates = [`${seasonYear}-10-28`, `${seasonYear}-10-29`, `${seasonYear}-10-30`];
+  for (let i = 0; i < 16; i++) {
+    const [home, away] = r32Pairs[i] || [undefined, undefined];
+    fixtures.push({
+      id: `cze_cup_r32_m${i}_ida`,
+      round: 1,
+      leg: 1,
+      competition: 'cze_mol_cup',
+      homeTeamId: home?.id || 'tbd',
+      awayTeamId: away?.id || 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r32IdaDates[i % r32IdaDates.length],
+      time: i % 2 === 0 ? '18:00' : '20:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '1ª Fase - Ida',
+      groupName: 'Copa da República Tcheca · 1ª Fase (Ida)',
+    });
+    fixtures.push({
+      id: `cze_cup_r32_m${i}_volta`,
+      round: 2,
+      leg: 2,
+      competition: 'cze_mol_cup',
+      homeTeamId: away?.id || 'tbd',
+      awayTeamId: home?.id || 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r32VoltaDates[i % r32VoltaDates.length],
+      time: i % 2 === 0 ? '18:00' : '20:00',
+      stadiumName: getClubStadiumName(away),
+      cupPhase: '1ª Fase - Volta',
+      groupName: 'Copa da República Tcheca · 1ª Fase (Volta)',
+    });
+  }
+
+  // OITAVAS DE FINAL - 8 confrontos ida e volta
+  const r16IdaDates = [`${seasonYear}-11-18`, `${seasonYear}-11-19`];
+  const r16VoltaDates = [`${seasonYear}-12-02`, `${seasonYear}-12-03`];
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `cze_cup_r16_m${i}_ida`,
+      round: 3,
+      leg: 1,
+      competition: 'cze_mol_cup',
+      homeTeamId: `TBD_CZE_R32_W${i * 2}`,
+      awayTeamId: `TBD_CZE_R32_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r16IdaDates[i % r16IdaDates.length],
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas - Ida',
+      groupName: 'Copa da República Tcheca · Oitavas (Ida)',
+    });
+    fixtures.push({
+      id: `cze_cup_r16_m${i}_volta`,
+      round: 4,
+      leg: 2,
+      competition: 'cze_mol_cup',
+      homeTeamId: `TBD_CZE_R32_W${i * 2 + 1}`,
+      awayTeamId: `TBD_CZE_R32_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r16VoltaDates[i % r16VoltaDates.length],
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas - Volta',
+      groupName: 'Copa da República Tcheca · Oitavas (Volta)',
+    });
+  }
+
+  // QUARTAS DE FINAL - 4 confrontos ida e volta
+  const qfIdaDates = [`${nextYear}-02-24`, `${nextYear}-02-25`];
+  const qfVoltaDates = [`${nextYear}-03-10`, `${nextYear}-03-11`];
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `cze_cup_qf_m${i}_ida`,
+      round: 5,
+      leg: 1,
+      competition: 'cze_mol_cup',
+      homeTeamId: `TBD_CZE_R16_W${i * 2}`,
+      awayTeamId: `TBD_CZE_R16_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: qfIdaDates[i % qfIdaDates.length],
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas - Ida',
+      groupName: 'Copa da República Tcheca · Quartas (Ida)',
+    });
+    fixtures.push({
+      id: `cze_cup_qf_m${i}_volta`,
+      round: 6,
+      leg: 2,
+      competition: 'cze_mol_cup',
+      homeTeamId: `TBD_CZE_R16_W${i * 2 + 1}`,
+      awayTeamId: `TBD_CZE_R16_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: qfVoltaDates[i % qfVoltaDates.length],
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas - Volta',
+      groupName: 'Copa da República Tcheca · Quartas (Volta)',
+    });
+  }
+
+  // SEMIFINAL - 2 confrontos ida e volta
+  const sfIdaDates = [`${nextYear}-04-07`, `${nextYear}-04-08`];
+  const sfVoltaDates = [`${nextYear}-04-21`, `${nextYear}-04-22`];
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `cze_cup_sf_m${i}_ida`,
+      round: 7,
+      leg: 1,
+      competition: 'cze_mol_cup',
+      homeTeamId: `TBD_CZE_QF_W${i * 2}`,
+      awayTeamId: `TBD_CZE_QF_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: sfIdaDates[i % sfIdaDates.length],
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal - Ida',
+      groupName: 'Copa da República Tcheca · Semifinal (Ida)',
+    });
+    fixtures.push({
+      id: `cze_cup_sf_m${i}_volta`,
+      round: 8,
+      leg: 2,
+      competition: 'cze_mol_cup',
+      homeTeamId: `TBD_CZE_QF_W${i * 2 + 1}`,
+      awayTeamId: `TBD_CZE_QF_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: sfVoltaDates[i % sfVoltaDates.length],
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal - Volta',
+      groupName: 'Copa da República Tcheca · Semifinal (Volta)',
+    });
+  }
+
+  // GRANDE FINAL - JOGO ÚNICO EM PRAGA
+  fixtures.push({
+    id: 'cze_cup_final',
+    round: 9,
+    competition: 'cze_mol_cup',
+    homeTeamId: 'TBD_CZE_SF_W0',
+    awayTeamId: 'TBD_CZE_SF_W1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${nextYear}-05-13`,
+    time: '20:00',
+    stadiumName: 'Fortuna Arena (Praga)',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da República Tcheca · Final Única em Praga',
+  });
+
+  return fixtures;
+}
+
+export function generateCzechSupercupFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
+  const cze = getClubsForEuropeanLeague(clubs, 'cze_chance_liga');
+  const sla = cze.find((c) => c.id === 'eu_sp1_sla')?.id || 'eu_sp1_sla';
+  const spa = cze.find((c) => c.id === 'eu_sp1_spa')?.id || 'eu_sp1_spa';
+
+  return [
+    {
+      id: 'cze_super_final',
+      round: 1,
+      competition: 'cze_supercup',
+      homeTeamId: sla,
+      awayTeamId: spa,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-07-19`,
+      time: '19:30',
+      stadiumName: 'Fortuna Arena (Praga)',
+      cupPhase: 'Supercopa da República Tcheca',
+      groupName: 'Supercopa Tcheca · Campeão da Liga x Campeão da Copa',
+    },
+  ];
+}
+
+// ==========================================
+// 7D. ÁUSTRIA: Copa da Áustria (28 clubes: 16 da 2ª div. -> 8 -> 4 + 12 da Bundesliga nas Oitavas) & Supercopa
+// ==========================================
+
+export function generateAustrianOfbCupFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
+  const nextYear = seasonYear + 1;
+  const autDiv1 = getClubsForEuropeanLeague(clubs, 'aut_bundesliga').slice(0, 12);
+  const autDiv2 = clubs.filter((c) => c.id.startsWith('eu_aut2_')).slice(0, 16);
+  const fixtures: Fixture[] = [];
+
+  const shuffledDiv2 = pseudoShuffle(autDiv2, seasonYear * 79 + 17);
+  const shuffledDiv1 = pseudoShuffle(autDiv1, seasonYear * 79 + 31);
+
+  // 1ª FASE PRELIMINAR (2ª Divisão): 16 clubes -> 8 jogos únicos -> 8 vencedores
+  const p1Dates = [`${seasonYear}-07-24`, `${seasonYear}-07-25`, `${seasonYear}-07-26`];
+  for (let i = 0; i < 8; i++) {
+    const home = shuffledDiv2[i * 2];
+    const away = shuffledDiv2[i * 2 + 1];
+    fixtures.push({
+      id: `aut_cup_p1_m${i}`,
+      round: 1,
+      competition: 'aut_ofb_cup',
+      homeTeamId: home?.id || 'tbd',
+      awayTeamId: away?.id || 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: p1Dates[i % p1Dates.length],
+      time: i % 2 === 0 ? '17:30' : '19:30',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '1ª Fase Preliminar',
+      groupName: 'Copa da Áustria · 1ª Fase Preliminar (16 clubes da 2ª div.)',
+    });
+  }
+
+  // 2ª FASE PRELIMINAR (2ª Divisão): 8 vencedores -> 4 jogos únicos -> 4 vencedores que avançam às Oitavas
+  const p2Dates = [`${seasonYear}-08-25`, `${seasonYear}-08-26`];
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `aut_cup_p2_m${i}`,
+      round: 2,
+      competition: 'aut_ofb_cup',
+      homeTeamId: `TBD_AUT_P1_W${i * 2}`,
+      awayTeamId: `TBD_AUT_P1_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: p2Dates[i % p2Dates.length],
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: '2ª Fase Preliminar',
+      groupName: 'Copa da Áustria · 2ª Fase Preliminar (vale vaga nas Oitavas)',
+    });
+  }
+
+  // OITAVAS DE FINAL (16 clubes): 4 vencedores da 2ª div. + 12 clubes da Bundesliga (8 confrontos ida e volta)
+  const r16IdaDates = [`${seasonYear}-10-27`, `${seasonYear}-10-28`];
+  const r16VoltaDates = [`${seasonYear}-11-10`, `${seasonYear}-11-11`];
+  for (let i = 0; i < 8; i++) {
+    // Primeiros 4 jogos: classificado da 2ª divisão (manda a ida) x cabeça de chave da Bundesliga (decide em casa)
+    // Últimos 4 jogos: duelos entre os outros 8 clubes da Bundesliga
+    const homeId = i < 4 ? `TBD_AUT_P2_W${i}` : shuffledDiv1[4 + (i - 4) * 2]?.id || 'tbd';
+    const awayId = i < 4 ? shuffledDiv1[i]?.id || 'tbd' : shuffledDiv1[4 + (i - 4) * 2 + 1]?.id || 'tbd';
+    const homeClub = i < 4 ? undefined : shuffledDiv1[4 + (i - 4) * 2];
+    const awayClub = i < 4 ? shuffledDiv1[i] : shuffledDiv1[4 + (i - 4) * 2 + 1];
+    fixtures.push({
+      id: `aut_cup_r16_m${i}_ida`,
+      round: 3,
+      leg: 1,
+      competition: 'aut_ofb_cup',
+      homeTeamId: homeId,
+      awayTeamId: awayId,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r16IdaDates[i % r16IdaDates.length],
+      time: '19:30',
+      stadiumName: homeClub ? getClubStadiumName(homeClub) : 'Estádio a definir',
+      cupPhase: 'Oitavas - Ida',
+      groupName: 'Copa da Áustria · Oitavas de Final (Ida)',
+    });
+    fixtures.push({
+      id: `aut_cup_r16_m${i}_volta`,
+      round: 4,
+      leg: 2,
+      competition: 'aut_ofb_cup',
+      homeTeamId: awayId,
+      awayTeamId: homeId,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r16VoltaDates[i % r16VoltaDates.length],
+      time: '19:30',
+      stadiumName: awayClub ? getClubStadiumName(awayClub) : 'Estádio a definir',
+      cupPhase: 'Oitavas - Volta',
+      groupName: 'Copa da Áustria · Oitavas de Final (Volta)',
+    });
+  }
+
+  // QUARTAS DE FINAL - 4 confrontos ida e volta
+  const qfIdaDates = [`${nextYear}-02-02`, `${nextYear}-02-03`];
+  const qfVoltaDates = [`${nextYear}-02-16`, `${nextYear}-02-17`];
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `aut_cup_qf_m${i}_ida`,
+      round: 5,
+      leg: 1,
+      competition: 'aut_ofb_cup',
+      homeTeamId: `TBD_AUT_R16_W${i * 2}`,
+      awayTeamId: `TBD_AUT_R16_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: qfIdaDates[i % qfIdaDates.length],
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas - Ida',
+      groupName: 'Copa da Áustria · Quartas de Final (Ida)',
+    });
+    fixtures.push({
+      id: `aut_cup_qf_m${i}_volta`,
+      round: 6,
+      leg: 2,
+      competition: 'aut_ofb_cup',
+      homeTeamId: `TBD_AUT_R16_W${i * 2 + 1}`,
+      awayTeamId: `TBD_AUT_R16_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: qfVoltaDates[i % qfVoltaDates.length],
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas - Volta',
+      groupName: 'Copa da Áustria · Quartas de Final (Volta)',
+    });
+  }
+
+  // SEMIFINAL - 2 confrontos ida e volta
+  const sfIdaDates = [`${nextYear}-04-06`, `${nextYear}-04-07`];
+  const sfVoltaDates = [`${nextYear}-04-20`, `${nextYear}-04-21`];
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `aut_cup_sf_m${i}_ida`,
+      round: 7,
+      leg: 1,
+      competition: 'aut_ofb_cup',
+      homeTeamId: `TBD_AUT_QF_W${i * 2}`,
+      awayTeamId: `TBD_AUT_QF_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: sfIdaDates[i % sfIdaDates.length],
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal - Ida',
+      groupName: 'Copa da Áustria · Semifinal (Ida)',
+    });
+    fixtures.push({
+      id: `aut_cup_sf_m${i}_volta`,
+      round: 8,
+      leg: 2,
+      competition: 'aut_ofb_cup',
+      homeTeamId: `TBD_AUT_QF_W${i * 2 + 1}`,
+      awayTeamId: `TBD_AUT_QF_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: sfVoltaDates[i % sfVoltaDates.length],
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal - Volta',
+      groupName: 'Copa da Áustria · Semifinal (Volta)',
+    });
+  }
+
+  // GRANDE FINAL - JOGO ÚNICO EM KLAGENFURT
+  fixtures.push({
+    id: 'aut_cup_final',
+    round: 9,
+    competition: 'aut_ofb_cup',
+    homeTeamId: 'TBD_AUT_SF_W0',
+    awayTeamId: 'TBD_AUT_SF_W1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${nextYear}-05-01`,
+    time: '17:00',
+    stadiumName: 'Wörthersee Stadion (Klagenfurt)',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da Áustria · Final Única em Klagenfurt',
+  });
+
+  return fixtures;
+}
+
+export function generateAustrianSupercupFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
+  const aut = getClubsForEuropeanLeague(clubs, 'aut_bundesliga');
+  const rbs = aut.find((c) => c.id === 'eu_sp1_rbs')?.id || 'eu_sp1_rbs';
+  const stu = aut.find((c) => c.id === 'eu_sp1_stu')?.id || 'eu_sp1_stu';
+
+  return [
+    {
+      id: 'aut_super_final',
+      round: 1,
+      competition: 'aut_supercup',
+      homeTeamId: rbs,
+      awayTeamId: stu,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-07-18`,
+      time: '19:30',
+      stadiumName: 'Red Bull Arena (Salzburg)',
+      cupPhase: 'Supercopa da Áustria',
+      groupName: 'Supercopa da Áustria · Campeão da Liga x Campeão da Copa',
+    },
+  ];
+}
+
+// ==========================================
+// 7E. POLÔNIA: Copa da Polônia (32 clubes: 18 Ekstraklasa + 14 da 2ª div.) & Supercopa
+// ==========================================
+
+export function generatePolishCupFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
+  const nextYear = seasonYear + 1;
+  const polDiv1 = getClubsForEuropeanLeague(clubs, 'pol_ekstraklasa').slice(0, 18);
+  const polDiv2 = clubs.filter((c) => c.id.startsWith('eu_pol2_')).slice(0, 14);
+  const sortedDiv1 = [...polDiv1].sort((a, b) => (b.reputation || 0) - (a.reputation || 0));
+  const fixtures: Fixture[] = [];
+
+  const crossCount = Math.min(sortedDiv1.length, polDiv2.length);
+  const potDiv1 = pseudoShuffle(sortedDiv1.slice(0, crossCount), seasonYear * 79 + 17);
+  const potDiv2 = pseudoShuffle(polDiv2.slice(0, crossCount), seasonYear * 79 + 31);
+  const remainingClubs = pseudoShuffle(
+    [...sortedDiv1.slice(crossCount), ...polDiv2.slice(crossCount)],
+    seasonYear * 79 + 47
+  );
+
+  const rawPairs: Array<[Club | undefined, Club | undefined]> = [];
+  for (let i = 0; i < crossCount; i++) {
+    rawPairs.push([potDiv2[i], potDiv1[i]]);
+  }
+  for (let i = 0; i + 1 < remainingClubs.length && rawPairs.length < 16; i += 2) {
+    rawPairs.push([remainingClubs[i], remainingClubs[i + 1]]);
+  }
+  const r32Pairs = pseudoShuffle(rawPairs, seasonYear * 79 + 61);
+
+  // 1ª FASE (16avos de Final) - 32 clubes, 16 confrontos em IDA E VOLTA
+  const r32IdaDates = [`${seasonYear}-10-14`, `${seasonYear}-10-15`, `${seasonYear}-10-16`];
+  const r32VoltaDates = [`${seasonYear}-10-28`, `${seasonYear}-10-29`, `${seasonYear}-10-30`];
+  for (let i = 0; i < 16; i++) {
+    const [home, away] = r32Pairs[i] || [undefined, undefined];
+    fixtures.push({
+      id: `pol_cup_r32_m${i}_ida`,
+      round: 1,
+      leg: 1,
+      competition: 'pol_puchar_polski',
+      homeTeamId: home?.id || 'tbd',
+      awayTeamId: away?.id || 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r32IdaDates[i % r32IdaDates.length],
+      time: i % 2 === 0 ? '18:00' : '20:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '1ª Fase - Ida',
+      groupName: 'Copa da Polônia · 1ª Fase (Ida)',
+    });
+    fixtures.push({
+      id: `pol_cup_r32_m${i}_volta`,
+      round: 2,
+      leg: 2,
+      competition: 'pol_puchar_polski',
+      homeTeamId: away?.id || 'tbd',
+      awayTeamId: home?.id || 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r32VoltaDates[i % r32VoltaDates.length],
+      time: i % 2 === 0 ? '18:00' : '20:00',
+      stadiumName: getClubStadiumName(away),
+      cupPhase: '1ª Fase - Volta',
+      groupName: 'Copa da Polônia · 1ª Fase (Volta)',
+    });
+  }
+
+  // OITAVAS DE FINAL - 8 confrontos ida e volta
+  const r16IdaDates = [`${seasonYear}-11-18`, `${seasonYear}-11-19`];
+  const r16VoltaDates = [`${seasonYear}-12-02`, `${seasonYear}-12-03`];
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `pol_cup_r16_m${i}_ida`,
+      round: 3,
+      leg: 1,
+      competition: 'pol_puchar_polski',
+      homeTeamId: `TBD_POL_R32_W${i * 2}`,
+      awayTeamId: `TBD_POL_R32_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r16IdaDates[i % r16IdaDates.length],
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas - Ida',
+      groupName: 'Copa da Polônia · Oitavas (Ida)',
+    });
+    fixtures.push({
+      id: `pol_cup_r16_m${i}_volta`,
+      round: 4,
+      leg: 2,
+      competition: 'pol_puchar_polski',
+      homeTeamId: `TBD_POL_R32_W${i * 2 + 1}`,
+      awayTeamId: `TBD_POL_R32_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r16VoltaDates[i % r16VoltaDates.length],
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas - Volta',
+      groupName: 'Copa da Polônia · Oitavas (Volta)',
+    });
+  }
+
+  // QUARTAS DE FINAL - 4 confrontos ida e volta
+  const qfIdaDates = [`${nextYear}-02-24`, `${nextYear}-02-25`];
+  const qfVoltaDates = [`${nextYear}-03-10`, `${nextYear}-03-11`];
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `pol_cup_qf_m${i}_ida`,
+      round: 5,
+      leg: 1,
+      competition: 'pol_puchar_polski',
+      homeTeamId: `TBD_POL_R16_W${i * 2}`,
+      awayTeamId: `TBD_POL_R16_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: qfIdaDates[i % qfIdaDates.length],
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas - Ida',
+      groupName: 'Copa da Polônia · Quartas (Ida)',
+    });
+    fixtures.push({
+      id: `pol_cup_qf_m${i}_volta`,
+      round: 6,
+      leg: 2,
+      competition: 'pol_puchar_polski',
+      homeTeamId: `TBD_POL_R16_W${i * 2 + 1}`,
+      awayTeamId: `TBD_POL_R16_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: qfVoltaDates[i % qfVoltaDates.length],
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas - Volta',
+      groupName: 'Copa da Polônia · Quartas (Volta)',
+    });
+  }
+
+  // SEMIFINAL - 2 confrontos ida e volta
+  const sfIdaDates = [`${nextYear}-04-07`, `${nextYear}-04-08`];
+  const sfVoltaDates = [`${nextYear}-04-21`, `${nextYear}-04-22`];
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `pol_cup_sf_m${i}_ida`,
+      round: 7,
+      leg: 1,
+      competition: 'pol_puchar_polski',
+      homeTeamId: `TBD_POL_QF_W${i * 2}`,
+      awayTeamId: `TBD_POL_QF_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: sfIdaDates[i % sfIdaDates.length],
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal - Ida',
+      groupName: 'Copa da Polônia · Semifinal (Ida)',
+    });
+    fixtures.push({
+      id: `pol_cup_sf_m${i}_volta`,
+      round: 8,
+      leg: 2,
+      competition: 'pol_puchar_polski',
+      homeTeamId: `TBD_POL_QF_W${i * 2 + 1}`,
+      awayTeamId: `TBD_POL_QF_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: sfVoltaDates[i % sfVoltaDates.length],
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal - Volta',
+      groupName: 'Copa da Polônia · Semifinal (Volta)',
+    });
+  }
+
+  // GRANDE FINAL - JOGO ÚNICO EM VARSÓVIA
+  fixtures.push({
+    id: 'pol_cup_final',
+    round: 9,
+    competition: 'pol_puchar_polski',
+    homeTeamId: 'TBD_POL_SF_W0',
+    awayTeamId: 'TBD_POL_SF_W1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${nextYear}-05-02`,
+    time: '16:00',
+    stadiumName: 'PGE Narodowy (Varsóvia)',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da Polônia · Final Única em Varsóvia',
+  });
+
+  return fixtures;
+}
+
+export function generatePolishSupercupFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
+  const pol = getClubsForEuropeanLeague(clubs, 'pol_ekstraklasa');
+  const lec = pol.find((c) => c.id === 'eu_sp1_lec')?.id || 'eu_sp1_lec';
+  const jag = pol.find((c) => c.id === 'eu_sp1_jag')?.id || 'eu_sp1_jag';
+
+  return [
+    {
+      id: 'pol_super_final',
+      round: 1,
+      competition: 'pol_supercup',
+      homeTeamId: lec,
+      awayTeamId: jag,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-07-13`,
+      time: '18:00',
+      stadiumName: 'Enea Stadion (Poznan)',
+      cupPhase: 'Supercopa da Polônia',
+      groupName: 'Supercopa da Polônia · Campeão da Liga x Campeão da Copa',
+    },
+  ];
+}
+
+// ==========================================
+// 7F. SÉRVIA: Copa da Sérvia (32 clubes: 14 SuperLiga + 18 da 2ª/3ª div.) & Supercopa
+// ==========================================
+
+export function generateSerbianCupFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
+  const nextYear = seasonYear + 1;
+  const srbDiv1 = getClubsForEuropeanLeague(clubs, 'srb_superliga').slice(0, 14);
+  const srbDiv2 = clubs.filter((c) => c.id.startsWith('eu_srb2_')).slice(0, 18);
+  const sortedDiv1 = [...srbDiv1].sort((a, b) => (b.reputation || 0) - (a.reputation || 0));
+  const fixtures: Fixture[] = [];
+
+  const crossCount = Math.min(sortedDiv1.length, srbDiv2.length);
+  const potDiv1 = pseudoShuffle(sortedDiv1.slice(0, crossCount), seasonYear * 83 + 19);
+  const potDiv2 = pseudoShuffle(srbDiv2.slice(0, crossCount), seasonYear * 83 + 37);
+  const remainingClubs = pseudoShuffle(
+    [...sortedDiv1.slice(crossCount), ...srbDiv2.slice(crossCount)],
+    seasonYear * 83 + 53
+  );
+
+  const rawPairs: Array<[Club | undefined, Club | undefined]> = [];
+  for (let i = 0; i < crossCount; i++) {
+    rawPairs.push([potDiv2[i], potDiv1[i]]);
+  }
+  for (let i = 0; i + 1 < remainingClubs.length && rawPairs.length < 16; i += 2) {
+    rawPairs.push([remainingClubs[i], remainingClubs[i + 1]]);
+  }
+  const r32Pairs = pseudoShuffle(rawPairs, seasonYear * 83 + 71);
+
+  // 1ª FASE (16avos de Final) - 32 clubes, 16 confrontos em IDA E VOLTA
+  const r32IdaDates = [`${seasonYear}-10-14`, `${seasonYear}-10-15`, `${seasonYear}-10-16`];
+  const r32VoltaDates = [`${seasonYear}-10-28`, `${seasonYear}-10-29`, `${seasonYear}-10-30`];
+  for (let i = 0; i < 16; i++) {
+    const [home, away] = r32Pairs[i] || [undefined, undefined];
+    fixtures.push({
+      id: `srb_cup_r32_m${i}_ida`,
+      round: 1,
+      leg: 1,
+      competition: 'srb_kup_srbije',
+      homeTeamId: home?.id || 'tbd',
+      awayTeamId: away?.id || 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r32IdaDates[i % r32IdaDates.length],
+      time: i % 2 === 0 ? '18:00' : '20:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '1ª Fase - Ida',
+      groupName: 'Copa da Sérvia · 1ª Fase (Ida)',
+    });
+    fixtures.push({
+      id: `srb_cup_r32_m${i}_volta`,
+      round: 2,
+      leg: 2,
+      competition: 'srb_kup_srbije',
+      homeTeamId: away?.id || 'tbd',
+      awayTeamId: home?.id || 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r32VoltaDates[i % r32VoltaDates.length],
+      time: i % 2 === 0 ? '18:00' : '20:00',
+      stadiumName: getClubStadiumName(away),
+      cupPhase: '1ª Fase - Volta',
+      groupName: 'Copa da Sérvia · 1ª Fase (Volta)',
+    });
+  }
+
+  // OITAVAS DE FINAL - 8 confrontos ida e volta
+  const r16IdaDates = [`${seasonYear}-11-18`, `${seasonYear}-11-19`];
+  const r16VoltaDates = [`${seasonYear}-12-02`, `${seasonYear}-12-03`];
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `srb_cup_r16_m${i}_ida`,
+      round: 3,
+      leg: 1,
+      competition: 'srb_kup_srbije',
+      homeTeamId: `TBD_SRB_R32_W${i * 2}`,
+      awayTeamId: `TBD_SRB_R32_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r16IdaDates[i % r16IdaDates.length],
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas - Ida',
+      groupName: 'Copa da Sérvia · Oitavas (Ida)',
+    });
+    fixtures.push({
+      id: `srb_cup_r16_m${i}_volta`,
+      round: 4,
+      leg: 2,
+      competition: 'srb_kup_srbije',
+      homeTeamId: `TBD_SRB_R32_W${i * 2 + 1}`,
+      awayTeamId: `TBD_SRB_R32_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r16VoltaDates[i % r16VoltaDates.length],
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas - Volta',
+      groupName: 'Copa da Sérvia · Oitavas (Volta)',
+    });
+  }
+
+  // QUARTAS DE FINAL - 4 confrontos ida e volta
+  const qfIdaDates = [`${nextYear}-02-24`, `${nextYear}-02-25`];
+  const qfVoltaDates = [`${nextYear}-03-10`, `${nextYear}-03-11`];
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `srb_cup_qf_m${i}_ida`,
+      round: 5,
+      leg: 1,
+      competition: 'srb_kup_srbije',
+      homeTeamId: `TBD_SRB_R16_W${i * 2}`,
+      awayTeamId: `TBD_SRB_R16_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: qfIdaDates[i % qfIdaDates.length],
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas - Ida',
+      groupName: 'Copa da Sérvia · Quartas (Ida)',
+    });
+    fixtures.push({
+      id: `srb_cup_qf_m${i}_volta`,
+      round: 6,
+      leg: 2,
+      competition: 'srb_kup_srbije',
+      homeTeamId: `TBD_SRB_R16_W${i * 2 + 1}`,
+      awayTeamId: `TBD_SRB_R16_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: qfVoltaDates[i % qfVoltaDates.length],
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas - Volta',
+      groupName: 'Copa da Sérvia · Quartas (Volta)',
+    });
+  }
+
+  // SEMIFINAL - 2 confrontos ida e volta
+  const sfIdaDates = [`${nextYear}-04-07`, `${nextYear}-04-08`];
+  const sfVoltaDates = [`${nextYear}-04-21`, `${nextYear}-04-22`];
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `srb_cup_sf_m${i}_ida`,
+      round: 7,
+      leg: 1,
+      competition: 'srb_kup_srbije',
+      homeTeamId: `TBD_SRB_QF_W${i * 2}`,
+      awayTeamId: `TBD_SRB_QF_W${i * 2 + 1}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: sfIdaDates[i % sfIdaDates.length],
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal - Ida',
+      groupName: 'Copa da Sérvia · Semifinal (Ida)',
+    });
+    fixtures.push({
+      id: `srb_cup_sf_m${i}_volta`,
+      round: 8,
+      leg: 2,
+      competition: 'srb_kup_srbije',
+      homeTeamId: `TBD_SRB_QF_W${i * 2 + 1}`,
+      awayTeamId: `TBD_SRB_QF_W${i * 2}`,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: sfVoltaDates[i % sfVoltaDates.length],
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal - Volta',
+      groupName: 'Copa da Sérvia · Semifinal (Volta)',
+    });
+  }
+
+  // GRANDE FINAL - JOGO ÚNICO EM BELGRADO
+  fixtures.push({
+    id: 'srb_cup_final',
+    round: 9,
+    competition: 'srb_kup_srbije',
+    homeTeamId: 'TBD_SRB_SF_W0',
+    awayTeamId: 'TBD_SRB_SF_W1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${nextYear}-05-21`,
+    time: '19:00',
+    stadiumName: 'Stadion Rajko Mitić (Belgrado)',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da Sérvia · Final Única em Belgrado',
+  });
+
+  return fixtures;
+}
+
+export function generateSerbianSupercupFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
+  const srb = getClubsForEuropeanLeague(clubs, 'srb_superliga');
+  const est = srb.find((c) => c.id === 'eu_sp2_est')?.id || 'eu_sp2_est';
+  const par = srb.find((c) => c.id === 'eu_srb_par')?.id || 'eu_srb_par';
+
+  return [
+    {
+      id: 'srb_super_final',
+      round: 1,
+      competition: 'srb_supercup',
+      homeTeamId: est,
+      awayTeamId: par,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-07-14`,
+      time: '19:30',
+      stadiumName: 'Stadion Rajko Mitić (Belgrado)',
+      cupPhase: 'Supercopa da Sérvia',
+      groupName: 'Supercopa da Sérvia · Campeão da Liga x Campeão da Copa',
+    },
+  ];
+}
+
+// ==========================================
 // 8. TURQUIA: Türkiye Kupası & Süper Kupa
 // ==========================================
 
@@ -4973,6 +5884,14 @@ const CUP_TO_EUROPEAN_LEAGUE: Record<EuropeanCupId, EuropeanLeagueId> = {
   sco_scottish_cup: 'sco_premiership',
   ukr_cup: 'ukr_premier',
   ukr_supercup: 'ukr_premier',
+  cze_mol_cup: 'cze_chance_liga',
+  cze_supercup: 'cze_chance_liga',
+  aut_ofb_cup: 'aut_bundesliga',
+  aut_supercup: 'aut_bundesliga',
+  pol_puchar_polski: 'pol_ekstraklasa',
+  pol_supercup: 'pol_ekstraklasa',
+  srb_kup_srbije: 'srb_superliga',
+  srb_supercup: 'srb_superliga',
   eu_sp1_cup: 'eu_special_1',
   eu_sp2_cup: 'eu_special_2',
 };
@@ -5031,6 +5950,10 @@ export function resolveEuropeanCupsMapConflicts(
     'swe_svenska_cupen',
     'sco_scottish_cup',
     'ukr_supercup', 'ukr_cup',
+    'cze_supercup', 'cze_mol_cup',
+    'aut_supercup', 'aut_ofb_cup',
+    'pol_supercup', 'pol_puchar_polski',
+    'srb_supercup', 'srb_kup_srbije',
     'eu_sp1_cup',
     'eu_sp2_cup',
   ];
@@ -5114,6 +6037,14 @@ export function generateAllEuropeanCupsFixtures(
     sco_scottish_cup: generateScottishCupFixtures(clubs, seasonYear),
     ukr_cup: generateUkrainianCupFixtures(clubs, seasonYear),
     ukr_supercup: generateUkrainianSupercupFixtures(clubs, seasonYear),
+    cze_mol_cup: generateCzechMolCupFixtures(clubs, seasonYear),
+    cze_supercup: generateCzechSupercupFixtures(clubs, seasonYear),
+    aut_ofb_cup: generateAustrianOfbCupFixtures(clubs, seasonYear),
+    aut_supercup: generateAustrianSupercupFixtures(clubs, seasonYear),
+    pol_puchar_polski: generatePolishCupFixtures(clubs, seasonYear),
+    pol_supercup: generatePolishSupercupFixtures(clubs, seasonYear),
+    srb_kup_srbije: generateSerbianCupFixtures(clubs, seasonYear),
+    srb_supercup: generateSerbianSupercupFixtures(clubs, seasonYear),
     eu_sp1_cup: generateSpecial1CupFixtures(clubs, seasonYear),
     eu_sp2_cup: generateSpecial2CupFixtures(clubs, seasonYear),
   };
@@ -6089,6 +7020,241 @@ export function syncEuropeanCupsKnockoutBrackets(params: {
       uc = assignSingleLegSlots(uc, 'ukr_cup_final', sf0W, sf1W);
     }
     result.ukr_cup = uc;
+  }
+
+  // 8C. REPÚBLICA TCHECA - Copa da República Tcheca (32 clubes ida e volta + final única em Praga)
+  if (result.cze_mol_cup) {
+    let cc = [...result.cze_mol_cup];
+    for (let i = 0; i < 8; i++) {
+      const w0 = resolveTieWinner(
+        getFix(cc, `cze_cup_r32_m${i * 2}_ida`),
+        getFix(cc, `cze_cup_r32_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(cc, `cze_cup_r32_m${i * 2 + 1}_ida`),
+        getFix(cc, `cze_cup_r32_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        cc = assignTwoLeggedSlots(cc, `cze_cup_r16_m${i}_ida`, `cze_cup_r16_m${i}_volta`, w0, w1);
+        cc = updateStadiumIfKnown(cc, `cze_cup_r16_m${i}_ida`, w0);
+        cc = updateStadiumIfKnown(cc, `cze_cup_r16_m${i}_volta`, w1);
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const w0 = resolveTieWinner(
+        getFix(cc, `cze_cup_r16_m${i * 2}_ida`),
+        getFix(cc, `cze_cup_r16_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(cc, `cze_cup_r16_m${i * 2 + 1}_ida`),
+        getFix(cc, `cze_cup_r16_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        cc = assignTwoLeggedSlots(cc, `cze_cup_qf_m${i}_ida`, `cze_cup_qf_m${i}_volta`, w0, w1);
+        cc = updateStadiumIfKnown(cc, `cze_cup_qf_m${i}_ida`, w0);
+        cc = updateStadiumIfKnown(cc, `cze_cup_qf_m${i}_volta`, w1);
+      }
+    }
+    for (let i = 0; i < 2; i++) {
+      const w0 = resolveTieWinner(
+        getFix(cc, `cze_cup_qf_m${i * 2}_ida`),
+        getFix(cc, `cze_cup_qf_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(cc, `cze_cup_qf_m${i * 2 + 1}_ida`),
+        getFix(cc, `cze_cup_qf_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        cc = assignTwoLeggedSlots(cc, `cze_cup_sf_m${i}_ida`, `cze_cup_sf_m${i}_volta`, w0, w1);
+        cc = updateStadiumIfKnown(cc, `cze_cup_sf_m${i}_ida`, w0);
+        cc = updateStadiumIfKnown(cc, `cze_cup_sf_m${i}_volta`, w1);
+      }
+    }
+    const sf0W = resolveTieWinner(getFix(cc, 'cze_cup_sf_m0_ida'), getFix(cc, 'cze_cup_sf_m0_volta'));
+    const sf1W = resolveTieWinner(getFix(cc, 'cze_cup_sf_m1_ida'), getFix(cc, 'cze_cup_sf_m1_volta'));
+    if (sf0W || sf1W) {
+      cc = assignSingleLegSlots(cc, 'cze_cup_final', sf0W, sf1W);
+    }
+    result.cze_mol_cup = cc;
+  }
+
+  // 8D. ÁUSTRIA - Copa da Áustria (28 clubes: 16 da 2ª div. -> 8 -> 4 + 12 da Bundesliga nas Oitavas)
+  if (result.aut_ofb_cup) {
+    let ac = [...result.aut_ofb_cup];
+    // 1ª Fase Preliminar (8 jogos únicos) -> 2ª Fase Preliminar (4 jogos únicos)
+    for (let i = 0; i < 4; i++) {
+      const w0 = resolveTieWinner(undefined, getFix(ac, `aut_cup_p1_m${i * 2}`));
+      const w1 = resolveTieWinner(undefined, getFix(ac, `aut_cup_p1_m${i * 2 + 1}`));
+      if (w0 || w1) {
+        ac = assignSingleLegSlots(ac, `aut_cup_p2_m${i}`, w0, w1);
+        ac = updateStadiumIfKnown(ac, `aut_cup_p2_m${i}`, w0);
+      }
+    }
+    // 2ª Fase Preliminar (4 jogos únicos) -> Oitavas de Final (substitui TBD_AUT_P2_W{i} nos confrontos 0..3)
+    for (let i = 0; i < 4; i++) {
+      const w = resolveTieWinner(undefined, getFix(ac, `aut_cup_p2_m${i}`));
+      if (w) {
+        const idaFix = getFix(ac, `aut_cup_r16_m${i}_ida`);
+        const voltaFix = getFix(ac, `aut_cup_r16_m${i}_volta`);
+        if (idaFix && idaFix.homeTeamId.startsWith('TBD_AUT_P2_W')) {
+          ac = assignTwoLeggedSlots(ac, `aut_cup_r16_m${i}_ida`, `aut_cup_r16_m${i}_volta`, w, idaFix.awayTeamId);
+          ac = updateStadiumIfKnown(ac, `aut_cup_r16_m${i}_ida`, w);
+        } else if (voltaFix && voltaFix.awayTeamId.startsWith('TBD_AUT_P2_W')) {
+          ac = assignTwoLeggedSlots(ac, `aut_cup_r16_m${i}_ida`, `aut_cup_r16_m${i}_volta`, w, voltaFix.homeTeamId);
+          ac = updateStadiumIfKnown(ac, `aut_cup_r16_m${i}_ida`, w);
+        }
+      }
+    }
+    // Oitavas de Final (8 confrontos ida e volta) -> Quartas de Final (4 confrontos ida e volta)
+    for (let i = 0; i < 4; i++) {
+      const w0 = resolveTieWinner(
+        getFix(ac, `aut_cup_r16_m${i * 2}_ida`),
+        getFix(ac, `aut_cup_r16_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(ac, `aut_cup_r16_m${i * 2 + 1}_ida`),
+        getFix(ac, `aut_cup_r16_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        ac = assignTwoLeggedSlots(ac, `aut_cup_qf_m${i}_ida`, `aut_cup_qf_m${i}_volta`, w0, w1);
+        ac = updateStadiumIfKnown(ac, `aut_cup_qf_m${i}_ida`, w0);
+        ac = updateStadiumIfKnown(ac, `aut_cup_qf_m${i}_volta`, w1);
+      }
+    }
+    // Quartas de Final (4 confrontos ida e volta) -> Semifinal (2 confrontos ida e volta)
+    for (let i = 0; i < 2; i++) {
+      const w0 = resolveTieWinner(
+        getFix(ac, `aut_cup_qf_m${i * 2}_ida`),
+        getFix(ac, `aut_cup_qf_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(ac, `aut_cup_qf_m${i * 2 + 1}_ida`),
+        getFix(ac, `aut_cup_qf_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        ac = assignTwoLeggedSlots(ac, `aut_cup_sf_m${i}_ida`, `aut_cup_sf_m${i}_volta`, w0, w1);
+        ac = updateStadiumIfKnown(ac, `aut_cup_sf_m${i}_ida`, w0);
+        ac = updateStadiumIfKnown(ac, `aut_cup_sf_m${i}_volta`, w1);
+      }
+    }
+    const sf0W = resolveTieWinner(getFix(ac, 'aut_cup_sf_m0_ida'), getFix(ac, 'aut_cup_sf_m0_volta'));
+    const sf1W = resolveTieWinner(getFix(ac, 'aut_cup_sf_m1_ida'), getFix(ac, 'aut_cup_sf_m1_volta'));
+    if (sf0W || sf1W) {
+      ac = assignSingleLegSlots(ac, 'aut_cup_final', sf0W, sf1W);
+    }
+    result.aut_ofb_cup = ac;
+  }
+
+  // 8E. POLÔNIA - Copa da Polônia (32 clubes ida e volta + final única em Varsóvia)
+  if (result.pol_puchar_polski) {
+    let pc = [...result.pol_puchar_polski];
+    for (let i = 0; i < 8; i++) {
+      const w0 = resolveTieWinner(
+        getFix(pc, `pol_cup_r32_m${i * 2}_ida`),
+        getFix(pc, `pol_cup_r32_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(pc, `pol_cup_r32_m${i * 2 + 1}_ida`),
+        getFix(pc, `pol_cup_r32_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        pc = assignTwoLeggedSlots(pc, `pol_cup_r16_m${i}_ida`, `pol_cup_r16_m${i}_volta`, w0, w1);
+        pc = updateStadiumIfKnown(pc, `pol_cup_r16_m${i}_ida`, w0);
+        pc = updateStadiumIfKnown(pc, `pol_cup_r16_m${i}_volta`, w1);
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const w0 = resolveTieWinner(
+        getFix(pc, `pol_cup_r16_m${i * 2}_ida`),
+        getFix(pc, `pol_cup_r16_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(pc, `pol_cup_r16_m${i * 2 + 1}_ida`),
+        getFix(pc, `pol_cup_r16_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        pc = assignTwoLeggedSlots(pc, `pol_cup_qf_m${i}_ida`, `pol_cup_qf_m${i}_volta`, w0, w1);
+        pc = updateStadiumIfKnown(pc, `pol_cup_qf_m${i}_ida`, w0);
+        pc = updateStadiumIfKnown(pc, `pol_cup_qf_m${i}_volta`, w1);
+      }
+    }
+    for (let i = 0; i < 2; i++) {
+      const w0 = resolveTieWinner(
+        getFix(pc, `pol_cup_qf_m${i * 2}_ida`),
+        getFix(pc, `pol_cup_qf_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(pc, `pol_cup_qf_m${i * 2 + 1}_ida`),
+        getFix(pc, `pol_cup_qf_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        pc = assignTwoLeggedSlots(pc, `pol_cup_sf_m${i}_ida`, `pol_cup_sf_m${i}_volta`, w0, w1);
+        pc = updateStadiumIfKnown(pc, `pol_cup_sf_m${i}_ida`, w0);
+        pc = updateStadiumIfKnown(pc, `pol_cup_sf_m${i}_volta`, w1);
+      }
+    }
+    const sf0W = resolveTieWinner(getFix(pc, 'pol_cup_sf_m0_ida'), getFix(pc, 'pol_cup_sf_m0_volta'));
+    const sf1W = resolveTieWinner(getFix(pc, 'pol_cup_sf_m1_ida'), getFix(pc, 'pol_cup_sf_m1_volta'));
+    if (sf0W || sf1W) {
+      pc = assignSingleLegSlots(pc, 'pol_cup_final', sf0W, sf1W);
+    }
+    result.pol_puchar_polski = pc;
+  }
+
+  // 8F. SÉRVIA - Copa da Sérvia (32 clubes ida e volta + final única em Belgrado)
+  if (result.srb_kup_srbije) {
+    let sc = [...result.srb_kup_srbije];
+    for (let i = 0; i < 8; i++) {
+      const w0 = resolveTieWinner(
+        getFix(sc, `srb_cup_r32_m${i * 2}_ida`),
+        getFix(sc, `srb_cup_r32_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(sc, `srb_cup_r32_m${i * 2 + 1}_ida`),
+        getFix(sc, `srb_cup_r32_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        sc = assignTwoLeggedSlots(sc, `srb_cup_r16_m${i}_ida`, `srb_cup_r16_m${i}_volta`, w0, w1);
+        sc = updateStadiumIfKnown(sc, `srb_cup_r16_m${i}_ida`, w0);
+        sc = updateStadiumIfKnown(sc, `srb_cup_r16_m${i}_volta`, w1);
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const w0 = resolveTieWinner(
+        getFix(sc, `srb_cup_r16_m${i * 2}_ida`),
+        getFix(sc, `srb_cup_r16_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(sc, `srb_cup_r16_m${i * 2 + 1}_ida`),
+        getFix(sc, `srb_cup_r16_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        sc = assignTwoLeggedSlots(sc, `srb_cup_qf_m${i}_ida`, `srb_cup_qf_m${i}_volta`, w0, w1);
+        sc = updateStadiumIfKnown(sc, `srb_cup_qf_m${i}_ida`, w0);
+        sc = updateStadiumIfKnown(sc, `srb_cup_qf_m${i}_volta`, w1);
+      }
+    }
+    for (let i = 0; i < 2; i++) {
+      const w0 = resolveTieWinner(
+        getFix(sc, `srb_cup_qf_m${i * 2}_ida`),
+        getFix(sc, `srb_cup_qf_m${i * 2}_volta`)
+      );
+      const w1 = resolveTieWinner(
+        getFix(sc, `srb_cup_qf_m${i * 2 + 1}_ida`),
+        getFix(sc, `srb_cup_qf_m${i * 2 + 1}_volta`)
+      );
+      if (w0 || w1) {
+        sc = assignTwoLeggedSlots(sc, `srb_cup_sf_m${i}_ida`, `srb_cup_sf_m${i}_volta`, w0, w1);
+        sc = updateStadiumIfKnown(sc, `srb_cup_sf_m${i}_ida`, w0);
+        sc = updateStadiumIfKnown(sc, `srb_cup_sf_m${i}_volta`, w1);
+      }
+    }
+    const sf0W = resolveTieWinner(getFix(sc, 'srb_cup_sf_m0_ida'), getFix(sc, 'srb_cup_sf_m0_volta'));
+    const sf1W = resolveTieWinner(getFix(sc, 'srb_cup_sf_m1_ida'), getFix(sc, 'srb_cup_sf_m1_volta'));
+    if (sf0W || sf1W) {
+      sc = assignSingleLegSlots(sc, 'srb_cup_final', sf0W, sf1W);
+    }
+    result.srb_kup_srbije = sc;
   }
 
   // 9. TURQUIA - Türkiye Kupası (32 clubes ida e volta + final única; com suporte ao formato legado 16 clubes)
