@@ -70,7 +70,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
       {open && (
         <div
           role="listbox"
-          className={`absolute mt-1.5 z-50 w-48 rounded-xl bg-slate-950 border border-slate-800 shadow-2xl p-1.5 space-y-0.5 ${
+          className={`absolute mt-1.5 z-50 w-48 rounded-xl bg-slate-900 border border-slate-800 p-1.5 space-y-0.5 ${
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >

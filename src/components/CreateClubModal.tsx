@@ -196,7 +196,7 @@ export const CreateClubModal: React.FC<CreateClubModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl bg-slate-950 border border-slate-800 rounded-2xl shadow-2xl my-auto flex flex-col max-h-[94dvh] overflow-hidden"
+        className="w-full max-w-4xl bg-slate-900 border border-slate-800 rounded-xl my-auto flex flex-col max-h-[94dvh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -232,12 +232,12 @@ export const CreateClubModal: React.FC<CreateClubModalProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Left Live Preview Column */}
             <div className="lg:col-span-4 space-y-4">
-              <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col items-center text-center">
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col items-center text-center">
                 <div className="w-28 h-28 flex items-center justify-center mb-3">
                   <img
                     src={previewCrestUri}
                     alt={name || 'Escudo do Clube'}
-                    className="w-24 h-28 object-contain drop-shadow-xl"
+                    className="w-24 h-28 object-contain"
                   />
                 </div>
                 <div className="text-lg font-black text-white leading-tight">

@@ -47,7 +47,7 @@ export class FirebaseErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="min-h-screen bg-[#070c16] text-white flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-[#0c1424] border border-slate-800 rounded-2xl p-6 space-y-4 shadow-2xl">
+          <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5 text-rose-400" />

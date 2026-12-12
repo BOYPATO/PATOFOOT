@@ -132,7 +132,7 @@ export const InstantMatchResultModal: React.FC<InstantMatchResultModalProps> = (
       }}
     >
       <div
-        className="relative bg-[#0d1017] border border-white/[0.09] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto"
+        className="relative bg-slate-900 border border-slate-800 rounded-xl w-full max-w-2xl overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Dual Club-Color Ambient Broadcast Backdrop */}

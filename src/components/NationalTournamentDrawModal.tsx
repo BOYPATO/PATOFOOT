@@ -105,11 +105,11 @@ export const NationalTournamentDrawModal: React.FC<NationalTournamentDrawModalPr
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
-      <div className="bg-slate-950 border border-amber-500/35 rounded-3xl w-full max-w-6xl my-auto max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="bg-slate-900 border border-amber-500/35 rounded-xl w-full max-w-6xl my-auto max-h-[92vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="p-5 bg-gradient-to-r from-black via-slate-950 to-amber-950/20 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center shrink-0">
               <Trophy className="w-6 h-6 text-amber-400" />
             </div>
             <div>
@@ -268,7 +268,7 @@ export const NationalTournamentDrawModal: React.FC<NationalTournamentDrawModalPr
                 {drawInfo.pots.map((pot) => (
                   <div
                     key={pot.label}
-                    className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 space-y-2"
+                    className="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-2"
                   >
                     <div className="text-xs font-black text-amber-300 border-b border-slate-800 pb-1.5 flex items-center justify-between">
                       <span>{pot.label}</span>
@@ -303,7 +303,7 @@ export const NationalTournamentDrawModal: React.FC<NationalTournamentDrawModalPr
 
           {/* Group Cards */}
           {revealedCount === 0 && drawInfo.canDrawGroups && !drawInfo.alreadyDrawn ? (
-            <div className="rounded-2xl border border-dashed border-amber-500/35 bg-slate-900/40 p-8 text-center space-y-3">
+            <div className="rounded-xl border border-dashed border-amber-500/35 bg-slate-900/40 p-8 text-center space-y-3">
               <Shuffle className="w-8 h-8 text-amber-400 mx-auto" />
               <h3 className="text-base font-black text-white">
                 Pronto para o Sorteio Oficial de {drawInfo.title}
@@ -331,7 +331,7 @@ export const NationalTournamentDrawModal: React.FC<NationalTournamentDrawModalPr
                 return (
                   <div
                     key={card.id}
-                    className={`rounded-2xl border p-4 transition-all duration-300 ${
+                    className={`rounded-xl border p-4 transition-all duration-300 ${
                       isRevealed
                         ? hasUser
                           ? 'bg-amber-950/20 border-amber-400/60 shadow-lg shadow-amber-500/10'

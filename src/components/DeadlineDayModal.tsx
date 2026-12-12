@@ -215,7 +215,7 @@ export const DeadlineDayModal: React.FC<DeadlineDayModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[65] bg-slate-950/92 flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-      <div className="bg-[#090f1d] border border-amber-500/45 rounded-2xl w-full max-w-5xl my-auto shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
+      <div className="bg-slate-900 border border-amber-500/45 rounded-xl w-full max-w-5xl my-auto overflow-hidden flex flex-col max-h-[94vh]">
         {/* Top Broadcast Bar */}
         <div className="bg-slate-950 px-5 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">

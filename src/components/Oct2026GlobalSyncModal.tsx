@@ -150,7 +150,7 @@ export const Oct2026GlobalSyncModal: React.FC<Oct2026GlobalSyncModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[60] bg-black/85 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-      <div className="bg-[#090f1d] border border-slate-800 rounded-2xl w-full max-w-4xl my-auto shadow-2xl flex flex-col max-h-[94vh] overflow-hidden">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-4xl my-auto flex flex-col max-h-[94vh] overflow-hidden">
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-4 bg-[#070c16]">
           <div className="flex items-center gap-3 min-w-0">
@@ -183,7 +183,7 @@ export const Oct2026GlobalSyncModal: React.FC<Oct2026GlobalSyncModalProps> = ({
         {/* Scrollable Content */}
         <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-5">
           {/* Live API Connections & Monthly Status Strip */}
-          <div className="bg-[#0c1424] border border-slate-800 rounded-xl p-4 space-y-3">
+          <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <Database className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -271,7 +271,7 @@ export const Oct2026GlobalSyncModal: React.FC<Oct2026GlobalSyncModalProps> = ({
 
           {/* Live Batch Execution Monitor (when running or after status feedback) */}
           {(busy || statusMessage) && (
-            <div className="bg-[#0c1424] border border-sky-500/40 rounded-xl p-4 space-y-3">
+            <div className="bg-slate-950/60 border border-sky-500/40 rounded-xl p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <RefreshCw
@@ -404,7 +404,7 @@ export const Oct2026GlobalSyncModal: React.FC<Oct2026GlobalSyncModalProps> = ({
                     className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer disabled:opacity-60 flex flex-col justify-between gap-2.5 ${
                       isSelected
                         ? 'bg-sky-950/35 border-sky-400 text-white'
-                        : 'bg-[#0c1424] border-slate-800 hover:border-slate-700 text-slate-200'
+                        : 'bg-slate-950/60 border-slate-800 hover:border-slate-700 text-slate-200'
                     }`}
                   >
                     <div>
@@ -441,7 +441,7 @@ export const Oct2026GlobalSyncModal: React.FC<Oct2026GlobalSyncModalProps> = ({
 
           {/* Single-Club Quick Update Search (Pre-Career) */}
           {onSyncSingleClub && (
-            <div className="bg-[#0c1424] border border-slate-800 rounded-xl p-4 space-y-2.5">
+            <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
                   Atualizar Clube Específico (API / IA)
@@ -515,7 +515,7 @@ export const Oct2026GlobalSyncModal: React.FC<Oct2026GlobalSyncModalProps> = ({
           )}
 
           {/* Recently Updated Clubs Feed */}
-          <div className="bg-[#0c1424] border border-slate-800 rounded-xl overflow-hidden">
+          <div className="bg-slate-950/60 border border-slate-800 rounded-xl overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-emerald-400 shrink-0" />

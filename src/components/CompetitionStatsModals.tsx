@@ -131,7 +131,7 @@ export const HeadToHeadCompareModal: React.FC<HeadToHeadCompareModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-slate-950 border border-slate-800 rounded-2xl shadow-2xl"
+        className="w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-slate-900 border border-slate-800 rounded-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -441,7 +441,7 @@ export const PlayerCareerXRayModal: React.FC<PlayerCareerXRayModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-5xl max-h-[90vh] overflow-y-auto bg-slate-950 border border-slate-800 rounded-2xl shadow-2xl"
+        className="w-full max-w-5xl max-h-[90vh] overflow-y-auto bg-slate-900 border border-slate-800 rounded-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

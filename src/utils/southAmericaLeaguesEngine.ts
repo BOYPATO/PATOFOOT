@@ -662,9 +662,9 @@ export const CONMEBOL_COUNTRY_DISTRIBUTION_TABLE: ConmebolCountrySlotConfig[] = 
     sulamericanaGrupos: 6,
     sulamericanaPreliminar: 0,
     criteriaLibertadores:
-      'Grupos (5): 1º, Campeão da Copa do Brasil, 2º, 3º e 4º do Brasileirão. 2ª Fase Pré (2): Vice da Copa do Brasil (a partir de 2027) e 5º do Brasileirão.',
+      'Grupos (5): G4 do Brasileirão (1º–4º) + Campeão da Copa do Brasil. 2ª Fase Pré (2): 5º do Brasileirão + Vice da Copa do Brasil (ciclo 2026/2027). Vagas extras (G6–G8) abertas em caso de duplicidade com G4/G5 ou títulos continentais. Rebaixados à Série B não disputam a Libertadores.',
     criteriaSulamericana:
-      'Grupos (6): Os 6 melhores colocados do Brasileirão fora da Libertadores (originalmente 6º ao 11º, avançando conforme vagas extras).',
+      'Grupos (6): 6º ao 11º da Série A fora da Libertadores (podendo descer até 14º com G6–G8). Eliminados brasileiros na 3ª fase preliminar da Libertadores entram nos grupos via repescagem.',
   },
   {
     country: 'Argentina',
@@ -698,7 +698,7 @@ export const CONMEBOL_COUNTRY_DISTRIBUTION_TABLE: ConmebolCountrySlotConfig[] = 
     criteriaLibertadores:
       'Grupos (2): Campeão e Vice da Primeira Divisão. 2ª Fase Pré (2): 3º colocado e Campeão da Copa do Chile.',
     criteriaSulamericana:
-      '1ª Fase (4): 3 melhores seguintes da Primeira Divisão (4º ao 6º) + Vice da Copa do Chile / Playoff ANFP (2 duelos nacionais).',
+      '1ª Fase (4): Os 4 melhores colocados seguintes do Campeonato Chileno (geralmente do 4º ao 7º lugar) fora da Libertadores.',
   },
   {
     country: 'Colômbia',
@@ -730,9 +730,9 @@ export const CONMEBOL_COUNTRY_DISTRIBUTION_TABLE: ConmebolCountrySlotConfig[] = 
     sulamericanaGrupos: 0,
     sulamericanaPreliminar: 4,
     criteriaLibertadores:
-      'Grupos (2): 1º e 2º da Primeira Divisão. 2ª Fase Pré (1): 3º (ou Campeão da Copa Bolívia). 1ª Fase Pré (1): Melhor seguinte da Tabela Geral.',
+      'Grupos (2): Campeão do Campeonato Boliviano (Liga) e Campeão da Copa da Bolívia. 2ª Fase Pré (1): Vice-campeão da Liga. 1ª Fase Pré (1): 3º colocado da Liga.',
     criteriaSulamericana:
-      '1ª Fase (4): Vice-campeão da Copa da Bolívia + 3 melhores seguintes da Tabela Geral fora da Libertadores.',
+      '1ª Fase (4): Vice-campeão da Copa da Bolívia + 3 melhores seguintes da Tabela Acumulada (4º ao 6º) fora da Libertadores.',
   },
   {
     country: 'Equador',
@@ -815,9 +815,9 @@ export const CONMEBOL_COUNTRY_DISTRIBUTION_TABLE: ConmebolCountrySlotConfig[] = 
     sulamericanaGrupos: 0,
     sulamericanaPreliminar: 4,
     criteriaLibertadores:
-      'Grupos (2): Campeão e Vice da Liga FUTVE. 2ª Fase Pré (1): Melhor da Tabela Acumulada. 1ª Fase Pré (1): 2º melhor da Tabela Acumulada.',
+      'Grupos (2): Campeão da Liga FUTVE (final absoluta) e 1º da Tabela Acumulada. 2ª Fase Pré (1): Vice-campeão da Liga FUTVE. 1ª Fase Pré (1): Melhor seguinte da Tabela Acumulada.',
     criteriaSulamericana:
-      '1ª Fase (4): Vice do Apertura + 3 melhores seguintes da Tabela Acumulada da Liga FUTVE fora da Libertadores.',
+      '1ª Fase (4): Vice-campeões dos torneios curtos (Apertura/Clausura) fora da Libertadores e melhores seguintes da Tabela Acumulada.',
   },
 ];
 
@@ -1053,23 +1053,47 @@ export function computeConmebolContinentalQualifiers(params: {
 
     // --- FASE 1: Vagas Diretas na Fase de Grupos (conforme critérios de cada país) ---
     if (isBrazil) {
-      // Brasil 1: Campeão Brasileiro
-      const br1 = nextAvailableFromLeague();
-      if (br1) tryAddLib(br1.teamId, 'libertadores_grupos', 'Campeão Nacional');
+      const serieAHasPlayed = leagueStandings.some((row) => row.played > 0);
+      // Regra CONMEBOL: nenhum clube rebaixado à Série B (Z4: 17º–20º na Série A) pode disputar a Libertadores
+      const isBrazilRelegatedToSerieB = (cid?: string): boolean => {
+        if (!cid || !serieAHasPlayed || leagueStandings.length < 17) return false;
+        const pos = posMap.get(cid);
+        return typeof pos === 'number' && pos >= 17;
+      };
 
-      // Brasil 2: Campeão da Copa do Brasil (se já definido e não duplicado; se pendente, reserva enquanto liga roda ou preenche no encerramento)
-      const cdbChampValid = Boolean(copaBrasilChampId && clubMap.has(copaBrasilChampId));
+      const nextEligibleBrazilSerieA = (): { teamId: string; pos: number } | undefined => {
+        for (let i = 0; i < leagueStandings.length; i++) {
+          const cid = leagueStandings[i].teamId;
+          if (
+            !allocatedThisCountry.has(cid) &&
+            !allocatedGlobally.has(cid) &&
+            clubMap.has(cid) &&
+            !isBrazilRelegatedToSerieB(cid)
+          ) {
+            return { teamId: cid, pos: i + 1 };
+          }
+        }
+        return undefined;
+      };
+
+      // Brasil 1..4 (G4): 1º ao 4º do Brasileirão Série A -> Fase de Grupos
+      // Brasil 5: Campeão da Copa do Brasil -> Fase de Grupos (se não rebaixado à Série B)
+      const cdbChampValid = Boolean(
+        copaBrasilChampId &&
+          clubMap.has(copaBrasilChampId) &&
+          !isBrazilRelegatedToSerieB(copaBrasilChampId)
+      );
       if (cdbChampValid) {
         tryAddLib(copaBrasilChampId, 'libertadores_grupos', 'Campeão da Copa do Brasil');
       }
 
-      // Brasil 3, 4, 5: próximos da tabela até completar 5 vagas diretas (reserva 1 vaga em projeção mid-season se CdB ainda não definida)
+      // Completa as 5 vagas diretas nos Grupos via Série A (se CdB já no G4/rebaixado ou título continental, repassa ao próximo da tabela)
       const directGroupTarget =
         reservePendingCupSlots && !cdbChampValid
           ? cfg.libertadoresGrupos - 1
           : cfg.libertadoresGrupos;
       while (countryLibGrupos.length < directGroupTarget) {
-        const next = nextAvailableFromLeague();
+        const next = nextEligibleBrazilSerieA();
         if (!next) break;
         tryAddLib(
           next.teamId,
@@ -1082,18 +1106,21 @@ export function computeConmebolContinentalQualifiers(params: {
         );
       }
 
-      // Brasil 6 (2ª Fase Preliminar): Vice-campeão da Copa do Brasil (a partir de 2027)
-      const use2027ViceCdbRule = targetSeasonYear >= 2027;
+      // Brasil 6 (2ª Fase Preliminar): Vice-campeão da Copa do Brasil (ciclo 2026/2027, se não rebaixado à Série B)
+      const use2026ViceCdbRule = targetSeasonYear >= 2026;
       const cdbRunnerUpValid = Boolean(
-        use2027ViceCdbRule && copaBrasilRunnerUpId && clubMap.has(copaBrasilRunnerUpId)
+        use2026ViceCdbRule &&
+          copaBrasilRunnerUpId &&
+          clubMap.has(copaBrasilRunnerUpId) &&
+          !isBrazilRelegatedToSerieB(copaBrasilRunnerUpId)
       );
       if (cdbRunnerUpValid) {
         tryAddLib(copaBrasilRunnerUpId, 'libertadores_pre_fase2', 'Vice da Copa do Brasil');
       }
 
-      // Brasil 7 (e Brasil 6 se Vice da CdB já classificado ou edição <= 2026): próximos da Série A
+      // Brasil 7 (5º colocado da Série A, ou repasse G6/G7/G8 quando houver duplicidade/rebaixamento na CdB ou título continental)
       while (countryLibPre2.length < cfg.libertadoresPreFase2) {
-        const next = nextAvailableFromLeague();
+        const next = nextEligibleBrazilSerieA();
         if (!next) break;
         tryAddLib(next.teamId, 'libertadores_pre_fase2', 'Pré-Libertadores Liga');
       }
@@ -1131,38 +1158,43 @@ export function computeConmebolContinentalQualifiers(params: {
         tryAddLib(next.teamId, 'libertadores_pre_fase2', 'Pré-Libertadores Liga');
       }
     } else {
-      // Demais 8 países: Vagas 1 e 2 = Fase de Grupos (Campeão e Vice)
-      while (countryLibGrupos.length < cfg.libertadoresGrupos) {
-        const next = nextAvailableFromLeague();
-        if (!next) break;
-        tryAddLib(
-          next.teamId,
-          'libertadores_grupos',
-          next.pos === 1
-            ? 'Campeão Nacional'
-            : next.pos === 2
-              ? 'Vice-Campeão Nacional'
-              : 'Vaga Direta Liga'
-        );
+      // Demais 8 países: Vagas 1 e 2 = Fase de Grupos
+      if (cfg.country === 'Bolívia') {
+        // Bolívia: Campeão da Liga + Campeão da Copa da Bolívia nos Grupos
+        const bol1 = nextAvailableFromLeague();
+        if (bol1) tryAddLib(bol1.teamId, 'libertadores_grupos', 'Campeão Nacional');
+        const copaBol = domesticCupChampions.sa_copa_bolivia;
+        if (copaBol && clubMap.has(copaBol)) {
+          tryAddLib(copaBol, 'libertadores_grupos', 'Campeão da Copa Nacional');
+        }
+        while (countryLibGrupos.length < cfg.libertadoresGrupos) {
+          const next = nextAvailableFromLeague();
+          if (!next) break;
+          tryAddLib(next.teamId, 'libertadores_grupos', 'Vaga Direta Liga');
+        }
+      } else {
+        while (countryLibGrupos.length < cfg.libertadoresGrupos) {
+          const next = nextAvailableFromLeague();
+          if (!next) break;
+          tryAddLib(
+            next.teamId,
+            'libertadores_grupos',
+            next.pos === 1
+              ? 'Campeão Nacional'
+              : next.pos === 2
+                ? 'Vice-Campeão Nacional'
+                : 'Vaga Direta Liga'
+          );
+        }
       }
 
-      // Vagas da 2ª Fase Preliminar (Chile 3 e 4 [Copa Chile], Colômbia 3 e 4, demais países: Vaga 3 [Bolívia pode usar Copa Bolívia])
+      // Vagas da 2ª Fase Preliminar (Chile 3 e 4 [Copa Chile], Colômbia 3 e 4, demais países: Vaga 3)
       if (cfg.country === 'Chile') {
         const chi3 = nextAvailableFromLeague();
         if (chi3) tryAddLib(chi3.teamId, 'libertadores_pre_fase2', 'Pré-Libertadores Liga');
         const copaChi = domesticCupChampions.sa_copa_chile;
         if (copaChi) {
           tryAddLib(copaChi, 'libertadores_pre_fase2', 'Campeão da Copa Nacional');
-        }
-        while (countryLibPre2.length < cfg.libertadoresPreFase2) {
-          const next = nextAvailableFromLeague();
-          if (!next) break;
-          tryAddLib(next.teamId, 'libertadores_pre_fase2', 'Pré-Libertadores Liga');
-        }
-      } else if (cfg.country === 'Bolívia') {
-        const copaBol = domesticCupChampions.sa_copa_bolivia;
-        if (copaBol) {
-          tryAddLib(copaBol, 'libertadores_pre_fase2', 'Campeão da Copa Nacional');
         }
         while (countryLibPre2.length < cfg.libertadoresPreFase2) {
           const next = nextAvailableFromLeague();
@@ -1242,19 +1274,11 @@ export function computeConmebolContinentalQualifiers(params: {
       return true;
     };
 
-    // Critérios especiais de copa nacional para Sul-Americana 1ª Fase (Colômbia 1, Bolívia 1, Chile 4)
+    // Critérios especiais de copa nacional para Sul-Americana 1ª Fase (Colômbia 1, Bolívia 1; Chile: 4 pela liga)
     if (cfg.country === 'Colômbia' && domesticCupChampions.sa_copa_colombia) {
       tryAddSula(domesticCupChampions.sa_copa_colombia, 'Campeão da Copa Colômbia');
     } else if (cfg.country === 'Bolívia' && domesticCupRunnersUp.sa_copa_bolivia) {
       tryAddSula(domesticCupRunnersUp.sa_copa_bolivia, 'Vice da Copa Nacional');
-    } else if (cfg.country === 'Chile' && domesticCupRunnersUp.sa_copa_chile) {
-      // Chile 1..3 vêm da liga e Chile 4 é o vice da Copa do Chile / playoff ANFP
-      while (countrySulaClubs.length < 3) {
-        const next = nextAvailableFromLeague();
-        if (!next) break;
-        tryAddSula(next.teamId, 'Sul-Americana Liga');
-      }
-      tryAddSula(domesticCupRunnersUp.sa_copa_chile, 'Vice da Copa Nacional');
     }
 
     while (countrySulaClubs.length < cfg.sulamericanaTotal) {

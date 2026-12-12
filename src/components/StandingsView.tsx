@@ -5351,9 +5351,9 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                             <span className="w-2.5 h-2.5 rounded bg-amber-400" />
                             <span>
                               {leagueQual.country === 'Brasil'
-                                ? 'Libertadores (G-4 do Brasileirão + Campeão da Copa do Brasil = 5 vagas)'
+                                ? 'Libertadores (7 vagas base: G4 + Campeão CdB nos Grupos · 5º + Vice CdB na Pré · até G8)'
                                 : leagueQual.country === 'Argentina'
-                                ? 'Libertadores (G-4 do Argentino + Campeão da Copa Argentina = 5 vagas)'
+                                ? 'Libertadores (6 vagas base: 5 Grupos [inclui Copa Argentina] + 1 na 2ª Fase Pré)'
                                 : `Libertadores (${leagueQual.totalLibertadoresBerths} ${
                                     leagueQual.totalLibertadoresBerths === 1 ? 'vaga' : 'vagas'
                                   })`}
@@ -5362,8 +5362,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           <span className="flex items-center gap-1.5">
                             <span className="w-2.5 h-2.5 rounded bg-cyan-400" />
                             <span>
-                              Sul-Americana ({leagueQual.totalSulamericanaBerths}{' '}
-                              {leagueQual.totalSulamericanaBerths === 1 ? 'vaga' : 'vagas'} · logo após Libertadores)
+                              {leagueQual.country === 'Brasil'
+                                ? 'Sul-Americana (6 vagas base: 6º–11º · até 14º com extras)'
+                                : `Sul-Americana (${leagueQual.totalSulamericanaBerths} ${
+                                    leagueQual.totalSulamericanaBerths === 1 ? 'vaga' : 'vagas'
+                                  } · logo após Libertadores)`}
                             </span>
                           </span>
                           {relegationCount > 0 && (
@@ -5630,7 +5633,9 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               ? 'border-b border-rose-500/50'
                               : ''
                             : leagueQual
-                            ? pos === leagueQual.effectiveLibertadoresDirectCutoff
+                            ? pos === (leagueQual.country === 'Brasil'
+                                ? leagueQual.effectiveLibertadoresPreCutoff
+                                : leagueQual.effectiveLibertadoresDirectCutoff)
                               ? 'border-b-2 border-amber-500/50'
                               : pos === leagueQual.effectiveSulamericanaCutoff
                               ? 'border-b-2 border-cyan-500/50'

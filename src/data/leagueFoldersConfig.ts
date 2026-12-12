@@ -215,7 +215,7 @@ const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
     clubsSummary: '337 clubes · 4 Séries + 27 Estaduais + 4 Copas',
     headline: 'Pirâmide nacional completa e todos os 27 Campeonatos Estaduais',
     leaguesDetail: [
-      { name: 'Brasileirão Série A', detail: 'Pontos corridos · 38 rodadas · G6 Libertadores e Z4', clubs: '20 clubes' },
+      { name: 'Brasileirão Série A', detail: 'Pontos corridos · 38 rodadas · 7 vagas Libertadores (G4+5º/CdB), 6 Sula e Z4', clubs: '20 clubes' },
       { name: 'Brasileirão Série B', detail: 'Corrida pelo acesso à elite · 38 rodadas', clubs: '20 clubes' },
       { name: 'Brasileirão Série C', detail: 'Primeira fase + quadrangular do acesso', clubs: '24 clubes' },
       { name: 'Brasileirão Série D', detail: 'Grupos regionais e mata-mata nacional', clubs: '96 clubes' },

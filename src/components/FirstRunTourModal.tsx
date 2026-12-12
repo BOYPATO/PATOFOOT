@@ -80,7 +80,7 @@ export const FirstRunTourModal: React.FC<FirstRunTourModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[75] bg-slate-950/85 backdrop-blur-sm flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-      <div className="bg-[#0b1324] border border-slate-700/80 rounded-2xl w-full max-w-lg my-auto shadow-2xl overflow-hidden">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-lg my-auto overflow-hidden">
         {/* Progress Header */}
         <div className="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-3">
           <div>
@@ -126,7 +126,7 @@ export const FirstRunTourModal: React.FC<FirstRunTourModalProps> = ({
         {/* Body */}
         <div className="p-5 sm:p-6 space-y-4">
           <div className="flex items-start gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0">
               <Icon className={`w-6 h-6 ${current.accent}`} />
             </div>
             <div>

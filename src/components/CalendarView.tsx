@@ -1179,6 +1179,129 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     return map;
   }, [fixtures]);
 
+  // Map competitions scheduled on each date ONLY for competitions that clubs from the user's country participate in
+  const competitionsByDate = useMemo(() => {
+    type DayCompetitionEntry = {
+      compKey: CompetitionType;
+      shortName: string;
+      fullName: string;
+      color: string;
+      matchCount: number;
+      phaseOrRound: string;
+      priority: number;
+      hasUserMatch: boolean;
+    };
+
+    const normalizeCountry = (c?: Club | null): string => {
+      if (!c) return '';
+      if (c.country && c.country.trim()) return c.country.trim().toLowerCase();
+      if (c.division === 'A' || c.division === 'B' || c.division === 'C' || c.division === 'D') {
+        return 'brasil';
+      }
+      return '';
+    };
+
+    const userCountry = normalizeCountry(userClub);
+
+    // Determine all competitions across the season where at least one club from the user's country plays
+    const countryCompetitions = new Set<CompetitionType>();
+    fixtures.forEach((f) => {
+      if (f.homeTeamId === userClub.id || f.awayTeamId === userClub.id) {
+        countryCompetitions.add(f.competition);
+        return;
+      }
+      if (!userCountry) return;
+      const homeCountry = normalizeCountry(clubById.get(f.homeTeamId));
+      const awayCountry = normalizeCountry(clubById.get(f.awayTeamId));
+      if (homeCountry === userCountry || awayCountry === userCountry) {
+        countryCompetitions.add(f.competition);
+      }
+    });
+
+    const getCompetitionPriority = (compKey: CompetitionType): number => {
+      const key = String(compKey).toLowerCase();
+      if (
+        key.includes('mundial') ||
+        key.includes('intercontinental') ||
+        key.includes('club_world') ||
+        key.includes('libertadores') ||
+        key.includes('champions') ||
+        key.includes('sul_americana') ||
+        key.includes('europa') ||
+        key.includes('conference') ||
+        key.includes('recopa') ||
+        key.includes('supercopa') ||
+        key.includes('super_cup')
+      ) {
+        return 1;
+      }
+      if (
+        key === 'copa_brasil' ||
+        key.includes('copa_') ||
+        key.includes('_cup') ||
+        key.includes('cup_') ||
+        key.includes('trophy')
+      ) {
+        return 2;
+      }
+      if (key === 'estadual') {
+        return 4;
+      }
+      return 3;
+    };
+
+    const map = new Map<string, DayCompetitionEntry[]>();
+
+    fixturesByDate.forEach((dayFixtures, dateStr) => {
+      const byComp = new Map<CompetitionType, DayCompetitionEntry>();
+
+      dayFixtures.forEach((f) => {
+        if (!countryCompetitions.has(f.competition)) return;
+
+        const info = getCompetitionDisplayInfo(f);
+        const existing = byComp.get(f.competition);
+        const isUserMatch = f.homeTeamId === userClub.id || f.awayTeamId === userClub.id;
+        if (existing) {
+          existing.matchCount += 1;
+          if (isUserMatch) existing.hasUserMatch = true;
+        } else {
+          const catalogMeta = COMPETITIONS_CATALOG[f.competition];
+          const shortName =
+            f.competition === 'estadual'
+              ? 'Estaduais'
+              : catalogMeta?.shortName || info.compactCompName;
+          const fullName =
+            f.competition === 'estadual'
+              ? 'Campeonatos Estaduais'
+              : catalogMeta?.name || info.fullCompName;
+          byComp.set(f.competition, {
+            compKey: f.competition,
+            shortName,
+            fullName,
+            color: catalogMeta?.primaryColor || info.color,
+            matchCount: 1,
+            phaseOrRound: info.phaseOrRound,
+            priority: getCompetitionPriority(f.competition),
+            hasUserMatch: isUserMatch,
+          });
+        }
+      });
+
+      const sorted = Array.from(byComp.values()).sort(
+        (a, b) =>
+          a.priority - b.priority ||
+          b.matchCount - a.matchCount ||
+          a.shortName.localeCompare(b.shortName)
+      );
+
+      if (sorted.length > 0) {
+        map.set(dateStr, sorted);
+      }
+    });
+
+    return map;
+  }, [fixtures, fixturesByDate, clubById, userClub]);
+
   // Reserved domestic cup dates (TBD_* placeholders) for cups where user's club is still alive
   const reservedDomesticCupDatesByDate = useMemo(() => {
     type ReservedCupSlot = {
@@ -2359,6 +2482,17 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                             ? reservedCupsOnDay[0]
                             : null;
 
+                        const dayCompetitions = competitionsByDate.get(dateStr) || [];
+                        const otherDayCompetitions = userMatch
+                          ? dayCompetitions.filter((c) => c.compKey !== userMatch.competition)
+                          : dayCompetitions;
+                        const maxInlineComps = userMatch ? 1 : selecaoMatch ? 1 : 2;
+                        const visibleDayComps = otherDayCompetitions.slice(0, maxInlineComps);
+                        const hiddenDayCompsCount = Math.max(
+                          0,
+                          otherDayCompetitions.length - visibleDayComps.length
+                        );
+
                         const prevDateStr = addDays(dateStr, -1);
                         const nextDateStr = addDays(dateStr, 1);
                         const routineLabel =
@@ -2367,7 +2501,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                           selecaoMatch ||
                           hasGlobalIntlMatch ||
                           fifaWindow ||
-                          primaryReservedCup
+                          primaryReservedCup ||
+                          dayCompetitions.length > 0
                             ? null
                             : userClubMatchDates.has(nextDateStr)
                             ? 'Preparação'
@@ -2383,14 +2518,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                                 allIntlMatchesOnDay.map(
                                   (m) => getInternationalCompDisplayInfo(m).compactCompName
                                 )
-                              )
-                            )
-                          : [];
-
-                        const distinctClubComps = hasOtherClubMatches
-                          ? Array.from(
-                              new Set(
-                                clubMatchesOnDay.map((m) => getCompetitionDisplayInfo(m).compactCompName)
                               )
                             )
                           : [];
@@ -2525,24 +2652,46 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                               )}
 
                               {!userMatch && !selecaoMatch && hasGlobalIntlMatch && (
-                                <div className="text-[10px] text-amber-300/90 font-semibold truncate">
-                                  {distinctIntlComps[0]} · {allIntlMatchesOnDay.length}j
+                                <div className="flex items-center gap-1 text-[10px] text-amber-300 font-semibold truncate">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
+                                  <span className="truncate">
+                                    {distinctIntlComps[0]}
+                                  </span>
+                                </div>
+                              )}
+
+                              {visibleDayComps.length > 0 && (
+                                <div className="space-y-0.5">
+                                  {visibleDayComps.map((comp) => (
+                                    <div
+                                      key={`${dateStr}-${comp.compKey}`}
+                                      className="flex items-center gap-1 text-[9.5px] leading-tight px-1.5 py-0.5 rounded bg-slate-900/90 border border-slate-800/90 min-w-0"
+                                      title={`${comp.fullName} · ${comp.phaseOrRound} · ${comp.matchCount} jogo(s)`}
+                                    >
+                                      <span
+                                        className="w-1.5 h-1.5 rounded-full shrink-0"
+                                        style={{ backgroundColor: comp.color }}
+                                      />
+                                      <span
+                                        className="font-semibold truncate"
+                                        style={{ color: comp.color }}
+                                      >
+                                        {comp.shortName}
+                                      </span>
+                                    </div>
+                                  ))}
+                                  {hiddenDayCompsCount > 0 && (
+                                    <div className="text-[9px] font-mono text-slate-400 px-1">
+                                      +{hiddenDayCompsCount} comp.
+                                    </div>
+                                  )}
                                 </div>
                               )}
 
                               {!userMatch &&
                                 !selecaoMatch &&
                                 !hasGlobalIntlMatch &&
-                                hasOtherClubMatches && (
-                                  <div className="text-[10px] text-sky-300/90 font-semibold truncate">
-                                    {distinctClubComps[0]} · {clubMatchesOnDay.length}j
-                                  </div>
-                                )}
-
-                              {!userMatch &&
-                                !selecaoMatch &&
-                                !hasGlobalIntlMatch &&
-                                !hasOtherClubMatches &&
+                                dayCompetitions.length === 0 &&
                                 fifaWindow && (
                                   <div className="text-[10px] text-violet-300 font-semibold truncate">
                                     {isFifaReleaseStart ? 'Liberar convocados' : fifaWindow.shortLabel}
@@ -2552,11 +2701,17 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                               {!userMatch &&
                                 !selecaoMatch &&
                                 !hasGlobalIntlMatch &&
-                                !hasOtherClubMatches &&
+                                dayCompetitions.length === 0 &&
                                 !fifaWindow &&
                                 primaryReservedCup && (
-                                  <div className="text-[10px] text-emerald-300/90 font-semibold truncate">
-                                    {primaryReservedCup.shortName} · Copa
+                                  <div className="flex items-center gap-1 text-[9.5px] leading-tight px-1.5 py-0.5 rounded bg-slate-900/90 border border-emerald-500/25 min-w-0">
+                                    <span
+                                      className="w-1.5 h-1.5 rounded-full shrink-0"
+                                      style={{ backgroundColor: primaryReservedCup.color }}
+                                    />
+                                    <span className="font-semibold text-emerald-300 truncate">
+                                      {primaryReservedCup.shortName}
+                                    </span>
                                   </div>
                                 )}
                             </div>
@@ -2924,9 +3079,67 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   );
                 })()}
 
+              {(() => {
+                const selectedDayComps = competitionsByDate.get(selectedDate) || [];
+                const selectedDayIntlComps = Array.from(
+                  new Set(
+                    selectedDateIntlFixtures.map(
+                      (m) => getInternationalCompDisplayInfo(m).compactCompName
+                    )
+                  )
+                );
+
+                if (selectedDayComps.length === 0 && selectedDayIntlComps.length === 0) {
+                  return null;
+                }
+
+                return (
+                  <div className="pt-2 border-t border-slate-800 space-y-1.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Competições nesta data
+                    </div>
+                    <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
+                      {selectedDayIntlComps.map((intlName) => (
+                        <div
+                          key={`sel-intl-${intlName}`}
+                          className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px]"
+                        >
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+                            <span className="font-semibold text-amber-300 truncate">{intlName}</span>
+                          </div>
+                          <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                            Seleções
+                          </span>
+                        </div>
+                      ))}
+                      {selectedDayComps.map((comp) => (
+                        <div
+                          key={`sel-comp-${comp.compKey}`}
+                          className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px]"
+                        >
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span
+                              className="w-2 h-2 rounded-full shrink-0"
+                              style={{ backgroundColor: comp.color }}
+                            />
+                            <span className="font-semibold text-slate-200 truncate">
+                              {comp.shortName}
+                            </span>
+                          </div>
+                          <span className="text-[10px] font-mono text-slate-400 tabular-nums shrink-0">
+                            {comp.matchCount}j
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {!selectedUserFixture &&
                 !selectedSelecaoFixture &&
-                selectedDateClubFixtures.length === 0 &&
+                (competitionsByDate.get(selectedDate) || []).length === 0 &&
                 selectedDateIntlFixtures.length === 0 && (
                   <div className="text-xs text-slate-400 flex items-center gap-2">
                     <Dumbbell className="w-3.5 h-3.5 text-slate-500 shrink-0" />
@@ -2939,12 +3152,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                     </span>
                   </div>
                 )}
-
-              {selectedDateClubFixtures.length > 0 && !selectedUserFixture && (
-                <div className="text-xs text-slate-300">
-                  {selectedDateClubFixtures.length} partida(s) programada(s) no calendário geral nesta data.
-                </div>
-              )}
 
               {selectedDate > currentDate && onSimulateUntilDate && (
                 <button
@@ -2982,6 +3189,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   <span className="w-2.5 h-2.5 rounded-sm bg-violet-400 shrink-0" />
                   <span>Data FIFA / Seleção</span>
                 </div>
+                <div className="flex items-center gap-2 col-span-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-teal-400 shrink-0" />
+                  <span>Competições do país (nacionais e continentais)</span>
+                </div>
               </div>
             </div>
           </div>
@@ -2991,7 +3202,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       {/* Modal: Pre-Season Tours & Lucrative Friendlies */}
       {showFriendlyModal && onScheduleFriendlyTour && (
         <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl w-full max-w-3xl shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-3xl p-5 sm:p-6 space-y-4 my-auto">
             <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-emerald-400">
@@ -3089,7 +3300,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       {/* Modal: Calendário Oficial FIFA 2026-2030 na América do Sul & Europa */}
       {showFifaScheduleModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start justify-center p-2 sm:p-5 overflow-y-auto">
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl space-y-5 my-auto max-h-[92vh] overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl max-w-4xl w-full p-5 sm:p-6 space-y-5 my-auto max-h-[92vh] overflow-y-auto">
             {/* Header */}
             <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-800">
               <div className="space-y-1">

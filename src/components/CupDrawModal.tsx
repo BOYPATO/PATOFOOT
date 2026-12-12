@@ -367,7 +367,7 @@ export const CupDrawModal: React.FC<CupDrawModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl w-full max-w-4xl my-auto shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-4xl my-auto overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="bg-black px-6 py-4 border-b border-slate-900 flex items-center justify-between gap-4">
           <div>

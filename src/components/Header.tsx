@@ -428,7 +428,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
               <div
                 role="menu"
                 aria-label="Opções do jogo"
-                className="absolute right-0 mt-2 w-64 rounded-xl bg-[#0d1526] border border-slate-700/80 shadow-2xl py-1.5 z-50 text-left"
+                className="absolute right-0 mt-2 w-64 rounded-xl bg-slate-900 border border-slate-800 py-1.5 z-50 text-left"
               >
                 {/* Preferences Group */}
                 <div className="px-1.5 space-y-0.5">

@@ -65,7 +65,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           onClick={() => setShowGuide(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-[#0c1424] border border-slate-700/80 p-5 my-auto shadow-2xl space-y-4 text-left"
+            className="w-full max-w-md rounded-xl bg-slate-900 border border-slate-800 p-5 my-auto space-y-4 text-left"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">

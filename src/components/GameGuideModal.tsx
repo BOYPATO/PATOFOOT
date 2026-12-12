@@ -98,7 +98,7 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({
         }
       }}
     >
-      <div className="bg-[#0b1220] border border-slate-700/80 rounded-2xl w-full max-w-3xl my-auto max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-3xl my-auto max-h-[92vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="shrink-0 px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-[#090f1c]">
           <div className="flex items-center gap-3 min-w-0">
@@ -135,7 +135,7 @@ export const GameGuideModal: React.FC<GameGuideModalProps> = ({
         </div>
 
         {/* Tab Switcher */}
-        <div className="px-5 pt-3 pb-2 border-b border-slate-800/80 flex items-center gap-2 bg-[#0b1220]">
+        <div className="px-5 pt-3 pb-2 border-b border-slate-800 flex items-center gap-2 bg-slate-900">
           <button
             type="button"
             onClick={() => {

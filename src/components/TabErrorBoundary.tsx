@@ -56,7 +56,7 @@ export class TabErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="bg-[#0c1424] border border-slate-800 rounded-2xl p-6 sm:p-8 max-w-xl mx-auto my-8 space-y-4 shadow-xl">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-8 max-w-xl mx-auto my-8 space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
               <AlertTriangle className="w-5 h-5 text-amber-400" />
@@ -152,7 +152,7 @@ export class ModalErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="fixed inset-0 z-[80] bg-slate-950/92 flex items-center justify-center p-4">
-          <div className="bg-[#0c1424] border border-slate-700 rounded-2xl p-6 max-w-md w-full space-y-4 shadow-2xl">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-md w-full space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5 text-amber-400" />

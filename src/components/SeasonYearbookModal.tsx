@@ -324,7 +324,7 @@ export const SeasonYearbookModal: React.FC<SeasonYearbookModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-      <div className="bg-[#0b1220] border border-slate-800 rounded-2xl w-full max-w-5xl my-auto max-h-[94vh] shadow-2xl flex flex-col overflow-hidden">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-5xl my-auto max-h-[94vh] flex flex-col overflow-hidden">
         {/* Top Executive Header */}
         <header
           className="px-5 sm:px-7 pt-5 pb-4 border-b border-slate-800 shrink-0"
@@ -434,7 +434,7 @@ export const SeasonYearbookModal: React.FC<SeasonYearbookModalProps> = ({
               <div className="space-y-5">
                 {/* Club-Colored Season Story Hero */}
                 <section
-                  className="rounded-2xl border border-slate-800 p-5 sm:p-6 space-y-5"
+                  className="rounded-xl border border-slate-800 p-5 sm:p-6 space-y-5"
                   style={{
                     background: `radial-gradient(circle at top right, ${userClub.colors.primary}20 0%, rgba(11,18,32,0.92) 60%)`,
                   }}

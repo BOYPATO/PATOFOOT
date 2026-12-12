@@ -176,7 +176,7 @@ export const AwardsGalaCeremonyModal: React.FC<AwardsGalaCeremonyModalProps> = (
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-4xl bg-[#0a101f] border border-amber-500/35 rounded-2xl overflow-hidden shadow-2xl my-auto">
+      <div className="w-full max-w-4xl bg-slate-900 border border-amber-500/35 rounded-xl overflow-hidden my-auto">
         {/* Top Gala Header */}
         <div className="px-5 py-4 border-b border-slate-800/90 bg-slate-950/80 flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -355,7 +355,7 @@ export const AwardsGalaCeremonyModal: React.FC<AwardsGalaCeremonyModalProps> = (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
                 {/* Best Team */}
                 <div
-                  className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${
+                  className={`rounded-xl border p-5 flex flex-col justify-between gap-4 ${
                     payload.bestTeam?.userWon
                       ? 'bg-emerald-950/25 border-emerald-500/45'
                       : 'bg-slate-900/80 border-slate-800'
@@ -420,7 +420,7 @@ export const AwardsGalaCeremonyModal: React.FC<AwardsGalaCeremonyModalProps> = (
 
                 {/* Best Manager */}
                 <div
-                  className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${
+                  className={`rounded-xl border p-5 flex flex-col justify-between gap-4 ${
                     payload.bestManager?.userWon
                       ? 'bg-sky-950/25 border-sky-400/45'
                       : 'bg-slate-900/80 border-slate-800'
@@ -554,7 +554,7 @@ export const AwardsGalaCeremonyModal: React.FC<AwardsGalaCeremonyModalProps> = (
               </div>
 
               {!revealedMvp ? (
-                <div className="w-full max-w-md bg-slate-900/90 border border-amber-500/40 rounded-2xl p-8 space-y-4">
+                <div className="w-full max-w-md bg-slate-900 border border-amber-500/40 rounded-xl p-8 space-y-4">
                   <MailOpen className="w-12 h-12 text-amber-400 mx-auto" />
                   <p className="text-sm text-slate-300">
                     O envelope oficial com o Melhor Jogador de {payload.competitionName}{' '}
@@ -572,7 +572,7 @@ export const AwardsGalaCeremonyModal: React.FC<AwardsGalaCeremonyModalProps> = (
                   </button>
                 </div>
               ) : payload.playerOfTheSeason ? (
-                <div className="w-full max-w-lg bg-amber-950/20 border border-amber-400/55 rounded-2xl p-6 space-y-4">
+                <div className="w-full max-w-lg bg-amber-950/20 border border-amber-400/55 rounded-xl p-6 space-y-4">
                   <div className="flex flex-col items-center gap-3">
                     {clubsByIdMap.get(payload.playerOfTheSeason.clubId) && (
                       <ClubCrest
@@ -665,7 +665,7 @@ export const AwardsGalaCeremonyModal: React.FC<AwardsGalaCeremonyModalProps> = (
               </div>
 
               {!revealedBallonDor ? (
-                <div className="w-full max-w-md bg-slate-900/90 border border-amber-500/45 rounded-2xl p-8 space-y-4">
+                <div className="w-full max-w-md bg-slate-900 border border-amber-500/45 rounded-xl p-8 space-y-4">
                   <Crown className="w-12 h-12 text-amber-400 mx-auto" />
                   <p className="text-sm text-slate-300">
                     Os técnicos e capitães do mundo todo votaram. Abra o envelope dourado para anunciar o Melhor do Mundo de {payload.year}!
@@ -683,7 +683,7 @@ export const AwardsGalaCeremonyModal: React.FC<AwardsGalaCeremonyModalProps> = (
                 </div>
               ) : payload.ballonDor ? (
                 <div className="w-full max-w-xl space-y-4">
-                  <div className="bg-amber-950/25 border border-amber-400/60 rounded-2xl p-6 space-y-4">
+                  <div className="bg-amber-950/25 border border-amber-400/60 rounded-xl p-6 space-y-4">
                     <div className="flex flex-col items-center gap-2.5">
                       {clubsByIdMap.get(payload.ballonDor.winner.clubId) && (
                         <ClubCrest

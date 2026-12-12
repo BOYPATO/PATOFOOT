@@ -58,7 +58,7 @@ export const PreMatchRivalryModal: React.FC<PreMatchRivalryModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/92 flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
-      <div className="bg-slate-950 border border-amber-500/40 rounded-2xl w-full max-w-2xl shadow-2xl p-6 sm:p-7 my-auto flex flex-col">
+      <div className="bg-slate-900 border border-amber-500/40 rounded-xl w-full max-w-2xl p-6 sm:p-7 my-auto flex flex-col">
         {/* Top Bar */}
         <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-800">
           <div className="flex items-center gap-2.5">
@@ -93,7 +93,7 @@ export const PreMatchRivalryModal: React.FC<PreMatchRivalryModalProps> = ({
           <div className="flex items-center justify-center gap-5 sm:gap-8">
             <div className="flex flex-col items-center gap-2 w-32">
               <div
-                className="w-16 h-16 rounded-2xl flex items-center justify-center font-black text-xl border-2 border-white/20 shadow-xl"
+                className="w-16 h-16 rounded-xl flex items-center justify-center font-black text-xl border-2 border-white/20"
                 style={{
                   backgroundColor: homeClub.colors.primary,
                   color: homeClub.colors.text,
@@ -119,7 +119,7 @@ export const PreMatchRivalryModal: React.FC<PreMatchRivalryModalProps> = ({
 
             <div className="flex flex-col items-center gap-2 w-32">
               <div
-                className="w-16 h-16 rounded-2xl flex items-center justify-center font-black text-xl border-2 border-white/20 shadow-xl"
+                className="w-16 h-16 rounded-xl flex items-center justify-center font-black text-xl border-2 border-white/20"
                 style={{
                   backgroundColor: awayClub.colors.primary,
                   color: awayClub.colors.text,
