@@ -1,6 +1,7 @@
 import { Club, DetailedRole, Fixture, Player, Position, Standing, WorldLeagueId } from '../types/game';
 import { AFC_GUEST_CLUBS } from '../data/afcChampionsData';
 import { CONCACAF_GUEST_CLUBS } from '../data/concacafChampionsData';
+import { OFC_GUEST_CLUBS } from '../data/ofcChampionsData';
 import { getVerifiedClubCrestUrl } from '../data/clubCrestsCatalog';
 import { resolvePlayerNationality } from './nationalityUtils';
 import { computeWorldInternationalQualifiers } from './worldLeaguesEngine';
@@ -273,6 +274,7 @@ export const ALL_WORLD_GUEST_CLUBS: Club[] = [
   ...WORLD_GUEST_CLUBS,
   ...CONCACAF_GUEST_CLUBS,
   ...AFC_GUEST_CLUBS,
+  ...OFC_GUEST_CLUBS,
 ];
 
 const LEGACY_GUEST_IDS = ['guest_rma', 'guest_mci', 'guest_bay', 'guest_int_mil'];

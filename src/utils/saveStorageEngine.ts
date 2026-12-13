@@ -500,6 +500,7 @@ export function compactGameSaveForStorage(save: GameSave): GameSave {
     fixturesCopaInternacional: compactFixtureList(save.fixturesCopaInternacional, userClubId),
     fixturesConcacafChampions: compactFixtureList(save.fixturesConcacafChampions, userClubId),
     fixturesAfcChampions: compactFixtureList(save.fixturesAfcChampions, userClubId),
+    fixturesOfcChampions: compactFixtureList(save.fixturesOfcChampions, userClubId),
     fixturesSuperMundial: compactFixtureList(save.fixturesSuperMundial, userClubId),
     fixturesEngCommunityShield: compactFixtureList(save.fixturesEngCommunityShield, userClubId),
     fixturesEngEflCup: compactFixtureList(save.fixturesEngEflCup, userClubId),

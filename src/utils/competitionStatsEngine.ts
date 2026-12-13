@@ -292,6 +292,8 @@ export function getLiveFixturesAndStandingsForCompetition(
       return { fixtures: state.fixturesConcacafChampions || [], standings: [] };
     case 'afc_champions':
       return { fixtures: state.fixturesAfcChampions || [], standings: state.standingsAfcChampions || [] };
+    case 'ofc_champions':
+      return { fixtures: state.fixturesOfcChampions || [], standings: state.standingsOfcChampions || [] };
     case 'copa_internacional':
       return { fixtures: state.fixturesCopaInternacional || [], standings: state.standingsCopaInternacional || [] };
     case 'super_mundial_clubes':

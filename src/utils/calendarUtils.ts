@@ -3093,6 +3093,75 @@ export function getJapanJ1LeagueScheduleDates(
 }
 
 /**
+ * Coreia do Sul (K League 1 - 12 clubes, 22 rodadas turno e returno):
+ * - Início: início de agosto (YYYY-08-08)
+ * - Pausa de inverno: 3ª semana de dezembro (YYYY-12-20) até 2ª semana de fevereiro ((YYYY+1)-02-14)
+ * - Término: fim de maio ((YYYY+1)-05-29)
+ */
+export function getKoreaK1LeagueScheduleDates(
+  totalRounds: number = 22,
+  seasonYear: number = 2026
+): { date: string; time: string }[] {
+  const nextYear = seasonYear + 1;
+  return buildSplitAsianRussianLeagueDates({
+    startDate: `${seasonYear}-08-08`,
+    endDate: `${nextYear}-05-29`,
+    pauseStart: `${seasonYear}-12-20`,
+    pauseEnd: `${nextYear}-02-14`,
+    totalRounds,
+    seasonYear,
+    defaultTime: '14:00',
+    lateTime: '19:00',
+  });
+}
+
+/**
+ * China (Chinese Super League - 16 clubes, 30 rodadas turno e returno):
+ * - Início: início de agosto (YYYY-08-08)
+ * - Pausa de inverno: 3ª semana de dezembro (YYYY-12-20) até 2ª semana de fevereiro ((YYYY+1)-02-14)
+ * - Término: fim de maio ((YYYY+1)-05-29)
+ */
+export function getChinaSuperLeagueScheduleDates(
+  totalRounds: number = 30,
+  seasonYear: number = 2026
+): { date: string; time: string }[] {
+  const nextYear = seasonYear + 1;
+  return buildSplitAsianRussianLeagueDates({
+    startDate: `${seasonYear}-08-08`,
+    endDate: `${nextYear}-05-29`,
+    pauseStart: `${seasonYear}-12-20`,
+    pauseEnd: `${nextYear}-02-14`,
+    totalRounds,
+    seasonYear,
+    defaultTime: '14:00',
+    lateTime: '19:00',
+  });
+}
+
+/**
+ * Austrália (A-League Men - 12 clubes, 22 rodadas turno e returno):
+ * - Início: início de agosto (YYYY-08-08)
+ * - Pausa de inverno: 3ª semana de dezembro (YYYY-12-20) até 2ª semana de fevereiro ((YYYY+1)-02-14)
+ * - Término: fim de maio ((YYYY+1)-05-29)
+ */
+export function getAustraliaALeagueScheduleDates(
+  totalRounds: number = 22,
+  seasonYear: number = 2026
+): { date: string; time: string }[] {
+  const nextYear = seasonYear + 1;
+  return buildSplitAsianRussianLeagueDates({
+    startDate: `${seasonYear}-08-08`,
+    endDate: `${nextYear}-05-29`,
+    pauseStart: `${seasonYear}-12-20`,
+    pauseEnd: `${nextYear}-02-14`,
+    totalRounds,
+    seasonYear,
+    defaultTime: '15:00',
+    lateTime: '19:30',
+  });
+}
+
+/**
  * Expands all official FIFA pause windows for a season/year into a Set of YYYY-MM-DD strings.
  */
 export function getSeasonFifaBlockedDatesSet(

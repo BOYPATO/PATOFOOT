@@ -187,6 +187,9 @@ const WL_LEAGUE_TO_SCOPE: Record<string, string> = {
   can_cpl: 'CAN',
   sau_pro: 'SAU',
   jpn_j1: 'JPN',
+  kor_k1: 'KOR',
+  chn_csl: 'CHN',
+  aus_aleague: 'AUS',
   rus_premier: 'RUS',
   egy_premier: 'EGY',
   mar_botola: 'MAR',
@@ -198,6 +201,9 @@ const WL_CUP_TO_SCOPE: Record<string, string> = {
   wl_cup_can: 'CAN',
   wl_cup_sau: 'SAU',
   wl_cup_jpn: 'JPN',
+  wl_cup_kor: 'KOR',
+  wl_cup_chn: 'CHN',
+  wl_cup_aus: 'AUS',
   wl_cup_rus: 'RUS',
   wl_cup_egy: 'EGY',
   wl_cup_mar: 'MAR',
@@ -352,6 +358,7 @@ type FlatFixturePoolKey =
   | 'fixturesSulamericana'
   | 'fixturesConcacafChampions'
   | 'fixturesAfcChampions'
+  | 'fixturesOfcChampions'
   | 'fixturesCopaInternacional'
   | 'fixturesCopaBrasil'
   | 'fixturesEngFaCup'
@@ -530,6 +537,18 @@ const FLAT_POOL_DESCRIPTORS: ReadonlyArray<{
       category: 'intl:afc',
       isCup: true,
       compKey: 'afc_champions',
+    },
+  },
+  {
+    key: 'fixturesOfcChampions',
+    meta: {
+      priority: 87,
+      region: 'all',
+      calendarKind: 'eu',
+      scopes: ['AUS', 'NZL'],
+      category: 'intl:ofc',
+      isCup: true,
+      compKey: 'ofc_champions',
     },
   },
   {

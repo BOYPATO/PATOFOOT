@@ -89,6 +89,12 @@ import { POLAND_LEAGUE_2026 } from './poland2026Rosters';
 import { POLAND_COPA_EXTRA_2026 } from './polandCopaExtra2026';
 import { SERBIA_LEAGUE_2026 } from './serbia2026Rosters';
 import { SERBIA_COPA_EXTRA_2026 } from './serbiaCopaExtra2026';
+import { KOREA_COPA_EXTRA_2026 } from './koreaCopaExtra2026';
+import { CHINA_COPA_EXTRA_2026 } from './chinaCopaExtra2026';
+import { SAUDI_COPA_EXTRA_2026 } from './saudiCopaExtra2026';
+import { RUSSIA_COPA_EXTRA_2026 } from './russiaCopaExtra2026';
+import { JAPAN_COPA_EXTRA_2026 } from './japanCopaExtra2026';
+import { AUSTRALIA_COPA_EXTRA_2026 } from './australiaCopaExtra2026';
 import { UEFA_CONFERENCE_EXTRA_2026 } from './uefaConferenceExtra2026';
 import { ARGENTINA_COPA_EXTRA_2026 } from './argentinaCopaExtra2026';
 import {
@@ -1951,6 +1957,144 @@ export function generateInitialClubs(): Club[] {
     ...SOUTH_AMERICA_CLUBS_META.map(buildNonEuClubFromMeta),
     ...buildSouthAmericanCopaExtraClubs(),
     ...WORLD_LEAGUES_CLUBS_META.map(buildNonEuClubFromMeta),
+    ...KOREA_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'KOR',
+        'WL',
+        null,
+        c.reputation,
+        'Coreia do Sul',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        logoUrl: c.logoUrl,
+      };
+    }),
+    ...CHINA_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'CHN',
+        'WL',
+        null,
+        c.reputation,
+        'China',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        logoUrl: c.logoUrl,
+      };
+    }),
+    ...SAUDI_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'SAU',
+        'WL',
+        null,
+        c.reputation,
+        'Arábia Saudita',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...RUSSIA_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'RUS',
+        'WL',
+        null,
+        c.reputation,
+        'Rússia',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...JAPAN_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'JPN',
+        'WL',
+        null,
+        c.reputation,
+        'Japão',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...AUSTRALIA_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'AUS',
+        'WL',
+        null,
+        c.reputation,
+        'Austrália',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
     ...buildAllEuropeanClubs(),
   ];
 

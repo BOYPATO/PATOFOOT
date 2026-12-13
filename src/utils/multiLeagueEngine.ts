@@ -45,6 +45,7 @@ import {
   resolveAfcTwoLegWinner,
   syncAfcChampionsBracket,
 } from './afcChampionsEngine';
+import { syncOfcChampionsKnockoutBrackets } from './ofcChampionsEngine';
 import {
   BrazilianStateUF,
   ESTADUAIS_2026_CONFIG,
@@ -312,6 +313,7 @@ export function recomputeAllStandings(
     standingsConferenceLeague?: Standing[];
     standingsCopaInternacional?: Standing[];
     standingsAfcChampions?: Standing[];
+    standingsOfcChampions?: Standing[];
     standingsSuperMundial?: Standing[];
     fixturesA: Fixture[];
     fixturesB: Fixture[];
@@ -330,6 +332,7 @@ export function recomputeAllStandings(
     fixturesConferenceLeague?: Fixture[];
     fixturesCopaInternacional?: Fixture[];
     fixturesAfcChampions?: Fixture[];
+    fixturesOfcChampions?: Fixture[];
     fixturesSuperMundial?: Fixture[];
   },
   onlyCompetitions?: Set<CompetitionType>
@@ -520,6 +523,12 @@ export function recomputeAllStandings(
           state.fixturesAfcChampions || []
         )
       : state.standingsAfcChampions || [],
+    standingsOfcChampions: shouldRecompute('ofc_champions')
+      ? recomputeStandingsFromFixtures(
+          state.standingsOfcChampions || [],
+          state.fixturesOfcChampions || []
+        )
+      : state.standingsOfcChampions || [],
     standingsSuperMundial: shouldRecompute('super_mundial_clubes')
       ? recomputeStandingsFromFixtures(
           state.standingsSuperMundial || [],
@@ -3604,6 +3613,7 @@ export function syncDynamicKnockoutBrackets(state: {
   fixturesCopaInternacional?: Fixture[];
   fixturesConcacafChampions?: Fixture[];
   fixturesAfcChampions?: Fixture[];
+  fixturesOfcChampions?: Fixture[];
   fixturesSuperMundial?: Fixture[];
   fixturesEngCommunityShield?: Fixture[];
   fixturesEngEflCup?: Fixture[];
@@ -3626,6 +3636,7 @@ export function syncDynamicKnockoutBrackets(state: {
   standingsConferenceLeague?: Standing[];
   standingsCopaInternacional?: Standing[];
   standingsAfcChampions?: Standing[];
+  standingsOfcChampions?: Standing[];
   standingsSuperMundial?: Standing[];
   standingsEurope?: Partial<Record<EuropeanLeagueId, Standing[]>>;
   standingsWorldLeagues?: Partial<Record<WorldLeagueId, Standing[]>>;
@@ -4593,6 +4604,13 @@ export function syncDynamicKnockoutBrackets(state: {
     clubsMapWithGuests
   );
 
+  // 6e. Liga dos Campeões da Oceania (16 clubes · 4 grupos de 4 ida/volta · Mata-mata ida/volta)
+  const ofc = syncOfcChampionsKnockoutBrackets(
+    state.fixturesOfcChampions || [],
+    state.standingsOfcChampions || [],
+    state.clubs || []
+  );
+
   // 7. Copa Intercontinental FIFA (Playoff África–Ásia–Pacífico, Copa África–Ásia–Pacífico, Dérbi das Américas, Copa Challenger e Final)
   let intercont = [...(state.fixturesIntercontinental || [])];
   if (intercont.length > 0) {
@@ -4912,6 +4930,7 @@ export function syncDynamicKnockoutBrackets(state: {
     fixturesCopaInternacional: cint,
     fixturesConcacafChampions: concacaf,
     fixturesAfcChampions: afc,
+    fixturesOfcChampions: ofc,
     fixturesSuperMundial: smwc,
     ...(state.fixturesEurope ? { fixturesEurope } : {}),
     ...(state.fixturesWorldLeagues ? { fixturesWorldLeagues } : {}),
@@ -4959,6 +4978,7 @@ export function getSimultaneousMatchdayFixtures(
     ...(state.fixturesCopaInternacional || []),
     ...(state.fixturesConcacafChampions || []),
     ...(state.fixturesAfcChampions || []),
+    ...(state.fixturesOfcChampions || []),
     ...(state.fixturesSuperMundial || []),
     ...(state.fixturesEngCommunityShield || []),
     ...(state.fixturesEngEflCup || []),
@@ -5040,6 +5060,7 @@ export function mergeCompletedFixturesIntoState(
     | 'fixturesCopaInternacional'
     | 'fixturesConcacafChampions'
     | 'fixturesAfcChampions'
+    | 'fixturesOfcChampions'
     | 'fixturesSuperMundial'
     | 'fixturesEngCommunityShield'
     | 'fixturesEngEflCup'
@@ -5145,6 +5166,7 @@ export function mergeCompletedFixturesIntoState(
     fixturesCopaInternacional: replaceList(state.fixturesCopaInternacional || [], 'copa_internacional'),
     fixturesConcacafChampions: replaceList(state.fixturesConcacafChampions || [], 'concacaf_champions'),
     fixturesAfcChampions: replaceList(state.fixturesAfcChampions || [], 'afc_champions'),
+    fixturesOfcChampions: replaceList(state.fixturesOfcChampions || [], 'ofc_champions'),
     fixturesSuperMundial: replaceList(state.fixturesSuperMundial || [], 'super_mundial_clubes'),
     fixturesEngCommunityShield: replaceList(state.fixturesEngCommunityShield || [], 'eng_community_shield'),
     fixturesEngEflCup: replaceList(state.fixturesEngEflCup || [], 'eng_efl_cup'),
@@ -5176,6 +5198,7 @@ function isFixtureInFinishingHemisphere(
     comp === 'eng_efl_cup' ||
     comp === 'eng_fa_cup' ||
     comp === 'afc_champions' ||
+    comp === 'ofc_champions' ||
     (isWorldLeague(comp) && isSplitYearWorldLeague(comp)) ||
     (isWorldCup(comp) && SPLIT_YEAR_WORLD_CUP_IDS_SET.has(comp));
 
@@ -5254,6 +5277,7 @@ export function simulateCpuFixturesUpToDate(
     f.competition === 'copa_internacional' ||
     f.competition === 'concacaf_champions' ||
     f.competition === 'afc_champions' ||
+    f.competition === 'ofc_champions' ||
     f.competition === 'estadual' ||
     f.competition === 'copa_nordeste' ||
     f.competition === 'copa_verde' ||
@@ -5310,6 +5334,7 @@ export function simulateCpuFixturesUpToDate(
     ...(s.fixturesCopaInternacional || []),
     ...(s.fixturesConcacafChampions || []),
     ...(s.fixturesAfcChampions || []),
+    ...(s.fixturesOfcChampions || []),
     ...(s.fixturesSuperMundial || []),
     ...(s.fixturesEngCommunityShield || []),
     ...(s.fixturesEngEflCup || []),
@@ -5367,6 +5392,7 @@ export function simulateCpuFixturesUpToDate(
       checkFlat(prevState.fixturesCopaInternacional, nextBrackets.fixturesCopaInternacional) ||
       checkFlat(prevState.fixturesConcacafChampions, nextBrackets.fixturesConcacafChampions) ||
       checkFlat(prevState.fixturesAfcChampions, nextBrackets.fixturesAfcChampions) ||
+      checkFlat(prevState.fixturesOfcChampions, nextBrackets.fixturesOfcChampions) ||
       checkFlat(prevState.fixturesSuperMundial, nextBrackets.fixturesSuperMundial) ||
       checkFlat(prevState.fixturesEngCommunityShield, nextBrackets.fixturesEngCommunityShield) ||
       checkFlat(prevState.fixturesEngEflCup, nextBrackets.fixturesEngEflCup) ||
@@ -5403,6 +5429,7 @@ export function simulateCpuFixturesUpToDate(
         fixturesCopaInternacional: workingState.fixturesCopaInternacional || [],
         fixturesConcacafChampions: workingState.fixturesConcacafChampions || [],
         fixturesAfcChampions: workingState.fixturesAfcChampions || [],
+        fixturesOfcChampions: workingState.fixturesOfcChampions || [],
         fixturesSuperMundial: workingState.fixturesSuperMundial || [],
         fixturesEngCommunityShield: workingState.fixturesEngCommunityShield,
         fixturesEngEflCup: workingState.fixturesEngEflCup,
@@ -5425,6 +5452,7 @@ export function simulateCpuFixturesUpToDate(
         standingsConferenceLeague: workingState.standingsConferenceLeague,
         standingsCopaInternacional: workingState.standingsCopaInternacional,
         standingsAfcChampions: workingState.standingsAfcChampions,
+        standingsOfcChampions: workingState.standingsOfcChampions,
         standingsSuperMundial: workingState.standingsSuperMundial,
         standingsEurope: workingState.standingsEurope,
         standingsWorldLeagues: workingState.standingsWorldLeagues,
@@ -5609,6 +5637,7 @@ export function simulateCpuFixturesUpToDate(
         fixturesCopaInternacional: mergedFixtures.fixturesCopaInternacional,
         fixturesConcacafChampions: mergedFixtures.fixturesConcacafChampions,
         fixturesAfcChampions: mergedFixtures.fixturesAfcChampions,
+        fixturesOfcChampions: mergedFixtures.fixturesOfcChampions,
         fixturesSuperMundial: mergedFixtures.fixturesSuperMundial,
         fixturesEngCommunityShield: mergedFixtures.fixturesEngCommunityShield,
         fixturesEngEflCup: mergedFixtures.fixturesEngEflCup,
@@ -5631,6 +5660,7 @@ export function simulateCpuFixturesUpToDate(
         standingsConferenceLeague: passStandings.standingsConferenceLeague,
         standingsCopaInternacional: passStandings.standingsCopaInternacional,
         standingsAfcChampions: passStandings.standingsAfcChampions,
+        standingsOfcChampions: passStandings.standingsOfcChampions,
         standingsSuperMundial: passStandings.standingsSuperMundial,
         standingsEurope: passStandings.standingsEurope,
         standingsWorldLeagues: passStandings.standingsWorldLeagues,

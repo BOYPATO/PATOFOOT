@@ -68,11 +68,14 @@ export type WorldLeagueId =
   | 'can_cpl'
   | 'sau_pro'
   | 'jpn_j1'
+  | 'kor_k1'
+  | 'chn_csl'
+  | 'aus_aleague'
   | 'rus_premier'
   | 'egy_premier'
   | 'mar_botola';
 
-export type WorldContinentalId = 'copa_internacional' | 'concacaf_champions' | 'afc_champions';
+export type WorldContinentalId = 'copa_internacional' | 'concacaf_champions' | 'afc_champions' | 'ofc_champions';
 
 export type EnglishCupId =
   | 'eng_community_shield'
@@ -143,6 +146,9 @@ export type WorldCupId =
   | 'wl_cup_can'
   | 'wl_cup_sau'
   | 'wl_cup_jpn'
+  | 'wl_cup_kor'
+  | 'wl_cup_chn'
+  | 'wl_cup_aus'
   | 'wl_cup_rus'
   | 'wl_cup_egy'
   | 'wl_cup_mar';
@@ -2802,6 +2808,7 @@ export interface GameSave {
   fixturesCopaInternacional?: Fixture[];
   fixturesConcacafChampions?: Fixture[];
   fixturesAfcChampions?: Fixture[];
+  fixturesOfcChampions?: Fixture[];
   fixturesFriendlies?: Fixture[];
   standingsA: Standing[];
   standingsB: Standing[];
@@ -2826,6 +2833,7 @@ export interface GameSave {
   standingsConferenceLeague?: Standing[];
   standingsCopaInternacional?: Standing[];
   standingsAfcChampions?: Standing[];
+  standingsOfcChampions?: Standing[];
   aiSouthAmericaLeaguesCalibratedAt?: string;
   aiEuropeLeaguesCalibratedAt?: string;
   aiWorldLeaguesCalibratedAt?: string;

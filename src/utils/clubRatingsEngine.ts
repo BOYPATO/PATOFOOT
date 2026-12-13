@@ -342,7 +342,12 @@ export function getBaselineClubSectorTarget(
       base = 64;
     } else if (club.worldLeagueId === 'egy_premier' || club.worldLeagueId === 'mar_botola') {
       base = club.reputation >= 4 ? 72 : club.reputation === 3 ? 67 : 64;
-    } else if (club.worldLeagueId === 'jpn_j1') {
+    } else if (
+      club.worldLeagueId === 'jpn_j1' ||
+      club.worldLeagueId === 'kor_k1' ||
+      club.worldLeagueId === 'chn_csl' ||
+      club.worldLeagueId === 'aus_aleague'
+    ) {
       base = club.reputation >= 4 ? 71 : club.reputation === 3 ? 68 : 66;
     } else {
       base = club.reputation >= 5 ? 78 : club.reputation === 4 ? 73 : club.reputation === 3 ? 69 : 66;
@@ -658,6 +663,9 @@ function getDivisionOverallBounds(club: Club): { minDiv: number; maxDiv: number 
     if (club.worldLeagueId === 'can_cpl') return { minDiv: 56, maxDiv: 71 };
     if (
       club.worldLeagueId === 'jpn_j1' ||
+      club.worldLeagueId === 'kor_k1' ||
+      club.worldLeagueId === 'chn_csl' ||
+      club.worldLeagueId === 'aus_aleague' ||
       club.worldLeagueId === 'egy_premier' ||
       club.worldLeagueId === 'mar_botola'
     ) {

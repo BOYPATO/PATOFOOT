@@ -725,6 +725,7 @@ import {
   CURRENT_AFC_CHAMPIONS_2026_VERSION,
   generateAfcChampionsFixtures,
 } from './utils/afcChampionsEngine';
+import { generateOfcChampionsFixturesAndStandings } from './utils/ofcChampionsEngine';
 import {
   createOnDemandPressConference,
   ensureLockerRoomState,
@@ -840,6 +841,7 @@ function getAllFixturesFromSave(state: GameSave): Fixture[] {
     ...(state.fixturesIntercontinental || []),
     ...(state.fixturesConcacafChampions || []),
     ...(state.fixturesAfcChampions || []),
+    ...(state.fixturesOfcChampions || []),
     ...(state.fixturesChampionsLeague || []),
     ...(state.fixturesEuropaLeague || []),
     ...(state.fixturesConferenceLeague || []),
@@ -3053,6 +3055,16 @@ function sanitizeSave(save: GameSave): GameSave {
         savedFix[0]?.date &&
         savedFix[0].date < `${europeSeasonYear}-07-01`
     );
+    const hasValidSavedCount =
+      Array.isArray(savedStd) &&
+      (leagueId === 'kor_k1' ||
+      leagueId === 'chn_csl' ||
+      leagueId === 'sau_pro' ||
+      leagueId === 'rus_premier' ||
+      leagueId === 'jpn_j1' ||
+      leagueId === 'aus_aleague'
+        ? savedStd.length === expectedCount
+        : savedStd.length >= expectedCount);
     const hasCompleteSavedLeague =
       !needsCalendarMigration &&
       !shouldRegenMls &&
@@ -3060,8 +3072,7 @@ function sanitizeSave(save: GameSave): GameSave {
       !hasUnplayedLegacySplitDates &&
       Array.isArray(savedFix) &&
       savedFix.length > 0 &&
-      Array.isArray(savedStd) &&
-      savedStd.length >= expectedCount;
+      hasValidSavedCount;
     const hasWlSameDayCollision = (list: Fixture[]): boolean => {
       const seen = new Set<string>();
       for (const f of list) {
@@ -3169,6 +3180,20 @@ function sanitizeSave(save: GameSave): GameSave {
     : save.standingsAfcChampions && save.standingsAfcChampions.length >= 32
     ? save.standingsAfcChampions
     : afcTemplate.standings;
+
+  const ofcTemplate = generateOfcChampionsFixturesAndStandings(sanitizedClubs, europeSeasonYear);
+  const needsOfcMigration =
+    needsCalendarMigration ||
+    !Array.isArray(save.fixturesOfcChampions) ||
+    save.fixturesOfcChampions.length < 62;
+  const fixturesOfcChampions = needsOfcMigration
+    ? ofcTemplate.fixtures
+    : mergeCupTemplateWithPlayed(ofcTemplate.fixtures, save.fixturesOfcChampions);
+  const standingsOfcChampions = needsOfcMigration
+    ? ofcTemplate.standings
+    : save.standingsOfcChampions && save.standingsOfcChampions.length >= 16
+    ? save.standingsOfcChampions
+    : ofcTemplate.standings;
 
   const knownLibChamp = resolveCupChampionId(fixturesLibertadores);
   const knownCintChamp = resolveCupChampionId(fixturesCopaInternacional);
@@ -3555,6 +3580,7 @@ function sanitizeSave(save: GameSave): GameSave {
     ...fixturesIntercontinental,
     ...fixturesConcacafChampions,
     ...fixturesAfcChampions,
+    ...fixturesOfcChampions,
     ...fixturesChampionsLeague,
     ...fixturesEuropaLeague,
     ...fixturesConferenceLeague,
@@ -3765,6 +3791,7 @@ function sanitizeSave(save: GameSave): GameSave {
     fixturesIntercontinental,
     fixturesConcacafChampions,
     fixturesAfcChampions,
+    fixturesOfcChampions,
     fixturesSouthAmerica,
     fixturesEurope,
     fixturesWorldLeagues,
@@ -3986,6 +4013,7 @@ function sanitizeSave(save: GameSave): GameSave {
         : save.standingsConferenceLeague || ueclData.standings,
     standingsCopaInternacional,
     standingsAfcChampions,
+    standingsOfcChampions,
     standingsSuperMundial,
     transferHistory: save.transferHistory || [],
     pendingTransfers: (save.pendingTransfers || []).map((deal) => ({
@@ -5572,6 +5600,7 @@ export default function App() {
       wlLeaguesData.standingsWorldLeagues,
       'wl_sau_ahl'
     );
+    const ofcData = generateOfcChampionsFixturesAndStandings(updatedClubs, europeSeasonYear);
     const cdbFixtures = generateCopaBrasilFixtures(updatedClubs, saSeasonYear);
     const copaNordesteData = generateCopaNordesteFixtures(updatedClubs, saSeasonYear);
     const copaVerdeData = generateCopaVerdeFixtures(updatedClubs, saSeasonYear);
@@ -5758,6 +5787,7 @@ export default function App() {
       fixturesIntercontinental: intercontinentalFixtures,
       fixturesConcacafChampions: concacafData.fixtures,
       fixturesAfcChampions: afcData.fixtures,
+      fixturesOfcChampions: ofcData.fixtures,
       fixturesSouthAmerica: saLeaguesData.fixturesSouthAmerica,
       fixturesEurope: euLeaguesData.fixturesEurope,
       fixturesWorldLeagues: wlLeaguesData.fixturesWorldLeagues,
@@ -5791,6 +5821,7 @@ export default function App() {
       standingsConferenceLeague: ueclData.standings,
       standingsCopaInternacional: cintData.standings,
       standingsAfcChampions: afcData.standings,
+      standingsOfcChampions: ofcData.standings,
       standingsSuperMundial: [],
       inbox: initialInbox,
       transferMarket: [
@@ -9589,6 +9620,7 @@ export default function App() {
         fixturesIntercontinental: mergedFixtures.fixturesIntercontinental,
         fixturesConcacafChampions: mergedFixtures.fixturesConcacafChampions,
         fixturesAfcChampions: mergedFixtures.fixturesAfcChampions,
+        fixturesOfcChampions: mergedFixtures.fixturesOfcChampions,
         fixturesChampionsLeague: mergedFixtures.fixturesChampionsLeague,
         fixturesEuropaLeague: mergedFixtures.fixturesEuropaLeague,
         fixturesConferenceLeague: mergedFixtures.fixturesConferenceLeague,
@@ -9615,6 +9647,7 @@ export default function App() {
         standingsConferenceLeague: recomputedStandings.standingsConferenceLeague,
         standingsCopaInternacional: recomputedStandings.standingsCopaInternacional,
         standingsAfcChampions: recomputedStandings.standingsAfcChampions,
+        standingsOfcChampions: recomputedStandings.standingsOfcChampions,
         standingsSuperMundial: recomputedStandings.standingsSuperMundial,
         standingsEurope: recomputedStandings.standingsEurope,
         standingsWorldLeagues: recomputedStandings.standingsWorldLeagues,
@@ -9635,6 +9668,7 @@ export default function App() {
       const fIntercont = syncedBrackets.fixturesIntercontinental;
       const fConcacaf = syncedBrackets.fixturesConcacafChampions || [];
       const fAfc = syncedBrackets.fixturesAfcChampions || [];
+      const fOfc = syncedBrackets.fixturesOfcChampions || [];
       const fSA = mergedFixtures.fixturesSouthAmerica;
       const fEU = syncedBrackets.fixturesEurope || mergedFixtures.fixturesEurope;
       const fWL = syncedBrackets.fixturesWorldLeagues || mergedFixtures.fixturesWorldLeagues;
@@ -9665,6 +9699,7 @@ export default function App() {
       const sUecl = recomputedStandings.standingsConferenceLeague;
       const sCint = recomputedStandings.standingsCopaInternacional;
       const sAfc = recomputedStandings.standingsAfcChampions || [];
+      const sOfc = recomputedStandings.standingsOfcChampions || [];
       const sSmwc = recomputedStandings.standingsSuperMundial || [];
 
       // Credit CPU players (matches, goals, home gate revenue) from all simultaneous CPU matches
@@ -10401,6 +10436,7 @@ export default function App() {
         fixturesIntercontinental: fIntercont,
         fixturesConcacafChampions: fConcacaf,
         fixturesAfcChampions: fAfc,
+        fixturesOfcChampions: fOfc,
         fixturesSouthAmerica: fSA,
         fixturesEurope: fEU,
         fixturesEuropeanCups: syncedBrackets.fixturesEuropeanCups || mergedFixtures.fixturesEuropeanCups,
@@ -10434,6 +10470,7 @@ export default function App() {
         standingsConferenceLeague: sUecl,
         standingsCopaInternacional: sCint,
         standingsAfcChampions: sAfc,
+        standingsOfcChampions: sOfc,
         standingsSuperMundial: sSmwc,
         trophyHistory: newTrophyHistory,
         transferHistory: [
@@ -11610,6 +11647,13 @@ export default function App() {
           },
           fixturesAfcChampions: afcData.fixtures,
           standingsAfcChampions: afcData.standings,
+          ...(() => {
+            const ofcNextData = generateOfcChampionsFixturesAndStandings(updatedClubs, nextEuYear);
+            return {
+              fixturesOfcChampions: ofcNextData.fixtures,
+              standingsOfcChampions: ofcNextData.standings,
+            };
+          })(),
           fixturesChampionsLeague: uclData.fixtures,
           standingsChampionsLeague: uclData.standings,
           fixturesEuropaLeague: uelData.fixtures,
@@ -15389,6 +15433,7 @@ export default function App() {
             standingsConferenceLeague={gameState.standingsConferenceLeague}
             standingsCopaInternacional={gameState.standingsCopaInternacional}
             standingsAfcChampions={gameState.standingsAfcChampions}
+            standingsOfcChampions={gameState.standingsOfcChampions}
             standingsSuperMundial={gameState.standingsSuperMundial}
             fixturesA={gameState.fixturesA}
             fixturesB={gameState.fixturesB}
@@ -15405,6 +15450,7 @@ export default function App() {
             fixturesIntercontinental={gameState.fixturesIntercontinental}
             fixturesConcacafChampions={gameState.fixturesConcacafChampions}
             fixturesAfcChampions={gameState.fixturesAfcChampions}
+            fixturesOfcChampions={gameState.fixturesOfcChampions}
             fixturesSouthAmerica={gameState.fixturesSouthAmerica}
             fixturesEurope={gameState.fixturesEurope}
             fixturesWorldLeagues={gameState.fixturesWorldLeagues}

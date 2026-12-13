@@ -18,13 +18,14 @@ import {
   getClubWorldLeagueId,
 } from './worldLeaguesEngine';
 import { resolveCupChampionId } from './multiLeagueEngine';
+import { resolveOfcChampionsChampionId } from './ofcChampionsEngine';
 
 export interface SuperMundialQualifierEntry {
   slotNumber: number;
   clubId: string;
   clubName: string;
   clubShortName: string;
-  confederation: 'UEFA' | 'CONMEBOL' | 'CONCACAF' | 'AFC' | 'CAF' | 'FIFA_HOST';
+  confederation: 'UEFA' | 'CONMEBOL' | 'CONCACAF' | 'AFC' | 'OFC' | 'CAF' | 'FIFA_HOST';
   country: string;
   qualificationMethod: string;
   overallAvg: number;
@@ -84,6 +85,7 @@ export function computeSuperMundial32Qualifiers(state: {
   fixturesCopaInternacional?: Fixture[];
   fixturesConcacafChampions?: Fixture[];
   fixturesAfcChampions?: Fixture[];
+  fixturesOfcChampions?: Fixture[];
   reigningUclChampId?: string;
 }): SuperMundialQualifierEntry[] {
   const entries: SuperMundialQualifierEntry[] = [];
@@ -305,6 +307,15 @@ export function computeSuperMundial32Qualifiers(state: {
     }
   }
 
+  // 4b. OFC Oceania (1 direct slot: Campeão da Liga dos Campeões da Oceania)
+  const ofcChampId = resolveOfcChampionsChampionId(state.fixturesOfcChampions);
+  if (ofcChampId && clubsById.has(ofcChampId)) {
+    const ofcClub = clubsById.get(ofcChampId)!;
+    const wlId = getClubWorldLeagueId(ofcClub);
+    const country = wlId ? WORLD_LEAGUES_META[wlId].country : ofcClub.country || 'Oceania';
+    tryAdd(ofcClub, 'OFC', country, 'Campeão da Liga dos Campeões da Oceania');
+  }
+
   // 5. CAF Africa (4 slots: 2 Egypt + 2 Morocco)
   let cafCount = 0;
   for (const lid of AFRICA_LEAGUE_IDS) {
@@ -377,6 +388,7 @@ export function generateSuperMundialFixtures(
     fixturesCopaInternacional?: Fixture[];
     fixturesConcacafChampions?: Fixture[];
     fixturesAfcChampions?: Fixture[];
+    fixturesOfcChampions?: Fixture[];
     reigningUclChampId?: string;
   },
   year: number,

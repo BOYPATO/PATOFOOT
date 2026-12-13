@@ -615,6 +615,9 @@ const DOMESTIC_CUP_DISPLAY_NAMES: Record<string, string> = {
   wl_cup_can: 'Campeonato Canadense',
   wl_cup_sau: 'Copa do Rei Saudita',
   wl_cup_jpn: 'Copa do Imperador',
+  wl_cup_kor: 'Copa da Coreia do Sul',
+  wl_cup_chn: 'Copa da China',
+  wl_cup_aus: 'Copa da Austrália',
   wl_cup_rus: 'Copa da Rússia',
   wl_cup_egy: 'Copa do Egito',
   wl_cup_mar: 'Coupe du Trône',
@@ -794,8 +797,8 @@ export function settleAllSeasonEndPrizes(
       }
     }
 
-    // Copas nacionais dos países split-year (Arábia, Japão, Rússia)
-    for (const cupId of ['wl_cup_sau', 'wl_cup_jpn', 'wl_cup_rus'] as const) {
+    // Copas nacionais dos países split-year (Arábia, Japão, Coreia do Sul, Rússia)
+    for (const cupId of ['wl_cup_sau', 'wl_cup_jpn', 'wl_cup_kor', 'wl_cup_chn', 'wl_cup_aus', 'wl_cup_rus'] as const) {
       const fixList = state.fixturesWorldCups?.[cupId];
       if (!fixList || fixList.length === 0) continue;
       const titleRef = getCupReferenceTitlePrize(cupId, 16_000_000);

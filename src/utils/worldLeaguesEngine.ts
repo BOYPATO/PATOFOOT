@@ -11,6 +11,9 @@ import { generateInitialStandings } from '../data/initialData';
 import {
   assignVariedMatchDaySlot,
   getJapanJ1LeagueScheduleDates,
+  getKoreaK1LeagueScheduleDates,
+  getChinaSuperLeagueScheduleDates,
+  getAustraliaALeagueScheduleDates,
   getRoundDate,
   getRussiaLeagueScheduleDates,
   getSaudiLeagueScheduleDates,
@@ -18,6 +21,21 @@ import {
 } from './calendarUtils';
 import { formatMoney } from './prizeEngine';
 import { generateUsaMlsSeason, resolveMlsCupChampionId } from './usaMlsEngine';
+import { KOREA_COPA_EXTRA_2026 } from '../data/koreaCopaExtra2026';
+import { CHINA_COPA_EXTRA_2026 } from '../data/chinaCopaExtra2026';
+import { SAUDI_COPA_EXTRA_2026 } from '../data/saudiCopaExtra2026';
+import { RUSSIA_COPA_EXTRA_2026 } from '../data/russiaCopaExtra2026';
+import { JAPAN_COPA_EXTRA_2026 } from '../data/japanCopaExtra2026';
+import { AUSTRALIA_COPA_EXTRA_2026 } from '../data/australiaCopaExtra2026';
+
+const EXTRA_CUP_ONLY_CLUB_IDS = new Set<string>([
+  ...KOREA_COPA_EXTRA_2026.map((c) => c.id),
+  ...CHINA_COPA_EXTRA_2026.map((c) => c.id),
+  ...SAUDI_COPA_EXTRA_2026.map((c) => c.id),
+  ...RUSSIA_COPA_EXTRA_2026.map((c) => c.id),
+  ...JAPAN_COPA_EXTRA_2026.map((c) => c.id),
+  ...AUSTRALIA_COPA_EXTRA_2026.map((c) => c.id),
+]);
 
 export type WorldMacroRegion = 'AMERICA_NORTE' | 'ASIA_RUSSIA' | 'AFRICA';
 
@@ -45,15 +63,18 @@ export const WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'can_cpl',
   'sau_pro',
   'jpn_j1',
+  'kor_k1',
+  'chn_csl',
+  'aus_aleague',
   'rus_premier',
   'egy_premier',
   'mar_botola',
 ];
 
 export const NORTH_AMERICAN_LEAGUE_IDS: WorldLeagueId[] = ['usa_mls', 'mex_ligamx', 'can_cpl'];
-export const ASIA_RUSSIA_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'jpn_j1', 'rus_premier'];
+export const ASIA_RUSSIA_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
 export const AFRICA_LEAGUE_IDS: WorldLeagueId[] = ['egy_premier', 'mar_botola'];
-export const SPLIT_YEAR_WORLD_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'jpn_j1', 'rus_premier'];
+export const SPLIT_YEAR_WORLD_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
 export const JAN_DEC_WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'usa_mls',
   'mex_ligamx',
@@ -158,6 +179,57 @@ export const WORLD_LEAGUES_META: Record<WorldLeagueId, WorldLeagueMeta> = {
     championPrize: 36_000_000,
     runnerUpPrize: 18_000_000,
   },
+  kor_k1: {
+    id: 'kor_k1',
+    country: 'Coreia do Sul',
+    macroRegion: 'ASIA_RUSSIA',
+    macroRegionLabel: 'Ásia & Rússia',
+    confederationCode: 'AFC',
+    name: 'Hana Bank K League 1',
+    shortName: 'K League 1 (Coreia)',
+    flagEmoji: '🇰🇷',
+    primaryColor: '#1E3A8A',
+    clubsCount: 12,
+    totalRounds: 22,
+    internationalBerths: 3,
+    relegationSlots: 2,
+    championPrize: 28_000_000,
+    runnerUpPrize: 14_000_000,
+  },
+  chn_csl: {
+    id: 'chn_csl',
+    country: 'China',
+    macroRegion: 'ASIA_RUSSIA',
+    macroRegionLabel: 'Ásia & Rússia',
+    confederationCode: 'AFC',
+    name: 'Chinese Super League',
+    shortName: 'Super League (China)',
+    flagEmoji: '🇨🇳',
+    primaryColor: '#DC2626',
+    clubsCount: 16,
+    totalRounds: 30,
+    internationalBerths: 3,
+    relegationSlots: 2,
+    championPrize: 32_000_000,
+    runnerUpPrize: 16_000_000,
+  },
+  aus_aleague: {
+    id: 'aus_aleague',
+    country: 'Austrália',
+    macroRegion: 'ASIA_RUSSIA',
+    macroRegionLabel: 'Ásia & Rússia',
+    confederationCode: 'AFC',
+    name: 'Isuzu UTE A-League Men',
+    shortName: 'A-League (Austrália)',
+    flagEmoji: '🇦🇺',
+    primaryColor: '#0284C7',
+    clubsCount: 12,
+    totalRounds: 22,
+    internationalBerths: 2,
+    relegationSlots: 0,
+    championPrize: 22_000_000,
+    runnerUpPrize: 11_000_000,
+  },
   rus_premier: {
     id: 'rus_premier',
     country: 'Rússia',
@@ -217,6 +289,9 @@ export const COUNTRY_TO_WORLD_LEAGUE_ID: Record<string, WorldLeagueId> = {
   Canadá: 'can_cpl',
   'Arábia Saudita': 'sau_pro',
   Japão: 'jpn_j1',
+  'Coreia do Sul': 'kor_k1',
+  China: 'chn_csl',
+  Austrália: 'aus_aleague',
   Rússia: 'rus_premier',
   Egito: 'egy_premier',
   Marrocos: 'mar_botola',
@@ -229,11 +304,14 @@ export function isWorldLeague(comp: CompetitionType | string): comp is WorldLeag
 export function isWorldInternational(
   comp: CompetitionType | string
 ): comp is WorldContinentalId {
-  return comp === 'copa_internacional' || comp === 'afc_champions';
+  return comp === 'copa_internacional' || comp === 'afc_champions' || comp === 'ofc_champions';
 }
 
 export function getClubWorldLeagueId(club?: Club | null): WorldLeagueId | null {
   if (!club || club.division !== 'WL') return null;
+  if (club.worldLeagueId === null || EXTRA_CUP_ONLY_CLUB_IDS.has(club.id)) {
+    return null;
+  }
   if (club.worldLeagueId && isWorldLeague(club.worldLeagueId)) {
     return club.worldLeagueId;
   }
@@ -298,6 +376,12 @@ export function generateWorldLeagueSchedule(
       ? getRussiaLeagueScheduleDates(totalRounds, seasonYear)
       : leagueId === 'jpn_j1'
       ? getJapanJ1LeagueScheduleDates(totalRounds, seasonYear)
+      : leagueId === 'kor_k1'
+      ? getKoreaK1LeagueScheduleDates(totalRounds, seasonYear)
+      : leagueId === 'chn_csl'
+      ? getChinaSuperLeagueScheduleDates(totalRounds, seasonYear)
+      : leagueId === 'aus_aleague'
+      ? getAustraliaALeagueScheduleDates(totalRounds, seasonYear)
       : null;
 
   const fixtures: Fixture[] = [];

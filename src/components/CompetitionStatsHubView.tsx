@@ -160,6 +160,9 @@ const COMPETITION_SEARCH_ALIASES: Record<string, string> = {
   mex_ligamx: 'campeonato mexicano liga mx mexico',
   sau_pro: 'campeonato saudita arabia saudita saudi pro league',
   jpn_j1: 'campeonato japones j-league japao',
+  kor_k1: 'campeonato sul-coreano k-league k league 1 coreia do sul coreia',
+  chn_csl: 'campeonato chines super league china chinese super league',
+  aus_aleague: 'campeonato australiano a-league a league australia',
 };
 
 function getCompetitionSearchAliases(compId: string): string {

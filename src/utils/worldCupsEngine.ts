@@ -15,6 +15,9 @@ export const WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_can',
   'wl_cup_sau',
   'wl_cup_jpn',
+  'wl_cup_kor',
+  'wl_cup_chn',
+  'wl_cup_aus',
   'wl_cup_rus',
   'wl_cup_egy',
   'wl_cup_mar',
@@ -31,6 +34,9 @@ export const JAN_DEC_WORLD_CUP_IDS: WorldCupId[] = [
 export const SPLIT_YEAR_WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_sau',
   'wl_cup_jpn',
+  'wl_cup_kor',
+  'wl_cup_chn',
+  'wl_cup_aus',
   'wl_cup_rus',
 ];
 
@@ -198,7 +204,12 @@ function buildSplitYearBlockedSet(
   // Country-specific mid-season winter / continental breaks
   if (leagueId === 'sau_pro') {
     addIsoRange(blocked, `${splitStartYear}-12-24`, `${nextYear}-02-07`);
-  } else if (leagueId === 'jpn_j1') {
+  } else if (
+    leagueId === 'jpn_j1' ||
+    leagueId === 'kor_k1' ||
+    leagueId === 'chn_csl' ||
+    leagueId === 'aus_aleague'
+  ) {
     addIsoRange(blocked, `${splitStartYear}-12-20`, `${nextYear}-02-14`);
   } else if (leagueId === 'rus_premier') {
     addIsoRange(blocked, `${splitStartYear}-12-07`, `${nextYear}-02-26`);
@@ -713,7 +724,7 @@ export function generateMoroccoCupFixtures(
 }
 
 // =========================================================
-// 6. ARÁBIA SAUDITA: Copa do Rei Saudita / King's Cup (18 clubes, Split-Year)
+// 6. ARÁBIA SAUDITA: Copa do Rei Saudita / King's Cup (36 clubes, Split-Year)
 // =========================================================
 export function generateSaudiKingsCupFixtures(
   clubs: Club[],
@@ -721,35 +732,171 @@ export function generateSaudiKingsCupFixtures(
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
   const nextYear = splitSeasonYear + 1;
-  const raw = build18ClubCup({
-    clubs,
-    leagueId: 'sau_pro',
-    cupId: 'wl_cup_sau',
-    idPrefix: 'sau_kc',
-    tbdTag: 'SAU_KC',
-    cupTitle: 'Copa do Rei Saudita',
-    finalStadium: 'King Abdullah Sports City (Jeddah)',
-    dates: [
-      `${splitSeasonYear}-09-29`,
-      `${splitSeasonYear}-11-03`,
-      `${nextYear}-02-24`,
-      `${nextYear}-04-06`,
-      `${nextYear}-05-19`,
-    ],
+  const proClubs = getWorldLeagueClubs(clubs, 'sau_pro');
+  const proIds = new Set(proClubs.map((c) => c.id));
+  const extraSauClubs = clubs.filter(
+    (c) => c.division === 'WL' && c.country === 'Arábia Saudita' && !proIds.has(c.id)
+  );
+  const shuffledPro = pseudoShuffle(proClubs, splitSeasonYear * 139);
+  const shuffledExtra = pseudoShuffle(extraSauClubs, splitSeasonYear * 143);
+  const fixtures: Fixture[] = [];
+
+  // 36 clubes (18 Pro League + 18 extras):
+  // - Fase Preliminar: 8 extras -> 4 jogos (4 vencedores)
+  // - 16-avos de Final (R32): 18 Pro League + 10 extras + 4 vencedores Prelim = 32 clubes -> 16 jogos
+  // Total: 4 + 16 + 8 + 4 + 2 + 1 = 35 jogos
+  const prelimClubs = shuffledExtra.slice(0, 8);
+  const directExtras = shuffledExtra.slice(8, 18);
+
+  for (let i = 0; i < 4; i++) {
+    const home = prelimClubs[i * 2];
+    const away = prelimClubs[i * 2 + 1];
+    if (!home || !away) continue;
+    fixtures.push({
+      id: `sau_kc_pre_m${i}`,
+      round: 1,
+      competition: 'wl_cup_sau',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-09-08`,
+      time: '20:30',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '1ª Fase',
+      groupName: 'Copa do Rei Saudita · Fase Preliminar (8 clubes)',
+    });
+  }
+
+  // R32 m0..m3: 4 cabeças de chave da Pro League x 4 vencedores da Preliminar
+  const seededPro = shuffledPro.slice(0, 4);
+  for (let i = 0; i < 4; i++) {
+    const home = seededPro[i];
+    fixtures.push({
+      id: `sau_kc_r32_m${i}`,
+      round: 2,
+      competition: 'wl_cup_sau',
+      homeTeamId: home?.id || 'TBD_SAU_KC_SEED',
+      awayTeamId: 'TBD_SAU_KC_PRE',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-09-29`,
+      time: '20:30',
+      stadiumName: home ? getClubStadiumName(home) : 'Estádio a definir',
+      cupPhase: '16-avos de Final',
+      groupName: 'Copa do Rei Saudita · 16-avos de Final (32 clubes)',
+    });
+  }
+
+  // R32 m4..m15: 14 restantes da Pro League + 10 extras diretos = 24 clubes -> 12 jogos
+  const remainingR32 = pseudoShuffle(
+    [...shuffledPro.slice(4), ...directExtras].slice(0, 24),
+    splitSeasonYear * 157
+  );
+  for (let i = 0; i < 12; i++) {
+    const home = remainingR32[i * 2];
+    const away = remainingR32[i * 2 + 1];
+    if (!home || !away) continue;
+    fixtures.push({
+      id: `sau_kc_r32_m${i + 4}`,
+      round: 2,
+      competition: 'wl_cup_sau',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-09-29`,
+      time: '20:30',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '16-avos de Final',
+      groupName: 'Copa do Rei Saudita · 16-avos de Final (32 clubes)',
+    });
+  }
+
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `sau_kc_r16_m${i}`,
+      round: 3,
+      competition: 'wl_cup_sau',
+      homeTeamId: 'TBD_SAU_KC_R32',
+      awayTeamId: 'TBD_SAU_KC_R32',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-11-03`,
+      time: '20:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa do Rei Saudita · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `sau_kc_qf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_sau',
+      homeTeamId: 'TBD_SAU_KC_R16',
+      awayTeamId: 'TBD_SAU_KC_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-02-24`,
+      time: '20:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa do Rei Saudita · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `sau_kc_sf_m${i}`,
+      round: 5,
+      competition: 'wl_cup_sau',
+      homeTeamId: 'TBD_SAU_KC_QF',
+      awayTeamId: 'TBD_SAU_KC_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-04-06`,
+      time: '20:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa do Rei Saudita · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'sau_kc_final',
+    round: 6,
+    competition: 'wl_cup_sau',
+    homeTeamId: 'TBD_SAU_KC_SF0',
+    awayTeamId: 'TBD_SAU_KC_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${nextYear}-05-19`,
     time: '20:30',
-    seedSalt: splitSeasonYear * 139,
+    stadiumName: 'King Abdullah Sports City (Jeddah)',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa do Rei Saudita · Grande Final em Jeddah',
   });
+
   const blocked = buildSplitYearBlockedSet('sau_pro', splitSeasonYear, options);
   return resolveCupScheduleConflicts(
-    raw,
+    fixtures,
     blocked,
-    `${splitSeasonYear}-09-01`,
+    `${splitSeasonYear}-08-25`,
     `${nextYear}-06-05`
   );
 }
 
 // =========================================================
-// 7. JAPÃO: Copa do Imperador / Emperor's Cup (20 clubes J1, Split-Year)
+// 7. JAPÃO: Copa do Imperador / Emperor's Cup (37 clubes: 20 J1 + 17 extras, Split-Year)
 // =========================================================
 export function generateJapanEmperorsCupFixtures(
   clubs: Club[],
@@ -758,19 +905,27 @@ export function generateJapanEmperorsCupFixtures(
 ): Fixture[] {
   const nextYear = splitSeasonYear + 1;
   const j1 = getWorldLeagueClubs(clubs, 'jpn_j1');
-  const shuffled = pseudoShuffle(j1, splitSeasonYear * 149);
+  const j1Ids = new Set(j1.map((c) => c.id));
+  const extraJpn = clubs.filter(
+    (c) => c.division === 'WL' && c.country === 'Japão' && !j1Ids.has(c.id)
+  );
+  const shuffledJ1 = pseudoShuffle(j1, splitSeasonYear * 149);
+  const shuffledExtra = pseudoShuffle(extraJpn, splitSeasonYear * 155);
   const fixtures: Fixture[] = [];
 
-  // 20 clubes: 8 jogam 1ª Fase -> 4 vencedores; 12 entram direto nas Oitavas
-  const prelim = shuffled.slice(12, 20);
-  const directR16 = shuffled.slice(0, 12);
+  // 37 clubes únicos (20 J1 + 17 extras):
+  // - Fase Preliminar: 10 extras -> 5 jogos (5 vencedores)
+  // - 16-avos (R32): 20 J1 + 7 extras diretos + 5 vencedores Prelim = 32 clubes -> 16 jogos
+  // Total: 5 + 16 + 8 + 4 + 2 + 1 = 36 jogos
+  const prelim = shuffledExtra.slice(0, 10);
+  const directExtras = shuffledExtra.slice(10, 17);
 
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 5; i++) {
     const home = prelim[i * 2];
     const away = prelim[i * 2 + 1];
     if (!home || !away) continue;
     fixtures.push({
-      id: `jpn_emp_r1_m${i}`,
+      id: `jpn_emp_pre_m${i}`,
       round: 1,
       competition: 'wl_cup_jpn',
       homeTeamId: home.id,
@@ -778,29 +933,74 @@ export function generateJapanEmperorsCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${splitSeasonYear}-09-02`,
+      date: `${splitSeasonYear}-08-26`,
       time: '19:00',
       stadiumName: getClubStadiumName(home),
       cupPhase: '1ª Fase',
-      groupName: 'Copa do Imperador · 1ª Fase em Jogo Único',
+      groupName: 'Copa do Imperador · Fase Preliminar (10 clubes)',
+    });
+  }
+
+  // R32 m0..m4: 5 cabeças de chave da J1 x 5 vencedores da Preliminar
+  const seededJ1 = shuffledJ1.slice(0, 5);
+  for (let i = 0; i < 5; i++) {
+    const home = seededJ1[i];
+    fixtures.push({
+      id: `jpn_emp_r32_m${i}`,
+      round: 2,
+      competition: 'wl_cup_jpn',
+      homeTeamId: home?.id || 'TBD_JPN_EMP_SEED',
+      awayTeamId: 'TBD_JPN_EMP_PRE',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-09-16`,
+      time: '19:00',
+      stadiumName: home ? getClubStadiumName(home) : 'Estádio a definir',
+      cupPhase: '16-avos de Final',
+      groupName: 'Copa do Imperador · 16-avos de Final (32 clubes)',
+    });
+  }
+
+  // R32 m5..m15: 15 restantes da J1 + 7 extras diretos = 22 clubes -> 11 jogos
+  const remainingR32 = pseudoShuffle(
+    [...shuffledJ1.slice(5), ...directExtras].slice(0, 22),
+    splitSeasonYear * 161
+  );
+  for (let i = 0; i < 11; i++) {
+    const home = remainingR32[i * 2];
+    const away = remainingR32[i * 2 + 1];
+    if (!home || !away) continue;
+    fixtures.push({
+      id: `jpn_emp_r32_m${i + 5}`,
+      round: 2,
+      competition: 'wl_cup_jpn',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-09-16`,
+      time: '19:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '16-avos de Final',
+      groupName: 'Copa do Imperador · 16-avos de Final (32 clubes)',
     });
   }
 
   for (let i = 0; i < 8; i++) {
-    const home = directR16[i] || directR16[0];
-    const awayId = i < 4 ? 'TBD_JPN_EMP_R1' : directR16[i + 4]?.id || 'tbd';
     fixtures.push({
       id: `jpn_emp_r16_m${i}`,
-      round: 2,
+      round: 3,
       competition: 'wl_cup_jpn',
-      homeTeamId: home?.id || 'tbd',
-      awayTeamId: awayId,
+      homeTeamId: 'TBD_JPN_EMP_R32',
+      awayTeamId: 'TBD_JPN_EMP_R32',
       homeScore: null,
       awayScore: null,
       played: false,
       date: `${splitSeasonYear}-11-11`,
       time: '19:00',
-      stadiumName: getClubStadiumName(home),
+      stadiumName: 'Estádio a definir',
       cupPhase: 'Oitavas de Final',
       groupName: 'Copa do Imperador · Oitavas de Final',
     });
@@ -868,7 +1068,353 @@ export function generateJapanEmperorsCupFixtures(
 }
 
 // =========================================================
-// 8. RÚSSIA: Copa da Rússia (16 clubes RPL, Split-Year)
+// COREIA DO SUL: Copa da Coreia do Sul / Korean FA Cup (29 clubes)
+// =========================================================
+export function generateKoreaCupFixtures(
+  clubs: Club[],
+  splitSeasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
+  const k1Clubs = getWorldLeagueClubs(clubs, 'kor_k1');
+  const k1Ids = new Set(k1Clubs.map((c) => c.id));
+  const extraKorClubs = clubs.filter(
+    (c) => c.division === 'WL' && c.country === 'Coreia do Sul' && !k1Ids.has(c.id)
+  );
+  const allKor = [...k1Clubs, ...extraKorClubs].slice(0, 29);
+  const shuffled = pseudoShuffle(allKor, splitSeasonYear * 163);
+  const fixtures: Fixture[] = [];
+
+  // 29 clubes: 3 entram direto nas Oitavas (seeds); 26 jogam 1ª Fase -> 13 vencedores (3 + 13 = 16 nas Oitavas)
+  const directR16 = shuffled.slice(0, 3);
+  const prelim = shuffled.slice(3, 29);
+
+  for (let i = 0; i < 13; i++) {
+    const home = prelim[i * 2];
+    const away = prelim[i * 2 + 1];
+    if (!home || !away) continue;
+    fixtures.push({
+      id: `kor_fa_r1_m${i}`,
+      round: 1,
+      competition: 'wl_cup_kor',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-09-02`,
+      time: '19:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '1ª Fase',
+      groupName: 'Copa da Coreia do Sul · 1ª Fase em Jogo Único (26 clubes)',
+    });
+  }
+
+  // Oitavas de Final (8 jogos):
+  // m0..m2: 3 times diretos x vencedores R1 m0..m2
+  // m3..m7: pares de vencedores R1 m3..m12
+  for (let i = 0; i < 8; i++) {
+    const home = i < 3 ? directR16[i] : undefined;
+    fixtures.push({
+      id: `kor_fa_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_kor',
+      homeTeamId: home?.id || 'TBD_KOR_FA_R1',
+      awayTeamId: 'TBD_KOR_FA_R1',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-11-11`,
+      time: '19:00',
+      stadiumName: home ? getClubStadiumName(home) : 'Estádio a definir',
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa da Coreia do Sul · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `kor_fa_qf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_kor',
+      homeTeamId: 'TBD_KOR_FA_R16',
+      awayTeamId: 'TBD_KOR_FA_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-02-24`,
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa da Coreia do Sul · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `kor_fa_sf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_kor',
+      homeTeamId: 'TBD_KOR_FA_QF',
+      awayTeamId: 'TBD_KOR_FA_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-04-07`,
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa da Coreia do Sul · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'kor_fa_final',
+    round: 5,
+    competition: 'wl_cup_kor',
+    homeTeamId: 'TBD_KOR_FA_SF0',
+    awayTeamId: 'TBD_KOR_FA_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${nextYear}-05-19`,
+    time: '14:00',
+    stadiumName: 'Seoul World Cup Stadium',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da Coreia do Sul · Final em Seul',
+  });
+
+  const blocked = buildSplitYearBlockedSet('kor_k1', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(
+    fixtures,
+    blocked,
+    `${splitSeasonYear}-08-20`,
+    `${nextYear}-06-05`
+  );
+}
+
+// =========================================================
+// CHINA: Copa da China / Chinese FA Cup (32 clubes)
+// =========================================================
+export function generateChinaCupFixtures(
+  clubs: Club[],
+  splitSeasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
+  const cslClubs = getWorldLeagueClubs(clubs, 'chn_csl');
+  const cslIds = new Set(cslClubs.map((c) => c.id));
+  const extraChnClubs = clubs.filter(
+    (c) => c.division === 'WL' && c.country === 'China' && !cslIds.has(c.id)
+  );
+  const allChn = [...cslClubs, ...extraChnClubs].slice(0, 32);
+  const shuffled = pseudoShuffle(allChn, splitSeasonYear * 179);
+  const fixtures: Fixture[] = [];
+
+  // 32 clubes: 16-avos de final (16 jogos) -> Oitavas (8) -> Quartas (4) -> Semifinal (2) -> Final (1) = 31 jogos
+  for (let i = 0; i < 16; i++) {
+    const home = shuffled[i * 2];
+    const away = shuffled[i * 2 + 1];
+    if (!home || !away) continue;
+    fixtures.push({
+      id: `chn_fa_r32_m${i}`,
+      round: 1,
+      competition: 'wl_cup_chn',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-09-09`,
+      time: '19:30',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '1ª Fase',
+      groupName: 'Copa da China · 16-avos de Final (32 clubes)',
+    });
+  }
+
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `chn_fa_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_chn',
+      homeTeamId: 'TBD_CHN_FA_R32',
+      awayTeamId: 'TBD_CHN_FA_R32',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-11-18`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa da China · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `chn_fa_qf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_chn',
+      homeTeamId: 'TBD_CHN_FA_R16',
+      awayTeamId: 'TBD_CHN_FA_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-03-03`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa da China · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `chn_fa_sf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_chn',
+      homeTeamId: 'TBD_CHN_FA_QF',
+      awayTeamId: 'TBD_CHN_FA_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-04-14`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa da China · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'chn_fa_final',
+    round: 5,
+    competition: 'wl_cup_chn',
+    homeTeamId: 'TBD_CHN_FA_SF0',
+    awayTeamId: 'TBD_CHN_FA_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${nextYear}-05-22`,
+    time: '15:00',
+    stadiumName: 'Workers Stadium',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da China · Final em Pequim',
+  });
+
+  const blocked = buildSplitYearBlockedSet('chn_csl', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(
+    fixtures,
+    blocked,
+    `${splitSeasonYear}-08-20`,
+    `${nextYear}-06-05`
+  );
+}
+
+// =========================================================
+// AUSTRÁLIA: Copa da Austrália / Australia Cup (16 clubes: 12 A-League + 4 extras)
+// =========================================================
+export function generateAustraliaCupFixtures(
+  clubs: Club[],
+  splitSeasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
+  const aLeagueClubs = getWorldLeagueClubs(clubs, 'aus_aleague');
+  const aLeagueIds = new Set(aLeagueClubs.map((c) => c.id));
+  const extraAusClubs = clubs.filter(
+    (c) => c.division === 'WL' && c.country === 'Austrália' && !aLeagueIds.has(c.id)
+  );
+  const allAus = [...aLeagueClubs, ...extraAusClubs].slice(0, 16);
+  const shuffled = pseudoShuffle(allAus, splitSeasonYear * 191);
+  const fixtures: Fixture[] = [];
+
+  // 16 clubes: Oitavas (8) -> Quartas (4) -> Semifinal (2) -> Final (1) = 15 jogos
+  for (let i = 0; i < 8; i++) {
+    const home = shuffled[i * 2];
+    const away = shuffled[i * 2 + 1];
+    if (!home || !away) continue;
+    fixtures.push({
+      id: `aus_cup_r16_m${i}`,
+      round: 1,
+      competition: 'wl_cup_aus',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-09-16`,
+      time: '19:30',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa da Austrália · Oitavas de Final (16 clubes)',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `aus_cup_qf_m${i}`,
+      round: 2,
+      competition: 'wl_cup_aus',
+      homeTeamId: 'TBD_AUS_CUP_R16',
+      awayTeamId: 'TBD_AUS_CUP_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-11-18`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa da Austrália · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `aus_cup_sf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_aus',
+      homeTeamId: 'TBD_AUS_CUP_QF',
+      awayTeamId: 'TBD_AUS_CUP_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-03-17`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa da Austrália · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'aus_cup_final',
+    round: 4,
+    competition: 'wl_cup_aus',
+    homeTeamId: 'TBD_AUS_CUP_SF0',
+    awayTeamId: 'TBD_AUS_CUP_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${nextYear}-05-22`,
+    time: '16:00',
+    stadiumName: 'AAMI Park (Melbourne)',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da Austrália · Final em Melbourne',
+  });
+
+  const blocked = buildSplitYearBlockedSet('aus_aleague', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(
+    fixtures,
+    blocked,
+    `${splitSeasonYear}-08-20`,
+    `${nextYear}-06-05`
+  );
+}
+
+// =========================================================
+// 8. RÚSSIA: Copa da Rússia (32 clubes: 16 RPL + 16 extras, Split-Year)
 // =========================================================
 export function generateRussianCupFixtures(
   clubs: Club[],
@@ -877,15 +1423,21 @@ export function generateRussianCupFixtures(
 ): Fixture[] {
   const nextYear = splitSeasonYear + 1;
   const rpl = getWorldLeagueClubs(clubs, 'rus_premier');
-  const shuffled = pseudoShuffle(rpl, splitSeasonYear * 151);
+  const rplIds = new Set(rpl.map((c) => c.id));
+  const extraRus = clubs.filter(
+    (c) => c.division === 'WL' && c.country === 'Rússia' && !rplIds.has(c.id)
+  );
+  const allRus = [...rpl, ...extraRus].slice(0, 32);
+  const shuffled = pseudoShuffle(allRus, splitSeasonYear * 151);
   const fixtures: Fixture[] = [];
 
-  for (let i = 0; i < 8; i++) {
+  // 32 clubes: 16-avos (16 jogos) -> Oitavas (8) -> Quartas (4) -> Semifinal Ida/Volta (4) -> Final (1) = 33 jogos
+  for (let i = 0; i < 16; i++) {
     const home = shuffled[i * 2];
     const away = shuffled[i * 2 + 1];
     if (!home || !away) continue;
     fixtures.push({
-      id: `rus_cup_r16_m${i}`,
+      id: `rus_cup_r32_m${i}`,
       round: 1,
       competition: 'wl_cup_rus',
       homeTeamId: home.id,
@@ -893,9 +1445,27 @@ export function generateRussianCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${splitSeasonYear}-09-16`,
+      date: `${splitSeasonYear}-08-26`,
       time: '19:00',
       stadiumName: getClubStadiumName(home),
+      cupPhase: '16-avos de Final',
+      groupName: 'Copa da Rússia · 16-avos de Final (32 clubes)',
+    });
+  }
+
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `rus_cup_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_rus',
+      homeTeamId: 'TBD_RUS_CUP_R32',
+      awayTeamId: 'TBD_RUS_CUP_R32',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-09-16`,
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
       cupPhase: 'Oitavas de Final',
       groupName: 'Copa da Rússia · Oitavas de Final',
     });
@@ -904,7 +1474,7 @@ export function generateRussianCupFixtures(
   for (let i = 0; i < 4; i++) {
     fixtures.push({
       id: `rus_cup_qf_m${i}`,
-      round: 2,
+      round: 3,
       competition: 'wl_cup_rus',
       homeTeamId: 'TBD_RUS_CUP_R16',
       awayTeamId: 'TBD_RUS_CUP_R16',
@@ -923,7 +1493,7 @@ export function generateRussianCupFixtures(
     fixtures.push(
       {
         id: `rus_cup_sf_m${i}_ida`,
-        round: 3,
+        round: 4,
         competition: 'wl_cup_rus',
         homeTeamId: 'TBD_RUS_CUP_QF',
         awayTeamId: 'TBD_RUS_CUP_QF',
@@ -939,7 +1509,7 @@ export function generateRussianCupFixtures(
       },
       {
         id: `rus_cup_sf_m${i}_volta`,
-        round: 4,
+        round: 5,
         competition: 'wl_cup_rus',
         homeTeamId: 'TBD_RUS_CUP_QF',
         awayTeamId: 'TBD_RUS_CUP_QF',
@@ -958,7 +1528,7 @@ export function generateRussianCupFixtures(
 
   fixtures.push({
     id: 'rus_cup_final',
-    round: 5,
+    round: 6,
     competition: 'wl_cup_rus',
     homeTeamId: 'TBD_RUS_CUP_SF0',
     awayTeamId: 'TBD_RUS_CUP_SF1',
@@ -1029,6 +1599,15 @@ export function generateAllWorldCupsFixtures(
   }
   if (targets.has('wl_cup_jpn')) {
     result.wl_cup_jpn = generateJapanEmperorsCupFixtures(clubs, splitYear, options);
+  }
+  if (targets.has('wl_cup_kor')) {
+    result.wl_cup_kor = generateKoreaCupFixtures(clubs, splitYear, options);
+  }
+  if (targets.has('wl_cup_chn')) {
+    result.wl_cup_chn = generateChinaCupFixtures(clubs, splitYear, options);
+  }
+  if (targets.has('wl_cup_aus')) {
+    result.wl_cup_aus = generateAustraliaCupFixtures(clubs, splitYear, options);
   }
   if (targets.has('wl_cup_rus')) {
     result.wl_cup_rus = generateRussianCupFixtures(clubs, splitYear, options);
@@ -1157,29 +1736,111 @@ export function syncWorldCupsKnockoutBrackets(params: {
     result.wl_cup_mar = syncFromR16ToFinal(result.wl_cup_mar, 'mar_ct');
   }
 
-  // 6. Copa do Rei Saudita (2 R1 -> R16 m0..m1 away)
+  // 6. Copa do Rei Saudita (36 clubes: 4 Prelim -> R32 m0..m3 away -> R16 -> QF -> SF -> Final)
   if (result.wl_cup_sau) {
     let sau = [...result.wl_cup_sau];
-    for (let i = 0; i < 2; i++) {
-      const w = resolveTieWinner(undefined, getFix(sau, `sau_kc_r1_m${i}`));
-      if (w) sau = assignSingleLegSlots(sau, `sau_kc_r16_m${i}`, undefined, w);
+    const hasNew36Format = sau.some((f) => f.id.startsWith('sau_kc_r32_'));
+    if (hasNew36Format) {
+      for (let i = 0; i < 4; i++) {
+        const w = resolveTieWinner(undefined, getFix(sau, `sau_kc_pre_m${i}`));
+        if (w) sau = assignSingleLegSlots(sau, `sau_kc_r32_m${i}`, undefined, w);
+      }
+      for (let i = 0; i < 8; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(sau, `sau_kc_r32_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(sau, `sau_kc_r32_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          sau = assignSingleLegSlots(sau, `sau_kc_r16_m${i}`, w0, w1);
+          sau = updateStadiumIfKnown(sau, `sau_kc_r16_m${i}`, w0);
+        }
+      }
+    } else {
+      for (let i = 0; i < 2; i++) {
+        const w = resolveTieWinner(undefined, getFix(sau, `sau_kc_r1_m${i}`));
+        if (w) sau = assignSingleLegSlots(sau, `sau_kc_r16_m${i}`, undefined, w);
+      }
     }
     result.wl_cup_sau = syncFromR16ToFinal(sau, 'sau_kc');
   }
 
-  // 7. Copa do Imperador (Japão: 4 R1 -> R16 m0..m3 away)
+  // 7. Copa do Imperador (Japão: 37 clubes -> 5 Prelim -> R32 m0..m4 away -> R16 -> QF -> SF -> Final)
   if (result.wl_cup_jpn) {
     let jpn = [...result.wl_cup_jpn];
-    for (let i = 0; i < 4; i++) {
-      const w = resolveTieWinner(undefined, getFix(jpn, `jpn_emp_r1_m${i}`));
-      if (w) jpn = assignSingleLegSlots(jpn, `jpn_emp_r16_m${i}`, undefined, w);
+    const hasNew37Format = jpn.some((f) => f.id.startsWith('jpn_emp_r32_'));
+    if (hasNew37Format) {
+      for (let i = 0; i < 5; i++) {
+        const w = resolveTieWinner(undefined, getFix(jpn, `jpn_emp_pre_m${i}`));
+        if (w) jpn = assignSingleLegSlots(jpn, `jpn_emp_r32_m${i}`, undefined, w);
+      }
+      for (let i = 0; i < 8; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(jpn, `jpn_emp_r32_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(jpn, `jpn_emp_r32_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          jpn = assignSingleLegSlots(jpn, `jpn_emp_r16_m${i}`, w0, w1);
+          jpn = updateStadiumIfKnown(jpn, `jpn_emp_r16_m${i}`, w0);
+        }
+      }
+    } else {
+      for (let i = 0; i < 4; i++) {
+        const w = resolveTieWinner(undefined, getFix(jpn, `jpn_emp_r1_m${i}`));
+        if (w) jpn = assignSingleLegSlots(jpn, `jpn_emp_r16_m${i}`, undefined, w);
+      }
     }
     result.wl_cup_jpn = syncFromR16ToFinal(jpn, 'jpn_emp');
   }
 
-  // 8. Copa da Rússia (R16 -> QF -> SF Ida/Volta -> Final)
+  // 7b. Copa da Coreia do Sul (29 clubes: 3 diretos + 13 vencedores R1 -> R16)
+  if (result.wl_cup_kor) {
+    let kor = [...result.wl_cup_kor];
+    for (let i = 0; i < 3; i++) {
+      const w = resolveTieWinner(undefined, getFix(kor, `kor_fa_r1_m${i}`));
+      if (w) kor = assignSingleLegSlots(kor, `kor_fa_r16_m${i}`, undefined, w);
+    }
+    for (let i = 3; i < 8; i++) {
+      const r1A = 3 + (i - 3) * 2;
+      const r1B = r1A + 1;
+      const w0 = resolveTieWinner(undefined, getFix(kor, `kor_fa_r1_m${r1A}`));
+      const w1 = resolveTieWinner(undefined, getFix(kor, `kor_fa_r1_m${r1B}`));
+      if (w0 || w1) {
+        kor = assignSingleLegSlots(kor, `kor_fa_r16_m${i}`, w0, w1);
+        kor = updateStadiumIfKnown(kor, `kor_fa_r16_m${i}`, w0);
+      }
+    }
+    result.wl_cup_kor = syncFromR16ToFinal(kor, 'kor_fa');
+  }
+
+  // 7c. Copa da China (32 clubes: 16-avos -> Oitavas -> Quartas -> Semi -> Final)
+  if (result.wl_cup_chn) {
+    let chn = [...result.wl_cup_chn];
+    for (let i = 0; i < 8; i++) {
+      const w0 = resolveTieWinner(undefined, getFix(chn, `chn_fa_r32_m${i * 2}`));
+      const w1 = resolveTieWinner(undefined, getFix(chn, `chn_fa_r32_m${i * 2 + 1}`));
+      if (w0 || w1) {
+        chn = assignSingleLegSlots(chn, `chn_fa_r16_m${i}`, w0, w1);
+        chn = updateStadiumIfKnown(chn, `chn_fa_r16_m${i}`, w0);
+      }
+    }
+    result.wl_cup_chn = syncFromR16ToFinal(chn, 'chn_fa');
+  }
+
+  // 7d. Copa da Austrália (16 clubes: Oitavas -> Quartas -> Semi -> Final)
+  if (result.wl_cup_aus) {
+    result.wl_cup_aus = syncFromR16ToFinal(result.wl_cup_aus, 'aus_cup');
+  }
+
+  // 8. Copa da Rússia (32 clubes: R32 -> R16 -> QF -> SF Ida/Volta -> Final)
   if (result.wl_cup_rus) {
     let rus = [...result.wl_cup_rus];
+    const hasNew32Format = rus.some((f) => f.id.startsWith('rus_cup_r32_'));
+    if (hasNew32Format) {
+      for (let i = 0; i < 8; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(rus, `rus_cup_r32_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(rus, `rus_cup_r32_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          rus = assignSingleLegSlots(rus, `rus_cup_r16_m${i}`, w0, w1);
+          rus = updateStadiumIfKnown(rus, `rus_cup_r16_m${i}`, w0);
+        }
+      }
+    }
     for (let i = 0; i < 4; i++) {
       const w0 = resolveTieWinner(undefined, getFix(rus, `rus_cup_r16_m${i * 2}`));
       const w1 = resolveTieWinner(undefined, getFix(rus, `rus_cup_r16_m${i * 2 + 1}`));

@@ -181,6 +181,7 @@ interface StandingsViewProps {
   standingsCopaInternacional?: Standing[];
   standingsSuperMundial?: Standing[];
   standingsAfcChampions?: Standing[];
+  standingsOfcChampions?: Standing[];
   fixturesA: Fixture[];
   fixturesB: Fixture[];
   fixturesC?: Fixture[];
@@ -196,6 +197,7 @@ interface StandingsViewProps {
   fixturesIntercontinental?: Fixture[];
   fixturesConcacafChampions?: Fixture[];
   fixturesAfcChampions?: Fixture[];
+  fixturesOfcChampions?: Fixture[];
   fixturesSouthAmerica?: Partial<Record<SouthAmericanLeagueId, Fixture[]>>;
   fixturesEurope?: Partial<Record<EuropeanLeagueId, Fixture[]>>;
   fixturesWorldLeagues?: Partial<Record<WorldLeagueId, Fixture[]>>;
@@ -665,6 +667,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   standingsCopaInternacional = [],
   standingsSuperMundial = [],
   standingsAfcChampions = [],
+  standingsOfcChampions = [],
   fixturesA,
   fixturesB,
   fixturesC = [],
@@ -680,6 +683,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   fixturesIntercontinental = [],
   fixturesConcacafChampions = [],
   fixturesAfcChampions = [],
+  fixturesOfcChampions = [],
   fixturesSouthAmerica = {},
   fixturesEurope = {},
   fixturesWorldLeagues = {},
@@ -931,6 +935,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     selectedComp === 'serie_d' ||
     selectedComp === 'concacaf_champions' ||
     selectedComp === 'afc_champions' ||
+    selectedComp === 'ofc_champions' ||
     selectedComp === 'intercontinental';
 
   // Sistema Oficial de Vagas CONMEBOL em tempo real (CONMEBOL + 10 países -> 47 Libertadores [28 Grupos + 13 Pré F2 + 6 Pré F1] + 56 Sul-Americana [12 Grupos + 32 1ª Fase + 12 Lib])
@@ -1144,6 +1149,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
         currentStandings = standingsAfcChampions;
         currentFixtures = fixturesAfcChampions;
         break;
+      case 'ofc_champions':
+        currentStandings = standingsOfcChampions;
+        currentFixtures = fixturesOfcChampions;
+        break;
       case 'super_mundial_clubes':
         currentStandings = standingsSuperMundial;
         currentFixtures = fixturesSuperMundial;
@@ -1201,6 +1210,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
         fixturesCopaInternacional,
         fixturesConcacafChampions,
         fixturesAfcChampions,
+        fixturesOfcChampions,
       }),
     [
       clubs,
@@ -1213,6 +1223,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       fixturesCopaInternacional,
       fixturesConcacafChampions,
       fixturesAfcChampions,
+      fixturesOfcChampions,
     ]
   );
 
@@ -2672,6 +2683,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   compsToShow = [
                     'concacaf_champions',
                     'afc_champions',
+                    'ofc_champions',
                     'super_mundial_clubes',
                     'intercontinental',
                   ];
@@ -2813,6 +2825,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                     : compMeta.category === 'world_continental'
                     ? selectedComp === 'afc_champions'
                       ? 'AFC · Liga dos Campeões de Elite da Ásia'
+                      : selectedComp === 'ofc_champions'
+                      ? 'OFC · Liga dos Campeões da Oceania'
                       : selectedComp === 'concacaf_champions'
                       ? 'CONCACAF · Copa dos Campeões'
                       : 'FIFA · Champions Internacional (Norte, Ásia & África)'
@@ -2836,6 +2850,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   {compMeta.category === 'europe' ||
                   compMeta.category === 'uefa_continental' ||
                   selectedComp === 'afc_champions' ||
+                  selectedComp === 'ofc_champions' ||
                   (isWorldLeague(selectedComp) && isSplitYearWorldLeague(selectedComp)) ||
                   (isWorldCup(selectedComp) && SPLIT_YEAR_WORLD_CUP_IDS.includes(selectedComp))
                     ? `${formatEuropeanSeason(europeSeasonYear ?? seasonYear)} (${
@@ -3370,6 +3385,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             selectedComp === 'sulamericana' ||
             selectedComp === 'copa_internacional' ||
             selectedComp === 'afc_champions' ||
+            selectedComp === 'ofc_champions' ||
             (selectedComp === 'super_mundial_clubes' && currentStandings.length > 0) ||
             selectedComp === 'estadual' ||
             (isEuropeanCup(selectedComp) && currentStandings.length > 0) ||
@@ -3528,6 +3544,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   const qLabel =
                     selectedComp === 'afc_champions'
                       ? '16 clubes · 8 rodadas (4C/4F) · Top 8 avançam às Oitavas'
+                      : selectedComp === 'ofc_champions'
+                      ? '4 clubes · 6 rodadas (turno e returno) · Top 2 avançam às Quartas (Ida e Volta)'
                       : selectedComp === 'den_dbu_pokalen'
                       ? '6 clubes (3 da 1ª + 3 da 2ª) · 5 rodadas · Top 4 avançam às Oitavas (Ida e Volta)'
                       : selectedComp === 'eng_efl_trophy'
