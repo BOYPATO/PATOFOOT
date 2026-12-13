@@ -67,8 +67,8 @@ export function selectConcacafChampionsParticipants(
       standingsWorldLeagues?.can_cpl?.some((s) => s.played >= 10)
   );
 
-  // Use exact 2026 inaugural bracket on season 2026 or when no prior World League standings exist
-  if (year === 2026 || !hasFinishedPrevStandings) {
+  // Use exact official 2027 bracket on 2026/2027 or when no prior World League standings exist
+  if (year <= 2027 || !hasFinishedPrevStandings) {
     const validByes = CONCACAF_2026_BYE_R16_IDS.filter((id) => clubsMap.has(id));
     const validPairs = CONCACAF_2026_ROUND1_PAIRS.filter(
       ([a, b]) => clubsMap.has(a) && clubsMap.has(b)
@@ -285,15 +285,16 @@ export function generateConcacafChampionsFixtures(
     return preferred;
   };
 
-  const r1IdaDate = pickCleanDate(`${year}-02-10`);
+  // Calendário oficial CONCACAF Champions Cup 2027 (2 fev – 5 jun)
+  const r1IdaDate = pickCleanDate(`${year}-02-03`);
   const r1VoltaDate = pickCleanDate(`${year}-02-17`, r1IdaDate);
-  const r16IdaDate = pickCleanDate(`${year}-03-03`, r1VoltaDate);
-  const r16VoltaDate = pickCleanDate(`${year}-03-10`, r16IdaDate);
+  const r16IdaDate = pickCleanDate(`${year}-03-10`, r1VoltaDate);
+  const r16VoltaDate = pickCleanDate(`${year}-03-17`, r16IdaDate);
   const qfIdaDate = pickCleanDate(`${year}-04-07`, r16VoltaDate);
   const qfVoltaDate = pickCleanDate(`${year}-04-14`, qfIdaDate);
   const sfIdaDate = pickCleanDate(`${year}-04-28`, qfVoltaDate);
   const sfVoltaDate = pickCleanDate(`${year}-05-05`, sfIdaDate);
-  const finalDate = pickCleanDate(`${year}-05-23`, sfVoltaDate);
+  const finalDate = pickCleanDate(`${year}-06-05`, sfVoltaDate);
 
   // 1. Primeira Rodada (11 ties = 22 matches)
   plan.round1Pairs.forEach(([homeId, awayId], idx) => {

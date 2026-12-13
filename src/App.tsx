@@ -3149,10 +3149,19 @@ function sanitizeSave(save: GameSave): GameSave {
     standingsWorldLeagues,
     fixturesWorldLeagues
   );
+  const hasPlayedConcacaf = Array.isArray(save.fixturesConcacafChampions)
+    ? save.fixturesConcacafChampions.some((f) => f.played)
+    : false;
+  const hasConcacaf2027Club = Array.isArray(save.fixturesConcacafChampions)
+    ? save.fixturesConcacafChampions.some(
+        (f) => f.homeTeamId === 'guest_conc_sap' || f.awayTeamId === 'guest_conc_sap'
+      )
+    : false;
   const needsConcacafMigration =
     needsCalendarMigration ||
     !Array.isArray(save.fixturesConcacafChampions) ||
-    save.fixturesConcacafChampions.length < 51;
+    save.fixturesConcacafChampions.length < 51 ||
+    (!hasPlayedConcacaf && !hasConcacaf2027Club);
   const fixturesConcacafChampions = needsConcacafMigration
     ? concacafTemplate.fixtures
     : mergeCupTemplateWithPlayed(concacafTemplate.fixtures, save.fixturesConcacafChampions);

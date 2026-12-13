@@ -1,4 +1,5 @@
 import { Club, DetailedRole, Player, Position } from '../types/game';
+import { getVerifiedClubCrestUrl } from './clubCrestsCatalog';
 
 function getPosFromRole(role: DetailedRole): Position {
   if (role === 'GOL') return 'GK';
@@ -96,6 +97,7 @@ function makeOfcGuestClub(params: {
     primaryColor: params.primaryColor,
     secondaryColor: params.secondaryColor,
     textColor: '#ffffff',
+    logoUrl: getVerifiedClubCrestUrl(params.id),
     stadium: {
       name: params.stadiumName,
       capacity: params.capacity,

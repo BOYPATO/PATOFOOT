@@ -6,16 +6,16 @@ export const CONCACAF_CARIBBEAN_CHAMP_ID = 'guest_conc_mtp';
 export const CONCACAF_CENTRAL_AMERICA_CHAMP_ID = 'guest_conc_ala';
 
 export const CONCACAF_CARIBBEAN_R1_IDS: string[] = [
-  'guest_conc_omd',
-  'guest_conc_def',
+  'guest_conc_pmu',
+  'guest_conc_vio',
 ];
 
 export const CONCACAF_CENTRAL_AMERICA_R1_IDS: string[] = [
   'guest_conc_car',
-  'guest_conc_xel',
   'guest_conc_oli',
-  'guest_conc_res',
-  'guest_conc_smi',
+  'guest_conc_mot',
+  'guest_conc_mar',
+  'guest_conc_sap',
 ];
 
 function getPosFromRole(role: DetailedRole): Position {
@@ -379,27 +379,168 @@ export const CONCACAF_GUEST_CLUBS: Club[] = [
       ['Isaiah Leacock', 'ATA', 65, 26, 7],
     ],
   }),
+  buildConcacafGuestClub({
+    id: 'guest_conc_mot',
+    name: 'FC Motagua',
+    shortName: 'Motagua',
+    initials: 'MOT',
+    country: 'Honduras',
+    managerName: 'Diego Vázquez',
+    primary: '#1E3A8A',
+    secondary: '#FFFFFF',
+    text: '#FFFFFF',
+    stadiumName: 'Estadio Nacional Chelato Uclés',
+    capacity: 35000,
+    baseOvr: 68,
+    reputation: 3,
+    starters: [
+      ['Jonathan Rougier', 'GOL', 68, 38, 19],
+      ['Christopher Meléndez', 'LAT', 67, 28, 14],
+      ['Marcelo Santos', 'ZAG', 68, 33, 17],
+      ['Luis Vega', 'ZAG', 68, 25, 4],
+      ['Ricky Zapata', 'LAT', 67, 28, 6],
+      ['Héctor Castellanos', 'VOL', 68, 33, 8],
+      ['Denis Meléndez', 'MEI', 68, 30, 12],
+      ['Carlos Mejía', 'MEI', 68, 26, 7],
+      ['Jorge Serrano', 'ATA', 69, 28, 21],
+      ['Agustín Auzmendi', 'ATA', 70, 29, 11],
+      ['Rodrigo Auzmendi', 'ATA', 68, 25, 29],
+    ],
+  }),
+  buildConcacafGuestClub({
+    id: 'guest_conc_mar',
+    name: 'CD Marathón',
+    shortName: 'Marathón',
+    initials: 'MAR',
+    country: 'Honduras',
+    managerName: 'Manuel Keosseian',
+    primary: '#15803D',
+    secondary: '#DC2626',
+    text: '#FFFFFF',
+    stadiumName: 'Estadio Yankel Rosenthal',
+    capacity: 15000,
+    baseOvr: 67,
+    reputation: 2,
+    starters: [
+      ['César Samudio', 'GOL', 68, 32, 23],
+      ['Félix Crisanto', 'LAT', 67, 35, 27],
+      ['Javier Rivera', 'ZAG', 67, 28, 4],
+      ['Kenny Bodden', 'ZAG', 67, 25, 5],
+      ['Javier Arriaga', 'LAT', 66, 26, 14],
+      ['Damin Ramírez', 'VOL', 67, 27, 6],
+      ['Isaac Castillo', 'MEI', 67, 23, 10],
+      ['Alexy Vega', 'MEI', 69, 32, 17],
+      ['Juan Anangonó', 'ATA', 69, 37, 9],
+      ['Clayvin Zúniga', 'ATA', 67, 34, 11],
+      ['Iván López', 'ATA', 66, 27, 7],
+    ],
+  }),
+  buildConcacafGuestClub({
+    id: 'guest_conc_sap',
+    name: 'Deportivo Saprissa',
+    shortName: 'Saprissa',
+    initials: 'SAP',
+    country: 'Costa Rica',
+    managerName: 'José Giacone',
+    primary: '#6B21A8',
+    secondary: '#FFFFFF',
+    text: '#FFFFFF',
+    stadiumName: 'Estadio Ricardo Saprissa Aymá',
+    capacity: 23112,
+    baseOvr: 71,
+    reputation: 3,
+    starters: [
+      ['Esteban Alvarado', 'GOL', 71, 37, 1],
+      ['Kenay Myrie', 'LAT', 69, 20, 33],
+      ['Kendall Waston', 'ZAG', 72, 38, 4],
+      ['Eduardo Anderson', 'ZAG', 70, 25, 3],
+      ['Joseph Mora', 'LAT', 70, 33, 5],
+      ['David Guzmán', 'VOL', 71, 36, 8],
+      ['Mariano Torres', 'MEI', 73, 39, 20],
+      ['Jefferson Brenes', 'MEI', 71, 29, 6],
+      ['Javon East', 'ATA', 71, 31, 9],
+      ['Ariel Rodríguez', 'ATA', 71, 36, 14],
+      ['Luis Paradela', 'ATA', 71, 29, 23],
+    ],
+  }),
+  buildConcacafGuestClub({
+    id: 'guest_conc_pmu',
+    name: 'Portmore United FC',
+    shortName: 'Portmore Utd',
+    initials: 'PMU',
+    country: 'Jamaica',
+    managerName: 'Philip Williams',
+    primary: '#111827',
+    secondary: '#FACC15',
+    text: '#FFFFFF',
+    stadiumName: 'Ferdie Neita Sports Complex',
+    capacity: 5000,
+    baseOvr: 65,
+    reputation: 2,
+    starters: [
+      ['Daniel Russell', 'GOL', 65, 25, 1],
+      ['Emelio Rousseau', 'LAT', 64, 24, 2],
+      ['Alvinus Myers', 'ZAG', 65, 31, 4],
+      ['Ryan Wellington', 'ZAG', 65, 28, 5],
+      ['Kavin Bryan', 'LAT', 64, 26, 3],
+      ['Gawain Austin', 'VOL', 65, 27, 6],
+      ['Rohan Richards', 'MEI', 65, 25, 8],
+      ['Alex Marshall', 'MEI', 66, 28, 10],
+      ['Chevaughn Walsh', 'ATA', 66, 30, 9],
+      ['Shande James', 'ATA', 65, 24, 11],
+      ['Ronaldo Robinson', 'ATA', 65, 23, 7],
+    ],
+  }),
+  buildConcacafGuestClub({
+    id: 'guest_conc_vio',
+    name: 'Violette AC',
+    shortName: 'Violette AC',
+    initials: 'VIO',
+    country: 'Haiti',
+    managerName: 'Rony Attimy',
+    primary: '#1D4ED8',
+    secondary: '#FFFFFF',
+    text: '#FFFFFF',
+    stadiumName: 'Stade Sylvio Cator',
+    capacity: 15000,
+    baseOvr: 64,
+    reputation: 2,
+    starters: [
+      ['Paul Decius', 'GOL', 64, 26, 1],
+      ['Fernando Cicéron', 'LAT', 64, 28, 2],
+      ['Denso Ulysse', 'ZAG', 65, 28, 4],
+      ['Wilde-Donald Guerrier', 'ZAG', 66, 37, 5],
+      ['Stéphane Lambese', 'LAT', 64, 30, 3],
+      ['Stevenson Guillaume', 'VOL', 64, 27, 6],
+      ['Elyvens Déjean', 'MEI', 65, 28, 8],
+      ['Roberto Louima', 'MEI', 65, 29, 10],
+      ['Miche-Naider Chéry', 'ATA', 66, 29, 9],
+      ['Dumy Fédé', 'ATA', 64, 26, 11],
+      ['Maudwindo Germain', 'ATA', 64, 25, 7],
+    ],
+  }),
 ];
 
+// Copa dos Campeões da CONCACAF 2027 — 5 cabeças de chave (Oitavas de Final)
 export const CONCACAF_2026_BYE_R16_IDS: string[] = [
-  'wl_mex_tol', // Toluca (Campeão Liga MX)
-  'wl_usa_mia', // Inter Miami (Campeão MLS Cup)
-  'wl_usa_sea', // Seattle Sounders (Campeão Leagues Cup)
-  CONCACAF_CENTRAL_AMERICA_CHAMP_ID, // LD Alajuelense
-  CONCACAF_CARIBBEAN_CHAMP_ID, // Mount Pleasant FA
+  'wl_mex_caz', // Cruz Azul (Campeão Liga MX Clausura 2026)
+  'wl_mex_tol', // Toluca (Campeão Leagues Cup 2026)
+  'wl_usa_van', // Vancouver Whitecaps FC (Campeão MLS Cup 2026)
+  CONCACAF_CENTRAL_AMERICA_CHAMP_ID, // LD Alajuelense (Campeão Copa Centro-Americana 2026)
+  CONCACAF_CARIBBEAN_CHAMP_ID, // Mount Pleasant FA (Campeão Copa do Caribe 2026)
 ];
 
-// Exatamente 11 confrontos (22 clubes) estruturados conforme bracket R16 do concacafChampionsEngine.ts
+// Exatamente 11 confrontos (22 clubes) — Primeira Fase CONCACAF 2027 (sem duelos do mesmo país)
 export const CONCACAF_2026_ROUND1_PAIRS: Array<[string, string]> = [
-  ['wl_usa_nsh', 'guest_conc_car'], // W0 -> vs Inter Miami (bye1)
-  ['wl_usa_van', 'guest_conc_smi'], // W1 -> R16 vs W2
-  ['wl_usa_lag', 'guest_conc_xel'], // W2 -> R16 vs W1
-  ['wl_mex_mty', 'guest_conc_def'], // W3 -> vs Mount Pleasant (bye4)
-  ['wl_mex_tig', 'wl_can_for'], // W4 -> vs Alajuelense (bye3)
-  ['wl_usa_phi', 'wl_can_ao'], // W5 -> R16 vs W6
-  ['wl_mex_ame', 'guest_conc_oli'], // W6 -> R16 vs W5
-  ['wl_usa_lafc', 'guest_conc_res'], // W7 -> vs Seattle Sounders (bye2)
-  ['wl_mex_caz', 'wl_can_van'], // W8 -> R16 vs W9
-  ['wl_usa_sd', 'wl_usa_cin'], // W9 -> R16 vs W8
-  ['wl_mex_pum', 'guest_conc_omd'], // W10 -> vs Toluca (bye0)
+  ['guest_conc_car', 'wl_usa_mia'], // W0 -> R16 vs Toluca (bye1)
+  ['guest_conc_mot', 'wl_mex_tig'], // W1 -> R16 vs W2
+  ['guest_conc_pmu', 'wl_usa_nsh'], // W2 -> R16 vs W1
+  ['guest_conc_mar', 'wl_mex_mty'], // W3 -> R16 vs Mount Pleasant (bye4)
+  ['wl_can_for', 'wl_mex_ame'], // W4 -> R16 vs Alajuelense (bye3)
+  ['guest_conc_vio', 'wl_mex_chi'], // W5 -> R16 vs W6
+  ['wl_can_cav', 'wl_usa_ne'], // W6 -> R16 vs W5
+  ['guest_conc_oli', 'wl_usa_dal'], // W7 -> R16 vs Vancouver Whitecaps (bye2)
+  ['guest_conc_sap', 'wl_mex_pac'], // W8 -> R16 vs W9
+  ['wl_mex_leo', 'wl_usa_stl'], // W9 -> R16 vs W8
+  ['wl_can_ao', 'wl_mex_pum'], // W10 -> R16 vs Cruz Azul (bye0)
 ];
