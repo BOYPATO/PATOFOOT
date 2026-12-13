@@ -435,14 +435,14 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'UEFA Champions League',
     shortName: 'Champions League',
     description:
-      'Formato oficial atual de Fase de Liga com 36 clubes em tabela única! Cada clube disputa 8 rodadas contra 8 adversários diferentes (4 em casa e 4 fora, 2 de cada Pote 1–4). Do 1º ao 8º avançam direto às Oitavas; do 9º ao 24º disputam os Playoffs de Ida e Volta; do 25º ao 36º são eliminados. Final única em Budapeste e vaga na Copa Intercontinental.',
+      '29 vagas diretas (ING 4, ITA 4, ESP 4, ALE 4, FRA 4, HOL 2, POR 2, BEL 1, TUR 1, CZE 1 + Campeão UCL + Campeão UEL) + 7 vagas dos Playoffs (3 fases preliminares: 1ª Fase 12→6, 2ª Fase 14→7 e 3ª Fase 14→7). Fase de Liga com 36 clubes em 8 rodadas, Pré-eliminatórias (9º–24º), Oitavas (sorteio até a final) e Final única em 05/06/2027 no Estádio Metropolitano de Madrid.',
     badgeEmoji: '⭐',
     primaryColor: '#2563eb',
     secondaryColor: '#1e1b4b',
     isCup: true,
     category: 'uefa_continental',
     officialClubsCount: 36,
-    formatSummary: '36 clubes · Fase de Liga (8 rodadas) + Playoffs (9º–24º) + Mata-Mata',
+    formatSummary: '29 diretas + 7 Playoffs (Q1/Q2/Q3) · Fase de Liga (36) · Final no Metropolitano (Madrid)',
   },
   europa_league: {
     id: 'europa_league',
@@ -4605,7 +4605,162 @@ export function build36ClubUefaLeagueCompetition(params: {
 }
 
 /**
- * Generates UEFA Champions League (Formato atual: 36 clubes em Fase de Liga de 8 rodadas + Playoffs 9º–24º + Oitavas Top 8 + Quartas + Semifinal + Final Única)
+ * Generates the 3 UEFA Champions League Qualifying Playoff rounds (defined by draw):
+ * - 1ª Fase Preliminar: 12 clubes -> 6 avançam (Sorteio 17/06, Ida 21–22/07, Volta 28–29/07)
+ * - 2ª Fase Preliminar: 14 clubes -> 7 avançam (8 diretos + 6 da Q1; Sorteio 30/07, Ida 04–05/08, Volta 11/08)
+ * - 3ª Fase Preliminar: 14 clubes -> 7 avançam para a Fase de Liga (7 diretos + 7 da Q2; Sorteio 12/08, Ida 18–19/08, Volta 25–26/08)
+ */
+export function generateChampionsLeagueQualifyingFixtures(
+  clubs: Club[],
+  year: number = 2026,
+  pools?: {
+    q1Ids?: string[];
+    q2DirectIds?: string[];
+    q3DirectIds?: string[];
+  }
+): Fixture[] {
+  const clubById = new Map(clubs.map((c) => [c.id, c]));
+  const cal = getUefaCompetitionCalendarDates(year);
+  const auto =
+    pools?.q1Ids && pools.q1Ids.length >= 12 &&
+    pools?.q2DirectIds && pools.q2DirectIds.length >= 8 &&
+    pools?.q3DirectIds && pools.q3DirectIds.length >= 7
+      ? null
+      : computeUefaContinentalQualifiers({ clubs });
+
+  const q1Ids = shuffleItems((pools?.q1Ids?.length ? pools.q1Ids : auto?.uclPlayoffQ1Ids || []).slice(0, 12));
+  const q2Direct = shuffleItems((pools?.q2DirectIds?.length ? pools.q2DirectIds : auto?.uclPlayoffQ2DirectIds || []).slice(0, 8));
+  const q3Direct = shuffleItems((pools?.q3DirectIds?.length ? pools.q3DirectIds : auto?.uclPlayoffQ3DirectIds || []).slice(0, 7));
+
+  const fixtures: Fixture[] = [];
+
+  // 1ª Fase Preliminar: 6 confrontos ida e volta (12 clubes -> 6 avançam)
+  for (let i = 0; i < 6; i++) {
+    const homeId = q1Ids[i * 2] || `TBD_UCL_Q1_H${i}`;
+    const awayId = q1Ids[i * 2 + 1] || `TBD_UCL_Q1_A${i}`;
+    fixtures.push({
+      id: `ucl_q1_m${i}_ida`,
+      round: -5,
+      leg: 1,
+      competition: 'champions_league',
+      homeTeamId: homeId,
+      awayTeamId: awayId,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: cal.uclQ1IdaDates[i % cal.uclQ1IdaDates.length],
+      time: '16:00',
+      stadiumName: clubById.get(homeId)?.stadium?.name || 'Estádio a definir',
+      cupPhase: '1ª Fase Preliminar (Ida)',
+      groupName: `Playoffs UCL · 1ª Fase (Sorteio ${cal.uclQ1DrawDate.split('-').reverse().join('/')})`,
+    });
+    fixtures.push({
+      id: `ucl_q1_m${i}_volta`,
+      round: -4,
+      leg: 2,
+      competition: 'champions_league',
+      homeTeamId: awayId,
+      awayTeamId: homeId,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: cal.uclQ1VoltaDates[i % cal.uclQ1VoltaDates.length],
+      time: '16:00',
+      stadiumName: clubById.get(awayId)?.stadium?.name || 'Estádio a definir',
+      cupPhase: '1ª Fase Preliminar (Volta)',
+      groupName: `Playoffs UCL · 1ª Fase (Volta)`,
+    });
+  }
+
+  // 2ª Fase Preliminar: 7 confrontos ida e volta (8 diretos + 6 vencedores da Q1 = 14 -> 7 avançam)
+  const q2Pool = shuffleItems([
+    ...q2Direct,
+    ...Array.from({ length: 6 }, (_, i) => `TBD_UCL_Q1_W${i}`),
+  ]);
+  for (let i = 0; i < 7; i++) {
+    const homeId = q2Pool[i * 2] || `TBD_UCL_Q2_H${i}`;
+    const awayId = q2Pool[i * 2 + 1] || `TBD_UCL_Q2_A${i}`;
+    fixtures.push({
+      id: `ucl_q2_m${i}_ida`,
+      round: -3,
+      leg: 1,
+      competition: 'champions_league',
+      homeTeamId: homeId,
+      awayTeamId: awayId,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: cal.uclQ2IdaDates[i % cal.uclQ2IdaDates.length],
+      time: '16:00',
+      stadiumName: clubById.get(homeId)?.stadium?.name || 'Estádio a definir',
+      cupPhase: '2ª Fase Preliminar (Ida)',
+      groupName: `Playoffs UCL · 2ª Fase (Sorteio ${cal.uclQ2DrawDate.split('-').reverse().join('/')})`,
+    });
+    fixtures.push({
+      id: `ucl_q2_m${i}_volta`,
+      round: -2,
+      leg: 2,
+      competition: 'champions_league',
+      homeTeamId: awayId,
+      awayTeamId: homeId,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: cal.uclQ2VoltaDate,
+      time: '16:00',
+      stadiumName: clubById.get(awayId)?.stadium?.name || 'Estádio a definir',
+      cupPhase: '2ª Fase Preliminar (Volta)',
+      groupName: `Playoffs UCL · 2ª Fase (Volta)`,
+    });
+  }
+
+  // 3ª Fase Preliminar: 7 confrontos ida e volta (7 diretos + 7 vencedores da Q2 = 14 -> 7 avançam para Fase de Liga)
+  const q3Pool = shuffleItems([
+    ...q3Direct,
+    ...Array.from({ length: 7 }, (_, i) => `TBD_UCL_Q2_W${i}`),
+  ]);
+  for (let i = 0; i < 7; i++) {
+    const homeId = q3Pool[i * 2] || `TBD_UCL_Q3_H${i}`;
+    const awayId = q3Pool[i * 2 + 1] || `TBD_UCL_Q3_A${i}`;
+    fixtures.push({
+      id: `ucl_q3_m${i}_ida`,
+      round: -1,
+      leg: 1,
+      competition: 'champions_league',
+      homeTeamId: homeId,
+      awayTeamId: awayId,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: cal.uclQ3IdaDates[i % cal.uclQ3IdaDates.length],
+      time: '16:00',
+      stadiumName: clubById.get(homeId)?.stadium?.name || 'Estádio a definir',
+      cupPhase: '3ª Fase Preliminar (Ida)',
+      groupName: `Playoffs UCL · 3ª Fase (Sorteio ${cal.uclQ3DrawDate.split('-').reverse().join('/')})`,
+    });
+    fixtures.push({
+      id: `ucl_q3_m${i}_volta`,
+      round: 0,
+      leg: 2,
+      competition: 'champions_league',
+      homeTeamId: awayId,
+      awayTeamId: homeId,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: cal.uclQ3VoltaDates[i % cal.uclQ3VoltaDates.length],
+      time: '16:00',
+      stadiumName: clubById.get(awayId)?.stadium?.name || 'Estádio a definir',
+      cupPhase: '3ª Fase Preliminar (Volta)',
+      groupName: `Playoffs UCL · 3ª Fase (Volta)`,
+    });
+  }
+
+  return fixtures;
+}
+
+/**
+ * Generates UEFA Champions League (29 diretas + 7 Playoffs Q1/Q2/Q3 = 36 clubes em Fase de Liga de 8 rodadas + Playoffs 9º–24º + Oitavas Top 8 + Quartas + Semifinal + Final Única em Madrid)
  */
 export function generateChampionsLeagueFixtures(
   clubs: Club[],

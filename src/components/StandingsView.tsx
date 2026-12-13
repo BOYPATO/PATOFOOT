@@ -5268,7 +5268,13 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         <>
                           <span className="flex items-center gap-1.5">
                             <span className="w-2.5 h-2.5 rounded bg-indigo-400" />
-                            <span>Champions League ({selectedEuMeta.uclBerths})</span>
+                            <span>
+                              Champions League ({selectedEuMeta.uclBerths}
+                              {selectedEuMeta.uclPlayoffBerths
+                                ? ` + ${selectedEuMeta.uclPlayoffBerths} Playoff`
+                                : ''}
+                              )
+                            </span>
                           </span>
                           <span className="flex items-center gap-1.5">
                             <span className="w-2.5 h-2.5 rounded bg-amber-400" />
@@ -6824,7 +6830,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           {leagueSummary.country} · {leagueSummary.leagueName}
                         </div>
                         <div className="text-[11px] text-slate-400 font-mono tabular-nums">
-                          <span className="text-indigo-300">{euMeta.uclBerths} UCL</span> ·{' '}
+                          <span className="text-indigo-300">
+                            {euMeta.uclBerths}
+                            {euMeta.uclPlayoffBerths ? `+${euMeta.uclPlayoffBerths}P` : ''} UCL
+                          </span>{' '}
+                          ·{' '}
                           <span className="text-amber-300">
                             {euMeta.uelBerths}+{1} ({cupLabel}) UEL
                           </span>{' '}

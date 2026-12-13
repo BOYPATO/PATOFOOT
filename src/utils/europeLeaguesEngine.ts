@@ -32,6 +32,7 @@ export interface EuropeanLeagueConfig {
   clubsCount: number;
   totalRounds: number;
   uclBerths: number;
+  uclPlayoffBerths?: number;
   uelBerths: number;
   ueclBerths: number;
   promotionSlots: number;
@@ -271,11 +272,13 @@ export const EUROPEAN_LEAGUE_DOMESTIC_CUP: Partial<
 };
 
 /**
- * Configuração oficial das Ligas Europeias (4 divisões da Inglaterra + 16 ligas/elites europeias).
- * Soma exata das vagas continentais UEFA no formato Fase de Liga (36 clubes cada):
- * - Champions League (36): ING(4) + ESP(4) + ALE(4) + ITA(4) + FRA(3) + POR(2) + HOL(2) + TUR(2) + BEL(1) + GRE(1) + DEN(1) + NOR(1) + SUI(1) + SWE(1) + SCO(1) + ESP1(1) + ESP2(1) [34] + Campeão UCL(1) + Campeão UEL(1) = 36
- * - Europa League (36):    1 vaga por liga (2 na ESP1) [18] + 17 Campeões de Copas Nacionais (FA Cup na ING) [17] = [35] + Campeão UECL(1) = 36
- * - Conference League (36):ING(1) + ESP(1) + ALE(1) + ITA(1) + FRA(2) + POR(2) + HOL(2) + TUR(2) + BEL(2) + GRE(2) + DEN(2) + NOR(2) + SUI(2) + SWE(2) + SCO(2) + ESP1(4) + ESP2(6) = 36
+ * Configuração oficial das Ligas Europeias com o sistema de vagas da Champions League:
+ * - Fase de Liga Direta (29 vagas): ING(4) + ITA(4) + ESP(4) + ALE(4) + FRA(4) + HOL(2) + POR(2) + BEL(1) + TUR(1) + CZE(1) [27] + Campeão UCL(1) + Campeão UEL(1) = 29
+ * - Playoffs (7 vagas):
+ *   · 1ª Fase (12 -> 6): Vices de ESC, SUI, AUT, NOR, DEN, GRE, UKR, SRB, POL, SWE + Campeões Liga Especial 1 e 2
+ *   · 2ª Fase (14 -> 7): Campeões de AUT, NOR, DEN, GRE, UKR, SRB, POL, SWE + 6 da 1ª Fase
+ *   · 3ª Fase (14 -> 7): 3º de HOL e POR + Vices de BEL, TUR, CZE + Campeões de ESC e SUI + 7 da 2ª Fase
+ * - Total na Fase de Liga: 29 diretas + 7 dos playoffs = 36 clubes.
  */
 export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfig> = {
   eng_premier: {
@@ -524,7 +527,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     tier: 1,
     clubsCount: 18,
     totalRounds: 34,
-    uclBerths: 3,
+    uclBerths: 4,
     uelBerths: 1,
     ueclBerths: 2,
     promotionSlots: 0,
@@ -534,7 +537,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#3b82f6',
     secondaryColor: '#1e3a8a',
     formatSummary:
-      '18 clubes em pontos corridos (34 rodadas). G-3 na Champions League, 4º na Europa League (+ Campeão da Coupe de France), 5º e 6º na Conference League. 16º disputa o Barrage (Ida e Volta) contra o vencedor dos Play-offs da Ligue 2; 17º e 18º caem direto.',
+      '18 clubes em pontos corridos (34 rodadas). G-4 direto na Champions League, 5º na Europa League (+ Campeão da Coupe de France), 6º e 7º na Conference League. 16º disputa o Barrage (Ida e Volta) contra o vencedor dos Play-offs da Ligue 2; 17º e 18º caem direto.',
   },
   fra_ligue2: {
     id: 'fra_ligue2',
@@ -572,6 +575,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     clubsCount: 18,
     totalRounds: 34,
     uclBerths: 2,
+    uclPlayoffBerths: 1,
     uelBerths: 1,
     ueclBerths: 2,
     promotionSlots: 0,
@@ -581,7 +585,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#16a34a',
     secondaryColor: '#dc2626',
     formatSummary:
-      '18 clubes em pontos corridos (34 rodadas). Campeão e vice na Champions League, 3º na Europa League (+ Campeão da Taça de Portugal), 4º e 5º na Conference League e 2 rebaixados.',
+      '18 clubes em pontos corridos (34 rodadas). Campeão e vice diretos na Champions League, 3º na 3ª Fase dos Playoffs da UCL, 4º na Europa League (+ Campeão da Taça de Portugal), 5º e 6º na Conference League e 2 rebaixados.',
   },
   ned_eredivisie: {
     id: 'ned_eredivisie',
@@ -595,6 +599,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     clubsCount: 18,
     totalRounds: 34,
     uclBerths: 2,
+    uclPlayoffBerths: 1,
     uelBerths: 1,
     ueclBerths: 2,
     promotionSlots: 0,
@@ -604,7 +609,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#f97316',
     secondaryColor: '#1d4ed8',
     formatSummary:
-      '18 clubes em pontos corridos (34 rodadas). Campeão e vice na Champions League, 3º na Europa League (+ Campeão da KNVB Beker), 4º e 5º na Conference League e 2 rebaixados.',
+      '18 clubes em pontos corridos (34 rodadas). Campeão e vice diretos na Champions League, 3º na 3ª Fase dos Playoffs da UCL, 4º na Europa League (+ Campeão da KNVB Beker), 5º e 6º na Conference League e 2 rebaixados.',
   },
   bel_pro_league: {
     id: 'bel_pro_league',
@@ -618,6 +623,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     clubsCount: 18,
     totalRounds: 34,
     uclBerths: 1,
+    uclPlayoffBerths: 1,
     uelBerths: 1,
     ueclBerths: 2,
     promotionSlots: 0,
@@ -627,7 +633,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#eab308',
     secondaryColor: '#dc2626',
     formatSummary:
-      '18 clubes em pontos corridos (34 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Croky Cup), 3º e 4º na Conference League e 2 rebaixados.',
+      '18 clubes em pontos corridos (34 rodadas). Campeão direto na Champions League, vice na 3ª Fase dos Playoffs da UCL, 3º na Europa League (+ Campeão da Croky Cup), 4º e 5º na Conference League e 2 rebaixados.',
   },
   tur_super_lig: {
     id: 'tur_super_lig',
@@ -640,7 +646,8 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     tier: 1,
     clubsCount: 18,
     totalRounds: 34,
-    uclBerths: 2,
+    uclBerths: 1,
+    uclPlayoffBerths: 1,
     uelBerths: 1,
     ueclBerths: 2,
     promotionSlots: 0,
@@ -650,7 +657,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#e11d48',
     secondaryColor: '#9f1239',
     formatSummary:
-      '18 clubes em pontos corridos (34 rodadas). Campeão e vice na Champions League, 3º na Europa League (+ Campeão da Türkiye Kupası), 4º e 5º na Conference League e 3 rebaixados.',
+      '18 clubes em pontos corridos (34 rodadas). Campeão direto na Champions League, vice na 3ª Fase dos Playoffs da UCL, 3º na Europa League (+ Campeão da Türkiye Kupası), 4º e 5º na Conference League e 3 rebaixados.',
   },
   gre_super_league: {
     id: 'gre_super_league',
@@ -663,7 +670,8 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     tier: 1,
     clubsCount: 14,
     totalRounds: 26,
-    uclBerths: 1,
+    uclBerths: 0,
+    uclPlayoffBerths: 2,
     uelBerths: 1,
     ueclBerths: 2,
     promotionSlots: 0,
@@ -673,7 +681,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#0284c7',
     secondaryColor: '#0369a1',
     formatSummary:
-      '14 clubes em pontos corridos (26 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Copa da Grécia), 3º e 4º na Conference League e 2 rebaixados.',
+      '14 clubes em pontos corridos (26 rodadas). Campeão na 2ª Fase e vice na 1ª Fase dos Playoffs da Champions League, 3º na Europa League (+ Campeão da Copa da Grécia), 4º e 5º na Conference League e 2 rebaixados.',
   },
   nor_eliteserien: {
     id: 'nor_eliteserien',
@@ -686,7 +694,8 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     tier: 1,
     clubsCount: 16,
     totalRounds: 30,
-    uclBerths: 1,
+    uclBerths: 0,
+    uclPlayoffBerths: 2,
     uelBerths: 1,
     ueclBerths: 2,
     promotionSlots: 0,
@@ -696,7 +705,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#dc2626',
     secondaryColor: '#1d4ed8',
     formatSummary:
-      '16 clubes em pontos corridos (30 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da NM Cup), 3º e 4º na Conference League e 2 rebaixados.',
+      '16 clubes em pontos corridos (30 rodadas). Campeão na 2ª Fase e vice na 1ª Fase dos Playoffs da Champions League, 3º na Europa League (+ Campeão da NM Cup), 4º e 5º na Conference League e 2 rebaixados.',
   },
   den_superliga: {
     id: 'den_superliga',
@@ -709,7 +718,8 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     tier: 1,
     clubsCount: 12,
     totalRounds: 22,
-    uclBerths: 1,
+    uclBerths: 0,
+    uclPlayoffBerths: 2,
     uelBerths: 1,
     ueclBerths: 2,
     promotionSlots: 0,
@@ -719,7 +729,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#c8102e',
     secondaryColor: '#ffffff',
     formatSummary:
-      '12 clubes em pontos corridos (22 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da DBU Pokalen), 3º e 4º na Conference League e 2 rebaixados.',
+      '12 clubes em pontos corridos (22 rodadas). Campeão na 2ª Fase e vice na 1ª Fase dos Playoffs da Champions League, 3º na Europa League (+ Campeão da DBU Pokalen), 4º e 5º na Conference League e 2 rebaixados.',
   },
   sui_super_league: {
     id: 'sui_super_league',
@@ -732,7 +742,8 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     tier: 1,
     clubsCount: 12,
     totalRounds: 22,
-    uclBerths: 1,
+    uclBerths: 0,
+    uclPlayoffBerths: 2,
     uelBerths: 1,
     ueclBerths: 2,
     promotionSlots: 0,
@@ -742,7 +753,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#dc2626',
     secondaryColor: '#ffffff',
     formatSummary:
-      '12 clubes em pontos corridos (22 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Copa da Suíça), 3º e 4º na Conference League e 2 rebaixados.',
+      '12 clubes em pontos corridos (22 rodadas). Campeão na 3ª Fase e vice na 1ª Fase dos Playoffs da Champions League, 3º na Europa League (+ Campeão da Copa da Suíça), 4º e 5º na Conference League e 2 rebaixados.',
   },
   swe_allsvenskan: {
     id: 'swe_allsvenskan',
@@ -755,7 +766,8 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     tier: 1,
     clubsCount: 16,
     totalRounds: 30,
-    uclBerths: 1,
+    uclBerths: 0,
+    uclPlayoffBerths: 2,
     uelBerths: 1,
     ueclBerths: 2,
     promotionSlots: 0,
@@ -765,7 +777,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#005293',
     secondaryColor: '#fecb00',
     formatSummary:
-      '16 clubes em pontos corridos (30 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Svenska Cupen), 3º e 4º na Conference League e 2 rebaixados.',
+      '16 clubes em pontos corridos (30 rodadas). Campeão na 2ª Fase e vice na 1ª Fase dos Playoffs da Champions League, 3º na Europa League (+ Campeão da Svenska Cupen), 4º e 5º na Conference League e 2 rebaixados.',
   },
   sco_premiership: {
     id: 'sco_premiership',
@@ -778,7 +790,8 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     tier: 1,
     clubsCount: 12,
     totalRounds: 22,
-    uclBerths: 1,
+    uclBerths: 0,
+    uclPlayoffBerths: 2,
     uelBerths: 1,
     ueclBerths: 2,
     promotionSlots: 0,
@@ -788,7 +801,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#002B49',
     secondaryColor: '#ffffff',
     formatSummary:
-      '12 clubes em pontos corridos (22 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Scottish Cup), 3º e 4º na Conference League e 2 rebaixados.',
+      '12 clubes em pontos corridos (22 rodadas). Campeão na 3ª Fase e vice na 1ª Fase dos Playoffs da Champions League, 3º na Europa League (+ Campeão da Scottish Cup), 4º e 5º na Conference League e 2 rebaixados.',
   },
   ukr_premier: {
     id: 'ukr_premier',
@@ -801,7 +814,8 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     tier: 1,
     clubsCount: 16,
     totalRounds: 30,
-    uclBerths: 1,
+    uclBerths: 0,
+    uclPlayoffBerths: 2,
     uelBerths: 1,
     ueclBerths: 2,
     promotionSlots: 0,
@@ -811,7 +825,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#0057B7',
     secondaryColor: '#FFD700',
     formatSummary:
-      '16 clubes em pontos corridos (30 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Copa da Ucrânia), 3º e 4º na Conference League e 2 rebaixados.',
+      '16 clubes em pontos corridos (30 rodadas). Campeão na 2ª Fase e vice na 1ª Fase dos Playoffs da Champions League, 3º na Europa League (+ Campeão da Copa da Ucrânia), 4º e 5º na Conference League e 2 rebaixados.',
   },
   cze_chance_liga: {
     id: 'cze_chance_liga',
@@ -825,6 +839,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     clubsCount: 16,
     totalRounds: 30,
     uclBerths: 1,
+    uclPlayoffBerths: 1,
     uelBerths: 1,
     ueclBerths: 2,
     promotionSlots: 0,
@@ -834,7 +849,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#11457E',
     secondaryColor: '#D7141A',
     formatSummary:
-      '16 clubes em pontos corridos (30 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Copa Tcheca), 3º e 4º na Conference League e 2 rebaixados.',
+      '16 clubes em pontos corridos (30 rodadas). Campeão direto na Champions League, vice na 3ª Fase dos Playoffs da UCL, 3º na Europa League (+ Campeão da Copa Tcheca), 4º e 5º na Conference League e 2 rebaixados.',
   },
   aut_bundesliga: {
     id: 'aut_bundesliga',
@@ -847,7 +862,8 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     tier: 1,
     clubsCount: 12,
     totalRounds: 22,
-    uclBerths: 1,
+    uclBerths: 0,
+    uclPlayoffBerths: 2,
     uelBerths: 1,
     ueclBerths: 2,
     promotionSlots: 0,
@@ -857,7 +873,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#ED2939',
     secondaryColor: '#FFFFFF',
     formatSummary:
-      '12 clubes em turno e returno (22 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Copa da Áustria), 3º e 4º na Conference League e 2 rebaixados.',
+      '12 clubes em turno e returno (22 rodadas). Campeão na 2ª Fase e vice na 1ª Fase dos Playoffs da Champions League, 3º na Europa League (+ Campeão da Copa da Áustria), 4º e 5º na Conference League e 2 rebaixados.',
   },
   pol_ekstraklasa: {
     id: 'pol_ekstraklasa',
@@ -870,7 +886,8 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     tier: 1,
     clubsCount: 18,
     totalRounds: 34,
-    uclBerths: 1,
+    uclBerths: 0,
+    uclPlayoffBerths: 2,
     uelBerths: 1,
     ueclBerths: 2,
     promotionSlots: 0,
@@ -880,7 +897,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#DC143C',
     secondaryColor: '#FFFFFF',
     formatSummary:
-      '18 clubes em pontos corridos (34 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Copa da Polônia), 3º e 4º na Conference League e 3 rebaixados.',
+      '18 clubes em pontos corridos (34 rodadas). Campeão na 2ª Fase e vice na 1ª Fase dos Playoffs da Champions League, 3º na Europa League (+ Campeão da Copa da Polônia), 4º e 5º na Conference League e 3 rebaixados.',
   },
   srb_superliga: {
     id: 'srb_superliga',
@@ -893,7 +910,8 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     tier: 1,
     clubsCount: 14,
     totalRounds: 26,
-    uclBerths: 1,
+    uclBerths: 0,
+    uclPlayoffBerths: 2,
     uelBerths: 1,
     ueclBerths: 2,
     promotionSlots: 0,
@@ -903,7 +921,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#C6363C',
     secondaryColor: '#0C4076',
     formatSummary:
-      '14 clubes em turno e returno (26 rodadas). Campeão na Champions League, vice na Europa League (+ Campeão da Copa da Sérvia), 3º e 4º na Conference League e 2 rebaixados.',
+      '14 clubes em turno e returno (26 rodadas). Campeão na 2ª Fase e vice na 1ª Fase dos Playoffs da Champions League, 3º na Europa League (+ Campeão da Copa da Sérvia), 4º e 5º na Conference League e 2 rebaixados.',
   },
   eu_special_1: {
     id: 'eu_special_1',
@@ -916,7 +934,8 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     tier: 1,
     clubsCount: 16,
     totalRounds: 30,
-    uclBerths: 1,
+    uclBerths: 0,
+    uclPlayoffBerths: 1,
     uelBerths: 2,
     ueclBerths: 4,
     promotionSlots: 0,
@@ -926,7 +945,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#7c3aed',
     secondaryColor: '#f59e0b',
     formatSummary:
-      '16 clubes em pontos corridos (30 rodadas). Campeão na Champions League, 2º e 3º na Europa League (+ Campeão da Taça Especial 1) e 4º ao 7º na Conference League.',
+      '16 clubes em pontos corridos (30 rodadas). Campeão na 1ª Fase dos Playoffs da Champions League, 2º e 3º na Europa League (+ Campeão da Taça Especial 1) e 4º ao 7º na Conference League.',
   },
   eu_special_2: {
     id: 'eu_special_2',
@@ -939,7 +958,8 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     tier: 1,
     clubsCount: 16,
     totalRounds: 30,
-    uclBerths: 1,
+    uclBerths: 0,
+    uclPlayoffBerths: 1,
     uelBerths: 1,
     ueclBerths: 6,
     promotionSlots: 0,
@@ -949,7 +969,7 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#0284c7',
     secondaryColor: '#10b981',
     formatSummary:
-      '16 clubes em pontos corridos (30 rodadas). Campeão na Champions League, 2º na Europa League (+ Campeão da Taça Especial 2) e 3º ao 8º na Conference League.',
+      '16 clubes em pontos corridos (30 rodadas). Campeão na 1ª Fase dos Playoffs da Champions League, 2º na Europa League (+ Campeão da Taça Especial 2) e 3º ao 8º na Conference League.',
   },
 };
 
@@ -1953,12 +1973,64 @@ export function generateAllEuropeanLeagues(
   return { fixturesEurope, standingsEurope };
 }
 
+export const UCL_QUALIFICATION_SYSTEM = {
+  directLeaguePhaseSpots: 29,
+  playoffQualifyingSpots: 7,
+  totalLeaguePhaseClubs: 36,
+  directByLeague: [
+    { rank: 1, leagueId: 'eng_premier' as EuropeanLeagueId, country: 'Inglaterra', spots: 4 },
+    { rank: 2, leagueId: 'ita_serie_a' as EuropeanLeagueId, country: 'Itália', spots: 4 },
+    { rank: 3, leagueId: 'esp_laliga' as EuropeanLeagueId, country: 'Espanha', spots: 4 },
+    { rank: 4, leagueId: 'ger_bundesliga' as EuropeanLeagueId, country: 'Alemanha', spots: 4 },
+    { rank: 5, leagueId: 'fra_ligue1' as EuropeanLeagueId, country: 'França', spots: 4 },
+    { rank: 6, leagueId: 'ned_eredivisie' as EuropeanLeagueId, country: 'Países Baixos', spots: 2 },
+    { rank: 7, leagueId: 'por_primeira' as EuropeanLeagueId, country: 'Portugal', spots: 2 },
+    { rank: 8, leagueId: 'bel_pro_league' as EuropeanLeagueId, country: 'Bélgica', spots: 1 },
+    { rank: 9, leagueId: 'tur_super_lig' as EuropeanLeagueId, country: 'Turquia', spots: 1 },
+    { rank: 10, leagueId: 'cze_chance_liga' as EuropeanLeagueId, country: 'República Tcheca', spots: 1 },
+  ],
+  q3DirectEntrants: [
+    { leagueId: 'ned_eredivisie' as EuropeanLeagueId, position: 3 },
+    { leagueId: 'por_primeira' as EuropeanLeagueId, position: 3 },
+    { leagueId: 'bel_pro_league' as EuropeanLeagueId, position: 2 },
+    { leagueId: 'tur_super_lig' as EuropeanLeagueId, position: 2 },
+    { leagueId: 'cze_chance_liga' as EuropeanLeagueId, position: 2 },
+    { leagueId: 'sco_premiership' as EuropeanLeagueId, position: 1 },
+    { leagueId: 'sui_super_league' as EuropeanLeagueId, position: 1 },
+  ],
+  q2DirectEntrants: [
+    { leagueId: 'aut_bundesliga' as EuropeanLeagueId, position: 1 },
+    { leagueId: 'nor_eliteserien' as EuropeanLeagueId, position: 1 },
+    { leagueId: 'den_superliga' as EuropeanLeagueId, position: 1 },
+    { leagueId: 'gre_super_league' as EuropeanLeagueId, position: 1 },
+    { leagueId: 'ukr_premier' as EuropeanLeagueId, position: 1 },
+    { leagueId: 'srb_superliga' as EuropeanLeagueId, position: 1 },
+    { leagueId: 'pol_ekstraklasa' as EuropeanLeagueId, position: 1 },
+    { leagueId: 'swe_allsvenskan' as EuropeanLeagueId, position: 1 },
+  ],
+  q1Entrants: [
+    { leagueId: 'sco_premiership' as EuropeanLeagueId, position: 2 },
+    { leagueId: 'sui_super_league' as EuropeanLeagueId, position: 2 },
+    { leagueId: 'aut_bundesliga' as EuropeanLeagueId, position: 2 },
+    { leagueId: 'nor_eliteserien' as EuropeanLeagueId, position: 2 },
+    { leagueId: 'den_superliga' as EuropeanLeagueId, position: 2 },
+    { leagueId: 'gre_super_league' as EuropeanLeagueId, position: 2 },
+    { leagueId: 'ukr_premier' as EuropeanLeagueId, position: 2 },
+    { leagueId: 'srb_superliga' as EuropeanLeagueId, position: 2 },
+    { leagueId: 'pol_ekstraklasa' as EuropeanLeagueId, position: 2 },
+    { leagueId: 'swe_allsvenskan' as EuropeanLeagueId, position: 2 },
+    { leagueId: 'eu_special_1' as EuropeanLeagueId, position: 1 },
+    { leagueId: 'eu_special_2' as EuropeanLeagueId, position: 1 },
+  ],
+} as const;
+
 export interface UefaLeagueQualifierBreakdown {
   leagueId: EuropeanLeagueId;
   country: string;
   leagueName: string;
   flagEmoji: string;
   uclIds: string[];
+  uclPlayoffIds?: string[];
   uelIds: string[];
   ueclIds: string[];
   uelCupId?: EuropeanCupId | 'eng_fa_cup';
@@ -1968,7 +2040,11 @@ export interface UefaLeagueQualifierBreakdown {
 }
 
 export interface UefaQualificationResult {
-  championsLeagueIds: string[]; // Exatamente 36 clubes
+  championsLeagueIds: string[]; // Exatamente 36 clubes (29 diretos + 7 classificados via Playoffs)
+  uclDirect29Ids: string[]; // 29 vagas diretas (27 ligas + Campeão UCL + Campeão UEL)
+  uclPlayoffQ1Ids: string[]; // 12 clubes da 1ª Fase Preliminar (-> 6 avançam)
+  uclPlayoffQ2DirectIds: string[]; // 8 clubes que entram direto na 2ª Fase Preliminar (+ 6 da Q1 = 14 -> 7 avançam)
+  uclPlayoffQ3DirectIds: string[]; // 7 clubes que entram direto na 3ª Fase Preliminar (+ 7 da Q2 = 14 -> 7 avançam)
   europaLeagueIds: string[]; // Exatamente 36 clubes
   conferenceLeagueIds: string[]; // Exatamente 36 clubes
   byLeague: Record<EuropeanLeagueId, UefaLeagueQualifierBreakdown>;
@@ -2216,15 +2292,83 @@ export function computeUefaContinentalQualifiers(params: {
     orderedTopLeagues.push(breakdown);
   }
 
+  // 4. Monta as 3 fases dos Playoffs da Champions League (Q1: 12->6, Q2: 14->7, Q3: 14->7)
+  const orderedByLeagueId = new Map<EuropeanLeagueId, string[]>();
+  for (const lid of EUROPEAN_TOP_DIVISION_IDS) {
+    const lClubs = getClubsForEuropeanLeague(clubs, lid);
+    orderedByLeagueId.set(
+      lid,
+      getOrderedEuropeanStandingsOrRatingOrder(clubs, lClubs, standingsEurope?.[lid])
+    );
+  }
+  const pickPlayoffSlot = (
+    leagueId: EuropeanLeagueId,
+    position: number,
+    used: Set<string>
+  ): string | undefined => {
+    const list = orderedByLeagueId.get(leagueId) || [];
+    const exact = list[position - 1];
+    if (exact && !used.has(exact) && !uclSet.has(exact)) return exact;
+    return list.find((id) => !used.has(id) && !uclSet.has(id));
+  };
+
+  const playoffUsed = new Set<string>();
+  const uclPlayoffQ3DirectIds: string[] = [];
+  for (const slot of UCL_QUALIFICATION_SYSTEM.q3DirectEntrants) {
+    const id = pickPlayoffSlot(slot.leagueId, slot.position, playoffUsed);
+    if (id) {
+      playoffUsed.add(id);
+      uclPlayoffQ3DirectIds.push(id);
+      const b = byLeague[slot.leagueId];
+      if (b) {
+        b.uclPlayoffIds = [...(b.uclPlayoffIds || []), id];
+      }
+    }
+  }
+
+  const uclPlayoffQ2DirectIds: string[] = [];
+  for (const slot of UCL_QUALIFICATION_SYSTEM.q2DirectEntrants) {
+    const id = pickPlayoffSlot(slot.leagueId, slot.position, playoffUsed);
+    if (id) {
+      playoffUsed.add(id);
+      uclPlayoffQ2DirectIds.push(id);
+      const b = byLeague[slot.leagueId];
+      if (b) {
+        b.uclPlayoffIds = [...(b.uclPlayoffIds || []), id];
+      }
+    }
+  }
+
+  const uclPlayoffQ1Ids: string[] = [];
+  for (const slot of UCL_QUALIFICATION_SYSTEM.q1Entrants) {
+    const id = pickPlayoffSlot(slot.leagueId, slot.position, playoffUsed);
+    if (id) {
+      playoffUsed.add(id);
+      uclPlayoffQ1Ids.push(id);
+      const b = byLeague[slot.leagueId];
+      if (b) {
+        b.uclPlayoffIds = [...(b.uclPlayoffIds || []), id];
+      }
+    }
+  }
+
+  const uclDirect29Ids: string[] = Array.from(uclSet).slice(0, 29);
+
   // Fallback de preenchimento/ajuste exato para 36 clubes em cada torneio UEFA
   const allTopDivisionClubsSorted = clubs
     .filter((c) => c.division === 'EU' && EUROPEAN_TOP_DIVISION_IDS.includes(getClubEuropeanLeagueId(c)!))
     .sort((a, b) => getClubSectorRatings(b).overall - getClubSectorRatings(a).overall)
     .map((c) => c.id);
 
+  // Completa 29 diretas caso o campeão da UCL/UEL já estivesse classificado via liga nacional
+  for (const id of allTopDivisionClubsSorted) {
+    if (uclDirect29Ids.length >= 29) break;
+    if (!uclDirect29Ids.includes(id)) uclDirect29Ids.push(id);
+  }
+
   const championsLeagueIds = !hasCompletedLeagueStandings
     ? INITIAL_CHAMPIONS_LEAGUE_CLUB_IDS.filter((id) => clubById.has(id)).slice(0, 36)
-    : Array.from(uclSet).slice(0, 36);
+    : Array.from(new Set([...uclDirect29Ids, ...uclPlayoffQ3DirectIds, ...uclPlayoffQ2DirectIds, ...uclPlayoffQ1Ids])).slice(0, 36);
   for (const id of allTopDivisionClubsSorted) {
     if (championsLeagueIds.length >= 36) break;
     if (!championsLeagueIds.includes(id)) championsLeagueIds.push(id);
@@ -2264,6 +2408,10 @@ export function computeUefaContinentalQualifiers(params: {
 
   return {
     championsLeagueIds,
+    uclDirect29Ids,
+    uclPlayoffQ1Ids,
+    uclPlayoffQ2DirectIds,
+    uclPlayoffQ3DirectIds,
     europaLeagueIds,
     conferenceLeagueIds,
     byLeague,

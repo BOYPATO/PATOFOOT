@@ -2241,6 +2241,18 @@ export function getEuropeanLeagueWeekendSundays(startYear: number = 2026): strin
  * - Conference League (UECL): 6 League rounds + Knockouts (Final 2 de junho de 2027 no Beşiktaş Stadium em Istambul)
  */
 export function getUefaCompetitionCalendarDates(startYear: number = 2026): {
+  uclQ1DrawDate: string;
+  uclQ1IdaDates: string[];
+  uclQ1VoltaDates: string[];
+  uclQ2DrawDate: string;
+  uclQ2IdaDates: string[];
+  uclQ2VoltaDate: string;
+  uclQ3DrawDate: string;
+  uclQ3IdaDates: string[];
+  uclQ3VoltaDates: string[];
+  uclLeagueDrawDate: string;
+  uclPlayoffKoDrawDate: string;
+  uclR16DrawDate: string;
   uclLeagueDates: string[];
   uelLeagueDates: string[];
   ueclLeagueDates: string[];
@@ -2260,6 +2272,19 @@ export function getUefaCompetitionCalendarDates(startYear: number = 2026): {
 
   if (startYear === 2026) {
     return {
+      // UCL Fases Preliminares (Playoffs) & Sorteios Oficiais 2026/27
+      uclQ1DrawDate: '2026-06-17',
+      uclQ1IdaDates: ['2026-07-21', '2026-07-22'],
+      uclQ1VoltaDates: ['2026-07-28', '2026-07-29'],
+      uclQ2DrawDate: '2026-07-30',
+      uclQ2IdaDates: ['2026-08-04', '2026-08-05'],
+      uclQ2VoltaDate: '2026-08-11',
+      uclQ3DrawDate: '2026-08-12',
+      uclQ3IdaDates: ['2026-08-18', '2026-08-19'],
+      uclQ3VoltaDates: ['2026-08-25', '2026-08-26'],
+      uclLeagueDrawDate: '2026-08-27',
+      uclPlayoffKoDrawDate: '2027-01-29',
+      uclR16DrawDate: '2027-02-26',
       // UCL: 8 rodadas (8-10 Set, 13-14 Out, 20-21 Out, 3-4 Nov, 24-25 Nov, 8-9 Dez, 19-20 Jan, 27 Jan)
       uclLeagueDates: [
         '2026-09-09',
@@ -2342,6 +2367,18 @@ export function getUefaCompetitionCalendarDates(startYear: number = 2026): {
   const uelFinalDate = addDays(uclFinalDate, -10);
 
   return {
+    uclQ1DrawDate: `${startYear}-06-17`,
+    uclQ1IdaDates: [`${startYear}-07-21`, `${startYear}-07-22`],
+    uclQ1VoltaDates: [`${startYear}-07-28`, `${startYear}-07-29`],
+    uclQ2DrawDate: `${startYear}-07-30`,
+    uclQ2IdaDates: [`${startYear}-08-04`, `${startYear}-08-05`],
+    uclQ2VoltaDate: `${startYear}-08-11`,
+    uclQ3DrawDate: `${startYear}-08-12`,
+    uclQ3IdaDates: [`${startYear}-08-18`, `${startYear}-08-19`],
+    uclQ3VoltaDates: [`${startYear}-08-25`, `${startYear}-08-26`],
+    uclLeagueDrawDate: `${startYear}-08-27`,
+    uclPlayoffKoDrawDate: `${nextYear}-01-29`,
+    uclR16DrawDate: `${nextYear}-02-26`,
     uclLeagueDates,
     uelLeagueDates,
     ueclLeagueDates,
