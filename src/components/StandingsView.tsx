@@ -5279,13 +5279,22 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           <span className="flex items-center gap-1.5">
                             <span className="w-2.5 h-2.5 rounded bg-amber-400" />
                             <span>
-                              Europa League ({selectedEuMeta.uelBerths} Liga +{' '}
-                              {EUROPEAN_LEAGUE_DOMESTIC_CUP[selectedEuMeta.id]?.cupName || 'Copa'})
+                              Europa League ({selectedEuMeta.uelBerths} Liga
+                              {selectedEuMeta.uelPlayoffBerths
+                                ? ` + ${selectedEuMeta.uelPlayoffBerths} Playoff`
+                                : ` + ${EUROPEAN_LEAGUE_DOMESTIC_CUP[selectedEuMeta.id]?.cupName || 'Copa'}`}
+                              )
                             </span>
                           </span>
                           <span className="flex items-center gap-1.5">
                             <span className="w-2.5 h-2.5 rounded bg-emerald-400" />
-                            <span>Conference League ({selectedEuMeta.ueclBerths})</span>
+                            <span>
+                              Conference League ({selectedEuMeta.ueclBerths}
+                              {selectedEuMeta.ueclPlayoffBerths
+                                ? ` + ${selectedEuMeta.ueclPlayoffBerths} Playoff`
+                                : ''}
+                              )
+                            </span>
                           </span>
                           {selectedComp === 'ger_bundesliga' && (
                             <span className="flex items-center gap-1.5">
@@ -6836,9 +6845,14 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           </span>{' '}
                           ·{' '}
                           <span className="text-amber-300">
-                            {euMeta.uelBerths}+{1} ({cupLabel}) UEL
+                            {euMeta.uelBerths}
+                            {euMeta.uelPlayoffBerths ? `+${euMeta.uelPlayoffBerths}P` : '+1'} ({cupLabel}) UEL
                           </span>{' '}
-                          · <span className="text-emerald-300">{euMeta.ueclBerths} UECL</span>
+                          ·{' '}
+                          <span className="text-emerald-300">
+                            {euMeta.ueclBerths}
+                            {euMeta.ueclPlayoffBerths ? `+${euMeta.ueclPlayoffBerths}P` : ''} UECL
+                          </span>
                         </div>
                       </div>
                     </div>

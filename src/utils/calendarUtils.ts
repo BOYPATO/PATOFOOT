@@ -2253,6 +2253,40 @@ export function getUefaCompetitionCalendarDates(startYear: number = 2026): {
   uclLeagueDrawDate: string;
   uclPlayoffKoDrawDate: string;
   uclR16DrawDate: string;
+  uelQ1DrawDate: string;
+  uelQ1IdaDate: string;
+  uelQ1VoltaDate: string;
+  uelQ2DrawDate: string;
+  uelQ2IdaDate: string;
+  uelQ2VoltaDate: string;
+  uelQ3DrawDate: string;
+  uelQ3IdaDate: string;
+  uelQ3VoltaDate: string;
+  uelLeagueDrawDate: string;
+  uelPlayoffKoDrawDate: string;
+  uelR16DrawDate: string;
+  uelPlayoffsIdaDate: string;
+  uelPlayoffsVoltaDate: string;
+  uelR16IdaDate: string;
+  uelR16VoltaDate: string;
+  uelQfIdaDate: string;
+  uelQfVoltaDate: string;
+  uelSemiIdaDate: string;
+  uelSemiVoltaDate: string;
+  ueclQ1DrawDate: string;
+  ueclQ1IdaDate: string;
+  ueclQ1VoltaDate: string;
+  ueclLeagueDrawDate: string;
+  ueclPlayoffKoDrawDate: string;
+  ueclR16DrawDate: string;
+  ueclPlayoffsIdaDate: string;
+  ueclPlayoffsVoltaDate: string;
+  ueclR16IdaDate: string;
+  ueclR16VoltaDate: string;
+  ueclQfIdaDate: string;
+  ueclQfVoltaDate: string;
+  ueclSemiIdaDate: string;
+  ueclSemiVoltaDate: string;
   uclLeagueDates: string[];
   uelLeagueDates: string[];
   ueclLeagueDates: string[];
@@ -2285,6 +2319,42 @@ export function getUefaCompetitionCalendarDates(startYear: number = 2026): {
       uclLeagueDrawDate: '2026-08-27',
       uclPlayoffKoDrawDate: '2027-01-29',
       uclR16DrawDate: '2027-02-26',
+      // UEL Fases Preliminares (Playoffs) & Sorteios Oficiais 2026/27
+      uelQ1DrawDate: '2026-06-17',
+      uelQ1IdaDate: '2026-07-23',
+      uelQ1VoltaDate: '2026-07-30',
+      uelQ2DrawDate: '2026-07-30',
+      uelQ2IdaDate: '2026-08-06',
+      uelQ2VoltaDate: '2026-08-13',
+      uelQ3DrawDate: '2026-08-03',
+      uelQ3IdaDate: '2026-08-20',
+      uelQ3VoltaDate: '2026-08-27',
+      uelLeagueDrawDate: '2026-08-27',
+      uelPlayoffKoDrawDate: '2027-01-29',
+      uelR16DrawDate: '2027-02-26',
+      uelPlayoffsIdaDate: '2027-02-18',
+      uelPlayoffsVoltaDate: '2027-02-25',
+      uelR16IdaDate: '2027-03-11',
+      uelR16VoltaDate: '2027-03-18',
+      uelQfIdaDate: '2027-04-08',
+      uelQfVoltaDate: '2027-04-15',
+      uelSemiIdaDate: '2027-04-29',
+      uelSemiVoltaDate: '2027-05-06',
+      // UECL Fase Preliminar (Playoff) & Sorteios Oficiais 2026/27
+      ueclQ1DrawDate: '2026-08-03',
+      ueclQ1IdaDate: '2026-08-20',
+      ueclQ1VoltaDate: '2026-08-27',
+      ueclLeagueDrawDate: '2026-08-28',
+      ueclPlayoffKoDrawDate: '2027-01-15',
+      ueclR16DrawDate: '2027-02-26',
+      ueclPlayoffsIdaDate: '2027-02-18',
+      ueclPlayoffsVoltaDate: '2027-02-25',
+      ueclR16IdaDate: '2027-03-11',
+      ueclR16VoltaDate: '2027-03-18',
+      ueclQfIdaDate: '2027-04-08',
+      ueclQfVoltaDate: '2027-04-15',
+      ueclSemiIdaDate: '2027-04-29',
+      ueclSemiVoltaDate: '2027-05-06',
       // UCL: 8 rodadas (8-10 Set, 13-14 Out, 20-21 Out, 3-4 Nov, 24-25 Nov, 8-9 Dez, 19-20 Jan, 27 Jan)
       uclLeagueDates: [
         '2026-09-09',
@@ -2379,6 +2449,40 @@ export function getUefaCompetitionCalendarDates(startYear: number = 2026): {
     uclLeagueDrawDate: `${startYear}-08-27`,
     uclPlayoffKoDrawDate: `${nextYear}-01-29`,
     uclR16DrawDate: `${nextYear}-02-26`,
+    uelQ1DrawDate: `${startYear}-06-17`,
+    uelQ1IdaDate: `${startYear}-07-23`,
+    uelQ1VoltaDate: `${startYear}-07-30`,
+    uelQ2DrawDate: `${startYear}-07-30`,
+    uelQ2IdaDate: `${startYear}-08-06`,
+    uelQ2VoltaDate: `${startYear}-08-13`,
+    uelQ3DrawDate: `${startYear}-08-03`,
+    uelQ3IdaDate: `${startYear}-08-20`,
+    uelQ3VoltaDate: `${startYear}-08-27`,
+    uelLeagueDrawDate: `${startYear}-08-27`,
+    uelPlayoffKoDrawDate: `${nextYear}-01-29`,
+    uelR16DrawDate: `${nextYear}-02-26`,
+    uelPlayoffsIdaDate: addDays(playoffsIdaDate, 1),
+    uelPlayoffsVoltaDate: addDays(playoffsVoltaDate, 1),
+    uelR16IdaDate: addDays(r16IdaDate, 1),
+    uelR16VoltaDate: addDays(r16VoltaDate, 1),
+    uelQfIdaDate: addDays(qfIdaDate, 1),
+    uelQfVoltaDate: addDays(qfVoltaDate, 1),
+    uelSemiIdaDate: addDays(semiIdaDate, 1),
+    uelSemiVoltaDate: addDays(semiVoltaDate, 1),
+    ueclQ1DrawDate: `${startYear}-08-03`,
+    ueclQ1IdaDate: `${startYear}-08-20`,
+    ueclQ1VoltaDate: `${startYear}-08-27`,
+    ueclLeagueDrawDate: `${startYear}-08-28`,
+    ueclPlayoffKoDrawDate: `${nextYear}-01-15`,
+    ueclR16DrawDate: `${nextYear}-02-26`,
+    ueclPlayoffsIdaDate: addDays(playoffsIdaDate, 1),
+    ueclPlayoffsVoltaDate: addDays(playoffsVoltaDate, 1),
+    ueclR16IdaDate: addDays(r16IdaDate, 1),
+    ueclR16VoltaDate: addDays(r16VoltaDate, 1),
+    ueclQfIdaDate: addDays(qfIdaDate, 1),
+    ueclQfVoltaDate: addDays(qfVoltaDate, 1),
+    ueclSemiIdaDate: addDays(semiIdaDate, 1),
+    ueclSemiVoltaDate: addDays(semiVoltaDate, 1),
     uclLeagueDates,
     uelLeagueDates,
     ueclLeagueDates,
