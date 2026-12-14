@@ -24,6 +24,7 @@ import {
 import { recordFinanceLedgerMutation } from './financialFairPlayEngine';
 import { resolveSoccerWikiManagerId } from './soccerWikiBrazilEngine';
 import { resolveSoccerWikiEnglandManagerId } from './soccerWikiEnglandEngine';
+import { resolveSoccerWikiCostaRicaManagerId } from './soccerWikiCostaRicaEngine';
 import { getClubEconomyProfile } from './clubEconomyScale';
 import {
   EUROPEAN_LEAGUES_META,
@@ -40,7 +41,11 @@ import {
 import { getClubEstadualConfig } from '../data/estaduais2026Config';
 
 function resolveAnySoccerWikiCoachId(name: string) {
-  return resolveSoccerWikiManagerId(name) || resolveSoccerWikiEnglandManagerId(name);
+  return (
+    resolveSoccerWikiManagerId(name) ||
+    resolveSoccerWikiEnglandManagerId(name) ||
+    resolveSoccerWikiCostaRicaManagerId(name)
+  );
 }
 
 function stripLegacyCoachPhoto(coach: RealCoachProfile): RealCoachProfile {

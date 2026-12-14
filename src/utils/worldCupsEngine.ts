@@ -13,6 +13,7 @@ export const WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_usa',
   'wl_cup_mex',
   'wl_cup_can',
+  'wl_cup_crc',
   'wl_cup_sau',
   'wl_cup_jpn',
   'wl_cup_kor',
@@ -27,6 +28,7 @@ export const JAN_DEC_WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_usa',
   'wl_cup_mex',
   'wl_cup_can',
+  'wl_cup_crc',
   'wl_cup_egy',
   'wl_cup_mar',
 ];
@@ -219,25 +221,43 @@ function buildSplitYearBlockedSet(
 }
 
 // =========================================================
-// 1. ESTADOS UNIDOS: Lamar Hunt U.S. Open Cup (30 clubes MLS)
+// 1. ESTADOS UNIDOS: Lamar Hunt U.S. Open Cup (64 clubes: 30 MLS + 34 USL/Next Pro)
+//    Regra: Times da MLS NÃO se enfrentam na 1ª Fase (32-avos de final)
 // =========================================================
 export function generateUsOpenCupFixtures(
   clubs: Club[],
   seasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
-  const mlsClubs = getWorldLeagueClubs(clubs, 'usa_mls');
-  const shuffled = pseudoShuffle(mlsClubs, seasonYear * 107);
+  const mlsClubs = pseudoShuffle(getWorldLeagueClubs(clubs, 'usa_mls'), seasonYear * 107);
+  const lowerClubs = pseudoShuffle(
+    clubs.filter((c) => c.id.startsWith('wl_usl_')),
+    seasonYear * 211
+  );
   const fixtures: Fixture[] = [];
 
-  // 30 clubes: 2 entram direto nas Oitavas; 28 jogam 1ª Rodada (14 jogos -> 14 vencedores)
-  const directR16 = shuffled.slice(0, 2);
-  const r1Pool = shuffled.slice(2, 30);
+  // Pareamento da 1ª Fase (32 jogos = 64 clubes):
+  // - 30 jogos MLS vs USL/Next Pro (zero confrontos MLS x MLS na 1ª Fase!)
+  // - 2 jogos entre os 4 clubes restantes da USL/Next Pro
+  const r1Pairs: Array<[Club, Club]> = [];
+  const pairedMlsCount = Math.min(mlsClubs.length, lowerClubs.length);
+  for (let i = 0; i < pairedMlsCount; i++) {
+    const mlsClub = mlsClubs[i];
+    const lowerClub = lowerClubs[i];
+    // Alterna mando de campo de forma equilibrada
+    if ((i + seasonYear) % 2 === 0) {
+      r1Pairs.push([mlsClub, lowerClub]);
+    } else {
+      r1Pairs.push([lowerClub, mlsClub]);
+    }
+  }
+  const leftoverLower = lowerClubs.slice(pairedMlsCount);
+  for (let i = 0; i + 1 < leftoverLower.length && r1Pairs.length < 32; i += 2) {
+    r1Pairs.push([leftoverLower[i], leftoverLower[i + 1]]);
+  }
 
-  for (let i = 0; i < 14; i++) {
-    const home = r1Pool[i * 2];
-    const away = r1Pool[i * 2 + 1];
-    if (!home || !away) continue;
+  for (let i = 0; i < r1Pairs.length; i++) {
+    const [home, away] = r1Pairs[i];
     fixtures.push({
       id: `usa_oc_r1_m${i}`,
       round: 1,
@@ -250,26 +270,44 @@ export function generateUsOpenCupFixtures(
       date: `${seasonYear}-03-18`,
       time: '20:00',
       stadiumName: getClubStadiumName(home),
-      cupPhase: '1ª Rodada',
-      groupName: 'U.S. Open Cup · 1ª Fase em Jogo Único',
+      cupPhase: '1ª Fase (64)',
+      groupName: 'U.S. Open Cup · 1ª Fase (64 clubes · Jogo Único)',
     });
   }
 
-  for (let i = 0; i < 8; i++) {
-    const isDirectBye = i < 2;
-    const home = isDirectBye ? directR16[i] : undefined;
+  // 2ª Fase / 16-avos de final (16 jogos = 32 vencedores da R1)
+  for (let i = 0; i < 16; i++) {
     fixtures.push({
-      id: `usa_oc_r16_m${i}`,
+      id: `usa_oc_r32_m${i}`,
       round: 2,
       competition: 'wl_cup_usa',
-      homeTeamId: isDirectBye ? home?.id || 'tbd' : 'TBD_USA_OC_R1',
+      homeTeamId: 'TBD_USA_OC_R1',
       awayTeamId: 'TBD_USA_OC_R1',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-04-15`,
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: '2ª Fase (32)',
+      groupName: 'U.S. Open Cup · 2ª Fase (32 clubes)',
+    });
+  }
+
+  // Oitavas de Final (8 jogos)
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `usa_oc_r16_m${i}`,
+      round: 3,
+      competition: 'wl_cup_usa',
+      homeTeamId: 'TBD_USA_OC_R32',
+      awayTeamId: 'TBD_USA_OC_R32',
       homeScore: null,
       awayScore: null,
       played: false,
       date: `${seasonYear}-05-13`,
       time: '20:00',
-      stadiumName: home ? getClubStadiumName(home) : 'Estádio a definir',
+      stadiumName: 'Estádio a definir',
       cupPhase: 'Oitavas de Final',
       groupName: 'U.S. Open Cup · Oitavas de Final',
     });
@@ -278,7 +316,7 @@ export function generateUsOpenCupFixtures(
   for (let i = 0; i < 4; i++) {
     fixtures.push({
       id: `usa_oc_qf_m${i}`,
-      round: 3,
+      round: 4,
       competition: 'wl_cup_usa',
       homeTeamId: 'TBD_USA_OC_R16',
       awayTeamId: 'TBD_USA_OC_R16',
@@ -296,7 +334,7 @@ export function generateUsOpenCupFixtures(
   for (let i = 0; i < 2; i++) {
     fixtures.push({
       id: `usa_oc_sf_m${i}`,
-      round: 4,
+      round: 5,
       competition: 'wl_cup_usa',
       homeTeamId: 'TBD_USA_OC_QF',
       awayTeamId: 'TBD_USA_OC_QF',
@@ -313,7 +351,7 @@ export function generateUsOpenCupFixtures(
 
   fixtures.push({
     id: 'usa_oc_final',
-    round: 5,
+    round: 6,
     competition: 'wl_cup_usa',
     homeTeamId: 'TBD_USA_OC_SF0',
     awayTeamId: 'TBD_USA_OC_SF1',
@@ -451,33 +489,128 @@ function build18ClubCup(params: {
 }
 
 // =========================================================
-// 2. MÉXICO: Copa MX (18 clubes Liga MX)
+// 2. MÉXICO: Copa MX (32 clubes: 18 Liga MX + 14 Liga de Expansión MX)
 // =========================================================
 export function generateCopaMxFixtures(
   clubs: Club[],
   seasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
-  const raw = build18ClubCup({
-    clubs,
-    leagueId: 'mex_ligamx',
-    cupId: 'wl_cup_mex',
-    idPrefix: 'mex_cm',
-    tbdTag: 'MEX_CM',
-    cupTitle: 'Copa MX',
-    finalStadium: 'Estadio Azteca (Cidade do México)',
-    dates: [
-      `${seasonYear}-02-18`,
-      `${seasonYear}-04-22`,
-      `${seasonYear}-08-05`,
-      `${seasonYear}-09-23`,
-      `${seasonYear}-11-18`,
-    ],
+  const ligaMxClubs = pseudoShuffle(getWorldLeagueClubs(clubs, 'mex_ligamx'), seasonYear * 113);
+  const expansionClubs = pseudoShuffle(
+    clubs.filter((c) => c.id.startsWith('wl_mxe_')),
+    seasonYear * 223
+  );
+  const fixtures: Fixture[] = [];
+
+  // Pareamento da 1ª Fase (16 jogos = 32 clubes):
+  // - 14 jogos Liga MX vs Expansión MX
+  // - 2 jogos entre os 4 clubes restantes da Liga MX
+  const r1Pairs: Array<[Club, Club]> = [];
+  const pairedCount = Math.min(ligaMxClubs.length, expansionClubs.length);
+  for (let i = 0; i < pairedCount; i++) {
+    if ((i + seasonYear) % 2 === 0) {
+      r1Pairs.push([ligaMxClubs[i], expansionClubs[i]]);
+    } else {
+      r1Pairs.push([expansionClubs[i], ligaMxClubs[i]]);
+    }
+  }
+  const leftoverLigaMx = ligaMxClubs.slice(pairedCount);
+  for (let i = 0; i + 1 < leftoverLigaMx.length && r1Pairs.length < 16; i += 2) {
+    r1Pairs.push([leftoverLigaMx[i], leftoverLigaMx[i + 1]]);
+  }
+
+  for (let i = 0; i < r1Pairs.length; i++) {
+    const [home, away] = r1Pairs[i];
+    fixtures.push({
+      id: `mex_cm_r1_m${i}`,
+      round: 1,
+      competition: 'wl_cup_mex',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-02-18`,
+      time: '21:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '1ª Fase (32)',
+      groupName: 'Copa MX · 1ª Fase (32 clubes · Jogo Único)',
+    });
+  }
+
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `mex_cm_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_mex',
+      homeTeamId: 'TBD_MEX_CM_R1',
+      awayTeamId: 'TBD_MEX_CM_R1',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-04-22`,
+      time: '21:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa MX · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `mex_cm_qf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_mex',
+      homeTeamId: 'TBD_MEX_CM_R16',
+      awayTeamId: 'TBD_MEX_CM_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-08-05`,
+      time: '21:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa MX · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `mex_cm_sf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_mex',
+      homeTeamId: 'TBD_MEX_CM_QF',
+      awayTeamId: 'TBD_MEX_CM_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-09-23`,
+      time: '21:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa MX · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'mex_cm_final',
+    round: 5,
+    competition: 'wl_cup_mex',
+    homeTeamId: 'TBD_MEX_CM_SF0',
+    awayTeamId: 'TBD_MEX_CM_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${seasonYear}-11-18`,
     time: '21:00',
-    seedSalt: seasonYear * 113,
+    stadiumName: 'Estadio Azteca (Cidade do México)',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa MX · Grande Final',
   });
+
   const blocked = buildJanDecBlockedSet(['mex_ligamx'], seasonYear, options);
-  return resolveCupScheduleConflicts(raw, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-05`);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-05`);
 }
 
 // =========================================================
@@ -494,75 +627,49 @@ export function generateCanadianChampionshipFixtures(
   const mlsCanadianClubs = clubs.filter(
     (c) => CANADIAN_MLS_IDS.includes(c.id) || (c.country === 'Canadá' && getClubWorldLeagueId(c) === 'usa_mls')
   );
-  const participants = [...mlsCanadianClubs, ...cplClubs];
+  const league1Clubs = clubs.filter((c) => c.id.startsWith('wl_can1_'));
+  const participants = [...mlsCanadianClubs, ...cplClubs, ...league1Clubs];
   const shuffled = pseudoShuffle(participants, seasonYear * 127);
   const fixtures: Fixture[] = [];
 
-  if (shuffled.length >= 11) {
-    // 11 clubes: 5 byes direto às Quartas + 6 na 1ª Rodada (3 jogos -> 3 vencedores)
-    const directQf = shuffled.slice(0, 5);
-    const r1Clubs = shuffled.slice(5, 11);
+  // 16 clubes: Oitavas de Final (8 jogos) -> Quartas (4) -> Semifinal (2) -> Final (1)
+  const r16Pool = shuffled.slice(0, 16);
+  for (let i = 0; i < Math.floor(r16Pool.length / 2); i++) {
+    const home = r16Pool[i * 2];
+    const away = r16Pool[i * 2 + 1];
+    fixtures.push({
+      id: `can_cc_r16_m${i}`,
+      round: 1,
+      competition: 'wl_cup_can',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-04-22`,
+      time: '19:30',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Campeonato Canadense · Oitavas de Final',
+    });
+  }
 
-    for (let i = 0; i < 3; i++) {
-      const home = r1Clubs[i * 2];
-      const away = r1Clubs[i * 2 + 1];
-      fixtures.push({
-        id: `can_cc_r1_m${i}`,
-        round: 1,
-        competition: 'wl_cup_can',
-        homeTeamId: home.id,
-        awayTeamId: away.id,
-        homeScore: null,
-        awayScore: null,
-        played: false,
-        date: `${seasonYear}-04-22`,
-        time: '19:30',
-        stadiumName: getClubStadiumName(home),
-        cupPhase: '1ª Fase',
-        groupName: 'Campeonato Canadense · 1ª Fase',
-      });
-    }
-
-    for (let i = 0; i < 4; i++) {
-      const home = i < 3 ? directQf[i] : directQf[3];
-      const awayId = i < 3 ? 'TBD_CAN_CC_R1' : directQf[4]?.id || 'tbd';
-      fixtures.push({
-        id: `can_cc_qf_m${i}`,
-        round: 2,
-        competition: 'wl_cup_can',
-        homeTeamId: home?.id || 'tbd',
-        awayTeamId: awayId,
-        homeScore: null,
-        awayScore: null,
-        played: false,
-        date: `${seasonYear}-05-19`,
-        time: '19:30',
-        stadiumName: getClubStadiumName(home),
-        cupPhase: 'Quartas de Final',
-        groupName: 'Campeonato Canadense · Quartas de Final',
-      });
-    }
-  } else {
-    const qfPool = shuffled.slice(0, 8);
-    for (let i = 0; i < Math.floor(qfPool.length / 2); i++) {
-      const home = qfPool[i * 2];
-      const away = qfPool[i * 2 + 1];
-      fixtures.push({
-        id: `can_cc_qf_m${i}`,
-        round: 2,
-        competition: 'wl_cup_can',
-        homeTeamId: home.id,
-        awayTeamId: away.id,
-        homeScore: null,
-        awayScore: null,
-        played: false,
-        date: `${seasonYear}-05-19`,
-        time: '19:30',
-        stadiumName: getClubStadiumName(home),
-        cupPhase: 'Quartas de Final',
-        groupName: 'Campeonato Canadense · Quartas de Final',
-      });
-    }
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `can_cc_qf_m${i}`,
+      round: 2,
+      competition: 'wl_cup_can',
+      homeTeamId: 'TBD_CAN_CC_R16',
+      awayTeamId: 'TBD_CAN_CC_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-05-19`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Campeonato Canadense · Quartas de Final',
+    });
   }
 
   for (let i = 0; i < 2; i++) {
@@ -602,6 +709,123 @@ export function generateCanadianChampionshipFixtures(
   // Bloqueia TANTO Liga Canadá quanto MLS (pois os 3 clubes canadenses jogam a MLS)
   const blocked = buildJanDecBlockedSet(['can_cpl', 'usa_mls'], seasonYear, options);
   return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-03-10`, `${seasonYear}-11-15`);
+}
+
+// =========================================================
+// 3b. COSTA RICA: Copa da Costa Rica (Torneo de Copa — 26 clubes)
+// =========================================================
+export function generateCostaRicaCupFixtures(
+  clubs: Club[],
+  seasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const primeraClubs = getWorldLeagueClubs(clubs, 'crc_primera');
+  const extraClubs = clubs.filter((c) => c.id.startsWith('wl_crc_') && getClubWorldLeagueId(c) !== 'crc_primera');
+  // 6 melhores da Primera División vão direto às Oitavas (byes); os outros 4 + 16 extras disputam a 1ª Fase (20 -> 10 jogos)
+  const rankedPrimera = [...primeraClubs].sort((a, b) => (b.reputation || 0) - (a.reputation || 0));
+  const byeCount = Math.min(6, Math.max(0, rankedPrimera.length));
+  const directR16 = rankedPrimera.slice(0, byeCount);
+  const r1Pool = pseudoShuffle([...rankedPrimera.slice(byeCount), ...extraClubs], seasonYear * 139);
+  const fixtures: Fixture[] = [];
+
+  const r1Matches = Math.min(10, Math.floor(r1Pool.length / 2));
+  for (let i = 0; i < r1Matches; i++) {
+    const home = r1Pool[i * 2];
+    const away = r1Pool[i * 2 + 1];
+    fixtures.push({
+      id: `crc_tc_r1_m${i}`,
+      round: 1,
+      competition: 'wl_cup_crc',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-03-25`,
+      time: '19:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '1ª Fase',
+      groupName: 'Copa da Costa Rica · 1ª Fase',
+    });
+  }
+
+  // Oitavas de Final (8 jogos): 6 byes + 10 vencedores da 1ª Fase
+  // m0..m5: directR16[i] vs TBD_CRC_TC_R1
+  // m6..m7: TBD_CRC_TC_R1 vs TBD_CRC_TC_R1
+  for (let i = 0; i < 8; i++) {
+    const hasBye = i < directR16.length;
+    const home = hasBye ? directR16[i] : undefined;
+    fixtures.push({
+      id: `crc_tc_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_crc',
+      homeTeamId: home ? home.id : 'TBD_CRC_TC_R1',
+      awayTeamId: 'TBD_CRC_TC_R1',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-05-06`,
+      time: '19:30',
+      stadiumName: home ? getClubStadiumName(home) : 'Estádio a definir',
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa da Costa Rica · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `crc_tc_qf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_crc',
+      homeTeamId: 'TBD_CRC_TC_R16',
+      awayTeamId: 'TBD_CRC_TC_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-07-15`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa da Costa Rica · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `crc_tc_sf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_crc',
+      homeTeamId: 'TBD_CRC_TC_QF',
+      awayTeamId: 'TBD_CRC_TC_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-09-02`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa da Costa Rica · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'crc_tc_final',
+    round: 5,
+    competition: 'wl_cup_crc',
+    homeTeamId: 'TBD_CRC_TC_SF0',
+    awayTeamId: 'TBD_CRC_TC_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${seasonYear}-10-28`,
+    time: '20:00',
+    stadiumName: 'Estadio Nacional de Costa Rica',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da Costa Rica · Grande Final',
+  });
+
+  const blocked = buildJanDecBlockedSet(['crc_primera'], seasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-03-01`, `${seasonYear}-11-20`);
 }
 
 // =========================================================
@@ -1588,6 +1812,9 @@ export function generateAllWorldCupsFixtures(
       result.wl_cup_can = canFixtures;
     }
   }
+  if (targets.has('wl_cup_crc')) {
+    result.wl_cup_crc = generateCostaRicaCupFixtures(clubs, janDecYear, options);
+  }
   if (targets.has('wl_cup_egy')) {
     result.wl_cup_egy = generateEgyptCupFixtures(clubs, janDecYear, options);
   }
@@ -1666,20 +1893,20 @@ export function syncWorldCupsKnockoutBrackets(params: {
     return cur;
   };
 
-  // 1. U.S. Open Cup (14 R1 -> 2 direct + 12 R1 slots in R16)
+  // 1. U.S. Open Cup (64 clubes: 32 R1 -> 16 R32 -> 8 R16 -> QF -> SF -> Final)
   if (result.wl_cup_usa) {
     let usa = [...result.wl_cup_usa];
-    // Jogos m0 e m1 de R16 têm time direto em casa + vencedor R1_m0 / R1_m1 fora
-    for (let i = 0; i < 2; i++) {
-      const w = resolveTieWinner(undefined, getFix(usa, `usa_oc_r1_m${i}`));
-      if (w) usa = assignSingleLegSlots(usa, `usa_oc_r16_m${i}`, undefined, w);
+    for (let i = 0; i < 16; i++) {
+      const w0 = resolveTieWinner(undefined, getFix(usa, `usa_oc_r1_m${i * 2}`));
+      const w1 = resolveTieWinner(undefined, getFix(usa, `usa_oc_r1_m${i * 2 + 1}`));
+      if (w0 || w1) {
+        usa = assignSingleLegSlots(usa, `usa_oc_r32_m${i}`, w0, w1);
+        usa = updateStadiumIfKnown(usa, `usa_oc_r32_m${i}`, w0);
+      }
     }
-    // Jogos m2..m7 de R16 recebem pares de vencedores R1_m2..m13
-    for (let i = 2; i < 8; i++) {
-      const r1A = 2 + (i - 2) * 2;
-      const r1B = r1A + 1;
-      const w0 = resolveTieWinner(undefined, getFix(usa, `usa_oc_r1_m${r1A}`));
-      const w1 = resolveTieWinner(undefined, getFix(usa, `usa_oc_r1_m${r1B}`));
+    for (let i = 0; i < 8; i++) {
+      const w0 = resolveTieWinner(undefined, getFix(usa, `usa_oc_r32_m${i * 2}`));
+      const w1 = resolveTieWinner(undefined, getFix(usa, `usa_oc_r32_m${i * 2 + 1}`));
       if (w0 || w1) {
         usa = assignSingleLegSlots(usa, `usa_oc_r16_m${i}`, w0, w1);
         usa = updateStadiumIfKnown(usa, `usa_oc_r16_m${i}`, w0);
@@ -1688,37 +1915,39 @@ export function syncWorldCupsKnockoutBrackets(params: {
     result.wl_cup_usa = syncFromR16ToFinal(usa, 'usa_oc');
   }
 
-  // 2. Copa MX (2 R1 -> R16 m0..m1 away)
+  // 2. Copa MX (32 clubes: 16 R1 -> 8 R16 -> QF -> SF -> Final)
   if (result.wl_cup_mex) {
     let mex = [...result.wl_cup_mex];
-    for (let i = 0; i < 2; i++) {
-      const w = resolveTieWinner(undefined, getFix(mex, `mex_cm_r1_m${i}`));
-      if (w) mex = assignSingleLegSlots(mex, `mex_cm_r16_m${i}`, undefined, w);
+    for (let i = 0; i < 8; i++) {
+      const w0 = resolveTieWinner(undefined, getFix(mex, `mex_cm_r1_m${i * 2}`));
+      const w1 = resolveTieWinner(undefined, getFix(mex, `mex_cm_r1_m${i * 2 + 1}`));
+      if (w0 || w1) {
+        mex = assignSingleLegSlots(mex, `mex_cm_r16_m${i}`, w0, w1);
+        mex = updateStadiumIfKnown(mex, `mex_cm_r16_m${i}`, w0);
+      }
     }
     result.wl_cup_mex = syncFromR16ToFinal(mex, 'mex_cm');
   }
 
-  // 3. Campeonato Canadense (3 R1 -> QF m0..m2 away -> SF -> Final)
+  // 3. Campeonato Canadense (16 clubes: 8 R16 -> 4 QF -> 2 SF -> Final)
   if (result.wl_cup_can) {
-    let can = [...result.wl_cup_can];
-    for (let i = 0; i < 3; i++) {
-      const w = resolveTieWinner(undefined, getFix(can, `can_cc_r1_m${i}`));
-      if (w) can = assignSingleLegSlots(can, `can_cc_qf_m${i}`, undefined, w);
+    result.wl_cup_can = syncFromR16ToFinal([...result.wl_cup_can], 'can_cc');
+  }
+
+  // 3b. Copa da Costa Rica (10 R1 -> 6 byes + 10 winners = 8 R16 -> QF -> SF -> Final)
+  if (result.wl_cup_crc) {
+    let crc = [...result.wl_cup_crc];
+    for (let i = 0; i < 6; i++) {
+      const w = resolveTieWinner(undefined, getFix(crc, `crc_tc_r1_m${i}`));
+      if (w) crc = assignSingleLegSlots(crc, `crc_tc_r16_m${i}`, undefined, w);
     }
-    for (let i = 0; i < 2; i++) {
-      const w0 = resolveTieWinner(undefined, getFix(can, `can_cc_qf_m${i * 2}`));
-      const w1 = resolveTieWinner(undefined, getFix(can, `can_cc_qf_m${i * 2 + 1}`));
-      if (w0 || w1) {
-        can = assignSingleLegSlots(can, `can_cc_sf_m${i}`, w0, w1);
-        can = updateStadiumIfKnown(can, `can_cc_sf_m${i}`, w0);
-      }
-    }
-    const sf0 = resolveTieWinner(undefined, getFix(can, 'can_cc_sf_m0'));
-    const sf1 = resolveTieWinner(undefined, getFix(can, 'can_cc_sf_m1'));
-    if (sf0 || sf1) {
-      can = assignSingleLegSlots(can, 'can_cc_final', sf0, sf1);
-    }
-    result.wl_cup_can = can;
+    const w6 = resolveTieWinner(undefined, getFix(crc, 'crc_tc_r1_m6'));
+    const w7 = resolveTieWinner(undefined, getFix(crc, 'crc_tc_r1_m7'));
+    if (w6 || w7) crc = assignSingleLegSlots(crc, 'crc_tc_r16_m6', w6, w7);
+    const w8 = resolveTieWinner(undefined, getFix(crc, 'crc_tc_r1_m8'));
+    const w9 = resolveTieWinner(undefined, getFix(crc, 'crc_tc_r1_m9'));
+    if (w8 || w9) crc = assignSingleLegSlots(crc, 'crc_tc_r16_m7', w8, w9);
+    result.wl_cup_crc = syncFromR16ToFinal(crc, 'crc_tc');
   }
 
   // 4. Copa do Egito (2 R1 -> R16 m0..m1 away)

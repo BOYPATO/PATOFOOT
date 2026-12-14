@@ -284,7 +284,7 @@ export function generateConcacafChampionsFixtures(
   const fixtures: Fixture[] = [];
 
   const northBlockedDates = new Set<string>();
-  for (const leagueId of ['usa_mls', 'mex_ligamx', 'can_cpl'] as const) {
+  for (const leagueId of ['usa_mls', 'mex_ligamx', 'can_cpl', 'crc_primera'] as const) {
     for (const f of fixturesWorldLeagues?.[leagueId] || []) {
       if (f.date) northBlockedDates.add(f.date);
     }

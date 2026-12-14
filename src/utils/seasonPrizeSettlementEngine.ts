@@ -613,6 +613,7 @@ const DOMESTIC_CUP_DISPLAY_NAMES: Record<string, string> = {
   wl_cup_usa: 'U.S. Open Cup',
   wl_cup_mex: 'Copa MX',
   wl_cup_can: 'Campeonato Canadense',
+  wl_cup_crc: 'Copa da Costa Rica',
   wl_cup_sau: 'Copa do Rei Saudita',
   wl_cup_jpn: 'Copa do Imperador',
   wl_cup_kor: 'Copa da Coreia do Sul',
@@ -1144,6 +1145,7 @@ export function settleAllSeasonEndPrizes(
       'wl_cup_usa',
       'wl_cup_mex',
       'wl_cup_can',
+      'wl_cup_crc',
       'wl_cup_egy',
       'wl_cup_mar',
     ] as const) {

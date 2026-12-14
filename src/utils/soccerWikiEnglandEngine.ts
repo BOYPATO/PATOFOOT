@@ -11,7 +11,7 @@ import {
   SoccerWikiStadiumEntry,
 } from './soccerWikiBrazilEngine';
 
-export const CURRENT_SOCCERWIKI_ENGLAND_VERSION = 1;
+export const CURRENT_SOCCERWIKI_ENGLAND_VERSION = 2;
 
 interface SoccerWikiEnglandPack {
   PlayerData: SoccerWikiPlayerEntry[];

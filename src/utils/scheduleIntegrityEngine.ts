@@ -122,9 +122,10 @@ const SA_CUP_MIN_COUNTS: Record<SouthAmericanCupId, number> = {
 };
 
 const WORLD_CUP_MIN_COUNTS: Record<WorldCupId, number> = {
-  wl_cup_usa: 29,
-  wl_cup_mex: 17,
-  wl_cup_can: 10,
+  wl_cup_usa: 63,
+  wl_cup_mex: 31,
+  wl_cup_can: 15,
+  wl_cup_crc: 25,
   wl_cup_sau: 35,
   wl_cup_jpn: 36,
   wl_cup_kor: 28,

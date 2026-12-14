@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Club, GameSave, Player } from '../types/game';
+import { Club, GameSave, MAX_SQUAD_SIZE, Player } from '../types/game';
 import {
   DeadlineBargainTarget,
   DeadlineDaySession,
@@ -184,8 +184,8 @@ export const DeadlineDayModal: React.FC<DeadlineDayModalProps> = ({
       notify('Saldo em caixa insuficiente para fechar esta oportunidade agora.');
       return;
     }
-    if (userClub.squad.length >= 30) {
-      notify('Elenco já está no limite máximo de 30 jogadores. Venda um atleta antes.');
+    if (userClub.squad.length >= MAX_SQUAD_SIZE) {
+      notify(`Elenco já está no limite máximo de ${MAX_SQUAD_SIZE} jogadores. Venda um atleta antes.`);
       return;
     }
     const ok = onSignBargainPlayer(target);
@@ -388,7 +388,7 @@ export const DeadlineDayModal: React.FC<DeadlineDayModalProps> = ({
             <div className="space-y-2.5">
               {session.bargainTargets.map((target) => {
                 const canAfford = userClub.finances.balance >= target.bargainPrice;
-                const squadFull = userClub.squad.length >= 30;
+                const squadFull = userClub.squad.length >= MAX_SQUAD_SIZE;
                 return (
                   <div
                     key={target.id}

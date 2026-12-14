@@ -95,6 +95,10 @@ import { SAUDI_COPA_EXTRA_2026 } from './saudiCopaExtra2026';
 import { RUSSIA_COPA_EXTRA_2026 } from './russiaCopaExtra2026';
 import { JAPAN_COPA_EXTRA_2026 } from './japanCopaExtra2026';
 import { AUSTRALIA_COPA_EXTRA_2026 } from './australiaCopaExtra2026';
+import { COSTA_RICA_COPA_EXTRA_2026 } from './costaRicaCopaExtra2026';
+import { USA_COPA_EXTRA_2026 } from './usaCopaExtra2026';
+import { MEXICO_COPA_EXTRA_2026 } from './mexicoCopaExtra2026';
+import { CANADA_COPA_EXTRA_2026 } from './canadaCopaExtra2026';
 import { UEFA_CONFERENCE_EXTRA_2026 } from './uefaConferenceExtra2026';
 import { ARGENTINA_COPA_EXTRA_2026 } from './argentinaCopaExtra2026';
 import {
@@ -2083,6 +2087,98 @@ export function generateInitialClubs(): Club[] {
         null,
         c.reputation,
         'Austrália',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...COSTA_RICA_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'CRC',
+        'WL',
+        null,
+        c.reputation,
+        'Costa Rica',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...USA_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'USA',
+        'WL',
+        null,
+        c.reputation,
+        'Estados Unidos',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...MEXICO_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'MEX',
+        'WL',
+        null,
+        c.reputation,
+        'México',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...CANADA_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'CAN',
+        'WL',
+        null,
+        c.reputation,
+        'Canadá',
         c.primaryColor,
         c.secondaryColor,
         '#ffffff',

@@ -27,6 +27,10 @@ import { SAUDI_COPA_EXTRA_2026 } from '../data/saudiCopaExtra2026';
 import { RUSSIA_COPA_EXTRA_2026 } from '../data/russiaCopaExtra2026';
 import { JAPAN_COPA_EXTRA_2026 } from '../data/japanCopaExtra2026';
 import { AUSTRALIA_COPA_EXTRA_2026 } from '../data/australiaCopaExtra2026';
+import { COSTA_RICA_COPA_EXTRA_2026 } from '../data/costaRicaCopaExtra2026';
+import { USA_COPA_EXTRA_2026 } from '../data/usaCopaExtra2026';
+import { MEXICO_COPA_EXTRA_2026 } from '../data/mexicoCopaExtra2026';
+import { CANADA_COPA_EXTRA_2026 } from '../data/canadaCopaExtra2026';
 
 const EXTRA_CUP_ONLY_CLUB_IDS = new Set<string>([
   ...KOREA_COPA_EXTRA_2026.map((c) => c.id),
@@ -35,6 +39,10 @@ const EXTRA_CUP_ONLY_CLUB_IDS = new Set<string>([
   ...RUSSIA_COPA_EXTRA_2026.map((c) => c.id),
   ...JAPAN_COPA_EXTRA_2026.map((c) => c.id),
   ...AUSTRALIA_COPA_EXTRA_2026.map((c) => c.id),
+  ...COSTA_RICA_COPA_EXTRA_2026.map((c) => c.id),
+  ...USA_COPA_EXTRA_2026.map((c) => c.id),
+  ...MEXICO_COPA_EXTRA_2026.map((c) => c.id),
+  ...CANADA_COPA_EXTRA_2026.map((c) => c.id),
 ]);
 
 export type WorldMacroRegion = 'AMERICA_NORTE' | 'ASIA_RUSSIA' | 'AFRICA';
@@ -61,6 +69,7 @@ export const WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'usa_mls',
   'mex_ligamx',
   'can_cpl',
+  'crc_primera',
   'sau_pro',
   'jpn_j1',
   'kor_k1',
@@ -71,7 +80,7 @@ export const WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'mar_botola',
 ];
 
-export const NORTH_AMERICAN_LEAGUE_IDS: WorldLeagueId[] = ['usa_mls', 'mex_ligamx', 'can_cpl'];
+export const NORTH_AMERICAN_LEAGUE_IDS: WorldLeagueId[] = ['usa_mls', 'mex_ligamx', 'can_cpl', 'crc_primera'];
 export const ASIA_RUSSIA_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
 export const AFRICA_LEAGUE_IDS: WorldLeagueId[] = ['egy_premier', 'mar_botola'];
 export const SPLIT_YEAR_WORLD_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
@@ -79,6 +88,7 @@ export const JAN_DEC_WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'usa_mls',
   'mex_ligamx',
   'can_cpl',
+  'crc_primera',
   'egy_premier',
   'mar_botola',
 ];
@@ -144,6 +154,23 @@ export const WORLD_LEAGUES_META: Record<WorldLeagueId, WorldLeagueMeta> = {
     relegationSlots: 0,
     championPrize: 18_000_000,
     runnerUpPrize: 9_000_000,
+  },
+  crc_primera: {
+    id: 'crc_primera',
+    country: 'Costa Rica',
+    macroRegion: 'AMERICA_NORTE',
+    macroRegionLabel: 'América do Norte',
+    confederationCode: 'CONCACAF',
+    name: 'Primera División (Costa Rica)',
+    shortName: 'Liga Costa Rica',
+    flagEmoji: '🇨🇷',
+    primaryColor: '#DC2626',
+    clubsCount: 10,
+    totalRounds: 18,
+    internationalBerths: 0,
+    relegationSlots: 1,
+    championPrize: 14_000_000,
+    runnerUpPrize: 7_000_000,
   },
   sau_pro: {
     id: 'sau_pro',
@@ -287,6 +314,7 @@ export const COUNTRY_TO_WORLD_LEAGUE_ID: Record<string, WorldLeagueId> = {
   'Estados Unidos': 'usa_mls',
   México: 'mex_ligamx',
   Canadá: 'can_cpl',
+  'Costa Rica': 'crc_primera',
   'Arábia Saudita': 'sau_pro',
   Japão: 'jpn_j1',
   'Coreia do Sul': 'kor_k1',
@@ -691,6 +719,7 @@ export function computeWorldInternationalQualifiers(
       byLeague.mex_ligamx?.championId,
       byLeague.usa_mls?.championId,
       byLeague.can_cpl?.championId,
+      byLeague.crc_primera?.championId,
     ],
     clubsMap,
     standingsByClubId

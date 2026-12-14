@@ -1327,6 +1327,19 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
     runnerUpPrize: 3500000,
   },
   {
+    competition: 'wl_cup_crc',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Final da Copa da Costa Rica',
+    winnerPrize: 1800000,
+  },
+  {
+    competition: 'wl_cup_crc',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Copa da Costa Rica',
+    winnerPrize: 6500000,
+    runnerUpPrize: 2500000,
+  },
+  {
     competition: 'wl_cup_sau',
     phaseMatchString: 'semi',
     phaseDisplayName: 'Classificação à Final da Copa do Rei Saudita',

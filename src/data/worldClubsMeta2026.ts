@@ -693,6 +693,18 @@ export const WORLD_LEAGUES_CLUBS_META: NonEuClubMetaTuple[] = [
   ['wl_can_van', 'Vancouver FC', 'Vancouver FC', 'VFC', 'CAN', 'WL', 'can_cpl', 2, 'Canadá', '#111111', '#dc2626', '#ffffff', 'Willoughby Stadium', 6560, 'Afshin Ghotbi'],
   ['wl_can_que', 'FC Supra du Québec', 'Supra Québec', 'QUE', 'CAN', 'WL', 'can_cpl', 1, 'Canadá', '#1d4ed8', '#ffffff', '#ffffff', 'Complexe Claude-Robillard', 9500, 'Martin Nash'],
 
+  // === COSTA RICA / PRIMERA DIVISIÓN (10) ===
+  ['wl_crc_sap', 'Deportivo Saprissa', 'Saprissa', 'SAP', 'CRC', 'WL', 'crc_primera', 3, 'Costa Rica', '#6d28d9', '#ffffff', '#ffffff', 'Estadio Ricardo Saprissa Aymá', 23112, 'Vladimir Quesada'],
+  ['wl_crc_ala', 'Liga Deportiva Alajuelense', 'Alajuelense', 'LDA', 'CRC', 'WL', 'crc_primera', 3, 'Costa Rica', '#dc2626', '#111111', '#ffffff', 'Estadio Alejandro Morera Soto', 17895, 'Alexandre Guimarães'],
+  ['wl_crc_her', 'Club Sport Herediano', 'Herediano', 'HER', 'CRC', 'WL', 'crc_primera', 3, 'Costa Rica', '#facc15', '#dc2626', '#0f172a', 'Estadio Carlos Alvarado', 4000, 'Jafet Soto'],
+  ['wl_crc_car', 'Club Sport Cartaginés', 'Cartaginés', 'CAR', 'CRC', 'WL', 'crc_primera', 2, 'Costa Rica', '#1d4ed8', '#ffffff', '#ffffff', 'Estadio José Rafael Fello Meza', 13500, 'Andrés Carevic'],
+  ['wl_crc_spo', 'Sporting F.C.', 'Sporting FC', 'SPO', 'CRC', 'WL', 'crc_primera', 2, 'Costa Rica', '#111827', '#ffffff', '#ffffff', 'Estadio Ernesto Rohrmoser', 3000, 'Luis Marín'],
+  ['wl_crc_sca', 'AD San Carlos', 'San Carlos', 'SCA', 'CRC', 'WL', 'crc_primera', 2, 'Costa Rica', '#dc2626', '#1d4ed8', '#ffffff', 'Estadio Carlos Ugalde Álvarez', 5600, 'Roberto Castro'],
+  ['wl_crc_pun', 'Puntarenas FC', 'Puntarenas', 'PFC', 'CRC', 'WL', 'crc_primera', 2, 'Costa Rica', '#ea580c', '#111827', '#ffffff', 'Estadio Lito Pérez', 4105, 'César Alpízar'],
+  ['wl_crc_isc', 'Inter de San Carlos', 'Inter San Carlos', 'ISC', 'CRC', 'WL', 'crc_primera', 2, 'Costa Rica', '#1d4ed8', '#111827', '#ffffff', 'Estadio Carlos Ugalde Álvarez', 5600, 'Douglas Sequeira'],
+  ['wl_crc_esc', 'Escorpiones de Belén', 'Escorpiones', 'ESC', 'CRC', 'WL', 'crc_primera', 1, 'Costa Rica', '#15803d', '#111827', '#ffffff', 'Polideportivo de Belén', 3000, 'Andrés Arias'],
+  ['wl_crc_pez', 'Municipal Pérez Zeledón', 'Pérez Zeledón', 'PEZ', 'CRC', 'WL', 'crc_primera', 2, 'Costa Rica', '#1d4ed8', '#ffffff', '#ffffff', 'Estadio Keylor Navas Gamboa', 6000, 'Horacio Esquivel'],
+
   // === ARÁBIA SAUDITA (18) ===
   ['wl_sau_hil', 'Al-Hilal SFC', 'Al-Hilal', 'HIL', 'SAU', 'WL', 'sau_pro', 5, 'Arábia Saudita', '#1d4ed8', '#ffffff', '#ffffff', 'Kingdom Arena', 26000, 'Simone Inzaghi'],
   ['wl_sau_ahl', 'Al-Ahli Saudi FC', 'Al-Ahli', 'AHL', 'SAU', 'WL', 'sau_pro', 5, 'Arábia Saudita', '#15803d', '#ffffff', '#ffffff', 'King Abdullah Sports City', 62345, 'Matthias Jaissle'],
