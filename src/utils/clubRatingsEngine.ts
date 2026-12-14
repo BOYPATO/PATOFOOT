@@ -13,7 +13,7 @@ import {
   resolveClubLineupTacticalReport,
 } from './tacticalPositioningEngine';
 
-export const CURRENT_RATINGS_VERSION = 5;
+export const CURRENT_RATINGS_VERSION = 7;
 export const AI_OVERALL_CACHE_STORAGE_KEY = 'patofoot_ai_overalls_v1';
 
 export interface ClubSectorRatings {
@@ -51,18 +51,18 @@ export interface ClubTargetSectorProfile {
  */
 export const REAL_CLUB_SECTOR_TARGETS: Record<string, ClubTargetSectorProfile> = {
   // === SÉRIE A (20 clubes — média ~74.0) ===
-  pal: { def: 78, mei: 77, ata: 77 }, // OVR 77
-  fla: { def: 76, mei: 78, ata: 79 }, // OVR 77
-  flu: { def: 75, mei: 75, ata: 76 }, // OVR 76
-  cru: { def: 75, mei: 74, ata: 79 }, // OVR 75
-  cor: { def: 74, mei: 76, ata: 76 }, // OVR 75
+  pal: { def: 77, mei: 77, ata: 77 }, // OVR 77
+  fla: { def: 77, mei: 80, ata: 79 }, // OVR 79 (maior da América do Sul)
+  flu: { def: 75, mei: 75, ata: 76 }, // OVR 75
+  cru: { def: 75, mei: 74, ata: 77 }, // OVR 75
+  cor: { def: 74, mei: 75, ata: 76 }, // OVR 75
   san: { def: 75, mei: 75, ata: 76 }, // OVR 75
-  bot: { def: 74, mei: 74, ata: 74 }, // OVR 74
-  vas: { def: 74, mei: 74, ata: 74 }, // OVR 74
-  cam: { def: 75, mei: 73, ata: 75 }, // OVR 74
-  int: { def: 73, mei: 74, ata: 74 }, // OVR 74
-  bah: { def: 73, mei: 75, ata: 74 }, // OVR 74
-  sao: { def: 72, mei: 73, ata: 76 }, // OVR 73
+  bot: { def: 73, mei: 73, ata: 73 }, // OVR 73
+  vas: { def: 73, mei: 73, ata: 74 }, // OVR 73
+  cam: { def: 74, mei: 73, ata: 74 }, // OVR 74
+  int: { def: 72, mei: 73, ata: 73 }, // OVR 73
+  bah: { def: 73, mei: 74, ata: 74 }, // OVR 74
+  sao: { def: 72, mei: 73, ata: 74 }, // OVR 73
   cap: { def: 73, mei: 73, ata: 75 }, // OVR 73
   gre: { def: 72, mei: 74, ata: 76 }, // OVR 73
   vit: { def: 71, mei: 72, ata: 72 }, // OVR 72
@@ -145,22 +145,22 @@ export const REAL_CLUB_SECTOR_TARGETS: Record<string, ClubTargetSectorProfile> =
  * nomes curtos/homônimos ficam em EA_FC_CLUB_PLAYER_RATINGS com chave clubId::nome).
  */
 const REAL_PLAYER_OVERALL_REFERENCE: Record<string, number> = {
-  'giorgian de arrascaeta': 81,
-  'de arrascaeta': 81,
-  'lucas paqueta': 81,
-  'leo ortiz': 80,
-  'agustin rossi': 80,
-  'nicolas de la cruz': 78,
-  'samuel lino': 80,
-  'leo pereira': 79,
-  'alex sandro': 77,
-  'luiz araujo': 78,
-  'gonzalo plata': 78,
-  'emerson royal': 77,
-  'ayrton lucas': 77,
+  'giorgian de arrascaeta': 84,
+  'de arrascaeta': 84,
+  'lucas paqueta': 79,
+  'leo ortiz': 77,
+  'agustin rossi': 78,
+  'nicolas de la cruz': 76,
+  'samuel lino': 78,
+  'leo pereira': 76,
+  'alex sandro': 76,
+  'luiz araujo': 77,
+  'gonzalo plata': 76,
+  'emerson royal': 76,
+  'ayrton lucas': 74,
   'jorge carrascal': 78,
   'guillermo varela': 76,
-  'erick pulgar': 78,
+  'erick pulgar': 77,
   'fabricio bruno': 79,
   'everton cebolinha': 77,
   'gustavo gomez': 80,
@@ -675,7 +675,7 @@ function getDivisionOverallBounds(club: Club): { minDiv: number; maxDiv: number 
     return { minDiv: 61, maxDiv: 83 };
   }
 
-  if (club.division === 'A') return { minDiv: 62, maxDiv: 82 };
+  if (club.division === 'A') return { minDiv: 62, maxDiv: 84 };
   if (club.division === 'B') return { minDiv: 56, maxDiv: 73 };
   if (club.division === 'C') return { minDiv: 51, maxDiv: 67 };
   if (club.division === 'D') return { minDiv: 46, maxDiv: 61 };
@@ -702,12 +702,14 @@ function getDivisionOverallBounds(club: Club): { minDiv: number; maxDiv: number 
 export function calibrateClubSquadRealism(
   club: Club,
   aiCacheOverride?: Record<string, number>,
-  options?: { preserveUserProgress?: boolean }
+  options?: { preserveUserProgress?: boolean; userClubId?: string }
 ): Club {
   const aiMap = aiCacheOverride ?? getCachedAiOverallMap();
   const target = getBaselineClubSectorTarget(club);
   const { minDiv, maxDiv } = getDivisionOverallBounds(club);
-  const preserveUserProgress = Boolean(options?.preserveUserProgress);
+  const isUserClubForMigration = Boolean(options?.userClubId && club.id === options.userClubId);
+  const preserveUserProgress =
+    Boolean(options?.preserveUserProgress) && (!options?.userClubId || isUserClubForMigration);
 
   const canApplySaBrazilRef =
     club.division === 'A' || club.division === 'B' || club.division === 'SA';
@@ -893,8 +895,9 @@ export function calibrateClubSquadRealism(
       potential,
       marketValue: econ.marketValue,
       wage: econ.wage,
-      regressionProgress: player.regressionProgress ?? 0,
-      trainingProgress: player.trainingProgress ?? ((idx * 13) % 45),
+      regressionProgress: preserveUserProgress ? (player.regressionProgress ?? 0) : 0,
+      trainingProgress: preserveUserProgress ? (player.trainingProgress ?? ((idx * 13) % 45)) : ((idx * 13) % 35),
+      evolutionsCount: preserveUserProgress ? (player.evolutionsCount ?? 0) : 0,
     };
   });
 
@@ -908,7 +911,7 @@ export function calibrateClubSquadRealism(
     club.division === 'EST' ||
     club.division === 'SA';
 
-  if (isSouthAmericanAligned) {
+  if (isSouthAmericanAligned && club.id !== 'fla') {
     const brazilShiftByBucket: Record<'DEF' | 'MEI' | 'ATA', number> = {
       DEF: 0,
       MEI: 0,
@@ -978,7 +981,7 @@ export function calibrateClubSquadRealism(
 
 export function calibrateAllClubsRealism(
   clubs: Club[],
-  options?: { preserveUserProgress?: boolean }
+  options?: { preserveUserProgress?: boolean; userClubId?: string }
 ): Club[] {
   const aiMap = getCachedAiOverallMap();
   return clubs.map((club) => calibrateClubSquadRealism(club, aiMap, options));
@@ -1696,33 +1699,38 @@ export function applyCpuClubsDynamicRatingsAfterFixtures(
       const upSeasonMult = getSeasonalProgressionMultiplier(p, 'UP');
       const downSeasonMult = getSeasonalProgressionMultiplier(p, 'DOWN');
 
-      // Cálculo por setor (calibrado para ~+1 a +3 OVR/ano em grandes campanhas e -1 a -2 em crises)
+      // Cálculo equilibrado por setor (evita inflação descontrolada da CPU: máx ±2 OVR/temporada)
+      const cpuSeasonStart = p.seasonStartOverall ?? curOvr;
+      const cpuInSeasonDelta = curOvr - cpuSeasonStart;
+      const cpuCanGoUp = cpuInSeasonDelta < (p.age <= 22 ? 2 : 1);
+      const cpuCanGoDown = cpuInSeasonDelta > (p.age >= 32 ? -2 : -1);
+
       let sectorScore = 0; // positivo = evoluindo, negativo = caindo
       if (bucket === 'DEF') {
-        if (avgGa === 0) sectorScore += 5.2 + underdogBonus;
-        else if (avgGa <= 1) sectorScore += 2.0 + underdogBonus * 0.5;
-        else if (avgGa >= 2.5) sectorScore -= 6.2 - underdogBonus * 0.5;
-        else if (avgGa >= 1.8) sectorScore -= 3.5 - underdogBonus * 0.4;
+        if (avgGa === 0) sectorScore += 2.0 + underdogBonus * 0.4;
+        else if (avgGa <= 1) sectorScore += 0.3;
+        else if (avgGa >= 2.5) sectorScore -= 3.2 - underdogBonus * 0.3;
+        else if (avgGa >= 1.5) sectorScore -= 1.6;
       } else if (bucket === 'MEI') {
-        if (winRatio >= 0.6) sectorScore += 4.6 + underdogBonus;
-        else if (lossRatio >= 0.6) sectorScore -= 4.8 - underdogBonus * 0.5;
-        else sectorScore += 1.0 + underdogBonus * 0.3;
+        if (winRatio >= 0.65) sectorScore += 1.8 + underdogBonus * 0.4;
+        else if (lossRatio >= 0.6) sectorScore -= 2.4 - underdogBonus * 0.3;
+        else if (lossRatio > winRatio) sectorScore -= 0.8;
       } else {
         // ATA
-        if (avgGf >= 2.0) sectorScore += 5.6 + underdogBonus;
-        else if (avgGf >= 1.0 && winRatio > 0) sectorScore += 3.0 + underdogBonus * 0.5;
-        else if (avgGf === 0 && lossRatio >= 0.5) sectorScore -= 5.8 - underdogBonus * 0.5;
-        else if (avgGf < 0.6) sectorScore -= 3.0 - underdogBonus * 0.4;
+        if (avgGf >= 2.5) sectorScore += 2.2 + underdogBonus * 0.4;
+        else if (avgGf >= 1.5 && winRatio > 0) sectorScore += 0.8;
+        else if (avgGf === 0 && lossRatio >= 0.5) sectorScore -= 2.8 - underdogBonus * 0.3;
+        else if (avgGf < 0.8) sectorScore -= 1.3;
       }
 
-      if (sectorScore > 0 && upSeasonMult > 0) {
-        const ageBoost = p.age <= 21 ? 1.2 : p.age <= 25 ? 0.95 : p.age <= 29 ? 0.65 : 0.3;
+      if (sectorScore > 0 && upSeasonMult > 0 && cpuCanGoUp) {
+        const ageBoost = p.age <= 21 ? 1.1 : p.age <= 25 ? 0.8 : p.age <= 29 ? 0.45 : 0.15;
         trainProg += sectorScore * partWeight * ageBoost * upSeasonMult;
-        regProg = Math.max(0, regProg - 8);
-      } else if (sectorScore < 0 && downSeasonMult > 0) {
+        regProg = Math.max(0, regProg - 5);
+      } else if (sectorScore < 0 && downSeasonMult > 0 && cpuCanGoDown) {
         const agePenalty = p.age >= 32 ? 1.25 : p.age >= 29 ? 1.0 : 0.72;
         regProg += Math.abs(sectorScore) * partWeight * agePenalty * downSeasonMult;
-        trainProg = Math.max(0, trainProg - 3.5);
+        trainProg = Math.max(0, trainProg - 4);
       }
 
       let evolutionsCount = p.evolutionsCount ?? 0;
@@ -1730,6 +1738,7 @@ export function applyCpuClubsDynamicRatingsAfterFixtures(
         trainProg >= 100 &&
         curOvr < maxPot &&
         curOvr < 92 &&
+        cpuCanGoUp &&
         canPlayerShiftOvrInSeason(p, 'UP')
       ) {
         curOvr += 1;
@@ -1739,6 +1748,7 @@ export function applyCpuClubsDynamicRatingsAfterFixtures(
       } else if (
         regProg >= 100 &&
         curOvr > 46 &&
+        cpuCanGoDown &&
         canPlayerShiftOvrInSeason(p, 'DOWN')
       ) {
         curOvr -= 1;

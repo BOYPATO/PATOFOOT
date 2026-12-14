@@ -12828,14 +12828,18 @@ function processNationalTeamCarouselAndOffers(
   }
 
   // 3. Periodic & level-evaluated National Team proposals for user
+  // On a brand-new save (no lastOfferEvaluationDate yet), start the clock on targetDate
+  // so no national team offer pops up immediately — wait at least 1 week (7 days) played.
   let lastOfferEvaluationDate = nt.lastOfferEvaluationDate;
-  const daysSinceLastEval = lastOfferEvaluationDate
-    ? daysBetween(lastOfferEvaluationDate, targetDate)
-    : 999;
+  if (!lastOfferEvaluationDate) {
+    lastOfferEvaluationDate = targetDate;
+  }
+  const daysSinceLastEval = daysBetween(lastOfferEvaluationDate, targetDate);
   const activePending = pendingOffers.filter((o) => o.status === 'PENDING');
+  const minDaysForOffer = pendingOffers.length === 0 ? 7 : 28;
 
-  if (activePending.length < 3) {
-    // CBF official proposal when manager level reaches threshold
+  if (activePending.length < 3 && daysSinceLastEval >= 7) {
+    // CBF official proposal when manager level reaches threshold (only after 1 week played)
     if (
       !nt.isUserCoach &&
       nt.inviteDeclinedSeason !== state.currentSeasonYear &&
@@ -12873,7 +12877,7 @@ function processNationalTeamCarouselAndOffers(
         type: 'NATIONAL_TEAM',
       });
     } else if (
-      daysSinceLastEval >= 28 &&
+      daysSinceLastEval >= minDaysForOffer &&
       ((!nt.isUserCoach && activePending.length < 2 && managerLevel >= 26 && state.currentRound >= 1) ||
         (nt.isUserCoach &&
           nt.coachMatches >= 3 &&

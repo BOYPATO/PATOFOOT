@@ -3672,7 +3672,10 @@ function sanitizeSave(save: GameSave): GameSave {
 
   const needsRatingsMigration = (save.ratingsVersion ?? 0) < CURRENT_RATINGS_VERSION;
   const baseCalibratedClubs = needsRatingsMigration
-    ? calibrateAllClubsRealism(sanitizedClubs, { preserveUserProgress: true })
+    ? calibrateAllClubsRealism(sanitizedClubs, {
+        preserveUserProgress: true,
+        userClubId: resolvedSaveUserClubId,
+      })
     : sanitizedClubs;
   const saCalibratedClubs = applyCalibratedSouthAmericaProfilesToClubs(
     baseCalibratedClubs,
@@ -13078,13 +13081,15 @@ export default function App() {
               : 1;
           const sub23Mult =
             isUser && specialty && p.age <= 23 ? specialty.trainingSub23Multiplier : 1;
-          const progressedPlayer = applyDailySquadTrainingProgression(p, {
-            roleMult,
-            sub23Mult,
-            currentRound: prev.currentRound,
-            division: c.division,
-            club: c,
-          });
+          const progressedPlayer = isUser
+            ? applyDailySquadTrainingProgression(p, {
+                roleMult,
+                sub23Mult,
+                currentRound: prev.currentRound,
+                division: c.division,
+                club: c,
+              })
+            : p;
 
           if (progressedPlayer === p && condition === p.condition) {
             updatedSquad[i] = p;
