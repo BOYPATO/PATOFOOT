@@ -6,186 +6,186 @@ export interface SectorTargetTuple {
 
 /**
  * Perfis de força por setor (DEF, MEI, ATA) dos clubes das 9 ligas sul-americanas (Temporada 2026).
- * Escala alinhada ao EA FC 26/27 e Opta Power Rankings:
- * - Argentina Primera (~71.5 avg; River 78, Boca 77, Racing 76)
- * - Colômbia / Equador / Uruguai / Chile / Paraguai (~69.2–69.8 avg)
- * - Peru (~67.2 avg) | Bolívia / Venezuela (~65.8 avg)
+ * Escala realista e equilibrada com o Brasil (Série A: 68–77, média ~74.0):
+ * - Argentina LPF: 65–75 (média ~69.5; River 75, Boca 74, Estudiantes/Rosario/Belgrano 73)
+ * - Equador / Uruguai / Colômbia / Chile / Paraguai: 63–72 (média ~65.8–66.6)
+ * - Peru: 61–68 (média ~64.0) | Bolívia / Venezuela: 60–68 (média ~62.7–63.0)
  */
 export const SOUTH_AMERICA_SECTOR_TARGETS: Record<string, SectorTargetTuple> = {
-  // === ARGENTINA (30) ===
-  riv: { def: 77, mei: 78, ata: 78 },
-  boc: { def: 76, mei: 77, ata: 78 },
-  rac: { def: 75, mei: 76, ata: 76 },
-  est: { def: 74, mei: 74, ata: 74 },
-  vel: { def: 74, mei: 74, ata: 74 },
-  ros: { def: 73, mei: 74, ata: 74 },
-  tal: { def: 73, mei: 73, ata: 73 },
-  ind: { def: 72, mei: 73, ata: 73 },
-  slo: { def: 72, mei: 72, ata: 72 },
-  lan: { def: 72, mei: 72, ata: 72 },
-  arg_arj: { def: 72, mei: 72, ata: 72 },
-  hur: { def: 71, mei: 72, ata: 72 },
-  tig: { def: 71, mei: 71, ata: 71 },
-  irv: { def: 71, mei: 71, ata: 71 },
-  dyn: { def: 71, mei: 71, ata: 71 },
-  pla: { def: 70, mei: 71, ata: 71 },
-  bel: { def: 70, mei: 71, ata: 71 },
-  nob: { def: 70, mei: 70, ata: 70 },
-  glp: { def: 70, mei: 70, ata: 70 },
-  uni_sf: { def: 70, mei: 70, ata: 70 },
-  aat: { def: 70, mei: 70, ata: 70 },
-  ins: { def: 70, mei: 70, ata: 70 },
-  cco: { def: 69, mei: 69, ata: 69 },
-  bac: { def: 69, mei: 69, ata: 69 },
-  ban: { def: 69, mei: 69, ata: 69 },
-  sar: { def: 68, mei: 68, ata: 69 },
-  rie: { def: 68, mei: 68, ata: 68 },
-  gme: { def: 68, mei: 68, ata: 68 },
-  ald: { def: 67, mei: 68, ata: 68 },
-  erc: { def: 67, mei: 67, ata: 68 },
+  // === ARGENTINA LPF (30 clubes — média ~69.5) ===
+  riv: { def: 76, mei: 76, ata: 75 }, // OVR 75
+  boc: { def: 73, mei: 75, ata: 73 }, // OVR 74
+  est: { def: 73, mei: 73, ata: 76 }, // OVR 73
+  ros: { def: 72, mei: 74, ata: 72 }, // OVR 73
+  bel: { def: 72, mei: 72, ata: 75 }, // OVR 73
+  lan: { def: 71, mei: 72, ata: 70 }, // OVR 72
+  rac: { def: 72, mei: 70, ata: 73 }, // OVR 71
+  vel: { def: 73, mei: 71, ata: 68 }, // OVR 71
+  ind: { def: 70, mei: 70, ata: 73 }, // OVR 71
+  irv: { def: 71, mei: 71, ata: 74 }, // OVR 71
+  arg_arj: { def: 69, mei: 70, ata: 70 }, // OVR 70
+  tal: { def: 69, mei: 69, ata: 71 }, // OVR 70
+  slo: { def: 67, mei: 70, ata: 70 }, // OVR 69
+  glp: { def: 69, mei: 68, ata: 68 }, // OVR 69
+  ins: { def: 69, mei: 68, ata: 70 }, // OVR 69
+  dyn: { def: 70, mei: 68, ata: 69 }, // OVR 69
+  hur: { def: 68, mei: 69, ata: 69 }, // OVR 69
+  pla: { def: 68, mei: 69, ata: 72 }, // OVR 69
+  bac: { def: 69, mei: 69, ata: 69 }, // OVR 69
+  uni_sf: { def: 66, mei: 68, ata: 71 }, // OVR 68
+  cco: { def: 68, mei: 67, ata: 69 }, // OVR 68
+  aat: { def: 67, mei: 65, ata: 71 }, // OVR 67
+  tig: { def: 65, mei: 68, ata: 69 }, // OVR 67
+  sar: { def: 68, mei: 67, ata: 69 }, // OVR 67
+  erc: { def: 67, mei: 67, ata: 65 }, // OVR 67
+  rie: { def: 66, mei: 66, ata: 67 }, // OVR 67
+  ban: { def: 67, mei: 66, ata: 65 }, // OVR 66
+  ald: { def: 65, mei: 65, ata: 70 }, // OVR 66
+  gme: { def: 64, mei: 68, ata: 66 }, // OVR 66
+  nob: { def: 67, mei: 62, ata: 69 }, // OVR 65
 
-  // === COLÔMBIA (20) ===
-  atn: { def: 73, mei: 74, ata: 74 },
-  col: { def: 72, mei: 73, ata: 73 },
-  amc: { def: 72, mei: 72, ata: 73 },
-  mil: { def: 72, mei: 72, ata: 72 },
-  jun: { def: 71, mei: 72, ata: 72 },
-  med: { def: 71, mei: 71, ata: 72 },
-  sfe: { def: 71, mei: 71, ata: 71 },
-  tol: { def: 70, mei: 71, ata: 71 },
-  cal: { def: 70, mei: 70, ata: 70 },
-  buc: { def: 69, mei: 70, ata: 70 },
-  onc: { def: 69, mei: 69, ata: 69 },
-  agu: { def: 69, mei: 69, ata: 69 },
-  per: { def: 68, mei: 69, ata: 69 },
-  pas: { def: 68, mei: 68, ata: 68 },
-  col_ibo: { def: 67, mei: 68, ata: 68 },
-  for_co: { def: 67, mei: 67, ata: 67 },
-  ali: { def: 67, mei: 67, ata: 67 },
-  col_cuc: { def: 67, mei: 67, ata: 67 },
-  lla: { def: 66, mei: 66, ata: 67 },
-  col_jag: { def: 66, mei: 66, ata: 66 },
-  chi_co: { def: 66, mei: 66, ata: 66 },
+  // === COLÔMBIA (21 clubes — 63–71, média ~66.6) ===
+  atn: { def: 70, mei: 71, ata: 72 },
+  col: { def: 69, mei: 70, ata: 70 },
+  amc: { def: 69, mei: 69, ata: 70 },
+  mil: { def: 69, mei: 69, ata: 69 },
+  jun: { def: 68, mei: 69, ata: 69 },
+  med: { def: 68, mei: 68, ata: 69 },
+  sfe: { def: 68, mei: 68, ata: 68 },
+  tol: { def: 67, mei: 68, ata: 68 },
+  cal: { def: 67, mei: 67, ata: 67 },
+  buc: { def: 66, mei: 67, ata: 67 },
+  onc: { def: 66, mei: 66, ata: 66 },
+  agu: { def: 66, mei: 66, ata: 66 },
+  per: { def: 65, mei: 66, ata: 66 },
+  pas: { def: 65, mei: 65, ata: 65 },
+  col_ibo: { def: 64, mei: 65, ata: 65 },
+  for_co: { def: 64, mei: 64, ata: 64 },
+  ali: { def: 64, mei: 64, ata: 64 },
+  col_cuc: { def: 64, mei: 64, ata: 64 },
+  lla: { def: 63, mei: 63, ata: 64 },
+  col_jag: { def: 63, mei: 63, ata: 63 },
+  chi_co: { def: 63, mei: 63, ata: 63 },
 
-  // === URUGUAI (16) ===
-  pen: { def: 74, mei: 74, ata: 75 },
-  nac: { def: 73, mei: 74, ata: 74 },
-  def: { def: 70, mei: 71, ata: 71 },
-  liv_uy: { def: 70, mei: 70, ata: 70 },
-  mct: { def: 69, mei: 70, ata: 70 },
-  bor: { def: 69, mei: 69, ata: 69 },
-  juy: { def: 69, mei: 69, ata: 69 },
-  dan: { def: 68, mei: 68, ata: 68 },
-  wan: { def: 68, mei: 68, ata: 68 },
-  rac_uy: { def: 68, mei: 68, ata: 68 },
-  cer_uy: { def: 68, mei: 68, ata: 68 },
-  uru_cla: { def: 67, mei: 67, ata: 68 },
-  uru_alb: { def: 67, mei: 67, ata: 67 },
-  uru_ces: { def: 67, mei: 67, ata: 67 },
-  uru_mal: { def: 66, mei: 67, ata: 67 },
-  pro_uy: { def: 66, mei: 66, ata: 66 },
+  // === URUGUAI (16 clubes — 63–72, média ~66.2) ===
+  pen: { def: 71, mei: 72, ata: 72 },
+  nac: { def: 70, mei: 71, ata: 71 },
+  def: { def: 67, mei: 68, ata: 68 },
+  liv_uy: { def: 67, mei: 67, ata: 67 },
+  mct: { def: 66, mei: 67, ata: 67 },
+  bor: { def: 66, mei: 66, ata: 66 },
+  juy: { def: 66, mei: 66, ata: 66 },
+  dan: { def: 65, mei: 65, ata: 65 },
+  wan: { def: 65, mei: 65, ata: 65 },
+  rac_uy: { def: 65, mei: 65, ata: 65 },
+  cer_uy: { def: 65, mei: 65, ata: 65 },
+  uru_cla: { def: 64, mei: 64, ata: 65 },
+  uru_alb: { def: 64, mei: 64, ata: 64 },
+  uru_ces: { def: 64, mei: 64, ata: 64 },
+  uru_mal: { def: 63, mei: 64, ata: 64 },
+  pro_uy: { def: 63, mei: 63, ata: 63 },
 
-  // === EQUADOR (16) ===
-  idv: { def: 74, mei: 75, ata: 74 },
-  ldu: { def: 73, mei: 73, ata: 74 },
-  bsc: { def: 72, mei: 72, ata: 73 },
-  uca_eq: { def: 70, mei: 71, ata: 71 },
-  eme: { def: 70, mei: 70, ata: 70 },
-  auc: { def: 69, mei: 70, ata: 70 },
-  dcu: { def: 69, mei: 69, ata: 69 },
-  mac: { def: 68, mei: 68, ata: 69 },
-  ore: { def: 68, mei: 68, ata: 68 },
-  mus: { def: 68, mei: 68, ata: 68 },
-  dln: { def: 67, mei: 68, ata: 68 },
-  lib_ec: { def: 67, mei: 67, ata: 67 },
-  equ_gua: { def: 67, mei: 67, ata: 67 },
-  equ_leo: { def: 66, mei: 67, ata: 67 },
-  tec: { def: 66, mei: 66, ata: 67 },
-  man_ec: { def: 66, mei: 66, ata: 66 },
+  // === EQUADOR (16 clubes — 63–72, média ~66.2) ===
+  idv: { def: 71, mei: 72, ata: 72 },
+  ldu: { def: 70, mei: 71, ata: 71 },
+  bsc: { def: 69, mei: 70, ata: 70 },
+  uca_eq: { def: 67, mei: 68, ata: 68 },
+  eme: { def: 67, mei: 67, ata: 67 },
+  auc: { def: 66, mei: 67, ata: 67 },
+  dcu: { def: 66, mei: 66, ata: 66 },
+  mac: { def: 65, mei: 65, ata: 66 },
+  ore: { def: 65, mei: 65, ata: 65 },
+  mus: { def: 65, mei: 65, ata: 65 },
+  dln: { def: 64, mei: 65, ata: 65 },
+  lib_ec: { def: 64, mei: 64, ata: 64 },
+  equ_gua: { def: 64, mei: 64, ata: 64 },
+  equ_leo: { def: 63, mei: 64, ata: 64 },
+  tec: { def: 63, mei: 63, ata: 64 },
+  man_ec: { def: 63, mei: 63, ata: 63 },
 
-  // === CHILE (16) ===
-  ccl: { def: 72, mei: 72, ata: 73 },
-  uch: { def: 71, mei: 72, ata: 72 },
-  uca: { def: 71, mei: 71, ata: 72 },
-  coq: { def: 70, mei: 70, ata: 70 },
-  pcl: { def: 69, mei: 70, ata: 70 },
-  ohi: { def: 69, mei: 69, ata: 69 },
-  aud: { def: 69, mei: 69, ata: 69 },
-  hua: { def: 68, mei: 68, ata: 69 },
-  eve_cl: { def: 68, mei: 68, ata: 68 },
-  nub: { def: 68, mei: 68, ata: 68 },
-  cob: { def: 68, mei: 68, ata: 68 },
-  lse: { def: 67, mei: 67, ata: 68 },
-  ula: { def: 67, mei: 67, ata: 67 },
-  chi_udc: { def: 67, mei: 67, ata: 67 },
-  lim_cl: { def: 66, mei: 66, ata: 67 },
-  chi_dco: { def: 66, mei: 66, ata: 66 },
+  // === CHILE (16 clubes — 63–70, média ~65.8) ===
+  ccl: { def: 69, mei: 70, ata: 70 },
+  uch: { def: 68, mei: 69, ata: 69 },
+  uca: { def: 68, mei: 68, ata: 69 },
+  coq: { def: 67, mei: 67, ata: 67 },
+  pcl: { def: 66, mei: 67, ata: 67 },
+  ohi: { def: 66, mei: 66, ata: 66 },
+  aud: { def: 66, mei: 66, ata: 66 },
+  hua: { def: 65, mei: 65, ata: 66 },
+  eve_cl: { def: 65, mei: 65, ata: 65 },
+  nub: { def: 65, mei: 65, ata: 65 },
+  cob: { def: 65, mei: 65, ata: 65 },
+  lse: { def: 64, mei: 64, ata: 65 },
+  ula: { def: 64, mei: 64, ata: 64 },
+  chi_udc: { def: 64, mei: 64, ata: 64 },
+  lim_cl: { def: 63, mei: 63, ata: 64 },
+  chi_dco: { def: 63, mei: 63, ata: 63 },
 
-  // === PARAGUAI (12) ===
-  oli: { def: 72, mei: 72, ata: 73 },
-  cer: { def: 71, mei: 72, ata: 72 },
-  lib: { def: 71, mei: 72, ata: 72 },
-  gua_py: { def: 69, mei: 70, ata: 70 },
-  nac_py: { def: 69, mei: 69, ata: 69 },
-  luq: { def: 68, mei: 69, ata: 69 },
-  tri: { def: 68, mei: 68, ata: 68 },
-  rec: { def: 68, mei: 68, ata: 68 },
-  ame_py: { def: 67, mei: 68, ata: 68 },
-  dos_may: { def: 67, mei: 67, ata: 67 },
-  par_rub: { def: 66, mei: 67, ata: 67 },
-  par_slo: { def: 66, mei: 66, ata: 66 },
+  // === PARAGUAI (12 clubes — 63–70, média ~66.3) ===
+  oli: { def: 69, mei: 70, ata: 70 },
+  cer: { def: 68, mei: 69, ata: 69 },
+  lib: { def: 68, mei: 69, ata: 69 },
+  gua_py: { def: 66, mei: 67, ata: 67 },
+  nac_py: { def: 66, mei: 66, ata: 66 },
+  luq: { def: 65, mei: 66, ata: 66 },
+  tri: { def: 65, mei: 65, ata: 65 },
+  rec: { def: 65, mei: 65, ata: 65 },
+  ame_py: { def: 64, mei: 65, ata: 65 },
+  dos_may: { def: 64, mei: 64, ata: 64 },
+  par_rub: { def: 63, mei: 64, ata: 64 },
+  par_slo: { def: 63, mei: 63, ata: 63 },
 
-  // === PERU (18) ===
-  uni: { def: 71, mei: 71, ata: 72 },
-  ali_pe: { def: 70, mei: 71, ata: 71 },
-  scr: { def: 70, mei: 71, ata: 71 },
-  mel: { def: 69, mei: 69, ata: 70 },
-  cus: { def: 68, mei: 68, ata: 69 },
-  cie: { def: 68, mei: 68, ata: 68 },
-  dga: { def: 67, mei: 67, ata: 68 },
-  shu: { def: 67, mei: 67, ata: 67 },
-  adt: { def: 67, mei: 67, ata: 67 },
-  sbo: { def: 66, mei: 67, ata: 67 },
-  aas: { def: 66, mei: 66, ata: 66 },
-  agr: { def: 66, mei: 66, ata: 66 },
-  com: { def: 66, mei: 66, ata: 66 },
-  cha_pe: { def: 65, mei: 65, ata: 66 },
-  utc: { def: 65, mei: 65, ata: 65 },
-  jpa: { def: 65, mei: 65, ata: 65 },
-  per_caj: { def: 64, mei: 65, ata: 65 },
-  per_moq: { def: 64, mei: 64, ata: 64 },
+  // === PERU (18 clubes — 61–68, média ~64.0) ===
+  uni: { def: 68, mei: 68, ata: 69 },
+  ali_pe: { def: 67, mei: 68, ata: 68 },
+  scr: { def: 67, mei: 68, ata: 68 },
+  mel: { def: 66, mei: 66, ata: 67 },
+  cus: { def: 65, mei: 65, ata: 66 },
+  cie: { def: 65, mei: 65, ata: 65 },
+  dga: { def: 64, mei: 64, ata: 65 },
+  shu: { def: 64, mei: 64, ata: 64 },
+  adt: { def: 64, mei: 64, ata: 64 },
+  sbo: { def: 63, mei: 64, ata: 64 },
+  aas: { def: 63, mei: 63, ata: 63 },
+  agr: { def: 63, mei: 63, ata: 63 },
+  com: { def: 63, mei: 63, ata: 63 },
+  cha_pe: { def: 62, mei: 62, ata: 63 },
+  utc: { def: 62, mei: 62, ata: 62 },
+  jpa: { def: 62, mei: 62, ata: 62 },
+  per_caj: { def: 61, mei: 62, ata: 62 },
+  per_moq: { def: 61, mei: 61, ata: 61 },
 
-  // === BOLÍVIA (16) ===
-  bol: { def: 71, mei: 72, ata: 72 },
-  bol_str: { def: 70, mei: 70, ata: 71 },
-  alw: { def: 68, mei: 69, ata: 69 },
-  blo: { def: 67, mei: 68, ata: 68 },
-  ori: { def: 67, mei: 67, ata: 67 },
-  nap_bo: { def: 66, mei: 67, ata: 67 },
-  ipe: { def: 66, mei: 66, ata: 66 },
-  gua_bo: { def: 66, mei: 66, ata: 66 },
-  sab: { def: 65, mei: 65, ata: 66 },
-  uni_bo: { def: 65, mei: 65, ata: 65 },
-  aur: { def: 65, mei: 65, ata: 65 },
-  gvs: { def: 65, mei: 65, ata: 65 },
-  tom_bo: { def: 64, mei: 64, ata: 65 },
-  bol_rpo: { def: 64, mei: 64, ata: 64 },
-  abb: { def: 64, mei: 64, ata: 64 },
-  ror: { def: 63, mei: 64, ata: 64 },
+  // === BOLÍVIA (16 clubes — 60–68, média ~63.0) ===
+  bol: { def: 68, mei: 69, ata: 69 },
+  bol_str: { def: 67, mei: 67, ata: 68 },
+  alw: { def: 65, mei: 66, ata: 66 },
+  blo: { def: 64, mei: 65, ata: 65 },
+  ori: { def: 64, mei: 64, ata: 64 },
+  nap_bo: { def: 63, mei: 64, ata: 64 },
+  ipe: { def: 63, mei: 63, ata: 63 },
+  gua_bo: { def: 63, mei: 63, ata: 63 },
+  sab: { def: 62, mei: 62, ata: 63 },
+  uni_bo: { def: 62, mei: 62, ata: 62 },
+  aur: { def: 62, mei: 62, ata: 62 },
+  gvs: { def: 62, mei: 62, ata: 62 },
+  tom_bo: { def: 61, mei: 61, ata: 62 },
+  bol_rpo: { def: 61, mei: 61, ata: 61 },
+  abb: { def: 61, mei: 61, ata: 61 },
+  ror: { def: 60, mei: 61, ata: 61 },
 
-  // === VENEZUELA (14) ===
-  ven_dtv: { def: 69, mei: 70, ata: 70 },
-  cbb: { def: 68, mei: 69, ata: 69 },
-  lgu: { def: 68, mei: 68, ata: 69 },
-  ucv: { def: 67, mei: 68, ata: 68 },
-  car: { def: 67, mei: 67, ata: 68 },
-  pca: { def: 66, mei: 67, ata: 67 },
-  mon: { def: 66, mei: 66, ata: 67 },
-  met: { def: 66, mei: 66, ata: 66 },
-  por_ve: { def: 65, mei: 65, ata: 66 },
-  zam: { def: 65, mei: 65, ata: 65 },
-  rzu: { def: 64, mei: 65, ata: 65 },
-  anz: { def: 64, mei: 64, ata: 65 },
-  eme_ve: { def: 64, mei: 64, ata: 64 },
-  ven_tru: { def: 63, mei: 64, ata: 64 },
+  // === VENEZUELA (14 clubes — 60–66, média ~62.7) ===
+  ven_dtv: { def: 66, mei: 67, ata: 67 },
+  cbb: { def: 65, mei: 66, ata: 66 },
+  lgu: { def: 65, mei: 65, ata: 66 },
+  ucv: { def: 64, mei: 65, ata: 65 },
+  car: { def: 64, mei: 64, ata: 65 },
+  pca: { def: 63, mei: 64, ata: 64 },
+  mon: { def: 63, mei: 63, ata: 64 },
+  met: { def: 63, mei: 63, ata: 63 },
+  por_ve: { def: 62, mei: 62, ata: 63 },
+  zam: { def: 62, mei: 62, ata: 62 },
+  rzu: { def: 61, mei: 62, ata: 62 },
+  anz: { def: 61, mei: 61, ata: 62 },
+  eme_ve: { def: 61, mei: 61, ata: 61 },
+  ven_tru: { def: 60, mei: 61, ata: 61 },
 };

@@ -13,7 +13,7 @@ import {
   resolveClubLineupTacticalReport,
 } from './tacticalPositioningEngine';
 
-export const CURRENT_RATINGS_VERSION = 3;
+export const CURRENT_RATINGS_VERSION = 5;
 export const AI_OVERALL_CACHE_STORAGE_KEY = 'patofoot_ai_overalls_v1';
 
 export interface ClubSectorRatings {
@@ -43,96 +43,97 @@ export interface ClubTargetSectorProfile {
 /**
  * Perfis reais calibrados por setor (DEF, MEI, ATA) para clubes brasileiros e mundiais (Temporada 2026/27).
  * Escala realista alinhada a EA FC 26/27 & Opta Power Rankings:
- * - Série A: ~70 a 80 (média ~75.1, compatível com Ligas Top 5 entre 75.5 e 79.2)
- * - Série B: ~65 a 72 (média ~67.6)
- * - Série C: ~60 a 65 (média ~62.8)
- * - Série D: ~55 a 60 (média ~57.0)
+ * - Série A: ~68 a 77 (média ~74.0)
+ * - Série B: ~62 a 68 (média ~65.4)
+ * - Série C: ~58 a 62 (média ~60.1)
+ * - Série D: ~52 a 57 (média ~54.5)
+ * - Estaduais: ~48 a 52
  */
 export const REAL_CLUB_SECTOR_TARGETS: Record<string, ClubTargetSectorProfile> = {
-  // === SÉRIE A (20 clubes — média ~75.1) ===
-  fla: { def: 79, mei: 80, ata: 80 },
-  pal: { def: 79, mei: 79, ata: 80 },
-  cru: { def: 77, mei: 78, ata: 78 },
-  bot: { def: 77, mei: 77, ata: 78 },
-  cam: { def: 76, mei: 77, ata: 78 },
-  cor: { def: 76, mei: 77, ata: 78 },
-  bah: { def: 76, mei: 77, ata: 77 },
-  sao: { def: 76, mei: 76, ata: 77 },
-  int: { def: 76, mei: 76, ata: 77 },
-  flu: { def: 75, mei: 76, ata: 76 },
-  gre: { def: 75, mei: 75, ata: 76 },
-  vas: { def: 74, mei: 75, ata: 76 },
-  san: { def: 74, mei: 75, ata: 76 },
-  cap: { def: 74, mei: 75, ata: 75 },
-  rbb: { def: 74, mei: 74, ata: 75 },
-  vit: { def: 72, mei: 73, ata: 73 },
-  cfc: { def: 72, mei: 72, ata: 72 },
-  mir: { def: 72, mei: 72, ata: 72 },
-  cha: { def: 71, mei: 71, ata: 71 },
-  rem: { def: 70, mei: 71, ata: 71 },
+  // === SÉRIE A (20 clubes — média ~74.0) ===
+  pal: { def: 78, mei: 77, ata: 77 }, // OVR 77
+  fla: { def: 76, mei: 78, ata: 79 }, // OVR 77
+  flu: { def: 75, mei: 75, ata: 76 }, // OVR 76
+  cru: { def: 75, mei: 74, ata: 79 }, // OVR 75
+  cor: { def: 74, mei: 76, ata: 76 }, // OVR 75
+  san: { def: 75, mei: 75, ata: 76 }, // OVR 75
+  bot: { def: 74, mei: 74, ata: 74 }, // OVR 74
+  vas: { def: 74, mei: 74, ata: 74 }, // OVR 74
+  cam: { def: 75, mei: 73, ata: 75 }, // OVR 74
+  int: { def: 73, mei: 74, ata: 74 }, // OVR 74
+  bah: { def: 73, mei: 75, ata: 74 }, // OVR 74
+  sao: { def: 72, mei: 73, ata: 76 }, // OVR 73
+  cap: { def: 73, mei: 73, ata: 75 }, // OVR 73
+  gre: { def: 72, mei: 74, ata: 76 }, // OVR 73
+  vit: { def: 71, mei: 72, ata: 72 }, // OVR 72
+  cfc: { def: 72, mei: 71, ata: 72 }, // OVR 72
+  mir: { def: 73, mei: 71, ata: 70 }, // OVR 72
+  rbb: { def: 71, mei: 72, ata: 73 }, // OVR 72
+  rem: { def: 70, mei: 71, ata: 65 }, // OVR 70
+  cha: { def: 68, mei: 68, ata: 67 }, // OVR 68
 
-  // === SÉRIE B (20 clubes — média ~67.6) ===
-  for: { def: 72, mei: 72, ata: 73 },
-  juv: { def: 70, mei: 70, ata: 70 },
-  cea: { def: 69, mei: 70, ata: 70 },
-  spo: { def: 69, mei: 70, ata: 70 },
-  goi: { def: 69, mei: 69, ata: 69 },
-  cui: { def: 69, mei: 69, ata: 69 },
-  cri: { def: 69, mei: 69, ata: 69 },
-  acg: { def: 68, mei: 69, ata: 69 },
-  nov: { def: 68, mei: 68, ata: 68 },
-  vil: { def: 67, mei: 68, ata: 68 },
-  crb: { def: 67, mei: 67, ata: 68 },
-  ope: { def: 67, mei: 67, ata: 67 },
-  nau: { def: 66, mei: 67, ata: 67 },
-  bsp: { def: 66, mei: 66, ata: 66 },
-  sbe: { def: 66, mei: 66, ata: 66 },
-  ath: { def: 66, mei: 66, ata: 66 },
-  afe: { def: 66, mei: 66, ata: 66 },
-  mga: { def: 65, mei: 66, ata: 66 },
-  stc: { def: 65, mei: 66, ata: 66 },
-  lim: { def: 65, mei: 65, ata: 65 },
+  // === SÉRIE B (20 clubes — média ~65.4) ===
+  for: { def: 67, mei: 67, ata: 69 }, // OVR 68
+  cri: { def: 67, mei: 67, ata: 67 }, // OVR 67
+  nov: { def: 65, mei: 67, ata: 71 }, // OVR 67
+  juv: { def: 66, mei: 66, ata: 67 }, // OVR 66
+  spo: { def: 65, mei: 67, ata: 69 }, // OVR 66
+  acg: { def: 67, mei: 65, ata: 69 }, // OVR 66
+  vil: { def: 65, mei: 66, ata: 69 }, // OVR 66
+  sbe: { def: 66, mei: 66, ata: 66 }, // OVR 66
+  ope: { def: 65, mei: 65, ata: 67 }, // OVR 66
+  goi: { def: 65, mei: 63, ata: 67 }, // OVR 65
+  cea: { def: 64, mei: 65, ata: 65 }, // OVR 65
+  crb: { def: 64, mei: 65, ata: 68 }, // OVR 65
+  cui: { def: 65, mei: 65, ata: 67 }, // OVR 65
+  nau: { def: 63, mei: 64, ata: 64 }, // OVR 64
+  ame: { def: 63, mei: 64, ata: 65 }, // OVR 64
+  bsp: { def: 64, mei: 64, ata: 66 }, // OVR 64
+  ath: { def: 64, mei: 64, ata: 65 }, // OVR 64
+  ava: { def: 64, mei: 64, ata: 65 }, // OVR 64
+  lon: { def: 64, mei: 62, ata: 63 }, // OVR 63
+  pon: { def: 62, mei: 62, ata: 63 }, // OVR 62
 
-  // === SÉRIE C (24 clubes — média ~62.8) ===
-  ame: { def: 65, mei: 65, ata: 65 },
-  ava: { def: 64, mei: 65, ata: 65 },
-  pay: { def: 64, mei: 64, ata: 65 },
-  gua: { def: 64, mei: 64, ata: 64 },
-  pon: { def: 64, mei: 64, ata: 64 },
-  lon: { def: 63, mei: 64, ata: 64 },
-  fig: { def: 63, mei: 63, ata: 63 },
-  ama: { def: 63, mei: 63, ata: 63 },
-  vre: { def: 63, mei: 63, ata: 63 },
-  itu: { def: 62, mei: 63, ata: 63 },
-  bru: { def: 62, mei: 62, ata: 62 },
-  cax: { def: 62, mei: 62, ata: 62 },
-  ypi: { def: 62, mei: 62, ata: 62 },
-  bpb: { def: 62, mei: 62, ata: 62 },
-  abc: { def: 62, mei: 62, ata: 62 },
-  flo: { def: 61, mei: 61, ata: 61 },
-  ana: { def: 61, mei: 61, ata: 61 },
-  mar: { def: 61, mei: 61, ata: 61 },
-  bar: { def: 61, mei: 61, ata: 61 },
-  asa: { def: 61, mei: 61, ata: 61 },
-  ube: { def: 61, mei: 61, ata: 61 },
-  gam: { def: 61, mei: 61, ata: 61 },
-  gtb: { def: 60, mei: 60, ata: 60 },
-  nam: { def: 60, mei: 60, ata: 60 },
+  // === SÉRIE C (58 - 62 — média ~60.1) ===
+  afe: { def: 62, mei: 62, ata: 62 },
+  pay: { def: 61, mei: 62, ata: 62 },
+  gua: { def: 61, mei: 61, ata: 62 },
+  mga: { def: 61, mei: 61, ata: 61 },
+  stc: { def: 61, mei: 61, ata: 62 },
+  fig: { def: 60, mei: 61, ata: 61 },
+  ama: { def: 60, mei: 61, ata: 61 },
+  vre: { def: 60, mei: 60, ata: 61 },
+  lim: { def: 60, mei: 60, ata: 60 },
+  itu: { def: 60, mei: 60, ata: 60 },
+  bru: { def: 60, mei: 59, ata: 60 },
+  cax: { def: 60, mei: 60, ata: 59 },
+  ypi: { def: 59, mei: 60, ata: 60 },
+  bpb: { def: 59, mei: 59, ata: 60 },
+  abc: { def: 59, mei: 59, ata: 60 },
+  flo: { def: 59, mei: 59, ata: 59 },
+  ana: { def: 59, mei: 58, ata: 59 },
+  mar: { def: 59, mei: 59, ata: 58 },
+  bar: { def: 58, mei: 59, ata: 59 },
+  asa: { def: 58, mei: 59, ata: 59 },
+  ube: { def: 58, mei: 58, ata: 59 },
+  gam: { def: 58, mei: 58, ata: 59 },
+  gtb: { def: 58, mei: 58, ata: 58 },
+  nam: { def: 58, mei: 58, ata: 58 },
 
-  // === SÉRIE D DESTAQUES (55 - 60) ===
-  con: { def: 60, mei: 60, ata: 60 },
-  ita: { def: 59, mei: 59, ata: 60 },
-  ret: { def: 59, mei: 59, ata: 59 },
-  csa: { def: 59, mei: 59, ata: 59 },
-  arn: { def: 58, mei: 59, ata: 59 },
-  sam: { def: 58, mei: 58, ata: 58 },
-  fer: { def: 58, mei: 58, ata: 58 },
-  por: { def: 58, mei: 58, ata: 58 },
-  man: { def: 58, mei: 58, ata: 58 },
-  trz: { def: 57, mei: 57, ata: 57 },
-  sou: { def: 57, mei: 57, ata: 57 },
-  cmp: { def: 57, mei: 57, ata: 57 },
-  bsb: { def: 57, mei: 57, ata: 58 },
+  // === SÉRIE D DESTAQUES (52 - 57 — média ~54.5) ===
+  con: { def: 57, mei: 57, ata: 57 },
+  ita: { def: 56, mei: 56, ata: 57 },
+  ret: { def: 56, mei: 56, ata: 56 },
+  csa: { def: 56, mei: 56, ata: 56 },
+  arn: { def: 55, mei: 56, ata: 56 },
+  sam: { def: 55, mei: 55, ata: 55 },
+  fer: { def: 55, mei: 55, ata: 55 },
+  por: { def: 54, mei: 55, ata: 55 },
+  man: { def: 54, mei: 54, ata: 55 },
+  trz: { def: 54, mei: 54, ata: 54 },
+  sou: { def: 53, mei: 53, ata: 54 },
+  cmp: { def: 53, mei: 53, ata: 53 },
+  bsb: { def: 53, mei: 53, ata: 54 },
 
   ...SOUTH_AMERICA_SECTOR_TARGETS,
   ...EUROPE_SECTOR_TARGETS,
@@ -282,20 +283,20 @@ export function getBaselineClubSectorTarget(
 
   let base = 60;
   if (club.division === 'A') {
-    base = club.reputation >= 5 ? 77 : club.reputation === 4 ? 75 : 72;
+    base = club.reputation >= 5 ? 77 : club.reputation === 4 ? 74 : 71;
   } else if (club.division === 'B') {
-    base = club.reputation >= 4 ? 71 : club.reputation === 3 ? 68 : 66;
+    base = club.reputation >= 4 ? 67 : club.reputation === 3 ? 65 : 63;
   } else if (club.division === 'C') {
-    base = club.reputation >= 3 ? 64 : 61;
+    base = club.reputation >= 3 ? 61 : 59;
   } else if (club.division === 'D') {
-    base = club.reputation >= 2 ? 58 : 56;
-  } else if (club.division === 'EST') {
     base = club.reputation >= 2 ? 55 : 53;
+  } else if (club.division === 'EST') {
+    base = club.reputation >= 2 ? 50 : 48;
   } else if (club.division === 'SA') {
     if (club.id.startsWith('sa_arg2_')) {
-      base = club.reputation >= 3 ? 65 : 63;
+      base = club.reputation >= 3 ? 62 : 60;
     } else {
-      base = club.reputation >= 5 ? 77 : club.reputation === 4 ? 72 : club.reputation === 3 ? 68 : 65;
+      base = club.reputation >= 5 ? 74 : club.reputation === 4 ? 70 : club.reputation === 3 ? 66 : 63;
     }
   } else if (club.division === 'EU') {
     if (club.id.startsWith('eu_eng5_')) {
@@ -674,23 +675,23 @@ function getDivisionOverallBounds(club: Club): { minDiv: number; maxDiv: number 
     return { minDiv: 61, maxDiv: 83 };
   }
 
-  if (club.division === 'A') return { minDiv: 64, maxDiv: 83 };
-  if (club.division === 'B') return { minDiv: 59, maxDiv: 76 };
-  if (club.division === 'C') return { minDiv: 54, maxDiv: 70 };
-  if (club.division === 'D') return { minDiv: 49, maxDiv: 64 };
-  if (club.division === 'EST') return { minDiv: 47, maxDiv: 62 };
+  if (club.division === 'A') return { minDiv: 62, maxDiv: 82 };
+  if (club.division === 'B') return { minDiv: 56, maxDiv: 73 };
+  if (club.division === 'C') return { minDiv: 51, maxDiv: 67 };
+  if (club.division === 'D') return { minDiv: 46, maxDiv: 61 };
+  if (club.division === 'EST') return { minDiv: 42, maxDiv: 57 };
 
   // SA
-  if (club.id.startsWith('sa_arg2_')) return { minDiv: 55, maxDiv: 72 };
-  if (club.southAmericanLeagueId === 'liga_arg') return { minDiv: 62, maxDiv: 82 };
+  if (club.id.startsWith('sa_arg2_')) return { minDiv: 53, maxDiv: 69 };
+  if (club.southAmericanLeagueId === 'liga_arg') return { minDiv: 59, maxDiv: 79 };
   if (
     club.southAmericanLeagueId === 'liga_per' ||
     club.southAmericanLeagueId === 'liga_bol' ||
     club.southAmericanLeagueId === 'liga_ven'
   ) {
-    return { minDiv: 58, maxDiv: 77 };
+    return { minDiv: 55, maxDiv: 74 };
   }
-  return { minDiv: 60, maxDiv: 80 };
+  return { minDiv: 57, maxDiv: 77 };
 }
 
 /**
@@ -896,6 +897,67 @@ export function calibrateClubSquadRealism(
       trainingProgress: player.trainingProgress ?? ((idx * 13) % 45),
     };
   });
+
+  // Pass 3 (Brasil & América do Sul): Garante que clubes sul-americanos com estrelas ancoradas também atinjam
+  // exatamente as metas realistas de DEF/MEI/ATA preservando a hierarquia interna do elenco.
+  const isSouthAmericanAligned =
+    club.division === 'A' ||
+    club.division === 'B' ||
+    club.division === 'C' ||
+    club.division === 'D' ||
+    club.division === 'EST' ||
+    club.division === 'SA';
+
+  if (isSouthAmericanAligned) {
+    const brazilShiftByBucket: Record<'DEF' | 'MEI' | 'ATA', number> = {
+      DEF: 0,
+      MEI: 0,
+      ATA: 0,
+    };
+    (['DEF', 'MEI', 'ATA'] as const).forEach((bucketKey) => {
+      const activePlayers = calibratedSquad.filter(
+        (p, idx) => activeIndices.has(idx) && getPlayerSectorBucket(p) === bucketKey
+      );
+      if (activePlayers.length === 0) return;
+      const bucketTarget =
+        bucketKey === 'DEF' ? target.def : bucketKey === 'MEI' ? target.mei : target.ata;
+      const avg = activePlayers.reduce((sum, p) => sum + p.overall, 0) / activePlayers.length;
+      const diff = bucketTarget - avg;
+      if (Math.abs(diff) >= 0.65) {
+        brazilShiftByBucket[bucketKey] = Math.max(-8, Math.min(8, Math.round(diff)));
+      }
+    });
+
+    if (
+      brazilShiftByBucket.DEF !== 0 ||
+      brazilShiftByBucket.MEI !== 0 ||
+      brazilShiftByBucket.ATA !== 0
+    ) {
+      for (let i = 0; i < calibratedSquad.length; i++) {
+        const p = calibratedSquad[i];
+        const b = getPlayerSectorBucket(p);
+        const rawShift = brazilShiftByBucket[b];
+        if (rawShift === 0) continue;
+        const appliedShift = activeIndices.has(i) ? rawShift : Math.round(rawShift * 0.75);
+        if (appliedShift === 0) continue;
+        const shiftedOvr = Math.max(minDiv, Math.min(maxDiv, p.overall + appliedShift));
+        if (shiftedOvr === p.overall) continue;
+        const econ = recalculatePlayerEconomics(shiftedOvr, p.age, club.division, club);
+        const potential = Math.max(
+          shiftedOvr,
+          computeRealisticPotential(shiftedOvr, p.age, club.division)
+        );
+        calibratedSquad[i] = {
+          ...p,
+          overall: shiftedOvr,
+          seasonStartOverall: shiftedOvr,
+          potential,
+          marketValue: econ.marketValue,
+          wage: econ.wage,
+        };
+      }
+    }
+  }
 
   const tempClub: Club = {
     ...club,
