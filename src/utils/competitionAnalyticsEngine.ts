@@ -76,6 +76,7 @@ const TIER2_STRONG_IDS = new Set<string>([
   'concacaf_champions',
   'afc_champions',
   'ofc_champions',
+  'leagues_cup',
   'copa_brasil',
   'eng_fa_cup',
   'eng_efl_cup',

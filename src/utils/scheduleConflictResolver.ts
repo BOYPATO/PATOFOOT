@@ -359,6 +359,7 @@ type FlatFixturePoolKey =
   | 'fixturesConcacafChampions'
   | 'fixturesAfcChampions'
   | 'fixturesOfcChampions'
+  | 'fixturesLeaguesCup'
   | 'fixturesCopaInternacional'
   | 'fixturesCopaBrasil'
   | 'fixturesEngFaCup'
@@ -549,6 +550,18 @@ const FLAT_POOL_DESCRIPTORS: ReadonlyArray<{
       category: 'intl:ofc',
       isCup: true,
       compKey: 'ofc_champions',
+    },
+  },
+  {
+    key: 'fixturesLeaguesCup',
+    meta: {
+      priority: 85,
+      region: 'all',
+      calendarKind: 'sa',
+      scopes: ['USA', 'MEX', 'CAN'],
+      category: 'intl:leagues_cup',
+      isCup: true,
+      compKey: 'leagues_cup',
     },
   },
   {

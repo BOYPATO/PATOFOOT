@@ -75,12 +75,13 @@ export const CONTINENTAL_LEAGUES_FOLDER: CompetitionFolderEntry = {
     'concacaf_champions',
     'afc_champions',
     'ofc_champions',
+    'leagues_cup',
     'super_mundial_clubes',
     'intercontinental',
   ],
   description:
-    'Libertadores, Sul-Americana, Recopa, Champions, Europa, Conference, CONCACAF, AFC, OFC e Mundiais FIFA',
-  clubsSummary: '12 torneios continentais e mundiais',
+    'Libertadores, Sul-Americana, Recopa, Champions, Europa, Conference, CONCACAF, Leagues Cup, AFC, OFC e Mundiais FIFA',
+  clubsSummary: '13 torneios continentais e mundiais',
   headline: 'Todas as grandes taças continentais e mundiais reunidas em uma pasta',
   leaguesDetail: [
     {

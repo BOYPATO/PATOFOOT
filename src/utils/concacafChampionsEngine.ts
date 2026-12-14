@@ -9,6 +9,7 @@ import {
 } from '../data/concacafChampionsData';
 import { withWorldGuestClubs } from './intercontinentalEngine';
 import { resolveMlsCupChampionId, sortMlsStandings } from './usaMlsEngine';
+import { resolveLeaguesCupTop3 } from './leaguesCupEngine';
 import { getClubWorldLeagueId } from './worldLeaguesEngine';
 import { addDays, isDateInFifaPause } from './calendarUtils';
 
@@ -56,7 +57,8 @@ export function selectConcacafChampionsParticipants(
   rawClubs: Club[],
   year: number = 2026,
   standingsWorldLeagues?: Partial<Record<WorldLeagueId, Standing[]>>,
-  fixturesWorldLeagues?: Partial<Record<WorldLeagueId, Fixture[]>>
+  fixturesWorldLeagues?: Partial<Record<WorldLeagueId, Fixture[]>>,
+  fixturesLeaguesCup?: Fixture[]
 ): ConcacafQualificationPlan {
   const allClubs = withWorldGuestClubs(rawClubs);
   const clubsMap = new Map<string, Club>(allClubs.map((c) => [c.id, c]));
@@ -124,7 +126,11 @@ export function selectConcacafChampionsParticipants(
     'wl_usa_mia';
   picked.add(bye1);
 
+  const lcTop3 = resolveLeaguesCupTop3(fixturesLeaguesCup);
   const bye2 =
+    (lcTop3.championId && clubsMap.has(lcTop3.championId) && !picked.has(lcTop3.championId)
+      ? lcTop3.championId
+      : undefined) ||
     usaOnlyMls.find((id) => !picked.has(id)) ||
     mlsOrdered.find((id) => !picked.has(id)) ||
     'wl_usa_sea';
@@ -167,8 +173,17 @@ export function selectConcacafChampionsParticipants(
     }
   }
 
-  // USA (6 remaining top US MLS clubs)
+  // USA (6 remaining top US MLS clubs) + priority for Leagues Cup runner-up & 3rd place
+  const lcPriorityR1 = [lcTop3.runnerUpId, lcTop3.thirdPlaceId].filter(
+    (id): id is string => Boolean(id && clubsMap.has(id) && !picked.has(id))
+  );
   const usaR1: string[] = [];
+  for (const id of lcPriorityR1) {
+    if (!picked.has(id)) {
+      usaR1.push(id);
+      picked.add(id);
+    }
+  }
   for (const id of usaOnlyMls) {
     if (usaR1.length >= 6) break;
     if (!picked.has(id) && clubsMap.has(id)) {
@@ -250,7 +265,8 @@ export function generateConcacafChampionsFixtures(
   rawClubs: Club[],
   year: number = 2026,
   standingsWorldLeagues?: Partial<Record<WorldLeagueId, Standing[]>>,
-  fixturesWorldLeagues?: Partial<Record<WorldLeagueId, Fixture[]>>
+  fixturesWorldLeagues?: Partial<Record<WorldLeagueId, Fixture[]>>,
+  fixturesLeaguesCup?: Fixture[]
 ): {
   fixtures: Fixture[];
   plan: ConcacafQualificationPlan;
@@ -261,7 +277,8 @@ export function generateConcacafChampionsFixtures(
     allClubs,
     year,
     standingsWorldLeagues,
-    fixturesWorldLeagues
+    fixturesWorldLeagues,
+    fixturesLeaguesCup
   );
 
   const fixtures: Fixture[] = [];

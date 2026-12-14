@@ -66,6 +66,7 @@ const ARRAY_TOP_KEYS: ReadonlyArray<keyof GameSave> = [
   'fixturesConcacafChampions',
   'fixturesAfcChampions',
   'fixturesOfcChampions',
+  'fixturesLeaguesCup',
   'fixturesSuperMundial',
   'fixturesEngCommunityShield',
   'fixturesEngEflCup',

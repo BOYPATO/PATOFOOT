@@ -27,6 +27,7 @@ export function isKnockoutFixture(fixture?: Fixture | null): boolean {
     comp === 'uefa_supercup' ||
     comp === 'intercontinental' ||
     comp === 'concacaf_champions' ||
+    comp === 'leagues_cup' ||
     comp === 'eng_community_shield' ||
     comp === 'eng_fa_cup' ||
     comp === 'eng_efl_cup' ||

@@ -304,7 +304,7 @@ export function isWorldLeague(comp: CompetitionType | string): comp is WorldLeag
 export function isWorldInternational(
   comp: CompetitionType | string
 ): comp is WorldContinentalId {
-  return comp === 'copa_internacional' || comp === 'afc_champions' || comp === 'ofc_champions';
+  return comp === 'copa_internacional' || comp === 'afc_champions' || comp === 'ofc_champions' || comp === 'leagues_cup';
 }
 
 export function getClubWorldLeagueId(club?: Club | null): WorldLeagueId | null {

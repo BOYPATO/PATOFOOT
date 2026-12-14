@@ -75,7 +75,7 @@ export type WorldLeagueId =
   | 'egy_premier'
   | 'mar_botola';
 
-export type WorldContinentalId = 'copa_internacional' | 'concacaf_champions' | 'afc_champions' | 'ofc_champions';
+export type WorldContinentalId = 'copa_internacional' | 'concacaf_champions' | 'afc_champions' | 'ofc_champions' | 'leagues_cup';
 
 export type EnglishCupId =
   | 'eng_community_shield'
@@ -2809,6 +2809,7 @@ export interface GameSave {
   fixturesConcacafChampions?: Fixture[];
   fixturesAfcChampions?: Fixture[];
   fixturesOfcChampions?: Fixture[];
+  fixturesLeaguesCup?: Fixture[];
   fixturesFriendlies?: Fixture[];
   standingsA: Standing[];
   standingsB: Standing[];
@@ -2834,6 +2835,7 @@ export interface GameSave {
   standingsCopaInternacional?: Standing[];
   standingsAfcChampions?: Standing[];
   standingsOfcChampions?: Standing[];
+  standingsLeaguesCup?: Standing[];
   aiSouthAmericaLeaguesCalibratedAt?: string;
   aiEuropeLeaguesCalibratedAt?: string;
   aiWorldLeaguesCalibratedAt?: string;

@@ -294,6 +294,8 @@ export function getLiveFixturesAndStandingsForCompetition(
       return { fixtures: state.fixturesAfcChampions || [], standings: state.standingsAfcChampions || [] };
     case 'ofc_champions':
       return { fixtures: state.fixturesOfcChampions || [], standings: state.standingsOfcChampions || [] };
+    case 'leagues_cup':
+      return { fixtures: state.fixturesLeaguesCup || [], standings: state.standingsLeaguesCup || [] };
     case 'copa_internacional':
       return { fixtures: state.fixturesCopaInternacional || [], standings: state.standingsCopaInternacional || [] };
     case 'super_mundial_clubes':

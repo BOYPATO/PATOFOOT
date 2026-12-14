@@ -1718,6 +1718,20 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     officialClubsCount: 16,
     formatSummary: '16 clubes · 4 grupos de 4 (turno e returno) · Top 2 avançam · Mata-mata Ida e Volta + Vaga Direta no Super Mundial',
   },
+  leagues_cup: {
+    id: 'leagues_cup',
+    name: 'Leagues Cup',
+    shortName: 'Leagues Cup',
+    description:
+      'Torneio oficial da América do Norte reunindo 36 clubes (18 da MLS e 18 da Liga MX) entre agosto e setembro. Na Fase 1, cada clube disputa 3 jogos exclusivamente contra adversários da liga rival, com tabelas separadas (MLS e Liga MX) e sistema sem empates (vitória: 3 pts · empate c/ pênaltis ganhos: 2 pts · empate c/ pênaltis perdidos: 1 pt). Os 4 melhores de cada liga avançam ao mata-mata em jogo único. Os 3 primeiros garantem vaga na CONCACAF Champions Cup (campeão entra direto nas oitavas).',
+    badgeEmoji: '🏆',
+    primaryColor: '#1d4ed8',
+    secondaryColor: '#0f172a',
+    isCup: true,
+    category: 'world_continental',
+    officialClubsCount: 36,
+    formatSummary: '36 clubes (18 MLS + 18 Liga MX) · Fase 1 (3 jogos MLS×MX, sem empates 3/2/1/0) · Top 4 avançam · Mata-mata Único · Top 3 na CONCACAF',
+  },
   usa_mls: {
     id: 'usa_mls',
     name: WORLD_LEAGUES_META.usa_mls.name,
