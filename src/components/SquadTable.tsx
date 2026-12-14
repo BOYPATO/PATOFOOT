@@ -782,8 +782,11 @@ export const SquadTable: React.FC<SquadTableProps> = ({
                       resolvePlayerNationality(player, clubCountry)
                     );
                     const roleCode =
-                      player.detailedRole === 'LAT' &&
-                      (player.pitchRoleCode === 'LD' || player.pitchRoleCode === 'LE')
+                      (player.detailedRole === 'LAT' &&
+                        (player.pitchRoleCode === 'LD' || player.pitchRoleCode === 'LE')) ||
+                      (player.detailedRole === 'MEI' && player.pitchRoleCode === 'MC') ||
+                      (player.detailedRole === 'ATA' &&
+                        (player.pitchRoleCode === 'PE' || player.pitchRoleCode === 'PD'))
                         ? player.pitchRoleCode
                         : player.detailedRole;
                     const loanSched = player.isLoan
@@ -1376,8 +1379,11 @@ export const SquadTable: React.FC<SquadTableProps> = ({
                               className="inline-flex flex-col items-center leading-tight"
                             >
                               <span className="text-sky-300">
-                                {player.detailedRole === 'LAT' &&
-                                (player.pitchRoleCode === 'LD' || player.pitchRoleCode === 'LE')
+                                {(player.detailedRole === 'LAT' &&
+                                  (player.pitchRoleCode === 'LD' || player.pitchRoleCode === 'LE')) ||
+                                (player.detailedRole === 'MEI' && player.pitchRoleCode === 'MC') ||
+                                (player.detailedRole === 'ATA' &&
+                                  (player.pitchRoleCode === 'PE' || player.pitchRoleCode === 'PD'))
                                   ? player.pitchRoleCode
                                   : player.detailedRole}
                               </span>

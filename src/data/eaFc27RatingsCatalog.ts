@@ -360,6 +360,7 @@ export const EA_FC_CLUB_PLAYER_RATINGS: Record<string, number> = {
   'fla::vitao': 76,
   'fla::ayrton lucas': 74,
   'fla::joao victor': 66,
+  'fla::joao souza': 66,
   'fla::daniel salles': 64,
   'fla::giorgian de arrascaeta': 84,
   'fla::de arrascaeta': 84,

@@ -1,4 +1,4 @@
-import { Club, Division, Fixture, Morale, Player } from '../types/game';
+import { Club, DetailedRole, Division, Fixture, Morale, Player, Position } from '../types/game';
 import { EconomyTierId, getClubEconomyProfile } from './clubEconomyScale';
 import { SOUTH_AMERICA_SECTOR_TARGETS } from '../data/southAmericaSectorTargets';
 import { EUROPE_SECTOR_TARGETS } from '../data/europeSectorTargets';
@@ -13,7 +13,50 @@ import {
   resolveClubLineupTacticalReport,
 } from './tacticalPositioningEngine';
 
-export const CURRENT_RATINGS_VERSION = 8;
+export const CURRENT_RATINGS_VERSION = 9;
+
+interface OfficialPlayerMeta {
+  name?: string;
+  position: Position;
+  detailedRole: DetailedRole;
+  pitchRoleCode?: string;
+  age?: number;
+  squadNumber?: number;
+  nationality?: string;
+}
+
+const FLAMENGO_OFFICIAL_PLAYER_META: Record<string, OfficialPlayerMeta> = {
+  'agustin rossi': { position: 'GK', detailedRole: 'GOL', pitchRoleCode: 'GOL', age: 31, squadNumber: 1, nationality: 'Argentina' },
+  'andrew': { position: 'GK', detailedRole: 'GOL', pitchRoleCode: 'GOL', age: 25, squadNumber: 42, nationality: 'Brasil' },
+  'dyogo alves': { position: 'GK', detailedRole: 'GOL', pitchRoleCode: 'GOL', age: 22, squadNumber: 49, nationality: 'Brasil' },
+  'leo pereira': { position: 'DF', detailedRole: 'ZAG', pitchRoleCode: 'ZAG', age: 30, squadNumber: 4, nationality: 'Brasil' },
+  'leo ortiz': { position: 'DF', detailedRole: 'ZAG', pitchRoleCode: 'ZAG', age: 30, squadNumber: 3, nationality: 'Brasil' },
+  'vitao': { position: 'DF', detailedRole: 'ZAG', pitchRoleCode: 'ZAG', age: 26, squadNumber: 44, nationality: 'Brasil' },
+  'danilo': { position: 'DF', detailedRole: 'ZAG', pitchRoleCode: 'ZAG', age: 35, squadNumber: 13, nationality: 'Brasil' },
+  'joao souza': { position: 'DF', detailedRole: 'ZAG', pitchRoleCode: 'ZAG', age: 19, squadNumber: 61, nationality: 'Brasil' },
+  'joao victor': { position: 'DF', detailedRole: 'ZAG', pitchRoleCode: 'ZAG', age: 19, squadNumber: 61, nationality: 'Brasil' },
+  'ayrton lucas': { position: 'DF', detailedRole: 'LAT', pitchRoleCode: 'LE', age: 29, squadNumber: 6, nationality: 'Brasil' },
+  'alex sandro': { position: 'DF', detailedRole: 'LAT', pitchRoleCode: 'LE', age: 35, squadNumber: 26, nationality: 'Brasil' },
+  'emerson royal': { position: 'DF', detailedRole: 'LAT', pitchRoleCode: 'LD', age: 27, squadNumber: 22, nationality: 'Brasil' },
+  'guillermo varela': { position: 'DF', detailedRole: 'LAT', pitchRoleCode: 'LD', age: 33, squadNumber: 2, nationality: 'Uruguai' },
+  'everton araujo': { position: 'MF', detailedRole: 'VOL', pitchRoleCode: 'VOL', age: 23, squadNumber: 52, nationality: 'Brasil' },
+  'evertton araujo': { position: 'MF', detailedRole: 'VOL', pitchRoleCode: 'VOL', age: 23, squadNumber: 52, nationality: 'Brasil' },
+  'erick pulgar': { position: 'MF', detailedRole: 'VOL', pitchRoleCode: 'VOL', age: 32, squadNumber: 5, nationality: 'Chile' },
+  'jorginho': { position: 'MF', detailedRole: 'VOL', pitchRoleCode: 'VOL', age: 34, squadNumber: 21, nationality: 'Itália' },
+  'nicolas de la cruz': { position: 'MF', detailedRole: 'MEI', pitchRoleCode: 'MC', age: 29, squadNumber: 18, nationality: 'Uruguai' },
+  'saul niguez': { name: 'Saúl Ñíguez', position: 'MF', detailedRole: 'MEI', pitchRoleCode: 'MC', age: 32, squadNumber: 8, nationality: 'Espanha' },
+  'saul': { name: 'Saúl Ñíguez', position: 'MF', detailedRole: 'MEI', pitchRoleCode: 'MC', age: 32, squadNumber: 8, nationality: 'Espanha' },
+  'lucas paqueta': { position: 'MF', detailedRole: 'MEI', pitchRoleCode: 'MEI', age: 29, squadNumber: 11, nationality: 'Brasil' },
+  'jorge carrascal': { position: 'MF', detailedRole: 'MEI', pitchRoleCode: 'MEI', age: 28, squadNumber: 15, nationality: 'Colômbia' },
+  'giorgian de arrascaeta': { position: 'MF', detailedRole: 'MEI', pitchRoleCode: 'MEI', age: 32, squadNumber: 10, nationality: 'Uruguai' },
+  'samuel lino': { position: 'FW', detailedRole: 'ATA', pitchRoleCode: 'PE', age: 26, squadNumber: 16, nationality: 'Brasil' },
+  'gonzalo plata': { position: 'FW', detailedRole: 'ATA', pitchRoleCode: 'PD', age: 26, squadNumber: 19, nationality: 'Equador' },
+  'luiz araujo': { position: 'FW', detailedRole: 'ATA', pitchRoleCode: 'PD', age: 30, squadNumber: 7, nationality: 'Brasil' },
+  'anthony valencia': { position: 'FW', detailedRole: 'ATA', pitchRoleCode: 'PD', age: 23, squadNumber: 14, nationality: 'Equador' },
+  'pedro': { position: 'FW', detailedRole: 'ATA', pitchRoleCode: 'ATA', age: 29, squadNumber: 9, nationality: 'Brasil' },
+  'joaquin freitas': { position: 'FW', detailedRole: 'ATA', pitchRoleCode: 'ATA', age: 20, squadNumber: 30, nationality: 'Argentina' },
+  'bruno henrique': { position: 'FW', detailedRole: 'ATA', pitchRoleCode: 'ATA', age: 35, squadNumber: 27, nationality: 'Brasil' },
+};
 export const AI_OVERALL_CACHE_STORAGE_KEY = 'patofoot_ai_overalls_v1';
 
 export interface ClubSectorRatings {
@@ -740,7 +783,21 @@ export function calibrateClubSquadRealism(
 
   // Pass 1: Resolve âncoras explícitas (cache IA > catálogo por clube EA FC > catálogo global EA FC > ref Brasil/SA)
   // e sanitiza discrepâncias gritantes de jogadores não ancorados antes da normalização por setor.
-  const pass1 = club.squad.map((player) => {
+  const pass1 = club.squad.map((rawPlayer) => {
+    const rawNormName = normalizePlayerLookupKey(rawPlayer.name);
+    const flaMeta = club.id === 'fla' ? FLAMENGO_OFFICIAL_PLAYER_META[rawNormName] : undefined;
+    const player: Player = flaMeta
+      ? {
+          ...rawPlayer,
+          name: flaMeta.name ?? rawPlayer.name,
+          position: flaMeta.position,
+          detailedRole: flaMeta.detailedRole,
+          pitchRoleCode: flaMeta.pitchRoleCode ?? rawPlayer.pitchRoleCode,
+          age: flaMeta.age ?? rawPlayer.age,
+          squadNumber: flaMeta.squadNumber ?? rawPlayer.squadNumber,
+          nationality: flaMeta.nationality ?? rawPlayer.nationality,
+        }
+      : rawPlayer;
     const aiKey = makeAiOverallLookupKey(club.id, player.name);
     const normName = normalizePlayerLookupKey(player.name);
 
