@@ -13,7 +13,7 @@ import {
   resolveClubLineupTacticalReport,
 } from './tacticalPositioningEngine';
 
-export const CURRENT_RATINGS_VERSION = 7;
+export const CURRENT_RATINGS_VERSION = 8;
 export const AI_OVERALL_CACHE_STORAGE_KEY = 'patofoot_ai_overalls_v1';
 
 export interface ClubSectorRatings {
@@ -784,10 +784,10 @@ export function calibrateClubSquadRealism(
       bucket === 'DEF' ? target.def : bucket === 'MEI' ? target.mei : target.ata;
 
     let anchorOvr: number | undefined;
-    if (typeof cachedAiOvr === 'number' && cachedAiOvr >= 45 && cachedAiOvr <= 95) {
-      anchorOvr = Math.round(cachedAiOvr);
-    } else if (typeof clubCatalogOvr === 'number') {
+    if (typeof clubCatalogOvr === 'number') {
       anchorOvr = clubCatalogOvr;
+    } else if (typeof cachedAiOvr === 'number' && cachedAiOvr >= 45 && cachedAiOvr <= 95) {
+      anchorOvr = Math.round(cachedAiOvr);
     } else if (typeof globalCatalogOvr === 'number') {
       anchorOvr = globalCatalogOvr;
     } else if (typeof saRefOvr === 'number') {

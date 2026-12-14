@@ -3671,14 +3671,8 @@ function sanitizeSave(save: GameSave): GameSave {
   };
 
   const needsRatingsMigration = (save.ratingsVersion ?? 0) < CURRENT_RATINGS_VERSION;
-  const baseCalibratedClubs = needsRatingsMigration
-    ? calibrateAllClubsRealism(sanitizedClubs, {
-        preserveUserProgress: true,
-        userClubId: resolvedSaveUserClubId,
-      })
-    : sanitizedClubs;
   const saCalibratedClubs = applyCalibratedSouthAmericaProfilesToClubs(
-    baseCalibratedClubs,
+    sanitizedClubs,
     getCachedSouthAmericaAiProfiles()
   );
   const euCalibratedClubs = applyCalibratedEuropeProfilesToClubs(
@@ -3690,10 +3684,16 @@ function sanitizeSave(save: GameSave): GameSave {
     getCachedWorldAiProfiles()
   );
 
-  const oct2026HydratedClubs = applyCachedOct2026SquadsToClubs(
+  const rawOct2026HydratedClubs = applyCachedOct2026SquadsToClubs(
     calibratedClubs,
     getCachedOct2026SquadProfiles()
   );
+  const oct2026HydratedClubs = needsRatingsMigration
+    ? calibrateAllClubsRealism(rawOct2026HydratedClubs, {
+        preserveUserProgress: true,
+        userClubId: resolvedSaveUserClubId,
+      })
+    : rawOct2026HydratedClubs;
 
   const hydratedUserClub =
     oct2026HydratedClubs.find((c) => c.id === resolvedSaveUserClubId) || oct2026HydratedClubs[0];
@@ -5524,18 +5524,21 @@ export default function App() {
         : 1.0;
     const budgetMultiplier = difficultyBudgetMult * chosenChallenge.budgetMultiplier;
 
-    const clubs = applyCachedOct2026SquadsToClubs(
-      applyCalibratedWorldProfilesToClubs(
-        applyCalibratedEuropeProfilesToClubs(
-          applyCalibratedSouthAmericaProfilesToClubs(
-            generateInitialClubs(),
-            getCachedSouthAmericaAiProfiles()
+    const clubs = calibrateAllClubsRealism(
+      applyCachedOct2026SquadsToClubs(
+        applyCalibratedWorldProfilesToClubs(
+          applyCalibratedEuropeProfilesToClubs(
+            applyCalibratedSouthAmericaProfilesToClubs(
+              generateInitialClubs(),
+              getCachedSouthAmericaAiProfiles()
+            ),
+            getCachedEuropeAiProfiles()
           ),
-          getCachedEuropeAiProfiles()
+          getCachedWorldAiProfiles()
         ),
-        getCachedWorldAiProfiles()
+        getCachedOct2026SquadProfiles()
       ),
-      getCachedOct2026SquadProfiles()
+      { preserveUserProgress: false }
     );
     const customClub = options?.customClub;
     const updatedClubs = clubs.map((baseClub) => {
@@ -6167,7 +6170,9 @@ export default function App() {
     const cachedProfiles = getCachedOct2026SquadProfiles();
     const base = getBaseInitialClubsReadonly();
     return Object.keys(cachedProfiles).length > 0
-      ? applyCachedOct2026SquadsToClubs(base, cachedProfiles)
+      ? calibrateAllClubsRealism(applyCachedOct2026SquadsToClubs(base, cachedProfiles), {
+          preserveUserProgress: false,
+        })
       : base;
   }, [needsTitleCatalog, oct2026CacheVersion]);
 
