@@ -50,6 +50,8 @@ const WL_COUNTRY_TO_LEAGUE: Record<string, WorldLeagueId> = {
   Canadá: 'can_cpl',
   'Costa Rica': 'crc_primera',
   Jamaica: 'jam_premier',
+  Honduras: 'hon_liga',
+  Panamá: 'pan_lpf',
   'Arábia Saudita': 'sau_pro',
   Japão: 'jpn_j1',
   'Coreia do Sul': 'kor_k1',

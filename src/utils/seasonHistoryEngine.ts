@@ -192,6 +192,8 @@ const COUNTRY_BY_PREFIX: Array<{ prefix: string; meta: CompetitionCountryMeta }>
   { prefix: 'wl_cup_can', meta: { countryKey: 'canada', countryLabel: 'Canadá', countryFlag: '🇨🇦' } },
   { prefix: 'wl_cup_crc', meta: { countryKey: 'costa_rica', countryLabel: 'Costa Rica', countryFlag: '🇨🇷' } },
   { prefix: 'wl_cup_jam', meta: { countryKey: 'jamaica', countryLabel: 'Jamaica', countryFlag: '🇯🇲' } },
+  { prefix: 'wl_cup_hon', meta: { countryKey: 'honduras', countryLabel: 'Honduras', countryFlag: '🇭🇳' } },
+  { prefix: 'wl_cup_pan', meta: { countryKey: 'panama', countryLabel: 'Panamá', countryFlag: '🇵🇦' } },
   { prefix: 'wl_cup_sau', meta: { countryKey: 'saudi_arabia', countryLabel: 'Arábia Saudita', countryFlag: '🇸🇦' } },
   { prefix: 'wl_cup_jpn', meta: { countryKey: 'japan', countryLabel: 'Japão', countryFlag: '🇯🇵' } },
   { prefix: 'wl_cup_kor', meta: { countryKey: 'south_korea', countryLabel: 'Coreia do Sul', countryFlag: '🇰🇷' } },

@@ -26,6 +26,8 @@ import { resolveSoccerWikiManagerId } from './soccerWikiBrazilEngine';
 import { resolveSoccerWikiEnglandManagerId } from './soccerWikiEnglandEngine';
 import { resolveSoccerWikiCostaRicaManagerId } from './soccerWikiCostaRicaEngine';
 import { resolveSoccerWikiJamaicaManagerId } from './soccerWikiJamaicaEngine';
+import { resolveSoccerWikiHondurasManagerId } from './soccerWikiHondurasEngine';
+import { resolveSoccerWikiPanamaManagerId } from './soccerWikiPanamaEngine';
 import { getClubEconomyProfile } from './clubEconomyScale';
 import {
   EUROPEAN_LEAGUES_META,
@@ -46,7 +48,9 @@ function resolveAnySoccerWikiCoachId(name: string) {
     resolveSoccerWikiManagerId(name) ||
     resolveSoccerWikiEnglandManagerId(name) ||
     resolveSoccerWikiCostaRicaManagerId(name) ||
-    resolveSoccerWikiJamaicaManagerId(name)
+    resolveSoccerWikiJamaicaManagerId(name) ||
+    resolveSoccerWikiHondurasManagerId(name) ||
+    resolveSoccerWikiPanamaManagerId(name)
   );
 }
 

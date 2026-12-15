@@ -15,6 +15,8 @@ export const WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_can',
   'wl_cup_crc',
   'wl_cup_jam',
+  'wl_cup_hon',
+  'wl_cup_pan',
   'wl_cup_sau',
   'wl_cup_jpn',
   'wl_cup_kor',
@@ -31,6 +33,8 @@ export const JAN_DEC_WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_can',
   'wl_cup_crc',
   'wl_cup_jam',
+  'wl_cup_hon',
+  'wl_cup_pan',
   'wl_cup_egy',
   'wl_cup_mar',
 ];
@@ -954,6 +958,236 @@ export function generateJamaicaCupFixtures(
 
   const blocked = buildJanDecBlockedSet(['jam_premier'], seasonYear, options);
   return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-03-01`, `${seasonYear}-11-25`);
+}
+
+// =========================================================
+// 3d. HONDURAS: Copa da Honduras (32 clubes)
+// =========================================================
+export function generateHondurasCupFixtures(
+  clubs: Club[],
+  seasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const ligaClubs = pseudoShuffle(getWorldLeagueClubs(clubs, 'hon_liga'), seasonYear * 163);
+  const extraClubs = pseudoShuffle(
+    clubs.filter((c) => c.id.startsWith('wl_hon_') && getClubWorldLeagueId(c) !== 'hon_liga'),
+    seasonYear * 167
+  );
+  const fixtures: Fixture[] = [];
+
+  // 32 clubes -> 16 jogos na 1ª Fase (12 Liga Nacional vs Extra + 4 Extra vs Extra)
+  const r1Pairs: Array<[Club, Club]> = [];
+  const pairedExtra = Math.min(ligaClubs.length, extraClubs.length);
+  for (let i = 0; i < pairedExtra; i++) {
+    const ligaClub = ligaClubs[i];
+    const extraClub = extraClubs[i];
+    r1Pairs.push(i % 2 === 0 ? [extraClub, ligaClub] : [ligaClub, extraClub]);
+  }
+  const leftoverExtras = extraClubs.slice(pairedExtra);
+  for (let i = 0; i + 1 < leftoverExtras.length; i += 2) {
+    r1Pairs.push([leftoverExtras[i], leftoverExtras[i + 1]]);
+  }
+  const leftoverLiga = ligaClubs.slice(pairedExtra);
+  for (let i = 0; i + 1 < leftoverLiga.length; i += 2) {
+    r1Pairs.push([leftoverLiga[i], leftoverLiga[i + 1]]);
+  }
+
+  for (let i = 0; i < Math.min(16, r1Pairs.length); i++) {
+    const [home, away] = r1Pairs[i];
+    fixtures.push({
+      id: `hon_cup_r1_m${i}`,
+      round: 1,
+      competition: 'wl_cup_hon',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-03-11`,
+      time: '19:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '1ª Fase',
+      groupName: 'Copa da Honduras · 1ª Fase',
+    });
+  }
+
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `hon_cup_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_hon',
+      homeTeamId: 'TBD_HON_CUP_R1',
+      awayTeamId: 'TBD_HON_CUP_R1',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-04-29`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa da Honduras · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `hon_cup_qf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_hon',
+      homeTeamId: 'TBD_HON_CUP_R16',
+      awayTeamId: 'TBD_HON_CUP_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-07-01`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa da Honduras · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `hon_cup_sf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_hon',
+      homeTeamId: 'TBD_HON_CUP_QF',
+      awayTeamId: 'TBD_HON_CUP_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-09-16`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa da Honduras · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'hon_cup_final',
+    round: 5,
+    competition: 'wl_cup_hon',
+    homeTeamId: 'TBD_HON_CUP_SF0',
+    awayTeamId: 'TBD_HON_CUP_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${seasonYear}-11-11`,
+    time: '20:00',
+    stadiumName: 'Estadio Tiburcio Carías Andino',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da Honduras · Grande Final',
+  });
+
+  const blocked = buildJanDecBlockedSet(['hon_liga'], seasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-03-01`, `${seasonYear}-11-25`);
+}
+
+// =========================================================
+// 3e. PANAMÁ: Copa do Panamá (16 clubes: 12 LPF + 4 extras)
+// =========================================================
+export function generatePanamaCupFixtures(
+  clubs: Club[],
+  seasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const lpfClubs = pseudoShuffle(getWorldLeagueClubs(clubs, 'pan_lpf'), seasonYear * 173);
+  const extraClubs = pseudoShuffle(
+    clubs.filter((c) => c.id.startsWith('wl_pan_') && getClubWorldLeagueId(c) !== 'pan_lpf'),
+    seasonYear * 179
+  );
+  const pool = [...lpfClubs, ...extraClubs].slice(0, 16);
+  const fixtures: Fixture[] = [];
+
+  // 16 clubes -> 8 jogos nas Oitavas (tenta evitar confronto entre extras)
+  const r16Pairs: Array<[Club, Club]> = [];
+  const pairedExtra = Math.min(lpfClubs.length, extraClubs.length);
+  for (let i = 0; i < pairedExtra; i++) {
+    r16Pairs.push([extraClubs[i], lpfClubs[i]]);
+  }
+  const leftoverLpf = lpfClubs.slice(pairedExtra);
+  for (let i = 0; i + 1 < leftoverLpf.length; i += 2) {
+    r16Pairs.push([leftoverLpf[i], leftoverLpf[i + 1]]);
+  }
+  const finalPairs = r16Pairs.length === 8
+    ? r16Pairs
+    : Array.from({ length: Math.floor(pool.length / 2) }, (_, i) => [pool[i * 2], pool[i * 2 + 1]] as [Club, Club]);
+
+  for (let i = 0; i < Math.min(8, finalPairs.length); i++) {
+    const [home, away] = finalPairs[i];
+    fixtures.push({
+      id: `pan_cup_r16_m${i}`,
+      round: 1,
+      competition: 'wl_cup_pan',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-04-15`,
+      time: '19:30',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa do Panamá · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `pan_cup_qf_m${i}`,
+      round: 2,
+      competition: 'wl_cup_pan',
+      homeTeamId: 'TBD_PAN_CUP_R16',
+      awayTeamId: 'TBD_PAN_CUP_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-06-24`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa do Panamá · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `pan_cup_sf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_pan',
+      homeTeamId: 'TBD_PAN_CUP_QF',
+      awayTeamId: 'TBD_PAN_CUP_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-09-02`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa do Panamá · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'pan_cup_final',
+    round: 4,
+    competition: 'wl_cup_pan',
+    homeTeamId: 'TBD_PAN_CUP_SF0',
+    awayTeamId: 'TBD_PAN_CUP_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${seasonYear}-11-18`,
+    time: '20:00',
+    stadiumName: 'Estadio Rommel Fernández',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa do Panamá · Grande Final',
+  });
+
+  const blocked = buildJanDecBlockedSet(['pan_lpf'], seasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-03-15`, `${seasonYear}-11-28`);
 }
 
 // =========================================================
@@ -1946,6 +2180,12 @@ export function generateAllWorldCupsFixtures(
   if (targets.has('wl_cup_jam')) {
     result.wl_cup_jam = generateJamaicaCupFixtures(clubs, janDecYear, options);
   }
+  if (targets.has('wl_cup_hon')) {
+    result.wl_cup_hon = generateHondurasCupFixtures(clubs, janDecYear, options);
+  }
+  if (targets.has('wl_cup_pan')) {
+    result.wl_cup_pan = generatePanamaCupFixtures(clubs, janDecYear, options);
+  }
   if (targets.has('wl_cup_egy')) {
     result.wl_cup_egy = generateEgyptCupFixtures(clubs, janDecYear, options);
   }
@@ -2090,6 +2330,22 @@ export function syncWorldCupsKnockoutBrackets(params: {
       if (wA || wB) jam = assignSingleLegSlots(jam, `jam_cup_r16_m${i}`, wA, wB);
     }
     result.wl_cup_jam = syncFromR16ToFinal(jam, 'jam_cup');
+  }
+
+  // 3d. Copa da Honduras (16 R1 -> 8 R16 -> 4 QF -> 2 SF -> Final)
+  if (result.wl_cup_hon) {
+    let hon = [...result.wl_cup_hon];
+    for (let i = 0; i < 8; i++) {
+      const wA = resolveTieWinner(undefined, getFix(hon, `hon_cup_r1_m${i * 2}`));
+      const wB = resolveTieWinner(undefined, getFix(hon, `hon_cup_r1_m${i * 2 + 1}`));
+      if (wA || wB) hon = assignSingleLegSlots(hon, `hon_cup_r16_m${i}`, wA, wB);
+    }
+    result.wl_cup_hon = syncFromR16ToFinal(hon, 'hon_cup');
+  }
+
+  // 3e. Copa do Panamá (16 clubes: 8 R16 -> 4 QF -> 2 SF -> Final)
+  if (result.wl_cup_pan) {
+    result.wl_cup_pan = syncFromR16ToFinal([...result.wl_cup_pan], 'pan_cup');
   }
 
   // 4. Copa do Egito (2 R1 -> R16 m0..m1 away)

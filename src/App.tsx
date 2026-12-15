@@ -205,6 +205,12 @@ import {
 import {
   upgradeSaveWithSoccerWikiJamaica,
 } from './utils/soccerWikiJamaicaEngine';
+import {
+  upgradeSaveWithSoccerWikiHonduras,
+} from './utils/soccerWikiHondurasEngine';
+import {
+  upgradeSaveWithSoccerWikiPanama,
+} from './utils/soccerWikiPanamaEngine';
 import { applyVerifiedClubCrestsToClubs } from './data/clubCrestsCatalog';
 import { soundEngine } from './services/soundEngine';
 import { Header } from './components/Header';
@@ -4155,9 +4161,17 @@ function sanitizeSave(save: GameSave): GameSave {
     withSoccerWikiCostaRica,
     initialClubById
   );
+  const withSoccerWikiHonduras = upgradeSaveWithSoccerWikiHonduras(
+    withSoccerWikiJamaica,
+    initialClubById
+  );
+  const withSoccerWikiPanama = upgradeSaveWithSoccerWikiPanama(
+    withSoccerWikiHonduras,
+    initialClubById
+  );
   const withVerifiedCrests: GameSave = {
-    ...withSoccerWikiJamaica,
-    clubs: applyVerifiedClubCrestsToClubs(withSoccerWikiJamaica.clubs || []),
+    ...withSoccerWikiPanama,
+    clubs: applyVerifiedClubCrestsToClubs(withSoccerWikiPanama.clubs || []),
   };
   const withRebalancedEconomy = rebalanceSaveEconomy(withVerifiedCrests);
 
@@ -5967,11 +5981,17 @@ export default function App() {
 
     // Synchronize real-world FIFA nationalities & calibrate save economy across all clubs before Day 1 simulation
     const initialClubsMap = new Map(finalClubs.map((c) => [c.id, c]));
-    const syncedWithSoccerWiki = upgradeSaveWithSoccerWikiJamaica(
-      upgradeSaveWithSoccerWikiCostaRica(
-        upgradeSaveWithSoccerWikiEngland(
-          upgradeSaveWithSoccerWikiBrasil(
-            applyResolvedNationalitiesToSave(rawNewSave, {}).save,
+    const syncedWithSoccerWiki = upgradeSaveWithSoccerWikiPanama(
+      upgradeSaveWithSoccerWikiHonduras(
+        upgradeSaveWithSoccerWikiJamaica(
+          upgradeSaveWithSoccerWikiCostaRica(
+            upgradeSaveWithSoccerWikiEngland(
+              upgradeSaveWithSoccerWikiBrasil(
+                applyResolvedNationalitiesToSave(rawNewSave, {}).save,
+                initialClubsMap
+              ),
+              initialClubsMap
+            ),
             initialClubsMap
           ),
           initialClubsMap

@@ -1353,6 +1353,32 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
     runnerUpPrize: 1800000,
   },
   {
+    competition: 'wl_cup_hon',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Final da Copa da Honduras',
+    winnerPrize: 1500000,
+  },
+  {
+    competition: 'wl_cup_hon',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Copa da Honduras',
+    winnerPrize: 5500000,
+    runnerUpPrize: 2200000,
+  },
+  {
+    competition: 'wl_cup_pan',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Final da Copa do Panamá',
+    winnerPrize: 1500000,
+  },
+  {
+    competition: 'wl_cup_pan',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Copa do Panamá',
+    winnerPrize: 5500000,
+    runnerUpPrize: 2200000,
+  },
+  {
     competition: 'wl_cup_sau',
     phaseMatchString: 'semi',
     phaseDisplayName: 'Classificação à Final da Copa do Rei Saudita',

@@ -29,6 +29,8 @@ import { JAPAN_COPA_EXTRA_2026 } from '../data/japanCopaExtra2026';
 import { AUSTRALIA_COPA_EXTRA_2026 } from '../data/australiaCopaExtra2026';
 import { COSTA_RICA_COPA_EXTRA_2026 } from '../data/costaRicaCopaExtra2026';
 import { JAMAICA_COPA_EXTRA_2026 } from '../data/jamaicaCopaExtra2026';
+import { HONDURAS_COPA_EXTRA_2026 } from '../data/hondurasCopaExtra2026';
+import { PANAMA_COPA_EXTRA_2026 } from '../data/panamaCopaExtra2026';
 import { USA_COPA_EXTRA_2026 } from '../data/usaCopaExtra2026';
 import { MEXICO_COPA_EXTRA_2026 } from '../data/mexicoCopaExtra2026';
 import { CANADA_COPA_EXTRA_2026 } from '../data/canadaCopaExtra2026';
@@ -42,6 +44,8 @@ const EXTRA_CUP_ONLY_CLUB_IDS = new Set<string>([
   ...AUSTRALIA_COPA_EXTRA_2026.map((c) => c.id),
   ...COSTA_RICA_COPA_EXTRA_2026.map((c) => c.id),
   ...JAMAICA_COPA_EXTRA_2026.map((c) => c.id),
+  ...HONDURAS_COPA_EXTRA_2026.map((c) => c.id),
+  ...PANAMA_COPA_EXTRA_2026.map((c) => c.id),
   ...USA_COPA_EXTRA_2026.map((c) => c.id),
   ...MEXICO_COPA_EXTRA_2026.map((c) => c.id),
   ...CANADA_COPA_EXTRA_2026.map((c) => c.id),
@@ -73,6 +77,8 @@ export const WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'can_cpl',
   'crc_primera',
   'jam_premier',
+  'hon_liga',
+  'pan_lpf',
   'sau_pro',
   'jpn_j1',
   'kor_k1',
@@ -83,7 +89,7 @@ export const WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'mar_botola',
 ];
 
-export const NORTH_AMERICAN_LEAGUE_IDS: WorldLeagueId[] = ['usa_mls', 'mex_ligamx', 'can_cpl', 'crc_primera', 'jam_premier'];
+export const NORTH_AMERICAN_LEAGUE_IDS: WorldLeagueId[] = ['usa_mls', 'mex_ligamx', 'can_cpl', 'crc_primera', 'jam_premier', 'hon_liga', 'pan_lpf'];
 export const ASIA_RUSSIA_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
 export const AFRICA_LEAGUE_IDS: WorldLeagueId[] = ['egy_premier', 'mar_botola'];
 export const SPLIT_YEAR_WORLD_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
@@ -93,6 +99,8 @@ export const JAN_DEC_WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'can_cpl',
   'crc_primera',
   'jam_premier',
+  'hon_liga',
+  'pan_lpf',
   'egy_premier',
   'mar_botola',
 ];
@@ -192,6 +200,40 @@ export const WORLD_LEAGUES_META: Record<WorldLeagueId, WorldLeagueMeta> = {
     relegationSlots: 2,
     championPrize: 10_000_000,
     runnerUpPrize: 5_000_000,
+  },
+  hon_liga: {
+    id: 'hon_liga',
+    country: 'Honduras',
+    macroRegion: 'AMERICA_NORTE',
+    macroRegionLabel: 'América do Norte',
+    confederationCode: 'CONCACAF',
+    name: 'Liga Nacional (Honduras)',
+    shortName: 'Liga Honduras',
+    flagEmoji: '🇭🇳',
+    primaryColor: '#0284C7',
+    clubsCount: 12,
+    totalRounds: 22,
+    internationalBerths: 0,
+    relegationSlots: 1,
+    championPrize: 12_000_000,
+    runnerUpPrize: 6_000_000,
+  },
+  pan_lpf: {
+    id: 'pan_lpf',
+    country: 'Panamá',
+    macroRegion: 'AMERICA_NORTE',
+    macroRegionLabel: 'América do Norte',
+    confederationCode: 'CONCACAF',
+    name: 'Liga Panameña de Fútbol',
+    shortName: 'LPF (Panamá)',
+    flagEmoji: '🇵🇦',
+    primaryColor: '#DC2626',
+    clubsCount: 12,
+    totalRounds: 22,
+    internationalBerths: 0,
+    relegationSlots: 1,
+    championPrize: 12_000_000,
+    runnerUpPrize: 6_000_000,
   },
   sau_pro: {
     id: 'sau_pro',
@@ -337,6 +379,8 @@ export const COUNTRY_TO_WORLD_LEAGUE_ID: Record<string, WorldLeagueId> = {
   Canadá: 'can_cpl',
   'Costa Rica': 'crc_primera',
   Jamaica: 'jam_premier',
+  Honduras: 'hon_liga',
+  Panamá: 'pan_lpf',
   'Arábia Saudita': 'sau_pro',
   Japão: 'jpn_j1',
   'Coreia do Sul': 'kor_k1',
@@ -743,6 +787,8 @@ export function computeWorldInternationalQualifiers(
       byLeague.can_cpl?.championId,
       byLeague.crc_primera?.championId,
       byLeague.jam_premier?.championId,
+      byLeague.hon_liga?.championId,
+      byLeague.pan_lpf?.championId,
     ],
     clubsMap,
     standingsByClubId

@@ -4682,7 +4682,9 @@ export function syncDynamicKnockoutBrackets(state: {
           isLeagueDone('mex_ligamx') &&
           isLeagueDone('can_cpl') &&
           isLeagueDone('crc_primera') &&
-          isLeagueDone('jam_premier')) ||
+          isLeagueDone('jam_premier') &&
+          isLeagueDone('hon_liga') &&
+          isLeagueDone('pan_lpf')) ||
         isDecemberReached;
       const concacafChampId =
         concacafCupChampId || (concacafReady ? qualifiers?.concacafChampionId : undefined);

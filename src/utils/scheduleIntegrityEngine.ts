@@ -127,6 +127,8 @@ const WORLD_CUP_MIN_COUNTS: Record<WorldCupId, number> = {
   wl_cup_can: 15,
   wl_cup_crc: 25,
   wl_cup_jam: 31,
+  wl_cup_hon: 31,
+  wl_cup_pan: 15,
   wl_cup_sau: 35,
   wl_cup_jpn: 36,
   wl_cup_kor: 28,

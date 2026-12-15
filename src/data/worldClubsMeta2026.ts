@@ -721,6 +721,34 @@ export const WORLD_LEAGUES_CLUBS_META: NonEuClubMetaTuple[] = [
   ['wl_jam_hum', 'Humble Lions FC', 'Humble Lions', 'HUM', 'JAM', 'WL', 'jam_premier', 2, 'Jamaica', '#15803d', '#dc2626', '#ffffff', 'Effortville Community Centre', 2500, 'Andrew Price'],
   ['wl_jam_tru', 'Tru-Juice FC', 'Tru-Juice', 'TRU', 'JAM', 'WL', 'jam_premier', 1, 'Jamaica', '#ea580c', '#15803d', '#ffffff', 'Prison Oval', 3500, 'Donovan Duckie'],
 
+  // === HONDURAS / LIGA NACIONAL (12) ===
+  ['wl_hon_oli', 'CD Olimpia', 'Olimpia', 'OLI', 'HON', 'WL', 'hon_liga', 3, 'Honduras', '#ffffff', '#dc2626', '#1d4ed8', 'Estadio Tiburcio Carías Andino', 34000, 'Eduardo Espinel'],
+  ['wl_hon_mar', 'CD Marathón', 'Marathón', 'MAR', 'HON', 'WL', 'hon_liga', 3, 'Honduras', '#15803d', '#dc2626', '#ffffff', 'Estadio Yankel Rosenthal', 15000, 'Manuel Keosseián'],
+  ['wl_hon_mot', 'FC Motagua', 'Motagua', 'MOT', 'HON', 'WL', 'hon_liga', 3, 'Honduras', '#1e3a8a', '#ffffff', '#ffffff', 'Estadio Tiburcio Carías Andino', 34000, 'Diego Vázquez'],
+  ['wl_hon_rea', 'Real España', 'Real España', 'REA', 'HON', 'WL', 'hon_liga', 3, 'Honduras', '#facc15', '#111827', '#ffffff', 'Estadio Francisco Morazán', 18000, 'Jeaustin Campos'],
+  ['wl_hon_est', 'CD Estrella Roja', 'Estrella Roja', 'EST', 'HON', 'WL', 'hon_liga', 2, 'Honduras', '#dc2626', '#ffffff', '#111827', 'Estadio Marcelo Tinoco', 5000, 'Ramón Maradiaga'],
+  ['wl_hon_upn', 'Lobos UPNFM', 'Lobos UPNFM', 'UPN', 'HON', 'WL', 'hon_liga', 2, 'Honduras', '#ea580c', '#111827', '#ffffff', 'Estadio Emilio Williams Agasse', 8000, 'Orlando López'],
+  ['wl_hon_ola', 'Olancho FC', 'Olancho', 'OLA', 'HON', 'WL', 'hon_liga', 2, 'Honduras', '#15803d', '#111827', '#ffffff', 'Estadio Juan Ramón Brevé Vargas', 20000, 'José Humberto Rivera'],
+  ['wl_hon_gen', 'Génesis Policía Nacional FC', 'Génesis PN', 'GEN', 'HON', 'WL', 'hon_liga', 2, 'Honduras', '#1e3a8a', '#facc15', '#ffffff', 'Estadio Carlos Miranda', 10000, 'Jhon Jairo López'],
+  ['wl_hon_cho', 'CD Choloma', 'Choloma', 'CHO', 'HON', 'WL', 'hon_liga', 2, 'Honduras', '#dc2626', '#15803d', '#ffffff', 'Estadio Rubén Deras', 5000, 'Fernando Molina'],
+  ['wl_hon_ind', 'CA Independiente Siguatepeque', 'Independiente Sig.', 'IND', 'HON', 'WL', 'hon_liga', 2, 'Honduras', '#111827', '#facc15', '#ffffff', 'Estadio Roberto Martínez Ávila', 7000, 'Wilmer Cruz'],
+  ['wl_hon_pla', 'Platense FC', 'Platense', 'PLA', 'HON', 'WL', 'hon_liga', 2, 'Honduras', '#15803d', '#ffffff', '#111827', 'Estadio Excélsior', 7910, 'Raúl Cáceres'],
+  ['wl_hon_jut', 'Juticalpa FC', 'Juticalpa', 'JUT', 'HON', 'WL', 'hon_liga', 2, 'Honduras', '#1d4ed8', '#facc15', '#ffffff', 'Estadio Juan Ramón Brevé Vargas', 20000, 'Silvio Fernández'],
+
+  // === PANAMÁ / LIGA PANAMEÑA DE FÚTBOL (12) ===
+  ['wl_pan_pla', 'CD Plaza Amador', 'Plaza Amador', 'PLA', 'PAN', 'WL', 'pan_lpf', 3, 'Panamá', '#1d4ed8', '#dc2626', '#ffffff', 'Estadio Maracaná', 5500, 'Mario Méndez'],
+  ['wl_pan_ara', 'CD Árabe Unido', 'Árabe Unido', 'DAU', 'PAN', 'WL', 'pan_lpf', 3, 'Panamá', '#1d4ed8', '#ffffff', '#111827', 'Estadio Armando Dely Valdés', 4000, 'Julio Dely Valdés'],
+  ['wl_pan_tau', 'Tauro FC', 'Tauro FC', 'TAU', 'PAN', 'WL', 'pan_lpf', 3, 'Panamá', '#111827', '#ffffff', '#dc2626', 'Estadio Rommel Fernández', 32000, 'Felipe Baloy'],
+  ['wl_pan_ume', 'UMECIT FC', 'UMECIT', 'UME', 'PAN', 'WL', 'pan_lpf', 2, 'Panamá', '#1e3a8a', '#facc15', '#ffffff', 'Campo Futuras Promesas', 2500, 'Miguel Corral'],
+  ['wl_pan_ssm', 'Sporting San Miguelito', 'San Miguelito', 'SSM', 'PAN', 'WL', 'pan_lpf', 3, 'Panamá', '#dc2626', '#111827', '#ffffff', 'Estadio Los Andes', 3000, 'Jair Palacios'],
+  ['wl_pan_ali', 'Alianza FC', 'Alianza FC', 'AFC', 'PAN', 'WL', 'pan_lpf', 2, 'Panamá', '#15803d', '#ffffff', '#facc15', 'Estadio Javier Cruz', 2500, 'Eduameth Nimbley'],
+  ['wl_pan_sfr', 'San Francisco FC', 'San Francisco', 'SFR', 'PAN', 'WL', 'pan_lpf', 3, 'Panamá', '#dc2626', '#ffffff', '#111827', 'Estadio Agustín Muquita Sánchez', 3040, 'Gary Stempel'],
+  ['wl_pan_ind', 'CA Independiente', 'Independiente', 'CAI', 'PAN', 'WL', 'pan_lpf', 3, 'Panamá', '#facc15', '#111827', '#ffffff', 'Estadio Agustín Muquita Sánchez', 3040, 'Franklin Narváez'],
+  ['wl_pan_ver', 'Veraguas United FC', 'Veraguas Utd', 'VGU', 'PAN', 'WL', 'pan_lpf', 2, 'Panamá', '#1e3a8a', '#ffffff', '#dc2626', 'Estadio Arístocles Castillo', 2500, 'Gonzalo Soto'],
+  ['wl_pan_uni', 'Deportivo Universitario', 'Universitario', 'CDU', 'PAN', 'WL', 'pan_lpf', 2, 'Panamá', '#1d4ed8', '#dc2626', '#ffffff', 'Estadio Universidad Latina', 3500, 'Ángel Sánchez'],
+  ['wl_pan_her', 'Herrera FC', 'Herrera FC', 'HFC', 'PAN', 'WL', 'pan_lpf', 2, 'Panamá', '#1d4ed8', '#facc15', '#ffffff', 'Estadio Los Milagros', 2500, 'Miguel Zahzú'],
+  ['wl_pan_uco', 'Unión Coclé FC', 'Unión Coclé', 'UCO', 'PAN', 'WL', 'pan_lpf', 1, 'Panamá', '#dc2626', '#15803d', '#ffffff', 'Estadio Virgilio Tejeira', 3000, 'Jorge Dely Valdés'],
+
   // === ARÁBIA SAUDITA (18) ===
   ['wl_sau_hil', 'Al-Hilal SFC', 'Al-Hilal', 'HIL', 'SAU', 'WL', 'sau_pro', 5, 'Arábia Saudita', '#1d4ed8', '#ffffff', '#ffffff', 'Kingdom Arena', 26000, 'Simone Inzaghi'],
   ['wl_sau_ahl', 'Al-Ahli Saudi FC', 'Al-Ahli', 'AHL', 'SAU', 'WL', 'sau_pro', 5, 'Arábia Saudita', '#15803d', '#ffffff', '#ffffff', 'King Abdullah Sports City', 62345, 'Matthias Jaissle'],

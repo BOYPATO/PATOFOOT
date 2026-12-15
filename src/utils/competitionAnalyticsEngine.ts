@@ -113,6 +113,8 @@ const TIER3_MID_IDS = new Set<string>([
   'can_cpl',
   'crc_primera',
   'jam_premier',
+  'hon_liga',
+  'pan_lpf',
   'eu_nor_1',
   'eu_swe_1',
   'eu_ukr_1',

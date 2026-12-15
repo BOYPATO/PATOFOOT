@@ -97,6 +97,8 @@ import { JAPAN_COPA_EXTRA_2026 } from './japanCopaExtra2026';
 import { AUSTRALIA_COPA_EXTRA_2026 } from './australiaCopaExtra2026';
 import { COSTA_RICA_COPA_EXTRA_2026 } from './costaRicaCopaExtra2026';
 import { JAMAICA_COPA_EXTRA_2026 } from './jamaicaCopaExtra2026';
+import { HONDURAS_COPA_EXTRA_2026 } from './hondurasCopaExtra2026';
+import { PANAMA_COPA_EXTRA_2026 } from './panamaCopaExtra2026';
 import { USA_COPA_EXTRA_2026 } from './usaCopaExtra2026';
 import { MEXICO_COPA_EXTRA_2026 } from './mexicoCopaExtra2026';
 import { CANADA_COPA_EXTRA_2026 } from './canadaCopaExtra2026';
@@ -2134,6 +2136,52 @@ export function generateInitialClubs(): Club[] {
         null,
         c.reputation,
         'Jamaica',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...HONDURAS_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'HON',
+        'WL',
+        null,
+        c.reputation,
+        'Honduras',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...PANAMA_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'PAN',
+        'WL',
+        null,
+        c.reputation,
+        'Panamá',
         c.primaryColor,
         c.secondaryColor,
         '#ffffff',
