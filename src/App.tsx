@@ -202,6 +202,9 @@ import {
 import {
   upgradeSaveWithSoccerWikiCostaRica,
 } from './utils/soccerWikiCostaRicaEngine';
+import {
+  upgradeSaveWithSoccerWikiJamaica,
+} from './utils/soccerWikiJamaicaEngine';
 import { applyVerifiedClubCrestsToClubs } from './data/clubCrestsCatalog';
 import { soundEngine } from './services/soundEngine';
 import { Header } from './components/Header';
@@ -4148,9 +4151,13 @@ function sanitizeSave(save: GameSave): GameSave {
     withSoccerWikiEngland,
     initialClubById
   );
+  const withSoccerWikiJamaica = upgradeSaveWithSoccerWikiJamaica(
+    withSoccerWikiCostaRica,
+    initialClubById
+  );
   const withVerifiedCrests: GameSave = {
-    ...withSoccerWikiCostaRica,
-    clubs: applyVerifiedClubCrestsToClubs(withSoccerWikiCostaRica.clubs || []),
+    ...withSoccerWikiJamaica,
+    clubs: applyVerifiedClubCrestsToClubs(withSoccerWikiJamaica.clubs || []),
   };
   const withRebalancedEconomy = rebalanceSaveEconomy(withVerifiedCrests);
 
@@ -5960,10 +5967,13 @@ export default function App() {
 
     // Synchronize real-world FIFA nationalities & calibrate save economy across all clubs before Day 1 simulation
     const initialClubsMap = new Map(finalClubs.map((c) => [c.id, c]));
-    const syncedWithSoccerWiki = upgradeSaveWithSoccerWikiCostaRica(
-      upgradeSaveWithSoccerWikiEngland(
-        upgradeSaveWithSoccerWikiBrasil(
-          applyResolvedNationalitiesToSave(rawNewSave, {}).save,
+    const syncedWithSoccerWiki = upgradeSaveWithSoccerWikiJamaica(
+      upgradeSaveWithSoccerWikiCostaRica(
+        upgradeSaveWithSoccerWikiEngland(
+          upgradeSaveWithSoccerWikiBrasil(
+            applyResolvedNationalitiesToSave(rawNewSave, {}).save,
+            initialClubsMap
+          ),
           initialClubsMap
         ),
         initialClubsMap

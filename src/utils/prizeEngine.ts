@@ -1340,6 +1340,19 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
     runnerUpPrize: 2500000,
   },
   {
+    competition: 'wl_cup_jam',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Final da Copa da Jamaica',
+    winnerPrize: 1200000,
+  },
+  {
+    competition: 'wl_cup_jam',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Copa da Jamaica',
+    winnerPrize: 4500000,
+    runnerUpPrize: 1800000,
+  },
+  {
     competition: 'wl_cup_sau',
     phaseMatchString: 'semi',
     phaseDisplayName: 'Classificação à Final da Copa do Rei Saudita',

@@ -1790,6 +1790,21 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     officialClubsCount: WORLD_LEAGUES_META.crc_primera.clubsCount,
     formatSummary: '10 clubes · 18 rodadas · Vaga CONCACAF Champions',
   },
+  jam_premier: {
+    id: 'jam_premier',
+    name: WORLD_LEAGUES_META.jam_premier.name,
+    shortName: WORLD_LEAGUES_META.jam_premier.shortName,
+    description:
+      'A primeira divisão da Jamaica com 14 clubes em 26 rodadas (turno e returno), reunindo Arnett Gardens, Cavalier, Portmore United, Mount Pleasant e rivais.',
+    badgeEmoji: WORLD_LEAGUES_META.jam_premier.flagEmoji,
+    primaryColor: WORLD_LEAGUES_META.jam_premier.primaryColor,
+    secondaryColor: '#FACC15',
+    logoUrl: 'https://cdn.soccerwiki.org/images/logos/leagues/232.png',
+    isCup: false,
+    category: 'world_league',
+    officialClubsCount: WORLD_LEAGUES_META.jam_premier.clubsCount,
+    formatSummary: '14 clubes · 26 rodadas (turno e returno)',
+  },
   sau_pro: {
     id: 'sau_pro',
     name: WORLD_LEAGUES_META.sau_pro.name,
@@ -1957,6 +1972,21 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     category: 'world_league',
     officialClubsCount: 26,
     formatSummary: '26 clubes · 1ª Fase + Oitavas a Final em jogo único',
+  },
+  wl_cup_jam: {
+    id: 'wl_cup_jam',
+    name: 'Copa da Jamaica (JFF Champions Cup)',
+    shortName: 'Copa da Jamaica',
+    description:
+      'Torneio eliminatório nacional reunindo os 14 clubes da Jamaica Premier League e mais 18 equipes jamaicanas (32 clubes ao todo).',
+    badgeEmoji: '🇯🇲',
+    primaryColor: '#15803D',
+    secondaryColor: '#FACC15',
+    logoUrl: 'https://cdn.soccerwiki.org/images/logos/cups/72.jpg',
+    isCup: true,
+    category: 'world_league',
+    officialClubsCount: 32,
+    formatSummary: '32 clubes · 1ª Fase (16 jogos) até a Final em jogo único',
   },
   wl_cup_sau: {
     id: 'wl_cup_sau',

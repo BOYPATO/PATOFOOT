@@ -67,6 +67,7 @@ export type WorldLeagueId =
   | 'mex_ligamx'
   | 'can_cpl'
   | 'crc_primera'
+  | 'jam_premier'
   | 'sau_pro'
   | 'jpn_j1'
   | 'kor_k1'
@@ -146,6 +147,7 @@ export type WorldCupId =
   | 'wl_cup_mex'
   | 'wl_cup_can'
   | 'wl_cup_crc'
+  | 'wl_cup_jam'
   | 'wl_cup_sau'
   | 'wl_cup_jpn'
   | 'wl_cup_kor'
@@ -2762,6 +2764,7 @@ export interface GameSave {
   soccerWikiBrasilVersion?: number;
   soccerWikiEnglandVersion?: number;
   soccerWikiCostaRicaVersion?: number;
+  soccerWikiJamaicaVersion?: number;
   aiOverallsCalibratedAt?: string;
   aiOct2026SquadSyncedClubIds?: string[];
   aiOct2026GlobalSyncedAt?: string;

@@ -705,6 +705,22 @@ export const WORLD_LEAGUES_CLUBS_META: NonEuClubMetaTuple[] = [
   ['wl_crc_esc', 'Escorpiones de Belén', 'Escorpiones', 'ESC', 'CRC', 'WL', 'crc_primera', 1, 'Costa Rica', '#15803d', '#111827', '#ffffff', 'Polideportivo de Belén', 3000, 'Andrés Arias'],
   ['wl_crc_pez', 'Municipal Pérez Zeledón', 'Pérez Zeledón', 'PEZ', 'CRC', 'WL', 'crc_primera', 2, 'Costa Rica', '#1d4ed8', '#ffffff', '#ffffff', 'Estadio Keylor Navas Gamboa', 6000, 'Horacio Esquivel'],
 
+  // === JAMAICA / PREMIER LEAGUE (14) ===
+  ['wl_jam_arn', 'Arnett Gardens FC', 'Arnett Gardens', 'ARN', 'JAM', 'WL', 'jam_premier', 2, 'Jamaica', '#dc2626', '#111827', '#ffffff', 'Anthony Spaulding Sports Complex', 7000, 'Xavier Gilbert'],
+  ['wl_jam_cav', 'Cavalier SC', 'Cavalier', 'CAV', 'JAM', 'WL', 'jam_premier', 3, 'Jamaica', '#dc2626', '#ffffff', '#111827', 'Stadium East Field', 3000, 'Rudolph Speid'],
+  ['wl_jam_mol', 'Molynes United FC', 'Molynes United', 'MOL', 'JAM', 'WL', 'jam_premier', 2, 'Jamaica', '#facc15', '#1d4ed8', '#111827', 'Constant Spring Field', 2000, 'Jermaine Thomas'],
+  ['wl_jam_tiv', 'Tivoli Gardens FC', 'Tivoli Gardens', 'TIV', 'JAM', 'WL', 'jam_premier', 2, 'Jamaica', '#ea580c', '#111827', '#ffffff', 'Edward Seaga Sports Complex', 5000, 'Jerome Waite'],
+  ['wl_jam_wat', 'Waterhouse FC', 'Waterhouse', 'WAT', 'JAM', 'WL', 'jam_premier', 2, 'Jamaica', '#1d4ed8', '#facc15', '#ffffff', 'Waterhouse Mini Stadium', 5000, 'Marcel Gayle'],
+  ['wl_jam_dun', 'Dunbeholden FC', 'Dunbeholden', 'DUN', 'JAM', 'WL', 'jam_premier', 2, 'Jamaica', '#dc2626', '#ffffff', '#111827', 'Dunbeholden Sports Complex', 2000, 'Harold Thomas'],
+  ['wl_jam_por', 'Portmore United FC', 'Portmore United', 'POR', 'JAM', 'WL', 'jam_premier', 3, 'Jamaica', '#1d4ed8', '#facc15', '#ffffff', 'Ferdie Neita Sports Complex', 3000, 'Phillip Williams'],
+  ['wl_jam_rac', 'Racing United FC', 'Racing United', 'RAC', 'JAM', 'WL', 'jam_premier', 2, 'Jamaica', '#0284c7', '#111827', '#ffffff', 'Ferdie Neita Sports Complex', 3000, 'Anthony Patrick'],
+  ['wl_jam_mbu', 'Montego Bay United FC', 'Montego Bay Utd', 'MBU', 'JAM', 'WL', 'jam_premier', 2, 'Jamaica', '#dc2626', '#facc15', '#111827', 'Montego Bay Sports Complex', 7000, 'Rodolfo Zapata'],
+  ['wl_jam_mtp', 'Mount Pleasant FA', 'Mount Pleasant', 'MTP', 'JAM', 'WL', 'jam_premier', 3, 'Jamaica', '#1d4ed8', '#ffffff', '#facc15', 'Drax Hall Sports Complex', 3000, 'Theodore Whitmore'],
+  ['wl_jam_cha', 'Chapelton Maroons FC', 'Chapelton Maroons', 'CHA', 'JAM', 'WL', 'jam_premier', 1, 'Jamaica', '#7f1d1d', '#ffffff', '#facc15', 'Turner’s Oval', 2000, 'Lenworth Hyde'],
+  ['wl_jam_tre', 'Treasure Beach FC', 'Treasure Beach', 'TRE', 'JAM', 'WL', 'jam_premier', 1, 'Jamaica', '#15803d', '#facc15', '#111827', 'STETHS Sports Complex', 3000, 'Omar Wedderburn'],
+  ['wl_jam_hum', 'Humble Lions FC', 'Humble Lions', 'HUM', 'JAM', 'WL', 'jam_premier', 2, 'Jamaica', '#15803d', '#dc2626', '#ffffff', 'Effortville Community Centre', 2500, 'Andrew Price'],
+  ['wl_jam_tru', 'Tru-Juice FC', 'Tru-Juice', 'TRU', 'JAM', 'WL', 'jam_premier', 1, 'Jamaica', '#ea580c', '#15803d', '#ffffff', 'Prison Oval', 3500, 'Donovan Duckie'],
+
   // === ARÁBIA SAUDITA (18) ===
   ['wl_sau_hil', 'Al-Hilal SFC', 'Al-Hilal', 'HIL', 'SAU', 'WL', 'sau_pro', 5, 'Arábia Saudita', '#1d4ed8', '#ffffff', '#ffffff', 'Kingdom Arena', 26000, 'Simone Inzaghi'],
   ['wl_sau_ahl', 'Al-Ahli Saudi FC', 'Al-Ahli', 'AHL', 'SAU', 'WL', 'sau_pro', 5, 'Arábia Saudita', '#15803d', '#ffffff', '#ffffff', 'King Abdullah Sports City', 62345, 'Matthias Jaissle'],

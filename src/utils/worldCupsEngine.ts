@@ -14,6 +14,7 @@ export const WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_mex',
   'wl_cup_can',
   'wl_cup_crc',
+  'wl_cup_jam',
   'wl_cup_sau',
   'wl_cup_jpn',
   'wl_cup_kor',
@@ -29,6 +30,7 @@ export const JAN_DEC_WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_mex',
   'wl_cup_can',
   'wl_cup_crc',
+  'wl_cup_jam',
   'wl_cup_egy',
   'wl_cup_mar',
 ];
@@ -826,6 +828,132 @@ export function generateCostaRicaCupFixtures(
 
   const blocked = buildJanDecBlockedSet(['crc_primera'], seasonYear, options);
   return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-03-01`, `${seasonYear}-11-20`);
+}
+
+// =========================================================
+// 3c. JAMAICA: Copa da Jamaica (JFF Champions Cup — 32 clubes)
+// =========================================================
+export function generateJamaicaCupFixtures(
+  clubs: Club[],
+  seasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const premierClubs = pseudoShuffle(getWorldLeagueClubs(clubs, 'jam_premier'), seasonYear * 151);
+  const extraClubs = pseudoShuffle(
+    clubs.filter((c) => c.id.startsWith('wl_jam_') && getClubWorldLeagueId(c) !== 'jam_premier'),
+    seasonYear * 157
+  );
+  const fixtures: Fixture[] = [];
+
+  // 32 clubes -> 16 jogos na 1ª Fase (14 Premier vs Extra + 2 Extra vs Extra)
+  const r1Pairs: Array<[Club, Club]> = [];
+  const pairedExtra = Math.min(premierClubs.length, extraClubs.length);
+  for (let i = 0; i < pairedExtra; i++) {
+    // Alterna mando de campo para maior equilíbrio
+    const premier = premierClubs[i];
+    const extra = extraClubs[i];
+    r1Pairs.push(i % 2 === 0 ? [extra, premier] : [premier, extra]);
+  }
+  const leftoverExtras = extraClubs.slice(pairedExtra);
+  for (let i = 0; i + 1 < leftoverExtras.length; i += 2) {
+    r1Pairs.push([leftoverExtras[i], leftoverExtras[i + 1]]);
+  }
+  const leftoverPrem = premierClubs.slice(pairedExtra);
+  for (let i = 0; i + 1 < leftoverPrem.length; i += 2) {
+    r1Pairs.push([leftoverPrem[i], leftoverPrem[i + 1]]);
+  }
+
+  for (let i = 0; i < Math.min(16, r1Pairs.length); i++) {
+    const [home, away] = r1Pairs[i];
+    fixtures.push({
+      id: `jam_cup_r1_m${i}`,
+      round: 1,
+      competition: 'wl_cup_jam',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-03-18`,
+      time: '19:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '1ª Fase',
+      groupName: 'Copa da Jamaica · 1ª Fase',
+    });
+  }
+
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `jam_cup_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_jam',
+      homeTeamId: 'TBD_JAM_CUP_R1',
+      awayTeamId: 'TBD_JAM_CUP_R1',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-05-13`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa da Jamaica · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `jam_cup_qf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_jam',
+      homeTeamId: 'TBD_JAM_CUP_R16',
+      awayTeamId: 'TBD_JAM_CUP_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-07-08`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa da Jamaica · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `jam_cup_sf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_jam',
+      homeTeamId: 'TBD_JAM_CUP_QF',
+      awayTeamId: 'TBD_JAM_CUP_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-09-09`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa da Jamaica · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'jam_cup_final',
+    round: 5,
+    competition: 'wl_cup_jam',
+    homeTeamId: 'TBD_JAM_CUP_SF0',
+    awayTeamId: 'TBD_JAM_CUP_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${seasonYear}-11-04`,
+    time: '20:00',
+    stadiumName: 'Independence Park',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da Jamaica · Grande Final',
+  });
+
+  const blocked = buildJanDecBlockedSet(['jam_premier'], seasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-03-01`, `${seasonYear}-11-25`);
 }
 
 // =========================================================
@@ -1815,6 +1943,9 @@ export function generateAllWorldCupsFixtures(
   if (targets.has('wl_cup_crc')) {
     result.wl_cup_crc = generateCostaRicaCupFixtures(clubs, janDecYear, options);
   }
+  if (targets.has('wl_cup_jam')) {
+    result.wl_cup_jam = generateJamaicaCupFixtures(clubs, janDecYear, options);
+  }
   if (targets.has('wl_cup_egy')) {
     result.wl_cup_egy = generateEgyptCupFixtures(clubs, janDecYear, options);
   }
@@ -1948,6 +2079,17 @@ export function syncWorldCupsKnockoutBrackets(params: {
     const w9 = resolveTieWinner(undefined, getFix(crc, 'crc_tc_r1_m9'));
     if (w8 || w9) crc = assignSingleLegSlots(crc, 'crc_tc_r16_m7', w8, w9);
     result.wl_cup_crc = syncFromR16ToFinal(crc, 'crc_tc');
+  }
+
+  // 3c. Copa da Jamaica (16 R1 -> 8 R16 -> 4 QF -> 2 SF -> Final)
+  if (result.wl_cup_jam) {
+    let jam = [...result.wl_cup_jam];
+    for (let i = 0; i < 8; i++) {
+      const wA = resolveTieWinner(undefined, getFix(jam, `jam_cup_r1_m${i * 2}`));
+      const wB = resolveTieWinner(undefined, getFix(jam, `jam_cup_r1_m${i * 2 + 1}`));
+      if (wA || wB) jam = assignSingleLegSlots(jam, `jam_cup_r16_m${i}`, wA, wB);
+    }
+    result.wl_cup_jam = syncFromR16ToFinal(jam, 'jam_cup');
   }
 
   // 4. Copa do Egito (2 R1 -> R16 m0..m1 away)

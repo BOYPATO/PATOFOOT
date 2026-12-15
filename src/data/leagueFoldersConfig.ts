@@ -343,6 +343,22 @@ const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
     cupsHighlights: ['Copa da Costa Rica (Torneo de Copa) com 26 clubes', 'Vaga na CONCACAF Champions Cup'],
   },
   {
+    id: 'JAM',
+    name: 'Jamaica',
+    flag: '🇯🇲',
+    continentId: 'AMERICA_NORTE',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['jam_premier'],
+    competitions: ['jam_premier', 'wl_cup_jam'],
+    description: 'Jamaica Premier League & Copa da Jamaica (32 clubes)',
+    clubsSummary: '32 clubes · Liga (14) + Copa (32)',
+    headline: 'Mount Pleasant, Cavalier, Portmore United, Arnett Gardens e a elite jamaicana',
+    leaguesDetail: [
+      { name: 'Jamaica Premier League', detail: '14 clubes em turno e returno (26 rodadas)', clubs: '14 clubes' },
+    ],
+    cupsHighlights: ['Copa da Jamaica (JFF Champions Cup) com 32 clubes', 'Mata-mata nacional da 1ª Fase à Grande Final'],
+  },
+  {
     id: 'CHI',
     name: 'Chile',
     flag: '🇨🇱',
