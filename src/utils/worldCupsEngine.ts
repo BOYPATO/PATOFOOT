@@ -17,6 +17,9 @@ export const WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_jam',
   'wl_cup_hon',
   'wl_cup_pan',
+  'wl_cup_slv',
+  'wl_cup_gua',
+  'wl_cup_concacaf_esp',
   'wl_cup_sau',
   'wl_cup_jpn',
   'wl_cup_kor',
@@ -35,6 +38,9 @@ export const JAN_DEC_WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_jam',
   'wl_cup_hon',
   'wl_cup_pan',
+  'wl_cup_slv',
+  'wl_cup_gua',
+  'wl_cup_concacaf_esp',
   'wl_cup_egy',
   'wl_cup_mar',
 ];
@@ -1191,6 +1197,381 @@ export function generatePanamaCupFixtures(
 }
 
 // =========================================================
+// 3f. EL SALVADOR: Copa de El Salvador (16 clubes: 12 Primera + 4 extras)
+// =========================================================
+export function generateElSalvadorCupFixtures(
+  clubs: Club[],
+  seasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const primeraClubs = pseudoShuffle(getWorldLeagueClubs(clubs, 'slv_primera'), seasonYear * 181);
+  const extraClubs = pseudoShuffle(
+    clubs.filter((c) => c.id.startsWith('wl_slv_') && getClubWorldLeagueId(c) !== 'slv_primera'),
+    seasonYear * 191
+  );
+  const pool = [...primeraClubs, ...extraClubs].slice(0, 16);
+  const fixtures: Fixture[] = [];
+
+  const r16Pairs: Array<[Club, Club]> = [];
+  const pairedExtra = Math.min(primeraClubs.length, extraClubs.length);
+  for (let i = 0; i < pairedExtra; i++) {
+    r16Pairs.push([extraClubs[i], primeraClubs[i]]);
+  }
+  const leftoverPrimera = primeraClubs.slice(pairedExtra);
+  for (let i = 0; i + 1 < leftoverPrimera.length; i += 2) {
+    r16Pairs.push([leftoverPrimera[i], leftoverPrimera[i + 1]]);
+  }
+  const finalPairs = r16Pairs.length === 8
+    ? r16Pairs
+    : Array.from({ length: Math.floor(pool.length / 2) }, (_, i) => [pool[i * 2], pool[i * 2 + 1]] as [Club, Club]);
+
+  for (let i = 0; i < Math.min(8, finalPairs.length); i++) {
+    const [home, away] = finalPairs[i];
+    fixtures.push({
+      id: `slv_cup_r16_m${i}`,
+      round: 1,
+      competition: 'wl_cup_slv',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-04-22`,
+      time: '19:30',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa de El Salvador · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `slv_cup_qf_m${i}`,
+      round: 2,
+      competition: 'wl_cup_slv',
+      homeTeamId: 'TBD_SLV_CUP_R16',
+      awayTeamId: 'TBD_SLV_CUP_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-07-08`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa de El Salvador · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `slv_cup_sf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_slv',
+      homeTeamId: 'TBD_SLV_CUP_QF',
+      awayTeamId: 'TBD_SLV_CUP_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-09-23`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa de El Salvador · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'slv_cup_final',
+    round: 4,
+    competition: 'wl_cup_slv',
+    homeTeamId: 'TBD_SLV_CUP_SF0',
+    awayTeamId: 'TBD_SLV_CUP_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${seasonYear}-11-25`,
+    time: '20:00',
+    stadiumName: 'Estadio Cuscatlán',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa de El Salvador · Grande Final',
+  });
+
+  const blocked = buildJanDecBlockedSet(['slv_primera'], seasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-03-15`, `${seasonYear}-11-30`);
+}
+
+// =========================================================
+// 3g. GUATEMALA: Copa da Guatemala (16 clubes: 12 Liga Nacional + 4 extras)
+// =========================================================
+export function generateGuatemalaCupFixtures(
+  clubs: Club[],
+  seasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const ligaClubs = pseudoShuffle(getWorldLeagueClubs(clubs, 'gua_liga'), seasonYear * 193);
+  const extraClubs = pseudoShuffle(
+    clubs.filter((c) => c.id.startsWith('wl_gua_') && getClubWorldLeagueId(c) !== 'gua_liga'),
+    seasonYear * 197
+  );
+  const pool = [...ligaClubs, ...extraClubs].slice(0, 16);
+  const fixtures: Fixture[] = [];
+
+  const r16Pairs: Array<[Club, Club]> = [];
+  const pairedExtra = Math.min(ligaClubs.length, extraClubs.length);
+  for (let i = 0; i < pairedExtra; i++) {
+    r16Pairs.push([extraClubs[i], ligaClubs[i]]);
+  }
+  const leftoverLiga = ligaClubs.slice(pairedExtra);
+  for (let i = 0; i + 1 < leftoverLiga.length; i += 2) {
+    r16Pairs.push([leftoverLiga[i], leftoverLiga[i + 1]]);
+  }
+  const finalPairs = r16Pairs.length === 8
+    ? r16Pairs
+    : Array.from({ length: Math.floor(pool.length / 2) }, (_, i) => [pool[i * 2], pool[i * 2 + 1]] as [Club, Club]);
+
+  for (let i = 0; i < Math.min(8, finalPairs.length); i++) {
+    const [home, away] = finalPairs[i];
+    fixtures.push({
+      id: `gua_cup_r16_m${i}`,
+      round: 1,
+      competition: 'wl_cup_gua',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-04-08`,
+      time: '19:30',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa da Guatemala · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `gua_cup_qf_m${i}`,
+      round: 2,
+      competition: 'wl_cup_gua',
+      homeTeamId: 'TBD_GUA_CUP_R16',
+      awayTeamId: 'TBD_GUA_CUP_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-06-17`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa da Guatemala · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `gua_cup_sf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_gua',
+      homeTeamId: 'TBD_GUA_CUP_QF',
+      awayTeamId: 'TBD_GUA_CUP_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-08-26`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa da Guatemala · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'gua_cup_final',
+    round: 4,
+    competition: 'wl_cup_gua',
+    homeTeamId: 'TBD_GUA_CUP_SF0',
+    awayTeamId: 'TBD_GUA_CUP_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${seasonYear}-11-18`,
+    time: '20:00',
+    stadiumName: 'Estadio Doroteo Guamuch Flores',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da Guatemala · Grande Final',
+  });
+
+  const blocked = buildJanDecBlockedSet(['gua_liga'], seasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-03-10`, `${seasonYear}-11-28`);
+}
+
+// =========================================================
+// 3h. CONCACAF: Copa da Liga Especial (12 clubes: 4 grupos de 3, turno e returno, SF e Final ida e volta)
+// =========================================================
+const CESP_GROUPS: Array<{ name: string; teamIds: [string, string, string] }> = [
+  { name: 'Grupo A', teamIds: ['wl_cesp_est', 'wl_cesp_rch', 'wl_cesp_bel'] },
+  { name: 'Grupo B', teamIds: ['wl_cesp_dir', 'wl_cesp_vio', 'wl_cesp_ver'] },
+  { name: 'Grupo C', teamIds: ['wl_cesp_moc', 'wl_cesp_def', 'wl_cesp_rob'] },
+  { name: 'Grupo D', teamIds: ['wl_cesp_pan', 'wl_cesp_map', 'wl_cesp_tra'] },
+];
+
+export function generateConcacafEspecialCupFixtures(
+  clubs: Club[],
+  seasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const leagueClubs = getWorldLeagueClubs(clubs, 'concacaf_especial');
+  const clubById = new Map(leagueClubs.map((c) => [c.id, c]));
+  const fixtures: Fixture[] = [];
+
+  const groupDates = [
+    `${seasonYear}-03-11`,
+    `${seasonYear}-03-25`,
+    `${seasonYear}-04-08`,
+    `${seasonYear}-04-22`,
+    `${seasonYear}-05-13`,
+    `${seasonYear}-05-27`,
+  ];
+
+  // Turno e returno (6 rodadas, 1 jogo por grupo por rodada = 24 jogos)
+  const roundPairings: Array<[number, number]> = [
+    [0, 1],
+    [1, 2],
+    [2, 0],
+    [1, 0],
+    [2, 1],
+    [0, 2],
+  ];
+
+  CESP_GROUPS.forEach((group, gIdx) => {
+    const resolved = group.teamIds.map((id) => clubById.get(id)).filter((c): c is Club => Boolean(c));
+    if (resolved.length < 3) return;
+    roundPairings.forEach(([hIdx, aIdx], rIdx) => {
+      const home = resolved[hIdx];
+      const away = resolved[aIdx];
+      fixtures.push({
+        id: `cesp_cup_g${gIdx}_r${rIdx + 1}`,
+        round: rIdx + 1,
+        competition: 'wl_cup_concacaf_esp',
+        homeTeamId: home.id,
+        awayTeamId: away.id,
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: groupDates[rIdx],
+        time: '20:00',
+        stadiumName: getClubStadiumName(home),
+        cupPhase: 'Fase de Grupos',
+        groupName: group.name,
+      });
+    });
+  });
+
+  // Semifinais (ida e volta — apenas o campeão de cada grupo avança)
+  fixtures.push(
+    {
+      id: 'cesp_cup_sf1_l1',
+      round: 7,
+      leg: 1,
+      competition: 'wl_cup_concacaf_esp',
+      homeTeamId: 'TBD_CESP_D1',
+      awayTeamId: 'TBD_CESP_A1',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-08-12`,
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa da Liga Especial · Semifinal (Ida)',
+    },
+    {
+      id: 'cesp_cup_sf1_l2',
+      round: 8,
+      leg: 2,
+      competition: 'wl_cup_concacaf_esp',
+      homeTeamId: 'TBD_CESP_A1',
+      awayTeamId: 'TBD_CESP_D1',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-08-26`,
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa da Liga Especial · Semifinal (Volta)',
+    },
+    {
+      id: 'cesp_cup_sf2_l1',
+      round: 7,
+      leg: 1,
+      competition: 'wl_cup_concacaf_esp',
+      homeTeamId: 'TBD_CESP_C1',
+      awayTeamId: 'TBD_CESP_B1',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-08-13`,
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa da Liga Especial · Semifinal (Ida)',
+    },
+    {
+      id: 'cesp_cup_sf2_l2',
+      round: 8,
+      leg: 2,
+      competition: 'wl_cup_concacaf_esp',
+      homeTeamId: 'TBD_CESP_B1',
+      awayTeamId: 'TBD_CESP_C1',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-08-27`,
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa da Liga Especial · Semifinal (Volta)',
+    },
+    // Grande Final (ida e volta)
+    {
+      id: 'cesp_cup_final_l1',
+      round: 9,
+      leg: 1,
+      competition: 'wl_cup_concacaf_esp',
+      homeTeamId: 'TBD_CESP_SF2',
+      awayTeamId: 'TBD_CESP_SF1',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-11-04`,
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Grande Final',
+      groupName: 'Copa da Liga Especial · Final (Ida)',
+    },
+    {
+      id: 'cesp_cup_final_l2',
+      round: 10,
+      leg: 2,
+      competition: 'wl_cup_concacaf_esp',
+      homeTeamId: 'TBD_CESP_SF1',
+      awayTeamId: 'TBD_CESP_SF2',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-11-18`,
+      time: '20:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Grande Final',
+      groupName: 'Copa da Liga Especial · Final (Volta)',
+    }
+  );
+
+  const blocked = buildJanDecBlockedSet(['concacaf_especial'], seasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-03-04`, `${seasonYear}-11-28`);
+}
+
+// =========================================================
 // 4. EGITO: Copa do Egito (18 clubes)
 // =========================================================
 export function generateEgyptCupFixtures(
@@ -2186,6 +2567,15 @@ export function generateAllWorldCupsFixtures(
   if (targets.has('wl_cup_pan')) {
     result.wl_cup_pan = generatePanamaCupFixtures(clubs, janDecYear, options);
   }
+  if (targets.has('wl_cup_slv')) {
+    result.wl_cup_slv = generateElSalvadorCupFixtures(clubs, janDecYear, options);
+  }
+  if (targets.has('wl_cup_gua')) {
+    result.wl_cup_gua = generateGuatemalaCupFixtures(clubs, janDecYear, options);
+  }
+  if (targets.has('wl_cup_concacaf_esp')) {
+    result.wl_cup_concacaf_esp = generateConcacafEspecialCupFixtures(clubs, janDecYear, options);
+  }
   if (targets.has('wl_cup_egy')) {
     result.wl_cup_egy = generateEgyptCupFixtures(clubs, janDecYear, options);
   }
@@ -2346,6 +2736,78 @@ export function syncWorldCupsKnockoutBrackets(params: {
   // 3e. Copa do Panamá (16 clubes: 8 R16 -> 4 QF -> 2 SF -> Final)
   if (result.wl_cup_pan) {
     result.wl_cup_pan = syncFromR16ToFinal([...result.wl_cup_pan], 'pan_cup');
+  }
+
+  // 3f. Copa de El Salvador (16 clubes: 8 R16 -> 4 QF -> 2 SF -> Final)
+  if (result.wl_cup_slv) {
+    result.wl_cup_slv = syncFromR16ToFinal([...result.wl_cup_slv], 'slv_cup');
+  }
+
+  // 3g. Copa da Guatemala (16 clubes: 8 R16 -> 4 QF -> 2 SF -> Final)
+  if (result.wl_cup_gua) {
+    result.wl_cup_gua = syncFromR16ToFinal([...result.wl_cup_gua], 'gua_cup');
+  }
+
+  // 3h. Copa da Liga Especial CONCACAF (4 grupos de 3 turno e returno -> 1º de cada grupo -> SF ida/volta -> Final ida/volta)
+  if (result.wl_cup_concacaf_esp) {
+    let cesp = [...result.wl_cup_concacaf_esp];
+    const getGroupWinner = (groupName: string): string | undefined => {
+      const gFix = cesp.filter((f) => f.cupPhase === 'Fase de Grupos' && f.groupName === groupName);
+      if (gFix.length < 6 || gFix.some((f) => !f.played)) return undefined;
+      const stats = new Map<string, { pts: number; gf: number; ga: number }>();
+      for (const f of gFix) {
+        const hs = f.homeScore ?? 0;
+        const as = f.awayScore ?? 0;
+        if (!stats.has(f.homeTeamId)) stats.set(f.homeTeamId, { pts: 0, gf: 0, ga: 0 });
+        if (!stats.has(f.awayTeamId)) stats.set(f.awayTeamId, { pts: 0, gf: 0, ga: 0 });
+        const h = stats.get(f.homeTeamId)!;
+        const a = stats.get(f.awayTeamId)!;
+        h.gf += hs;
+        h.ga += as;
+        a.gf += as;
+        a.ga += hs;
+        if (hs > as) h.pts += 3;
+        else if (as > hs) a.pts += 3;
+        else {
+          h.pts += 1;
+          a.pts += 1;
+        }
+      }
+      const ranked = Array.from(stats.entries()).sort((x, y) => {
+        if (y[1].pts !== x[1].pts) return y[1].pts - x[1].pts;
+        const gdY = y[1].gf - y[1].ga;
+        const gdX = x[1].gf - x[1].ga;
+        if (gdY !== gdX) return gdY - gdX;
+        if (y[1].gf !== x[1].gf) return y[1].gf - x[1].gf;
+        return x[0].localeCompare(y[0]);
+      });
+      return ranked[0]?.[0];
+    };
+
+    const gA = getGroupWinner('Grupo A');
+    const gB = getGroupWinner('Grupo B');
+    const gC = getGroupWinner('Grupo C');
+    const gD = getGroupWinner('Grupo D');
+
+    if (gA || gD) {
+      cesp = assignTwoLeggedSlots(cesp, 'cesp_cup_sf1_l1', 'cesp_cup_sf1_l2', gD, gA);
+      cesp = updateStadiumIfKnown(cesp, 'cesp_cup_sf1_l1', gD);
+      cesp = updateStadiumIfKnown(cesp, 'cesp_cup_sf1_l2', gA);
+    }
+    if (gB || gC) {
+      cesp = assignTwoLeggedSlots(cesp, 'cesp_cup_sf2_l1', 'cesp_cup_sf2_l2', gC, gB);
+      cesp = updateStadiumIfKnown(cesp, 'cesp_cup_sf2_l1', gC);
+      cesp = updateStadiumIfKnown(cesp, 'cesp_cup_sf2_l2', gB);
+    }
+
+    const wSf1 = resolveTieWinner(getFix(cesp, 'cesp_cup_sf1_l1'), getFix(cesp, 'cesp_cup_sf1_l2'));
+    const wSf2 = resolveTieWinner(getFix(cesp, 'cesp_cup_sf2_l1'), getFix(cesp, 'cesp_cup_sf2_l2'));
+    if (wSf1 || wSf2) {
+      cesp = assignTwoLeggedSlots(cesp, 'cesp_cup_final_l1', 'cesp_cup_final_l2', wSf2, wSf1);
+      cesp = updateStadiumIfKnown(cesp, 'cesp_cup_final_l1', wSf2);
+      cesp = updateStadiumIfKnown(cesp, 'cesp_cup_final_l2', wSf1);
+    }
+    result.wl_cup_concacaf_esp = cesp;
   }
 
   // 4. Copa do Egito (2 R1 -> R16 m0..m1 away)

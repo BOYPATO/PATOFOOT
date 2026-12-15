@@ -392,6 +392,12 @@ export function getBaselineClubSectorTarget(
       base = club.reputation >= 3 ? 67 : club.reputation === 2 ? 63 : 59;
     } else if (club.worldLeagueId === 'pan_lpf') {
       base = club.reputation >= 3 ? 66 : club.reputation === 2 ? 62 : 59;
+    } else if (club.worldLeagueId === 'slv_primera') {
+      base = club.reputation >= 3 ? 66 : club.reputation === 2 ? 62 : 58;
+    } else if (club.worldLeagueId === 'gua_liga') {
+      base = club.reputation >= 3 ? 67 : club.reputation === 2 ? 63 : 59;
+    } else if (club.worldLeagueId === 'concacaf_especial') {
+      base = club.reputation >= 3 ? 65 : 61;
     } else if (club.worldLeagueId === 'egy_premier' || club.worldLeagueId === 'mar_botola') {
       base = club.reputation >= 4 ? 72 : club.reputation === 3 ? 67 : 64;
     } else if (
@@ -717,6 +723,9 @@ function getDivisionOverallBounds(club: Club): { minDiv: number; maxDiv: number 
     if (club.worldLeagueId === 'jam_premier') return { minDiv: 53, maxDiv: 71 };
     if (club.worldLeagueId === 'hon_liga') return { minDiv: 55, maxDiv: 73 };
     if (club.worldLeagueId === 'pan_lpf') return { minDiv: 54, maxDiv: 72 };
+    if (club.worldLeagueId === 'slv_primera') return { minDiv: 54, maxDiv: 72 };
+    if (club.worldLeagueId === 'gua_liga') return { minDiv: 55, maxDiv: 73 };
+    if (club.worldLeagueId === 'concacaf_especial') return { minDiv: 53, maxDiv: 71 };
     if (
       club.worldLeagueId === 'jpn_j1' ||
       club.worldLeagueId === 'kor_k1' ||
@@ -779,6 +788,9 @@ export function calibrateClubSquadRealism(
     club.worldLeagueId === 'jam_premier' ||
     club.worldLeagueId === 'hon_liga' ||
     club.worldLeagueId === 'pan_lpf' ||
+    club.worldLeagueId === 'slv_primera' ||
+    club.worldLeagueId === 'gua_liga' ||
+    club.worldLeagueId === 'concacaf_especial' ||
     club.europeanLeagueId === 'eng_league_two' ||
     club.europeanLeagueId === 'eng_league_one' ||
     club.id.startsWith('eu_eng5_') ||

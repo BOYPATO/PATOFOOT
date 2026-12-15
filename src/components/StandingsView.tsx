@@ -7833,7 +7833,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         🏆 Regulamento Oficial · Copa dos Campeões da CONCACAF ({seasonYear})
                       </div>
                       <p className="text-[11px] text-slate-300">
-                        27 clubes (Fev–Mai): 5 campeões entram direto nas Oitavas + 22 clubes na 1ª Rodada (México 6, EUA 8, Canadá 4, América Central 6, Caribe 3). Mata-mata ida e volta com gol fora até a Semifinal; Final em jogo único garante vaga na Copa Intercontinental FIFA e no Super Mundial de Clubes.
+                        27 clubes (Fev–Jun): 5 campeões entram direto nas Oitavas (Liga MX, Copa MX, Liga EUA, Copa EUA e Liga do Canadá) + 22 clubes na 1ª Rodada. Vagas: EUA 5 (4 liga + copa), México 5 (4 liga + copa), Canadá 3 (2 liga + copa), Honduras 2, El Salvador 2, Guatemala 2, Costa Rica 2, Jamaica 2, Panamá 2 e Liga Especial 2 (campeão da liga + campeão da copa).
                       </p>
                     </div>
                   </div>

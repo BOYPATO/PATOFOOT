@@ -1,19 +1,9 @@
-import { Club, Fixture, Standing, WorldLeagueId } from '../types/game';
-import {
-  CONCACAF_2026_BYE_R16_IDS,
-  CONCACAF_2026_ROUND1_PAIRS,
-  CONCACAF_CARIBBEAN_CHAMP_ID,
-  CONCACAF_CARIBBEAN_R1_IDS,
-  CONCACAF_CENTRAL_AMERICA_CHAMP_ID,
-  CONCACAF_CENTRAL_AMERICA_R1_IDS,
-} from '../data/concacafChampionsData';
+import { Club, Fixture, Standing, WorldCupId, WorldLeagueId } from '../types/game';
 import { withWorldGuestClubs } from './intercontinentalEngine';
 import { resolveMlsCupChampionId, sortMlsStandings } from './usaMlsEngine';
-import { resolveLeaguesCupTop3 } from './leaguesCupEngine';
+import { resolveTieWinner } from './multiLeagueEngine';
 import { getClubWorldLeagueId } from './worldLeaguesEngine';
 import { addDays, isDateInFifaPause } from './calendarUtils';
-
-const CANADIAN_MLS_CLUB_IDS = new Set<string>(['wl_usa_van', 'wl_usa_tor', 'wl_usa_mtl']);
 
 export interface ConcacafQualificationPlan {
   byeR16Ids: string[]; // 5 clubs entering directly in the Round of 16
@@ -45,169 +35,182 @@ function sortGenericStandings(rows: Standing[], clubsMap: Map<string, Club>): st
     .map((r) => r.teamId);
 }
 
+function resolveWorldCupChampionId(cupFixtures?: Fixture[]): string | null {
+  if (!cupFixtures || cupFixtures.length === 0) return null;
+  const finalLegs = cupFixtures.filter(
+    (f) =>
+      f.id.includes('_final') ||
+      ((f.cupPhase || '').toLowerCase().includes('final') &&
+        !(f.cupPhase || '').toLowerCase().includes('semi') &&
+        !(f.cupPhase || '').toLowerCase().includes('oitavas') &&
+        !(f.cupPhase || '').toLowerCase().includes('quartas'))
+  );
+  if (finalLegs.length === 0) return null;
+  if (finalLegs.length >= 2) {
+    const l1 =
+      finalLegs.find((f) => f.leg === 1 || f.id.endsWith('_l1') || f.id.endsWith('_ida')) ||
+      finalLegs[0];
+    const l2 =
+      finalLegs.find((f) => f.leg === 2 || f.id.endsWith('_l2') || f.id.endsWith('_volta')) ||
+      finalLegs[1];
+    const winner = resolveTieWinner(l1, l2);
+    return winner && !winner.startsWith('TBD') ? winner : null;
+  }
+  const winner = resolveTieWinner(undefined, finalLegs[0]);
+  return winner && !winner.startsWith('TBD') ? winner : null;
+}
+
 /**
- * Resolves the 27 participating clubs (5 R16 Byes + 22 Round One) for the annual
- * Concacaf Champions Cup (Copa dos Campeões da CONCACAF):
- * - 2026: Official 27 participants from the 2026 edition
- * - 2027+: Dynamic qualification from USA (MLS Cup + Supporters' Shield + 6 US MLS),
- *          Mexico (Liga MX 1st–6th), Canada (Best Canadian MLS + Top 3 CPL),
- *          completed with the Central American (6) and Caribbean (3) clubs!
+ * Resolves the 27 participating clubs (5 R16 Byes + 22 Round One) for the
+ * Concacaf Champions Cup using the official 27-slot distribution:
+ *
+ * 5 Direct Byes (Oitavas de Final):
+ *   1. Campeão da Liga do México (mex_ligamx)
+ *   2. Campeão da Copa do México (wl_cup_mex)
+ *   3. Campeão da Liga dos Estados Unidos (usa_mls)
+ *   4. Campeão da Copa dos Estados Unidos (wl_cup_usa)
+ *   5. Campeão da Liga do Canadá (can_cpl)
+ *
+ * Total Slots by Country / League (27):
+ *   - Estados Unidos: 5 (4 melhores da liga + campeão da copa)
+ *   - México: 5 (4 melhores da liga + campeão da copa)
+ *   - Canadá: 3 (2 melhores da liga + campeão da copa)
+ *   - Honduras: 2 (campeão da liga + campeão da copa)
+ *   - El Salvador: 2 (campeão da liga + campeão da copa)
+ *   - Guatemala: 2 (campeão da liga + campeão da copa)
+ *   - Costa Rica: 2 (campeão da liga + campeão da copa)
+ *   - Jamaica: 2 (campeão da liga + campeão da copa)
+ *   - Panamá: 2 (campeão da liga + campeão da copa)
+ *   - Liga Especial: 2 (campeão da liga + campeão da copa)
  */
 export function selectConcacafChampionsParticipants(
   rawClubs: Club[],
-  year: number = 2026,
+  _year: number = 2026,
   standingsWorldLeagues?: Partial<Record<WorldLeagueId, Standing[]>>,
   fixturesWorldLeagues?: Partial<Record<WorldLeagueId, Fixture[]>>,
-  fixturesLeaguesCup?: Fixture[]
+  _fixturesLeaguesCup?: Fixture[],
+  fixturesWorldCups?: Partial<Record<WorldCupId, Fixture[]>>
 ): ConcacafQualificationPlan {
   const allClubs = withWorldGuestClubs(rawClubs);
   const clubsMap = new Map<string, Club>(allClubs.map((c) => [c.id, c]));
-
-  const hasFinishedPrevStandings = Boolean(
-    standingsWorldLeagues?.usa_mls?.some((s) => s.played >= 15) &&
-      standingsWorldLeagues?.mex_ligamx?.some((s) => s.played >= 15) &&
-      standingsWorldLeagues?.can_cpl?.some((s) => s.played >= 10)
-  );
-
-  // Use exact official 2027 bracket on 2026/2027 or when no prior World League standings exist
-  if (year <= 2027 || !hasFinishedPrevStandings) {
-    const validByes = CONCACAF_2026_BYE_R16_IDS.filter((id) => clubsMap.has(id));
-    const validPairs = CONCACAF_2026_ROUND1_PAIRS.filter(
-      ([a, b]) => clubsMap.has(a) && clubsMap.has(b)
-    );
-    if (validByes.length === 5 && validPairs.length === 11) {
-      return {
-        byeR16Ids: validByes,
-        round1Pairs: validPairs,
-        allParticipants: [
-          ...validByes,
-          ...validPairs.flatMap(([a, b]) => [a, b]),
-        ],
-      };
-    }
-  }
-
-  // Dynamic Annual Qualification (2027+)
   const picked = new Set<string>();
-  const mexStandings = sortGenericStandings(standingsWorldLeagues?.mex_ligamx || [], clubsMap);
-  const mexPoolFallback = allClubs
-    .filter((c) => getClubWorldLeagueId(c) === 'mex_ligamx')
-    .sort((a, b) => getClubRankingScore(b) - getClubRankingScore(a))
-    .map((c) => c.id);
-  const mexOrdered = Array.from(new Set([...mexStandings, ...mexPoolFallback]));
 
-  const mlsSortedStandings = sortMlsStandings(
-    standingsWorldLeagues?.usa_mls || [],
-    fixturesWorldLeagues?.usa_mls || []
-  ).map((s) => s.teamId);
-  const mlsPoolFallback = allClubs
-    .filter((c) => getClubWorldLeagueId(c) === 'usa_mls')
-    .sort((a, b) => getClubRankingScore(b) - getClubRankingScore(a))
-    .map((c) => c.id);
-  const mlsOrdered = Array.from(new Set([...mlsSortedStandings, ...mlsPoolFallback]));
+  const getLeagueOrdered = (leagueId: WorldLeagueId): string[] => {
+    const fromStandings =
+      leagueId === 'usa_mls'
+        ? sortMlsStandings(
+            standingsWorldLeagues?.usa_mls || [],
+            fixturesWorldLeagues?.usa_mls || []
+          ).map((s) => s.teamId)
+        : sortGenericStandings(standingsWorldLeagues?.[leagueId] || [], clubsMap);
+    const fallback = allClubs
+      .filter((c) => getClubWorldLeagueId(c) === leagueId)
+      .sort((a, b) => getClubRankingScore(b) - getClubRankingScore(a))
+      .map((c) => c.id);
+    return Array.from(new Set([...fromStandings, ...fallback])).filter((id) => clubsMap.has(id));
+  };
+
+  const pickNextFrom = (ordered: string[]): string | null => {
+    for (const id of ordered) {
+      if (!picked.has(id) && clubsMap.has(id)) {
+        picked.add(id);
+        return id;
+      }
+    }
+    return null;
+  };
+
+  const pickCupOrNext = (cupId: WorldCupId, leagueOrdered: string[]): string | null => {
+    const champ = resolveWorldCupChampionId(fixturesWorldCups?.[cupId]);
+    if (champ && clubsMap.has(champ) && !picked.has(champ)) {
+      picked.add(champ);
+      return champ;
+    }
+    return pickNextFrom(leagueOrdered);
+  };
+
+  const mexOrdered = getLeagueOrdered('mex_ligamx');
+  const usaOrdered = getLeagueOrdered('usa_mls');
+  const canOrdered = getLeagueOrdered('can_cpl');
   const mlsCupChampId = resolveMlsCupChampionId(fixturesWorldLeagues?.usa_mls);
 
-  const cplStandings = sortGenericStandings(standingsWorldLeagues?.can_cpl || [], clubsMap);
-  const cplPoolFallback = allClubs
-    .filter((c) => getClubWorldLeagueId(c) === 'can_cpl')
-    .sort((a, b) => getClubRankingScore(b) - getClubRankingScore(a))
-    .map((c) => c.id);
-  const cplOrdered = Array.from(new Set([...cplStandings, ...cplPoolFallback]));
-
-  // 5 Direct Bye clubs (Oitavas de Final):
-  // 0: Liga MX Champion, 1: MLS Cup Champion, 2: MLS Shield / Best USA, 3: Central America Champ, 4: Caribbean Champ
-  const bye0 = mexOrdered[0] || 'wl_mex_tol';
-  picked.add(bye0);
-
-  const usaOnlyMls = mlsOrdered.filter((id) => !CANADIAN_MLS_CLUB_IDS.has(id));
-  const bye1 =
-    (mlsCupChampId && !picked.has(mlsCupChampId) ? mlsCupChampId : undefined) ||
-    usaOnlyMls.find((id) => !picked.has(id)) ||
-    'wl_usa_mia';
-  picked.add(bye1);
-
-  const lcTop3 = resolveLeaguesCupTop3(fixturesLeaguesCup);
-  const bye2 =
-    (lcTop3.championId && clubsMap.has(lcTop3.championId) && !picked.has(lcTop3.championId)
-      ? lcTop3.championId
-      : undefined) ||
-    usaOnlyMls.find((id) => !picked.has(id)) ||
-    mlsOrdered.find((id) => !picked.has(id)) ||
-    'wl_usa_sea';
-  picked.add(bye2);
-
-  const bye3 = CONCACAF_CENTRAL_AMERICA_CHAMP_ID;
-  picked.add(bye3);
-
-  const bye4 = CONCACAF_CARIBBEAN_CHAMP_ID;
-  picked.add(bye4);
+  // 5 Direct Byes (Oitavas de Final)
+  // 0: Campeão da Liga do México
+  const bye0 = pickNextFrom(mexOrdered) || 'wl_mex_tol';
+  // 1: Campeão da Copa do México
+  const bye1 = pickCupOrNext('wl_cup_mex', mexOrdered) || 'wl_mex_ame';
+  // 2: Campeão da Liga dos Estados Unidos
+  let bye2: string | null = null;
+  if (mlsCupChampId && clubsMap.has(mlsCupChampId) && !picked.has(mlsCupChampId)) {
+    picked.add(mlsCupChampId);
+    bye2 = mlsCupChampId;
+  } else {
+    bye2 = pickNextFrom(usaOrdered);
+  }
+  bye2 = bye2 || 'wl_usa_mia';
+  // 3: Campeão da Copa dos Estados Unidos
+  const bye3 = pickCupOrNext('wl_cup_usa', usaOrdered) || 'wl_usa_lafc';
+  // 4: Campeão da Liga do Canadá
+  const bye4 = pickNextFrom(canOrdered) || 'wl_can_for';
 
   const byeR16Ids = [bye0, bye1, bye2, bye3, bye4];
 
-  // 22 Round One clubs:
-  // Mexico (5)
-  const mexR1: string[] = [];
-  for (const id of mexOrdered) {
-    if (mexR1.length >= 5) break;
-    if (!picked.has(id) && clubsMap.has(id)) {
-      mexR1.push(id);
-      picked.add(id);
-    }
+  // 22 Round One clubs
+  const r1All: string[] = [];
+  const pushR1 = (id: string | null) => {
+    if (id && !r1All.includes(id)) r1All.push(id);
+  };
+
+  // México: 5 total (2 já nas Oitavas -> +3 melhores da liga)
+  for (let i = 0; i < 3; i++) {
+    pushR1(pickNextFrom(mexOrdered));
   }
 
-  // Canada (4: 1 best Canadian MLS club + top 3 CPL clubs)
-  const canR1: string[] = [];
-  const canadianMlsOrdered = mlsOrdered.filter((id) => CANADIAN_MLS_CLUB_IDS.has(id));
-  for (const id of canadianMlsOrdered) {
-    if (canR1.length >= 1) break;
-    if (!picked.has(id) && clubsMap.has(id)) {
-      canR1.push(id);
-      picked.add(id);
-    }
-  }
-  for (const id of cplOrdered) {
-    if (canR1.length >= 4) break;
-    if (!picked.has(id) && clubsMap.has(id)) {
-      canR1.push(id);
-      picked.add(id);
-    }
+  // Estados Unidos: 5 total (2 já nas Oitavas -> +3 melhores da liga)
+  for (let i = 0; i < 3; i++) {
+    pushR1(pickNextFrom(usaOrdered));
   }
 
-  // USA (6 remaining top US MLS clubs) + priority for Leagues Cup runner-up & 3rd place
-  const lcPriorityR1 = [lcTop3.runnerUpId, lcTop3.thirdPlaceId].filter(
-    (id): id is string => Boolean(id && clubsMap.has(id) && !picked.has(id))
-  );
-  const usaR1: string[] = [];
-  for (const id of lcPriorityR1) {
-    if (!picked.has(id)) {
-      usaR1.push(id);
-      picked.add(id);
-    }
+  // Canadá: 3 total (1 campeão da liga já nas Oitavas -> +1 campeão da copa +1 próximo da liga)
+  pushR1(pickCupOrNext('wl_cup_can', canOrdered));
+  pushR1(pickNextFrom(canOrdered));
+
+  // 7 ligas com 2 vagas cada (campeão da liga + campeão da copa nacional)
+  const twoSlotLeagues: Array<{ leagueId: WorldLeagueId; cupId: WorldCupId }> = [
+    { leagueId: 'hon_liga', cupId: 'wl_cup_hon' },
+    { leagueId: 'slv_primera', cupId: 'wl_cup_slv' },
+    { leagueId: 'gua_liga', cupId: 'wl_cup_gua' },
+    { leagueId: 'crc_primera', cupId: 'wl_cup_crc' },
+    { leagueId: 'jam_premier', cupId: 'wl_cup_jam' },
+    { leagueId: 'pan_lpf', cupId: 'wl_cup_pan' },
+    { leagueId: 'concacaf_especial', cupId: 'wl_cup_concacaf_esp' },
+  ];
+
+  for (const { leagueId, cupId } of twoSlotLeagues) {
+    const ordered = getLeagueOrdered(leagueId);
+    pushR1(pickNextFrom(ordered));
+    pushR1(pickCupOrNext(cupId, ordered));
   }
-  for (const id of usaOnlyMls) {
-    if (usaR1.length >= 6) break;
-    if (!picked.has(id) && clubsMap.has(id)) {
-      usaR1.push(id);
-      picked.add(id);
-    }
-  }
 
-  // Central America (5) + Caribbean (2)
-  const caR1 = CONCACAF_CENTRAL_AMERICA_R1_IDS.filter((id) => clubsMap.has(id) && !picked.has(id));
-  caR1.forEach((id) => picked.add(id));
-
-  const carR1 = CONCACAF_CARIBBEAN_R1_IDS.filter((id) => clubsMap.has(id) && !picked.has(id));
-  carR1.forEach((id) => picked.add(id));
-
-  // Ensure exactly 22 R1 clubs using North American fallback if needed
-  const r1All = [...mexR1, ...usaR1, ...canR1, ...caR1, ...carR1];
+  // Safety fallback to ensure exactly 22 R1 clubs
   if (r1All.length < 22) {
-    const northPool = [...mexOrdered, ...mlsOrdered, ...cplOrdered];
-    for (const id of northPool) {
+    const fallbackPool = [
+      ...mexOrdered,
+      ...usaOrdered,
+      ...canOrdered,
+      ...getLeagueOrdered('crc_primera'),
+      ...getLeagueOrdered('hon_liga'),
+      ...getLeagueOrdered('gua_liga'),
+      ...getLeagueOrdered('pan_lpf'),
+      ...getLeagueOrdered('slv_primera'),
+      ...getLeagueOrdered('jam_premier'),
+      ...getLeagueOrdered('concacaf_especial'),
+    ];
+    for (const id of fallbackPool) {
       if (r1All.length >= 22) break;
       if (!picked.has(id) && clubsMap.has(id)) {
-        r1All.push(id);
         picked.add(id);
+        r1All.push(id);
       }
     }
   }
@@ -259,14 +262,15 @@ function getClubStadium(clubsMap: Map<string, Club>, clubId: string, fallback: s
  * - Oitavas de Final: 8 confrontos ida e volta (11 vencedores R1 + 5 pré-classificados)
  * - Quartas de Final: 4 confrontos ida e volta
  * - Semifinais: 2 confrontos ida e volta
- * - Grande Final: Jogo Único em Maio
+ * - Grande Final: Jogo Único em Junho
  */
 export function generateConcacafChampionsFixtures(
   rawClubs: Club[],
   year: number = 2026,
   standingsWorldLeagues?: Partial<Record<WorldLeagueId, Standing[]>>,
   fixturesWorldLeagues?: Partial<Record<WorldLeagueId, Fixture[]>>,
-  fixturesLeaguesCup?: Fixture[]
+  fixturesLeaguesCup?: Fixture[],
+  fixturesWorldCups?: Partial<Record<WorldCupId, Fixture[]>>
 ): {
   fixtures: Fixture[];
   plan: ConcacafQualificationPlan;
@@ -278,13 +282,14 @@ export function generateConcacafChampionsFixtures(
     year,
     standingsWorldLeagues,
     fixturesWorldLeagues,
-    fixturesLeaguesCup
+    fixturesLeaguesCup,
+    fixturesWorldCups
   );
 
   const fixtures: Fixture[] = [];
 
   const northBlockedDates = new Set<string>();
-  for (const leagueId of ['usa_mls', 'mex_ligamx', 'can_cpl', 'crc_primera', 'jam_premier', 'hon_liga', 'pan_lpf'] as const) {
+  for (const leagueId of ['usa_mls', 'mex_ligamx', 'can_cpl', 'crc_primera', 'jam_premier', 'hon_liga', 'pan_lpf', 'slv_primera', 'gua_liga', 'concacaf_especial'] as const) {
     for (const f of fixturesWorldLeagues?.[leagueId] || []) {
       if (f.date) northBlockedDates.add(f.date);
     }

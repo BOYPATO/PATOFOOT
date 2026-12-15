@@ -778,7 +778,9 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
       updatedClubs,
       nextSaYear,
       state.standingsWorldLeagues,
-      state.fixturesWorldLeagues
+      state.fixturesWorldLeagues,
+      state.fixturesLeaguesCup,
+      state.fixturesWorldCups
     );
 
     const standingsA: Standing[] = generateInitialStandings(serieAClubs);

@@ -749,6 +749,54 @@ export const WORLD_LEAGUES_CLUBS_META: NonEuClubMetaTuple[] = [
   ['wl_pan_her', 'Herrera FC', 'Herrera FC', 'HFC', 'PAN', 'WL', 'pan_lpf', 2, 'Panamá', '#1d4ed8', '#facc15', '#ffffff', 'Estadio Los Milagros', 2500, 'Miguel Zahzú'],
   ['wl_pan_uco', 'Unión Coclé FC', 'Unión Coclé', 'UCO', 'PAN', 'WL', 'pan_lpf', 1, 'Panamá', '#dc2626', '#15803d', '#ffffff', 'Estadio Virgilio Tejeira', 3000, 'Jorge Dely Valdés'],
 
+  // === EL SALVADOR / PRIMERA DIVISIÓN (12) ===
+  ['wl_slv_met', 'AD Isidro Metapán', 'Isidro Metapán', 'MET', 'SLV', 'WL', 'slv_primera', 3, 'El Salvador', '#1d4ed8', '#ffffff', '#facc15', 'Estadio Jorge Calero Suárez', 10000, 'Erick Dowson Prado'],
+  ['wl_slv_ali', 'Alianza FC', 'Alianza FC', 'ALI', 'SLV', 'WL', 'slv_primera', 3, 'El Salvador', '#ffffff', '#1d4ed8', '#111827', 'Estadio Cuscatlán', 44836, 'Ernesto Corti'],
+  ['wl_slv_agu', 'CD Águila', 'CD Águila', 'AGU', 'SLV', 'WL', 'slv_primera', 3, 'El Salvador', '#ea580c', '#111827', '#ffffff', 'Estadio Juan Francisco Barraza', 17500, 'Daniel Messina'],
+  ['wl_slv_bal', 'CD Atlético Balboa', 'Atlético Balboa', 'BAL', 'SLV', 'WL', 'slv_primera', 2, 'El Salvador', '#dc2626', '#111827', '#ffffff', 'Estadio Marcelino Imbers', 4000, 'Roberto Gamarra'],
+  ['wl_slv_cac', 'CD Cacahuatique', 'Cacahuatique', 'CAC', 'SLV', 'WL', 'slv_primera', 2, 'El Salvador', '#1d4ed8', '#dc2626', '#ffffff', 'Complejo Deportivo Chapeltique', 3000, 'Daniel Corti'],
+  ['wl_slv_fas', 'CD FAS', 'CD FAS', 'FAS', 'SLV', 'WL', 'slv_primera', 3, 'El Salvador', '#1d4ed8', '#dc2626', '#ffffff', 'Estadio Óscar Quiteño', 17500, 'Agustín Castillo'],
+  ['wl_slv_fsf', 'CD Fuerte San Francisco', 'Fuerte San Francisco', 'FSF', 'SLV', 'WL', 'slv_primera', 2, 'El Salvador', '#1d4ed8', '#facc15', '#ffffff', 'Estadio Correcaminos', 10000, 'Rubén Alonso'],
+  ['wl_slv_inc', 'CD INCA', 'INCA-Aruba', 'INC', 'SLV', 'WL', 'slv_primera', 1, 'El Salvador', '#15803d', '#ffffff', '#111827', 'Estadio Municipal Entre Ríos', 3000, 'Carlos Romero'],
+  ['wl_slv_fir', 'CD Luis Ángel Firpo', 'L.A. Firpo', 'LAF', 'SLV', 'WL', 'slv_primera', 3, 'El Salvador', '#dc2626', '#1d4ed8', '#ffffff', 'Estadio Sergio Torres Rivera', 10000, 'Gabriel Álvarez'],
+  ['wl_slv_lim', 'CD Municipal Limeño', 'Municipal Limeño', 'LIM', 'SLV', 'WL', 'slv_primera', 2, 'El Salvador', '#facc15', '#1d4ed8', '#111827', 'Estadio Dr. Ramón Flores Berríos', 5000, 'Guillermo Rivera'],
+  ['wl_slv_pla', 'CD Platense Municipal', 'CD Platense', 'PLA', 'SLV', 'WL', 'slv_primera', 2, 'El Salvador', '#facc15', '#111827', '#ffffff', 'Estadio Antonio Toledo Valle', 6200, 'David Hernández'],
+  ['wl_slv_ist', 'Internacional Santa Tecla', 'Inter Santa Tecla', 'IST', 'SLV', 'WL', 'slv_primera', 2, 'El Salvador', '#15803d', '#1d4ed8', '#ffffff', 'Estadio Las Delicias', 10000, 'William Osorio'],
+
+  // === GUATEMALA / LIGA NACIONAL (12) ===
+  ['wl_gua_ant', 'Antigua GFC', 'Antigua GFC', 'ANT', 'GUA', 'WL', 'gua_liga', 3, 'Guatemala', '#15803d', '#ffffff', '#facc15', 'Estadio Pensativo', 10000, 'Javier López'],
+  ['wl_gua_aur', 'Aurora FC', 'Aurora FC', 'AUR', 'GUA', 'WL', 'gua_liga', 2, 'Guatemala', '#facc15', '#111827', '#ffffff', 'Estadio Guillermo Slowing', 12000, 'Saúl Phillip'],
+  ['wl_gua_gua', 'CD Guastatoya', 'Guastatoya', 'GUA', 'GUA', 'WL', 'gua_liga', 2, 'Guatemala', '#facc15', '#15803d', '#111827', 'Estadio David Cordón Hichos', 3100, 'Iván Franco Sopegno'],
+  ['wl_gua_mal', 'CD Malacateco', 'Malacateco', 'MAL', 'GUA', 'WL', 'gua_liga', 2, 'Guatemala', '#dc2626', '#ffffff', '#111827', 'Estadio Santa Lucía', 5500, 'Roberto Hernández'],
+  ['wl_gua_mar', 'CD Marquense', 'Marquense', 'MAR', 'GUA', 'WL', 'gua_liga', 2, 'Guatemala', '#facc15', '#15803d', '#111827', 'Estadio Marquesa de la Ensenada', 11000, 'Mauricio Tapia'],
+  ['wl_gua_cob', 'Cobán Imperial', 'Cobán Imperial', 'COB', 'GUA', 'WL', 'gua_liga', 3, 'Guatemala', '#1d4ed8', '#ffffff', '#facc15', 'Estadio José Ángel Rossi', 15000, 'Roberto Montoya'],
+  ['wl_gua_com', 'Comunicaciones FC', 'Comunicaciones', 'COM', 'GUA', 'WL', 'gua_liga', 3, 'Guatemala', '#ffffff', '#111827', '#1d4ed8', 'Estadio Cementos Progreso', 17000, 'Ronald González'],
+  ['wl_gua_mix', 'CSD Mixco', 'Mixco', 'MIX', 'GUA', 'WL', 'gua_liga', 2, 'Guatemala', '#1d4ed8', '#111827', '#ffffff', 'Estadio Santo Domingo de Guzmán', 5200, 'Fabricio Benítez'],
+  ['wl_gua_mun', 'CSD Municipal', 'Municipal', 'MUN', 'GUA', 'WL', 'gua_liga', 3, 'Guatemala', '#dc2626', '#1d4ed8', '#ffffff', 'Estadio El Trébol', 10000, 'Sebastián Bini'],
+  ['wl_gua_spe', 'Deportivo San Pedro', 'San Pedro', 'SPE', 'GUA', 'WL', 'gua_liga', 2, 'Guatemala', '#dc2626', '#1d4ed8', '#ffffff', 'Estadio Municipal Sampedrano', 9500, 'Gustavo Cabrera'],
+  ['wl_gua_suc', 'Deportivo Suchitepéquez', 'Suchitepéquez', 'SUC', 'GUA', 'WL', 'gua_liga', 2, 'Guatemala', '#1d4ed8', '#ffffff', '#facc15', 'Estadio Carlos Salazar Hijo', 10000, 'Pablo Melgar'],
+  ['wl_gua_xel', 'Xelajú MC', 'Xelajú MC', 'XEL', 'GUA', 'WL', 'gua_liga', 3, 'Guatemala', '#dc2626', '#1d4ed8', '#ffffff', 'Estadio Mario Camposeco', 11226, 'Amarini Villatoro'],
+
+  // === CONCACAF / LIGA ESPECIAL (12) ===
+  // Nicarágua (2)
+  ['wl_cesp_dir', 'Diriangén FC', 'Diriangén', 'DIR', 'NCA', 'WL', 'concacaf_especial', 3, 'Nicarágua', '#111827', '#ffffff', '#dc2626', 'Estadio Cacique Diriangén', 8500, 'José Giacone'],
+  ['wl_cesp_est', 'Real Estelí FC', 'Real Estelí', 'EST', 'NCA', 'WL', 'concacaf_especial', 3, 'Nicarágua', '#dc2626', '#ffffff', '#111827', 'Estadio Independencia', 4800, 'Otoniel Olivas'],
+  // Haiti (2)
+  ['wl_cesp_rch', 'Racing Club Haïtien', 'Racing Haïtien', 'RCH', 'HAI', 'WL', 'concacaf_especial', 2, 'Haiti', '#1d4ed8', '#facc15', '#ffffff', 'Stade Sylvio Cator', 15000, 'Webens Princimé'],
+  ['wl_cesp_vio', 'Violette AC', 'Violette AC', 'VIO', 'HAI', 'WL', 'concacaf_especial', 2, 'Haiti', '#1d4ed8', '#ffffff', '#111827', 'Stade Sylvio Cator', 15000, 'Rony Attimy'],
+  // Belize (2)
+  ['wl_cesp_bel', 'Belmopan Bandits', 'Belmopan Bandits', 'BLP', 'BLZ', 'WL', 'concacaf_especial', 2, 'Belize', '#15803d', '#facc15', '#ffffff', 'Isidoro Beaton Stadium', 2500, 'Leroy Sherrier'],
+  ['wl_cesp_ver', 'Verdes FC', 'Verdes FC', 'VER', 'BLZ', 'WL', 'concacaf_especial', 2, 'Belize', '#15803d', '#ffffff', '#111827', 'Norman Broaster Stadium', 2000, 'David Pérez'],
+  // República Dominicana (2)
+  ['wl_cesp_moc', 'Moca FC', 'Moca FC', 'MOC', 'DOM', 'WL', 'concacaf_especial', 2, 'República Dominicana', '#facc15', '#111827', '#ffffff', 'Estadio Complejo Deportivo Moca', 4000, 'Hiram Apaiz'],
+  ['wl_cesp_pan', 'CA Pantoja', 'CA Pantoja', 'CAP', 'DOM', 'WL', 'concacaf_especial', 3, 'República Dominicana', '#1d4ed8', '#facc15', '#ffffff', 'Estadio Olímpico Félix Sánchez', 27000, 'Jesús Quintero'],
+  // Trinidad e Tobago (2)
+  ['wl_cesp_def', 'Defence Force FC', 'Defence Force', 'DFO', 'TRI', 'WL', 'concacaf_especial', 2, 'Trinidad e Tobago', '#1d4ed8', '#facc15', '#ffffff', 'Hasely Crawford Stadium', 22575, 'Hutson Charles'],
+  ['wl_cesp_map', 'Maple Club', 'Maple Club', 'MAP', 'TRI', 'WL', 'concacaf_especial', 2, 'Trinidad e Tobago', '#dc2626', '#111827', '#ffffff', 'Queen’s Park Oval', 20000, 'Angus Eve'],
+  // Suriname (2)
+  ['wl_cesp_rob', 'SV Robinhood', 'SV Robinhood', 'ROB', 'SUR', 'WL', 'concacaf_especial', 3, 'Suriname', '#dc2626', '#15803d', '#ffffff', 'Dr. Ir. Franklin Essed Stadion', 3500, 'Roberto Gödeken'],
+  ['wl_cesp_tra', 'SV Transvaal', 'SV Transvaal', 'TRA', 'SUR', 'WL', 'concacaf_especial', 2, 'Suriname', '#15803d', '#ffffff', '#facc15', 'André Kamperveen Stadion', 7100, 'Raymond Mannen'],
+
   // === ARÁBIA SAUDITA (18) ===
   ['wl_sau_hil', 'Al-Hilal SFC', 'Al-Hilal', 'HIL', 'SAU', 'WL', 'sau_pro', 5, 'Arábia Saudita', '#1d4ed8', '#ffffff', '#ffffff', 'Kingdom Arena', 26000, 'Simone Inzaghi'],
   ['wl_sau_ahl', 'Al-Ahli Saudi FC', 'Al-Ahli', 'AHL', 'SAU', 'WL', 'sau_pro', 5, 'Arábia Saudita', '#15803d', '#ffffff', '#ffffff', 'King Abdullah Sports City', 62345, 'Matthias Jaissle'],

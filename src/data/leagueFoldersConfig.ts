@@ -391,6 +391,58 @@ const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
     cupsHighlights: ['Copa do Panamá com 16 clubes', 'Oitavas de Final à Grande Final em jogo único'],
   },
   {
+    id: 'SLV',
+    name: 'El Salvador',
+    flag: '🇸🇻',
+    continentId: 'AMERICA_NORTE',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['slv_primera'],
+    competitions: ['slv_primera', 'wl_cup_slv'],
+    description: 'Primera División & Copa de El Salvador (16 clubes)',
+    clubsSummary: '16 clubes · Liga (12) + Copa (16)',
+    headline: 'FAS, L.A. Firpo, Alianza, Águila, Isidro Metapán e a elite salvadorenha',
+    leaguesDetail: [
+      { name: 'Primera División', detail: '12 clubes em turno e returno (22 rodadas)', clubs: '12 clubes' },
+    ],
+    cupsHighlights: ['Copa de El Salvador com 16 clubes', 'Oitavas de Final à Grande Final em jogo único'],
+  },
+  {
+    id: 'GUA',
+    name: 'Guatemala',
+    flag: '🇬🇹',
+    continentId: 'AMERICA_NORTE',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['gua_liga'],
+    competitions: ['gua_liga', 'wl_cup_gua'],
+    description: 'Liga Nacional & Copa da Guatemala (16 clubes)',
+    clubsSummary: '16 clubes · Liga (12) + Copa (16)',
+    headline: 'Comunicaciones, Municipal, Antigua, Xelajú, Cobán Imperial e a força chapina',
+    leaguesDetail: [
+      { name: 'Liga Nacional', detail: '12 clubes em turno e returno (22 rodadas)', clubs: '12 clubes' },
+    ],
+    cupsHighlights: ['Copa da Guatemala com 16 clubes', 'Oitavas de Final à Grande Final em jogo único'],
+  },
+  {
+    id: 'CONCACAF_ESP',
+    name: 'Liga Especial (CONCACAF)',
+    flag: '🌎',
+    continentId: 'AMERICA_NORTE',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['concacaf_especial'],
+    competitions: ['concacaf_especial', 'wl_cup_concacaf_esp'],
+    description: 'Liga Especial (12 clubes de 6 países) & Copa da Liga Especial',
+    clubsSummary: '12 clubes · 6 países (Nicarágua, Haiti, Belize, Rep. Dominicana, Trinidad e Tobago, Suriname)',
+    headline: 'Real Estelí, Diriangén, SV Robinhood, Violette AC, CA Pantoja e gigantes caribenhos e centro-americanos',
+    leaguesDetail: [
+      { name: 'Liga Especial (CONCACAF)', detail: '12 clubes em turno e returno (22 rodadas)', clubs: '12 clubes' },
+    ],
+    cupsHighlights: [
+      'Copa da Liga Especial: 4 grupos de 3 times (turno e returno)',
+      'Só o campeão de cada grupo avança',
+      'Semifinais e Final em jogos de ida e volta',
+    ],
+  },
+  {
     id: 'CHI',
     name: 'Chile',
     flag: '🇨🇱',
@@ -911,63 +963,250 @@ export const ORDERED_LEAGUE_FOLDERS: CompetitionFolderEntry[] = [
 const countriesForContinent = (continentId: ContinentFolderId): CompetitionFolderEntry[] =>
   ALPHABETICAL_COUNTRY_FOLDERS.filter((c) => c.continentId === continentId);
 
+export const REGIONAL_CONTINENTAL_FOLDERS: Record<
+  Exclude<ContinentFolderId, 'CONTINENTAIS'>,
+  CompetitionFolderEntry
+> = {
+  EUROPA: {
+    id: 'CONT_UEFA',
+    name: 'Competições UEFA',
+    flag: '🇪🇺',
+    isContinental: true,
+    continentId: 'EUROPA',
+    regionTag: 'CONTINENTAL',
+    competitions: [
+      'champions_league',
+      'europa_league',
+      'conference_league',
+      'uefa_supercup',
+    ],
+    description: 'UEFA Champions League, Europa League, Conference League & Supercopa da UEFA',
+    clubsSummary: '4 torneios europeus (UEFA)',
+    headline: 'As grandes competições de clubes da Europa',
+    leaguesDetail: [
+      {
+        name: 'UEFA Champions League',
+        detail: 'Principal competição de clubes da Europa',
+        clubs: 'Fase de liga + mata-mata',
+      },
+      {
+        name: 'UEFA Europa League',
+        detail: 'Segunda principal copa continental europeia',
+        clubs: 'Fase de liga + mata-mata',
+      },
+      {
+        name: 'UEFA Conference League',
+        detail: 'Terceira copa continental de clubes da UEFA',
+        clubs: 'Fase de liga + mata-mata',
+      },
+      {
+        name: 'Supercopa da UEFA',
+        detail: 'Decisão entre os campeões da Champions e Europa League',
+        clubs: 'Jogo único',
+      },
+    ],
+    cupsHighlights: ['Acesso direto via ligas e copas europeias'],
+  },
+  SULAMERICA: {
+    id: 'CONT_CONMEBOL',
+    name: 'Competições CONMEBOL',
+    flag: '🌎',
+    isContinental: true,
+    continentId: 'SULAMERICA',
+    regionTag: 'CONTINENTAL',
+    competitions: [
+      'libertadores',
+      'sulamericana',
+      'recopa_sulamericana',
+    ],
+    description: 'CONMEBOL Libertadores, Copa Sul-Americana & Recopa Sul-Americana',
+    clubsSummary: '3 torneios sul-americanos (CONMEBOL)',
+    headline: 'As grandes competições de clubes da América do Sul',
+    leaguesDetail: [
+      {
+        name: 'CONMEBOL Libertadores',
+        detail: 'Principal torneio de clubes da América do Sul',
+        clubs: 'Grupos + mata-mata',
+      },
+      {
+        name: 'CONMEBOL Sul-Americana',
+        detail: 'Segunda principal competição continental sul-americana',
+        clubs: 'Grupos + mata-mata',
+      },
+      {
+        name: 'Recopa Sul-Americana',
+        detail: 'Confronto entre os campeões da Libertadores e Sul-Americana',
+        clubs: 'Ida e volta',
+      },
+    ],
+    cupsHighlights: ['Acesso direto via Brasileirão, Copa do Brasil e ligas CONMEBOL'],
+  },
+  AMERICA_NORTE: {
+    id: 'CONT_CONCACAF',
+    name: 'Competições CONCACAF',
+    flag: '🌎',
+    isContinental: true,
+    continentId: 'AMERICA_NORTE',
+    regionTag: 'CONTINENTAL',
+    competitions: [
+      'concacaf_champions',
+      'leagues_cup',
+    ],
+    description: 'CONCACAF Champions Cup & Leagues Cup',
+    clubsSummary: '2 torneios da América do Norte e Central',
+    headline: 'As competições internacionais da CONCACAF',
+    leaguesDetail: [
+      {
+        name: 'CONCACAF Champions Cup',
+        detail: 'Principal torneio de clubes da América do Norte, Central e Caribe',
+        clubs: 'Mata-mata continental',
+      },
+      {
+        name: 'Leagues Cup',
+        detail: 'Confronto entre clubes da MLS e da Liga MX',
+        clubs: 'Fase de grupos + mata-mata',
+      },
+    ],
+    cupsHighlights: ['Classificação via MLS, Liga MX, CPL e ligas centro-americanas'],
+  },
+  ASIA: {
+    id: 'CONT_AFC_OFC',
+    name: 'Competições AFC & OFC',
+    flag: '🌏',
+    isContinental: true,
+    continentId: 'ASIA',
+    regionTag: 'CONTINENTAL',
+    competitions: [
+      'afc_champions',
+      'ofc_champions',
+    ],
+    description: 'AFC Champions League & OFC Champions League',
+    clubsSummary: '2 torneios da Ásia e Oceania',
+    headline: 'As competições continentais da Ásia e Oceania',
+    leaguesDetail: [
+      {
+        name: 'AFC Champions League',
+        detail: 'Principal competição de clubes da Ásia',
+        clubs: 'Grupos + mata-mata',
+      },
+      {
+        name: 'OFC Champions League',
+        detail: 'Principal competição de clubes da Oceania',
+        clubs: 'Grupos + mata-mata',
+      },
+    ],
+    cupsHighlights: ['Acesso via ligas saudita, japonesa, coreana, chinesa e australiana'],
+  },
+  AFRICA: {
+    id: 'CONT_CAF',
+    name: 'Competições Internacionais',
+    flag: '🌍',
+    isContinental: true,
+    continentId: 'AFRICA',
+    regionTag: 'CONTINENTAL',
+    competitions: [
+      'copa_internacional',
+      'super_mundial_clubes',
+      'intercontinental',
+    ],
+    description: 'Champions Internacional FIFA, Super Mundial de Clubes & Copa Intercontinental',
+    clubsSummary: '3 torneios internacionais FIFA',
+    headline: 'As disputas internacionais dos clubes africanos e campeões globais',
+    leaguesDetail: [
+      {
+        name: 'Champions Internacional FIFA',
+        detail: 'Com representantes do Egito, Marrocos, Américas, Ásia e Eurásia',
+        clubs: '32 clubes',
+      },
+      {
+        name: 'Super Mundial de Clubes FIFA',
+        detail: 'Os campeões de todos os continentes',
+        clubs: 'Torneio mundial',
+      },
+      {
+        name: 'Copa Intercontinental',
+        detail: 'Confronto entre campeões continentais da temporada',
+        clubs: 'Mata-mata mundial',
+      },
+    ],
+    cupsHighlights: ['Vagas diretas via Premier League Egípcia e Botola Pro'],
+  },
+};
+
+const REGIONAL_CONTINENTAL_LIST = Object.values(REGIONAL_CONTINENTAL_FOLDERS);
+
 const RAW_REGIONAL_CONTINENTS: ContinentFolderGroup[] = [
   {
     id: 'AFRICA',
     name: 'África',
     shortLabel: 'África',
-    subtitle: 'Egito e Marrocos (CAF)',
+    subtitle: 'Competições Internacionais + Egito e Marrocos (CAF)',
     flag: '🌍',
     accent: 'teal',
-    countries: countriesForContinent('AFRICA'),
-    competitions: countriesForContinent('AFRICA').flatMap((c) => c.competitions),
+    countries: [REGIONAL_CONTINENTAL_FOLDERS.AFRICA, ...countriesForContinent('AFRICA')],
+    competitions: [
+      ...REGIONAL_CONTINENTAL_FOLDERS.AFRICA.competitions,
+      ...countriesForContinent('AFRICA').flatMap((c) => c.competitions),
+    ],
   },
   {
     id: 'AMERICA_NORTE',
     name: 'América do Norte',
     shortLabel: 'América do Norte',
-    subtitle: 'Canadá, Estados Unidos e México (CONCACAF)',
+    subtitle: 'CONCACAF + Canadá, Costa Rica, El Salvador, EUA, Guatemala, Honduras, Jamaica, México e Panamá',
     flag: '🌎',
     accent: 'sky',
-    countries: countriesForContinent('AMERICA_NORTE'),
-    competitions: countriesForContinent('AMERICA_NORTE').flatMap((c) => c.competitions),
+    countries: [REGIONAL_CONTINENTAL_FOLDERS.AMERICA_NORTE, ...countriesForContinent('AMERICA_NORTE')],
+    competitions: [
+      ...REGIONAL_CONTINENTAL_FOLDERS.AMERICA_NORTE.competitions,
+      ...countriesForContinent('AMERICA_NORTE').flatMap((c) => c.competitions),
+    ],
   },
   {
     id: 'ASIA',
     name: 'Ásia & Eurásia',
     shortLabel: 'Ásia & Eurásia',
-    subtitle: 'Arábia Saudita, Japão e Rússia (AFC / Eurásia)',
+    subtitle: 'AFC & OFC + Arábia Saudita, Austrália, China, Coreia, Japão e Rússia',
     flag: '🌏',
     accent: 'amber',
-    countries: countriesForContinent('ASIA'),
-    competitions: countriesForContinent('ASIA').flatMap((c) => c.competitions),
+    countries: [REGIONAL_CONTINENTAL_FOLDERS.ASIA, ...countriesForContinent('ASIA')],
+    competitions: [
+      ...REGIONAL_CONTINENTAL_FOLDERS.ASIA.competitions,
+      ...countriesForContinent('ASIA').flatMap((c) => c.competitions),
+    ],
   },
   {
     id: 'EUROPA',
     name: 'Europa',
     shortLabel: 'Europa',
-    subtitle: '16 pastas europeias de A a Z (UEFA)',
+    subtitle: 'UEFA (Champions, Europa, Conference, Supercopa) + países europeus A–Z',
     flag: '🇪🇺',
     accent: 'indigo',
-    countries: countriesForContinent('EUROPA'),
-    competitions: countriesForContinent('EUROPA').flatMap((c) => c.competitions),
+    countries: [REGIONAL_CONTINENTAL_FOLDERS.EUROPA, ...countriesForContinent('EUROPA')],
+    competitions: [
+      ...REGIONAL_CONTINENTAL_FOLDERS.EUROPA.competitions,
+      ...countriesForContinent('EUROPA').flatMap((c) => c.competitions),
+    ],
   },
   {
     id: 'SULAMERICA',
     name: 'Sulamérica',
     shortLabel: 'Sulamérica',
-    subtitle: 'América do Sul · Brasil + 9 ligas CONMEBOL (A–Z)',
+    subtitle: 'CONMEBOL (Libertadores, Sul-Americana, Recopa) + Brasil e 9 ligas A–Z',
     flag: '🌎',
     accent: 'emerald',
-    countries: countriesForContinent('SULAMERICA'),
-    competitions: countriesForContinent('SULAMERICA').flatMap((c) => c.competitions),
+    countries: [REGIONAL_CONTINENTAL_FOLDERS.SULAMERICA, ...countriesForContinent('SULAMERICA')],
+    competitions: [
+      ...REGIONAL_CONTINENTAL_FOLDERS.SULAMERICA.competitions,
+      ...countriesForContinent('SULAMERICA').flatMap((c) => c.competitions),
+    ],
   },
 ];
 
 /**
  * 2-Level Canonical Hierarchy:
  * Level 1: Ligas Continentais FIRST, then Continents in alphabetical order (África, América do Norte, Ásia & Eurásia, Europa, Sulamérica)
- * Level 2: Inside each Continent, Country folders in strict alphabetical order (A–Z)
+ * Level 2: Inside each Continent, Continental Competitions folder first, then Country folders in strict alphabetical order (A–Z)
  */
 export const ORDERED_CONTINENT_FOLDERS: ContinentFolderGroup[] = [
   {
@@ -997,7 +1236,9 @@ export function getLeagueFolderForCompetition(comp: CompetitionType): Competitio
 
 export function getLeagueFolderById(folderId: string): CompetitionFolderEntry {
   return (
-    ORDERED_LEAGUE_FOLDERS.find((f) => f.id === folderId) || CONTINENTAL_LEAGUES_FOLDER
+    ORDERED_LEAGUE_FOLDERS.find((f) => f.id === folderId) ||
+    REGIONAL_CONTINENTAL_LIST.find((f) => f.id === folderId) ||
+    CONTINENTAL_LEAGUES_FOLDER
   );
 }
 

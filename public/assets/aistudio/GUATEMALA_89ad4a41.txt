@@ -1,0 +1,67 @@
+GUATEMALA
+
+PRIMEIRA DIVISAO 12 TIMES
+
+Clube	Cidade / Departamento
+Antigua GFC
+	Antigua Guatemala (Sacatepéquez)
+Aurora FC
+	Cidade da Guatemala (Guatemala)
+CD Guastatoya
+	Guastatoya (El Progreso)
+CD Malacateco
+	Malacatán (San Marcos)
+CD Marquense
+	San Marcos (San Marcos)
+Cobán Imperial
+	Cobán (Alta Verapaz)
+Comunicaciones FC
+	Cidade da Guatemala (Guatemala)
+CSD Mixco
+	Mixco (Guatemala)
+CSD Municipal
+	Cidade da Guatemala (Guatemala)
+Deportivo San Pedro
+	San Pedro Sacatepéquez (San Marcos)
+Deportivo Suchitepéquez
+	Mazatenango (Suchitepéquez)
+Xelajú MC
+	Quetzaltenango (Quetzaltenango)
+
+COPA DA GUATEMALA 16 TIMES
+
+Clube	Cidade / Departamento
+Antigua GFC
+	Antigua Guatemala (Sacatepéquez)
+Aurora FC
+	Cidade da Guatemala (Guatemala)
+CD Guastatoya
+	Guastatoya (El Progreso)
+CD Malacateco
+	Malacatán (San Marcos)
+CD Marquense
+	San Marcos (San Marcos)
+Cobán Imperial
+	Cobán (Alta Verapaz)
+Comunicaciones FC
+	Cidade da Guatemala (Guatemala)
+CSD Mixco
+	Mixco (Guatemala)
+CSD Municipal
+	Cidade da Guatemala (Guatemala)
+Deportivo San Pedro
+	San Pedro Sacatepéquez (San Marcos)
+Deportivo Suchitepéquez
+	Mazatenango (Suchitepéquez)
+Xelajú MC
+	Quetzaltenango (Quetzaltenango)
+
+Huehuetecos FC
+	Huehuetenango (Huehuetenango)
+Iztapa
+	Iztapa (Escuintla)
+
+Nueva Santa Rosa
+	Nueva Santa Rosa (Santa Rosa)
+Sacachispas
+	Chiquimula (Chiquimula)

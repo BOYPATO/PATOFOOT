@@ -70,6 +70,9 @@ export type WorldLeagueId =
   | 'jam_premier'
   | 'hon_liga'
   | 'pan_lpf'
+  | 'slv_primera'
+  | 'gua_liga'
+  | 'concacaf_especial'
   | 'sau_pro'
   | 'jpn_j1'
   | 'kor_k1'
@@ -152,6 +155,9 @@ export type WorldCupId =
   | 'wl_cup_jam'
   | 'wl_cup_hon'
   | 'wl_cup_pan'
+  | 'wl_cup_slv'
+  | 'wl_cup_gua'
+  | 'wl_cup_concacaf_esp'
   | 'wl_cup_sau'
   | 'wl_cup_jpn'
   | 'wl_cup_kor'
@@ -2771,6 +2777,7 @@ export interface GameSave {
   soccerWikiJamaicaVersion?: number;
   soccerWikiHondurasVersion?: number;
   soccerWikiPanamaVersion?: number;
+  soccerWikiGuatemalaVersion?: number;
   aiOverallsCalibratedAt?: string;
   aiOct2026SquadSyncedClubIds?: string[];
   aiOct2026GlobalSyncedAt?: string;

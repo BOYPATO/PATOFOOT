@@ -211,6 +211,9 @@ import {
 import {
   upgradeSaveWithSoccerWikiPanama,
 } from './utils/soccerWikiPanamaEngine';
+import {
+  upgradeSaveWithSoccerWikiGuatemala,
+} from './utils/soccerWikiGuatemalaEngine';
 import { applyVerifiedClubCrestsToClubs } from './data/clubCrestsCatalog';
 import { soundEngine } from './services/soundEngine';
 import { Header } from './components/Header';
@@ -3161,7 +3164,9 @@ function sanitizeSave(save: GameSave): GameSave {
     sanitizedClubs,
     saSeasonYear,
     standingsWorldLeagues,
-    fixturesWorldLeagues
+    fixturesWorldLeagues,
+    save.fixturesLeaguesCup,
+    save.fixturesWorldCups
   );
   const hasPlayedConcacaf = Array.isArray(save.fixturesConcacafChampions)
     ? save.fixturesConcacafChampions.some((f) => f.played)
@@ -4169,9 +4174,13 @@ function sanitizeSave(save: GameSave): GameSave {
     withSoccerWikiHonduras,
     initialClubById
   );
+  const withSoccerWikiGuatemala = upgradeSaveWithSoccerWikiGuatemala(
+    withSoccerWikiPanama,
+    initialClubById
+  );
   const withVerifiedCrests: GameSave = {
-    ...withSoccerWikiPanama,
-    clubs: applyVerifiedClubCrestsToClubs(withSoccerWikiPanama.clubs || []),
+    ...withSoccerWikiGuatemala,
+    clubs: applyVerifiedClubCrestsToClubs(withSoccerWikiGuatemala.clubs || []),
   };
   const withRebalancedEconomy = rebalanceSaveEconomy(withVerifiedCrests);
 
@@ -5654,7 +5663,9 @@ export default function App() {
       updatedClubs,
       saSeasonYear,
       wlLeaguesData.standingsWorldLeagues,
-      wlLeaguesData.fixturesWorldLeagues
+      wlLeaguesData.fixturesWorldLeagues,
+      undefined,
+      undefined
     );
     const afcData = generateAfcChampionsFixtures(
       updatedClubs,
@@ -5981,13 +5992,16 @@ export default function App() {
 
     // Synchronize real-world FIFA nationalities & calibrate save economy across all clubs before Day 1 simulation
     const initialClubsMap = new Map(finalClubs.map((c) => [c.id, c]));
-    const syncedWithSoccerWiki = upgradeSaveWithSoccerWikiPanama(
-      upgradeSaveWithSoccerWikiHonduras(
-        upgradeSaveWithSoccerWikiJamaica(
-          upgradeSaveWithSoccerWikiCostaRica(
-            upgradeSaveWithSoccerWikiEngland(
-              upgradeSaveWithSoccerWikiBrasil(
-                applyResolvedNationalitiesToSave(rawNewSave, {}).save,
+    const syncedWithSoccerWiki = upgradeSaveWithSoccerWikiGuatemala(
+      upgradeSaveWithSoccerWikiPanama(
+        upgradeSaveWithSoccerWikiHonduras(
+          upgradeSaveWithSoccerWikiJamaica(
+            upgradeSaveWithSoccerWikiCostaRica(
+              upgradeSaveWithSoccerWikiEngland(
+                upgradeSaveWithSoccerWikiBrasil(
+                  applyResolvedNationalitiesToSave(rawNewSave, {}).save,
+                  initialClubsMap
+                ),
                 initialClubsMap
               ),
               initialClubsMap
@@ -12079,7 +12093,8 @@ export default function App() {
         nextYear,
         completedPrev.standingsWorldLeagues,
         completedPrev.fixturesWorldLeagues,
-        completedPrev.fixturesLeaguesCup
+        completedPrev.fixturesLeaguesCup,
+        completedPrev.fixturesWorldCups
       );
       const lcNextData = generateLeaguesCupFixturesAndStandings(updatedClubs, nextYear);
 
