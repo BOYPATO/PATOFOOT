@@ -159,6 +159,15 @@ export const Header: React.FC<HeaderProps> = React.memo(({
       maximumFractionDigits: 0,
     }).format(amount);
 
+  const formatCompactCurrency = (amount: number) => {
+    const abs = Math.abs(amount);
+    const sign = amount < 0 ? '-' : '';
+    if (abs >= 1_000_000_000) return `${sign}R$ ${(abs / 1_000_000_000).toFixed(1).replace('.', ',')} bi`;
+    if (abs >= 1_000_000) return `${sign}R$ ${(abs / 1_000_000).toFixed(1).replace('.', ',')} mi`;
+    if (abs >= 1_000) return `${sign}R$ ${Math.round(abs / 1_000)} mil`;
+    return `${sign}R$ ${abs}`;
+  };
+
   const activeSectionTitle = SECTION_LABELS[activeTab] || 'Central';
   const clubSectors = useMemo(() => getClubSectorRatings(userClub), [userClub]);
 
@@ -213,8 +222,8 @@ export const Header: React.FC<HeaderProps> = React.memo(({
         className="h-[2px] w-full"
         style={{ background: 'var(--club-accent-line)' }}
       />
-      <div className="h-14 sm:h-15 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
-        {/* Left Zone: Mobile Menu + Club Identity & Clean Context */}
+      <div className="h-[54px] sm:h-[58px] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
+        {/* Left Zone: Club Identity & Ultra-Clean 1-Line Context */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
           <button
             type="button"
@@ -224,7 +233,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
             }}
             title="Abrir menu de navegação"
             aria-label="Abrir menu de navegação"
-            className="lg:hidden p-2 -ml-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259]"
+            className="hidden sm:inline-flex lg:hidden p-2 -ml-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259]"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -258,7 +267,29 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                 </span>
               </div>
 
-              <div className="text-[11px] text-slate-400 leading-tight mt-0.5 truncate flex items-center gap-1.5">
+              {/* Mobile: ultra-clean single-line subtitle (Season · Round · Compact Balance) */}
+              <div className="sm:hidden text-[11px] text-slate-400 leading-tight mt-0.5 truncate flex items-center gap-1.5">
+                <span className="font-mono tabular-nums shrink-0">{seasonLabel}</span>
+                <span className="text-slate-600" aria-hidden="true">
+                  ·
+                </span>
+                <span className="font-mono tabular-nums shrink-0">
+                  R{currentRound}/{totalRounds}
+                </span>
+                <span className="text-slate-600" aria-hidden="true">
+                  ·
+                </span>
+                <span
+                  className={`font-mono tabular-nums font-semibold truncate ${
+                    isNegativeBalance ? 'text-rose-400' : 'text-[#8fea6c]'
+                  }`}
+                >
+                  {formatCompactCurrency(userClub.finances.balance)}
+                </span>
+              </div>
+
+              {/* Tablet / Desktop: League & OVR */}
+              <div className="hidden sm:flex text-[11px] text-slate-400 leading-tight mt-0.5 truncate items-center gap-1.5">
                 <span className="truncate">{leagueLabel}</span>
                 <span className="text-slate-600" aria-hidden="true">
                   ·
@@ -324,7 +355,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
           )}
         </div>
 
-        {/* Right Zone: Balance, Search, Save, Single "Mais" Menu & Primary CTA */}
+        {/* Right Zone: Clean controls + Lime Primary CTA */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <button
             type="button"
@@ -357,7 +388,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
             }}
             title="Pesquisar jogadores, times ou competições (Ctrl + K)"
             aria-label="Pesquisar"
-            className="flex items-center gap-1.5 p-2 lg:px-2.5 lg:py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            className="hidden sm:flex items-center gap-1.5 p-2 lg:px-2.5 lg:py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
           >
             <Search className="w-4 h-4 text-slate-300 shrink-0" />
             <span className="hidden lg:inline">Buscar</span>
@@ -375,7 +406,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
             title={isMuted ? 'Ativar Som do Jogo' : 'Silenciar Som do Jogo'}
             aria-label={isMuted ? 'Ativar Som do Jogo' : 'Silenciar Som do Jogo'}
             aria-pressed={isMuted}
-            className={`p-2 rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+            className={`hidden sm:inline-flex p-2 rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
               isMuted
                 ? 'bg-rose-500/15 text-rose-400 hover:bg-rose-500/25'
                 : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
@@ -392,7 +423,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
             }}
             title="Salvar / Gerenciar Carreira"
             aria-label="Salvar carreira"
-            className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            className="hidden sm:inline-flex p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
           >
             <Save className="w-4 h-4" />
           </button>
@@ -405,14 +436,14 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                 soundEngine.playClick();
                 setMoreMenuOpen((prev) => !prev);
               }}
-              title="Mais opções (Som, Idioma, Ranking, Manual, Configurações, Sair)"
+              title="Mais opções (Buscar, Salvar, Som, Idioma, Ranking, Manual, Configurações, Sair)"
               aria-label="Mais opções"
               aria-haspopup="menu"
               aria-expanded={moreMenuOpen}
-              className={`relative p-2 rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+              className={`relative min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
                 moreMenuOpen
-                  ? 'bg-slate-800 text-white'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                  ? 'bg-white/[0.1] text-white'
+                  : 'text-slate-300 hover:text-white hover:bg-white/[0.06]'
               }`}
             >
               <MoreHorizontal className="w-4 h-4" />
@@ -428,8 +459,74 @@ export const Header: React.FC<HeaderProps> = React.memo(({
               <div
                 role="menu"
                 aria-label="Opções do jogo"
-                className="absolute right-0 mt-2 w-64 rounded-xl bg-slate-900 border border-slate-800 py-1.5 z-50 text-left"
+                className="absolute right-0 mt-2 w-64 rounded-2xl bg-[#11151d] border border-white/[0.09] shadow-2xl py-1.5 z-50 text-left"
               >
+                {/* Quick Mobile Actions (hidden on sm+) */}
+                <div className="sm:hidden px-1.5 space-y-0.5 pb-1.5 mb-1.5 border-b border-white/[0.07]">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setMoreMenuOpen(false);
+                      onOpenGlobalSearch();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
+                  >
+                    <Search className="w-4 h-4 text-slate-400 shrink-0" />
+                    <span>Buscar Jogadores e Clubes</span>
+                  </button>
+
+                  {onAdvanceDay && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setMoreMenuOpen(false);
+                        onAdvanceDay();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold text-[#8fea6c] hover:bg-[#7ee259]/10 transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4 shrink-0" />
+                      <span>Avançar +1 Dia (Descanso)</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setMoreMenuOpen(false);
+                      setActiveTab('calendar');
+                    }}
+                    className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Calendar className="w-4 h-4 text-[#7ee259] shrink-0" />
+                      <span>Agenda / Calendário</span>
+                    </span>
+                    <span className="font-mono text-[10px] text-slate-400">
+                      {formatShortDate(currentDate)}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setMoreMenuOpen(false);
+                      onOpenSaveModal();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
+                  >
+                    <Save className="w-4 h-4 text-slate-400 shrink-0" />
+                    <span>Salvar Carreira</span>
+                  </button>
+                </div>
+
                 {/* Preferences Group */}
                 <div className="px-1.5 space-y-0.5">
                   <button
@@ -439,7 +536,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                       onToggleMute();
                       soundEngine.playClick();
                     }}
-                    className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-800/80 hover:text-white transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
                   >
                     <span className="flex items-center gap-2.5">
                       {isMuted ? (
@@ -466,7 +563,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                       setMoreMenuOpen(false);
                       onOpenSettingsModal();
                     }}
-                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-800/80 hover:text-white transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
                   >
                     <Settings className="w-4 h-4 text-slate-400 shrink-0" />
                     <span>Configurações</span>
@@ -511,7 +608,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                 {/* Community, Help & Resources Group */}
                 {hasSecondaryLinks && (
                   <>
-                    <div className="my-1.5 border-t border-slate-800/90" />
+                    <div className="my-1.5 border-t border-white/[0.07]" />
                     <div className="px-1.5 space-y-0.5">
                       {onOpenLeaderboard && (
                         <button
@@ -522,7 +619,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                             setMoreMenuOpen(false);
                             onOpenLeaderboard();
                           }}
-                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-800/80 hover:text-white transition-colors cursor-pointer"
+                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
                         >
                           <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
                           <span>Ranking de Treinadores</span>
@@ -538,7 +635,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                             setMoreMenuOpen(false);
                             onOpenGuideModal();
                           }}
-                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-800/80 hover:text-white transition-colors cursor-pointer"
+                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
                         >
                           <HelpCircle className="w-4 h-4 text-emerald-400 shrink-0" />
                           <span>Manual &amp; Como Jogar</span>
@@ -554,7 +651,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                             setMoreMenuOpen(false);
                             onOpenOfficialSite();
                           }}
-                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-800/80 hover:text-white transition-colors cursor-pointer"
+                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
                         >
                           <Globe className="w-4 h-4 text-sky-400 shrink-0" />
                           <span>Site Oficial &amp; Convidar</span>
@@ -570,7 +667,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                             setMoreMenuOpen(false);
                             onOpenOct2026GlobalSyncModal();
                           }}
-                          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-sky-300 hover:bg-slate-800/80 hover:text-white transition-colors cursor-pointer"
+                          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-sky-300 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
                         >
                           <span className="flex items-center gap-2.5 truncate">
                             <RefreshCw
@@ -599,7 +696,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                 </div>
 
                 {/* Session Exit */}
-                <div className="my-1.5 border-t border-slate-800/90" />
+                <div className="my-1.5 border-t border-white/[0.07]" />
                 <div className="px-1.5">
                   <button
                     type="button"
@@ -632,7 +729,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                 soundEngine.playClick();
                 onFinishSeason();
               }}
-              className="ml-1 flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              className="ml-0.5 sm:ml-1 flex items-center gap-1.5 px-3 sm:px-4 min-h-[38px] rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
             >
               <Trophy className="w-4 h-4 shrink-0" />
               <span className="sm:hidden">Encerrar</span>
@@ -645,20 +742,17 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                 soundEngine.playClick();
                 onOpenMatchModal();
               }}
-              className="ml-1 flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl lime-cta-btn font-extrabold text-xs sm:text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259]"
+              className="ml-0.5 sm:ml-1 flex items-center gap-1.5 px-3 sm:px-4 min-h-[38px] rounded-xl lime-cta-btn font-extrabold text-xs sm:text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259]"
             >
               <PlayCircle className="w-4 h-4 shrink-0" />
-              <span className="sm:hidden">{isTodayMatchDay ? 'Jogar' : 'Rodada'}</span>
-              <span className="hidden sm:inline">
-                {isTodayMatchDay ? 'Jogar Hoje' : 'Jogar Rodada'}
-              </span>
+              <span>{isTodayMatchDay ? 'Jogar' : 'Jogar rodada'}</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Slim Mobile & Tablet Utility Bar (< xl) */}
-      <div className="xl:hidden border-t border-white/[0.06] bg-black/30 px-3 sm:px-6 py-1.5 flex items-center justify-between gap-2 text-[11px] overflow-x-auto no-native-scrollbar">
+      {/* Tablet-only Slim Utility Bar (hidden on mobile phones for a clean single-row bar) */}
+      <div className="hidden sm:flex xl:hidden border-t border-white/[0.06] bg-black/30 px-6 py-1.5 items-center justify-between gap-2 text-[11px] overflow-x-auto no-native-scrollbar">
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
@@ -679,26 +773,6 @@ export const Header: React.FC<HeaderProps> = React.memo(({
           <span className="text-slate-400 font-mono tabular-nums whitespace-nowrap">
             {seasonLabel} · R{currentRound}/{totalRounds}
           </span>
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.playClick();
-              setActiveTab('finances');
-            }}
-            className={`sm:hidden inline-flex items-center gap-1 font-mono tabular-nums font-semibold whitespace-nowrap cursor-pointer ${
-              isNegativeBalance ? 'text-rose-300' : 'text-slate-200'
-            }`}
-          >
-            <span className="text-slate-700 font-sans" aria-hidden="true">
-              ·
-            </span>
-            <Wallet
-              className={`w-3 h-3 shrink-0 ${
-                isNegativeBalance ? 'text-rose-400' : 'text-[#7ee259]'
-              }`}
-            />
-            <span>{formatCurrency(userClub.finances.balance)}</span>
-          </button>
         </div>
 
         {onAdvanceDay && (

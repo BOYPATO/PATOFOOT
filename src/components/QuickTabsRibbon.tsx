@@ -94,7 +94,7 @@ export const QuickTabsRibbon: React.FC<QuickTabsRibbonProps> = React.memo(
     return (
       <div
         className={`mb-3.5 border-b border-white/[0.07] pb-2 ${
-          sidebarCollapsed ? 'block' : 'lg:hidden'
+          sidebarCollapsed ? 'hidden lg:block' : 'hidden'
         }`}
       >
         <ScrollableTabStrip

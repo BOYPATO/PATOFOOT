@@ -81,27 +81,25 @@
 /* Club-reactive obsidian hero surfaces & lime primary CTA */
 .club-hero-surface {
   background:
-    radial-gradient(68% 90% at 50% -12%, var(--club-glow-strong) 0%, var(--club-glow-soft) 48%, transparent 78%),
-    radial-gradient(45% 60% at 88% 12%, var(--club-glow-secondary) 0%, transparent 70%),
-    linear-gradient(180deg, #12151e 0%, #0d1016 100%);
+    radial-gradient(65% 85% at 50% -15%, var(--club-glow-soft) 0%, transparent 72%),
+    linear-gradient(180deg, #12161e 0%, #0d1016 100%);
 }
 
 .club-banner-surface {
   background:
-    radial-gradient(62% 130% at 12% 0%, var(--club-glow-strong) 0%, transparent 66%),
-    radial-gradient(50% 120% at 92% 20%, var(--club-glow-soft) 0%, transparent 68%),
-    linear-gradient(135deg, #131722 0%, #0e1118 65%, #0b0e14 100%);
+    radial-gradient(58% 120% at 10% 0%, var(--club-glow-soft) 0%, transparent 64%),
+    linear-gradient(135deg, #131720 0%, #0e1118 68%, #0b0e14 100%);
 }
 
 .obsidian-panel {
-  background-color: #11141b;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background-color: #11151d;
+  border: 1px solid rgba(255, 255, 255, 0.065);
 }
 
 .lime-cta-btn {
   background-color: #7ee259;
   color: #081206;
-  box-shadow: 0 10px 26px -10px rgba(126, 226, 89, 0.45);
+  box-shadow: 0 6px 18px -10px rgba(126, 226, 89, 0.42);
 }
 
 .lime-cta-btn:hover {
