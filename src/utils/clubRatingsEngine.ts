@@ -398,8 +398,10 @@ export function getBaselineClubSectorTarget(
       base = club.reputation >= 3 ? 67 : club.reputation === 2 ? 63 : 59;
     } else if (club.worldLeagueId === 'concacaf_especial') {
       base = club.reputation >= 3 ? 65 : 61;
-    } else if (club.worldLeagueId === 'egy_premier' || club.worldLeagueId === 'mar_botola') {
+    } else if (club.worldLeagueId === 'egy_premier' || club.worldLeagueId === 'mar_botola' || club.worldLeagueId === 'irn_pro') {
       base = club.reputation >= 4 ? 72 : club.reputation === 3 ? 67 : 64;
+    } else if (club.worldLeagueId === 'uae_pro' || club.worldLeagueId === 'qat_stars') {
+      base = club.reputation >= 4 ? 73 : club.reputation === 3 ? 69 : 64;
     } else if (
       club.worldLeagueId === 'jpn_j1' ||
       club.worldLeagueId === 'kor_k1' ||
@@ -464,11 +466,14 @@ export function recalculatePlayerEconomics(
       : 1.0;
 
   const rawValue =
-    35_000 * Math.pow(1.23, Math.max(0, clampedOvr - 48)) * ageValueFactor * divValueMod;
+    35_000 * Math.pow(1.205, Math.max(0, clampedOvr - 48)) * ageValueFactor * divValueMod;
   const roundStep = rawValue < 200_000 ? 10_000 : rawValue < 2_000_000 ? 50_000 : 100_000;
-  const marketValue = Math.max(
-    resolvedTier.playerValueFloor,
-    Math.round(rawValue / roundStep) * roundStep
+  const marketValue = Math.min(
+    220_000_000,
+    Math.max(
+      resolvedTier.playerValueFloor,
+      Math.round(rawValue / roundStep) * roundStep
+    )
   );
 
   const defaultRepByTier: Record<EconomyTierId, number> = {
@@ -504,14 +509,17 @@ export function recalculatePlayerEconomics(
 
   const rawWage =
     1_150 *
-    Math.pow(1.168, Math.max(0, clampedOvr - 45)) *
+    Math.pow(1.158, Math.max(0, clampedOvr - 45)) *
     ageWageFactor *
     resolvedTier.playerWageScale *
     repWageFactor;
   const wageStep = rawWage < 6_000 ? 200 : rawWage < 20_000 ? 500 : 1_000;
-  const wage = Math.max(
-    resolvedTier.playerWageFloor,
-    Math.round(rawWage / wageStep) * wageStep
+  const wage = Math.min(
+    2_200_000,
+    Math.max(
+      resolvedTier.playerWageFloor,
+      Math.round(rawWage / wageStep) * wageStep
+    )
   );
 
   return { marketValue, wage };
@@ -726,6 +734,8 @@ function getDivisionOverallBounds(club: Club): { minDiv: number; maxDiv: number 
     if (club.worldLeagueId === 'slv_primera') return { minDiv: 54, maxDiv: 72 };
     if (club.worldLeagueId === 'gua_liga') return { minDiv: 55, maxDiv: 73 };
     if (club.worldLeagueId === 'concacaf_especial') return { minDiv: 53, maxDiv: 71 };
+    if (club.worldLeagueId === 'uae_pro' || club.worldLeagueId === 'qat_stars') return { minDiv: 58, maxDiv: 80 };
+    if (club.worldLeagueId === 'irn_pro') return { minDiv: 57, maxDiv: 78 };
     if (
       club.worldLeagueId === 'jpn_j1' ||
       club.worldLeagueId === 'kor_k1' ||

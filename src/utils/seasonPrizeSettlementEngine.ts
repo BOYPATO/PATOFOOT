@@ -23,6 +23,8 @@ import {
   WORLD_LEAGUES_META,
 } from './worldLeaguesEngine';
 import { resolveMlsCupChampionId } from './usaMlsEngine';
+import { computeAnnualBoardInvestment } from './seasonBudgetEngine';
+import { settleAnnualTransferInstallments } from './clubCashflowTools';
 import { recordFinanceLedgerMutation } from './financialFairPlayEngine';
 import { CUP_PRIZES_CATALOG, formatMoney } from './prizeEngine';
 
@@ -621,6 +623,9 @@ const DOMESTIC_CUP_DISPLAY_NAMES: Record<string, string> = {
   wl_cup_gua: 'Copa da Guatemala',
   wl_cup_concacaf_esp: 'Copa da Liga Especial',
   wl_cup_sau: 'Copa do Rei Saudita',
+  wl_cup_uae: 'Copa dos Emirados Árabes Unidos',
+  wl_cup_qat: 'Copa do Catar',
+  wl_cup_irn: 'Copa do Irã',
   wl_cup_jpn: 'Copa do Imperador',
   wl_cup_kor: 'Copa da Coreia do Sul',
   wl_cup_chn: 'Copa da China',
@@ -805,7 +810,7 @@ export function settleAllSeasonEndPrizes(
     }
 
     // Copas nacionais dos países split-year (Arábia, Japão, Coreia do Sul, Rússia)
-    for (const cupId of ['wl_cup_sau', 'wl_cup_jpn', 'wl_cup_kor', 'wl_cup_chn', 'wl_cup_aus', 'wl_cup_rus'] as const) {
+    for (const cupId of ['wl_cup_sau', 'wl_cup_uae', 'wl_cup_qat', 'wl_cup_irn', 'wl_cup_jpn', 'wl_cup_kor', 'wl_cup_chn', 'wl_cup_aus', 'wl_cup_rus'] as const) {
       const fixList = state.fixturesWorldCups?.[cupId];
       if (!fixList || fixList.length === 0) continue;
       const titleRef = getCupReferenceTitlePrize(cupId, 16_000_000);
@@ -1191,21 +1196,42 @@ export function settleAllSeasonEndPrizes(
     );
     const totalPositionAwarded = items.reduce((s, i) => s + i.positionBonusAmount, 0);
     const totalSeasonEndAwarded = items.reduce((s, i) => s + i.totalAmount, 0);
-    if (totalSeasonEndAwarded <= 0) return club;
+    const titlesWonCount = items.filter((it) => {
+      const lbl = (it.positionOrStageLabel || '').toLowerCase();
+      return lbl.includes('campeão') || lbl.includes('título') || lbl.includes('titulo');
+    }).length;
+    const annualGrant = computeAnnualBoardInvestment({
+      club,
+      titlesWonCount,
+      positionBonusTotal: totalPositionAwarded,
+      isUserClub: club.id === state.userClubId,
+    });
+    const instSettlement = settleAnnualTransferInstallments(
+      club.finances.transferInstallments
+    );
+    const combinedSeasonInflow =
+      totalSeasonEndAwarded + annualGrant.amount + instSettlement.netDelta;
+    if (combinedSeasonInflow <= 0 && instSettlement.settledCount === 0) return club;
 
     if (club.id !== state.userClubId) {
       return {
         ...club,
         finances: {
           ...club.finances,
-          balance: club.finances.balance + totalSeasonEndAwarded,
+          balance: club.finances.balance + combinedSeasonInflow,
           totalIncomeSeason:
-            (club.finances.totalIncomeSeason || 0) + totalSeasonEndAwarded,
+            (club.finances.totalIncomeSeason || 0) +
+            totalSeasonEndAwarded +
+            annualGrant.amount +
+            instSettlement.totalReceived,
+          totalExpensesSeason:
+            (club.finances.totalExpensesSeason || 0) + instSettlement.totalPaid,
+          transferInstallments: instSettlement.updatedInstallments,
         },
       };
     }
 
-    // Clube do usuário: grava cada competição no Extrato Bancário (PRIZES) + Relatório Oficial
+    // Clube do usuário: grava cada competição no Extrato Bancário (PRIZES) + Aporte Anual da Diretoria
     const balanceBeforeSettlement = club.finances.balance;
     const inSeasonCupPrizesEarned = club.finances.seasonBreakdown?.PRIZES || 0;
     let nextFinances = club.finances;
@@ -1220,6 +1246,44 @@ export function settleAllSeasonEndPrizes(
         applyToBalance: true,
       });
     }
+
+    if (annualGrant.amount > 0) {
+      nextFinances = recordFinanceLedgerMutation(nextFinances, {
+        date: settlementDate,
+        category: 'SPONSORS',
+        type: 'INCOME',
+        amount: annualGrant.amount,
+        description: `Verba Anual da Diretoria · Nova Temporada (${annualGrant.reasonSummary})`,
+        applyToBalance: true,
+      });
+    }
+
+    if (instSettlement.totalReceived > 0) {
+      nextFinances = recordFinanceLedgerMutation(nextFinances, {
+        date: settlementDate,
+        category: 'TRANSFERS_IN',
+        type: 'INCOME',
+        amount: instSettlement.totalReceived,
+        description: `Parcelas de transferências recebidas (${instSettlement.settledCount} contrato(s))`,
+        applyToBalance: true,
+      });
+    }
+
+    if (instSettlement.totalPaid > 0) {
+      nextFinances = recordFinanceLedgerMutation(nextFinances, {
+        date: settlementDate,
+        category: 'TRANSFERS_OUT',
+        type: 'EXPENSE',
+        amount: instSettlement.totalPaid,
+        description: `Parcelas de transferências pagas (${instSettlement.settledCount} contrato(s))`,
+        applyToBalance: true,
+      });
+    }
+
+    nextFinances = {
+      ...nextFinances,
+      transferInstallments: instSettlement.updatedInstallments,
+    };
 
     const report: SeasonPrizeSettlementSummary = {
       seasonYear: activeYear,
@@ -1246,8 +1310,8 @@ export function settleAllSeasonEndPrizes(
 
     newInboxMessages.push({
       id: `msg_season_prizes_${key}_${Date.now()}`,
-      title: `Premiações Oficiais ${seasonLabel}: +${formatMoney(totalSeasonEndAwarded)} no Orçamento!`,
-      message: `As federações e ligas creditaram o fechamento oficial das premiações da temporada ${seasonLabel} ao ${club.name}:\n\n${summaryLines}\n\nTotal creditado no fechamento: ${formatMoney(totalSeasonEndAwarded)}. Todo o valor foi incorporado ao caixa do clube (${formatMoney(nextFinances.balance)}) e permanecerá disponível no orçamento da próxima temporada!`,
+      title: `Premiações + Orçamento ${seasonLabel}: +${formatMoney(combinedSeasonInflow)}!`,
+      message: `As federações e a diretoria creditaram o fechamento oficial da temporada ${seasonLabel} ao ${club.name}:\n\n${summaryLines}\n\n• Verba Anual da Diretoria (investimentos para a próxima temporada): ${formatMoney(annualGrant.amount)} (${annualGrant.reasonSummary})\n\nTotal creditado no fechamento: ${formatMoney(combinedSeasonInflow)}. Novo saldo disponível para reforços e gestão: ${formatMoney(nextFinances.balance)}.`,
       date: settlementDate,
       round: state.currentRound,
       read: false,

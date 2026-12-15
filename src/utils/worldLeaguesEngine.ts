@@ -36,6 +36,9 @@ import { GUATEMALA_COPA_EXTRA_2026 } from '../data/guatemalaCopaExtra2026';
 import { USA_COPA_EXTRA_2026 } from '../data/usaCopaExtra2026';
 import { MEXICO_COPA_EXTRA_2026 } from '../data/mexicoCopaExtra2026';
 import { CANADA_COPA_EXTRA_2026 } from '../data/canadaCopaExtra2026';
+import { UAE_COPA_EXTRA_2026 } from '../data/uaeCopaExtra2026';
+import { QATAR_COPA_EXTRA_2026 } from '../data/qatarCopaExtra2026';
+import { IRAN_COPA_EXTRA_2026 } from '../data/iranCopaExtra2026';
 
 const EXTRA_CUP_ONLY_CLUB_IDS = new Set<string>([
   ...KOREA_COPA_EXTRA_2026.map((c) => c.id),
@@ -53,6 +56,9 @@ const EXTRA_CUP_ONLY_CLUB_IDS = new Set<string>([
   ...USA_COPA_EXTRA_2026.map((c) => c.id),
   ...MEXICO_COPA_EXTRA_2026.map((c) => c.id),
   ...CANADA_COPA_EXTRA_2026.map((c) => c.id),
+  ...UAE_COPA_EXTRA_2026.map((c) => c.id),
+  ...QATAR_COPA_EXTRA_2026.map((c) => c.id),
+  ...IRAN_COPA_EXTRA_2026.map((c) => c.id),
 ]);
 
 export type WorldMacroRegion = 'AMERICA_NORTE' | 'ASIA_RUSSIA' | 'AFRICA';
@@ -87,6 +93,9 @@ export const WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'gua_liga',
   'concacaf_especial',
   'sau_pro',
+  'uae_pro',
+  'qat_stars',
+  'irn_pro',
   'jpn_j1',
   'kor_k1',
   'chn_csl',
@@ -97,9 +106,9 @@ export const WORLD_LEAGUE_IDS: WorldLeagueId[] = [
 ];
 
 export const NORTH_AMERICAN_LEAGUE_IDS: WorldLeagueId[] = ['usa_mls', 'mex_ligamx', 'can_cpl', 'crc_primera', 'jam_premier', 'hon_liga', 'pan_lpf', 'slv_primera', 'gua_liga', 'concacaf_especial'];
-export const ASIA_RUSSIA_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
+export const ASIA_RUSSIA_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'uae_pro', 'qat_stars', 'irn_pro', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
 export const AFRICA_LEAGUE_IDS: WorldLeagueId[] = ['egy_premier', 'mar_botola'];
-export const SPLIT_YEAR_WORLD_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
+export const SPLIT_YEAR_WORLD_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'uae_pro', 'qat_stars', 'irn_pro', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
 export const JAN_DEC_WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'usa_mls',
   'mex_ligamx',
@@ -313,6 +322,57 @@ export const WORLD_LEAGUES_META: Record<WorldLeagueId, WorldLeagueMeta> = {
     championPrize: 95_000_000,
     runnerUpPrize: 48_000_000,
   },
+  uae_pro: {
+    id: 'uae_pro',
+    country: 'Emirados Árabes Unidos',
+    macroRegion: 'ASIA_RUSSIA',
+    macroRegionLabel: 'Ásia & Rússia',
+    confederationCode: 'AFC',
+    name: 'ADNOC UAE Pro League',
+    shortName: 'UAE Pro League',
+    flagEmoji: '🇦🇪',
+    primaryColor: '#16A34A',
+    clubsCount: 14,
+    totalRounds: 26,
+    internationalBerths: 3,
+    relegationSlots: 2,
+    championPrize: 32_000_000,
+    runnerUpPrize: 16_000_000,
+  },
+  qat_stars: {
+    id: 'qat_stars',
+    country: 'Catar',
+    macroRegion: 'ASIA_RUSSIA',
+    macroRegionLabel: 'Ásia & Rússia',
+    confederationCode: 'AFC',
+    name: 'Qatar Stars League',
+    shortName: 'Stars League (CAT)',
+    flagEmoji: '🇶🇦',
+    primaryColor: '#881337',
+    clubsCount: 12,
+    totalRounds: 22,
+    internationalBerths: 3,
+    relegationSlots: 2,
+    championPrize: 30_000_000,
+    runnerUpPrize: 15_000_000,
+  },
+  irn_pro: {
+    id: 'irn_pro',
+    country: 'Irã',
+    macroRegion: 'ASIA_RUSSIA',
+    macroRegionLabel: 'Ásia & Rússia',
+    confederationCode: 'AFC',
+    name: 'Iran Pro League',
+    shortName: 'Iran Pro League',
+    flagEmoji: '🇮🇷',
+    primaryColor: '#15803d',
+    clubsCount: 18,
+    totalRounds: 34,
+    internationalBerths: 3,
+    relegationSlots: 2,
+    championPrize: 22_000_000,
+    runnerUpPrize: 11_000_000,
+  },
   jpn_j1: {
     id: 'jpn_j1',
     country: 'Japão',
@@ -445,6 +505,9 @@ export const COUNTRY_TO_WORLD_LEAGUE_ID: Record<string, WorldLeagueId> = {
   'El Salvador': 'slv_primera',
   Guatemala: 'gua_liga',
   'Arábia Saudita': 'sau_pro',
+  'Emirados Árabes Unidos': 'uae_pro',
+  Catar: 'qat_stars',
+  'Irã': 'irn_pro',
   Japão: 'jpn_j1',
   'Coreia do Sul': 'kor_k1',
   China: 'chn_csl',

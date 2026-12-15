@@ -3030,10 +3030,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                 <span>
-                  {canGenerateActiveDraw
-                    ? isActiveCompDrawn
-                      ? 'Sortear / Rever Grupos'
-                      : 'Gerar Sorteio'
+                  {canGenerateActiveDraw && !isActiveCompDrawn
+                    ? 'Gerar Sorteio'
                     : isActiveCompDrawn
                     ? 'Rever Sorteio Oficial'
                     : 'Sorteio ao Vivo'}
@@ -10188,7 +10186,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
         userClubId={userClub.id}
         fixtures={currentFixtures}
         standings={currentStandings}
-        canGenerateDraw={canGenerateActiveDraw}
+        canGenerateDraw={canGenerateActiveDraw && !isActiveCompDrawn}
         alreadyDrawn={isActiveCompDrawn}
         onGenerateDraw={(comp) => {
           onGenerateCompetitionDraw?.(comp);

@@ -147,18 +147,14 @@ export const NationalTournamentDrawModal: React.FC<NationalTournamentDrawModalPr
         {/* Action & Ceremony Controls Bar */}
         <div className="px-5 py-3.5 bg-slate-900/75 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            {drawInfo.canDrawGroups && (
+            {drawInfo.canDrawGroups && !drawInfo.alreadyDrawn && (
               <button
                 type="button"
                 onClick={handleGenerateClick}
                 className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs transition-all cursor-pointer shadow-lg shadow-emerald-500/20"
               >
                 <Shuffle className="w-3.5 h-3.5" />
-                <span>
-                  {drawInfo.alreadyDrawn
-                    ? 'Sortear Novos Grupos'
-                    : 'Gerar Sorteio dos Grupos'}
-                </span>
+                <span>Gerar Sorteio dos Grupos</span>
               </button>
             )}
 
@@ -239,11 +235,15 @@ export const NationalTournamentDrawModal: React.FC<NationalTournamentDrawModalPr
           </div>
         )}
 
-        {drawInfo.hasPlayedMatches && (
+        {drawInfo.hasPlayedMatches ? (
           <div className="px-5 py-2.5 bg-slate-900 border-b border-slate-800 text-xs text-slate-300">
             Esta edição já possui partidas disputadas. O sorteio permanece bloqueado para preservar os resultados em andamento.
           </div>
-        )}
+        ) : drawInfo.alreadyDrawn ? (
+          <div className="px-5 py-2.5 bg-slate-900 border-b border-slate-800 text-xs text-slate-300">
+            O sorteio oficial desta edição já foi realizado e não pode ser refeito.
+          </div>
+        ) : null}
 
         {/* Body */}
         <div className="p-5 overflow-y-auto space-y-6 flex-1 min-h-0 bg-slate-950">

@@ -74,6 +74,9 @@ export type WorldLeagueId =
   | 'gua_liga'
   | 'concacaf_especial'
   | 'sau_pro'
+  | 'uae_pro'
+  | 'qat_stars'
+  | 'irn_pro'
   | 'jpn_j1'
   | 'kor_k1'
   | 'chn_csl'
@@ -159,6 +162,9 @@ export type WorldCupId =
   | 'wl_cup_gua'
   | 'wl_cup_concacaf_esp'
   | 'wl_cup_sau'
+  | 'wl_cup_uae'
+  | 'wl_cup_qat'
+  | 'wl_cup_irn'
   | 'wl_cup_jpn'
   | 'wl_cup_kor'
   | 'wl_cup_chn'
@@ -760,6 +766,20 @@ export interface Finances {
   bankLoan?: ClubBankLoan | null;
   commercialHub?: ClubCommercialState;
   lastSeasonPrizeReport?: SeasonPrizeSettlementSummary | null;
+  transferBudgetRatio?: number; // Fração (0.15–0.90) destinada a transferências vs folha salarial
+  transferInstallments?: SeasonTransferInstallment[];
+}
+
+export interface SeasonTransferInstallment {
+  id: string;
+  direction: 'PAYABLE' | 'RECEIVABLE';
+  playerName: string;
+  counterpartyClubName: string;
+  totalDealAmount: number;
+  annualInstallment: number;
+  remainingSeasons: number;
+  totalSeasons: number;
+  createdDate: string;
 }
 
 export type Division = 'A' | 'B' | 'C' | 'D' | 'EST' | 'SA' | 'EU' | 'WL';

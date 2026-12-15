@@ -19,6 +19,7 @@ import {
 } from './transferWindowEngine';
 import { getClubOverdraftLimit } from './financialFairPlayEngine';
 import { ClubEconomyProfile, getClubEconomyProfile } from './clubEconomyScale';
+import { MAX_SEASON_BUDGET_CAP } from './seasonBudgetEngine';
 import {
   evaluatePlayerClubWillingness,
   getClubEffectiveLevelOvr,
@@ -151,7 +152,10 @@ export function diagnoseClubSquadNeeds(club: Club): ClubSquadDiagnosis {
   });
 
   const monthlyWageTotal = club.squad.reduce((acc, p) => acc + (p.wage || 0), 0);
-  const safeTransferBudget = Math.max(0, Math.round(club.finances.balance * 0.62));
+  const safeTransferBudget = Math.min(
+    MAX_SEASON_BUDGET_CAP,
+    Math.max(0, Math.round(club.finances.balance * 0.62))
+  );
 
   const shortageText =
     shortageRoles.length > 0
@@ -1327,7 +1331,10 @@ export function processRoundAiTransferMarket(
       loansInCount: seasonLoansIn.get(club.id) || 0,
       loansOutCount: seasonLoansOut.get(club.id) || 0,
       windowOpen,
-      safeBudget: Math.max(0, Math.round(club.finances.balance * 0.58)),
+      safeBudget: Math.min(
+        MAX_SEASON_BUDGET_CAP,
+        Math.max(0, Math.round(club.finances.balance * 0.58))
+      ),
     };
   };
 

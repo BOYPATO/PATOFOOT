@@ -55,6 +55,9 @@ const WL_COUNTRY_TO_LEAGUE: Record<string, WorldLeagueId> = {
   'El Salvador': 'slv_primera',
   Guatemala: 'gua_liga',
   'Arábia Saudita': 'sau_pro',
+  'Emirados Árabes Unidos': 'uae_pro',
+  Catar: 'qat_stars',
+  'Irã': 'irn_pro',
   Japão: 'jpn_j1',
   'Coreia do Sul': 'kor_k1',
   China: 'chn_csl',
@@ -742,6 +745,9 @@ export function resolveClubEconomyTier(club?: ClubEconomyContext | null): Econom
     if (wlId === 'sau_pro') return 'WL_ELITE';
     if (
       wlId === 'usa_mls' ||
+      wlId === 'uae_pro' ||
+      wlId === 'qat_stars' ||
+      wlId === 'irn_pro' ||
       wlId === 'mex_ligamx' ||
       wlId === 'rus_premier' ||
       wlId === 'jpn_j1' ||

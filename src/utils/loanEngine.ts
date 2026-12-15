@@ -449,6 +449,49 @@ export function computeMinimumAcceptableLoanBuyOption(
 }
 
 /**
+ * Determina de forma realista se o clube colocou um jogador na vitrine de empréstimos:
+ * - Sempre verdadeiro se `player.isListedForLoan` estiver marcado.
+ * - Caso contrário, clubes disponibilizam apenas jovens reservas/pouco utilizados
+ *   (até 23 anos, fora do time titular, abaixo da média titular ou sem espaço na função),
+ *   mantendo o mercado de empréstimos realista e enxuto.
+ */
+export function isRealisticallyListedForLoanByClub(
+  player: Player,
+  club: Club
+): boolean {
+  if (player.isLoan || player.retiringAtSeasonEnd) return false;
+  if (player.isListedForLoan) return true;
+  if (player.isStarter) return false;
+  if (player.age > 23) return false;
+
+  const squad = club.squad || [];
+  if (squad.length < 18) return false;
+
+  // Não empresta se o jogador já for o melhor reserva imediato de um setor curto
+  const sameRoleCount = squad.filter((p) => p.detailedRole === player.detailedRole).length;
+  if (player.position === 'GK' && sameRoleCount <= 2) return false;
+  if (player.position !== 'GK' && sameRoleCount <= 2) return false;
+
+  const starters = squad.filter((p) => p.isStarter);
+  const avgStarterOvr =
+    starters.length > 0
+      ? starters.reduce((acc, p) => acc + p.overall, 0) / starters.length
+      : 68;
+
+  // Jovens muito novos (<= 21) fora do titular que não são craques absolutos
+  if (player.age <= 21 && player.overall <= Math.round(avgStarterOvr - 1)) {
+    return true;
+  }
+
+  // Jovens de 22–23 anos que são reservas sobressalentes com pouco espaço
+  if (player.age <= 23 && player.overall <= Math.round(avgStarterOvr - 3) && sameRoleCount >= 4) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
  * Computes the lending club's minimum wage share & upfront loan fee requirements.
  */
 export function computeLoanRequirements(

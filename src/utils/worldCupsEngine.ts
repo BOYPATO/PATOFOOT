@@ -21,6 +21,9 @@ export const WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_gua',
   'wl_cup_concacaf_esp',
   'wl_cup_sau',
+  'wl_cup_uae',
+  'wl_cup_qat',
+  'wl_cup_irn',
   'wl_cup_jpn',
   'wl_cup_kor',
   'wl_cup_chn',
@@ -47,6 +50,9 @@ export const JAN_DEC_WORLD_CUP_IDS: WorldCupId[] = [
 
 export const SPLIT_YEAR_WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_sau',
+  'wl_cup_uae',
+  'wl_cup_qat',
+  'wl_cup_irn',
   'wl_cup_jpn',
   'wl_cup_kor',
   'wl_cup_chn',
@@ -1405,6 +1411,326 @@ export function generateGuatemalaCupFixtures(
 }
 
 // =========================================================
+// 3g2. EMIRADOS ÁRABES UNIDOS: Copa dos Emirados (President's Cup - 16 clubes: Oitavas -> Quartas -> Semifinal -> Final)
+// =========================================================
+export function generateUaeCupFixtures(
+  clubs: Club[],
+  splitSeasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const proClubs = pseudoShuffle(getWorldLeagueClubs(clubs, 'uae_pro'), splitSeasonYear * 211);
+  const extraClubs = pseudoShuffle(
+    clubs.filter((c) => c.id.startsWith('wl_uae_') && getClubWorldLeagueId(c) !== 'uae_pro'),
+    splitSeasonYear * 223
+  );
+  const pool = [...proClubs, ...extraClubs].slice(0, 16);
+  const fixtures: Fixture[] = [];
+
+  const r16Pairs: Array<[Club, Club]> = [];
+  const pairedExtra = Math.min(proClubs.length, extraClubs.length);
+  for (let i = 0; i < pairedExtra; i++) {
+    r16Pairs.push([extraClubs[i], proClubs[i]]);
+  }
+  const leftoverPro = proClubs.slice(pairedExtra);
+  for (let i = 0; i + 1 < leftoverPro.length; i += 2) {
+    r16Pairs.push([leftoverPro[i], leftoverPro[i + 1]]);
+  }
+  const finalPairs = r16Pairs.length === 8
+    ? r16Pairs
+    : Array.from({ length: Math.floor(pool.length / 2) }, (_, i) => [pool[i * 2], pool[i * 2 + 1]] as [Club, Club]);
+
+  for (let i = 0; i < Math.min(8, finalPairs.length); i++) {
+    const [home, away] = finalPairs[i];
+    fixtures.push({
+      id: `uae_cup_r16_m${i}`,
+      round: 1,
+      competition: 'wl_cup_uae',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-10-22`,
+      time: '19:30',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa dos Emirados · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `uae_cup_qf_m${i}`,
+      round: 2,
+      competition: 'wl_cup_uae',
+      homeTeamId: 'TBD_UAE_CUP_R16',
+      awayTeamId: 'TBD_UAE_CUP_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear + 1}-01-21`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa dos Emirados · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `uae_cup_sf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_uae',
+      homeTeamId: 'TBD_UAE_CUP_QF',
+      awayTeamId: 'TBD_UAE_CUP_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear + 1}-03-18`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa dos Emirados · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'uae_cup_final',
+    round: 4,
+    competition: 'wl_cup_uae',
+    homeTeamId: 'TBD_UAE_CUP_SF0',
+    awayTeamId: 'TBD_UAE_CUP_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${splitSeasonYear + 1}-05-15`,
+    time: '20:00',
+    stadiumName: 'Mohammad Bin Zayed Stadium',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa dos Emirados · Grande Final',
+  });
+
+  const blocked = buildSplitYearBlockedSet('uae_pro', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-10-01`, `${splitSeasonYear + 1}-05-25`);
+}
+
+// =========================================================
+// 3g3. CATAR: Copa do Catar (Emir Cup - 16 clubes: Oitavas -> Quartas -> Semifinal -> Final)
+// =========================================================
+export function generateQatarCupFixtures(
+  clubs: Club[],
+  splitSeasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const proClubs = pseudoShuffle(getWorldLeagueClubs(clubs, 'qat_stars'), splitSeasonYear * 227);
+  const extraClubs = pseudoShuffle(
+    clubs.filter((c) => c.id.startsWith('wl_qat_') && getClubWorldLeagueId(c) !== 'qat_stars'),
+    splitSeasonYear * 229
+  );
+  const pool = [...proClubs, ...extraClubs].slice(0, 16);
+  const fixtures: Fixture[] = [];
+
+  const r16Pairs: Array<[Club, Club]> = [];
+  const pairedExtra = Math.min(proClubs.length, extraClubs.length);
+  for (let i = 0; i < pairedExtra; i++) {
+    r16Pairs.push([extraClubs[i], proClubs[i]]);
+  }
+  const leftoverPro = proClubs.slice(pairedExtra);
+  for (let i = 0; i + 1 < leftoverPro.length; i += 2) {
+    r16Pairs.push([leftoverPro[i], leftoverPro[i + 1]]);
+  }
+  const finalPairs = r16Pairs.length === 8
+    ? r16Pairs
+    : Array.from({ length: Math.floor(pool.length / 2) }, (_, i) => [pool[i * 2], pool[i * 2 + 1]] as [Club, Club]);
+
+  for (let i = 0; i < Math.min(8, finalPairs.length); i++) {
+    const [home, away] = finalPairs[i];
+    fixtures.push({
+      id: `qat_cup_r16_m${i}`,
+      round: 1,
+      competition: 'wl_cup_qat',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-10-29`,
+      time: '19:30',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa do Catar · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `qat_cup_qf_m${i}`,
+      round: 2,
+      competition: 'wl_cup_qat',
+      homeTeamId: 'TBD_QAT_CUP_R16',
+      awayTeamId: 'TBD_QAT_CUP_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear + 1}-02-04`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa do Catar · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `qat_cup_sf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_qat',
+      homeTeamId: 'TBD_QAT_CUP_QF',
+      awayTeamId: 'TBD_QAT_CUP_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear + 1}-03-25`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa do Catar · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'qat_cup_final',
+    round: 4,
+    competition: 'wl_cup_qat',
+    homeTeamId: 'TBD_QAT_CUP_SF0',
+    awayTeamId: 'TBD_QAT_CUP_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${splitSeasonYear + 1}-05-22`,
+    time: '20:00',
+    stadiumName: 'Khalifa International Stadium',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa do Catar · Grande Final',
+  });
+
+  const blocked = buildSplitYearBlockedSet('qat_stars', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-10-01`, `${splitSeasonYear + 1}-05-28`);
+}
+
+// =========================================================
+// 3g4. IRÃ: Copa do Irã (Hazfi Cup - 24 clubes: Prelim 16 -> R16 -> QF -> SF -> Final)
+// =========================================================
+export function generateIranCupFixtures(
+  clubs: Club[],
+  splitSeasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const proClubs = [...getWorldLeagueClubs(clubs, 'irn_pro')].sort(
+    (a, b) => (b.reputation || 0) - (a.reputation || 0) || a.id.localeCompare(b.id)
+  );
+  const seeded = pseudoShuffle(proClubs.slice(0, 8), splitSeasonYear * 233);
+  const nonSeededPro = proClubs.slice(8);
+  const extraClubs = clubs.filter((c) => c.id.startsWith('wl_irn_') && getClubWorldLeagueId(c) !== 'irn_pro');
+  const prelimPool = pseudoShuffle([...nonSeededPro, ...extraClubs], splitSeasonYear * 239).slice(0, 16);
+  const fixtures: Fixture[] = [];
+
+  for (let i = 0; i < Math.min(8, Math.floor(prelimPool.length / 2)); i++) {
+    const home = prelimPool[i * 2];
+    const away = prelimPool[i * 2 + 1];
+    fixtures.push({
+      id: `irn_cup_pre_m${i}`,
+      round: 1,
+      competition: 'wl_cup_irn',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-10-22`,
+      time: '16:30',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Fase Preliminar',
+      groupName: 'Copa do Irã · Fase Preliminar',
+    });
+  }
+
+  for (let i = 0; i < Math.min(8, seeded.length); i++) {
+    const home = seeded[i];
+    fixtures.push({
+      id: `irn_cup_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_irn',
+      homeTeamId: home.id,
+      awayTeamId: 'TBD_IRN_CUP_PRE',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-12-10`,
+      time: '17:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa do Irã · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `irn_cup_qf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_irn',
+      homeTeamId: 'TBD_IRN_CUP_R16',
+      awayTeamId: 'TBD_IRN_CUP_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear + 1}-02-18`,
+      time: '17:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa do Irã · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `irn_cup_sf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_irn',
+      homeTeamId: 'TBD_IRN_CUP_QF',
+      awayTeamId: 'TBD_IRN_CUP_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear + 1}-04-08`,
+      time: '18:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa do Irã · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'irn_cup_final',
+    round: 5,
+    competition: 'wl_cup_irn',
+    homeTeamId: 'TBD_IRN_CUP_SF0',
+    awayTeamId: 'TBD_IRN_CUP_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${splitSeasonYear + 1}-05-24`,
+    time: '19:30',
+    stadiumName: 'Azadi Stadium',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa do Irã · Grande Final',
+  });
+
+  const blocked = buildSplitYearBlockedSet('irn_pro', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-10-01`, `${splitSeasonYear + 1}-05-30`);
+}
+
+// =========================================================
 // 3h. CONCACAF: Copa da Liga Especial (12 clubes: 4 grupos de 3, turno e returno, SF e Final ida e volta)
 // =========================================================
 const CESP_GROUPS: Array<{ name: string; teamIds: [string, string, string] }> = [
@@ -2585,6 +2911,15 @@ export function generateAllWorldCupsFixtures(
   if (targets.has('wl_cup_sau')) {
     result.wl_cup_sau = generateSaudiKingsCupFixtures(clubs, splitYear, options);
   }
+  if (targets.has('wl_cup_uae')) {
+    result.wl_cup_uae = generateUaeCupFixtures(clubs, splitYear, options);
+  }
+  if (targets.has('wl_cup_qat')) {
+    result.wl_cup_qat = generateQatarCupFixtures(clubs, splitYear, options);
+  }
+  if (targets.has('wl_cup_irn')) {
+    result.wl_cup_irn = generateIranCupFixtures(clubs, splitYear, options);
+  }
   if (targets.has('wl_cup_jpn')) {
     result.wl_cup_jpn = generateJapanEmperorsCupFixtures(clubs, splitYear, options);
   }
@@ -2849,6 +3184,23 @@ export function syncWorldCupsKnockoutBrackets(params: {
       }
     }
     result.wl_cup_sau = syncFromR16ToFinal(sau, 'sau_kc');
+  }
+
+  if (result.wl_cup_uae) {
+    result.wl_cup_uae = syncFromR16ToFinal([...result.wl_cup_uae], 'uae_cup');
+  }
+
+  if (result.wl_cup_qat) {
+    result.wl_cup_qat = syncFromR16ToFinal([...result.wl_cup_qat], 'qat_cup');
+  }
+
+  if (result.wl_cup_irn) {
+    let irn = [...result.wl_cup_irn];
+    for (let i = 0; i < 8; i++) {
+      const w = resolveTieWinner(undefined, getFix(irn, `irn_cup_pre_m${i}`));
+      if (w) irn = assignSingleLegSlots(irn, `irn_cup_r16_m${i}`, undefined, w);
+    }
+    result.wl_cup_irn = syncFromR16ToFinal(irn, 'irn_cup');
   }
 
   // 7. Copa do Imperador (Japão: 37 clubes -> 5 Prelim -> R32 m0..m4 away -> R16 -> QF -> SF -> Final)

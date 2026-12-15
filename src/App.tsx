@@ -480,6 +480,7 @@ import {
 } from './utils/loanEngine';
 import { checkAndAwardCupPhasePrize } from './utils/prizeEngine';
 import { settleAllSeasonEndPrizes } from './utils/seasonPrizeSettlementEngine';
+import { computeRealisticStartingBudget } from './utils/seasonBudgetEngine';
 import {
   signSponsorContract,
   terminateSponsorSlot,
@@ -5580,21 +5581,22 @@ export default function App() {
     const customClub = options?.customClub;
     const updatedClubs = clubs.map((baseClub) => {
       const c = customClub && baseClub.id === customClub.id ? customClub : baseClub;
+      const realisticStartBalance = computeRealisticStartingBudget(c);
       return {
         ...c,
         isUser: c.id === selectedClubId,
         managerName: c.id === selectedClubId ? managerName : c.managerName,
-        finances:
-          c.id === selectedClubId
-            ? {
-                ...c.finances,
-                balance: Math.round(c.finances.balance * budgetMultiplier),
-                youthAcademyLevel:
-                  chosenChallenge.id === 'SERIE_D_LIBERTADORES'
-                    ? Math.min(5, (c.finances.youthAcademyLevel || 1) + 1)
-                    : c.finances.youthAcademyLevel,
-              }
-            : c.finances,
+        finances: {
+          ...c.finances,
+          balance:
+            c.id === selectedClubId
+              ? Math.round(realisticStartBalance * budgetMultiplier)
+              : realisticStartBalance,
+          youthAcademyLevel:
+            c.id === selectedClubId && chosenChallenge.id === 'SERIE_D_LIBERTADORES'
+              ? Math.min(5, (c.finances.youthAcademyLevel || 1) + 1)
+              : c.finances.youthAcademyLevel,
+        },
         squad: c.squad.map((p) => ensurePlayerContractFields(p, c.country || 'Brasil')),
       };
     });
@@ -12725,6 +12727,7 @@ export default function App() {
   const handleGenerateCompetitionDraw = (comp: CompetitionType) => {
     setGameState((prev) => {
       if (!prev) return null;
+      if (prev.drawnCompetitions?.includes(comp)) return prev;
       return regenerateClubCompetitionDraw(prev, comp).updatedSave;
     });
   };

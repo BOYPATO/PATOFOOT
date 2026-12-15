@@ -339,7 +339,7 @@ export const CupDrawModal: React.FC<CupDrawModalProps> = ({
   const isDone = revealedCount >= drawCards.length;
 
   const handleTriggerRealDraw = () => {
-    if (!canGenerateDraw || !onGenerateDraw) return;
+    if (!canGenerateDraw || alreadyDrawn || !onGenerateDraw) return;
     soundEngine.playCupDrawCue();
     onGenerateDraw(competition);
     setGeneratedNotice(true);
@@ -404,15 +404,20 @@ export const CupDrawModal: React.FC<CupDrawModalProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {canGenerateDraw && onGenerateDraw && (
+            {canGenerateDraw && !alreadyDrawn && onGenerateDraw && (
               <button
                 type="button"
                 onClick={handleTriggerRealDraw}
                 className="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer flex items-center gap-1.5"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>{alreadyDrawn ? 'Sortear Novos Grupos' : 'Gerar Sorteio dos Grupos'}</span>
+                <span>Gerar Sorteio dos Grupos</span>
               </button>
+            )}
+            {alreadyDrawn && (
+              <span className="text-[11px] font-semibold text-slate-400 px-2 py-1">
+                Sorteio oficial definitivo
+              </span>
             )}
 
             {!isDone && (

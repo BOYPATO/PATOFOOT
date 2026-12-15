@@ -68,6 +68,7 @@ import {
 import confetti from 'canvas-confetti';
 import {
   computeRecommendedLoanTerms,
+  isRealisticallyListedForLoanByClub,
   evaluateLoanProposal,
   formatLoanDurationLabel,
   formatLoanIsoDateBR,
@@ -409,7 +410,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     | 'WAGE_DESC'
   >('OVR_DESC');
   const [onlyWithinBudget, setOnlyWithinBudget] = useState<boolean>(false);
-  const [loanFilterMode, setLoanFilterMode] = useState<'EASY' | 'U23' | 'ALL'>('ALL');
+  const [loanFilterMode, setLoanFilterMode] = useState<'EASY' | 'U23' | 'ALL'>('EASY');
   const [marketDisplayLimit, setMarketDisplayLimit] = useState<number>(48);
   const [minOverall, setMinOverall] = useState<number>(initialSearchQuery ? 40 : 50);
   const [maxOverall, setMaxOverall] = useState<number>(99);
@@ -1059,7 +1060,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     setMinAge(16);
     setMaxAge(42);
     setSortBy('OVR_DESC');
-    setLoanFilterMode('ALL');
+    setLoanFilterMode('EASY');
     setMarketDisplayLimit(48);
   };
 
@@ -1255,19 +1256,13 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       if (!matchesAdvancedProfileFilter(item.player, item.club)) return false;
       const clubCountry = item.club.country || 'Brasil';
       const pNat = resolvePlayerNationality(item.player, clubCountry);
-      const isEasyLoan =
-        item.player.isListedForLoan ||
-        (item.player.age <= 23 && !item.player.isStarter) ||
-        (!item.player.isStarter && item.player.overall <= 80);
+      const isClubListedLoan = isRealisticallyListedForLoanByClub(item.player, item.club);
 
-      if (loanFilterMode === 'EASY' && !isEasyLoan) return false;
-      if (loanFilterMode === 'U23' && (item.player.age > 23 || (item.player.isStarter && item.player.overall >= 83))) {
+      if (loanFilterMode === 'EASY' && !isClubListedLoan) return false;
+      if (loanFilterMode === 'U23' && (item.player.age > 23 || item.player.isStarter)) {
         return false;
       }
-      if (loanFilterMode === 'ALL' && item.player.isStarter && item.player.overall >= 86) {
-        // Still allow high starters unless OVR >= 86 untouchable super-stars or listed
-        if (!item.player.isListedForLoan) return false;
-      }
+      // Em 'ALL', permite propor empréstimo a qualquer jogador (clube decide aceitar ou recusar)
       if (onlyWithinBudget && item.player.isStarter && item.player.overall >= 83 && item.player.marketValue * 0.16 > maxSpendBudget) {
         return false;
       }
@@ -3039,16 +3034,16 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
             minAge !== 16 ||
             maxAge !== 42 ||
             sortBy !== 'OVR_DESC' ||
-            loanFilterMode !== 'ALL') && (
+            loanFilterMode !== 'EASY') && (
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.06]">
               <div className="flex flex-wrap items-center gap-2">
                 {activeTab === 'loans' && (
                   <div className="flex items-center gap-1 bg-black/35 border border-white/[0.08] rounded-lg p-0.5">
                     {(
                       [
-                        { id: 'ALL', label: 'Todos Negociáveis' },
-                        { id: 'EASY', label: 'Aceite Fácil' },
-                        { id: 'U23', label: 'Jovens Sub-23' },
+                        { id: 'EASY', label: 'Listados pelos Clubes' },
+                        { id: 'U23', label: 'Jovens Reservas Sub-23' },
+                        { id: 'ALL', label: 'Todos (Propor Empréstimo)' },
                       ] as const
                     ).map((mode) => (
                       <button
@@ -3091,7 +3086,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 minAge !== 16 ||
                 maxAge !== 42 ||
                 sortBy !== 'OVR_DESC' ||
-                loanFilterMode !== 'ALL') && (
+                loanFilterMode !== 'EASY') && (
                 <button
                   type="button"
                   onClick={resetAllMarketFilters}
@@ -5673,19 +5668,52 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       {/* TAB 3: AVAILABLE FOR LOAN (EMPRÉSTIMOS DISPONÍVEIS) */}
       {activeTab === 'loans' && (
         <div className="space-y-4">
-          <div className="bg-slate-950 border border-amber-500/35 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
-            <div>
-              <h3 className="text-sm font-black text-white flex items-center gap-2">
-                <Handshake className="w-4 h-4 text-amber-400" />
-                <span>MERCADO DE EMPRÉSTIMOS DE JOGADORES</span>
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Traga reforços pagando apenas parte do salário com 1 clique nos termos ideais, e opção de compra pré-acordada!
-              </p>
+          <div className="bg-slate-950 border border-amber-500/35 rounded-2xl p-4 space-y-3 shadow-lg">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-black text-white flex items-center gap-2">
+                  <Handshake className="w-4 h-4 text-amber-400" />
+                  <span>MERCADO DE EMPRÉSTIMOS DE JOGADORES</span>
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Lista realista apenas com jovens pouco utilizados e atletas colocados à disposição pelos clubes. Use &ldquo;Todos (Propor Empréstimo)&rdquo; se quiser tentar negociar com qualquer jogador (o clube decide se aceita).
+                </p>
+              </div>
+              <span className="text-xs font-mono text-amber-300 font-bold tabular-nums">
+                {availableLoanPlayers.length}{' '}
+                {loanFilterMode === 'EASY'
+                  ? 'listados p/ empréstimo'
+                  : loanFilterMode === 'U23'
+                  ? 'jovens Sub-23'
+                  : 'atletas no mercado'}
+              </span>
             </div>
-            <span className="text-xs font-mono text-amber-300 font-bold tabular-nums">
-              {availableLoanPlayers.length} atletas negociáveis
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5 bg-black/40 border border-white/[0.08] rounded-xl p-1 w-fit">
+              {(
+                [
+                  { id: 'EASY', label: 'Listados pelos Clubes' },
+                  { id: 'U23', label: 'Jovens Reservas Sub-23' },
+                  { id: 'ALL', label: 'Todos (Propor Empréstimo)' },
+                ] as const
+              ).map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setLoanFilterMode(mode.id);
+                    setMarketDisplayLimit(48);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    loanFilterMode === mode.id
+                      ? 'bg-amber-400 text-slate-950'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {availableLoanPlayers.length === 0 ? (
@@ -5712,8 +5740,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 {availableLoanPlayers.slice(0, marketDisplayLimit).map(({ player, club }) => {
                   const pendingDeal = findPendingTransferForPlayer(pendingTransfers, player.id);
                   const recLoan = computeRecommendedLoanTerms(player, 19);
-                  const isEasyLoan =
-                    player.isListedForLoan || (player.age <= 23 && !player.isStarter);
+                  const isEasyLoan = isRealisticallyListedForLoanByClub(player, club);
                   return (
                     <div
                       key={player.id}

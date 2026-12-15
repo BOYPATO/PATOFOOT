@@ -407,6 +407,14 @@ export function regenerateClubCompetitionDraw(
   const { fixtures: existingFixtures, standings: existingStandings } =
     getClubCompetitionFixturesAndStandings(save, competition);
 
+  if (currentDrawn.includes(competition)) {
+    return {
+      updatedSave: save,
+      regenerated: false,
+      feedback: `${compName} já teve o sorteio oficial realizado — não é possível refazer o sorteio.`,
+    };
+  }
+
   if (existingFixtures.length === 0 || existingFixtures.some((f) => f.played)) {
     return {
       updatedSave: { ...save, drawnCompetitions: nextDrawn },

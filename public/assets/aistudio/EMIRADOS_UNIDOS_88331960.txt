@@ -1,0 +1,69 @@
+EMIRADOS ARABES UNIDOS
+
+LIGA DOS EMIRADOS UNIDOS 14 TIMES
+
+Ajman
+	Ajman	Ajman Stadium
+Al Ain
+	Al Ain (Abu Dhabi)	Hazza Bin Zayed Stadium
+Al Dhafra
+	Madinat Zayed (Abu Dhabi)	Al Dhafra Stadium
+Al Jazira
+	Abu Dhabi	Mohammad Bin Zayed Stadium
+Al Nasr
+	Dubai	Al-Maktoum Stadium
+Al Wahda
+	Abu Dhabi	Al Nahyan Stadium
+Al Wasl
+	Dubai	Zabeel Stadium
+Baniyas
+	Abu Dhabi	Baniyas Stadium
+Hatta
+	Hatta (Dubai)	Hamdan Bin Rashid Stadium
+Kalba
+	Kalba (Sharjah)	Ittihad Kalba Stadium
+Khorfakkan
+	Khor Fakkan (Sharjah)	Saqr bin Mohammad al Qassimi
+Shabab Al Ahli
+	Dubai	Rashid Stadium
+Sharjah
+	Sharjah	Sharjah Stadium
+United FC
+	Dubai	Dubai Sports City
+
+
+COPA DOS EMIRADOS UNIDOS 16 TIMES
+
+Ajman
+	Ajman	Ajman Stadium
+Al Ain
+	Al Ain (Abu Dhabi)	Hazza Bin Zayed Stadium
+Al Dhafra
+	Madinat Zayed (Abu Dhabi)	Al Dhafra Stadium
+Al Jazira
+	Abu Dhabi	Mohammad Bin Zayed Stadium
+Al Nasr
+	Dubai	Al-Maktoum Stadium
+Al Wahda
+	Abu Dhabi	Al Nahyan Stadium
+Al Wasl
+	Dubai	Zabeel Stadium
+Baniyas
+	Abu Dhabi	Baniyas Stadium
+Hatta
+	Hatta (Dubai)	Hamdan Bin Rashid Stadium
+Kalba
+	Kalba (Sharjah)	Ittihad Kalba Stadium
+Khorfakkan
+	Khor Fakkan (Sharjah)	Saqr bin Mohammad al Qassimi
+Shabab Al Ahli
+	Dubai	Rashid Stadium
+Sharjah
+	Sharjah	Sharjah Stadium
+United FC
+	Dubai	Dubai Sports City
+
+Dubai City
+	Dubai	Kings School Al Barsha
+Emirates Club
+	Ras Al Khaimah	Emirates Club Stadium

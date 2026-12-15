@@ -18010,7 +18010,7 @@ export function getNationalTournamentDrawInfo(
         title: previewEdition.title,
         hostName: previewEdition.hostName,
         year: targetYear,
-        canDrawGroups: true,
+        canDrawGroups: !drawnSet.has(previewEdition.id),
         alreadyDrawn: drawnSet.has(previewEdition.id),
         hasPlayedMatches: false,
         qualifiersComplete: true,
@@ -18030,7 +18030,7 @@ export function getNationalTournamentDrawInfo(
       title: existing.title,
       hostName: existing.hostName,
       year: existing.year,
-      canDrawGroups: !hasPlayed && existing.status !== 'COMPLETED',
+      canDrawGroups: !drawnSet.has(existing.id) && !hasPlayed && existing.status !== 'COMPLETED',
       alreadyDrawn: drawnSet.has(existing.id),
       hasPlayedMatches: hasPlayed,
       qualifiersComplete: existing.year === 2026 || wcQualDone,
@@ -18059,7 +18059,7 @@ export function getNationalTournamentDrawInfo(
       title: meta.title,
       hostName: meta.hostName,
       year: nextCycleTargetYear,
-      canDrawGroups: true,
+      canDrawGroups: !drawnSet.has(previewEdition.id),
       alreadyDrawn: drawnSet.has(previewEdition.id),
       hasPlayedMatches: false,
       qualifiersComplete: true,
@@ -18079,7 +18079,7 @@ export function getNationalTournamentDrawInfo(
     title: existing.title,
     hostName: existing.hostName,
     year: existing.year,
-    canDrawGroups: !hasPlayed && existing.status !== 'COMPLETED',
+    canDrawGroups: !drawnSet.has(existing.id) && !hasPlayed && existing.status !== 'COMPLETED',
     alreadyDrawn: drawnSet.has(existing.id),
     hasPlayedMatches: hasPlayed,
     qualifiersComplete:
@@ -18122,12 +18122,14 @@ export function drawNationalTournamentGroups(
     ? prevDrawnList
     : [...prevDrawnList, info.editionId];
 
-  if (!info.canDrawGroups || info.hasPlayedMatches) {
+  if (info.alreadyDrawn || !info.canDrawGroups || info.hasPlayedMatches) {
     return {
       updatedNt: { ...nt, drawnNationalTournaments: nextDrawnList },
       edition: info.edition,
       drawn: false,
-      feedback: `${info.title} já possui partidas disputadas — exibindo o sorteio oficial vigente.`,
+      feedback: info.alreadyDrawn
+        ? `O sorteio oficial de ${info.title} já foi realizado e não pode ser refeito.`
+        : `${info.title} já possui partidas disputadas — exibindo o sorteio oficial vigente.`,
     };
   }
 

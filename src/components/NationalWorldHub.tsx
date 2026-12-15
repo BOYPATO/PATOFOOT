@@ -865,7 +865,7 @@ export const NationalWorldHub: React.FC<NationalWorldHubProps> = ({
                   <Shuffle className="w-4 h-4" />
                   <span>
                     {wcDrawInfo.alreadyDrawn
-                      ? 'Sortear / Rever Grupos da Copa'
+                      ? 'Rever Sorteio Oficial'
                       : 'Gerar Sorteio da Copa do Mundo'}
                   </span>
                 </button>
@@ -2068,7 +2068,7 @@ export const NationalWorldHub: React.FC<NationalWorldHubProps> = ({
                   <Shuffle className="w-4 h-4" />
                   <span>
                     {contDrawInfo.alreadyDrawn
-                      ? 'Sortear / Rever Grupos'
+                      ? 'Rever Sorteio Oficial'
                       : 'Gerar Sorteio dos Grupos'}
                   </span>
                 </button>
@@ -2428,10 +2428,8 @@ export const NationalWorldHub: React.FC<NationalWorldHubProps> = ({
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>
-                      {wcDrawInfo.canDrawGroups
-                        ? wcDrawInfo.alreadyDrawn
-                          ? 'Sortear / Rever Grupos'
-                          : 'Gerar Sorteio'
+                      {wcDrawInfo.canDrawGroups && !wcDrawInfo.alreadyDrawn
+                        ? 'Gerar Sorteio'
                         : 'Rever Sorteio Oficial'}
                     </span>
                   </button>
@@ -2698,10 +2696,8 @@ export const NationalWorldHub: React.FC<NationalWorldHubProps> = ({
                         >
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>
-                            {contDrawInfo.canDrawGroups
-                              ? contDrawInfo.alreadyDrawn
-                                ? 'Sortear / Rever Grupos'
-                                : 'Gerar Sorteio'
+                            {contDrawInfo.canDrawGroups && !contDrawInfo.alreadyDrawn
+                              ? 'Gerar Sorteio'
                               : 'Rever Sorteio Oficial'}
                           </span>
                         </button>

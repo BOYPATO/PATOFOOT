@@ -114,6 +114,13 @@ import {
   getClubInfrastructureUpgradeCosts,
 } from '../utils/clubEconomyScale';
 import { getClubLeaguePrizePreview } from '../utils/seasonPrizeSettlementEngine';
+import {
+  clampTransferBudgetRatio,
+  computeCashflowHealthXRay,
+  getInstallmentSummary,
+  getSplitBudgetAllocation,
+} from '../utils/clubCashflowTools';
+import { MAX_SEASON_BUDGET_CAP } from '../utils/seasonBudgetEngine';
 import confetti from 'canvas-confetti';
 
 interface FinancesStadiumViewProps {
@@ -677,8 +684,32 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
     4 - (currentRound - (club.finances.lastSocioCampaignRound ?? -99))
   );
 
+  const splitBudget = useMemo(() => getSplitBudgetAllocation(club), [club]);
+  const installmentSummary = useMemo(() => getInstallmentSummary(club), [club]);
+  const cashflowXRay = useMemo(
+    () =>
+      computeCashflowHealthXRay({
+        club,
+        monthlyNetFixed: fixedFlow.estimatedMonthlyNetFixed,
+        monthlyBroadcastBase: fixedFlow.monthlyBroadcastBase,
+        currentDate,
+      }),
+    [club, fixedFlow.estimatedMonthlyNetFixed, fixedFlow.monthlyBroadcastBase, currentDate]
+  );
+
+  const handleUpdateTransferRatio = (newRatio: number) => {
+    const clamped = clampTransferBudgetRatio(newRatio);
+    onUpdateFinancesAndStadium({
+      ...club,
+      finances: {
+        ...club.finances,
+        transferBudgetRatio: clamped,
+      },
+    });
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Feedback Banner */}
       {feedback && (
         <div
@@ -720,6 +751,134 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
           )}
         </div>
       )}
+
+      {/* Raio-X do Caixa (Mobile-First Clean Summary) */}
+      <div className="obsidian-panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-300">
+              Raio-X do Caixa
+            </h3>
+            <p className="text-[11px] text-slate-400">
+              Teto anual de orçamento: {formatBrlCompact(MAX_SEASON_BUDGET_CAP)} · Cota TV{' '}
+              {formatBrlCompact(cashflowXRay.tvMonthlyBase)}/mês
+            </p>
+          </div>
+          <span
+            className={`px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+              cashflowXRay.healthStatus === 'FOLGA'
+                ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+                : cashflowXRay.healthStatus === 'ALERTA'
+                ? 'bg-amber-500/15 border-amber-500/35 text-amber-300'
+                : 'bg-rose-500/15 border-rose-500/35 text-rose-300'
+            }`}
+          >
+            {cashflowXRay.healthLabel}
+          </span>
+        </div>
+
+        {/* 3 Main KPIs */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="rounded-xl bg-slate-900/70 border border-slate-800/80 p-3">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Saldo Atual
+            </span>
+            <p
+              className={`text-lg font-black font-mono tabular-nums mt-0.5 ${
+                cashflowXRay.currentBalance < 0 ? 'text-rose-400' : 'text-white'
+              }`}
+            >
+              {formatBrlCompact(cashflowXRay.currentBalance)}
+            </p>
+          </div>
+          <div className="rounded-xl bg-slate-900/70 border border-slate-800/80 p-3">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Projeção Fim do Ano
+            </span>
+            <p
+              className={`text-lg font-black font-mono tabular-nums mt-0.5 ${
+                cashflowXRay.projectedYearEndBalance < 0 ? 'text-rose-400' : 'text-[#7ee259]'
+              }`}
+            >
+              {cashflowXRay.projectedYearEndBalance >= 0 ? '' : '-'}
+              {formatBrlCompact(Math.abs(cashflowXRay.projectedYearEndBalance))}
+            </p>
+          </div>
+          <div className="rounded-xl bg-slate-900/70 border border-slate-800/80 p-3">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Parcelas Próx. Temporada
+            </span>
+            <p
+              className={`text-lg font-black font-mono tabular-nums mt-0.5 ${
+                installmentSummary.nextSeasonNet >= 0 ? 'text-sky-300' : 'text-amber-300'
+              }`}
+            >
+              {installmentSummary.nextSeasonNet >= 0 ? '+' : '-'}
+              {formatBrlCompact(Math.abs(installmentSummary.nextSeasonNet))}
+            </p>
+          </div>
+        </div>
+
+        {/* Orçamento Dividido Slider (Transferências vs. Folha Salarial) */}
+        <div className="rounded-xl bg-slate-900/60 border border-slate-800/80 p-3.5 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span className="font-bold text-slate-200 uppercase tracking-wider">
+              Divisão do Orçamento (Transferências vs. Salários)
+            </span>
+            <span className="font-mono text-slate-400">
+              {Math.round(splitBudget.transferBudgetRatio * 100)}% Mercado ·{' '}
+              {Math.round(splitBudget.wageBudgetRatio * 100)}% Folha
+            </span>
+          </div>
+          <input
+            type="range"
+            min={15}
+            max={90}
+            step={5}
+            value={Math.round(splitBudget.transferBudgetRatio * 100)}
+            onChange={(e) => handleUpdateTransferRatio(Number(e.target.value) / 100)}
+            className="w-full accent-emerald-400 cursor-pointer"
+          />
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="flex flex-col">
+              <span className="text-[10px] text-slate-400 uppercase font-semibold">
+                Verba de Transferência
+              </span>
+              <span className="font-mono font-black text-emerald-300">
+                {formatBrlCompact(splitBudget.transferBudget)}
+              </span>
+            </div>
+            <div className="flex flex-col items-end text-right">
+              <span className="text-[10px] text-slate-400 uppercase font-semibold">
+                Teto Salarial / Mês
+              </span>
+              <span
+                className={`font-mono font-black ${
+                  splitBudget.isWageOverBudget ? 'text-rose-400' : 'text-sky-300'
+                }`}
+              >
+                {formatBrlCompact(splitBudget.monthlyWageBudget)}
+                <span className="text-[10px] text-slate-400 font-normal ml-1">
+                  (atual {formatBrlCompact(splitBudget.currentMonthlyWages)})
+                </span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Active Installments Quick Preview */}
+        {installmentSummary.items.length > 0 && (
+          <div className="text-[11px] text-slate-300 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/70">
+            <span>
+              Parcelas ativas: <strong>{installmentSummary.items.length}</strong> contrato(s)
+            </span>
+            <span className="font-mono">
+              A receber: <strong className="text-emerald-300">{formatBrlCompact(installmentSummary.totalReceivableRemaining)}</strong> ·{' '}
+              A pagar: <strong className="text-rose-300">{formatBrlCompact(installmentSummary.totalPayableRemaining)}</strong>
+            </span>
+          </div>
+        )}
+      </div>
 
       {/* Top Financial Executive KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

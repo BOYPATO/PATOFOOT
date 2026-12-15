@@ -552,7 +552,7 @@ export function calculateMatchDayEconomics(
 
 export function getBankLoanLimitForClub(club: Club): number {
   const base = getClubEconomyProfile(club).bankLoanBase;
-  return Math.round(base * (0.75 + (club.reputation || 2) * 0.1));
+  return Math.min(90_000_000, Math.round(base * (0.75 + (club.reputation || 2) * 0.1)));
 }
 
 export function contractClubBankLoan(
