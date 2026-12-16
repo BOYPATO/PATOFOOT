@@ -106,6 +106,47 @@ import { QATAR_COPA_EXTRA_2026 } from './qatarCopaExtra2026';
 import { IRAN_COPA_EXTRA_2026 } from './iranCopaExtra2026';
 import { INDIA_COPA_EXTRA_2026 } from './indiaCopaExtra2026';
 import { BAHRAIN_COPA_EXTRA_2026 } from './bahrainCopaExtra2026';
+import { EGYPT_COPA_EXTRA_2026 } from './egyptCopaExtra2026';
+import {
+  EGYPT_CLUB_ID_TO_SOCCERWIKI_ID,
+  pickEgyptPlayersWithPhotos,
+} from '../utils/soccerWikiEgyptEngine';
+import { MOROCCO_COPA_EXTRA_2026 } from './moroccoCopaExtra2026';
+import {
+  MOROCCO_CLUB_ID_TO_SOCCERWIKI_ID,
+  pickMoroccoPlayersWithPhotos,
+  resolveMoroccoClubLogoByIdOrName,
+} from '../utils/soccerWikiMoroccoEngine';
+import { ALGERIA_COPA_EXTRA_2026 } from './algeriaCopaExtra2026';
+import {
+  ALGERIA_CLUB_ID_TO_SOCCERWIKI_ID,
+  pickAlgeriaPlayersWithPhotos,
+  resolveAlgeriaClubLogoByIdOrName,
+} from '../utils/soccerWikiAlgeriaEngine';
+import { SOUTH_AFRICA_COPA_EXTRA_2026 } from './southAfricaCopaExtra2026';
+import {
+  SOUTH_AFRICA_CLUB_ID_TO_SOCCERWIKI_ID,
+  pickSouthAfricaPlayersWithPhotos,
+  resolveSouthAfricaClubLogoByIdOrName,
+} from '../utils/soccerWikiSouthAfricaEngine';
+import { TUNISIA_COPA_EXTRA_2026 } from './tunisiaCopaExtra2026';
+import {
+  TUNISIA_CLUB_ID_TO_SOCCERWIKI_ID,
+  pickTunisiaPlayersWithPhotos,
+  resolveTunisiaClubLogoByIdOrName,
+} from '../utils/soccerWikiTunisiaEngine';
+import { TANZANIA_COPA_EXTRA_2026 } from './tanzaniaCopaExtra2026';
+import {
+  TANZANIA_CLUB_ID_TO_SOCCERWIKI_ID,
+  pickTanzaniaPlayersWithPhotos,
+  resolveTanzaniaClubLogoByIdOrName,
+} from '../utils/soccerWikiTanzaniaEngine';
+import { DR_CONGO_COPA_EXTRA_2026 } from './drCongoCopaExtra2026';
+import {
+  DR_CONGO_CLUB_ID_TO_SOCCERWIKI_ID,
+  pickDrCongoPlayersWithPhotos,
+  resolveDrCongoClubLogoByIdOrName,
+} from '../utils/soccerWikiDrCongoEngine';
 import { USA_COPA_EXTRA_2026 } from './usaCopaExtra2026';
 import { MEXICO_COPA_EXTRA_2026 } from './mexicoCopaExtra2026';
 import { CANADA_COPA_EXTRA_2026 } from './canadaCopaExtra2026';
@@ -1103,11 +1144,63 @@ function buildProceduralSquad(params: {
     'MEI', 'MEI', 'MEI', 'MEI',
     'ATA', 'ATA', 'ATA', 'ATA',
   ];
+  const egyptLeagueUsedIds = new Set<number>();
+  const moroccoLeagueUsedIds = new Set<number>();
+  const algeriaLeagueUsedIds = new Set<number>();
+  const southAfricaLeagueUsedIds = new Set<number>();
+  const tunisiaLeagueUsedIds = new Set<number>();
+  const tanzaniaLeagueUsedIds = new Set<number>();
+  const drCongoLeagueUsedIds = new Set<number>();
+  const swLeaguePicked =
+    params.worldLeagueId === 'egy_premier'
+      ? pickEgyptPlayersWithPhotos(
+          templateRoles.length,
+          stableHash(params.id),
+          egyptLeagueUsedIds
+        )
+      : params.worldLeagueId === 'mar_botola'
+      ? pickMoroccoPlayersWithPhotos(
+          templateRoles.length,
+          stableHash(params.id),
+          moroccoLeagueUsedIds
+        )
+      : params.worldLeagueId === 'alg_ligue1'
+      ? pickAlgeriaPlayersWithPhotos(
+          templateRoles.length,
+          stableHash(params.id),
+          algeriaLeagueUsedIds
+        )
+      : params.worldLeagueId === 'rsa_psl'
+      ? pickSouthAfricaPlayersWithPhotos(
+          templateRoles.length,
+          stableHash(params.id),
+          southAfricaLeagueUsedIds
+        )
+      : params.worldLeagueId === 'tun_ligue1'
+      ? pickTunisiaPlayersWithPhotos(
+          templateRoles.length,
+          stableHash(params.id),
+          tunisiaLeagueUsedIds
+        )
+      : params.worldLeagueId === 'tan_premier'
+      ? pickTanzaniaPlayersWithPhotos(
+          templateRoles.length,
+          stableHash(params.id),
+          tanzaniaLeagueUsedIds
+        )
+      : params.worldLeagueId === 'cod_linafoot'
+      ? pickDrCongoPlayersWithPhotos(
+          templateRoles.length,
+          stableHash(params.id),
+          drCongoLeagueUsedIds
+        )
+      : [];
   const usedNames = new Set<string>();
   const usedNums = new Set<number>();
   const players: Player[] = templateRoles.map((role, idx) => {
     const seed = stableHash(`${params.id}_proc_${idx}`);
-    let name = generateDeterministicPlayerName(seed, params.country);
+    const swPick = swLeaguePicked[idx];
+    let name = swPick?.name || generateDeterministicPlayerName(seed, params.country);
     let bump = 1;
     while (usedNames.has(name)) {
       name = generateDeterministicPlayerName(seed + bump * 13, params.country);
@@ -1128,7 +1221,7 @@ function buildProceduralSquad(params: {
     }
     usedNums.add(num);
 
-    return createPlayer(
+    const basePlayer = createPlayer(
       `${params.id}_p_${idx + 1}`,
       name,
       role,
@@ -1148,10 +1241,27 @@ function buildProceduralSquad(params: {
         worldLeagueId: params.worldLeagueId,
       }
     );
+    return swPick?.soccerWikiId ? { ...basePlayer, soccerWikiId: swPick.soccerWikiId } : basePlayer;
   });
 
   return trimSquadToMaxPlayers(normalizeBalancedLineup(players), MAX_SQUAD_SIZE, true);
 }
+
+const EGYPT_COPA_EXTRA_BY_ID = new Map(EGYPT_COPA_EXTRA_2026.map((c) => [c.id, c]));
+const MOROCCO_COPA_EXTRA_BY_ID = new Map(MOROCCO_COPA_EXTRA_2026.map((c) => [c.id, c]));
+const ALGERIA_COPA_EXTRA_BY_ID = new Map(ALGERIA_COPA_EXTRA_2026.map((c) => [c.id, c]));
+const SOUTH_AFRICA_COPA_EXTRA_BY_ID = new Map(
+  SOUTH_AFRICA_COPA_EXTRA_2026.map((c) => [c.id, c])
+);
+const TUNISIA_COPA_EXTRA_BY_ID = new Map(
+  TUNISIA_COPA_EXTRA_2026.map((c) => [c.id, c])
+);
+const TANZANIA_COPA_EXTRA_BY_ID = new Map(
+  TANZANIA_COPA_EXTRA_2026.map((c) => [c.id, c])
+);
+const DR_CONGO_COPA_EXTRA_BY_ID = new Map(
+  DR_CONGO_COPA_EXTRA_2026.map((c) => [c.id, c])
+);
 
 // === LOOKUP FOR CURATED NON-EU CLUB ROSTERS ===
 function resolveNonEuCuratedRoster(
@@ -1215,6 +1325,34 @@ function resolveNonEuCuratedRoster(
   if (subLeagueId === 'rus_premier' && WORLD_CURATED_ROSTERS_2026.russia?.[clubId]) {
     return { tag: 'rus26', tuples: WORLD_CURATED_ROSTERS_2026.russia[clubId] };
   }
+  const egyptExtra = EGYPT_COPA_EXTRA_BY_ID.get(clubId);
+  if (egyptExtra) {
+    return { tag: 'egy_cup26', tuples: egyptExtra.players };
+  }
+  const moroccoExtra = MOROCCO_COPA_EXTRA_BY_ID.get(clubId);
+  if (moroccoExtra) {
+    return { tag: 'mar_cup26', tuples: moroccoExtra.players };
+  }
+  const algeriaExtra = ALGERIA_COPA_EXTRA_BY_ID.get(clubId);
+  if (algeriaExtra) {
+    return { tag: 'alg_cup26', tuples: algeriaExtra.players };
+  }
+  const southAfricaExtra = SOUTH_AFRICA_COPA_EXTRA_BY_ID.get(clubId);
+  if (southAfricaExtra) {
+    return { tag: 'rsa_cup26', tuples: southAfricaExtra.players };
+  }
+  const tunisiaExtra = TUNISIA_COPA_EXTRA_BY_ID.get(clubId);
+  if (tunisiaExtra) {
+    return { tag: 'tun_cup26', tuples: tunisiaExtra.players };
+  }
+  const tanzaniaExtra = TANZANIA_COPA_EXTRA_BY_ID.get(clubId);
+  if (tanzaniaExtra) {
+    return { tag: 'tan_cup26', tuples: tanzaniaExtra.players };
+  }
+  const drCongoExtra = DR_CONGO_COPA_EXTRA_BY_ID.get(clubId);
+  if (drCongoExtra) {
+    return { tag: 'cod_cup26', tuples: drCongoExtra.players };
+  }
 
   return null;
 }
@@ -1273,6 +1411,37 @@ function buildNonEuClubFromMeta(meta: NonEuClubMetaTuple): Club {
     rn_ass: '/assets/aistudio/ASSU_6837087e.png',
   };
 
+  const swEgyptId = EGYPT_CLUB_ID_TO_SOCCERWIKI_ID[id];
+  const egyptLogo =
+    id.startsWith('wl_egy_') && swEgyptId
+      ? `https://cdn.soccerwiki.org/images/logos/clubs/${swEgyptId}.png`
+      : undefined;
+  const swMoroccoId = MOROCCO_CLUB_ID_TO_SOCCERWIKI_ID[id];
+  const moroccoLogo = id.startsWith('wl_mar_')
+    ? resolveMoroccoClubLogoByIdOrName(id, name) || undefined
+    : undefined;
+  const swAlgeriaId = ALGERIA_CLUB_ID_TO_SOCCERWIKI_ID[id];
+  const algeriaLogo = id.startsWith('wl_alg_')
+    ? resolveAlgeriaClubLogoByIdOrName(id, name) || undefined
+    : undefined;
+  const swSouthAfricaId = SOUTH_AFRICA_CLUB_ID_TO_SOCCERWIKI_ID[id];
+  const southAfricaLogo = id.startsWith('wl_rsa_')
+    ? resolveSouthAfricaClubLogoByIdOrName(id, name) || undefined
+    : undefined;
+  const swTunisiaId = TUNISIA_CLUB_ID_TO_SOCCERWIKI_ID[id];
+  const tunisiaLogo = id.startsWith('wl_tun_')
+    ? resolveTunisiaClubLogoByIdOrName(id, name) || undefined
+    : undefined;
+  const swTanzaniaId = TANZANIA_CLUB_ID_TO_SOCCERWIKI_ID[id];
+  const tanzaniaLogo = id.startsWith('wl_tan_')
+    ? resolveTanzaniaClubLogoByIdOrName(id, name) || undefined
+    : undefined;
+  const swDrCongoId = DR_CONGO_CLUB_ID_TO_SOCCERWIKI_ID[id];
+  const drCongoLogo = id.startsWith('wl_cod_')
+    ? resolveDrCongoClubLogoByIdOrName(id, name) || undefined
+    : undefined;
+  const resolvedSwId = swEgyptId || swMoroccoId || swAlgeriaId || swSouthAfricaId || swTunisiaId || swTanzaniaId || swDrCongoId;
+
   return {
     id,
     name,
@@ -1286,7 +1455,8 @@ function buildNonEuClubFromMeta(meta: NonEuClubMetaTuple): Club {
     worldLeagueId,
     rivals: getDefaultClubRivals(id),
     colors: { primary, secondary, text },
-    logoUrl: CUSTOM_CLUB_LOGOS[id],
+    logoUrl: CUSTOM_CLUB_LOGOS[id] || egyptLogo || moroccoLogo || algeriaLogo || southAfricaLogo || tunisiaLogo || tanzaniaLogo || drCongoLogo,
+    ...(resolvedSwId ? { soccerWikiId: resolvedSwId } : {}),
     stadium: {
       name: stadiumName,
       capacity,
@@ -2350,6 +2520,167 @@ export function generateInitialClubs(): Club[] {
         null,
         c.reputation,
         'Bahrein',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...EGYPT_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'EGY',
+        'WL',
+        null,
+        c.reputation,
+        'Egito',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...MOROCCO_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'MAR',
+        'WL',
+        null,
+        c.reputation,
+        'Marrocos',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...ALGERIA_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'ALG',
+        'WL',
+        null,
+        c.reputation,
+        'Argélia',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...SOUTH_AFRICA_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'AFS',
+        'WL',
+        null,
+        c.reputation,
+        'África do Sul',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...TUNISIA_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'TUN',
+        'WL',
+        null,
+        c.reputation,
+        'Tunísia',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...TANZANIA_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'TAN',
+        'WL',
+        null,
+        c.reputation,
+        'Tanzânia',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...DR_CONGO_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'COD',
+        'WL',
+        null,
+        c.reputation,
+        'RD Congo',
         c.primaryColor,
         c.secondaryColor,
         '#ffffff',

@@ -41,6 +41,13 @@ import { QATAR_COPA_EXTRA_2026 } from '../data/qatarCopaExtra2026';
 import { IRAN_COPA_EXTRA_2026 } from '../data/iranCopaExtra2026';
 import { INDIA_COPA_EXTRA_2026 } from '../data/indiaCopaExtra2026';
 import { BAHRAIN_COPA_EXTRA_2026 } from '../data/bahrainCopaExtra2026';
+import { EGYPT_COPA_EXTRA_2026 } from '../data/egyptCopaExtra2026';
+import { MOROCCO_COPA_EXTRA_2026 } from '../data/moroccoCopaExtra2026';
+import { ALGERIA_COPA_EXTRA_2026 } from '../data/algeriaCopaExtra2026';
+import { SOUTH_AFRICA_COPA_EXTRA_2026 } from '../data/southAfricaCopaExtra2026';
+import { TUNISIA_COPA_EXTRA_2026 } from '../data/tunisiaCopaExtra2026';
+import { TANZANIA_COPA_EXTRA_2026 } from '../data/tanzaniaCopaExtra2026';
+import { DR_CONGO_COPA_EXTRA_2026 } from '../data/drCongoCopaExtra2026';
 
 const EXTRA_CUP_ONLY_CLUB_IDS = new Set<string>([
   ...KOREA_COPA_EXTRA_2026.map((c) => c.id),
@@ -63,7 +70,18 @@ const EXTRA_CUP_ONLY_CLUB_IDS = new Set<string>([
   ...IRAN_COPA_EXTRA_2026.map((c) => c.id),
   ...INDIA_COPA_EXTRA_2026.map((c) => c.id),
   ...BAHRAIN_COPA_EXTRA_2026.map((c) => c.id),
+  ...EGYPT_COPA_EXTRA_2026.map((c) => c.id),
+  ...MOROCCO_COPA_EXTRA_2026.map((c) => c.id),
+  ...ALGERIA_COPA_EXTRA_2026.map((c) => c.id),
+  ...SOUTH_AFRICA_COPA_EXTRA_2026.map((c) => c.id),
+  ...TUNISIA_COPA_EXTRA_2026.map((c) => c.id),
+  ...TANZANIA_COPA_EXTRA_2026.map((c) => c.id),
+  ...DR_CONGO_COPA_EXTRA_2026.map((c) => c.id),
 ]);
+
+export function isExtraCupOnlyClubId(clubId?: string | null): boolean {
+  return Boolean(clubId && EXTRA_CUP_ONLY_CLUB_IDS.has(clubId));
+}
 
 export type WorldMacroRegion = 'AMERICA_NORTE' | 'ASIA_RUSSIA' | 'AFRICA';
 
@@ -112,11 +130,16 @@ export const WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'rus_premier',
   'egy_premier',
   'mar_botola',
+  'alg_ligue1',
+  'rsa_psl',
+  'tun_ligue1',
+  'tan_premier',
+  'cod_linafoot',
 ];
 
 export const NORTH_AMERICAN_LEAGUE_IDS: WorldLeagueId[] = ['usa_mls', 'mex_ligamx', 'can_cpl', 'crc_primera', 'jam_premier', 'hon_liga', 'pan_lpf', 'slv_primera', 'gua_liga', 'concacaf_especial'];
 export const ASIA_RUSSIA_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'uae_pro', 'qat_stars', 'irn_pro', 'uzb_super', 'tha_league1', 'irq_stars', 'ind_isl', 'bhr_premier', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
-export const AFRICA_LEAGUE_IDS: WorldLeagueId[] = ['egy_premier', 'mar_botola'];
+export const AFRICA_LEAGUE_IDS: WorldLeagueId[] = ['egy_premier', 'mar_botola', 'alg_ligue1', 'rsa_psl', 'tun_ligue1', 'tan_premier', 'cod_linafoot'];
 export const SPLIT_YEAR_WORLD_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'uae_pro', 'qat_stars', 'irn_pro', 'uzb_super', 'tha_league1', 'irq_stars', 'ind_isl', 'bhr_premier', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
 export const JAN_DEC_WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'usa_mls',
@@ -131,6 +154,11 @@ export const JAN_DEC_WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'concacaf_especial',
   'egy_premier',
   'mar_botola',
+  'alg_ligue1',
+  'rsa_psl',
+  'tun_ligue1',
+  'tan_premier',
+  'cod_linafoot',
 ];
 
 export function isAsiaRussiaLeague(comp: CompetitionType | string): boolean {
@@ -562,8 +590,8 @@ export const WORLD_LEAGUES_META: Record<WorldLeagueId, WorldLeagueMeta> = {
     shortName: 'Liga Egípcia',
     flagEmoji: '🇪🇬',
     primaryColor: '#DC2626',
-    clubsCount: 18,
-    totalRounds: 34,
+    clubsCount: 20,
+    totalRounds: 38,
     internationalBerths: 4,
     relegationSlots: 3,
     championPrize: 24_000_000,
@@ -585,6 +613,91 @@ export const WORLD_LEAGUES_META: Record<WorldLeagueId, WorldLeagueMeta> = {
     relegationSlots: 2,
     championPrize: 20_000_000,
     runnerUpPrize: 10_000_000,
+  },
+  alg_ligue1: {
+    id: 'alg_ligue1',
+    country: 'Argélia',
+    macroRegion: 'AFRICA',
+    macroRegionLabel: 'África',
+    confederationCode: 'CAF',
+    name: 'Ligue Professionnelle 1 (Argélia)',
+    shortName: 'Ligue 1 Argélia',
+    flagEmoji: '🇩🇿',
+    primaryColor: '#15803D',
+    clubsCount: 16,
+    totalRounds: 30,
+    internationalBerths: 4,
+    relegationSlots: 2,
+    championPrize: 18_000_000,
+    runnerUpPrize: 9_000_000,
+  },
+  rsa_psl: {
+    id: 'rsa_psl',
+    country: 'África do Sul',
+    macroRegion: 'AFRICA',
+    macroRegionLabel: 'África',
+    confederationCode: 'CAF',
+    name: 'Premier Soccer League (África do Sul)',
+    shortName: 'PSL África do Sul',
+    flagEmoji: '🇿🇦',
+    primaryColor: '#007749',
+    clubsCount: 16,
+    totalRounds: 30,
+    internationalBerths: 4,
+    relegationSlots: 2,
+    championPrize: 21_000_000,
+    runnerUpPrize: 10_500_000,
+  },
+  tun_ligue1: {
+    id: 'tun_ligue1',
+    country: 'Tunísia',
+    macroRegion: 'AFRICA',
+    macroRegionLabel: 'África',
+    confederationCode: 'CAF',
+    name: 'Ligue Professionnelle 1 (Tunísia)',
+    shortName: 'Ligue 1 Tunísia',
+    flagEmoji: '🇹🇳',
+    primaryColor: '#DC2626',
+    clubsCount: 16,
+    totalRounds: 30,
+    internationalBerths: 4,
+    relegationSlots: 2,
+    championPrize: 18_000_000,
+    runnerUpPrize: 9_000_000,
+  },
+  tan_premier: {
+    id: 'tan_premier',
+    country: 'Tanzânia',
+    macroRegion: 'AFRICA',
+    macroRegionLabel: 'África',
+    confederationCode: 'CAF',
+    name: 'Tanzanian Premier League (Tanzânia)',
+    shortName: 'Premier Tanzânia',
+    flagEmoji: '🇹🇿',
+    primaryColor: '#15803D',
+    clubsCount: 16,
+    totalRounds: 30,
+    internationalBerths: 4,
+    relegationSlots: 2,
+    championPrize: 17_000_000,
+    runnerUpPrize: 8_500_000,
+  },
+  cod_linafoot: {
+    id: 'cod_linafoot',
+    country: 'RD Congo',
+    macroRegion: 'AFRICA',
+    macroRegionLabel: 'África',
+    confederationCode: 'CAF',
+    name: 'Linafoot (RD Congo)',
+    shortName: 'Linafoot RD Congo',
+    flagEmoji: '🇨🇩',
+    primaryColor: '#0284C7',
+    clubsCount: 20,
+    totalRounds: 38,
+    internationalBerths: 4,
+    relegationSlots: 3,
+    championPrize: 18_000_000,
+    runnerUpPrize: 9_000_000,
   },
 };
 
@@ -614,6 +727,11 @@ export const COUNTRY_TO_WORLD_LEAGUE_ID: Record<string, WorldLeagueId> = {
   Rússia: 'rus_premier',
   Egito: 'egy_premier',
   Marrocos: 'mar_botola',
+  'Argélia': 'alg_ligue1',
+  'África do Sul': 'rsa_psl',
+  'Tunísia': 'tun_ligue1',
+  'Tanzânia': 'tan_premier',
+  'RD Congo': 'cod_linafoot',
 };
 
 export function isWorldLeague(comp: CompetitionType | string): comp is WorldLeagueId {
@@ -1036,7 +1154,15 @@ export function computeWorldInternationalQualifiers(
         );
 
   const africaChampionId = pickStrongerChampion(
-    [byLeague.egy_premier?.championId, byLeague.mar_botola?.championId],
+    [
+      byLeague.egy_premier?.championId,
+      byLeague.mar_botola?.championId,
+      byLeague.alg_ligue1?.championId,
+      byLeague.rsa_psl?.championId,
+      byLeague.tun_ligue1?.championId,
+      byLeague.tan_premier?.championId,
+      byLeague.cod_linafoot?.championId,
+    ],
     clubsMap,
     standingsByClubId
   );

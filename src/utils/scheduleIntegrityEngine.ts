@@ -146,8 +146,13 @@ const WORLD_CUP_MIN_COUNTS: Record<WorldCupId, number> = {
   wl_cup_chn: 31,
   wl_cup_aus: 15,
   wl_cup_rus: 33,
-  wl_cup_egy: 17,
-  wl_cup_mar: 15,
+  wl_cup_egy: 39,
+  wl_cup_mar: 31,
+  wl_cup_alg: 31,
+  wl_cup_rsa: 31,
+  wl_cup_tun: 31,
+  wl_cup_tan: 31,
+  wl_cup_cod: 31,
 };
 
 function isValidIsoDate(d?: string): d is string {

@@ -208,6 +208,11 @@ const WL_LEAGUE_TO_SCOPE: Record<string, string> = {
   rus_premier: 'RUS',
   egy_premier: 'EGY',
   mar_botola: 'MAR',
+  alg_ligue1: 'ALG',
+  rsa_psl: 'RSA',
+  tun_ligue1: 'TUN',
+  tan_premier: 'TAN',
+  cod_linafoot: 'COD',
 };
 
 const WL_CUP_TO_SCOPE: Record<string, string> = {
@@ -237,6 +242,11 @@ const WL_CUP_TO_SCOPE: Record<string, string> = {
   wl_cup_rus: 'RUS',
   wl_cup_egy: 'EGY',
   wl_cup_mar: 'MAR',
+  wl_cup_alg: 'ALG',
+  wl_cup_rsa: 'RSA',
+  wl_cup_tun: 'TUN',
+  wl_cup_tan: 'TAN',
+  wl_cup_cod: 'COD',
 };
 
 const COUNTRY_NAME_TO_SCOPE: Record<string, string> = {
@@ -274,6 +284,11 @@ const COUNTRY_NAME_TO_SCOPE: Record<string, string> = {
   Rússia: 'RUS',
   Egito: 'EGY',
   Marrocos: 'MAR',
+  'Argélia': 'ALG',
+  'África do Sul': 'RSA',
+  'Tunísia': 'TUN',
+  'Tanzânia': 'TAN',
+  'RD Congo': 'COD',
 };
 
 function resolveClubScope(club?: Club | null): string | null {

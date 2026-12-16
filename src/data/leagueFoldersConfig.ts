@@ -117,6 +117,22 @@ export const CONTINENTAL_LEAGUES_FOLDER: CompetitionFolderEntry = {
 
 const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
   {
+    id: 'RSA',
+    name: 'África do Sul',
+    flag: '🇿🇦',
+    continentId: 'AFRICA',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['rsa_psl'],
+    competitions: ['rsa_psl', 'wl_cup_rsa'],
+    description: 'Premier Soccer League & Nedbank Cup',
+    clubsSummary: '16 clubes · Liga + Copa (32 clubes)',
+    headline: 'Mamelodi Sundowns, Orlando Pirates, Kaizer Chiefs e Stellenbosch na elite sul-africana',
+    leaguesDetail: [
+      { name: 'Premier Soccer League', detail: 'Mamelodi Sundowns, Orlando Pirates, Kaizer Chiefs, Stellenbosch', clubs: '16 clubes' },
+    ],
+    cupsHighlights: ['Nedbank Cup com 32 clubes', 'Representantes africanos em torneios globais'],
+  },
+  {
     id: 'GER',
     name: 'Alemanha',
     flag: '🇩🇪',
@@ -148,6 +164,22 @@ const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
       { name: 'Saudi Pro League', detail: '1ª divisão saudita · Al-Hilal, Al-Nassr, Al-Ittihad, Al-Ahli', clubs: '18 clubes' },
     ],
     cupsHighlights: ['Copa do Rei Saudita (36 clubes)', 'Vagas diretas na AFC Champions League'],
+  },
+  {
+    id: 'ALG',
+    name: 'Argélia',
+    flag: '🇩🇿',
+    continentId: 'AFRICA',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['alg_ligue1'],
+    competitions: ['alg_ligue1', 'wl_cup_alg'],
+    description: "Ligue Professionnelle 1 & Coupe d'Algérie",
+    clubsSummary: '16 clubes · Liga + Copa (32 clubes)',
+    headline: 'MC Alger, CR Belouizdad, USM Alger e JS Kabylie na elite argelina',
+    leaguesDetail: [
+      { name: 'Ligue Professionnelle 1', detail: 'MC Alger, CR Belouizdad, USM Alger, JS Kabylie', clubs: '16 clubes' },
+    ],
+    cupsHighlights: ["Coupe d'Algérie com 32 clubes", 'Representantes africanos em torneios globais'],
   },
   {
     id: 'UAE',
@@ -629,12 +661,12 @@ const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
     wlLeagueIds: ['egy_premier'],
     competitions: ['egy_premier', 'wl_cup_egy'],
     description: 'Egyptian Premier League & Copa do Egito',
-    clubsSummary: '18 clubes · Liga + Copa',
+    clubsSummary: '20 clubes · Liga + Copa (40 clubes)',
     headline: 'O clássico do Cairo entre Al Ahly e Zamalek na elite africana',
     leaguesDetail: [
-      { name: 'Egyptian Premier League', detail: 'Al Ahly, Zamalek, Pyramids FC e clubes tradicionais do Egito', clubs: '18 clubes' },
+      { name: 'Egyptian Premier League', detail: 'Al Ahly, Zamalek, Pyramids FC e clubes tradicionais do Egito', clubs: '20 clubes' },
     ],
-    cupsHighlights: ['Copa do Egito em mata-mata nacional', 'Acesso ao cenário mundial de clubes'],
+    cupsHighlights: ['Copa do Egito com 40 clubes em mata-mata nacional', 'Acesso ao cenário mundial de clubes'],
   },
   {
     id: 'EQU',
@@ -890,12 +922,12 @@ const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
     wlLeagueIds: ['mar_botola'],
     competitions: ['mar_botola', 'wl_cup_mar'],
     description: 'Botola Pro & Copa do Trono',
-    clubsSummary: '16 clubes · Liga + Copa',
+    clubsSummary: '16 clubes · Liga + Copa (32 clubes)',
     headline: 'Wydad, Raja Casablanca e FAR Rabat na elite marroquina',
     leaguesDetail: [
-      { name: 'Botola Pro', detail: 'Wydad AC, Raja Casablanca, AS FAR, RS Berkane', clubs: '16 clubes' },
+      { name: 'Botola Pro', detail: 'AS FAR, Wydad Casablanca, Raja Casablanca, RS Berkane', clubs: '16 clubes' },
     ],
-    cupsHighlights: ['Copa do Trono do Marrocos', 'Representantes africanos em torneios globais'],
+    cupsHighlights: ['Copa do Trono do Marrocos com 32 clubes', 'Representantes africanos em torneios globais'],
   },
   {
     id: 'MEX',
@@ -978,6 +1010,22 @@ const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
     cupsHighlights: ['Taça de Portugal', 'Taça da Liga (Allianz Cup)', 'Supertaça Cândido de Oliveira'],
   },
   {
+    id: 'COD',
+    name: 'RD Congo',
+    flag: '🇨🇩',
+    continentId: 'AFRICA',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['cod_linafoot'],
+    competitions: ['cod_linafoot', 'wl_cup_cod'],
+    description: 'Linafoot & Coupe du Congo (Copa da RD do Congo)',
+    clubsSummary: '20 clubes · Liga + Copa (32 clubes)',
+    headline: 'TP Mazembe, Saint-Éloi Lupopo, AS Vita Club, DC Motema Pembe e Maniema Union',
+    leaguesDetail: [
+      { name: 'Linafoot', detail: 'TP Mazembe, FC Saint-Éloi Lupopo, SM Sanga Balende, CS Don Bosco', clubs: '20 clubes' },
+    ],
+    cupsHighlights: ['Coupe du Congo (32 clubes)', 'Representantes africanos em torneios globais'],
+  },
+  {
     id: 'RUS',
     name: 'Rússia',
     flag: '🇷🇺',
@@ -1024,6 +1072,38 @@ const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
       { name: 'Super League Suíça', detail: 'Young Boys, FC Basel, FC Zürich, Servette, Lugano', clubs: '12 clubes' },
     ],
     cupsHighlights: ['Schweizer Cup', 'Vagas nas competições da UEFA'],
+  },
+  {
+    id: 'TAN',
+    name: 'Tanzânia',
+    flag: '🇹🇿',
+    continentId: 'AFRICA',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['tan_premier'],
+    competitions: ['tan_premier', 'wl_cup_tan'],
+    description: 'Tanzanian Premier League & Federation Cup (Copa da Tanzânia)',
+    clubsSummary: '16 clubes · Liga + Copa (32 clubes)',
+    headline: 'Young Africans, Simba SC, Azam FC e Singida Black Stars na elite da Tanzânia',
+    leaguesDetail: [
+      { name: 'Tanzanian Premier League', detail: 'Young Africans SC, Simba SC, Azam FC, Singida Black Stars', clubs: '16 clubes' },
+    ],
+    cupsHighlights: ['Federation Cup (32 clubes)', 'Representantes africanos em torneios globais'],
+  },
+  {
+    id: 'TUN',
+    name: 'Tunísia',
+    flag: '🇹🇳',
+    continentId: 'AFRICA',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['tun_ligue1'],
+    competitions: ['tun_ligue1', 'wl_cup_tun'],
+    description: 'Ligue Professionnelle 1 & Tunisian Cup (Copa da Tunísia)',
+    clubsSummary: '16 clubes · Liga + Copa (32 clubes)',
+    headline: 'Espérance de Tunis, Club Africain, Étoile du Sahel, US Monastir e CS Sfaxien',
+    leaguesDetail: [
+      { name: 'Ligue Professionnelle 1', detail: 'Espérance de Tunis, Club Africain, Étoile du Sahel, CS Sfaxien', clubs: '16 clubes' },
+    ],
+    cupsHighlights: ['Tunisian Cup / Coupe de Tunisie (32 clubes)', 'Representantes africanos em torneios globais'],
   },
   {
     id: 'TUR',
@@ -1265,7 +1345,7 @@ export const REGIONAL_CONTINENTAL_FOLDERS: Record<
     leaguesDetail: [
       {
         name: 'Champions Internacional FIFA',
-        detail: 'Com representantes do Egito, Marrocos, Américas, Ásia e Eurásia',
+        detail: 'Com representantes do Egito, Marrocos, Argélia, África do Sul, Tunísia, Tanzânia, RD Congo, Américas, Ásia e Eurásia',
         clubs: '32 clubes',
       },
       {
@@ -1279,7 +1359,7 @@ export const REGIONAL_CONTINENTAL_FOLDERS: Record<
         clubs: 'Mata-mata mundial',
       },
     ],
-    cupsHighlights: ['Vagas diretas via Premier League Egípcia e Botola Pro'],
+    cupsHighlights: ['Vagas diretas via Egito, Marrocos, Argélia, África do Sul, Tunísia, Tanzânia e RD Congo'],
   },
 };
 
@@ -1290,7 +1370,7 @@ const RAW_REGIONAL_CONTINENTS: ContinentFolderGroup[] = [
     id: 'AFRICA',
     name: 'África',
     shortLabel: 'África',
-    subtitle: 'Competições Internacionais + Egito e Marrocos (CAF)',
+    subtitle: 'Competições Internacionais + África do Sul, Argélia, Egito, Marrocos, RD Congo, Tanzânia e Tunísia (CAF)',
     flag: '🌍',
     accent: 'teal',
     countries: [REGIONAL_CONTINENTAL_FOLDERS.AFRICA, ...countriesForContinent('AFRICA')],

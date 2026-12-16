@@ -1,0 +1,104 @@
+MARROCOS
+
+LIGA DO MARROCOS 16 TIMES
+
+AS FAR (Association des Forces Armées Royales)
+	FAR	Rabat
+COD Meknès (Club Omnisports de Meknès)
+	CODM	Meknès
+Difaâ El Jadida (Difaâ Hassani d'El Jadida)
+	DHJ	El Jadida
+FUS Rabat (Fath Union Sport)
+	FUS	Rabat
+Hassania Agadir (Hassania Union Sport d'Agadir)
+	HUSA	Agadir
+Ittihad Tanger (Ittihad Riadi de Tanger)
+	IRT	Tânger
+Kawkab Marrakech (Kawkab Athlétique Club de Marrakech)
+	KACM	Marraquexe
+Maghreb Fès (Maghreb Association Sportive de Fès)
+	MAS	Fez
+Moghreb Tétouan (Moghreb Athlétic de Tétouan)
+	MAT	Tetuão
+Raja Casablanca (Raja Club Athletic)
+	RCA	Casablanca
+Renaissance Zemamra (Club Renaissance Khemis Zemamra)
+	RCAZ	Zemamra
+RS Berkane (Renaissance Sportive de Berkane)
+	RSB	Berkane
+US Amal Tiznit (Union Sportive Amal Tiznit)
+	USAT	Tiznit
+UTS Rabat (Union Touarga Sport)
+	UTS	Rabat
+Wydad Casablanca (Wydad Athletic Club)
+	WAC	Casablanca
+Wydad Témara (Wydad Sportif de Témara)
+	WST	Témara
+
+COPA DO MARROCOS 32 TIMES
+
+AS FAR (Association des Forces Armées Royales)
+	FAR	Rabat
+COD Meknès (Club Omnisports de Meknès)
+	CODM	Meknès
+Difaâ El Jadida (Difaâ Hassani d'El Jadida)
+	DHJ	El Jadida
+FUS Rabat (Fath Union Sport)
+	FUS	Rabat
+Hassania Agadir (Hassania Union Sport d'Agadir)
+	HUSA	Agadir
+Ittihad Tanger (Ittihad Riadi de Tanger)
+	IRT	Tânger
+Kawkab Marrakech (Kawkab Athlétique Club de Marrakech)
+	KACM	Marraquexe
+Maghreb Fès (Maghreb Association Sportive de Fès)
+	MAS	Fez
+Moghreb Tétouan (Moghreb Athlétic de Tétouan)
+	MAT	Tetuão
+Raja Casablanca (Raja Club Athletic)
+	RCA	Casablanca
+Renaissance Zemamra (Club Renaissance Khemis Zemamra)
+	RCAZ	Zemamra
+RS Berkane (Renaissance Sportive de Berkane)
+	RSB	Berkane
+US Amal Tiznit (Union Sportive Amal Tiznit)
+	USAT	Tiznit
+UTS Rabat (Union Touarga Sport)
+	UTS	Rabat
+Wydad Casablanca (Wydad Athletic Club)
+	WAC	Casablanca
+Wydad Témara (Wydad Sportif de Témara)
+	WST	Témara
+
+Chabab Atlas Khénifra
+	CAK	Khénifra
+Chabab Mohammédia
+	SCCM	Mohammédia
+Club Jeunesse Ben Guerir
+	CJBG	Ben Guerir
+Ittihad Zemmouri Khemisset
+	IZK	Khémisset
+Jeunesse Sportive Soualem
+	JSS	Had Soualem
+JS Massira (Jeunesse Sportive El Massira)
+	JSM	El Aiune
+KAC Kénitra (Kénitra Athlétic Club)
+	KAC	Quenitra
+Mouloudia Club Oujda
+	MCO	Oujda
+Olympic Dcheira
+	OD	Dcheira El Jihadia
+Olympique Club de Khouribga
+	OCK	Khouribga
+Olympique Club de Safi
+	OCS	Safim
+Stade Marocain
+	SM	Rabat
+Union Sportive Musulmane d'Oujda
+	USMO	Oujda
+Union Yacoub El Mansour
+	USYM	Rabat
+US Boujaad (Union Sportive Boujaad)
+	USB	Boujad
+Wydad Fes (Wydad Athletic Club de Fès)
+	WAF	Fez

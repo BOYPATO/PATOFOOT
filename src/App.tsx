@@ -214,6 +214,13 @@ import {
 import {
   upgradeSaveWithSoccerWikiGuatemala,
 } from './utils/soccerWikiGuatemalaEngine';
+import { applySoccerWikiEgyptPackToSave } from './utils/soccerWikiEgyptEngine';
+import { applySoccerWikiMoroccoPackToSave } from './utils/soccerWikiMoroccoEngine';
+import { applySoccerWikiAlgeriaPackToSave } from './utils/soccerWikiAlgeriaEngine';
+import { applySoccerWikiSouthAfricaPackToSave } from './utils/soccerWikiSouthAfricaEngine';
+import { applySoccerWikiTunisiaPackToSave } from './utils/soccerWikiTunisiaEngine';
+import { applySoccerWikiTanzaniaPackToSave } from './utils/soccerWikiTanzaniaEngine';
+import { applySoccerWikiDrCongoPackToSave } from './utils/soccerWikiDrCongoEngine';
 import { applyVerifiedClubCrestsToClubs } from './data/clubCrestsCatalog';
 import { soundEngine } from './services/soundEngine';
 import { Header } from './components/Header';
@@ -592,6 +599,7 @@ import {
   isSplitYearWorldLeague,
   isSplitCalendarClub,
   getClubWorldLeagueId,
+  isExtraCupOnlyClubId,
   generateAllWorldLeaguesData,
   awardWorldLeagueEndPrizes,
   resolveWorldLeagueChampionId,
@@ -1729,7 +1737,10 @@ function sanitizeSave(save: GameSave): GameSave {
       southAmericanLeagueId: clubWorking.id.startsWith('sa_arg2_')
         ? undefined
         : clubWorking.southAmericanLeagueId || templateClub?.southAmericanLeagueId,
-      worldLeagueId: clubWorking.worldLeagueId || templateClub?.worldLeagueId,
+      worldLeagueId:
+        isExtraCupOnlyClubId(clubWorking.id)
+          ? undefined
+          : clubWorking.worldLeagueId || templateClub?.worldLeagueId,
       state: clubWorking.state || templateClub?.state || 'SP',
       rivals:
         clubWorking.rivals && clubWorking.rivals.length > 0
@@ -3082,8 +3093,16 @@ function sanitizeSave(save: GameSave): GameSave {
       leagueId === 'sau_pro' ||
       leagueId === 'rus_premier' ||
       leagueId === 'jpn_j1' ||
-      leagueId === 'aus_aleague'
-        ? savedStd.length === expectedCount
+      leagueId === 'aus_aleague' ||
+      leagueId === 'egy_premier' ||
+      leagueId === 'mar_botola' ||
+      leagueId === 'alg_ligue1' ||
+      leagueId === 'rsa_psl' ||
+      leagueId === 'tun_ligue1' ||
+      leagueId === 'tan_premier' ||
+      leagueId === 'cod_linafoot'
+        ? savedStd.length === expectedCount &&
+          !savedStd.some((s) => isExtraCupOnlyClubId(s.teamId))
         : savedStd.length >= expectedCount);
     const hasCompleteSavedLeague =
       !needsCalendarMigration &&
@@ -3624,10 +3643,47 @@ function sanitizeSave(save: GameSave): GameSave {
           awayTeamId: remapLegacySaId(f.awayTeamId),
         }))
       : rawSavedCup;
-    fixturesWorldCups[cupId] = mergeCupTemplateWithPlayed(
-      worldCupsTemplates[cupId] || [],
-      remappedCup
-    );
+    const shouldUpgradeEgyCup =
+      cupId === 'wl_cup_egy' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 39 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeMarCup =
+      cupId === 'wl_cup_mar' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 31 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeAlgCup =
+      cupId === 'wl_cup_alg' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 31 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeRsaCup =
+      cupId === 'wl_cup_rsa' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 31 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeTunCup =
+      cupId === 'wl_cup_tun' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 31 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeTanCup =
+      cupId === 'wl_cup_tan' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 31 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeCodCup =
+      cupId === 'wl_cup_cod' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 31 &&
+      !remappedCup.some((f) => f.played);
+    fixturesWorldCups[cupId] = shouldUpgradeEgyCup || shouldUpgradeMarCup || shouldUpgradeAlgCup || shouldUpgradeRsaCup || shouldUpgradeTunCup || shouldUpgradeTanCup || shouldUpgradeCodCup
+      ? worldCupsTemplates[cupId] || []
+      : mergeCupTemplateWithPlayed(
+          worldCupsTemplates[cupId] || [],
+          remappedCup
+        );
   }
 
   const allMergedForDateCheck = [
@@ -4204,9 +4260,16 @@ function sanitizeSave(save: GameSave): GameSave {
     withSoccerWikiPanama,
     initialClubById
   );
+  const withSoccerWikiEgypt = applySoccerWikiEgyptPackToSave(withSoccerWikiGuatemala).updatedSave;
+  const withSoccerWikiMorocco = applySoccerWikiMoroccoPackToSave(withSoccerWikiEgypt).updatedSave;
+  const withSoccerWikiAlgeria = applySoccerWikiAlgeriaPackToSave(withSoccerWikiMorocco).updatedSave;
+  const withSoccerWikiSouthAfrica = applySoccerWikiSouthAfricaPackToSave(withSoccerWikiAlgeria).updatedSave;
+  const withSoccerWikiTunisia = applySoccerWikiTunisiaPackToSave(withSoccerWikiSouthAfrica).updatedSave;
+  const withSoccerWikiTanzania = applySoccerWikiTanzaniaPackToSave(withSoccerWikiTunisia).updatedSave;
+  const withSoccerWikiDrCongo = applySoccerWikiDrCongoPackToSave(withSoccerWikiTanzania).updatedSave;
   const withVerifiedCrests: GameSave = {
-    ...withSoccerWikiGuatemala,
-    clubs: applyVerifiedClubCrestsToClubs(withSoccerWikiGuatemala.clubs || []),
+    ...withSoccerWikiDrCongo,
+    clubs: applyVerifiedClubCrestsToClubs(withSoccerWikiDrCongo.clubs || []),
   };
   const withRebalancedEconomy = rebalanceSaveEconomy(withVerifiedCrests);
 

@@ -1,0 +1,105 @@
+ARGELIA
+
+LIGA DA ARGELIA 16 TIMES
+
+ASO Chlef (Association Sportive Olympique de Chlef)
+	ASO	Chlef
+CR Belouizdad
+	CRB	Argel
+CR Témouchent
+	CRT	Aïn Témouchent
+CS Constantine (Chabab Sportif de Constantine)
+	CSC	Constantina
+ES Ben Aknoun
+	ESBA	Argel
+ES Sétif (Entente Sportive de Sétif)
+	ESS	Sétif
+JS El Biar
+	JSEB	Argel
+JS Kabylie (Jeunesse Sportive de Kabylie)
+	JSK	Tizi Ouzou
+JS Saoura (Jeunesse Sportive de Saoura)
+	JSS	Béchar
+MB Rouissat
+	MBR	Ouargla
+MC Alger (Mouloudia Club d'Alger)
+	MCA	Argel
+MC Oran (Mouloudia Club d'Oran)
+	MCO	Orã
+Olympique Akbou
+	OA	Akbou
+US Biskra
+	USB	Biskra
+USM Alger (Union Sportive Médina d'Alger)
+	USMA	Argel
+USM Khenchela
+	USMK	Khenchela
+
+COPA DA ARGELIA 32 TIMES
+
+IRB Nezla
+	Nezla
+JS Azazga
+	Azazga
+JS Djidjel
+	Jijel
+JSM Skikda
+	Skikda
+MO Béjaïa
+	Béjaïa
+MO Constantine
+	Constantina
+MSP Batna
+	Batna
+NC Magra
+	Magra
+
+JRB Taghit
+	Taghit
+JSM Tiaret
+	Tiaret
+MC El Bayadh
+	El Bayadh
+MC Saïda
+	Saïda
+NA Hussein Dey
+	Argel
+RC Arbaâ
+	Larbaâ
+RC Kouba
+	Kouba
+USM Blida
+	Blida
+
+ASO Chlef (Association Sportive Olympique de Chlef)
+	ASO	Chlef
+CR Belouizdad
+	CRB	Argel
+CR Témouchent
+	CRT	Aïn Témouchent
+CS Constantine (Chabab Sportif de Constantine)
+	CSC	Constantina
+ES Ben Aknoun
+	ESBA	Argel
+ES Sétif (Entente Sportive de Sétif)
+	ESS	Sétif
+JS El Biar
+	JSEB	Argel
+JS Kabylie (Jeunesse Sportive de Kabylie)
+	JSK	Tizi Ouzou
+JS Saoura (Jeunesse Sportive de Saoura)
+	JSS	Béchar
+MB Rouissat
+	MBR	Ouargla
+MC Alger (Mouloudia Club d'Alger)
+	MCA	Argel
+MC Oran (Mouloudia Club d'Oran)
+	MCO	Orã
+Olympique Akbou
+	OA	Akbou
+US Biskra
+	USB	Biskra
+USM Alger (Union Sportive Médina d'Alger)
+	USMA	Argel
+USM Khenchela
+	USMK	Khenchela

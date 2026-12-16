@@ -88,7 +88,12 @@ export type WorldLeagueId =
   | 'aus_aleague'
   | 'rus_premier'
   | 'egy_premier'
-  | 'mar_botola';
+  | 'mar_botola'
+  | 'alg_ligue1'
+  | 'rsa_psl'
+  | 'tun_ligue1'
+  | 'tan_premier'
+  | 'cod_linafoot';
 
 export type WorldContinentalId = 'copa_internacional' | 'concacaf_champions' | 'afc_champions' | 'afc_champions_2' | 'ofc_champions' | 'leagues_cup';
 
@@ -181,7 +186,12 @@ export type WorldCupId =
   | 'wl_cup_aus'
   | 'wl_cup_rus'
   | 'wl_cup_egy'
-  | 'wl_cup_mar';
+  | 'wl_cup_mar'
+  | 'wl_cup_alg'
+  | 'wl_cup_rsa'
+  | 'wl_cup_tun'
+  | 'wl_cup_tan'
+  | 'wl_cup_cod';
 
 export type CompetitionType = 
   | 'serie_a' 

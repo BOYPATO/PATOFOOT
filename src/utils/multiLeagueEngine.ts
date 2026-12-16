@@ -4725,7 +4725,7 @@ export function syncDynamicKnockoutBrackets(state: {
 
       // Playoff África–Ásia–Pacífico & Copa África–Ásia–Pacífico
       const africaReady =
-        (isLeagueDone('egy_premier') && isLeagueDone('mar_botola')) ||
+        (isLeagueDone('egy_premier') && isLeagueDone('mar_botola') && isLeagueDone('alg_ligue1') && isLeagueDone('rsa_psl') && isLeagueDone('tun_ligue1') && isLeagueDone('tan_premier') && isLeagueDone('cod_linafoot')) ||
         isQ2WindowReached ||
         isDecemberReached;
       const africaChampId = africaReady ? qualifiers?.africaChampionId : undefined;

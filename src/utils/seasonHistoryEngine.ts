@@ -213,6 +213,11 @@ const COUNTRY_BY_PREFIX: Array<{ prefix: string; meta: CompetitionCountryMeta }>
   { prefix: 'wl_cup_rus', meta: { countryKey: 'russia', countryLabel: 'Rússia', countryFlag: '🇷🇺' } },
   { prefix: 'wl_cup_egy', meta: { countryKey: 'egypt', countryLabel: 'Egito', countryFlag: '🇪🇬' } },
   { prefix: 'wl_cup_mar', meta: { countryKey: 'morocco', countryLabel: 'Marrocos', countryFlag: '🇲🇦' } },
+  { prefix: 'wl_cup_alg', meta: { countryKey: 'algeria', countryLabel: 'Argélia', countryFlag: '🇩🇿' } },
+  { prefix: 'wl_cup_rsa', meta: { countryKey: 'south_africa', countryLabel: 'África do Sul', countryFlag: '🇿🇦' } },
+  { prefix: 'wl_cup_tun', meta: { countryKey: 'tunisia', countryLabel: 'Tunísia', countryFlag: '🇹🇳' } },
+  { prefix: 'wl_cup_tan', meta: { countryKey: 'tanzania', countryLabel: 'Tanzânia', countryFlag: '🇹🇿' } },
+  { prefix: 'wl_cup_cod', meta: { countryKey: 'dr_congo', countryLabel: 'RD Congo', countryFlag: '🇨🇩' } },
 ];
 
 export function resolveCompetitionCountryMeta(

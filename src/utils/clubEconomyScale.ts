@@ -70,6 +70,11 @@ const WL_COUNTRY_TO_LEAGUE: Record<string, WorldLeagueId> = {
   Rússia: 'rus_premier',
   Egito: 'egy_premier',
   Marrocos: 'mar_botola',
+  'Argélia': 'alg_ligue1',
+  'África do Sul': 'rsa_psl',
+  'Tunísia': 'tun_ligue1',
+  'Tanzânia': 'tan_premier',
+  'RD Congo': 'cod_linafoot',
 };
 
 function resolveEuLeagueId(club?: ClubEconomyContext | null): EuropeanLeagueId | null {

@@ -1613,6 +1613,71 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
     winnerPrize: 10000000,
     runnerUpPrize: 4000000,
   },
+  {
+    competition: 'wl_cup_alg',
+    phaseMatchString: 'semi',
+    phaseDisplayName: "Classificação à Final da Coupe d'Algérie",
+    winnerPrize: 2500000,
+  },
+  {
+    competition: 'wl_cup_alg',
+    phaseMatchString: 'final',
+    phaseDisplayName: "Título da Coupe d'Algérie da Argélia",
+    winnerPrize: 9000000,
+    runnerUpPrize: 3500000,
+  },
+  {
+    competition: 'wl_cup_rsa',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Final da Nedbank Cup',
+    winnerPrize: 3000000,
+  },
+  {
+    competition: 'wl_cup_rsa',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Nedbank Cup da África do Sul',
+    winnerPrize: 11000000,
+    runnerUpPrize: 4500000,
+  },
+  {
+    competition: 'wl_cup_tun',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Final da Copa da Tunísia',
+    winnerPrize: 2500000,
+  },
+  {
+    competition: 'wl_cup_tun',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Copa da Tunísia',
+    winnerPrize: 9000000,
+    runnerUpPrize: 3500000,
+  },
+  {
+    competition: 'wl_cup_tan',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Final da Copa da Tanzânia',
+    winnerPrize: 2200000,
+  },
+  {
+    competition: 'wl_cup_tan',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Copa da Tanzânia',
+    winnerPrize: 8000000,
+    runnerUpPrize: 3000000,
+  },
+  {
+    competition: 'wl_cup_cod',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Final da Copa da RD do Congo',
+    winnerPrize: 2400000,
+  },
+  {
+    competition: 'wl_cup_cod',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Copa da RD do Congo',
+    winnerPrize: 8500000,
+    runnerUpPrize: 3200000,
+  },
 ];
 
 export const SERIE_A_END_PRIZES: Record<number, number> = {

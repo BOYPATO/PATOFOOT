@@ -638,6 +638,11 @@ const DOMESTIC_CUP_DISPLAY_NAMES: Record<string, string> = {
   wl_cup_rus: 'Copa da Rússia',
   wl_cup_egy: 'Copa do Egito',
   wl_cup_mar: 'Coupe du Trône',
+  wl_cup_alg: "Coupe d'Algérie",
+  wl_cup_rsa: 'Nedbank Cup',
+  wl_cup_tun: 'Copa da Tunísia',
+  wl_cup_tan: 'Copa da Tanzânia',
+  wl_cup_cod: 'Coupe du Congo',
 };
 
 /**
@@ -1184,6 +1189,11 @@ export function settleAllSeasonEndPrizes(
       'wl_cup_concacaf_esp',
       'wl_cup_egy',
       'wl_cup_mar',
+      'wl_cup_alg',
+      'wl_cup_rsa',
+      'wl_cup_tun',
+      'wl_cup_tan',
+      'wl_cup_cod',
     ] as const) {
       const fixList = state.fixturesWorldCups?.[cupId];
       if (!fixList || fixList.length === 0) continue;
