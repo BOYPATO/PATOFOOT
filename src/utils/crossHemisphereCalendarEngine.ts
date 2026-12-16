@@ -57,7 +57,9 @@ import { generateIntercontinentalFixtures, withWorldGuestClubs } from './interco
 import { generateConcacafChampionsFixtures } from './concacafChampionsEngine';
 import {
   CURRENT_AFC_CHAMPIONS_2026_VERSION,
+  CURRENT_AFC_CHAMPIONS_TWO_2026_VERSION,
   generateAfcChampionsFixtures,
+  generateAfcChampionsTwoFixtures,
 } from './afcChampionsEngine';
 import {
   applyAllEstaduaisQualificationsAndRebalanceSerieD,
@@ -442,7 +444,14 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
         updatedClubs,
         nextEuYear,
         state.standingsWorldLeagues,
-        afcChampId || state.reigningAfcChampId
+        afcChampId || state.reigningAfcChampId,
+        state.fixturesWorldCups
+      );
+      const afc2Data = generateAfcChampionsTwoFixtures(
+        updatedClubs,
+        nextEuYear,
+        state.standingsWorldLeagues,
+        state.fixturesWorldCups
       );
       const uclData = generateChampionsLeagueFixtures(
         updatedClubs,
@@ -530,6 +539,7 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
         ...state,
         settledPrizeSeasonKeys: euSettledState.settledPrizeSeasonKeys,
         afcChampions2026Version: CURRENT_AFC_CHAMPIONS_2026_VERSION,
+        afcChampionsTwo2026Version: CURRENT_AFC_CHAMPIONS_TWO_2026_VERSION,
         europeSeasonYear: nextEuYear,
         ...(isUserSplit ? { currentSeasonYear: nextEuYear, currentRound: 1 } : {}),
         reigningUclChampId: effectiveReigningUcl,
@@ -549,6 +559,8 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
         },
         fixturesAfcChampions: afcData.fixtures,
         standingsAfcChampions: afcData.standings,
+        fixturesAfcChampionsTwo: afc2Data.fixtures,
+        standingsAfcChampionsTwo: afc2Data.standings,
         fixturesChampionsLeague: uclData.fixtures,
         standingsChampionsLeague: uclData.standings,
         fixturesEuropaLeague: uelData.fixtures,

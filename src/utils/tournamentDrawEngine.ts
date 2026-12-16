@@ -45,7 +45,8 @@ function getCompetitionSeasonYear(save: GameSave, competition: CompetitionType):
     competition === 'champions_league' ||
     competition === 'europa_league' ||
     competition === 'conference_league' ||
-    competition === 'afc_champions';
+    competition === 'afc_champions' ||
+    competition === 'afc_champions_2';
   if (isEu) {
     return save.europeSeasonYear ?? save.currentSeasonYear;
   }
@@ -97,6 +98,11 @@ export function getClubCompetitionFixturesAndStandings(
         fixtures: save.fixturesAfcChampions || [],
         standings: save.standingsAfcChampions || [],
       };
+    case 'afc_champions_2':
+      return {
+        fixtures: save.fixturesAfcChampionsTwo || [],
+        standings: save.standingsAfcChampionsTwo || [],
+      };
     case 'serie_d':
       return {
         fixtures: save.fixturesD || [],
@@ -134,6 +140,7 @@ export const SPLIT_YEAR_DRAWABLE_COMPETITIONS: CompetitionType[] = [
   'europa_league',
   'conference_league',
   'afc_champions',
+  'afc_champions_2',
 ];
 
 export const CALENDAR_YEAR_DRAWABLE_COMPETITIONS: CompetitionType[] = [

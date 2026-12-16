@@ -24,6 +24,11 @@ export const WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_uae',
   'wl_cup_qat',
   'wl_cup_irn',
+  'wl_cup_uzb',
+  'wl_cup_tha',
+  'wl_cup_irq',
+  'wl_cup_ind',
+  'wl_cup_bhr',
   'wl_cup_jpn',
   'wl_cup_kor',
   'wl_cup_chn',
@@ -53,6 +58,11 @@ export const SPLIT_YEAR_WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_uae',
   'wl_cup_qat',
   'wl_cup_irn',
+  'wl_cup_uzb',
+  'wl_cup_tha',
+  'wl_cup_irq',
+  'wl_cup_ind',
+  'wl_cup_bhr',
   'wl_cup_jpn',
   'wl_cup_kor',
   'wl_cup_chn',
@@ -1731,6 +1741,526 @@ export function generateIranCupFixtures(
 }
 
 // =========================================================
+// 3g5. UZBEQUISTÃO: Copa do Uzbequistão (16 clubes: Oitavas -> Quartas -> Semifinal -> Final)
+// =========================================================
+export function generateUzbekistanCupFixtures(
+  clubs: Club[],
+  splitSeasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const pool = pseudoShuffle(getWorldLeagueClubs(clubs, 'uzb_super'), splitSeasonYear * 241).slice(0, 16);
+  const fixtures: Fixture[] = [];
+
+  for (let i = 0; i < Math.min(8, Math.floor(pool.length / 2)); i++) {
+    const home = pool[i * 2];
+    const away = pool[i * 2 + 1];
+    fixtures.push({
+      id: `uzb_cup_r16_m${i}`,
+      round: 1,
+      competition: 'wl_cup_uzb',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-10-25`,
+      time: '17:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa do Uzbequistão · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `uzb_cup_qf_m${i}`,
+      round: 2,
+      competition: 'wl_cup_uzb',
+      homeTeamId: 'TBD_UZB_CUP_R16',
+      awayTeamId: 'TBD_UZB_CUP_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear + 1}-02-11`,
+      time: '17:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa do Uzbequistão · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `uzb_cup_sf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_uzb',
+      homeTeamId: 'TBD_UZB_CUP_QF',
+      awayTeamId: 'TBD_UZB_CUP_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear + 1}-04-01`,
+      time: '18:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa do Uzbequistão · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'uzb_cup_final',
+    round: 4,
+    competition: 'wl_cup_uzb',
+    homeTeamId: 'TBD_UZB_CUP_SF0',
+    awayTeamId: 'TBD_UZB_CUP_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${splitSeasonYear + 1}-05-20`,
+    time: '19:00',
+    stadiumName: 'Bunyodkor Stadium',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa do Uzbequistão · Grande Final',
+  });
+
+  const blocked = buildSplitYearBlockedSet('uzb_super', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-10-01`, `${splitSeasonYear + 1}-05-28`);
+}
+
+// =========================================================
+// 3g6. TAILÂNDIA: Copa da Tailândia (Thai FA Cup - 16 clubes: Oitavas -> Quartas -> Semifinal -> Final)
+// =========================================================
+export function generateThailandCupFixtures(
+  clubs: Club[],
+  splitSeasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const pool = pseudoShuffle(getWorldLeagueClubs(clubs, 'tha_league1'), splitSeasonYear * 251).slice(0, 16);
+  const fixtures: Fixture[] = [];
+
+  for (let i = 0; i < Math.min(8, Math.floor(pool.length / 2)); i++) {
+    const home = pool[i * 2];
+    const away = pool[i * 2 + 1];
+    fixtures.push({
+      id: `tha_cup_r16_m${i}`,
+      round: 1,
+      competition: 'wl_cup_tha',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-10-28`,
+      time: '18:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa da Tailândia · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `tha_cup_qf_m${i}`,
+      round: 2,
+      competition: 'wl_cup_tha',
+      homeTeamId: 'TBD_THA_CUP_R16',
+      awayTeamId: 'TBD_THA_CUP_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear + 1}-02-17`,
+      time: '18:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa da Tailândia · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `tha_cup_sf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_tha',
+      homeTeamId: 'TBD_THA_CUP_QF',
+      awayTeamId: 'TBD_THA_CUP_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear + 1}-04-07`,
+      time: '18:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa da Tailândia · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'tha_cup_final',
+    round: 4,
+    competition: 'wl_cup_tha',
+    homeTeamId: 'TBD_THA_CUP_SF0',
+    awayTeamId: 'TBD_THA_CUP_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${splitSeasonYear + 1}-05-23`,
+    time: '19:00',
+    stadiumName: 'Rajamangala Stadium',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da Tailândia · Grande Final',
+  });
+
+  const blocked = buildSplitYearBlockedSet('tha_league1', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-10-01`, `${splitSeasonYear + 1}-05-28`);
+}
+
+// =========================================================
+// 3g7. IRAQUE: Copa do Iraque (Iraq FA Cup - 20 clubes: Prelim 8 -> R16 -> QF -> SF -> Final)
+// =========================================================
+export function generateIraqCupFixtures(
+  clubs: Club[],
+  splitSeasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const proClubs = [...getWorldLeagueClubs(clubs, 'irq_stars')].sort(
+    (a, b) => (b.reputation || 0) - (a.reputation || 0) || a.id.localeCompare(b.id)
+  );
+  const seeded = pseudoShuffle(proClubs.slice(0, 12), splitSeasonYear * 257);
+  const prelimPool = pseudoShuffle(proClubs.slice(12), splitSeasonYear * 263).slice(0, 8);
+  const fixtures: Fixture[] = [];
+
+  for (let i = 0; i < Math.min(4, Math.floor(prelimPool.length / 2)); i++) {
+    const home = prelimPool[i * 2];
+    const away = prelimPool[i * 2 + 1];
+    fixtures.push({
+      id: `irq_cup_pre_m${i}`,
+      round: 1,
+      competition: 'wl_cup_irq',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-10-20`,
+      time: '16:30',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Fase Preliminar',
+      groupName: 'Copa do Iraque · Fase Preliminar',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    const home = seeded[i];
+    fixtures.push({
+      id: `irq_cup_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_irq',
+      homeTeamId: home?.id || 'TBD_IRQ_CUP_SEED',
+      awayTeamId: 'TBD_IRQ_CUP_PRE',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-12-08`,
+      time: '17:00',
+      stadiumName: home ? getClubStadiumName(home) : 'Estádio a definir',
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa do Iraque · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    const home = seeded[4 + i * 2];
+    const away = seeded[5 + i * 2];
+    fixtures.push({
+      id: `irq_cup_r16_m${4 + i}`,
+      round: 2,
+      competition: 'wl_cup_irq',
+      homeTeamId: home?.id || 'TBD_IRQ_CUP_SEED',
+      awayTeamId: away?.id || 'TBD_IRQ_CUP_SEED',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-12-08`,
+      time: '17:00',
+      stadiumName: home ? getClubStadiumName(home) : 'Estádio a definir',
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa do Iraque · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `irq_cup_qf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_irq',
+      homeTeamId: 'TBD_IRQ_CUP_R16',
+      awayTeamId: 'TBD_IRQ_CUP_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear + 1}-02-19`,
+      time: '17:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa do Iraque · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `irq_cup_sf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_irq',
+      homeTeamId: 'TBD_IRQ_CUP_QF',
+      awayTeamId: 'TBD_IRQ_CUP_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear + 1}-04-09`,
+      time: '18:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa do Iraque · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'irq_cup_final',
+    round: 5,
+    competition: 'wl_cup_irq',
+    homeTeamId: 'TBD_IRQ_CUP_SF0',
+    awayTeamId: 'TBD_IRQ_CUP_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${splitSeasonYear + 1}-05-25`,
+    time: '19:30',
+    stadiumName: 'Al-Shaab Stadium',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa do Iraque · Grande Final',
+  });
+
+  const blocked = buildSplitYearBlockedSet('irq_stars', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-10-01`, `${splitSeasonYear + 1}-05-30`);
+}
+
+// =========================================================
+// 3g8. ÍNDIA: Copa da Índia (Indian Super Cup - 24 clubes: Prelim 16 -> R16 -> QF -> SF -> Final)
+// =========================================================
+export function generateIndiaCupFixtures(
+  clubs: Club[],
+  splitSeasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const proClubs = [...getWorldLeagueClubs(clubs, 'ind_isl')].sort(
+    (a, b) => (b.reputation || 0) - (a.reputation || 0) || a.id.localeCompare(b.id)
+  );
+  const seeded = pseudoShuffle(proClubs.slice(0, 8), splitSeasonYear * 251);
+  const nonSeededPro = proClubs.slice(8);
+  const extraClubs = clubs.filter((c) => c.id.startsWith('wl_ind_') && getClubWorldLeagueId(c) !== 'ind_isl');
+  const prelimPool = pseudoShuffle([...nonSeededPro, ...extraClubs], splitSeasonYear * 257).slice(0, 16);
+  const fixtures: Fixture[] = [];
+
+  for (let i = 0; i < Math.min(8, Math.floor(prelimPool.length / 2)); i++) {
+    const home = prelimPool[i * 2];
+    const away = prelimPool[i * 2 + 1];
+    fixtures.push({
+      id: `ind_cup_pre_m${i}`,
+      round: 1,
+      competition: 'wl_cup_ind',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-10-24`,
+      time: '16:30',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Fase Preliminar',
+      groupName: 'Copa da Índia · Fase Preliminar',
+    });
+  }
+
+  for (let i = 0; i < Math.min(8, seeded.length); i++) {
+    const home = seeded[i];
+    fixtures.push({
+      id: `ind_cup_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_ind',
+      homeTeamId: home.id,
+      awayTeamId: 'TBD_IND_CUP_PRE',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-12-12`,
+      time: '17:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa da Índia · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `ind_cup_qf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_ind',
+      homeTeamId: 'TBD_IND_CUP_R16',
+      awayTeamId: 'TBD_IND_CUP_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear + 1}-02-20`,
+      time: '17:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa da Índia · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `ind_cup_sf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_ind',
+      homeTeamId: 'TBD_IND_CUP_QF',
+      awayTeamId: 'TBD_IND_CUP_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear + 1}-04-10`,
+      time: '18:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa da Índia · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'ind_cup_final',
+    round: 5,
+    competition: 'wl_cup_ind',
+    homeTeamId: 'TBD_IND_CUP_SF0',
+    awayTeamId: 'TBD_IND_CUP_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${splitSeasonYear + 1}-05-26`,
+    time: '19:30',
+    stadiumName: 'Salt Lake Stadium',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da Índia · Grande Final',
+  });
+
+  const blocked = buildSplitYearBlockedSet('ind_isl', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-10-01`, `${splitSeasonYear + 1}-05-30`);
+}
+
+// =========================================================
+// 3g9. BAHREIN: Copa do Bahrein (King's Cup - 16 clubes: Oitavas -> Quartas -> Semifinal -> Final)
+// =========================================================
+export function generateBahrainCupFixtures(
+  clubs: Club[],
+  splitSeasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const proClubs = pseudoShuffle(getWorldLeagueClubs(clubs, 'bhr_premier'), splitSeasonYear * 263);
+  const extraClubs = pseudoShuffle(
+    clubs.filter((c) => c.id.startsWith('wl_bhr_') && getClubWorldLeagueId(c) !== 'bhr_premier'),
+    splitSeasonYear * 269
+  );
+  const pool = [...proClubs, ...extraClubs].slice(0, 16);
+  const fixtures: Fixture[] = [];
+
+  const r16Pairs: Array<[Club, Club]> = [];
+  const pairedExtra = Math.min(extraClubs.length, proClubs.length);
+  for (let i = 0; i < pairedExtra; i++) {
+    r16Pairs.push([proClubs[i], extraClubs[i]]);
+  }
+  const leftoverPro = proClubs.slice(pairedExtra);
+  for (let i = 0; i + 1 < leftoverPro.length; i += 2) {
+    r16Pairs.push([leftoverPro[i], leftoverPro[i + 1]]);
+  }
+  const finalPairs = r16Pairs.length === 8
+    ? r16Pairs
+    : Array.from({ length: Math.floor(pool.length / 2) }, (_, i) => [pool[i * 2], pool[i * 2 + 1]] as [Club, Club]);
+
+  for (let i = 0; i < Math.min(8, finalPairs.length); i++) {
+    const [home, away] = finalPairs[i];
+    fixtures.push({
+      id: `bhr_cup_r16_m${i}`,
+      round: 1,
+      competition: 'wl_cup_bhr',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-10-28`,
+      time: '19:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa do Bahrein · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `bhr_cup_qf_m${i}`,
+      round: 2,
+      competition: 'wl_cup_bhr',
+      homeTeamId: 'TBD_BHR_CUP_R16',
+      awayTeamId: 'TBD_BHR_CUP_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear + 1}-02-06`,
+      time: '19:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa do Bahrein · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `bhr_cup_sf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_bhr',
+      homeTeamId: 'TBD_BHR_CUP_QF',
+      awayTeamId: 'TBD_BHR_CUP_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear + 1}-03-27`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa do Bahrein · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'bhr_cup_final',
+    round: 4,
+    competition: 'wl_cup_bhr',
+    homeTeamId: 'TBD_BHR_CUP_SF0',
+    awayTeamId: 'TBD_BHR_CUP_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${splitSeasonYear + 1}-05-23`,
+    time: '20:00',
+    stadiumName: 'Bahrain National Stadium',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa do Bahrein · Grande Final',
+  });
+
+  const blocked = buildSplitYearBlockedSet('bhr_premier', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-10-01`, `${splitSeasonYear + 1}-05-30`);
+}
+
+// =========================================================
 // 3h. CONCACAF: Copa da Liga Especial (12 clubes: 4 grupos de 3, turno e returno, SF e Final ida e volta)
 // =========================================================
 const CESP_GROUPS: Array<{ name: string; teamIds: [string, string, string] }> = [
@@ -2920,6 +3450,21 @@ export function generateAllWorldCupsFixtures(
   if (targets.has('wl_cup_irn')) {
     result.wl_cup_irn = generateIranCupFixtures(clubs, splitYear, options);
   }
+  if (targets.has('wl_cup_uzb')) {
+    result.wl_cup_uzb = generateUzbekistanCupFixtures(clubs, splitYear, options);
+  }
+  if (targets.has('wl_cup_tha')) {
+    result.wl_cup_tha = generateThailandCupFixtures(clubs, splitYear, options);
+  }
+  if (targets.has('wl_cup_irq')) {
+    result.wl_cup_irq = generateIraqCupFixtures(clubs, splitYear, options);
+  }
+  if (targets.has('wl_cup_ind')) {
+    result.wl_cup_ind = generateIndiaCupFixtures(clubs, splitYear, options);
+  }
+  if (targets.has('wl_cup_bhr')) {
+    result.wl_cup_bhr = generateBahrainCupFixtures(clubs, splitYear, options);
+  }
   if (targets.has('wl_cup_jpn')) {
     result.wl_cup_jpn = generateJapanEmperorsCupFixtures(clubs, splitYear, options);
   }
@@ -3201,6 +3746,36 @@ export function syncWorldCupsKnockoutBrackets(params: {
       if (w) irn = assignSingleLegSlots(irn, `irn_cup_r16_m${i}`, undefined, w);
     }
     result.wl_cup_irn = syncFromR16ToFinal(irn, 'irn_cup');
+  }
+
+  if (result.wl_cup_uzb) {
+    result.wl_cup_uzb = syncFromR16ToFinal([...result.wl_cup_uzb], 'uzb_cup');
+  }
+
+  if (result.wl_cup_tha) {
+    result.wl_cup_tha = syncFromR16ToFinal([...result.wl_cup_tha], 'tha_cup');
+  }
+
+  if (result.wl_cup_irq) {
+    let irq = [...result.wl_cup_irq];
+    for (let i = 0; i < 4; i++) {
+      const w = resolveTieWinner(undefined, getFix(irq, `irq_cup_pre_m${i}`));
+      if (w) irq = assignSingleLegSlots(irq, `irq_cup_r16_m${i}`, undefined, w);
+    }
+    result.wl_cup_irq = syncFromR16ToFinal(irq, 'irq_cup');
+  }
+
+  if (result.wl_cup_ind) {
+    let ind = [...result.wl_cup_ind];
+    for (let i = 0; i < 8; i++) {
+      const w = resolveTieWinner(undefined, getFix(ind, `ind_cup_pre_m${i}`));
+      if (w) ind = assignSingleLegSlots(ind, `ind_cup_r16_m${i}`, undefined, w);
+    }
+    result.wl_cup_ind = syncFromR16ToFinal(ind, 'ind_cup');
+  }
+
+  if (result.wl_cup_bhr) {
+    result.wl_cup_bhr = syncFromR16ToFinal([...result.wl_cup_bhr], 'bhr_cup');
   }
 
   // 7. Copa do Imperador (Japão: 37 clubes -> 5 Prelim -> R32 m0..m4 away -> R16 -> QF -> SF -> Final)

@@ -626,6 +626,11 @@ const DOMESTIC_CUP_DISPLAY_NAMES: Record<string, string> = {
   wl_cup_uae: 'Copa dos Emirados Árabes Unidos',
   wl_cup_qat: 'Copa do Catar',
   wl_cup_irn: 'Copa do Irã',
+  wl_cup_uzb: 'Copa do Uzbequistão',
+  wl_cup_tha: 'Copa da Tailândia',
+  wl_cup_irq: 'Copa do Iraque',
+  wl_cup_ind: 'Copa da Índia',
+  wl_cup_bhr: 'Copa do Bahrein',
   wl_cup_jpn: 'Copa do Imperador',
   wl_cup_kor: 'Copa da Coreia do Sul',
   wl_cup_chn: 'Copa da China',
@@ -775,6 +780,20 @@ export function settleAllSeasonEndPrizes(
       drawMeritBonus: 500_000,
     });
 
+    // 4b. AFC Champions League Two (Ásia)
+    settleUefaLeaguePhaseCup({
+      bucket: prizeBucket,
+      competitionId: 'afc_champions_2',
+      competitionName: 'AFC Champions League Two',
+      standings: state.standingsAfcChampionsTwo,
+      fixtures: state.fixturesAfcChampionsTwo,
+      participationFee: 4_500_000,
+      topRankBonus: 5_500_000,
+      bottomRankBonus: 600_000,
+      winMeritBonus: 700_000,
+      drawMeritBonus: 250_000,
+    });
+
     // 5. Copas Nacionais Inglesas & Europeias (Participação + Campanha)
     settleDomesticCupParticipation({
       bucket: prizeBucket,
@@ -810,7 +829,7 @@ export function settleAllSeasonEndPrizes(
     }
 
     // Copas nacionais dos países split-year (Arábia, Japão, Coreia do Sul, Rússia)
-    for (const cupId of ['wl_cup_sau', 'wl_cup_uae', 'wl_cup_qat', 'wl_cup_irn', 'wl_cup_jpn', 'wl_cup_kor', 'wl_cup_chn', 'wl_cup_aus', 'wl_cup_rus'] as const) {
+    for (const cupId of ['wl_cup_sau', 'wl_cup_uae', 'wl_cup_qat', 'wl_cup_irn', 'wl_cup_uzb', 'wl_cup_tha', 'wl_cup_irq', 'wl_cup_ind', 'wl_cup_bhr', 'wl_cup_jpn', 'wl_cup_kor', 'wl_cup_chn', 'wl_cup_aus', 'wl_cup_rus'] as const) {
       const fixList = state.fixturesWorldCups?.[cupId];
       if (!fixList || fixList.length === 0) continue;
       const titleRef = getCupReferenceTitlePrize(cupId, 16_000_000);

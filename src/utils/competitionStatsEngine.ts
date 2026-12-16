@@ -64,6 +64,7 @@ export type CompetitionStatsContinentFilter =
   | 'EUROPA'
   | 'AMERICA_NORTE'
   | 'ASIA'
+  | 'OCEANIA'
   | 'AFRICA';
 
 export type CompetitionStatsKind = 'LIGA' | 'COPA' | 'CONTINENTAL' | 'ESTADUAL';
@@ -179,6 +180,7 @@ export function isSplitCalendarCompetitionId(compId: string): boolean {
     c === 'conference_league' ||
     c === 'uefa_supercup' ||
     c === 'afc_champions' ||
+    c === 'afc_champions_2' ||
     c === 'eng_community_shield' ||
     c === 'eng_fa_cup' ||
     c === 'eng_efl_cup'
@@ -292,6 +294,8 @@ export function getLiveFixturesAndStandingsForCompetition(
       return { fixtures: state.fixturesConcacafChampions || [], standings: [] };
     case 'afc_champions':
       return { fixtures: state.fixturesAfcChampions || [], standings: state.standingsAfcChampions || [] };
+    case 'afc_champions_2':
+      return { fixtures: state.fixturesAfcChampionsTwo || [], standings: state.standingsAfcChampionsTwo || [] };
     case 'ofc_champions':
       return { fixtures: state.fixturesOfcChampions || [], standings: state.standingsOfcChampions || [] };
     case 'leagues_cup':

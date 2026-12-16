@@ -39,6 +39,8 @@ import { CANADA_COPA_EXTRA_2026 } from '../data/canadaCopaExtra2026';
 import { UAE_COPA_EXTRA_2026 } from '../data/uaeCopaExtra2026';
 import { QATAR_COPA_EXTRA_2026 } from '../data/qatarCopaExtra2026';
 import { IRAN_COPA_EXTRA_2026 } from '../data/iranCopaExtra2026';
+import { INDIA_COPA_EXTRA_2026 } from '../data/indiaCopaExtra2026';
+import { BAHRAIN_COPA_EXTRA_2026 } from '../data/bahrainCopaExtra2026';
 
 const EXTRA_CUP_ONLY_CLUB_IDS = new Set<string>([
   ...KOREA_COPA_EXTRA_2026.map((c) => c.id),
@@ -59,6 +61,8 @@ const EXTRA_CUP_ONLY_CLUB_IDS = new Set<string>([
   ...UAE_COPA_EXTRA_2026.map((c) => c.id),
   ...QATAR_COPA_EXTRA_2026.map((c) => c.id),
   ...IRAN_COPA_EXTRA_2026.map((c) => c.id),
+  ...INDIA_COPA_EXTRA_2026.map((c) => c.id),
+  ...BAHRAIN_COPA_EXTRA_2026.map((c) => c.id),
 ]);
 
 export type WorldMacroRegion = 'AMERICA_NORTE' | 'ASIA_RUSSIA' | 'AFRICA';
@@ -96,6 +100,11 @@ export const WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'uae_pro',
   'qat_stars',
   'irn_pro',
+  'uzb_super',
+  'tha_league1',
+  'irq_stars',
+  'ind_isl',
+  'bhr_premier',
   'jpn_j1',
   'kor_k1',
   'chn_csl',
@@ -106,9 +115,9 @@ export const WORLD_LEAGUE_IDS: WorldLeagueId[] = [
 ];
 
 export const NORTH_AMERICAN_LEAGUE_IDS: WorldLeagueId[] = ['usa_mls', 'mex_ligamx', 'can_cpl', 'crc_primera', 'jam_premier', 'hon_liga', 'pan_lpf', 'slv_primera', 'gua_liga', 'concacaf_especial'];
-export const ASIA_RUSSIA_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'uae_pro', 'qat_stars', 'irn_pro', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
+export const ASIA_RUSSIA_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'uae_pro', 'qat_stars', 'irn_pro', 'uzb_super', 'tha_league1', 'irq_stars', 'ind_isl', 'bhr_premier', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
 export const AFRICA_LEAGUE_IDS: WorldLeagueId[] = ['egy_premier', 'mar_botola'];
-export const SPLIT_YEAR_WORLD_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'uae_pro', 'qat_stars', 'irn_pro', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
+export const SPLIT_YEAR_WORLD_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'uae_pro', 'qat_stars', 'irn_pro', 'uzb_super', 'tha_league1', 'irq_stars', 'ind_isl', 'bhr_premier', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
 export const JAN_DEC_WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'usa_mls',
   'mex_ligamx',
@@ -373,6 +382,91 @@ export const WORLD_LEAGUES_META: Record<WorldLeagueId, WorldLeagueMeta> = {
     championPrize: 22_000_000,
     runnerUpPrize: 11_000_000,
   },
+  uzb_super: {
+    id: 'uzb_super',
+    country: 'Uzbequistão',
+    macroRegion: 'ASIA_RUSSIA',
+    macroRegionLabel: 'Ásia & Rússia',
+    confederationCode: 'AFC',
+    name: 'Uzbekistan Super League',
+    shortName: 'Super League (UZB)',
+    flagEmoji: '🇺🇿',
+    primaryColor: '#0284c7',
+    clubsCount: 16,
+    totalRounds: 30,
+    internationalBerths: 3,
+    relegationSlots: 2,
+    championPrize: 16_000_000,
+    runnerUpPrize: 8_000_000,
+  },
+  tha_league1: {
+    id: 'tha_league1',
+    country: 'Tailândia',
+    macroRegion: 'ASIA_RUSSIA',
+    macroRegionLabel: 'Ásia & Rússia',
+    confederationCode: 'AFC',
+    name: 'Thai League 1',
+    shortName: 'Thai League 1',
+    flagEmoji: '🇹🇭',
+    primaryColor: '#1e3a8a',
+    clubsCount: 16,
+    totalRounds: 30,
+    internationalBerths: 3,
+    relegationSlots: 3,
+    championPrize: 18_000_000,
+    runnerUpPrize: 9_000_000,
+  },
+  irq_stars: {
+    id: 'irq_stars',
+    country: 'Iraque',
+    macroRegion: 'ASIA_RUSSIA',
+    macroRegionLabel: 'Ásia & Rússia',
+    confederationCode: 'AFC',
+    name: 'Iraq Stars League',
+    shortName: 'Iraq Stars League',
+    flagEmoji: '🇮🇶',
+    primaryColor: '#15803d',
+    clubsCount: 20,
+    totalRounds: 38,
+    internationalBerths: 3,
+    relegationSlots: 2,
+    championPrize: 18_000_000,
+    runnerUpPrize: 9_000_000,
+  },
+  ind_isl: {
+    id: 'ind_isl',
+    country: 'Índia',
+    macroRegion: 'ASIA_RUSSIA',
+    macroRegionLabel: 'Ásia & Rússia',
+    confederationCode: 'AFC',
+    name: 'Indian Super League',
+    shortName: 'Indian Super League',
+    flagEmoji: '🇮🇳',
+    primaryColor: '#ea580c',
+    clubsCount: 13,
+    totalRounds: 24,
+    internationalBerths: 2,
+    relegationSlots: 1,
+    championPrize: 18_000_000,
+    runnerUpPrize: 9_000_000,
+  },
+  bhr_premier: {
+    id: 'bhr_premier',
+    country: 'Bahrein',
+    macroRegion: 'ASIA_RUSSIA',
+    macroRegionLabel: 'Ásia & Rússia',
+    confederationCode: 'AFC',
+    name: 'Bahrain Premier League',
+    shortName: 'Bahrain Premier',
+    flagEmoji: '🇧🇭',
+    primaryColor: '#dc2626',
+    clubsCount: 12,
+    totalRounds: 22,
+    internationalBerths: 2,
+    relegationSlots: 2,
+    championPrize: 16_000_000,
+    runnerUpPrize: 8_000_000,
+  },
   jpn_j1: {
     id: 'jpn_j1',
     country: 'Japão',
@@ -508,6 +602,11 @@ export const COUNTRY_TO_WORLD_LEAGUE_ID: Record<string, WorldLeagueId> = {
   'Emirados Árabes Unidos': 'uae_pro',
   Catar: 'qat_stars',
   'Irã': 'irn_pro',
+  'Uzbequistão': 'uzb_super',
+  'Tailândia': 'tha_league1',
+  Iraque: 'irq_stars',
+  'Índia': 'ind_isl',
+  Bahrein: 'bhr_premier',
   Japão: 'jpn_j1',
   'Coreia do Sul': 'kor_k1',
   China: 'chn_csl',
@@ -524,7 +623,7 @@ export function isWorldLeague(comp: CompetitionType | string): comp is WorldLeag
 export function isWorldInternational(
   comp: CompetitionType | string
 ): comp is WorldContinentalId {
-  return comp === 'copa_internacional' || comp === 'afc_champions' || comp === 'ofc_champions' || comp === 'leagues_cup';
+  return comp === 'copa_internacional' || comp === 'afc_champions' || comp === 'afc_champions_2' || comp === 'ofc_champions' || comp === 'leagues_cup';
 }
 
 export function getClubWorldLeagueId(club?: Club | null): WorldLeagueId | null {

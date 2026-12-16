@@ -63,6 +63,7 @@ const CONTINENT_TABS: Array<{ id: CompetitionStatsContinentFilter; label: string
   { id: 'EUROPA', label: 'Europa' },
   { id: 'AMERICA_NORTE', label: 'América do Norte' },
   { id: 'ASIA', label: 'Ásia & Eurásia' },
+  { id: 'OCEANIA', label: 'Oceania' },
   { id: 'AFRICA', label: 'África' },
 ];
 
@@ -115,7 +116,7 @@ const SULAMERICA_CONTINENTAL_IDS = new Set<string>([
 ]);
 
 const AMERICA_NORTE_CONTINENTAL_IDS = new Set<string>(['concacaf_champions']);
-const ASIA_CONTINENTAL_IDS = new Set<string>(['afc_champions']);
+const ASIA_CONTINENTAL_IDS = new Set<string>(['afc_champions', 'afc_champions_2']);
 
 function matchesContinentFilter(
   item: { id: string; continent: Exclude<CompetitionStatsContinentFilter, 'ALL'> },
@@ -139,7 +140,8 @@ const COMPETITION_SEARCH_ALIASES: Record<string, string> = {
   sulamericana: 'copa sul-americana sulamericana conmebol',
   recopa_sulamericana: 'recopa sul-americana conmebol',
   concacaf_champions: 'concachampions concacaf liga dos campeoes',
-  afc_champions: 'champions da asia afc champions league',
+  afc_champions: 'champions da asia afc champions league elite',
+  afc_champions_2: 'champions dois da asia afc champions league two acl2',
   super_mundial_clubes: 'mundial de clubes fifa super mundial',
   intercontinental: 'copa intercontinental mundial fifa',
   serie_a: 'brasileirao serie a campeonato brasileiro',
@@ -300,6 +302,7 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
       EUROPA: 0,
       AMERICA_NORTE: 0,
       ASIA: 0,
+      OCEANIA: 0,
       AFRICA: 0,
     };
     for (const item of dataset.catalog) {

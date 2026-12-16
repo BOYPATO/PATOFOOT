@@ -39,7 +39,7 @@ export function isKnockoutFixture(fixture?: Fixture | null): boolean {
     return true;
   }
   return Boolean(
-    (comp === 'afc_champions' && (fixture.leg !== undefined || fixture.round >= 9)) ||
+    ((comp === 'afc_champions' || comp === 'afc_champions_2') && (fixture.leg !== undefined || fixture.round >= 9)) ||
     (comp === 'ofc_champions' && (fixture.leg !== undefined || fixture.round >= 7)) ||
     (comp === 'usa_mls' && fixture.id.includes('_po_')) ||
     fixture.id.includes('_playoff_') ||

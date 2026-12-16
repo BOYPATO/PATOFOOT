@@ -378,6 +378,33 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
     runnerUpPrize: 28000000,
   },
 
+  // Liga dos Campeões Dois da Ásia (AFC Champions League Two · Set–Mai)
+  {
+    competition: 'afc_champions_2',
+    phaseMatchString: 'oitavas',
+    phaseDisplayName: 'Classificação às Quartas da AFC Champions League Two',
+    winnerPrize: 3500000,
+  },
+  {
+    competition: 'afc_champions_2',
+    phaseMatchString: 'quartas',
+    phaseDisplayName: 'Classificação à Semifinal da AFC Champions League Two',
+    winnerPrize: 6000000,
+  },
+  {
+    competition: 'afc_champions_2',
+    phaseMatchString: 'semifinal',
+    phaseDisplayName: 'Classificação à Final da AFC Champions League Two',
+    winnerPrize: 10000000,
+  },
+  {
+    competition: 'afc_champions_2',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Liga dos Campeões Dois da Ásia',
+    winnerPrize: 30000000,
+    runnerUpPrize: 14000000,
+  },
+
   // UEFA Champions League (Formato Fase de Liga 36 clubes + Playoffs + Mata-Mata)
   {
     competition: 'champions_league',
@@ -1442,6 +1469,71 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
     phaseDisplayName: 'Título da Copa do Irã',
     winnerPrize: 12000000,
     runnerUpPrize: 5500000,
+  },
+  {
+    competition: 'wl_cup_uzb',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Final da Copa do Uzbequistão',
+    winnerPrize: 2200000,
+  },
+  {
+    competition: 'wl_cup_uzb',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Copa do Uzbequistão',
+    winnerPrize: 8500000,
+    runnerUpPrize: 4000000,
+  },
+  {
+    competition: 'wl_cup_tha',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Final da Copa da Tailândia',
+    winnerPrize: 2400000,
+  },
+  {
+    competition: 'wl_cup_tha',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Copa da Tailândia',
+    winnerPrize: 9500000,
+    runnerUpPrize: 4500000,
+  },
+  {
+    competition: 'wl_cup_irq',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Final da Copa do Iraque',
+    winnerPrize: 2500000,
+  },
+  {
+    competition: 'wl_cup_irq',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Copa do Iraque',
+    winnerPrize: 10000000,
+    runnerUpPrize: 4800000,
+  },
+  {
+    competition: 'wl_cup_ind',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Final da Copa da Índia',
+    winnerPrize: 2400000,
+  },
+  {
+    competition: 'wl_cup_ind',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Copa da Índia',
+    winnerPrize: 9500000,
+    runnerUpPrize: 4500000,
+  },
+  {
+    competition: 'wl_cup_bhr',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Final da Copa do Bahrein',
+    winnerPrize: 2200000,
+  },
+  {
+    competition: 'wl_cup_bhr',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Copa do Bahrein',
+    winnerPrize: 8500000,
+    runnerUpPrize: 4000000,
   },
   {
     competition: 'wl_cup_concacaf_esp',

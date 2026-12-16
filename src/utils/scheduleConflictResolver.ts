@@ -27,7 +27,7 @@ export const IDEAL_MATCH_REST_MINUTES = IDEAL_MATCH_REST_HOURS * 60; // 5.400 mi
 const MINUTES_PER_DAY = 1440;
 const MS_PER_DAY = 86_400_000;
 
-const SPLIT_YEAR_WORLD_CUP_SET = new Set<string>(['wl_cup_sau', 'wl_cup_uae', 'wl_cup_qat', 'wl_cup_irn', 'wl_cup_rus', 'wl_cup_egy', 'wl_cup_mar']);
+const SPLIT_YEAR_WORLD_CUP_SET = new Set<string>(['wl_cup_sau', 'wl_cup_uae', 'wl_cup_qat', 'wl_cup_irn', 'wl_cup_uzb', 'wl_cup_tha', 'wl_cup_irq', 'wl_cup_ind', 'wl_cup_bhr', 'wl_cup_rus', 'wl_cup_egy', 'wl_cup_mar']);
 
 // ============================================================================
 // Country / Confederation Calendar Scopes for Global Competition Date Recognition
@@ -196,6 +196,11 @@ const WL_LEAGUE_TO_SCOPE: Record<string, string> = {
   uae_pro: 'UAE',
   qat_stars: 'QAT',
   irn_pro: 'IRN',
+  uzb_super: 'UZB',
+  tha_league1: 'THA',
+  irq_stars: 'IRQ',
+  ind_isl: 'IND',
+  bhr_premier: 'BHR',
   jpn_j1: 'JPN',
   kor_k1: 'KOR',
   chn_csl: 'CHN',
@@ -220,6 +225,11 @@ const WL_CUP_TO_SCOPE: Record<string, string> = {
   wl_cup_uae: 'UAE',
   wl_cup_qat: 'QAT',
   wl_cup_irn: 'IRN',
+  wl_cup_uzb: 'UZB',
+  wl_cup_tha: 'THA',
+  wl_cup_irq: 'IRQ',
+  wl_cup_ind: 'IND',
+  wl_cup_bhr: 'BHR',
   wl_cup_jpn: 'JPN',
   wl_cup_kor: 'KOR',
   wl_cup_chn: 'CHN',
@@ -378,6 +388,7 @@ type FlatFixturePoolKey =
   | 'fixturesSulamericana'
   | 'fixturesConcacafChampions'
   | 'fixturesAfcChampions'
+  | 'fixturesAfcChampionsTwo'
   | 'fixturesOfcChampions'
   | 'fixturesLeaguesCup'
   | 'fixturesCopaInternacional'
@@ -558,6 +569,18 @@ const FLAT_POOL_DESCRIPTORS: ReadonlyArray<{
       category: 'intl:afc',
       isCup: true,
       compKey: 'afc_champions',
+    },
+  },
+  {
+    key: 'fixturesAfcChampionsTwo',
+    meta: {
+      priority: 86,
+      region: 'all',
+      calendarKind: 'eu',
+      scopes: AFC_COUNTRY_SCOPES,
+      category: 'intl:afc',
+      isCup: true,
+      compKey: 'afc_champions_2',
     },
   },
   {

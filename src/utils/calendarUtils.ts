@@ -2829,49 +2829,64 @@ export function getSplitSeasonStartDate(
  */
 export function getAfcChampionsCalendarDates(startYear: number = 2026): {
   leagueDates: string[];
+  westLeagueDates: string[];
+  eastLeagueDates: string[];
   r16IdaDate: string;
   r16VoltaDate: string;
+  westR16IdaDate: string;
+  westR16VoltaDate: string;
+  eastR16IdaDate: string;
+  eastR16VoltaDate: string;
   qfDate: string;
+  qfIdaDate: string;
+  qfVoltaDate: string;
   sfDate: string;
+  sfIdaDate: string;
+  sfVoltaDate: string;
   finalDate: string;
+  finalIdaDate: string;
+  finalVoltaDate: string;
 } {
   const nextYear = startYear + 1;
-  if (startYear === 2026) {
-    return {
-      leagueDates: [
-        '2026-08-18', // Rodada 1 (início em agosto 2026)
-        '2026-09-15', // Rodada 2
-        '2026-10-13', // Rodada 3
-        '2026-10-27', // Rodada 4
-        '2026-11-24', // Rodada 5
-        '2026-12-08', // Rodada 6 (antes da pausa da Copa da Ásia)
-        '2027-02-09', // Rodada 7 (retomada em fevereiro)
-        '2027-02-16', // Rodada 8
-      ],
-      r16IdaDate: '2027-03-03',
-      r16VoltaDate: '2027-03-10',
-      qfDate: '2027-04-23',
-      sfDate: '2027-04-27',
-      finalDate: '2027-05-01', // 1º de maio de 2027 na Arábia Saudita
-    };
-  }
-
+  const westLeagueDates = [
+    `${startYear}-09-14`, // 1ª rodada Oeste (14–15 set)
+    `${startYear}-10-12`, // 2ª rodada Oeste (12–13 out)
+    `${startYear}-10-26`, // 3ª rodada Oeste (26–27 out)
+    `${startYear}-11-02`, // 4ª rodada Oeste (2–3 nov)
+    `${startYear}-11-23`, // 5ª rodada Oeste (23–24 nov)
+    `${startYear}-12-07`, // 6ª rodada Oeste (7–8 dez)
+    `${nextYear}-02-08`,  // 7ª rodada Oeste (8–9 fev)
+    `${nextYear}-02-15`,  // 8ª rodada Oeste (15–16 fev)
+  ];
+  const eastLeagueDates = [
+    `${startYear}-09-15`, // 1ª rodada Leste (15–16 set)
+    `${startYear}-10-13`, // 2ª rodada Leste (13–14 out)
+    `${startYear}-10-27`, // 3ª rodada Leste (27–28 out)
+    `${startYear}-11-03`, // 4ª rodada Leste (3–4 nov)
+    `${startYear}-11-24`, // 5ª rodada Leste (24–25 nov)
+    `${startYear}-12-01`, // 6ª rodada Leste (1–2 dez)
+    `${nextYear}-02-09`,  // 7ª rodada Leste (9–10 fev)
+    `${nextYear}-02-16`,  // 8ª rodada Leste (16–17 fev)
+  ];
   return {
-    leagueDates: [
-      `${startYear}-08-18`,
-      `${startYear}-09-15`,
-      `${startYear}-10-13`,
-      `${startYear}-10-27`,
-      `${startYear}-11-24`,
-      `${startYear}-12-08`,
-      `${nextYear}-02-09`,
-      `${nextYear}-02-16`,
-    ],
-    r16IdaDate: `${nextYear}-03-03`,
-    r16VoltaDate: `${nextYear}-03-10`,
-    qfDate: `${nextYear}-04-23`,
-    sfDate: `${nextYear}-04-27`,
+    leagueDates: westLeagueDates,
+    westLeagueDates,
+    eastLeagueDates,
+    r16IdaDate: `${nextYear}-03-01`,
+    r16VoltaDate: `${nextYear}-03-16`,
+    westR16IdaDate: `${nextYear}-03-01`,
+    westR16VoltaDate: `${nextYear}-03-16`,
+    eastR16IdaDate: `${nextYear}-03-09`,
+    eastR16VoltaDate: `${nextYear}-03-17`,
+    qfDate: `${nextYear}-04-06`,
+    qfIdaDate: `${nextYear}-04-06`,
+    qfVoltaDate: `${nextYear}-04-13`,
+    sfDate: `${nextYear}-04-20`,
+    sfIdaDate: `${nextYear}-04-20`,
+    sfVoltaDate: `${nextYear}-04-27`,
     finalDate: `${nextYear}-05-01`,
+    finalIdaDate: `${nextYear}-04-29`,
+    finalVoltaDate: `${nextYear}-05-01`,
   };
 }
 

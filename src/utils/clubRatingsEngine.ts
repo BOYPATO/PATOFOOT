@@ -400,6 +400,12 @@ export function getBaselineClubSectorTarget(
       base = club.reputation >= 3 ? 65 : 61;
     } else if (club.worldLeagueId === 'egy_premier' || club.worldLeagueId === 'mar_botola' || club.worldLeagueId === 'irn_pro') {
       base = club.reputation >= 4 ? 72 : club.reputation === 3 ? 67 : 64;
+    } else if (club.worldLeagueId === 'uzb_super' || club.worldLeagueId === 'tha_league1' || club.worldLeagueId === 'irq_stars') {
+      base = club.reputation >= 4 ? 70 : club.reputation === 3 ? 66 : 62;
+    } else if (club.worldLeagueId === 'ind_isl') {
+      base = club.reputation >= 4 ? 69 : club.reputation === 3 ? 65 : 61;
+    } else if (club.worldLeagueId === 'bhr_premier') {
+      base = club.reputation >= 4 ? 68 : club.reputation === 3 ? 64 : 60;
     } else if (club.worldLeagueId === 'uae_pro' || club.worldLeagueId === 'qat_stars') {
       base = club.reputation >= 4 ? 73 : club.reputation === 3 ? 69 : 64;
     } else if (
@@ -736,6 +742,9 @@ function getDivisionOverallBounds(club: Club): { minDiv: number; maxDiv: number 
     if (club.worldLeagueId === 'concacaf_especial') return { minDiv: 53, maxDiv: 71 };
     if (club.worldLeagueId === 'uae_pro' || club.worldLeagueId === 'qat_stars') return { minDiv: 58, maxDiv: 80 };
     if (club.worldLeagueId === 'irn_pro') return { minDiv: 57, maxDiv: 78 };
+    if (club.worldLeagueId === 'uzb_super' || club.worldLeagueId === 'tha_league1' || club.worldLeagueId === 'irq_stars') return { minDiv: 55, maxDiv: 75 };
+    if (club.worldLeagueId === 'ind_isl') return { minDiv: 54, maxDiv: 74 };
+    if (club.worldLeagueId === 'bhr_premier') return { minDiv: 53, maxDiv: 73 };
     if (
       club.worldLeagueId === 'jpn_j1' ||
       club.worldLeagueId === 'kor_k1' ||

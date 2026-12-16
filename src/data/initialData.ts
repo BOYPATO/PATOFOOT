@@ -104,6 +104,8 @@ import { GUATEMALA_COPA_EXTRA_2026 } from './guatemalaCopaExtra2026';
 import { UAE_COPA_EXTRA_2026 } from './uaeCopaExtra2026';
 import { QATAR_COPA_EXTRA_2026 } from './qatarCopaExtra2026';
 import { IRAN_COPA_EXTRA_2026 } from './iranCopaExtra2026';
+import { INDIA_COPA_EXTRA_2026 } from './indiaCopaExtra2026';
+import { BAHRAIN_COPA_EXTRA_2026 } from './bahrainCopaExtra2026';
 import { USA_COPA_EXTRA_2026 } from './usaCopaExtra2026';
 import { MEXICO_COPA_EXTRA_2026 } from './mexicoCopaExtra2026';
 import { CANADA_COPA_EXTRA_2026 } from './canadaCopaExtra2026';
@@ -2302,6 +2304,52 @@ export function generateInitialClubs(): Club[] {
         null,
         c.reputation,
         'Irã',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...INDIA_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'IND',
+        'WL',
+        null,
+        c.reputation,
+        'Índia',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...BAHRAIN_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'BHR',
+        'WL',
+        null,
+        c.reputation,
+        'Bahrein',
         c.primaryColor,
         c.secondaryColor,
         '#ffffff',

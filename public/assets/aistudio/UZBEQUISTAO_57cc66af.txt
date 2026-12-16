@@ -1,0 +1,71 @@
+UZBEQUISTAO
+
+LIGA DOS UZBEQUISTAO 16 TIMES
+
+AGMK (FK OKMK)
+	Olmaliq
+Andijan (PFK Andijon)
+	Andijan
+Bunyodkor
+	Tashkent
+Buxoro (Bukhoro FK)
+	Bukhara
+Dinamo Samarqand
+	Samarcanda
+Kokand 1912
+	Kokand
+Lokomotiv Tashkent
+	Tashkent
+Mash'al Mubarek
+	Mubarek
+Nasaf Qarshi
+	Qarshi
+Navbahor Namangan
+	Namangan
+Neftchi Fergana
+	Fergana
+Pakhtakor Tashkent
+	Tashkent
+Qizilqum Zarafshon
+	Zarafshon
+Sogdiana Jizzakh
+	Jizzakh
+Surkhon Termez
+	Termez
+Xorazm Urganch
+	Urgench
+
+COPA DO UZBEQUISTAO 16 TIMES
+
+AGMK (FK OKMK)
+	Olmaliq
+Andijan (PFK Andijon)
+	Andijan
+Bunyodkor
+	Tashkent
+Buxoro (Bukhoro FK)
+	Bukhara
+Dinamo Samarqand
+	Samarcanda
+Kokand 1912
+	Kokand
+Lokomotiv Tashkent
+	Tashkent
+Mash'al Mubarek
+	Mubarek
+Nasaf Qarshi
+	Qarshi
+Navbahor Namangan
+	Namangan
+Neftchi Fergana
+	Fergana
+Pakhtakor Tashkent
+	Tashkent
+Qizilqum Zarafshon
+	Zarafshon
+Sogdiana Jizzakh
+	Jizzakh
+Surkhon Termez
+	Termez
+Xorazm Urganch
+	Urgench

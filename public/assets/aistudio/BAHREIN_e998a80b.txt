@@ -1,0 +1,64 @@
+BAHREIN
+
+LIGA DO BAHREIN 12 TIMES
+
+Aali Club (Ali CSC)
+	A'ali
+Al-Ahli Club
+	Manama
+Al-Hidd SCC
+	Al Hidd
+Al-Ittifaq Maqaba
+	Maqaba
+Al-Khaldiya SC
+	Hamad Town / Riffa
+Al-Muharraq SC
+	Muharraq
+Al-Najma SC
+	Manama
+Al-Riffa SC
+	Riffa
+East Riffa Club
+	Riffa
+Malkiya Club
+	Malkiya
+Manama Club
+	Manama
+Sitra Club
+	Sitra
+
+COPA DO BAHREIN 16 TIMES
+
+Aali Club (Ali CSC)
+	A'ali
+Al-Ahli Club
+	Manama
+Al-Hidd SCC
+	Al Hidd
+Al-Ittifaq Maqaba
+	Maqaba
+Al-Khaldiya SC
+	Hamad Town / Riffa
+Al-Muharraq SC
+	Muharraq
+Al-Najma SC
+	Manama
+Al-Riffa SC
+	Riffa
+East Riffa Club
+	Riffa
+Malkiya Club
+	Malkiya
+Manama Club
+	Manama
+Sitra Club
+	Sitra
+
+Al-Tadamun Buri
+	Buri
+Bahrain SC
+	Muharraq
+Budaiya Club
+	Budaiya
+Buri CSC (Bouri)
+	Buri

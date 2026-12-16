@@ -77,6 +77,11 @@ export type WorldLeagueId =
   | 'uae_pro'
   | 'qat_stars'
   | 'irn_pro'
+  | 'uzb_super'
+  | 'tha_league1'
+  | 'irq_stars'
+  | 'ind_isl'
+  | 'bhr_premier'
   | 'jpn_j1'
   | 'kor_k1'
   | 'chn_csl'
@@ -85,7 +90,7 @@ export type WorldLeagueId =
   | 'egy_premier'
   | 'mar_botola';
 
-export type WorldContinentalId = 'copa_internacional' | 'concacaf_champions' | 'afc_champions' | 'ofc_champions' | 'leagues_cup';
+export type WorldContinentalId = 'copa_internacional' | 'concacaf_champions' | 'afc_champions' | 'afc_champions_2' | 'ofc_champions' | 'leagues_cup';
 
 export type EnglishCupId =
   | 'eng_community_shield'
@@ -165,6 +170,11 @@ export type WorldCupId =
   | 'wl_cup_uae'
   | 'wl_cup_qat'
   | 'wl_cup_irn'
+  | 'wl_cup_uzb'
+  | 'wl_cup_tha'
+  | 'wl_cup_irq'
+  | 'wl_cup_ind'
+  | 'wl_cup_bhr'
   | 'wl_cup_jpn'
   | 'wl_cup_kor'
   | 'wl_cup_chn'
@@ -2790,6 +2800,7 @@ export interface GameSave {
   bundesliga2026RosterVersion?: number;
   concacafChampions2026Version?: number;
   afcChampions2026Version?: number;
+  afcChampionsTwo2026Version?: number;
   shakhtarSpecial1Version?: number;
   soccerWikiBrasilVersion?: number;
   soccerWikiEnglandVersion?: number;
@@ -2847,6 +2858,7 @@ export interface GameSave {
   fixturesCopaInternacional?: Fixture[];
   fixturesConcacafChampions?: Fixture[];
   fixturesAfcChampions?: Fixture[];
+  fixturesAfcChampionsTwo?: Fixture[];
   fixturesOfcChampions?: Fixture[];
   fixturesLeaguesCup?: Fixture[];
   fixturesFriendlies?: Fixture[];
@@ -2873,6 +2885,7 @@ export interface GameSave {
   standingsConferenceLeague?: Standing[];
   standingsCopaInternacional?: Standing[];
   standingsAfcChampions?: Standing[];
+  standingsAfcChampionsTwo?: Standing[];
   standingsOfcChampions?: Standing[];
   standingsLeaguesCup?: Standing[];
   aiSouthAmericaLeaguesCalibratedAt?: string;

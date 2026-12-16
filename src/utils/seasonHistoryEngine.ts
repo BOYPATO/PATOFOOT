@@ -201,6 +201,11 @@ const COUNTRY_BY_PREFIX: Array<{ prefix: string; meta: CompetitionCountryMeta }>
   { prefix: 'wl_cup_uae', meta: { countryKey: 'uae', countryLabel: 'Emirados Árabes Unidos', countryFlag: '🇦🇪' } },
   { prefix: 'wl_cup_qat', meta: { countryKey: 'qatar', countryLabel: 'Catar', countryFlag: '🇶🇦' } },
   { prefix: 'wl_cup_irn', meta: { countryKey: 'iran', countryLabel: 'Irã', countryFlag: '🇮🇷' } },
+  { prefix: 'wl_cup_uzb', meta: { countryKey: 'uzbekistan', countryLabel: 'Uzbequistão', countryFlag: '🇺🇿' } },
+  { prefix: 'wl_cup_tha', meta: { countryKey: 'thailand', countryLabel: 'Tailândia', countryFlag: '🇹🇭' } },
+  { prefix: 'wl_cup_irq', meta: { countryKey: 'iraq', countryLabel: 'Iraque', countryFlag: '🇮🇶' } },
+  { prefix: 'wl_cup_ind', meta: { countryKey: 'india', countryLabel: 'Índia', countryFlag: '🇮🇳' } },
+  { prefix: 'wl_cup_bhr', meta: { countryKey: 'bahrain', countryLabel: 'Bahrein', countryFlag: '🇧🇭' } },
   { prefix: 'wl_cup_jpn', meta: { countryKey: 'japan', countryLabel: 'Japão', countryFlag: '🇯🇵' } },
   { prefix: 'wl_cup_kor', meta: { countryKey: 'south_korea', countryLabel: 'Coreia do Sul', countryFlag: '🇰🇷' } },
   { prefix: 'wl_cup_chn', meta: { countryKey: 'china', countryLabel: 'China', countryFlag: '🇨🇳' } },
@@ -241,7 +246,8 @@ export function resolveCompetitionCountryMeta(
   if (
     competitionId === 'concacaf_champions' ||
     competitionId === 'copa_internacional' ||
-    competitionId === 'afc_champions'
+    competitionId === 'afc_champions' ||
+    competitionId === 'afc_champions_2'
   ) {
     return { countryKey: 'international_cups', countryLabel: 'Continentais (CONCACAF / AFC)', countryFlag: '🌐' };
   }
