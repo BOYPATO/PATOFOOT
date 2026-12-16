@@ -5324,6 +5324,25 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
               showSectorOverlay={showSectorOverlay}
               showFormationLines={showFormationLines}
               sectorPercentages={sectorPercentages}
+              championTeamId={
+                isFinished && cupPrizeInfo?.isChampion
+                  ? userClub.id
+                  : isFinished && cupPrizeInfo?.isRunnerUp
+                  ? isUserHome
+                    ? currentAwayClub.id
+                    : currentHomeClub.id
+                  : null
+              }
+              championClubName={
+                isFinished && cupPrizeInfo?.isChampion
+                  ? userClub.shortName || userClub.name
+                  : isFinished && cupPrizeInfo?.isRunnerUp
+                  ? isUserHome
+                    ? currentAwayClub.shortName || currentAwayClub.name
+                    : currentHomeClub.shortName || currentHomeClub.name
+                  : undefined
+              }
+              isFinalMatch={Boolean(cupPrizeInfo?.isChampion || cupPrizeInfo?.isRunnerUp)}
               onSelectStarterOnPitch={handleSelectStarterOnPitch}
               onSelectSetPieceDecision={handleExecuteSetPieceDecision}
               onHoverSetPieceDecision={setHoveredSetPieceOption}

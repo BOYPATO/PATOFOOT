@@ -13,6 +13,7 @@ import {
 } from '../types/game';
 import { PreSeasonTournamentPanel } from './PreSeasonTournamentPanel';
 import { ClubCrest } from './ClubCrest';
+import { MatchDetailsModal } from './MatchDetailsModal';
 import { soundEngine } from '../services/soundEngine';
 import {
   Calendar as CalendarIcon,
@@ -905,6 +906,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   );
   const [showFriendlyModal, setShowFriendlyModal] = useState<boolean>(false);
   const [showFifaScheduleModal, setShowFifaScheduleModal] = useState<boolean>(false);
+  const [selectedMatchDetailFixture, setSelectedMatchDetailFixture] = useState<Fixture | null>(null);
   const [fifaModalRegion, setFifaModalRegion] = useState<'ALL' | 'CONMEBOL' | 'UEFA' | 'GLOBAL'>('ALL');
   const [friendlyFeedback, setFriendlyFeedback] = useState<{
     ok: boolean;
@@ -2589,7 +2591,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                             {/* Center Cell Content */}
                             <div className="my-1 space-y-1">
                               {userMatch && userMatchCompInfo && (
-                                <div className="bg-slate-900 border border-slate-800 rounded-md p-1.5 space-y-1">
+                                <div
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    soundEngine.playClick();
+                                    setSelectedMatchDetailFixture(userMatch);
+                                  }}
+                                  title="Clique para ver informações da partida"
+                                  className="bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-400/60 rounded-md p-1.5 space-y-1 cursor-pointer transition-colors"
+                                >
                                   <div
                                     className="text-[9px] font-bold truncate leading-none"
                                     style={{ color: userMatchCompInfo.color }}
@@ -3567,6 +3577,24 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           </div>
         </div>
       )}
+      {/* Match Pre/Post Details Modal */}
+      <MatchDetailsModal
+        isOpen={Boolean(selectedMatchDetailFixture)}
+        fixture={selectedMatchDetailFixture}
+        allClubs={allClubs}
+        userClubId={userClub.id}
+        allFixtures={fixtures}
+        seasonYear={seasonYear}
+        canPlayNow={Boolean(
+          selectedMatchDetailFixture &&
+            !selectedMatchDetailFixture.played &&
+            selectedMatchDetailFixture.date === currentDate &&
+            (selectedMatchDetailFixture.homeTeamId === userClub.id ||
+              selectedMatchDetailFixture.awayTeamId === userClub.id)
+        )}
+        onPlayMatch={onPlayMatch}
+        onClose={() => setSelectedMatchDetailFixture(null)}
+      />
     </div>
   );
 };

@@ -138,6 +138,7 @@ import {
 } from '../utils/superClubWorldCupEngine';
 import { getClubSectorRatings } from '../utils/clubRatingsEngine';
 import { CupDrawModal } from './CupDrawModal';
+import { MatchDetailsModal } from './MatchDetailsModal';
 import {
   CLUB_AUTO_DRAW_LEAD_DAYS,
   DRAWABLE_SHUFFLED_COMPETITIONS,
@@ -891,6 +892,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     'geral' | 'turno1' | 'turno2' | 'casa' | 'fora'
   >('geral');
   const [isDrawModalOpen, setIsDrawModalOpen] = useState<boolean>(false);
+  const [selectedMatchDetailFixture, setSelectedMatchDetailFixture] = useState<Fixture | null>(null);
   const [conmebolSpotsViewMode, setConmebolSpotsViewMode] = useState<'clubs' | 'matrix'>('clubs');
 
   const compMeta = COMPETITIONS_CATALOG[selectedComp] || COMPETITIONS_CATALOG.serie_a;
@@ -10061,7 +10063,25 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               return (
                 <div
                   key={fix.id}
+                  onClick={() => {
+                    if (isSkippedMlsG3) return;
+                    if (
+                      fix.homeTeamId.toUpperCase().startsWith('TBD') ||
+                      fix.awayTeamId.toUpperCase().startsWith('TBD')
+                    ) {
+                      return;
+                    }
+                    soundEngine.playClick();
+                    setSelectedMatchDetailFixture(fix);
+                  }}
+                  title={isSkippedMlsG3 ? undefined : 'Clique para ver detalhes da partida'}
                   className={`p-4 rounded-xl border space-y-2.5 transition-all ${
+                    !isSkippedMlsG3 &&
+                    !fix.homeTeamId.toUpperCase().startsWith('TBD') &&
+                    !fix.awayTeamId.toUpperCase().startsWith('TBD')
+                      ? 'cursor-pointer hover:border-sky-400/60 hover:bg-slate-900/90 '
+                      : ''
+                  }${
                     isSkippedMlsG3 ? 'opacity-55 ' : ''
                   }${
                     isUserGame
@@ -10158,7 +10178,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         <span className="text-slate-400 shrink-0">Craque da Partida:</span>
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.stopPropagation();
                             soundEngine.playClick();
                             inspection?.inspectPlayer(matchMotm.player, matchMotm.club);
                           }}
@@ -10233,6 +10254,21 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
           }}
         />
       )}
+      {/* Match Pre/Post Details Modal */}
+      <MatchDetailsModal
+        isOpen={Boolean(selectedMatchDetailFixture)}
+        fixture={selectedMatchDetailFixture}
+        allClubs={clubs}
+        userClubId={userClub.id}
+        standings={currentStandings}
+        allFixtures={currentFixtures}
+        seasonYear={seasonYear}
+        onClose={() => setSelectedMatchDetailFixture(null)}
+        onInspectPlayer={(player, club) => {
+          setSelectedMatchDetailFixture(null);
+          inspection?.inspectPlayer(player, club);
+        }}
+      />
     </div>
   );
 };

@@ -2132,8 +2132,8 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
         (ag.baseY < 45 && state.ball.y < 48) || (ag.baseY > 55 && state.ball.y > 52);
       const pulse = Math.sin(state.clockSec * 1.35 + ag.seed * Math.PI * 2);
 
-      // Preserve the player's own horizontal tactical offset inside their band (e.g. 4-2-3-1 double pivot vs CAM!)
-      const relBaseOffset = clamp((defLeft ? ag.baseX - 50 : 50 - ag.baseX) * 0.08, -3.5, 3.5);
+      // Preserve the player's own horizontal tactical offset inside their band (e.g. 4-3-3 vs 4-2-3-1!)
+      const relBaseOffset = clamp((defLeft ? ag.baseX - 50 : 50 - ag.baseX) * 0.16, -6, 6);
 
       if (ag.role === 'ZAG') {
         if (

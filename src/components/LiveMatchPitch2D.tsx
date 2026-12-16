@@ -90,6 +90,9 @@ interface LiveMatchPitch2DProps {
     midThirdPct: number;
     awayThirdPct: number;
   };
+  championTeamId?: string | null;
+  championClubName?: string;
+  isFinalMatch?: boolean;
   onSelectStarterOnPitch: (starter: Player) => void;
   onSelectSetPieceDecision?: (decision: SetPieceDecisionId) => void;
   onHoverSetPieceDecision?: (decision: SetPieceDecisionId | null) => void;
@@ -206,6 +209,9 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
   showSectorOverlay,
   showFormationLines = true,
   sectorPercentages,
+  championTeamId = null,
+  championClubName,
+  isFinalMatch = false,
   onSelectStarterOnPitch,
   onSelectSetPieceDecision,
   onHoverSetPieceDecision,
@@ -216,6 +222,90 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
   const lastStagedIdRef = useRef<string | null>(null);
   const lastExecutedIdRef = useRef<string | null>(null);
   const [, setRenderTick] = useState<number>(0);
+
+  // Tunnel entrance / exit animation state ('NONE' | 'ENTER' | 'EXIT')
+  const [tunnelAnim, setTunnelAnim] = useState<'NONE' | 'ENTER' | 'EXIT'>(() =>
+    !isHalftime && !isFinished && minute <= 1 ? 'ENTER' : 'NONE'
+  );
+  const [tunnelEntered, setTunnelEntered] = useState<boolean>(false);
+  const prevHalftimeRef = useRef<boolean>(isHalftime);
+  const prevSecondHalfRef = useRef<boolean>(isSecondHalf);
+  const prevFinishedRef = useRef<boolean>(isFinished);
+
+  // Kickoff initial walk-out from the central tunnel
+  useEffect(() => {
+    if (tunnelAnim !== 'ENTER') return;
+    setTunnelEntered(false);
+    const raf = requestAnimationFrame(() => {
+      const raf2 = requestAnimationFrame(() => setTunnelEntered(true));
+      return () => cancelAnimationFrame(raf2);
+    });
+    const timer = window.setTimeout(() => {
+      setTunnelAnim('NONE');
+    }, 2400);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+    };
+  }, [tunnelAnim]);
+
+  // Trigger tunnel exit at halftime or full-time (unless celebrating a title!)
+  useEffect(() => {
+    if (!prevHalftimeRef.current && isHalftime) {
+      setTunnelAnim('EXIT');
+    }
+    prevHalftimeRef.current = isHalftime;
+  }, [isHalftime]);
+
+  // Trigger tunnel re-entrance at start of 2nd half
+  useEffect(() => {
+    if (!prevSecondHalfRef.current && isSecondHalf && !isFinished) {
+      setTunnelAnim('ENTER');
+    }
+    prevSecondHalfRef.current = isSecondHalf;
+  }, [isSecondHalf, isFinished]);
+
+  // Full-time exit animation if not lifting the trophy
+  useEffect(() => {
+    if (!prevFinishedRef.current && isFinished) {
+      if (!championTeamId) {
+        setTunnelAnim('EXIT');
+      } else {
+        setTunnelAnim('NONE');
+      }
+    }
+    prevFinishedRef.current = isFinished;
+  }, [isFinished, championTeamId]);
+
+  const showTrophyCeremony = Boolean(isFinished && championTeamId);
+
+  // Precomputed celebratory confetti pieces for trophy lift
+  const trophyConfetti = useMemo(
+    () =>
+      Array.from({ length: 34 }, (_, idx) => {
+        const left = 6 + ((idx * 29) % 88);
+        const delay = (idx % 10) * 0.22;
+        const duration = 2.6 + (idx % 5) * 0.45;
+        const colorPalette = [
+          '#facc15',
+          '#38bdf8',
+          '#f43f5e',
+          '#34d399',
+          '#ffffff',
+          '#fb923c',
+        ];
+        return {
+          id: idx,
+          left,
+          delay,
+          duration,
+          color: colorPalette[idx % colorPalette.length],
+          size: 5 + (idx % 4),
+          rotate: (idx * 37) % 360,
+        };
+      }),
+    []
+  );
 
   // Confetti + fireworks celebration whenever the user's team scores live
   const [activeGoalCelebration, setActiveGoalCelebration] =
@@ -548,15 +638,17 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
     const isUser = team === 'home' ? isUserHome : !isUserHome;
     const kit = team === 'home' ? homeKitColors : awayKitColors;
     const captainId = team === 'home' ? homeCaptainId : awayCaptainId;
+    const isChampionTeam = showTrophyCeremony && championTeamId === club.id;
+    const isLoserAtCeremony = showTrophyCeremony && championTeamId !== club.id;
 
-    return starters.map((player) => {
+    return starters.map((player, idx) => {
       if (redCardPlayerIds.has(player.id)) return null;
       const ag = state.agents.get(player.id);
       if (!ag) return null;
 
-      const isCarrier = ball.carrierId === player.id;
-      const isPassTarget = ball.passTargetId === player.id;
-      const isPresser = ag.intent === 'PRESS_BALL';
+      const isCarrier = ball.carrierId === player.id && !showTrophyCeremony && tunnelAnim === 'NONE';
+      const isPassTarget = ball.passTargetId === player.id && !showTrophyCeremony;
+      const isPresser = ag.intent === 'PRESS_BALL' && !showTrophyCeremony;
       const isAttackingRun =
         (ag.intent === 'RUN_BEHIND' ||
           ag.intent === 'OVERLAP' ||
@@ -578,28 +670,66 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
 
       const headingDeg = Math.round((ag.heading * 180) / Math.PI);
 
+      // Compute display coordinates: normal play, tunnel entrance/exit, or trophy-lift huddle
+      let renderX = ag.x;
+      let renderY = ag.y;
+      let transitionStyle = 'none';
+      let playerOpacity = 1;
+
+      if (isChampionTeam) {
+        // Semicircle celebration arc around the trophy podium at center circle
+        const angle = Math.PI * 0.12 + (idx / Math.max(1, starters.length - 1)) * Math.PI * 0.76;
+        renderX = 50 + Math.cos(angle) * 14.5;
+        renderY = 56 + Math.sin(angle) * 15.5;
+        transitionStyle = `left 900ms ease-out ${idx * 45}ms, top 900ms ease-out ${idx * 45}ms`;
+      } else if (isLoserAtCeremony) {
+        renderX = team === 'home' ? 22 + (idx % 4) * 3 : 78 - (idx % 4) * 3;
+        renderY = 92;
+        playerOpacity = 0.28;
+        transitionStyle = 'left 900ms ease-out, top 900ms ease-out, opacity 600ms ease-out';
+      } else if (tunnelAnim === 'EXIT') {
+        renderX = team === 'home' ? 48.2 : 51.8;
+        renderY = 97.5;
+        playerOpacity = 0.15;
+        const delayMs = idx * 75;
+        transitionStyle = `left 1100ms ease-in ${delayMs}ms, top 1100ms ease-in ${delayMs}ms, opacity 450ms ease-in ${delayMs + 750}ms`;
+      } else if (tunnelAnim === 'ENTER' && !tunnelEntered) {
+        renderX = team === 'home' ? 48.2 : 51.8;
+        renderY = 97.5;
+        playerOpacity = 0.25;
+      } else if (tunnelAnim === 'ENTER' && tunnelEntered) {
+        const delayMs = idx * 80;
+        transitionStyle = `left 1150ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, top 1150ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, opacity 350ms ease-out ${delayMs}ms`;
+      }
+
+      const roleAbbr = (player.detailedRole || player.position || '').slice(0, 2).toUpperCase();
+
       return (
         <div
           key={player.id}
           style={{
-            left: `${ag.x.toFixed(2)}%`,
-            top: `${ag.y.toFixed(2)}%`,
+            left: `${renderX.toFixed(2)}%`,
+            top: `${renderY.toFixed(2)}%`,
+            opacity: playerOpacity,
+            transition: transitionStyle,
             transform: isDivingGk
               ? `translate3d(-50%, -50%, 0) rotate(${activeKeeperDive.angle}deg) scale(1.22)`
               : 'translate3d(-50%, -50%, 0)',
           }}
           onClick={() => {
-            if (isUser) {
+            if (isUser && !showTrophyCeremony) {
               onSelectStarterOnPitch(player);
             }
           }}
           className={`absolute flex flex-col items-center group ${
-            isUser ? 'cursor-pointer' : 'cursor-default'
+            isUser && !showTrophyCeremony ? 'cursor-pointer' : 'cursor-default'
           } ${
-            isDivingGk
+            isChampionTeam
+              ? 'z-45'
+              : isDivingGk
               ? 'z-40'
               : isCarrier || isInjuredOnPitch
-              ? 'z-25'
+              ? 'z-30'
               : isPassTarget || isPresser
               ? 'z-20'
               : 'z-10'
@@ -612,9 +742,16 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
               : ''
           }`}
         >
+          {/* Floating Broadcast Ball-Carrier Callout (Classic Top-Down Style) */}
+          {isCarrier && (
+            <div className="absolute -top-6 px-2 py-0.5 rounded bg-slate-950/92 border border-white/25 text-white font-bold text-[9.5px] sm:text-[10px] shadow-xl whitespace-nowrap pointer-events-none tracking-tight tabular-nums">
+              {player.squadNumber} - {getPlayerShortName(player)} - {roleAbbr}
+            </div>
+          )}
+
           {/* Subtle Directional Heading Pointer & Tactical Halo */}
-          <div className="relative flex items-center justify-center">
-            {ag.sprintRatio > 0.28 && !isDivingGk && (
+          <div className={`relative flex items-center justify-center ${isChampionTeam ? 'animate-bounce' : ''}`}>
+            {ag.sprintRatio > 0.28 && !isDivingGk && !showTrophyCeremony && tunnelAnim === 'NONE' && (
               <div
                 style={{ transform: `rotate(${headingDeg}deg)` }}
                 className="absolute inset-[-4px] pointer-events-none flex items-center justify-end"
@@ -635,20 +772,20 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
 
             {/* Player Token Disc */}
             <div
-              className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center font-black text-[9px] sm:text-[10px] border-[1.5px] transition-transform duration-150 group-hover:scale-125 select-none ${
+              className={`w-5.5 h-5.5 sm:w-6.5 sm:h-6.5 rounded-full flex items-center justify-center font-black text-[9px] sm:text-[10px] border-[1.5px] transition-transform duration-150 group-hover:scale-125 select-none ${
                 isInjuredOnPitch
                   ? 'ring-2 ring-rose-500 ring-offset-1 ring-offset-black scale-115'
                   : isDivingGk
                   ? 'ring-3 ring-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.9)]'
                   : isCarrier
-                  ? 'ring-2 ring-sky-300 shadow-[0_0_12px_rgba(56,189,248,0.75)] scale-110'
+                  ? 'ring-2 ring-white shadow-[0_0_12px_rgba(255,255,255,0.65)] scale-110'
                   : isPassTarget
-                  ? 'ring-1 ring-sky-400/80'
+                  ? 'ring-1 ring-sky-300/80'
                   : isPresser
                   ? 'ring-1 ring-amber-400/80'
                   : ''
               } ${
-                isUser
+                isUser && !showTrophyCeremony
                   ? 'hover:ring-2 hover:ring-amber-400 hover:ring-offset-1 hover:ring-offset-black'
                   : ''
               }`}
@@ -656,7 +793,9 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
                 backgroundColor: gkKitFill,
                 color: gkKitText,
                 borderColor: gkKitBorder,
-                boxShadow: '0 2px 5px rgba(0,0,0,0.75), inset 0 1px 2px rgba(255,255,255,0.35)',
+                backgroundImage:
+                  'radial-gradient(circle at 32% 28%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.04) 55%, rgba(0,0,0,0.28) 100%)',
+                boxShadow: '0 3px 6px rgba(0,0,0,0.68)',
               }}
             >
               <span>{player.squadNumber}</span>
@@ -666,30 +805,30 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
           {/* Diving Goalkeeper Save Toast */}
           {isDivingGk && (
             <div className="absolute -top-6 px-1.5 py-0.5 rounded bg-cyan-400 text-slate-950 font-black text-[9px] shadow-xl animate-bounce whitespace-nowrap border border-white">
-              🧤 DEFESAÇA!
+              DEFESAÇA!
             </div>
           )}
 
-          {/* Compact Broadcast Name Label */}
-          <div
-            className={`mt-0.5 px-1 py-[1px] rounded border text-[8px] sm:text-[8.5px] font-bold whitespace-nowrap max-w-[74px] sm:max-w-[88px] truncate text-center flex items-center gap-0.5 pointer-events-none tabular-nums leading-tight ${
-              isInjuredOnPitch
-                ? 'bg-rose-950/95 border-rose-500 text-rose-200'
-                : isCarrier
-                ? 'bg-slate-950/95 border-sky-400/70 text-sky-100'
-                : 'bg-black/75 border-white/15 text-slate-100'
-            }`}
-          >
-            {captainId === player.id && (
-              <span className="text-amber-300 font-black" title="Capitão">
-                ©
-              </span>
-            )}
-            <span>{getPlayerShortName(player)}</span>
-            {isInjuredOnPitch && <span title="Machucado">🚑</span>}
-            {hasGoal && <span title="Gol">⚽</span>}
-            {hasYellow && <span title="Cartão Amarelo">🟨</span>}
-          </div>
+          {/* Compact Name Label for non-carrier (carrier has prominent floating callout above) */}
+          {!isCarrier && !isChampionTeam && tunnelAnim === 'NONE' && (
+            <div
+              className={`mt-0.5 px-1 py-[0.5px] rounded text-[7.5px] sm:text-[8px] font-bold whitespace-nowrap max-w-[66px] sm:max-w-[78px] truncate text-center flex items-center gap-0.5 pointer-events-none tabular-nums leading-tight ${
+                isInjuredOnPitch
+                  ? 'bg-rose-950/95 border border-rose-500 text-rose-200'
+                  : 'bg-black/65 text-slate-100/95'
+              }`}
+            >
+              {captainId === player.id && (
+                <span className="text-amber-300 font-black" title="Capitão">
+                  ©
+                </span>
+              )}
+              <span>{getPlayerShortName(player)}</span>
+              {isInjuredOnPitch && <span title="Machucado">🚑</span>}
+              {hasGoal && <span title="Gol">⚽</span>}
+              {hasYellow && <span title="Cartão Amarelo">🟨</span>}
+            </div>
+          )}
         </div>
       );
     });
@@ -700,25 +839,71 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
 
   return (
     <div
-      className="relative w-full aspect-[2.1/1] rounded-2xl overflow-hidden border-2 border-slate-800 shadow-2xl select-none"
+      className="relative w-full aspect-[2.05/1] rounded-2xl overflow-hidden border-2 border-emerald-950 shadow-2xl select-none"
       style={{
         contain: 'layout paint',
-        backgroundColor: '#071d16',
+        backgroundColor: '#2c6b22',
         backgroundImage:
-          'radial-gradient(ellipse at 50% 50%, rgba(16, 68, 49, 0.45) 0%, rgba(4, 15, 12, 0.85) 100%)',
+          'radial-gradient(ellipse at 50% 48%, rgba(84, 178, 52, 0.35) 0%, rgba(28, 72, 20, 0.72) 100%)',
       }}
     >
-      {/* Alternating Mown Stadium Grass Stripes */}
+      {/* Realistic Alternating Mown Grass Stripes */}
       <div className="absolute inset-0 flex pointer-events-none">
-        {Array.from({ length: 12 }).map((_, i) => (
+        {Array.from({ length: 14 }).map((_, i) => (
           <div
             key={i}
             className="h-full flex-1"
             style={{
-              backgroundColor: i % 2 === 0 ? 'rgba(16, 185, 129, 0.045)' : 'rgba(0, 0, 0, 0.08)',
+              backgroundColor:
+                i % 2 === 0 ? 'rgba(255, 255, 255, 0.055)' : 'rgba(0, 0, 0, 0.075)',
             }}
           />
         ))}
+      </div>
+
+      {/* Subtle Perimeter Advertising Boards (Left & Right Touchlines) */}
+      <div className="hidden sm:flex flex-col items-center justify-between absolute left-[0.8%] inset-y-[15%] w-[1.2%] rounded-sm overflow-hidden opacity-85 pointer-events-none border border-white/25 bg-gradient-to-b from-sky-700 via-slate-900 to-rose-700 z-[1]" />
+      <div className="hidden sm:flex flex-col items-center justify-between absolute right-[0.8%] inset-y-[15%] w-[1.2%] rounded-sm overflow-hidden opacity-85 pointer-events-none border border-white/25 bg-gradient-to-b from-emerald-700 via-slate-900 to-amber-600 z-[1]" />
+
+      {/* Team Dugouts / Benches (Bottom-Left Home & Bottom-Right Away) */}
+      <div
+        className="absolute bottom-0 left-[22%] w-[15%] h-[5.8%] rounded-t-md border-t-2 border-x-2 border-slate-200/60 bg-slate-900/80 shadow-lg pointer-events-none z-[4] flex items-center justify-around px-1"
+        title={`Banco ${homeClub.shortName}`}
+      >
+        {Array.from({ length: 6 }).map((_, i) => (
+          <span
+            key={i}
+            className="w-1.5 h-2 rounded-[2px] opacity-85"
+            style={{
+              backgroundColor: i % 2 === 0 ? homeKitColors.fill : homeKitColors.border,
+            }}
+          />
+        ))}
+      </div>
+      <div
+        className="absolute bottom-0 right-[22%] w-[15%] h-[5.8%] rounded-t-md border-t-2 border-x-2 border-slate-200/60 bg-slate-900/80 shadow-lg pointer-events-none z-[4] flex items-center justify-around px-1"
+        title={`Banco ${awayClub.shortName}`}
+      >
+        {Array.from({ length: 6 }).map((_, i) => (
+          <span
+            key={i}
+            className="w-1.5 h-2 rounded-[2px] opacity-85"
+            style={{
+              backgroundColor: i % 2 === 0 ? awayKitColors.fill : awayKitColors.border,
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Central Players Tunnel with Ribbed Canopy Stairs (Bottom Center) */}
+      <div
+        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[7.5%] h-[7.2%] rounded-t-xl border-t-2 border-x-2 border-white/60 bg-gradient-to-b from-slate-200 via-slate-400 to-slate-800 shadow-[0_-2px_10px_rgba(0,0,0,0.45)] pointer-events-none z-[4] flex flex-col justify-evenly px-0.5 overflow-hidden"
+        aria-hidden="true"
+      >
+        <div className="h-[1px] w-full bg-slate-700/50" />
+        <div className="h-[1px] w-full bg-slate-700/50" />
+        <div className="h-[1px] w-full bg-slate-700/50" />
+        <div className="h-[1px] w-full bg-slate-700/50" />
       </div>
 
       {/* 3-Sector Territorial Dominance Overlay (Toggleable) */}
@@ -781,15 +966,15 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
         className="absolute inset-0 w-full h-full pointer-events-none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        {/* Outer Touchlines & Goal Lines (3%..97% X, 4%..96% Y) */}
+        {/* Outer Touchlines & Goal Lines (3%..97% X, 4%..92% Y leaving space for tunnel/benches) */}
         <rect
           x="30"
           y="20"
           width="940"
           height="460"
           fill="none"
-          stroke="rgba(226, 232, 240, 0.34)"
-          strokeWidth="2.2"
+          stroke="rgba(255, 255, 255, 0.78)"
+          strokeWidth="2.4"
         />
 
         {/* Halfway Line & Center Circle */}
@@ -798,18 +983,18 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
           y1="20"
           x2="500"
           y2="480"
-          stroke="rgba(226, 232, 240, 0.34)"
-          strokeWidth="2"
+          stroke="rgba(255, 255, 255, 0.78)"
+          strokeWidth="2.2"
         />
         <circle
           cx="500"
           cy="250"
           r="72"
           fill="none"
-          stroke="rgba(226, 232, 240, 0.34)"
-          strokeWidth="2"
+          stroke="rgba(255, 255, 255, 0.78)"
+          strokeWidth="2.2"
         />
-        <circle cx="500" cy="250" r="3.5" fill="rgba(226, 232, 240, 0.65)" />
+        <circle cx="500" cy="250" r="4" fill="rgba(255, 255, 255, 0.9)" />
 
         {/* Corner Arcs */}
         <path d="M 30 34 A 14 14 0 0 0 44 20" fill="none" stroke="rgba(226, 232, 240, 0.34)" strokeWidth="1.8" />
@@ -1582,8 +1767,59 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
         </div>
       )}
 
+      {/* Tunnel Entrance / Exit Broadcast Pill */}
+      {tunnelAnim !== 'NONE' && !showTrophyCeremony && (
+        <div className="absolute top-10 left-1/2 -translate-x-1/2 z-40 pointer-events-none px-3 py-1 rounded-lg bg-slate-950/90 border border-white/20 text-[11px] font-black uppercase tracking-wider text-white shadow-xl whitespace-nowrap">
+          {tunnelAnim === 'ENTER'
+            ? isSecondHalf
+              ? 'Equipes retornando ao gramado'
+              : 'Equipes entrando em campo'
+            : isHalftime
+            ? 'Intervalo · Descida para os vestiários'
+            : 'Fim de jogo · Saída para os vestiários'}
+        </div>
+      )}
+
+      {/* Champion Trophy-Lift Ceremony & Confetti Overlay */}
+      {showTrophyCeremony && (
+        <div className="absolute inset-0 z-40 pointer-events-none overflow-hidden">
+          <style>{`
+            @keyframes pitchConfettiFall {
+              0% { transform: translate3d(0, -14px, 0) rotate(0deg); opacity: 1; }
+              100% { transform: translate3d(18px, 340px, 0) rotate(420deg); opacity: 0.15; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+              .pitch-confetti-piece { animation: none !important; }
+            }
+          `}</style>
+          {trophyConfetti.map((c) => (
+            <span
+              key={c.id}
+              className="pitch-confetti-piece absolute top-0 rounded-[1px]"
+              style={{
+                left: `${c.left}%`,
+                width: `${c.size}px`,
+                height: `${Math.round(c.size * 0.6)}px`,
+                backgroundColor: c.color,
+                transform: `rotate(${c.rotate}deg)`,
+                animation: `pitchConfettiFall ${c.duration}s linear ${c.delay}s infinite`,
+              }}
+            />
+          ))}
+          {/* Golden Trophy Pedestal at Center Circle */}
+          <div className="absolute left-1/2 top-[43%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+            <div className="text-4xl sm:text-5xl drop-shadow-[0_0_20px_rgba(250,204,21,0.9)] animate-bounce">
+              🏆
+            </div>
+            <div className="mt-1 px-4 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-black text-xs sm:text-sm tracking-[0.16em] uppercase border-2 border-white shadow-2xl whitespace-nowrap">
+              {championClubName || (championTeamId === homeClub.id ? homeClub.name : awayClub.name)} · CAMPEÃO!
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Live Attacking Third Danger Glow */}
-      {liveDangerSide && (
+      {liveDangerSide && !showTrophyCeremony && (
         <div
           className={`absolute inset-y-0 w-1/5 pointer-events-none transition-opacity duration-300 ${
             liveDangerSide === 'right'
