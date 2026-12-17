@@ -93,7 +93,15 @@ export type WorldLeagueId =
   | 'rsa_psl'
   | 'tun_ligue1'
   | 'tan_premier'
-  | 'cod_linafoot';
+  | 'cod_linafoot'
+  | 'ang_girabola'
+  | 'sud_premier'
+  | 'sen_ligue1'
+  | 'nga_npfl'
+  | 'moz_mocambola'
+  | 'mli_premiere'
+  | 'gha_premier'
+  | 'civ_ligue1';
 
 export type WorldContinentalId = 'copa_internacional' | 'concacaf_champions' | 'afc_champions' | 'afc_champions_2' | 'ofc_champions' | 'leagues_cup';
 
@@ -191,7 +199,15 @@ export type WorldCupId =
   | 'wl_cup_rsa'
   | 'wl_cup_tun'
   | 'wl_cup_tan'
-  | 'wl_cup_cod';
+  | 'wl_cup_cod'
+  | 'wl_cup_ang'
+  | 'wl_cup_sud'
+  | 'wl_cup_sen'
+  | 'wl_cup_nga'
+  | 'wl_cup_moz'
+  | 'wl_cup_mli'
+  | 'wl_cup_gha'
+  | 'wl_cup_civ';
 
 export type CompetitionType = 
   | 'serie_a' 

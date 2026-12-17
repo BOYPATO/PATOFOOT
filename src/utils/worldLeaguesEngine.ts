@@ -21,6 +21,7 @@ import {
 } from './calendarUtils';
 import { formatMoney } from './prizeEngine';
 import { generateUsaMlsSeason, resolveMlsCupChampionId } from './usaMlsEngine';
+import { generateSudanPremierSeason, resolveSudanChampionId } from './sudanPremierEngine';
 import { KOREA_COPA_EXTRA_2026 } from '../data/koreaCopaExtra2026';
 import { CHINA_COPA_EXTRA_2026 } from '../data/chinaCopaExtra2026';
 import { SAUDI_COPA_EXTRA_2026 } from '../data/saudiCopaExtra2026';
@@ -48,6 +49,13 @@ import { SOUTH_AFRICA_COPA_EXTRA_2026 } from '../data/southAfricaCopaExtra2026';
 import { TUNISIA_COPA_EXTRA_2026 } from '../data/tunisiaCopaExtra2026';
 import { TANZANIA_COPA_EXTRA_2026 } from '../data/tanzaniaCopaExtra2026';
 import { DR_CONGO_COPA_EXTRA_2026 } from '../data/drCongoCopaExtra2026';
+import { ANGOLA_COPA_EXTRA_2026 } from '../data/angolaCopaExtra2026';
+import { SENEGAL_COPA_EXTRA_2026 } from '../data/senegalCopaExtra2026';
+import { NIGERIA_COPA_EXTRA_2026 } from '../data/nigeriaCopaExtra2026';
+import { MOZAMBIQUE_COPA_EXTRA_2026 } from '../data/mozambiqueCopaExtra2026';
+import { MALI_COPA_EXTRA_2026 } from '../data/maliCopaExtra2026';
+import { GHANA_COPA_EXTRA_2026 } from '../data/ghanaCopaExtra2026';
+import { IVORY_COAST_COPA_EXTRA_2026 } from '../data/ivoryCoastCopaExtra2026';
 
 const EXTRA_CUP_ONLY_CLUB_IDS = new Set<string>([
   ...KOREA_COPA_EXTRA_2026.map((c) => c.id),
@@ -77,6 +85,13 @@ const EXTRA_CUP_ONLY_CLUB_IDS = new Set<string>([
   ...TUNISIA_COPA_EXTRA_2026.map((c) => c.id),
   ...TANZANIA_COPA_EXTRA_2026.map((c) => c.id),
   ...DR_CONGO_COPA_EXTRA_2026.map((c) => c.id),
+  ...ANGOLA_COPA_EXTRA_2026.map((c) => c.id),
+  ...SENEGAL_COPA_EXTRA_2026.map((c) => c.id),
+  ...NIGERIA_COPA_EXTRA_2026.map((c) => c.id),
+  ...MOZAMBIQUE_COPA_EXTRA_2026.map((c) => c.id),
+  ...MALI_COPA_EXTRA_2026.map((c) => c.id),
+  ...GHANA_COPA_EXTRA_2026.map((c) => c.id),
+  ...IVORY_COAST_COPA_EXTRA_2026.map((c) => c.id),
 ]);
 
 export function isExtraCupOnlyClubId(clubId?: string | null): boolean {
@@ -135,11 +150,19 @@ export const WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'tun_ligue1',
   'tan_premier',
   'cod_linafoot',
+  'ang_girabola',
+  'sud_premier',
+  'sen_ligue1',
+  'nga_npfl',
+  'moz_mocambola',
+  'mli_premiere',
+  'gha_premier',
+  'civ_ligue1',
 ];
 
 export const NORTH_AMERICAN_LEAGUE_IDS: WorldLeagueId[] = ['usa_mls', 'mex_ligamx', 'can_cpl', 'crc_primera', 'jam_premier', 'hon_liga', 'pan_lpf', 'slv_primera', 'gua_liga', 'concacaf_especial'];
 export const ASIA_RUSSIA_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'uae_pro', 'qat_stars', 'irn_pro', 'uzb_super', 'tha_league1', 'irq_stars', 'ind_isl', 'bhr_premier', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
-export const AFRICA_LEAGUE_IDS: WorldLeagueId[] = ['egy_premier', 'mar_botola', 'alg_ligue1', 'rsa_psl', 'tun_ligue1', 'tan_premier', 'cod_linafoot'];
+export const AFRICA_LEAGUE_IDS: WorldLeagueId[] = ['egy_premier', 'mar_botola', 'alg_ligue1', 'rsa_psl', 'tun_ligue1', 'tan_premier', 'cod_linafoot', 'ang_girabola', 'sud_premier', 'sen_ligue1', 'nga_npfl', 'moz_mocambola', 'mli_premiere', 'gha_premier', 'civ_ligue1'];
 export const SPLIT_YEAR_WORLD_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'uae_pro', 'qat_stars', 'irn_pro', 'uzb_super', 'tha_league1', 'irq_stars', 'ind_isl', 'bhr_premier', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
 export const JAN_DEC_WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'usa_mls',
@@ -159,6 +182,14 @@ export const JAN_DEC_WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'tun_ligue1',
   'tan_premier',
   'cod_linafoot',
+  'ang_girabola',
+  'sud_premier',
+  'sen_ligue1',
+  'nga_npfl',
+  'moz_mocambola',
+  'mli_premiere',
+  'gha_premier',
+  'civ_ligue1',
 ];
 
 export function isAsiaRussiaLeague(comp: CompetitionType | string): boolean {
@@ -699,6 +730,142 @@ export const WORLD_LEAGUES_META: Record<WorldLeagueId, WorldLeagueMeta> = {
     championPrize: 18_000_000,
     runnerUpPrize: 9_000_000,
   },
+  ang_girabola: {
+    id: 'ang_girabola',
+    country: 'Angola',
+    macroRegion: 'AFRICA',
+    macroRegionLabel: 'África',
+    confederationCode: 'CAF',
+    name: 'Girabola (Angola)',
+    shortName: 'Girabola Angola',
+    flagEmoji: '🇦🇴',
+    primaryColor: '#DC2626',
+    clubsCount: 16,
+    totalRounds: 30,
+    internationalBerths: 4,
+    relegationSlots: 2,
+    championPrize: 18_000_000,
+    runnerUpPrize: 9_000_000,
+  },
+  sud_premier: {
+    id: 'sud_premier',
+    country: 'Sudão',
+    macroRegion: 'AFRICA',
+    macroRegionLabel: 'África',
+    confederationCode: 'CAF',
+    name: 'Sudan Premier League (Sudão)',
+    shortName: 'Sudan Premier',
+    flagEmoji: '🇸🇩',
+    primaryColor: '#15803D',
+    clubsCount: 32,
+    totalRounds: 38,
+    internationalBerths: 4,
+    relegationSlots: 4,
+    championPrize: 18_000_000,
+    runnerUpPrize: 9_000_000,
+  },
+  sen_ligue1: {
+    id: 'sen_ligue1',
+    country: 'Senegal',
+    macroRegion: 'AFRICA',
+    macroRegionLabel: 'África',
+    confederationCode: 'CAF',
+    name: 'Senegal Ligue 1 (Senegal)',
+    shortName: 'Ligue 1 Senegal',
+    flagEmoji: '🇸🇳',
+    primaryColor: '#15803D',
+    clubsCount: 16,
+    totalRounds: 30,
+    internationalBerths: 4,
+    relegationSlots: 2,
+    championPrize: 18_000_000,
+    runnerUpPrize: 9_000_000,
+  },
+  nga_npfl: {
+    id: 'nga_npfl',
+    country: 'Nigéria',
+    macroRegion: 'AFRICA',
+    macroRegionLabel: 'África',
+    confederationCode: 'CAF',
+    name: 'Nigeria Premier Football League (Nigéria)',
+    shortName: 'NPFL Nigéria',
+    flagEmoji: '🇳🇬',
+    primaryColor: '#15803D',
+    clubsCount: 20,
+    totalRounds: 38,
+    internationalBerths: 4,
+    relegationSlots: 4,
+    championPrize: 18_000_000,
+    runnerUpPrize: 9_000_000,
+  },
+  moz_mocambola: {
+    id: 'moz_mocambola',
+    country: 'Moçambique',
+    macroRegion: 'AFRICA',
+    macroRegionLabel: 'África',
+    confederationCode: 'CAF',
+    name: 'Moçambola (Moçambique)',
+    shortName: 'Moçambola',
+    flagEmoji: '🇲🇿',
+    primaryColor: '#15803D',
+    clubsCount: 14,
+    totalRounds: 26,
+    internationalBerths: 4,
+    relegationSlots: 3,
+    championPrize: 16_000_000,
+    runnerUpPrize: 8_000_000,
+  },
+  mli_premiere: {
+    id: 'mli_premiere',
+    country: 'Mali',
+    macroRegion: 'AFRICA',
+    macroRegionLabel: 'África',
+    confederationCode: 'CAF',
+    name: 'Première Division (Mali)',
+    shortName: 'Première Div. Mali',
+    flagEmoji: '🇲🇱',
+    primaryColor: '#15803D',
+    clubsCount: 14,
+    totalRounds: 26,
+    internationalBerths: 4,
+    relegationSlots: 3,
+    championPrize: 16_000_000,
+    runnerUpPrize: 8_000_000,
+  },
+  gha_premier: {
+    id: 'gha_premier',
+    country: 'Gana',
+    macroRegion: 'AFRICA',
+    macroRegionLabel: 'África',
+    confederationCode: 'CAF',
+    name: 'Ghana Premier League (Gana)',
+    shortName: 'Premier Gana',
+    flagEmoji: '🇬🇭',
+    primaryColor: '#DC2626',
+    clubsCount: 18,
+    totalRounds: 34,
+    internationalBerths: 4,
+    relegationSlots: 3,
+    championPrize: 18_000_000,
+    runnerUpPrize: 9_000_000,
+  },
+  civ_ligue1: {
+    id: 'civ_ligue1',
+    country: 'Costa do Marfim',
+    macroRegion: 'AFRICA',
+    macroRegionLabel: 'África',
+    confederationCode: 'CAF',
+    name: "Ligue 1 de Côte d'Ivoire (Costa do Marfim)",
+    shortName: 'Ligue 1 Marfim',
+    flagEmoji: '🇨🇮',
+    primaryColor: '#EA580C',
+    clubsCount: 16,
+    totalRounds: 30,
+    internationalBerths: 4,
+    relegationSlots: 2,
+    championPrize: 18_000_000,
+    runnerUpPrize: 9_000_000,
+  },
 };
 
 export const COUNTRY_TO_WORLD_LEAGUE_ID: Record<string, WorldLeagueId> = {
@@ -732,6 +899,14 @@ export const COUNTRY_TO_WORLD_LEAGUE_ID: Record<string, WorldLeagueId> = {
   'Tunísia': 'tun_ligue1',
   'Tanzânia': 'tan_premier',
   'RD Congo': 'cod_linafoot',
+  Angola: 'ang_girabola',
+  'Sudão': 'sud_premier',
+  Senegal: 'sen_ligue1',
+  'Nigéria': 'nga_npfl',
+  'Moçambique': 'moz_mocambola',
+  Mali: 'mli_premiere',
+  Gana: 'gha_premier',
+  'Costa do Marfim': 'civ_ligue1',
 };
 
 export function isWorldLeague(comp: CompetitionType | string): comp is WorldLeagueId {
@@ -948,6 +1123,9 @@ export function generateWorldLeagueSeason(
   if (leagueId === 'usa_mls') {
     return generateUsaMlsSeason(clubs, seasonYear);
   }
+  if (leagueId === 'sud_premier') {
+    return generateSudanPremierSeason(clubs, seasonYear);
+  }
   if (clubs.length < 4) {
     return { fixtures: [], standings: [] };
   }
@@ -1050,6 +1228,10 @@ export function resolveWorldLeagueChampionId(
     const mlsCupChamp = resolveMlsCupChampionId(fixturesWorldLeagues?.usa_mls);
     if (mlsCupChamp) return mlsCupChamp;
   }
+  if (leagueId === 'sud_premier') {
+    const sudChamp = resolveSudanChampionId(fixturesWorldLeagues?.sud_premier);
+    if (sudChamp) return sudChamp;
+  }
   return standingsWorldLeagues?.[leagueId]?.[0]?.teamId;
 }
 
@@ -1092,6 +1274,8 @@ export function computeWorldInternationalQualifiers(
     const mlsCupChampId =
       leagueId === 'usa_mls'
         ? resolveMlsCupChampionId(fixturesWorldLeagues?.usa_mls)
+        : leagueId === 'sud_premier'
+        ? resolveSudanChampionId(fixturesWorldLeagues?.sud_premier)
         : undefined;
     const prioritizedIds = mlsCupChampId
       ? [mlsCupChampId, ...orderedIds.filter((id) => id !== mlsCupChampId)]
@@ -1162,6 +1346,14 @@ export function computeWorldInternationalQualifiers(
       byLeague.tun_ligue1?.championId,
       byLeague.tan_premier?.championId,
       byLeague.cod_linafoot?.championId,
+      byLeague.ang_girabola?.championId,
+      byLeague.sud_premier?.championId,
+      byLeague.sen_ligue1?.championId,
+      byLeague.nga_npfl?.championId,
+      byLeague.moz_mocambola?.championId,
+      byLeague.mli_premiere?.championId,
+      byLeague.gha_premier?.championId,
+      byLeague.civ_ligue1?.championId,
     ],
     clubsMap,
     standingsByClubId
@@ -1205,14 +1397,16 @@ export function awardWorldLeagueEndPrizes(
     const table = standingsWorldLeagues[leagueId] || [];
     if (table.length === 0) continue;
 
-    const mlsCupChampId =
+    const playoffChampId =
       leagueId === 'usa_mls'
         ? resolveMlsCupChampionId(fixturesWorldLeagues?.usa_mls)
+        : leagueId === 'sud_premier'
+        ? resolveSudanChampionId(fixturesWorldLeagues?.sud_premier)
         : undefined;
-    const orderedForPrize = mlsCupChampId
+    const orderedForPrize = playoffChampId
       ? [
-          ...table.filter((s) => s.teamId === mlsCupChampId),
-          ...table.filter((s) => s.teamId !== mlsCupChampId),
+          ...table.filter((s) => s.teamId === playoffChampId),
+          ...table.filter((s) => s.teamId !== playoffChampId),
         ]
       : table;
 

@@ -8,6 +8,7 @@ var __export = (target, all) => {
 import "dotenv/config";
 import crypto from "crypto";
 import fs from "fs";
+import { promisify } from "util";
 import zlib from "zlib";
 import { execSync } from "child_process";
 import express from "express";
@@ -162,13 +163,19 @@ var hallOfFameEntriesRelations = relations(hallOfFameEntries, ({ one }) => ({
 // src/db/index.ts
 var createPool = () => {
   if (!global._postgresPool) {
+    const configuredMax = Number(process.env.SQL_POOL_MAX);
+    const poolMax = Number.isFinite(configuredMax) && configuredMax >= 5 && configuredMax <= 50 ? Math.round(configuredMax) : 20;
     global._postgresPool = new Pool({
       host: process.env.SQL_HOST,
       user: process.env.SQL_USER,
       password: process.env.SQL_PASSWORD,
       database: process.env.SQL_DB_NAME,
-      max: 10,
-      connectionTimeoutMillis: 15e3
+      max: poolMax,
+      idleTimeoutMillis: 3e4,
+      connectionTimeoutMillis: 1e4,
+      statement_timeout: 15e3,
+      query_timeout: 15e3,
+      maxUses: 7500
     });
     global._postgresPool.on("error", (err) => {
       console.error("Unexpected error on idle SQL pool client:", err);
@@ -1492,32 +1499,69 @@ function normalizeServerUsernameKey(raw) {
   if (safe.length === 1) return `${safe}1`;
   return safe;
 }
-function readTrainerAccounts() {
+function normalizeServerRecoveryEmail(raw) {
+  const cleaned = String(raw ?? "").trim().toLowerCase().slice(0, 120);
+  if (!cleaned) return void 0;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleaned) ? cleaned : void 0;
+}
+function normalizeServerRecoverySecret(raw) {
+  return String(raw ?? "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").slice(0, 80);
+}
+var scryptAsync = promisify(crypto.scrypt);
+var gzipAsync = promisify(zlib.gzip);
+var gunzipAsync = promisify(zlib.gunzip);
+var SCRYPT_KEYLEN = 64;
+var MAX_STORED_ACCOUNTS = 2e4;
+var MAX_DECOMPRESSED_SAVE_BYTES = 24 * 1024 * 1024;
+var trainerAccountsCache = null;
+var accountsWriteChain = Promise.resolve();
+async function atomicWriteJsonFile(targetPath, data) {
+  if (!fs.existsSync(ACCOUNTS_DIR)) {
+    await fs.promises.mkdir(ACCOUNTS_DIR, { recursive: true });
+  }
+  const tmpPath = `${targetPath}.${process.pid}.${crypto.randomBytes(6).toString("hex")}.tmp`;
+  const serialized = JSON.stringify(data, null, 2);
+  await fs.promises.writeFile(tmpPath, serialized, { encoding: "utf-8", mode: 384 });
+  await fs.promises.rename(tmpPath, targetPath);
+}
+function getTrainerAccountsSnapshot() {
+  if (trainerAccountsCache !== null) {
+    return trainerAccountsCache;
+  }
   try {
-    if (!fs.existsSync(ACCOUNTS_FILE)) return [];
+    if (!fs.existsSync(ACCOUNTS_FILE)) {
+      trainerAccountsCache = [];
+      return trainerAccountsCache;
+    }
     const content = fs.readFileSync(ACCOUNTS_FILE, "utf-8");
     const parsed = JSON.parse(content);
-    return Array.isArray(parsed) ? parsed : [];
+    trainerAccountsCache = Array.isArray(parsed) ? parsed : [];
+    return trainerAccountsCache;
   } catch {
-    return [];
+    trainerAccountsCache = [];
+    return trainerAccountsCache;
   }
 }
-function writeTrainerAccounts(accounts) {
-  try {
-    if (!fs.existsSync(ACCOUNTS_DIR)) {
-      fs.mkdirSync(ACCOUNTS_DIR, { recursive: true });
-    }
-    fs.writeFileSync(ACCOUNTS_FILE, JSON.stringify(accounts, null, 2), "utf-8");
-  } catch (err) {
+function enqueueTrainerAccountsPersist(accounts) {
+  trainerAccountsCache = accounts;
+  const snapshot = accounts.slice(0, MAX_STORED_ACCOUNTS);
+  accountsWriteChain = accountsWriteChain.then(() => atomicWriteJsonFile(ACCOUNTS_FILE, snapshot)).catch((err) => {
     console.error("[Trainer Auth Store Write Error]:", err);
-  }
+  });
+  return accountsWriteChain;
 }
-function hashPasswordWithSalt(password, saltHex) {
-  return crypto.scryptSync(password, Buffer.from(saltHex, "hex"), 64).toString("hex");
+async function hashPasswordWithSaltAsync(password, saltHex) {
+  const derived = await scryptAsync(
+    password,
+    Buffer.from(saltHex, "hex"),
+    SCRYPT_KEYLEN
+  );
+  return derived.toString("hex");
 }
-function verifyPasswordHash(password, saltHex, expectedHashHex) {
+async function verifyPasswordHashAsync(password, saltHex, expectedHashHex) {
   try {
-    const computed = Buffer.from(hashPasswordWithSalt(password, saltHex), "hex");
+    const computedHex = await hashPasswordWithSaltAsync(password, saltHex);
+    const computed = Buffer.from(computedHex, "hex");
     const expected = Buffer.from(expectedHashHex, "hex");
     if (computed.length !== expected.length) return false;
     return crypto.timingSafeEqual(computed, expected);
@@ -1578,19 +1622,32 @@ function loadPersistedNationalityCache() {
   } catch {
   }
 }
+var MAX_NATIONALITY_CACHE_ENTRIES = 25e3;
+var MAX_SQUAD_CACHE_ENTRIES = 1500;
+var cachePersistChain = Promise.resolve();
+var nationalitySaveTimer = null;
+var oct2026SaveTimer = null;
+function trimMapToLimit(map, maxEntries) {
+  while (map.size > maxEntries) {
+    const oldestKey = map.keys().next().value;
+    if (oldestKey === void 0) break;
+    map.delete(oldestKey);
+  }
+}
 function savePersistedNationalityCache() {
-  try {
-    if (!fs.existsSync(ACCOUNTS_DIR)) {
-      fs.mkdirSync(ACCOUNTS_DIR, { recursive: true });
-    }
+  trimMapToLimit(resolvedNationalityCache, MAX_NATIONALITY_CACHE_ENTRIES);
+  if (nationalitySaveTimer) return;
+  nationalitySaveTimer = setTimeout(() => {
+    nationalitySaveTimer = null;
     const obj = {};
     for (const [k, v] of resolvedNationalityCache.entries()) {
       obj[k] = v;
     }
-    fs.writeFileSync(NATIONALITIES_CACHE_FILE, JSON.stringify(obj, null, 2), "utf-8");
-  } catch (err) {
-    console.error("[Nationality Cache Write Error]:", err);
-  }
+    cachePersistChain = cachePersistChain.then(() => atomicWriteJsonFile(NATIONALITIES_CACHE_FILE, obj)).catch((err) => {
+      console.error("[Nationality Cache Write Error]:", err);
+    });
+  }, 500);
+  nationalitySaveTimer.unref?.();
 }
 function loadPersistedOct2026SquadCache() {
   try {
@@ -1603,26 +1660,29 @@ function loadPersistedOct2026SquadCache() {
           resolvedOct2026SquadCache.set(k, v);
         }
       }
+      trimMapToLimit(resolvedOct2026SquadCache, MAX_SQUAD_CACHE_ENTRIES);
     }
   } catch {
   }
 }
 function savePersistedOct2026SquadCache() {
-  try {
-    if (!fs.existsSync(ACCOUNTS_DIR)) {
-      fs.mkdirSync(ACCOUNTS_DIR, { recursive: true });
-    }
+  trimMapToLimit(resolvedOct2026SquadCache, MAX_SQUAD_CACHE_ENTRIES);
+  if (oct2026SaveTimer) return;
+  oct2026SaveTimer = setTimeout(() => {
+    oct2026SaveTimer = null;
     const obj = {};
     for (const [k, v] of resolvedOct2026SquadCache.entries()) {
       obj[k] = v;
     }
-    fs.writeFileSync(OCT2026_SQUADS_CACHE_FILE, JSON.stringify(obj, null, 2), "utf-8");
-  } catch (err) {
-    console.error("[Oct2026 Squad Cache Write Error]:", err);
-  }
+    cachePersistChain = cachePersistChain.then(() => atomicWriteJsonFile(OCT2026_SQUADS_CACHE_FILE, obj)).catch((err) => {
+      console.error("[Oct2026 Squad Cache Write Error]:", err);
+    });
+  }, 500);
+  oct2026SaveTimer.unref?.();
 }
 loadPersistedNationalityCache();
 loadPersistedOct2026SquadCache();
+getTrainerAccountsSnapshot();
 function extractJsonArrayFromText(rawText) {
   const cleaned = (rawText || "").replace(/```json/gi, "").replace(/```/g, "").trim();
   if (!cleaned) return null;
@@ -1743,10 +1803,22 @@ async function startServer() {
   const PORT = Number(process.env.PORT) || 3e3;
   app.set("trust proxy", 1);
   app.disable("x-powered-by");
-  app.use((_req, res, next) => {
+  app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
+    res.setHeader("X-Permitted-Cross-Domain-Policies", "none");
+    const isHttps = req.secure || req.get("x-forwarded-proto") === "https";
+    if (isHttps) {
+      res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    }
+    if (req.path.startsWith("/api/")) {
+      res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+    }
+    if (req.path.startsWith("/api/auth") || req.path.startsWith("/api/sql")) {
+      res.setHeader("Cache-Control", "no-store, max-age=0");
+      res.setHeader("Pragma", "no-cache");
+    }
     next();
   });
   const COMPRESSIBLE_RE = /^(text\/|application\/(json|javascript|xml|manifest\+json)|image\/svg\+xml)/i;
@@ -1785,9 +1857,118 @@ async function startServer() {
     });
     next();
   });
-  app.use(express.json({ limit: "2mb" }));
+  app.use("/api", (req, res, next) => {
+    if (req.headers["content-encoding"] && req.headers["content-encoding"] !== "identity") {
+      res.status(415).json({
+        error: "UNSUPPORTED_CONTENT_ENCODING",
+        message: "Requisi\xE7\xF5es compactadas n\xE3o s\xE3o aceitas neste endpoint."
+      });
+      return;
+    }
+    next();
+  });
+  app.use("/api", (req, res, next) => {
+    const isMutation = req.method === "POST" || req.method === "PUT" || req.method === "PATCH" || req.method === "DELETE";
+    if (!isMutation) {
+      next();
+      return;
+    }
+    const originHeader = req.get("origin");
+    if (!originHeader) {
+      next();
+      return;
+    }
+    try {
+      const parsedOrigin = new URL(originHeader);
+      const allowedHosts = /* @__PURE__ */ new Set();
+      const reqHost = String(req.get("x-forwarded-host") || req.get("host") || "").split(",")[0].trim().toLowerCase();
+      if (reqHost) {
+        allowedHosts.add(reqHost);
+        allowedHosts.add(reqHost.split(":")[0]);
+      }
+      const envAppUrl = String(process.env.APP_URL || "").trim();
+      if (/^https?:\/\//i.test(envAppUrl) && !envAppUrl.includes("MY_APP_URL")) {
+        try {
+          const parsedEnv = new URL(envAppUrl);
+          allowedHosts.add(parsedEnv.host.toLowerCase());
+          allowedHosts.add(parsedEnv.hostname.toLowerCase());
+        } catch {
+        }
+      }
+      const originHost = parsedOrigin.host.toLowerCase();
+      const originHostname = parsedOrigin.hostname.toLowerCase();
+      const isAllowed = allowedHosts.size === 0 || allowedHosts.has(originHost) || allowedHosts.has(originHostname);
+      if (!isAllowed) {
+        res.status(403).json({
+          error: "FORBIDDEN_ORIGIN",
+          message: "Origem da requisi\xE7\xE3o n\xE3o autorizada."
+        });
+        return;
+      }
+      next();
+    } catch {
+      res.status(403).json({
+        error: "INVALID_ORIGIN",
+        message: "Cabe\xE7alho de origem inv\xE1lido."
+      });
+    }
+  });
+  app.use(express.json({ limit: "2mb", strict: true }));
+  app.use(
+    (err, req, res, next) => {
+      if (err && typeof err === "object" && "status" in err && err.status === 400) {
+        res.status(400).json({
+          error: "INVALID_JSON",
+          message: "Corpo JSON inv\xE1lido."
+        });
+        return;
+      }
+      if (err && typeof err === "object" && "type" in err && err.type === "entity.too.large") {
+        res.status(413).json({
+          error: "PAYLOAD_TOO_LARGE",
+          message: "Tamanho m\xE1ximo da requisi\xE7\xE3o excedido."
+        });
+        return;
+      }
+      if (req.path.startsWith("/api/")) {
+        console.error("[API Middleware Error]:", err);
+        res.status(500).json({
+          error: "INTERNAL_ERROR",
+          message: "Erro interno ao processar a requisi\xE7\xE3o."
+        });
+        return;
+      }
+      next(err);
+    }
+  );
+  const DANGEROUS_KEYS = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
+  const sanitizeIncomingObject = (value, depth = 0) => {
+    if (depth > 12 || value === null || typeof value !== "object") return value;
+    if (Array.isArray(value)) {
+      for (let i = 0; i < value.length; i++) {
+        value[i] = sanitizeIncomingObject(value[i], depth + 1);
+      }
+      return value;
+    }
+    const obj = value;
+    for (const key of Object.keys(obj)) {
+      if (DANGEROUS_KEYS.has(key)) {
+        delete obj[key];
+      } else {
+        obj[key] = sanitizeIncomingObject(obj[key], depth + 1);
+      }
+    }
+    return obj;
+  };
+  app.use("/api", (req, _res, next) => {
+    if (req.body && typeof req.body === "object") {
+      sanitizeIncomingObject(req.body);
+    }
+    next();
+  });
   const createRateLimiter = (opts) => {
     const store = /* @__PURE__ */ new Map();
+    const maxEntries = opts.maxEntries ?? 1e4;
     const cleanupTimer = setInterval(() => {
       const now = Date.now();
       for (const [k, entry] of store.entries()) {
@@ -1803,13 +1984,21 @@ async function startServer() {
       const now = Date.now();
       const existing = store.get(key);
       if (!existing || existing.resetAt <= now) {
+        if (store.size >= maxEntries) {
+          const oldestKey = store.keys().next().value;
+          if (oldestKey !== void 0) store.delete(oldestKey);
+        }
         store.set(key, { count: 1, resetAt: now + opts.windowMs });
+        res.setHeader("X-RateLimit-Limit", String(opts.max));
+        res.setHeader("X-RateLimit-Remaining", String(Math.max(0, opts.max - 1)));
         next();
         return;
       }
       if (existing.count >= opts.max) {
         const retryAfterSeconds = Math.max(1, Math.ceil((existing.resetAt - now) / 1e3));
         res.setHeader("Retry-After", String(retryAfterSeconds));
+        res.setHeader("X-RateLimit-Limit", String(opts.max));
+        res.setHeader("X-RateLimit-Remaining", "0");
         res.status(429).json({
           error: "RATE_LIMITED",
           message: opts.message,
@@ -1818,14 +2007,94 @@ async function startServer() {
         return;
       }
       existing.count += 1;
+      res.setHeader("X-RateLimit-Limit", String(opts.max));
+      res.setHeader("X-RateLimit-Remaining", String(Math.max(0, opts.max - existing.count)));
       next();
     };
   };
+  const accountLockStore = /* @__PURE__ */ new Map();
+  const ACCOUNT_LOCK_MAX_FAILURES = 6;
+  const ACCOUNT_LOCK_DURATION_MS = 15 * 60 * 1e3;
+  const ACCOUNT_LOCK_WINDOW_MS = 15 * 60 * 1e3;
+  const accountLockCleanup = setInterval(() => {
+    const now = Date.now();
+    for (const [k, state] of accountLockStore.entries()) {
+      if (state.lockUntil <= now && now - state.lastAttemptAt > ACCOUNT_LOCK_WINDOW_MS) {
+        accountLockStore.delete(k);
+      }
+    }
+  }, 5 * 60 * 1e3);
+  accountLockCleanup.unref?.();
+  const getAccountLockRemainingSeconds = (accountKey) => {
+    const state = accountLockStore.get(accountKey);
+    if (!state) return 0;
+    const now = Date.now();
+    if (state.lockUntil > now) {
+      return Math.max(1, Math.ceil((state.lockUntil - now) / 1e3));
+    }
+    return 0;
+  };
+  const recordAccountAuthFailure = (accountKey) => {
+    const now = Date.now();
+    const prev = accountLockStore.get(accountKey);
+    const failures = prev && now - prev.lastAttemptAt <= ACCOUNT_LOCK_WINDOW_MS ? prev.failures + 1 : 1;
+    const lockUntil = failures >= ACCOUNT_LOCK_MAX_FAILURES ? now + ACCOUNT_LOCK_DURATION_MS : 0;
+    if (accountLockStore.size >= 1e4 && !accountLockStore.has(accountKey)) {
+      const oldest = accountLockStore.keys().next().value;
+      if (oldest !== void 0) accountLockStore.delete(oldest);
+    }
+    accountLockStore.set(accountKey, { failures, lockUntil, lastAttemptAt: now });
+    return lockUntil > now ? Math.ceil((lockUntil - now) / 1e3) : 0;
+  };
+  const clearAccountAuthFailures = (accountKey) => {
+    accountLockStore.delete(accountKey);
+  };
+  let activeHeavyAiOps = 0;
+  const MAX_CONCURRENT_HEAVY_AI_OPS = 8;
+  const heavyAiConcurrencyGuard = (_req, res, next) => {
+    if (activeHeavyAiOps >= MAX_CONCURRENT_HEAVY_AI_OPS) {
+      res.setHeader("Retry-After", "5");
+      res.status(503).json({
+        error: "SERVER_BUSY",
+        message: "Muitos jogadores sincronizando elencos ao mesmo tempo. Tente novamente em alguns segundos."
+      });
+      return;
+    }
+    activeHeavyAiOps += 1;
+    let released = false;
+    const release = () => {
+      if (!released) {
+        released = true;
+        activeHeavyAiOps = Math.max(0, activeHeavyAiOps - 1);
+      }
+    };
+    res.on("finish", release);
+    res.on("close", release);
+    next();
+  };
+  const globalApiRateLimiter = createRateLimiter({
+    windowMs: 60 * 1e3,
+    max: 180,
+    bucketPrefix: "api_global",
+    message: "Muitas requisi\xE7\xF5es simult\xE2neas detectadas. Aguarde alguns segundos e tente novamente."
+  });
+  const sqlRateLimiter = createRateLimiter({
+    windowMs: 60 * 1e3,
+    max: 60,
+    bucketPrefix: "sql",
+    message: "Limite de sincroniza\xE7\xF5es de save atingido temporariamente. Aguarde alguns segundos."
+  });
   const authRateLimiter = createRateLimiter({
     windowMs: 15 * 60 * 1e3,
     max: 25,
     bucketPrefix: "auth",
     message: "Muitas tentativas de acesso em sequ\xEAncia. Aguarde alguns minutos e tente novamente."
+  });
+  const recoveryRateLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1e3,
+    max: 8,
+    bucketPrefix: "auth_recover",
+    message: "Muitas tentativas de recupera\xE7\xE3o de conta em sequ\xEAncia. Aguarde 15 minutos e tente novamente."
   });
   const aiRateLimiter = createRateLimiter({
     windowMs: 10 * 60 * 1e3,
@@ -1833,6 +2102,8 @@ async function startServer() {
     bucketPrefix: "ai",
     message: "Limite tempor\xE1rio de requisi\xE7\xF5es inteligentes atingido. Aguarde alguns instantes."
   });
+  app.use("/api", globalApiRateLimiter);
+  app.use("/api/sql", sqlRateLimiter);
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", app: "PATOFOOT 2026", version: "1.0.0" });
   });
@@ -1876,7 +2147,7 @@ async function startServer() {
         details: [
           {
             appID,
-            paths: ["/", "/site", "/site/*"]
+            paths: ["/", "/site", "/site/*", "/baixar", "/download", "/convite"]
           }
         ]
       },
@@ -1908,6 +2179,12 @@ Sitemap: ${origin}/sitemap.xml
   </url>
   <url>
     <loc>${origin}/site</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>${origin}/baixar</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
@@ -2000,8 +2277,10 @@ Sitemap: ${origin}/sitemap.xml
         res.status(404).json({ error: "Career save not found." });
         return;
       }
-      const inflated = zlib.gunzipSync(Buffer.from(row.payloadCompressed, "base64")).toString("utf-8");
-      const parsed = JSON.parse(inflated);
+      const inflatedBuf = await gunzipAsync(Buffer.from(row.payloadCompressed, "base64"), {
+        maxOutputLength: MAX_DECOMPRESSED_SAVE_BYTES
+      });
+      const parsed = JSON.parse(inflatedBuf.toString("utf-8"));
       res.json({ save: parsed });
     } catch (error) {
       console.error("Failed to load SQL career save:", error);
@@ -2031,7 +2310,14 @@ Sitemap: ${origin}/sitemap.xml
         favoriteClubId: clubId
       });
       const rawJson = JSON.stringify(body.save);
-      const payloadCompressed = zlib.gzipSync(Buffer.from(rawJson, "utf-8"), { level: 6 }).toString("base64");
+      if (Buffer.byteLength(rawJson, "utf-8") > MAX_DECOMPRESSED_SAVE_BYTES) {
+        res.status(413).json({ error: "Career save exceeds maximum permitted size." });
+        return;
+      }
+      const compressedBuf = await gzipAsync(Buffer.from(rawJson, "utf-8"), {
+        level: 6
+      });
+      const payloadCompressed = compressedBuf.toString("base64");
       const savedRow = await upsertUserSqlCareerSave({
         userId: userRecord.id,
         slotId,
@@ -2100,6 +2386,7 @@ Sitemap: ${origin}/sitemap.xml
     }
   });
   app.use("/api/auth", authRateLimiter);
+  app.use(["/api/auth/recover-login", "/api/auth/reset-password"], recoveryRateLimiter);
   app.use(
     [
       "/api/players/nationalities",
@@ -2108,150 +2395,401 @@ Sitemap: ${origin}/sitemap.xml
       "/api/leagues/europe/calibrate",
       "/api/leagues/world/calibrate",
       "/api/clubs/squads/october-2026",
+      "/api/clubs/squads/monthly-sync",
       "/api/transfers/rumors"
     ],
     (req, res, next) => {
       if (req.method === "POST") {
-        aiRateLimiter(req, res, next);
+        aiRateLimiter(req, res, () => {
+          heavyAiConcurrencyGuard(req, res, next);
+        });
         return;
       }
       next();
     }
   );
-  app.post("/api/auth/register", (req, res) => {
-    const rawName = String(req.body?.displayName ?? "").trim();
-    const rawPassword = String(req.body?.password ?? "");
-    const rawClubId = String(req.body?.favoriteClubId ?? "fla").trim() || "fla";
-    if (rawName.length < 2 || rawName.length > 60) {
-      res.status(400).json({
-        error: "INVALID_NAME",
-        message: "Informe seu nome ou login entre 2 e 60 caracteres."
-      });
-      return;
-    }
-    const usernameKey = normalizeServerUsernameKey(rawName);
-    if (usernameKey.length < 2) {
-      res.status(400).json({
-        error: "INVALID_LOGIN",
-        message: "Use letras ou n\xFAmeros v\xE1lidos para criar seu login."
-      });
-      return;
-    }
-    if (rawPassword.length < 4 || rawPassword.length > 128) {
-      res.status(400).json({
-        error: "INVALID_PASSWORD",
-        message: "A senha deve ter pelo menos 4 caracteres."
-      });
-      return;
-    }
-    const accounts = readTrainerAccounts();
-    const existing = accounts.find((acc) => acc.usernameKey === usernameKey);
-    if (existing) {
-      res.status(409).json({
-        error: "ACCOUNT_EXISTS",
-        message: 'J\xE1 existe um acesso cadastrado com esse nome/login. Clique em "Entrar no Jogo" e digite sua senha.'
-      });
-      return;
-    }
-    const saltHex = crypto.randomBytes(16).toString("hex");
-    const passwordHash = hashPasswordWithSalt(rawPassword, saltHex);
-    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-    const uid = `usr_${crypto.randomBytes(10).toString("hex")}`;
-    const safeClubId = /^[a-zA-Z0-9_\-]{2,32}$/.test(rawClubId) ? rawClubId : "fla";
-    const newAccount = {
-      uid,
-      displayName: rawName,
-      usernameKey,
-      passwordSalt: saltHex,
-      passwordHash,
-      favoriteClubId: safeClubId,
-      createdAt: nowIso,
-      updatedAt: nowIso
-    };
-    accounts.push(newAccount);
-    writeTrainerAccounts(accounts);
-    res.status(201).json({
-      uid: newAccount.uid,
-      displayName: newAccount.displayName,
-      usernameKey: newAccount.usernameKey,
-      favoriteClubId: newAccount.favoriteClubId,
-      createdAt: newAccount.createdAt,
-      sessionToken: issueServerSessionToken(newAccount.uid)
-    });
-  });
-  app.post("/api/auth/login", (req, res) => {
-    const rawLogin = String(req.body?.login ?? "").trim();
-    const rawPassword = String(req.body?.password ?? "");
-    const usernameKey = normalizeServerUsernameKey(rawLogin);
-    if (!usernameKey || usernameKey.length < 2) {
-      res.status(400).json({
-        error: "INVALID_LOGIN",
-        message: "Digite seu nome ou login para entrar."
-      });
-      return;
-    }
-    if (!rawPassword) {
-      res.status(400).json({
-        error: "MISSING_PASSWORD",
-        message: "Digite sua senha para entrar no jogo."
-      });
-      return;
-    }
-    const accounts = readTrainerAccounts();
-    const found = accounts.find(
-      (acc) => acc.usernameKey === usernameKey || acc.displayName.toLowerCase() === rawLogin.toLowerCase()
-    );
-    if (!found) {
-      res.status(404).json({
-        error: "ACCOUNT_NOT_FOUND",
-        message: 'Nenhum acesso encontrado com esse nome/login. Use a aba "Criar Acesso" para se cadastrar.'
-      });
-      return;
-    }
-    const isPasswordValid = verifyPasswordHash(
-      rawPassword,
-      found.passwordSalt,
-      found.passwordHash
-    );
-    if (!isPasswordValid) {
-      res.status(401).json({
-        error: "WRONG_PASSWORD",
-        message: "Senha incorreta. Confira a senha digitada e tente novamente."
-      });
-      return;
-    }
-    res.json({
-      uid: found.uid,
-      displayName: found.displayName,
-      usernameKey: found.usernameKey,
-      favoriteClubId: found.favoriteClubId,
-      createdAt: found.createdAt,
-      sessionToken: issueServerSessionToken(found.uid)
-    });
-  });
-  app.post("/api/auth/club", (req, res) => {
-    const authenticatedUid = verifyServerSessionToken(req.headers.authorization);
-    const uid = String(req.body?.uid ?? "").trim();
-    const rawClubId = String(req.body?.favoriteClubId ?? "").trim();
-    if (!authenticatedUid || !uid || authenticatedUid !== uid) {
-      res.status(401).json({ error: "UNAUTHORIZED" });
-      return;
-    }
-    if (!/^[a-zA-Z0-9_\-]{2,32}$/.test(rawClubId)) {
-      res.status(400).json({ error: "INVALID_INPUT" });
-      return;
-    }
-    const accounts = readTrainerAccounts();
-    const idx = accounts.findIndex((acc) => acc.uid === authenticatedUid);
-    if (idx >= 0) {
-      accounts[idx] = {
-        ...accounts[idx],
-        favoriteClubId: rawClubId,
-        updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const rawName = String(req.body?.displayName ?? "").trim();
+      const rawPassword = String(req.body?.password ?? "");
+      const rawClubId = String(req.body?.favoriteClubId ?? "fla").trim() || "fla";
+      const rawRecoveryEmail = String(req.body?.recoveryEmail ?? "").trim();
+      const rawRecoveryKeyword = String(req.body?.recoveryKeyword ?? "").trim();
+      if (rawName.length < 2 || rawName.length > 60) {
+        res.status(400).json({
+          error: "INVALID_NAME",
+          message: "Informe seu nome ou login entre 2 e 60 caracteres."
+        });
+        return;
+      }
+      const usernameKey = normalizeServerUsernameKey(rawName);
+      if (usernameKey.length < 2) {
+        res.status(400).json({
+          error: "INVALID_LOGIN",
+          message: "Use letras ou n\xFAmeros v\xE1lidos para criar seu login."
+        });
+        return;
+      }
+      if (rawPassword.length < 4 || rawPassword.length > 128) {
+        res.status(400).json({
+          error: "INVALID_PASSWORD",
+          message: "A senha deve ter pelo menos 4 caracteres."
+        });
+        return;
+      }
+      if (rawRecoveryEmail && !normalizeServerRecoveryEmail(rawRecoveryEmail)) {
+        res.status(400).json({
+          error: "INVALID_RECOVERY_EMAIL",
+          message: "Informe um e-mail de recupera\xE7\xE3o v\xE1lido ou deixe o campo em branco."
+        });
+        return;
+      }
+      const normalizedSecret = normalizeServerRecoverySecret(rawRecoveryKeyword);
+      if (rawRecoveryKeyword && normalizedSecret.length < 3) {
+        res.status(400).json({
+          error: "INVALID_RECOVERY_SECRET",
+          message: "A palavra secreta de recupera\xE7\xE3o precisa ter pelo menos 3 caracteres."
+        });
+        return;
+      }
+      const accounts = getTrainerAccountsSnapshot();
+      if (accounts.length >= MAX_STORED_ACCOUNTS) {
+        res.status(503).json({
+          error: "REGISTRATION_CAPACITY",
+          message: "Servidor em capacidade m\xE1xima de cadastros locais. Entre usando sua Conta Google."
+        });
+        return;
+      }
+      const existing = accounts.find((acc) => acc.usernameKey === usernameKey);
+      if (existing) {
+        res.status(409).json({
+          error: "ACCOUNT_EXISTS",
+          message: 'J\xE1 existe um acesso cadastrado com esse nome/login. Clique em "Entrar no Jogo" e digite sua senha.'
+        });
+        return;
+      }
+      const saltHex = crypto.randomBytes(16).toString("hex");
+      const passwordHash = await hashPasswordWithSaltAsync(rawPassword, saltHex);
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      const uid = `usr_${crypto.randomBytes(12).toString("hex")}`;
+      const safeClubId = /^[a-zA-Z0-9_\-]{2,32}$/.test(rawClubId) ? rawClubId : "fla";
+      const recoveryEmail = normalizeServerRecoveryEmail(rawRecoveryEmail) || normalizeServerRecoveryEmail(rawName);
+      let recoverySecretSalt;
+      let recoverySecretHash;
+      if (normalizedSecret.length >= 3) {
+        recoverySecretSalt = crypto.randomBytes(16).toString("hex");
+        recoverySecretHash = await hashPasswordWithSaltAsync(normalizedSecret, recoverySecretSalt);
+      }
+      const latestAccounts = getTrainerAccountsSnapshot();
+      if (latestAccounts.some((acc) => acc.usernameKey === usernameKey)) {
+        res.status(409).json({
+          error: "ACCOUNT_EXISTS",
+          message: 'J\xE1 existe um acesso cadastrado com esse nome/login. Clique em "Entrar no Jogo" e digite sua senha.'
+        });
+        return;
+      }
+      const newAccount = {
+        uid,
+        displayName: rawName,
+        usernameKey,
+        passwordSalt: saltHex,
+        passwordHash,
+        favoriteClubId: safeClubId,
+        ...recoveryEmail ? { recoveryEmail } : {},
+        ...recoverySecretSalt && recoverySecretHash ? { recoverySecretSalt, recoverySecretHash } : {},
+        createdAt: nowIso,
+        updatedAt: nowIso
       };
-      writeTrainerAccounts(accounts);
+      const nextAccounts = [...latestAccounts, newAccount];
+      await enqueueTrainerAccountsPersist(nextAccounts);
+      res.status(201).json({
+        uid: newAccount.uid,
+        displayName: newAccount.displayName,
+        usernameKey: newAccount.usernameKey,
+        favoriteClubId: newAccount.favoriteClubId,
+        createdAt: newAccount.createdAt,
+        sessionToken: issueServerSessionToken(newAccount.uid)
+      });
+    } catch (err) {
+      console.error("[Auth Register Error]:", err);
+      res.status(500).json({
+        error: "AUTH_REGISTER_FAILED",
+        message: "N\xE3o foi poss\xEDvel concluir o cadastro agora. Tente novamente."
+      });
     }
-    res.json({ ok: true });
+  });
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const rawLogin = String(req.body?.login ?? "").trim();
+      const rawPassword = String(req.body?.password ?? "");
+      const usernameKey = normalizeServerUsernameKey(rawLogin);
+      const emailCandidate = normalizeServerRecoveryEmail(rawLogin);
+      if (!usernameKey || usernameKey.length < 2) {
+        res.status(400).json({
+          error: "INVALID_LOGIN",
+          message: "Digite seu nome ou login para entrar."
+        });
+        return;
+      }
+      if (!rawPassword || rawPassword.length > 128) {
+        res.status(400).json({
+          error: "MISSING_PASSWORD",
+          message: "Digite sua senha para entrar no jogo."
+        });
+        return;
+      }
+      const lockKey = `login:${emailCandidate || usernameKey}`;
+      const lockedSec = getAccountLockRemainingSeconds(lockKey);
+      if (lockedSec > 0) {
+        res.setHeader("Retry-After", String(lockedSec));
+        res.status(429).json({
+          error: "ACCOUNT_LOCKED",
+          message: `Muitas tentativas incorretas nesta conta. Por seguran\xE7a, aguarde ${Math.ceil(
+            lockedSec / 60
+          )} minuto(s) ou use "Esqueci minha senha".`,
+          retryAfterSeconds: lockedSec
+        });
+        return;
+      }
+      const accounts = getTrainerAccountsSnapshot();
+      const found = accounts.find(
+        (acc) => acc.usernameKey === usernameKey || acc.displayName.toLowerCase() === rawLogin.toLowerCase() || emailCandidate && acc.recoveryEmail === emailCandidate
+      );
+      if (!found) {
+        recordAccountAuthFailure(lockKey);
+        res.status(404).json({
+          error: "ACCOUNT_NOT_FOUND",
+          message: 'Nenhum acesso encontrado com esse nome/login. Use a aba "Criar Acesso" para se cadastrar.'
+        });
+        return;
+      }
+      const accountLockKey = `login:${found.usernameKey}`;
+      const accountLockedSec = getAccountLockRemainingSeconds(accountLockKey);
+      if (accountLockedSec > 0) {
+        res.setHeader("Retry-After", String(accountLockedSec));
+        res.status(429).json({
+          error: "ACCOUNT_LOCKED",
+          message: `Muitas tentativas incorretas nesta conta. Por seguran\xE7a, aguarde ${Math.ceil(
+            accountLockedSec / 60
+          )} minuto(s) ou use "Esqueci minha senha".`,
+          retryAfterSeconds: accountLockedSec
+        });
+        return;
+      }
+      const isPasswordValid = await verifyPasswordHashAsync(
+        rawPassword,
+        found.passwordSalt,
+        found.passwordHash
+      );
+      if (!isPasswordValid) {
+        const nextLockSec = recordAccountAuthFailure(accountLockKey);
+        if (nextLockSec > 0) {
+          res.setHeader("Retry-After", String(nextLockSec));
+          res.status(429).json({
+            error: "ACCOUNT_LOCKED",
+            message: "Conta temporariamente bloqueada por excesso de senhas incorretas. Aguarde 15 minutos ou recupere sua senha.",
+            retryAfterSeconds: nextLockSec
+          });
+          return;
+        }
+        res.status(401).json({
+          error: "WRONG_PASSWORD",
+          message: 'Senha incorreta. Confira a senha digitada ou clique em "Esqueci minha senha".'
+        });
+        return;
+      }
+      clearAccountAuthFailures(lockKey);
+      clearAccountAuthFailures(accountLockKey);
+      res.json({
+        uid: found.uid,
+        displayName: found.displayName,
+        usernameKey: found.usernameKey,
+        favoriteClubId: found.favoriteClubId,
+        createdAt: found.createdAt,
+        sessionToken: issueServerSessionToken(found.uid)
+      });
+    } catch (err) {
+      console.error("[Auth Login Error]:", err);
+      res.status(500).json({
+        error: "AUTH_LOGIN_FAILED",
+        message: "N\xE3o foi poss\xEDvel validar o login agora. Tente novamente."
+      });
+    }
+  });
+  app.post("/api/auth/recover-login", (req, res) => {
+    const cleanEmail = normalizeServerRecoveryEmail(req.body?.recoveryEmail);
+    if (!cleanEmail) {
+      res.status(400).json({
+        error: "INVALID_EMAIL",
+        message: "Digite um e-mail v\xE1lido para localizar seu login."
+      });
+      return;
+    }
+    const accounts = getTrainerAccountsSnapshot();
+    const matches = accounts.filter(
+      (acc) => acc.recoveryEmail === cleanEmail || acc.displayName.toLowerCase() === cleanEmail
+    ).slice(0, 5).map((acc) => ({
+      displayName: acc.displayName,
+      usernameKey: acc.usernameKey
+    }));
+    res.json({
+      accounts: matches
+    });
+  });
+  app.post("/api/auth/reset-password", async (req, res) => {
+    try {
+      const rawLogin = String(req.body?.login ?? "").trim();
+      const cleanEmail = normalizeServerRecoveryEmail(req.body?.recoveryEmail);
+      const normalizedSecret = normalizeServerRecoverySecret(req.body?.recoveryKeyword);
+      const newPassword = String(req.body?.newPassword ?? "");
+      if (rawLogin.length < 2 && !cleanEmail) {
+        res.status(400).json({
+          error: "INVALID_LOGIN",
+          message: "Informe o seu login ou e-mail cadastrado."
+        });
+        return;
+      }
+      if (newPassword.length < 4 || newPassword.length > 128) {
+        res.status(400).json({
+          error: "INVALID_PASSWORD",
+          message: "A nova senha deve ter entre 4 e 128 caracteres."
+        });
+        return;
+      }
+      if (!cleanEmail && normalizedSecret.length < 3) {
+        res.status(400).json({
+          error: "MISSING_RECOVERY_PROOF",
+          message: "Informe o e-mail de recupera\xE7\xE3o ou a palavra secreta cadastrada na sua conta."
+        });
+        return;
+      }
+      const usernameKey = normalizeServerUsernameKey(rawLogin);
+      const loginAsEmail = normalizeServerRecoveryEmail(rawLogin);
+      const resetLockKey = `reset:${usernameKey || cleanEmail || "unknown"}`;
+      const lockedSec = getAccountLockRemainingSeconds(resetLockKey);
+      if (lockedSec > 0) {
+        res.setHeader("Retry-After", String(lockedSec));
+        res.status(429).json({
+          error: "RECOVERY_LOCKED",
+          message: "Muitas tentativas de recupera\xE7\xE3o nesta conta. Aguarde alguns minutos e tente novamente.",
+          retryAfterSeconds: lockedSec
+        });
+        return;
+      }
+      const accounts = getTrainerAccountsSnapshot();
+      const idx = accounts.findIndex(
+        (acc) => usernameKey.length >= 2 && (acc.usernameKey === usernameKey || acc.displayName.toLowerCase() === rawLogin.toLowerCase()) || loginAsEmail && acc.recoveryEmail === loginAsEmail || !rawLogin && cleanEmail && acc.recoveryEmail === cleanEmail
+      );
+      if (idx < 0) {
+        recordAccountAuthFailure(resetLockKey);
+        res.status(404).json({
+          error: "ACCOUNT_NOT_FOUND",
+          message: "N\xE3o encontramos uma conta com esses dados no servidor."
+        });
+        return;
+      }
+      const account = accounts[idx];
+      const accountResetLockKey = `reset:${account.usernameKey}`;
+      const accountLockedSec = getAccountLockRemainingSeconds(accountResetLockKey);
+      if (accountLockedSec > 0) {
+        res.setHeader("Retry-After", String(accountLockedSec));
+        res.status(429).json({
+          error: "RECOVERY_LOCKED",
+          message: "Muitas tentativas de recupera\xE7\xE3o nesta conta. Aguarde alguns minutos e tente novamente.",
+          retryAfterSeconds: accountLockedSec
+        });
+        return;
+      }
+      const hasServerSecret = Boolean(account.recoverySecretSalt && account.recoverySecretHash);
+      const hasServerEmail = Boolean(account.recoveryEmail);
+      if (!hasServerSecret && !hasServerEmail) {
+        res.status(403).json({
+          error: "NO_RECOVERY_CONFIGURED",
+          message: "Esta conta foi criada sem e-mail ou palavra secreta de recupera\xE7\xE3o. Se voc\xEA usou e-mail real ou Google, use a recupera\xE7\xE3o por e-mail ou entre com Google."
+        });
+        return;
+      }
+      let verified = false;
+      if (hasServerSecret && normalizedSecret.length >= 3) {
+        verified = await verifyPasswordHashAsync(
+          normalizedSecret,
+          account.recoverySecretSalt,
+          account.recoverySecretHash
+        );
+      }
+      if (!verified && hasServerEmail && cleanEmail && !hasServerSecret) {
+        const explicitLoginMatches = usernameKey.length >= 2 && (account.usernameKey === usernameKey || account.displayName.toLowerCase() === rawLogin.toLowerCase());
+        if (explicitLoginMatches && account.recoveryEmail === cleanEmail) {
+          verified = true;
+        }
+      }
+      if (!verified) {
+        recordAccountAuthFailure(accountResetLockKey);
+        res.status(401).json({
+          error: "RECOVERY_VERIFICATION_FAILED",
+          message: hasServerSecret ? "Palavra secreta de recupera\xE7\xE3o incorreta. Verifique e tente novamente." : "Para redefinir sem palavra secreta, informe exatamente o seu login e o e-mail de recupera\xE7\xE3o cadastrados."
+        });
+        return;
+      }
+      const nextSalt = crypto.randomBytes(16).toString("hex");
+      const nextHash = await hashPasswordWithSaltAsync(newPassword, nextSalt);
+      const latestAccounts = getTrainerAccountsSnapshot();
+      const freshIdx = latestAccounts.findIndex((acc) => acc.uid === account.uid);
+      if (freshIdx >= 0) {
+        const updatedAccounts = [...latestAccounts];
+        updatedAccounts[freshIdx] = {
+          ...latestAccounts[freshIdx],
+          passwordSalt: nextSalt,
+          passwordHash: nextHash,
+          updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+        };
+        await enqueueTrainerAccountsPersist(updatedAccounts);
+      }
+      clearAccountAuthFailures(resetLockKey);
+      clearAccountAuthFailures(accountResetLockKey);
+      clearAccountAuthFailures(`login:${account.usernameKey}`);
+      res.json({
+        ok: true,
+        displayName: account.displayName,
+        usernameKey: account.usernameKey
+      });
+    } catch (err) {
+      console.error("[Auth Reset Password Error]:", err);
+      res.status(500).json({
+        error: "AUTH_RESET_FAILED",
+        message: "N\xE3o foi poss\xEDvel redefinir a senha agora. Tente novamente."
+      });
+    }
+  });
+  app.post("/api/auth/club", async (req, res) => {
+    try {
+      const authenticatedUid = verifyServerSessionToken(req.headers.authorization);
+      const uid = String(req.body?.uid ?? "").trim();
+      const rawClubId = String(req.body?.favoriteClubId ?? "").trim();
+      if (!authenticatedUid || !uid || authenticatedUid !== uid) {
+        res.status(401).json({ error: "UNAUTHORIZED" });
+        return;
+      }
+      if (!/^[a-zA-Z0-9_\-]{2,32}$/.test(rawClubId)) {
+        res.status(400).json({ error: "INVALID_INPUT" });
+        return;
+      }
+      const accounts = getTrainerAccountsSnapshot();
+      const idx = accounts.findIndex((acc) => acc.uid === authenticatedUid);
+      if (idx >= 0) {
+        const updatedAccounts = [...accounts];
+        updatedAccounts[idx] = {
+          ...accounts[idx],
+          favoriteClubId: rawClubId,
+          updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+        };
+        await enqueueTrainerAccountsPersist(updatedAccounts);
+      }
+      res.json({ ok: true });
+    } catch (err) {
+      console.error("[Auth Club Sync Error]:", err);
+      res.status(500).json({ error: "CLUB_UPDATE_FAILED" });
+    }
   });
   app.get("/api/players/nationalities/status", (_req, res) => {
     const hasKey = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim());
@@ -3833,6 +4371,10 @@ ${JSON.stringify(candidatesSlice)}`;
   const server = app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://0.0.0.0:${PORT}`);
   });
+  server.keepAliveTimeout = 65e3;
+  server.headersTimeout = 66e3;
+  server.requestTimeout = 35e3;
+  server.maxRequestsPerSocket = 1e3;
   const handleShutdown = () => {
     server.close(() => {
       process.exit(0);
@@ -3840,5 +4382,8 @@ ${JSON.stringify(candidatesSlice)}`;
   };
   process.on("SIGTERM", handleShutdown);
   process.on("SIGINT", handleShutdown);
+  process.on("unhandledRejection", (reason) => {
+    console.error("[Server Unhandled Rejection]:", reason);
+  });
 }
 startServer();

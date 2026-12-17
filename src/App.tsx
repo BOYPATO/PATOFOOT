@@ -221,6 +221,14 @@ import { applySoccerWikiSouthAfricaPackToSave } from './utils/soccerWikiSouthAfr
 import { applySoccerWikiTunisiaPackToSave } from './utils/soccerWikiTunisiaEngine';
 import { applySoccerWikiTanzaniaPackToSave } from './utils/soccerWikiTanzaniaEngine';
 import { applySoccerWikiDrCongoPackToSave } from './utils/soccerWikiDrCongoEngine';
+import { applySoccerWikiAngolaPackToSave } from './utils/soccerWikiAngolaEngine';
+import { applySoccerWikiSudanPackToSave } from './utils/soccerWikiSudanEngine';
+import { applySoccerWikiSenegalPackToSave } from './utils/soccerWikiSenegalEngine';
+import { applySoccerWikiNigeriaPackToSave } from './utils/soccerWikiNigeriaEngine';
+import { applySoccerWikiMozambiquePackToSave } from './utils/soccerWikiMozambiqueEngine';
+import { applySoccerWikiMaliPackToSave } from './utils/soccerWikiMaliEngine';
+import { applySoccerWikiGhanaPackToSave } from './utils/soccerWikiGhanaEngine';
+import { applySoccerWikiIvoryCoastPackToSave } from './utils/soccerWikiIvoryCoastEngine';
 import { applyVerifiedClubCrestsToClubs } from './data/clubCrestsCatalog';
 import { soundEngine } from './services/soundEngine';
 import { Header } from './components/Header';
@@ -3100,7 +3108,15 @@ function sanitizeSave(save: GameSave): GameSave {
       leagueId === 'rsa_psl' ||
       leagueId === 'tun_ligue1' ||
       leagueId === 'tan_premier' ||
-      leagueId === 'cod_linafoot'
+      leagueId === 'cod_linafoot' ||
+      leagueId === 'ang_girabola' ||
+      leagueId === 'sud_premier' ||
+      leagueId === 'sen_ligue1' ||
+      leagueId === 'nga_npfl' ||
+      leagueId === 'moz_mocambola' ||
+      leagueId === 'mli_premiere' ||
+      leagueId === 'gha_premier' ||
+      leagueId === 'civ_ligue1'
         ? savedStd.length === expectedCount &&
           !savedStd.some((s) => isExtraCupOnlyClubId(s.teamId))
         : savedStd.length >= expectedCount);
@@ -3678,7 +3694,47 @@ function sanitizeSave(save: GameSave): GameSave {
       Array.isArray(remappedCup) &&
       remappedCup.length < 31 &&
       !remappedCup.some((f) => f.played);
-    fixturesWorldCups[cupId] = shouldUpgradeEgyCup || shouldUpgradeMarCup || shouldUpgradeAlgCup || shouldUpgradeRsaCup || shouldUpgradeTunCup || shouldUpgradeTanCup || shouldUpgradeCodCup
+    const shouldUpgradeAngCup =
+      cupId === 'wl_cup_ang' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 31 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeSudCup =
+      cupId === 'wl_cup_sud' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 31 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeSenCup =
+      cupId === 'wl_cup_sen' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 31 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeNgaCup =
+      cupId === 'wl_cup_nga' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 31 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeMozCup =
+      cupId === 'wl_cup_moz' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 15 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeMliCup =
+      cupId === 'wl_cup_mli' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 15 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeGhaCup =
+      cupId === 'wl_cup_gha' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 31 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeCivCup =
+      cupId === 'wl_cup_civ' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 31 &&
+      !remappedCup.some((f) => f.played);
+    fixturesWorldCups[cupId] = shouldUpgradeEgyCup || shouldUpgradeMarCup || shouldUpgradeAlgCup || shouldUpgradeRsaCup || shouldUpgradeTunCup || shouldUpgradeTanCup || shouldUpgradeCodCup || shouldUpgradeAngCup || shouldUpgradeSudCup || shouldUpgradeSenCup || shouldUpgradeNgaCup || shouldUpgradeMozCup || shouldUpgradeMliCup || shouldUpgradeGhaCup || shouldUpgradeCivCup
       ? worldCupsTemplates[cupId] || []
       : mergeCupTemplateWithPlayed(
           worldCupsTemplates[cupId] || [],
@@ -4267,9 +4323,17 @@ function sanitizeSave(save: GameSave): GameSave {
   const withSoccerWikiTunisia = applySoccerWikiTunisiaPackToSave(withSoccerWikiSouthAfrica).updatedSave;
   const withSoccerWikiTanzania = applySoccerWikiTanzaniaPackToSave(withSoccerWikiTunisia).updatedSave;
   const withSoccerWikiDrCongo = applySoccerWikiDrCongoPackToSave(withSoccerWikiTanzania).updatedSave;
+  const withSoccerWikiAngola = applySoccerWikiAngolaPackToSave(withSoccerWikiDrCongo).updatedSave;
+  const withSoccerWikiSudan = applySoccerWikiSudanPackToSave(withSoccerWikiAngola).updatedSave;
+  const withSoccerWikiSenegal = applySoccerWikiSenegalPackToSave(withSoccerWikiSudan).updatedSave;
+  const withSoccerWikiNigeria = applySoccerWikiNigeriaPackToSave(withSoccerWikiSenegal).updatedSave;
+  const withSoccerWikiMozambique = applySoccerWikiMozambiquePackToSave(withSoccerWikiNigeria).updatedSave;
+  const withSoccerWikiMali = applySoccerWikiMaliPackToSave(withSoccerWikiMozambique).updatedSave;
+  const withSoccerWikiGhana = applySoccerWikiGhanaPackToSave(withSoccerWikiMali).updatedSave;
+  const withSoccerWikiIvoryCoast = applySoccerWikiIvoryCoastPackToSave(withSoccerWikiGhana).updatedSave;
   const withVerifiedCrests: GameSave = {
-    ...withSoccerWikiDrCongo,
-    clubs: applyVerifiedClubCrestsToClubs(withSoccerWikiDrCongo.clubs || []),
+    ...withSoccerWikiIvoryCoast,
+    clubs: applyVerifiedClubCrestsToClubs(withSoccerWikiIvoryCoast.clubs || []),
   };
   const withRebalancedEconomy = rebalanceSaveEconomy(withVerifiedCrests);
 
@@ -9958,6 +10022,8 @@ export default function App() {
         ? comp === 'usa_mls'
           ? userFixture.round === WORLD_LEAGUES_META.usa_mls.totalRounds &&
             !isMlsPlayoffFixture(userFixture)
+          : comp === 'sud_premier'
+          ? false
           : userFixture.round >= WORLD_LEAGUES_META[comp].totalRounds
         : Boolean(
             isClassic38League &&

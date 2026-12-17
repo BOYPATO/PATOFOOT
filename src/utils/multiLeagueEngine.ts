@@ -35,6 +35,10 @@ import {
   sortMlsStandings,
   syncMlsPlayoffBracket,
 } from './usaMlsEngine';
+import {
+  isSudanPlayoffFixture,
+  syncSudanPlayoffBracket,
+} from './sudanPremierEngine';
 import { syncSuperMundialKnockoutBracket } from './superClubWorldCupEngine';
 import {
   resolveConcacafTieWinner,
@@ -147,7 +151,7 @@ export function isStandingsFixture(fixture: Fixture): boolean {
   }
 
   if (fixture.leg !== undefined) return false;
-  if (fixture.id.includes('playoff') || isMlsPlayoffFixture(fixture)) return false;
+  if (fixture.id.includes('playoff') || isMlsPlayoffFixture(fixture) || isSudanPlayoffFixture(fixture)) return false;
 
   const phase = (fixture.cupPhase || '').toLowerCase();
   if (
@@ -4725,7 +4729,7 @@ export function syncDynamicKnockoutBrackets(state: {
 
       // Playoff África–Ásia–Pacífico & Copa África–Ásia–Pacífico
       const africaReady =
-        (isLeagueDone('egy_premier') && isLeagueDone('mar_botola') && isLeagueDone('alg_ligue1') && isLeagueDone('rsa_psl') && isLeagueDone('tun_ligue1') && isLeagueDone('tan_premier') && isLeagueDone('cod_linafoot')) ||
+        (isLeagueDone('egy_premier') && isLeagueDone('mar_botola') && isLeagueDone('alg_ligue1') && isLeagueDone('rsa_psl') && isLeagueDone('tun_ligue1') && isLeagueDone('tan_premier') && isLeagueDone('cod_linafoot') && isLeagueDone('ang_girabola') && isLeagueDone('sud_premier') && isLeagueDone('sen_ligue1') && isLeagueDone('nga_npfl') && isLeagueDone('moz_mocambola') && isLeagueDone('mli_premiere') && isLeagueDone('gha_premier') && isLeagueDone('civ_ligue1')) ||
         isQ2WindowReached ||
         isDecemberReached;
       const africaChampId = africaReady ? qualifiers?.africaChampionId : undefined;
@@ -4935,6 +4939,13 @@ export function syncDynamicKnockoutBrackets(state: {
     fixturesWorldLeagues.usa_mls = syncMlsPlayoffBracket(
       fixturesWorldLeagues.usa_mls,
       state.standingsWorldLeagues.usa_mls,
+      state.clubs || []
+    );
+  }
+  if (fixturesWorldLeagues.sud_premier && state.standingsWorldLeagues?.sud_premier) {
+    fixturesWorldLeagues.sud_premier = syncSudanPlayoffBracket(
+      fixturesWorldLeagues.sud_premier,
+      state.standingsWorldLeagues.sud_premier,
       state.clubs || []
     );
   }
@@ -5360,6 +5371,7 @@ export function simulateCpuFixturesUpToDate(
     f.id.startsWith('ita_serie_b_playoff_') ||
     (f.competition === 'ita_serie_b' && f.round >= 38) ||
     isMlsPlayoffFixture(f) ||
+    isSudanPlayoffFixture(f) ||
     isEuropeanCup(f.competition) ||
     isSouthAmericanCup(f.competition) ||
     isWorldCup(f.competition);

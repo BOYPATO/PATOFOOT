@@ -41,6 +41,14 @@ export const WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_tun',
   'wl_cup_tan',
   'wl_cup_cod',
+  'wl_cup_ang',
+  'wl_cup_sud',
+  'wl_cup_sen',
+  'wl_cup_nga',
+  'wl_cup_moz',
+  'wl_cup_mli',
+  'wl_cup_gha',
+  'wl_cup_civ',
 ];
 
 export const JAN_DEC_WORLD_CUP_IDS: WorldCupId[] = [
@@ -61,6 +69,14 @@ export const JAN_DEC_WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_tun',
   'wl_cup_tan',
   'wl_cup_cod',
+  'wl_cup_ang',
+  'wl_cup_sud',
+  'wl_cup_sen',
+  'wl_cup_nga',
+  'wl_cup_moz',
+  'wl_cup_mli',
+  'wl_cup_gha',
+  'wl_cup_civ',
 ];
 
 export const SPLIT_YEAR_WORLD_CUP_IDS: WorldCupId[] = [
@@ -3357,6 +3373,960 @@ export function generateDrCongoCupFixtures(
 }
 
 // =========================================================
+// 5g. ANGOLA: Taça de Angola (32 clubes: 16 Girabola + 16 Extra)
+// =========================================================
+export function generateAngolaCupFixtures(
+  clubs: Club[],
+  seasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const girabola = getWorldLeagueClubs(clubs, 'ang_girabola');
+  const girabolaIds = new Set(girabola.map((c) => c.id));
+  const extraClubs = clubs.filter(
+    (c) => c.id.startsWith('wl_ang_') && !girabolaIds.has(c.id)
+  );
+  const shuffledGirabola = pseudoShuffle(girabola, seasonYear * 197);
+  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 199);
+  const fixtures: Fixture[] = [];
+
+  const r32Pairs: Array<[Club, Club]> = [];
+  if (shuffledGirabola.length >= 16 && shuffledExtra.length >= 16) {
+    for (let i = 0; i < 16; i++) {
+      const home = i % 2 === 0 ? shuffledGirabola[i] : shuffledExtra[i];
+      const away = i % 2 === 0 ? shuffledExtra[i] : shuffledGirabola[i];
+      r32Pairs.push([home, away]);
+    }
+  } else {
+    const pool = [...shuffledGirabola, ...shuffledExtra];
+    for (let i = 0; i < 16 && i * 2 + 1 < pool.length; i++) {
+      r32Pairs.push([pool[i * 2], pool[i * 2 + 1]]);
+    }
+  }
+
+  for (let i = 0; i < r32Pairs.length; i++) {
+    const [home, away] = r32Pairs[i];
+    fixtures.push({
+      id: `ang_ta_r32_m${i}`,
+      round: 1,
+      competition: 'wl_cup_ang',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-02-28`,
+      time: '19:30',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '16-avos de Final',
+      groupName: 'Taça de Angola · 16-avos de Final (32 clubes)',
+    });
+  }
+
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `ang_ta_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_ang',
+      homeTeamId: 'TBD_ANG_TA_R32',
+      awayTeamId: 'TBD_ANG_TA_R32',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-04-18`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Taça de Angola · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `ang_ta_qf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_ang',
+      homeTeamId: 'TBD_ANG_TA_R16',
+      awayTeamId: 'TBD_ANG_TA_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-06-20`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Taça de Angola · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `ang_ta_sf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_ang',
+      homeTeamId: 'TBD_ANG_TA_QF',
+      awayTeamId: 'TBD_ANG_TA_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-09-19`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Taça de Angola · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'ang_ta_final',
+    round: 5,
+    competition: 'wl_cup_ang',
+    homeTeamId: 'TBD_ANG_TA_SF0',
+    awayTeamId: 'TBD_ANG_TA_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${seasonYear}-11-28`,
+    time: '18:00',
+    stadiumName: 'Estádio 11 de Novembro (Luanda)',
+    cupPhase: 'Grande Final',
+    groupName: 'Taça de Angola · Grande Final em Luanda',
+  });
+
+  const blocked = buildJanDecBlockedSet(['ang_girabola'], seasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+}
+
+// =========================================================
+// 5h. SUDÃO: Copa do Sudão / Sudan Cup (32 clubes: mesmos 32 da Sudan Premier League)
+// =========================================================
+export function generateSudanCupFixtures(
+  clubs: Club[],
+  seasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const sudanClubs = getWorldLeagueClubs(clubs, 'sud_premier');
+  const shuffled = pseudoShuffle(sudanClubs, seasonYear * 211);
+  const fixtures: Fixture[] = [];
+
+  for (let i = 0; i < 16 && i * 2 + 1 < shuffled.length; i++) {
+    const home = shuffled[i * 2];
+    const away = shuffled[i * 2 + 1];
+    fixtures.push({
+      id: `sud_sc_r32_m${i}`,
+      round: 1,
+      competition: 'wl_cup_sud',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-02-28`,
+      time: '19:30',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '16-avos de Final',
+      groupName: 'Copa do Sudão · 16-avos de Final (32 clubes)',
+    });
+  }
+
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `sud_sc_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_sud',
+      homeTeamId: 'TBD_SUD_SC_R32',
+      awayTeamId: 'TBD_SUD_SC_R32',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-04-18`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa do Sudão · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `sud_sc_qf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_sud',
+      homeTeamId: 'TBD_SUD_SC_R16',
+      awayTeamId: 'TBD_SUD_SC_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-06-20`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa do Sudão · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `sud_sc_sf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_sud',
+      homeTeamId: 'TBD_SUD_SC_QF',
+      awayTeamId: 'TBD_SUD_SC_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-09-19`,
+      time: '19:30',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa do Sudão · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'sud_sc_final',
+    round: 5,
+    competition: 'wl_cup_sud',
+    homeTeamId: 'TBD_SUD_SC_SF0',
+    awayTeamId: 'TBD_SUD_SC_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${seasonYear}-12-19`,
+    time: '18:30',
+    stadiumName: 'Al-Merreikh Stadium (Omdurman)',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa do Sudão · Grande Final em Omdurman',
+  });
+
+  const blocked = buildJanDecBlockedSet(['sud_premier'], seasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-22`);
+}
+
+// =========================================================
+// 5i. SENEGAL: Coupe du Sénégal / Copa do Senegal (32 clubes: 16 Ligue 1 + 16 convidados)
+// =========================================================
+export function generateSenegalCupFixtures(
+  clubs: Club[],
+  seasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const ligue1 = getWorldLeagueClubs(clubs, 'sen_ligue1');
+  const ligue1Ids = new Set(ligue1.map((c) => c.id));
+  const extraClubs = clubs.filter(
+    (c) => c.id.startsWith('wl_sen_') && !ligue1Ids.has(c.id)
+  );
+  const shuffledLigue1 = pseudoShuffle(ligue1, seasonYear * 223);
+  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 227);
+  const fixtures: Fixture[] = [];
+
+  const r32Pairs: Array<[Club, Club]> = [];
+  if (shuffledLigue1.length >= 16 && shuffledExtra.length >= 16) {
+    for (let i = 0; i < 16; i++) {
+      const home = i % 2 === 0 ? shuffledLigue1[i] : shuffledExtra[i];
+      const away = i % 2 === 0 ? shuffledExtra[i] : shuffledLigue1[i];
+      r32Pairs.push([home, away]);
+    }
+  } else {
+    const pool = [...shuffledLigue1, ...shuffledExtra];
+    for (let i = 0; i < 16 && i * 2 + 1 < pool.length; i++) {
+      r32Pairs.push([pool[i * 2], pool[i * 2 + 1]]);
+    }
+  }
+
+  for (let i = 0; i < r32Pairs.length; i++) {
+    const [home, away] = r32Pairs[i];
+    fixtures.push({
+      id: `sen_cs_r32_m${i}`,
+      round: 1,
+      competition: 'wl_cup_sen',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-02-28`,
+      time: '17:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '16-avos de Final',
+      groupName: 'Copa do Senegal · 16-avos de Final (32 clubes)',
+    });
+  }
+
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `sen_cs_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_sen',
+      homeTeamId: 'TBD_SEN_CS_R32',
+      awayTeamId: 'TBD_SEN_CS_R32',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-04-18`,
+      time: '17:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa do Senegal · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `sen_cs_qf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_sen',
+      homeTeamId: 'TBD_SEN_CS_R16',
+      awayTeamId: 'TBD_SEN_CS_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-06-20`,
+      time: '17:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa do Senegal · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `sen_cs_sf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_sen',
+      homeTeamId: 'TBD_SEN_CS_QF',
+      awayTeamId: 'TBD_SEN_CS_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-09-19`,
+      time: '17:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa do Senegal · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'sen_cs_final',
+    round: 5,
+    competition: 'wl_cup_sen',
+    homeTeamId: 'TBD_SEN_CS_SF0',
+    awayTeamId: 'TBD_SEN_CS_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${seasonYear}-11-28`,
+    time: '17:00',
+    stadiumName: 'Stade Léopold Sédar Senghor (Dakar)',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa do Senegal · Grande Final em Dakar',
+  });
+
+  const blocked = buildJanDecBlockedSet(['sen_ligue1'], seasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+}
+
+// =========================================================
+// 5j. NIGÉRIA: Copa da Nigéria / Nigeria FA Cup (32 clubes: 20 NPFL + 12 Extra)
+// =========================================================
+export function generateNigeriaCupFixtures(
+  clubs: Club[],
+  seasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const npfl = getWorldLeagueClubs(clubs, 'nga_npfl');
+  const npflIds = new Set(npfl.map((c) => c.id));
+  const extraClubs = clubs.filter(
+    (c) => c.id.startsWith('wl_nga_') && !npflIds.has(c.id)
+  );
+  const shuffledNpfl = pseudoShuffle(npfl, seasonYear * 229);
+  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 233);
+  const fixtures: Fixture[] = [];
+
+  const r32Pairs: Array<[Club, Club]> = [];
+  if (shuffledNpfl.length >= 20 && shuffledExtra.length >= 12) {
+    // 12 confrontos entre os 12 extras e os 12 primeiros da NPFL + 4 confrontos entre os 8 restantes da NPFL = 16 jogos (32 clubes)
+    for (let i = 0; i < 12; i++) {
+      const home = i % 2 === 0 ? shuffledNpfl[i] : shuffledExtra[i];
+      const away = i % 2 === 0 ? shuffledExtra[i] : shuffledNpfl[i];
+      r32Pairs.push([home, away]);
+    }
+    for (let i = 0; i < 4; i++) {
+      r32Pairs.push([shuffledNpfl[12 + i * 2], shuffledNpfl[12 + i * 2 + 1]]);
+    }
+  } else {
+    const pool = [...shuffledNpfl, ...shuffledExtra];
+    for (let i = 0; i < 16 && i * 2 + 1 < pool.length; i++) {
+      r32Pairs.push([pool[i * 2], pool[i * 2 + 1]]);
+    }
+  }
+
+  for (let i = 0; i < r32Pairs.length; i++) {
+    const [home, away] = r32Pairs[i];
+    fixtures.push({
+      id: `nga_fc_r32_m${i}`,
+      round: 1,
+      competition: 'wl_cup_nga',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-02-28`,
+      time: '16:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '16-avos de Final',
+      groupName: 'Copa da Nigéria · 16-avos de Final (32 clubes)',
+    });
+  }
+
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `nga_fc_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_nga',
+      homeTeamId: 'TBD_NGA_FC_R32',
+      awayTeamId: 'TBD_NGA_FC_R32',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-04-18`,
+      time: '16:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa da Nigéria · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `nga_fc_qf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_nga',
+      homeTeamId: 'TBD_NGA_FC_R16',
+      awayTeamId: 'TBD_NGA_FC_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-06-20`,
+      time: '16:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa da Nigéria · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `nga_fc_sf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_nga',
+      homeTeamId: 'TBD_NGA_FC_QF',
+      awayTeamId: 'TBD_NGA_FC_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-09-19`,
+      time: '16:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa da Nigéria · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'nga_fc_final',
+    round: 5,
+    competition: 'wl_cup_nga',
+    homeTeamId: 'TBD_NGA_FC_SF0',
+    awayTeamId: 'TBD_NGA_FC_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${seasonYear}-11-28`,
+    time: '16:00',
+    stadiumName: 'Moshood Abiola National Stadium (Abuja)',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da Nigéria · Grande Final em Abuja',
+  });
+
+  const blocked = buildJanDecBlockedSet(['nga_npfl'], seasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+}
+
+// =========================================================
+// 5k. MOÇAMBIQUE: Taça de Moçambique (16 clubes: 14 Moçambola + 2 Extra)
+// =========================================================
+export function generateMozambiqueCupFixtures(
+  clubs: Club[],
+  seasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const mocambola = getWorldLeagueClubs(clubs, 'moz_mocambola');
+  const mocambolaIds = new Set(mocambola.map((c) => c.id));
+  const extraClubs = clubs.filter(
+    (c) => c.id.startsWith('wl_moz_') && !mocambolaIds.has(c.id)
+  );
+  const shuffledMoc = pseudoShuffle(mocambola, seasonYear * 239);
+  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 241);
+  const fixtures: Fixture[] = [];
+
+  const r16Pairs: Array<[Club, Club]> = [];
+  if (shuffledMoc.length >= 14 && shuffledExtra.length >= 2) {
+    // 2 confrontos entre os 2 extras e os 2 primeiros do Moçambola + 6 confrontos entre os 12 restantes = 8 jogos (16 clubes)
+    for (let i = 0; i < 2; i++) {
+      const home = i % 2 === 0 ? shuffledMoc[i] : shuffledExtra[i];
+      const away = i % 2 === 0 ? shuffledExtra[i] : shuffledMoc[i];
+      r16Pairs.push([home, away]);
+    }
+    for (let i = 0; i < 6; i++) {
+      r16Pairs.push([shuffledMoc[2 + i * 2], shuffledMoc[2 + i * 2 + 1]]);
+    }
+  } else {
+    const pool = [...shuffledMoc, ...shuffledExtra];
+    for (let i = 0; i < 8 && i * 2 + 1 < pool.length; i++) {
+      r16Pairs.push([pool[i * 2], pool[i * 2 + 1]]);
+    }
+  }
+
+  for (let i = 0; i < r16Pairs.length; i++) {
+    const [home, away] = r16Pairs[i];
+    fixtures.push({
+      id: `moz_tm_r16_m${i}`,
+      round: 1,
+      competition: 'wl_cup_moz',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-04-18`,
+      time: '15:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Taça de Moçambique · Oitavas de Final (16 clubes)',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `moz_tm_qf_m${i}`,
+      round: 2,
+      competition: 'wl_cup_moz',
+      homeTeamId: 'TBD_MOZ_TM_R16',
+      awayTeamId: 'TBD_MOZ_TM_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-06-20`,
+      time: '15:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Taça de Moçambique · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `moz_tm_sf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_moz',
+      homeTeamId: 'TBD_MOZ_TM_QF',
+      awayTeamId: 'TBD_MOZ_TM_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-09-19`,
+      time: '15:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Taça de Moçambique · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'moz_tm_final',
+    round: 4,
+    competition: 'wl_cup_moz',
+    homeTeamId: 'TBD_MOZ_TM_SF0',
+    awayTeamId: 'TBD_MOZ_TM_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${seasonYear}-11-28`,
+    time: '15:00',
+    stadiumName: 'Estádio do Zimpeto (Maputo)',
+    cupPhase: 'Grande Final',
+    groupName: 'Taça de Moçambique · Grande Final em Maputo',
+  });
+
+  const blocked = buildJanDecBlockedSet(['moz_mocambola'], seasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-03-15`, `${seasonYear}-12-10`);
+}
+
+// =========================================================
+// 5l. MALI: Copa do Mali (16 clubes: 14 Première Division + 2 Extra)
+// =========================================================
+export function generateMaliCupFixtures(
+  clubs: Club[],
+  seasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const premiere = getWorldLeagueClubs(clubs, 'mli_premiere');
+  const premiereIds = new Set(premiere.map((c) => c.id));
+  const extraClubs = clubs.filter(
+    (c) => c.id.startsWith('wl_mli_') && !premiereIds.has(c.id)
+  );
+  const shuffledPrem = pseudoShuffle(premiere, seasonYear * 251);
+  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 257);
+  const fixtures: Fixture[] = [];
+
+  const r16Pairs: Array<[Club, Club]> = [];
+  if (shuffledPrem.length >= 14 && shuffledExtra.length >= 2) {
+    // 2 confrontos entre os 2 extras e os 2 primeiros da Première Division + 6 confrontos entre os 12 restantes = 8 jogos (16 clubes)
+    for (let i = 0; i < 2; i++) {
+      const home = i % 2 === 0 ? shuffledPrem[i] : shuffledExtra[i];
+      const away = i % 2 === 0 ? shuffledExtra[i] : shuffledPrem[i];
+      r16Pairs.push([home, away]);
+    }
+    for (let i = 0; i < 6; i++) {
+      r16Pairs.push([shuffledPrem[2 + i * 2], shuffledPrem[2 + i * 2 + 1]]);
+    }
+  } else {
+    const pool = [...shuffledPrem, ...shuffledExtra];
+    for (let i = 0; i < 8 && i * 2 + 1 < pool.length; i++) {
+      r16Pairs.push([pool[i * 2], pool[i * 2 + 1]]);
+    }
+  }
+
+  for (let i = 0; i < r16Pairs.length; i++) {
+    const [home, away] = r16Pairs[i];
+    fixtures.push({
+      id: `mli_cm_r16_m${i}`,
+      round: 1,
+      competition: 'wl_cup_mli',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-04-18`,
+      time: '16:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa do Mali · Oitavas de Final (16 clubes)',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `mli_cm_qf_m${i}`,
+      round: 2,
+      competition: 'wl_cup_mli',
+      homeTeamId: 'TBD_MLI_CM_R16',
+      awayTeamId: 'TBD_MLI_CM_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-06-20`,
+      time: '16:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa do Mali · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `mli_cm_sf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_mli',
+      homeTeamId: 'TBD_MLI_CM_QF',
+      awayTeamId: 'TBD_MLI_CM_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-09-19`,
+      time: '16:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa do Mali · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'mli_cm_final',
+    round: 4,
+    competition: 'wl_cup_mli',
+    homeTeamId: 'TBD_MLI_CM_SF0',
+    awayTeamId: 'TBD_MLI_CM_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${seasonYear}-11-28`,
+    time: '16:00',
+    stadiumName: 'Stade du 26 Mars (Bamako)',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa do Mali · Grande Final em Bamako',
+  });
+
+  const blocked = buildJanDecBlockedSet(['mli_premiere'], seasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-03-15`, `${seasonYear}-12-10`);
+}
+
+// =========================================================
+// 5m. GANA: Copa de Gana / Ghanaian FA Cup (32 clubes: 18 Premier + 14 Extra)
+// =========================================================
+export function generateGhanaCupFixtures(
+  clubs: Club[],
+  seasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const gpl = getWorldLeagueClubs(clubs, 'gha_premier');
+  const gplIds = new Set(gpl.map((c) => c.id));
+  const extraClubs = clubs.filter(
+    (c) => c.id.startsWith('wl_gha_') && !gplIds.has(c.id)
+  );
+  const shuffledGpl = pseudoShuffle(gpl, seasonYear * 263);
+  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 269);
+  const fixtures: Fixture[] = [];
+
+  const r32Pairs: Array<[Club, Club]> = [];
+  if (shuffledGpl.length >= 18 && shuffledExtra.length >= 14) {
+    // 14 confrontos entre os 14 extras e os 14 primeiros da Ghana Premier League + 2 confrontos entre os 4 restantes = 16 jogos (32 clubes)
+    for (let i = 0; i < 14; i++) {
+      const home = i % 2 === 0 ? shuffledGpl[i] : shuffledExtra[i];
+      const away = i % 2 === 0 ? shuffledExtra[i] : shuffledGpl[i];
+      r32Pairs.push([home, away]);
+    }
+    for (let i = 0; i < 2; i++) {
+      r32Pairs.push([shuffledGpl[14 + i * 2], shuffledGpl[14 + i * 2 + 1]]);
+    }
+  } else {
+    const pool = [...shuffledGpl, ...shuffledExtra];
+    for (let i = 0; i < 16 && i * 2 + 1 < pool.length; i++) {
+      r32Pairs.push([pool[i * 2], pool[i * 2 + 1]]);
+    }
+  }
+
+  for (let i = 0; i < r32Pairs.length; i++) {
+    const [home, away] = r32Pairs[i];
+    fixtures.push({
+      id: `gha_fa_r32_m${i}`,
+      round: 1,
+      competition: 'wl_cup_gha',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-02-28`,
+      time: '16:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '16-avos de Final',
+      groupName: 'Copa de Gana · 16-avos de Final (32 clubes)',
+    });
+  }
+
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `gha_fa_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_gha',
+      homeTeamId: 'TBD_GHA_FA_R32',
+      awayTeamId: 'TBD_GHA_FA_R32',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-04-18`,
+      time: '16:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa de Gana · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `gha_fa_qf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_gha',
+      homeTeamId: 'TBD_GHA_FA_R16',
+      awayTeamId: 'TBD_GHA_FA_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-06-20`,
+      time: '16:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa de Gana · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `gha_fa_sf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_gha',
+      homeTeamId: 'TBD_GHA_FA_QF',
+      awayTeamId: 'TBD_GHA_FA_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-09-19`,
+      time: '16:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa de Gana · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'gha_fa_final',
+    round: 5,
+    competition: 'wl_cup_gha',
+    homeTeamId: 'TBD_GHA_FA_SF0',
+    awayTeamId: 'TBD_GHA_FA_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${seasonYear}-11-28`,
+    time: '16:00',
+    stadiumName: 'Accra Sports Stadium (Acra)',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa de Gana · Grande Final em Acra',
+  });
+
+  const blocked = buildJanDecBlockedSet(['gha_premier'], seasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+}
+
+// =========================================================
+// 5n. COSTA DO MARFIM: Copa da Costa do Marfim / Coupe de Côte d'Ivoire (32 clubes: 16 Ligue 1 + 16 Extra)
+// =========================================================
+export function generateIvoryCoastCupFixtures(
+  clubs: Club[],
+  seasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const ligue1 = getWorldLeagueClubs(clubs, 'civ_ligue1');
+  const ligue1Ids = new Set(ligue1.map((c) => c.id));
+  const extraClubs = clubs.filter(
+    (c) => c.id.startsWith('wl_civ_') && !ligue1Ids.has(c.id)
+  );
+  const shuffledLigue1 = pseudoShuffle(ligue1, seasonYear * 271);
+  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 277);
+  const fixtures: Fixture[] = [];
+
+  const r32Pairs: Array<[Club, Club]> = [];
+  if (shuffledLigue1.length >= 16 && shuffledExtra.length >= 16) {
+    for (let i = 0; i < 16; i++) {
+      const home = i % 2 === 0 ? shuffledLigue1[i] : shuffledExtra[i];
+      const away = i % 2 === 0 ? shuffledExtra[i] : shuffledLigue1[i];
+      r32Pairs.push([home, away]);
+    }
+  } else {
+    const pool = [...shuffledLigue1, ...shuffledExtra];
+    for (let i = 0; i < 16 && i * 2 + 1 < pool.length; i++) {
+      r32Pairs.push([pool[i * 2], pool[i * 2 + 1]]);
+    }
+  }
+
+  for (let i = 0; i < r32Pairs.length; i++) {
+    const [home, away] = r32Pairs[i];
+    fixtures.push({
+      id: `civ_cc_r32_m${i}`,
+      round: 1,
+      competition: 'wl_cup_civ',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-02-28`,
+      time: '16:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '16-avos de Final',
+      groupName: 'Copa da Costa do Marfim · 16-avos de Final (32 clubes)',
+    });
+  }
+
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `civ_cc_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_civ',
+      homeTeamId: 'TBD_CIV_CC_R32',
+      awayTeamId: 'TBD_CIV_CC_R32',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-04-18`,
+      time: '16:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa da Costa do Marfim · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `civ_cc_qf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_civ',
+      homeTeamId: 'TBD_CIV_CC_R16',
+      awayTeamId: 'TBD_CIV_CC_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-06-20`,
+      time: '16:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa da Costa do Marfim · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `civ_cc_sf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_civ',
+      homeTeamId: 'TBD_CIV_CC_QF',
+      awayTeamId: 'TBD_CIV_CC_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${seasonYear}-09-19`,
+      time: '16:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa da Costa do Marfim · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'civ_cc_final',
+    round: 5,
+    competition: 'wl_cup_civ',
+    homeTeamId: 'TBD_CIV_CC_SF0',
+    awayTeamId: 'TBD_CIV_CC_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${seasonYear}-11-28`,
+    time: '16:00',
+    stadiumName: 'Stade Félix Houphouët-Boigny (Abidjan)',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da Costa do Marfim · Grande Final em Abidjan',
+  });
+
+  const blocked = buildJanDecBlockedSet(['civ_ligue1'], seasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+}
+
+// =========================================================
 // 6. ARÁBIA SAUDITA: Copa do Rei Saudita / King's Cup (36 clubes, Split-Year)
 // =========================================================
 export function generateSaudiKingsCupFixtures(
@@ -4263,6 +5233,30 @@ export function generateAllWorldCupsFixtures(
   if (targets.has('wl_cup_cod')) {
     result.wl_cup_cod = generateDrCongoCupFixtures(clubs, janDecYear, options);
   }
+  if (targets.has('wl_cup_ang')) {
+    result.wl_cup_ang = generateAngolaCupFixtures(clubs, janDecYear, options);
+  }
+  if (targets.has('wl_cup_sud')) {
+    result.wl_cup_sud = generateSudanCupFixtures(clubs, janDecYear, options);
+  }
+  if (targets.has('wl_cup_sen')) {
+    result.wl_cup_sen = generateSenegalCupFixtures(clubs, janDecYear, options);
+  }
+  if (targets.has('wl_cup_nga')) {
+    result.wl_cup_nga = generateNigeriaCupFixtures(clubs, janDecYear, options);
+  }
+  if (targets.has('wl_cup_moz')) {
+    result.wl_cup_moz = generateMozambiqueCupFixtures(clubs, janDecYear, options);
+  }
+  if (targets.has('wl_cup_mli')) {
+    result.wl_cup_mli = generateMaliCupFixtures(clubs, janDecYear, options);
+  }
+  if (targets.has('wl_cup_gha')) {
+    result.wl_cup_gha = generateGhanaCupFixtures(clubs, janDecYear, options);
+  }
+  if (targets.has('wl_cup_civ')) {
+    result.wl_cup_civ = generateIvoryCoastCupFixtures(clubs, janDecYear, options);
+  }
   if (targets.has('wl_cup_sau')) {
     result.wl_cup_sau = generateSaudiKingsCupFixtures(clubs, splitYear, options);
   }
@@ -4641,6 +5635,118 @@ export function syncWorldCupsKnockoutBrackets(params: {
       }
     }
     result.wl_cup_cod = syncFromR16ToFinal(cod, 'cod_cc');
+  }
+
+  // 5g. Taça de Angola (32 clubes: R32 -> R16 -> QF -> SF -> Final)
+  if (result.wl_cup_ang) {
+    let ang = [...result.wl_cup_ang];
+    const has32Format = ang.some((f) => f.id.startsWith('ang_ta_r32_'));
+    if (has32Format) {
+      for (let i = 0; i < 8; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(ang, `ang_ta_r32_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(ang, `ang_ta_r32_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          ang = assignSingleLegSlots(ang, `ang_ta_r16_m${i}`, w0, w1);
+          ang = updateStadiumIfKnown(ang, `ang_ta_r16_m${i}`, w0);
+        }
+      }
+    }
+    result.wl_cup_ang = syncFromR16ToFinal(ang, 'ang_ta');
+  }
+
+  // 5h. Copa do Sudão (32 clubes: R32 -> R16 -> QF -> SF -> Final)
+  if (result.wl_cup_sud) {
+    let sud = [...result.wl_cup_sud];
+    const has32Format = sud.some((f) => f.id.startsWith('sud_sc_r32_'));
+    if (has32Format) {
+      for (let i = 0; i < 8; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(sud, `sud_sc_r32_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(sud, `sud_sc_r32_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          sud = assignSingleLegSlots(sud, `sud_sc_r16_m${i}`, w0, w1);
+          sud = updateStadiumIfKnown(sud, `sud_sc_r16_m${i}`, w0);
+        }
+      }
+    }
+    result.wl_cup_sud = syncFromR16ToFinal(sud, 'sud_sc');
+  }
+
+  // 5i. Coupe du Sénégal (32 clubes: R32 -> R16 -> QF -> SF -> Final)
+  if (result.wl_cup_sen) {
+    let sen = [...result.wl_cup_sen];
+    const has32Format = sen.some((f) => f.id.startsWith('sen_cs_r32_'));
+    if (has32Format) {
+      for (let i = 0; i < 8; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(sen, `sen_cs_r32_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(sen, `sen_cs_r32_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          sen = assignSingleLegSlots(sen, `sen_cs_r16_m${i}`, w0, w1);
+          sen = updateStadiumIfKnown(sen, `sen_cs_r16_m${i}`, w0);
+        }
+      }
+    }
+    result.wl_cup_sen = syncFromR16ToFinal(sen, 'sen_cs');
+  }
+
+  // 5j. Copa da Nigéria (32 clubes: R32 -> R16 -> QF -> SF -> Final)
+  if (result.wl_cup_nga) {
+    let nga = [...result.wl_cup_nga];
+    const has32Format = nga.some((f) => f.id.startsWith('nga_fc_r32_'));
+    if (has32Format) {
+      for (let i = 0; i < 8; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(nga, `nga_fc_r32_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(nga, `nga_fc_r32_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          nga = assignSingleLegSlots(nga, `nga_fc_r16_m${i}`, w0, w1);
+          nga = updateStadiumIfKnown(nga, `nga_fc_r16_m${i}`, w0);
+        }
+      }
+    }
+    result.wl_cup_nga = syncFromR16ToFinal(nga, 'nga_fc');
+  }
+
+  // 5k. Taça de Moçambique (16 clubes: R16 -> QF -> SF -> Final)
+  if (result.wl_cup_moz) {
+    result.wl_cup_moz = syncFromR16ToFinal([...result.wl_cup_moz], 'moz_tm');
+  }
+
+  // 5l. Copa do Mali (16 clubes: R16 -> QF -> SF -> Final)
+  if (result.wl_cup_mli) {
+    result.wl_cup_mli = syncFromR16ToFinal([...result.wl_cup_mli], 'mli_cm');
+  }
+
+  // 5m. Copa de Gana (32 clubes: R32 -> R16 -> QF -> SF -> Final)
+  if (result.wl_cup_gha) {
+    let gha = [...result.wl_cup_gha];
+    const has32Format = gha.some((f) => f.id.startsWith('gha_fa_r32_'));
+    if (has32Format) {
+      for (let i = 0; i < 8; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(gha, `gha_fa_r32_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(gha, `gha_fa_r32_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          gha = assignSingleLegSlots(gha, `gha_fa_r16_m${i}`, w0, w1);
+          gha = updateStadiumIfKnown(gha, `gha_fa_r16_m${i}`, w0);
+        }
+      }
+    }
+    result.wl_cup_gha = syncFromR16ToFinal(gha, 'gha_fa');
+  }
+
+  // 5n. Copa da Costa do Marfim (32 clubes: R32 -> R16 -> QF -> SF -> Final)
+  if (result.wl_cup_civ) {
+    let civ = [...result.wl_cup_civ];
+    const has32Format = civ.some((f) => f.id.startsWith('civ_cc_r32_'));
+    if (has32Format) {
+      for (let i = 0; i < 8; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(civ, `civ_cc_r32_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(civ, `civ_cc_r32_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          civ = assignSingleLegSlots(civ, `civ_cc_r16_m${i}`, w0, w1);
+          civ = updateStadiumIfKnown(civ, `civ_cc_r16_m${i}`, w0);
+        }
+      }
+    }
+    result.wl_cup_civ = syncFromR16ToFinal(civ, 'civ_cc');
   }
 
   // 6. Copa do Rei Saudita (36 clubes: 4 Prelim -> R32 m0..m3 away -> R16 -> QF -> SF -> Final)

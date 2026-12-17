@@ -153,6 +153,14 @@ const WORLD_CUP_MIN_COUNTS: Record<WorldCupId, number> = {
   wl_cup_tun: 31,
   wl_cup_tan: 31,
   wl_cup_cod: 31,
+  wl_cup_ang: 31,
+  wl_cup_sud: 31,
+  wl_cup_sen: 31,
+  wl_cup_nga: 31,
+  wl_cup_moz: 15,
+  wl_cup_mli: 15,
+  wl_cup_gha: 31,
+  wl_cup_civ: 31,
 };
 
 function isValidIsoDate(d?: string): d is string {
@@ -393,7 +401,10 @@ export function ensureEuropeanAndDomesticSchedulesInSave(state: GameSave): GameS
     const isSplit = isSplitYearWorldLeague(leagueId);
     const fixList = state.fixturesWorldLeagues?.[leagueId];
     const stdList = state.standingsWorldLeagues?.[leagueId];
-    const minFix = getLeagueMinFixtures(meta.clubsCount, meta.totalRounds);
+    const minFix =
+      leagueId === 'sud_premier'
+        ? 510
+        : getLeagueMinFixtures(meta.clubsCount, meta.totalRounds);
     const fixOk = isFixturePoolHealthy(
       fixList,
       minFix,

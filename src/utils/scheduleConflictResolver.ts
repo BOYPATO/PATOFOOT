@@ -213,6 +213,14 @@ const WL_LEAGUE_TO_SCOPE: Record<string, string> = {
   tun_ligue1: 'TUN',
   tan_premier: 'TAN',
   cod_linafoot: 'COD',
+  ang_girabola: 'ANG',
+  sud_premier: 'SUD',
+  sen_ligue1: 'SEN',
+  nga_npfl: 'NGA',
+  moz_mocambola: 'MOZ',
+  mli_premiere: 'MLI',
+  gha_premier: 'GHA',
+  civ_ligue1: 'CIV',
 };
 
 const WL_CUP_TO_SCOPE: Record<string, string> = {
@@ -247,6 +255,14 @@ const WL_CUP_TO_SCOPE: Record<string, string> = {
   wl_cup_tun: 'TUN',
   wl_cup_tan: 'TAN',
   wl_cup_cod: 'COD',
+  wl_cup_ang: 'ANG',
+  wl_cup_sud: 'SUD',
+  wl_cup_sen: 'SEN',
+  wl_cup_nga: 'NGA',
+  wl_cup_moz: 'MOZ',
+  wl_cup_mli: 'MLI',
+  wl_cup_gha: 'GHA',
+  wl_cup_civ: 'CIV',
 };
 
 const COUNTRY_NAME_TO_SCOPE: Record<string, string> = {
@@ -289,6 +305,14 @@ const COUNTRY_NAME_TO_SCOPE: Record<string, string> = {
   'Tunísia': 'TUN',
   'Tanzânia': 'TAN',
   'RD Congo': 'COD',
+  Angola: 'ANG',
+  'Sudão': 'SUD',
+  Senegal: 'SEN',
+  'Nigéria': 'NGA',
+  'Moçambique': 'MOZ',
+  Mali: 'MLI',
+  Gana: 'GHA',
+  'Costa do Marfim': 'CIV',
 };
 
 function resolveClubScope(club?: Club | null): string | null {

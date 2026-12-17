@@ -398,7 +398,7 @@ export function getBaselineClubSectorTarget(
       base = club.reputation >= 3 ? 67 : club.reputation === 2 ? 63 : 59;
     } else if (club.worldLeagueId === 'concacaf_especial') {
       base = club.reputation >= 3 ? 65 : 61;
-    } else if (club.worldLeagueId === 'egy_premier' || club.worldLeagueId === 'mar_botola' || club.worldLeagueId === 'alg_ligue1' || club.worldLeagueId === 'rsa_psl' || club.worldLeagueId === 'tun_ligue1' || club.worldLeagueId === 'tan_premier' || club.worldLeagueId === 'cod_linafoot' || club.worldLeagueId === 'irn_pro') {
+    } else if (club.worldLeagueId === 'egy_premier' || club.worldLeagueId === 'mar_botola' || club.worldLeagueId === 'alg_ligue1' || club.worldLeagueId === 'rsa_psl' || club.worldLeagueId === 'tun_ligue1' || club.worldLeagueId === 'tan_premier' || club.worldLeagueId === 'cod_linafoot' || club.worldLeagueId === 'ang_girabola' || club.worldLeagueId === 'sud_premier' || club.worldLeagueId === 'sen_ligue1' || club.worldLeagueId === 'nga_npfl' || club.worldLeagueId === 'moz_mocambola' || club.worldLeagueId === 'mli_premiere' || club.worldLeagueId === 'gha_premier' || club.worldLeagueId === 'civ_ligue1' || club.worldLeagueId === 'irn_pro') {
       base = club.reputation >= 4 ? 72 : club.reputation === 3 ? 67 : 64;
     } else if (club.worldLeagueId === 'uzb_super' || club.worldLeagueId === 'tha_league1' || club.worldLeagueId === 'irq_stars') {
       base = club.reputation >= 4 ? 70 : club.reputation === 3 ? 66 : 62;
@@ -756,7 +756,15 @@ function getDivisionOverallBounds(club: Club): { minDiv: number; maxDiv: number 
       club.worldLeagueId === 'rsa_psl' ||
       club.worldLeagueId === 'tun_ligue1' ||
       club.worldLeagueId === 'tan_premier' ||
-      club.worldLeagueId === 'cod_linafoot'
+      club.worldLeagueId === 'cod_linafoot' ||
+      club.worldLeagueId === 'ang_girabola' ||
+      club.worldLeagueId === 'sud_premier' ||
+      club.worldLeagueId === 'sen_ligue1' ||
+      club.worldLeagueId === 'nga_npfl' ||
+      club.worldLeagueId === 'moz_mocambola' ||
+      club.worldLeagueId === 'mli_premiere' ||
+      club.worldLeagueId === 'gha_premier' ||
+      club.worldLeagueId === 'civ_ligue1'
     ) {
       return { minDiv: 59, maxDiv: 79 };
     }

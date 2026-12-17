@@ -130,6 +130,14 @@ import {
   MLS_CONFERENCE_BY_CLUB_ID,
   MLS_META_BY_CLUB_ID,
 } from '../data/usaMls2026Data';
+import {
+  SUDAN_CITY_BY_CLUB_ID,
+  SUDAN_GROUP_BY_CLUB_ID,
+  getSudanPlayoffSlotLabel,
+  isSudanPlayoffFixture,
+  resolveSudanChampionId,
+  sortSudanStandings,
+} from '../utils/sudanPremierEngine';
 import { getIntercontinentalSlotLabel, withWorldGuestClubs } from '../utils/intercontinentalEngine';
 import {
   computeSuperMundial32Qualifiers,
@@ -888,6 +896,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   const [overallSortBy, setOverallSortBy] = useState<'points' | 'efficiency'>('points');
   const [selectedBracketPhase, setSelectedBracketPhase] = useState<string>('ALL');
   const [mlsTableView, setMlsTableView] = useState<'conferences' | 'overall'>('conferences');
+  const [sudanTableView, setSudanTableView] = useState<'groups' | 'overall'>('groups');
   const [tableSliceFilter, setTableSliceFilter] = useState<
     'geral' | 'turno1' | 'turno2' | 'casa' | 'fora'
   >('geral');
@@ -2196,7 +2205,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   cKey !== 'ita_serie_b' &&
                   cKey !== 'serie_b' &&
                   cKey !== 'serie_c' &&
-                  cKey !== 'usa_mls'
+                  cKey !== 'usa_mls' &&
+                  cKey !== 'sud_premier'
                 ) {
                   setActiveTab('table');
                 } else if (
@@ -2749,7 +2759,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         cKey !== 'ita_serie_b' &&
                         cKey !== 'serie_b' &&
                         cKey !== 'serie_c' &&
-                        cKey !== 'usa_mls'
+                        cKey !== 'usa_mls' &&
+                        cKey !== 'sud_premier'
                       ) {
                         setActiveTab('table');
                       } else if (
@@ -3093,7 +3104,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 selectedComp === 'ita_serie_b' ||
                 selectedComp === 'serie_b' ||
                 selectedComp === 'serie_c' ||
-                selectedComp === 'usa_mls') && (
+                selectedComp === 'usa_mls' ||
+                selectedComp === 'sud_premier') && (
                 <button
                   onClick={() => {
                     soundEngine.playClick();
@@ -3123,6 +3135,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       ? 'Play-offs & Barrage'
                       : selectedComp === 'usa_mls'
                       ? 'Playoffs (MLS Cup)'
+                      : selectedComp === 'sud_premier'
+                      ? 'Mata-Mata (Oitavas–Final)'
                       : 'Mata-Mata'}
                   </span>
                 </button>
@@ -5050,6 +5064,310 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       </div>
                     </div>
                   </div>
+                </div>
+              );
+            })()
+          ) : selectedComp === 'sud_premier' ? (
+            (() => {
+              const overallSorted = sortSudanStandings(currentStandings);
+              const groupARaw = currentStandings.filter(
+                (st) => st.group === 'Grupo A' || SUDAN_GROUP_BY_CLUB_ID[st.teamId] === 'Grupo A'
+              );
+              const groupBRaw = currentStandings.filter(
+                (st) => st.group === 'Grupo B' || SUDAN_GROUP_BY_CLUB_ID[st.teamId] === 'Grupo B'
+              );
+              const groupASorted = sortSudanStandings(groupARaw);
+              const groupBSorted = sortSudanStandings(groupBRaw);
+              const sudChampId = resolveSudanChampionId(currentFixtures);
+              const wlQual = selectedWlMeta ? worldReport.byLeague[selectedWlMeta.id] : undefined;
+              const wlIntClubSet = new Set(wlQual?.internationalIds || []);
+
+              const renderSudanTableBlock = (
+                title: string,
+                subtitle: string,
+                rows: Standing[],
+                isOverall: boolean
+              ) => (
+                <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+                  <div className="p-4 bg-black border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                      <h3 className="font-black text-white text-sm flex items-center gap-2">
+                        <CompetitionCrest meta={compMeta} size="xs" />
+                        <span>{title}</span>
+                      </h3>
+                      <p className="text-[11px] text-slate-400 mt-0.5">{subtitle}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2.5 text-[10px] text-slate-400">
+                      {!isOverall ? (
+                        <>
+                          <span className="flex items-center gap-1">
+                            <span className="w-2.5 h-2.5 rounded bg-emerald-400" /> Mata-Mata (1º–8º)
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <span className="w-2.5 h-2.5 rounded bg-rose-500" /> Rebaixamento (15º–16º)
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="flex items-center gap-1">
+                            <span className="w-2.5 h-2.5 rounded bg-amber-400" /> Campeão Nacional
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <span className="w-2.5 h-2.5 rounded bg-emerald-400" /> Champions Int.
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[680px] text-left text-xs">
+                      <thead className="bg-black text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
+                        <tr>
+                          <th className="py-2.5 px-2.5 w-10 text-center">#</th>
+                          <th className="py-2.5 px-3">Clube</th>
+                          {isOverall && (
+                            <th className="py-2.5 px-2.5 text-center whitespace-nowrap">Grupo</th>
+                          )}
+                          <th className="py-2.5 px-2.5 text-center whitespace-nowrap">OVR</th>
+                          <th className="py-2.5 px-2.5 text-center font-bold text-sky-300">P</th>
+                          <th className="py-2.5 px-2 text-center">J</th>
+                          <th className="py-2.5 px-2 text-center">V</th>
+                          <th className="py-2.5 px-2 text-center">E</th>
+                          <th className="py-2.5 px-2 text-center">D</th>
+                          <th className="py-2.5 px-2 text-center">GP</th>
+                          <th className="py-2.5 px-2 text-center">GC</th>
+                          <th className="py-2.5 px-2 text-center">SG</th>
+                          <th className="py-2.5 px-3 text-center whitespace-nowrap">Forma</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-800/60 font-medium">
+                        {rows.map((st, idx) => {
+                          const club = clubsByIdMap.get(st.teamId);
+                          if (!club) return null;
+                          const pos = idx + 1;
+                          const isUser = club.id === userClub.id;
+                          const sectors = getClubSectorRatings(club);
+                          const grp = st.group || SUDAN_GROUP_BY_CLUB_ID[club.id] || 'Grupo A';
+                          const city = SUDAN_CITY_BY_CLUB_ID[club.id];
+                          const isSudChamp = club.id === sudChampId;
+                          const isInt = wlIntClubSet.has(club.id);
+
+                          let zoneBadge = 'text-slate-400 bg-slate-900';
+                          if (isOverall) {
+                            if (isSudChamp || (pos === 1 && !sudChampId)) zoneBadge = 'text-slate-950 bg-amber-400 font-black';
+                            else if (isInt) zoneBadge = 'text-slate-950 bg-emerald-400 font-black';
+                          } else {
+                            if (pos <= 8) zoneBadge = 'text-slate-950 bg-emerald-400 font-black';
+                            else if (pos >= 15) zoneBadge = 'text-white bg-rose-500 font-black';
+                          }
+
+                          const cutoffClass = !isOverall
+                            ? pos === 8
+                              ? 'border-b-2 border-emerald-500/50'
+                              : pos === 14
+                              ? 'border-b-2 border-rose-500/50'
+                              : ''
+                            : '';
+
+                          return (
+                            <tr
+                              key={st.teamId}
+                              className={`transition-colors ${cutoffClass} ${
+                                isUser ? 'bg-sky-500/10 font-bold' : 'hover:bg-slate-900/50'
+                              }`}
+                            >
+                              <td className="py-2.5 px-2.5 text-center">
+                                <span
+                                  className={`inline-flex items-center justify-center w-6 h-6 rounded-md text-xs tabular-nums ${zoneBadge}`}
+                                >
+                                  {pos}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-3">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (onInspectClub) {
+                                      soundEngine.playClick();
+                                      onInspectClub(club.id);
+                                    }
+                                  }}
+                                  className={`flex items-center gap-2.5 text-left group ${
+                                    onInspectClub ? 'cursor-pointer' : ''
+                                  }`}
+                                >
+                                  <ClubCrest club={club} size="sm" rounded="md" />
+                                  <div className="min-w-0">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <span
+                                        className={`truncate ${
+                                          isUser
+                                            ? 'text-sky-300 font-black'
+                                            : 'text-white group-hover:text-sky-300 transition-colors'
+                                        }`}
+                                      >
+                                        {club.name}
+                                      </span>
+                                      {isSudChamp && (
+                                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40 font-black">
+                                          🏆 Campeão
+                                        </span>
+                                      )}
+                                    </div>
+                                    <div className="text-[10px] text-slate-500 truncate">
+                                      {city || club.country || ''}
+                                      {club.managerName ? ` · Téc. ${club.managerName}` : ''}
+                                    </div>
+                                  </div>
+                                </button>
+                              </td>
+                              {isOverall && (
+                                <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                      grp === 'Grupo A'
+                                        ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                                        : 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
+                                    }`}
+                                  >
+                                    {grp}
+                                  </span>
+                                </td>
+                              )}
+                              <td className="py-2.5 px-2.5 text-center font-mono tabular-nums font-bold text-slate-300 whitespace-nowrap">
+                                {sectors.overall}
+                              </td>
+                              <td className="py-2.5 px-2.5 text-center font-black text-sky-400 font-mono text-sm tabular-nums">
+                                {st.points}
+                              </td>
+                              <td className="py-2.5 px-2 text-center font-mono tabular-nums text-slate-200">
+                                {st.played}
+                              </td>
+                              <td className="py-2.5 px-2 text-center font-mono tabular-nums text-slate-300">
+                                {st.won}
+                              </td>
+                              <td className="py-2.5 px-2 text-center font-mono tabular-nums text-slate-400">
+                                {st.drawn}
+                              </td>
+                              <td className="py-2.5 px-2 text-center font-mono tabular-nums text-slate-400">
+                                {st.lost}
+                              </td>
+                              <td className="py-2.5 px-2 text-center font-mono tabular-nums text-slate-300">
+                                {st.goalsFor}
+                              </td>
+                              <td className="py-2.5 px-2 text-center font-mono tabular-nums text-slate-400">
+                                {st.goalsAgainst}
+                              </td>
+                              <td
+                                className={`py-2.5 px-2 text-center font-mono tabular-nums font-bold ${
+                                  st.goalDifference > 0
+                                    ? 'text-emerald-400'
+                                    : st.goalDifference < 0
+                                    ? 'text-rose-400'
+                                    : 'text-slate-400'
+                                }`}
+                              >
+                                {st.goalDifference > 0 ? `+${st.goalDifference}` : st.goalDifference}
+                              </td>
+                              <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                                <div className="flex items-center justify-center gap-0.5">
+                                  {st.form.length === 0 ? (
+                                    <span className="text-slate-600">-</span>
+                                  ) : (
+                                    st.form.map((res, i) => (
+                                      <span
+                                        key={i}
+                                        className={`w-4 h-4 rounded text-[9px] font-black flex items-center justify-center ${
+                                          res === 'V'
+                                            ? 'bg-emerald-500 text-slate-950'
+                                            : res === 'E'
+                                            ? 'bg-amber-500 text-slate-950'
+                                            : 'bg-rose-500 text-white'
+                                        }`}
+                                      >
+                                        {res}
+                                      </span>
+                                    ))
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+
+              return (
+                <div className="space-y-4">
+                  <div className="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setSudanTableView('groups');
+                        }}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                          sudanTableView === 'groups'
+                            ? 'bg-emerald-400 text-slate-950 shadow'
+                            : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800'
+                        }`}
+                      >
+                        Grupos A & B (16 + 16)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setSudanTableView('overall');
+                        }}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                          sudanTableView === 'overall'
+                            ? 'bg-amber-400 text-slate-950 shadow'
+                            : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800'
+                        }`}
+                      >
+                        Classificação Geral (32 clubes)
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveTab('bracket');
+                      }}
+                      className="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-400/15 hover:bg-sky-400/25 text-sky-300 border border-sky-400/40 cursor-pointer"
+                    >
+                      Ver Mata-Mata (Ida e Volta) →
+                    </button>
+                  </div>
+
+                  {sudanTableView === 'groups' ? (
+                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                      {renderSudanTableBlock(
+                        'Sudan Premier League · Grupo A',
+                        '16 clubes · Turno e returno (30 rodadas) · Top 8 ao mata-mata · Z-2 rebaixamento',
+                        groupASorted,
+                        false
+                      )}
+                      {renderSudanTableBlock(
+                        'Sudan Premier League · Grupo B',
+                        '16 clubes · Turno e returno (30 rodadas) · Top 8 ao mata-mata · Z-2 rebaixamento',
+                        groupBSorted,
+                        false
+                      )}
+                    </div>
+                  ) : (
+                    renderSudanTableBlock(
+                      'Classificação Geral — Sudan Premier League',
+                      '32 clubes · Top 8 de cada grupo avançam às Oitavas em Ida e Volta',
+                      overallSorted,
+                      true
+                    )
+                  )}
                 </div>
               );
             })()
@@ -7662,6 +7980,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             const bracketSource =
               selectedComp === 'usa_mls'
                 ? bracketPool.filter((f) => isMlsPlayoffFixture(f))
+                : selectedComp === 'sud_premier'
+                ? bracketPool.filter((f) => isSudanPlayoffFixture(f))
                 : selectedComp === 'serie_b'
                 ? bracketPool.filter((f) => f.id.startsWith('serie_b_playoff_'))
                 : selectedComp === 'serie_c'
@@ -7712,6 +8032,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           ? `${activeEstadualGroup} · Mata-Mata ${seasonYear}`
                           : selectedComp === 'usa_mls'
                           ? `Audi MLS Cup Playoffs ${seasonYear}`
+                          : selectedComp === 'sud_premier'
+                          ? `Sudan Premier League · Mata-Mata (Ida e Volta) ${seasonYear}`
                           : selectedComp === 'eng_championship'
                           ? `EFL Championship · Playoffs de Acesso (3º ao 8º) ${seasonYear}`
                           : selectedComp === 'eng_league_two'
@@ -8018,6 +8340,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               : fix.homeTeamId.toUpperCase().startsWith('TBD_MLS_') ||
                                 fix.homeTeamId === 'TBD_SERIE_2X0'
                               ? getMlsPlayoffSlotLabel(fix.homeTeamId)
+                              : fix.homeTeamId.toUpperCase().startsWith('TBD_SUD_')
+                              ? getSudanPlayoffSlotLabel(fix.homeTeamId)
                               : fix.homeTeamId.toUpperCase().startsWith('TBD_')
                               ? getIntercontinentalSlotLabel(fix.homeTeamId)
                               : 'A Definir';
@@ -8026,6 +8350,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               : fix.awayTeamId.toUpperCase().startsWith('TBD_MLS_') ||
                                 fix.awayTeamId === 'TBD_SERIE_2X0'
                               ? getMlsPlayoffSlotLabel(fix.awayTeamId)
+                              : fix.awayTeamId.toUpperCase().startsWith('TBD_SUD_')
+                              ? getSudanPlayoffSlotLabel(fix.awayTeamId)
                               : fix.awayTeamId.toUpperCase().startsWith('TBD_')
                               ? getIntercontinentalSlotLabel(fix.awayTeamId)
                               : 'A Definir';
@@ -10045,6 +10371,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 : fix.homeTeamId.toUpperCase().startsWith('TBD_MLS_') ||
                   fix.homeTeamId === 'TBD_SERIE_2X0'
                 ? getMlsPlayoffSlotLabel(fix.homeTeamId)
+                : fix.homeTeamId.toUpperCase().startsWith('TBD_SUD_')
+                ? getSudanPlayoffSlotLabel(fix.homeTeamId)
                 : fix.homeTeamId.toUpperCase().startsWith('TBD_')
                 ? getIntercontinentalSlotLabel(fix.homeTeamId)
                 : 'A Definir';
@@ -10053,6 +10381,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 : fix.awayTeamId.toUpperCase().startsWith('TBD_MLS_') ||
                   fix.awayTeamId === 'TBD_SERIE_2X0'
                 ? getMlsPlayoffSlotLabel(fix.awayTeamId)
+                : fix.awayTeamId.toUpperCase().startsWith('TBD_SUD_')
+                ? getSudanPlayoffSlotLabel(fix.awayTeamId)
                 : fix.awayTeamId.toUpperCase().startsWith('TBD_')
                 ? getIntercontinentalSlotLabel(fix.awayTeamId)
                 : 'A Definir';

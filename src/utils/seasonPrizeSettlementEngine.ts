@@ -23,6 +23,7 @@ import {
   WORLD_LEAGUES_META,
 } from './worldLeaguesEngine';
 import { resolveMlsCupChampionId } from './usaMlsEngine';
+import { resolveSudanChampionId } from './sudanPremierEngine';
 import { computeAnnualBoardInvestment } from './seasonBudgetEngine';
 import { settleAnnualTransferInstallments } from './clubCashflowTools';
 import { recordFinanceLedgerMutation } from './financialFairPlayEngine';
@@ -643,6 +644,14 @@ const DOMESTIC_CUP_DISPLAY_NAMES: Record<string, string> = {
   wl_cup_tun: 'Copa da Tunísia',
   wl_cup_tan: 'Copa da Tanzânia',
   wl_cup_cod: 'Coupe du Congo',
+  wl_cup_ang: 'Taça de Angola',
+  wl_cup_sud: 'Copa do Sudão',
+  wl_cup_sen: 'Copa do Senegal',
+  wl_cup_nga: 'Copa da Nigéria',
+  wl_cup_moz: 'Taça de Moçambique',
+  wl_cup_mli: 'Copa do Mali',
+  wl_cup_gha: 'Copa de Gana',
+  wl_cup_civ: 'Copa da Costa do Marfim',
 };
 
 /**
@@ -1029,6 +1038,14 @@ export function settleAllSeasonEndPrizes(
             ...sorted.filter((s) => s.teamId !== mlsChamp),
           ];
         }
+      } else if (leagueId === 'sud_premier') {
+        const sudChamp = resolveSudanChampionId(state.fixturesWorldLeagues?.sud_premier);
+        if (sudChamp) {
+          sorted = [
+            ...sorted.filter((s) => s.teamId === sudChamp),
+            ...sorted.filter((s) => s.teamId !== sudChamp),
+          ];
+        }
       }
       const schedule = getWorldLeaguePrizeSchedule(leagueId);
 
@@ -1194,6 +1211,14 @@ export function settleAllSeasonEndPrizes(
       'wl_cup_tun',
       'wl_cup_tan',
       'wl_cup_cod',
+      'wl_cup_ang',
+      'wl_cup_sud',
+      'wl_cup_sen',
+      'wl_cup_nga',
+      'wl_cup_moz',
+      'wl_cup_mli',
+      'wl_cup_gha',
+      'wl_cup_civ',
     ] as const) {
       const fixList = state.fixturesWorldCups?.[cupId];
       if (!fixList || fixList.length === 0) continue;

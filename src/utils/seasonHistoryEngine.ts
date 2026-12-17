@@ -218,6 +218,14 @@ const COUNTRY_BY_PREFIX: Array<{ prefix: string; meta: CompetitionCountryMeta }>
   { prefix: 'wl_cup_tun', meta: { countryKey: 'tunisia', countryLabel: 'Tunísia', countryFlag: '🇹🇳' } },
   { prefix: 'wl_cup_tan', meta: { countryKey: 'tanzania', countryLabel: 'Tanzânia', countryFlag: '🇹🇿' } },
   { prefix: 'wl_cup_cod', meta: { countryKey: 'dr_congo', countryLabel: 'RD Congo', countryFlag: '🇨🇩' } },
+  { prefix: 'wl_cup_ang', meta: { countryKey: 'angola', countryLabel: 'Angola', countryFlag: '🇦🇴' } },
+  { prefix: 'wl_cup_sud', meta: { countryKey: 'sudan', countryLabel: 'Sudão', countryFlag: '🇸🇩' } },
+  { prefix: 'wl_cup_sen', meta: { countryKey: 'senegal', countryLabel: 'Senegal', countryFlag: '🇸🇳' } },
+  { prefix: 'wl_cup_nga', meta: { countryKey: 'nigeria', countryLabel: 'Nigéria', countryFlag: '🇳🇬' } },
+  { prefix: 'wl_cup_moz', meta: { countryKey: 'mozambique', countryLabel: 'Moçambique', countryFlag: '🇲🇿' } },
+  { prefix: 'wl_cup_mli', meta: { countryKey: 'mali', countryLabel: 'Mali', countryFlag: '🇲🇱' } },
+  { prefix: 'wl_cup_gha', meta: { countryKey: 'ghana', countryLabel: 'Gana', countryFlag: '🇬🇭' } },
+  { prefix: 'wl_cup_civ', meta: { countryKey: 'ivory_coast', countryLabel: 'Costa do Marfim', countryFlag: '🇨🇮' } },
 ];
 
 export function resolveCompetitionCountryMeta(

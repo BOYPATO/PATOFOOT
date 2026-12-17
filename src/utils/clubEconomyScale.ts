@@ -75,6 +75,14 @@ const WL_COUNTRY_TO_LEAGUE: Record<string, WorldLeagueId> = {
   'Tunísia': 'tun_ligue1',
   'Tanzânia': 'tan_premier',
   'RD Congo': 'cod_linafoot',
+  Angola: 'ang_girabola',
+  'Sudão': 'sud_premier',
+  Senegal: 'sen_ligue1',
+  'Nigéria': 'nga_npfl',
+  'Moçambique': 'moz_mocambola',
+  Mali: 'mli_premiere',
+  Gana: 'gha_premier',
+  'Costa do Marfim': 'civ_ligue1',
 };
 
 function resolveEuLeagueId(club?: ClubEconomyContext | null): EuropeanLeagueId | null {
