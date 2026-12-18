@@ -545,7 +545,8 @@ export function generateIntercontinentalFixtures(
   standingsWorldLeagues?: Partial<Record<WorldLeagueId, Standing[]>>,
   knownCopaInternacionalChampionId?: string,
   knownConcacafChampionId?: string,
-  knownAfcChampionId?: string
+  knownAfcChampionId?: string,
+  knownCafChampionId?: string
 ): Fixture[] {
   if (seasonYear === 2026) {
     return [
@@ -648,7 +649,8 @@ export function generateIntercontinentalFixtures(
     knownCopaInternacionalChampionId ||
     qualifiers?.asiaRussiaChampionId ||
     'TBD_CINT_CHAMP';
-  const africaSlot = qualifiers?.africaChampionId || 'TBD_CAF_CHAMP';
+  const africaSlot =
+    knownCafChampionId || qualifiers?.africaChampionId || 'TBD_CAF_CHAMP';
 
   return [
     {

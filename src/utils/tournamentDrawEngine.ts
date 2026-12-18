@@ -26,6 +26,13 @@ import {
 } from './southAmericaLeaguesEngine';
 import { computeUefaContinentalQualifiers } from './europeLeaguesEngine';
 import { buildBalancedEightRoundConferenceFixtures } from './afcChampionsEngine';
+import {
+  buildCafCountrySeparatedGroups,
+  computeCafContinentalQualifiers,
+  generateCafChampionsFixtures,
+  generateCafConfederationFixtures,
+  resolveCafCountryByClubId,
+} from './cafCompetitionsEngine';
 import { computeSuperMundial32Qualifiers, generateSuperMundialFixtures } from './superClubWorldCupEngine';
 import { getClubSectorRatings } from './clubRatingsEngine';
 import { withWorldGuestClubs } from './intercontinentalEngine';
@@ -46,7 +53,9 @@ function getCompetitionSeasonYear(save: GameSave, competition: CompetitionType):
     competition === 'europa_league' ||
     competition === 'conference_league' ||
     competition === 'afc_champions' ||
-    competition === 'afc_champions_2';
+    competition === 'afc_champions_2' ||
+    competition === 'caf_champions' ||
+    competition === 'caf_confederation';
   if (isEu) {
     return save.europeSeasonYear ?? save.currentSeasonYear;
   }
@@ -103,6 +112,16 @@ export function getClubCompetitionFixturesAndStandings(
         fixtures: save.fixturesAfcChampionsTwo || [],
         standings: save.standingsAfcChampionsTwo || [],
       };
+    case 'caf_champions':
+      return {
+        fixtures: save.fixturesCafChampions || [],
+        standings: save.standingsCafChampions || [],
+      };
+    case 'caf_confederation':
+      return {
+        fixtures: save.fixturesCafConfederation || [],
+        standings: save.standingsCafConfederation || [],
+      };
     case 'serie_d':
       return {
         fixtures: save.fixturesD || [],
@@ -141,6 +160,8 @@ export const SPLIT_YEAR_DRAWABLE_COMPETITIONS: CompetitionType[] = [
   'conference_league',
   'afc_champions',
   'afc_champions_2',
+  'caf_champions',
+  'caf_confederation',
 ];
 
 export const CALENDAR_YEAR_DRAWABLE_COMPETITIONS: CompetitionType[] = [
@@ -855,6 +876,95 @@ export function regenerateClubCompetitionDraw(
     }
   }
 
+  if (competition === 'caf_champions' || competition === 'caf_confederation') {
+    const plan = computeCafContinentalQualifiers({
+      clubs: allClubs,
+      standingsWorldLeagues: save.standingsWorldLeagues,
+      fixturesWorldLeagues: save.fixturesWorldLeagues,
+      fixturesWorldCups: save.fixturesWorldCups,
+    });
+    const existingIds = Array.from(
+      new Set(existingStandings.map((s) => s.teamId).filter((id) => clubsMap.has(id)))
+    );
+    const isChampions = competition === 'caf_champions';
+    let built;
+    if (existingIds.length === 32) {
+      const countryById = resolveCafCountryByClubId(existingIds, allClubs, plan.countryByClubId);
+      const pairsMap = new Map<string, string[]>();
+      for (const id of existingIds) {
+        const lid = countryById[id] || 'unknown';
+        const arr = pairsMap.get(lid) || [];
+        arr.push(id);
+        pairsMap.set(lid, arr);
+      }
+      const validPairs = Array.from(pairsMap.entries()).every(([, arr]) => arr.length === 2);
+      if (validPairs) {
+        const customPairs = Array.from(pairsMap.entries()).map(([lid, arr]) => ({
+          leagueId: lid as any,
+          country: lid,
+          clubIds: [arr[0], arr[1]] as [string, string],
+        }));
+        const customGroups = buildCafCountrySeparatedGroups(customPairs, countryById, true);
+        built = isChampions
+          ? generateCafChampionsFixtures(
+              allClubs,
+              year,
+              save.standingsWorldLeagues,
+              save.fixturesWorldLeagues,
+              save.fixturesWorldCups,
+              customGroups
+            )
+          : generateCafConfederationFixtures(
+              allClubs,
+              year,
+              save.standingsWorldLeagues,
+              save.fixturesWorldLeagues,
+              save.fixturesWorldCups,
+              customGroups
+            );
+      }
+    }
+    if (!built) {
+      const fallbackGroups = buildCafCountrySeparatedGroups(
+        isChampions ? plan.championsPairs : plan.confederationPairs,
+        plan.countryByClubId,
+        true
+      );
+      built = isChampions
+        ? generateCafChampionsFixtures(
+            allClubs,
+            year,
+            save.standingsWorldLeagues,
+            save.fixturesWorldLeagues,
+            save.fixturesWorldCups,
+            fallbackGroups
+          )
+        : generateCafConfederationFixtures(
+            allClubs,
+            year,
+            save.standingsWorldLeagues,
+            save.fixturesWorldLeagues,
+            save.fixturesWorldCups,
+            fallbackGroups
+          );
+    }
+
+    return {
+      updatedSave: {
+        ...save,
+        ...(isChampions
+          ? { fixturesCafChampions: built.fixtures, standingsCafChampions: built.standings }
+          : {
+              fixturesCafConfederation: built.fixtures,
+              standingsCafConfederation: built.standings,
+            }),
+        drawnCompetitions: nextDrawn,
+      },
+      regenerated: true,
+      feedback: `Sorteio oficial da ${compName} ${year}/${String(year + 1).slice(-2)} gerado! 8 grupos A–H definidos sem clubes do mesmo país.`,
+    };
+  }
+
   if (competition === 'serie_d') {
     const rawIds = existingStandings.map((s) => s.teamId).filter((id) => clubsMap.has(id));
     const fallbackIds =
@@ -1036,6 +1146,27 @@ function isCompetitionRelevantForAutoDrawNotice(
   const asiaCountries = new Set(['Japão', 'Arábia Saudita', 'Coreia do Sul', 'China', 'Austrália', 'Catar', 'Emirados Árabes']);
   if (asiaCountries.has(country)) {
     return competition === 'afc_champions';
+  }
+  const africaCountries = new Set([
+    'Egito',
+    'Marrocos',
+    'Argélia',
+    'África do Sul',
+    'Tanzânia',
+    'Tunísia',
+    'RD Congo',
+    'Angola',
+    'Sudão',
+    'Mali',
+    'Costa do Marfim',
+    'Nigéria',
+    'Gana',
+    'Senegal',
+    'Camarões',
+    'Moçambique',
+  ]);
+  if (africaCountries.has(country)) {
+    return competition === 'caf_champions' || competition === 'caf_confederation';
   }
   const concacafCountries = new Set(['Estados Unidos', 'México', 'Canadá', 'Costa Rica']);
   if (concacafCountries.has(country)) {

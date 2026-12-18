@@ -161,6 +161,7 @@ const WORLD_CUP_MIN_COUNTS: Record<WorldCupId, number> = {
   wl_cup_mli: 15,
   wl_cup_gha: 31,
   wl_cup_civ: 31,
+  wl_cup_cmr: 15,
 };
 
 function isValidIsoDate(d?: string): d is string {
@@ -713,6 +714,8 @@ export function ensureEuropeanAndDomesticSchedulesInSave(state: GameSave): GameS
       targetCupIds: brokenWlCupsSplit,
       fixturesWorldLeagues: nextFixturesWorldLeagues,
       fixturesAfcChampions: state.fixturesAfcChampions,
+      fixturesCafChampions: state.fixturesCafChampions,
+      fixturesCafConfederation: state.fixturesCafConfederation,
       fixturesCopaInternacional: state.fixturesCopaInternacional,
     });
     for (const cupId of brokenWlCupsSplit) {
@@ -806,6 +809,9 @@ export function ensureEuropeanAndDomesticSchedulesInSave(state: GameSave): GameS
     fixturesCopaInternacional: repairedDraft.fixturesCopaInternacional || [],
     fixturesConcacafChampions: repairedDraft.fixturesConcacafChampions || [],
     fixturesAfcChampions: repairedDraft.fixturesAfcChampions || [],
+    fixturesAfcChampionsTwo: repairedDraft.fixturesAfcChampionsTwo || [],
+    fixturesCafChampions: repairedDraft.fixturesCafChampions || [],
+    fixturesCafConfederation: repairedDraft.fixturesCafConfederation || [],
     fixturesSuperMundial: repairedDraft.fixturesSuperMundial || [],
     fixturesEngCommunityShield: repairedDraft.fixturesEngCommunityShield,
     fixturesEngEflCup: repairedDraft.fixturesEngEflCup,
@@ -827,6 +833,9 @@ export function ensureEuropeanAndDomesticSchedulesInSave(state: GameSave): GameS
     standingsConferenceLeague: recomputed.standingsConferenceLeague,
     standingsCopaInternacional: recomputed.standingsCopaInternacional,
     standingsAfcChampions: recomputed.standingsAfcChampions,
+    standingsAfcChampionsTwo: recomputed.standingsAfcChampionsTwo,
+    standingsCafChampions: recomputed.standingsCafChampions,
+    standingsCafConfederation: recomputed.standingsCafConfederation,
     standingsSuperMundial: recomputed.standingsSuperMundial,
     standingsEurope: recomputed.standingsEurope,
     standingsWorldLeagues: recomputed.standingsWorldLeagues,

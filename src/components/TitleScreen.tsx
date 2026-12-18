@@ -2666,7 +2666,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                     ? 'Ligas da América do Norte (EUA, México & Canadá · Vagas Internacionais e Mundial)'
                     : selectedDivision === 'ASIA_RUS'
                     ? 'Ligas da Ásia & Rússia (Arábia Saudita, Japão & Rússia · Temporada 2026/27)'
-                    : 'Ligas da África (Egito, Marrocos, Argélia, África do Sul, Tunísia, Tanzânia, RD Congo, Angola, Sudão, Senegal, Nigéria, Moçambique, Mali, Gana & Costa do Marfim · Vagas Internacionais e Mundial)';
+                    : 'Ligas da África (Egito, Marrocos, Argélia, África do Sul, Tunísia, Tanzânia, RD Congo, Angola, Sudão, Senegal, Nigéria, Moçambique, Mali, Gana, Costa do Marfim & Camarões · Vagas Internacionais e Mundial)';
                 const groupClubs = clubCatalogIndex.byDivision[selectedDivision];
                 const groupTotal = groupClubs.length;
 

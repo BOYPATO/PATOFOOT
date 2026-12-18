@@ -151,7 +151,9 @@ export function generateBoardSeasonGoals(
   fixturesConferenceLeague?: Fixture[],
   fixturesCopaInternacional?: Fixture[],
   fixturesConcacafChampions?: Fixture[],
-  fixturesAfcChampions?: Fixture[]
+  fixturesAfcChampions?: Fixture[],
+  fixturesCafChampions?: Fixture[],
+  fixturesCafConfederation?: Fixture[]
 ): BoardSeasonGoal[] {
   const saLeagueId = club.division === 'SA' ? getClubSouthAmericanLeagueId(club) : null;
   const saMeta = saLeagueId ? SOUTH_AMERICAN_LEAGUES_META[saLeagueId] : null;
@@ -704,6 +706,12 @@ export function generateBoardSeasonGoals(
   const inAfc = (fixturesAfcChampions || []).some(
     (f) => f.homeTeamId === club.id || f.awayTeamId === club.id
   );
+  const inCaf = (fixturesCafChampions || []).some(
+    (f) => f.homeTeamId === club.id || f.awayTeamId === club.id
+  );
+  const inCaf2 = (fixturesCafConfederation || []).some(
+    (f) => f.homeTeamId === club.id || f.awayTeamId === club.id
+  );
 
   if (inUcl) {
     goals.push({
@@ -808,6 +816,35 @@ export function generateBoardSeasonGoals(
       priority: 'Principal',
       status: 'ON_TRACK',
       currentProgressText: 'Fase de Liga',
+    });
+  } else if (inCaf) {
+    goals.push({
+      id: `goal_${seasonYear}_${club.id}_continental`,
+      category: 'CONTINENTAL',
+      competitionLabel: 'Liga dos Campeões da África',
+      title:
+        club.reputation >= 4
+          ? 'Chegar às Quartas da Liga dos Campeões da África'
+          : 'Avançar às Oitavas da Liga dos Campeões da África',
+      description: 'Avançar na fase de grupos e brigar pelo título continental africano na Liga dos Campeões da CAF.',
+      targetCupPhase: club.reputation >= 4 ? 'quartas' : 'oitavas',
+      rewardBonus: 5_000_000,
+      priority: 'Principal',
+      status: 'ON_TRACK',
+      currentProgressText: 'Fase de Grupos',
+    });
+  } else if (inCaf2) {
+    goals.push({
+      id: `goal_${seasonYear}_${club.id}_continental`,
+      category: 'CONTINENTAL',
+      competitionLabel: 'Copa das Confederações da África',
+      title: 'Avançar às Oitavas da Copa das Confederações',
+      description: 'Superar a fase de grupos e representar o país nas eliminatórias da Copa das Confederações da África.',
+      targetCupPhase: 'oitavas',
+      rewardBonus: 2_600_000,
+      priority: 'Secundária',
+      status: 'ON_TRACK',
+      currentProgressText: 'Fase de Grupos',
     });
   } else if (inSula) {
     goals.push({
@@ -939,7 +976,9 @@ export function createInitialManagerCareer(
   fixturesConferenceLeague?: Fixture[],
   fixturesCopaInternacional?: Fixture[],
   fixturesConcacafChampions?: Fixture[],
-  fixturesAfcChampions?: Fixture[]
+  fixturesAfcChampions?: Fixture[],
+  fixturesCafChampions?: Fixture[],
+  fixturesCafConfederation?: Fixture[]
 ): ManagerCareerState {
   const managerReputation = computeInitialManagerReputation(club);
   const monthlySalary = computeManagerSalary(club, managerReputation);
@@ -955,7 +994,9 @@ export function createInitialManagerCareer(
     fixturesConferenceLeague,
     fixturesCopaInternacional,
     fixturesConcacafChampions,
-    fixturesAfcChampions
+    fixturesAfcChampions,
+    fixturesCafChampions,
+    fixturesCafConfederation
   );
 
   const initialStint: ManagerCareerStint = {
@@ -1107,6 +1148,10 @@ export function syncBoardGoalsAndBonuses(
       const label = goal.competitionLabel.toLowerCase();
       const pool = label.includes('afc')
         ? state.fixturesAfcChampions
+        : label.includes('confederações')
+        ? state.fixturesCafConfederation
+        : label.includes('áfrica') || label.includes('caf')
+        ? state.fixturesCafChampions
         : label.includes('concacaf')
         ? state.fixturesConcacafChampions
         : label.includes('internacional')
@@ -1672,7 +1717,9 @@ export function acceptManagerJobOffer(
     state.fixturesConferenceLeague,
     state.fixturesCopaInternacional,
     state.fixturesConcacafChampions,
-    state.fixturesAfcChampions
+    state.fixturesAfcChampions,
+    state.fixturesCafChampions,
+    state.fixturesCafConfederation
   );
 
   const closedStints: ManagerCareerStint[] = career.careerStints.map((stint, idx) =>
@@ -1904,7 +1951,9 @@ export function refreshCareerForNewSeason(
     nextState.fixturesConferenceLeague,
     nextState.fixturesCopaInternacional,
     nextState.fixturesConcacafChampions,
-    nextState.fixturesAfcChampions
+    nextState.fixturesAfcChampions,
+    nextState.fixturesCafChampions,
+    nextState.fixturesCafConfederation
   );
 
   // Also generate 1–2 preseason job offers if reputation/confidence was strong!

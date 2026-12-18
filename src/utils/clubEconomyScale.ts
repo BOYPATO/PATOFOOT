@@ -83,6 +83,7 @@ const WL_COUNTRY_TO_LEAGUE: Record<string, WorldLeagueId> = {
   Mali: 'mli_premiere',
   Gana: 'gha_premier',
   'Costa do Marfim': 'civ_ligue1',
+  'Camarões': 'cmr_elite1',
 };
 
 function resolveEuLeagueId(club?: ClubEconomyContext | null): EuropeanLeagueId | null {

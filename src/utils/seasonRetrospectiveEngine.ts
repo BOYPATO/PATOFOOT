@@ -318,6 +318,8 @@ function resolveGoalCupFixtures(state: GameSave, goal: BoardSeasonGoal): Fixture
   if (goal.category === 'CONTINENTAL') {
     const label = goal.competitionLabel.toLowerCase();
     if (label.includes('afc')) return state.fixturesAfcChampions || [];
+    if (label.includes('confederações')) return state.fixturesCafConfederation || [];
+    if (label.includes('áfrica') || label.includes('caf')) return state.fixturesCafChampions || [];
     if (label.includes('concacaf')) return state.fixturesConcacafChampions || [];
     if (label.includes('internacional')) return state.fixturesCopaInternacional || [];
     if (label.includes('champions')) return state.fixturesChampionsLeague || [];

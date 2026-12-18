@@ -229,11 +229,17 @@ export function computeContinentalTvMonthlyBonus(club: Club, state?: Partial<Gam
   if (isInFixtures(state.fixturesAfcChampions)) {
     return { monthlyBonus: 480_000, competitionLabel: 'AFC Champions League' };
   }
+  if (isInFixtures(state.fixturesCafChampions)) {
+    return { monthlyBonus: 420_000, competitionLabel: 'CAF Champions League' };
+  }
   if (isInFixtures(state.fixturesConcacafChampions)) {
     return { monthlyBonus: 360_000, competitionLabel: 'CONCACAF Champions Cup' };
   }
   if (isInFixtures(state.fixturesConferenceLeague)) {
     return { monthlyBonus: 320_000, competitionLabel: 'UEFA Conference League' };
+  }
+  if (isInFixtures(state.fixturesCafConfederation)) {
+    return { monthlyBonus: 260_000, competitionLabel: 'Copa das Confederações CAF' };
   }
   if (isInFixtures(state.fixturesSulamericana)) {
     return { monthlyBonus: 260_000, competitionLabel: 'CONMEBOL Sul-Americana' };

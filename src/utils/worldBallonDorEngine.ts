@@ -168,6 +168,9 @@ function collectSeasonChampionClubIds(state: GameSave, targetYear: number): Map<
   addBonus(resolveCupChampionId(state.fixturesCopaInternacional), 26);
   addBonus(resolveCupChampionId(state.fixturesEuropaLeague), 24);
   addBonus(resolveCupChampionId(state.fixturesConcacafChampions), 20);
+  addBonus(resolveCupChampionId(state.fixturesAfcChampions), 22);
+  addBonus(resolveCupChampionId(state.fixturesCafChampions), 20);
+  addBonus(resolveCupChampionId(state.fixturesCafConfederation), 12);
   addBonus(resolveCupChampionId(state.fixturesSulamericana), 18);
   addBonus(resolveCupChampionId(state.fixturesCopaBrasil), 16);
 

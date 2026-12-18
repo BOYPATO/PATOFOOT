@@ -1337,4 +1337,20 @@ export const WORLD_LEAGUES_CLUBS_META: NonEuClubMetaTuple[] = [
   ['wl_civ_tch', 'US Tchologo', 'US Tchologo', 'TCH', 'CIV', 'WL', 'civ_ligue1', 2, 'Costa do Marfim', '#eab308', '#15803d', '#0f172a', 'Stade Municipal de Ferkessédougou', 5000, 'Mamadou Coulibaly'],
   ['wl_civ_adi', 'OFC Adiaké', 'OFC Adiaké', 'ADI', 'CIV', 'WL', 'civ_ligue1', 2, 'Costa do Marfim', '#0284c7', '#111111', '#ffffff', "Stade Municipal d'Adiaké", 4000, 'Kouadio Pascal'],
   ['wl_civ_yam', 'Yamoussoukro FC', 'Yamoussoukro', 'YAM', 'CIV', 'WL', 'civ_ligue1', 2, 'Costa do Marfim', '#15803d', '#facc15', '#ffffff', 'Stade Charles Konan Banny (Yamoussoukro)', 20000, 'Serge Akpa'],
+
+  // === CAMARÕES (MTN Elite One - 14 clubes) ===
+  ['wl_cmr_cot', 'Coton Sport FC de Garoua', 'Coton Sport', 'COT', 'CMR', 'WL', 'cmr_elite1', 4, 'Camarões', '#15803d', '#ffffff', '#ffffff', 'Stade Roumdé Adjia (Garoua)', 30000, 'Jean-Baptiste Bisseck'],
+  ['wl_cmr_can', 'Canon Yaoundé', 'Canon Yaoundé', 'CAN', 'CMR', 'WL', 'cmr_elite1', 4, 'Camarões', '#15803d', '#dc2626', '#ffffff', 'Stade Ahmadou Ahidjo (Yaoundé)', 42500, 'Joseph Atangana'],
+  ['wl_cmr_col', 'Colombe Sportive du Dja et Lobo', 'Colombe Dja', 'COL', 'CMR', 'WL', 'cmr_elite1', 4, 'Camarões', '#1d4ed8', '#facc15', '#ffffff', "Stade d'Olembé (Yaoundé)", 60000, 'Richard Towa'],
+  ['wl_cmr_dyn', 'Dynamo Douala', 'Dynamo Douala', 'DYN', 'CMR', 'WL', 'cmr_elite1', 3, 'Camarões', '#eab308', '#15803d', '#0f172a', 'Stade de la Réunification (Douala)', 30000, 'Clément Arroga'],
+  ['wl_cmr_vic', 'Victoria United FC', 'Victoria Utd', 'VIC', 'CMR', 'WL', 'cmr_elite1', 3, 'Camarões', '#eab308', '#111111', '#0f172a', 'Stade de Limbé (Limbe)', 20000, 'David Pagou'],
+  ['wl_cmr_pwd', 'PWD Bamenda', 'PWD Bamenda', 'PWD', 'CMR', 'WL', 'cmr_elite1', 3, 'Camarões', '#1d4ed8', '#ffffff', '#ffffff', 'Mankon Municipal Stadium (Bamenda)', 10000, 'Franklin Anumewa'],
+  ['wl_cmr_gaz', 'Gazelle FA de Garoua', 'Gazelle FA', 'GAZ', 'CMR', 'WL', 'cmr_elite1', 3, 'Camarões', '#dc2626', '#ffffff', '#ffffff', 'Stade Roumdé Adjia (Garoua)', 30000, 'Alioum Kada'],
+  ['wl_cmr_ape', 'APEJES FC de Mfou', 'APEJES Mfou', 'APE', 'CMR', 'WL', 'cmr_elite1', 3, 'Camarões', '#dc2626', '#facc15', '#ffffff', 'Stade Ahmadou Ahidjo (Yaoundé)', 42500, 'Oumarou Sokba'],
+  ['wl_cmr_ren', 'Stade Renard de Melong', 'Stade Renard', 'REN', 'CMR', 'WL', 'cmr_elite1', 3, 'Camarões', '#dc2626', '#111111', '#ffffff', 'Stade Municipal de Melong', 5000, 'Emmanuel Ndoumbe Bosso'],
+  ['wl_cmr_pan', 'Panthère Sportive du Ndé', 'Panthère Ndé', 'PAN', 'CMR', 'WL', 'cmr_elite1', 3, 'Camarões', '#15803d', '#facc15', '#ffffff', 'Stade Municipal de Bangangté', 5000, 'Yves Clément Arroga'],
+  ['wl_cmr_uni', 'Unisport du Haut-Nkam', 'Unisport Bafang', 'UHN', 'CMR', 'WL', 'cmr_elite1', 2, 'Camarões', '#eab308', '#dc2626', '#0f172a', 'Stade Municipal de Bafang', 5000, 'Bonaventure Djonkep'],
+  ['wl_cmr_arm', 'Aigle Royal de la Menoua', 'Aigle Menoua', 'ARM', 'CMR', 'WL', 'cmr_elite1', 2, 'Camarões', '#eab308', '#111111', '#0f172a', 'Stade Municipal de Dschang', 5000, 'Rigobert Song'],
+  ['wl_cmr_amu', 'Aigle Royal du Moungo', 'Aigle Moungo', 'AMU', 'CMR', 'WL', 'cmr_elite1', 2, 'Camarões', '#15803d', '#111111', '#ffffff', 'Stade Municipal de Nkongsamba', 5000, 'Olivier Nankam'],
+  ['wl_cmr_usa', "Union Sportive d'Abong-Mbang", 'US Abong-Mbang', 'USA', 'CMR', 'WL', 'cmr_elite1', 2, 'Camarões', '#0284c7', '#ffffff', '#ffffff', "Stade Municipal d'Abong-Mbang", 4000, 'Justin Kamgue'],
 ];

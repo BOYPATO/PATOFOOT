@@ -62,6 +62,12 @@ import {
   generateAfcChampionsTwoFixtures,
 } from './afcChampionsEngine';
 import {
+  CURRENT_CAF_CHAMPIONS_2026_VERSION,
+  CURRENT_CAF_CONFEDERATION_2026_VERSION,
+  generateCafChampionsFixtures,
+  generateCafConfederationFixtures,
+} from './cafCompetitionsEngine';
+import {
   applyAllEstaduaisQualificationsAndRebalanceSerieD,
   buildEstadualQualificationMeritContext,
   buildRegionalCupTrophyRecords,
@@ -309,6 +315,9 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
       ...(state.fixturesConferenceLeague || []),
       ...(state.fixturesUefaSupercup || []),
       ...(state.fixturesAfcChampions || []),
+      ...(state.fixturesAfcChampionsTwo || []),
+      ...(state.fixturesCafChampions || []),
+      ...(state.fixturesCafConfederation || []),
     ].some(
       (f) =>
         !f.played &&
@@ -398,6 +407,42 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
         }
       }
 
+      const cafChampId = resolveCupChampionId(state.fixturesCafChampions);
+      const cafRunnerId = resolveCupRunnerUpId(state.fixturesCafChampions);
+      const cafConfedChampId = resolveCupChampionId(state.fixturesCafConfederation);
+      const cafConfedRunnerId = resolveCupRunnerUpId(state.fixturesCafConfederation);
+      const cafTrophies: TrophyRecord[] = [];
+      if (cafChampId) {
+        const cClub = state.clubs.find((c) => c.id === cafChampId);
+        const rClub = cafRunnerId ? state.clubs.find((c) => c.id === cafRunnerId) : undefined;
+        if (cClub) {
+          cafTrophies.push({
+            year: curEuYear,
+            seasonLabel: formatEuropeanSeason(curEuYear),
+            competition: 'Liga dos Campeões da África',
+            championTeamName: cClub.name,
+            runnerUpTeamName: rClub?.name || 'Vice-Campeão',
+            userWon: cafChampId === state.userClubId,
+          });
+        }
+      }
+      if (cafConfedChampId) {
+        const cClub = state.clubs.find((c) => c.id === cafConfedChampId);
+        const rClub = cafConfedRunnerId
+          ? state.clubs.find((c) => c.id === cafConfedRunnerId)
+          : undefined;
+        if (cClub) {
+          cafTrophies.push({
+            year: curEuYear,
+            seasonLabel: formatEuropeanSeason(curEuYear),
+            competition: 'Copa das Confederações da África',
+            championTeamName: cClub.name,
+            runnerUpTeamName: rClub?.name || 'Vice-Campeão',
+            userWon: cafConfedChampId === state.userClubId,
+          });
+        }
+      }
+
       const engPyramidResult = applyEnglishPyramidPromotionRelegation(
         splitWlEndResult.updatedClubs,
         state.standingsEurope,
@@ -453,6 +498,20 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
         state.standingsWorldLeagues,
         state.fixturesWorldCups
       );
+      const cafData = generateCafChampionsFixtures(
+        updatedClubs,
+        nextEuYear,
+        state.standingsWorldLeagues,
+        state.fixturesWorldLeagues,
+        state.fixturesWorldCups
+      );
+      const caf2Data = generateCafConfederationFixtures(
+        updatedClubs,
+        nextEuYear,
+        state.standingsWorldLeagues,
+        state.fixturesWorldLeagues,
+        state.fixturesWorldCups
+      );
       const uclData = generateChampionsLeagueFixtures(
         updatedClubs,
         nextEuYear,
@@ -472,9 +531,12 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
         ueclChampId
       );
 
-      // Lock May's newly crowned UCL & AFC champions into December's Intercontinental!
+      // Lock May's newly crowned UCL, AFC & CAF champions into December's Intercontinental!
       const effectiveReigningUcl = uclChampId || state.reigningUclChampId;
       const effectiveReigningAfc = afcChampId || state.reigningAfcChampId;
+      const effectiveReigningCaf = cafChampId || state.reigningCafChampId;
+      const effectiveReigningCafConfed = cafConfedChampId || state.reigningCafConfedChampId;
+      const isTbdSlot = (id?: string) => !id || id === 'tbd' || id.toUpperCase().startsWith('TBD');
       const hasPoMatch = (state.fixturesIntercontinental || []).some((f) =>
         f.id.startsWith('intercont_po')
       );
@@ -485,8 +547,23 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
         if (f.id.startsWith('intercont_po') && !f.played && effectiveReigningAfc) {
           return { ...f, homeTeamId: effectiveReigningAfc };
         }
-        if (f.id.startsWith('intercont_q2') && !f.played && effectiveReigningAfc && !hasPoMatch) {
-          return { ...f, homeTeamId: effectiveReigningAfc };
+        if (f.id.startsWith('intercont_q2') && !f.played) {
+          if (hasPoMatch && effectiveReigningCaf && isTbdSlot(f.homeTeamId)) {
+            return { ...f, homeTeamId: effectiveReigningCaf };
+          }
+          if (!hasPoMatch) {
+            return {
+              ...f,
+              homeTeamId:
+                effectiveReigningAfc && isTbdSlot(f.homeTeamId)
+                  ? effectiveReigningAfc
+                  : f.homeTeamId,
+              awayTeamId:
+                effectiveReigningCaf && isTbdSlot(f.awayTeamId)
+                  ? effectiveReigningCaf
+                  : f.awayTeamId,
+            };
+          }
         }
         return f;
       });
@@ -496,8 +573,8 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
 
       const euOpeningMsg: InboxMessage = {
         id: `msg_eu_rollover_${nextEuYear}_${Date.now()}`,
-        title: `Temporadas Europa & Ásia/Rússia ${euLabel} Iniciadas!`,
-        message: `O calendário ${euLabel} começa na Europa, Arábia Saudita, Japão e Rússia com a Champions, Europa, Conference e AFC Champions League Elite até Maio de ${
+        title: `Temporadas Europa, Ásia & África ${euLabel} Iniciadas!`,
+        message: `O calendário ${euLabel} começa na Europa, Ásia/Rússia e África com Champions, Europa, Conference, AFC Champions e CAF Champions/Confederações até Maio de ${
           nextEuYear + 1
         }. Atual campeão europeu confirmado no Mundial de Dezembro: ${uclChampName}.`,
         date: `01/08/${nextEuYear}`,
@@ -531,6 +608,8 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
             ...splitWlNextData.fixturesWorldLeagues,
           },
           fixturesAfcChampions: afcData.fixtures,
+          fixturesCafChampions: cafData.fixtures,
+          fixturesCafConfederation: caf2Data.fixtures,
           fixturesCopaInternacional: state.fixturesCopaInternacional,
         }
       );
@@ -540,12 +619,16 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
         settledPrizeSeasonKeys: euSettledState.settledPrizeSeasonKeys,
         afcChampions2026Version: CURRENT_AFC_CHAMPIONS_2026_VERSION,
         afcChampionsTwo2026Version: CURRENT_AFC_CHAMPIONS_TWO_2026_VERSION,
+        cafChampions2026Version: CURRENT_CAF_CHAMPIONS_2026_VERSION,
+        cafConfederation2026Version: CURRENT_CAF_CONFEDERATION_2026_VERSION,
         europeSeasonYear: nextEuYear,
         ...(isUserSplit ? { currentSeasonYear: nextEuYear, currentRound: 1 } : {}),
         reigningUclChampId: effectiveReigningUcl,
         reigningUelChampId: uelChampId || state.reigningUelChampId,
         reigningUeclChampId: ueclChampId || state.reigningUeclChampId,
         reigningAfcChampId: effectiveReigningAfc,
+        reigningCafChampId: effectiveReigningCaf,
+        reigningCafConfedChampId: effectiveReigningCafConfed,
         clubs: updatedClubs,
         fixturesEurope: euNextData.fixturesEurope,
         standingsEurope: euNextData.standingsEurope,
@@ -561,6 +644,10 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
         standingsAfcChampions: afcData.standings,
         fixturesAfcChampionsTwo: afc2Data.fixtures,
         standingsAfcChampionsTwo: afc2Data.standings,
+        fixturesCafChampions: cafData.fixtures,
+        standingsCafChampions: cafData.standings,
+        fixturesCafConfederation: caf2Data.fixtures,
+        standingsCafConfederation: caf2Data.standings,
         fixturesChampionsLeague: uclData.fixtures,
         standingsChampionsLeague: uclData.standings,
         fixturesEuropaLeague: uelData.fixtures,
@@ -581,6 +668,7 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
           ...euEndResult.newTrophies,
           ...uefaTrophies,
           ...afcTrophy,
+          ...cafTrophies,
           ...euHistorySnapshot.officialTrophies,
         ]),
         seasonHistoryArchive: euHistorySnapshot.updatedArchive,
@@ -909,7 +997,11 @@ export function syncOffContinentCalendarRollover(state: GameSave): GameSave {
             fixturesCopaInternacional: stateWithBallonDor.fixturesCopaInternacional,
             fixturesConcacafChampions: stateWithBallonDor.fixturesConcacafChampions,
             fixturesAfcChampions: stateWithBallonDor.fixturesAfcChampions,
+            fixturesCafChampions: stateWithBallonDor.fixturesCafChampions,
+            fixturesCafConfederation: stateWithBallonDor.fixturesCafConfederation,
+            fixturesOfcChampions: stateWithBallonDor.fixturesOfcChampions,
             reigningUclChampId: stateWithBallonDor.reigningUclChampId,
+            reigningCafChampId: stateWithBallonDor.reigningCafChampId,
           },
           nextSaYear
         )

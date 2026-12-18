@@ -2232,7 +2232,9 @@ export function syncCarouselAfterUserClubSwitch(
           nextState.fixturesConferenceLeague,
           nextState.fixturesCopaInternacional,
           nextState.fixturesConcacafChampions,
-          nextState.fixturesAfcChampions
+          nextState.fixturesAfcChampions,
+          nextState.fixturesCafChampions,
+          nextState.fixturesCafConfederation
         )
       : nextState.managerCareer?.seasonGoals || [];
 

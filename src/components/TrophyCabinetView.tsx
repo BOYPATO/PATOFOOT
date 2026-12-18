@@ -172,6 +172,8 @@ export const TrophyCabinetView: React.FC<TrophyCabinetViewProps> = ({
     COMPETITIONS_CATALOG.concacaf_champions,
     COMPETITIONS_CATALOG.afc_champions,
     COMPETITIONS_CATALOG.afc_champions_2,
+    COMPETITIONS_CATALOG.caf_champions,
+    COMPETITIONS_CATALOG.caf_confederation,
     COMPETITIONS_CATALOG.ofc_champions,
     COMPETITIONS_CATALOG.leagues_cup,
     COMPETITIONS_CATALOG.libertadores,

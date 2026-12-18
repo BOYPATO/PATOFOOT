@@ -1,13 +1,14 @@
 import { Club, Fixture, WorldCupId, WorldLeagueId } from '../types/game';
 import {
   getAfcChampionsCalendarDates,
+  getCafBlockedDatesSet,
   getConmebolContinentalScheduleDates,
   getSeasonFifaBlockedDatesSet,
   resolveCupScheduleConflicts,
 } from './calendarUtils';
 import { getClubStadiumName } from './englishCupsEngine';
 import { assignSingleLegSlots, assignTwoLeggedSlots, resolveTieWinner } from './multiLeagueEngine';
-import { getClubWorldLeagueId, getWorldLeagueClubs } from './worldLeaguesEngine';
+import { getClubWorldLeagueId, getWorldLeagueClubs, isAfricaLeague } from './worldLeaguesEngine';
 
 export const WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_usa',
@@ -49,6 +50,7 @@ export const WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_mli',
   'wl_cup_gha',
   'wl_cup_civ',
+  'wl_cup_cmr',
 ];
 
 export const JAN_DEC_WORLD_CUP_IDS: WorldCupId[] = [
@@ -62,21 +64,6 @@ export const JAN_DEC_WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_slv',
   'wl_cup_gua',
   'wl_cup_concacaf_esp',
-  'wl_cup_egy',
-  'wl_cup_mar',
-  'wl_cup_alg',
-  'wl_cup_rsa',
-  'wl_cup_tun',
-  'wl_cup_tan',
-  'wl_cup_cod',
-  'wl_cup_ang',
-  'wl_cup_sud',
-  'wl_cup_sen',
-  'wl_cup_nga',
-  'wl_cup_moz',
-  'wl_cup_mli',
-  'wl_cup_gha',
-  'wl_cup_civ',
 ];
 
 export const SPLIT_YEAR_WORLD_CUP_IDS: WorldCupId[] = [
@@ -94,6 +81,22 @@ export const SPLIT_YEAR_WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_chn',
   'wl_cup_aus',
   'wl_cup_rus',
+  'wl_cup_egy',
+  'wl_cup_mar',
+  'wl_cup_alg',
+  'wl_cup_rsa',
+  'wl_cup_tun',
+  'wl_cup_tan',
+  'wl_cup_cod',
+  'wl_cup_ang',
+  'wl_cup_sud',
+  'wl_cup_sen',
+  'wl_cup_nga',
+  'wl_cup_moz',
+  'wl_cup_mli',
+  'wl_cup_gha',
+  'wl_cup_civ',
+  'wl_cup_cmr',
 ];
 
 export function isWorldCup(comp: string): comp is WorldCupId {
@@ -140,6 +143,8 @@ export interface GenerateWorldCupsOptions {
   fixturesWorldLeagues?: Partial<Record<WorldLeagueId, Fixture[]>>;
   fixturesConcacafChampions?: Fixture[];
   fixturesAfcChampions?: Fixture[];
+  fixturesCafChampions?: Fixture[];
+  fixturesCafConfederation?: Fixture[];
   fixturesCopaInternacional?: Fixture[];
   targetCupIds?: WorldCupId[];
 }
@@ -218,8 +223,17 @@ function buildSplitYearBlockedSet(
     if (f.date) blocked.add(f.date);
   }
 
-  // AFC Champions dates
-  if (options?.fixturesAfcChampions && options.fixturesAfcChampions.length > 0) {
+  // Continental dates (CAF for Africa, AFC for Asia/Russia)
+  if (isAfricaLeague(leagueId)) {
+    const cafSet = getCafBlockedDatesSet(splitStartYear);
+    cafSet.forEach((d) => blocked.add(d));
+    for (const f of options?.fixturesCafChampions || []) {
+      if (f.date) blocked.add(f.date);
+    }
+    for (const f of options?.fixturesCafConfederation || []) {
+      if (f.date) blocked.add(f.date);
+    }
+  } else if (options?.fixturesAfcChampions && options.fixturesAfcChampions.length > 0) {
     for (const f of options.fixturesAfcChampions) {
       if (f.date) blocked.add(f.date);
     }
@@ -2458,9 +2472,10 @@ export function generateConcacafEspecialCupFixtures(
 // =========================================================
 export function generateEgyptCupFixtures(
   clubs: Club[],
-  seasonYear: number = 2026,
+  splitSeasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
   const proClubs = [...getWorldLeagueClubs(clubs, 'egy_premier')].sort(
     (a, b) => (b.reputation || 0) - (a.reputation || 0) || a.id.localeCompare(b.id)
   );
@@ -2468,14 +2483,10 @@ export function generateEgyptCupFixtures(
   const extraClubs = clubs.filter(
     (c) => c.id.startsWith('wl_egy_') && !proIds.has(c.id)
   );
-  const shuffledPro = pseudoShuffle(proClubs, seasonYear * 131);
-  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 137);
+  const shuffledPro = pseudoShuffle(proClubs, splitSeasonYear * 131);
+  const shuffledExtra = pseudoShuffle(extraClubs, splitSeasonYear * 137);
   const fixtures: Fixture[] = [];
 
-  // 40 clubes (20 Liga do Egito + 20 extras):
-  // - 1ª Fase: 16 clubes extras -> 8 jogos (8 vencedores)
-  // - 16-avos de Final (R32): 20 clubes da Liga + 4 extras diretos + 8 vencedores = 32 clubes -> 16 jogos
-  // Total: 8 + 16 + 8 + 4 + 2 + 1 = 39 jogos
   const prelimPool = shuffledExtra.slice(0, 16);
   const directExtra = shuffledExtra.slice(16, 20);
 
@@ -2491,7 +2502,7 @@ export function generateEgyptCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-02-11`,
+      date: `${splitSeasonYear}-09-23`,
       time: '18:30',
       stadiumName: getClubStadiumName(home),
       cupPhase: '1ª Fase',
@@ -2499,7 +2510,6 @@ export function generateEgyptCupFixtures(
     });
   }
 
-  // R32 m0..m7: 8 cabeças de chave da Premier League x 8 vencedores da 1ª Fase
   const seededPro = shuffledPro.slice(0, 8);
   for (let i = 0; i < 8; i++) {
     const home = seededPro[i];
@@ -2512,7 +2522,7 @@ export function generateEgyptCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-03-18`,
+      date: `${splitSeasonYear}-11-04`,
       time: '19:00',
       stadiumName: home ? getClubStadiumName(home) : 'Estádio a definir',
       cupPhase: '16-avos de Final',
@@ -2520,7 +2530,6 @@ export function generateEgyptCupFixtures(
     });
   }
 
-  // R32 m8..m15: 12 restantes da Premier League + 4 extras diretos = 16 clubes -> 8 jogos
   const remainingPro = shuffledPro.slice(8, 20);
   const directR32Pairs: Array<[Club, Club]> = [];
   for (let i = 0; i < directExtra.length && i < remainingPro.length; i++) {
@@ -2542,7 +2551,7 @@ export function generateEgyptCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-03-18`,
+      date: `${splitSeasonYear}-11-04`,
       time: '19:00',
       stadiumName: getClubStadiumName(home),
       cupPhase: '16-avos de Final',
@@ -2560,7 +2569,7 @@ export function generateEgyptCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-05-20`,
+      date: `${nextYear}-01-06`,
       time: '19:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Oitavas de Final',
@@ -2578,7 +2587,7 @@ export function generateEgyptCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-08-05`,
+      date: `${nextYear}-02-17`,
       time: '19:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Quartas de Final',
@@ -2596,7 +2605,7 @@ export function generateEgyptCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-10-07`,
+      date: `${nextYear}-04-07`,
       time: '19:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Semifinal',
@@ -2613,15 +2622,15 @@ export function generateEgyptCupFixtures(
     homeScore: null,
     awayScore: null,
     played: false,
-    date: `${seasonYear}-11-25`,
+    date: `${nextYear}-05-19`,
     time: '19:30',
     stadiumName: 'Cairo International Stadium (Cairo)',
     cupPhase: 'Grande Final',
     groupName: 'Copa do Egito · Grande Final',
   });
 
-  const blocked = buildJanDecBlockedSet(['egy_premier'], seasonYear, options);
-  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+  const blocked = buildSplitYearBlockedSet('egy_premier', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-09-01`, `${nextYear}-05-28`);
 }
 
 // =========================================================
@@ -2629,16 +2638,17 @@ export function generateEgyptCupFixtures(
 // =========================================================
 export function generateMoroccoCupFixtures(
   clubs: Club[],
-  seasonYear: number = 2026,
+  splitSeasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
   const botola = getWorldLeagueClubs(clubs, 'mar_botola');
   const botolaIds = new Set(botola.map((c) => c.id));
   const extraClubs = clubs.filter(
     (c) => c.id.startsWith('wl_mar_') && !botolaIds.has(c.id)
   );
-  const shuffledBotola = pseudoShuffle(botola, seasonYear * 137);
-  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 139);
+  const shuffledBotola = pseudoShuffle(botola, splitSeasonYear * 137);
+  const shuffledExtra = pseudoShuffle(extraClubs, splitSeasonYear * 139);
   const fixtures: Fixture[] = [];
 
   const r32Pairs: Array<[Club, Club]> = [];
@@ -2666,7 +2676,7 @@ export function generateMoroccoCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-02-18`,
+      date: `${splitSeasonYear}-10-14`,
       time: '20:00',
       stadiumName: getClubStadiumName(home),
       cupPhase: '16-avos de Final',
@@ -2684,7 +2694,7 @@ export function generateMoroccoCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-04-08`,
+      date: `${splitSeasonYear}-12-09`,
       time: '20:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Oitavas de Final',
@@ -2702,7 +2712,7 @@ export function generateMoroccoCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-06-10`,
+      date: `${nextYear}-02-10`,
       time: '20:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Quartas de Final',
@@ -2720,7 +2730,7 @@ export function generateMoroccoCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-09-09`,
+      date: `${nextYear}-04-07`,
       time: '20:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Semifinal',
@@ -2737,15 +2747,15 @@ export function generateMoroccoCupFixtures(
     homeScore: null,
     awayScore: null,
     played: false,
-    date: `${seasonYear}-11-18`,
+    date: `${nextYear}-05-19`,
     time: '20:00',
     stadiumName: 'Stade Prince Moulay Abdellah (Rabat)',
     cupPhase: 'Grande Final',
     groupName: 'Coupe du Trône · Grande Final em Rabat',
   });
 
-  const blocked = buildJanDecBlockedSet(['mar_botola'], seasonYear, options);
-  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+  const blocked = buildSplitYearBlockedSet('mar_botola', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-09-15`, `${nextYear}-05-28`);
 }
 
 // =========================================================
@@ -2753,16 +2763,17 @@ export function generateMoroccoCupFixtures(
 // =========================================================
 export function generateAlgeriaCupFixtures(
   clubs: Club[],
-  seasonYear: number = 2026,
+  splitSeasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
   const ligue1 = getWorldLeagueClubs(clubs, 'alg_ligue1');
   const ligue1Ids = new Set(ligue1.map((c) => c.id));
   const extraClubs = clubs.filter(
     (c) => c.id.startsWith('wl_alg_') && !ligue1Ids.has(c.id)
   );
-  const shuffledLigue1 = pseudoShuffle(ligue1, seasonYear * 149);
-  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 151);
+  const shuffledLigue1 = pseudoShuffle(ligue1, splitSeasonYear * 149);
+  const shuffledExtra = pseudoShuffle(extraClubs, splitSeasonYear * 151);
   const fixtures: Fixture[] = [];
 
   const r32Pairs: Array<[Club, Club]> = [];
@@ -2790,7 +2801,7 @@ export function generateAlgeriaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-02-21`,
+      date: `${splitSeasonYear}-10-14`,
       time: '20:00',
       stadiumName: getClubStadiumName(home),
       cupPhase: '16-avos de Final',
@@ -2808,7 +2819,7 @@ export function generateAlgeriaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-04-11`,
+      date: `${splitSeasonYear}-12-09`,
       time: '20:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Oitavas de Final',
@@ -2826,7 +2837,7 @@ export function generateAlgeriaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-06-13`,
+      date: `${nextYear}-02-10`,
       time: '20:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Quartas de Final',
@@ -2844,7 +2855,7 @@ export function generateAlgeriaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-09-12`,
+      date: `${nextYear}-04-07`,
       time: '20:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Semifinal',
@@ -2861,15 +2872,15 @@ export function generateAlgeriaCupFixtures(
     homeScore: null,
     awayScore: null,
     played: false,
-    date: `${seasonYear}-11-21`,
+    date: `${nextYear}-05-19`,
     time: '20:00',
     stadiumName: 'Stade Nelson Mandela (Argel)',
     cupPhase: 'Grande Final',
     groupName: "Coupe d'Algérie · Grande Final em Argel",
   });
 
-  const blocked = buildJanDecBlockedSet(['alg_ligue1'], seasonYear, options);
-  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+  const blocked = buildSplitYearBlockedSet('alg_ligue1', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-09-15`, `${nextYear}-05-28`);
 }
 
 // =========================================================
@@ -2877,16 +2888,17 @@ export function generateAlgeriaCupFixtures(
 // =========================================================
 export function generateSouthAfricaCupFixtures(
   clubs: Club[],
-  seasonYear: number = 2026,
+  splitSeasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
   const psl = getWorldLeagueClubs(clubs, 'rsa_psl');
   const pslIds = new Set(psl.map((c) => c.id));
   const extraClubs = clubs.filter(
     (c) => c.id.startsWith('wl_rsa_') && !pslIds.has(c.id)
   );
-  const shuffledPsl = pseudoShuffle(psl, seasonYear * 157);
-  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 163);
+  const shuffledPsl = pseudoShuffle(psl, splitSeasonYear * 157);
+  const shuffledExtra = pseudoShuffle(extraClubs, splitSeasonYear * 163);
   const fixtures: Fixture[] = [];
 
   const r32Pairs: Array<[Club, Club]> = [];
@@ -2914,7 +2926,7 @@ export function generateSouthAfricaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-02-24`,
+      date: `${splitSeasonYear}-10-14`,
       time: '19:30',
       stadiumName: getClubStadiumName(home),
       cupPhase: '16-avos de Final',
@@ -2932,7 +2944,7 @@ export function generateSouthAfricaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-04-14`,
+      date: `${splitSeasonYear}-12-09`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Oitavas de Final',
@@ -2950,7 +2962,7 @@ export function generateSouthAfricaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-06-16`,
+      date: `${nextYear}-02-10`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Quartas de Final',
@@ -2968,7 +2980,7 @@ export function generateSouthAfricaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-09-15`,
+      date: `${nextYear}-04-07`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Semifinal',
@@ -2985,15 +2997,15 @@ export function generateSouthAfricaCupFixtures(
     homeScore: null,
     awayScore: null,
     played: false,
-    date: `${seasonYear}-11-24`,
+    date: `${nextYear}-05-19`,
     time: '18:00',
     stadiumName: 'FNB Stadium (Joanesburgo)',
     cupPhase: 'Grande Final',
     groupName: 'Nedbank Cup · Grande Final em Joanesburgo',
   });
 
-  const blocked = buildJanDecBlockedSet(['rsa_psl'], seasonYear, options);
-  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+  const blocked = buildSplitYearBlockedSet('rsa_psl', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-09-15`, `${nextYear}-05-28`);
 }
 
 // =========================================================
@@ -3001,16 +3013,17 @@ export function generateSouthAfricaCupFixtures(
 // =========================================================
 export function generateTunisiaCupFixtures(
   clubs: Club[],
-  seasonYear: number = 2026,
+  splitSeasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
   const ligue1 = getWorldLeagueClubs(clubs, 'tun_ligue1');
   const ligue1Ids = new Set(ligue1.map((c) => c.id));
   const extraClubs = clubs.filter(
     (c) => c.id.startsWith('wl_tun_') && !ligue1Ids.has(c.id)
   );
-  const shuffledLigue1 = pseudoShuffle(ligue1, seasonYear * 167);
-  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 173);
+  const shuffledLigue1 = pseudoShuffle(ligue1, splitSeasonYear * 167);
+  const shuffledExtra = pseudoShuffle(extraClubs, splitSeasonYear * 173);
   const fixtures: Fixture[] = [];
 
   const r32Pairs: Array<[Club, Club]> = [];
@@ -3038,7 +3051,7 @@ export function generateTunisiaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-02-26`,
+      date: `${splitSeasonYear}-10-14`,
       time: '19:30',
       stadiumName: getClubStadiumName(home),
       cupPhase: '16-avos de Final',
@@ -3056,7 +3069,7 @@ export function generateTunisiaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-04-16`,
+      date: `${splitSeasonYear}-12-09`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Oitavas de Final',
@@ -3074,7 +3087,7 @@ export function generateTunisiaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-06-18`,
+      date: `${nextYear}-02-10`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Quartas de Final',
@@ -3092,7 +3105,7 @@ export function generateTunisiaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-09-17`,
+      date: `${nextYear}-04-07`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Semifinal',
@@ -3109,15 +3122,15 @@ export function generateTunisiaCupFixtures(
     homeScore: null,
     awayScore: null,
     played: false,
-    date: `${seasonYear}-11-26`,
+    date: `${nextYear}-05-19`,
     time: '18:00',
     stadiumName: 'Stade Olympique Hammadi Agrebi (Radès)',
     cupPhase: 'Grande Final',
     groupName: 'Copa da Tunísia · Grande Final em Radès',
   });
 
-  const blocked = buildJanDecBlockedSet(['tun_ligue1'], seasonYear, options);
-  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+  const blocked = buildSplitYearBlockedSet('tun_ligue1', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-09-15`, `${nextYear}-05-28`);
 }
 
 // =========================================================
@@ -3125,16 +3138,17 @@ export function generateTunisiaCupFixtures(
 // =========================================================
 export function generateTanzaniaCupFixtures(
   clubs: Club[],
-  seasonYear: number = 2026,
+  splitSeasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
   const premier = getWorldLeagueClubs(clubs, 'tan_premier');
   const premierIds = new Set(premier.map((c) => c.id));
   const extraClubs = clubs.filter(
     (c) => c.id.startsWith('wl_tan_') && !premierIds.has(c.id)
   );
-  const shuffledPremier = pseudoShuffle(premier, seasonYear * 179);
-  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 181);
+  const shuffledPremier = pseudoShuffle(premier, splitSeasonYear * 179);
+  const shuffledExtra = pseudoShuffle(extraClubs, splitSeasonYear * 181);
   const fixtures: Fixture[] = [];
 
   const r32Pairs: Array<[Club, Club]> = [];
@@ -3162,7 +3176,7 @@ export function generateTanzaniaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-02-28`,
+      date: `${splitSeasonYear}-10-14`,
       time: '19:30',
       stadiumName: getClubStadiumName(home),
       cupPhase: '16-avos de Final',
@@ -3180,7 +3194,7 @@ export function generateTanzaniaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-04-18`,
+      date: `${splitSeasonYear}-12-09`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Oitavas de Final',
@@ -3198,7 +3212,7 @@ export function generateTanzaniaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-06-20`,
+      date: `${nextYear}-02-10`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Quartas de Final',
@@ -3216,7 +3230,7 @@ export function generateTanzaniaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-09-19`,
+      date: `${nextYear}-04-07`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Semifinal',
@@ -3233,15 +3247,15 @@ export function generateTanzaniaCupFixtures(
     homeScore: null,
     awayScore: null,
     played: false,
-    date: `${seasonYear}-11-28`,
+    date: `${nextYear}-05-19`,
     time: '18:00',
     stadiumName: 'Benjamin Mkapa National Stadium (Dar es Salaam)',
     cupPhase: 'Grande Final',
     groupName: 'Copa da Tanzânia · Grande Final em Dar es Salaam',
   });
 
-  const blocked = buildJanDecBlockedSet(['tan_premier'], seasonYear, options);
-  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+  const blocked = buildSplitYearBlockedSet('tan_premier', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-09-15`, `${nextYear}-05-28`);
 }
 
 // =========================================================
@@ -3249,21 +3263,21 @@ export function generateTanzaniaCupFixtures(
 // =========================================================
 export function generateDrCongoCupFixtures(
   clubs: Club[],
-  seasonYear: number = 2026,
+  splitSeasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
   const linafoot = getWorldLeagueClubs(clubs, 'cod_linafoot');
   const linafootIds = new Set(linafoot.map((c) => c.id));
   const extraClubs = clubs.filter(
     (c) => c.id.startsWith('wl_cod_') && !linafootIds.has(c.id)
   );
-  const shuffledLinafoot = pseudoShuffle(linafoot, seasonYear * 191);
-  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 193);
+  const shuffledLinafoot = pseudoShuffle(linafoot, splitSeasonYear * 191);
+  const shuffledExtra = pseudoShuffle(extraClubs, splitSeasonYear * 193);
   const fixtures: Fixture[] = [];
 
   const r32Pairs: Array<[Club, Club]> = [];
   if (shuffledLinafoot.length >= 20 && shuffledExtra.length >= 12) {
-    // 12 confrontos entre os 12 extras e os 12 primeiros da Linafoot + 4 confrontos entre os 8 restantes da Linafoot = 16 jogos (32 clubes)
     for (let i = 0; i < 12; i++) {
       const home = i % 2 === 0 ? shuffledLinafoot[i] : shuffledExtra[i];
       const away = i % 2 === 0 ? shuffledExtra[i] : shuffledLinafoot[i];
@@ -3290,7 +3304,7 @@ export function generateDrCongoCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-02-28`,
+      date: `${splitSeasonYear}-10-14`,
       time: '19:30',
       stadiumName: getClubStadiumName(home),
       cupPhase: '16-avos de Final',
@@ -3308,7 +3322,7 @@ export function generateDrCongoCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-04-18`,
+      date: `${splitSeasonYear}-12-09`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Oitavas de Final',
@@ -3326,7 +3340,7 @@ export function generateDrCongoCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-06-20`,
+      date: `${nextYear}-02-10`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Quartas de Final',
@@ -3344,7 +3358,7 @@ export function generateDrCongoCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-09-19`,
+      date: `${nextYear}-04-07`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Semifinal',
@@ -3361,15 +3375,15 @@ export function generateDrCongoCupFixtures(
     homeScore: null,
     awayScore: null,
     played: false,
-    date: `${seasonYear}-11-28`,
+    date: `${nextYear}-05-19`,
     time: '18:00',
     stadiumName: 'Stade des Martyrs (Kinshasa)',
     cupPhase: 'Grande Final',
     groupName: 'Copa da RD do Congo · Grande Final em Kinshasa',
   });
 
-  const blocked = buildJanDecBlockedSet(['cod_linafoot'], seasonYear, options);
-  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+  const blocked = buildSplitYearBlockedSet('cod_linafoot', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-09-15`, `${nextYear}-05-28`);
 }
 
 // =========================================================
@@ -3377,16 +3391,17 @@ export function generateDrCongoCupFixtures(
 // =========================================================
 export function generateAngolaCupFixtures(
   clubs: Club[],
-  seasonYear: number = 2026,
+  splitSeasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
   const girabola = getWorldLeagueClubs(clubs, 'ang_girabola');
   const girabolaIds = new Set(girabola.map((c) => c.id));
   const extraClubs = clubs.filter(
     (c) => c.id.startsWith('wl_ang_') && !girabolaIds.has(c.id)
   );
-  const shuffledGirabola = pseudoShuffle(girabola, seasonYear * 197);
-  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 199);
+  const shuffledGirabola = pseudoShuffle(girabola, splitSeasonYear * 197);
+  const shuffledExtra = pseudoShuffle(extraClubs, splitSeasonYear * 199);
   const fixtures: Fixture[] = [];
 
   const r32Pairs: Array<[Club, Club]> = [];
@@ -3414,7 +3429,7 @@ export function generateAngolaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-02-28`,
+      date: `${splitSeasonYear}-10-14`,
       time: '19:30',
       stadiumName: getClubStadiumName(home),
       cupPhase: '16-avos de Final',
@@ -3432,7 +3447,7 @@ export function generateAngolaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-04-18`,
+      date: `${splitSeasonYear}-12-09`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Oitavas de Final',
@@ -3450,7 +3465,7 @@ export function generateAngolaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-06-20`,
+      date: `${nextYear}-02-10`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Quartas de Final',
@@ -3468,7 +3483,7 @@ export function generateAngolaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-09-19`,
+      date: `${nextYear}-04-07`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Semifinal',
@@ -3485,15 +3500,15 @@ export function generateAngolaCupFixtures(
     homeScore: null,
     awayScore: null,
     played: false,
-    date: `${seasonYear}-11-28`,
+    date: `${nextYear}-05-19`,
     time: '18:00',
     stadiumName: 'Estádio 11 de Novembro (Luanda)',
     cupPhase: 'Grande Final',
     groupName: 'Taça de Angola · Grande Final em Luanda',
   });
 
-  const blocked = buildJanDecBlockedSet(['ang_girabola'], seasonYear, options);
-  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+  const blocked = buildSplitYearBlockedSet('ang_girabola', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-09-15`, `${nextYear}-05-28`);
 }
 
 // =========================================================
@@ -3501,11 +3516,12 @@ export function generateAngolaCupFixtures(
 // =========================================================
 export function generateSudanCupFixtures(
   clubs: Club[],
-  seasonYear: number = 2026,
+  splitSeasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
   const sudanClubs = getWorldLeagueClubs(clubs, 'sud_premier');
-  const shuffled = pseudoShuffle(sudanClubs, seasonYear * 211);
+  const shuffled = pseudoShuffle(sudanClubs, splitSeasonYear * 211);
   const fixtures: Fixture[] = [];
 
   for (let i = 0; i < 16 && i * 2 + 1 < shuffled.length; i++) {
@@ -3520,7 +3536,7 @@ export function generateSudanCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-02-28`,
+      date: `${splitSeasonYear}-10-14`,
       time: '19:30',
       stadiumName: getClubStadiumName(home),
       cupPhase: '16-avos de Final',
@@ -3538,7 +3554,7 @@ export function generateSudanCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-04-18`,
+      date: `${splitSeasonYear}-12-09`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Oitavas de Final',
@@ -3556,7 +3572,7 @@ export function generateSudanCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-06-20`,
+      date: `${nextYear}-02-10`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Quartas de Final',
@@ -3574,7 +3590,7 @@ export function generateSudanCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-09-19`,
+      date: `${nextYear}-04-07`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Semifinal',
@@ -3591,15 +3607,15 @@ export function generateSudanCupFixtures(
     homeScore: null,
     awayScore: null,
     played: false,
-    date: `${seasonYear}-12-19`,
+    date: `${nextYear}-05-19`,
     time: '18:30',
     stadiumName: 'Al-Merreikh Stadium (Omdurman)',
     cupPhase: 'Grande Final',
     groupName: 'Copa do Sudão · Grande Final em Omdurman',
   });
 
-  const blocked = buildJanDecBlockedSet(['sud_premier'], seasonYear, options);
-  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-22`);
+  const blocked = buildSplitYearBlockedSet('sud_premier', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-09-15`, `${nextYear}-05-28`);
 }
 
 // =========================================================
@@ -3607,16 +3623,17 @@ export function generateSudanCupFixtures(
 // =========================================================
 export function generateSenegalCupFixtures(
   clubs: Club[],
-  seasonYear: number = 2026,
+  splitSeasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
   const ligue1 = getWorldLeagueClubs(clubs, 'sen_ligue1');
   const ligue1Ids = new Set(ligue1.map((c) => c.id));
   const extraClubs = clubs.filter(
     (c) => c.id.startsWith('wl_sen_') && !ligue1Ids.has(c.id)
   );
-  const shuffledLigue1 = pseudoShuffle(ligue1, seasonYear * 223);
-  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 227);
+  const shuffledLigue1 = pseudoShuffle(ligue1, splitSeasonYear * 223);
+  const shuffledExtra = pseudoShuffle(extraClubs, splitSeasonYear * 227);
   const fixtures: Fixture[] = [];
 
   const r32Pairs: Array<[Club, Club]> = [];
@@ -3644,7 +3661,7 @@ export function generateSenegalCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-02-28`,
+      date: `${splitSeasonYear}-10-14`,
       time: '17:00',
       stadiumName: getClubStadiumName(home),
       cupPhase: '16-avos de Final',
@@ -3662,7 +3679,7 @@ export function generateSenegalCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-04-18`,
+      date: `${splitSeasonYear}-12-09`,
       time: '17:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Oitavas de Final',
@@ -3680,7 +3697,7 @@ export function generateSenegalCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-06-20`,
+      date: `${nextYear}-02-10`,
       time: '17:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Quartas de Final',
@@ -3698,7 +3715,7 @@ export function generateSenegalCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-09-19`,
+      date: `${nextYear}-04-07`,
       time: '17:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Semifinal',
@@ -3715,15 +3732,15 @@ export function generateSenegalCupFixtures(
     homeScore: null,
     awayScore: null,
     played: false,
-    date: `${seasonYear}-11-28`,
+    date: `${nextYear}-05-19`,
     time: '17:00',
     stadiumName: 'Stade Léopold Sédar Senghor (Dakar)',
     cupPhase: 'Grande Final',
     groupName: 'Copa do Senegal · Grande Final em Dakar',
   });
 
-  const blocked = buildJanDecBlockedSet(['sen_ligue1'], seasonYear, options);
-  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+  const blocked = buildSplitYearBlockedSet('sen_ligue1', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-09-15`, `${nextYear}-05-28`);
 }
 
 // =========================================================
@@ -3731,21 +3748,21 @@ export function generateSenegalCupFixtures(
 // =========================================================
 export function generateNigeriaCupFixtures(
   clubs: Club[],
-  seasonYear: number = 2026,
+  splitSeasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
   const npfl = getWorldLeagueClubs(clubs, 'nga_npfl');
   const npflIds = new Set(npfl.map((c) => c.id));
   const extraClubs = clubs.filter(
     (c) => c.id.startsWith('wl_nga_') && !npflIds.has(c.id)
   );
-  const shuffledNpfl = pseudoShuffle(npfl, seasonYear * 229);
-  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 233);
+  const shuffledNpfl = pseudoShuffle(npfl, splitSeasonYear * 229);
+  const shuffledExtra = pseudoShuffle(extraClubs, splitSeasonYear * 233);
   const fixtures: Fixture[] = [];
 
   const r32Pairs: Array<[Club, Club]> = [];
   if (shuffledNpfl.length >= 20 && shuffledExtra.length >= 12) {
-    // 12 confrontos entre os 12 extras e os 12 primeiros da NPFL + 4 confrontos entre os 8 restantes da NPFL = 16 jogos (32 clubes)
     for (let i = 0; i < 12; i++) {
       const home = i % 2 === 0 ? shuffledNpfl[i] : shuffledExtra[i];
       const away = i % 2 === 0 ? shuffledExtra[i] : shuffledNpfl[i];
@@ -3772,7 +3789,7 @@ export function generateNigeriaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-02-28`,
+      date: `${splitSeasonYear}-10-14`,
       time: '16:00',
       stadiumName: getClubStadiumName(home),
       cupPhase: '16-avos de Final',
@@ -3790,7 +3807,7 @@ export function generateNigeriaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-04-18`,
+      date: `${splitSeasonYear}-12-09`,
       time: '16:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Oitavas de Final',
@@ -3808,7 +3825,7 @@ export function generateNigeriaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-06-20`,
+      date: `${nextYear}-02-10`,
       time: '16:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Quartas de Final',
@@ -3826,7 +3843,7 @@ export function generateNigeriaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-09-19`,
+      date: `${nextYear}-04-07`,
       time: '16:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Semifinal',
@@ -3843,15 +3860,15 @@ export function generateNigeriaCupFixtures(
     homeScore: null,
     awayScore: null,
     played: false,
-    date: `${seasonYear}-11-28`,
+    date: `${nextYear}-05-19`,
     time: '16:00',
     stadiumName: 'Moshood Abiola National Stadium (Abuja)',
     cupPhase: 'Grande Final',
     groupName: 'Copa da Nigéria · Grande Final em Abuja',
   });
 
-  const blocked = buildJanDecBlockedSet(['nga_npfl'], seasonYear, options);
-  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+  const blocked = buildSplitYearBlockedSet('nga_npfl', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-09-15`, `${nextYear}-05-28`);
 }
 
 // =========================================================
@@ -3859,21 +3876,21 @@ export function generateNigeriaCupFixtures(
 // =========================================================
 export function generateMozambiqueCupFixtures(
   clubs: Club[],
-  seasonYear: number = 2026,
+  splitSeasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
   const mocambola = getWorldLeagueClubs(clubs, 'moz_mocambola');
   const mocambolaIds = new Set(mocambola.map((c) => c.id));
   const extraClubs = clubs.filter(
     (c) => c.id.startsWith('wl_moz_') && !mocambolaIds.has(c.id)
   );
-  const shuffledMoc = pseudoShuffle(mocambola, seasonYear * 239);
-  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 241);
+  const shuffledMoc = pseudoShuffle(mocambola, splitSeasonYear * 239);
+  const shuffledExtra = pseudoShuffle(extraClubs, splitSeasonYear * 241);
   const fixtures: Fixture[] = [];
 
   const r16Pairs: Array<[Club, Club]> = [];
   if (shuffledMoc.length >= 14 && shuffledExtra.length >= 2) {
-    // 2 confrontos entre os 2 extras e os 2 primeiros do Moçambola + 6 confrontos entre os 12 restantes = 8 jogos (16 clubes)
     for (let i = 0; i < 2; i++) {
       const home = i % 2 === 0 ? shuffledMoc[i] : shuffledExtra[i];
       const away = i % 2 === 0 ? shuffledExtra[i] : shuffledMoc[i];
@@ -3900,7 +3917,7 @@ export function generateMozambiqueCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-04-18`,
+      date: `${splitSeasonYear}-11-11`,
       time: '15:00',
       stadiumName: getClubStadiumName(home),
       cupPhase: 'Oitavas de Final',
@@ -3918,7 +3935,7 @@ export function generateMozambiqueCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-06-20`,
+      date: `${nextYear}-02-10`,
       time: '15:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Quartas de Final',
@@ -3936,7 +3953,7 @@ export function generateMozambiqueCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-09-19`,
+      date: `${nextYear}-04-07`,
       time: '15:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Semifinal',
@@ -3953,15 +3970,15 @@ export function generateMozambiqueCupFixtures(
     homeScore: null,
     awayScore: null,
     played: false,
-    date: `${seasonYear}-11-28`,
+    date: `${nextYear}-05-19`,
     time: '15:00',
     stadiumName: 'Estádio do Zimpeto (Maputo)',
     cupPhase: 'Grande Final',
     groupName: 'Taça de Moçambique · Grande Final em Maputo',
   });
 
-  const blocked = buildJanDecBlockedSet(['moz_mocambola'], seasonYear, options);
-  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-03-15`, `${seasonYear}-12-10`);
+  const blocked = buildSplitYearBlockedSet('moz_mocambola', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-10-01`, `${nextYear}-05-28`);
 }
 
 // =========================================================
@@ -3969,21 +3986,21 @@ export function generateMozambiqueCupFixtures(
 // =========================================================
 export function generateMaliCupFixtures(
   clubs: Club[],
-  seasonYear: number = 2026,
+  splitSeasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
   const premiere = getWorldLeagueClubs(clubs, 'mli_premiere');
   const premiereIds = new Set(premiere.map((c) => c.id));
   const extraClubs = clubs.filter(
     (c) => c.id.startsWith('wl_mli_') && !premiereIds.has(c.id)
   );
-  const shuffledPrem = pseudoShuffle(premiere, seasonYear * 251);
-  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 257);
+  const shuffledPrem = pseudoShuffle(premiere, splitSeasonYear * 251);
+  const shuffledExtra = pseudoShuffle(extraClubs, splitSeasonYear * 257);
   const fixtures: Fixture[] = [];
 
   const r16Pairs: Array<[Club, Club]> = [];
   if (shuffledPrem.length >= 14 && shuffledExtra.length >= 2) {
-    // 2 confrontos entre os 2 extras e os 2 primeiros da Première Division + 6 confrontos entre os 12 restantes = 8 jogos (16 clubes)
     for (let i = 0; i < 2; i++) {
       const home = i % 2 === 0 ? shuffledPrem[i] : shuffledExtra[i];
       const away = i % 2 === 0 ? shuffledExtra[i] : shuffledPrem[i];
@@ -4010,7 +4027,7 @@ export function generateMaliCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-04-18`,
+      date: `${splitSeasonYear}-11-11`,
       time: '16:00',
       stadiumName: getClubStadiumName(home),
       cupPhase: 'Oitavas de Final',
@@ -4028,7 +4045,7 @@ export function generateMaliCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-06-20`,
+      date: `${nextYear}-02-10`,
       time: '16:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Quartas de Final',
@@ -4046,7 +4063,7 @@ export function generateMaliCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-09-19`,
+      date: `${nextYear}-04-07`,
       time: '16:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Semifinal',
@@ -4063,15 +4080,15 @@ export function generateMaliCupFixtures(
     homeScore: null,
     awayScore: null,
     played: false,
-    date: `${seasonYear}-11-28`,
+    date: `${nextYear}-05-19`,
     time: '16:00',
     stadiumName: 'Stade du 26 Mars (Bamako)',
     cupPhase: 'Grande Final',
     groupName: 'Copa do Mali · Grande Final em Bamako',
   });
 
-  const blocked = buildJanDecBlockedSet(['mli_premiere'], seasonYear, options);
-  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-03-15`, `${seasonYear}-12-10`);
+  const blocked = buildSplitYearBlockedSet('mli_premiere', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-10-01`, `${nextYear}-05-28`);
 }
 
 // =========================================================
@@ -4079,21 +4096,21 @@ export function generateMaliCupFixtures(
 // =========================================================
 export function generateGhanaCupFixtures(
   clubs: Club[],
-  seasonYear: number = 2026,
+  splitSeasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
   const gpl = getWorldLeagueClubs(clubs, 'gha_premier');
   const gplIds = new Set(gpl.map((c) => c.id));
   const extraClubs = clubs.filter(
     (c) => c.id.startsWith('wl_gha_') && !gplIds.has(c.id)
   );
-  const shuffledGpl = pseudoShuffle(gpl, seasonYear * 263);
-  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 269);
+  const shuffledGpl = pseudoShuffle(gpl, splitSeasonYear * 263);
+  const shuffledExtra = pseudoShuffle(extraClubs, splitSeasonYear * 269);
   const fixtures: Fixture[] = [];
 
   const r32Pairs: Array<[Club, Club]> = [];
   if (shuffledGpl.length >= 18 && shuffledExtra.length >= 14) {
-    // 14 confrontos entre os 14 extras e os 14 primeiros da Ghana Premier League + 2 confrontos entre os 4 restantes = 16 jogos (32 clubes)
     for (let i = 0; i < 14; i++) {
       const home = i % 2 === 0 ? shuffledGpl[i] : shuffledExtra[i];
       const away = i % 2 === 0 ? shuffledExtra[i] : shuffledGpl[i];
@@ -4120,7 +4137,7 @@ export function generateGhanaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-02-28`,
+      date: `${splitSeasonYear}-10-14`,
       time: '16:00',
       stadiumName: getClubStadiumName(home),
       cupPhase: '16-avos de Final',
@@ -4138,7 +4155,7 @@ export function generateGhanaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-04-18`,
+      date: `${splitSeasonYear}-12-09`,
       time: '16:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Oitavas de Final',
@@ -4156,7 +4173,7 @@ export function generateGhanaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-06-20`,
+      date: `${nextYear}-02-10`,
       time: '16:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Quartas de Final',
@@ -4174,7 +4191,7 @@ export function generateGhanaCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-09-19`,
+      date: `${nextYear}-04-07`,
       time: '16:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Semifinal',
@@ -4191,15 +4208,15 @@ export function generateGhanaCupFixtures(
     homeScore: null,
     awayScore: null,
     played: false,
-    date: `${seasonYear}-11-28`,
+    date: `${nextYear}-05-19`,
     time: '16:00',
     stadiumName: 'Accra Sports Stadium (Acra)',
     cupPhase: 'Grande Final',
     groupName: 'Copa de Gana · Grande Final em Acra',
   });
 
-  const blocked = buildJanDecBlockedSet(['gha_premier'], seasonYear, options);
-  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+  const blocked = buildSplitYearBlockedSet('gha_premier', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-09-15`, `${nextYear}-05-28`);
 }
 
 // =========================================================
@@ -4207,16 +4224,17 @@ export function generateGhanaCupFixtures(
 // =========================================================
 export function generateIvoryCoastCupFixtures(
   clubs: Club[],
-  seasonYear: number = 2026,
+  splitSeasonYear: number = 2026,
   options?: GenerateWorldCupsOptions
 ): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
   const ligue1 = getWorldLeagueClubs(clubs, 'civ_ligue1');
   const ligue1Ids = new Set(ligue1.map((c) => c.id));
   const extraClubs = clubs.filter(
     (c) => c.id.startsWith('wl_civ_') && !ligue1Ids.has(c.id)
   );
-  const shuffledLigue1 = pseudoShuffle(ligue1, seasonYear * 271);
-  const shuffledExtra = pseudoShuffle(extraClubs, seasonYear * 277);
+  const shuffledLigue1 = pseudoShuffle(ligue1, splitSeasonYear * 271);
+  const shuffledExtra = pseudoShuffle(extraClubs, splitSeasonYear * 277);
   const fixtures: Fixture[] = [];
 
   const r32Pairs: Array<[Club, Club]> = [];
@@ -4244,7 +4262,7 @@ export function generateIvoryCoastCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-02-28`,
+      date: `${splitSeasonYear}-10-14`,
       time: '16:00',
       stadiumName: getClubStadiumName(home),
       cupPhase: '16-avos de Final',
@@ -4262,7 +4280,7 @@ export function generateIvoryCoastCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-04-18`,
+      date: `${splitSeasonYear}-12-09`,
       time: '16:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Oitavas de Final',
@@ -4280,7 +4298,7 @@ export function generateIvoryCoastCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-06-20`,
+      date: `${nextYear}-02-10`,
       time: '16:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Quartas de Final',
@@ -4298,7 +4316,7 @@ export function generateIvoryCoastCupFixtures(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-09-19`,
+      date: `${nextYear}-04-07`,
       time: '16:00',
       stadiumName: 'Estádio a definir',
       cupPhase: 'Semifinal',
@@ -4315,15 +4333,125 @@ export function generateIvoryCoastCupFixtures(
     homeScore: null,
     awayScore: null,
     played: false,
-    date: `${seasonYear}-11-28`,
+    date: `${nextYear}-05-19`,
     time: '16:00',
     stadiumName: 'Stade Félix Houphouët-Boigny (Abidjan)',
     cupPhase: 'Grande Final',
     groupName: 'Copa da Costa do Marfim · Grande Final em Abidjan',
   });
 
-  const blocked = buildJanDecBlockedSet(['civ_ligue1'], seasonYear, options);
-  return resolveCupScheduleConflicts(fixtures, blocked, `${seasonYear}-02-01`, `${seasonYear}-12-10`);
+  const blocked = buildSplitYearBlockedSet('civ_ligue1', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-09-15`, `${nextYear}-05-28`);
+}
+
+// =========================================================
+// 5o. CAMARÕES: Copa dos Camarões / Cameroonian Cup (16 clubes: 14 Elite One + 2 Extra)
+// =========================================================
+export function generateCameroonCupFixtures(
+  clubs: Club[],
+  splitSeasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
+  const elite1 = getWorldLeagueClubs(clubs, 'cmr_elite1');
+  const elite1Ids = new Set(elite1.map((c) => c.id));
+  const extraClubs = clubs.filter(
+    (c) => c.id.startsWith('wl_cmr_') && !elite1Ids.has(c.id)
+  );
+  const shuffledElite1 = pseudoShuffle(elite1, splitSeasonYear * 281);
+  const shuffledExtra = pseudoShuffle(extraClubs, splitSeasonYear * 283);
+  const fixtures: Fixture[] = [];
+
+  const r16Pairs: Array<[Club, Club]> = [];
+  if (shuffledElite1.length >= 14 && shuffledExtra.length >= 2) {
+    for (let i = 0; i < 2; i++) {
+      const home = i % 2 === 0 ? shuffledElite1[i] : shuffledExtra[i];
+      const away = i % 2 === 0 ? shuffledExtra[i] : shuffledElite1[i];
+      r16Pairs.push([home, away]);
+    }
+    for (let i = 0; i < 6; i++) {
+      r16Pairs.push([shuffledElite1[2 + i * 2], shuffledElite1[2 + i * 2 + 1]]);
+    }
+  } else {
+    const pool = [...shuffledElite1, ...shuffledExtra];
+    for (let i = 0; i < 8 && i * 2 + 1 < pool.length; i++) {
+      r16Pairs.push([pool[i * 2], pool[i * 2 + 1]]);
+    }
+  }
+
+  for (let i = 0; i < r16Pairs.length; i++) {
+    const [home, away] = r16Pairs[i];
+    fixtures.push({
+      id: `cmr_cc_r16_m${i}`,
+      round: 1,
+      competition: 'wl_cup_cmr',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-11-11`,
+      time: '16:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa dos Camarões · Oitavas de Final (16 clubes)',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `cmr_cc_qf_m${i}`,
+      round: 2,
+      competition: 'wl_cup_cmr',
+      homeTeamId: 'TBD_CMR_CC_R16',
+      awayTeamId: 'TBD_CMR_CC_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-02-10`,
+      time: '16:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa dos Camarões · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `cmr_cc_sf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_cmr',
+      homeTeamId: 'TBD_CMR_CC_QF',
+      awayTeamId: 'TBD_CMR_CC_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-04-07`,
+      time: '16:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa dos Camarões · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'cmr_cc_final',
+    round: 4,
+    competition: 'wl_cup_cmr',
+    homeTeamId: 'TBD_CMR_CC_SF0',
+    awayTeamId: 'TBD_CMR_CC_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${nextYear}-05-19`,
+    time: '16:00',
+    stadiumName: 'Stade Ahmadou Ahidjo (Yaoundé)',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa dos Camarões · Grande Final em Yaoundé',
+  });
+
+  const blocked = buildSplitYearBlockedSet('cmr_elite1', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-10-01`, `${nextYear}-05-28`);
 }
 
 // =========================================================
@@ -5213,49 +5341,52 @@ export function generateAllWorldCupsFixtures(
     result.wl_cup_concacaf_esp = generateConcacafEspecialCupFixtures(clubs, janDecYear, options);
   }
   if (targets.has('wl_cup_egy')) {
-    result.wl_cup_egy = generateEgyptCupFixtures(clubs, janDecYear, options);
+    result.wl_cup_egy = generateEgyptCupFixtures(clubs, splitYear, options);
   }
   if (targets.has('wl_cup_mar')) {
-    result.wl_cup_mar = generateMoroccoCupFixtures(clubs, janDecYear, options);
+    result.wl_cup_mar = generateMoroccoCupFixtures(clubs, splitYear, options);
   }
   if (targets.has('wl_cup_alg')) {
-    result.wl_cup_alg = generateAlgeriaCupFixtures(clubs, janDecYear, options);
+    result.wl_cup_alg = generateAlgeriaCupFixtures(clubs, splitYear, options);
   }
   if (targets.has('wl_cup_rsa')) {
-    result.wl_cup_rsa = generateSouthAfricaCupFixtures(clubs, janDecYear, options);
+    result.wl_cup_rsa = generateSouthAfricaCupFixtures(clubs, splitYear, options);
   }
   if (targets.has('wl_cup_tun')) {
-    result.wl_cup_tun = generateTunisiaCupFixtures(clubs, janDecYear, options);
+    result.wl_cup_tun = generateTunisiaCupFixtures(clubs, splitYear, options);
   }
   if (targets.has('wl_cup_tan')) {
-    result.wl_cup_tan = generateTanzaniaCupFixtures(clubs, janDecYear, options);
+    result.wl_cup_tan = generateTanzaniaCupFixtures(clubs, splitYear, options);
   }
   if (targets.has('wl_cup_cod')) {
-    result.wl_cup_cod = generateDrCongoCupFixtures(clubs, janDecYear, options);
+    result.wl_cup_cod = generateDrCongoCupFixtures(clubs, splitYear, options);
   }
   if (targets.has('wl_cup_ang')) {
-    result.wl_cup_ang = generateAngolaCupFixtures(clubs, janDecYear, options);
+    result.wl_cup_ang = generateAngolaCupFixtures(clubs, splitYear, options);
   }
   if (targets.has('wl_cup_sud')) {
-    result.wl_cup_sud = generateSudanCupFixtures(clubs, janDecYear, options);
+    result.wl_cup_sud = generateSudanCupFixtures(clubs, splitYear, options);
   }
   if (targets.has('wl_cup_sen')) {
-    result.wl_cup_sen = generateSenegalCupFixtures(clubs, janDecYear, options);
+    result.wl_cup_sen = generateSenegalCupFixtures(clubs, splitYear, options);
   }
   if (targets.has('wl_cup_nga')) {
-    result.wl_cup_nga = generateNigeriaCupFixtures(clubs, janDecYear, options);
+    result.wl_cup_nga = generateNigeriaCupFixtures(clubs, splitYear, options);
   }
   if (targets.has('wl_cup_moz')) {
-    result.wl_cup_moz = generateMozambiqueCupFixtures(clubs, janDecYear, options);
+    result.wl_cup_moz = generateMozambiqueCupFixtures(clubs, splitYear, options);
   }
   if (targets.has('wl_cup_mli')) {
-    result.wl_cup_mli = generateMaliCupFixtures(clubs, janDecYear, options);
+    result.wl_cup_mli = generateMaliCupFixtures(clubs, splitYear, options);
   }
   if (targets.has('wl_cup_gha')) {
-    result.wl_cup_gha = generateGhanaCupFixtures(clubs, janDecYear, options);
+    result.wl_cup_gha = generateGhanaCupFixtures(clubs, splitYear, options);
   }
   if (targets.has('wl_cup_civ')) {
-    result.wl_cup_civ = generateIvoryCoastCupFixtures(clubs, janDecYear, options);
+    result.wl_cup_civ = generateIvoryCoastCupFixtures(clubs, splitYear, options);
+  }
+  if (targets.has('wl_cup_cmr')) {
+    result.wl_cup_cmr = generateCameroonCupFixtures(clubs, splitYear, options);
   }
   if (targets.has('wl_cup_sau')) {
     result.wl_cup_sau = generateSaudiKingsCupFixtures(clubs, splitYear, options);
@@ -5747,6 +5878,11 @@ export function syncWorldCupsKnockoutBrackets(params: {
       }
     }
     result.wl_cup_civ = syncFromR16ToFinal(civ, 'civ_cc');
+  }
+
+  // 5o. Copa dos Camarões (16 clubes: R16 -> QF -> SF -> Final)
+  if (result.wl_cup_cmr) {
+    result.wl_cup_cmr = syncFromR16ToFinal([...result.wl_cup_cmr], 'cmr_cc');
   }
 
   // 6. Copa do Rei Saudita (36 clubes: 4 Prelim -> R32 m0..m3 away -> R16 -> QF -> SF -> Final)

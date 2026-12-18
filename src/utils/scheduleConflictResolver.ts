@@ -27,7 +27,38 @@ export const IDEAL_MATCH_REST_MINUTES = IDEAL_MATCH_REST_HOURS * 60; // 5.400 mi
 const MINUTES_PER_DAY = 1440;
 const MS_PER_DAY = 86_400_000;
 
-const SPLIT_YEAR_WORLD_CUP_SET = new Set<string>(['wl_cup_sau', 'wl_cup_uae', 'wl_cup_qat', 'wl_cup_irn', 'wl_cup_uzb', 'wl_cup_tha', 'wl_cup_irq', 'wl_cup_ind', 'wl_cup_bhr', 'wl_cup_rus', 'wl_cup_egy', 'wl_cup_mar']);
+const SPLIT_YEAR_WORLD_CUP_SET = new Set<string>([
+  'wl_cup_sau',
+  'wl_cup_uae',
+  'wl_cup_qat',
+  'wl_cup_irn',
+  'wl_cup_uzb',
+  'wl_cup_tha',
+  'wl_cup_irq',
+  'wl_cup_ind',
+  'wl_cup_bhr',
+  'wl_cup_jpn',
+  'wl_cup_kor',
+  'wl_cup_chn',
+  'wl_cup_aus',
+  'wl_cup_rus',
+  'wl_cup_egy',
+  'wl_cup_mar',
+  'wl_cup_alg',
+  'wl_cup_rsa',
+  'wl_cup_tun',
+  'wl_cup_tan',
+  'wl_cup_cod',
+  'wl_cup_ang',
+  'wl_cup_sud',
+  'wl_cup_sen',
+  'wl_cup_nga',
+  'wl_cup_moz',
+  'wl_cup_mli',
+  'wl_cup_gha',
+  'wl_cup_civ',
+  'wl_cup_cmr',
+]);
 
 // ============================================================================
 // Country / Confederation Calendar Scopes for Global Competition Date Recognition
@@ -66,14 +97,33 @@ const SA_COUNTRY_SCOPES: readonly string[] = [
 ];
 
 const CONCACAF_COUNTRY_SCOPES: readonly string[] = ['USA', 'MEX', 'CAN'];
-const AFC_COUNTRY_SCOPES: readonly string[] = ['SAU', 'JPN'];
-const OTHER_WORLD_COUNTRY_SCOPES: readonly string[] = ['RUS', 'EGY', 'MAR'];
+const AFC_COUNTRY_SCOPES: readonly string[] = ['SAU', 'JPN', 'KOR', 'CHN', 'AUS'];
+const AFRICA_COUNTRY_SCOPES: readonly string[] = [
+  'EGY',
+  'MAR',
+  'ALG',
+  'RSA',
+  'TAN',
+  'TUN',
+  'COD',
+  'ANG',
+  'SUD',
+  'MLI',
+  'CIV',
+  'NGA',
+  'GHA',
+  'SEN',
+  'CMR',
+  'MOZ',
+];
+const OTHER_WORLD_COUNTRY_SCOPES: readonly string[] = ['RUS'];
 
 const ALL_COUNTRY_SCOPES: readonly string[] = [
   ...EU_COUNTRY_SCOPES,
   ...SA_COUNTRY_SCOPES,
   ...CONCACAF_COUNTRY_SCOPES,
   ...AFC_COUNTRY_SCOPES,
+  ...AFRICA_COUNTRY_SCOPES,
   ...OTHER_WORLD_COUNTRY_SCOPES,
 ];
 
@@ -221,6 +271,7 @@ const WL_LEAGUE_TO_SCOPE: Record<string, string> = {
   mli_premiere: 'MLI',
   gha_premier: 'GHA',
   civ_ligue1: 'CIV',
+  cmr_elite1: 'CMR',
 };
 
 const WL_CUP_TO_SCOPE: Record<string, string> = {
@@ -263,6 +314,7 @@ const WL_CUP_TO_SCOPE: Record<string, string> = {
   wl_cup_mli: 'MLI',
   wl_cup_gha: 'GHA',
   wl_cup_civ: 'CIV',
+  wl_cup_cmr: 'CMR',
 };
 
 const COUNTRY_NAME_TO_SCOPE: Record<string, string> = {
@@ -313,6 +365,7 @@ const COUNTRY_NAME_TO_SCOPE: Record<string, string> = {
   Mali: 'MLI',
   Gana: 'GHA',
   'Costa do Marfim': 'CIV',
+  'Camarões': 'CMR',
 };
 
 function resolveClubScope(club?: Club | null): string | null {
@@ -428,6 +481,8 @@ type FlatFixturePoolKey =
   | 'fixturesConcacafChampions'
   | 'fixturesAfcChampions'
   | 'fixturesAfcChampionsTwo'
+  | 'fixturesCafChampions'
+  | 'fixturesCafConfederation'
   | 'fixturesOfcChampions'
   | 'fixturesLeaguesCup'
   | 'fixturesCopaInternacional'
@@ -620,6 +675,30 @@ const FLAT_POOL_DESCRIPTORS: ReadonlyArray<{
       category: 'intl:afc',
       isCup: true,
       compKey: 'afc_champions_2',
+    },
+  },
+  {
+    key: 'fixturesCafChampions',
+    meta: {
+      priority: 88,
+      region: 'europe',
+      calendarKind: 'eu',
+      scopes: AFRICA_COUNTRY_SCOPES,
+      category: 'intl:caf',
+      isCup: true,
+      compKey: 'caf_champions',
+    },
+  },
+  {
+    key: 'fixturesCafConfederation',
+    meta: {
+      priority: 86,
+      region: 'europe',
+      calendarKind: 'eu',
+      scopes: AFRICA_COUNTRY_SCOPES,
+      category: 'intl:caf',
+      isCup: true,
+      compKey: 'caf_confederation',
     },
   },
   {

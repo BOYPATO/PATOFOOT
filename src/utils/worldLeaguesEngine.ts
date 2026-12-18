@@ -10,6 +10,7 @@ import {
 import { generateInitialStandings } from '../data/initialData';
 import {
   assignVariedMatchDaySlot,
+  getAfricaSplitLeagueScheduleDates,
   getJapanJ1LeagueScheduleDates,
   getKoreaK1LeagueScheduleDates,
   getChinaSuperLeagueScheduleDates,
@@ -56,6 +57,7 @@ import { MOZAMBIQUE_COPA_EXTRA_2026 } from '../data/mozambiqueCopaExtra2026';
 import { MALI_COPA_EXTRA_2026 } from '../data/maliCopaExtra2026';
 import { GHANA_COPA_EXTRA_2026 } from '../data/ghanaCopaExtra2026';
 import { IVORY_COAST_COPA_EXTRA_2026 } from '../data/ivoryCoastCopaExtra2026';
+import { CAMEROON_COPA_EXTRA_2026 } from '../data/cameroonCopaExtra2026';
 
 const EXTRA_CUP_ONLY_CLUB_IDS = new Set<string>([
   ...KOREA_COPA_EXTRA_2026.map((c) => c.id),
@@ -92,6 +94,7 @@ const EXTRA_CUP_ONLY_CLUB_IDS = new Set<string>([
   ...MALI_COPA_EXTRA_2026.map((c) => c.id),
   ...GHANA_COPA_EXTRA_2026.map((c) => c.id),
   ...IVORY_COAST_COPA_EXTRA_2026.map((c) => c.id),
+  ...CAMEROON_COPA_EXTRA_2026.map((c) => c.id),
 ]);
 
 export function isExtraCupOnlyClubId(clubId?: string | null): boolean {
@@ -158,23 +161,27 @@ export const WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'mli_premiere',
   'gha_premier',
   'civ_ligue1',
+  'cmr_elite1',
 ];
 
 export const NORTH_AMERICAN_LEAGUE_IDS: WorldLeagueId[] = ['usa_mls', 'mex_ligamx', 'can_cpl', 'crc_primera', 'jam_premier', 'hon_liga', 'pan_lpf', 'slv_primera', 'gua_liga', 'concacaf_especial'];
 export const ASIA_RUSSIA_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'uae_pro', 'qat_stars', 'irn_pro', 'uzb_super', 'tha_league1', 'irq_stars', 'ind_isl', 'bhr_premier', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
-export const AFRICA_LEAGUE_IDS: WorldLeagueId[] = ['egy_premier', 'mar_botola', 'alg_ligue1', 'rsa_psl', 'tun_ligue1', 'tan_premier', 'cod_linafoot', 'ang_girabola', 'sud_premier', 'sen_ligue1', 'nga_npfl', 'moz_mocambola', 'mli_premiere', 'gha_premier', 'civ_ligue1'];
-export const SPLIT_YEAR_WORLD_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'uae_pro', 'qat_stars', 'irn_pro', 'uzb_super', 'tha_league1', 'irq_stars', 'ind_isl', 'bhr_premier', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
-export const JAN_DEC_WORLD_LEAGUE_IDS: WorldLeagueId[] = [
-  'usa_mls',
-  'mex_ligamx',
-  'can_cpl',
-  'crc_primera',
-  'jam_premier',
-  'hon_liga',
-  'pan_lpf',
-  'slv_primera',
-  'gua_liga',
-  'concacaf_especial',
+export const AFRICA_LEAGUE_IDS: WorldLeagueId[] = ['egy_premier', 'mar_botola', 'alg_ligue1', 'rsa_psl', 'tun_ligue1', 'tan_premier', 'cod_linafoot', 'ang_girabola', 'sud_premier', 'sen_ligue1', 'nga_npfl', 'moz_mocambola', 'mli_premiere', 'gha_premier', 'civ_ligue1', 'cmr_elite1'];
+export const SPLIT_YEAR_WORLD_LEAGUE_IDS: WorldLeagueId[] = [
+  'sau_pro',
+  'uae_pro',
+  'qat_stars',
+  'irn_pro',
+  'uzb_super',
+  'tha_league1',
+  'irq_stars',
+  'ind_isl',
+  'bhr_premier',
+  'jpn_j1',
+  'kor_k1',
+  'chn_csl',
+  'aus_aleague',
+  'rus_premier',
   'egy_premier',
   'mar_botola',
   'alg_ligue1',
@@ -190,10 +197,27 @@ export const JAN_DEC_WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'mli_premiere',
   'gha_premier',
   'civ_ligue1',
+  'cmr_elite1',
+];
+export const JAN_DEC_WORLD_LEAGUE_IDS: WorldLeagueId[] = [
+  'usa_mls',
+  'mex_ligamx',
+  'can_cpl',
+  'crc_primera',
+  'jam_premier',
+  'hon_liga',
+  'pan_lpf',
+  'slv_primera',
+  'gua_liga',
+  'concacaf_especial',
 ];
 
 export function isAsiaRussiaLeague(comp: CompetitionType | string): boolean {
   return (ASIA_RUSSIA_LEAGUE_IDS as string[]).includes(comp);
+}
+
+export function isAfricaLeague(comp: CompetitionType | string): boolean {
+  return (AFRICA_LEAGUE_IDS as string[]).includes(comp);
 }
 
 export function isSplitYearWorldLeague(comp: CompetitionType | string): boolean {
@@ -866,6 +890,23 @@ export const WORLD_LEAGUES_META: Record<WorldLeagueId, WorldLeagueMeta> = {
     championPrize: 18_000_000,
     runnerUpPrize: 9_000_000,
   },
+  cmr_elite1: {
+    id: 'cmr_elite1',
+    country: 'Camarões',
+    macroRegion: 'AFRICA',
+    macroRegionLabel: 'África',
+    confederationCode: 'CAF',
+    name: 'MTN Elite One (Camarões)',
+    shortName: 'Elite One Camarões',
+    flagEmoji: '🇨🇲',
+    primaryColor: '#15803D',
+    clubsCount: 14,
+    totalRounds: 26,
+    internationalBerths: 4,
+    relegationSlots: 3,
+    championPrize: 18_000_000,
+    runnerUpPrize: 9_000_000,
+  },
 };
 
 export const COUNTRY_TO_WORLD_LEAGUE_ID: Record<string, WorldLeagueId> = {
@@ -907,6 +948,7 @@ export const COUNTRY_TO_WORLD_LEAGUE_ID: Record<string, WorldLeagueId> = {
   Mali: 'mli_premiere',
   Gana: 'gha_premier',
   'Costa do Marfim': 'civ_ligue1',
+  'Camarões': 'cmr_elite1',
 };
 
 export function isWorldLeague(comp: CompetitionType | string): comp is WorldLeagueId {
@@ -916,7 +958,15 @@ export function isWorldLeague(comp: CompetitionType | string): comp is WorldLeag
 export function isWorldInternational(
   comp: CompetitionType | string
 ): comp is WorldContinentalId {
-  return comp === 'copa_internacional' || comp === 'afc_champions' || comp === 'afc_champions_2' || comp === 'ofc_champions' || comp === 'leagues_cup';
+  return (
+    comp === 'copa_internacional' ||
+    comp === 'afc_champions' ||
+    comp === 'afc_champions_2' ||
+    comp === 'caf_champions' ||
+    comp === 'caf_confederation' ||
+    comp === 'ofc_champions' ||
+    comp === 'leagues_cup'
+  );
 }
 
 export function getClubWorldLeagueId(club?: Club | null): WorldLeagueId | null {
@@ -981,6 +1031,7 @@ export function generateWorldLeagueSchedule(
   const clubMap = new Map<string, Club>();
   evenTeams.forEach((c) => clubMap.set(c.id, c));
 
+  const isAfrLeague = isAfricaLeague(leagueId);
   const splitDateSlots =
     leagueId === 'sau_pro'
       ? getSaudiLeagueScheduleDates(totalRounds, seasonYear)
@@ -994,6 +1045,8 @@ export function generateWorldLeagueSchedule(
       ? getChinaSuperLeagueScheduleDates(totalRounds, seasonYear)
       : leagueId === 'aus_aleague'
       ? getAustraliaALeagueScheduleDates(totalRounds, seasonYear)
+      : isAfrLeague
+      ? getAfricaSplitLeagueScheduleDates(totalRounds, seasonYear)
       : null;
 
   const fixtures: Fixture[] = [];
@@ -1003,7 +1056,11 @@ export function generateWorldLeagueSchedule(
       ? `${seasonYear}-07-24`
       : `${seasonYear}-08-01`
     : getSeasonStartDate(seasonYear);
-  const maxWlDate = isSplitWl ? `${seasonYear + 1}-06-15` : `${seasonYear}-12-20`;
+  const maxWlDate = isSplitWl
+    ? isAfrLeague
+      ? `${seasonYear + 1}-05-26`
+      : `${seasonYear + 1}-06-15`
+    : `${seasonYear}-12-20`;
   const wlRegion: 'europe' | 'south_america' = isSplitWl ? 'europe' : 'south_america';
 
   const wlRoundSlots: Array<{ date: string; time: string }> = Array.from(
@@ -1058,6 +1115,7 @@ export function generateWorldLeagueSchedule(
             prevRoundBaseDate: firstPrevDate,
             nextRoundBaseDate: firstNextDate,
             region: wlRegion,
+            ...(isAfrLeague ? { allowFridayMonday: false, midweekDays: ['tue', 'wed'] as Array<'tue' | 'wed'> } : {}),
             fallbackTime: firstDateInfo.time,
           }
         );
@@ -1089,6 +1147,7 @@ export function generateWorldLeagueSchedule(
             prevRoundBaseDate: secondPrevDate,
             nextRoundBaseDate: secondNextDate,
             region: wlRegion,
+            ...(isAfrLeague ? { allowFridayMonday: false, midweekDays: ['tue', 'wed'] as Array<'tue' | 'wed'> } : {}),
             fallbackTime: secondDateInfo.time,
           }
         );
@@ -1354,6 +1413,7 @@ export function computeWorldInternationalQualifiers(
       byLeague.mli_premiere?.championId,
       byLeague.gha_premier?.championId,
       byLeague.civ_ligue1?.championId,
+      byLeague.cmr_elite1?.championId,
     ],
     clubsMap,
     standingsByClubId

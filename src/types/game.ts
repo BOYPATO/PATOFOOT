@@ -101,9 +101,10 @@ export type WorldLeagueId =
   | 'moz_mocambola'
   | 'mli_premiere'
   | 'gha_premier'
-  | 'civ_ligue1';
+  | 'civ_ligue1'
+  | 'cmr_elite1';
 
-export type WorldContinentalId = 'copa_internacional' | 'concacaf_champions' | 'afc_champions' | 'afc_champions_2' | 'ofc_champions' | 'leagues_cup';
+export type WorldContinentalId = 'copa_internacional' | 'concacaf_champions' | 'afc_champions' | 'afc_champions_2' | 'caf_champions' | 'caf_confederation' | 'ofc_champions' | 'leagues_cup';
 
 export type EnglishCupId =
   | 'eng_community_shield'
@@ -207,7 +208,8 @@ export type WorldCupId =
   | 'wl_cup_moz'
   | 'wl_cup_mli'
   | 'wl_cup_gha'
-  | 'wl_cup_civ';
+  | 'wl_cup_civ'
+  | 'wl_cup_cmr';
 
 export type CompetitionType = 
   | 'serie_a' 
@@ -2827,6 +2829,8 @@ export interface GameSave {
   concacafChampions2026Version?: number;
   afcChampions2026Version?: number;
   afcChampionsTwo2026Version?: number;
+  cafChampions2026Version?: number;
+  cafConfederation2026Version?: number;
   shakhtarSpecial1Version?: number;
   soccerWikiBrasilVersion?: number;
   soccerWikiEnglandVersion?: number;
@@ -2849,6 +2853,8 @@ export interface GameSave {
   reigningUelChampId?: string;
   reigningUeclChampId?: string;
   reigningAfcChampId?: string;
+  reigningCafChampId?: string;
+  reigningCafConfedChampId?: string;
   currentRound: number;
   currentDate: string; // YYYY-MM-DD
   totalRounds: number;
@@ -2885,6 +2891,8 @@ export interface GameSave {
   fixturesConcacafChampions?: Fixture[];
   fixturesAfcChampions?: Fixture[];
   fixturesAfcChampionsTwo?: Fixture[];
+  fixturesCafChampions?: Fixture[];
+  fixturesCafConfederation?: Fixture[];
   fixturesOfcChampions?: Fixture[];
   fixturesLeaguesCup?: Fixture[];
   fixturesFriendlies?: Fixture[];
@@ -2912,6 +2920,8 @@ export interface GameSave {
   standingsCopaInternacional?: Standing[];
   standingsAfcChampions?: Standing[];
   standingsAfcChampionsTwo?: Standing[];
+  standingsCafChampions?: Standing[];
+  standingsCafConfederation?: Standing[];
   standingsOfcChampions?: Standing[];
   standingsLeaguesCup?: Standing[];
   aiSouthAmericaLeaguesCalibratedAt?: string;

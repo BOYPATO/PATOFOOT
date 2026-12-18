@@ -191,6 +191,8 @@ interface StandingsViewProps {
   standingsSuperMundial?: Standing[];
   standingsAfcChampions?: Standing[];
   standingsAfcChampionsTwo?: Standing[];
+  standingsCafChampions?: Standing[];
+  standingsCafConfederation?: Standing[];
   standingsOfcChampions?: Standing[];
   standingsLeaguesCup?: Standing[];
   fixturesA: Fixture[];
@@ -209,6 +211,8 @@ interface StandingsViewProps {
   fixturesConcacafChampions?: Fixture[];
   fixturesAfcChampions?: Fixture[];
   fixturesAfcChampionsTwo?: Fixture[];
+  fixturesCafChampions?: Fixture[];
+  fixturesCafConfederation?: Fixture[];
   fixturesOfcChampions?: Fixture[];
   fixturesLeaguesCup?: Fixture[];
   fixturesSouthAmerica?: Partial<Record<SouthAmericanLeagueId, Fixture[]>>;
@@ -681,6 +685,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   standingsSuperMundial = [],
   standingsAfcChampions = [],
   standingsAfcChampionsTwo = [],
+  standingsCafChampions = [],
+  standingsCafConfederation = [],
   standingsOfcChampions = [],
   standingsLeaguesCup = [],
   fixturesA,
@@ -699,6 +705,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   fixturesConcacafChampions = [],
   fixturesAfcChampions = [],
   fixturesAfcChampionsTwo = [],
+  fixturesCafChampions = [],
+  fixturesCafConfederation = [],
   fixturesOfcChampions = [],
   fixturesLeaguesCup = [],
   fixturesSouthAmerica = {},
@@ -856,7 +864,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
   const visibleCountryFolders = useMemo(() => {
     if (searchMatchedFolders) return searchMatchedFolders;
-    if (activeContinent === 'CONTINENTAIS') return [];
+    if (activeContinent === 'CONTINENTAIS' || activeContinent === 'MUNDIAIS') return [];
     return activeContinentGroup.countries;
   }, [searchMatchedFolders, activeContinent, activeContinentGroup]);
 
@@ -955,6 +963,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     selectedComp === 'concacaf_champions' ||
     selectedComp === 'afc_champions' ||
     selectedComp === 'afc_champions_2' ||
+    selectedComp === 'caf_champions' ||
+    selectedComp === 'caf_confederation' ||
     selectedComp === 'ofc_champions' ||
     selectedComp === 'leagues_cup' ||
     selectedComp === 'intercontinental';
@@ -1037,6 +1047,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     const cintChamp = resolveCupChampionId(fixturesCopaInternacional);
     const concacafCupChamp = resolveCupChampionId(fixturesConcacafChampions);
     const afcCupChamp = resolveCupChampionId(fixturesAfcChampions);
+    const cafCupChamp = resolveCupChampionId(fixturesCafChampions);
     const libChamp = resolveCupChampionId(fixturesLibertadores);
     const uclChamp = resolveCupChampionId(fixturesChampionsLeague);
     const summary = computeWorldInternationalQualifiers(
@@ -1051,6 +1062,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       hasOfficialConcacafChampion: Boolean(concacafCupChamp),
       asiaRussiaChampionId: afcCupChamp || summary.asiaRussiaChampionId,
       hasOfficialAfcChampion: Boolean(afcCupChamp),
+      africaChampionId: cafCupChamp || summary.africaChampionId,
+      hasOfficialCafChampion: Boolean(cafCupChamp),
       cintChampId: cintChamp,
       libChampId: libChamp,
       uclChampId: uclChamp,
@@ -1061,6 +1074,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     fixturesCopaInternacional,
     fixturesConcacafChampions,
     fixturesAfcChampions,
+    fixturesCafChampions,
     fixturesLibertadores,
     fixturesChampionsLeague,
     fixturesWorldLeagues,
@@ -1174,6 +1188,14 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
         currentStandings = standingsAfcChampionsTwo;
         currentFixtures = fixturesAfcChampionsTwo;
         break;
+      case 'caf_champions':
+        currentStandings = standingsCafChampions;
+        currentFixtures = fixturesCafChampions;
+        break;
+      case 'caf_confederation':
+        currentStandings = standingsCafConfederation;
+        currentFixtures = fixturesCafConfederation;
+        break;
       case 'ofc_champions':
         currentStandings = standingsOfcChampions;
         currentFixtures = fixturesOfcChampions;
@@ -1239,6 +1261,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
         fixturesCopaInternacional,
         fixturesConcacafChampions,
         fixturesAfcChampions,
+        fixturesCafChampions,
+        fixturesCafConfederation,
         fixturesOfcChampions,
       }),
     [
@@ -1252,6 +1276,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       fixturesCopaInternacional,
       fixturesConcacafChampions,
       fixturesAfcChampions,
+      fixturesCafChampions,
+      fixturesCafConfederation,
       fixturesOfcChampions,
     ]
   );
@@ -2286,7 +2312,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               />
             </div>
 
-            {(activeContinent !== 'CONTINENTAIS' || Boolean(searchMatchedFolders)) && (
+            {((activeContinent !== 'CONTINENTAIS' && activeContinent !== 'MUNDIAIS') || Boolean(searchMatchedFolders)) && (
               <button
                 type="button"
                 onClick={() => {
@@ -2373,7 +2399,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
         </div>
 
         {/* Level 2: Country Folders inside selected Continent (A–Z) OR Search Results */}
-        {(activeContinent !== 'CONTINENTAIS' || Boolean(searchMatchedFolders)) && (
+        {((activeContinent !== 'CONTINENTAIS' && activeContinent !== 'MUNDIAIS') || Boolean(searchMatchedFolders)) && (
           <div className="space-y-2 pt-2 border-t border-slate-800/70">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-[11px]">
@@ -2516,10 +2542,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   </span>
                   {(
                     [
-                      { id: 'ALL' as const, label: 'Todas (11)' },
+                      { id: 'ALL' as const, label: 'Todas (17)' },
                       { id: 'CONMEBOL' as const, label: 'CONMEBOL (3)' },
                       { id: 'UEFA' as const, label: 'UEFA (4)' },
-                      { id: 'MUNDIAL' as const, label: 'CONCACAF, AFC & Mundiais (4)' },
+                      { id: 'MUNDIAL' as const, label: 'CONCACAF, AFC, CAF, OFC & Mundiais (10)' },
                     ] as const
                   ).map((sub) => (
                     <button
@@ -2714,8 +2740,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                     'concacaf_champions',
                     'afc_champions',
                     'afc_champions_2',
+                    'caf_champions',
+                    'caf_confederation',
                     'ofc_champions',
                     'leagues_cup',
+                    'copa_internacional',
                     'super_mundial_clubes',
                     'intercontinental',
                   ];
@@ -2860,6 +2889,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       ? 'AFC · Liga dos Campeões da Ásia'
                       : selectedComp === 'afc_champions_2'
                       ? 'AFC · Liga dos Campeões Dois da Ásia'
+                      : selectedComp === 'caf_champions'
+                      ? 'CAF · Liga dos Campeões da África'
+                      : selectedComp === 'caf_confederation'
+                      ? 'CAF · Copa das Confederações da África'
                       : selectedComp === 'ofc_champions'
                       ? 'OFC · Liga dos Campeões da Oceania'
                       : selectedComp === 'leagues_cup'
@@ -2888,6 +2921,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   compMeta.category === 'uefa_continental' ||
                   selectedComp === 'afc_champions' ||
                   selectedComp === 'afc_champions_2' ||
+                  selectedComp === 'caf_champions' ||
+                  selectedComp === 'caf_confederation' ||
                   selectedComp === 'ofc_champions' ||
                   (isWorldLeague(selectedComp) && isSplitYearWorldLeague(selectedComp)) ||
                   (isWorldCup(selectedComp) && SPLIT_YEAR_WORLD_CUP_IDS.includes(selectedComp))
@@ -3425,6 +3460,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             selectedComp === 'copa_internacional' ||
             selectedComp === 'afc_champions' ||
             selectedComp === 'afc_champions_2' ||
+            selectedComp === 'caf_champions' ||
+            selectedComp === 'caf_confederation' ||
             selectedComp === 'ofc_champions' ||
             selectedComp === 'leagues_cup' ||
             (selectedComp === 'super_mundial_clubes' && currentStandings.length > 0) ||
@@ -3586,6 +3623,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   const qLabel =
                     selectedComp === 'afc_champions' || selectedComp === 'afc_champions_2'
                       ? '16 clubes · 8 rodadas (4C/4F) · Top 8 avançam às Oitavas'
+                      : selectedComp === 'caf_champions' || selectedComp === 'caf_confederation'
+                      ? '4 clubes (países distintos) · 6 rodadas (turno e returno) · Top 2 avançam às Oitavas (Ida e Volta)'
                       : selectedComp === 'ofc_champions'
                       ? '4 clubes · 6 rodadas (turno e returno) · Top 2 avançam às Quartas (Ida e Volta)'
                       : selectedComp === 'leagues_cup'
@@ -4380,6 +4419,45 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           <div className="font-bold text-white mb-1">3. Classificação 2027/28+ &amp; Mundial FIFA</div>
                           <p className="text-slate-400">
                             Oeste recebe 5 da Arábia Saudita + 4 da Rússia + 7 convidados; Leste recebe 5 do Japão + 11 convidados. Campeão vai à Copa Intercontinental FIFA (Dez) e ao Super Mundial.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {(selectedComp === 'caf_champions' || selectedComp === 'caf_confederation') && (
+                    <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5 text-xs text-slate-300 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                        <span className="font-black text-white text-sm">
+                          🌍 Regulamento Oficial ·{' '}
+                          {selectedComp === 'caf_champions'
+                            ? 'Liga dos Campeões da África (CAF)'
+                            : 'Copa das Confederações da África (CAF)'}{' '}
+                          ({formatEuropeanSeason(europeSeasonYear ?? seasonYear)})
+                        </span>
+                        <span className="text-[11px] font-mono text-emerald-300">
+                          32 Clubes · 8 Grupos de 4 (Sem Choque de País) · Mata-Mata Ida e Volta
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px] leading-relaxed">
+                        <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800/80">
+                          <div className="font-bold text-white mb-1">1. Fase de Grupos (Set–Dez · 6 Rodadas)</div>
+                          <p className="text-slate-400">
+                            8 grupos (A–H) com 4 clubes de países diferentes em turno e returno (11/09 a 20/12). Os 2 melhores de cada grupo (16 clubes) avançam às Oitavas.
+                          </p>
+                        </div>
+                        <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800/80">
+                          <div className="font-bold text-white mb-1">2. Mata-Mata &amp; Final Ida e Volta (Jan–Mai)</div>
+                          <p className="text-slate-400">
+                            Oitavas (Jan), Quartas (Fev–Mar), Semifinais (Abr) e Grande Final (09/05 e 31/05) todas disputadas em jogos de ida e volta.
+                          </p>
+                        </div>
+                        <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800/80">
+                          <div className="font-bold text-white mb-1">3. Distribuição das 32 Vagas (16 Países CAF)</div>
+                          <p className="text-slate-400">
+                            {selectedComp === 'caf_champions'
+                              ? 'Cada um dos 16 países africanos envia 2 representantes: Campeão e Vice-campeão da Liga Nacional. O campeão vai à Copa Intercontinental FIFA e ao Super Mundial.'
+                              : 'Cada um dos 16 países africanos envia 2 representantes exclusivos: Campeão da Copa Nacional + 3º colocado da Liga Nacional.'}
                           </p>
                         </div>
                       </div>
@@ -5608,15 +5686,17 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           <span className="flex items-center gap-1.5">
                             <span className="w-2.5 h-2.5 rounded bg-emerald-400" />
                             <span>
-                              {selectedWlMeta.id === 'sau_pro'
-                                ? 'AFC Champions (5 Oeste) + FIFA'
-                                : selectedWlMeta.id === 'rus_premier'
-                                ? 'AFC Champions (4 Oeste) + FIFA'
-                                : selectedWlMeta.id === 'jpn_j1'
-                                ? 'AFC Champions (5 Leste) + FIFA'
-                                : `Champions Internacional FIFA (G-${selectedWlMeta.internationalBerths}${
-                                    wlQual?.extraTitleHolderSpot ? ' +1' : ''
-                                  })`}
+                                {selectedWlMeta.macroRegion === 'AFRICA'
+                                  ? '2º CAF Champions · 3º Confederações (+ Copa)'
+                                  : selectedWlMeta.id === 'sau_pro'
+                                  ? 'AFC Champions (5 Oeste) + FIFA'
+                                  : selectedWlMeta.id === 'rus_premier'
+                                  ? 'AFC Champions (4 Oeste) + FIFA'
+                                  : selectedWlMeta.id === 'jpn_j1'
+                                  ? 'AFC Champions (5 Leste) + FIFA'
+                                  : `Champions Internacional FIFA (G-${selectedWlMeta.internationalBerths}${
+                                      wlQual?.extraTitleHolderSpot ? ' +1' : ''
+                                    })`}
                             </span>
                           </span>
                           {relegationCount > 0 ? (
@@ -8066,6 +8146,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           ? `Liga dos Campeões da Ásia · Mata-Mata ${formatEuropeanSeason(europeSeasonYear ?? seasonYear)}`
                           : selectedComp === 'afc_champions_2'
                           ? `Liga dos Campeões Dois da Ásia · Mata-Mata ${formatEuropeanSeason(europeSeasonYear ?? seasonYear)}`
+                          : selectedComp === 'caf_champions'
+                          ? `Liga dos Campeões da África · Mata-Mata ${formatEuropeanSeason(europeSeasonYear ?? seasonYear)}`
+                          : selectedComp === 'caf_confederation'
+                          ? `Copa das Confederações da África · Mata-Mata ${formatEuropeanSeason(europeSeasonYear ?? seasonYear)}`
                           : `Chaveamento Mata-Mata Oficial ${seasonYear}`}
                       </span>
                     </h3>
@@ -8198,6 +8282,23 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       </div>
                       <p className="text-[11px] text-slate-300">
                         Oitavas de Final (Março), Quartas de Final (Abril), Semifinais (Abril) e Grande Final (Volta em 01/05) disputadas em jogos de ida e volta. Os 8 melhores de cada conferência (Oeste e Leste) avançam após as 8 rodadas da Fase de Liga.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {(selectedComp === 'caf_champions' || selectedComp === 'caf_confederation') && (
+                  <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 text-xs text-emerald-100/90 flex flex-wrap items-center justify-between gap-2">
+                    <div className="space-y-0.5">
+                      <div className="font-black text-emerald-300">
+                        🌍 Fase Final ·{' '}
+                        {selectedComp === 'caf_champions'
+                          ? 'Liga dos Campeões da África (CAF)'
+                          : 'Copa das Confederações da África (CAF)'}{' '}
+                        ({formatEuropeanSeason(europeSeasonYear ?? seasonYear)})
+                      </div>
+                      <p className="text-[11px] text-slate-300">
+                        Oitavas de Final (15–24/01), Quartas de Final (26/02–07/03), Semifinais (09–18/04) e Grande Final (09/05 e 31/05) todas em jogos de ida e volta. Avançam os 2 melhores de cada um dos 8 grupos (A–H).
                       </p>
                     </div>
                   </div>

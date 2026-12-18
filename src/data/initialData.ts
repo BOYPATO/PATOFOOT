@@ -194,6 +194,12 @@ import {
   pickIvoryCoastPlayersWithPhotos,
   resolveIvoryCoastClubLogoByIdOrName,
 } from '../utils/soccerWikiIvoryCoastEngine';
+import { CAMEROON_COPA_EXTRA_2026 } from './cameroonCopaExtra2026';
+import {
+  CAMEROON_CLUB_ID_TO_SOCCERWIKI_ID,
+  pickCameroonPlayersWithPhotos,
+  resolveCameroonClubLogoByIdOrName,
+} from '../utils/soccerWikiCameroonEngine';
 import { USA_COPA_EXTRA_2026 } from './usaCopaExtra2026';
 import { MEXICO_COPA_EXTRA_2026 } from './mexicoCopaExtra2026';
 import { CANADA_COPA_EXTRA_2026 } from './canadaCopaExtra2026';
@@ -1206,6 +1212,7 @@ function buildProceduralSquad(params: {
   const maliLeagueUsedIds = new Set<number>();
   const ghanaLeagueUsedIds = new Set<number>();
   const ivoryCoastLeagueUsedIds = new Set<number>();
+  const cameroonLeagueUsedIds = new Set<number>();
   const swLeaguePicked =
     params.worldLeagueId === 'egy_premier'
       ? pickEgyptPlayersWithPhotos(
@@ -1297,6 +1304,12 @@ function buildProceduralSquad(params: {
           stableHash(params.id),
           ivoryCoastLeagueUsedIds
         )
+      : params.worldLeagueId === 'cmr_elite1'
+      ? pickCameroonPlayersWithPhotos(
+          templateRoles.length,
+          stableHash(params.id),
+          cameroonLeagueUsedIds
+        )
       : [];
   const usedNames = new Set<string>();
   const usedNums = new Set<number>();
@@ -1385,6 +1398,9 @@ const GHANA_COPA_EXTRA_BY_ID = new Map(
 );
 const IVORY_COAST_COPA_EXTRA_BY_ID = new Map(
   IVORY_COAST_COPA_EXTRA_2026.map((c) => [c.id, c])
+);
+const CAMEROON_COPA_EXTRA_BY_ID = new Map(
+  CAMEROON_COPA_EXTRA_2026.map((c) => [c.id, c])
 );
 
 // === LOOKUP FOR CURATED NON-EU CLUB ROSTERS ===
@@ -1505,6 +1521,10 @@ function resolveNonEuCuratedRoster(
   if (ivoryCoastExtra) {
     return { tag: 'civ_cup26', tuples: ivoryCoastExtra.players };
   }
+  const cameroonExtra = CAMEROON_COPA_EXTRA_BY_ID.get(clubId);
+  if (cameroonExtra) {
+    return { tag: 'cmr_cup26', tuples: cameroonExtra.players };
+  }
 
   return null;
 }
@@ -1624,7 +1644,11 @@ function buildNonEuClubFromMeta(meta: NonEuClubMetaTuple): Club {
   const ivoryCoastLogo = id.startsWith('wl_civ_')
     ? resolveIvoryCoastClubLogoByIdOrName(id, name) || undefined
     : undefined;
-  const resolvedSwId = swEgyptId || swMoroccoId || swAlgeriaId || swSouthAfricaId || swTunisiaId || swTanzaniaId || swDrCongoId || swAngolaId || swSudanId || swSenegalId || swNigeriaId || swMozambiqueId || swMaliId || swGhanaId || swIvoryCoastId;
+  const swCameroonId = CAMEROON_CLUB_ID_TO_SOCCERWIKI_ID[id];
+  const cameroonLogo = id.startsWith('wl_cmr_')
+    ? resolveCameroonClubLogoByIdOrName(id, name) || undefined
+    : undefined;
+  const resolvedSwId = swEgyptId || swMoroccoId || swAlgeriaId || swSouthAfricaId || swTunisiaId || swTanzaniaId || swDrCongoId || swAngolaId || swSudanId || swSenegalId || swNigeriaId || swMozambiqueId || swMaliId || swGhanaId || swIvoryCoastId || swCameroonId;
 
   return {
     id,
@@ -1639,7 +1663,7 @@ function buildNonEuClubFromMeta(meta: NonEuClubMetaTuple): Club {
     worldLeagueId,
     rivals: getDefaultClubRivals(id),
     colors: { primary, secondary, text },
-    logoUrl: CUSTOM_CLUB_LOGOS[id] || egyptLogo || moroccoLogo || algeriaLogo || southAfricaLogo || tunisiaLogo || tanzaniaLogo || drCongoLogo || angolaLogo || sudanLogo || senegalLogo || nigeriaLogo || mozambiqueLogo || maliLogo || ghanaLogo || ivoryCoastLogo,
+    logoUrl: CUSTOM_CLUB_LOGOS[id] || egyptLogo || moroccoLogo || algeriaLogo || southAfricaLogo || tunisiaLogo || tanzaniaLogo || drCongoLogo || angolaLogo || sudanLogo || senegalLogo || nigeriaLogo || mozambiqueLogo || maliLogo || ghanaLogo || ivoryCoastLogo || cameroonLogo,
     ...(resolvedSwId ? { soccerWikiId: resolvedSwId } : {}),
     stadium: {
       name: stadiumName,
@@ -3026,6 +3050,29 @@ export function generateInitialClubs(): Club[] {
         null,
         c.reputation,
         'Costa do Marfim',
+        c.primaryColor,
+        c.secondaryColor,
+        '#ffffff',
+        c.stadiumName,
+        c.capacity,
+        c.managerName,
+      ];
+      return {
+        ...buildNonEuClubFromMeta(tuple),
+        ...(c.logoUrl ? { logoUrl: c.logoUrl } : {}),
+      };
+    }),
+    ...CAMEROON_COPA_EXTRA_2026.map((c) => {
+      const tuple: NonEuClubMetaTuple = [
+        c.id,
+        c.name,
+        c.shortName,
+        c.initials,
+        'CMR',
+        'WL',
+        null,
+        c.reputation,
+        'Camarões',
         c.primaryColor,
         c.secondaryColor,
         '#ffffff',

@@ -59,6 +59,7 @@ export type CompetitionStatCategory =
 export type CompetitionStatsContinentFilter =
   | 'ALL'
   | 'CONTINENTAIS'
+  | 'MUNDIAIS'
   | 'BRASIL'
   | 'SULAMERICA'
   | 'EUROPA'
@@ -181,6 +182,8 @@ export function isSplitCalendarCompetitionId(compId: string): boolean {
     c === 'uefa_supercup' ||
     c === 'afc_champions' ||
     c === 'afc_champions_2' ||
+    c === 'caf_champions' ||
+    c === 'caf_confederation' ||
     c === 'eng_community_shield' ||
     c === 'eng_fa_cup' ||
     c === 'eng_efl_cup'
@@ -296,6 +299,10 @@ export function getLiveFixturesAndStandingsForCompetition(
       return { fixtures: state.fixturesAfcChampions || [], standings: state.standingsAfcChampions || [] };
     case 'afc_champions_2':
       return { fixtures: state.fixturesAfcChampionsTwo || [], standings: state.standingsAfcChampionsTwo || [] };
+    case 'caf_champions':
+      return { fixtures: state.fixturesCafChampions || [], standings: state.standingsCafChampions || [] };
+    case 'caf_confederation':
+      return { fixtures: state.fixturesCafConfederation || [], standings: state.standingsCafConfederation || [] };
     case 'ofc_champions':
       return { fixtures: state.fixturesOfcChampions || [], standings: state.standingsOfcChampions || [] };
     case 'leagues_cup':
@@ -320,6 +327,7 @@ export function getLiveFixturesAndStandingsForCompetition(
 function mapFolderToContinent(
   folder: CompetitionFolderEntry
 ): Exclude<CompetitionStatsContinentFilter, 'ALL'> {
+  if (folder.id === 'MUNDIAIS' || folder.continentId === 'MUNDIAIS') return 'MUNDIAIS';
   if (folder.isContinental) return 'CONTINENTAIS';
   if (folder.isBrazil) return 'BRASIL';
   return folder.continentId === 'CONTINENTAIS' ? 'CONTINENTAIS' : folder.continentId;

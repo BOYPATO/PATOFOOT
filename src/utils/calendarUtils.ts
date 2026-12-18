@@ -3176,6 +3176,211 @@ export function getAustraliaALeagueScheduleDates(
   });
 }
 
+function getClosestFridayToIso(targetIso: string): string {
+  const dow = new Date(`${targetIso}T12:00:00Z`).getUTCDay(); // 0=Sun..5=Fri..6=Sat
+  const diffToFri = (5 - dow + 7) % 7;
+  const signedDelta = diffToFri <= 3 ? diffToFri : diffToFri - 7;
+  return addDays(targetIso, signedDelta);
+}
+
+/**
+ * Calendário Oficial CAF Champions League & CAF Confederation Cup (Ago–Mai):
+ * - Rodada 1: 11–13 Set
+ * - Rodada 2: 16–18 Out
+ * - Rodada 3: 23–25 Out
+ * - Rodada 4: 27–29 Nov
+ * - Rodada 5: 4–6 Dez
+ * - Rodada 6: 18–20 Dez
+ * - Oitavas (Ida / Volta): 15–17 Jan / 22–24 Jan
+ * - Quartas (Ida / Volta): 26–28 Fev / 5–7 Mar
+ * - Semifinais (Ida / Volta): 9–11 Abr / 16–18 Abr
+ * - Final (Ida / Volta): 9 Mai / 31 Mai
+ */
+export function getCafCompetitionCalendarDates(startYear: number = 2026): {
+  groupWindows: Array<{ start: string; end: string; days: [string, string, string] }>;
+  r16IdaWindow: [string, string, string];
+  r16VoltaWindow: [string, string, string];
+  qfIdaWindow: [string, string, string];
+  qfVoltaWindow: [string, string, string];
+  sfIdaWindow: [string, string, string];
+  sfVoltaWindow: [string, string, string];
+  finalIdaDate: string;
+  finalVoltaDate: string;
+} {
+  const nextYear = startYear + 1;
+
+  const makeFriWindow = (anchorIso: string): [string, string, string] => {
+    const fri = startYear === 2026 ? anchorIso : getClosestFridayToIso(anchorIso);
+    return [fri, addDays(fri, 1), addDays(fri, 2)];
+  };
+
+  const g1 = makeFriWindow(`${startYear}-09-11`);
+  const g2 = makeFriWindow(`${startYear}-10-16`);
+  const g3 = makeFriWindow(`${startYear}-10-23`);
+  const g4 = makeFriWindow(`${startYear}-11-27`);
+  const g5 = makeFriWindow(`${startYear}-12-04`);
+  const g6 = makeFriWindow(`${startYear}-12-18`);
+
+  const r16IdaWindow = makeFriWindow(`${nextYear}-01-15`);
+  const r16VoltaWindow = makeFriWindow(`${nextYear}-01-22`);
+  const qfIdaWindow = makeFriWindow(`${nextYear}-02-26`);
+  const qfVoltaWindow = makeFriWindow(`${nextYear}-03-05`);
+  const sfIdaWindow = makeFriWindow(`${nextYear}-04-09`);
+  const sfVoltaWindow = makeFriWindow(`${nextYear}-04-16`);
+
+  return {
+    groupWindows: [g1, g2, g3, g4, g5, g6].map((days) => ({
+      start: days[0],
+      end: days[2],
+      days,
+    })),
+    r16IdaWindow,
+    r16VoltaWindow,
+    qfIdaWindow,
+    qfVoltaWindow,
+    sfIdaWindow,
+    sfVoltaWindow,
+    finalIdaDate: `${nextYear}-05-09`,
+    finalVoltaDate: `${nextYear}-05-31`,
+  };
+}
+
+export function getCafBlockedDatesSet(startYear: number = 2026): Set<string> {
+  const caf = getCafCompetitionCalendarDates(startYear);
+  const blocked = new Set<string>();
+  for (const w of caf.groupWindows) {
+    for (const d of w.days) blocked.add(d);
+  }
+  [
+    ...caf.r16IdaWindow,
+    ...caf.r16VoltaWindow,
+    ...caf.qfIdaWindow,
+    ...caf.qfVoltaWindow,
+    ...caf.sfIdaWindow,
+    ...caf.sfVoltaWindow,
+    addDays(caf.finalIdaDate, -1),
+    caf.finalIdaDate,
+    addDays(caf.finalIdaDate, 1),
+    addDays(caf.finalVoltaDate, -1),
+    caf.finalVoltaDate,
+  ].forEach((d) => blocked.add(d));
+  return blocked;
+}
+
+/**
+ * Calendário Doméstico Africano (Formato Europeu: Agosto -> Maio):
+ * - Todas as 16 ligas africanas iniciam em agosto de `seasonYear` e encerram em maio de `seasonYear + 1`.
+ * - Exclui integralmente Datas FIFA e todas as janelas da CAF Champions / Confederações (incluindo descanso mínimo de 48h).
+ */
+export function getAfricaSplitLeagueScheduleDates(
+  totalRounds: number,
+  seasonYear: number = 2026
+): { date: string; time: string }[] {
+  const nextYear = seasonYear + 1;
+  const startDate = `${seasonYear}-08-14`;
+  const endDate = `${nextYear}-05-23`;
+
+  const fifaBlocked = getSeasonFifaBlockedDatesSet(seasonYear, 'europe');
+  const cafBlocked = getCafBlockedDatesSet(seasonYear);
+
+  const isWeekendFree = (satDate: string): boolean => {
+    const fri = addDays(satDate, -1);
+    const sun = addDays(satDate, 1);
+    if (fifaBlocked.has(satDate) || fifaBlocked.has(sun)) return false;
+    if (cafBlocked.has(fri) || cafBlocked.has(satDate) || cafBlocked.has(sun)) return false;
+    return true;
+  };
+
+  // Start on first free Saturday/Sunday on or after Aug 14
+  let firstSat = startDate;
+  while (new Date(`${firstSat}T12:00:00Z`).getUTCDay() !== 6) {
+    firstSat = addDays(firstSat, 1);
+  }
+  while (!isWeekendFree(firstSat)) {
+    firstSat = addDays(firstSat, 7);
+  }
+
+  let lastSat = endDate;
+  while (new Date(`${lastSat}T12:00:00Z`).getUTCDay() !== 6) {
+    lastSat = addDays(lastSat, -1);
+  }
+  while (!isWeekendFree(lastSat)) {
+    lastSat = addDays(lastSat, -7);
+  }
+  const finalSunday = addDays(lastSat, 1);
+
+  const interiorWeekends: string[] = [];
+  let curSat = addDays(firstSat, 7);
+  while (curSat < lastSat) {
+    if (isWeekendFree(curSat)) {
+      interiorWeekends.push(curSat);
+    }
+    curSat = addDays(curSat, 7);
+  }
+
+  // Non-colliding midweeks (Wednesday preferred, keeping >= 2 days gap from CAF Fridays & avoiding FIFA)
+  const interiorMidweeks: string[] = [];
+  let curWed = addDays(firstSat, 4); // Wednesday after first weekend
+  while (curWed < lastSat) {
+    const tue = addDays(curWed, -1);
+    const thu = addDays(curWed, 1);
+    const fri = addDays(curWed, 2);
+    const inFifa = fifaBlocked.has(tue) || fifaBlocked.has(curWed);
+    const inCaf = cafBlocked.has(tue) || cafBlocked.has(curWed) || cafBlocked.has(thu) || cafBlocked.has(fri);
+    if (!inFifa && !inCaf) {
+      interiorMidweeks.push(curWed);
+    }
+    curWed = addDays(curWed, 7);
+  }
+
+  const neededInterior = Math.max(0, totalRounds - 2);
+  let chosenInterior: string[] = [];
+
+  if (interiorWeekends.length >= neededInterior) {
+    if (interiorWeekends.length === neededInterior) {
+      chosenInterior = [...interiorWeekends];
+    } else {
+      const step = interiorWeekends.length / neededInterior;
+      const used = new Set<number>();
+      for (let i = 0; i < neededInterior; i++) {
+        let idx = Math.min(interiorWeekends.length - 1, Math.floor(i * step + step * 0.5));
+        while (used.has(idx) && idx + 1 < interiorWeekends.length) idx++;
+        used.add(idx);
+        chosenInterior.push(interiorWeekends[idx]);
+      }
+    }
+  } else {
+    chosenInterior = [...interiorWeekends];
+    const deficit = neededInterior - chosenInterior.length;
+    if (deficit > 0 && interiorMidweeks.length > 0) {
+      const pickCount = Math.min(deficit, interiorMidweeks.length);
+      const step = interiorMidweeks.length / pickCount;
+      const usedM = new Set<number>();
+      for (let i = 0; i < pickCount; i++) {
+        let idx = Math.min(interiorMidweeks.length - 1, Math.floor(i * step + step * 0.5));
+        while (usedM.has(idx) && idx + 1 < interiorMidweeks.length) idx++;
+        usedM.add(idx);
+        chosenInterior.push(interiorMidweeks[idx]);
+      }
+    }
+    chosenInterior.sort((a, b) => a.localeCompare(b));
+  }
+
+  const finalSet = new Set<string>([firstSat, ...chosenInterior.slice(0, neededInterior), finalSunday]);
+  if (finalSet.size < totalRounds) {
+    for (const mw of interiorMidweeks) {
+      if (finalSet.size >= totalRounds) break;
+      finalSet.add(mw);
+    }
+  }
+
+  const finalDates = Array.from(finalSet).sort((a, b) => a.localeCompare(b));
+  return finalDates.slice(0, totalRounds).map((dateStr, idx) => ({
+    date: dateStr,
+    time: idx === totalRounds - 1 ? '16:00' : idx % 2 === 0 ? '16:00' : '18:30',
+  }));
+}
+
 /**
  * Expands all official FIFA pause windows for a season/year into a Set of YYYY-MM-DD strings.
  */

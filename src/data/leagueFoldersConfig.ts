@@ -14,6 +14,7 @@ export type LeagueFolderRegionTag =
 
 export type ContinentFolderId =
   | 'CONTINENTAIS'
+  | 'MUNDIAIS'
   | 'AFRICA'
   | 'AMERICA_NORTE'
   | 'ASIA'
@@ -76,14 +77,17 @@ export const CONTINENTAL_LEAGUES_FOLDER: CompetitionFolderEntry = {
     'concacaf_champions',
     'afc_champions',
     'afc_champions_2',
+    'caf_champions',
+    'caf_confederation',
     'ofc_champions',
     'leagues_cup',
+    'copa_internacional',
     'super_mundial_clubes',
     'intercontinental',
   ],
   description:
-    'Libertadores, Sul-Americana, Recopa, Champions, Europa, Conference, CONCACAF, Leagues Cup, AFC Elite, AFC Two, OFC e Mundiais FIFA',
-  clubsSummary: '14 torneios continentais e mundiais',
+    'Libertadores, Sul-Americana, Recopa, Champions, Europa, Conference, CONCACAF, Leagues Cup, AFC, CAF, OFC e Mundiais FIFA',
+  clubsSummary: '17 torneios continentais e mundiais',
   headline: 'Todas as grandes taças continentais e mundiais reunidas em uma pasta',
   leaguesDetail: [
     {
@@ -95,6 +99,11 @@ export const CONTINENTAL_LEAGUES_FOLDER: CompetitionFolderEntry = {
       name: 'UEFA · Champions, Europa, Conference & Supercopa',
       detail: 'As noites europeias com fase de liga/grupos, mata-mata e decisão continental',
       clubs: '4 torneios',
+    },
+    {
+      name: 'CAF · Liga dos Campeões & Copa das Confederações da África',
+      detail: '32 clubes cada (16 países × 2 vagas) em 8 grupos e mata-mata ida e volta',
+      clubs: '2 torneios',
     },
     {
       name: 'CONCACAF, AFC & OFC Champions',
@@ -112,6 +121,45 @@ export const CONTINENTAL_LEAGUES_FOLDER: CompetitionFolderEntry = {
     'Sorteios oficiais de grupos e mata-mata em cada temporada',
     'Clima dinâmico, altitude e revisão de VAR nas decisões continentais',
     'Integração total com o ciclo da Copa do Mundo de 48 seleções',
+  ],
+};
+
+export const WORLD_FIFA_FOLDER: CompetitionFolderEntry = {
+  id: 'MUNDIAIS',
+  name: 'Mundiais FIFA',
+  flag: '🌐',
+  isContinental: true,
+  continentId: 'MUNDIAIS',
+  regionTag: 'CONTINENTAL',
+  competitions: [
+    'copa_internacional',
+    'super_mundial_clubes',
+    'intercontinental',
+  ],
+  description:
+    'Champions Internacional FIFA, Super Mundial de Clubes FIFA & Copa Intercontinental FIFA',
+  clubsSummary: '3 torneios internacionais e mundiais',
+  headline: 'Os 3 torneios globais e mundiais de clubes reunidos em uma pasta própria',
+  leaguesDetail: [
+    {
+      name: 'Champions Internacional FIFA',
+      detail: '32 clubes de todos os continentes em fase de grupos e mata-mata',
+      clubs: '32 clubes',
+    },
+    {
+      name: 'Super Mundial de Clubes FIFA',
+      detail: 'Torneio mundial quadrienal reunindo os campeões e melhores ranqueados das 6 confederações',
+      clubs: '32 clubes',
+    },
+    {
+      name: 'Copa Intercontinental FIFA',
+      detail: 'Confronto anual entre os campeões continentais da temporada pelo título mundial',
+      clubs: 'Mata-mata mundial',
+    },
+  ],
+  cupsHighlights: [
+    'Classificação direta dos campeões da Libertadores, Champions UEFA, CAF, AFC, CONCACAF e OFC',
+    'Disputas globais em sede neutra com formato oficial da FIFA',
   ],
 };
 
@@ -487,6 +535,22 @@ const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
       'Copa do Nordeste e Copa Verde integradas ao calendário',
       'Vagas reais para Libertadores e Sul-Americana',
     ],
+  },
+  {
+    id: 'CMR',
+    name: 'Camarões',
+    flag: '🇨🇲',
+    continentId: 'AFRICA',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['cmr_elite1'],
+    competitions: ['cmr_elite1', 'wl_cup_cmr'],
+    description: 'MTN Elite One & Copa dos Camarões (Cameroonian Cup)',
+    clubsSummary: '14 clubes · Liga + Copa (16 clubes)',
+    headline: 'Coton Sport, Canon Yaoundé, Colombe Sportive e Dynamo Douala na elite camaronesa',
+    leaguesDetail: [
+      { name: 'MTN Elite One', detail: 'Coton Sport, Canon Yaoundé, Colombe Sportive, Dynamo Douala, Victoria United', clubs: '14 clubes' },
+    ],
+    cupsHighlights: ['Copa dos Camarões / Cameroonian Cup (16 clubes)', 'Representantes africanos em torneios globais'],
   },
   {
     id: 'CAN',
@@ -1295,6 +1359,7 @@ export const ALPHABETICAL_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [...RAW_CO
  */
 export const ORDERED_LEAGUE_FOLDERS: CompetitionFolderEntry[] = [
   CONTINENTAL_LEAGUES_FOLDER,
+  WORLD_FIFA_FOLDER,
   ...ALPHABETICAL_COUNTRY_FOLDERS,
 ];
 
@@ -1302,7 +1367,7 @@ const countriesForContinent = (continentId: ContinentFolderId): CompetitionFolde
   ALPHABETICAL_COUNTRY_FOLDERS.filter((c) => c.continentId === continentId);
 
 export const REGIONAL_CONTINENTAL_FOLDERS: Record<
-  Exclude<ContinentFolderId, 'CONTINENTAIS'>,
+  Exclude<ContinentFolderId, 'CONTINENTAIS' | 'MUNDIAIS'>,
   CompetitionFolderEntry
 > = {
   EUROPA: {
@@ -1457,37 +1522,36 @@ export const REGIONAL_CONTINENTAL_FOLDERS: Record<
   },
   AFRICA: {
     id: 'CONT_CAF',
-    name: 'Competições Internacionais',
+    name: 'Competições CAF',
     flag: '🌍',
     isContinental: true,
     continentId: 'AFRICA',
     regionTag: 'CONTINENTAL',
     competitions: [
-      'copa_internacional',
-      'super_mundial_clubes',
-      'intercontinental',
+      'caf_champions',
+      'caf_confederation',
     ],
-    description: 'Champions Internacional FIFA, Super Mundial de Clubes & Copa Intercontinental',
-    clubsSummary: '3 torneios internacionais FIFA',
-    headline: 'As disputas internacionais dos clubes africanos e campeões globais',
+    description:
+      'Liga dos Campeões da África & Copa das Confederações da África',
+    clubsSummary: '2 torneios da África (CAF)',
+    headline: 'As competições continentais de clubes da África',
     leaguesDetail: [
       {
-        name: 'Champions Internacional FIFA',
-        detail: 'Com representantes do Egito, Marrocos, Argélia, África do Sul, Tunísia, Tanzânia, RD Congo, Angola, Sudão, Senegal, Nigéria, Moçambique, Mali, Gana, Costa do Marfim, Américas, Ásia e Eurásia',
+        name: 'Liga dos Campeões da África (CAF)',
+        detail:
+          '32 clubes (Campeão + Vice de cada uma das 16 ligas africanas) em 8 grupos sem choque de país + mata-mata ida e volta (Ago–Mai)',
         clubs: '32 clubes',
       },
       {
-        name: 'Super Mundial de Clubes FIFA',
-        detail: 'Os campeões de todos os continentes',
-        clubs: 'Torneio mundial',
-      },
-      {
-        name: 'Copa Intercontinental',
-        detail: 'Confronto entre campeões continentais da temporada',
-        clubs: 'Mata-mata mundial',
+        name: 'Copa das Confederações da África (CAF)',
+        detail:
+          '32 clubes (Campeão da Copa Nacional + 3º da Liga de cada um dos 16 países) em 8 grupos + mata-mata ida e volta (Ago–Mai)',
+        clubs: '32 clubes',
       },
     ],
-    cupsHighlights: ['Vagas diretas via Egito, Marrocos, Argélia, África do Sul, Tunísia, Tanzânia, RD Congo, Angola, Sudão, Senegal, Nigéria, Moçambique, Mali, Gana e Costa do Marfim'],
+    cupsHighlights: [
+      '2 vagas na Champions da África (Campeão + Vice da Liga) e 2 na Copa das Confederações (Campeão da Copa + 3º da Liga) para cada um dos 16 países africanos',
+    ],
   },
 };
 
@@ -1498,7 +1562,7 @@ const RAW_REGIONAL_CONTINENTS: ContinentFolderGroup[] = [
     id: 'AFRICA',
     name: 'África',
     shortLabel: 'África',
-    subtitle: 'Competições Internacionais + África do Sul, Angola, Argélia, Costa do Marfim, Egito, Gana, Mali, Marrocos, Moçambique, Nigéria, RD Congo, Senegal, Sudão, Tanzânia e Tunísia (CAF)',
+    subtitle: 'CAF (Champions & Confederações) + África do Sul, Angola, Argélia, Camarões, Costa do Marfim, Egito, Gana, Mali, Marrocos, Moçambique, Nigéria, RD Congo, Senegal, Sudão, Tanzânia e Tunísia',
     flag: '🌍',
     accent: 'teal',
     countries: [REGIONAL_CONTINENTAL_FOLDERS.AFRICA, ...countriesForContinent('AFRICA')],
@@ -1581,12 +1645,23 @@ export const ORDERED_CONTINENT_FOLDERS: ContinentFolderGroup[] = [
     id: 'CONTINENTAIS',
     name: 'Ligas Continentais',
     shortLabel: 'Ligas Continentais',
-    subtitle: 'Libertadores, Champions, Europa, Conference, CONCACAF, AFC & Mundiais',
+    subtitle: 'Libertadores, Champions, Europa, Conference, CONCACAF, AFC, CAF & Mundiais',
     flag: '🌍',
     isContinental: true,
     accent: 'amber',
     countries: [CONTINENTAL_LEAGUES_FOLDER],
     competitions: CONTINENTAL_LEAGUES_FOLDER.competitions,
+  },
+  {
+    id: 'MUNDIAIS',
+    name: 'Mundiais FIFA',
+    shortLabel: 'Mundiais FIFA',
+    subtitle: 'Champions Internacional FIFA, Super Mundial de Clubes FIFA & Copa Intercontinental',
+    flag: '🌐',
+    isContinental: true,
+    accent: 'amber',
+    countries: [WORLD_FIFA_FOLDER],
+    competitions: WORLD_FIFA_FOLDER.competitions,
   },
   ...[...RAW_REGIONAL_CONTINENTS].sort((a, b) =>
     a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' })
@@ -1594,15 +1669,19 @@ export const ORDERED_CONTINENT_FOLDERS: ContinentFolderGroup[] = [
 ];
 
 export function getLeagueFolderForCompetition(comp: CompetitionType): CompetitionFolderEntry {
+  if (WORLD_FIFA_FOLDER.competitions.includes(comp)) {
+    return WORLD_FIFA_FOLDER;
+  }
   const match = ORDERED_LEAGUE_FOLDERS.find((folder) => folder.competitions.includes(comp));
   if (match) return match;
-  if (comp === 'copa_internacional' || comp === 'amistoso_internacional') {
+  if (comp === 'amistoso_internacional') {
     return CONTINENTAL_LEAGUES_FOLDER;
   }
   return ORDERED_LEAGUE_FOLDERS.find((f) => f.id === 'BRASIL') || CONTINENTAL_LEAGUES_FOLDER;
 }
 
 export function getLeagueFolderById(folderId: string): CompetitionFolderEntry {
+  if (folderId === WORLD_FIFA_FOLDER.id) return WORLD_FIFA_FOLDER;
   return (
     ORDERED_LEAGUE_FOLDERS.find((f) => f.id === folderId) ||
     REGIONAL_CONTINENTAL_LIST.find((f) => f.id === folderId) ||

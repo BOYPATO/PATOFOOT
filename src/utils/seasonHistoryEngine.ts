@@ -226,6 +226,7 @@ const COUNTRY_BY_PREFIX: Array<{ prefix: string; meta: CompetitionCountryMeta }>
   { prefix: 'wl_cup_mli', meta: { countryKey: 'mali', countryLabel: 'Mali', countryFlag: '🇲🇱' } },
   { prefix: 'wl_cup_gha', meta: { countryKey: 'ghana', countryLabel: 'Gana', countryFlag: '🇬🇭' } },
   { prefix: 'wl_cup_civ', meta: { countryKey: 'ivory_coast', countryLabel: 'Costa do Marfim', countryFlag: '🇨🇮' } },
+  { prefix: 'wl_cup_cmr', meta: { countryKey: 'cameroon', countryLabel: 'Camarões', countryFlag: '🇨🇲' } },
 ];
 
 export function resolveCompetitionCountryMeta(
@@ -260,9 +261,11 @@ export function resolveCompetitionCountryMeta(
     competitionId === 'concacaf_champions' ||
     competitionId === 'copa_internacional' ||
     competitionId === 'afc_champions' ||
-    competitionId === 'afc_champions_2'
+    competitionId === 'afc_champions_2' ||
+    competitionId === 'caf_champions' ||
+    competitionId === 'caf_confederation'
   ) {
-    return { countryKey: 'international_cups', countryLabel: 'Continentais (CONCACAF / AFC)', countryFlag: '🌐' };
+    return { countryKey: 'international_cups', countryLabel: 'Continentais (CONCACAF / AFC / CAF)', countryFlag: '🌐' };
   }
 
   // 2. Brazil national, cup & state competitions
@@ -1185,7 +1188,7 @@ function buildCupCompetitionArchive(params: {
   tier: SeasonCompetitionTier;
   fixtures: Fixture[];
   fallbackStandings?: Standing[];
-  singleFinalFinder: (list: Fixture[]) => Fixture | undefined;
+  singleFinalFinder?: (list: Fixture[]) => Fixture | undefined;
   twoLeggedFinalFinder?: (list: Fixture[]) => { ida?: Fixture; volta?: Fixture };
   clubsMap: Map<string, Club>;
   allClubs: Club[];
@@ -1208,7 +1211,7 @@ function buildCupCompetitionArchive(params: {
 
   if (!fixtures || fixtures.length === 0) return null;
 
-  const singleFinal = singleFinalFinder(fixtures);
+  const singleFinal = singleFinalFinder ? singleFinalFinder(fixtures) : undefined;
   const twoLegged = twoLeggedFinalFinder ? twoLeggedFinalFinder(fixtures) : undefined;
 
   const resolvedFinal = singleFinal?.played
@@ -2254,6 +2257,48 @@ export function buildContinentSeasonArchive(
         userClubId: state.userClubId,
       });
       if (afcArc) competitions.push(afcArc);
+    }
+
+    if (state.fixturesCafChampions && state.fixturesCafChampions.length > 0) {
+      continentFixtures.push(...state.fixturesCafChampions);
+      const cafArc = buildCupCompetitionArchive({
+        competitionId: 'caf_champions',
+        competitionName: 'Liga dos Campeões da África',
+        shortName: 'CAF Champions',
+        region: 'NORTE_ASIA_AFRICA',
+        tier: 'CONTINENTAL',
+        fixtures: state.fixturesCafChampions,
+        fallbackStandings: state.standingsCafChampions,
+        twoLeggedFinalFinder: (list) => ({
+          ida: list.find((f) => f.id === 'caf_final_1'),
+          volta: list.find((f) => f.id === 'caf_final_2'),
+        }),
+        clubsMap,
+        allClubs: state.clubs,
+        userClubId: state.userClubId,
+      });
+      if (cafArc) competitions.push(cafArc);
+    }
+
+    if (state.fixturesCafConfederation && state.fixturesCafConfederation.length > 0) {
+      continentFixtures.push(...state.fixturesCafConfederation);
+      const caf2Arc = buildCupCompetitionArchive({
+        competitionId: 'caf_confederation',
+        competitionName: 'Copa das Confederações da África',
+        shortName: 'CAF Confederação',
+        region: 'NORTE_ASIA_AFRICA',
+        tier: 'CONTINENTAL',
+        fixtures: state.fixturesCafConfederation,
+        fallbackStandings: state.standingsCafConfederation,
+        twoLeggedFinalFinder: (list) => ({
+          ida: list.find((f) => f.id === 'caf2_final_1'),
+          volta: list.find((f) => f.id === 'caf2_final_2'),
+        }),
+        clubsMap,
+        allClubs: state.clubs,
+        userClubId: state.userClubId,
+      });
+      if (caf2Arc) competitions.push(caf2Arc);
     }
 
     for (const euId of EUROPEAN_LEAGUE_IDS) {

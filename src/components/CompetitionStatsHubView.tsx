@@ -58,6 +58,7 @@ type IndividualSubTab = 'players' | 'clubs' | 'records' | 'race';
 const CONTINENT_TABS: Array<{ id: CompetitionStatsContinentFilter; label: string }> = [
   { id: 'ALL', label: 'Todos' },
   { id: 'CONTINENTAIS', label: 'Continentais' },
+  { id: 'MUNDIAIS', label: 'Mundiais FIFA' },
   { id: 'BRASIL', label: 'Brasil' },
   { id: 'SULAMERICA', label: 'Sulamérica' },
   { id: 'EUROPA', label: 'Europa' },
@@ -117,6 +118,12 @@ const SULAMERICA_CONTINENTAL_IDS = new Set<string>([
 
 const AMERICA_NORTE_CONTINENTAL_IDS = new Set<string>(['concacaf_champions']);
 const ASIA_CONTINENTAL_IDS = new Set<string>(['afc_champions', 'afc_champions_2']);
+const AFRICA_CONTINENTAL_IDS = new Set<string>(['caf_champions', 'caf_confederation']);
+const MUNDIAIS_CONTINENTAL_IDS = new Set<string>([
+  'copa_internacional',
+  'super_mundial_clubes',
+  'intercontinental',
+]);
 
 function matchesContinentFilter(
   item: { id: string; continent: Exclude<CompetitionStatsContinentFilter, 'ALL'> },
@@ -124,10 +131,12 @@ function matchesContinentFilter(
 ): boolean {
   if (filter === 'ALL') return true;
   if (item.continent === filter) return true;
+  if (filter === 'MUNDIAIS' && MUNDIAIS_CONTINENTAL_IDS.has(item.id)) return true;
   if (filter === 'EUROPA' && EUROPA_CONTINENTAL_IDS.has(item.id)) return true;
   if (filter === 'SULAMERICA' && SULAMERICA_CONTINENTAL_IDS.has(item.id)) return true;
   if (filter === 'AMERICA_NORTE' && AMERICA_NORTE_CONTINENTAL_IDS.has(item.id)) return true;
   if (filter === 'ASIA' && ASIA_CONTINENTAL_IDS.has(item.id)) return true;
+  if (filter === 'AFRICA' && AFRICA_CONTINENTAL_IDS.has(item.id)) return true;
   return false;
 }
 
@@ -142,6 +151,8 @@ const COMPETITION_SEARCH_ALIASES: Record<string, string> = {
   concacaf_champions: 'concachampions concacaf liga dos campeoes',
   afc_champions: 'champions da asia afc champions league elite',
   afc_champions_2: 'champions dois da asia afc champions league two acl2',
+  caf_champions: 'champions da africa caf champions league liga dos campeoes africana',
+  caf_confederation: 'copa das confederacoes da africa caf confederation cup',
   super_mundial_clubes: 'mundial de clubes fifa super mundial',
   intercontinental: 'copa intercontinental mundial fifa',
   serie_a: 'brasileirao serie a campeonato brasileiro',
@@ -297,6 +308,7 @@ export const CompetitionStatsHubView: React.FC<CompetitionStatsHubViewProps> = (
     const counts: Record<CompetitionStatsContinentFilter, number> = {
       ALL: dataset.catalog.length,
       CONTINENTAIS: 0,
+      MUNDIAIS: 0,
       BRASIL: 0,
       SULAMERICA: 0,
       EUROPA: 0,

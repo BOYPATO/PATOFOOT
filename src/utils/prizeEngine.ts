@@ -405,6 +405,60 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
     runnerUpPrize: 14000000,
   },
 
+  // Liga dos Campeões da África (CAF Champions League · Set–Mai)
+  {
+    competition: 'caf_champions',
+    phaseMatchString: 'oitavas',
+    phaseDisplayName: 'Classificação às Quartas da Liga dos Campeões da África',
+    winnerPrize: 3500000,
+  },
+  {
+    competition: 'caf_champions',
+    phaseMatchString: 'quartas',
+    phaseDisplayName: 'Classificação à Semifinal da Liga dos Campeões da África',
+    winnerPrize: 6000000,
+  },
+  {
+    competition: 'caf_champions',
+    phaseMatchString: 'semifinal',
+    phaseDisplayName: 'Classificação à Grande Final da Liga dos Campeões da África',
+    winnerPrize: 10000000,
+  },
+  {
+    competition: 'caf_champions',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Liga dos Campeões da África',
+    winnerPrize: 28000000,
+    runnerUpPrize: 12000000,
+  },
+
+  // Copa das Confederações da África (CAF Confederation Cup · Set–Mai)
+  {
+    competition: 'caf_confederation',
+    phaseMatchString: 'oitavas',
+    phaseDisplayName: 'Classificação às Quartas da Copa das Confederações da África',
+    winnerPrize: 1800000,
+  },
+  {
+    competition: 'caf_confederation',
+    phaseMatchString: 'quartas',
+    phaseDisplayName: 'Classificação à Semifinal da Copa das Confederações da África',
+    winnerPrize: 3000000,
+  },
+  {
+    competition: 'caf_confederation',
+    phaseMatchString: 'semifinal',
+    phaseDisplayName: 'Classificação à Grande Final da Copa das Confederações da África',
+    winnerPrize: 5000000,
+  },
+  {
+    competition: 'caf_confederation',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Copa das Confederações da África',
+    winnerPrize: 14000000,
+    runnerUpPrize: 6000000,
+  },
+
   // UEFA Champions League (Formato Fase de Liga 36 clubes + Playoffs + Mata-Mata)
   {
     competition: 'champions_league',
@@ -1782,6 +1836,19 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
     winnerPrize: 9000000,
     runnerUpPrize: 3500000,
   },
+  {
+    competition: 'wl_cup_cmr',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Final da Copa dos Camarões',
+    winnerPrize: 2500000,
+  },
+  {
+    competition: 'wl_cup_cmr',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Copa dos Camarões',
+    winnerPrize: 9000000,
+    runnerUpPrize: 3500000,
+  },
 ];
 
 export const SERIE_A_END_PRIZES: Record<number, number> = {
@@ -1848,6 +1915,9 @@ export function checkAndAwardCupPhasePrize(
     fixture.competition === 'copa_internacional' ||
     fixture.competition === 'concacaf_champions' ||
     fixture.competition === 'afc_champions' ||
+    fixture.competition === 'afc_champions_2' ||
+    fixture.competition === 'caf_champions' ||
+    fixture.competition === 'caf_confederation' ||
     fixture.competition === 'estadual' ||
     fixture.competition === 'copa_nordeste' ||
     fixture.competition === 'copa_verde' ||
@@ -2012,8 +2082,10 @@ export function checkAndAwardCupPhasePrize(
               ? 'UEFA'
               : fixture.competition === 'concacaf_champions'
               ? 'CONCACAF'
-              : fixture.competition === 'afc_champions'
+              : fixture.competition === 'afc_champions' || fixture.competition === 'afc_champions_2'
               ? 'AFC'
+              : fixture.competition === 'caf_champions' || fixture.competition === 'caf_confederation'
+              ? 'CAF'
               : fixture.competition === 'intercontinental' ||
                 fixture.competition === 'copa_internacional'
               ? 'FIFA'

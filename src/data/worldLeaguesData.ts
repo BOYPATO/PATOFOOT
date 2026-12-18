@@ -567,4 +567,23 @@ export const WORLD_LEAGUES_SECTOR_TARGETS: Record<string, WorldLeagueSectorTarge
   wl_civ_deu: { def: 58, mei: 59, ata: 59 },
   wl_civ_esp: { def: 58, mei: 58, ata: 59 },
   wl_civ_jac: { def: 58, mei: 58, ata: 59 },
+
+  // === CAMARÕES (MTN Elite One - 14 clubes + 2 Extras Copa) ===
+  wl_cmr_cot: { def: 71, mei: 71, ata: 72 },
+  wl_cmr_can: { def: 69, mei: 70, ata: 71 },
+  wl_cmr_col: { def: 69, mei: 69, ata: 70 },
+  wl_cmr_dyn: { def: 67, mei: 68, ata: 68 },
+  wl_cmr_vic: { def: 67, mei: 67, ata: 68 },
+  wl_cmr_pwd: { def: 66, mei: 67, ata: 67 },
+  wl_cmr_gaz: { def: 66, mei: 66, ata: 67 },
+  wl_cmr_ape: { def: 65, mei: 66, ata: 66 },
+  wl_cmr_ren: { def: 65, mei: 65, ata: 66 },
+  wl_cmr_pan: { def: 64, mei: 65, ata: 65 },
+  wl_cmr_uni: { def: 63, mei: 64, ata: 64 },
+  wl_cmr_arm: { def: 63, mei: 63, ata: 64 },
+  wl_cmr_amu: { def: 62, mei: 63, ata: 63 },
+  wl_cmr_usa: { def: 61, mei: 62, ata: 62 },
+  // Extras Copa dos Camarões
+  wl_cmr_ast: { def: 61, mei: 62, ata: 62 },
+  wl_cmr_kum: { def: 59, mei: 60, ata: 60 },
 };

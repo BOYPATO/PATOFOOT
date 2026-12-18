@@ -1,8 +1,9 @@
 import { Club, Fixture, Standing } from '../types/game';
 import {
   assignVariedMatchDaySlot,
+  getAfricaSplitLeagueScheduleDates,
+  getCafBlockedDatesSet,
   getSeasonFifaBlockedDatesSet,
-  getSeasonStartDate,
 } from './calendarUtils';
 
 export type SudanGroup = 'Grupo A' | 'Grupo B';
@@ -138,20 +139,41 @@ function buildSudanRegularScheduleDates(seasonYear: number): string[] {
   const cached = SUDAN_ROUND_DATES_CACHE.get(seasonYear);
   if (cached) return cached;
 
-  const blocked = getSeasonFifaBlockedDatesSet(seasonYear, 'south_america');
-  const minDate = getSeasonStartDate(seasonYear);
-  const startDate = minDate > `${seasonYear}-01-16` ? minDate : `${seasonYear}-01-16`;
-  const endDate = `${seasonYear}-10-18`;
+  const nextYear = seasonYear + 1;
+  const blocked = getSeasonFifaBlockedDatesSet(seasonYear, 'europe');
+  const cafBlocked = getCafBlockedDatesSet(seasonYear);
+  const startDate = `${seasonYear}-08-15`;
+  const endDate = `${nextYear}-04-04`;
 
   const weekends: string[] = [];
   const midweeks: string[] = [];
   let c = startDate;
   while (c <= endDate) {
-    if (!blocked.has(c)) {
-      const dow = new Date(`${c}T12:00:00`).getDay();
-      if (dow === 6 || (dow === 0 && !weekends.includes(addDaysIso(c, -1)))) {
+    const dow = new Date(`${c}T12:00:00Z`).getUTCDay();
+    if (dow === 6) {
+      const fri = addDaysIso(c, -1);
+      const sun = addDaysIso(c, 1);
+      if (
+        !blocked.has(c) &&
+        !blocked.has(sun) &&
+        !cafBlocked.has(fri) &&
+        !cafBlocked.has(c) &&
+        !cafBlocked.has(sun)
+      ) {
         weekends.push(c);
-      } else if (dow === 3) {
+      }
+    } else if (dow === 3) {
+      const tue = addDaysIso(c, -1);
+      const thu = addDaysIso(c, 1);
+      const fri = addDaysIso(c, 2);
+      if (
+        !blocked.has(tue) &&
+        !blocked.has(c) &&
+        !cafBlocked.has(tue) &&
+        !cafBlocked.has(c) &&
+        !cafBlocked.has(thu) &&
+        !cafBlocked.has(fri)
+      ) {
         midweeks.push(c);
       }
     }
@@ -179,18 +201,75 @@ function buildSudanRegularScheduleDates(seasonYear: number): string[] {
     all30 = [...weekends, ...pickEvenly(midweeks, needed)].sort();
   }
 
-  // Emergency pad if somehow short
-  let padCur = endDate;
-  while (all30.length < 30) {
-    padCur = addDaysIso(padCur, -1);
-    if (!all30.includes(padCur) && padCur >= startDate) {
-      all30.push(padCur);
+  if (all30.length < 30) {
+    const fallback = getAfricaSplitLeagueScheduleDates(30, seasonYear).map((s) => s.date);
+    for (const d of fallback) {
+      if (all30.length >= 30) break;
+      if (!all30.includes(d)) all30.push(d);
     }
   }
   all30.sort();
 
   SUDAN_ROUND_DATES_CACHE.set(seasonYear, all30.slice(0, 30));
   return SUDAN_ROUND_DATES_CACHE.get(seasonYear)!;
+}
+
+function buildSudanPlayoffDates(seasonYear: number, afterIso: string): string[] {
+  const nextYear = seasonYear + 1;
+  const blocked = getSeasonFifaBlockedDatesSet(seasonYear, 'europe');
+  const cafBlocked = getCafBlockedDatesSet(seasonYear);
+  const maxPoDate = `${nextYear}-05-27`;
+  const minPoStart = addDaysIso(afterIso, 3);
+
+  const candidates: string[] = [];
+  let cur = minPoStart;
+  while (cur <= maxPoDate) {
+    const dow = new Date(`${cur}T12:00:00Z`).getUTCDay();
+    const isAllowedDow = dow === 6 || dow === 0 || dow === 3 || dow === 2;
+    if (isAllowedDow && !blocked.has(cur) && !cafBlocked.has(cur)) {
+      if (dow === 6 || dow === 0) {
+        const sat = dow === 6 ? cur : addDaysIso(cur, -1);
+        const sun = addDaysIso(sat, 1);
+        const fri = addDaysIso(sat, -1);
+        if (!blocked.has(sat) && !blocked.has(sun) && !cafBlocked.has(fri) && !cafBlocked.has(sat) && !cafBlocked.has(sun)) {
+          if (dow === 6) candidates.push(cur);
+        }
+      } else {
+        const thu = addDaysIso(cur, 1);
+        const fri = dow === 3 ? addDaysIso(cur, 2) : addDaysIso(cur, 3);
+        if (!cafBlocked.has(thu) && !cafBlocked.has(fri)) {
+          candidates.push(cur);
+        }
+      }
+    }
+    cur = addDaysIso(cur, 1);
+  }
+
+  // Pick 8 chronologically spaced dates with >= 3 days between successive rounds
+  const chosen: string[] = [];
+  for (const cand of candidates) {
+    if (chosen.length === 0 || cand >= addDaysIso(chosen[chosen.length - 1], 3)) {
+      chosen.push(cand);
+    }
+  }
+
+  if (chosen.length >= 8) {
+    // Prefer spreading evenly across candidates >=3 days apart, always keeping final near late May
+    if (chosen.length === 8) return chosen;
+    const result: string[] = [];
+    for (let i = 0; i < 8; i++) {
+      const idx = Math.round((i * (chosen.length - 1)) / 7);
+      result.push(chosen[idx]);
+    }
+    return result;
+  }
+
+  // Fallback spacing backwards from May 26
+  const fallback: string[] = [];
+  for (let i = 7; i >= 0; i--) {
+    fallback.push(addDaysIso(`${nextYear}-05-26`, -i * 6));
+  }
+  return fallback;
 }
 
 /**
@@ -271,7 +350,10 @@ export function generateSudanPremierSeason(
   const bHalf = buildBerger16Half(shuffleIds(groupB16.map((c) => c.id)));
 
   const regularDates = buildSudanRegularScheduleDates(seasonYear);
-  const minSudDate = getSeasonStartDate(seasonYear);
+  const lastRegularDate = regularDates[regularDates.length - 1] || `${seasonYear + 1}-04-04`;
+  const playoffDates = buildSudanPlayoffDates(seasonYear, lastRegularDate);
+  const minSudDate = `${seasonYear}-08-01`;
+  const maxSudDate = `${seasonYear + 1}-04-10`;
   const fixtures: Fixture[] = [];
 
   // Rounds 1..30: 8 matches in Grupo A + 8 matches in Grupo B = 16 matches/round (480 total)
@@ -305,10 +387,12 @@ export function generateSudanPremierSeason(
           `sud_premier_${seasonYear}`,
           {
             minDate: minSudDate,
-            maxDate: `${seasonYear}-10-20`,
+            maxDate: maxSudDate,
             prevRoundBaseDate: d1Prev,
             nextRoundBaseDate: d1Next,
-            region: 'south_america',
+            region: 'europe',
+            allowFridayMonday: false,
+            midweekDays: ['tue', 'wed'],
             fallbackTime: mIdx % 2 === 0 ? '16:00' : '19:30',
           }
         );
@@ -337,10 +421,12 @@ export function generateSudanPremierSeason(
           `sud_premier_${seasonYear}`,
           {
             minDate: minSudDate,
-            maxDate: `${seasonYear}-10-20`,
+            maxDate: maxSudDate,
             prevRoundBaseDate: d2Prev,
             nextRoundBaseDate: d2Next,
-            region: 'south_america',
+            region: 'europe',
+            allowFridayMonday: false,
+            midweekDays: ['tue', 'wed'],
             fallbackTime: mIdx % 2 === 0 ? '16:00' : '19:30',
           }
         );
@@ -411,7 +497,7 @@ export function generateSudanPremierSeason(
     });
   };
 
-  // 1) Oitavas de Final (Ida 24/10, Volta 31/10) — 1º–8º Grupo A vs 1º–8º Grupo B
+  // 1) Oitavas de Final (Ida / Volta em Abril) — 1º–8º Grupo A vs 1º–8º Grupo B
   const r16Pairings: Array<[string, string]> = [
     ['TBD_SUD_B8', 'TBD_SUD_A1'], // m0: A1 x B8 (volta na casa do A1)
     ['TBD_SUD_A5', 'TBD_SUD_B4'], // m1: B4 x A5
@@ -430,8 +516,8 @@ export function generateSudanPremierSeason(
       32,
       'Oitavas de Final',
       'Sudan Premier · Mata-Mata (Ida e Volta)',
-      i < 4 ? `${seasonYear}-10-24` : `${seasonYear}-10-25`,
-      i < 4 ? `${seasonYear}-10-31` : `${seasonYear}-11-01`,
+      playoffDates[0],
+      playoffDates[1],
       low,
       high,
       i % 2 === 0 ? '16:30' : '19:30',
@@ -439,7 +525,7 @@ export function generateSudanPremierSeason(
     );
   });
 
-  // 2) Quartas de Final (Ida 07/11, Volta 14/11)
+  // 2) Quartas de Final (Ida / Volta)
   for (let i = 0; i < 4; i++) {
     pushTwoLegPlayoff(
       `sud_premier_po_qf_m${i}`,
@@ -447,8 +533,8 @@ export function generateSudanPremierSeason(
       34,
       'Quartas de Final',
       'Sudan Premier · Mata-Mata (Ida e Volta)',
-      i < 2 ? `${seasonYear}-11-07` : `${seasonYear}-11-08`,
-      i < 2 ? `${seasonYear}-11-14` : `${seasonYear}-11-15`,
+      playoffDates[2],
+      playoffDates[3],
       `TBD_SUD_R16_${i * 2 + 1}`,
       `TBD_SUD_R16_${i * 2}`,
       i % 2 === 0 ? '17:00' : '19:30',
@@ -456,7 +542,7 @@ export function generateSudanPremierSeason(
     );
   }
 
-  // 3) Semifinais (Ida 21/11, Volta 28/11)
+  // 3) Semifinais (Ida / Volta)
   for (let i = 0; i < 2; i++) {
     pushTwoLegPlayoff(
       `sud_premier_po_sf_m${i}`,
@@ -464,8 +550,8 @@ export function generateSudanPremierSeason(
       36,
       'Semifinal',
       'Sudan Premier · Mata-Mata (Ida e Volta)',
-      i === 0 ? `${seasonYear}-11-21` : `${seasonYear}-11-22`,
-      i === 0 ? `${seasonYear}-11-28` : `${seasonYear}-11-29`,
+      playoffDates[4],
+      playoffDates[5],
       `TBD_SUD_QF_${i * 2 + 1}`,
       `TBD_SUD_QF_${i * 2}`,
       '19:00',
@@ -473,15 +559,15 @@ export function generateSudanPremierSeason(
     );
   }
 
-  // 4) Grande Final em Ida e Volta (Ida 05/12, Volta 12/12)
+  // 4) Grande Final em Ida e Volta (Maio)
   pushTwoLegPlayoff(
     'sud_premier_po_final',
     37,
     38,
     'Grande Final',
     'Sudan Premier · Grande Final (Ida e Volta)',
-    `${seasonYear}-12-05`,
-    `${seasonYear}-12-12`,
+    playoffDates[6],
+    playoffDates[7],
     'TBD_SUD_SF_1',
     'TBD_SUD_SF_0',
     '19:30',

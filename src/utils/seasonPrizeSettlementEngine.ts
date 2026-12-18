@@ -22,6 +22,7 @@ import {
   SPLIT_YEAR_WORLD_LEAGUE_IDS,
   WORLD_LEAGUES_META,
 } from './worldLeaguesEngine';
+import { JAN_DEC_WORLD_CUP_IDS, SPLIT_YEAR_WORLD_CUP_IDS } from './worldCupsEngine';
 import { resolveMlsCupChampionId } from './usaMlsEngine';
 import { resolveSudanChampionId } from './sudanPremierEngine';
 import { computeAnnualBoardInvestment } from './seasonBudgetEngine';
@@ -652,6 +653,7 @@ const DOMESTIC_CUP_DISPLAY_NAMES: Record<string, string> = {
   wl_cup_mli: 'Copa do Mali',
   wl_cup_gha: 'Copa de Gana',
   wl_cup_civ: 'Copa da Costa do Marfim',
+  wl_cup_cmr: 'Copa dos Camarões',
 };
 
 /**
@@ -808,6 +810,29 @@ export function settleAllSeasonEndPrizes(
       drawMeritBonus: 250_000,
     });
 
+    // 4c. CAF Champions League & CAF Confederation Cup (África · Ago–Mai)
+    settleGroupStageCup({
+      bucket: prizeBucket,
+      competitionId: 'caf_champions',
+      competitionName: 'Liga dos Campeões da África',
+      category: 'CONTINENTAL_CUP',
+      fixtures: state.fixturesCafChampions,
+      participationFee: 4_200_000,
+      winMeritBonus: 750_000,
+      drawMeritBonus: 250_000,
+    });
+
+    settleGroupStageCup({
+      bucket: prizeBucket,
+      competitionId: 'caf_confederation',
+      competitionName: 'Copa das Confederações da África',
+      category: 'CONTINENTAL_CUP',
+      fixtures: state.fixturesCafConfederation,
+      participationFee: 2_100_000,
+      winMeritBonus: 380_000,
+      drawMeritBonus: 120_000,
+    });
+
     // 5. Copas Nacionais Inglesas & Europeias (Participação + Campanha)
     settleDomesticCupParticipation({
       bucket: prizeBucket,
@@ -842,8 +867,8 @@ export function settleAllSeasonEndPrizes(
       }
     }
 
-    // Copas nacionais dos países split-year (Arábia, Japão, Coreia do Sul, Rússia)
-    for (const cupId of ['wl_cup_sau', 'wl_cup_uae', 'wl_cup_qat', 'wl_cup_irn', 'wl_cup_uzb', 'wl_cup_tha', 'wl_cup_irq', 'wl_cup_ind', 'wl_cup_bhr', 'wl_cup_jpn', 'wl_cup_kor', 'wl_cup_chn', 'wl_cup_aus', 'wl_cup_rus'] as const) {
+    // Copas nacionais dos países split-year (Ásia/Rússia + África · Ago–Mai)
+    for (const cupId of SPLIT_YEAR_WORLD_CUP_IDS) {
       const fixList = state.fixturesWorldCups?.[cupId];
       if (!fixList || fixList.length === 0) continue;
       const titleRef = getCupReferenceTitlePrize(cupId, 16_000_000);
@@ -1193,33 +1218,7 @@ export function settleAllSeasonEndPrizes(
       }
     }
 
-    for (const cupId of [
-      'wl_cup_usa',
-      'wl_cup_mex',
-      'wl_cup_can',
-      'wl_cup_crc',
-      'wl_cup_jam',
-      'wl_cup_hon',
-      'wl_cup_pan',
-      'wl_cup_slv',
-      'wl_cup_gua',
-      'wl_cup_concacaf_esp',
-      'wl_cup_egy',
-      'wl_cup_mar',
-      'wl_cup_alg',
-      'wl_cup_rsa',
-      'wl_cup_tun',
-      'wl_cup_tan',
-      'wl_cup_cod',
-      'wl_cup_ang',
-      'wl_cup_sud',
-      'wl_cup_sen',
-      'wl_cup_nga',
-      'wl_cup_moz',
-      'wl_cup_mli',
-      'wl_cup_gha',
-      'wl_cup_civ',
-    ] as const) {
+    for (const cupId of JAN_DEC_WORLD_CUP_IDS) {
       const fixList = state.fixturesWorldCups?.[cupId];
       if (!fixList || fixList.length === 0) continue;
       const titleRef = getCupReferenceTitlePrize(cupId, 12_000_000);

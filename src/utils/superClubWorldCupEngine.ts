@@ -85,8 +85,11 @@ export function computeSuperMundial32Qualifiers(state: {
   fixturesCopaInternacional?: Fixture[];
   fixturesConcacafChampions?: Fixture[];
   fixturesAfcChampions?: Fixture[];
+  fixturesCafChampions?: Fixture[];
+  fixturesCafConfederation?: Fixture[];
   fixturesOfcChampions?: Fixture[];
   reigningUclChampId?: string;
+  reigningCafChampId?: string;
 }): SuperMundialQualifierEntry[] {
   const entries: SuperMundialQualifierEntry[] = [];
   const pickedIds = new Set<string>();
@@ -316,9 +319,28 @@ export function computeSuperMundial32Qualifiers(state: {
     tryAdd(ofcClub, 'OFC', country, 'Campeão da Liga dos Campeões da Oceania');
   }
 
-  // 5. CAF Africa (4 slots: 2 Egypt + 2 Morocco)
+  // 5. CAF Africa (4 slots: Campeão CAF Champions + Campeão CAF Confederações + Ranking Ligas Africanas)
   let cafCount = 0;
+  const cafChampId = resolveCupChampionId(state.fixturesCafChampions) || state.reigningCafChampId;
+  if (cafChampId && clubsById.has(cafChampId)) {
+    const c = clubsById.get(cafChampId)!;
+    const wlId = getClubWorldLeagueId(c);
+    const country = wlId ? WORLD_LEAGUES_META[wlId].country : c.country || 'África';
+    if (tryAdd(c, 'CAF', country, 'Campeão da Liga dos Campeões da África')) {
+      cafCount++;
+    }
+  }
+  const cafConfedChampId = resolveCupChampionId(state.fixturesCafConfederation);
+  if (cafCount < 4 && cafConfedChampId && clubsById.has(cafConfedChampId)) {
+    const c = clubsById.get(cafConfedChampId)!;
+    const wlId = getClubWorldLeagueId(c);
+    const country = wlId ? WORLD_LEAGUES_META[wlId].country : c.country || 'África';
+    if (tryAdd(c, 'CAF', country, 'Campeão da Copa das Confederações da África')) {
+      cafCount++;
+    }
+  }
   for (const lid of AFRICA_LEAGUE_IDS) {
+    if (cafCount >= 4) break;
     const meta = WORLD_LEAGUES_META[lid];
     const table = state.standingsWorldLeagues?.[lid] || [];
     const pool =
@@ -388,8 +410,11 @@ export function generateSuperMundialFixtures(
     fixturesCopaInternacional?: Fixture[];
     fixturesConcacafChampions?: Fixture[];
     fixturesAfcChampions?: Fixture[];
+    fixturesCafChampions?: Fixture[];
+    fixturesCafConfederation?: Fixture[];
     fixturesOfcChampions?: Fixture[];
     reigningUclChampId?: string;
+    reigningCafChampId?: string;
   },
   year: number,
   customGroupClubs?: string[][]

@@ -133,6 +133,8 @@ type SpecificLeagueFilter =
   | 'copa_internacional'
   | 'concacaf_champions'
   | 'afc_champions'
+  | 'caf_champions'
+  | 'caf_confederation'
   | 'champions_league'
   | 'europa_league'
   | 'conference_league'
@@ -685,6 +687,14 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
       toSet(gameState.standingsAfcChampions),
       toFixSet(gameState.fixturesAfcChampions)
     );
+    const caf_champions = mergeSets(
+      toSet(gameState.standingsCafChampions),
+      toFixSet(gameState.fixturesCafChampions)
+    );
+    const caf_confederation = mergeSets(
+      toSet(gameState.standingsCafConfederation),
+      toFixSet(gameState.fixturesCafConfederation)
+    );
     const super_mundial_clubes = mergeSets(
       toSet(gameState.standingsSuperMundial),
       toFixSet(gameState.fixturesSuperMundial)
@@ -703,6 +713,8 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
       conference_league,
       concacaf_champions,
       afc_champions,
+      caf_champions,
+      caf_confederation,
       super_mundial_clubes,
       intercontinental,
       copa_internacional
@@ -718,6 +730,8 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
       copa_verde,
       concacaf_champions,
       afc_champions,
+      caf_champions,
+      caf_confederation,
       super_mundial_clubes,
       intercontinental,
       copa_internacional,
@@ -734,6 +748,10 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
     gameState.fixturesConcacafChampions,
     gameState.standingsAfcChampions,
     gameState.fixturesAfcChampions,
+    gameState.standingsCafChampions,
+    gameState.fixturesCafChampions,
+    gameState.standingsCafConfederation,
+    gameState.fixturesCafConfederation,
     gameState.standingsSuperMundial,
     gameState.fixturesSuperMundial,
     gameState.fixturesIntercontinental,
@@ -743,6 +761,14 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
 
   const clubMatchesCountryFolder = useCallback(
     (club: Club, isWorldGuest: boolean, folder: CompetitionFolderEntry): boolean => {
+      if (folder.id === 'MUNDIAIS') {
+        return (
+          isWorldGuest ||
+          continentalParticipantSets.super_mundial_clubes.has(club.id) ||
+          continentalParticipantSets.intercontinental.has(club.id) ||
+          continentalParticipantSets.copa_internacional.has(club.id)
+        );
+      }
       if (folder.isContinental) {
         return isWorldGuest || continentalParticipantSets.anyContinental.has(club.id);
       }
@@ -778,6 +804,14 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
       if (continentId === 'CONTINENTAIS') {
         return isWorldGuest || continentalParticipantSets.anyContinental.has(club.id);
       }
+      if (continentId === 'MUNDIAIS') {
+        return (
+          isWorldGuest ||
+          continentalParticipantSets.super_mundial_clubes.has(club.id) ||
+          continentalParticipantSets.intercontinental.has(club.id) ||
+          continentalParticipantSets.copa_internacional.has(club.id)
+        );
+      }
       const group = getContinentFolderById(continentId);
       return group.countries.some((folder) => clubMatchesCountryFolder(club, isWorldGuest, folder));
     },
@@ -806,6 +840,8 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
       if (leagueId === 'sulamericana') return continentalParticipantSets.sulamericana.has(club.id);
       if (leagueId === 'concacaf_champions') return continentalParticipantSets.concacaf_champions.has(club.id);
       if (leagueId === 'afc_champions') return continentalParticipantSets.afc_champions.has(club.id);
+      if (leagueId === 'caf_champions') return continentalParticipantSets.caf_champions.has(club.id);
+      if (leagueId === 'caf_confederation') return continentalParticipantSets.caf_confederation.has(club.id);
       if (leagueId === 'champions_league') return continentalParticipantSets.champions_league.has(club.id);
       if (leagueId === 'europa_league') return continentalParticipantSets.europa_league.has(club.id);
       if (leagueId === 'conference_league') return continentalParticipantSets.conference_league.has(club.id);
@@ -832,7 +868,8 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
     if (
       categoryFilter === 'ALL' ||
       categoryFilter === 'RIVALS' ||
-      categoryFilter === 'CONTINENTAIS'
+      categoryFilter === 'CONTINENTAIS' ||
+      categoryFilter === 'MUNDIAIS'
     ) {
       return null;
     }
@@ -879,6 +916,8 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
           { id: 'conference_league' as const, label: 'UEFA Conference League', emoji: '🟢' },
           { id: 'concacaf_champions' as const, label: 'Champions Cup CONCACAF', emoji: '🌎' },
           { id: 'afc_champions' as const, label: 'Liga dos Campeões AFC', emoji: '🐉' },
+          { id: 'caf_champions' as const, label: 'Liga dos Campeões CAF', emoji: '🌍' },
+          { id: 'caf_confederation' as const, label: 'Copa das Confederações CAF', emoji: '🦁' },
           { id: 'super_mundial_clubes' as const, label: 'Super Mundial de Clubes', emoji: '🌐' },
           { id: 'intercontinental' as const, label: 'Copa Intercontinental', emoji: '🏅' },
           { id: 'copa_internacional' as const, label: 'Champions Internacional FIFA', emoji: '🌍' },
@@ -904,6 +943,41 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
             accent: 'amber',
           },
           ...contOptions,
+        ],
+      };
+    }
+
+    if (categoryFilter === 'MUNDIAIS') {
+      const totalWorld = enrichedClubs.filter((c) =>
+        clubMatchesContinentFolder(c.club, c.isWorldGuest, 'MUNDIAIS')
+      ).length;
+      const worldOptions: LeaguePillOption[] = (
+        [
+          { id: 'copa_internacional' as const, label: 'Champions Internacional FIFA', emoji: '🌍' },
+          { id: 'super_mundial_clubes' as const, label: 'Super Mundial de Clubes', emoji: '🌐' },
+          { id: 'intercontinental' as const, label: 'Copa Intercontinental', emoji: '🏅' },
+          { id: 'world_guests' as const, label: 'Convidados Mundiais', emoji: '✈️' },
+        ] as const
+      )
+        .map((opt) => ({
+          ...opt,
+          count: countFor(opt.id),
+          accent: 'amber' as const,
+        }))
+        .filter((opt) => opt.count > 0);
+
+      return {
+        title: `Pasta Mundiais FIFA (${worldOptions.length} filtros ativos)`,
+        subtitle: 'Clubes participantes da Champions Internacional, Super Mundial FIFA e Copa Intercontinental',
+        options: [
+          {
+            id: 'ALL',
+            label: 'Todos Mundiais FIFA',
+            emoji: '🌐',
+            count: totalWorld,
+            accent: 'amber',
+          },
+          ...worldOptions,
         ],
       };
     }
@@ -1003,8 +1077,8 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
 
       if (categoryFilter === 'RIVALS') {
         if (!rivalry?.isDerby) return false;
-      } else if (categoryFilter === 'CONTINENTAIS') {
-        if (!clubMatchesContinentFolder(club, isWorldGuest, 'CONTINENTAIS')) return false;
+      } else if (categoryFilter === 'CONTINENTAIS' || categoryFilter === 'MUNDIAIS') {
+        if (!clubMatchesContinentFolder(club, isWorldGuest, categoryFilter)) return false;
         if (!matchesSpecificLeague(club, isWorldGuest, specificLeagueFilter)) return false;
       } else if (categoryFilter !== 'ALL') {
         if (selectedCountryFolderId !== 'ALL') {

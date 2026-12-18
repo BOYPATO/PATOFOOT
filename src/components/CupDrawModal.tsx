@@ -143,6 +143,8 @@ export const CupDrawModal: React.FC<CupDrawModalProps> = ({
         competition === 'copa_internacional' ||
         competition === 'super_mundial_clubes' ||
         competition === 'afc_champions' ||
+        competition === 'caf_champions' ||
+        competition === 'caf_confederation' ||
         competition === 'champions_league' ||
         competition === 'europa_league' ||
         competition === 'conference_league' ||

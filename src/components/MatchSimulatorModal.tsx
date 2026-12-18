@@ -461,6 +461,8 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
       userFixture.competition === 'estadual' ||
       userFixture.competition === 'concacaf_champions' ||
       userFixture.competition === 'afc_champions' ||
+      userFixture.competition === 'caf_champions' ||
+      userFixture.competition === 'caf_confederation' ||
       userFixture.competition === 'intercontinental' ||
       userFixture.competition === 'eng_community_shield' ||
       userFixture.competition === 'eng_fa_cup' ||
