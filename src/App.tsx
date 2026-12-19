@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense, startTransition } from 'react';
 import { setErrorLogGameContext } from './services/errorLoggerService';
 import { ScrollableTabStrip } from './components/ScrollableTabStrip';
 import { QuickTabsRibbon } from './components/QuickTabsRibbon';
@@ -388,8 +388,11 @@ import {
 } from './utils/worldBallonDorEngine';
 import { archiveSeasonBestXIAndApplyCareerAwards } from './utils/awardsMasterEngine';
 import {
+  CURRENT_SUPERMUNDIAL_2029_VERSION,
+  ensureSuperMundialCycleHistory,
   generateSuperMundialFixtures,
   isSuperClubWorldCupYear,
+  recordSuperMundialSeasonIntoHistory,
 } from './utils/superClubWorldCupEngine';
 import { evaluateManagerAchievementsAndHallOfFame } from './utils/careerAchievementsEngine';
 import { executeInstantUserMatch } from './utils/instantMatchEngine';
@@ -438,7 +441,9 @@ import {
   generateUefaSupercupFixtures,
   generateRecopaFixtures,
   generateEstadualFixtures, 
-  COMPETITIONS_CATALOG 
+  COMPETITIONS_CATALOG,
+  CURRENT_LIBERTADORES_2027_DRAW_VERSION,
+  CURRENT_SULAMERICANA_2027_DRAW_VERSION,
 } from './utils/competitionsEngine';
 import { generateAllEnglishCupsFixtures } from './utils/englishCupsEngine';
 import {
@@ -767,7 +772,10 @@ import {
   generateCafChampionsFixtures,
   generateCafConfederationFixtures,
 } from './utils/cafCompetitionsEngine';
-import { generateOfcChampionsFixturesAndStandings } from './utils/ofcChampionsEngine';
+import {
+  generateOfcChampionsFixturesAndStandings,
+  resolveOfcChampionsChampionId,
+} from './utils/ofcChampionsEngine';
 import { generateLeaguesCupFixturesAndStandings } from './utils/leaguesCupEngine';
 import {
   createOnDemandPressConference,
@@ -2105,24 +2113,34 @@ function sanitizeSave(save: GameSave): GameSave {
     Array.isArray(save.standingsCopaVerde) &&
     (save.standingsCopaVerde.length >= 24 || savedCvPlayed);
 
-  const fixturesLibertadores = needsCbf2027CalendarSync
-    ? libData.fixtures
-    : mergeCupTemplateWithPlayed(libData.fixtures, save.fixturesLibertadores);
+  const needsLibertadores2027Migration =
+    saSeasonYear === 2027 &&
+    (save.libertadores2027DrawVersion ?? 0) < CURRENT_LIBERTADORES_2027_DRAW_VERSION &&
+    !(save.fixturesLibertadores || []).some((f) => f.played);
+  const fixturesLibertadores =
+    needsCbf2027CalendarSync || needsLibertadores2027Migration
+      ? libData.fixtures
+      : mergeCupTemplateWithPlayed(libData.fixtures, save.fixturesLibertadores);
   const savedSulaList = save.fixturesSulamericana || [];
   const savedSulaHasPlayoffs = savedSulaList.some((f) => f.id === 'sula_playoffs_m0_ida');
   const savedSulaOitavasPlayed = savedSulaList.some(
     (f) => f.id.startsWith('sula_oitavas_') && f.played
   );
-  const fixturesSulamericana = needsCbf2027CalendarSync
-    ? sulaData.fixtures
-    : !needsCalendarMigration && !savedSulaHasPlayoffs && savedSulaOitavasPlayed
-    ? savedSulaList
-    : mergeCupTemplateWithPlayed(sulaData.fixtures, save.fixturesSulamericana).map((f) => {
-        if (!savedSulaHasPlayoffs && !f.played && f.id.startsWith('sula_oitavas_')) {
-          return { ...f, homeTeamId: 'tbd', awayTeamId: 'tbd' };
-        }
-        return f;
-      });
+  const needsSulamericana2027Migration =
+    saSeasonYear === 2027 &&
+    (save.sulamericana2027DrawVersion ?? 0) < CURRENT_SULAMERICANA_2027_DRAW_VERSION &&
+    !(save.fixturesSulamericana || []).some((f) => f.played);
+  const fixturesSulamericana =
+    needsCbf2027CalendarSync || needsSulamericana2027Migration
+      ? sulaData.fixtures
+      : !needsCalendarMigration && !savedSulaHasPlayoffs && savedSulaOitavasPlayed
+      ? savedSulaList
+      : mergeCupTemplateWithPlayed(sulaData.fixtures, save.fixturesSulamericana).map((f) => {
+          if (!savedSulaHasPlayoffs && !f.played && f.id.startsWith('sula_oitavas_')) {
+            return { ...f, homeTeamId: 'tbd', awayTeamId: 'tbd' };
+          }
+          return f;
+        });
   const savedCdbPlayed = (save.fixturesCopaBrasil || []).some((f) => f.played);
   const hasOfficialCopaBrasil2027 =
     saSeasonYear === 2027 &&
@@ -3291,7 +3309,7 @@ function sanitizeSave(save: GameSave): GameSave {
   const knownCafChamp =
     save.reigningCafChampId ||
     resolveCupChampionId(save.fixturesCafChampions) ||
-    'wl_rsa_mam';
+    'wl_rsa_sun';
   const knownCafConfedChamp =
     save.reigningCafConfedChampId ||
     resolveCupChampionId(save.fixturesCafConfederation);
@@ -3428,16 +3446,28 @@ function sanitizeSave(save: GameSave): GameSave {
       ? resolveCupChampionId(fixturesCafChampions) || save.reigningCafChampId
       : undefined;
 
+  const ofcFinalForIntercont = fixturesOfcChampions.find((f) => f.id === 'ofc_final_volta');
+  const hasEarnedCurrentOfcChamp =
+    intercontSeasonYear >= 2027 &&
+    Boolean(ofcFinalForIntercont?.played) &&
+    (!ofcFinalForIntercont?.date ||
+      ofcFinalForIntercont.date.slice(0, 4) === String(intercontSeasonYear));
+  const resolvedOfcChampForIntercont =
+    intercontSeasonYear >= 2027 && hasEarnedCurrentOfcChamp
+      ? resolveOfcChampionsChampionId(fixturesOfcChampions)
+      : undefined;
+
   const intercontTemplate = generateIntercontinentalFixtures(
     intercontSeasonYear,
     intercontSeasonYear === 2026 ? knownLibChamp : resolveCupChampionId(fixturesLibertadores),
     earnedUclChampForIntercont,
     sanitizedClubs,
     intercontSeasonYear === 2026 ? standingsWorldLeagues : undefined,
-    intercontSeasonYear === 2026 ? knownCintChamp : resolveCupChampionId(fixturesCopaInternacional),
+    intercontSeasonYear === 2026 ? knownCintChamp : undefined,
     intercontSeasonYear === 2026 ? knownConcacafChamp : resolveCupChampionId(fixturesConcacafChampions),
     resolvedAfcChampForIntercont,
-    resolvedCafChampForIntercont
+    resolvedCafChampForIntercont,
+    resolvedOfcChampForIntercont
   );
   const savedIntercontList = save.fixturesIntercontinental || [];
   const hasUpdatedIntercont2026 =
@@ -3468,6 +3498,16 @@ function sanitizeSave(save: GameSave): GameSave {
     intercontSeasonYear === 2026 && !hasUpdatedIntercont2026 && !hasPlayedDec2026Intercont;
   const savedFinal2027Plus = savedIntercontList.find((f) => f.id.startsWith('intercont_final_'));
   const savedPo2027Plus = savedIntercontList.find((f) => f.id.startsWith('intercont_po_'));
+  const expectedPoSlot2027Plus =
+    intercontSeasonYear % 2 === 0 ? 'TBD_CINT_CHAMP' : 'TBD_CAF_CHAMP';
+  const expectedPoHostResolved =
+    intercontSeasonYear % 2 === 0 ? resolvedAfcChampForIntercont : resolvedCafChampForIntercont;
+  const hasWrongAlternatingPoSlot =
+    intercontSeasonYear >= 2027 &&
+    !savedIntercontList.some((f) => f.played) &&
+    Boolean(savedPo2027Plus) &&
+    savedPo2027Plus!.homeTeamId.toUpperCase().startsWith('TBD') &&
+    savedPo2027Plus!.homeTeamId !== expectedPoSlot2027Plus;
   const hasPremature2027IntercontClubs =
     intercontSeasonYear >= 2027 &&
     !savedIntercontList.some((f) => f.played) &&
@@ -3476,14 +3516,16 @@ function sanitizeSave(save: GameSave): GameSave {
       !earnedUclChampForIntercont) ||
       (Boolean(savedPo2027Plus) &&
         !savedPo2027Plus!.homeTeamId.toUpperCase().startsWith('TBD') &&
-        !resolvedAfcChampForIntercont) ||
+        !expectedPoHostResolved) ||
       (Boolean(savedPo2027Plus) &&
         !savedPo2027Plus!.awayTeamId.toUpperCase().startsWith('TBD') &&
         (resolvedPreDate || '') < `${intercontSeasonYear}-08-01`));
   const needsIntercont5Migration =
     intercontSeasonYear >= 2027 &&
     !savedIntercontList.some((f) => f.played) &&
-    (savedIntercontList.length < 5 || hasPremature2027IntercontClubs);
+    (savedIntercontList.length < 5 ||
+      hasPremature2027IntercontClubs ||
+      hasWrongAlternatingPoSlot);
   const fixturesIntercontinental =
     needsIntercont2026Migration || needsIntercont5Migration
       ? intercontTemplate
@@ -3602,6 +3644,10 @@ function sanitizeSave(save: GameSave): GameSave {
       : euTemplate.standingsEurope[leagueId];
   }
 
+  const superMundialCycleHistory = ensureSuperMundialCycleHistory(
+    save.superMundialCycleHistory
+  );
+
   const smwcTemplate = isSuperClubWorldCupYear(saSeasonYear)
     ? generateSuperMundialFixtures(
         {
@@ -3617,7 +3663,12 @@ function sanitizeSave(save: GameSave): GameSave {
           fixturesAfcChampions,
           fixturesCafChampions,
           fixturesCafConfederation,
+          fixturesOfcChampions,
           reigningUclChampId: knownUclChamp,
+          reigningCafChampId: knownCafChamp,
+          saSeasonYear,
+          europeSeasonYear,
+          superMundialCycleHistory,
         },
         saSeasonYear
       )
@@ -4003,6 +4054,10 @@ function sanitizeSave(save: GameSave): GameSave {
     afcChampions2026Version: CURRENT_AFC_CHAMPIONS_2026_VERSION,
     cafChampions2026Version: CURRENT_CAF_CHAMPIONS_2026_VERSION,
     cafConfederation2026Version: CURRENT_CAF_CONFEDERATION_2026_VERSION,
+    libertadores2027DrawVersion: CURRENT_LIBERTADORES_2027_DRAW_VERSION,
+    sulamericana2027DrawVersion: CURRENT_SULAMERICANA_2027_DRAW_VERSION,
+    superMundial2029Version: CURRENT_SUPERMUNDIAL_2029_VERSION,
+    superMundialCycleHistory,
     potiguarCopaBrasilQualifiedIds,
     potiguarCopaNordesteQualifiedIds,
     estadualCopaBrasilQualifiedIds,
@@ -4104,12 +4159,14 @@ function sanitizeSave(save: GameSave): GameSave {
     standingsB,
     standingsC,
     standingsD,
-    standingsLibertadores: needsCalendarMigration
-      ? libData.standings
-      : save.standingsLibertadores || libData.standings,
-    standingsSulamericana: needsCalendarMigration
-      ? sulaData.standings
-      : save.standingsSulamericana || sulaData.standings,
+    standingsLibertadores:
+      needsCalendarMigration || needsLibertadores2027Migration
+        ? libData.standings
+        : save.standingsLibertadores || libData.standings,
+    standingsSulamericana:
+      needsCalendarMigration || needsSulamericana2027Migration
+        ? sulaData.standings
+        : save.standingsSulamericana || sulaData.standings,
     standingsEstadual:
       needsCalendarMigration || !hasAll27EstaduaisInSave
         ? recomputeAllStandings({
@@ -4641,6 +4698,12 @@ export default function App() {
     string | undefined
   >(undefined);
   const [standingsCompNonce, setStandingsCompNonce] = useState<number>(0);
+  const [standingsNeedsBallonDor, setStandingsNeedsBallonDor] = useState<boolean>(false);
+  const handleNavigateTab = useCallback((tab: React.SetStateAction<string>) => {
+    startTransition(() => {
+      setActiveTab(tab);
+    });
+  }, []);
   const [compStatsInitialCompId, setCompStatsInitialCompId] = useState<string | undefined>(
     undefined
   );
@@ -4797,10 +4860,13 @@ export default function App() {
     });
   }, [gameState, isAtTitleScreen]);
 
+  const shouldComputeBallonDor =
+    activeTab === 'awards' || (activeTab === 'standings' && standingsNeedsBallonDor);
+
   const liveWorldBallonDor = useMemo(() => {
-    if (!gameState || (activeTab !== 'standings' && activeTab !== 'awards')) return null;
+    if (!gameState || !shouldComputeBallonDor) return null;
     return computeWorldBallonDorStandings(gameState);
-  }, [gameState, activeTab]);
+  }, [gameState, shouldComputeBallonDor]);
 
   // Trigger CelebrationModal automatically whenever the user wins a new major title or Ballon d'Or live
   useEffect(() => {
@@ -6119,6 +6185,10 @@ export default function App() {
       afcChampions2026Version: CURRENT_AFC_CHAMPIONS_2026_VERSION,
       cafChampions2026Version: CURRENT_CAF_CHAMPIONS_2026_VERSION,
       cafConfederation2026Version: CURRENT_CAF_CONFEDERATION_2026_VERSION,
+      libertadores2027DrawVersion: CURRENT_LIBERTADORES_2027_DRAW_VERSION,
+      sulamericana2027DrawVersion: CURRENT_SULAMERICANA_2027_DRAW_VERSION,
+      superMundial2029Version: CURRENT_SUPERMUNDIAL_2029_VERSION,
+      superMundialCycleHistory: ensureSuperMundialCycleHistory(),
       potiguarCopaBrasilQualifiedIds: ['abc', 'arn', 'rn_pot'],
       potiguarCopaNordesteQualifiedIds: ['abc', 'arn'],
       soccerWikiBrasilVersion: CURRENT_SOCCERWIKI_BRASIL_VERSION,
@@ -12117,6 +12187,35 @@ export default function App() {
           }
         );
 
+        const updatedSmwcCycleEu = recordSuperMundialSeasonIntoHistory(
+          completedPrev.superMundialCycleHistory,
+          [
+            {
+              confederation: 'UEFA',
+              seasonEndYear: curEuYear + 1,
+              fixtures: completedPrev.fixturesChampionsLeague,
+              explicitChampionId: effectiveReigningUcl,
+            },
+            {
+              confederation: 'AFC',
+              seasonEndYear: curEuYear + 1,
+              fixtures: completedPrev.fixturesAfcChampions,
+              explicitChampionId: effectiveReigningAfc,
+            },
+            {
+              confederation: 'CAF',
+              seasonEndYear: curEuYear + 1,
+              fixtures: completedPrev.fixturesCafChampions,
+              explicitChampionId: effectiveReigningCaf,
+            },
+            {
+              confederation: 'OFC',
+              seasonEndYear: curEuYear + 1,
+              fixtures: completedPrev.fixturesOfcChampions,
+            },
+          ]
+        );
+
         const nextSeasonDraft: GameSave = {
           ...completedPrev,
           settledPrizeSeasonKeys: completedPrevSettledEu.settledPrizeSeasonKeys,
@@ -12124,6 +12223,8 @@ export default function App() {
           afcChampions2026Version: CURRENT_AFC_CHAMPIONS_2026_VERSION,
           cafChampions2026Version: CURRENT_CAF_CHAMPIONS_2026_VERSION,
           cafConfederation2026Version: CURRENT_CAF_CONFEDERATION_2026_VERSION,
+          superMundial2029Version: CURRENT_SUPERMUNDIAL_2029_VERSION,
+          superMundialCycleHistory: updatedSmwcCycleEu,
           currentSeasonYear: isStillEu ? nextEuYear : activeSaYear,
           europeSeasonYear: nextEuYear,
           saSeasonYear: activeSaYear,
@@ -12642,6 +12743,22 @@ export default function App() {
         },
       ];
 
+      const updatedSmwcCycleSa = recordSuperMundialSeasonIntoHistory(
+        completedPrev.superMundialCycleHistory,
+        [
+          {
+            confederation: 'CONMEBOL',
+            seasonEndYear: curSaYear,
+            fixtures: completedPrev.fixturesLibertadores,
+          },
+          {
+            confederation: 'CONCACAF',
+            seasonEndYear: curSaYear,
+            fixtures: completedPrev.fixturesConcacafChampions,
+          },
+        ]
+      );
+
       const smwcNextData = isSuperClubWorldCupYear(nextYear)
         ? generateSuperMundialFixtures(
             {
@@ -12657,7 +12774,12 @@ export default function App() {
               fixturesAfcChampions: completedPrev.fixturesAfcChampions,
               fixturesCafChampions: completedPrev.fixturesCafChampions,
               fixturesCafConfederation: completedPrev.fixturesCafConfederation,
+              fixturesOfcChampions: completedPrev.fixturesOfcChampions,
               reigningUclChampId: completedPrev.reigningUclChampId,
+              reigningCafChampId: completedPrev.reigningCafChampId,
+              saSeasonYear: nextYear,
+              europeSeasonYear: activeEuYear,
+              superMundialCycleHistory: updatedSmwcCycleSa,
             },
             nextYear
           )
@@ -12669,7 +12791,7 @@ export default function App() {
               {
                 id: `msg_smwc_season_${nextYear}`,
                 title: `🌎 Ano de Super Mundial FIFA ${nextYear}: 32 Gigantes Sorteados (15/06 a 13/07)!`,
-                message: `Chegou o ano do Super Mundial de Clubes FIFA com 32 equipes! Os classificados da UEFA (12), CONMEBOL (6), CONCACAF (4), AFC/Ásia (4), CAF/África (4) e Champions Internacional (2) já estão nos Grupos A–H para o torneio de meio de temporada (15 de Junho a 13 de Julho de ${nextYear})!`,
+                message: `Chegou o ano do Super Mundial de Clubes FIFA quadrienal com 32 equipes! Os classificados da UEFA (12), CONMEBOL (6), AFC (4), CAF (4), CONCACAF (4), OFC (1) e País-Sede (1) já estão nos Grupos A–H para o torneio de meio de temporada (15 de Junho a 13 de Julho de ${nextYear})!`,
                 date: nextSeasonStartDisplay,
                 round: 1,
                 read: false,
@@ -12798,6 +12920,10 @@ export default function App() {
         canada2026RosterVersion: CURRENT_CANADA_2026_ROSTER_VERSION,
         russia2026RosterVersion: CURRENT_RUSSIA_2026_ROSTER_VERSION,
         shakhtarSpecial1Version: CURRENT_SHAKHTAR_SP1_VERSION,
+        libertadores2027DrawVersion: CURRENT_LIBERTADORES_2027_DRAW_VERSION,
+        sulamericana2027DrawVersion: CURRENT_SULAMERICANA_2027_DRAW_VERSION,
+        superMundial2029Version: CURRENT_SUPERMUNDIAL_2029_VERSION,
+        superMundialCycleHistory: updatedSmwcCycleSa,
         currentSeasonYear: isNowEu ? activeEuYear : nextYear,
         saSeasonYear: nextYear,
         europeSeasonYear: activeEuYear,
@@ -15316,7 +15442,7 @@ export default function App() {
         <main className="patofoot-tab-viewport flex-1 min-w-0 max-w-7xl mx-auto w-full px-3 sm:px-6 pt-3.5 sm:pt-6 pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-8">
           <QuickTabsRibbon
             activeTab={activeTab}
-            setActiveTab={setActiveTab}
+            setActiveTab={handleNavigateTab}
             sidebarCollapsed={isSidebarCollapsed}
             unreadCount={unreadMessagesCount}
             scoutingBadge={activeScoutingMissionsCount}
@@ -15448,7 +15574,7 @@ export default function App() {
                         data-tab-active={isSubActive ? 'true' : undefined}
                         onClick={() => {
                           soundEngine.playClick();
-                          setActiveTab(sub.id);
+                          handleNavigateTab(sub.id);
                         }}
                         className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                           isSubActive
@@ -15963,6 +16089,7 @@ export default function App() {
             standingsOfcChampions={gameState.standingsOfcChampions}
             standingsLeaguesCup={gameState.standingsLeaguesCup}
             standingsSuperMundial={gameState.standingsSuperMundial}
+            superMundialCycleHistory={gameState.superMundialCycleHistory}
             fixturesA={gameState.fixturesA}
             fixturesB={gameState.fixturesB}
             fixturesC={gameState.fixturesC}
@@ -16012,6 +16139,7 @@ export default function App() {
             competitionSelectNonce={standingsCompNonce}
             managerName={gameState.managerName}
             liveWorldBallonDor={liveWorldBallonDor}
+            onBallonDorNeededChange={setStandingsNeedsBallonDor}
             worldBallonDorHistory={gameState.worldBallonDorHistory || []}
             individualAwardsHistory={gameState.individualAwardsHistory || []}
             seasonBestXIHistory={gameState.seasonBestXIHistory || []}

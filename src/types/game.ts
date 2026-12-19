@@ -2794,6 +2794,37 @@ export interface SeasonHistoryRecord {
   topPerformersSnapshot: SeasonPlayerStatSnapshot[];
 }
 
+export type SuperMundialCycleConfederation =
+  | 'UEFA'
+  | 'CONMEBOL'
+  | 'AFC'
+  | 'CAF'
+  | 'CONCACAF'
+  | 'OFC';
+
+export interface SuperMundialClubCycleStats {
+  points: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  /** 0=none, 1=grupos/liga, 2=oitavas, 3=quartas, 4=semi, 5=final/vice, 6=campeao */
+  bestStage: number;
+  bestStageSeason: number;
+  lastSeasonPlayed: number;
+  lastSeasonStage: number;
+  seasonsRecorded: number[];
+}
+
+export interface SuperMundialCycleRecord {
+  editionYear: number;
+  champions: Record<SuperMundialCycleConfederation, Record<number, string>>;
+  ranking: Record<SuperMundialCycleConfederation, Record<string, SuperMundialClubCycleStats>>;
+  hostClubId?: string;
+  hostLabel?: string;
+}
+
 export interface GameSave {
   version: string;
   calendarVersion?: number;
@@ -2809,6 +2840,8 @@ export interface GameSave {
   estaduais2026Version?: number;
   serieD2027ParticipantsVersion?: number;
   serieC2027FormatVersion?: number;
+  superMundial2029Version?: number;
+  superMundialCycleHistory?: Record<number, SuperMundialCycleRecord>;
   ecuador2026RosterVersion?: number;
   colombia2026RosterVersion?: number;
   uruguay2026RosterVersion?: number;
@@ -2831,6 +2864,8 @@ export interface GameSave {
   afcChampionsTwo2026Version?: number;
   cafChampions2026Version?: number;
   cafConfederation2026Version?: number;
+  libertadores2027DrawVersion?: number;
+  sulamericana2027DrawVersion?: number;
   shakhtarSpecial1Version?: number;
   soccerWikiBrasilVersion?: number;
   soccerWikiEnglandVersion?: number;

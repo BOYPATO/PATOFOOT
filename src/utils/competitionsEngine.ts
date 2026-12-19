@@ -22,6 +22,8 @@ import {
   getCopaBrasilScheduleDates,
   getConmebolContinentalScheduleDates,
   getUefaCompetitionCalendarDates,
+  LIBERTADORES_2027_CALENDAR,
+  SULAMERICANA_2027_CALENDAR,
   addDays,
   isDateInFifaPause,
 } from './calendarUtils';
@@ -36,11 +38,16 @@ import {
   drawLibertadoresPreliminaryPhase1,
   drawLibertadoresPreliminaryPhase2,
   drawSulamericanaPreliminaryPhase1,
+  LIB_PRE3_PAIRINGS_2027,
+  OFFICIAL_LIBERTADORES_2027,
+  OFFICIAL_SULAMERICANA_2027,
   seedContinentalGroupsWithCountryProtection,
   seedLibertadoresGroupsWithConmebolPots,
   seedSulamericanaGroupsWithConmebolPots,
   SOUTH_AMERICAN_LEAGUES_META,
+  SULA_COUNTRY_CODE_TO_NAME,
 } from './southAmericaLeaguesEngine';
+
 import {
   computeUefaContinentalQualifiers,
   EUROPEAN_LEAGUES_META,
@@ -49,6 +56,7 @@ import {
   INITIAL_CONFERENCE_LEAGUE_CLUB_IDS,
   seedUefa36ClubsByCoefficient,
 } from './europeLeaguesEngine';
+
 import {
   computeWorldInternationalQualifiers,
   WORLD_LEAGUES_META,
@@ -56,6 +64,9 @@ import {
 
 import { SOCCERWIKI_COMPETITION_LOGOS } from './soccerWikiBrazilEngine';
 import { SOCCERWIKI_ENGLAND_COMPETITION_LOGOS } from './soccerWikiEnglandEngine';
+
+export const CURRENT_LIBERTADORES_2027_DRAW_VERSION = 3;
+export const CURRENT_SULAMERICANA_2027_DRAW_VERSION = 1;
 
 export interface CompetitionMeta {
   id: CompetitionType;
@@ -4353,11 +4364,23 @@ export function build32ClubContinentalCompetition(
 
     const pinConmebol2027 =
       year === 2027 && (competition === 'libertadores' || competition === 'sulamericana');
+    const conmebol2027Cal =
+      year === 2027 && competition === 'libertadores'
+        ? LIBERTADORES_2027_CALENDAR
+        : year === 2027 && competition === 'sulamericana'
+        ? SULAMERICANA_2027_CALENDAR
+        : undefined;
     const groupLetterOffset = groupName.charCodeAt(groupName.length - 1) || 0;
     matchPairs.forEach((pairs, rIdx) => {
+      const roundWindow = conmebol2027Cal ? conmebol2027Cal.groupRoundDates[rIdx] : undefined;
       const dStr = conmebolSched.groupDates[rIdx] || getMidweekCupDate(6 + rIdx * 2, year);
       pairs.forEach(([h, a], mIdx) => {
-        const slot = pinConmebol2027
+        const slot = conmebol2027Cal && roundWindow
+          ? {
+              date: roundWindow[(groupLetterOffset + mIdx) % roundWindow.length],
+              time: (mIdx + groupLetterOffset) % 2 === 0 ? '19:00' : '21:30',
+            }
+          : pinConmebol2027
           ? { date: dStr, time: (mIdx + groupLetterOffset) % 2 === 0 ? '19:00' : '21:00' }
           : assignVariedMatchDaySlot(
               dStr,
@@ -4392,8 +4415,23 @@ export function build32ClubContinentalCompetition(
 
   const pinConmebolKo2027 =
     year === 2027 && (competition === 'libertadores' || competition === 'sulamericana');
-  const conmebolKoSlot = (baseDate: string, idx: number, roundNum: number, fallbackTime: string) =>
-    pinConmebolKo2027
+  const conmebolKo2027Cal =
+    year === 2027 && competition === 'libertadores'
+      ? LIBERTADORES_2027_CALENDAR
+      : year === 2027 && competition === 'sulamericana'
+      ? SULAMERICANA_2027_CALENDAR
+      : undefined;
+  const isLibKo2027 = Boolean(conmebolKo2027Cal);
+  const conmebolKoSlot = (
+    baseDate: string,
+    idx: number,
+    roundNum: number,
+    fallbackTime: string,
+    windowDates?: readonly string[]
+  ) =>
+    isLibKo2027 && windowDates && windowDates.length > 0
+      ? { date: windowDates[idx % windowDates.length], time: idx % 2 === 0 ? '19:00' : '21:30' }
+      : pinConmebolKo2027
       ? { date: baseDate, time: idx % 2 === 0 ? '19:00' : '21:00' }
       : assignVariedMatchDaySlot(baseDate, idx, roundNum, 99, `${competition}_ko_${year}`, {
           keepLastRoundSimultaneous: false,
@@ -4411,8 +4449,20 @@ export function build32ClubContinentalCompetition(
     const playoffIdaDate = conmebolSched.playoffIdaDate;
     const playoffVoltaDate = conmebolSched.playoffVoltaDate;
     for (let i = 0; i < 8; i++) {
-      const idaSlot = conmebolKoSlot(playoffIdaDate, i, 7, defaultKickoffTime);
-      const voltaSlot = conmebolKoSlot(playoffVoltaDate, i, 8, defaultKickoffTime);
+      const idaSlot = conmebolKoSlot(
+        playoffIdaDate,
+        i,
+        7,
+        defaultKickoffTime,
+        year === 2027 ? SULAMERICANA_2027_CALENDAR.playoffIdaDates : undefined
+      );
+      const voltaSlot = conmebolKoSlot(
+        playoffVoltaDate,
+        i,
+        8,
+        defaultKickoffTime,
+        year === 2027 ? SULAMERICANA_2027_CALENDAR.playoffVoltaDates : undefined
+      );
       fixtures.push({
         id: `${prefix}_playoffs_m${i}_ida`,
         round: 7,
@@ -4448,8 +4498,20 @@ export function build32ClubContinentalCompetition(
   const oitavasIdaDate = conmebolSched.oitavasIdaDate;
   const oitavasVoltaDate = conmebolSched.oitavasVoltaDate;
   for (let i = 0; i < 8; i++) {
-    const idaSlot = conmebolKoSlot(oitavasIdaDate, i, 7 + roundOffset, '21:30');
-    const voltaSlot = conmebolKoSlot(oitavasVoltaDate, i, 8 + roundOffset, '21:30');
+    const idaSlot = conmebolKoSlot(
+      oitavasIdaDate,
+      i,
+      7 + roundOffset,
+      '21:30',
+      isLibKo2027 ? LIBERTADORES_2027_CALENDAR.oitavasIdaDates : undefined
+    );
+    const voltaSlot = conmebolKoSlot(
+      oitavasVoltaDate,
+      i,
+      8 + roundOffset,
+      '21:30',
+      isLibKo2027 ? LIBERTADORES_2027_CALENDAR.oitavasVoltaDates : undefined
+    );
     fixtures.push({
       id: `${prefix}_oitavas_m${i}_ida`,
       round: 7 + roundOffset,
@@ -4484,8 +4546,20 @@ export function build32ClubContinentalCompetition(
   const quartasIdaDate = conmebolSched.quartasIdaDate;
   const quartasVoltaDate = conmebolSched.quartasVoltaDate;
   for (let q = 0; q < 4; q++) {
-    const idaSlot = conmebolKoSlot(quartasIdaDate, q, 9 + roundOffset, '21:30');
-    const voltaSlot = conmebolKoSlot(quartasVoltaDate, q, 10 + roundOffset, '21:30');
+    const idaSlot = conmebolKoSlot(
+      quartasIdaDate,
+      q,
+      9 + roundOffset,
+      '21:30',
+      isLibKo2027 ? LIBERTADORES_2027_CALENDAR.quartasIdaDates : undefined
+    );
+    const voltaSlot = conmebolKoSlot(
+      quartasVoltaDate,
+      q,
+      10 + roundOffset,
+      '21:30',
+      isLibKo2027 ? LIBERTADORES_2027_CALENDAR.quartasVoltaDates : undefined
+    );
     fixtures.push({
       id: `${prefix}_quartas_m${q}_ida`,
       round: 9 + roundOffset,
@@ -4533,8 +4607,20 @@ export function build32ClubContinentalCompetition(
       : 'Semifinal da Conference League';
 
   for (let s = 0; s < 2; s++) {
-    const idaSlot = conmebolKoSlot(semiIdaDate, s, 11 + roundOffset, defaultKickoffTime);
-    const voltaSlot = conmebolKoSlot(semiVoltaDate, s, 12 + roundOffset, defaultKickoffTime);
+    const idaSlot = conmebolKoSlot(
+      semiIdaDate,
+      s,
+      11 + roundOffset,
+      defaultKickoffTime,
+      isLibKo2027 ? LIBERTADORES_2027_CALENDAR.semiIdaDates : undefined
+    );
+    const voltaSlot = conmebolKoSlot(
+      semiVoltaDate,
+      s,
+      12 + roundOffset,
+      defaultKickoffTime,
+      isLibKo2027 ? LIBERTADORES_2027_CALENDAR.semiVoltaDates : undefined
+    );
     fixtures.push({
       id: `${prefix}_semi_${s + 1}_ida`,
       round: 11 + roundOffset,
@@ -4648,13 +4734,15 @@ export interface LibertadoresPreliminaryConfig {
   libertadoresChampId?: string;
   sulamericanaChampId?: string;
   shufflePots?: boolean;
+  fixedPots?: [string[], string[], string[], string[]];
+  useOfficial2027Draw?: boolean;
 }
 
 /**
  * Gera os confrontos oficiais da Pré-Libertadores (19 clubes -> 4 vagas G1–G4 para o Pote 4 dos Grupos):
  * - 1ª Fase Preliminar (6 clubes -> 3 vencedores E1–E3): Pote 1 decide volta em casa, trava de país.
  * - 2ª Fase Preliminar (13 diretos + E1–E3 = 16 clubes -> 8 vencedores C1–C8): Pote 1 decide volta em casa, trava de país.
- * - 3ª Fase Preliminar (8 clubes -> 4 classificados G1–G4): chaveamento pré-definido (C1xC2, C3xC4, C5xC6, C7xC8),
+ * - 3ª Fase Preliminar (8 clubes -> 4 classificados G1–G4): chaveamento pré-definido (2027+: C1xC8, C2xC7, C3xC6, C4xC5; 2026: C1xC2..C7xC8),
  *   melhor ranqueado CONMEBOL decide a volta em casa.
  */
 export function buildLibertadoresPreliminaryFixtures(params: {
@@ -4663,18 +4751,27 @@ export function buildLibertadoresPreliminaryFixtures(params: {
   clubs: Club[];
   year: number;
   shuffle?: boolean;
+  useOfficial2027Draw?: boolean;
 }): {
   fixtures: Fixture[];
   phase1Draw: ReturnType<typeof drawLibertadoresPreliminaryPhase1>;
   phase2Draw: ReturnType<typeof drawLibertadoresPreliminaryPhase2>;
 } {
-  const { phase1Ids, phase2Ids, clubs, year, shuffle = false } = params;
+  const { phase1Ids, phase2Ids, clubs, year, shuffle = false, useOfficial2027Draw = false } = params;
   const conmebolSched = getConmebolContinentalScheduleDates(year);
   const fixtures: Fixture[] = [];
+  const clubIds = new Set(clubs.map((c) => c.id));
 
   const pinConmebol2027 = year === 2027;
-  const preSlot = (baseDate: string, idx: number, roundNum: number) =>
-    pinConmebol2027
+  const preSlot = (
+    baseDate: string,
+    idx: number,
+    roundNum: number,
+    windowDates?: readonly string[]
+  ) =>
+    pinConmebol2027 && windowDates && windowDates.length > 0
+      ? { date: windowDates[idx % windowDates.length], time: idx % 2 === 0 ? '19:00' : '21:30' }
+      : pinConmebol2027
       ? { date: baseDate, time: idx % 2 === 0 ? '19:00' : '21:30' }
       : assignVariedMatchDaySlot(baseDate, idx, roundNum, 99, `libertadores_pre_${year}`, {
           keepLastRoundSimultaneous: false,
@@ -4684,15 +4781,48 @@ export function buildLibertadoresPreliminaryFixtures(params: {
           fallbackTime: '21:30',
         });
 
-  const phase1Draw = drawLibertadoresPreliminaryPhase1(phase1Ids, clubs, { shuffle });
+  const canUseOfficial2027 =
+    year === 2027 &&
+    useOfficial2027Draw &&
+    OFFICIAL_LIBERTADORES_2027.phase1Ids.every((id) => clubIds.has(id)) &&
+    OFFICIAL_LIBERTADORES_2027.phase2Direct13Ids.every((id) => clubIds.has(id));
+
+  const phase1Draw = canUseOfficial2027
+    ? {
+        pot1: OFFICIAL_LIBERTADORES_2027.phase1Ties.map((t) => t.voltaHomeId),
+        pot2: OFFICIAL_LIBERTADORES_2027.phase1Ties.map((t) => t.idaHomeId),
+        ties: OFFICIAL_LIBERTADORES_2027.phase1Ties.map((t) => ({
+          idaHomeId: t.idaHomeId,
+          voltaHomeId: t.voltaHomeId,
+        })),
+      }
+    : drawLibertadoresPreliminaryPhase1(phase1Ids, clubs, { shuffle });
+
   phase1Draw.ties.forEach((tie, idx) => {
-    const idaSlot = preSlot(conmebolSched.pre1IdaDate, idx, 1);
-    const voltaSlot = preSlot(conmebolSched.pre1VoltaDate, idx, 2);
+    const officialTie = canUseOfficial2027 ? OFFICIAL_LIBERTADORES_2027.phase1Ties[idx] : undefined;
+    const idaSlot = officialTie
+      ? { date: officialTie.idaDate, time: officialTie.time }
+      : preSlot(
+          conmebolSched.pre1IdaDate,
+          idx,
+          1,
+          LIBERTADORES_2027_CALENDAR.pre1IdaDates
+        );
+    const voltaSlot = officialTie
+      ? { date: officialTie.voltaDate, time: officialTie.time }
+      : preSlot(
+          conmebolSched.pre1VoltaDate,
+          idx,
+          2,
+          LIBERTADORES_2027_CALENDAR.pre1VoltaDates
+        );
+    const phase1Key = officialTie ? `Chave ${officialTie.key}` : `Chave E${idx + 1}`;
     fixtures.push({
       id: `lib_pre1_m${idx}_ida`,
       round: 1,
       competition: 'libertadores',
       cupPhase: 'Pré-Libertadores • 1ª Fase',
+      groupName: phase1Key,
       leg: 1,
       homeTeamId: tie.idaHomeId,
       awayTeamId: tie.voltaHomeId,
@@ -4707,6 +4837,7 @@ export function buildLibertadoresPreliminaryFixtures(params: {
       round: 2,
       competition: 'libertadores',
       cupPhase: 'Pré-Libertadores • 1ª Fase',
+      groupName: phase1Key,
       leg: 2,
       homeTeamId: tie.voltaHomeId,
       awayTeamId: tie.idaHomeId,
@@ -4718,15 +4849,44 @@ export function buildLibertadoresPreliminaryFixtures(params: {
     });
   });
 
-  const phase2Draw = drawLibertadoresPreliminaryPhase2(phase2Ids, clubs, { shuffle });
+  const phase2Draw = canUseOfficial2027
+    ? {
+        pot1: OFFICIAL_LIBERTADORES_2027.phase2Ties.map((t) => t.voltaHomeId),
+        pot2: OFFICIAL_LIBERTADORES_2027.phase2Ties.map((t) => t.idaHomeId),
+        ties: OFFICIAL_LIBERTADORES_2027.phase2Ties.map((t) => ({
+          idaHomeId: t.idaHomeId,
+          voltaHomeId: t.voltaHomeId,
+        })),
+      }
+    : drawLibertadoresPreliminaryPhase2(phase2Ids, clubs, { shuffle });
+
   phase2Draw.ties.forEach((tie, idx) => {
-    const idaSlot = preSlot(conmebolSched.pre2IdaDate, idx, 3);
-    const voltaSlot = preSlot(conmebolSched.pre2VoltaDate, idx, 4);
+    const officialTie = canUseOfficial2027 ? OFFICIAL_LIBERTADORES_2027.phase2Ties[idx] : undefined;
+    const baseIdaSlot = preSlot(
+      conmebolSched.pre2IdaDate,
+      idx,
+      3,
+      LIBERTADORES_2027_CALENDAR.pre2IdaDates
+    );
+    const baseVoltaSlot = preSlot(
+      conmebolSched.pre2VoltaDate,
+      idx,
+      4,
+      LIBERTADORES_2027_CALENDAR.pre2VoltaDates
+    );
+    const idaSlot = officialTie
+      ? { date: officialTie.idaDate, time: baseIdaSlot.time }
+      : baseIdaSlot;
+    const voltaSlot = officialTie
+      ? { date: officialTie.voltaDate, time: baseVoltaSlot.time }
+      : baseVoltaSlot;
+    const phase2Key = `Chave C${idx + 1}`;
     fixtures.push({
       id: `lib_pre2_m${idx}_ida`,
       round: 3,
       competition: 'libertadores',
       cupPhase: 'Pré-Libertadores • 2ª Fase',
+      groupName: phase2Key,
       leg: 1,
       homeTeamId: tie.idaHomeId,
       awayTeamId: tie.voltaHomeId,
@@ -4741,6 +4901,7 @@ export function buildLibertadoresPreliminaryFixtures(params: {
       round: 4,
       competition: 'libertadores',
       cupPhase: 'Pré-Libertadores • 2ª Fase',
+      groupName: phase2Key,
       leg: 2,
       homeTeamId: tie.voltaHomeId,
       awayTeamId: tie.idaHomeId,
@@ -4752,17 +4913,38 @@ export function buildLibertadoresPreliminaryFixtures(params: {
     });
   });
 
-  // 3ª Fase Preliminar: chaveamento pré-definido C1xC2 (G1), C3xC4 (G2), C5xC6 (G3), C7xC8 (G4)
-  for (let i = 0; i < 4; i++) {
-    const slotA = `TBD_LIB_PRE2_W${i * 2}`;
-    const slotB = `TBD_LIB_PRE2_W${i * 2 + 1}`;
-    const idaSlot = preSlot(conmebolSched.pre3IdaDate, i, 5);
-    const voltaSlot = preSlot(conmebolSched.pre3VoltaDate, i, 6);
+  // 3ª Fase Preliminar: em 2027+ C1xC8 (G1), C2xC7 (G2), C3xC6 (G3), C4xC5 (G4); em 2026 C1xC2..C7xC8
+  const pre3Pairings: ReadonlyArray<[number, number]> =
+    year >= 2027
+      ? LIB_PRE3_PAIRINGS_2027
+      : [
+          [0, 1],
+          [2, 3],
+          [4, 5],
+          [6, 7],
+        ];
+  pre3Pairings.forEach(([idxA, idxB], i) => {
+    const slotA = `TBD_LIB_PRE2_W${idxA}`;
+    const slotB = `TBD_LIB_PRE2_W${idxB}`;
+    const idaSlot = preSlot(
+      conmebolSched.pre3IdaDate,
+      i,
+      5,
+      LIBERTADORES_2027_CALENDAR.pre3IdaDates
+    );
+    const voltaSlot = preSlot(
+      conmebolSched.pre3VoltaDate,
+      i,
+      6,
+      LIBERTADORES_2027_CALENDAR.pre3VoltaDates
+    );
+    const phase3Key = `Vaga G${i + 1} (C${idxA + 1}×C${idxB + 1})`;
     fixtures.push({
       id: `lib_pre3_m${i}_ida`,
       round: 5,
       competition: 'libertadores',
       cupPhase: 'Pré-Libertadores • 3ª Fase',
+      groupName: phase3Key,
       leg: 1,
       homeTeamId: slotB,
       awayTeamId: slotA,
@@ -4777,6 +4959,7 @@ export function buildLibertadoresPreliminaryFixtures(params: {
       round: 6,
       competition: 'libertadores',
       cupPhase: 'Pré-Libertadores • 3ª Fase',
+      groupName: phase3Key,
       leg: 2,
       homeTeamId: slotA,
       awayTeamId: slotB,
@@ -4786,7 +4969,7 @@ export function buildLibertadoresPreliminaryFixtures(params: {
       date: voltaSlot.date,
       time: voltaSlot.time,
     });
-  }
+  });
 
   return { fixtures, phase1Draw, phase2Draw };
 }
@@ -4811,34 +4994,58 @@ export function generateLibertadoresFixtures(
 
   let resolvedPreConfig = preliminaryConfig;
 
-  // Quando não há uma configuração explícita, calcula automaticamente a distribuição oficial de 47 clubes
+  const hasAllOfficial2027Clubs =
+    year === 2027 &&
+    OFFICIAL_LIBERTADORES_2027.phase1Ids.every((id) => clubIds.has(id)) &&
+    OFFICIAL_LIBERTADORES_2027.phase2Direct13Ids.every((id) => clubIds.has(id)) &&
+    OFFICIAL_LIBERTADORES_2027.direct28Ids.every((id) => clubIds.has(id));
+
+  // Quando não há uma configuração explícita, usa o sorteio/potes oficiais de 2027 (se ano = 2027 e clubes disponíveis) ou calcula dinamicamente
   if (!resolvedPreConfig && (!explicitAll32QualifiedIds || explicitAll32QualifiedIds.length === 0)) {
-    const defaultLibChamp = defendingChampId || (clubIds.has('pal') ? 'pal' : undefined);
-    const defaultSulaChamp = clubIds.has('boc') ? 'boc' : undefined;
-    const defaultCdbChamp = clubIds.has('pal') ? 'pal' : undefined;
-    const defaultCdbRunnerUp = clubIds.has('fla') ? 'fla' : undefined;
-    const autoQual = computeConmebolContinentalQualifiers({
-      clubs,
-      standingsA: [],
-      libertadoresChampId: defaultLibChamp,
-      sulamericanaChampId: defaultSulaChamp,
-      copaBrasilChampId: defaultCdbChamp,
-      copaBrasilRunnerUpId: defaultCdbRunnerUp,
-      targetSeasonYear: year,
-    });
-    if (
-      autoQual.libertadoresDirect28Ids.length === 28 &&
-      autoQual.libertadoresPhase2Ids.length === 13 &&
-      autoQual.libertadoresPhase1Ids.length === 6
-    ) {
+    if (hasAllOfficial2027Clubs) {
       resolvedPreConfig = {
-        direct28Ids: autoQual.libertadoresDirect28Ids,
-        phase2Ids: autoQual.libertadoresPhase2Ids,
-        phase1Ids: autoQual.libertadoresPhase1Ids,
-        libertadoresChampId: autoQual.libertadoresDefendingChampId || defendingChampId,
-        sulamericanaChampId: autoQual.sulamericanaDefendingChampId,
+        direct28Ids: [...OFFICIAL_LIBERTADORES_2027.direct28Ids],
+        phase2Ids: [...OFFICIAL_LIBERTADORES_2027.phase2Direct13Ids],
+        phase1Ids: [...OFFICIAL_LIBERTADORES_2027.phase1Ids],
+        libertadoresChampId: defendingChampId || 'pal',
+        sulamericanaChampId: undefined,
         shufflePots: false,
+        fixedPots: OFFICIAL_LIBERTADORES_2027.pots.map((p) => [...p]) as [
+          string[],
+          string[],
+          string[],
+          string[],
+        ],
+        useOfficial2027Draw: true,
       };
+    } else {
+      const defaultLibChamp = defendingChampId || (clubIds.has('pal') ? 'pal' : undefined);
+      const defaultSulaChamp = clubIds.has('boc') ? 'boc' : undefined;
+      const defaultCdbChamp = clubIds.has('pal') ? 'pal' : undefined;
+      const defaultCdbRunnerUp = clubIds.has('fla') ? 'fla' : undefined;
+      const autoQual = computeConmebolContinentalQualifiers({
+        clubs,
+        standingsA: [],
+        libertadoresChampId: defaultLibChamp,
+        sulamericanaChampId: defaultSulaChamp,
+        copaBrasilChampId: defaultCdbChamp,
+        copaBrasilRunnerUpId: defaultCdbRunnerUp,
+        targetSeasonYear: year,
+      });
+      if (
+        autoQual.libertadoresDirect28Ids.length === 28 &&
+        autoQual.libertadoresPhase2Ids.length === 13 &&
+        autoQual.libertadoresPhase1Ids.length === 6
+      ) {
+        resolvedPreConfig = {
+          direct28Ids: autoQual.libertadoresDirect28Ids,
+          phase2Ids: autoQual.libertadoresPhase2Ids,
+          phase1Ids: autoQual.libertadoresPhase1Ids,
+          libertadoresChampId: autoQual.libertadoresDefendingChampId || defendingChampId,
+          sulamericanaChampId: autoQual.sulamericanaDefendingChampId,
+          shufflePots: false,
+        };
+      }
     }
   }
 
@@ -4855,6 +5062,7 @@ export function generateLibertadoresFixtures(
       clubs,
       year,
       shuffle: resolvedPreConfig.shufflePots,
+      useOfficial2027Draw: resolvedPreConfig.useOfficial2027Draw ?? (year === 2027 && !resolvedPreConfig.shufflePots),
     });
 
     const seeded = seedLibertadoresGroupsWithConmebolPots({
@@ -4864,6 +5072,7 @@ export function generateLibertadoresFixtures(
       libertadoresChampId: resolvedPreConfig.libertadoresChampId || defendingChampId,
       sulamericanaChampId: resolvedPreConfig.sulamericanaChampId,
       shufflePots: resolvedPreConfig.shufflePots,
+      fixedPots: resolvedPreConfig.fixedPots,
     });
 
     const groups: Record<string, string[]> = {};
@@ -4962,33 +5171,60 @@ export interface SulamericanaPreliminaryConfig {
   direct12Ids: string[];
   phase1ByCountry: Record<string, string[]>;
   shufflePots?: boolean;
+  useOfficial2027Draw?: boolean;
 }
 
 /**
  * Gera a Primeira Fase eliminatória nacional da Copa Sul-Americana (32 clubes de 8 países -> 16 classificados):
  * - Confrontos dentro da própria federação (2 duelos por país).
  * - Em 2026: jogo único (1 rodada).
- * - A partir de 2027: jogos de ida e volta (2 rodadas, melhor ranqueado CONMEBOL decide a volta em casa).
+ * - A partir de 2027: jogos de ida e volta (2 rodadas; em 2027 o mando segue o sorteio de 17/12/2026).
  */
 export function buildSulamericanaPreliminaryFixtures(params: {
   phase1ByCountry: Record<string, string[]>;
   clubs: Club[];
   year: number;
   shuffle?: boolean;
+  useOfficial2027Draw?: boolean;
 }): {
   fixtures: Fixture[];
   ties: ReturnType<typeof drawSulamericanaPreliminaryPhase1>;
   roundShift: number;
 } {
-  const { phase1ByCountry, clubs, year, shuffle = false } = params;
+  const { phase1ByCountry, clubs, year, shuffle = false, useOfficial2027Draw = false } = params;
   const conmebolSched = getConmebolContinentalScheduleDates(year);
-  const ties = drawSulamericanaPreliminaryPhase1(phase1ByCountry, clubs, { shuffle });
+  const clubIds = new Set(clubs.map((c) => c.id));
+  const canUseOfficial2027 =
+    year === 2027 &&
+    useOfficial2027Draw &&
+    OFFICIAL_SULAMERICANA_2027.phase1Ids.every((id) => clubIds.has(id));
+  const ties: ReturnType<typeof drawSulamericanaPreliminaryPhase1> = canUseOfficial2027
+    ? OFFICIAL_SULAMERICANA_2027.phase1Ties.map((t) => ({
+        countryCode: t.countryCode,
+        countryName: SULA_COUNTRY_CODE_TO_NAME[t.countryCode] || t.countryCode,
+        tieIndexInCountry: t.tieIndexInCountry,
+        slotId: `TBD_SULA_PRE1_${t.countryCode}_${t.tieIndexInCountry}`,
+        idaHomeId: t.idaHomeId,
+        voltaHomeId: t.voltaHomeId,
+        referenceRankingScore: Math.max(
+          OFFICIAL_SULAMERICANA_2027.officialRankingPoints2027[t.idaHomeId] ?? 0,
+          OFFICIAL_SULAMERICANA_2027.officialRankingPoints2027[t.voltaHomeId] ?? 0
+        ),
+      }))
+    : drawSulamericanaPreliminaryPhase1(phase1ByCountry, clubs, { shuffle });
   const fixtures: Fixture[] = [];
   const isTwoLegged = year >= 2027;
 
   const pinConmebol2027 = year === 2027;
-  const preSlot = (baseDate: string, idx: number, roundNum: number) =>
-    pinConmebol2027
+  const preSlot = (
+    baseDate: string,
+    idx: number,
+    roundNum: number,
+    windowDates?: readonly string[]
+  ) =>
+    pinConmebol2027 && windowDates && windowDates.length > 0
+      ? { date: windowDates[idx % windowDates.length], time: idx % 2 === 0 ? '19:00' : '21:30' }
+      : pinConmebol2027
       ? { date: baseDate, time: idx % 2 === 0 ? '19:00' : '21:30' }
       : assignVariedMatchDaySlot(baseDate, idx, roundNum, 99, `sulamericana_pre_${year}`, {
           keepLastRoundSimultaneous: false,
@@ -5000,8 +5236,18 @@ export function buildSulamericanaPreliminaryFixtures(params: {
 
   ties.forEach((tie, idx) => {
     if (isTwoLegged) {
-      const idaSlot = preSlot(conmebolSched.pre3IdaDate, idx, 1);
-      const voltaSlot = preSlot(conmebolSched.pre3VoltaDate, idx, 2);
+      const idaSlot = preSlot(
+        conmebolSched.pre3IdaDate,
+        idx,
+        1,
+        SULAMERICANA_2027_CALENDAR.pre1IdaDates
+      );
+      const voltaSlot = preSlot(
+        conmebolSched.pre3VoltaDate,
+        idx,
+        2,
+        SULAMERICANA_2027_CALENDAR.pre1VoltaDates
+      );
       fixtures.push({
         id: `sula_pre1_${tie.countryCode}_${tie.tieIndexInCountry}_ida`,
         round: 1,
@@ -5072,6 +5318,22 @@ export function generateSulamericanaFixtures(
 
   let resolvedPreConfig = preliminaryConfig;
 
+  const canDefaultOfficial2027 =
+    year === 2027 &&
+    !resolvedPreConfig &&
+    (!explicitAll32QualifiedIds || explicitAll32QualifiedIds.length === 0) &&
+    OFFICIAL_SULAMERICANA_2027.direct12Ids.every((id) => clubIds.has(id)) &&
+    OFFICIAL_SULAMERICANA_2027.phase1Ids.every((id) => clubIds.has(id));
+
+  if (canDefaultOfficial2027) {
+    resolvedPreConfig = {
+      direct12Ids: [...OFFICIAL_SULAMERICANA_2027.direct12Ids],
+      phase1ByCountry: { ...OFFICIAL_SULAMERICANA_2027.phase1ByCountry },
+      shufflePots: false,
+      useOfficial2027Draw: true,
+    };
+  }
+
   if (!resolvedPreConfig && (!explicitAll32QualifiedIds || explicitAll32QualifiedIds.length === 0)) {
     const defaultLibChamp = clubIds.has('pal') ? 'pal' : undefined;
     const defaultSulaChamp = clubIds.has('boc') ? 'boc' : undefined;
@@ -5103,11 +5365,17 @@ export function generateSulamericanaFixtures(
     resolvedPreConfig.direct12Ids.length >= 12 &&
     Object.values(resolvedPreConfig.phase1ByCountry).reduce((sum, arr) => sum + arr.length, 0) >= 32
   ) {
+    const useOfficial2027 =
+      year === 2027 &&
+      Boolean(resolvedPreConfig.useOfficial2027Draw) &&
+      OFFICIAL_SULAMERICANA_2027.phase1Ids.every((id) => clubIds.has(id));
+
     const preData = buildSulamericanaPreliminaryFixtures({
       phase1ByCountry: resolvedPreConfig.phase1ByCountry,
       clubs,
       year,
       shuffle: resolvedPreConfig.shufflePots,
+      useOfficial2027Draw: useOfficial2027,
     });
 
     const seeded = seedSulamericanaGroupsWithConmebolPots({
@@ -5121,6 +5389,9 @@ export function generateSulamericanaFixtures(
       ],
       clubs,
       shufflePots: resolvedPreConfig.shufflePots,
+      rankingScoreOverride: useOfficial2027
+        ? (slotId: string) => OFFICIAL_SULAMERICANA_2027.officialRankingPoints2027[slotId]
+        : undefined,
     });
 
     const groups: Record<string, string[]> = {};
@@ -5129,6 +5400,10 @@ export function generateSulamericanaFixtures(
     });
 
     const { sulamericanaFinalDate } = getContinentalFinalDates(year);
+    const finalStadium =
+      year === 2027
+        ? OFFICIAL_SULAMERICANA_2027.finalStadium
+        : 'Estádio Metropolitano (Barranquilla)';
     const mainStage = build32ClubContinentalCompetition(
       'sulamericana',
       'sula',
@@ -5136,7 +5411,7 @@ export function generateSulamericanaFixtures(
       year,
       'sula_final',
       'Grande Final Sul-Americana',
-      'Estádio Metropolitano (Barranquilla)',
+      finalStadium,
       sulamericanaFinalDate,
       '19:30'
     );

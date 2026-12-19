@@ -18,10 +18,15 @@ import {
   getRoundDate,
   getSerieDScheduleDates,
   getUefaCompetitionCalendarDates,
+  LIBERTADORES_2027_CALENDAR,
 } from './calendarUtils';
 import {
   computeConmebolContinentalQualifiers,
+  getConmebolClubRankingScore,
+  OFFICIAL_LIBERTADORES_2027,
+  OFFICIAL_SULAMERICANA_2027,
   seedContinentalGroupsWithCountryProtection,
+  seedLibertadoresGroupsWithConmebolPots,
   SULA_COUNTRY_CODE_TO_NAME,
 } from './southAmericaLeaguesEngine';
 import { computeUefaContinentalQualifiers } from './europeLeaguesEngine';
@@ -198,13 +203,49 @@ export function getEarliestCompetitionFixtureDate(fixtures: Fixture[]): string |
   return earliestConcrete || earliestAny;
 }
 
+export function getScheduledGroupDrawDate(
+  competition: CompetitionType,
+  year: number
+): string | null {
+  if ((competition === 'libertadores' || competition === 'sulamericana') && year === 2027) {
+    return LIBERTADORES_2027_CALENDAR.groupDrawDate; // '2027-03-17'
+  }
+  return null;
+}
+
+export function isConmebolPreliminaryFixture(
+  competition: CompetitionType,
+  f: Fixture
+): boolean {
+  if (competition === 'libertadores') {
+    return (
+      f.id.startsWith('lib_pre1_') ||
+      f.id.startsWith('lib_pre2_') ||
+      f.id.startsWith('lib_pre3_')
+    );
+  }
+  if (competition === 'sulamericana') {
+    return f.id.startsWith('sula_pre1_');
+  }
+  return false;
+}
+
 export function getClubCompetitionAutoDrawDate(
   save: GameSave,
   competition: CompetitionType
 ): string | null {
   if (!DRAWABLE_SHUFFLED_COMPETITIONS.includes(competition)) return null;
   const { fixtures } = getClubCompetitionFixturesAndStandings(save, competition);
-  if (fixtures.length === 0 || fixtures.some((f) => f.played)) return null;
+  if (fixtures.length === 0) return null;
+  const year = getCompetitionSeasonYear(save, competition);
+  const scheduled = getScheduledGroupDrawDate(competition, year);
+  if (scheduled) {
+    const hasPlayedMain = fixtures.some(
+      (f) => !isConmebolPreliminaryFixture(competition, f) && f.played
+    );
+    return hasPlayedMain ? null : scheduled;
+  }
+  if (fixtures.some((f) => f.played)) return null;
   const earliestDate = getEarliestCompetitionFixtureDate(fixtures);
   if (!earliestDate) return null;
   return addDays(earliestDate, -CLUB_AUTO_DRAW_LEAD_DAYS);
@@ -217,6 +258,10 @@ export function canRegenerateClubCompetitionDraw(
   if (!DRAWABLE_SHUFFLED_COMPETITIONS.includes(competition)) return false;
   const { fixtures } = getClubCompetitionFixturesAndStandings(save, competition);
   if (fixtures.length === 0) return false;
+  const year = getCompetitionSeasonYear(save, competition);
+  if (getScheduledGroupDrawDate(competition, year)) {
+    return !fixtures.some((f) => !isConmebolPreliminaryFixture(competition, f) && f.played);
+  }
   return !fixtures.some((f) => f.played);
 }
 
@@ -443,7 +488,12 @@ export function regenerateClubCompetitionDraw(
     };
   }
 
-  if (existingFixtures.length === 0 || existingFixtures.some((f) => f.played)) {
+  const scheduledGroupDrawDate = getScheduledGroupDrawDate(competition, year);
+  const hasPlayedMainStage = scheduledGroupDrawDate
+    ? existingFixtures.some((f) => !isConmebolPreliminaryFixture(competition, f) && f.played)
+    : existingFixtures.some((f) => f.played);
+
+  if (existingFixtures.length === 0 || hasPlayedMainStage) {
     return {
       updatedSave: { ...save, drawnCompetitions: nextDrawn },
       regenerated: false,
@@ -452,6 +502,263 @@ export function regenerateClubCompetitionDraw(
   }
 
   const groupLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+  const isGroupStageOnlyConmebolDraw =
+    Boolean(scheduledGroupDrawDate) &&
+    existingFixtures.some((f) => isConmebolPreliminaryFixture(competition, f) && f.played);
+
+  if (isGroupStageOnlyConmebolDraw && competition === 'libertadores') {
+    const prelimFixtures = existingFixtures.filter((f) =>
+      isConmebolPreliminaryFixture('libertadores', f)
+    );
+    const maxPrelimRound = prelimFixtures.reduce((max, f) => Math.max(max, f.round), 6);
+    const hasAllOfficialDirect28 =
+      year === 2027 &&
+      OFFICIAL_LIBERTADORES_2027.direct28Ids.every((id) => clubsMap.has(id));
+
+    let groups: Record<string, string[]> = {};
+    if (hasAllOfficialDirect28) {
+      const direct28Set = new Set(OFFICIAL_LIBERTADORES_2027.direct28Ids);
+      const qualifiedOrTbd4 = existingStandings
+        .map((s) => s.teamId)
+        .filter((id) => !direct28Set.has(id))
+        .slice(0, 4);
+      while (qualifiedOrTbd4.length < 4) {
+        qualifiedOrTbd4.push(`TBD_LIB_G${qualifiedOrTbd4.length + 1}`);
+      }
+      const fixedPots: [string[], string[], string[], string[]] = [
+        [...OFFICIAL_LIBERTADORES_2027.pots[0]],
+        [...OFFICIAL_LIBERTADORES_2027.pots[1]],
+        [...OFFICIAL_LIBERTADORES_2027.pots[2]],
+        [...OFFICIAL_LIBERTADORES_2027.pots[3].slice(0, 4), ...qualifiedOrTbd4],
+      ];
+      const seeded = seedLibertadoresGroupsWithConmebolPots({
+        direct28Ids: [...OFFICIAL_LIBERTADORES_2027.direct28Ids],
+        phase3Slots: qualifiedOrTbd4,
+        clubs: allClubs,
+        libertadoresChampId: 'pal',
+        shufflePots: true,
+        fixedPots,
+      });
+      groupLetters.forEach((letter, idx) => {
+        groups[`Grupo ${letter}`] = seeded.groups[idx] || [];
+      });
+    } else {
+      const byPot: string[][] = [[], [], [], []];
+      groupLetters.forEach((letter) => {
+        const rows = existingStandings.filter((s) => s.group === `Grupo ${letter}`);
+        rows.forEach((row, pIdx) => {
+          if (byPot[pIdx]) byPot[pIdx].push(row.teamId);
+        });
+      });
+      const shuffledPots = byPot.map((p) => shuffleArray(p));
+      groupLetters.forEach((letter, idx) => {
+        groups[`Grupo ${letter}`] = shuffledPots.map((p) => p[idx]).filter(Boolean);
+      });
+    }
+
+    const { libertadoresFinalDate } = getContinentalFinalDates(year);
+    const mainStage = build32ClubContinentalCompetition(
+      'libertadores',
+      'lib',
+      groups,
+      year,
+      'lib_grande_final',
+      'Grande Final da Glória Eterna',
+      'Estádio Centenario (Montevidéu)',
+      libertadoresFinalDate,
+      '21:30'
+    );
+    const shiftedMainFixtures = mainStage.fixtures.map((f) => ({
+      ...f,
+      round: f.round + maxPrelimRound,
+    }));
+
+    return {
+      updatedSave: {
+        ...save,
+        fixturesLibertadores: [...prelimFixtures, ...shiftedMainFixtures],
+        standingsLibertadores: mainStage.standings,
+        drawnCompetitions: nextDrawn,
+      },
+      regenerated: true,
+      feedback: `Sorteio oficial da Fase de Grupos da ${compName} ${year} realizado (17/03/2027)! Resultados das fases preliminares preservados.`,
+    };
+  }
+
+  if (isGroupStageOnlyConmebolDraw && competition === 'sulamericana') {
+    const prelimFixtures = existingFixtures.filter((f) =>
+      isConmebolPreliminaryFixture('sulamericana', f)
+    );
+    const maxPrelimRound = prelimFixtures.reduce((max, f) => Math.max(max, f.round), 2);
+    const isOfficial2027 =
+      year === 2027 &&
+      OFFICIAL_SULAMERICANA_2027.direct12Ids.every((id) => clubsMap.has(id));
+
+    // Identifica os 4 eliminados da 3ª Fase da Pré-Libertadores (entram no Pote 4 sem trava de país!)
+    const sulaDirectAndPrelimIds = new Set<string>([
+      ...OFFICIAL_SULAMERICANA_2027.direct12Ids,
+      ...OFFICIAL_SULAMERICANA_2027.phase1Ids,
+    ]);
+    const lib3LoserSet = new Set<string>();
+    const allStandingIds = existingStandings.map((s) => s.teamId);
+    for (const id of allStandingIds) {
+      if (id.startsWith('TBD_SULA_LIB3_')) {
+        lib3LoserSet.add(id);
+      } else if (isOfficial2027 && !id.startsWith('TBD_') && !sulaDirectAndPrelimIds.has(id)) {
+        lib3LoserSet.add(id);
+      }
+    }
+
+    const byPot: string[][] = [[], [], [], []];
+    if (isOfficial2027) {
+      const rankScore = (id: string): number => {
+        if (id.startsWith('TBD_SULA_PRE1_')) {
+          const m = /^TBD_SULA_PRE1_([A-Z]{3})_(1|2)$/.exec(id);
+          if (m) {
+            const tie = OFFICIAL_SULAMERICANA_2027.phase1Ties.find(
+              (t) => t.countryCode === m[1] && String(t.tieIndexInCountry) === m[2]
+            );
+            if (tie) {
+              return Math.max(
+                OFFICIAL_SULAMERICANA_2027.officialRankingPoints2027[tie.idaHomeId] ?? 0,
+                OFFICIAL_SULAMERICANA_2027.officialRankingPoints2027[tie.voltaHomeId] ?? 0
+              );
+            }
+          }
+          return 0;
+        }
+        const officialPts = OFFICIAL_SULAMERICANA_2027.officialRankingPoints2027[id];
+        if (officialPts !== undefined) return officialPts;
+        return getConmebolClubRankingScore(clubsMap.get(id));
+      };
+      const lib3Slots = allStandingIds.filter((id) => lib3LoserSet.has(id)).slice(0, 4);
+      const base28 = allStandingIds
+        .filter((id) => !lib3LoserSet.has(id))
+        .slice(0, 28)
+        .sort((a, b) => rankScore(b) - rankScore(a) || a.localeCompare(b));
+      byPot[0] = base28.slice(0, 8);
+      byPot[1] = base28.slice(8, 16);
+      byPot[2] = base28.slice(16, 24);
+      byPot[3] = [...base28.slice(24, 28), ...lib3Slots];
+    } else {
+      groupLetters.forEach((letter) => {
+        const rows = existingStandings.filter((s) => s.group === `Grupo ${letter}`);
+        rows.forEach((row, pIdx) => {
+          if (byPot[pIdx]) byPot[pIdx].push(row.teamId);
+        });
+      });
+    }
+
+    const getSulaCountry = (tid: string): string | null => {
+      // Exceção oficial 2027: eliminados da 3ª Fase da Pré-Libertadores (Pote 4) podem enfrentar clubes do mesmo país
+      if (tid.toUpperCase().startsWith('TBD_') || lib3LoserSet.has(tid)) return null;
+      return clubsMap.get(tid)?.country || null;
+    };
+
+    const nextGroups: string[][] = Array.from({ length: 8 }, () => []);
+    const pot0 = shuffleArray(byPot[0] || []);
+    pot0.forEach((id, idx) => {
+      if (nextGroups[idx]) nextGroups[idx].push(id);
+    });
+    for (let pIdx = 1; pIdx < 4; pIdx++) {
+      const pool = shuffleArray(byPot[pIdx] || []);
+      // Aloca primeiro clubes com país definido (mais frequentes primeiro) via backtracking exato
+      // e por último os slots TBD / eliminados da 3ª Fase da Pré-Libertadores (sem trava de país)
+      const countryCounts = new Map<string, number>();
+      pool.forEach((id) => {
+        const c = getSulaCountry(id);
+        if (c) countryCounts.set(c, (countryCounts.get(c) || 0) + 1);
+      });
+      const constrained = pool
+        .filter((id) => getSulaCountry(id) !== null)
+        .sort((a, b) => {
+          const ca = getSulaCountry(a) || '';
+          const cb = getSulaCountry(b) || '';
+          return (countryCounts.get(cb) || 0) - (countryCounts.get(ca) || 0);
+        });
+      const unconstrained = pool.filter((id) => getSulaCountry(id) === null);
+      const ordered = [...constrained, ...unconstrained];
+
+      const groupChoices = Array.from({ length: 8 }, (_, g) => g);
+      const chosenForIdx = new Array<number>(ordered.length).fill(-1);
+      const used = new Set<number>();
+
+      const backtrack = (idx: number): boolean => {
+        if (idx >= ordered.length) return true;
+        const id = ordered[idx];
+        const ctry = getSulaCountry(id);
+        const candidates = shuffleArray(groupChoices);
+        for (const g of candidates) {
+          if (used.has(g)) continue;
+          if (
+            ctry &&
+            nextGroups[g].some((m) => getSulaCountry(m) !== null && getSulaCountry(m) === ctry)
+          ) {
+            continue;
+          }
+          used.add(g);
+          chosenForIdx[idx] = g;
+          if (backtrack(idx + 1)) return true;
+          used.delete(g);
+          chosenForIdx[idx] = -1;
+        }
+        return false;
+      };
+
+      if (!backtrack(0)) {
+        // Fallback seguro caso um cenário extremo não permita alocação perfeita no pote
+        for (let idx = 0; idx < ordered.length; idx++) {
+          if (chosenForIdx[idx] !== -1) continue;
+          const freeG = groupChoices.find((g) => !used.has(g)) ?? 0;
+          chosenForIdx[idx] = freeG;
+          used.add(freeG);
+        }
+      }
+
+      ordered.forEach((id, idx) => {
+        const g = chosenForIdx[idx];
+        if (g >= 0 && nextGroups[g]) nextGroups[g].push(id);
+      });
+    }
+
+    const groups: Record<string, string[]> = {};
+    groupLetters.forEach((letter, idx) => {
+      groups[`Grupo ${letter}`] = nextGroups[idx] || [];
+    });
+
+    const { sulamericanaFinalDate } = getContinentalFinalDates(year);
+    const finalStadium =
+      year === 2027
+        ? OFFICIAL_SULAMERICANA_2027.finalStadium
+        : 'Estádio Metropolitano (Barranquilla)';
+    const mainStage = build32ClubContinentalCompetition(
+      'sulamericana',
+      'sula',
+      groups,
+      year,
+      'sula_final',
+      'Grande Final Sul-Americana',
+      finalStadium,
+      sulamericanaFinalDate,
+      '19:30'
+    );
+    const shiftedMainFixtures = mainStage.fixtures.map((f) => ({
+      ...f,
+      round: f.round + maxPrelimRound,
+    }));
+
+    return {
+      updatedSave: {
+        ...save,
+        fixturesSulamericana: [...prelimFixtures, ...shiftedMainFixtures],
+        standingsSulamericana: mainStage.standings,
+        drawnCompetitions: nextDrawn,
+      },
+      regenerated: true,
+      feedback: `Sorteio oficial da Fase de Grupos da ${compName} ${year} realizado (17/03/2027)! Potes atualizados pelo Ranking CONMEBOL 2027 e resultados preliminares preservados.`,
+    };
+  }
 
   if (competition === 'libertadores') {
     const recopaVolta = (save.fixturesRecopa || []).find((f) => f.leg === 2);
@@ -514,6 +821,18 @@ export function regenerateClubCompetitionDraw(
       phase1Ids = qual.libertadoresPhase1Ids;
     }
 
+    const hasAllOfficial2027 =
+      year === 2027 &&
+      OFFICIAL_LIBERTADORES_2027.phase1Ids.every((id) => clubsMap.has(id)) &&
+      OFFICIAL_LIBERTADORES_2027.phase2Direct13Ids.every((id) => clubsMap.has(id)) &&
+      OFFICIAL_LIBERTADORES_2027.direct28Ids.every((id) => clubsMap.has(id));
+
+    if (hasAllOfficial2027) {
+      direct28Ids = [...OFFICIAL_LIBERTADORES_2027.direct28Ids];
+      phase2Ids = [...OFFICIAL_LIBERTADORES_2027.phase2Direct13Ids];
+      phase1Ids = [...OFFICIAL_LIBERTADORES_2027.phase1Ids];
+    }
+
     const built = generateLibertadoresFixtures(
       allClubs,
       year,
@@ -524,9 +843,20 @@ export function regenerateClubCompetitionDraw(
         direct28Ids,
         phase2Ids,
         phase1Ids,
-        libertadoresChampId: libChampId,
+        libertadoresChampId: hasAllOfficial2027 ? libChampId || 'pal' : libChampId,
         sulamericanaChampId: sulaChampId,
         shufflePots: true,
+        ...(hasAllOfficial2027
+          ? {
+              fixedPots: OFFICIAL_LIBERTADORES_2027.pots.map((p) => [...p]) as [
+                string[],
+                string[],
+                string[],
+                string[],
+              ],
+              useOfficial2027Draw: true,
+            }
+          : {}),
       }
     );
 
@@ -538,7 +868,7 @@ export function regenerateClubCompetitionDraw(
         drawnCompetitions: nextDrawn,
       },
       regenerated: true,
-      feedback: `Sorteio oficial da ${compName} ${year} gerado! Pré-Libertadores (1ª e 2ª Fase) + 8 grupos sorteados por Potes CONMEBOL.`,
+      feedback: `Sorteio oficial da ${compName} ${year} gerado! Pré-Libertadores (1ª, 2ª e 3ª Fase) + 8 grupos sorteados pelos Potes oficiais da CONMEBOL.`,
     };
   }
 
@@ -614,6 +944,16 @@ export function regenerateClubCompetitionDraw(
       phase1ByCountry = qual.sulamericanaPhase1ByCountry;
     }
 
+    const hasAllOfficialSula2027 =
+      year === 2027 &&
+      OFFICIAL_SULAMERICANA_2027.direct12Ids.every((id) => clubsMap.has(id)) &&
+      OFFICIAL_SULAMERICANA_2027.phase1Ids.every((id) => clubsMap.has(id));
+
+    if (hasAllOfficialSula2027) {
+      direct12Ids = [...OFFICIAL_SULAMERICANA_2027.direct12Ids];
+      phase1ByCountry = { ...OFFICIAL_SULAMERICANA_2027.phase1ByCountry };
+    }
+
     const built = generateSulamericanaFixtures(
       allClubs,
       year,
@@ -624,6 +964,7 @@ export function regenerateClubCompetitionDraw(
         direct12Ids,
         phase1ByCountry,
         shufflePots: true,
+        ...(hasAllOfficialSula2027 ? { useOfficial2027Draw: true } : {}),
       }
     );
 
@@ -1246,10 +1587,19 @@ function buildClubAutoDrawInboxMessage(
     }
   }
 
+  const scheduledDate = getScheduledGroupDrawDate(competition, year);
+  const drawDateDisplay = scheduledDate ? scheduledDate.split('-').reverse().join('/') : null;
+  const title = drawDateDisplay
+    ? `🎲 Sorteio Oficial da Fase de Grupos (${drawDateDisplay}) · ${compName} ${year}`
+    : `🎲 Sorteio Automático · ${compName} ${year}`;
+  const intro = drawDateDisplay
+    ? `Hoje (${drawDateDisplay}), após o encerramento das fases preliminares, a CONMEBOL realizou o sorteio oficial da Fase de Grupos da ${compName} ${year}.`
+    : `Como o sorteio manual não foi realizado antes da data limite, a organização executou automaticamente o sorteio oficial da ${compName} ${year}.`;
+
   return {
     id: msgId,
-    title: `🎲 Sorteio Automático · ${compName} ${year}`,
-    message: `Como o sorteio manual não foi realizado antes da data limite, a organização executou automaticamente o sorteio oficial da ${compName} ${year}. ${details}`,
+    title,
+    message: `${intro} ${details}`,
     date: noticeDate,
     round: save.currentRound,
     read: false,
@@ -1289,20 +1639,35 @@ export function autoDrawDueClubCompetitions(
     const { fixtures } = getClubCompetitionFixturesAndStandings(workingState, comp);
     if (fixtures.length === 0) continue;
 
-    // Se a competição já possui jogos disputados (ex.: save antigo), apenas marca como sorteada sem sobrescrever resultados
-    if (fixtures.some((f) => f.played)) {
-      workingState = {
-        ...workingState,
-        drawnCompetitions: [...drawnList, comp],
-      };
-      continue;
+    const year = getCompetitionSeasonYear(workingState, comp);
+    const scheduledDrawDate = getScheduledGroupDrawDate(comp, year);
+
+    if (scheduledDrawDate) {
+      // Para Libertadores e Sul-Americana 2027, preserva as fases preliminares e realiza o sorteio dos grupos em 17/03/2027
+      if (fixtures.some((f) => !isConmebolPreliminaryFixture(comp, f) && f.played)) {
+        workingState = {
+          ...workingState,
+          drawnCompetitions: [...drawnList, comp],
+        };
+        continue;
+      }
+      if (effectiveDate < scheduledDrawDate) continue;
+    } else {
+      // Se a competição já possui jogos disputados (ex.: save antigo), apenas marca como sorteada sem sobrescrever resultados
+      if (fixtures.some((f) => f.played)) {
+        workingState = {
+          ...workingState,
+          drawnCompetitions: [...drawnList, comp],
+        };
+        continue;
+      }
+
+      const earliestDate = getEarliestCompetitionFixtureDate(fixtures);
+      if (!earliestDate) continue;
+
+      const autoDrawDate = addDays(earliestDate, -CLUB_AUTO_DRAW_LEAD_DAYS);
+      if (effectiveDate < autoDrawDate) continue;
     }
-
-    const earliestDate = getEarliestCompetitionFixtureDate(fixtures);
-    if (!earliestDate) continue;
-
-    const autoDrawDate = addDays(earliestDate, -CLUB_AUTO_DRAW_LEAD_DAYS);
-    if (effectiveDate < autoDrawDate) continue;
 
     const res = regenerateClubCompetitionDraw(workingState, comp);
     workingState = res.updatedSave;

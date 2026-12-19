@@ -1608,6 +1608,192 @@ export function drawLibertadoresPreliminaryPhase2(
 }
 
 /**
+ * Chaveamento oficial da 3ª Fase Preliminar da Libertadores 2027:
+ * - Vaga G1: C1 x C8
+ * - Vaga G2: C2 x C7
+ * - Vaga G3: C3 x C6
+ * - Vaga G4: C4 x C5
+ */
+export const LIB_PRE3_PAIRINGS_2027: ReadonlyArray<[number, number]> = [
+  [0, 7], // G1: C1 x C8
+  [1, 6], // G2: C2 x C7
+  [2, 5], // G3: C3 x C6
+  [3, 4], // G4: C4 x C5
+];
+
+/**
+ * Confrontos e potes oficiais da CONMEBOL Libertadores 2027 (sorteio de Luque, Paraguai).
+ * - 19 clubes na Pré-Libertadores (6 na 1ª Fase + 13 diretos na 2ª Fase) -> 4 vagas G1–G4 no Pote 4
+ * - 28 clubes diretos divididos nos 4 potes oficiais conforme o Ranking da CONMEBOL
+ */
+export const OFFICIAL_LIBERTADORES_2027 = {
+  // 1ª Fase Preliminar (idaHomeId x voltaHomeId — clube da direita decide em casa, 17h BRT)
+  phase1Ties: [
+    { key: 'E1', idaHomeId: 'bol_rpo', voltaHomeId: 'mel', idaDate: '2027-02-02', voltaDate: '2027-02-09', time: '17:00' }, // Real Potosí (BOL) x Melgar (PER)
+    { key: 'E2', idaHomeId: 'lgu', voltaHomeId: 'nac', idaDate: '2027-02-04', voltaDate: '2027-02-11', time: '17:00' }, // Deportivo La Guaira (VEN) x Nacional (URU)
+    { key: 'E3', idaHomeId: 'rec', voltaHomeId: 'uca_eq', idaDate: '2027-02-03', voltaDate: '2027-02-10', time: '17:00' }, // Recoleta (PAR) x Universidad Católica (EQU)
+  ] as Array<{ key: string; idaHomeId: string; voltaHomeId: string; idaDate: string; voltaDate: string; time: string }>,
+  phase1Ids: ['bol_rpo', 'mel', 'lgu', 'nac', 'rec', 'uca_eq'],
+
+  // 2ª Fase Preliminar — Chaves C1 a C8 (clube da direita decide em casa)
+  phase2Ties: [
+    { key: 'C1', idaHomeId: 'coq', voltaHomeId: 'amc', idaDate: '2027-02-17', voltaDate: '2027-02-24' }, // Coquimbo Unido (CHI) x América de Cali (COL)
+    { key: 'C2', idaHomeId: 'TBD_LIB_PRE1_W0', voltaHomeId: 'cap', idaDate: '2027-02-16', voltaDate: '2027-02-23' }, // Vencedor E1 x Athletico-PR (volta em Curitiba em 23/02)
+    { key: 'C3', idaHomeId: 'TBD_LIB_PRE1_W1', voltaHomeId: 'ven_dtv', idaDate: '2027-02-18', voltaDate: '2027-02-25' }, // Vencedor E2 x Dep. Táchira (VEN)
+    { key: 'C4', idaHomeId: 'auc', voltaHomeId: 'mct', idaDate: '2027-02-17', voltaDate: '2027-02-24' }, // Aucas (EQU) x Montevideo City Torque (URU)
+    { key: 'C5', idaHomeId: 'TBD_LIB_PRE1_W2', voltaHomeId: 'lib', idaDate: '2027-02-18', voltaDate: '2027-02-25' }, // Vencedor E3 x Libertad (PAR)
+    { key: 'C6', idaHomeId: 'irv', voltaHomeId: 'bol_str', idaDate: '2027-02-16', voltaDate: '2027-02-23' }, // Ind. Rivadavia (ARG) x The Strongest (BOL)
+    { key: 'C7', idaHomeId: 'shu', voltaHomeId: 'atn', idaDate: '2027-02-18', voltaDate: '2027-02-25' }, // Sport Huancayo (PER) x Atlético Nacional (COL)
+    { key: 'C8', idaHomeId: 'eve_cl', voltaHomeId: 'san', idaDate: '2027-02-16', voltaDate: '2027-02-23' }, // Everton (CHI) x Santos (volta na Vila Belmiro em 23/02)
+  ] as Array<{ key: string; idaHomeId: string; voltaHomeId: string; idaDate: string; voltaDate: string }>,
+  phase2Direct13Ids: [
+    'coq',
+    'amc',
+    'cap',
+    'ven_dtv',
+    'auc',
+    'mct',
+    'lib',
+    'irv',
+    'bol_str',
+    'shu',
+    'atn',
+    'eve_cl',
+    'san',
+  ],
+
+  // Potes Oficiais da Fase de Grupos 2027 (28 diretos + 4 classificados da Pré-Libertadores no Pote 4)
+  pots: [
+    ['pal', 'fla', 'flu', 'boc', 'riv', 'idv', 'oli', 'pen'], // Pote 1
+    ['cru', 'gre', 'ros', 'bol', 'ccl', 'jun', 'ali_pe', 'uni'], // Pote 2
+    ['bah', 'arg_arj', 'pla', 'alw', 'sfe', 'uch', 'liv_uy', 'cbb'], // Pote 3
+    ['bel', 'mac', 'nac_py', 'met', 'TBD_LIB_G1', 'TBD_LIB_G2', 'TBD_LIB_G3', 'TBD_LIB_G4'], // Pote 4
+  ] as [string[], string[], string[], string[]],
+
+  direct28Ids: [
+    'pal', 'fla', 'flu', 'boc', 'riv', 'idv', 'oli', 'pen',
+    'cru', 'gre', 'ros', 'bol', 'ccl', 'jun', 'ali_pe', 'uni',
+    'bah', 'arg_arj', 'pla', 'alw', 'sfe', 'uch', 'liv_uy', 'cbb',
+    'bel', 'mac', 'nac_py', 'met',
+  ],
+};
+
+/**
+ * Confrontos, clubes e Ranking Oficial CONMEBOL 2027 da Copa Sul-Americana 2027:
+ * - 12 diretos (6 Brasil + 6 Argentina) na Fase de Grupos
+ * - 32 na Fase Preliminar Nacional (16 confrontos ida e volta, sorteio de 17/12/2026; direita decide em casa)
+ * - 4 eliminados da 3ª Fase da Pré-Libertadores (entram no Pote 4 sem trava de país)
+ * - Final Única: 20/11/2027 no Estádio Ramón Tahuichi Aguilera (Santa Cruz de la Sierra, Bolívia)
+ */
+export const OFFICIAL_SULAMERICANA_2027 = {
+  direct12Ids: [
+    // Brasil (6)
+    'cam', 'cor', 'cfc', 'rbb', 'sao', 'vas',
+    // Argentina (6)
+    'bac', 'est', 'glp', 'ins', 'lan', 'vel',
+  ],
+  phase1Ties: [
+    // Bolívia
+    { countryCode: 'BOL', tieIndexInCountry: 1 as const, idaHomeId: 'nap_bo', voltaHomeId: 'aur' }, // Nacional Potosí x Aurora
+    { countryCode: 'BOL', tieIndexInCountry: 2 as const, idaHomeId: 'gua_bo', voltaHomeId: 'ori' }, // Guabirá x Oriente Petrolero
+    // Chile
+    { countryCode: 'CHI', tieIndexInCountry: 1 as const, idaHomeId: 'uca', voltaHomeId: 'lse' }, // Universidad Católica x La Serena
+    { countryCode: 'CHI', tieIndexInCountry: 2 as const, idaHomeId: 'nub', voltaHomeId: 'lim_cl' }, // Ñublense x Deportes Limache
+    // Colômbia
+    { countryCode: 'COL', tieIndexInCountry: 1 as const, idaHomeId: 'med', voltaHomeId: 'onc' }, // Independiente Medellín x Once Caldas
+    { countryCode: 'COL', tieIndexInCountry: 2 as const, idaHomeId: 'cal', voltaHomeId: 'buc' }, // Deportivo Cali x Atlético Bucaramanga
+    // Equador
+    { countryCode: 'EQU', tieIndexInCountry: 1 as const, idaHomeId: 'lib_ec', voltaHomeId: 'ldu' }, // Libertad-EQU x LDU Quito
+    { countryCode: 'EQU', tieIndexInCountry: 2 as const, idaHomeId: 'equ_gua', voltaHomeId: 'bsc' }, // Guayaquil City x Barcelona SC
+    // Paraguai
+    { countryCode: 'PAR', tieIndexInCountry: 1 as const, idaHomeId: 'gua_py', voltaHomeId: 'cer' }, // Guaraní x Cerro Porteño
+    { countryCode: 'PAR', tieIndexInCountry: 2 as const, idaHomeId: 'ame_py', voltaHomeId: 'tri' }, // Sportivo Ameliano x Sportivo Trinidense
+    // Peru
+    { countryCode: 'PER', tieIndexInCountry: 1 as const, idaHomeId: 'cie', voltaHomeId: 'scr' }, // Cienciano x Sporting Cristal
+    { countryCode: 'PER', tieIndexInCountry: 2 as const, idaHomeId: 'cus', voltaHomeId: 'dga' }, // Cusco FC x Deportivo Garcilaso
+    // Uruguai
+    { countryCode: 'URU', tieIndexInCountry: 1 as const, idaHomeId: 'wan', voltaHomeId: 'uru_mal' }, // Montevideo Wanderers x Deportivo Maldonado
+    { countryCode: 'URU', tieIndexInCountry: 2 as const, idaHomeId: 'uru_alb', voltaHomeId: 'rac_uy' }, // Albion x Racing Club
+    // Venezuela
+    { countryCode: 'VEN', tieIndexInCountry: 1 as const, idaHomeId: 'ucv', voltaHomeId: 'por_ve' }, // UCV x Portuguesa
+    { countryCode: 'VEN', tieIndexInCountry: 2 as const, idaHomeId: 'eme_ve', voltaHomeId: 'pca' }, // Estudiantes de Mérida x Puerto Cabello
+  ],
+  phase1ByCountry: {
+    BOL: ['nap_bo', 'aur', 'gua_bo', 'ori'],
+    CHI: ['uca', 'lse', 'nub', 'lim_cl'],
+    COL: ['med', 'onc', 'cal', 'buc'],
+    EQU: ['lib_ec', 'ldu', 'equ_gua', 'bsc'],
+    PAR: ['gua_py', 'cer', 'ame_py', 'tri'],
+    PER: ['cie', 'scr', 'cus', 'dga'],
+    URU: ['wan', 'uru_mal', 'uru_alb', 'rac_uy'],
+    VEN: ['ucv', 'por_ve', 'eme_ve', 'pca'],
+  } as Record<string, string[]>,
+  phase1Ids: [
+    'nap_bo', 'aur', 'gua_bo', 'ori',
+    'uca', 'lse', 'nub', 'lim_cl',
+    'med', 'onc', 'cal', 'buc',
+    'lib_ec', 'ldu', 'equ_gua', 'bsc',
+    'gua_py', 'cer', 'ame_py', 'tri',
+    'cie', 'scr', 'cus', 'dga',
+    'wan', 'uru_mal', 'uru_alb', 'rac_uy',
+    'ucv', 'por_ve', 'eme_ve', 'pca',
+  ],
+  /**
+   * Pontuação Oficial no Ranking CONMEBOL 2027 (divulgado em 14/12/2026) — todos os 32 da Fase Preliminar
+   * e posicionamento relativo dos 12 clubes diretos (BRA/ARG) para definir os Potes 1–4 do sorteio de 17/03/2027.
+   */
+  officialRankingPoints2027: {
+    // 12 Diretos (BRA/ARG) — pontos coerentes com as posições oficiais divulgadas (5º, 7º, 11º, 15º, 22º, 29º, 39º, 44º, 125º, 198º, S/R)
+    cam: 6600.0, // 5º
+    sao: 5900.0, // 7º
+    est: 4900.0, // 11º
+    cor: 4300.0, // 15º
+    lan: 3500.0, // 22º
+    vel: 2800.0, // 29º
+    rbb: 1850.0, // 39º
+    vas: 1620.0, // 44º
+    glp: 260.0, // 125º
+    cfc: 60.0, // 198º
+    ins: 0.0, // S/R
+    bac: 0.0, // S/R
+    // 32 da Fase Preliminar (pontuação oficial exata)
+    ldu: 5447.0, // 9º
+    cer: 3889.4, // 17º
+    bsc: 2976.6, // 28º
+    uca: 2567.7, // 31º
+    scr: 2209.2, // 34º
+    med: 1703.1, // 43º
+    gua_py: 1352.0, // 49º
+    cal: 1199.8, // 55º
+    cie: 1061.2, // 58º
+    onc: 976.8, // 60º
+    ucv: 467.5, // 88º
+    pca: 428.9, // 92º
+    rac_uy: 428.1, // 93º
+    buc: 422.2, // 95º
+    ori: 414.5, // 98º
+    nap_bo: 396.5, // 101º
+    wan: 356.2, // 110º
+    ame_py: 343.2, // 111º
+    nub: 339.5, // 112º
+    eme_ve: 304.6, // 115º
+    cus: 271.0, // 124º
+    por_ve: 238.0, // 129º
+    dga: 171.0, // 142º
+    tri: 121.4, // 165º
+    gua_bo: 99.5, // 177º
+    aur: 42.3, // 216º
+    uru_mal: 17.5, // 246º
+    lib_ec: 15.0, // 255º
+    equ_gua: 7.5, // 265º
+    lim_cl: 0.0, // S/R
+    lse: 0.0, // S/R
+    uru_alb: 0.0, // S/R
+  } as Record<string, number>,
+  finalStadium: 'Estádio Ramón Tahuichi Aguilera (Santa Cruz de la Sierra, Bolívia)',
+};
+
+/**
  * Sorteio oficial da Fase de Grupos da Libertadores (32 clubes: 28 diretos + 4 da 3ª Fase G1–G4):
  * - Pote 1 (Cabeças de chave): Atual campeão da Libertadores (direto no Grupo A) + 7 melhores no Ranking CONMEBOL
  * - Pote 2: Atual campeão da Sul-Americana + 7 próximos melhores no Ranking CONMEBOL
@@ -1622,6 +1808,7 @@ export function seedLibertadoresGroupsWithConmebolPots(params: {
   libertadoresChampId?: string;
   sulamericanaChampId?: string;
   shufflePots?: boolean;
+  fixedPots?: [string[], string[], string[], string[]];
 }): {
   groups: string[][];
   pots: [string[], string[], string[], string[]];
@@ -1633,30 +1820,48 @@ export function seedLibertadoresGroupsWithConmebolPots(params: {
     libertadoresChampId,
     sulamericanaChampId,
     shufflePots = false,
+    fixedPots,
   } = params;
 
   const clubMap = new Map(clubs.map((c) => [c.id, c]));
-  const uniqueDirect = Array.from(new Set(direct28Ids)).filter((id) => clubMap.has(id)).slice(0, 28);
-  const rankedDirect = sortClubsByConmebolRanking(uniqueDirect, clubs, libertadoresChampId);
 
-  // Pote 1: Campeão da Libertadores (Grupo A) + 7 melhores ranqueados
-  const pot1Base = rankedDirect.slice(0, 8);
-  const restAfterPot1 = rankedDirect.slice(8);
+  let pot1Base: string[];
+  let pot2Base: string[];
+  let pot3Base: string[];
+  let pot4Base: string[];
 
-  // Pote 2: Campeão da Sul-Americana (caso não esteja no Pote 1) + 7 próximos melhores ranqueados
-  const pot2Ordered =
-    sulamericanaChampId && restAfterPot1.includes(sulamericanaChampId)
-      ? [sulamericanaChampId, ...restAfterPot1.filter((id) => id !== sulamericanaChampId)]
-      : restAfterPot1;
-  const pot2Base = pot2Ordered.slice(0, 8);
-  const restAfterPot2 = pot2Ordered.slice(8);
+  if (
+    fixedPots &&
+    fixedPots.length === 4 &&
+    fixedPots.every((p) => p.length === 8)
+  ) {
+    pot1Base = [...fixedPots[0]];
+    pot2Base = [...fixedPots[1]];
+    pot3Base = [...fixedPots[2]];
+    pot4Base = [...fixedPots[3]];
+  } else {
+    const uniqueDirect = Array.from(new Set(direct28Ids)).filter((id) => clubMap.has(id)).slice(0, 28);
+    const rankedDirect = sortClubsByConmebolRanking(uniqueDirect, clubs, libertadoresChampId);
 
-  // Pote 3: 8 clubes seguintes no ranking
-  const pot3Base = restAfterPot2.slice(0, 8);
+    // Pote 1: Campeão da Libertadores (Grupo A) + 7 melhores ranqueados
+    pot1Base = rankedDirect.slice(0, 8);
+    const restAfterPot1 = rankedDirect.slice(8);
 
-  // Pote 4: 4 piores ranqueados dentre os diretos + 4 classificados da 3ª Fase Preliminar (G1..G4)
-  const pot4Direct4 = restAfterPot2.slice(8, 12);
-  const pot4Base = [...pot4Direct4, ...phase3Slots.slice(0, 4)];
+    // Pote 2: Campeão da Sul-Americana (caso não esteja no Pote 1) + 7 próximos melhores ranqueados
+    const pot2Ordered =
+      sulamericanaChampId && restAfterPot1.includes(sulamericanaChampId)
+        ? [sulamericanaChampId, ...restAfterPot1.filter((id) => id !== sulamericanaChampId)]
+        : restAfterPot1;
+    pot2Base = pot2Ordered.slice(0, 8);
+    const restAfterPot2 = pot2Ordered.slice(8);
+
+    // Pote 3: 8 clubes seguintes no ranking
+    pot3Base = restAfterPot2.slice(0, 8);
+
+    // Pote 4: 4 piores ranqueados dentre os diretos + 4 classificados da 3ª Fase Preliminar (G1..G4)
+    const pot4Direct4 = restAfterPot2.slice(8, 12);
+    pot4Base = [...pot4Direct4, ...phase3Slots.slice(0, 4)];
+  }
 
   const pot1 = shufflePots
     ? libertadoresChampId && pot1Base[0] === libertadoresChampId
@@ -1871,6 +2076,7 @@ export function seedSulamericanaGroupsWithConmebolPots(params: {
   libPhase3LoserSlots?: string[];
   clubs: Club[];
   shufflePots?: boolean;
+  rankingScoreOverride?: (slotId: string) => number | undefined;
 }): {
   groups: string[][];
   pots: [string[], string[], string[], string[]];
@@ -1881,6 +2087,7 @@ export function seedSulamericanaGroupsWithConmebolPots(params: {
     libPhase3LoserSlots = ['TBD_SULA_LIB3_L1', 'TBD_SULA_LIB3_L2', 'TBD_SULA_LIB3_L3', 'TBD_SULA_LIB3_L4'],
     clubs,
     shufflePots = false,
+    rankingScoreOverride,
   } = params;
 
   const clubMap = new Map(clubs.map((c) => [c.id, c]));
@@ -1888,6 +2095,8 @@ export function seedSulamericanaGroupsWithConmebolPots(params: {
   phase1Ties.forEach((t) => tieScoreMap.set(t.slotId, t.referenceRankingScore));
 
   const getScore = (slotId: string): number => {
+    const overridden = rankingScoreOverride?.(slotId);
+    if (overridden !== undefined) return overridden;
     if (tieScoreMap.has(slotId)) return tieScoreMap.get(slotId)!;
     return getConmebolClubRankingScore(clubMap.get(slotId));
   };

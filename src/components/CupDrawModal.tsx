@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Club, CompetitionType, Fixture, Standing } from '../types/game';
 import { COMPETITIONS_CATALOG } from '../utils/competitionsEngine';
 import { getIntercontinentalSlotLabel } from '../utils/intercontinentalEngine';
+import { OFFICIAL_LIBERTADORES_2027, OFFICIAL_SULAMERICANA_2027 } from '../utils/southAmericaLeaguesEngine';
 import { soundEngine } from '../services/soundEngine';
 import { X, Play, FastForward, CheckCircle2, Sparkles } from 'lucide-react';
 
@@ -208,14 +209,19 @@ export const CupDrawModal: React.FC<CupDrawModalProps> = ({
 
       const preCards: DrawCardItem[] = [];
       if (competition === 'libertadores') {
+        const is2027 = seasonYear === 2027;
         const pre1Ida = fixtures.filter((f) => f.id.startsWith('lib_pre1_') && f.leg === 1);
         if (pre1Ida.length > 0) {
           preCards.push({
             id: 'lib_pre1_draw',
-            header: 'Pré-Libertadores · 1ª Fase (Pote 1 decide volta)',
+            header: is2027
+              ? 'Pré-Libertadores · 1ª Fase (02–11/02 às 17h BRT · direita decide volta)'
+              : 'Pré-Libertadores · 1ª Fase (Pote 1 decide volta)',
             lines: pre1Ida.map((f, idx) => ({
               clubId: f.awayTeamId,
-              label: `E${idx + 1}: ${resolveName(f.homeTeamId)} x ${resolveName(f.awayTeamId)}`,
+              label: `E${idx + 1}: ${resolveName(f.homeTeamId)} x ${resolveName(f.awayTeamId)}${
+                is2027 && f.date ? ` (${f.date.slice(8, 10)}/${f.date.slice(5, 7)})` : ''
+              }`,
               isUser: f.homeTeamId === userClubId || f.awayTeamId === userClubId,
             })),
           });
@@ -224,7 +230,9 @@ export const CupDrawModal: React.FC<CupDrawModalProps> = ({
         if (pre2Ida.length > 0) {
           preCards.push({
             id: 'lib_pre2_draw_a',
-            header: 'Pré-Libertadores · 2ª Fase (Chaves C1–C4)',
+            header: is2027
+              ? 'Pré-Libertadores · 2ª Fase (C1–C4 · 16–25/02)'
+              : 'Pré-Libertadores · 2ª Fase (Chaves C1–C4)',
             lines: pre2Ida.slice(0, 4).map((f, idx) => ({
               clubId: f.awayTeamId,
               label: `C${idx + 1}: ${resolveName(f.homeTeamId)} x ${resolveName(f.awayTeamId)}`,
@@ -234,7 +242,9 @@ export const CupDrawModal: React.FC<CupDrawModalProps> = ({
           if (pre2Ida.length > 4) {
             preCards.push({
               id: 'lib_pre2_draw_b',
-              header: 'Pré-Libertadores · 2ª Fase (Chaves C5–C8)',
+              header: is2027
+                ? 'Pré-Libertadores · 2ª Fase (C5–C8 · 16–25/02)'
+                : 'Pré-Libertadores · 2ª Fase (Chaves C5–C8)',
               lines: pre2Ida.slice(4, 8).map((f, idx) => ({
                 clubId: f.awayTeamId,
                 label: `C${idx + 5}: ${resolveName(f.homeTeamId)} x ${resolveName(f.awayTeamId)}`,
@@ -243,15 +253,52 @@ export const CupDrawModal: React.FC<CupDrawModalProps> = ({
             });
           }
         }
+        const pre3Ida = fixtures
+          .filter((f) => f.id.startsWith('lib_pre3_') && f.leg === 1)
+          .sort((a, b) => a.id.localeCompare(b.id));
+        if (pre3Ida.length > 0) {
+          const pre3BracketLabels = is2027
+            ? ['C1×C8', 'C2×C7', 'C3×C6', 'C4×C5']
+            : ['C1×C2', 'C3×C4', 'C5×C6', 'C7×C8'];
+          preCards.push({
+            id: 'lib_pre3_draw',
+            header: is2027
+              ? 'Pré-Libertadores · 3ª Fase (Vagas G1–G4 · 02–11/03 · melhor ranking decide volta)'
+              : 'Pré-Libertadores · 3ª Fase (Vagas G1–G4 · melhor ranking decide volta)',
+            lines: pre3Ida.slice(0, 4).map((f, idx) => ({
+              clubId: f.awayTeamId,
+              label: `G${idx + 1} (${pre3BracketLabels[idx] || `J${idx + 1}`}): ${resolveName(f.homeTeamId)} x ${resolveName(f.awayTeamId)}`,
+              isUser: f.homeTeamId === userClubId || f.awayTeamId === userClubId,
+            })),
+          });
+        }
+        if (is2027) {
+          OFFICIAL_LIBERTADORES_2027.pots.forEach((potIds, potIdx) => {
+            preCards.push({
+              id: `lib_2027_pot_${potIdx + 1}`,
+              header: `Pote ${potIdx + 1} · Fase de Grupos 2027 (Sorteio 17/03)`,
+              lines: potIds.map((clubId) => ({
+                clubId,
+                label: resolveName(clubId),
+                isUser: clubId === userClubId,
+              })),
+            });
+          });
+        }
       }
 
       if (competition === 'sulamericana') {
+        const is2027 = seasonYear === 2027;
         const sulaPre1 = fixtures.filter(
           (f) => f.id.startsWith('sula_pre1_') && (f.leg === undefined || f.leg === 1)
         );
         if (sulaPre1.length > 0) {
           const isTwoLegged = sulaPre1.some((f) => f.leg === 1);
-          const formatSuffix = isTwoLegged ? 'Ida e Volta' : 'Jogo Único';
+          const formatSuffix = isTwoLegged
+            ? is2027
+              ? '02–11/03 · Ida e Volta · direita decide volta'
+              : 'Ida e Volta'
+            : 'Jogo Único';
           const chunkSize = 4;
           for (let i = 0; i < sulaPre1.length; i += chunkSize) {
             const slice = sulaPre1.slice(i, i + chunkSize);
@@ -278,6 +325,63 @@ export const CupDrawModal: React.FC<CupDrawModalProps> = ({
               }),
             });
           }
+        }
+        if (is2027) {
+          const ptsMap = OFFICIAL_SULAMERICANA_2027.officialRankingPoints2027;
+          const allGroupRows = Array.from(groupsMap.values()).flat();
+          const hasUnresolvedPre1 =
+            allGroupRows.length < 32 ||
+            allGroupRows.some((r) => r.teamId.toUpperCase().startsWith('TBD_SULA_PRE1'));
+          let potLists: string[][];
+          if (hasUnresolvedPre1) {
+            const projectedFavorites = OFFICIAL_SULAMERICANA_2027.phase1Ties.map((t) =>
+              (ptsMap[t.voltaHomeId] ?? 0) >= (ptsMap[t.idaHomeId] ?? 0)
+                ? t.voltaHomeId
+                : t.idaHomeId
+            );
+            const ranked28 = [
+              ...OFFICIAL_SULAMERICANA_2027.direct12Ids,
+              ...projectedFavorites,
+            ].sort((a, b) => (ptsMap[b] ?? 0) - (ptsMap[a] ?? 0));
+            potLists = [
+              ranked28.slice(0, 8),
+              ranked28.slice(8, 16),
+              ranked28.slice(16, 24),
+              [
+                ...ranked28.slice(24, 28),
+                'TBD_SULA_LIB3_L1',
+                'TBD_SULA_LIB3_L2',
+                'TBD_SULA_LIB3_L3',
+                'TBD_SULA_LIB3_L4',
+              ],
+            ];
+          } else {
+            const groupArrays = Array.from(groupsMap.values());
+            potLists = [0, 1, 2, 3].map((pIdx) =>
+              groupArrays
+                .map((rows) => rows[pIdx]?.teamId)
+                .filter((id): id is string => Boolean(id))
+                .sort((a, b) => {
+                  const aIsLib3 = a.toUpperCase().startsWith('TBD_SULA_LIB3');
+                  const bIsLib3 = b.toUpperCase().startsWith('TBD_SULA_LIB3');
+                  if (aIsLib3 !== bIsLib3) return aIsLib3 ? 1 : -1;
+                  return (ptsMap[b] ?? -1) - (ptsMap[a] ?? -1);
+                })
+            );
+          }
+          potLists.forEach((potIds, potIdx) => {
+            preCards.push({
+              id: `sula_2027_pot_${potIdx + 1}`,
+              header: hasUnresolvedPre1
+                ? `Pote ${potIdx + 1} · Fase de Grupos 2027 (Projeção · Sorteio 17/03)`
+                : `Pote ${potIdx + 1} · Fase de Grupos 2027 (Sorteio 17/03)`,
+              lines: potIds.map((clubId) => ({
+                clubId,
+                label: resolveName(clubId),
+                isUser: clubId === userClubId,
+              })),
+            });
+          });
         }
       }
 
@@ -309,7 +413,7 @@ export const CupDrawModal: React.FC<CupDrawModalProps> = ({
         },
       ],
     }));
-  }, [competition, standings, fixtures, clubMap, userClubId, meta.shortName]);
+  }, [competition, seasonYear, standings, fixtures, clubMap, userClubId, meta.shortName]);
 
   const [revealedCount, setRevealedCount] = useState<number>(0);
   const [autoDrawing, setAutoDrawing] = useState<boolean>(false);
@@ -374,7 +478,9 @@ export const CupDrawModal: React.FC<CupDrawModalProps> = ({
         <div className="bg-black px-6 py-4 border-b border-slate-900 flex items-center justify-between gap-4">
           <div>
             <div className="text-xs font-semibold text-sky-400 tabular-nums">
-              Cerimônia Oficial de Sorteio · Temporada {seasonYear}
+              {(competition === 'libertadores' || competition === 'sulamericana') && seasonYear === 2027
+                ? 'Sorteio Oficial da Fase de Grupos · 17/03/2027 (pós-preliminares)'
+                : `Cerimônia Oficial de Sorteio · Temporada ${seasonYear}`}
             </div>
             <h2 className="text-lg font-black text-white mt-0.5 flex items-center gap-2">
               <span>{meta.badgeEmoji}</span>

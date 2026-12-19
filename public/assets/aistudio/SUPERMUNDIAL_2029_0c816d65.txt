@@ -1,0 +1,92 @@
+O Super Mundial de Clubes da FIFA (formato quadrienal de 32 equipes) distribui suas vagas entre as seis confederações e o país-sede — 12 para a UEFA, 6 para a CONMEBOL, 4 para a AFC, 4 para a CAF, 4 para a CONCACAF, 1 para a OFC e 1 para o anfitrião — combinando títulos continentais do ciclo e rankings de quatro anos.
+
+Divisão das 32 vagas por confederação
+
+
+Confederação / Origem	Vagas	Critério base no ciclo
+UEFA (Europa)	12	Campeões da Liga dos Campeões do ciclo + ranking quadrienal
+CONMEBOL (América do Sul)	6	Campeões da Libertadores do ciclo + ranking quadrienal
+AFC (Ásia)	4	Campeões continentais do ciclo + ranking quadrienal
+CAF (África)	4	Campeões continentais do ciclo + ranking quadrienal
+CONCACAF (Américas do Norte, Central e Caribe)	4	Campeões continentais do ciclo + ranking quadrienal
+OFC (Oceania)	1	Melhor clube elegível conforme critério da confederação no ciclo
+País-sede	1	Vaga reservada ao anfitrião (critério definido pela FIFA)
+
+
+Regras que definem quem entra
+
+• Campeões repetidos abrem vaga pelo ranking: Nas confederações com mais de quatro vagas (como UEFA e CONMEBOL), quando o mesmo clube conquista mais de um título continental no ciclo de quatro anos, as vagas restantes vão para os melhores colocados no ranking da confederação.
+• Teto por país (com exceção): Aplica-se limite de 2 clubes por associação nacional, exceto quando mais de dois representantes do mesmo país forem campeões continentais dentro do período válido.
+
+Cenário de ciclos (2025 e 2029)
+
+• Edição de 2025 (EUA): Encerrada, com as 32 vagas preenchidas pelo ciclo anterior.
+• Edição de 2029: Em construção ao longo do ciclo 2025–2028 (com sede ainda a definir e títulos continentais recentes já encaminhando classificações, como Flamengo e Palmeiras pela Libertadores).
+
+O teto é de dois clubes por país via ranking, mas não há limite para campeões continentais dentro do ciclo — e o desempate nos rankings quadrienais segue critérios específicos de desempenho recente na principal competição de cada continente.
+
+1. Como funciona o limite de 2 clubes por país
+
+A trava nacional serve para evitar que uma única liga monopolize as vagas do ranking, mas nunca barra quem conquistou o título em campo:
+• Regra geral (teto de 2): Um país pode ter no máximo 2 representantes somando campeões e classificados pelo ranking.
+• Exceção para campeões: Se um país tiver 3 ou 4 campeões diferentes no ciclo de quatro anos, todos entram, e nenhuma vaga adicional pelo ranking é aberta para clubes daquele país.
+• Exemplo prático na CONMEBOL (ciclo 2021–2024): O Brasil teve 4 campeões diferentes da Libertadores (Palmeiras, Flamengo, Fluminense e Botafogo). Todos entraram. Por já ter superado o teto de 2 clubes, o Atlético-MG (3º no ranking geral) ficou bloqueado, repassando as duas vagas restantes do ranking para os argentinos River Plate e Boca Juniors.
+• Exemplo prático na UEFA (ciclo 2020/21–2023/24): A Inglaterra teve dois campeões da Champions League (Chelsea e Manchester City). Com o limite de 2 atingido pelos títulos, o Liverpool — mesmo bem posicionado no ranking — não pôde herdar vaga. O mesmo ocorreu com o Barcelona na Espanha, barrado pelo Atlético de Madrid na pontuação exclusiva da Champions.
+
+2. Pontuação dos rankings (CONMEBOL x UEFA)
+
+Para preencher as vagas que sobram dos campeões (8 vagas na UEFA e 2 na CONMEBOL, caso não haja campeões repetidos), a FIFA utiliza uma pontuação própria calculada exclusivamente sobre a Libertadores e a Champions League do período. Jogos de Copa Sul-Americana ou Europa League não somam pontos.
+
+Critério de pontuação	CONMEBOL (Libertadores)	UEFA (Champions League)
+Vitória
+	3 pontos	2 pontos
+Empate
+	1 ponto	1 ponto
+Participação na fase de grupos
+	3 pontos	4 pontos
+Avanço às oitavas de final
+	3 pontos	5 pontos
+Cada fase seguinte avançada
+	3 pontos (quartas, semi e final)	1 ponto (quartas, semi e final)
+
+(Nota: Fases preliminares antes da fase de grupos não contam pontos nesse ranking).
+
+3. Critérios de desempate no ranking
+
+Caso dois ou mais clubes elegíveis (respeitando o limite de 2 por país) terminem o ciclo de quatro anos com exatamente a mesma pontuação, a FIFA aplica a seguinte ordem de desempate:
+1. Melhor resultado individual: O clube que tiver chegado mais longe em uma única edição do torneio dentro do ciclo de 4 anos (ex.: um vice-campeão vence um semifinalista).
+2. Resultado mais recente: Persistindo o empate, prevalece o clube que obteve o melhor desempenho na temporada mais recente do ciclo.
+3. Saldo de gols: Maior diferença entre gols marcados e sofridos considerando todas as partidas válidas no ciclo de 4 anos.
+4. Gols marcados: Maior número de gols feitos no acumulado do ciclo de 4 anos.
+Observação para o ciclo de 2029: A FIFA discute possíveis ajustes no regulamento para 2029 (como ampliar o teto de 2 para 3 clubes por país), mas o regulamento oficial vigente mantém o limite de 2 equipes por associação.
+
+Até dezembro de 2026, oito clubes já estão oficialmente garantidos no Super Mundial de Clubes da FIFA de 2029, todos classificados por conquistas continentais das temporadas 2024/25, 2025 e 2026.
+
+Clubes já confirmados (8 de 32 vagas)
+
+
+Clube	País	Confederação	Critério de classificação
+Flamengo
+	Brasil	CONMEBOL	Campeão da Libertadores 2025
+Palmeiras
+	Brasil	CONMEBOL	Campeão da Libertadores 2026
+Paris Saint-Germain
+	França	UEFA	Campeão da Champions League 2024/25 e 2025/26
+Al-Ahli
+	Arábia Saudita	AFC	Campeão da Champions da Ásia 2024/25 e 2025/26
+Pyramids
+	Egito	CAF	Campeão da Champions da África 2024/25
+Mamelodi Sundowns
+	África do Sul	CAF	Campeão da Champions da África 2025/26
+Cruz Azul
+	México	CONCACAF	Campeão da Copa dos Campeões da Concacaf 2025
+Toluca
+	México	CONCACAF	Campeão da Copa dos Campeões da Concacaf 2026
+
+
+Impacto imediato no cenário de 2029
+
+• Brasil e México no teto do ranking: Com Flamengo e Palmeiras (pela CONMEBOL) e Cruz Azul e Toluca (pela CONCACAF) já garantidos, Brasil e México atingiram a cota máxima de dois representantes pelo critério de limite nacional. Outros clubes brasileiros ou mexicanos agora só conseguem vaga se vencerem as edições continentais de 2027 ou 2028.
+• Vagas extras pelo ranking na Europa e na Ásia: Como o Paris Saint-Germain conquistou duas edições seguidas da Champions League (2024/25 e 2025/26) e o Al-Ahli venceu duas Champions da Ásia consecutivas (2024/25 e 2025/26), cada uma dessas confederações já abriu automaticamente uma vaga extra via ranking quadrienal.
+• Clubes encaminhados nos rankings: Embora nenhuma vaga por pontuação esteja matematicamente fechada (pois ainda restam as temporadas de 2027 e 2028), clubes com campanhas sólidas no início do ciclo lideram as projeções — como Arsenal, Bayern de Munique, Barcelona e Liverpool na UEFA, além de LDU, Racing e Estudiantes na disputa pelas vagas sul-americanas restantes.
+• País-sede e discussão de formato: A FIFA ainda não definiu o anfitrião de 2029 (Brasil, Espanha/Portugal/Marrocos, Inglaterra, Alemanha, Austrália/Nova Zelândia e Estados Unidos demonstraram interesse) e avalia nos bastidores propostas para ampliar o torneio para 48 clubes ou flexibilizar o limite de dois times por país.

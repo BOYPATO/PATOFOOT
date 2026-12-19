@@ -1,0 +1,22 @@
+O sistema de vagas da Copa Intercontinental da FIFA concede 6 vagas anuais, destinadas exclusivamente aos campeões das principais competições continentais de cada uma das seis confederações da FIFA. Diferente do antigo Mundial de Clubes anual, o torneio atual não reserva vaga para um representante do país-sede.
+
+Critérios de Classificação por Continente
+
+Cada confederação envia o vencedor do seu principal torneio de clubes na respectiva temporada:
+
+Confederação	Continente	Competição Classificatória
+UEFA	Europa	UEFA Champions League
+CONMEBOL	América do Sul	CONMEBOL Libertadores
+Concacaf	América do Norte, Central e Caribe	Concacaf Champions Cup
+CAF	África	CAF Champions League
+AFC	Ásia	AFC Champions League Elite
+OFC	Oceania	OFC Professional League (antiga Liga dos Campeões da OFC)
+
+
+Como as vagas entram no chaveamento
+
+Os 6 campeões não entram todos na mesma fase; o caminho até o título varia conforme a confederação:
+• 1ª Fase (Copa África-Ásia-Pacífico - Jogo 1). O campeão da OFC enfrenta fora de casa o campeão da AFC ou da CAF (em sistema de alternância anual entre Ásia e África).
+• 2ª Fase (Copa África-Ásia-Pacífico - Jogo 2 e Dérbi das Américas). O vencedor do Jogo 1 enfrenta o campeão continental (AFC ou CAF) que aguardava na chave pelo título da Copa África-Ásia-Pacífico. Paralelamente, os campeões da CONMEBOL e da Concacaf disputam o Dérbi das Américas.
+• 3ª Fase (Copa Challenger). Os vencedores da Copa África-Ásia-Pacífico e do Dérbi das Américas se enfrentam na semifinal global.
+• Final (Copa Intercontinental). O campeão da UEFA entra diretamente na decisão contra o vencedor da Copa Challenger.

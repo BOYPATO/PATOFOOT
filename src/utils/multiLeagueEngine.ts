@@ -13,11 +13,12 @@ import {
 } from '../types/game';
 import { simulateQuickMatch } from '../services/matchSimulation';
 import { ESTADUAL_TOURNAMENT_KEYS } from './competitionsEngine';
-import { withWorldGuestClubs } from './intercontinentalEngine';
+import { isAfcIntercontinentalPhase1Host, withWorldGuestClubs } from './intercontinentalEngine';
 import { applyCpuClubsDynamicRatingsAfterFixtures } from './clubRatingsEngine';
 import {
   getConmebolClubRankingScore,
   isSouthAmericanLeague,
+  LIB_PRE3_PAIRINGS_2027,
   resolveSulamericanaSlotCountry,
   SOUTH_AMERICAN_LEAGUE_IDS,
   SULA_PRE1_COUNTRY_CODES,
@@ -56,7 +57,10 @@ import {
   syncCafChampionsBracket,
   syncCafConfederationBracket,
 } from './cafCompetitionsEngine';
-import { syncOfcChampionsKnockoutBrackets } from './ofcChampionsEngine';
+import {
+  resolveOfcChampionsChampionId,
+  syncOfcChampionsKnockoutBrackets,
+} from './ofcChampionsEngine';
 import {
   recomputeLeaguesCupStandings,
   syncLeaguesCupKnockoutBrackets,
@@ -2019,16 +2023,36 @@ function syncLibertadoresPreliminaryAndBracket(
     });
   }
 
-  // 2. Pré-Libertadores 2ª Fase -> 3ª Fase (C1xC2, C3xC4, C5xC6, C7xC8)
+  // 2. Pré-Libertadores 2ª Fase -> 3ª Fase
+  // Em 2027+: C1xC8 (G1), C2xC7 (G2), C3xC6 (G3), C4xC5 (G4). Em 2026: C1xC2, C3xC4, C5xC6, C7xC8.
   // Regra oficial CONMEBOL: não há novo sorteio; o melhor colocado no Ranking da CONMEBOL decide a Volta em casa.
+  const firstPre3Ida = getFix('lib_pre3_m0_ida');
+  const uses2027Pairings = Boolean(
+    firstPre3Ida &&
+      ((firstPre3Ida.date || '') >= '2027-01-01' ||
+        firstPre3Ida.homeTeamId === 'TBD_LIB_PRE2_W7' ||
+        firstPre3Ida.awayTeamId === 'TBD_LIB_PRE2_W7' ||
+        (firstPre3Ida.cupPhase || '').includes('C1×C8') ||
+        (firstPre3Ida.groupName || '').includes('C1×C8'))
+  );
+  const pre3Pairings: ReadonlyArray<[number, number]> = uses2027Pairings
+    ? LIB_PRE3_PAIRINGS_2027
+    : [
+        [0, 1],
+        [2, 3],
+        [4, 5],
+        [6, 7],
+      ];
+
   for (let i = 0; i < 4; i++) {
+    const [idxA, idxB] = pre3Pairings[i];
     const wA = resolveTieWinner(
-      getFix(`lib_pre2_m${i * 2}_ida`),
-      getFix(`lib_pre2_m${i * 2}_volta`)
+      getFix(`lib_pre2_m${idxA}_ida`),
+      getFix(`lib_pre2_m${idxA}_volta`)
     );
     const wB = resolveTieWinner(
-      getFix(`lib_pre2_m${i * 2 + 1}_ida`),
-      getFix(`lib_pre2_m${i * 2 + 1}_volta`)
+      getFix(`lib_pre2_m${idxB}_ida`),
+      getFix(`lib_pre2_m${idxB}_volta`)
     );
     const idaFix = getFix(`lib_pre3_m${i}_ida`);
     const voltaFix = getFix(`lib_pre3_m${i}_volta`);
@@ -2057,8 +2081,8 @@ function syncLibertadoresPreliminaryAndBracket(
         });
       }
     } else if ((wA && !isPlaceholder(wA)) || (wB && !isPlaceholder(wB))) {
-      const slotA = `TBD_LIB_PRE2_W${i * 2}`;
-      const slotB = `TBD_LIB_PRE2_W${i * 2 + 1}`;
+      const slotA = `TBD_LIB_PRE2_W${idxA}`;
+      const slotB = `TBD_LIB_PRE2_W${idxB}`;
       list = list.map((f) => {
         if ((f.id !== idaFix.id && f.id !== voltaFix.id) || f.played) return f;
         let nextHome = f.homeTeamId;
@@ -2128,16 +2152,40 @@ function syncLibertadoresPreliminaryAndBracket(
       }
 
       if (pot1Leaders.length === 8 && pot2Runners.length === 8) {
+        const groupByTeamId = new Map<string, string>();
+        nextStandings.forEach((s) => {
+          if (s.group) groupByTeamId.set(s.teamId, s.group);
+        });
         const seed = [...pot1Leaders, ...pot2Runners].join('|');
         const shuffledPot1 = deterministicShuffleIds(pot1Leaders, `${seed}_p1`);
-        const shuffledPot2 = deterministicShuffleIds(pot2Runners, `${seed}_p2`);
+        const shuffledPot2Base = deterministicShuffleIds(pot2Runners, `${seed}_p2`);
+
+        // Novo Manual CONMEBOL 2027: equipes do MESMO grupo não podem se enfrentar nas Oitavas de Final!
+        const pairedPot2: string[] = new Array(8).fill('');
+        const usedP2 = new Array<boolean>(8).fill(false);
+        const backtrackR16 = (idx: number): boolean => {
+          if (idx >= 8) return true;
+          const p1Group = groupByTeamId.get(shuffledPot1[idx]);
+          for (let j = 0; j < 8; j++) {
+            if (usedP2[j]) continue;
+            const p2Candidate = shuffledPot2Base[j];
+            if (p1Group && groupByTeamId.get(p2Candidate) === p1Group) continue;
+            usedP2[j] = true;
+            pairedPot2[idx] = p2Candidate;
+            if (backtrackR16(idx + 1)) return true;
+            usedP2[j] = false;
+          }
+          return false;
+        };
+        const finalPot2 = backtrackR16(0) ? pairedPot2 : shuffledPot2Base;
+
         for (let idx = 0; idx < 8; idx++) {
           // Pote 2 joga a Ida em casa; Pote 1 (líder de grupo) decide a Volta em casa
           list = assignTwoLeggedSlots(
             list,
             `lib_oitavas_m${idx}_ida`,
             `lib_oitavas_m${idx}_volta`,
-            shuffledPot2[idx],
+            finalPot2[idx],
             shuffledPot1[idx]
           );
         }
@@ -4706,6 +4754,7 @@ export function syncDynamicKnockoutBrackets(state: {
     const concacafCupChampId = resolveCupChampionId(concacaf);
     const afcCupChampId = resolveCupChampionId(afc);
     const cafCupChampId = resolveCupChampionId(caf);
+    const ofcCupChampId = resolveOfcChampionsChampionId(ofc);
     const has4MatchBracket = intercont.some((f) => f.id.startsWith('intercont_q1'));
     const hasPoMatch = intercont.some((f) => f.id.startsWith('intercont_po'));
 
@@ -4781,24 +4830,46 @@ export function syncDynamicKnockoutBrackets(state: {
         isDecemberReached;
       const africaChampId =
         cafCupChampId || (africaReady ? qualifiers?.africaChampionId : undefined);
-      const asiaOrCintChampId =
+      const asiaChampId =
         afcCupChampId ||
-        cintChampId ||
         (isPoWindowReached || isQ2WindowReached || isDecemberReached
           ? qualifiers?.asiaRussiaChampionId
           : undefined);
+      const intercontYearMatch = /(\d{4})$/.exec(poFix?.id || q2Fix?.id || q1Fix?.id || '');
+      const intercontYearNum = intercontYearMatch
+        ? parseInt(intercontYearMatch[1], 10)
+        : Number((poFix?.date || q1Fix?.date || '2026').slice(0, 4));
+      const afcHostsPhase1 = isAfcIntercontinentalPhase1Host(intercontYearNum);
+      const poHostCandidateId = afcHostsPhase1 ? asiaChampId : africaChampId;
+      const q2HostCandidateId = afcHostsPhase1 ? africaChampId : asiaChampId;
+      const ofcChampCandidateId =
+        ofcCupChampId || (isPoWindowReached ? 'guest_auckland' : undefined);
+      const resolveIntercontStadium = (teamId: string, fallback: string) => {
+        if (!isTbdSlot(teamId)) {
+          const c = clubsMapWithGuests.get(teamId);
+          if (c?.stadium?.name) return c.stadium.name;
+        }
+        return fallback;
+      };
 
       if (hasPoMatch) {
         intercont = intercont.map((f) => {
           if (!f.id.startsWith('intercont_po') || f.played) return f;
+          const nextHome =
+            isTbdSlot(f.homeTeamId) && poHostCandidateId && !isTbdSlot(poHostCandidateId)
+              ? poHostCandidateId
+              : f.homeTeamId;
+          const nextAway =
+            isTbdSlot(f.awayTeamId) && ofcChampCandidateId && !isTbdSlot(ofcChampCandidateId)
+              ? ofcChampCandidateId
+              : f.awayTeamId;
           return {
             ...f,
-            homeTeamId:
-              isTbdSlot(f.homeTeamId) && asiaOrCintChampId && !isTbdSlot(asiaOrCintChampId)
-                ? asiaOrCintChampId
-                : f.homeTeamId,
-            awayTeamId:
-              isTbdSlot(f.awayTeamId) && isPoWindowReached ? 'guest_auckland' : f.awayTeamId,
+            homeTeamId: nextHome,
+            awayTeamId: nextAway,
+            stadiumName: isLocked2026Edition
+              ? f.stadiumName
+              : resolveIntercontStadium(nextHome, f.stadiumName || 'Estádio do Mandante'),
           };
         });
         const poPlayed = intercont.find((f) => f.id.startsWith('intercont_po'));
@@ -4806,26 +4877,32 @@ export function syncDynamicKnockoutBrackets(state: {
 
         intercont = intercont.map((f) => {
           if (!f.id.startsWith('intercont_q2') || f.played) return f;
+          const nextHome =
+            isTbdSlot(f.homeTeamId) && q2HostCandidateId && !isTbdSlot(q2HostCandidateId)
+              ? q2HostCandidateId
+              : f.homeTeamId;
+          const nextAway =
+            isTbdSlot(f.awayTeamId) && poWinnerId && !isTbdSlot(poWinnerId)
+              ? poWinnerId
+              : f.awayTeamId;
           return {
             ...f,
-            homeTeamId:
-              isTbdSlot(f.homeTeamId) && africaChampId && !isTbdSlot(africaChampId)
-                ? africaChampId
-                : f.homeTeamId,
-            awayTeamId:
-              isTbdSlot(f.awayTeamId) && poWinnerId && !isTbdSlot(poWinnerId)
-                ? poWinnerId
-                : f.awayTeamId,
+            homeTeamId: nextHome,
+            awayTeamId: nextAway,
+            stadiumName: isLocked2026Edition
+              ? f.stadiumName
+              : resolveIntercontStadium(nextHome, f.stadiumName || 'Estádio do Mandante'),
           };
         });
       } else {
+        const legacyAsiaId = afcCupChampId || cintChampId || qualifiers?.asiaRussiaChampionId;
         intercont = intercont.map((f) => {
           if (!f.id.startsWith('intercont_q2') || f.played) return f;
           return {
             ...f,
             homeTeamId:
-              isTbdSlot(f.homeTeamId) && asiaOrCintChampId && !isTbdSlot(asiaOrCintChampId)
-                ? asiaOrCintChampId
+              isTbdSlot(f.homeTeamId) && legacyAsiaId && !isTbdSlot(legacyAsiaId)
+                ? legacyAsiaId
                 : f.homeTeamId,
             awayTeamId:
               isTbdSlot(f.awayTeamId) && africaChampId && !isTbdSlot(africaChampId)

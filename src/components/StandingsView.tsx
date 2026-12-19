@@ -3,6 +3,7 @@ import {
   Club,
   Standing,
   Fixture,
+  SuperMundialCycleRecord,
   CompetitionType,
   EuropeanCupId,
   SouthAmericanCupId,
@@ -98,6 +99,7 @@ import {
   getSouthAmericanLeagueByCountry,
   computeConmebolContinentalQualifiers,
   CONMEBOL_COUNTRY_DISTRIBUTION_TABLE,
+  ConmebolQualificationReport,
 } from '../utils/southAmericaLeaguesEngine';
 import {
   EUROPEAN_LEAGUES_META,
@@ -106,6 +108,7 @@ import {
   isUefaContinental,
   getClubEuropeanLeagueId,
   computeUefaContinentalQualifiers,
+  UefaQualificationResult,
 } from '../utils/europeLeaguesEngine';
 import {
   WORLD_LEAGUE_IDS,
@@ -118,6 +121,7 @@ import {
   isSplitYearWorldLeague,
   getClubWorldLeagueId,
   computeWorldInternationalQualifiers,
+  WorldInternationalQualifierSummary,
 } from '../utils/worldLeaguesEngine';
 import {
   sortMlsStandings,
@@ -141,6 +145,7 @@ import {
 import { getIntercontinentalSlotLabel, withWorldGuestClubs } from '../utils/intercontinentalEngine';
 import {
   computeSuperMundial32Qualifiers,
+  getCycleWindowYears,
   getNextSuperClubWorldCupYear,
   isSuperClubWorldCupYear,
 } from '../utils/superClubWorldCupEngine';
@@ -151,6 +156,8 @@ import {
   CLUB_AUTO_DRAW_LEAD_DAYS,
   DRAWABLE_SHUFFLED_COMPETITIONS,
   getEarliestCompetitionFixtureDate,
+  getScheduledGroupDrawDate,
+  isConmebolPreliminaryFixture,
 } from '../utils/tournamentDrawEngine';
 import { addDays } from '../utils/calendarUtils';
 import {
@@ -189,6 +196,7 @@ interface StandingsViewProps {
   standingsConferenceLeague?: Standing[];
   standingsCopaInternacional?: Standing[];
   standingsSuperMundial?: Standing[];
+  superMundialCycleHistory?: Record<number, SuperMundialCycleRecord>;
   standingsAfcChampions?: Standing[];
   standingsAfcChampionsTwo?: Standing[];
   standingsCafChampions?: Standing[];
@@ -265,6 +273,7 @@ interface StandingsViewProps {
   seasonBestXIHistory?: SeasonBestXIArchiveEntry[];
   seasonHistoryArchive?: SeasonHistoryRecord[];
   onOpenGlobalCompStats?: (competitionId?: string) => void;
+  onBallonDorNeededChange?: (needed: boolean) => void;
 }
 
 export type CompetitionFolderId =
@@ -664,6 +673,99 @@ export function getSouthAmericaCountryFolderForComp(comp: CompetitionType): stri
   return match ? match.id : 'ARG';
 }
 
+const EMPTY_CONMEBOL_REPORT: ConmebolQualificationReport = {
+  libertadoresIds: [],
+  libertadoresDirect28Ids: [],
+  libertadoresPhase2Ids: [],
+  libertadoresPhase1Ids: [],
+  conmebolExtraEntries: [],
+  sulamericanaIds: [],
+  sulamericanaDirect12Ids: [],
+  sulamericanaPhase1ByCountry: {},
+  sulamericanaPhase1Ids: [],
+  libertadoresEntries: [],
+  sulamericanaEntries: [],
+  allLibertadoresEntries: [],
+  allSulamericanaEntries: [],
+  preLibertadoresPhase3EliminatedIds: [],
+  byLeague: {},
+  orderedCountries: [],
+};
+
+const EMPTY_UEFA_REPORT: UefaQualificationResult = {
+  championsLeagueIds: [],
+  uclDirect29Ids: [],
+  uclPlayoffQ1Ids: [],
+  uclPlayoffQ2DirectIds: [],
+  uclPlayoffQ3DirectIds: [],
+  europaLeagueIds: [],
+  uelDirectLeagueCupIds: [],
+  uelPlayoffQ1Ids: [],
+  uelPlayoffQ3DirectCupIds: [],
+  conferenceLeagueIds: [],
+  ueclDirectLeagueIds: [],
+  ueclPlayoffQ1Ids: [],
+  byLeague: {} as UefaQualificationResult['byLeague'],
+  orderedTopLeagues: [],
+};
+
+const EMPTY_WORLD_REPORT: WorldInternationalQualifierSummary & {
+  hasOfficialConcacafChampion: boolean;
+  hasOfficialAfcChampion: boolean;
+  hasOfficialCafChampion: boolean;
+  cintChampId?: string;
+  libChampId?: string;
+  uclChampId?: string;
+} = {
+  copaInternacionalClubIds: [],
+  byLeague: {} as WorldInternationalQualifierSummary['byLeague'],
+  hasOfficialConcacafChampion: false,
+  hasOfficialAfcChampion: false,
+  hasOfficialCafChampion: false,
+};
+
+const EMPTY_COMP_PLAYER_STATS = computeCompetitionPlayerStats([], []);
+const EMPTY_SEASON_AWARDS = buildSeasonAwardsAndBestXI({
+  entries: [],
+  summary: EMPTY_COMP_PLAYER_STATS.summary,
+});
+const EMPTY_MULTI_SEASON_STATS = buildSingleCompetitionMultiSeasonStats({
+  competitionId: '',
+  competitionName: '',
+  competitionShortName: '',
+  liveFixtures: [],
+  liveStandings: [],
+  liveSeasonLabel: '',
+  liveYear: 0,
+  isCup: false,
+  clubs: [],
+  userClubId: '',
+  seasonHistoryArchive: [],
+});
+const EMPTY_MANAGER_AWARDS = computeBestManagerAwards({
+  standings: [],
+  fixtures: [],
+  clubs: [],
+  userClubId: '',
+});
+const EMPTY_SEASON_RECORDS = computeSeasonRecords([], []);
+const EMPTY_MONTHLY_PLAYER_AWARDS = computePlayerOfTheMonthAwards([], [], '');
+const EMPTY_PROJECTED_AWARD_BONUSES = computeIndividualAwardFinancialBonuses({
+  competitionId: 'serie_a',
+  awards: EMPTY_SEASON_AWARDS,
+  managerAwards: EMPTY_MANAGER_AWARDS,
+  ballonDor: null,
+  userClubId: '',
+});
+const EMPTY_TOTW = buildTeamOfTheRound([], 0, []);
+const EMPTY_MOTM_MAP = new Map<string, MatchManOfTheMatchResult>();
+const EMPTY_ESTADUAL_MERIT_CTX = buildEstadualQualificationMeritContext({
+  clubs: [],
+  relegatedFromCIds: [],
+  fixturesD: [],
+  standingsD: [],
+});
+
 export const StandingsView: React.FC<StandingsViewProps> = ({
   clubs: rawClubs,
   standingsA,
@@ -683,6 +785,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   standingsConferenceLeague = [],
   standingsCopaInternacional = [],
   standingsSuperMundial = [],
+  superMundialCycleHistory,
   standingsAfcChampions = [],
   standingsAfcChampionsTwo = [],
   standingsCafChampions = [],
@@ -759,6 +862,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   seasonBestXIHistory = [],
   seasonHistoryArchive = [],
   onOpenGlobalCompStats,
+  onBallonDorNeededChange,
 }) => {
   const clubs = useMemo(() => withWorldGuestClubs(rawClubs), [rawClubs]);
   const clubsByIdMap = useMemo(() => new Map(clubs.map((c) => [c.id, c])), [clubs]);
@@ -805,7 +909,9 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     return getLeagueFolderForCompetition(comp).id;
   };
 
-  const [selectedComp, setSelectedComp] = useState<CompetitionType>(defaultUserComp);
+  const [selectedComp, setSelectedComp] = useState<CompetitionType>(
+    initialCompetition || defaultUserComp
+  );
   const [showCompHeaderDetails, setShowCompHeaderDetails] = useState<boolean>(false);
   const [showEstadualSelector, setShowEstadualSelector] = useState<boolean>(false);
   const [activeContinent, setActiveContinent] = useState<ContinentFolderId>(() => {
@@ -969,8 +1075,39 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     selectedComp === 'leagues_cup' ||
     selectedComp === 'intercontinental';
 
+  const needsBallonDor =
+    activeTab === 'tots' && (awardsSubView === 'ballon_dor' || awardsSubView === 'season');
+
+  useEffect(() => {
+    onBallonDorNeededChange?.(needsBallonDor);
+  }, [needsBallonDor, onBallonDorNeededChange]);
+
+  useEffect(() => {
+    return () => {
+      onBallonDorNeededChange?.(false);
+    };
+  }, [onBallonDorNeededChange]);
+
+  const needsConmebolReport =
+    activeTab === 'conmebol_spots' ||
+    activeTab === 'overall_ranking' ||
+    selectedComp === 'estadual' ||
+    (activeTab === 'table' &&
+      (selectedComp === 'serie_a' ||
+        selectedComp === 'serie_b' ||
+        selectedComp === 'libertadores' ||
+        selectedComp === 'sulamericana' ||
+        Boolean(selectedSaMeta)));
+
+  const needsUefaReport =
+    activeTab === 'uefa_spots' || (activeTab === 'table' && Boolean(selectedEuMeta));
+
+  const needsWorldReport =
+    activeTab === 'world_spots' || (activeTab === 'table' && Boolean(selectedWlMeta));
+
   // Sistema Oficial de Vagas CONMEBOL em tempo real (CONMEBOL + 10 países -> 47 Libertadores [28 Grupos + 13 Pré F2 + 6 Pré F1] + 56 Sul-Americana [12 Grupos + 32 1ª Fase + 12 Lib])
   const conmebolReport = useMemo(() => {
+    if (!needsConmebolReport) return EMPTY_CONMEBOL_REPORT;
     const libChamp = resolveCupChampionId(fixturesLibertadores);
     const sulaChamp = resolveCupChampionId(fixturesSulamericana);
     const cdbChamp = resolveCupChampionId(fixturesCopaBrasil);
@@ -999,6 +1136,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       reservePendingCupSlots: true,
     });
   }, [
+    needsConmebolReport,
     clubs,
     standingsA,
     standingsSouthAmerica,
@@ -1012,6 +1150,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
   // Sistema Oficial de Vagas UEFA em tempo real (17 ligas europeias + Copas Nacionais -> 36 Champions + 36 Europa + 36 Conference)
   const uefaReport = useMemo(() => {
+    if (!needsUefaReport) return EMPTY_UEFA_REPORT;
     const uclChamp = resolveCupChampionId(fixturesChampionsLeague);
     const uelChamp = resolveCupChampionId(fixturesEuropaLeague);
     const ueclChamp = resolveCupChampionId(fixturesConferenceLeague);
@@ -1033,6 +1172,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       domesticCupChampions,
     });
   }, [
+    needsUefaReport,
     clubs,
     standingsEurope,
     fixturesChampionsLeague,
@@ -1044,6 +1184,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
   // Sistema Oficial de Vagas Internacionais (Ligas Norte/Ásia/África -> CONCACAF + AFC + Mundial FIFA)
   const worldReport = useMemo(() => {
+    if (!needsWorldReport) return EMPTY_WORLD_REPORT;
     const cintChamp = resolveCupChampionId(fixturesCopaInternacional);
     const concacafCupChamp = resolveCupChampionId(fixturesConcacafChampions);
     const afcCupChamp = resolveCupChampionId(fixturesAfcChampions);
@@ -1069,6 +1210,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       uclChampId: uclChamp,
     };
   }, [
+    needsWorldReport,
     clubs,
     standingsWorldLeagues,
     fixturesCopaInternacional,
@@ -1240,7 +1382,19 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     );
   }
 
-  const hasPlayedActiveFixture = currentFixtures.some((f) => f.played);
+  const activeCompSeasonYear =
+    selectedComp === 'libertadores' || selectedComp === 'sulamericana'
+      ? saSeasonYear ?? seasonYear
+      : seasonYear;
+  const scheduledActiveGroupDrawDate = getScheduledGroupDrawDate(
+    selectedComp,
+    activeCompSeasonYear
+  );
+  const hasPlayedActiveFixture = scheduledActiveGroupDrawDate
+    ? currentFixtures.some(
+        (f) => !isConmebolPreliminaryFixture(selectedComp, f) && f.played
+      )
+    : currentFixtures.some((f) => f.played);
   const canGenerateActiveDraw =
     supportsCupDraw &&
     DRAWABLE_SHUFFLED_COMPETITIONS.includes(selectedComp) &&
@@ -1248,24 +1402,35 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     !hasPlayedActiveFixture;
   const isActiveCompDrawn = drawnCompetitions.includes(selectedComp);
 
+  const needsSuperMundialProjected =
+    activeTab === 'table' &&
+    selectedComp === 'super_mundial_clubes' &&
+    currentStandings.length === 0;
+
   const superMundialProjected = useMemo(
     () =>
-      computeSuperMundial32Qualifiers({
-        clubs,
-        standingsA,
-        standingsSouthAmerica,
-        standingsEurope,
-        standingsWorldLeagues,
-        fixturesChampionsLeague,
-        fixturesLibertadores,
-        fixturesCopaInternacional,
-        fixturesConcacafChampions,
-        fixturesAfcChampions,
-        fixturesCafChampions,
-        fixturesCafConfederation,
-        fixturesOfcChampions,
-      }),
+      needsSuperMundialProjected
+        ? computeSuperMundial32Qualifiers({
+            clubs,
+            standingsA,
+            standingsSouthAmerica,
+            standingsEurope,
+            standingsWorldLeagues,
+            fixturesChampionsLeague,
+            fixturesLibertadores,
+            fixturesCopaInternacional,
+            fixturesConcacafChampions,
+            fixturesAfcChampions,
+            fixturesCafChampions,
+            fixturesCafConfederation,
+            fixturesOfcChampions,
+            saSeasonYear: saSeasonYear ?? seasonYear,
+            europeSeasonYear: europeSeasonYear ?? seasonYear,
+            superMundialCycleHistory,
+          })
+        : [],
     [
+      needsSuperMundialProjected,
       clubs,
       standingsA,
       standingsSouthAmerica,
@@ -1279,6 +1444,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       fixturesCafChampions,
       fixturesCafConfederation,
       fixturesOfcChampions,
+      saSeasonYear,
+      europeSeasonYear,
+      seasonYear,
+      superMundialCycleHistory,
     ]
   );
 
@@ -1314,14 +1483,23 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     };
   }, [selectedComp, selectedEstadualGroup, currentFixtures, currentStandings, compMeta.name, compMeta.shortName]);
 
+  const needsLivePlayerStats =
+    activeTab === 'stats' || (activeTab === 'tots' && awardsSubView === 'season');
+  const needsMultiSeasonStats = activeTab === 'stats';
+  const needsManagersMonthAwards = activeTab === 'tots' && awardsSubView === 'managers_month';
+
   // Exact per-competition player statistics aggregated from played fixtures
   const { entries: compPlayerStats, summary: compSummary } = useMemo(
-    () => computeCompetitionPlayerStats(effectiveStatsScope.fixtures, clubs),
-    [effectiveStatsScope.fixtures, clubs]
+    () =>
+      needsLivePlayerStats
+        ? computeCompetitionPlayerStats(effectiveStatsScope.fixtures, clubs)
+        : EMPTY_COMP_PLAYER_STATS,
+    [needsLivePlayerStats, effectiveStatsScope.fixtures, clubs]
   );
 
   // Multi-season + all-time historical stats specifically for the active competition
   const compMultiSeasonStats = useMemo(() => {
+    if (!needsMultiSeasonStats) return EMPTY_MULTI_SEASON_STATS;
     const isSplit = isSplitCalendarCompetitionId(effectiveStatsScope.compId);
     const liveYear = isSplit ? (europeSeasonYear ?? seasonYear) : (saSeasonYear ?? seasonYear);
     const liveLabel = isSplit ? formatEuropeanSeason(liveYear) : String(liveYear);
@@ -1340,6 +1518,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       seasonHistoryArchive,
     });
   }, [
+    needsMultiSeasonStats,
     effectiveStatsScope,
     europeSeasonYear,
     saSeasonYear,
@@ -1352,7 +1531,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   ]);
 
   const activeHistoricalSlice = useMemo(() => {
-    if (statsSeasonScope === 'LIVE') return null;
+    if (!needsMultiSeasonStats || statsSeasonScope === 'LIVE') return null;
     if (statsSeasonScope === 'ALL_TIME') {
       return {
         label: `Todas as Temporadas (${compMultiSeasonStats.seasons.length} ed.)`,
@@ -1377,10 +1556,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       bestPlayer: found.bestPlayer,
       bestGoalkeeper: found.bestGoalkeeper,
     };
-  }, [statsSeasonScope, compMultiSeasonStats]);
+  }, [needsMultiSeasonStats, statsSeasonScope, compMultiSeasonStats]);
 
   const rankedHistoricalStatsList = useMemo(() => {
-    if (!activeHistoricalSlice) return [];
+    if (!needsMultiSeasonStats || !activeHistoricalSlice) return [];
     const q = statsSearchQuery.trim().toLowerCase();
     const filtered = q
       ? activeHistoricalSlice.entries.filter(
@@ -1391,52 +1570,71 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
         )
       : activeHistoricalSlice.entries;
     return rankStatRows(filtered, statsCategory, 40);
-  }, [activeHistoricalSlice, statsCategory, statsSearchQuery]);
+  }, [needsMultiSeasonStats, activeHistoricalSlice, statsCategory, statsSearchQuery]);
 
   // Live Season Awards & Best XI (Time da Temporada 4-3-3 + Melhor Jogador da Temporada)
   const seasonAwards = useMemo(
     () =>
-      buildSeasonAwardsAndBestXI({
-        entries: compPlayerStats,
-        summary: compSummary,
-        standings: effectiveStatsScope.standings,
-        userClubId: userClub.id,
-      }),
-    [compPlayerStats, compSummary, effectiveStatsScope.standings, userClub.id]
+      needsLivePlayerStats
+        ? buildSeasonAwardsAndBestXI({
+            entries: compPlayerStats,
+            summary: compSummary,
+            standings: effectiveStatsScope.standings,
+            userClubId: userClub.id,
+          })
+        : EMPTY_SEASON_AWARDS,
+    [needsLivePlayerStats, compPlayerStats, compSummary, effectiveStatsScope.standings, userClub.id]
   );
 
   const managerAwards = useMemo(
     () =>
-      computeBestManagerAwards({
-        standings: currentStandings,
-        fixtures: currentFixtures,
-        clubs,
-        userClubId: userClub.id,
-        userManagerName: managerName,
-      }),
-    [currentStandings, currentFixtures, clubs, userClub.id, managerName]
+      needsManagersMonthAwards || (activeTab === 'tots' && awardsSubView === 'season')
+        ? computeBestManagerAwards({
+            standings: currentStandings,
+            fixtures: currentFixtures,
+            clubs,
+            userClubId: userClub.id,
+            userManagerName: managerName,
+          })
+        : EMPTY_MANAGER_AWARDS,
+    [
+      needsManagersMonthAwards,
+      activeTab,
+      awardsSubView,
+      currentStandings,
+      currentFixtures,
+      clubs,
+      userClub.id,
+      managerName,
+    ]
   );
 
   const monthlyPlayerAwards = useMemo(
-    () => computePlayerOfTheMonthAwards(currentFixtures, clubs, userClub.id),
-    [currentFixtures, clubs, userClub.id]
+    () =>
+      needsManagersMonthAwards
+        ? computePlayerOfTheMonthAwards(currentFixtures, clubs, userClub.id)
+        : EMPTY_MONTHLY_PLAYER_AWARDS,
+    [needsManagersMonthAwards, currentFixtures, clubs, userClub.id]
   );
 
   const seasonRecords = useMemo(
-    () => computeSeasonRecords(currentFixtures, clubs),
-    [currentFixtures, clubs]
+    () =>
+      needsManagersMonthAwards ? computeSeasonRecords(currentFixtures, clubs) : EMPTY_SEASON_RECORDS,
+    [needsManagersMonthAwards, currentFixtures, clubs]
   );
 
   const projectedAwardBonuses = useMemo(
     () =>
-      computeIndividualAwardFinancialBonuses({
-        competitionId: selectedComp,
-        awards: seasonAwards,
-        managerAwards,
-        ballonDor: liveWorldBallonDor,
-        userClubId: userClub.id,
-      }),
-    [selectedComp, seasonAwards, managerAwards, liveWorldBallonDor, userClub.id]
+      activeTab === 'tots' && awardsSubView === 'season'
+        ? computeIndividualAwardFinancialBonuses({
+            competitionId: selectedComp,
+            awards: seasonAwards,
+            managerAwards,
+            ballonDor: liveWorldBallonDor,
+            userClubId: userClub.id,
+          })
+        : EMPTY_PROJECTED_AWARD_BONUSES,
+    [activeTab, awardsSubView, selectedComp, seasonAwards, managerAwards, liveWorldBallonDor, userClub.id]
   );
 
   const handleToggleCompareEntry = (entry: CompetitionPlayerStatEntry) => {
@@ -1453,6 +1651,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   };
 
   const rankedStatsList = useMemo(() => {
+    if (activeTab !== 'stats') return [];
     const q = statsSearchQuery.trim().toLowerCase();
     const copy = q
       ? compPlayerStats.filter(
@@ -1548,7 +1747,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
           b.matchesPlayed - a.matchesPlayed
       )
       .slice(0, 30);
-  }, [compPlayerStats, statsCategory, statsSearchQuery]);
+  }, [activeTab, compPlayerStats, statsCategory, statsSearchQuery]);
 
   // Grouped standings (for Libertadores, Sul-Americana, or Estaduais)
   const groupedStandings = useMemo(() => {
@@ -1614,8 +1813,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       : availableRounds[0];
 
   const teamOfTheRound = useMemo(
-    () => buildTeamOfTheRound(scopedFixtures, effectiveTotwRound, clubs, userClub.id),
-    [scopedFixtures, effectiveTotwRound, clubs, userClub.id]
+    () =>
+      activeTab === 'totw'
+        ? buildTeamOfTheRound(scopedFixtures, effectiveTotwRound, clubs, userClub.id)
+        : EMPTY_TOTW,
+    [activeTab, scopedFixtures, effectiveTotwRound, clubs, userClub.id]
   );
 
   const roundFixtures = scopedFixtures.filter((f) => f.round === effectiveViewRound);
@@ -1623,6 +1825,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
   // Man of the Match ("Melhor Jogador da Partida") per played fixture in the viewed round
   const roundMotmByFixtureId = useMemo(() => {
+    if (activeTab !== 'fixtures') return EMPTY_MOTM_MAP;
     const map = new Map<string, MatchManOfTheMatchResult>();
     roundFixtures.forEach((fix) => {
       if (!fix.played) return;
@@ -1630,7 +1833,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       if (motm) map.set(fix.id, motm);
     });
     return map;
-  }, [roundFixtures, clubsByIdMap]);
+  }, [activeTab, roundFixtures, clubsByIdMap]);
 
   const activeEstadualCfg: EstadualCompetitionConfig | undefined = useMemo(
     () =>
@@ -1640,7 +1843,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     [selectedComp, activeEstadualGroup]
   );
 
+  const needsEstadualMeritCtx =
+    selectedComp === 'estadual' || activeTab === 'overall_ranking';
+
   const liveEstadualMeritCtx = useMemo(() => {
+    if (!needsEstadualMeritCtx) return EMPTY_ESTADUAL_MERIT_CTX;
     const libBrIds = (conmebolReport.byLeague.serie_a?.libertadoresClubs || []).map(
       (e) => e.clubId
     );
@@ -1662,6 +1869,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       sulamericanaBrIds: sulaBrIds,
     });
   }, [
+    needsEstadualMeritCtx,
     clubs,
     conmebolReport,
     standingsC,
@@ -1685,6 +1893,9 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
   // Tabela Agregada Geral da Série D (96 clubes — campanha acumulada em 1ª Fase + Mata-Mata, critério oficial CBF)
   const serieDAggregatedRanking = useMemo(() => {
+    if (activeTab !== 'overall_ranking') {
+      return { rows: [], playedMatchesCount: 0 };
+    }
     const clubMap = new Map(clubs.map((c) => [c.id, c]));
     const campaignMap = computeSerieDOverallCampaignMap(fixturesD, standingsD);
 
@@ -1848,10 +2059,18 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       rows,
       playedMatchesCount,
     };
-  }, [clubs, fixturesD, standingsD, overallSortBy]);
+  }, [activeTab, clubs, fixturesD, standingsD, overallSortBy]);
 
   // Ranking Geral Consolidado dos 27 Campeonatos Estaduais do Brasil
   const estaduaisOverallRanking = useMemo(() => {
+    if (activeTab !== 'overall_ranking') {
+      return {
+        rows: [],
+        playedMatchesCount: 0,
+        definedChampionsCount: 0,
+        totalSerieDSpots: 0,
+      };
+    }
     const clubMap = new Map(clubs.map((c) => [c.id, c]));
     const allEstSummary = resolveAllEstaduaisFinalClassifications(
       fixturesEstadual,
@@ -1994,7 +2213,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       definedChampionsCount,
       totalSerieDSpots: ESTADUAIS_2026_CONFIG.reduce((sum, cfg) => sum + cfg.serieDSpots, 0),
     };
-  }, [clubs, fixturesEstadual, standingsEstadual, overallSortBy, liveEstadualMeritCtx]);
+  }, [activeTab, clubs, fixturesEstadual, standingsEstadual, overallSortBy, liveEstadualMeritCtx]);
 
   const orderedEstadualConfigs = useMemo(() => {
     const presentGroups = new Set(Object.keys(groupedStandings));
@@ -3317,6 +3536,13 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               </h3>
               <p className="text-xs text-slate-300 mt-0.5">
                 {(() => {
+                  if (scheduledActiveGroupDrawDate) {
+                    const scheduledStr = scheduledActiveGroupDrawDate
+                      .split('-')
+                      .reverse()
+                      .join('/');
+                    return `O sorteio oficial da Fase de Grupos da ${compMeta.name} está marcado para ${scheduledStr} (após o encerramento das fases preliminares). Você pode realizar o sorteio manualmente agora ou aguardar o sorteio automático em ${scheduledStr}.`;
+                  }
                   const earliest = getEarliestCompetitionFixtureDate(currentFixtures);
                   const autoDateStr = earliest
                     ? addDays(earliest, -CLUB_AUTO_DRAW_LEAD_DAYS).split('-').reverse().join('/')
@@ -4300,14 +4526,21 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           🌎 Regulamento Oficial · Fase de Grupos da Libertadores ({saSeasonYear ?? seasonYear})
                         </span>
                         <span className="text-[11px] font-mono text-amber-300">
-                          32 Clubes · 8 Grupos (A–H) · 6 Rodadas (Turno e Returno)
+                          {(saSeasonYear ?? seasonYear) === 2027
+                            ? 'Sorteio 17/03 · Grupos 06/04–27/05 · 32 Clubes (8 Grupos A–H)'
+                            : '32 Clubes · 8 Grupos (A–H) · 6 Rodadas (Turno e Returno)'}
                         </span>
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px] leading-relaxed">
                         <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
                           <div className="font-bold text-emerald-300 mb-1">1º e 2º Lugar · Oitavas da Libertadores</div>
                           <p className="text-slate-300">
-                            Os 2 primeiros colocados de cada grupo (16 clubes) avançam às Oitavas de Final da Libertadores em confrontos de ida e volta. Os líderes de grupo decidem o jogo de volta em casa.
+                            Os 2 primeiros de cada grupo (16 clubes) avançam às Oitavas (ida e volta; líderes decidem em casa).{' '}
+                            {(saSeasonYear ?? seasonYear) >= 2027 && (
+                              <strong className="text-emerald-200">
+                                Regra 2027: equipes do mesmo grupo não podem se enfrentar nas oitavas.
+                              </strong>
+                            )}
                           </p>
                         </div>
                         <div className="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30">
@@ -4317,9 +4550,15 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           </p>
                         </div>
                         <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800/80">
-                          <div className="font-bold text-slate-200 mb-1">4º Lugar · Eliminado</div>
+                          <div className="font-bold text-slate-200 mb-1">
+                            {(saSeasonYear ?? seasonYear) >= 2027
+                              ? '4º Lugar & Cartões (Manual 2027)'
+                              : '4º Lugar · Eliminado'}
+                          </div>
                           <p className="text-slate-400">
-                            O último colocado de cada chave encerra sua participação nas competições continentais da temporada.
+                            O último colocado encerra sua campanha continental.{' '}
+                            {(saSeasonYear ?? seasonYear) >= 2027 &&
+                              'Novidade 2027: cartões amarelos são zerados apenas após as quartas de final (antes da semifinal).'}
                           </p>
                         </div>
                       </div>
@@ -4333,14 +4572,21 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           🌐 Regulamento Oficial · Fase de Grupos da Sul-Americana ({saSeasonYear ?? seasonYear})
                         </span>
                         <span className="text-[11px] font-mono text-cyan-300">
-                          32 Clubes · 8 Grupos (A–H) · 6 Rodadas (Turno e Returno)
+                          {(saSeasonYear ?? seasonYear) === 2027
+                            ? 'Sorteio 17/03/2027 · Grupos 06/04–27/05 · 32 Clubes (8 Grupos A–H)'
+                            : '32 Clubes · 8 Grupos (A–H) · 6 Rodadas (Turno e Returno)'}
                         </span>
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px] leading-relaxed">
                         <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
                           <div className="font-bold text-emerald-300 mb-1">1º Lugar · Oitavas de Final Direto</div>
                           <p className="text-slate-300">
-                            Apenas o líder de cada grupo (8 clubes) avança diretamente às Oitavas de Final da Sul-Americana, aguardando os vencedores dos Playoffs e decidindo a volta em casa.
+                            Apenas o líder de cada grupo (8 clubes) avança diretamente às Oitavas de Final da Sul-Americana, aguardando os vencedores dos Playoffs e decidindo a volta em casa.{' '}
+                            {(saSeasonYear ?? seasonYear) === 2027 && (
+                              <strong className="text-emerald-200">
+                                Potes definidos pelo Ranking CONMEBOL 2027; os 4 eliminados da 3ª Fase da Pré-Libertadores entram no Pote 4 e podem enfrentar clubes do mesmo país.
+                              </strong>
+                            )}
                           </p>
                         </div>
                         <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
@@ -4350,9 +4596,15 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           </p>
                         </div>
                         <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800/80">
-                          <div className="font-bold text-slate-200 mb-1">3º e 4º Lugar · Eliminados</div>
+                          <div className="font-bold text-slate-200 mb-1">
+                            {(saSeasonYear ?? seasonYear) === 2027
+                              ? '3º e 4º Lugar & Final Única 2027'
+                              : '3º e 4º Lugar · Eliminados'}
+                          </div>
                           <p className="text-slate-400">
-                            Os dois últimos colocados de cada grupo encerram sua campanha continental na fase de grupos.
+                            Os dois últimos colocados de cada grupo encerram sua campanha continental na fase de grupos.{' '}
+                            {(saSeasonYear ?? seasonYear) === 2027 &&
+                              'Final Única em 20/11/2027 no Estádio Ramón Tahuichi Aguilera (Santa Cruz de la Sierra, Bolívia).'}
                           </p>
                         </div>
                       </div>
@@ -4700,40 +4952,67 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
           ) : selectedComp === 'super_mundial_clubes' && currentStandings.length === 0 ? (
             /* Non-host cycle year (e.g. 2026-2028): Show Live 32 Projected FIFA Club World Cup Qualifiers */
             (() => {
-              const nextEditionYear = getNextSuperClubWorldCupYear(seasonYear);
-              const isHostYear = isSuperClubWorldCupYear(seasonYear);
+              const nextEditionYear = getNextSuperClubWorldCupYear(saSeasonYear ?? seasonYear);
+              const isHostYear = isSuperClubWorldCupYear(saSeasonYear ?? seasonYear);
+              const [cycleStart, , , cycleEnd] = getCycleWindowYears(nextEditionYear);
+              const confirmedCount = superMundialProjected.filter((q) => q.isConfirmedChampion).length;
               return (
                 <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-                  <div className="p-5 bg-black/80 border-b border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div>
-                      <div className="text-xs font-bold uppercase tracking-wider text-amber-400">
-                        Ciclo Quadrienal FIFA (De 4 em 4 anos) · Próxima Edição: Junho–Julho {nextEditionYear}
-                      </div>
-                      <h3 className="text-lg font-black text-white mt-0.5">
-                        Ranking em Tempo Real · 32 Clubes Classificados ao Super Mundial FIFA {nextEditionYear}
-                      </h3>
-                      <p className="text-xs text-slate-400 mt-1">
-                        {isHostYear
-                          ? `Edição ${seasonYear} pronta para disputa de 8 grupos (A–H) e mata-mata até a Grande Final!`
-                          : `O Super Mundial de 32 times é disputado de 4 em 4 anos (${nextEditionYear}, ${
-                              nextEditionYear + 4
-                            }...). Confira os 32 clubes que hoje carimbariam vaga pelas cotas oficiais FIFA:`}
-                      </p>
-                    </div>
-                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center text-[11px] font-mono tabular-nums shrink-0">
-                      {[
-                        { conf: 'UEFA', spots: '12 vagas' },
-                        { conf: 'CONMEBOL', spots: '6 vagas' },
-                        { conf: 'CONCACAF', spots: '4 vagas' },
-                        { conf: 'AFC / Ásia', spots: '4 vagas' },
-                        { conf: 'CAF África', spots: '4 vagas' },
-                        { conf: 'FIFA / Sede', spots: '2 vagas' },
-                      ].map((q) => (
-                        <div key={q.conf} className="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
-                          <div className="font-bold text-white">{q.conf}</div>
-                          <div className="text-amber-300 text-[10px]">{q.spots}</div>
+                  <div className="p-5 bg-black/80 border-b border-slate-800 flex flex-col gap-4">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      <div>
+                        <div className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                          Ciclo Quadrienal FIFA ({cycleStart}–{cycleEnd}) · De 4 em 4 anos · Edição {nextEditionYear} ({nextEditionYear + 4}, {nextEditionYear + 8}...)
                         </div>
-                      ))}
+                        <h3 className="text-lg font-black text-white mt-0.5">
+                          Ranking Quadrienal · 32 Vagas do Super Mundial FIFA {nextEditionYear}
+                        </h3>
+                        <p className="text-xs text-slate-400 mt-1">
+                          {isHostYear
+                            ? `Edição ${nextEditionYear} pronta para disputa (15/06 a 13/07) com 8 grupos (A–H) e mata-mata até a Grande Final.`
+                            : `${confirmedCount} clube(s) garantido(s) por título continental no ciclo ${cycleStart}–${cycleEnd}. Teto de 2 clubes por país via ranking (sem limite para campeões continentais); campeões repetidos abrem vaga extra no ranking.`}
+                        </p>
+                      </div>
+                      <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 text-center text-[11px] font-mono tabular-nums shrink-0">
+                        {[
+                          { conf: 'UEFA', spots: '12' },
+                          { conf: 'CONMEBOL', spots: '6' },
+                          { conf: 'AFC', spots: '4' },
+                          { conf: 'CAF', spots: '4' },
+                          { conf: 'CONCACAF', spots: '4' },
+                          { conf: 'OFC', spots: '1' },
+                          { conf: 'Sede', spots: '1' },
+                        ].map((q) => (
+                          <div key={q.conf} className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
+                            <div className="font-bold text-white text-[10px]">{q.conf}</div>
+                            <div className="text-amber-300 text-[10px] font-bold">{q.spots} vagas</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px] leading-relaxed">
+                      <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                        <div className="font-bold text-sky-300 mb-0.5">Pontuação FIFA · UEFA (Champions)</div>
+                        <div className="text-slate-300">
+                          Vitória 2 pts · Empate 1 pt · Fase de Liga +4 · Oitavas +5 · Quartas/Semi/Final +1 cada. Fases preliminares e UEL/UECL não pontuam.
+                        </div>
+                      </div>
+                      <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                        <div className="font-bold text-emerald-300 mb-0.5">Pontuação FIFA · CONMEBOL (Libertadores)</div>
+                        <div className="text-slate-300">
+                          Vitória 3 pts · Empate 1 pt · Grupos +3 · Oitavas +3 · Quartas/Semi/Final +3 cada. Pré-Libertadores e Sul-Americana não pontuam.
+                        </div>
+                      </div>
+                      <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
+                        <div className="font-bold text-amber-300 mb-0.5">Teto 2/país &amp; Desempate Oficial</div>
+                        <div className="text-slate-300">
+                          {nextEditionYear === 2029
+                            ? 'Brasil (FLA/PAL) e México (Cruz Azul/Toluca) já estão no teto de 2 via ranking em 2029. '
+                            : ''}
+                          Desempate: 1) Melhor edição · 2) Edição mais recente · 3) Saldo de gols · 4) Gols pró.
+                        </div>
+                      </div>
                     </div>
                   </div>
 
@@ -4744,8 +5023,9 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           <th className="py-2.5 px-3 w-10 text-center">#</th>
                           <th className="py-2.5 px-3">Clube Classificado</th>
                           <th className="py-2.5 px-3">País</th>
-                          <th className="py-2.5 px-3">Confederação</th>
+                          <th className="py-2.5 px-3">Conf.</th>
                           <th className="py-2.5 px-3">Critério de Vaga FIFA</th>
+                          <th className="py-2.5 px-3 text-right">Pts Ciclo</th>
                           <th className="py-2.5 px-3 text-right">Força</th>
                         </tr>
                       </thead>
@@ -4758,7 +5038,13 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           return (
                             <tr
                               key={q.clubId}
-                              className={isUser ? 'bg-sky-500/10' : 'hover:bg-slate-900/40'}
+                              className={
+                                isUser
+                                  ? 'bg-sky-500/10'
+                                  : q.isConfirmedChampion
+                                  ? 'bg-emerald-500/5 hover:bg-emerald-500/10'
+                                  : 'hover:bg-slate-900/40'
+                              }
                             >
                               <td className="py-2.5 px-3 text-center font-mono font-bold text-amber-300 tabular-nums">
                                 {idx + 1}
@@ -4780,8 +5066,21 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                 </button>
                               </td>
                               <td className="py-2.5 px-3 text-slate-300">{q.country}</td>
-                              <td className="py-2.5 px-3 font-mono text-sky-300">{q.confederation}</td>
-                              <td className="py-2.5 px-3 text-slate-400">{q.qualificationMethod}</td>
+                              <td className="py-2.5 px-3 font-mono text-sky-300">
+                                {q.confederation === 'FIFA_HOST' ? 'SEDE' : q.confederation}
+                              </td>
+                              <td
+                                className={`py-2.5 px-3 ${
+                                  q.isConfirmedChampion
+                                    ? 'text-emerald-300 font-semibold'
+                                    : 'text-slate-400'
+                                }`}
+                              >
+                                {q.qualificationMethod}
+                              </td>
+                              <td className="py-2.5 px-3 text-right font-mono font-bold text-amber-300 tabular-nums">
+                                {q.cyclePoints !== undefined ? q.cyclePoints : '—'}
+                              </td>
                               <td className="py-2.5 px-3 text-right font-mono font-bold text-white tabular-nums">
                                 OVR {sec.overall}
                               </td>
@@ -8089,8 +8388,28 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       !(f.cupPhase || '').includes('Rodada ') &&
                       f.cupPhase !== 'Fase de Grupos'
                   );
+            const resolveBracketPhaseGroup = (f: Fixture): string => {
+              if (selectedComp === 'libertadores') {
+                if (f.id.startsWith('lib_pre1_')) return 'Pré-Libertadores • 1ª Fase';
+                if (f.id.startsWith('lib_pre2_')) return 'Pré-Libertadores • 2ª Fase';
+                if (f.id.startsWith('lib_pre3_')) return 'Pré-Libertadores • 3ª Fase';
+              }
+              return f.cupPhase || 'Fase Eliminatória';
+            };
+            const resolveTieBadge = (f: Fixture): string | null => {
+              if (selectedComp !== 'libertadores') return null;
+              if (f.groupName) return f.groupName;
+              const match = f.id.match(/^lib_pre([123])_m(\d+)_/);
+              if (!match) return null;
+              const phaseNum = match[1];
+              const idx = Number(match[2]);
+              if (phaseNum === '1') return `Chave E${idx + 1}`;
+              if (phaseNum === '2') return `Chave C${idx + 1}`;
+              const phaseMatch = (f.cupPhase || '').match(/\((Vaga G\d+[^)]*)\)/);
+              return phaseMatch ? phaseMatch[1] : `Vaga G${idx + 1}`;
+            };
             const phases = Array.from(
-              new Set(bracketSource.map((f) => f.cupPhase || 'Fase Eliminatória'))
+              new Set(bracketSource.map((f) => resolveBracketPhaseGroup(f)))
             );
             const activePhaseFilter =
               selectedBracketPhase === 'ALL' || phases.includes(selectedBracketPhase)
@@ -8311,8 +8630,17 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         🌎 Pré-Libertadores &amp; Mata-Mata Oficial · CONMEBOL Libertadores ({saSeasonYear ?? seasonYear})
                       </div>
                       <p className="text-[11px] text-slate-300">
-                        <strong>Pré-Libertadores (Fev–Mar):</strong> 1ª Fase (6 clubes · Pote 1 decide volta em casa), 2ª Fase (13 diretos + 3 vencedores · Pote 1 decide volta) e 3ª Fase (chaveamento pré-definido; melhor no Ranking CONMEBOL decide a volta) classificam G1–G4 ao Pote 4 dos Grupos.{' '}
-                        <strong>Mata-Mata Final (Ago–Nov):</strong> Sorteio das Oitavas (Pote 1 líderes x Pote 2 vices, sem restrição de país ou grupo anterior), Quartas, Semifinais e Final Única. Os 3º colocados dos grupos vão aos Playoffs da Sul-Americana.
+                        {(saSeasonYear ?? seasonYear) === 2027 ? (
+                          <>
+                            <strong>Calendário 2027:</strong> 1ª Fase (02–04/02 e 09–11/02 às 17h BRT) · 2ª Fase (16–18/02 e 23–25/02; eliminados deixam o continente em 2027) · 3ª Fase (02–04/03 e 09–11/03 · C1×C8, C2×C7, C3×C6, C4×C5; melhor ranking decide volta; eliminados vão aos grupos da Sul-Americana) · Sorteio Grupos (17/03; G1–G4 no Pote 4 podem cruzar com clubes do mesmo país) · Grupos (06/04–27/05) · Sorteio Mata-Mata (02/06) · Oitavas (10–19/08) · Quartas (07–16/09) · Semifinais (12–21/10) · Final Única (27/11).{' '}
+                            <strong>Manual 2027:</strong> equipes do mesmo grupo não podem se enfrentar nas oitavas e os cartões amarelos são zerados apenas após as quartas de final (antes da semifinal). Os 3º colocados dos grupos vão aos Playoffs da Sul-Americana.
+                          </>
+                        ) : (
+                          <>
+                            <strong>Pré-Libertadores (Fev–Mar):</strong> 1ª Fase (6 clubes · Pote 1 decide volta em casa), 2ª Fase (13 diretos + 3 vencedores · Pote 1 decide volta) e 3ª Fase (chaveamento pré-definido; melhor no Ranking CONMEBOL decide a volta) classificam G1–G4 ao Pote 4 dos Grupos.{' '}
+                            <strong>Mata-Mata Final (Ago–Nov):</strong> Sorteio das Oitavas (Pote 1 líderes x Pote 2 vices, sem repetir adversário do mesmo grupo), Quartas, Semifinais e Final Única. Cartões amarelos zerados apenas após as quartas. Os 3º colocados dos grupos vão aos Playoffs da Sul-Americana.
+                          </>
+                        )}
                       </p>
                     </div>
                   </div>
@@ -8325,48 +8653,63 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         🌐 1ª Fase Nacional, Playoffs &amp; Mata-Mata · CONMEBOL Sul-Americana ({saSeasonYear ?? seasonYear})
                       </div>
                       <p className="text-[11px] text-slate-300">
-                        <strong>1ª Fase Nacional (Mar):</strong> 32 clubes de 8 países (exceto BRA/ARG) fazem 2 duelos dentro de cada federação ({(saSeasonYear ?? seasonYear) >= 2027 ? 'ida e volta a partir de 2027' : 'jogo único em 2026; ida e volta a partir de 2027'}), classificando 16 times aos Grupos (onde se somam a 12 de BRA/ARG e 4 eliminados da 3ª Fase da Libertadores, com restrição absoluta de país).{' '}
-                        <strong>Playoffs das Oitavas (Jul):</strong> Cruzamento olímpico por campanha (sem sorteio) entre os 8 segundos da Sul-Americana (decidem volta em casa) e os 8 terceiros da Libertadores.{' '}
-                        <strong>Oitavas em diante:</strong> Sorteio único Pote 1 (8 líderes de grupo) × Pote 2 (8 vencedores dos Playoffs), sem restrição de país, até a Final Única.
+                        {(saSeasonYear ?? seasonYear) === 2027 ? (
+                          <>
+                            <strong>Calendário 2027:</strong> Fase Preliminar Nacional (02–04/03 e 09–11/03 · ida e volta; direita decide volta) · Sorteio Grupos (17/03; Potes pelo Ranking CONMEBOL; 4 eliminados da 3ª Fase da Pré-Libertadores no Pote 4 podem cruzar com clubes do mesmo país) · Grupos (06/04–27/05) · Sorteio Mata-Mata (02/06) · Playoffs (20–29/07) · Oitavas (10–19/08) · Quartas (07–16/09) · Semifinais (12–21/10) · Final Única (20/11 em Santa Cruz de la Sierra, Bolívia — Estádio Ramón Tahuichi Aguilera).{' '}
+                            <strong>Regras:</strong> Trava absoluta de país entre clubes diretos/preliminares; nos Playoffs, os 8 segundos da Sul-Americana decidem em casa contra os 8 terceiros da Libertadores.
+                          </>
+                        ) : (
+                          <>
+                            <strong>1ª Fase Nacional (Mar):</strong> 32 clubes de 8 países (exceto BRA/ARG) fazem 2 duelos dentro de cada federação ({(saSeasonYear ?? seasonYear) >= 2027 ? 'ida e volta a partir de 2027' : 'jogo único em 2026; ida e volta a partir de 2027'}), classificando 16 times aos Grupos (onde se somam a 12 de BRA/ARG e 4 eliminados da 3ª Fase da Libertadores, com restrição absoluta de país).{' '}
+                            <strong>Playoffs das Oitavas (Jul):</strong> Cruzamento olímpico por campanha (sem sorteio) entre os 8 segundos da Sul-Americana (decidem volta em casa) e os 8 terceiros da Libertadores.{' '}
+                            <strong>Oitavas em diante:</strong> Sorteio único Pote 1 (8 líderes de grupo) × Pote 2 (8 vencedores dos Playoffs), sem restrição de país, até a Final Única.
+                          </>
+                        )}
                       </p>
                     </div>
                   </div>
                 )}
 
-                {selectedComp === 'intercontinental' && (
-                  <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5 text-xs text-amber-100/90 space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="font-black text-amber-300">
-                        🌍 Copa Intercontinental da FIFA{' '}
-                        {fixturesIntercontinental.some((f) => f.id === 'intercont_final_2026')
-                          ? '2026 · Fase Final no Catar (09 a 16/12)'
-                          : `${saSeasonYear ?? seasonYear} · 6 Campeões Continentais`}
+                {selectedComp === 'intercontinental' && (() => {
+                  const is2026Edition = fixturesIntercontinental.some((f) => f.id === 'intercont_final_2026');
+                  const activeYear = is2026Edition ? 2026 : (saSeasonYear ?? seasonYear);
+                  const afcPlaysPhase1 = activeYear % 2 === 0;
+                  return (
+                    <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5 text-xs text-amber-100/90 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="font-black text-amber-300">
+                          🌍 Copa Intercontinental da FIFA {activeYear} · 6 Campeões Continentais (Anual · sem vaga de país-sede)
+                        </div>
+                        <span className="text-[10px] font-mono text-amber-200/80">
+                          {is2026Edition
+                            ? 'Fase Final no Catar (09 a 16/12/2026) · Horário de Brasília'
+                            : `Alternância ${activeYear}: ${afcPlaysPhase1 ? 'AFC vs OFC (1ª Fase) · CAF aguarda' : 'CAF vs OFC (1ª Fase) · AFC aguarda'}`}
+                        </span>
                       </div>
-                      <span className="text-[10px] font-mono text-amber-200/80">
-                        Doha / Al-Rayyan (Catar) · Horário de Brasília
-                      </span>
+                      <p className="text-[11px] text-slate-300">
+                        {is2026Edition
+                          ? '6 campeões continentais: Paris Saint-Germain (UEFA · Final 16/12), Palmeiras (CONMEBOL · Dérbi das Américas 09/12), Toluca (Concacaf · Dérbi das Américas 09/12), Mamelodi Sundowns (CAF · Copa Challenger 12/12), Al-Ahli (AFC · eliminado na 2ª fase) e Auckland FC (OFC · eliminado na 1ª fase).'
+                          : `6 vagas anuais exclusivas dos campeões continentais: 1ª Fase (${afcPlaysPhase1 ? 'AFC' : 'CAF'} recebe OFC em casa, 26/08) → 2ª Fase (${afcPlaysPhase1 ? 'CAF' : 'AFC'} recebe vencedor do Jogo 1 pela Copa África–Ásia–Pacífico, 19/09; e Dérbi das Américas CONMEBOL × Concacaf, 09/12) → 3ª Fase (Copa Challenger, 12/12) → Final (UEFA entra direto, 16/12).`}
+                      </p>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 text-[10px]">
+                        {[
+                          { conf: 'UEFA', comp: 'Champions League', entry: 'Final' },
+                          { conf: 'CONMEBOL', comp: 'Libertadores', entry: 'Dérbi Américas' },
+                          { conf: 'Concacaf', comp: 'Champions Cup', entry: 'Dérbi Américas' },
+                          { conf: 'CAF', comp: 'CAF Champions', entry: afcPlaysPhase1 ? '2ª Fase (casa)' : '1ª Fase (casa)' },
+                          { conf: 'AFC', comp: 'AFC Elite', entry: afcPlaysPhase1 ? '1ª Fase (casa)' : '2ª Fase (casa)' },
+                          { conf: 'OFC', comp: 'OFC Pro League', entry: '1ª Fase (fora)' },
+                        ].map((row) => (
+                          <div key={row.conf} className="rounded-lg bg-slate-950/70 border border-slate-800 px-2 py-1.5">
+                            <div className="font-bold text-amber-300">{row.conf}</div>
+                            <div className="text-slate-200 truncate">{row.comp}</div>
+                            <div className="text-slate-400">{row.entry}</div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                    <p className="text-[11px] text-slate-300">
-                      {fixturesIntercontinental.some((f) => f.id === 'intercont_final_2026')
-                        ? '6 campeões continentais: Paris Saint-Germain (UEFA · Final 16/12), Palmeiras (CONMEBOL · Dérbi das Américas 09/12), Toluca (CONCACAF · Dérbi das Américas 09/12), Mamelodi Sundowns (CAF · Copa Challenger 12/12), Al-Ahli (AFC · eliminado na 2ª fase) e Auckland FC (OFC · eliminado na 1ª fase).'
-                        : 'Formato oficial FIFA com os 6 campeões continentais: Playoff África–Ásia–Pacífico (26/08), Copa África–Ásia–Pacífico (19/09), Dérbi das Américas (09/12, 14h · Jassim bin Hamad), Copa Challenger (12/12, 14h · Jassim bin Hamad) e Grande Final (16/12, 13h · Estádio Ahmad bin Ali).'}
-                    </p>
-                    {!fixturesIntercontinental.some((f) => f.id === 'intercont_final_2026') && (
-                      <div className="rounded-lg bg-slate-950/70 border border-slate-800/90 p-2.5 space-y-1.5 text-[11px]">
-                        <div className="font-bold text-sky-300">
-                          Edição 2026 (Catar · 09–16/12/2026) — Classificados e Jogos Oficiais:
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-1 text-slate-300">
-                          <div>• 26/08 (Playoff · Gidá): <span className="text-white font-semibold">Al-Ahli 1–0 Auckland FC</span></div>
-                          <div>• 19/09 (África–Ásia–Pacífico · Pretória): <span className="text-white font-semibold">Mamelodi Sundowns 2–1 Al-Ahli</span></div>
-                          <div>• 09/12 14h (Dérbi das Américas · Jassim bin Hamad): <span className="text-white font-semibold">Palmeiras × Toluca</span></div>
-                          <div>• 12/12 14h (Copa Challenger · Jassim bin Hamad): <span className="text-white font-semibold">Mamelodi Sundowns × Venc. PAL/TOL</span></div>
-                          <div className="md:col-span-2">• 16/12 13h (Final · Ahmad bin Ali): <span className="text-white font-semibold">Paris Saint-Germain × Venc. Copa Challenger</span></div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
+                  );
+                })()}
 
                 {/* Interactive Phase Filter Tabs when tournament has multiple phases */}
                 {phases.length > 1 && (
@@ -8385,9 +8728,13 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       Todas as Fases ({phases.length})
                     </button>
                     {phases.map((pName) => {
-                      const count = bracketSource.filter(
-                        (f) => (f.cupPhase || 'Fase Eliminatória') === pName
-                      ).length;
+                      const phaseItems = bracketSource.filter(
+                        (f) => resolveBracketPhaseGroup(f) === pName
+                      );
+                      const isLibPrePhase = pName.startsWith('Pré-Libertadores • ');
+                      const count = isLibPrePhase
+                        ? Math.ceil(phaseItems.length / 2)
+                        : phaseItems.length;
                       return (
                         <button
                           key={pName}
@@ -8411,8 +8758,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 <div className="space-y-6">
                   {visiblePhases.map((phaseName) => {
                     const phaseFixtures = bracketSource.filter(
-                      (f) => (f.cupPhase || 'Fase Eliminatória') === phaseName
+                      (f) => resolveBracketPhaseGroup(f) === phaseName
                     );
+                    const isLibPrePhase = phaseName.startsWith('Pré-Libertadores • ');
+                    const tieCount = Math.ceil(phaseFixtures.length / 2);
 
                     return (
                       <div key={phaseName} className="space-y-3">
@@ -8422,7 +8771,9 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                             <span>{phaseName}</span>
                           </div>
                           <span className="text-[11px] font-mono tabular-nums text-slate-500 normal-case font-semibold">
-                            {phaseFixtures.length} jogo(s)
+                            {isLibPrePhase
+                              ? `${tieCount} confrontos · ${phaseFixtures.length} jogos`
+                              : `${phaseFixtures.length} jogo(s)`}
                           </span>
                         </div>
 
@@ -8541,14 +8892,25 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                   </div>
                                 </div>
 
-                                {(fix.date || fix.stadiumName) && (
-                                  <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1.5 border-t border-slate-800/70">
-                                    <span>{fix.date ? formatCalendarDate(fix.date) : ''}</span>
-                                    {fix.stadiumName && (
-                                      <span className="text-slate-500 truncate max-w-[180px]">{fix.stadiumName}</span>
-                                    )}
-                                  </div>
-                                )}
+                                {(() => {
+                                  const tieBadge = resolveTieBadge(fix);
+                                  if (!fix.date && !fix.stadiumName && !tieBadge) return null;
+                                  return (
+                                    <div className="flex items-center justify-between gap-2 text-[10px] text-slate-400 pt-1.5 border-t border-slate-800/70">
+                                      <div className="flex items-center gap-2 min-w-0">
+                                        {tieBadge && (
+                                          <span className="font-mono font-bold text-amber-300 shrink-0">
+                                            {tieBadge}
+                                          </span>
+                                        )}
+                                        <span>{fix.date ? formatCalendarDate(fix.date) : ''}</span>
+                                      </div>
+                                      {fix.stadiumName && (
+                                        <span className="text-slate-500 truncate max-w-[180px]">{fix.stadiumName}</span>
+                                      )}
+                                    </div>
+                                  );
+                                })()}
                               </div>
                             );
                           })}

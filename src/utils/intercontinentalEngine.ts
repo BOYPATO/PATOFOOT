@@ -333,11 +333,11 @@ export function getIntercontinentalSlotLabel(slotId: string): string {
     case 'TBD_CONCACAF_CHAMP':
       return 'Campeão Copa dos Campeões CONCACAF';
     case 'TBD_CINT_CHAMP':
-      return 'Campeão AFC Champions Elite';
+      return 'Campeão AFC Champions League Elite';
     case 'TBD_CAF_CHAMP':
-      return 'Campeão CAF Champions (África)';
+      return 'Campeão CAF Champions League (África)';
     case 'TBD_OFC_CHAMP':
-      return 'Campeão OFC (Oceania)';
+      return 'Campeão OFC Professional League (Oceania)';
     case 'TBD_INTERCONT_PO':
       return 'Vencedor Playoff África–Ásia–Pacífico';
     case 'TBD_INTERCONT_Q1':
@@ -537,6 +537,15 @@ export function pickSeasonWorldRepresentatives(seasonYear: number): {
  * - 12/12/2026: Mamelodi Sundowns (RSA) x Vencedor Dérbi das Américas — Estádio Jassim bin Hamad, 14:00
  * - 16/12/2026: Paris Saint-Germain (FRA) x Vencedor Copa Challenger — Estádio Ahmad bin Ali, 13:00
  */
+/**
+ * Alternância anual oficial da FIFA na Copa África–Ásia–Pacífico:
+ * - Anos pares (2026, 2028, 2030...): Campeão da AFC recebe o campeão da OFC na 1ª Fase; Campeão da CAF aguarda na 2ª Fase.
+ * - Anos ímpares (2027, 2029, 2031...): Campeão da CAF recebe o campeão da OFC na 1ª Fase; Campeão da AFC aguarda na 2ª Fase.
+ */
+export function isAfcIntercontinentalPhase1Host(seasonYear: number): boolean {
+  return seasonYear % 2 === 0;
+}
+
 export function generateIntercontinentalFixtures(
   seasonYear: number = 2026,
   knownLibertadoresChampionId?: string,
@@ -546,7 +555,8 @@ export function generateIntercontinentalFixtures(
   knownCopaInternacionalChampionId?: string,
   knownConcacafChampionId?: string,
   knownAfcChampionId?: string,
-  knownCafChampionId?: string
+  knownCafChampionId?: string,
+  knownOfcChampionId?: string
 ): Fixture[] {
   if (seasonYear === 2026) {
     return [
@@ -644,42 +654,54 @@ export function generateIntercontinentalFixtures(
 
   const concacafSlot =
     knownConcacafChampionId || qualifiers?.concacafChampionId || 'TBD_CONCACAF_CHAMP';
-  const cintOrAsiaSlot =
-    knownAfcChampionId ||
-    knownCopaInternacionalChampionId ||
-    qualifiers?.asiaRussiaChampionId ||
-    'TBD_CINT_CHAMP';
-  const africaSlot =
+  // 6 vagas anuais exclusivas dos campeões continentais (sem Copa Internacional / sem vaga de país-sede)
+  const afcSlot =
+    knownAfcChampionId || qualifiers?.asiaRussiaChampionId || 'TBD_CINT_CHAMP';
+  const cafSlot =
     knownCafChampionId || qualifiers?.africaChampionId || 'TBD_CAF_CHAMP';
+  const ofcSlot = knownOfcChampionId || 'TBD_OFC_CHAMP';
+
+  const afcHostsPhase1 = isAfcIntercontinentalPhase1Host(seasonYear);
+  const poHomeSlot = afcHostsPhase1 ? afcSlot : cafSlot;
+  const q2HomeSlot = afcHostsPhase1 ? cafSlot : afcSlot;
+
+  const clubsById = new Map((clubs || []).map((c) => [c.id, c]));
+  const resolveHostStadium = (slotId: string, fallbackConfedLabel: string): string => {
+    if (!slotId.toUpperCase().startsWith('TBD')) {
+      const club = clubsById.get(slotId);
+      if (club?.stadium?.name) return club.stadium.name;
+    }
+    return `Estádio do Campeão da ${fallbackConfedLabel}`;
+  };
 
   return [
     {
       id: `intercont_po_${seasonYear}`,
       round: 38,
       competition: 'intercontinental',
-      cupPhase: '1ª Fase (Playoff África–Ásia–Pacífico)',
-      homeTeamId: cintOrAsiaSlot,
-      awayTeamId: 'TBD_OFC_CHAMP',
+      cupPhase: '1ª Fase (Copa África–Ásia–Pacífico · Jogo 1)',
+      homeTeamId: poHomeSlot,
+      awayTeamId: ofcSlot,
       homeScore: null,
       awayScore: null,
       played: false,
       date: `${seasonYear}-08-26`,
       time: '14:00',
-      stadiumName: 'Cidade dos Esportes Rei Abdullah (Gidá)',
+      stadiumName: resolveHostStadium(poHomeSlot, afcHostsPhase1 ? 'AFC' : 'CAF'),
     },
     {
       id: `intercont_q2_${seasonYear}`,
       round: 38,
       competition: 'intercontinental',
-      cupPhase: '2ª Fase (Copa África–Ásia–Pacífico)',
-      homeTeamId: africaSlot,
+      cupPhase: '2ª Fase (Copa África–Ásia–Pacífico · Jogo 2)',
+      homeTeamId: q2HomeSlot,
       awayTeamId: 'TBD_INTERCONT_PO',
       homeScore: null,
       awayScore: null,
       played: false,
       date: `${seasonYear}-09-19`,
       time: '14:00',
-      stadiumName: 'Estádio Loftus Versfeld (Pretória)',
+      stadiumName: resolveHostStadium(q2HomeSlot, afcHostsPhase1 ? 'CAF' : 'AFC'),
     },
     {
       id: `intercont_q1_${seasonYear}`,
@@ -699,7 +721,7 @@ export function generateIntercontinentalFixtures(
       id: `intercont_semi_${seasonYear}`,
       round: 39,
       competition: 'intercontinental',
-      cupPhase: 'Semifinal (Copa Challenger FIFA)',
+      cupPhase: '3ª Fase (Copa Challenger FIFA)',
       homeTeamId: 'TBD_INTERCONT_Q2',
       awayTeamId: 'TBD_INTERCONT_Q1',
       homeScore: null,

@@ -494,7 +494,7 @@ export function getContinentalFinalDates(year: number = 2026): {
   if (year === 2027) {
     return {
       sulamericanaFinalDate: '2027-11-20',
-      libertadoresFinalDate: '2027-11-28',
+      libertadoresFinalDate: '2027-11-27',
     };
   }
   const lastSatNov = getLastWeekdayOfMonth(year, 10, 6);
@@ -503,6 +503,82 @@ export function getContinentalFinalDates(year: number = 2026): {
     libertadoresFinalDate: lastSatNov,
   };
 }
+
+/**
+ * Calendário oficial da CONMEBOL Libertadores 2027:
+ * - 1ª Fase Preliminar: 2 a 4/02 (ida) / 9 a 11/02 (volta)
+ * - 2ª Fase Preliminar: 16 a 18/02 (ida) / 23 a 25/02 (volta)
+ * - 3ª Fase Preliminar: 2 a 4/03 (ida) / 9 a 11/03 (volta)
+ * - Sorteio da Fase de Grupos: 17/03/2027
+ * - Fase de Grupos: 6/04 a 27/05/2027
+ * - Sorteio do Mata-Mata (Oitavas): 2/06/2027
+ * - Oitavas de Final: 10 a 12/08 (ida) / 17 a 19/08 (volta)
+ * - Quartas de Final: 7 a 9/09 (ida) / 14 a 16/09 (volta)
+ * - Semifinais: 12 a 14/10 (ida) / 19 a 21/10 (volta)
+ * - Grande Final: 27/11/2027
+ */
+export const LIBERTADORES_2027_CALENDAR = {
+  pre1IdaDates: ['2027-02-02', '2027-02-03', '2027-02-04'] as const,
+  pre1VoltaDates: ['2027-02-09', '2027-02-10', '2027-02-11'] as const,
+  pre2IdaDates: ['2027-02-16', '2027-02-17', '2027-02-18'] as const,
+  pre2VoltaDates: ['2027-02-23', '2027-02-24', '2027-02-25'] as const,
+  pre3IdaDates: ['2027-03-02', '2027-03-03', '2027-03-04'] as const,
+  pre3VoltaDates: ['2027-03-09', '2027-03-10', '2027-03-11'] as const,
+  groupDrawDate: '2027-03-17',
+  groupRoundDates: [
+    ['2027-04-06', '2027-04-07', '2027-04-08'],
+    ['2027-04-13', '2027-04-14', '2027-04-15'],
+    ['2027-04-27', '2027-04-28', '2027-04-29'],
+    ['2027-05-04', '2027-05-05', '2027-05-06'],
+    ['2027-05-18', '2027-05-19', '2027-05-20'],
+    ['2027-05-25', '2027-05-26', '2027-05-27'],
+  ] as const,
+  knockoutDrawDate: '2027-06-02',
+  oitavasIdaDates: ['2027-08-10', '2027-08-11', '2027-08-12'] as const,
+  oitavasVoltaDates: ['2027-08-17', '2027-08-18', '2027-08-19'] as const,
+  quartasIdaDates: ['2027-09-07', '2027-09-08', '2027-09-09'] as const,
+  quartasVoltaDates: ['2027-09-14', '2027-09-15', '2027-09-16'] as const,
+  semiIdaDates: ['2027-10-12', '2027-10-13', '2027-10-14'] as const,
+  semiVoltaDates: ['2027-10-19', '2027-10-20', '2027-10-21'] as const,
+  finalDate: '2027-11-27',
+} as const;
+
+/**
+ * Calendário oficial da CONMEBOL Sul-Americana 2027:
+ * - Fase Preliminar Nacional (ida e volta): 2 a 4/03 (ida) / 9 a 11/03 (volta)
+ * - Sorteio da Fase de Grupos: 17/03/2027
+ * - Fase de Grupos: 6/04 a 27/05/2027
+ * - Sorteio do Mata-Mata: 2/06/2027
+ * - Playoffs (16-avos): 20 a 22/07 (ida) / 27 a 29/07 (volta)
+ * - Oitavas de Final: 10 a 12/08 (ida) / 17 a 19/08 (volta)
+ * - Quartas de Final: 7 a 9/09 (ida) / 14 a 16/09 (volta)
+ * - Semifinais: 12 a 14/10 (ida) / 19 a 21/10 (volta)
+ * - Grande Final: 20/11/2027 (Estádio Ramón Tahuichi Aguilera, Santa Cruz de la Sierra, Bolívia)
+ */
+export const SULAMERICANA_2027_CALENDAR = {
+  pre1IdaDates: ['2027-03-02', '2027-03-03', '2027-03-04'] as const,
+  pre1VoltaDates: ['2027-03-09', '2027-03-10', '2027-03-11'] as const,
+  groupDrawDate: '2027-03-17',
+  groupRoundDates: [
+    ['2027-04-06', '2027-04-07', '2027-04-08'],
+    ['2027-04-13', '2027-04-14', '2027-04-15'],
+    ['2027-04-27', '2027-04-28', '2027-04-29'],
+    ['2027-05-04', '2027-05-05', '2027-05-06'],
+    ['2027-05-18', '2027-05-19', '2027-05-20'],
+    ['2027-05-25', '2027-05-26', '2027-05-27'],
+  ] as const,
+  knockoutDrawDate: '2027-06-02',
+  playoffIdaDates: ['2027-07-20', '2027-07-21', '2027-07-22'] as const,
+  playoffVoltaDates: ['2027-07-27', '2027-07-28', '2027-07-29'] as const,
+  oitavasIdaDates: ['2027-08-10', '2027-08-11', '2027-08-12'] as const,
+  oitavasVoltaDates: ['2027-08-17', '2027-08-18', '2027-08-19'] as const,
+  quartasIdaDates: ['2027-09-07', '2027-09-08', '2027-09-09'] as const,
+  quartasVoltaDates: ['2027-09-14', '2027-09-15', '2027-09-16'] as const,
+  semiIdaDates: ['2027-10-12', '2027-10-13', '2027-10-14'] as const,
+  semiVoltaDates: ['2027-10-19', '2027-10-20', '2027-10-21'] as const,
+  finalDate: '2027-11-20',
+  finalStadium: 'Estádio Ramón Tahuichi Aguilera (Santa Cruz de la Sierra, Bolívia)',
+} as const;
 
 /**
  * CONMEBOL Libertadores & Sul-Americana full schedule (Grupos + Mata-mata)
@@ -572,8 +648,8 @@ export function getConmebolContinentalScheduleDates(year: number = 2026): {
         '2027-05-20',
         '2027-05-27',
       ],
-      playoffIdaDate: '2027-07-14',
-      playoffVoltaDate: '2027-07-21',
+      playoffIdaDate: '2027-07-20',
+      playoffVoltaDate: '2027-07-27',
       oitavasIdaDate: '2027-08-12',
       oitavasVoltaDate: '2027-08-19',
       quartasIdaDate: '2027-09-09',
