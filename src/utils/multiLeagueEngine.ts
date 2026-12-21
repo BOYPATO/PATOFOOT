@@ -40,6 +40,18 @@ import {
   isSudanPlayoffFixture,
   syncSudanPlayoffBracket,
 } from './sudanPremierEngine';
+import {
+  isArgentinaPlayoffFixture,
+  syncArgentinaPlayoffBrackets,
+} from './argentinaLeagueEngine';
+import {
+  isPrimeraNacionalPlayoffFixture,
+  syncPrimeraNacionalPlayoffBrackets,
+} from './argentinaPrimeraNacionalEngine';
+import {
+  isChilePrimeraBPlayoffFixture,
+  syncChilePrimeraBPlayoffBrackets,
+} from './chilePrimeraBEngine';
 import { syncSuperMundialKnockoutBracket } from './superClubWorldCupEngine';
 import {
   resolveConcacafTieWinner,
@@ -162,7 +174,15 @@ export function isStandingsFixture(fixture: Fixture): boolean {
   }
 
   if (fixture.leg !== undefined) return false;
-  if (fixture.id.includes('playoff') || isMlsPlayoffFixture(fixture) || isSudanPlayoffFixture(fixture)) return false;
+  if (
+    fixture.id.includes('playoff') ||
+    isMlsPlayoffFixture(fixture) ||
+    isSudanPlayoffFixture(fixture) ||
+    isArgentinaPlayoffFixture(fixture) ||
+    isPrimeraNacionalPlayoffFixture(fixture)
+  ) {
+    return false;
+  }
 
   const phase = (fixture.cupPhase || '').toLowerCase();
   if (
@@ -3727,6 +3747,7 @@ export function syncDynamicKnockoutBrackets(state: {
   fixturesEngCommunityShield?: Fixture[];
   fixturesEngEflCup?: Fixture[];
   fixturesEngFaCup?: Fixture[];
+  fixturesSouthAmerica?: Partial<Record<SouthAmericanLeagueId, Fixture[]>>;
   fixturesEurope?: Partial<Record<EuropeanLeagueId, Fixture[]>>;
   fixturesEuropeanCups?: Partial<Record<EuropeanCupId, Fixture[]>>;
   fixturesSouthAmericanCups?: Partial<Record<SouthAmericanCupId, Fixture[]>>;
@@ -3751,6 +3772,7 @@ export function syncDynamicKnockoutBrackets(state: {
   standingsOfcChampions?: Standing[];
   standingsLeaguesCup?: Standing[];
   standingsSuperMundial?: Standing[];
+  standingsSouthAmerica?: Partial<Record<SouthAmericanLeagueId, Standing[]>>;
   standingsEurope?: Partial<Record<EuropeanLeagueId, Standing[]>>;
   standingsWorldLeagues?: Partial<Record<WorldLeagueId, Standing[]>>;
 }) {
@@ -5056,6 +5078,32 @@ export function syncDynamicKnockoutBrackets(state: {
     clubs: state.clubs,
   });
 
+  // 11b. Liga Profesional Argentina (AFA) — Mata-Mata Apertura (R1–15) & Clausura (R16–30)
+  const fixturesSouthAmerica: Partial<Record<SouthAmericanLeagueId, Fixture[]>> = {
+    ...(state.fixturesSouthAmerica || {}),
+  };
+  if (fixturesSouthAmerica.liga_arg && state.standingsSouthAmerica?.liga_arg) {
+    fixturesSouthAmerica.liga_arg = syncArgentinaPlayoffBrackets(
+      fixturesSouthAmerica.liga_arg,
+      state.standingsSouthAmerica.liga_arg,
+      state.clubs || []
+    );
+  }
+  if (fixturesSouthAmerica.liga_arg_2 && state.standingsSouthAmerica?.liga_arg_2) {
+    fixturesSouthAmerica.liga_arg_2 = syncPrimeraNacionalPlayoffBrackets(
+      fixturesSouthAmerica.liga_arg_2,
+      state.standingsSouthAmerica.liga_arg_2,
+      state.clubs || []
+    );
+  }
+  if (fixturesSouthAmerica.liga_chi_2 && state.standingsSouthAmerica?.liga_chi_2) {
+    fixturesSouthAmerica.liga_chi_2 = syncChilePrimeraBPlayoffBrackets(
+      fixturesSouthAmerica.liga_chi_2,
+      state.standingsSouthAmerica.liga_chi_2,
+      state.clubs || []
+    );
+  }
+
   // 12. MLS (EUA/Canadá) Audi MLS Cup Playoffs
   const fixturesWorldLeagues: Partial<Record<WorldLeagueId, Fixture[]>> = {
     ...(state.fixturesWorldLeagues || {}),
@@ -5116,6 +5164,7 @@ export function syncDynamicKnockoutBrackets(state: {
     fixturesOfcChampions: ofc,
     fixturesLeaguesCup: lc,
     fixturesSuperMundial: smwc,
+    ...(state.fixturesSouthAmerica ? { fixturesSouthAmerica } : {}),
     ...(state.fixturesEurope ? { fixturesEurope } : {}),
     ...(state.fixturesWorldLeagues ? { fixturesWorldLeagues } : {}),
     fixturesEuropeanCups: europeanCupsSynced,
@@ -5503,6 +5552,12 @@ export function simulateCpuFixturesUpToDate(
     (f.competition === 'ita_serie_b' && f.round >= 38) ||
     isMlsPlayoffFixture(f) ||
     isSudanPlayoffFixture(f) ||
+    isArgentinaPlayoffFixture(f) ||
+    (f.competition === 'liga_arg' && (f.round === 15 || f.round === 30)) ||
+    isPrimeraNacionalPlayoffFixture(f) ||
+    (f.competition === 'liga_arg_2' && f.round === 36) ||
+    isChilePrimeraBPlayoffFixture(f) ||
+    (f.competition === 'liga_chi_2' && f.round === 30) ||
     isEuropeanCup(f.competition) ||
     isSouthAmericanCup(f.competition) ||
     isWorldCup(f.competition);
@@ -5604,6 +5659,7 @@ export function simulateCpuFixturesUpToDate(
       checkFlat(prevState.fixturesEngFaCup, nextBrackets.fixturesEngFaCup) ||
       checkRecord(prevState.fixturesEuropeanCups, nextBrackets.fixturesEuropeanCups) ||
       checkRecord(prevState.fixturesSouthAmericanCups, nextBrackets.fixturesSouthAmericanCups) ||
+      checkRecord(prevState.fixturesSouthAmerica, nextBrackets.fixturesSouthAmerica) ||
       checkRecord(prevState.fixturesEurope, nextBrackets.fixturesEurope) ||
       checkRecord(prevState.fixturesWorldLeagues, nextBrackets.fixturesWorldLeagues) ||
       checkRecord(prevState.fixturesWorldCups, nextBrackets.fixturesWorldCups)
@@ -5645,6 +5701,7 @@ export function simulateCpuFixturesUpToDate(
         fixturesEngFaCup: workingState.fixturesEngFaCup,
         fixturesEuropeanCups: workingState.fixturesEuropeanCups,
         fixturesSouthAmericanCups: workingState.fixturesSouthAmericanCups,
+        fixturesSouthAmerica: workingState.fixturesSouthAmerica,
         fixturesEurope: workingState.fixturesEurope,
         fixturesWorldLeagues: workingState.fixturesWorldLeagues,
         fixturesWorldCups: workingState.fixturesWorldCups,
@@ -5667,6 +5724,7 @@ export function simulateCpuFixturesUpToDate(
         standingsOfcChampions: workingState.standingsOfcChampions,
         standingsLeaguesCup: workingState.standingsLeaguesCup,
         standingsSuperMundial: workingState.standingsSuperMundial,
+        standingsSouthAmerica: workingState.standingsSouthAmerica,
         standingsEurope: workingState.standingsEurope,
         standingsWorldLeagues: workingState.standingsWorldLeagues,
       });
@@ -5861,6 +5919,7 @@ export function simulateCpuFixturesUpToDate(
         fixturesEngFaCup: mergedFixtures.fixturesEngFaCup,
         fixturesEuropeanCups: mergedFixtures.fixturesEuropeanCups,
         fixturesSouthAmericanCups: mergedFixtures.fixturesSouthAmericanCups,
+        fixturesSouthAmerica: mergedFixtures.fixturesSouthAmerica,
         fixturesEurope: mergedFixtures.fixturesEurope,
         fixturesWorldLeagues: mergedFixtures.fixturesWorldLeagues,
         fixturesWorldCups: mergedFixtures.fixturesWorldCups,
@@ -5883,6 +5942,7 @@ export function simulateCpuFixturesUpToDate(
         standingsOfcChampions: passStandings.standingsOfcChampions,
         standingsLeaguesCup: passStandings.standingsLeaguesCup,
         standingsSuperMundial: passStandings.standingsSuperMundial,
+        standingsSouthAmerica: passStandings.standingsSouthAmerica,
         standingsEurope: passStandings.standingsEurope,
         standingsWorldLeagues: passStandings.standingsWorldLeagues,
       });

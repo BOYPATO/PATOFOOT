@@ -338,6 +338,8 @@ export function getBaselineClubSectorTarget(
   } else if (club.division === 'SA') {
     if (club.id.startsWith('sa_arg2_')) {
       base = club.reputation >= 3 ? 62 : 60;
+    } else if (club.id.startsWith('sa_chi2_')) {
+      base = club.reputation >= 3 ? 63 : 60;
     } else {
       base = club.reputation >= 5 ? 74 : club.reputation === 4 ? 70 : club.reputation === 3 ? 66 : 63;
     }
@@ -780,6 +782,8 @@ function getDivisionOverallBounds(club: Club): { minDiv: number; maxDiv: number 
 
   // SA
   if (club.id.startsWith('sa_arg2_')) return { minDiv: 53, maxDiv: 69 };
+  if (club.id.startsWith('sa_bol2_')) return { minDiv: 50, maxDiv: 67 };
+  if (club.id.startsWith('sa_chi2_')) return { minDiv: 54, maxDiv: 71 };
   if (club.southAmericanLeagueId === 'liga_arg') return { minDiv: 59, maxDiv: 79 };
   if (
     club.southAmericanLeagueId === 'liga_per' ||
@@ -816,6 +820,7 @@ export function calibrateClubSquadRealism(
     club.division === 'D' ||
     club.division === 'C' ||
     club.id.startsWith('sa_arg2_') ||
+    club.id.startsWith('sa_chi2_') ||
     club.worldLeagueId === 'can_cpl' ||
     club.worldLeagueId === 'crc_primera' ||
     club.worldLeagueId === 'jam_premier' ||

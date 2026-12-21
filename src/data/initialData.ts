@@ -205,6 +205,9 @@ import { MEXICO_COPA_EXTRA_2026 } from './mexicoCopaExtra2026';
 import { CANADA_COPA_EXTRA_2026 } from './canadaCopaExtra2026';
 import { UEFA_CONFERENCE_EXTRA_2026 } from './uefaConferenceExtra2026';
 import { ARGENTINA_COPA_EXTRA_2026 } from './argentinaCopaExtra2026';
+import { BOLIVIA_SEGUNDA_2026 } from './boliviaSegunda2026';
+import { CHILE_SEGUNDA_2026 } from './chileSegunda2026';
+import { ensureArgentina2027ClubTiers } from '../utils/argentinaPrimeraNacionalEngine';
 import {
   FREE_AGENTS_2026_SPECS,
   CURRENT_FREE_AGENTS_2026_VERSION,
@@ -2315,11 +2318,122 @@ function buildSouthAmericanCopaExtraClubs(): Club[] {
       division: 'SA',
       reputation: c.reputation,
       country: 'Argentina',
+      argentinaLeagueTier: c.tierLevel,
       southAmericanLeagueId: undefined,
       rivals: getDefaultClubRivals(c.id),
       colors: {
         primary: c.primaryColor,
         secondary,
+        text,
+      },
+      stadium: {
+        name: c.stadiumName,
+        capacity,
+        ticketPrice: econ.refTicket,
+        level: finances.stadiumLevel,
+      },
+      finances,
+      tactics: buildDefaultTactics(squad),
+      squad,
+      isUser: false,
+      managerName: c.managerName,
+    });
+  }
+  for (const c of BOLIVIA_SEGUNDA_2026) {
+    const clubContext = {
+      id: c.id,
+      division: 'SA' as Division,
+      reputation: c.reputation,
+      country: 'Bolívia',
+    };
+    const finalTuples: CuratedPlayerTuple[] = c.players.map((t) => [
+      t[0],
+      t[1],
+      t[2],
+      t[3],
+      t[4],
+      t[5],
+    ]);
+    const squad = buildCuratedPlayersForClub(c.id, 'bol2_26', finalTuples, clubContext);
+    const econ = getClubEconomyProfile(clubContext);
+    const capacity = c.stadiumCapacity;
+    const finances = buildInitialClubFinances({
+      ...clubContext,
+      stadiumCapacity: capacity,
+      squad,
+    });
+    const text = contrastTextForHex(c.primaryColor);
+
+    saExtra.push({
+      id: c.id,
+      name: c.name,
+      shortName: c.shortName,
+      initials: makeShortInitials(c.shortName),
+      state: 'BOL',
+      division: 'SA',
+      reputation: c.reputation,
+      country: 'Bolívia',
+      boliviaLeagueTier: c.tierLevel,
+      southAmericanLeagueId: undefined,
+      rivals: getDefaultClubRivals(c.id),
+      colors: {
+        primary: c.primaryColor,
+        secondary: c.secondaryColor,
+        text,
+      },
+      stadium: {
+        name: c.stadiumName,
+        capacity,
+        ticketPrice: econ.refTicket,
+        level: finances.stadiumLevel,
+      },
+      finances,
+      tactics: buildDefaultTactics(squad),
+      squad,
+      isUser: false,
+      managerName: c.managerName,
+    });
+  }
+  for (const c of CHILE_SEGUNDA_2026) {
+    const clubContext = {
+      id: c.id,
+      division: 'SA' as Division,
+      reputation: c.reputation,
+      country: 'Chile',
+    };
+    const finalTuples: CuratedPlayerTuple[] = c.players.map((t) => [
+      t[0],
+      t[1],
+      t[2],
+      t[3],
+      t[4],
+      t[5],
+    ]);
+    const squad = buildCuratedPlayersForClub(c.id, 'chi2_26', finalTuples, clubContext);
+    const econ = getClubEconomyProfile(clubContext);
+    const capacity = c.stadiumCapacity;
+    const finances = buildInitialClubFinances({
+      ...clubContext,
+      stadiumCapacity: capacity,
+      squad,
+    });
+    const text = contrastTextForHex(c.primaryColor);
+
+    saExtra.push({
+      id: c.id,
+      name: c.name,
+      shortName: c.shortName,
+      initials: makeShortInitials(c.shortName),
+      state: 'CHI',
+      division: 'SA',
+      reputation: c.reputation,
+      country: 'Chile',
+      chileLeagueTier: c.tierLevel,
+      southAmericanLeagueId: undefined,
+      rivals: getDefaultClubRivals(c.id),
+      colors: {
+        primary: c.primaryColor,
+        secondary: c.secondaryColor,
         text,
       },
       stadium: {
@@ -3165,7 +3279,9 @@ export function generateInitialClubs(): Club[] {
     seen.add(club.id);
     uniqueClubs.push(club);
   }
-  return calibrateAllClubsRealism(applyVerifiedClubCrestsToClubs(uniqueClubs));
+  return calibrateAllClubsRealism(
+    applyVerifiedClubCrestsToClubs(ensureArgentina2027ClubTiers(uniqueClubs))
+  );
 }
 
 export function getBaseInitialClubsReadonly(): Club[] {

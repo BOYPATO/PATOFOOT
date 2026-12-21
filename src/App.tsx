@@ -580,6 +580,29 @@ import {
   awardSouthAmericanLeagueEndPrizes,
 } from './utils/southAmericaLeaguesEngine';
 import {
+  CURRENT_ARGENTINA_FORMAT_VERSION,
+  ensureArgentinaNewFormatFixtures,
+  resolveArgentinaChampions,
+  computeArgentinaRelegatedIds,
+  recordArgentinaSeasonIntoPromediosHistory,
+} from './utils/argentinaLeagueEngine';
+import {
+  CURRENT_ARGENTINA_SEGUNDA_VERSION,
+  ensurePrimeraNacionalFixtures,
+  resolveDefaultArgentina2027Tier,
+  resolvePrimeraNacionalOutcome,
+} from './utils/argentinaPrimeraNacionalEngine';
+import {
+  CURRENT_BOLIVIA_SEGUNDA_VERSION,
+  resolveDefaultBoliviaTier,
+} from './data/boliviaSegunda2026';
+import {
+  CURRENT_CHILE_SEGUNDA_VERSION,
+  ensureChilePrimeraBFixtures,
+  resolveChilePrimeraBOutcome,
+  resolveDefaultChile2027Tier,
+} from './utils/chilePrimeraBEngine';
+import {
   applyCalibratedSouthAmericaProfilesToClubs,
   calibrateAllSouthAmericanLeaguesWithAI,
   calibrateSouthAmericanLeagueWithAI,
@@ -1134,6 +1157,14 @@ function sanitizeSave(save: GameSave): GameSave {
     (save.venezuela2026RosterVersion ?? 0) < CURRENT_VENEZUELA_2026_ROSTER_VERSION;
   const needsArgentina2026RosterMigration =
     (save.argentina2026RosterVersion ?? 0) < CURRENT_ARGENTINA_2026_ROSTER_VERSION;
+  const needsArgentinaFormatMigration =
+    (save.argentinaFormatVersion ?? 0) < CURRENT_ARGENTINA_FORMAT_VERSION;
+  const needsArgentinaSegundaMigration =
+    (save.argentinaSegundaVersion ?? 0) < CURRENT_ARGENTINA_SEGUNDA_VERSION;
+  const needsBoliviaSegundaMigration =
+    (save.boliviaSegundaVersion ?? 0) < CURRENT_BOLIVIA_SEGUNDA_VERSION;
+  const needsChileSegundaMigration =
+    (save.chileSegundaVersion ?? 0) < CURRENT_CHILE_SEGUNDA_VERSION;
   const needsSaudiArabia2026RosterMigration =
     (save.saudiArabia2026RosterVersion ?? 0) < CURRENT_SAUDI_2026_ROSTER_VERSION;
   const needsMexico2026RosterMigration =
@@ -1765,9 +1796,63 @@ function sanitizeSave(save: GameSave): GameSave {
         clubWorking.id.startsWith('eu_srb2_')
           ? undefined
           : clubWorking.europeanLeagueId || templateClub?.europeanLeagueId,
-      southAmericanLeagueId: clubWorking.id.startsWith('sa_arg2_')
-        ? undefined
-        : clubWorking.southAmericanLeagueId || templateClub?.southAmericanLeagueId,
+      argentinaLeagueTier:
+        clubCountry === 'Argentina' && resolvedDivision === 'SA'
+          ? needsArgentinaSegundaMigration
+            ? resolveDefaultArgentina2027Tier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                argentinaLeagueTier: clubWorking.argentinaLeagueTier,
+              })
+            : clubWorking.argentinaLeagueTier ||
+              resolveDefaultArgentina2027Tier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                argentinaLeagueTier: templateClub?.argentinaLeagueTier,
+              })
+          : clubWorking.argentinaLeagueTier,
+      boliviaLeagueTier:
+        (clubCountry === 'Bolívia' || clubCountry === 'Bolivia') && resolvedDivision === 'SA'
+          ? needsBoliviaSegundaMigration
+            ? resolveDefaultBoliviaTier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                boliviaLeagueTier: clubWorking.boliviaLeagueTier,
+              })
+            : clubWorking.boliviaLeagueTier ||
+              resolveDefaultBoliviaTier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                boliviaLeagueTier: templateClub?.boliviaLeagueTier,
+              })
+          : clubWorking.boliviaLeagueTier,
+      chileLeagueTier:
+        clubCountry === 'Chile' && resolvedDivision === 'SA'
+          ? needsChileSegundaMigration
+            ? resolveDefaultChile2027Tier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                chileLeagueTier: clubWorking.chileLeagueTier,
+              })
+            : clubWorking.chileLeagueTier ||
+              resolveDefaultChile2027Tier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                chileLeagueTier: templateClub?.chileLeagueTier,
+              })
+          : clubWorking.chileLeagueTier,
+      southAmericanLeagueId:
+        clubWorking.id.startsWith('sa_arg2_') ||
+        clubWorking.id.startsWith('sa_bol2_') ||
+        clubWorking.id.startsWith('sa_chi2_')
+          ? undefined
+          : clubWorking.southAmericanLeagueId || templateClub?.southAmericanLeagueId,
       worldLeagueId:
         isExtraCupOnlyClubId(clubWorking.id)
           ? undefined
@@ -1777,7 +1862,13 @@ function sanitizeSave(save: GameSave): GameSave {
         clubWorking.rivals && clubWorking.rivals.length > 0
           ? clubWorking.rivals
           : getDefaultClubRivals(clubWorking.id),
-      squad: depthSquad,
+      squad:
+        needsArgentinaSegundaMigration &&
+        clubWorking.id.startsWith('sa_arg2_') &&
+        clubWorking.id !== resolvedSaveUserClubId &&
+        templateClub?.squad?.length
+          ? templateClub.squad
+          : depthSquad,
     };
     const withYouth =
       clubWorking.id === resolvedSaveUserClubId || clubWorking.youthAcademy
@@ -3562,13 +3653,37 @@ function sanitizeSave(save: GameSave): GameSave {
     const hasCompleteSavedLeague =
       !needsCalendarMigration &&
       !(needsArgentina2026RosterMigration && leagueId === 'liga_arg') &&
+      !(needsArgentinaSegundaMigration && (leagueId === 'liga_arg_2' || leagueId === 'liga_arg')) &&
+      !(needsBoliviaSegundaMigration && leagueId === 'liga_bol_2') &&
+      !(needsChileSegundaMigration && (leagueId === 'liga_chi_2' || leagueId === 'liga_chi')) &&
       Array.isArray(savedFix) &&
       savedFix.length > 0 &&
       Array.isArray(savedStd) &&
       savedStd.length >= expectedCount;
-    fixturesSouthAmerica[leagueId] = hasCompleteSavedLeague
+    const baseSaFixtures = hasCompleteSavedLeague
       ? savedFix
       : saTemplate.fixturesSouthAmerica[leagueId];
+    fixturesSouthAmerica[leagueId] =
+      leagueId === 'liga_arg' &&
+      (needsArgentinaFormatMigration || needsArgentinaSegundaMigration || !hasCompleteSavedLeague)
+        ? ensureArgentinaNewFormatFixtures(
+            baseSaFixtures,
+            sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_arg'),
+            saSeasonYear
+          )
+        : leagueId === 'liga_arg_2'
+          ? ensurePrimeraNacionalFixtures(
+              baseSaFixtures,
+              sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_arg_2'),
+              saSeasonYear
+            )
+          : leagueId === 'liga_chi_2'
+            ? ensureChilePrimeraBFixtures(
+                baseSaFixtures,
+                sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_chi_2'),
+                saSeasonYear
+              )
+            : baseSaFixtures;
     standingsSouthAmerica[leagueId] = hasCompleteSavedLeague
       ? savedStd
       : saTemplate.standingsSouthAmerica[leagueId];
@@ -3769,10 +3884,20 @@ function sanitizeSave(save: GameSave): GameSave {
             awayTeamId: remapLegacySaId(f.awayTeamId),
           }))
         : rawSavedCup;
-    fixturesSouthAmericanCups[cupId] = mergeCupTemplateWithPlayed(
-      saCupsTemplates[cupId] || [],
-      remappedCup
-    );
+    const shouldUpgradeBoliviaCup =
+      cupId === 'sa_copa_bolivia' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 33 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeChileCup =
+      cupId === 'sa_copa_chile' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 33 &&
+      !remappedCup.some((f) => f.played);
+    fixturesSouthAmericanCups[cupId] =
+      shouldUpgradeBoliviaCup || shouldUpgradeChileCup
+        ? saCupsTemplates[cupId] || []
+        : mergeCupTemplateWithPlayed(saCupsTemplates[cupId] || [], remappedCup);
   }
 
   const worldCupsTemplates = generateAllWorldCupsFixtures(
@@ -4042,6 +4167,11 @@ function sanitizeSave(save: GameSave): GameSave {
     bolivia2026RosterVersion: CURRENT_BOLIVIA_2026_ROSTER_VERSION,
     venezuela2026RosterVersion: CURRENT_VENEZUELA_2026_ROSTER_VERSION,
     argentina2026RosterVersion: CURRENT_ARGENTINA_2026_ROSTER_VERSION,
+    argentinaFormatVersion: CURRENT_ARGENTINA_FORMAT_VERSION,
+    argentinaSegundaVersion: CURRENT_ARGENTINA_SEGUNDA_VERSION,
+    boliviaSegundaVersion: CURRENT_BOLIVIA_SEGUNDA_VERSION,
+    chileSegundaVersion: CURRENT_CHILE_SEGUNDA_VERSION,
+    argentinaPromediosHistory: save.argentinaPromediosHistory,
     saudiArabia2026RosterVersion: CURRENT_SAUDI_2026_ROSTER_VERSION,
     mexico2026RosterVersion: CURRENT_MEXICO_2026_ROSTER_VERSION,
     usaMls2026RosterVersion: CURRENT_USA_MLS_2026_ROSTER_VERSION,
@@ -6173,6 +6303,10 @@ export default function App() {
       bolivia2026RosterVersion: CURRENT_BOLIVIA_2026_ROSTER_VERSION,
       venezuela2026RosterVersion: CURRENT_VENEZUELA_2026_ROSTER_VERSION,
       argentina2026RosterVersion: CURRENT_ARGENTINA_2026_ROSTER_VERSION,
+      argentinaFormatVersion: CURRENT_ARGENTINA_FORMAT_VERSION,
+      argentinaSegundaVersion: CURRENT_ARGENTINA_SEGUNDA_VERSION,
+      boliviaSegundaVersion: CURRENT_BOLIVIA_SEGUNDA_VERSION,
+      chileSegundaVersion: CURRENT_CHILE_SEGUNDA_VERSION,
       saudiArabia2026RosterVersion: CURRENT_SAUDI_2026_ROSTER_VERSION,
       mexico2026RosterVersion: CURRENT_MEXICO_2026_ROSTER_VERSION,
       usaMls2026RosterVersion: CURRENT_USA_MLS_2026_ROSTER_VERSION,
@@ -10098,6 +10232,7 @@ export default function App() {
         fixturesEngEflCup: mergedFixtures.fixturesEngEflCup,
         fixturesEngFaCup: mergedFixtures.fixturesEngFaCup,
         fixturesEurope: mergedFixtures.fixturesEurope,
+        fixturesSouthAmerica: mergedFixtures.fixturesSouthAmerica,
         fixturesEuropeanCups: mergedFixtures.fixturesEuropeanCups,
         fixturesSouthAmericanCups: mergedFixtures.fixturesSouthAmericanCups,
         fixturesWorldLeagues: mergedFixtures.fixturesWorldLeagues,
@@ -10122,6 +10257,7 @@ export default function App() {
         standingsLeaguesCup: recomputedStandings.standingsLeaguesCup,
         standingsSuperMundial: recomputedStandings.standingsSuperMundial,
         standingsEurope: recomputedStandings.standingsEurope,
+        standingsSouthAmerica: recomputedStandings.standingsSouthAmerica,
         standingsWorldLeagues: recomputedStandings.standingsWorldLeagues,
       });
 
@@ -10145,7 +10281,7 @@ export default function App() {
       const fCaf2 = syncedBrackets.fixturesCafConfederation || [];
       const fOfc = syncedBrackets.fixturesOfcChampions || [];
       const fLc = syncedBrackets.fixturesLeaguesCup || [];
-      const fSA = mergedFixtures.fixturesSouthAmerica;
+      const fSA = syncedBrackets.fixturesSouthAmerica || mergedFixtures.fixturesSouthAmerica;
       const fEU = syncedBrackets.fixturesEurope || mergedFixtures.fixturesEurope;
       const fWL = syncedBrackets.fixturesWorldLeagues || mergedFixtures.fixturesWorldLeagues;
       const fUcl = syncedBrackets.fixturesChampionsLeague;
@@ -12426,6 +12562,16 @@ export default function App() {
         }
       }
 
+      // Campeões (Apertura, Clausura e Tabela Geral) e 2 rebaixados (último da geral + pior nos promedios) da Argentina
+      const argChamps = resolveArgentinaChampions(
+        completedPrev.fixturesSouthAmerica?.liga_arg,
+        completedPrev.standingsSouthAmerica?.liga_arg
+      );
+      const argRelegatedIds = computeArgentinaRelegatedIds(
+        completedPrev.standingsSouthAmerica?.liga_arg || [],
+        completedPrev.argentinaPromediosHistory
+      );
+
       // Sistema Real de Classificação CONMEBOL (47 clubes na Libertadores + 56 na Sul-Americana)
       const conmebolQualifiers = computeConmebolContinentalQualifiers({
         clubs: baseBrDivisionAdjustedClubs,
@@ -12437,6 +12583,10 @@ export default function App() {
         copaBrasilRunnerUpId: cdbRunnerUpId,
         domesticCupChampions: domesticCupChamps,
         domesticCupRunnersUp,
+        argentinaAperturaChampId: argChamps.aperturaChampId,
+        argentinaClausuraChampId: argChamps.clausuraChampId,
+        argentinaLigaChampId: argChamps.ligaChampId,
+        argentinaRelegatedIds: argRelegatedIds,
         targetSeasonYear: nextYear,
       });
 
@@ -12504,6 +12654,7 @@ export default function App() {
       const saEndResult = awardSouthAmericanLeagueEndPrizes({
         clubs: completedPrevSettledSa.clubs,
         standingsSouthAmerica: completedPrevSettledSa.standingsSouthAmerica,
+        fixturesSouthAmerica: completedPrevSettledSa.fixturesSouthAmerica,
         userClubId: completedPrevSettledSa.userClubId,
         seasonYear: curSaYear,
         endDate: `15/12/${curSaYear}`,
@@ -12571,18 +12722,176 @@ export default function App() {
         1
       );
 
+      // Histórico de Promedios (últimas 3 temporadas) e troca dos 2 rebaixados da Primera División por 2 acessos da Primera Nacional
+      const updatedArgPromediosHistory = recordArgentinaSeasonIntoPromediosHistory(
+        completedPrev.argentinaPromediosHistory,
+        completedPrev.standingsSouthAmerica?.liga_arg || [],
+        curSaYear
+      );
+      const arg2Outcome = resolvePrimeraNacionalOutcome(
+        completedPrev.fixturesSouthAmerica?.liga_arg_2,
+        completedPrev.standingsSouthAmerica?.liga_arg_2,
+        completedPrev.clubs
+      );
+      const argRelegatedSet = new Set(argRelegatedIds);
+      const arg2PromotedPool = arg2Outcome.promotedIds.filter((id) => !argRelegatedSet.has(id));
+      const argPromotedFallback = completedPrev.clubs
+        .filter(
+          (c) =>
+            c.country === 'Argentina' &&
+            c.division === 'SA' &&
+            resolveDefaultArgentina2027Tier(c) === 2 &&
+            !argRelegatedSet.has(c.id) &&
+            !arg2PromotedPool.includes(c.id)
+        )
+        .sort((a, b) => (b.reputation || 0) - (a.reputation || 0))
+        .map((c) => c.id);
+      const argPromotedIds = [...arg2PromotedPool, ...argPromotedFallback].slice(
+        0,
+        argRelegatedIds.length
+      );
+      const argPromotedSet = new Set(argPromotedIds);
+
+      // Rotação Primera Nacional (2ª) <-> 3ª Divisão (B Metro / Federal A) mantendo exatamente 36 clubes na 2ª divisão
+      const argTier3Pool = completedPrev.clubs
+        .filter(
+          (c) =>
+            c.country === 'Argentina' &&
+            c.division === 'SA' &&
+            resolveDefaultArgentina2027Tier(c) === 3 &&
+            !argRelegatedSet.has(c.id) &&
+            !argPromotedSet.has(c.id)
+        )
+        .sort((a, b) => (b.reputation || 0) - (a.reputation || 0))
+        .map((c) => c.id);
+      const arg2SwapCount = Math.min(arg2Outcome.relegatedIds.length, argTier3Pool.length);
+      const arg2RelegatedSet = new Set(
+        arg2Outcome.relegatedIds
+          .filter((id) => !argPromotedSet.has(id))
+          .slice(0, arg2SwapCount)
+      );
+      const arg3PromotedSet = new Set(argTier3Pool.slice(0, arg2RelegatedSet.size));
+
+      // Troca dos 2 rebaixados da División Profesional (liga_bol) pelos 2 primeiros da Segunda Divisão (liga_bol_2)
+      const bol1Table = completedPrev.standingsSouthAmerica?.liga_bol || [];
+      const bol2Table = completedPrev.standingsSouthAmerica?.liga_bol_2 || [];
+      const bolRelegatedIds =
+        bol1Table.length >= 2 ? bol1Table.slice(-2).map((r) => r.teamId) : [];
+      const bolRelegatedSet = new Set(bolRelegatedIds);
+      const bolPromotedPool = bol2Table
+        .map((r) => r.teamId)
+        .filter((id) => !bolRelegatedSet.has(id));
+      const bolPromotedIds = bolPromotedPool.slice(0, bolRelegatedIds.length);
+      const bolPromotedSet = new Set(bolPromotedIds);
+      const bol2BottomIds =
+        bol2Table.length >= 2
+          ? bol2Table
+              .slice(-2)
+              .map((r) => r.teamId)
+              .filter((id) => !bolPromotedSet.has(id))
+          : [];
+      const bolTier3Pool = completedPrev.clubs
+        .filter(
+          (c) =>
+            (c.country === 'Bolívia' || c.country === 'Bolivia') &&
+            c.division === 'SA' &&
+            resolveDefaultBoliviaTier(c) === 3 &&
+            !bolRelegatedSet.has(c.id) &&
+            !bolPromotedSet.has(c.id)
+        )
+        .sort((a, b) => (b.reputation || 0) - (a.reputation || 0))
+        .map((c) => c.id);
+      const bol2SwapCount = Math.min(bol2BottomIds.length, bolTier3Pool.length);
+      const bol2RelegatedSet = new Set(bol2BottomIds.slice(0, bol2SwapCount));
+      const bol3PromotedSet = new Set(bolTier3Pool.slice(0, bol2RelegatedSet.size));
+
+      // Troca dos 2 rebaixados da Liga de Primera (liga_chi) por Campeão + Vencedor da Liguilla da Primera B (liga_chi_2)
+      const chi1Table = completedPrev.standingsSouthAmerica?.liga_chi || [];
+      const chi2Table = completedPrev.standingsSouthAmerica?.liga_chi_2 || [];
+      const chi2Outcome = resolveChilePrimeraBOutcome(
+        completedPrev.fixturesSouthAmerica?.liga_chi_2,
+        chi2Table
+      );
+      const chiRelegatedIds =
+        chi1Table.length >= 2 ? chi1Table.slice(-2).map((r) => r.teamId) : [];
+      const chiRelegatedSet = new Set(chiRelegatedIds);
+      const chiPromotedIds = chi2Outcome.promotedIds
+        .filter((id) => !chiRelegatedSet.has(id))
+        .slice(0, chiRelegatedIds.length);
+      const chiPromotedSet = new Set(chiPromotedIds);
+      const chiTier3Pool = completedPrev.clubs
+        .filter(
+          (c) =>
+            c.country === 'Chile' &&
+            c.division === 'SA' &&
+            resolveDefaultChile2027Tier(c) === 3 &&
+            !chiRelegatedSet.has(c.id) &&
+            !chiPromotedSet.has(c.id)
+        )
+        .sort((a, b) => (b.reputation || 0) - (a.reputation || 0))
+        .map((c) => c.id);
+      const chi2SwapCount = Math.min(chi2Outcome.relegatedIds.length, chiTier3Pool.length);
+      const chi2RelegatedSet = new Set(
+        chi2Outcome.relegatedIds
+          .filter((id) => !chiPromotedSet.has(id))
+          .slice(0, chi2SwapCount)
+      );
+      const chi3PromotedSet = new Set(chiTier3Pool.slice(0, chi2RelegatedSet.size));
+
+      argRelegatedIds.forEach((cid) => relegatedClubIdsSet.add(cid));
+      argPromotedIds.forEach((cid) => promotedClubIdsSet.add(cid));
+      arg2RelegatedSet.forEach((cid) => relegatedClubIdsSet.add(cid));
+      arg3PromotedSet.forEach((cid) => promotedClubIdsSet.add(cid));
+      bolRelegatedIds.forEach((cid) => relegatedClubIdsSet.add(cid));
+      bolPromotedIds.forEach((cid) => promotedClubIdsSet.add(cid));
+      bol2BottomIds.forEach((cid) => relegatedClubIdsSet.add(cid));
+      bol3PromotedSet.forEach((cid) => promotedClubIdsSet.add(cid));
+      chiRelegatedIds.forEach((cid) => relegatedClubIdsSet.add(cid));
+      chiPromotedIds.forEach((cid) => promotedClubIdsSet.add(cid));
+      chi2RelegatedSet.forEach((cid) => relegatedClubIdsSet.add(cid));
+      chi3PromotedSet.forEach((cid) => promotedClubIdsSet.add(cid));
+
       const ratingsTransitionedClubs = applySeasonEndRatingsTransition(
         clubsAfterYouthRolloverSa,
         promotedClubIdsSet,
         relegatedClubIdsSet
       );
 
-      const updatedClubs = resetClubsFinancesForNewSeason(
+      const updatedClubsBase = resetClubsFinancesForNewSeason(
         ratingsTransitionedClubs,
         nextYear,
         nextSeasonStartDate,
         'SA_BR'
       );
+      const updatedClubs =
+        argRelegatedSet.size > 0 ||
+        argPromotedSet.size > 0 ||
+        arg2RelegatedSet.size > 0 ||
+        arg3PromotedSet.size > 0 ||
+        bolRelegatedSet.size > 0 ||
+        bolPromotedSet.size > 0 ||
+        bol2RelegatedSet.size > 0 ||
+        bol3PromotedSet.size > 0 ||
+        chiRelegatedSet.size > 0 ||
+        chiPromotedSet.size > 0 ||
+        chi2RelegatedSet.size > 0 ||
+        chi3PromotedSet.size > 0
+          ? updatedClubsBase.map((c) => {
+              if (argRelegatedSet.has(c.id)) return { ...c, argentinaLeagueTier: 2 as const };
+              if (argPromotedSet.has(c.id)) return { ...c, argentinaLeagueTier: 1 as const };
+              if (arg2RelegatedSet.has(c.id)) return { ...c, argentinaLeagueTier: 3 as const };
+              if (arg3PromotedSet.has(c.id)) return { ...c, argentinaLeagueTier: 2 as const };
+              if (bolRelegatedSet.has(c.id)) return { ...c, boliviaLeagueTier: 2 as const };
+              if (bolPromotedSet.has(c.id)) return { ...c, boliviaLeagueTier: 1 as const };
+              if (bol2RelegatedSet.has(c.id)) return { ...c, boliviaLeagueTier: 3 as const };
+              if (bol3PromotedSet.has(c.id)) return { ...c, boliviaLeagueTier: 2 as const };
+              if (chiRelegatedSet.has(c.id)) return { ...c, chileLeagueTier: 2 as const };
+              if (chiPromotedSet.has(c.id)) return { ...c, chileLeagueTier: 1 as const };
+              if (chi2RelegatedSet.has(c.id)) return { ...c, chileLeagueTier: 3 as const };
+              if (chi3PromotedSet.has(c.id)) return { ...c, chileLeagueTier: 2 as const };
+              return c;
+            })
+          : updatedClubsBase;
 
       const serieAClubs = updatedClubs.filter((c) => c.division === 'A').map((c) => c.id);
       const serieBClubs = updatedClubs.filter((c) => c.division === 'B').map((c) => c.id);
@@ -12914,6 +13223,11 @@ export default function App() {
         bolivia2026RosterVersion: CURRENT_BOLIVIA_2026_ROSTER_VERSION,
         venezuela2026RosterVersion: CURRENT_VENEZUELA_2026_ROSTER_VERSION,
         argentina2026RosterVersion: CURRENT_ARGENTINA_2026_ROSTER_VERSION,
+        argentinaFormatVersion: CURRENT_ARGENTINA_FORMAT_VERSION,
+        argentinaSegundaVersion: CURRENT_ARGENTINA_SEGUNDA_VERSION,
+        boliviaSegundaVersion: CURRENT_BOLIVIA_SEGUNDA_VERSION,
+        chileSegundaVersion: CURRENT_CHILE_SEGUNDA_VERSION,
+        argentinaPromediosHistory: updatedArgPromediosHistory,
         saudiArabia2026RosterVersion: CURRENT_SAUDI_2026_ROSTER_VERSION,
         mexico2026RosterVersion: CURRENT_MEXICO_2026_ROSTER_VERSION,
         usaMls2026RosterVersion: CURRENT_USA_MLS_2026_ROSTER_VERSION,
@@ -16133,6 +16447,7 @@ export default function App() {
             seasonYear={gameState.currentSeasonYear}
             europeSeasonYear={gameState.europeSeasonYear}
             saSeasonYear={gameState.saSeasonYear}
+            argentinaPromediosHistory={gameState.argentinaPromediosHistory}
             initialCompetition={standingsInitialComp}
             initialSubTab={standingsInitialSubTab}
             initialEstadualGroup={standingsInitialEstadualGroup}

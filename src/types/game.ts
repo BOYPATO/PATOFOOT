@@ -17,13 +17,16 @@ export type Morale = 'Excelente' | 'Boa' | 'Regular' | 'Baixa' | 'Péssima';
 
 export type SouthAmericanLeagueId =
   | 'liga_arg'
+  | 'liga_arg_2'
   | 'liga_col'
   | 'liga_uru'
   | 'liga_equ'
   | 'liga_chi'
+  | 'liga_chi_2'
   | 'liga_par'
   | 'liga_per'
   | 'liga_bol'
+  | 'liga_bol_2'
   | 'liga_ven';
 
 export type EuropeanLeagueId =
@@ -907,6 +910,9 @@ export interface Club {
   soccerWikiId?: number;
   country?: string; // 'Brasil', 'Argentina', 'Inglaterra', 'Estados Unidos', 'Arábia Saudita', etc.
   southAmericanLeagueId?: SouthAmericanLeagueId;
+  argentinaLeagueTier?: 1 | 2 | 3; // 1 = Primera División, 2 = Primera Nacional, 3 = Primera B Metro / Federal A
+  boliviaLeagueTier?: 1 | 2 | 3; // 1 = División Profesional, 2 = Segunda Divisão (Copa Simón Bolívar), 3 = Associações Regionais
+  chileLeagueTier?: 1 | 2 | 3; // 1 = Liga de Primera, 2 = Primera B (Liga de Ascenso), 3 = Segunda División Profesional
   europeanLeagueId?: EuropeanLeagueId; // Liga europeia específica (ex: 4 divisões da Inglaterra)
   worldLeagueId?: WorldLeagueId; // Liga da América do Norte, Ásia/Rússia ou África
   rivals?: string[]; // IDs dos clubes rivais históricos e diretos
@@ -2962,6 +2968,11 @@ export interface GameSave {
   aiSouthAmericaLeaguesCalibratedAt?: string;
   aiEuropeLeaguesCalibratedAt?: string;
   aiWorldLeaguesCalibratedAt?: string;
+  argentinaFormatVersion?: number;
+  argentinaSegundaVersion?: number;
+  boliviaSegundaVersion?: number;
+  chileSegundaVersion?: number;
+  argentinaPromediosHistory?: Record<string, Array<{ seasonYear: number; points: number; played: number }>>;
   inbox: InboxMessage[];
   transferMarket: Player[]; // Free agents
   freeAgents2026Version?: number;

@@ -320,14 +320,30 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Liga Profesional Argentina (AFA)',
     shortName: 'Liga Argentina',
     description:
-      'A primeira divisão oficial da Argentina (AFA) com 30 clubes em 29 rodadas. Os 4 primeiros (G-4) garantem vaga na CONMEBOL Libertadores (além de 1 vaga para o campeão da Copa Argentina) e os 4 seguintes classificam-se para a CONMEBOL Sul-Americana.',
+      'A primeira divisão oficial da Argentina (AFA, novo regulamento aprovado em out/2026) com 30 clubes em pontos corridos de 30 rodadas (29 turno único + Rodada 30 de Clássicos garantidos). Distribui 3 títulos de liga por temporada: Apertura (corte R1–15 + mata-mata de 16 clubes), Clausura (tabela zerada R16–30 + mata-mata de 16 clubes) e Campeão da Liga (tabela geral de 30 rodadas). Rebaixamento de 2 clubes (último da geral + pior nos promedios de 3 temporadas), com repasse automático de vagas na tabela anual e trava de rebaixamento na Sul-Americana.',
     badgeEmoji: '🇦🇷',
     primaryColor: '#38bdf8',
     secondaryColor: '#0284c7',
     isCup: false,
     category: 'south_america',
     officialClubsCount: 30,
-    formatSummary: '30 clubes · 29 rodadas · G-4 + Copa Arg (Libertadores) / 4 vagas Sul-Americana',
+    formatSummary:
+      '30 clubes · 30 rodadas (3 títulos: Apertura, Clausura e Liga Geral) · 2 rebaixados (Geral + Promedios)',
+  },
+  liga_arg_2: {
+    id: 'liga_arg_2',
+    name: 'Primera Nacional Argentina (AFA)',
+    shortName: 'Primera Nacional',
+    description:
+      'A segunda divisão oficial da Argentina (AFA) com 36 clubes divididos em 2 zonas de 18 (Zona A e Zona B). São 36 rodadas (34 jogos intra-zona em turno e returno + 2 confrontos interzonais). Desempate: Pontos → Saldo de Gols → Gols Pró → Vitórias. 1º acesso na Final (1ºA × 1ºB); 2º acesso no Torneio Reducido (2º ao 8º de cada zona, com o perdedor da Final entrando nas Quartas). Os 2 últimos de cada zona (4 no total) são rebaixados para Primera B Metropolitana (diretos) ou Torneo Federal A (indiretos).',
+    badgeEmoji: '🇦🇷',
+    primaryColor: '#0ea5e9',
+    secondaryColor: '#0369a1',
+    isCup: false,
+    category: 'south_america',
+    officialClubsCount: 36,
+    formatSummary:
+      '36 clubes · 2 zonas de 18 · 36 rodadas · Final (1ºA×1ºB) + Reducido (2º–8º) · 4 rebaixados',
   },
   liga_col: {
     id: 'liga_col',
@@ -376,14 +392,28 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Campeonato Nacional Primera División (Chile)',
     shortName: 'Liga Chile',
     description:
-      'A elite chilena (ANFP) com 16 clubes em 30 rodadas de pontos corridos. G-3 carimba vaga na CONMEBOL Libertadores e do 4º ao 6º vai à CONMEBOL Sul-Americana.',
+      'A elite chilena (ANFP) com 16 clubes em 30 rodadas de pontos corridos. G-3 carimba vaga na CONMEBOL Libertadores, 4º ao 6º vai à CONMEBOL Sul-Americana e os 2 últimos (Z-2) caem para a Primera B.',
     badgeEmoji: '🇨🇱',
     primaryColor: '#ef4444',
     secondaryColor: '#1d4ed8',
     isCup: false,
     category: 'south_america',
     officialClubsCount: 16,
-    formatSummary: '16 clubes · 30 rodadas · G-3 Libertadores / 4º–6º Sul-Americana',
+    formatSummary: '16 clubes · 30 rodadas · G-3 Libertadores / 4º–6º Sula / Z-2 Primera B',
+  },
+  liga_chi_2: {
+    id: 'liga_chi_2',
+    name: 'Primera B / Liga de Ascenso (Chile)',
+    shortName: 'Primera B Chile',
+    description:
+      'A segunda divisão chilena (ANFP) com 16 clubes em turno e returno (30 rodadas). O campeão (troféu Cóndor) sobe direto; do 2º ao 8º disputam a Liguilla de Ascenso (2º entra na Semifinal) pela 2ª vaga; o último (16º) cai para a Segunda División Profesional.',
+    badgeEmoji: '🇨🇱',
+    primaryColor: '#1d4ed8',
+    secondaryColor: '#ef4444',
+    isCup: false,
+    category: 'south_america',
+    officialClubsCount: 16,
+    formatSummary: '16 clubes · 30 rodadas · 1º Acesso Direto (Cóndor) / Liguilla 2º–8º / Z-1',
   },
   liga_par: {
     id: 'liga_par',
@@ -418,14 +448,28 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'División Profesional Boliviana (FBF)',
     shortName: 'Liga Bolívia',
     description:
-      'A liga nacional da Bolívia (FBF) com 16 clubes em 30 rodadas entre altitude e planície. G-2 vai à CONMEBOL Libertadores e do 3º ao 5º à CONMEBOL Sul-Americana.',
+      'A liga nacional da Bolívia (FBF) com 16 clubes em 30 rodadas entre altitude e planície. G-2 vai à CONMEBOL Libertadores, do 3º ao 5º à CONMEBOL Sul-Americana e os 2 últimos (Z-2) caem para a Segunda Divisão.',
     badgeEmoji: '🇧🇴',
     primaryColor: '#16a34a',
     secondaryColor: '#eab308',
     isCup: false,
     category: 'south_america',
     officialClubsCount: 16,
-    formatSummary: '16 clubes · 30 rodadas · G-2 Libertadores / 3º–5º Sul-Americana',
+    formatSummary: '16 clubes · 30 rodadas · G-2 Libertadores / 3º–5º Sul-Americana · Z-2 rebaixamento',
+  },
+  liga_bol_2: {
+    id: 'liga_bol_2',
+    name: 'Segunda Divisão da Bolívia (Copa Simón Bolívar)',
+    shortName: 'Bolívia 2ª Div.',
+    description:
+      'A segunda divisão do futebol boliviano (FBF) com 16 clubes em turno e returno (30 rodadas). Os 2 primeiros colocados sobem diretamente para a División Profesional e os 2 últimos (15º e 16º) são rebaixados.',
+    badgeEmoji: '🇧🇴',
+    primaryColor: '#15803d',
+    secondaryColor: '#facc15',
+    isCup: false,
+    category: 'south_america',
+    officialClubsCount: 16,
+    formatSummary: '16 clubes · 30 rodadas (turno e returno) · 2 acessos · 2 rebaixados',
   },
   liga_ven: {
     id: 'liga_ven',
@@ -1538,14 +1582,14 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Copa Chile Coca-Cola Sin Azúcar',
     shortName: 'Copa Chile',
     description:
-      'A tradicionalíssima Copa Chile! 16 clubes, Semifinais em ida e volta e Grande Final no histórico Estadio Nacional em Santiago.',
+      'A tradicionalíssima Copa Chile ampliada para 32 clubes (16 da Liga de Primera + 16 da Primera B)! Começa nos 16-avos de Final em jogo único (mando da 2ª divisão), Oitavas e Quartas em jogo único, Semifinais em ida e volta e Grande Final no histórico Estadio Nacional em Santiago.',
     badgeEmoji: '🇨🇱',
     primaryColor: '#ef4444',
     secondaryColor: '#1d4ed8',
     isCup: true,
     category: 'south_america',
-    officialClubsCount: 16,
-    formatSummary: '16 clubes · Semifinais Ida e Volta · Final no Estadio Nacional em Santiago',
+    officialClubsCount: 32,
+    formatSummary: '32 clubes (16 da 1ª + 16 da 2ª) · 16-avos a Quartas único · Semis Ida/Volta · Final no Estadio Nacional',
   },
   sa_supercopa_chile: {
     id: 'sa_supercopa_chile',
@@ -1622,14 +1666,14 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Copa de la División Profesional (Copa Bolívia)',
     shortName: 'Copa Bolívia',
     description:
-      'A Copa nacional da Bolívia! 16 clubes, Semifinais em ida e volta e Grande Final na altitude do Estadio Hernando Siles em La Paz.',
+      'A Copa nacional da Bolívia! 32 clubes (16 da 1ª Divisão + 16 da 2ª Divisão) começando nos 16-avos de Final, Semifinais em ida e volta e Grande Final na altitude do Estadio Hernando Siles em La Paz.',
     badgeEmoji: '🇧🇴',
     primaryColor: '#16a34a',
     secondaryColor: '#eab308',
     isCup: true,
     category: 'south_america',
-    officialClubsCount: 16,
-    formatSummary: '16 clubes · Semifinais Ida e Volta · Final no Hernando Siles em La Paz',
+    officialClubsCount: 32,
+    formatSummary: '32 clubes (1ª e 2ª Div.) · 16-avos a Quartas únicos · Semifinais Ida/Volta · Final em La Paz',
   },
   sa_supercopa_bolivia: {
     id: 'sa_supercopa_bolivia',
@@ -10981,6 +11025,15 @@ export function structureSouthAmericanCupCalendar(
       break;
     }
     case 'sa_copa_chile': {
+      const r32 = findNonCollidingMidweekDate({
+        seasonYear,
+        targetMonth: 3,
+        startDayOfMonth: 18,
+        preferredDayOfWeek: 3,
+        leagueOccupiedDates,
+        blockedDates,
+      });
+      blockedDates.add(r32);
       const r16 = findNonCollidingMidweekDate({
         seasonYear,
         targetMonth: 4,
@@ -11022,6 +11075,7 @@ export function structureSouthAmericanCupCalendar(
         leagueOccupiedDates,
         blockedDates,
       });
+      registerPhaseDates('r32', [r32]);
       registerPhaseDates('oitavas', [r16]);
       registerPhaseDates('quartas', [qf]);
       registerPhaseDates('semifinal_ida', [sf_ida]);
@@ -11166,6 +11220,15 @@ export function structureSouthAmericanCupCalendar(
       break;
     }
     case 'sa_copa_bolivia': {
+      const r32 = findNonCollidingMidweekDate({
+        seasonYear,
+        targetMonth: 3,
+        startDayOfMonth: 18,
+        preferredDayOfWeek: 3,
+        leagueOccupiedDates,
+        blockedDates,
+      });
+      blockedDates.add(r32);
       const r16 = findNonCollidingMidweekDate({
         seasonYear,
         targetMonth: 4,
@@ -11207,6 +11270,7 @@ export function structureSouthAmericanCupCalendar(
         leagueOccupiedDates,
         blockedDates,
       });
+      registerPhaseDates('r32', [r32]);
       registerPhaseDates('oitavas', [r16]);
       registerPhaseDates('quartas', [qf]);
       registerPhaseDates('semifinal_ida', [sf_ida]);

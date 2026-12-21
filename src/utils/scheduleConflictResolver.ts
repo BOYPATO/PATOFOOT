@@ -200,13 +200,16 @@ const EU_CUP_TO_SCOPE: Record<string, string> = {
 
 const SA_LEAGUE_TO_SCOPE: Record<string, string> = {
   liga_arg: 'ARG',
+  liga_arg_2: 'ARG',
   liga_col: 'COL',
   liga_uru: 'URU',
   liga_equ: 'ECU',
   liga_chi: 'CHI',
+  liga_chi_2: 'CHI',
   liga_par: 'PAR',
   liga_per: 'PER',
   liga_bol: 'BOL',
+  liga_bol_2: 'BOL',
   liga_ven: 'VEN',
 };
 

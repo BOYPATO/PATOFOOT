@@ -144,7 +144,7 @@ function resolveEuLeagueId(club?: ClubEconomyContext | null): EuropeanLeagueId |
 
 function resolveSaLeagueId(club?: ClubEconomyContext | null): SouthAmericanLeagueId | null {
   if (!club || club.division !== 'SA') return null;
-  if (club.id?.startsWith('sa_arg2_')) return null;
+  if (club.id?.startsWith('sa_arg2_') || club.id?.startsWith('sa_chi2_')) return null;
   if (club.southAmericanLeagueId) return club.southAmericanLeagueId;
   return SA_COUNTRY_TO_LEAGUE[(club.country || '').trim()] || null;
 }
@@ -753,7 +753,13 @@ export function resolveClubEconomyTier(club?: ClubEconomyContext | null): Econom
   const saId = resolveSaLeagueId(club);
   if (saId) {
     if (saId === 'liga_arg') return 'SA_TOP';
-    if (saId === 'liga_per' || saId === 'liga_bol' || saId === 'liga_ven') {
+    if (
+      saId === 'liga_per' ||
+      saId === 'liga_bol' ||
+      saId === 'liga_bol_2' ||
+      saId === 'liga_chi_2' ||
+      saId === 'liga_ven'
+    ) {
       return 'TIER_LOWER_PRO';
     }
     return 'SA_MID';
@@ -810,7 +816,9 @@ export function resolveClubEconomyTier(club?: ClubEconomyContext | null): Econom
       : 'EU_2';
   }
   if (club.division === 'SA') {
-    return club.id?.startsWith('sa_arg2_') ? 'TIER_LOWER_PRO' : 'SA_MID';
+    return club.id?.startsWith('sa_arg2_') || club.id?.startsWith('sa_chi2_')
+      ? 'TIER_LOWER_PRO'
+      : 'SA_MID';
   }
   if (club.division === 'WL') return 'WL_HIGH';
   return 'BR_A';
@@ -995,6 +1003,13 @@ export function getClubEconomyProfile(club?: ClubEconomyContext | null): ClubEco
     return {
       ...base,
       tierLabel: 'Primera Nacional (2ª ARG)',
+    };
+  }
+
+  if (club?.id?.startsWith('sa_chi2_')) {
+    return {
+      ...base,
+      tierLabel: 'Primera B / Ascenso (2ª CHI)',
     };
   }
 

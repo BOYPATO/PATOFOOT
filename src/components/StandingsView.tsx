@@ -102,6 +102,26 @@ import {
   ConmebolQualificationReport,
 } from '../utils/southAmericaLeaguesEngine';
 import {
+  ArgentinaPromediosHistory,
+  computeArgentinaPromedios,
+  computeArgentinaRelegatedIds,
+  isArgentinaPlayoffFixture,
+  isArgentinaRegularFixture,
+  resolveArgentinaChampions,
+} from '../utils/argentinaLeagueEngine';
+import {
+  computePrimeraNacionalZoneStandings,
+  getArgentinaClubRelegationDestinationLabel,
+  isPrimeraNacionalPlayoffFixture,
+  isPrimeraNacionalRegularFixture,
+  resolvePrimeraNacionalOutcome,
+  sortPrimeraNacionalStandings,
+} from '../utils/argentinaPrimeraNacionalEngine';
+import {
+  isChilePrimeraBPlayoffFixture,
+  isChilePrimeraBRegularFixture,
+} from '../utils/chilePrimeraBEngine';
+import {
   EUROPEAN_LEAGUES_META,
   EUROPEAN_LEAGUE_DOMESTIC_CUP,
   isEuropeanLeague,
@@ -246,6 +266,7 @@ interface StandingsViewProps {
   seasonYear?: number;
   europeSeasonYear?: number;
   saSeasonYear?: number;
+  argentinaPromediosHistory?: ArgentinaPromediosHistory;
   calibratingSaLeagueId?: string | null;
   saAiFeedback?: string | null;
   onCalibrateSouthAmericaLeague?: (target: SouthAmericanLeagueId | 'ALL') => void;
@@ -560,8 +581,8 @@ export const SOUTH_AMERICA_COUNTRY_FOLDERS: SouthAmericaCountryFolder[] = [
     id: 'ARG',
     name: 'Argentina',
     flag: '🇦🇷',
-    competitions: ['liga_arg', 'sa_copa_argentina', 'sa_supercopa_argentina'],
-    description: 'Liga Profesional, Copa Argentina & Supercopa Argentina (3 competições)',
+    competitions: ['liga_arg', 'liga_arg_2', 'sa_copa_argentina', 'sa_supercopa_argentina'],
+    description: 'Liga Profesional, Primera Nacional (2ª), Copa Argentina & Supercopa (4 competições)',
   },
   {
     id: 'COL',
@@ -588,8 +609,8 @@ export const SOUTH_AMERICA_COUNTRY_FOLDERS: SouthAmericaCountryFolder[] = [
     id: 'CHI',
     name: 'Chile',
     flag: '🇨🇱',
-    competitions: ['liga_chi', 'sa_copa_chile', 'sa_supercopa_chile'],
-    description: 'Campeonato Itaú, Copa Chile & Supercopa de Chile (3 competições)',
+    competitions: ['liga_chi', 'liga_chi_2', 'sa_copa_chile', 'sa_supercopa_chile'],
+    description: 'Liga de Primera (Z-2), Primera B (16 clubes · Liguilla 2º–8º), Copa Chile (32 clubes) & Supercopa (4 competições)',
   },
   {
     id: 'PAR',
@@ -609,8 +630,8 @@ export const SOUTH_AMERICA_COUNTRY_FOLDERS: SouthAmericaCountryFolder[] = [
     id: 'BOL',
     name: 'Bolívia',
     flag: '🇧🇴',
-    competitions: ['liga_bol', 'sa_copa_bolivia', 'sa_supercopa_bolivia'],
-    description: 'División Profesional, Copa de la División Profesional & Supercopa Boliviana (3 competições)',
+    competitions: ['liga_bol', 'liga_bol_2', 'sa_copa_bolivia', 'sa_supercopa_bolivia'],
+    description: 'División Profesional (Z-2), Segunda Divisão (16 clubes · 2 acessos / 2 descensos), Copa & Supercopa (4 competições)',
   },
   {
     id: 'VEN',
@@ -632,6 +653,7 @@ export const SOUTH_AMERICA_COUNTRY_FOLDERS: SouthAmericaCountryFolder[] = [
     flag: '📂',
     competitions: [
       'liga_arg',
+      'liga_arg_2',
       'sa_copa_argentina',
       'sa_supercopa_argentina',
       'liga_col',
@@ -644,6 +666,7 @@ export const SOUTH_AMERICA_COUNTRY_FOLDERS: SouthAmericaCountryFolder[] = [
       'sa_copa_ecuador',
       'sa_supercopa_ecuador',
       'liga_chi',
+      'liga_chi_2',
       'sa_copa_chile',
       'sa_supercopa_chile',
       'liga_par',
@@ -653,6 +676,7 @@ export const SOUTH_AMERICA_COUNTRY_FOLDERS: SouthAmericaCountryFolder[] = [
       'sa_copa_peru',
       'sa_supercopa_peru',
       'liga_bol',
+      'liga_bol_2',
       'sa_copa_bolivia',
       'sa_supercopa_bolivia',
       'liga_ven',
@@ -662,7 +686,7 @@ export const SOUTH_AMERICA_COUNTRY_FOLDERS: SouthAmericaCountryFolder[] = [
       'sulamericana',
       'recopa_sulamericana',
     ],
-    description: 'Todas as 30 competições da América do Sul (9 Ligas + 18 Copas/Supercopas + 3 CONMEBOL)',
+    description: 'Todas as competições da América do Sul (12 Ligas + 18 Copas/Supercopas + 3 CONMEBOL)',
   },
 ];
 
@@ -835,6 +859,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   seasonYear = 2027,
   europeSeasonYear,
   saSeasonYear,
+  argentinaPromediosHistory,
   calibratingSaLeagueId = null,
   saAiFeedback = null,
   onCalibrateSouthAmericaLeague,
@@ -1012,7 +1037,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   const [mlsTableView, setMlsTableView] = useState<'conferences' | 'overall'>('conferences');
   const [sudanTableView, setSudanTableView] = useState<'groups' | 'overall'>('groups');
   const [tableSliceFilter, setTableSliceFilter] = useState<
-    'geral' | 'turno1' | 'turno2' | 'casa' | 'fora'
+    'geral' | 'turno1' | 'turno2' | 'promedios' | 'zona_a' | 'zona_b' | 'casa' | 'fora'
   >('geral');
   const [isDrawModalOpen, setIsDrawModalOpen] = useState<boolean>(false);
   const [selectedMatchDetailFixture, setSelectedMatchDetailFixture] = useState<Fixture | null>(null);
@@ -1052,7 +1077,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   useEffect(() => {
     setStatsSeasonScope('LIVE');
     setStatsSearchQuery('');
-    setTableSliceFilter('geral');
+    setTableSliceFilter(selectedComp === 'liga_arg_2' ? 'zona_a' : 'geral');
   }, [selectedComp, selectedEstadualGroup]);
 
   const supportsCupDraw =
@@ -1122,6 +1147,14 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
         if (runner) domesticCupRunnersUp[k as SouthAmericanCupId] = runner;
       }
     }
+    const argChamps = resolveArgentinaChampions(
+      fixturesSouthAmerica?.liga_arg,
+      standingsSouthAmerica?.liga_arg
+    );
+    const argRelegatedIds = computeArgentinaRelegatedIds(
+      standingsSouthAmerica?.liga_arg || [],
+      argentinaPromediosHistory
+    );
     return computeConmebolContinentalQualifiers({
       clubs,
       standingsA,
@@ -1132,6 +1165,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       copaBrasilRunnerUpId: cdbRunnerUp,
       domesticCupChampions,
       domesticCupRunnersUp,
+      argentinaAperturaChampId: argChamps.aperturaChampId,
+      argentinaClausuraChampId: argChamps.clausuraChampId,
+      argentinaLigaChampId: argChamps.ligaChampId,
+      argentinaRelegatedIds: argRelegatedIds,
       targetSeasonYear: (saSeasonYear ?? seasonYear) + 1,
       reservePendingCupSlots: true,
     });
@@ -1140,6 +1177,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     clubs,
     standingsA,
     standingsSouthAmerica,
+    fixturesSouthAmerica,
+    argentinaPromediosHistory,
     fixturesLibertadores,
     fixturesSulamericana,
     fixturesCopaBrasil,
@@ -3359,7 +3398,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 selectedComp === 'serie_b' ||
                 selectedComp === 'serie_c' ||
                 selectedComp === 'usa_mls' ||
-                selectedComp === 'sud_premier') && (
+                selectedComp === 'sud_premier' ||
+                selectedComp === 'liga_arg' ||
+                selectedComp === 'liga_arg_2' ||
+                selectedComp === 'liga_chi_2') && (
                 <button
                   onClick={() => {
                     soundEngine.playClick();
@@ -3391,6 +3433,12 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       ? 'Playoffs (MLS Cup)'
                       : selectedComp === 'sud_premier'
                       ? 'Mata-Mata (Oitavas–Final)'
+                      : selectedComp === 'liga_arg'
+                      ? 'Apertura & Clausura'
+                      : selectedComp === 'liga_arg_2'
+                      ? 'Final & Reducido'
+                      : selectedComp === 'liga_chi_2'
+                      ? 'Liguilla (2º–8º)'
                       : 'Mata-Mata'}
                   </span>
                 </button>
@@ -5762,18 +5810,70 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   )
                 : currentStandings;
 
-              // Dynamic split standings computation (1º Turno · 2º Turno · Em casa · Fora)
-              const regularLeagueFixtures = currentFixtures.filter(
-                (f) => !f.cupPhase || isUefaLeaguePhase
+              const isArgentinaLeague = selectedComp === 'liga_arg';
+              const isPrimeraNacional = selectedComp === 'liga_arg_2';
+              const isBoliviaSegunda = selectedComp === 'liga_bol_2';
+              const isChilePrimeraB = selectedComp === 'liga_chi_2';
+              const effectiveSlice =
+                !isArgentinaLeague && tableSliceFilter === 'promedios'
+                  ? 'geral'
+                  : !isPrimeraNacional &&
+                    (tableSliceFilter === 'zona_a' || tableSliceFilter === 'zona_b')
+                  ? 'geral'
+                  : tableSliceFilter;
+
+              // Dynamic split standings computation (1º Turno / Apertura · 2º Turno / Clausura · Promedios · Zonas A/B · Em casa · Fora)
+              const regularLeagueFixtures = currentFixtures.filter((f) =>
+                isArgentinaLeague
+                  ? isArgentinaRegularFixture(f)
+                  : isPrimeraNacional
+                  ? isPrimeraNacionalRegularFixture(f)
+                  : isChilePrimeraB
+                  ? isChilePrimeraBRegularFixture(f)
+                  : !f.cupPhase || isUefaLeaguePhase
               );
               const maxLeagueRound = regularLeagueFixtures.reduce(
                 (max, f) => Math.max(max, f.round || 0),
                 0
               );
-              const halfRoundCutoff = Math.max(1, Math.ceil(maxLeagueRound / 2));
+              const halfRoundCutoff = isArgentinaLeague
+                ? 15
+                : Math.max(1, Math.ceil(maxLeagueRound / 2));
+
+              const argPromediosRows = isArgentinaLeague
+                ? computeArgentinaPromedios(baseOrderedStandings, argentinaPromediosHistory)
+                : [];
+              const argPromediosByClub = new Map(argPromediosRows.map((r) => [r.teamId, r]));
+              const argRelegatedSet = new Set(
+                isArgentinaLeague
+                  ? computeArgentinaRelegatedIds(baseOrderedStandings, argentinaPromediosHistory)
+                  : []
+              );
+              const argChamps = isArgentinaLeague
+                ? resolveArgentinaChampions(currentFixtures, baseOrderedStandings)
+                : null;
+              const arg2Outcome = isPrimeraNacional
+                ? resolvePrimeraNacionalOutcome(currentFixtures, baseOrderedStandings, clubs)
+                : null;
 
               const orderedTableStandings: Standing[] =
-                tableSliceFilter === 'geral'
+                isPrimeraNacional && effectiveSlice === 'zona_a'
+                  ? computePrimeraNacionalZoneStandings(
+                      baseOrderedStandings,
+                      currentFixtures,
+                      clubs,
+                      'A'
+                    )
+                  : isPrimeraNacional && effectiveSlice === 'zona_b'
+                  ? computePrimeraNacionalZoneStandings(
+                      baseOrderedStandings,
+                      currentFixtures,
+                      clubs,
+                      'B'
+                    )
+                  : isPrimeraNacional && effectiveSlice === 'geral'
+                  ? sortPrimeraNacionalStandings(baseOrderedStandings)
+                  : effectiveSlice === 'geral' || effectiveSlice === 'promedios'
                   ? baseOrderedStandings
                   : baseOrderedStandings
                       .map((baseSt) => {
@@ -5829,12 +5929,16 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           form: form.slice(-5),
                         };
                       })
-                      .sort(
-                        (a, b) =>
-                          b.points - a.points ||
-                          b.won - a.won ||
-                          b.goalDifference - a.goalDifference ||
-                          b.goalsFor - a.goalsFor
+                      .sort((a, b) =>
+                        isPrimeraNacional
+                          ? b.points - a.points ||
+                            b.goalDifference - a.goalDifference ||
+                            b.goalsFor - a.goalsFor ||
+                            b.won - a.won
+                          : b.points - a.points ||
+                            b.won - a.won ||
+                            b.goalDifference - a.goalDifference ||
+                            b.goalsFor - a.goalsFor
                       );
 
               const leagueQual = conmebolReport.byLeague[selectedComp];
@@ -5880,11 +5984,28 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               );
 
               const sliceTabs: Array<{
-                id: 'geral' | 'turno1' | 'turno2' | 'casa' | 'fora';
+                id: 'geral' | 'turno1' | 'turno2' | 'promedios' | 'zona_a' | 'zona_b' | 'casa' | 'fora';
                 label: string;
               }> = isUefaLeaguePhase
                 ? [
                     { id: 'geral', label: 'Geral' },
+                    { id: 'casa', label: 'Em casa' },
+                    { id: 'fora', label: 'Fora' },
+                  ]
+                : isArgentinaLeague
+                ? [
+                    { id: 'geral', label: 'Geral (R1–30)' },
+                    { id: 'turno1', label: 'Apertura (R1–15)' },
+                    { id: 'turno2', label: 'Clausura (R16–30)' },
+                    { id: 'promedios', label: 'Promedios (3 Temp.)' },
+                    { id: 'casa', label: 'Em casa' },
+                    { id: 'fora', label: 'Fora' },
+                  ]
+                : isPrimeraNacional
+                ? [
+                    { id: 'zona_a', label: 'Zona A (18)' },
+                    { id: 'zona_b', label: 'Zona B (18)' },
+                    { id: 'geral', label: 'Geral (36)' },
                     { id: 'casa', label: 'Em casa' },
                     { id: 'fora', label: 'Fora' },
                   ]
@@ -5898,11 +6019,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
               return (
                 <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-                  {/* Minimalist Quick Filter Bar (Geral · 1º turno · 2º turno · Em casa · Fora) */}
+                  {/* Minimalist Quick Filter Bar (Geral · 1º turno / Apertura · 2º turno / Clausura · Promedios · Em casa · Fora) */}
                   <div className="px-4 pt-3.5 pb-3 border-b border-slate-800 bg-slate-950 flex flex-wrap items-center justify-between gap-3">
                     <div className="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 p-1 rounded-xl overflow-x-auto max-w-full">
                       {sliceTabs.map((tab) => {
-                        const isActive = tableSliceFilter === tab.id;
+                        const isActive = effectiveSlice === tab.id;
                         return (
                           <button
                             key={tab.id}
@@ -5927,13 +6048,27 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                     </div>
 
                     <div className="text-[11px] text-slate-400 font-mono tabular-nums">
-                      {tableSliceFilter === 'geral'
-                        ? `${orderedTableStandings.length} clubes`
-                        : tableSliceFilter === 'turno1'
-                        ? `Rodadas 1–${halfRoundCutoff}`
-                        : tableSliceFilter === 'turno2'
-                        ? `Rodadas ${halfRoundCutoff + 1}–${maxLeagueRound}`
-                        : tableSliceFilter === 'casa'
+                      {effectiveSlice === 'geral'
+                        ? isArgentinaLeague
+                          ? `${orderedTableStandings.length} clubes · 30 rodadas (Clássicos na R30)`
+                          : isPrimeraNacional
+                          ? 'Tabela Geral · Pontos → SG → GP → V'
+                          : `${orderedTableStandings.length} clubes`
+                        : effectiveSlice === 'zona_a'
+                        ? 'Zona A (18) · 1º Final · 2º–8º Reducido · 17º–18º Rebaixamento'
+                        : effectiveSlice === 'zona_b'
+                        ? 'Zona B (18) · 1º Final · 2º–8º Reducido · 17º–18º Rebaixamento'
+                        : effectiveSlice === 'turno1'
+                        ? isArgentinaLeague
+                          ? 'Apertura (R1–15) · Top 16 vão às Oitavas'
+                          : `Rodadas 1–${halfRoundCutoff}`
+                        : effectiveSlice === 'turno2'
+                        ? isArgentinaLeague
+                          ? 'Clausura (R16–30, tabela zerada) · Top 16 vão às Oitavas'
+                          : `Rodadas ${halfRoundCutoff + 1}–${maxLeagueRound}`
+                        : effectiveSlice === 'promedios'
+                        ? 'Média de pontos das últimas 3 temporadas · pior cai'
+                        : effectiveSlice === 'casa'
                         ? 'Desempenho como Mandante'
                         : 'Desempenho como Visitante'}
                     </div>
@@ -6199,6 +6334,51 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                             <span>Rebaixamento à Série D (21º–24º)</span>
                           </span>
                         </>
+                      ) : isPrimeraNacional ? (
+                        <>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-emerald-400" />
+                            <span>Final pelo 1º Acesso (1º de cada zona)</span>
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-sky-400" />
+                            <span>Torneio Reducido (2º–8º · + perdedor da Final nas Quartas)</span>
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-rose-500" />
+                            <span>Rebaixamento (2 últimos/zona: B Metro ou Federal A)</span>
+                          </span>
+                        </>
+                      ) : isBoliviaSegunda ? (
+                        <>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-emerald-400" />
+                            <span>Acesso Direto à División Profesional (1º–2º)</span>
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-rose-500" />
+                            <span>Rebaixamento (15º–16º · Z-2)</span>
+                          </span>
+                        </>
+                      ) : isChilePrimeraB ? (
+                        <>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-emerald-400" />
+                            <span>Campeão e Acesso Direto (1º · Cóndor)</span>
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-amber-400" />
+                            <span>Liguilla · Semifinal direta (2º)</span>
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-sky-400" />
+                            <span>Liguilla · Quartas (3º–8º)</span>
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-rose-500" />
+                            <span>Rebaixamento (16º · Z-1)</span>
+                          </span>
+                        </>
                       ) : selectedEuMeta ? (
                         <>
                           {promotionCount > 0 && (
@@ -6222,7 +6402,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               {leagueQual.country === 'Brasil'
                                 ? 'Libertadores (7 vagas base: G4 + Campeão CdB nos Grupos · 5º + Vice CdB na Pré · até G8)'
                                 : leagueQual.country === 'Argentina'
-                                ? 'Libertadores (6 vagas base: 5 Grupos [inclui Copa Argentina] + 1 na 2ª Fase Pré)'
+                                ? 'Libertadores (6 vagas: Apertura, Clausura, Liga Geral, Copa Arg + repasse Tabela Geral)'
                                 : `Libertadores (${leagueQual.totalLibertadoresBerths} ${
                                     leagueQual.totalLibertadoresBerths === 1 ? 'vaga' : 'vagas'
                                   })`}
@@ -6233,6 +6413,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                             <span>
                               {leagueQual.country === 'Brasil'
                                 ? 'Sul-Americana (6 vagas base: 6º–11º · até 14º com extras)'
+                                : leagueQual.country === 'Argentina'
+                                ? 'Sul-Americana (6 vagas · trava de rebaixamento)'
                                 : `Sul-Americana (${leagueQual.totalSulamericanaBerths} ${
                                     leagueQual.totalSulamericanaBerths === 1 ? 'vaga' : 'vagas'
                                   } · logo após Libertadores)`}
@@ -6241,7 +6423,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           {relegationCount > 0 && (
                             <span className="flex items-center gap-1.5">
                               <span className="w-2.5 h-2.5 rounded bg-rose-500" />
-                              <span>Rebaixamento (Z-{relegationCount})</span>
+                              <span>
+                                {leagueQual.country === 'Argentina'
+                                  ? 'Rebaixamento (2: último da geral + pior nos promedios)'
+                                  : `Rebaixamento (Z-${relegationCount})`}
+                              </span>
                             </span>
                           )}
                         </>
@@ -6259,6 +6445,105 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   </div>
 
                   <div className="overflow-x-auto">
+                    {isArgentinaLeague && effectiveSlice === 'promedios' ? (
+                      <table className="w-full min-w-[700px] text-left text-xs">
+                        <thead className="bg-[#0a0d13] text-slate-400 uppercase tracking-wider font-semibold border-b border-white/[0.06]">
+                          <tr>
+                            <th className="py-3 px-3 w-12 text-center">#</th>
+                            <th className="py-3 px-4">Clube</th>
+                            <th className="py-3 px-3 text-center font-black text-white">Média</th>
+                            <th className="py-3 px-3 text-center">Pts Total</th>
+                            <th className="py-3 px-3 text-center">Jogos</th>
+                            <th className="py-3 px-3 text-center">Temp.</th>
+                            <th className="py-3 px-3 text-center">Pts Atual</th>
+                            <th className="py-3 px-4 text-center">Situação</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/[0.05] font-medium">
+                          {argPromediosRows.map((row, idx) => {
+                            const club = clubsByIdMap.get(row.teamId);
+                            if (!club) return null;
+                            const isUser = club.id === userClub.id;
+                            const badgeCls = row.isRelegated
+                              ? 'text-rose-200 bg-rose-950 font-bold border border-rose-700/50'
+                              : idx === argPromediosRows.length - 1
+                              ? 'text-amber-200 bg-amber-950 font-bold border border-amber-700/50'
+                              : 'text-slate-400 bg-slate-900';
+                            return (
+                              <tr
+                                key={row.teamId}
+                                className={`transition-colors ${
+                                  isUser ? 'bg-[#7ee259]/[0.09] font-bold' : 'hover:bg-white/[0.025]'
+                                }`}
+                              >
+                                <td className="py-3 px-3 text-center">
+                                  <span
+                                    className={`inline-flex items-center justify-center w-6 h-6 rounded-md text-xs tabular-nums ${badgeCls}`}
+                                  >
+                                    {idx + 1}
+                                  </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (onInspectClub) {
+                                        soundEngine.playClick();
+                                        onInspectClub(club.id);
+                                      }
+                                    }}
+                                    className={`flex items-center gap-3 text-left group ${
+                                      onInspectClub ? 'cursor-pointer' : ''
+                                    }`}
+                                  >
+                                    <ClubCrest club={club} size="sm" rounded="md" />
+                                    <span
+                                      className={
+                                        isUser
+                                          ? 'text-[#7ee259] font-black'
+                                          : 'text-white group-hover:text-[#7ee259] transition-colors'
+                                      }
+                                    >
+                                      {club.name}
+                                    </span>
+                                  </button>
+                                </td>
+                                <td className="py-3 px-3 text-center font-black text-sky-400 font-mono text-sm tabular-nums">
+                                  {row.average.toFixed(3)}
+                                </td>
+                                <td className="py-3 px-3 text-center font-mono tabular-nums text-slate-200">
+                                  {row.totalPoints}
+                                </td>
+                                <td className="py-3 px-3 text-center font-mono tabular-nums text-slate-300">
+                                  {row.totalPlayed}
+                                </td>
+                                <td className="py-3 px-3 text-center font-mono tabular-nums text-slate-400">
+                                  {row.seasonsCount}/3
+                                </td>
+                                <td className="py-3 px-3 text-center font-mono tabular-nums text-slate-300">
+                                  {row.currentSeasonPoints} ({row.currentSeasonPlayed}j)
+                                </td>
+                                <td className="py-3 px-4 text-center whitespace-nowrap">
+                                  {row.isRelegatedByGeneral ? (
+                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                                      Rebaixado (Último Geral)
+                                    </span>
+                                  ) : row.isRelegatedByPromedio ? (
+                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                                      Rebaixado (Promedio) · Trava Sula
+                                    </span>
+                                  ) : (
+                                    <span className="text-[10px] font-semibold text-emerald-400">
+                                      Salvo
+                                    </span>
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    ) : (
                     <table className="w-full min-w-[700px] text-left text-xs">
                       <thead className="bg-[#0a0d13] text-slate-400 uppercase tracking-wider font-semibold border-b border-white/[0.06]">
                         <tr>
@@ -6288,9 +6573,17 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           const isUser = club.id === userClub.id;
                           const libQual = libEntryByClub.get(club.id);
                           const sulaQual = sulaEntryByClub.get(club.id);
-                          const isRelegated =
-                            relegationCount > 0 &&
-                            pos > orderedTableStandings.length - relegationCount;
+                          const argPromRow = isArgentinaLeague
+                            ? argPromediosByClub.get(club.id)
+                            : undefined;
+                          const isRelegated = isArgentinaLeague
+                            ? argRelegatedSet.has(club.id)
+                            : isPrimeraNacional
+                            ? (effectiveSlice === 'zona_a' || effectiveSlice === 'zona_b')
+                              ? pos > orderedTableStandings.length - 2
+                              : Boolean(arg2Outcome?.relegatedIds.includes(club.id))
+                            : relegationCount > 0 &&
+                              pos > orderedTableStandings.length - relegationCount;
 
                           let zoneBadge = 'text-slate-400 bg-slate-900';
                           if (isUefaLeaguePhase) {
@@ -6398,8 +6691,49 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               zoneBadge =
                                 'text-rose-200 bg-rose-950 font-bold border border-rose-700/50';
                             }
+                          } else if (isArgentinaLeague && (effectiveSlice === 'turno1' || effectiveSlice === 'turno2')) {
+                            if (pos <= 16) {
+                              zoneBadge = 'text-slate-950 bg-emerald-400 font-black';
+                            } else {
+                              zoneBadge = 'text-slate-400 bg-slate-900';
+                            }
+                          } else if (isPrimeraNacional) {
+                            if (effectiveSlice === 'zona_a' || effectiveSlice === 'zona_b') {
+                              if (pos === 1) {
+                                zoneBadge = 'text-slate-950 bg-emerald-400 font-black';
+                              } else if (pos <= 8) {
+                                zoneBadge = 'text-slate-950 bg-sky-400 font-black';
+                              } else if (isRelegated) {
+                                zoneBadge =
+                                  'text-rose-200 bg-rose-950 font-bold border border-rose-700/50';
+                              }
+                            } else if (isRelegated) {
+                              zoneBadge =
+                                'text-rose-200 bg-rose-950 font-bold border border-rose-700/50';
+                            }
+                          } else if (isBoliviaSegunda) {
+                            if (pos <= 2) {
+                              zoneBadge = 'text-slate-950 bg-emerald-400 font-black';
+                            } else if (isRelegated) {
+                              zoneBadge =
+                                'text-rose-200 bg-rose-950 font-bold border border-rose-700/50';
+                            }
+                          } else if (isChilePrimeraB) {
+                            if (pos === 1) {
+                              zoneBadge = 'text-slate-950 bg-emerald-400 font-black';
+                            } else if (pos === 2) {
+                              zoneBadge = 'text-slate-950 bg-amber-400 font-black';
+                            } else if (pos <= 8) {
+                              zoneBadge = 'text-slate-950 bg-sky-400 font-black';
+                            } else if (isRelegated) {
+                              zoneBadge =
+                                'text-rose-200 bg-rose-950 font-bold border border-rose-700/50';
+                            }
                           } else if (leagueQual) {
-                            if (libQual) {
+                            if (isRelegated && isArgentinaLeague) {
+                              zoneBadge =
+                                'text-rose-200 bg-rose-950 font-bold border border-rose-700/50';
+                            } else if (libQual) {
                               if (libQual.stage === 'libertadores_grupos') {
                                 zoneBadge = 'text-slate-950 bg-amber-400 font-black';
                               } else if (libQual.stage === 'libertadores_pre_fase2') {
@@ -6501,6 +6835,34 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               : pos === orderedTableStandings.length - 4
                               ? 'border-b border-rose-500/50'
                               : ''
+                            : isArgentinaLeague && (effectiveSlice === 'turno1' || effectiveSlice === 'turno2')
+                            ? pos === 16
+                              ? 'border-b-2 border-emerald-500/50'
+                              : ''
+                            : isPrimeraNacional && (effectiveSlice === 'zona_a' || effectiveSlice === 'zona_b')
+                            ? pos === 1
+                              ? 'border-b-2 border-emerald-500/50'
+                              : pos === 8
+                              ? 'border-b-2 border-sky-500/50'
+                              : pos === orderedTableStandings.length - 2
+                              ? 'border-b border-rose-500/50'
+                              : ''
+                            : isBoliviaSegunda
+                            ? pos === 2
+                              ? 'border-b-2 border-emerald-500/50'
+                              : pos === orderedTableStandings.length - 2
+                              ? 'border-b border-rose-500/50'
+                              : ''
+                            : isChilePrimeraB
+                            ? pos === 1
+                              ? 'border-b-2 border-emerald-500/50'
+                              : pos === 2
+                              ? 'border-b-2 border-amber-500/50'
+                              : pos === 8
+                              ? 'border-b-2 border-sky-500/50'
+                              : pos === orderedTableStandings.length - 1
+                              ? 'border-b border-rose-500/50'
+                              : ''
                             : leagueQual
                             ? pos === (leagueQual.country === 'Brasil'
                                 ? leagueQual.effectiveLibertadoresPreCutoff
@@ -6508,8 +6870,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               ? 'border-b-2 border-amber-500/50'
                               : pos === leagueQual.effectiveSulamericanaCutoff
                               ? 'border-b-2 border-cyan-500/50'
-                              : relegationCount > 0 &&
+                              : !isArgentinaLeague &&
+                                relegationCount > 0 &&
                                 pos === orderedTableStandings.length - relegationCount
+                              ? 'border-b border-rose-500/50'
+                              : isArgentinaLeague && pos === orderedTableStandings.length - 1
                               ? 'border-b border-rose-500/50'
                               : ''
                             : '';
@@ -6580,9 +6945,51 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                           🏆 Liberta
                                           {libQual.reason &&
                                             (libQual.reason === 'Campeão da Copa do Brasil' ||
-                                              libQual.reason === 'Campeão da Copa Argentina') && (
+                                              libQual.reason === 'Campeão da Copa Argentina' ||
+                                              libQual.reason === 'Campeão do Apertura' ||
+                                              libQual.reason === 'Campeão do Clausura' ||
+                                              libQual.reason === 'Campeão da Liga') && (
                                               <span className="opacity-80"> · {libQual.reason}</span>
                                             )}
+                                        </span>
+                                      )}
+                                      {isArgentinaLeague && argChamps?.aperturaChampId === club.id && (
+                                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-sky-400/20 text-sky-300 border border-sky-400/40">
+                                          ★ Apertura
+                                        </span>
+                                      )}
+                                      {isArgentinaLeague && argChamps?.clausuraChampId === club.id && (
+                                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-indigo-400/20 text-indigo-300 border border-indigo-400/40">
+                                          ★ Clausura
+                                        </span>
+                                      )}
+                                      {isArgentinaLeague && isRelegated && effectiveSlice === 'geral' && (
+                                        <span
+                                          className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                                          title="Rebaixado (trava de vaga na Sul-Americana pela tabela anual)"
+                                        >
+                                          {argPromRow?.isRelegatedByPromedio
+                                            ? '↓ Promedio'
+                                            : '↓ Geral'}
+                                        </span>
+                                      )}
+                                      {isPrimeraNacional && arg2Outcome?.championId === club.id && (
+                                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-emerald-400/20 text-emerald-300 border border-emerald-400/40">
+                                          🏆 Campeão · Acesso
+                                        </span>
+                                      )}
+                                      {isPrimeraNacional &&
+                                        arg2Outcome?.reducidoWinnerId === club.id && (
+                                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-sky-400/20 text-sky-300 border border-sky-400/40">
+                                            ↑ Reducido · Acesso
+                                          </span>
+                                        )}
+                                      {isPrimeraNacional && isRelegated && (
+                                        <span
+                                          className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                                          title="Destino conforme afiliação à AFA"
+                                        >
+                                          ↓ {getArgentinaClubRelegationDestinationLabel(club.id)}
                                         </span>
                                       )}
                                       {sulaQual && (
@@ -6682,6 +7089,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         })}
                       </tbody>
                     </table>
+                    )}
                   </div>
                 </div>
               );
@@ -8361,6 +8769,12 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 ? bracketPool.filter((f) => isMlsPlayoffFixture(f))
                 : selectedComp === 'sud_premier'
                 ? bracketPool.filter((f) => isSudanPlayoffFixture(f))
+                : selectedComp === 'liga_arg'
+                ? bracketPool.filter((f) => isArgentinaPlayoffFixture(f))
+                : selectedComp === 'liga_arg_2'
+                ? bracketPool.filter((f) => isPrimeraNacionalPlayoffFixture(f))
+                : selectedComp === 'liga_chi_2'
+                ? bracketPool.filter((f) => isChilePrimeraBPlayoffFixture(f))
                 : selectedComp === 'serie_b'
                 ? bracketPool.filter((f) => f.id.startsWith('serie_b_playoff_'))
                 : selectedComp === 'serie_c'
@@ -8433,6 +8847,12 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           ? `Audi MLS Cup Playoffs ${seasonYear}`
                           : selectedComp === 'sud_premier'
                           ? `Sudan Premier League · Mata-Mata (Ida e Volta) ${seasonYear}`
+                          : selectedComp === 'liga_arg'
+                          ? `Liga Profesional Argentina · Mata-Mata Apertura & Clausura (16 clubes) ${seasonYear}`
+                          : selectedComp === 'liga_arg_2'
+                          ? `Primera Nacional · Final & Torneio Reducido ${seasonYear}`
+                          : selectedComp === 'liga_chi_2'
+                          ? `Primera B Chile · Liguilla de Ascenso (2º–8º) ${seasonYear}`
                           : selectedComp === 'eng_championship'
                           ? `EFL Championship · Playoffs de Acesso (3º ao 8º) ${seasonYear}`
                           : selectedComp === 'eng_league_two'
@@ -8488,6 +8908,45 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                     <span>{bracketSource.length} partidas eliminatórias</span>
                   </div>
                 </div>
+
+                {selectedComp === 'liga_arg' && (
+                  <div className="rounded-xl bg-sky-500/10 border border-sky-500/30 p-3.5 text-xs text-sky-100/90 flex flex-wrap items-center justify-between gap-2">
+                    <div className="space-y-0.5">
+                      <div className="font-black text-sky-300">
+                        🇦🇷 Regulamento AFA (out/2026) · 30 clubes, 30 rodadas & 3 títulos
+                      </div>
+                      <p className="text-[11px] text-slate-300">
+                        Pontos corridos em 30 rodadas (clássicos garantidos na R30). Apertura (R1–15) e Clausura (R16–30, tabela zerada) classificam os 16 melhores para mata-mata (Oitavas → Final). A soma das 30 rodadas define o Campeão da Liga. Caem 2 (último da geral + pior nos promedios de 3 temporadas), com repasse automático de vagas continentais e trava de rebaixamento para a Sul-Americana pela tabela anual.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {selectedComp === 'liga_arg_2' && (
+                  <div className="rounded-xl bg-sky-500/10 border border-sky-500/30 p-3.5 text-xs text-sky-100/90 flex flex-wrap items-center justify-between gap-2">
+                    <div className="space-y-0.5">
+                      <div className="font-black text-sky-300">
+                        🇦🇷 Primera Nacional (AFA) · 36 clubes em 2 zonas de 18
+                      </div>
+                      <p className="text-[11px] text-slate-300">
+                        36 rodadas (34 intra-zona + 2 interzonais na R18 e R36). Desempate: Pontos → Saldo de Gols → Gols Pró → Vitórias. Final pelo 1º acesso (1ºA × 1ºB em jogo único); Torneio Reducido pelo 2º acesso (2º ao 8º de cada zona na 1ª Fase + perdedor da Final entrando nas Quartas). Os 2 últimos de cada zona (4 no total) caem para Primera B Metropolitana (diretos) ou Torneo Federal A (indiretos).
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {selectedComp === 'liga_chi_2' && (
+                  <div className="rounded-xl bg-blue-500/10 border border-blue-500/30 p-3.5 text-xs text-blue-100/90 flex flex-wrap items-center justify-between gap-2">
+                    <div className="space-y-0.5">
+                      <div className="font-black text-blue-300">
+                        🇨🇱 Primera B / Liga de Ascenso (ANFP) · 16 clubes, 30 rodadas
+                      </div>
+                      <p className="text-[11px] text-slate-300">
+                        Turno e returno em 30 rodadas. O campeão (troféu Cóndor) garante acesso direto à Liga de Primera. Do 2º ao 8º disputam a Liguilla de Ascenso (ida e volta): Quartas (3º×8º, 4º×7º, 5º×6º), Semifinais com o 2º entrando direto contra o pior vencedor das Quartas, e Final pela 2ª vaga. O 16º colocado cai para a Segunda División Profesional.
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 {(selectedComp === 'ger_bundesliga' || selectedComp === 'ger_bundesliga2') && (
                   <div className="rounded-xl bg-red-500/10 border border-red-500/30 p-3.5 text-xs text-red-100/90 flex flex-wrap items-center justify-between gap-2">

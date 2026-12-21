@@ -1,4 +1,5 @@
 import type { DetailedRole } from '../types/game';
+import { ARGENTINA_ARG2_REAL_SQUADS } from './argentinaPrimeraNacionalRealSquads2026';
 
 export type ArgentinaCopaExtraPlayerTuple = [string, DetailedRole, number, number, number, string];
 
@@ -10,7 +11,7 @@ export interface ArgentinaCopaExtraClubData {
   primaryColor: string;
   stadiumName: string;
   managerName: string;
-  tierLevel: 2;
+  tierLevel: 1 | 2 | 3;
   players: ArgentinaCopaExtraPlayerTuple[];
 }
 
@@ -22,7 +23,7 @@ interface ArgentinaCopaExtraClubSeed {
   primaryColor: string;
   stadiumName: string;
   managerName: string;
-  tierLevel: 2;
+  tierLevel: 1 | 2 | 3;
   baseOvr: number;
 }
 
@@ -508,10 +509,58 @@ const ARGENTINA_COPA_EXTRA_SEEDS: ArgentinaCopaExtraClubSeed[] = [
     primaryColor: '#15803d',
     stadiumName: 'República de Mataderos (Buenos Aires)',
     managerName: 'Rodrigo Braña',
-    tierLevel: 2,
+    tierLevel: 3,
     baseOvr: 66,
   },
+  // 4 clubes promovidos da 3ª divisão para a Primera Nacional 2027
+  {
+    id: 'sa_arg2_excursionistas',
+    name: 'CA Excursionistas',
+    shortName: 'Excursionistas',
+    reputation: 2,
+    primaryColor: '#15803d',
+    stadiumName: 'Coliseo del Bajo Belgrano (Buenos Aires)',
+    managerName: 'Rodrigo Bilbao',
+    tierLevel: 2,
+    baseOvr: 62,
+  },
+  {
+    id: 'sa_arg2_arsenal_sarandi',
+    name: 'Arsenal de Sarandí',
+    shortName: 'Arsenal Sarandí',
+    reputation: 2,
+    primaryColor: '#38bdf8',
+    stadiumName: 'Julio Humberto Grondona (Sarandí)',
+    managerName: 'Fabián Lisa',
+    tierLevel: 2,
+    baseOvr: 63,
+  },
+  {
+    id: 'sa_arg2_san_martin_for',
+    name: 'San Martín (Formosa)',
+    shortName: 'San Martín FOR',
+    reputation: 2,
+    primaryColor: '#2563eb',
+    stadiumName: 'Estadio 17 de Octubre (Formosa)',
+    managerName: 'Marcelo Rubino',
+    tierLevel: 2,
+    baseOvr: 61,
+  },
+  {
+    id: 'sa_arg2_cipolletti',
+    name: 'Club Cipolletti',
+    shortName: 'Cipolletti',
+    reputation: 2,
+    primaryColor: '#111827',
+    stadiumName: 'La Visera de Cemento (Cipolletti)',
+    managerName: 'Fabián Enríquez',
+    tierLevel: 2,
+    baseOvr: 62,
+  },
 ];
+
+const TIER1_PROMOTED_2027 = new Set(['sa_arg2_godoy_cruz', 'sa_arg2_madryn']);
+const TIER3_RELEGATED_2027 = new Set(['sa_arg2_acassuso', 'sa_arg2_nueva_chicago']);
 
 export const ARGENTINA_COPA_EXTRA_2026: ArgentinaCopaExtraClubData[] =
   ARGENTINA_COPA_EXTRA_SEEDS.map((seed) => ({
@@ -522,6 +571,10 @@ export const ARGENTINA_COPA_EXTRA_2026: ArgentinaCopaExtraClubData[] =
     primaryColor: seed.primaryColor,
     stadiumName: seed.stadiumName,
     managerName: seed.managerName,
-    tierLevel: seed.tierLevel,
-    players: generateArgentineSquad(seed.id, seed.baseOvr),
+    tierLevel: TIER1_PROMOTED_2027.has(seed.id)
+      ? 1
+      : TIER3_RELEGATED_2027.has(seed.id)
+        ? 3
+        : 2,
+    players: ARGENTINA_ARG2_REAL_SQUADS[seed.id] ?? generateArgentineSquad(seed.id, seed.baseOvr),
   }));
