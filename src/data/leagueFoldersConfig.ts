@@ -709,15 +709,16 @@ const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
     flag: '🇨🇴',
     continentId: 'SULAMERICA',
     regionTag: 'AMERICA_SUL',
-    saLeagueIds: ['liga_col'],
-    competitions: ['liga_col', 'sa_copa_colombia', 'sa_superliga_colombia'],
-    description: 'Liga BetPlay DIMAYOR, Copa Colômbia & Superliga BetPlay',
-    clubsSummary: '20 clubes · Liga + 2 copas',
-    headline: 'Futebol colombiano intenso em Medellín, Bogotá, Cali e Barranquilla',
+    saLeagueIds: ['liga_col', 'liga_col_2'],
+    competitions: ['liga_col', 'liga_col_2', 'sa_copa_colombia', 'sa_superliga_colombia'],
+    description: 'Liga BetPlay (Apertura/Finalización · Z-2 Promedios), Torneo BetPlay (16 clubes · 2 acessos), Copa (36 clubes) & Superliga',
+    clubsSummary: '36 clubes · 2 divisões + 2 copas',
+    headline: 'Apertura e Finalización com Quadrangulares, Promedios, Torneo BetPlay e Copa Colômbia com 36 clubes',
     leaguesDetail: [
-      { name: 'Liga BetPlay (Primera A)', detail: 'Atlético Nacional, Millonarios, América de Cali, Junior, Santa Fe', clubs: '20 clubes' },
+      { name: 'Liga BetPlay (Primera A)', detail: '20 clubes · Apertura & Finalización (19 rodadas + Quadrangulares + Final) · Reclasificación & Promedios (Z-2)', clubs: '20 clubes' },
+      { name: 'Torneo BetPlay (Primera B)', detail: '16 clubes · Torneo I & II (15 rodadas + Quadrangulares + Final) · Gran Final/Repechaje (2 acessos, sem descenso)', clubs: '16 clubes' },
     ],
-    cupsHighlights: ['Copa Colômbia e Superliga BetPlay', 'Classificação direta para torneios CONMEBOL'],
+    cupsHighlights: ['Copa Colômbia com 36 clubes (20 da 1ª + 16 da 2ª) e Superliga BetPlay', '8 vagas CONMEBOL (4 Libertadores + 4 Sul-Americana) com repasse e trava'],
   },
   {
     id: 'CIV',
@@ -773,15 +774,16 @@ const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
     flag: '🇪🇨',
     continentId: 'SULAMERICA',
     regionTag: 'AMERICA_SUL',
-    saLeagueIds: ['liga_equ'],
-    competitions: ['liga_equ', 'sa_copa_ecuador', 'sa_supercopa_ecuador'],
-    description: 'LigaPro Ecuabet, Copa Equador & Supercopa do Equador',
-    clubsSummary: '16 clubes · Liga + 2 copas',
-    headline: 'Força equatoriana com LDU, Independiente del Valle e Barcelona SC',
+    saLeagueIds: ['liga_equ', 'liga_equ_2'],
+    competitions: ['liga_equ', 'liga_equ_2', 'sa_copa_ecuador', 'sa_supercopa_ecuador'],
+    description: 'LigaPro Serie A & B, Copa de la Liga, Copa Equador (28 clubes) & Supercopa',
+    clubsSummary: '28 clubes · 2 divisões + 2 copas',
+    headline: 'Formato híbrido 2027 com Playoffs, Quadrangular, Copa de la Liga e Serie B com 3 filiais',
     leaguesDetail: [
-      { name: 'LigaPro do Equador', detail: 'LDU Quito, Independiente del Valle, Barcelona SC, Emelec', clubs: '16 clubes' },
+      { name: 'LigaPro Serie A', detail: '16 clubes · R1–30 + Copa de la Liga + Play-In/Playoffs + Quadrangular (Z-2)', clubs: '16 clubes' },
+      { name: 'LigaPro Serie B', detail: '12 clubes · R1–22 + Hexagonais (Acesso e Permanência) · 3 filiais impedidas de subir', clubs: '12 clubes' },
     ],
-    cupsHighlights: ['Copa do Equador e Supercopa', 'Fator altitude em Quito no motor 2D'],
+    cupsHighlights: ['Copa do Equador com todos os 28 clubes (Serie A + Serie B)', 'Copa de la Liga em maio/junho com vaga na Sul-Americana', 'Fator altitude em Quito no motor 2D'],
   },
   {
     id: 'SCO',
@@ -1130,15 +1132,16 @@ const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
     flag: '🇵🇾',
     continentId: 'SULAMERICA',
     regionTag: 'AMERICA_SUL',
-    saLeagueIds: ['liga_par'],
-    competitions: ['liga_par', 'sa_copa_paraguay', 'sa_supercopa_paraguay'],
-    description: 'Copa de Primera, Copa Paraguai & Supercopa Paraguai',
-    clubsSummary: '12 clubes · Liga + 2 copas',
-    headline: 'Raça paraguaia com Olimpia, Cerro Porteño e Libertad',
+    saLeagueIds: ['liga_par', 'liga_par_2'],
+    competitions: ['liga_par', 'liga_par_2', 'sa_copa_paraguay', 'sa_supercopa_paraguay'],
+    description: 'Copa de Primera, División Intermedia, Copa Paraguai (28 clubes) & Supercopa',
+    clubsSummary: '28 clubes · 2 divisões + 2 copas',
+    headline: 'Raça paraguaia com Olimpia, Cerro Porteño, Libertad e a nova División Intermedia',
     leaguesDetail: [
-      { name: 'Copa de Primera', detail: 'Olimpia, Cerro Porteño, Libertad, Guaraní, Nacional', clubs: '12 clubes' },
+      { name: 'Copa de Primera (APF)', detail: 'Apertura (jan–jun) e Clausura (jul–dez), desempate H2H e rebaixamento por Promedio (Z-2)', clubs: '12 clubes' },
+      { name: 'División Intermedia (APF)', detail: '30 rodadas (mar–out), 2 acessos diretos, Z-3 no Promedio, limite Sub-25 e 1.300 min Sub-19', clubs: '16 clubes' },
     ],
-    cupsHighlights: ['Copa Paraguai e Supercopa', 'Vagas na Libertadores e Sul-Americana'],
+    cupsHighlights: ['Copa Paraguai unificada com os 28 clubes', 'Supercopa Paraguai', 'Vagas na Libertadores e Sul-Americana'],
   },
   {
     id: 'PER',
@@ -1146,15 +1149,16 @@ const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
     flag: '🇵🇪',
     continentId: 'SULAMERICA',
     regionTag: 'AMERICA_SUL',
-    saLeagueIds: ['liga_per'],
-    competitions: ['liga_per', 'sa_copa_peru', 'sa_supercopa_peru'],
-    description: 'Liga 1 Te Apuesto, Copa Peru & Supercopa Peruana',
-    clubsSummary: '18 clubes · Liga + 2 copas',
-    headline: 'Clássicos de Lima e desafios na altitude de Cusco e Arequipa',
+    saLeagueIds: ['liga_per', 'liga_per_2'],
+    competitions: ['liga_per', 'liga_per_2', 'sa_copa_peru', 'sa_supercopa_peru'],
+    description: 'Liga 1 FPF, Liga 2 FPF, Copa Peru (36 clubes) & Supercopa Peruana',
+    clubsSummary: '36 clubes · 2 divisões + 2 copas',
+    headline: 'Clássicos de Lima, altitude de Cusco e Arequipa e a nova Liga 2 com 18 clubes',
     leaguesDetail: [
-      { name: 'Liga 1 Peru', detail: 'Universitario, Alianza Lima, Sporting Cristal, Melgar', clubs: '18 clubes' },
+      { name: 'Liga 1 FPF', detail: 'Apertura (R1–17) e Clausura (R18–34), Tabela Acumulada, Z-2, 6 estrang./5 em campo, 1 Sub-23 e 2.200 min Sub-20', clubs: '18 clubes' },
+      { name: 'Liga 2 FPF', detail: '34 rodadas (turno e returno), 2 acessos (filiais Alianza Lima B e Sp. Huancayo B não sobem) e Z-2', clubs: '18 clubes' },
     ],
-    cupsHighlights: ['Copa Bicentenario e Supercopa Peruana', 'Vagas em torneios CONMEBOL'],
+    cupsHighlights: ['Copa Peru unificada com os 36 clubes (Liga 1 + Liga 2)', 'Supercopa Peruana', 'Vagas na Libertadores e Sul-Americana'],
   },
   {
     id: 'POR',
@@ -1589,8 +1593,8 @@ const RAW_REGIONAL_CONTINENTS: ContinentFolderGroup[] = [
   },
   {
     id: 'ASIA',
-    name: 'Ásia & Eurásia',
-    shortLabel: 'Ásia & Eurásia',
+    name: 'Ásia',
+    shortLabel: 'Ásia',
     subtitle: 'AFC + Arábia Saudita, Austrália, Bahrein, Catar, China, Coreia, EAU, Índia, Iraque, Irã, Japão, Rússia, Tailândia e Uzbequistão',
     flag: '🌏',
     accent: 'amber',
@@ -1625,8 +1629,8 @@ const RAW_REGIONAL_CONTINENTS: ContinentFolderGroup[] = [
   },
   {
     id: 'SULAMERICA',
-    name: 'Sulamérica',
-    shortLabel: 'Sulamérica',
+    name: 'América do Sul',
+    shortLabel: 'América do Sul',
     subtitle: 'CONMEBOL (Libertadores, Sul-Americana, Recopa) + Brasil e 9 ligas A–Z',
     flag: '🌎',
     accent: 'emerald',
@@ -1640,7 +1644,7 @@ const RAW_REGIONAL_CONTINENTS: ContinentFolderGroup[] = [
 
 /**
  * 2-Level Canonical Hierarchy:
- * Level 1: Ligas Continentais FIRST, then Continents in alphabetical order (África, América do Norte, Ásia & Eurásia, Europa, Sulamérica)
+ * Level 1: Ligas Continentais FIRST, then Continents in alphabetical order (África, América do Norte, América do Sul, Ásia, Europa, Oceania)
  * Level 2: Inside each Continent, Continental Competitions folder first, then Country folders in strict alphabetical order (A–Z)
  */
 export const ORDERED_CONTINENT_FOLDERS: ContinentFolderGroup[] = [

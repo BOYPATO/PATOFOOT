@@ -52,6 +52,24 @@ import {
   isChilePrimeraBPlayoffFixture,
   syncChilePrimeraBPlayoffBrackets,
 } from './chilePrimeraBEngine';
+import {
+  isColombiaPlayoffFixture,
+  syncColombiaPlayoffBrackets,
+} from './colombiaLeagueEngine';
+import {
+  isColombiaBPlayoffFixture,
+  syncColombiaBPlayoffBrackets,
+} from './colombiaPrimeraBEngine';
+import {
+  isEcuadorCopaLigaFixture,
+  isEcuadorPlayoffFixture,
+  isEcuadorRelegationQuadFixture,
+  syncEcuadorPlayoffBrackets,
+} from './ecuadorLeagueEngine';
+import {
+  isEcuadorBPlayoffFixture,
+  syncEcuadorBHexagonals,
+} from './ecuadorSegundaEngine';
 import { syncSuperMundialKnockoutBracket } from './superClubWorldCupEngine';
 import {
   resolveConcacafTieWinner,
@@ -179,7 +197,11 @@ export function isStandingsFixture(fixture: Fixture): boolean {
     isMlsPlayoffFixture(fixture) ||
     isSudanPlayoffFixture(fixture) ||
     isArgentinaPlayoffFixture(fixture) ||
-    isPrimeraNacionalPlayoffFixture(fixture)
+    isPrimeraNacionalPlayoffFixture(fixture) ||
+    isEcuadorCopaLigaFixture(fixture) ||
+    isEcuadorPlayoffFixture(fixture) ||
+    isEcuadorRelegationQuadFixture(fixture) ||
+    isEcuadorBPlayoffFixture(fixture)
   ) {
     return false;
   }
@@ -5103,6 +5125,34 @@ export function syncDynamicKnockoutBrackets(state: {
       state.clubs || []
     );
   }
+  if (fixturesSouthAmerica.liga_col && state.standingsSouthAmerica?.liga_col) {
+    fixturesSouthAmerica.liga_col = syncColombiaPlayoffBrackets(
+      fixturesSouthAmerica.liga_col,
+      state.standingsSouthAmerica.liga_col,
+      state.clubs || []
+    );
+  }
+  if (fixturesSouthAmerica.liga_col_2 && state.standingsSouthAmerica?.liga_col_2) {
+    fixturesSouthAmerica.liga_col_2 = syncColombiaBPlayoffBrackets(
+      fixturesSouthAmerica.liga_col_2,
+      state.standingsSouthAmerica.liga_col_2,
+      state.clubs || []
+    );
+  }
+  if (fixturesSouthAmerica.liga_equ && state.standingsSouthAmerica?.liga_equ) {
+    fixturesSouthAmerica.liga_equ = syncEcuadorPlayoffBrackets(
+      fixturesSouthAmerica.liga_equ,
+      state.standingsSouthAmerica.liga_equ,
+      state.clubs || []
+    );
+  }
+  if (fixturesSouthAmerica.liga_equ_2 && state.standingsSouthAmerica?.liga_equ_2) {
+    fixturesSouthAmerica.liga_equ_2 = syncEcuadorBHexagonals(
+      fixturesSouthAmerica.liga_equ_2,
+      state.standingsSouthAmerica.liga_equ_2,
+      state.clubs || []
+    );
+  }
 
   // 12. MLS (EUA/Canadá) Audi MLS Cup Playoffs
   const fixturesWorldLeagues: Partial<Record<WorldLeagueId, Fixture[]>> = {
@@ -5558,6 +5608,16 @@ export function simulateCpuFixturesUpToDate(
     (f.competition === 'liga_arg_2' && f.round === 36) ||
     isChilePrimeraBPlayoffFixture(f) ||
     (f.competition === 'liga_chi_2' && f.round === 30) ||
+    isColombiaPlayoffFixture(f) ||
+    (f.competition === 'liga_col' && (f.round === 19 || f.round === 46)) ||
+    isColombiaBPlayoffFixture(f) ||
+    (f.competition === 'liga_col_2' && (f.round === 15 || f.round === 38)) ||
+    isEcuadorPlayoffFixture(f) ||
+    isEcuadorRelegationQuadFixture(f) ||
+    isEcuadorCopaLigaFixture(f) ||
+    (f.competition === 'liga_equ' && (f.round === 15 || f.round === 30)) ||
+    isEcuadorBPlayoffFixture(f) ||
+    (f.competition === 'liga_equ_2' && f.round === 22) ||
     isEuropeanCup(f.competition) ||
     isSouthAmericanCup(f.competition) ||
     isWorldCup(f.competition);

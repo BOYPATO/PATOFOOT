@@ -207,6 +207,10 @@ import { UEFA_CONFERENCE_EXTRA_2026 } from './uefaConferenceExtra2026';
 import { ARGENTINA_COPA_EXTRA_2026 } from './argentinaCopaExtra2026';
 import { BOLIVIA_SEGUNDA_2026 } from './boliviaSegunda2026';
 import { CHILE_SEGUNDA_2026 } from './chileSegunda2026';
+import { COLOMBIA_SEGUNDA_2026 } from './colombiaSegunda2026';
+import { ECUADOR_SEGUNDA_2026 } from './ecuadorSegunda2026';
+import { PARAGUAY_SEGUNDA_2026 } from './paraguaySegunda2026';
+import { PERU_SEGUNDA_2026 } from './peruSegunda2026';
 import { ensureArgentina2027ClubTiers } from '../utils/argentinaPrimeraNacionalEngine';
 import {
   FREE_AGENTS_2026_SPECS,
@@ -2429,6 +2433,226 @@ function buildSouthAmericanCopaExtraClubs(): Club[] {
       reputation: c.reputation,
       country: 'Chile',
       chileLeagueTier: c.tierLevel,
+      southAmericanLeagueId: undefined,
+      rivals: getDefaultClubRivals(c.id),
+      colors: {
+        primary: c.primaryColor,
+        secondary: c.secondaryColor,
+        text,
+      },
+      stadium: {
+        name: c.stadiumName,
+        capacity,
+        ticketPrice: econ.refTicket,
+        level: finances.stadiumLevel,
+      },
+      finances,
+      tactics: buildDefaultTactics(squad),
+      squad,
+      isUser: false,
+      managerName: c.managerName,
+    });
+  }
+  for (const c of COLOMBIA_SEGUNDA_2026) {
+    const clubContext = {
+      id: c.id,
+      division: 'SA' as Division,
+      reputation: c.reputation,
+      country: 'Colômbia',
+    };
+    const finalTuples: CuratedPlayerTuple[] = c.players.map((t) => [
+      t[0],
+      t[1],
+      t[2],
+      t[3],
+      t[4],
+      t[5],
+    ]);
+    const squad = buildCuratedPlayersForClub(c.id, 'col2_26', finalTuples, clubContext);
+    const econ = getClubEconomyProfile(clubContext);
+    const capacity = c.stadiumCapacity;
+    const finances = buildInitialClubFinances({
+      ...clubContext,
+      stadiumCapacity: capacity,
+      squad,
+    });
+    const text = contrastTextForHex(c.primaryColor);
+
+    saExtra.push({
+      id: c.id,
+      name: c.name,
+      shortName: c.shortName,
+      initials: makeShortInitials(c.shortName),
+      state: 'COL',
+      division: 'SA',
+      reputation: c.reputation,
+      country: 'Colômbia',
+      colombiaLeagueTier: c.tierLevel,
+      southAmericanLeagueId: undefined,
+      rivals: getDefaultClubRivals(c.id),
+      colors: {
+        primary: c.primaryColor,
+        secondary: c.secondaryColor,
+        text,
+      },
+      stadium: {
+        name: c.stadiumName,
+        capacity,
+        ticketPrice: econ.refTicket,
+        level: finances.stadiumLevel,
+      },
+      finances,
+      tactics: buildDefaultTactics(squad),
+      squad,
+      isUser: false,
+      managerName: c.managerName,
+    });
+  }
+  for (const c of ECUADOR_SEGUNDA_2026) {
+    const clubContext = {
+      id: c.id,
+      division: 'SA' as Division,
+      reputation: c.reputation,
+      country: 'Equador',
+    };
+    const finalTuples: CuratedPlayerTuple[] = c.players.map((t) => [
+      t[0],
+      t[1],
+      t[2],
+      t[3],
+      t[4],
+      t[5],
+    ]);
+    const squad = buildCuratedPlayersForClub(c.id, 'equ2_26', finalTuples, clubContext);
+    const econ = getClubEconomyProfile(clubContext);
+    const capacity = c.stadiumCapacity;
+    const finances = buildInitialClubFinances({
+      ...clubContext,
+      stadiumCapacity: capacity,
+      squad,
+    });
+    const text = contrastTextForHex(c.primaryColor);
+
+    saExtra.push({
+      id: c.id,
+      name: c.name,
+      shortName: c.shortName,
+      initials: makeShortInitials(c.shortName),
+      state: 'EQU',
+      division: 'SA',
+      reputation: c.reputation,
+      country: 'Equador',
+      ecuadorLeagueTier: c.tierLevel,
+      southAmericanLeagueId: undefined,
+      rivals: getDefaultClubRivals(c.id),
+      colors: {
+        primary: c.primaryColor,
+        secondary: c.secondaryColor,
+        text,
+      },
+      stadium: {
+        name: c.stadiumName,
+        capacity,
+        ticketPrice: econ.refTicket,
+        level: finances.stadiumLevel,
+      },
+      finances,
+      tactics: buildDefaultTactics(squad),
+      squad,
+      isUser: false,
+      managerName: c.managerName,
+    });
+  }
+  for (const c of PARAGUAY_SEGUNDA_2026) {
+    const clubContext = {
+      id: c.id,
+      division: 'SA' as Division,
+      reputation: c.reputation,
+      country: 'Paraguai',
+    };
+    const finalTuples: CuratedPlayerTuple[] = c.players.map((t) => [
+      t[0],
+      t[1],
+      t[2],
+      t[3],
+      t[4],
+      t[5],
+    ]);
+    const squad = buildCuratedPlayersForClub(c.id, 'par2_26', finalTuples, clubContext);
+    const econ = getClubEconomyProfile(clubContext);
+    const capacity = c.stadiumCapacity;
+    const finances = buildInitialClubFinances({
+      ...clubContext,
+      stadiumCapacity: capacity,
+      squad,
+    });
+    const text = contrastTextForHex(c.primaryColor);
+
+    saExtra.push({
+      id: c.id,
+      name: c.name,
+      shortName: c.shortName,
+      initials: makeShortInitials(c.shortName),
+      state: 'PAR',
+      division: 'SA',
+      reputation: c.reputation,
+      country: 'Paraguai',
+      paraguayLeagueTier: c.tierLevel,
+      southAmericanLeagueId: undefined,
+      rivals: getDefaultClubRivals(c.id),
+      colors: {
+        primary: c.primaryColor,
+        secondary: c.secondaryColor,
+        text,
+      },
+      stadium: {
+        name: c.stadiumName,
+        capacity,
+        ticketPrice: econ.refTicket,
+        level: finances.stadiumLevel,
+      },
+      finances,
+      tactics: buildDefaultTactics(squad),
+      squad,
+      isUser: false,
+      managerName: c.managerName,
+    });
+  }
+  for (const c of PERU_SEGUNDA_2026) {
+    const clubContext = {
+      id: c.id,
+      division: 'SA' as Division,
+      reputation: c.reputation,
+      country: 'Peru',
+    };
+    const finalTuples: CuratedPlayerTuple[] = c.players.map((t) => [
+      t[0],
+      t[1],
+      t[2],
+      t[3],
+      t[4],
+      t[5],
+    ]);
+    const squad = buildCuratedPlayersForClub(c.id, 'per2_26', finalTuples, clubContext);
+    const econ = getClubEconomyProfile(clubContext);
+    const capacity = c.stadiumCapacity;
+    const finances = buildInitialClubFinances({
+      ...clubContext,
+      stadiumCapacity: capacity,
+      squad,
+    });
+    const text = contrastTextForHex(c.primaryColor);
+
+    saExtra.push({
+      id: c.id,
+      name: c.name,
+      shortName: c.shortName,
+      initials: makeShortInitials(c.shortName),
+      state: 'PER',
+      division: 'SA',
+      reputation: c.reputation,
+      country: 'Peru',
+      peruLeagueTier: c.tierLevel,
       southAmericanLeagueId: undefined,
       rivals: getDefaultClubRivals(c.id),
       colors: {

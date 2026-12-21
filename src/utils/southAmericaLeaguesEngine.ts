@@ -26,6 +26,44 @@ import {
   resolveChilePrimeraBOutcome,
   resolveDefaultChile2027Tier,
 } from './chilePrimeraBEngine';
+import {
+  generateColombiaLigaSchedule,
+  resolveColombiaChampions,
+  resolveDefaultColombia2027Tier,
+} from './colombiaLeagueEngine';
+import {
+  generateColombiaPrimeraBSchedule,
+  resolveColombiaBOutcome,
+} from './colombiaPrimeraBEngine';
+import {
+  generateEcuadorLigaSchedule,
+  resolveDefaultEcuador2027Tier,
+  resolveEcuadorSeasonOutcome,
+} from './ecuadorLeagueEngine';
+import {
+  generateEcuadorSerieBSchedule,
+  isEcuadorAffiliateClub,
+  resolveEcuadorBOutcome,
+} from './ecuadorSegundaEngine';
+import {
+  generateParaguayLigaSchedule,
+  resolveDefaultParaguay2027Tier,
+  resolveParaguayChampions,
+} from './paraguayLeagueEngine';
+import {
+  generateParaguayIntermediaSchedule,
+  resolveParaguayBOutcome,
+} from './paraguaySegundaEngine';
+import {
+  generatePeruLigaSchedule,
+  resolveDefaultPeru2027Tier,
+  resolvePeruChampions,
+} from './peruLeagueEngine';
+import {
+  generatePeruLiga2Schedule,
+  isPeruAffiliateClub,
+  resolvePeruBOutcome,
+} from './peruSegundaEngine';
 
 export interface SouthAmericanLeagueConfig {
   id: SouthAmericanLeagueId;
@@ -57,12 +95,16 @@ export const SOUTH_AMERICAN_LEAGUE_IDS: SouthAmericanLeagueId[] = [
   'liga_arg',
   'liga_arg_2',
   'liga_col',
+  'liga_col_2',
   'liga_uru',
   'liga_equ',
+  'liga_equ_2',
   'liga_chi',
   'liga_chi_2',
   'liga_par',
+  'liga_par_2',
   'liga_per',
+  'liga_per_2',
   'liga_bol',
   'liga_bol_2',
   'liga_ven',
@@ -164,22 +206,49 @@ export const SOUTH_AMERICAN_LEAGUES_META: Record<SouthAmericanLeagueId, SouthAme
     federation: 'FCF / Dimayor',
     clubsCount: 20,
     totalRounds: 38,
-    libertadoresBerths: 3,
-    libertadoresDirectBerths: 3,
-    libertadoresPhase2Berths: 0,
+    libertadoresBerths: 4,
+    libertadoresDirectBerths: 2,
+    libertadoresPhase2Berths: 2,
     libertadoresPhase1Berths: 0,
-    sulamericanaBerths: 3,
-    sulamericanaDirectBerths: 3,
-    sulamericanaPreliminaryBerths: 0,
+    sulamericanaBerths: 4,
+    sulamericanaDirectBerths: 0,
+    sulamericanaPreliminaryBerths: 4,
     relegationSlots: 2,
     championPrize: 24_000_000,
     runnerUpPrize: 13_000_000,
     primaryColor: '#facc15',
     secondaryColor: '#1d4ed8',
     formatSummary:
-      '20 clubes em 38 rodadas. 3 vagas diretas na Libertadores (1º–3º) e 3 vagas na Sul-Americana (4º–6º).',
+      '20 clubes em 2 torneios curtos (Apertura e Finalización): 19 rodadas regulares + Quadrangulares Semifinais (2 grupos de 4) + Final ida e volta. A Reclasificación soma todas as fases do ano. 2 rebaixados pelos Promedios (média das 3 últimas temporadas).',
     continentalCriteriaSummary:
-      'Libertadores: 1º ao 3º colocado do Campeonato Colombiano. Sul-Americana: 4º ao 6º colocado (logo após as vagas da Libertadores).',
+      'Libertadores (4): Campeões Apertura e Finalización (Grupos) + 2 melhores não campeões na Reclasificación (Fase 2). Sul-Americana (4, Preliminar): Campeão da Copa BetPlay (se não rebaixado) + 3 melhores seguintes da Reclasificación com repasse automático.',
+  },
+  liga_col_2: {
+    id: 'liga_col_2',
+    name: 'Torneo BetPlay Dimayor',
+    shortName: 'Torneo BetPlay',
+    country: 'Colômbia',
+    flagCode: 'COL',
+    flagEmoji: '🇨🇴',
+    federation: 'FCF / Dimayor',
+    clubsCount: 16,
+    totalRounds: 30,
+    libertadoresBerths: 0,
+    libertadoresDirectBerths: 0,
+    libertadoresPhase2Berths: 0,
+    libertadoresPhase1Berths: 0,
+    sulamericanaBerths: 0,
+    sulamericanaDirectBerths: 0,
+    sulamericanaPreliminaryBerths: 0,
+    relegationSlots: 0,
+    championPrize: 8_000_000,
+    runnerUpPrize: 4_800_000,
+    primaryColor: '#1d4ed8',
+    secondaryColor: '#facc15',
+    formatSummary:
+      '16 clubes em 2 torneios anuais (Torneo I e II): 15 rodadas regulares + Quadrangulares (2 grupos de 4) + Final ida e volta. 2 acessos à Liga BetPlay (Gran Final, Repechaje ou direto pelo bicampeonato / Top-2 da Reclasificación). Sem rebaixamento.',
+    continentalCriteriaSummary:
+      'Segunda divisão nacional: não distribui vagas continentais pela tabela (apenas por eventual título da Copa BetPlay estando na elite).',
   },
   liga_uru: {
     id: 'liga_uru',
@@ -218,22 +287,49 @@ export const SOUTH_AMERICAN_LEAGUES_META: Record<SouthAmericanLeagueId, SouthAme
     federation: 'FEF / LigaPro',
     clubsCount: 16,
     totalRounds: 30,
-    libertadoresBerths: 3,
-    libertadoresDirectBerths: 3,
-    libertadoresPhase2Berths: 0,
-    libertadoresPhase1Berths: 0,
-    sulamericanaBerths: 3,
-    sulamericanaDirectBerths: 3,
-    sulamericanaPreliminaryBerths: 0,
+    libertadoresBerths: 4,
+    libertadoresDirectBerths: 2,
+    libertadoresPhase2Berths: 1,
+    libertadoresPhase1Berths: 1,
+    sulamericanaBerths: 4,
+    sulamericanaDirectBerths: 0,
+    sulamericanaPreliminaryBerths: 4,
     relegationSlots: 2,
     championPrize: 22_000_000,
     runnerUpPrize: 12_000_000,
     primaryColor: '#fbbf24',
     secondaryColor: '#1e40af',
     formatSummary:
-      '16 clubes em 30 rodadas. 3 vagas diretas na Libertadores (1º–3º) e 3 vagas na Sul-Americana (4º–6º).',
+      '16 clubes · R1–30 + Copa de la Liga (Mai–Jun) + Play-In/Playoffs (1º–12º) + Quadrangular (Z-2). 4 Lib + 4 Sula.',
     continentalCriteriaSummary:
-      'Libertadores: 1º ao 3º colocado do Campeonato Equatoriano. Sul-Americana: 4º ao 6º colocado (logo após as vagas da Libertadores).',
+      'Lib (4): Campeão LigaPro (G), Líder R30 (G), Vice LigaPro (F2), Campeão Copa Ecuador (F1). Sula (4): 3 da tabela R30 + Campeão Copa de la Liga.',
+  },
+  liga_equ_2: {
+    id: 'liga_equ_2',
+    name: 'LigaPro Serie B',
+    shortName: 'Serie B Equador',
+    country: 'Equador',
+    flagCode: 'EQU',
+    flagEmoji: '🇪🇨',
+    federation: 'FEF / LigaPro',
+    clubsCount: 12,
+    totalRounds: 22,
+    libertadoresBerths: 0,
+    libertadoresDirectBerths: 0,
+    libertadoresPhase2Berths: 0,
+    libertadoresPhase1Berths: 0,
+    sulamericanaBerths: 0,
+    sulamericanaDirectBerths: 0,
+    sulamericanaPreliminaryBerths: 0,
+    relegationSlots: 2,
+    championPrize: 4_500_000,
+    runnerUpPrize: 2_500_000,
+    primaryColor: '#0284c7',
+    secondaryColor: '#fbbf24',
+    formatSummary:
+      '12 clubes · 22 rodadas + Hexagonal Acesso (1º–6º) e Permanência (7º–12º, Z-2). 3 filiais impedidas de subir.',
+    continentalCriteriaSummary:
+      '2 acessos para os 2 melhores clubes independentes (IDV Juniors, San Antonio e Aucas Juniors bloqueados). Z-2 cai à Segunda Categoría.',
   },
   liga_chi: {
     id: 'liga_chi',
@@ -298,27 +394,54 @@ export const SOUTH_AMERICAN_LEAGUES_META: Record<SouthAmericanLeagueId, SouthAme
     flagEmoji: '🇵🇾',
     federation: 'APF',
     clubsCount: 12,
-    totalRounds: 22,
+    totalRounds: 44,
     libertadoresBerths: 3,
-    libertadoresDirectBerths: 3,
-    libertadoresPhase2Berths: 0,
+    libertadoresDirectBerths: 2,
+    libertadoresPhase2Berths: 1,
     libertadoresPhase1Berths: 0,
-    sulamericanaBerths: 3,
-    sulamericanaDirectBerths: 3,
-    sulamericanaPreliminaryBerths: 0,
+    sulamericanaBerths: 4,
+    sulamericanaDirectBerths: 0,
+    sulamericanaPreliminaryBerths: 4,
     relegationSlots: 2,
-    championPrize: 19_000_000,
-    runnerUpPrize: 10_000_000,
+    championPrize: 20_000_000,
+    runnerUpPrize: 10_500_000,
     primaryColor: '#f87171',
     secondaryColor: '#1e40af',
     formatSummary:
-      '12 clubes em 22 rodadas. 3 vagas diretas na Libertadores (1º–3º) e 3 vagas na Sul-Americana (4º–6º).',
+      '12 clubes em dois torneios de 22 rodadas: Apertura (29/jan–27/jun) e Clausura (16/jul–5/dez). Desempate oficial APF (confronto direto → saldo geral → gols). Z-2 pelo Promedio (3 anos).',
     continentalCriteriaSummary:
-      'Libertadores: 1º ao 3º colocado do Campeonato Paraguaio. Sul-Americana: 4º ao 6º colocado (logo após as vagas da Libertadores).',
+      'Libertadores: Campeão Apertura e Campeão Clausura (Grupos), melhor da Acumulada (Pré-Fase 2) e Campeão Copa Paraguay (Pré-Fase 1). Sul-Americana: 4 seguintes da Acumulada.',
+  },
+  liga_par_2: {
+    id: 'liga_par_2',
+    name: 'División Intermedia APF',
+    shortName: 'Intermedia PAR',
+    country: 'Paraguai',
+    flagCode: 'PAR',
+    flagEmoji: '🇵🇾',
+    federation: 'APF',
+    clubsCount: 16,
+    totalRounds: 30,
+    libertadoresBerths: 0,
+    libertadoresDirectBerths: 0,
+    libertadoresPhase2Berths: 0,
+    libertadoresPhase1Berths: 0,
+    sulamericanaBerths: 0,
+    sulamericanaDirectBerths: 0,
+    sulamericanaPreliminaryBerths: 0,
+    relegationSlots: 3,
+    championPrize: 4_500_000,
+    runnerUpPrize: 2_600_000,
+    primaryColor: '#1e40af',
+    secondaryColor: '#ef4444',
+    formatSummary:
+      '16 clubes em 30 rodadas (26/mar–30/out, turno e returno). Campeão e vice sobem à Copa de Primera; 3 piores no Promedio caem. Limite Sub-25 e 1.300 min Sub-19.',
+    continentalCriteriaSummary:
+      'Acesso: 1º e 2º sobem diretamente. Rebaixamento: 3 piores no Promedio descem para a 3ª divisão. Todos os 16 clubes jogam a Copa Paraguay.',
   },
   liga_per: {
     id: 'liga_per',
-    name: 'Liga 1 Te Apuesto',
+    name: 'Liga 1 FPF',
     shortName: 'Liga Peru',
     country: 'Peru',
     flagCode: 'PER',
@@ -326,22 +449,49 @@ export const SOUTH_AMERICAN_LEAGUES_META: Record<SouthAmericanLeagueId, SouthAme
     federation: 'FPF',
     clubsCount: 18,
     totalRounds: 34,
-    libertadoresBerths: 3,
-    libertadoresDirectBerths: 3,
-    libertadoresPhase2Berths: 0,
-    libertadoresPhase1Berths: 0,
-    sulamericanaBerths: 3,
-    sulamericanaDirectBerths: 3,
-    sulamericanaPreliminaryBerths: 0,
-    relegationSlots: 3,
+    libertadoresBerths: 4,
+    libertadoresDirectBerths: 2,
+    libertadoresPhase2Berths: 1,
+    libertadoresPhase1Berths: 1,
+    sulamericanaBerths: 4,
+    sulamericanaDirectBerths: 0,
+    sulamericanaPreliminaryBerths: 4,
+    relegationSlots: 2,
     championPrize: 17_500_000,
     runnerUpPrize: 9_500_000,
     primaryColor: '#dc2626',
     secondaryColor: '#ffffff',
     formatSummary:
-      '18 clubes em 34 rodadas. 3 vagas diretas na Libertadores (1º–3º) e 3 vagas na Sul-Americana (4º–6º).',
+      '18 clubes em Apertura (R1–17), Clausura (R18–34) e Tabela Acumulada. 2027: até 6 estrangeiros inscritos (5 em campo), 1 Sub-23 em campo e 2.200 min Sub-20 (1.100/turno, teto 120/jogo). Z-2 cai para a Liga 2.',
     continentalCriteriaSummary:
-      'Libertadores: 1º ao 3º colocado do Campeonato Peruano. Sul-Americana: 4º ao 6º colocado (logo após as vagas da Libertadores).',
+      'Libertadores: Campeão Apertura e Campeão Clausura (Grupos, cascata p/ Acumulada), 2ª Fase Pré (1) e 1ª Fase Pré (1). Sul-Americana: 4 seguintes da Acumulada.',
+  },
+  liga_per_2: {
+    id: 'liga_per_2',
+    name: 'Liga 2 FPF',
+    shortName: 'Liga 2 PER',
+    country: 'Peru',
+    flagCode: 'PER',
+    flagEmoji: '🇵🇪',
+    federation: 'FPF',
+    clubsCount: 18,
+    totalRounds: 34,
+    libertadoresBerths: 0,
+    libertadoresDirectBerths: 0,
+    libertadoresPhase2Berths: 0,
+    libertadoresPhase1Berths: 0,
+    sulamericanaBerths: 0,
+    sulamericanaDirectBerths: 0,
+    sulamericanaPreliminaryBerths: 0,
+    relegationSlots: 2,
+    championPrize: 4_800_000,
+    runnerUpPrize: 2_800_000,
+    primaryColor: '#b91c1c',
+    secondaryColor: '#fef2f2',
+    formatSummary:
+      '18 clubes em 34 rodadas (turno e returno). 2 acessos à Liga 1 (filiais Alianza Lima B e Sport Huancayo B não podem subir) e Z-2 cai para a Liga 3.',
+    continentalCriteriaSummary:
+      'Acesso: 2 melhores independentes sobem à Liga 1. Rebaixamento: 2 últimos descem para a Liga 3. Todos os 18 clubes disputam a Copa Peru.',
   },
   liga_bol: {
     id: 'liga_bol',
@@ -451,7 +601,7 @@ export function getSouthAmericanLeagueByCountry(country?: string | null): SouthA
 }
 
 export function getClubSouthAmericanLeagueId(
-  club?: (Pick<Club, 'division' | 'country' | 'argentinaLeagueTier' | 'boliviaLeagueTier' | 'chileLeagueTier'> & { id?: string }) | null
+  club?: (Pick<Club, 'division' | 'country' | 'argentinaLeagueTier' | 'boliviaLeagueTier' | 'chileLeagueTier' | 'colombiaLeagueTier' | 'ecuadorLeagueTier' | 'paraguayLeagueTier' | 'peruLeagueTier'> & { id?: string }) | null
 ): SouthAmericanLeagueId | null {
   if (!club || club.division !== 'SA') return null;
   if (club.country === 'Argentina') {
@@ -487,10 +637,58 @@ export function getClubSouthAmericanLeagueId(
     if (tier === 2) return 'liga_chi_2';
     return null;
   }
+  if (club.country === 'Colômbia' || club.country === 'Colombia') {
+    const tier = resolveDefaultColombia2027Tier({
+      id: club.id || '',
+      country: club.country,
+      division: club.division,
+      colombiaLeagueTier: club.colombiaLeagueTier,
+    });
+    if (tier === 1) return 'liga_col';
+    if (tier === 2) return 'liga_col_2';
+    return null;
+  }
+  if (club.country === 'Equador') {
+    const tier = resolveDefaultEcuador2027Tier({
+      id: club.id || '',
+      country: club.country,
+      division: club.division,
+      ecuadorLeagueTier: club.ecuadorLeagueTier,
+    });
+    if (tier === 1) return 'liga_equ';
+    if (tier === 2) return 'liga_equ_2';
+    return null;
+  }
+  if (club.country === 'Paraguai') {
+    const tier = resolveDefaultParaguay2027Tier({
+      id: club.id || '',
+      country: club.country,
+      division: club.division,
+      paraguayLeagueTier: club.paraguayLeagueTier,
+    });
+    if (tier === 1) return 'liga_par';
+    if (tier === 2) return 'liga_par_2';
+    return null;
+  }
+  if (club.country === 'Peru') {
+    const tier = resolveDefaultPeru2027Tier({
+      id: club.id || '',
+      country: club.country,
+      division: club.division,
+      peruLeagueTier: club.peruLeagueTier,
+    });
+    if (tier === 1) return 'liga_per';
+    if (tier === 2) return 'liga_per_2';
+    return null;
+  }
   if (
     club.id?.startsWith('sa_arg2_') ||
     club.id?.startsWith('sa_bol2_') ||
-    club.id?.startsWith('sa_chi2_')
+    club.id?.startsWith('sa_chi2_') ||
+    club.id?.startsWith('sa_col2_') ||
+    club.id?.startsWith('sa_equ2_') ||
+    club.id?.startsWith('sa_par2_') ||
+    club.id?.startsWith('sa_per2_')
   ) {
     return null;
   }
@@ -530,10 +728,46 @@ export function getClubsForSouthAmericanLeague(clubs: Club[], leagueId: SouthAme
         if (c.country !== 'Chile') return false;
         return resolveDefaultChile2027Tier(c) === 2;
       }
+      if (leagueId === 'liga_col') {
+        if (c.country !== 'Colômbia' && c.country !== 'Colombia') return false;
+        return resolveDefaultColombia2027Tier(c) === 1;
+      }
+      if (leagueId === 'liga_col_2') {
+        if (c.country !== 'Colômbia' && c.country !== 'Colombia') return false;
+        return resolveDefaultColombia2027Tier(c) === 2;
+      }
+      if (leagueId === 'liga_equ') {
+        if (c.country !== 'Equador') return false;
+        return resolveDefaultEcuador2027Tier(c) === 1;
+      }
+      if (leagueId === 'liga_equ_2') {
+        if (c.country !== 'Equador') return false;
+        return resolveDefaultEcuador2027Tier(c) === 2;
+      }
+      if (leagueId === 'liga_par') {
+        if (c.country !== 'Paraguai') return false;
+        return resolveDefaultParaguay2027Tier(c) === 1;
+      }
+      if (leagueId === 'liga_par_2') {
+        if (c.country !== 'Paraguai') return false;
+        return resolveDefaultParaguay2027Tier(c) === 2;
+      }
+      if (leagueId === 'liga_per') {
+        if (c.country !== 'Peru') return false;
+        return resolveDefaultPeru2027Tier(c) === 1;
+      }
+      if (leagueId === 'liga_per_2') {
+        if (c.country !== 'Peru') return false;
+        return resolveDefaultPeru2027Tier(c) === 2;
+      }
       return (
         !c.id.startsWith('sa_arg2_') &&
         !c.id.startsWith('sa_bol2_') &&
         !c.id.startsWith('sa_chi2_') &&
+        !c.id.startsWith('sa_col2_') &&
+        !c.id.startsWith('sa_equ2_') &&
+        !c.id.startsWith('sa_par2_') &&
+        !c.id.startsWith('sa_per2_') &&
         getSouthAmericanLeagueByCountry(c.country) === leagueId
       );
     })
@@ -553,6 +787,26 @@ export function getClubsForSouthAmericanLeague(clubs: Club[], leagueId: SouthAme
       if (leagueId === 'liga_chi') {
         const aProm = a.chileLeagueTier === 1 ? 1 : 0;
         const bProm = b.chileLeagueTier === 1 ? 1 : 0;
+        if (bProm !== aProm) return bProm - aProm;
+      }
+      if (leagueId === 'liga_col') {
+        const aProm = a.colombiaLeagueTier === 1 ? 1 : 0;
+        const bProm = b.colombiaLeagueTier === 1 ? 1 : 0;
+        if (bProm !== aProm) return bProm - aProm;
+      }
+      if (leagueId === 'liga_equ') {
+        const aProm = a.ecuadorLeagueTier === 1 ? 1 : 0;
+        const bProm = b.ecuadorLeagueTier === 1 ? 1 : 0;
+        if (bProm !== aProm) return bProm - aProm;
+      }
+      if (leagueId === 'liga_par') {
+        const aProm = a.paraguayLeagueTier === 1 ? 1 : 0;
+        const bProm = b.paraguayLeagueTier === 1 ? 1 : 0;
+        if (bProm !== aProm) return bProm - aProm;
+      }
+      if (leagueId === 'liga_per') {
+        const aProm = a.peruLeagueTier === 1 ? 1 : 0;
+        const bProm = b.peruLeagueTier === 1 ? 1 : 0;
         if (bProm !== aProm) return bProm - aProm;
       }
       if (b.reputation !== a.reputation) return b.reputation - a.reputation;
@@ -586,6 +840,30 @@ export function generateSouthAmericanLeagueSchedule(
   }
   if (leagueId === 'liga_chi_2') {
     return generateChilePrimeraBSchedule(leagueClubs, seasonYear);
+  }
+  if (leagueId === 'liga_col') {
+    return generateColombiaLigaSchedule(leagueClubs, seasonYear);
+  }
+  if (leagueId === 'liga_col_2') {
+    return generateColombiaPrimeraBSchedule(leagueClubs, seasonYear);
+  }
+  if (leagueId === 'liga_equ') {
+    return generateEcuadorLigaSchedule(leagueClubs, seasonYear);
+  }
+  if (leagueId === 'liga_equ_2') {
+    return generateEcuadorSerieBSchedule(leagueClubs, seasonYear);
+  }
+  if (leagueId === 'liga_par') {
+    return generateParaguayLigaSchedule(leagueClubs, seasonYear);
+  }
+  if (leagueId === 'liga_par_2') {
+    return generateParaguayIntermediaSchedule(leagueClubs, seasonYear);
+  }
+  if (leagueId === 'liga_per') {
+    return generatePeruLigaSchedule(leagueClubs, seasonYear);
+  }
+  if (leagueId === 'liga_per_2') {
+    return generatePeruLiga2Schedule(leagueClubs, seasonYear);
   }
   const numTeams = leagueClubs.length;
   if (numTeams < 2) return [];
@@ -755,6 +1033,7 @@ export interface QualifiedClubEntry {
     | 'Campeão da Copa Argentina'
     | 'Campeão do Apertura'
     | 'Campeão do Clausura'
+    | 'Campeão do Finalización'
     | 'Campeão da Liga'
     | 'Vice da Copa do Brasil'
     | 'Campeão da Copa Colômbia'
@@ -765,6 +1044,13 @@ export interface QualifiedClubEntry {
     | 'Vaga Direta Liga'
     | 'Pré-Libertadores Liga'
     | 'Sul-Americana Liga'
+    | 'Campeão LigaPro (Playoffs)'
+    | 'Líder da Fase Regular (R30)'
+    | 'Vice-Campeão LigaPro (Playoffs)'
+    | 'Campeão Copa Ecuador'
+    | 'Vice Copa Ecuador (Repasse)'
+    | 'Campeão Copa de la Liga'
+    | 'Vice Copa de la Liga (Repasse)'
     | 'Classificado Fase 3 (Repescagem)';
 }
 
@@ -905,9 +1191,9 @@ export const CONMEBOL_COUNTRY_DISTRIBUTION_TABLE: ConmebolCountrySlotConfig[] = 
     sulamericanaGrupos: 0,
     sulamericanaPreliminar: 4,
     criteriaLibertadores:
-      'Grupos (2): Campeões Apertura e Finalización (1º e 2º). 2ª Fase Pré (2): 2 melhores da Tabela Geral (Reclasificación) ainda não classificados.',
+      'Grupos (2): Campeões Apertura e Finalización (Colômbia 1 e 2). 2ª Fase Pré (2): 2 melhores não campeões na Reclasificación (se mesmo campeão nos 2 semestres, puxa 3).',
     criteriaSulamericana:
-      '1ª Fase (4): Campeão da Copa da Colômbia + 3 melhores seguintes da Tabela Geral (Reclasificación) fora da Libertadores.',
+      '1ª Fase (4): Campeão da Copa BetPlay (precisa estar na 1ª divisão / não rebaixado) + 3 melhores seguintes da Reclasificación fora da Libertadores, com repasse automático.',
   },
   {
     country: 'Bolívia',
@@ -939,9 +1225,9 @@ export const CONMEBOL_COUNTRY_DISTRIBUTION_TABLE: ConmebolCountrySlotConfig[] = 
     sulamericanaGrupos: 0,
     sulamericanaPreliminar: 4,
     criteriaLibertadores:
-      'Grupos (2): 1º e 2º da LigaPro. 2ª Fase Pré (1): Melhor da Tabela Geral não classificado. 1ª Fase Pré (1): Campeão Copa Equador ou próximo da Tabela Geral.',
+      'Grupos (2): Campeão LigaPro (Equador 1) e Líder da fase regular R30 (Equador 2). Fase 2 Pré (1): Vice LigaPro (Equador 3). Fase 1 Pré (1): Campeão Copa Ecuador (cascata: vice → tabela R30).',
     criteriaSulamericana:
-      '1ª Fase (4): Os 4 melhores colocados seguintes da LigaPro (Série A) fora da Libertadores.',
+      '1ª Fase (4): 3 melhores da tabela R30 fora da Libertadores + Campeão da Copa de la Liga (cascata: vice → tabela R30).',
   },
   {
     country: 'Paraguai',
@@ -956,9 +1242,9 @@ export const CONMEBOL_COUNTRY_DISTRIBUTION_TABLE: ConmebolCountrySlotConfig[] = 
     sulamericanaGrupos: 0,
     sulamericanaPreliminar: 4,
     criteriaLibertadores:
-      'Grupos (2): 2 campeões com melhor acumulado (1º e 2º). 2ª Fase Pré (1): Melhor da Tabela Geral. 1ª Fase Pré (1): Campeão da Copa Paraguai.',
+      'Grupos (2): Campeão Apertura e Campeão Clausura (duplicidade desce para Tabela Acumulada). 2ª Fase Pré (1): Melhor da Acumulada fora dos grupos. 1ª Fase Pré (1): Campeão da Copa Paraguay.',
     criteriaSulamericana:
-      '1ª Fase (4): Os 4 melhores colocados da Tabela Acumulada (4º ao 7º) fora da Libertadores.',
+      '1ª Fase (4): Os 4 melhores colocados da Tabela Acumulada fora da Libertadores.',
   },
   {
     country: 'Peru',
@@ -973,9 +1259,9 @@ export const CONMEBOL_COUNTRY_DISTRIBUTION_TABLE: ConmebolCountrySlotConfig[] = 
     sulamericanaGrupos: 0,
     sulamericanaPreliminar: 4,
     criteriaLibertadores:
-      'Grupos (2): 1º e 2º da Liga 1. 2ª Fase Pré (1): 3º da Liga 1. 1ª Fase Pré (1): 4º da Liga 1.',
+      'Grupos (2): Campeão do Apertura e Campeão do Clausura (duplicidade desce para Tabela Acumulada). 2ª Fase Pré (1): Melhor da Acumulada fora dos grupos. 1ª Fase Pré (1): Seguinte da Acumulada.',
     criteriaSulamericana:
-      '1ª Fase (4): Os 4 melhores colocados da Liga 1 (5º ao 8º) fora da Libertadores.',
+      '1ª Fase (4): Os 4 melhores colocados da Tabela Acumulada fora da Libertadores.',
   },
   {
     country: 'Uruguai',
@@ -1078,6 +1364,18 @@ export function computeConmebolContinentalQualifiers(params: {
   argentinaClausuraChampId?: string;
   argentinaLigaChampId?: string;
   argentinaRelegatedIds?: string[];
+  colombiaAperturaChampId?: string;
+  colombiaFinalizacionChampId?: string;
+  colombiaRelegatedIds?: string[];
+  ecuadorChampId?: string;
+  ecuadorRunnerUpId?: string;
+  ecuadorRegularLeaderId?: string;
+  ecuadorCopaLigaChampId?: string;
+  ecuadorCopaLigaRunnerUpId?: string;
+  paraguayAperturaChampId?: string;
+  paraguayClausuraChampId?: string;
+  peruAperturaChampId?: string;
+  peruClausuraChampId?: string;
   targetSeasonYear?: number;
   reservePendingCupSlots?: boolean;
 }): ConmebolQualificationReport {
@@ -1095,10 +1393,23 @@ export function computeConmebolContinentalQualifiers(params: {
     argentinaClausuraChampId,
     argentinaLigaChampId,
     argentinaRelegatedIds = [],
+    colombiaAperturaChampId,
+    colombiaFinalizacionChampId,
+    colombiaRelegatedIds = [],
+    ecuadorChampId,
+    ecuadorRunnerUpId,
+    ecuadorRegularLeaderId,
+    ecuadorCopaLigaChampId,
+    ecuadorCopaLigaRunnerUpId,
+    paraguayAperturaChampId,
+    paraguayClausuraChampId,
+    peruAperturaChampId,
+    peruClausuraChampId,
     targetSeasonYear = 2027,
     reservePendingCupSlots = false,
   } = params;
   const argRelegatedSet = new Set(argentinaRelegatedIds);
+  const colRelegatedSet = new Set(colombiaRelegatedIds);
 
   const clubMap = new Map<string, Club>();
   clubs.forEach((c) => clubMap.set(c.id, c));
@@ -1384,13 +1695,65 @@ export function computeConmebolContinentalQualifiers(params: {
       }
     } else {
       // Demais 8 países: Vagas 1 e 2 = Fase de Grupos
-      if (cfg.country === 'Bolívia') {
+      if (cfg.country === 'Colômbia') {
+        // Colômbia 1 (Grupos): Campeão Apertura; Colômbia 2 (Grupos): Campeão Finalización
+        if (colombiaAperturaChampId) {
+          tryAddLib(colombiaAperturaChampId, 'libertadores_grupos', 'Campeão do Apertura');
+        }
+        if (colombiaFinalizacionChampId) {
+          tryAddLib(colombiaFinalizacionChampId, 'libertadores_grupos', 'Campeão do Finalización');
+        }
+        while (countryLibGrupos.length < cfg.libertadoresGrupos) {
+          const next = nextAvailableFromLeague();
+          if (!next) break;
+          tryAddLib(next.teamId, 'libertadores_grupos', 'Vaga Direta Liga');
+        }
+      } else if (cfg.country === 'Bolívia') {
         // Bolívia: Campeão da Liga + Campeão da Copa da Bolívia nos Grupos
         const bol1 = nextAvailableFromLeague();
         if (bol1) tryAddLib(bol1.teamId, 'libertadores_grupos', 'Campeão Nacional');
         const copaBol = domesticCupChampions.sa_copa_bolivia;
         if (copaBol && clubMap.has(copaBol)) {
           tryAddLib(copaBol, 'libertadores_grupos', 'Campeão da Copa Nacional');
+        }
+        while (countryLibGrupos.length < cfg.libertadoresGrupos) {
+          const next = nextAvailableFromLeague();
+          if (!next) break;
+          tryAddLib(next.teamId, 'libertadores_grupos', 'Vaga Direta Liga');
+        }
+      } else if (cfg.country === 'Equador') {
+        // Equador 1 (Grupos): Campeão da LigaPro (playoffs); Equador 2 (Grupos): Líder da fase regular (30 rodadas)
+        if (ecuadorChampId) {
+          tryAddLib(ecuadorChampId, 'libertadores_grupos', 'Campeão LigaPro (Playoffs)');
+        }
+        if (ecuadorRegularLeaderId) {
+          tryAddLib(ecuadorRegularLeaderId, 'libertadores_grupos', 'Líder da Fase Regular (R30)');
+        }
+        while (countryLibGrupos.length < cfg.libertadoresGrupos) {
+          const next = nextAvailableFromLeague();
+          if (!next) break;
+          tryAddLib(next.teamId, 'libertadores_grupos', 'Vaga Direta Liga');
+        }
+      } else if (cfg.country === 'Paraguai') {
+        // Paraguai 1 e 2 (Grupos): Campeão Apertura + Campeão Clausura (duplicidade desce para Acumulada)
+        if (paraguayAperturaChampId) {
+          tryAddLib(paraguayAperturaChampId, 'libertadores_grupos', 'Campeão do Apertura');
+        }
+        if (paraguayClausuraChampId) {
+          tryAddLib(paraguayClausuraChampId, 'libertadores_grupos', 'Campeão do Clausura');
+        }
+        while (countryLibGrupos.length < cfg.libertadoresGrupos) {
+          const next = nextAvailableFromLeague();
+          if (!next) break;
+          tryAddLib(next.teamId, 'libertadores_grupos', 'Vaga Direta Liga');
+        }
+      } else if (cfg.country === 'Peru') {
+        // Peru 1 e 2 (Grupos): Campeão Apertura + Campeão Clausura (duplicidade desce para Tabela Acumulada)
+        if (peruAperturaChampId) {
+          tryAddLib(peruAperturaChampId, 'libertadores_grupos', 'Campeão do Apertura');
+        }
+        if (peruClausuraChampId) {
+          tryAddLib(peruClausuraChampId, 'libertadores_grupos', 'Campeão do Clausura');
         }
         while (countryLibGrupos.length < cfg.libertadoresGrupos) {
           const next = nextAvailableFromLeague();
@@ -1426,6 +1789,36 @@ export function computeConmebolContinentalQualifiers(params: {
           if (!next) break;
           tryAddLib(next.teamId, 'libertadores_pre_fase2', 'Pré-Libertadores Liga');
         }
+      } else if (cfg.country === 'Colômbia') {
+        // Colômbia 3 e 4 (Fase 2 Pré): 2 melhores não campeões (nem da Copa BetPlay) na Reclasificación
+        const copaColChamp = domesticCupChampions.sa_copa_colombia;
+        while (countryLibPre2.length < cfg.libertadoresPreFase2) {
+          let next: { teamId: string; pos: number } | undefined;
+          for (let i = 0; i < leagueStandings.length; i++) {
+            const cid = leagueStandings[i].teamId;
+            if (
+              !allocatedThisCountry.has(cid) &&
+              !allocatedGlobally.has(cid) &&
+              clubMap.has(cid) &&
+              cid !== copaColChamp
+            ) {
+              next = { teamId: cid, pos: i + 1 };
+              break;
+            }
+          }
+          if (!next) break;
+          tryAddLib(next.teamId, 'libertadores_pre_fase2', 'Pré-Libertadores Liga');
+        }
+      } else if (cfg.country === 'Equador') {
+        // Equador 3 (Fase 2 Pré): Vice-campeão da LigaPro (cascata: tabela R30)
+        if (ecuadorRunnerUpId) {
+          tryAddLib(ecuadorRunnerUpId, 'libertadores_pre_fase2', 'Vice-Campeão LigaPro (Playoffs)');
+        }
+        while (countryLibPre2.length < cfg.libertadoresPreFase2) {
+          const next = nextAvailableFromLeague();
+          if (!next) break;
+          tryAddLib(next.teamId, 'libertadores_pre_fase2', 'Pré-Libertadores Liga');
+        }
       } else {
         while (countryLibPre2.length < cfg.libertadoresPreFase2) {
           const next = nextAvailableFromLeague();
@@ -1442,12 +1835,22 @@ export function computeConmebolContinentalQualifiers(params: {
             'libertadores_pre_fase1',
             'Campeão da Copa Nacional'
           );
-        } else if (cfg.country === 'Equador' && domesticCupChampions.sa_copa_ecuador) {
-          tryAddLib(
-            domesticCupChampions.sa_copa_ecuador,
-            'libertadores_pre_fase1',
-            'Campeão da Copa Nacional'
-          );
+        } else if (cfg.country === 'Equador') {
+          // Equador 4 (Fase 1 Pré): Campeão Copa Ecuador -> Vice Copa Ecuador -> próximo tabela R30
+          if (domesticCupChampions.sa_copa_ecuador) {
+            tryAddLib(
+              domesticCupChampions.sa_copa_ecuador,
+              'libertadores_pre_fase1',
+              'Campeão Copa Ecuador'
+            );
+          }
+          if (countryLibPre1.length < cfg.libertadoresPreFase1 && domesticCupRunnersUp.sa_copa_ecuador) {
+            tryAddLib(
+              domesticCupRunnersUp.sa_copa_ecuador,
+              'libertadores_pre_fase1',
+              'Vice Copa Ecuador (Repasse)'
+            );
+          }
         }
         while (countryLibPre1.length < cfg.libertadoresPreFase1) {
           const next = nextAvailableFromLeague();
@@ -1500,30 +1903,51 @@ export function computeConmebolContinentalQualifiers(params: {
     };
 
     // Critérios especiais de copa nacional para Sul-Americana 1ª Fase (Colômbia 1, Bolívia 1; Chile: 4 pela liga)
+    // Colômbia: Campeão da Copa BetPlay só herda vaga na Sula se estiver na 1ª divisão e NÃO for rebaixado na temporada
     if (cfg.country === 'Colômbia' && domesticCupChampions.sa_copa_colombia) {
-      tryAddSula(domesticCupChampions.sa_copa_colombia, 'Campeão da Copa Colômbia');
+      const copaColId = domesticCupChampions.sa_copa_colombia;
+      const copaColClub = clubMap.get(copaColId);
+      const copaColInTier1 =
+        copaColClub &&
+        resolveDefaultColombia2027Tier(copaColClub) === 1 &&
+        !colRelegatedSet.has(copaColId);
+      if (copaColInTier1) {
+        tryAddSula(copaColId, 'Campeão da Copa Colômbia');
+      }
     } else if (cfg.country === 'Bolívia' && domesticCupRunnersUp.sa_copa_bolivia) {
       tryAddSula(domesticCupRunnersUp.sa_copa_bolivia, 'Vice da Copa Nacional');
+    } else if (cfg.country === 'Equador') {
+      // Equador 4 (Sul-Americana): Campeão da Copa de la Liga (cascata: vice -> próximo tabela R30)
+      if (ecuadorCopaLigaChampId) {
+        tryAddSula(ecuadorCopaLigaChampId, 'Campeão Copa de la Liga');
+      } else if (ecuadorCopaLigaRunnerUpId) {
+        tryAddSula(ecuadorCopaLigaRunnerUpId, 'Vice Copa de la Liga (Repasse)');
+      }
+      if (countrySulaClubs.length === 0 && ecuadorCopaLigaRunnerUpId) {
+        tryAddSula(ecuadorCopaLigaRunnerUpId, 'Vice Copa de la Liga (Repasse)');
+      }
     }
 
     while (countrySulaClubs.length < cfg.sulamericanaTotal) {
-      // Trava de rebaixamento oficial na Argentina: rebaixado na temporada (geral ou promedios) não pode ficar com vaga na Sul-Americana
-      const next = isArgentina
-        ? (() => {
-            for (let i = 0; i < leagueStandings.length; i++) {
-              const cid = leagueStandings[i].teamId;
-              if (
-                !allocatedThisCountry.has(cid) &&
-                !allocatedGlobally.has(cid) &&
-                clubMap.has(cid) &&
-                !argRelegatedSet.has(cid)
-              ) {
-                return { teamId: cid, pos: i + 1 };
+      // Trava de rebaixamento oficial na Argentina e Colômbia: rebaixado na temporada não fica com vaga na Sul-Americana
+      const next =
+        isArgentina || cfg.country === 'Colômbia'
+          ? (() => {
+              const blockedSet = isArgentina ? argRelegatedSet : colRelegatedSet;
+              for (let i = 0; i < leagueStandings.length; i++) {
+                const cid = leagueStandings[i].teamId;
+                if (
+                  !allocatedThisCountry.has(cid) &&
+                  !allocatedGlobally.has(cid) &&
+                  clubMap.has(cid) &&
+                  !blockedSet.has(cid)
+                ) {
+                  return { teamId: cid, pos: i + 1 };
+                }
               }
-            }
-            return undefined;
-          })()
-        : nextAvailableFromLeague();
+              return undefined;
+            })()
+          : nextAvailableFromLeague();
       if (!next) break;
       tryAddSula(next.teamId, 'Sul-Americana Liga');
     }
@@ -2559,9 +2983,47 @@ export function awardSouthAmericanLeagueEndPrizes(params: {
       leagueId === 'liga_chi_2'
         ? resolveChilePrimeraBOutcome(fixturesSouthAmerica?.liga_chi_2, table)
         : null;
+    const col2Outcome =
+      leagueId === 'liga_col_2'
+        ? resolveColombiaBOutcome(fixturesSouthAmerica?.liga_col_2, table)
+        : null;
 
-    const champId = arg2Outcome?.championId || chi2Outcome?.championId || table[0]?.teamId;
-    const runnerId = arg2Outcome?.championRunnerUpId || chi2Outcome?.runnerUpId || table[1]?.teamId;
+    const equOutcome =
+      leagueId === 'liga_equ'
+        ? resolveEcuadorSeasonOutcome(fixturesSouthAmerica?.liga_equ, table)
+        : null;
+    const equ2Outcome =
+      leagueId === 'liga_equ_2'
+        ? resolveEcuadorBOutcome(fixturesSouthAmerica?.liga_equ_2, table)
+        : null;
+    const par2Outcome =
+      leagueId === 'liga_par_2'
+        ? resolveParaguayBOutcome(fixturesSouthAmerica?.liga_par_2, table, undefined, seasonYear)
+        : null;
+    const per2Outcome =
+      leagueId === 'liga_per_2'
+        ? resolvePeruBOutcome(table)
+        : null;
+
+    const champId =
+      arg2Outcome?.championId ||
+      chi2Outcome?.championId ||
+      col2Outcome?.granFinalWinnerId ||
+      col2Outcome?.torneoIChampId ||
+      equOutcome?.ligaChampId ||
+      equ2Outcome?.championId ||
+      par2Outcome?.championId ||
+      per2Outcome?.championId ||
+      table[0]?.teamId;
+    const runnerId =
+      arg2Outcome?.championRunnerUpId ||
+      chi2Outcome?.runnerUpId ||
+      col2Outcome?.torneoIIChampId ||
+      equOutcome?.ligaRunnerUpId ||
+      equ2Outcome?.runnerUpId ||
+      par2Outcome?.runnerUpId ||
+      per2Outcome?.runnerUpId ||
+      table[1]?.teamId;
     if (champId) {
       championClubIds.push(champId);
       const champClub = clubMap.get(champId);
@@ -2577,11 +3039,43 @@ export function awardSouthAmericanLeagueEndPrizes(params: {
                 ? 'Segunda Divisão Bolívia (Copa Simón Bolívar)'
                 : leagueId === 'liga_chi_2'
                   ? 'Primera B Chile (Cóndor - ANFP)'
-                  : meta.name,
+                  : leagueId === 'liga_col'
+                    ? `${meta.name} (Reclasificación)`
+                    : leagueId === 'liga_col_2'
+                      ? 'Torneo BetPlay DIMAYOR (Gran Final)'
+                      : leagueId === 'liga_equ'
+                        ? 'LigaPro Ecuabet Serie A (Playoffs)'
+                        : leagueId === 'liga_equ_2'
+                          ? 'LigaPro Serie B (Equador)'
+                          : leagueId === 'liga_par'
+                            ? `${meta.name} (Tabela Acumulada)`
+                            : leagueId === 'liga_par_2'
+                              ? 'División Intermedia (APF)'
+                              : leagueId === 'liga_per'
+                                ? `${meta.name} (Tabela Acumulada)`
+                                : leagueId === 'liga_per_2'
+                                  ? 'Liga 2 FPF (Peru)'
+                                  : meta.name,
         championTeamName: champClub?.name || champId,
         runnerUpTeamName: runnerClub?.name || runnerId || 'Vice-campeão',
         userWon: champId === userClubId,
       });
+    }
+
+    // Equador: Troféu de Líder da Fase Regular (R30) e Copa de la Liga
+    if (leagueId === 'liga_equ' && equOutcome) {
+      if (equOutcome.copaLigaChampId) {
+        championClubIds.push(equOutcome.copaLigaChampId);
+        const c = clubMap.get(equOutcome.copaLigaChampId);
+        const r = equOutcome.copaLigaRunnerUpId ? clubMap.get(equOutcome.copaLigaRunnerUpId) : undefined;
+        trophies.push({
+          year: seasonYear,
+          competition: 'Copa de la Liga (LigaPro)',
+          championTeamName: c?.name || equOutcome.copaLigaChampId,
+          runnerUpTeamName: r?.name || equOutcome.copaLigaRunnerUpId || 'Vice-campeão',
+          userWon: equOutcome.copaLigaChampId === userClubId,
+        });
+      }
     }
 
     // Novo regulamento AFA: distribui também os troféus de Apertura e Clausura
@@ -2613,6 +3107,121 @@ export function awardSouthAmericanLeagueEndPrizes(params: {
       }
     }
 
+    // Regulamento DIMAYOR: distribui troféus de Apertura e Finalización na Liga BetPlay
+    if (leagueId === 'liga_col' && fixturesSouthAmerica?.liga_col?.length) {
+      const colChamps = resolveColombiaChampions(fixturesSouthAmerica.liga_col, table);
+      if (colChamps.aperturaChampId) {
+        championClubIds.push(colChamps.aperturaChampId);
+        const c = clubMap.get(colChamps.aperturaChampId);
+        const r = colChamps.aperturaRunnerUpId ? clubMap.get(colChamps.aperturaRunnerUpId) : undefined;
+        trophies.push({
+          year: seasonYear,
+          competition: 'Liga BetPlay Apertura (DIMAYOR)',
+          championTeamName: c?.name || colChamps.aperturaChampId,
+          runnerUpTeamName: r?.name || colChamps.aperturaRunnerUpId || 'Vice-campeão',
+          userWon: colChamps.aperturaChampId === userClubId,
+        });
+      }
+      if (colChamps.finalizacionChampId) {
+        championClubIds.push(colChamps.finalizacionChampId);
+        const c = clubMap.get(colChamps.finalizacionChampId);
+        const r = colChamps.finalizacionRunnerUpId ? clubMap.get(colChamps.finalizacionRunnerUpId) : undefined;
+        trophies.push({
+          year: seasonYear,
+          competition: 'Liga BetPlay Finalización (DIMAYOR)',
+          championTeamName: c?.name || colChamps.finalizacionChampId,
+          runnerUpTeamName: r?.name || colChamps.finalizacionRunnerUpId || 'Vice-campeão',
+          userWon: colChamps.finalizacionChampId === userClubId,
+        });
+      }
+    }
+
+    // Regulamento APF: distribui troféus de Apertura e Clausura na Copa de Primera
+    if (leagueId === 'liga_par' && fixturesSouthAmerica?.liga_par?.length) {
+      const parChamps = resolveParaguayChampions(fixturesSouthAmerica.liga_par, table);
+      if (parChamps.aperturaChampId) {
+        championClubIds.push(parChamps.aperturaChampId);
+        const c = clubMap.get(parChamps.aperturaChampId);
+        const r = parChamps.aperturaRunnerUpId ? clubMap.get(parChamps.aperturaRunnerUpId) : undefined;
+        trophies.push({
+          year: seasonYear,
+          competition: 'Torneo Apertura (APF)',
+          championTeamName: c?.name || parChamps.aperturaChampId,
+          runnerUpTeamName: r?.name || parChamps.aperturaRunnerUpId || 'Vice-campeão',
+          userWon: parChamps.aperturaChampId === userClubId,
+        });
+      }
+      if (parChamps.clausuraChampId) {
+        championClubIds.push(parChamps.clausuraChampId);
+        const c = clubMap.get(parChamps.clausuraChampId);
+        const r = parChamps.clausuraRunnerUpId ? clubMap.get(parChamps.clausuraRunnerUpId) : undefined;
+        trophies.push({
+          year: seasonYear,
+          competition: 'Torneo Clausura (APF)',
+          championTeamName: c?.name || parChamps.clausuraChampId,
+          runnerUpTeamName: r?.name || parChamps.clausuraRunnerUpId || 'Vice-campeão',
+          userWon: parChamps.clausuraChampId === userClubId,
+        });
+      }
+    }
+
+    // Regulamento FPF: distribui troféus de Apertura e Clausura na Liga 1
+    if (leagueId === 'liga_per' && fixturesSouthAmerica?.liga_per?.length) {
+      const perChamps = resolvePeruChampions(fixturesSouthAmerica.liga_per, table);
+      if (perChamps.aperturaChampId) {
+        championClubIds.push(perChamps.aperturaChampId);
+        const c = clubMap.get(perChamps.aperturaChampId);
+        const r = perChamps.aperturaRunnerUpId ? clubMap.get(perChamps.aperturaRunnerUpId) : undefined;
+        trophies.push({
+          year: seasonYear,
+          competition: 'Torneo Apertura (FPF)',
+          championTeamName: c?.name || perChamps.aperturaChampId,
+          runnerUpTeamName: r?.name || perChamps.aperturaRunnerUpId || 'Vice-campeão',
+          userWon: perChamps.aperturaChampId === userClubId,
+        });
+      }
+      if (perChamps.clausuraChampId) {
+        championClubIds.push(perChamps.clausuraChampId);
+        const c = clubMap.get(perChamps.clausuraChampId);
+        const r = perChamps.clausuraRunnerUpId ? clubMap.get(perChamps.clausuraRunnerUpId) : undefined;
+        trophies.push({
+          year: seasonYear,
+          competition: 'Torneo Clausura (FPF)',
+          championTeamName: c?.name || perChamps.clausuraChampId,
+          runnerUpTeamName: r?.name || perChamps.clausuraRunnerUpId || 'Vice-campeão',
+          userWon: perChamps.clausuraChampId === userClubId,
+        });
+      }
+    }
+
+    // Torneo BetPlay DIMAYOR: distribui também os troféus de Torneo I e Torneo II
+    if (leagueId === 'liga_col_2' && col2Outcome) {
+      if (col2Outcome.torneoIChampId) {
+        championClubIds.push(col2Outcome.torneoIChampId);
+        const c = clubMap.get(col2Outcome.torneoIChampId);
+        const r = col2Outcome.torneoIRunnerUpId ? clubMap.get(col2Outcome.torneoIRunnerUpId) : undefined;
+        trophies.push({
+          year: seasonYear,
+          competition: 'Torneo BetPlay I (DIMAYOR)',
+          championTeamName: c?.name || col2Outcome.torneoIChampId,
+          runnerUpTeamName: r?.name || col2Outcome.torneoIRunnerUpId || 'Vice-campeão',
+          userWon: col2Outcome.torneoIChampId === userClubId,
+        });
+      }
+      if (col2Outcome.torneoIIChampId) {
+        championClubIds.push(col2Outcome.torneoIIChampId);
+        const c = clubMap.get(col2Outcome.torneoIIChampId);
+        const r = col2Outcome.torneoIIRunnerUpId ? clubMap.get(col2Outcome.torneoIIRunnerUpId) : undefined;
+        trophies.push({
+          year: seasonYear,
+          competition: 'Torneo BetPlay II (DIMAYOR)',
+          championTeamName: c?.name || col2Outcome.torneoIIChampId,
+          runnerUpTeamName: r?.name || col2Outcome.torneoIIRunnerUpId || 'Vice-campeão',
+          userWon: col2Outcome.torneoIIChampId === userClubId,
+        });
+      }
+    }
+
     if (skipFinancialCredit) continue;
 
     table.forEach((row, index) => {
@@ -2635,6 +3244,27 @@ export function awardSouthAmericanLeagueEndPrizes(params: {
           amount = meta.runnerUpPrize;
         else if (pos <= 8) amount = Math.round(meta.runnerUpPrize * 0.45);
         else amount = Math.round(meta.runnerUpPrize * 0.2);
+      } else if (leagueId === 'liga_col_2') {
+        if (col2Outcome?.promotedIds.includes(row.teamId)) amount = meta.championPrize;
+        else if (row.teamId === col2Outcome?.torneoIChampId || row.teamId === col2Outcome?.torneoIIChampId)
+          amount = meta.runnerUpPrize;
+        else if (pos <= 8) amount = Math.round(meta.runnerUpPrize * 0.45);
+        else amount = Math.round(meta.runnerUpPrize * 0.2);
+      } else if (leagueId === 'liga_equ_2') {
+        if (equ2Outcome?.championId === row.teamId) amount = meta.championPrize;
+        else if (equ2Outcome?.promotedIds.includes(row.teamId)) amount = meta.runnerUpPrize;
+        else if (pos <= 6) amount = Math.round(meta.runnerUpPrize * 0.45);
+        else amount = Math.round(meta.runnerUpPrize * 0.2);
+      } else if (leagueId === 'liga_par_2') {
+        if (par2Outcome?.championId === row.teamId) amount = meta.championPrize;
+        else if (par2Outcome?.promotedIds.includes(row.teamId)) amount = meta.runnerUpPrize;
+        else if (pos <= 6) amount = Math.round(meta.runnerUpPrize * 0.45);
+        else amount = Math.round(meta.runnerUpPrize * 0.2);
+      } else if (leagueId === 'liga_per_2') {
+        if (per2Outcome?.championId === row.teamId) amount = meta.championPrize;
+        else if (per2Outcome?.promotedIds.includes(row.teamId)) amount = meta.runnerUpPrize;
+        else if (pos <= 6) amount = Math.round(meta.runnerUpPrize * 0.45);
+        else amount = Math.round(meta.runnerUpPrize * 0.2);
       } else if (pos === 1) amount = meta.championPrize;
       else if (pos === 2) amount = meta.runnerUpPrize;
       else if (pos <= meta.libertadoresBerths) amount = Math.round(meta.runnerUpPrize * 0.65);
@@ -2652,6 +3282,13 @@ export function awardSouthAmericanLeagueEndPrizes(params: {
           leagueId === 'liga_bol_2' && pos > table.length - meta.relegationSlots;
         const isChi2Promoted = Boolean(chi2Outcome?.promotedIds.includes(row.teamId));
         const isChi2Relegated = Boolean(chi2Outcome?.relegatedIds.includes(row.teamId));
+        const isCol2Promoted = Boolean(col2Outcome?.promotedIds.includes(row.teamId));
+        const isEqu2Promoted = Boolean(equ2Outcome?.promotedIds.includes(row.teamId));
+        const isEqu2Relegated = Boolean(equ2Outcome?.relegatedIds.includes(row.teamId));
+        const isPar2Promoted = Boolean(par2Outcome?.promotedIds.includes(row.teamId));
+        const isPar2Relegated = Boolean(par2Outcome?.relegatedIds.includes(row.teamId));
+        const isPer2Promoted = Boolean(per2Outcome?.promotedIds.includes(row.teamId));
+        const isPer2Relegated = Boolean(per2Outcome?.relegatedIds.includes(row.teamId));
         const qualNote =
           leagueId === 'liga_arg_2'
             ? isArg2Promoted
@@ -2671,6 +3308,32 @@ export function awardSouthAmericanLeagueEndPrizes(params: {
               : isChi2Relegated
                 ? 'Equipe rebaixada para a Segunda División Profesional (3ª divisão chilena).'
                 : 'Temporada encerrada na Primera B / Liga de Ascenso do Chile.'
+            : leagueId === 'liga_col_2'
+            ? isCol2Promoted
+              ? 'Parabéns! Acesso garantido à Liga BetPlay Dimayor (1ª divisão da Colômbia)!'
+              : 'Temporada encerrada no Torneo BetPlay Dimayor.'
+            : leagueId === 'liga_equ_2'
+            ? isEqu2Promoted
+              ? 'Parabéns! Acesso garantido à LigaPro Ecuabet Serie A!'
+              : isEqu2Relegated
+                ? 'Equipe rebaixada para a Segunda Categoría do Equador.'
+                : isEcuadorAffiliateClub(row.teamId)
+                  ? 'Equipe filial: impedida de subir à Serie A pelo regulamento LigaPro.'
+                  : 'Temporada encerrada na LigaPro Serie B.'
+            : leagueId === 'liga_par_2'
+            ? isPar2Promoted
+              ? 'Parabéns! Acesso garantido à Copa de Primera APF!'
+              : isPar2Relegated
+                ? 'Equipe rebaixada pelo Promedio na División Intermedia APF.'
+                : 'Temporada encerrada na División Intermedia APF.'
+            : leagueId === 'liga_per_2'
+            ? isPer2Promoted
+              ? 'Parabéns! Acesso garantido à Liga 1 FPF do Peru!'
+              : isPer2Relegated
+                ? 'Equipe rebaixada para a Liga 3 do Peru.'
+                : isPeruAffiliateClub(row.teamId)
+                  ? 'Equipe filial: impedida de subir à Liga 1 pelo regulamento FPF.'
+                  : 'Temporada encerrada na Liga 2 FPF.'
             : pos <= meta.libertadoresBerths
             ? 'Classificado para a CONMEBOL Libertadores!'
             : pos <= meta.libertadoresBerths + meta.sulamericanaBerths
@@ -2689,7 +3352,7 @@ export function awardSouthAmericanLeagueEndPrizes(params: {
             amount / 1_000_000
           ).toFixed(1)}M de direitos e premiação. ${qualNote}`,
           type:
-            row.teamId === champId || isArg2Promoted || isBol2Promoted || isChi2Promoted
+            row.teamId === champId || isArg2Promoted || isBol2Promoted || isChi2Promoted || isCol2Promoted || isEqu2Promoted || isPar2Promoted || isPer2Promoted
               ? 'AWARD'
               : 'FINANCE',
           read: false,

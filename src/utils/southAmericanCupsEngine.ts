@@ -365,15 +365,20 @@ export function generateCopaColombiaFixtures(
   seasonYear: number = 2026,
   leagueFixtures: Fixture[] = []
 ): Fixture[] {
-  const colClubs = getClubsForSouthAmericanLeague(clubs, 'liga_col');
-  const pool = pseudoShuffle(colClubs, seasonYear + 22).slice(0, 16);
-  while (pool.length < 16) {
-    pool.push({ id: `col_dummy_${pool.length}` } as Club);
+  const col1 = pseudoShuffle(getClubsForSouthAmericanLeague(clubs, 'liga_col'), seasonYear + 22).slice(0, 20);
+  const col2 = pseudoShuffle(getClubsForSouthAmericanLeague(clubs, 'liga_col_2'), seasonYear + 122).slice(0, 16);
+  while (col1.length < 20) {
+    col1.push({ id: `col_dummy_1_${col1.length}` } as Club);
+  }
+  while (col2.length < 16) {
+    col2.push({ id: `col_dummy_2_${col2.length}` } as Club);
   }
 
   const cal = structureSouthAmericanCupCalendar('sa_copa_colombia', seasonYear, leagueFixtures);
-  const r16_ida = cal.datesByPhase.oitavas_ida?.[0] || `${seasonYear}-03-11`;
-  const r16_volta = cal.datesByPhase.oitavas_volta?.[0] || `${seasonYear}-03-25`;
+  const pre_date = cal.datesByPhase.pre?.[0] || `${seasonYear}-02-18`;
+  const r32_date = cal.datesByPhase.r32?.[0] || `${seasonYear}-03-11`;
+  const r16_ida = cal.datesByPhase.oitavas_ida?.[0] || `${seasonYear}-04-08`;
+  const r16_volta = cal.datesByPhase.oitavas_volta?.[0] || `${seasonYear}-04-22`;
   const qf_ida = cal.datesByPhase.quartas_ida?.[0] || `${seasonYear}-05-13`;
   const qf_volta = cal.datesByPhase.quartas_volta?.[0] || `${seasonYear}-05-27`;
   const sf_ida = cal.datesByPhase.semifinal_ida?.[0] || `${seasonYear}-09-09`;
@@ -382,23 +387,66 @@ export function generateCopaColombiaFixtures(
 
   const fixtures: Fixture[] = [];
 
-  // Oitavas (8 confrontos em jogo único)
-  for (let i = 0; i < 8; i++) {
-    const h = pool[i];
-    const a = pool[15 - i];
+  // Fase Preliminar (4 jogos únicos entre 8 clubes da 2ª divisão -> 4 vagas nos 16-avos)
+  const preTeams = col2.slice(8, 16);
+  for (let i = 0; i < 4; i++) {
+    const h = preTeams[i];
+    const a = preTeams[7 - i];
     fixtures.push({
-      id: `sa_c_col_r16_m${i}`,
+      id: `sa_c_col_pre_m${i}`,
       round: 1,
       competition: 'sa_copa_colombia',
-      cupPhase: 'Oitavas de Final',
+      cupPhase: 'Fase Preliminar',
       homeTeamId: h.id,
       awayTeamId: a.id,
       homeScore: null,
       awayScore: null,
       played: false,
-      date: i % 2 === 0 ? r16_ida : r16_volta,
+      date: pre_date,
       time: i % 2 === 0 ? '19:00' : '21:15',
       stadiumName: h.stadium?.name || getClubStadiumName(h),
+    });
+  }
+
+  // 16-avos de Final (16 jogos únicos: 4 vencedores da Preliminar + 8 da 2ª div. recebem 12 da 1ª; + 4 duelos da 1ª)
+  const r32Pairs: Array<{ h: Club | null; a: Club }> = [
+    ...Array.from({ length: 4 }, (_, i) => ({ h: null, a: col1[i] })),
+    ...Array.from({ length: 8 }, (_, i) => ({ h: col2[i], a: col1[4 + i] })),
+    ...Array.from({ length: 4 }, (_, i) => ({ h: col1[12 + i * 2], a: col1[13 + i * 2] })),
+  ];
+  for (let i = 0; i < 16; i++) {
+    const pair = r32Pairs[i];
+    fixtures.push({
+      id: `sa_c_col_r32_m${i}`,
+      round: 2,
+      competition: 'sa_copa_colombia',
+      cupPhase: '16-avos de Final',
+      homeTeamId: pair.h ? pair.h.id : 'tbd',
+      awayTeamId: pair.a.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: r32_date,
+      time: i % 2 === 0 ? '19:00' : '21:15',
+      stadiumName: pair.h ? pair.h.stadium?.name || getClubStadiumName(pair.h) : 'A definir',
+    });
+  }
+
+  // Oitavas (8 confrontos em jogo único)
+  for (let i = 0; i < 8; i++) {
+    fixtures.push({
+      id: `sa_c_col_r16_m${i}`,
+      round: 3,
+      competition: 'sa_copa_colombia',
+      cupPhase: 'Oitavas de Final',
+      homeTeamId: 'tbd',
+      awayTeamId: 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: i % 2 === 0 ? r16_ida : r16_volta,
+      time: i % 2 === 0 ? '19:00' : '21:15',
+      stadiumName: 'A definir',
     });
   }
 
@@ -406,7 +454,7 @@ export function generateCopaColombiaFixtures(
   for (let i = 0; i < 4; i++) {
     fixtures.push({
       id: `sa_c_col_qf_m${i}`,
-      round: 2,
+      round: 4,
       competition: 'sa_copa_colombia',
       cupPhase: 'Quartas de Final',
       homeTeamId: 'tbd',
@@ -424,7 +472,7 @@ export function generateCopaColombiaFixtures(
   for (let i = 0; i < 2; i++) {
     fixtures.push({
       id: `sa_c_col_sf_m${i}_ida`,
-      round: 3,
+      round: 5,
       competition: 'sa_copa_colombia',
       cupPhase: 'Semifinal • Ida',
       leg: 1,
@@ -439,7 +487,7 @@ export function generateCopaColombiaFixtures(
     });
     fixtures.push({
       id: `sa_c_col_sf_m${i}_volta`,
-      round: 4,
+      round: 6,
       competition: 'sa_copa_colombia',
       cupPhase: 'Semifinal • Volta',
       leg: 2,
@@ -457,7 +505,7 @@ export function generateCopaColombiaFixtures(
   // Grande Final (Jogo único em campo neutro)
   fixtures.push({
     id: 'sa_c_col_final',
-    round: 5,
+    round: 7,
     competition: 'sa_copa_colombia',
     cupPhase: 'Grande Final',
     homeTeamId: 'tbd',
@@ -653,46 +701,97 @@ export function generateCopaEcuadorFixtures(
   seasonYear: number = 2026,
   leagueFixtures: Fixture[] = []
 ): Fixture[] {
-  const equClubs = getClubsForSouthAmericanLeague(clubs, 'liga_equ');
-  const pool = pseudoShuffle(equClubs, seasonYear + 44).slice(0, 16);
-  while (pool.length < 16) {
-    pool.push({ id: `equ_dummy_${pool.length}` } as Club);
-  }
+  const equA = [...getClubsForSouthAmericanLeague(clubs, 'liga_equ')].sort(
+    (a, b) => (b.reputation ?? 60) - (a.reputation ?? 60)
+  );
+  const equB = getClubsForSouthAmericanLeague(clubs, 'liga_equ_2');
 
+  // Se houver menos de 28 clubes (saves legados sem Serie B), mantém o formato de 16 clubes
+  const combinedCount = equA.length + equB.length;
   const cal = structureSouthAmericanCupCalendar('sa_copa_ecuador', seasonYear, leagueFixtures);
-  const r16Date = cal.datesByPhase.oitavas?.[0] || `${seasonYear}-04-08`;
-  const qfDate = cal.datesByPhase.quartas?.[0] || `${seasonYear}-06-10`;
-  const sf_ida = cal.datesByPhase.semifinal_ida?.[0] || `${seasonYear}-08-12`;
-  const sf_volta = cal.datesByPhase.semifinal_volta?.[0] || `${seasonYear}-08-26`;
-  const finDate = cal.datesByPhase.final?.[0] || `${seasonYear}-11-04`;
+  const r24Date = `${seasonYear}-03-11`;
+  const r16Date = cal.datesByPhase.oitavas?.[0] || `${seasonYear}-05-06`;
+  const qfDate = cal.datesByPhase.quartas?.[0] || `${seasonYear}-07-08`;
+  const sf_ida = cal.datesByPhase.semifinal_ida?.[0] || `${seasonYear}-09-02`;
+  const sf_volta = cal.datesByPhase.semifinal_volta?.[0] || `${seasonYear}-09-16`;
+  const finDate = cal.datesByPhase.final?.[0] || `${seasonYear}-11-11`;
 
   const fixtures: Fixture[] = [];
 
-  // Oitavas (8 jogos)
-  for (let i = 0; i < 8; i++) {
-    const h = pool[i];
-    const a = pool[15 - i];
-    fixtures.push({
-      id: `sa_c_equ_r16_m${i}`,
-      round: 1,
-      competition: 'sa_copa_ecuador',
-      cupPhase: 'Oitavas de Final',
-      homeTeamId: h.id,
-      awayTeamId: a.id,
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: r16Date,
-      time: '19:30',
-      stadiumName: h.stadium?.name || getClubStadiumName(h),
-    });
+  if (combinedCount >= 28 && equB.length >= 12) {
+    // 4 cabeças-de-chave da Serie A (top 4 por reputação) entram direto nas Oitavas
+    const top4Bye = equA.slice(0, 4);
+    const other12A = pseudoShuffle(equA.slice(4, 16), seasonYear + 44);
+    const all12B = pseudoShuffle(equB.slice(0, 12), seasonYear + 45);
+
+    // 1ª Fase (12 jogos únicos — clubes da Serie B mandam o jogo em casa)
+    for (let i = 0; i < 12; i++) {
+      const home = all12B[i];
+      const away = other12A[i];
+      fixtures.push({
+        id: `sa_c_equ_r24_m${i}`,
+        round: 1,
+        competition: 'sa_copa_ecuador',
+        cupPhase: '1ª Fase (Serie A × Serie B)',
+        homeTeamId: home.id,
+        awayTeamId: away.id,
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: r24Date,
+        time: i % 2 === 0 ? '17:00' : '19:30',
+        stadiumName: home.stadium?.name || getClubStadiumName(home),
+      });
+    }
+
+    // Oitavas (8 jogos únicos: 4 jogos com os 4 cabeças-de-chave + 4 duelos entre vencedores da 1ª fase)
+    for (let i = 0; i < 8; i++) {
+      const byeClub = i < 4 ? top4Bye[i] : undefined;
+      fixtures.push({
+        id: `sa_c_equ_r16_m${i}`,
+        round: 2,
+        competition: 'sa_copa_ecuador',
+        cupPhase: 'Oitavas de Final',
+        homeTeamId: byeClub ? byeClub.id : 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: r16Date,
+        time: '19:30',
+        stadiumName: byeClub ? byeClub.stadium?.name || getClubStadiumName(byeClub) : 'A definir',
+      });
+    }
+  } else {
+    const pool = pseudoShuffle(equA, seasonYear + 44).slice(0, 16);
+    while (pool.length < 16) {
+      pool.push({ id: `equ_dummy_${pool.length}` } as Club);
+    }
+    for (let i = 0; i < 8; i++) {
+      const h = pool[i];
+      const a = pool[15 - i];
+      fixtures.push({
+        id: `sa_c_equ_r16_m${i}`,
+        round: 2,
+        competition: 'sa_copa_ecuador',
+        cupPhase: 'Oitavas de Final',
+        homeTeamId: h.id,
+        awayTeamId: a.id,
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: r16Date,
+        time: '19:30',
+        stadiumName: h.stadium?.name || getClubStadiumName(h),
+      });
+    }
   }
 
   // Quartas (4 jogos)
   for (let i = 0; i < 4; i++) {
     fixtures.push({
       id: `sa_c_equ_qf_m${i}`,
-      round: 2,
+      round: 3,
       competition: 'sa_copa_ecuador',
       cupPhase: 'Quartas de Final',
       homeTeamId: 'tbd',
@@ -710,7 +809,7 @@ export function generateCopaEcuadorFixtures(
   for (let i = 0; i < 2; i++) {
     fixtures.push({
       id: `sa_c_equ_sf_m${i}_ida`,
-      round: 3,
+      round: 4,
       competition: 'sa_copa_ecuador',
       cupPhase: 'Semifinal • Ida',
       leg: 1,
@@ -725,7 +824,7 @@ export function generateCopaEcuadorFixtures(
     });
     fixtures.push({
       id: `sa_c_equ_sf_m${i}_volta`,
-      round: 4,
+      round: 5,
       competition: 'sa_copa_ecuador',
       cupPhase: 'Semifinal • Volta',
       leg: 2,
@@ -743,7 +842,7 @@ export function generateCopaEcuadorFixtures(
   // Grande Final
   fixtures.push({
     id: 'sa_c_equ_final',
-    round: 5,
+    round: 6,
     competition: 'sa_copa_ecuador',
     cupPhase: 'Grande Final',
     homeTeamId: 'tbd',
@@ -964,13 +1063,14 @@ export function generateCopaParaguayFixtures(
   seasonYear: number = 2026,
   leagueFixtures: Fixture[] = []
 ): Fixture[] {
-  const parClubs = getClubsForSouthAmericanLeague(clubs, 'liga_par');
-  const pool = pseudoShuffle(parClubs, seasonYear + 66).slice(0, 12);
-  while (pool.length < 12) {
-    pool.push({ id: `par_dummy_${pool.length}` } as Club);
-  }
+  const parA = [...getClubsForSouthAmericanLeague(clubs, 'liga_par')].sort(
+    (a, b) => (b.reputation ?? 60) - (a.reputation ?? 60)
+  );
+  const parB = getClubsForSouthAmericanLeague(clubs, 'liga_par_2');
+  const combinedCount = parA.length + parB.length;
 
   const cal = structureSouthAmericanCupCalendar('sa_copa_paraguay', seasonYear, leagueFixtures);
+  const r24Date = cal.datesByPhase.r24?.[0] || `${seasonYear}-03-17`;
   const r16Date = cal.datesByPhase.oitavas?.[0] || `${seasonYear}-04-22`;
   const qfDate = cal.datesByPhase.quartas?.[0] || `${seasonYear}-06-24`;
   const sfDate = cal.datesByPhase.semifinal?.[0] || `${seasonYear}-09-23`;
@@ -978,7 +1078,129 @@ export function generateCopaParaguayFixtures(
 
   const fixtures: Fixture[] = [];
 
-  // 1ª Fase Preliminar (4 jogos entre os times 5 a 12)
+  if (combinedCount >= 28 && parB.length >= 16) {
+    // 4 cabeças-de-chave da Copa de Primera (top 4 por reputação) entram direto nas Oitavas
+    const top4Bye = parA.slice(0, 4);
+    const other8A = pseudoShuffle(parA.slice(4, 12), seasonYear + 66);
+    const all16B = pseudoShuffle(parB.slice(0, 16), seasonYear + 67);
+
+    // 1ª Fase (12 jogos únicos): 8 duelos 2ª × 1ª (mando da 2ª) + 4 duelos entre clubes da 2ª divisão
+    for (let i = 0; i < 8; i++) {
+      const home = all16B[i];
+      const away = other8A[i];
+      fixtures.push({
+        id: `sa_c_par_r24_m${i}`,
+        round: 1,
+        competition: 'sa_copa_paraguay',
+        cupPhase: '1ª Fase (1ª × 2ª Divisão)',
+        homeTeamId: home.id,
+        awayTeamId: away.id,
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: r24Date,
+        time: i % 2 === 0 ? '16:30' : '19:00',
+        stadiumName: home.stadium?.name || getClubStadiumName(home),
+      });
+    }
+    for (let i = 0; i < 4; i++) {
+      const home = all16B[8 + i * 2];
+      const away = all16B[8 + i * 2 + 1];
+      fixtures.push({
+        id: `sa_c_par_r24_m${8 + i}`,
+        round: 1,
+        competition: 'sa_copa_paraguay',
+        cupPhase: '1ª Fase (Intermedia)',
+        homeTeamId: home.id,
+        awayTeamId: away.id,
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: r24Date,
+        time: i % 2 === 0 ? '15:30' : '18:00',
+        stadiumName: home.stadium?.name || getClubStadiumName(home),
+      });
+    }
+
+    // Oitavas de Final (8 jogos: 4 cabeças-de-chave + 4 confrontos entre vencedores da 1ª Fase)
+    for (let i = 0; i < 8; i++) {
+      const byeClub = i < 4 ? top4Bye[i] : undefined;
+      fixtures.push({
+        id: `sa_c_par_r16_m${i}`,
+        round: 2,
+        competition: 'sa_copa_paraguay',
+        cupPhase: 'Oitavas de Final',
+        homeTeamId: byeClub ? byeClub.id : 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: r16Date,
+        time: '19:30',
+        stadiumName: byeClub ? byeClub.stadium?.name || getClubStadiumName(byeClub) : 'A definir',
+      });
+    }
+
+    // Quartas de Final (4 jogos)
+    for (let i = 0; i < 4; i++) {
+      fixtures.push({
+        id: `sa_c_par_qf_m${i}`,
+        round: 3,
+        competition: 'sa_copa_paraguay',
+        cupPhase: 'Quartas de Final',
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: qfDate,
+        time: '19:30',
+        stadiumName: 'A definir',
+      });
+    }
+
+    // Semifinais (2 jogos únicos)
+    for (let i = 0; i < 2; i++) {
+      fixtures.push({
+        id: `sa_c_par_sf_m${i}`,
+        round: 4,
+        competition: 'sa_copa_paraguay',
+        cupPhase: 'Semifinal',
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: sfDate,
+        time: '20:00',
+        stadiumName: 'A definir',
+      });
+    }
+
+    // Grande Final
+    fixtures.push({
+      id: 'sa_c_par_final',
+      round: 5,
+      competition: 'sa_copa_paraguay',
+      cupPhase: 'Grande Final',
+      homeTeamId: 'tbd',
+      awayTeamId: 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: finDate,
+      time: '20:30',
+      stadiumName: 'Estadio Defensores del Chaco (Assunção)',
+    });
+
+    return fixtures;
+  }
+
+  // Fallback legado (12 clubes caso a División Intermedia não esteja presente)
+  const pool = pseudoShuffle(parA, seasonYear + 66).slice(0, 12);
+  while (pool.length < 12) {
+    pool.push({ id: `par_dummy_${pool.length}` } as Club);
+  }
   for (let i = 0; i < 4; i++) {
     const h = pool[4 + i];
     const a = pool[11 - i];
@@ -997,8 +1219,6 @@ export function generateCopaParaguayFixtures(
       stadiumName: h.stadium?.name || getClubStadiumName(h),
     });
   }
-
-  // Quartas de Final (4 jogos: Top 4 seeds vs 4 vencedores)
   for (let i = 0; i < 4; i++) {
     const h = pool[i];
     fixtures.push({
@@ -1016,8 +1236,6 @@ export function generateCopaParaguayFixtures(
       stadiumName: h.stadium?.name || getClubStadiumName(h),
     });
   }
-
-  // Semifinais (2 jogos)
   for (let i = 0; i < 2; i++) {
     fixtures.push({
       id: `sa_c_par_sf_m${i}`,
@@ -1034,8 +1252,6 @@ export function generateCopaParaguayFixtures(
       stadiumName: 'A definir',
     });
   }
-
-  // Grande Final
   fixtures.push({
     id: 'sa_c_par_final',
     round: 4,
@@ -1084,25 +1300,171 @@ export function generateSupercopaParaguayFixtures(
 }
 
 // ==========================================
-// 7. PERU: Copa Bicentenario & Supercopa Peruana
+// 7. PERU: Copa Peru (36 clubes: 18 Liga 1 + 18 Liga 2) & Supercopa Peruana
 // ==========================================
 export function generateCopaPeruFixtures(
   clubs: Club[],
   seasonYear: number = 2026,
   leagueFixtures: Fixture[] = []
 ): Fixture[] {
-  const perClubs = getClubsForSouthAmericanLeague(clubs, 'liga_per');
-  const pool = pseudoShuffle(perClubs, seasonYear + 77).slice(0, 16);
-  while (pool.length < 16) {
-    pool.push({ id: `per_dummy_${pool.length}` } as Club);
-  }
+  const per1 = pseudoShuffle(getClubsForSouthAmericanLeague(clubs, 'liga_per'), seasonYear + 77);
+  const per2 = pseudoShuffle(getClubsForSouthAmericanLeague(clubs, 'liga_per_2'), seasonYear + 177);
 
   const cal = structureSouthAmericanCupCalendar('sa_copa_peru', seasonYear, leagueFixtures);
+  const preDate = cal.datesByPhase.pre?.[0] || `${seasonYear}-02-25`;
+  const r32Date = cal.datesByPhase.r32?.[0] || `${seasonYear}-03-18`;
   const r16Date = cal.datesByPhase.oitavas?.[0] || `${seasonYear}-04-29`;
   const qfDate = cal.datesByPhase.quartas?.[0] || `${seasonYear}-07-01`;
   const sf_ida = cal.datesByPhase.semifinal_ida?.[0] || `${seasonYear}-09-09`;
   const sf_volta = cal.datesByPhase.semifinal_volta?.[0] || `${seasonYear}-09-23`;
   const finDate = cal.datesByPhase.final?.[0] || `${seasonYear}-11-04`;
+
+  // Novo formato oficial (36 clubes: 18 Liga 1 + 18 Liga 2)
+  if (per1.length >= 18 && per2.length >= 18) {
+    const p1 = [...per1].slice(0, 18);
+    const p2 = [...per2].slice(0, 18);
+    const fixtures: Fixture[] = [];
+
+    // Fase Preliminar (4 jogos únicos entre 8 clubes da Liga 2 -> 4 vagas nos 16-avos)
+    const preTeams = p2.slice(10, 18);
+    for (let i = 0; i < 4; i++) {
+      const h = preTeams[i];
+      const a = preTeams[7 - i];
+      fixtures.push({
+        id: `sa_c_per_pre_m${i}`,
+        round: 1,
+        competition: 'sa_copa_peru',
+        cupPhase: 'Fase Preliminar',
+        homeTeamId: h.id,
+        awayTeamId: a.id,
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: preDate,
+        time: i % 2 === 0 ? '15:30' : '19:30',
+        stadiumName: h.stadium?.name || getClubStadiumName(h),
+      });
+    }
+
+    // 16-avos de Final (16 jogos únicos: 4 vencedores da Preliminar + 10 da Liga 2 + 2 duelos da Liga 1)
+    const r32Pairs: Array<{ h: Club | null; a: Club }> = [
+      ...Array.from({ length: 4 }, (_, i) => ({ h: null, a: p1[i] })),
+      ...Array.from({ length: 10 }, (_, i) => ({ h: p2[i], a: p1[4 + i] })),
+      { h: p1[14], a: p1[15] },
+      { h: p1[16], a: p1[17] },
+    ];
+    for (let i = 0; i < 16; i++) {
+      const pair = r32Pairs[i];
+      fixtures.push({
+        id: `sa_c_per_r32_m${i}`,
+        round: 2,
+        competition: 'sa_copa_peru',
+        cupPhase: '16-avos de Final',
+        homeTeamId: pair.h ? pair.h.id : 'tbd',
+        awayTeamId: pair.a.id,
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: r32Date,
+        time: i % 2 === 0 ? '15:30' : '20:00',
+        stadiumName: pair.h ? pair.h.stadium?.name || getClubStadiumName(pair.h) : 'A definir',
+      });
+    }
+
+    // Oitavas (8 jogos únicos)
+    for (let i = 0; i < 8; i++) {
+      fixtures.push({
+        id: `sa_c_per_r16_m${i}`,
+        round: 3,
+        competition: 'sa_copa_peru',
+        cupPhase: 'Oitavas de Final',
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: r16Date,
+        time: '20:00',
+        stadiumName: 'A definir',
+      });
+    }
+
+    // Quartas (4 jogos únicos)
+    for (let i = 0; i < 4; i++) {
+      fixtures.push({
+        id: `sa_c_per_qf_m${i}`,
+        round: 4,
+        competition: 'sa_copa_peru',
+        cupPhase: 'Quartas de Final',
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: qfDate,
+        time: '20:00',
+        stadiumName: 'A definir',
+      });
+    }
+
+    // Semifinais (Ida e Volta)
+    for (let i = 0; i < 2; i++) {
+      fixtures.push({
+        id: `sa_c_per_sf_m${i}_ida`,
+        round: 5,
+        competition: 'sa_copa_peru',
+        cupPhase: 'Semifinal • Ida',
+        leg: 1,
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: sf_ida,
+        time: '20:00',
+        stadiumName: 'A definir',
+      });
+      fixtures.push({
+        id: `sa_c_per_sf_m${i}_volta`,
+        round: 6,
+        competition: 'sa_copa_peru',
+        cupPhase: 'Semifinal • Volta',
+        leg: 2,
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: sf_volta,
+        time: '20:00',
+        stadiumName: 'A definir',
+      });
+    }
+
+    // Grande Final
+    fixtures.push({
+      id: 'sa_c_per_final',
+      round: 7,
+      competition: 'sa_copa_peru',
+      cupPhase: 'Grande Final',
+      homeTeamId: 'tbd',
+      awayTeamId: 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: finDate,
+      time: '20:30',
+      stadiumName: 'Estadio Nacional de Lima (Lima)',
+    });
+
+    return fixtures;
+  }
+
+  // Fallback legado (16 clubes da Liga 1)
+  const pool = per1.slice(0, 16);
+  while (pool.length < 16) {
+    pool.push({ id: `per_dummy_${pool.length}` } as Club);
+  }
 
   const fixtures: Fixture[] = [];
 
@@ -1726,13 +2088,55 @@ export function syncSouthAmericanCupsKnockoutBrackets(params: {
     }
   }
 
-  // 2. Colômbia
+  // 2. Colômbia (36 clubes: Preliminar -> 16-avos -> Oitavas -> Quartas -> Semifinais Ida/Volta -> Final)
+  if (result.sa_copa_colombia) {
+    let fix = [...result.sa_copa_colombia];
+    if (fix.some((f) => f.id === 'sa_c_col_pre_m0')) {
+      for (let i = 0; i < 4; i++) {
+        const w = resolveTieWinner(undefined, getFix(fix, `sa_c_col_pre_m${i}`));
+        if (w) {
+          fix = fix.map((f) => (f.id === `sa_c_col_r32_m${i}` ? { ...f, homeTeamId: w } : f));
+          fix = updateStadiumIfKnown(fix, `sa_c_col_r32_m${i}`, w);
+        }
+      }
+      for (let i = 0; i < 8; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(fix, `sa_c_col_r32_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(fix, `sa_c_col_r32_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          fix = assignSingleLegSlots(fix, `sa_c_col_r16_m${i}`, w0, w1);
+          fix = updateStadiumIfKnown(fix, `sa_c_col_r16_m${i}`, w0);
+        }
+      }
+      result.sa_copa_colombia = fix;
+    }
+  }
   syncStandard16Bracket('sa_copa_colombia', 'sa_c_col', true);
 
   // 3. Uruguai
   syncStandard16Bracket('sa_copa_uruguay', 'sa_c_uru', true);
 
-  // 4. Equador
+  // 4. Equador (28 clubes: 12 jogos da 1ª fase -> Oitavas com 4 cabeças-de-chave -> Quartas -> Semis Ida/Volta -> Final)
+  if (result.sa_copa_ecuador) {
+    let fix = [...result.sa_copa_ecuador];
+    if (fix.some((f) => f.id === 'sa_c_equ_r24_m0')) {
+      for (let i = 0; i < 4; i++) {
+        const w = resolveTieWinner(undefined, getFix(fix, `sa_c_equ_r24_m${i}`));
+        if (w) {
+          const r16Fix = getFix(fix, `sa_c_equ_r16_m${i}`);
+          fix = assignSingleLegSlots(fix, `sa_c_equ_r16_m${i}`, r16Fix?.homeTeamId, w);
+        }
+      }
+      for (let i = 0; i < 4; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(fix, `sa_c_equ_r24_m${4 + i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(fix, `sa_c_equ_r24_m${4 + i * 2 + 1}`));
+        if (w0 || w1) {
+          fix = assignSingleLegSlots(fix, `sa_c_equ_r16_m${4 + i}`, w0, w1);
+          fix = updateStadiumIfKnown(fix, `sa_c_equ_r16_m${4 + i}`, w0);
+        }
+      }
+      result.sa_copa_ecuador = fix;
+    }
+  }
   syncStandard16Bracket('sa_copa_ecuador', 'sa_c_equ', true);
 
   // 5. Chile (32 clubes: 16-avos -> Oitavas -> Quartas -> Semifinais Ida/Volta -> Final)
@@ -1752,35 +2156,74 @@ export function syncSouthAmericanCupsKnockoutBrackets(params: {
   }
   syncStandard16Bracket('sa_copa_chile', 'sa_c_chi', true);
 
-  // 6. Paraguai (12 clubes: 4 jogos preliminares -> QF)
+  // 6. Paraguai (28 clubes: 12 jogos 1ª fase -> Oitavas com 4 cabeças-de-chave -> Quartas -> Semis -> Final; ou legado 12 clubes)
   if (result.sa_copa_paraguay) {
     let fix = [...result.sa_copa_paraguay];
-    // Preliminares -> QF away slot
-    for (let i = 0; i < 4; i++) {
-      const winner = resolveTieWinner(undefined, getFix(fix, `sa_c_par_f1_m${i}`));
-      if (winner) {
-        fix = fix.map((f) => (f.id === `sa_c_par_qf_m${i}` ? { ...f, awayTeamId: winner } : f));
+    if (fix.some((f) => f.id === 'sa_c_par_r24_m0')) {
+      for (let i = 0; i < 4; i++) {
+        const w = resolveTieWinner(undefined, getFix(fix, `sa_c_par_r24_m${i}`));
+        if (w) {
+          const r16Fix = getFix(fix, `sa_c_par_r16_m${i}`);
+          fix = assignSingleLegSlots(fix, `sa_c_par_r16_m${i}`, r16Fix?.homeTeamId, w);
+        }
       }
-    }
-    // QF -> SF
-    for (let i = 0; i < 2; i++) {
-      const w0 = resolveTieWinner(undefined, getFix(fix, `sa_c_par_qf_m${i * 2}`));
-      const w1 = resolveTieWinner(undefined, getFix(fix, `sa_c_par_qf_m${i * 2 + 1}`));
-      if (w0 || w1) {
-        fix = assignSingleLegSlots(fix, `sa_c_par_sf_m${i}`, w0, w1);
-        fix = updateStadiumIfKnown(fix, `sa_c_par_sf_m${i}`, w0);
+      for (let i = 0; i < 4; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(fix, `sa_c_par_r24_m${4 + i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(fix, `sa_c_par_r24_m${4 + i * 2 + 1}`));
+        if (w0 || w1) {
+          fix = assignSingleLegSlots(fix, `sa_c_par_r16_m${4 + i}`, w0, w1);
+          fix = updateStadiumIfKnown(fix, `sa_c_par_r16_m${4 + i}`, w0);
+        }
       }
+      result.sa_copa_paraguay = fix;
+      syncStandard16Bracket('sa_copa_paraguay', 'sa_c_par', false);
+    } else {
+      // Fallback legado (12 clubes: 4 jogos preliminares -> QF)
+      for (let i = 0; i < 4; i++) {
+        const winner = resolveTieWinner(undefined, getFix(fix, `sa_c_par_f1_m${i}`));
+        if (winner) {
+          fix = fix.map((f) => (f.id === `sa_c_par_qf_m${i}` ? { ...f, awayTeamId: winner } : f));
+        }
+      }
+      for (let i = 0; i < 2; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(fix, `sa_c_par_qf_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(fix, `sa_c_par_qf_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          fix = assignSingleLegSlots(fix, `sa_c_par_sf_m${i}`, w0, w1);
+          fix = updateStadiumIfKnown(fix, `sa_c_par_sf_m${i}`, w0);
+        }
+      }
+      const sf0W = resolveTieWinner(undefined, getFix(fix, 'sa_c_par_sf_m0'));
+      const sf1W = resolveTieWinner(undefined, getFix(fix, 'sa_c_par_sf_m1'));
+      if (sf0W || sf1W) {
+        fix = assignSingleLegSlots(fix, 'sa_c_par_final', sf0W, sf1W);
+      }
+      result.sa_copa_paraguay = fix;
     }
-    // SF -> Final
-    const sf0W = resolveTieWinner(undefined, getFix(fix, 'sa_c_par_sf_m0'));
-    const sf1W = resolveTieWinner(undefined, getFix(fix, 'sa_c_par_sf_m1'));
-    if (sf0W || sf1W) {
-      fix = assignSingleLegSlots(fix, 'sa_c_par_final', sf0W, sf1W);
-    }
-    result.sa_copa_paraguay = fix;
   }
 
-  // 7. Peru
+  // 7. Peru (36 clubes: Preliminar -> 16-avos -> Oitavas -> Quartas -> Semis Ida/Volta -> Final)
+  if (result.sa_copa_peru) {
+    let fix = [...result.sa_copa_peru];
+    if (fix.some((f) => f.id === 'sa_c_per_pre_m0')) {
+      for (let i = 0; i < 4; i++) {
+        const w = resolveTieWinner(undefined, getFix(fix, `sa_c_per_pre_m${i}`));
+        if (w) {
+          fix = fix.map((f) => (f.id === `sa_c_per_r32_m${i}` ? { ...f, homeTeamId: w } : f));
+          fix = updateStadiumIfKnown(fix, `sa_c_per_r32_m${i}`, w);
+        }
+      }
+      for (let i = 0; i < 8; i++) {
+        const w0 = resolveTieWinner(undefined, getFix(fix, `sa_c_per_r32_m${i * 2}`));
+        const w1 = resolveTieWinner(undefined, getFix(fix, `sa_c_per_r32_m${i * 2 + 1}`));
+        if (w0 || w1) {
+          fix = assignSingleLegSlots(fix, `sa_c_per_r16_m${i}`, w0, w1);
+          fix = updateStadiumIfKnown(fix, `sa_c_per_r16_m${i}`, w0);
+        }
+      }
+      result.sa_copa_peru = fix;
+    }
+  }
   syncStandard16Bracket('sa_copa_peru', 'sa_c_per', true);
 
   // 8. Bolívia (32 clubes: 16-avos -> Oitavas -> Quartas -> Semifinais Ida/Volta -> Final)

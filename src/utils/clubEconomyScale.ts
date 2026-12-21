@@ -144,7 +144,7 @@ function resolveEuLeagueId(club?: ClubEconomyContext | null): EuropeanLeagueId |
 
 function resolveSaLeagueId(club?: ClubEconomyContext | null): SouthAmericanLeagueId | null {
   if (!club || club.division !== 'SA') return null;
-  if (club.id?.startsWith('sa_arg2_') || club.id?.startsWith('sa_chi2_')) return null;
+  if (club.id?.startsWith('sa_arg2_') || club.id?.startsWith('sa_chi2_') || club.id?.startsWith('sa_col2_') || club.id?.startsWith('sa_equ2_') || club.id?.startsWith('sa_par2_') || club.id?.startsWith('sa_per2_')) return null;
   if (club.southAmericanLeagueId) return club.southAmericanLeagueId;
   return SA_COUNTRY_TO_LEAGUE[(club.country || '').trim()] || null;
 }
@@ -758,6 +758,10 @@ export function resolveClubEconomyTier(club?: ClubEconomyContext | null): Econom
       saId === 'liga_bol' ||
       saId === 'liga_bol_2' ||
       saId === 'liga_chi_2' ||
+      saId === 'liga_col_2' ||
+      saId === 'liga_equ_2' ||
+      saId === 'liga_par_2' ||
+      saId === 'liga_per_2' ||
       saId === 'liga_ven'
     ) {
       return 'TIER_LOWER_PRO';
@@ -816,7 +820,7 @@ export function resolveClubEconomyTier(club?: ClubEconomyContext | null): Econom
       : 'EU_2';
   }
   if (club.division === 'SA') {
-    return club.id?.startsWith('sa_arg2_') || club.id?.startsWith('sa_chi2_')
+    return club.id?.startsWith('sa_arg2_') || club.id?.startsWith('sa_chi2_') || club.id?.startsWith('sa_col2_') || club.id?.startsWith('sa_equ2_') || club.id?.startsWith('sa_par2_') || club.id?.startsWith('sa_per2_')
       ? 'TIER_LOWER_PRO'
       : 'SA_MID';
   }
@@ -1010,6 +1014,34 @@ export function getClubEconomyProfile(club?: ClubEconomyContext | null): ClubEco
     return {
       ...base,
       tierLabel: 'Primera B / Ascenso (2ª CHI)',
+    };
+  }
+
+  if (club?.id?.startsWith('sa_col2_')) {
+    return {
+      ...base,
+      tierLabel: 'Torneo BetPlay (2ª COL)',
+    };
+  }
+
+  if (club?.id?.startsWith('sa_equ2_')) {
+    return {
+      ...base,
+      tierLabel: 'LigaPro Serie B (2ª EQU)',
+    };
+  }
+
+  if (club?.id?.startsWith('sa_par2_')) {
+    return {
+      ...base,
+      tierLabel: 'División Intermedia (2ª PAR)',
+    };
+  }
+
+  if (club?.id?.startsWith('sa_per2_')) {
+    return {
+      ...base,
+      tierLabel: 'Liga 2 FPF (2ª PER)',
     };
   }
 

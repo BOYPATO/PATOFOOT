@@ -350,14 +350,30 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Liga BetPlay Dimayor (Colômbia)',
     shortName: 'Liga Colômbia',
     description:
-      'A primeira divisão colombiana (FCF / Dimayor) com 20 clubes em 38 rodadas acumuladas. G-3 vai à CONMEBOL Libertadores e do 4º ao 6º vai à CONMEBOL Sul-Americana.',
+      'A primeira divisão colombiana (FCF / Dimayor) com 20 clubes em dois torneios anuais (Apertura e Finalización): 19 rodadas regulares + Quadrangulares Semifinais (2 grupos de 4) + Final ida e volta. A Reclasificación soma todas as fases do ano. Caem 2 clubes pelos Promedios (média das 3 últimas temporadas). 4 vagas na Libertadores e 4 na Sul-Americana.',
     badgeEmoji: '🇨🇴',
     primaryColor: '#facc15',
     secondaryColor: '#1d4ed8',
     isCup: false,
     category: 'south_america',
     officialClubsCount: 20,
-    formatSummary: '20 clubes · 38 rodadas · G-3 Libertadores / 4º–6º Sul-Americana',
+    formatSummary:
+      '20 clubes · Apertura & Finalización (19 rodadas + Quadrangulares + Final) · Reclasificación · Z-2 Promedios',
+  },
+  liga_col_2: {
+    id: 'liga_col_2',
+    name: 'Torneo BetPlay Dimayor (2ª Divisão Colômbia)',
+    shortName: 'Torneo BetPlay',
+    description:
+      'A segunda divisão colombiana (DIMAYOR) com 16 clubes em dois torneios anuais (Torneo I e II): 15 rodadas regulares + Quadrangulares (2 grupos de 4) + Final ida e volta. Define 2 acessos à Liga BetPlay pelos 3 cenários oficiais (Gran Final, Repechaje ou acesso direto do bicampeão / Top-2 da Reclasificación). Não há rebaixamento para a 3ª divisão.',
+    badgeEmoji: '🇨🇴',
+    primaryColor: '#1d4ed8',
+    secondaryColor: '#facc15',
+    isCup: false,
+    category: 'south_america',
+    officialClubsCount: 16,
+    formatSummary:
+      '16 clubes · Torneo I & II (15 rodadas + Quadrangulares + Final) · Gran Final/Repechaje (2 acessos) · Sem descenso',
   },
   liga_uru: {
     id: 'liga_uru',
@@ -378,14 +394,30 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'LigaPro Ecuabet Serie A (Equador)',
     shortName: 'Liga Equador',
     description:
-      'A primeira divisão equatoriana (FEF / LigaPro) com 16 clubes em 30 rodadas. G-3 conquista vaga na CONMEBOL Libertadores e do 4º ao 6º avança à CONMEBOL Sul-Americana.',
+      'A primeira divisão equatoriana (LigaPro) com 16 clubes no formato híbrido 2027: R1–15 (Jan–Abr), Copa de la Liga (Mai–Jun, 4 grupos + mata-mata, vaga Sula 4), R16–30 (Jul–Out), Play-In (5º–12º), Playoffs (1º–4º entram nas Quartas), Quadrangular da Permanência (13º–16º, Z-2) e 8 vagas CONMEBOL.',
     badgeEmoji: '🇪🇨',
     primaryColor: '#fbbf24',
     secondaryColor: '#1e40af',
     isCup: false,
     category: 'south_america',
     officialClubsCount: 16,
-    formatSummary: '16 clubes · 30 rodadas · G-3 Libertadores / 4º–6º Sul-Americana',
+    formatSummary:
+      '16 clubes · R1–30 + Copa de la Liga + Play-In/Playoffs (1º–12º) + Quadrangular (Z-2) · 4 Lib / 4 Sula',
+  },
+  liga_equ_2: {
+    id: 'liga_equ_2',
+    name: 'LigaPro Serie B (Equador)',
+    shortName: 'Serie B Equador',
+    description:
+      'A segunda divisão equatoriana (LigaPro) com 12 clubes em turno e returno (22 rodadas), seguido por Hexagonal pelo Acesso (1º–6º) e Hexagonal pela Permanência (7º–12º, Z-2) carregando pontos e gols. As 3 filiais (Independiente Juniors, San Antonio e Aucas Juniors) não podem subir.',
+    badgeEmoji: '🇪🇨',
+    primaryColor: '#0284c7',
+    secondaryColor: '#fbbf24',
+    isCup: false,
+    category: 'south_america',
+    officialClubsCount: 12,
+    formatSummary:
+      '12 clubes · 22 rodadas + Hexagonal Acesso/Permanência · 2 acessos (3 filiais bloqueadas) · Z-2',
   },
   liga_chi: {
     id: 'liga_chi',
@@ -420,28 +452,56 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Copa de Primera APF (Paraguai)',
     shortName: 'Liga Paraguai',
     description:
-      'A tradicional elite paraguaia (APF) com 12 clubes em 22 rodadas. G-3 vai à CONMEBOL Libertadores e do 4º ao 6º disputam a CONMEBOL Sul-Americana.',
+      'A elite paraguaia (APF) com 12 clubes em dois torneios de 22 rodadas (Apertura: 29/jan–27/jun; Clausura: 16/jul–5/dez). Campeões vão à Libertadores; desempate H2H; Z-2 pelo Promedio (3 anos).',
     badgeEmoji: '🇵🇾',
     primaryColor: '#f87171',
     secondaryColor: '#1e40af',
     isCup: false,
     category: 'south_america',
     officialClubsCount: 12,
-    formatSummary: '12 clubes · 22 rodadas · G-3 Libertadores / 4º–6º Sul-Americana',
+    formatSummary: '12 clubes · Apertura (R1–22) + Clausura (R23–44) · Desempate H2H · Z-2 Promedio',
+  },
+  liga_par_2: {
+    id: 'liga_par_2',
+    name: 'División Intermedia APF (2ª PAR)',
+    shortName: 'Intermedia PAR',
+    description:
+      'Segunda divisão do Paraguai (APF) com 16 clubes em 30 rodadas (26/mar–30/out). Campeão e vice sobem à Copa de Primera; 3 piores no Promedio caem. Limite Sub-25 e cota de 1.300 min Sub-19.',
+    badgeEmoji: '🇵🇾',
+    primaryColor: '#1e40af',
+    secondaryColor: '#ef4444',
+    isCup: false,
+    category: 'south_america',
+    officialClubsCount: 16,
+    formatSummary: '16 clubes · 30 rodadas (mar–out) · 2 acessos diretos · Z-3 Promedio · Sub-25 / 1.300 min Sub-19',
   },
   liga_per: {
     id: 'liga_per',
-    name: 'Liga 1 Te Apuesto (Peru)',
+    name: 'Liga 1 FPF (Peru)',
     shortName: 'Liga Peru',
     description:
-      'O campeonato nacional peruano (FPF) com 18 clubes em 34 rodadas acumuladas. G-3 vai à CONMEBOL Libertadores e do 4º ao 6º à CONMEBOL Sul-Americana.',
+      'Campeonato nacional peruano (FPF) com 18 clubes em Apertura (R1–17), Clausura (R18–34) e Tabela Acumulada. 2027: até 6 estrangeiros inscritos (5 em campo), 1 Sub-23 obrigatório em campo e 2.200 min Sub-20 (1.100/turno, teto 120/jogo). Z-2 cai para a Liga 2.',
     badgeEmoji: '🇵🇪',
     primaryColor: '#dc2626',
     secondaryColor: '#ffffff',
     isCup: false,
     category: 'south_america',
     officialClubsCount: 18,
-    formatSummary: '18 clubes · 34 rodadas · G-3 Libertadores / 4º–6º Sul-Americana',
+    formatSummary: '18 clubes · Apertura (R1–17) + Clausura (R18–34) · Tabela Acumulada · Z-2 · 6 estrang./5 em campo',
+  },
+  liga_per_2: {
+    id: 'liga_per_2',
+    name: 'Liga 2 FPF (2ª PER)',
+    shortName: 'Liga 2 PER',
+    description:
+      '75ª edição da segunda divisão do Peru (FPF) com 18 clubes em 34 rodadas (turno e returno). Campeão e vice (entre clubes independentes) sobem à Liga 1; Alianza Lima B e Sport Huancayo B não podem subir. Z-2 cai para a Liga 3.',
+    badgeEmoji: '🇵🇪',
+    primaryColor: '#b91c1c',
+    secondaryColor: '#fef2f2',
+    isCup: false,
+    category: 'south_america',
+    officialClubsCount: 18,
+    formatSummary: '18 clubes · 34 rodadas · 2 acessos (filiais bloqueadas) · Z-2 Liga 3',
   },
   liga_bol: {
     id: 'liga_bol',
@@ -1498,14 +1558,15 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Copa BetPlay Dimayor (Copa Colombia)',
     shortName: 'Copa Colômbia',
     description:
-      'O principal torneio eliminatório da Colômbia! Oitavas, Quartas, Semifinais em ida e volta e Grande Final no Estádio Metropolitano de Barranquilla.',
+      'O principal torneio eliminatório da Colômbia reunindo todos os 36 clubes da pirâmide nacional (20 da Liga BetPlay + 16 do Torneo BetPlay)! Fase Preliminar, 16-avos, Oitavas, Quartas, Semifinais em ida e volta e Grande Final no Estádio Metropolitano de Barranquilla.',
     badgeEmoji: '🇨🇴',
     primaryColor: '#facc15',
     secondaryColor: '#1d4ed8',
     isCup: true,
     category: 'south_america',
-    officialClubsCount: 16,
-    formatSummary: '16 clubes · Semifinais Ida e Volta · Final no Metropolitano de Barranquilla',
+    officialClubsCount: 36,
+    formatSummary:
+      '36 clubes (20 da 1ª + 16 da 2ª) · Preliminar → 16-avos → Oitavas → Quartas → Semis Ida/Volta → Final',
   },
   sa_superliga_colombia: {
     id: 'sa_superliga_colombia',
@@ -1554,14 +1615,14 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Copa Ecuador (FEF)',
     shortName: 'Copa Equador',
     description:
-      'O torneio eliminatório do futebol equatoriano! 16 equipes, Semifinais em ida e volta e Grande Final no Estadio Rodrigo Paz Delgado em Quito.',
+      'O torneio eliminatório nacional do Equador com todos os 28 clubes (16 da Serie A + 12 da Serie B)! 4 cabeças-de-chave entram direto nas Oitavas, os demais 24 disputam a 1ª Fase em jogo único, Semifinais em ida e volta e Final no Estadio Rodrigo Paz Delgado em Quito.',
     badgeEmoji: '🇪🇨',
     primaryColor: '#fbbf24',
     secondaryColor: '#1e40af',
     isCup: true,
     category: 'south_america',
-    officialClubsCount: 16,
-    formatSummary: '16 clubes · Semifinais Ida e Volta · Final no Rodrigo Paz Delgado em Quito',
+    officialClubsCount: 28,
+    formatSummary: '28 clubes (Serie A + Serie B) · 29 jogos · 4 cabeças-de-chave nas Oitavas',
   },
   sa_supercopa_ecuador: {
     id: 'sa_supercopa_ecuador',
@@ -1610,14 +1671,14 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Copa Paraguay (APF)',
     shortName: 'Copa Paraguai',
     description:
-      'A Copa nacional do Paraguai! 12 clubes da División de Honor, fase preliminar, Quartas, Semis e Grande Final no Defensores del Chaco.',
+      'A Copa nacional do Paraguai reunindo todos os 28 clubes da 1ª e 2ª divisão (12 da Copa de Primera + 16 da División Intermedia). Top 4 seeds entram nas Oitavas; Grande Final no Defensores del Chaco.',
     badgeEmoji: '🇵🇾',
     primaryColor: '#f87171',
     secondaryColor: '#1e40af',
     isCup: true,
     category: 'south_america',
-    officialClubsCount: 12,
-    formatSummary: '12 clubes · Preliminares + Quartas + Semis · Final no Defensores del Chaco',
+    officialClubsCount: 28,
+    formatSummary: '28 clubes (1ª + 2ª) · 1ª Fase + Oitavas + Quartas + Semis · Final no Defensores del Chaco',
   },
   sa_supercopa_paraguay: {
     id: 'sa_supercopa_paraguay',
@@ -1635,17 +1696,17 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
   },
   sa_copa_peru: {
     id: 'sa_copa_peru',
-    name: 'Copa Bicentenario (Copa Peru)',
+    name: 'Copa Peru (Liga 1 + Liga 2)',
     shortName: 'Copa Peru',
     description:
-      'A Copa nacional do Peru! 16 clubes da Liga 1, Semifinais em ida e volta e Grande Final no Estadio Nacional de Lima.',
+      'A Copa nacional do Peru reunindo todos os 36 clubes (18 da Liga 1 + 18 da Liga 2)! Fase Preliminar, 16-avos, Oitavas, Quartas, Semifinais em ida e volta e Grande Final no Estadio Nacional de Lima.',
     badgeEmoji: '🇵🇪',
     primaryColor: '#dc2626',
     secondaryColor: '#ffffff',
     isCup: true,
     category: 'south_america',
-    officialClubsCount: 16,
-    formatSummary: '16 clubes · Semifinais Ida e Volta · Final no Estadio Nacional de Lima',
+    officialClubsCount: 36,
+    formatSummary: '36 clubes (Liga 1 + Liga 2) · Preliminar + 16-avos + Mata-mata · Final no Estadio Nacional de Lima',
   },
   sa_supercopa_peru: {
     id: 'sa_supercopa_peru',
@@ -10797,7 +10858,16 @@ export function structureSouthAmericanCupCalendar(
       break;
     }
     case 'sa_copa_colombia': {
-      const r16_ida = findNonCollidingMidweekDate({
+      const pre = findNonCollidingMidweekDate({
+        seasonYear,
+        targetMonth: 2,
+        startDayOfMonth: 18,
+        preferredDayOfWeek: 3,
+        leagueOccupiedDates,
+        blockedDates,
+      });
+      blockedDates.add(pre);
+      const r32 = findNonCollidingMidweekDate({
         seasonYear,
         targetMonth: 3,
         startDayOfMonth: 11,
@@ -10805,15 +10875,26 @@ export function structureSouthAmericanCupCalendar(
         leagueOccupiedDates,
         blockedDates,
       });
-      blockedDates.add(r16_ida);
-      const r16_volta = findNonCollidingMidweekDate({
+      blockedDates.add(r32);
+      const r16_ida = findNonCollidingMidweekDate({
         seasonYear,
-        targetMonth: 3,
-        startDayOfMonth: 25,
+        targetMonth: 4,
+        startDayOfMonth: 8,
         preferredDayOfWeek: 3,
         leagueOccupiedDates,
         blockedDates,
       });
+      blockedDates.add(r16_ida);
+      const r16_volta = findNonCollidingMidweekDate({
+        seasonYear,
+        targetMonth: 4,
+        startDayOfMonth: 22,
+        preferredDayOfWeek: 3,
+        leagueOccupiedDates,
+        blockedDates,
+      });
+      registerPhaseDates('pre', [pre]);
+      registerPhaseDates('r32', [r32]);
       registerPhaseDates('oitavas_ida', [r16_ida]);
       registerPhaseDates('oitavas_volta', [r16_volta]);
 
@@ -10960,26 +11041,35 @@ export function structureSouthAmericanCupCalendar(
       break;
     }
     case 'sa_copa_ecuador': {
+      const r24 = findNonCollidingMidweekDate({
+        seasonYear,
+        targetMonth: 3,
+        startDayOfMonth: 11,
+        preferredDayOfWeek: 3,
+        leagueOccupiedDates,
+        blockedDates,
+      });
+      registerPhaseDates('r24', [r24]);
       const r16 = findNonCollidingMidweekDate({
         seasonYear,
-        targetMonth: 4,
-        startDayOfMonth: 8,
+        targetMonth: 5,
+        startDayOfMonth: 6,
         preferredDayOfWeek: 3,
         leagueOccupiedDates,
         blockedDates,
       });
       const qf = findNonCollidingMidweekDate({
         seasonYear,
-        targetMonth: 6,
-        startDayOfMonth: 10,
+        targetMonth: 7,
+        startDayOfMonth: 8,
         preferredDayOfWeek: 3,
         leagueOccupiedDates,
         blockedDates,
       });
       const sf_ida = findNonCollidingMidweekDate({
         seasonYear,
-        targetMonth: 8,
-        startDayOfMonth: 12,
+        targetMonth: 9,
+        startDayOfMonth: 2,
         preferredDayOfWeek: 3,
         leagueOccupiedDates,
         blockedDates,
@@ -11100,6 +11190,14 @@ export function structureSouthAmericanCupCalendar(
       break;
     }
     case 'sa_copa_paraguay': {
+      const r24 = findNonCollidingMidweekDate({
+        seasonYear,
+        targetMonth: 3,
+        startDayOfMonth: 17,
+        preferredDayOfWeek: 3,
+        leagueOccupiedDates,
+        blockedDates,
+      });
       const r16 = findNonCollidingMidweekDate({
         seasonYear,
         targetMonth: 4,
@@ -11132,6 +11230,7 @@ export function structureSouthAmericanCupCalendar(
         leagueOccupiedDates,
         blockedDates,
       });
+      registerPhaseDates('r24', [r24]);
       registerPhaseDates('oitavas', [r16]);
       registerPhaseDates('quartas', [qf]);
       registerPhaseDates('semifinal', [sf]);
@@ -11155,6 +11254,24 @@ export function structureSouthAmericanCupCalendar(
       break;
     }
     case 'sa_copa_peru': {
+      const pre = findNonCollidingMidweekDate({
+        seasonYear,
+        targetMonth: 2,
+        startDayOfMonth: 25,
+        preferredDayOfWeek: 3,
+        leagueOccupiedDates,
+        blockedDates,
+      });
+      blockedDates.add(pre);
+      const r32 = findNonCollidingMidweekDate({
+        seasonYear,
+        targetMonth: 3,
+        startDayOfMonth: 18,
+        preferredDayOfWeek: 3,
+        leagueOccupiedDates,
+        blockedDates,
+      });
+      blockedDates.add(r32);
       const r16 = findNonCollidingMidweekDate({
         seasonYear,
         targetMonth: 4,
@@ -11163,6 +11280,7 @@ export function structureSouthAmericanCupCalendar(
         leagueOccupiedDates,
         blockedDates,
       });
+      blockedDates.add(r16);
       const qf = findNonCollidingMidweekDate({
         seasonYear,
         targetMonth: 7,
@@ -11171,6 +11289,7 @@ export function structureSouthAmericanCupCalendar(
         leagueOccupiedDates,
         blockedDates,
       });
+      blockedDates.add(qf);
       const sf_ida = findNonCollidingMidweekDate({
         seasonYear,
         targetMonth: 9,
@@ -11196,6 +11315,8 @@ export function structureSouthAmericanCupCalendar(
         leagueOccupiedDates,
         blockedDates,
       });
+      registerPhaseDates('pre', [pre]);
+      registerPhaseDates('r32', [r32]);
       registerPhaseDates('oitavas', [r16]);
       registerPhaseDates('quartas', [qf]);
       registerPhaseDates('semifinal_ida', [sf_ida]);

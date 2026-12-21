@@ -60,10 +60,10 @@ const CONTINENT_TABS: Array<{ id: CompetitionStatsContinentFilter; label: string
   { id: 'CONTINENTAIS', label: 'Continentais' },
   { id: 'MUNDIAIS', label: 'Mundiais FIFA' },
   { id: 'BRASIL', label: 'Brasil' },
-  { id: 'SULAMERICA', label: 'Sulamérica' },
+  { id: 'SULAMERICA', label: 'América do Sul' },
   { id: 'EUROPA', label: 'Europa' },
   { id: 'AMERICA_NORTE', label: 'América do Norte' },
-  { id: 'ASIA', label: 'Ásia & Eurásia' },
+  { id: 'ASIA', label: 'Ásia' },
   { id: 'OCEANIA', label: 'Oceania' },
   { id: 'AFRICA', label: 'África' },
 ];

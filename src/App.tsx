@@ -603,6 +603,55 @@ import {
   resolveDefaultChile2027Tier,
 } from './utils/chilePrimeraBEngine';
 import {
+  CURRENT_COLOMBIA_FORMAT_VERSION,
+  CURRENT_COLOMBIA_SEGUNDA_VERSION,
+  computeColombiaRelegatedIds,
+  ensureColombiaLigaFixtures,
+  recordColombiaSeasonIntoPromediosHistory,
+  resolveColombiaChampions,
+  resolveDefaultColombia2027Tier,
+} from './utils/colombiaLeagueEngine';
+import {
+  ensureColombiaPrimeraBFixtures,
+  resolveColombiaBOutcome,
+} from './utils/colombiaPrimeraBEngine';
+import {
+  CURRENT_ECUADOR_FORMAT_VERSION,
+  CURRENT_ECUADOR_SEGUNDA_VERSION,
+  ensureEcuadorLigaFixtures,
+  resolveDefaultEcuador2027Tier,
+  resolveEcuadorSeasonOutcome,
+} from './utils/ecuadorLeagueEngine';
+import {
+  ensureEcuadorSerieBFixtures,
+  resolveEcuadorBOutcome,
+} from './utils/ecuadorSegundaEngine';
+import {
+  CURRENT_PARAGUAY_FORMAT_VERSION,
+  CURRENT_PARAGUAY_SEGUNDA_VERSION,
+  computeParaguayRelegatedIds,
+  ensureParaguayLigaFixtures,
+  recordParaguaySeasonIntoPromediosHistory,
+  resolveDefaultParaguay2027Tier,
+  resolveParaguayChampions,
+} from './utils/paraguayLeagueEngine';
+import {
+  ensureParaguayIntermediaFixtures,
+  recordParaguayBSeasonIntoPromediosHistory,
+  resolveParaguayBOutcome,
+} from './utils/paraguaySegundaEngine';
+import {
+  CURRENT_PERU_FORMAT_VERSION,
+  CURRENT_PERU_SEGUNDA_VERSION,
+  ensurePeruLigaFixtures,
+  resolveDefaultPeru2027Tier,
+  resolvePeruChampions,
+} from './utils/peruLeagueEngine';
+import {
+  ensurePeruLiga2Fixtures,
+  resolvePeruBOutcome,
+} from './utils/peruSegundaEngine';
+import {
   applyCalibratedSouthAmericaProfilesToClubs,
   calibrateAllSouthAmericanLeaguesWithAI,
   calibrateSouthAmericanLeagueWithAI,
@@ -1165,6 +1214,22 @@ function sanitizeSave(save: GameSave): GameSave {
     (save.boliviaSegundaVersion ?? 0) < CURRENT_BOLIVIA_SEGUNDA_VERSION;
   const needsChileSegundaMigration =
     (save.chileSegundaVersion ?? 0) < CURRENT_CHILE_SEGUNDA_VERSION;
+  const needsColombiaFormatMigration =
+    (save.colombiaFormatVersion ?? 0) < CURRENT_COLOMBIA_FORMAT_VERSION;
+  const needsColombiaSegundaMigration =
+    (save.colombiaSegundaVersion ?? 0) < CURRENT_COLOMBIA_SEGUNDA_VERSION;
+  const needsEcuadorFormatMigration =
+    (save.ecuadorFormatVersion ?? 0) < CURRENT_ECUADOR_FORMAT_VERSION;
+  const needsEcuadorSegundaMigration =
+    (save.ecuadorSegundaVersion ?? 0) < CURRENT_ECUADOR_SEGUNDA_VERSION;
+  const needsParaguayFormatMigration =
+    (save.paraguayFormatVersion ?? 0) < CURRENT_PARAGUAY_FORMAT_VERSION;
+  const needsParaguaySegundaMigration =
+    (save.paraguaySegundaVersion ?? 0) < CURRENT_PARAGUAY_SEGUNDA_VERSION;
+  const needsPeruFormatMigration =
+    (save.peruFormatVersion ?? 0) < CURRENT_PERU_FORMAT_VERSION;
+  const needsPeruSegundaMigration =
+    (save.peruSegundaVersion ?? 0) < CURRENT_PERU_SEGUNDA_VERSION;
   const needsSaudiArabia2026RosterMigration =
     (save.saudiArabia2026RosterVersion ?? 0) < CURRENT_SAUDI_2026_ROSTER_VERSION;
   const needsMexico2026RosterMigration =
@@ -1847,10 +1912,82 @@ function sanitizeSave(save: GameSave): GameSave {
                 chileLeagueTier: templateClub?.chileLeagueTier,
               })
           : clubWorking.chileLeagueTier,
+      colombiaLeagueTier:
+        (clubCountry === 'Colômbia' || clubCountry === 'Colombia') && resolvedDivision === 'SA'
+          ? needsColombiaSegundaMigration
+            ? resolveDefaultColombia2027Tier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                colombiaLeagueTier: clubWorking.colombiaLeagueTier,
+              })
+            : clubWorking.colombiaLeagueTier ||
+              resolveDefaultColombia2027Tier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                colombiaLeagueTier: templateClub?.colombiaLeagueTier,
+              })
+          : clubWorking.colombiaLeagueTier,
+      ecuadorLeagueTier:
+        clubCountry === 'Equador' && resolvedDivision === 'SA'
+          ? needsEcuadorSegundaMigration
+            ? resolveDefaultEcuador2027Tier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                ecuadorLeagueTier: clubWorking.ecuadorLeagueTier,
+              })
+            : clubWorking.ecuadorLeagueTier ||
+              resolveDefaultEcuador2027Tier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                ecuadorLeagueTier: templateClub?.ecuadorLeagueTier,
+              })
+          : clubWorking.ecuadorLeagueTier,
+      paraguayLeagueTier:
+        clubCountry === 'Paraguai' && resolvedDivision === 'SA'
+          ? needsParaguaySegundaMigration
+            ? resolveDefaultParaguay2027Tier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                paraguayLeagueTier: clubWorking.paraguayLeagueTier,
+              })
+            : clubWorking.paraguayLeagueTier ||
+              resolveDefaultParaguay2027Tier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                paraguayLeagueTier: templateClub?.paraguayLeagueTier,
+              })
+          : clubWorking.paraguayLeagueTier,
+      peruLeagueTier:
+        clubCountry === 'Peru' && resolvedDivision === 'SA'
+          ? needsPeruSegundaMigration
+            ? resolveDefaultPeru2027Tier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                peruLeagueTier: clubWorking.peruLeagueTier,
+              })
+            : clubWorking.peruLeagueTier ||
+              resolveDefaultPeru2027Tier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                peruLeagueTier: templateClub?.peruLeagueTier,
+              })
+          : clubWorking.peruLeagueTier,
       southAmericanLeagueId:
         clubWorking.id.startsWith('sa_arg2_') ||
         clubWorking.id.startsWith('sa_bol2_') ||
-        clubWorking.id.startsWith('sa_chi2_')
+        clubWorking.id.startsWith('sa_chi2_') ||
+        clubWorking.id.startsWith('sa_col2_') ||
+        clubWorking.id.startsWith('sa_equ2_') ||
+        clubWorking.id.startsWith('sa_par2_') ||
+        clubWorking.id.startsWith('sa_per2_')
           ? undefined
           : clubWorking.southAmericanLeagueId || templateClub?.southAmericanLeagueId,
       worldLeagueId:
@@ -3656,6 +3793,14 @@ function sanitizeSave(save: GameSave): GameSave {
       !(needsArgentinaSegundaMigration && (leagueId === 'liga_arg_2' || leagueId === 'liga_arg')) &&
       !(needsBoliviaSegundaMigration && leagueId === 'liga_bol_2') &&
       !(needsChileSegundaMigration && (leagueId === 'liga_chi_2' || leagueId === 'liga_chi')) &&
+      !(needsColombiaSegundaMigration && (leagueId === 'liga_col_2' || leagueId === 'liga_col')) &&
+      !(needsColombiaFormatMigration && leagueId === 'liga_col') &&
+      !(needsEcuadorSegundaMigration && (leagueId === 'liga_equ_2' || leagueId === 'liga_equ')) &&
+      !(needsEcuadorFormatMigration && leagueId === 'liga_equ') &&
+      !(needsParaguaySegundaMigration && (leagueId === 'liga_par_2' || leagueId === 'liga_par')) &&
+      !(needsParaguayFormatMigration && leagueId === 'liga_par') &&
+      !(needsPeruSegundaMigration && (leagueId === 'liga_per_2' || leagueId === 'liga_per')) &&
+      !(needsPeruFormatMigration && leagueId === 'liga_per') &&
       Array.isArray(savedFix) &&
       savedFix.length > 0 &&
       Array.isArray(savedStd) &&
@@ -3683,7 +3828,67 @@ function sanitizeSave(save: GameSave): GameSave {
                 sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_chi_2'),
                 saSeasonYear
               )
-            : baseSaFixtures;
+            : leagueId === 'liga_col' &&
+                (needsColombiaFormatMigration ||
+                  needsColombiaSegundaMigration ||
+                  !hasCompleteSavedLeague)
+              ? ensureColombiaLigaFixtures(
+                  baseSaFixtures,
+                  sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_col'),
+                  saSeasonYear
+                )
+              : leagueId === 'liga_col_2'
+                ? ensureColombiaPrimeraBFixtures(
+                    baseSaFixtures,
+                    sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_col_2'),
+                    saSeasonYear
+                  )
+                : leagueId === 'liga_equ' &&
+                    (needsEcuadorFormatMigration ||
+                      needsEcuadorSegundaMigration ||
+                      !hasCompleteSavedLeague)
+                  ? ensureEcuadorLigaFixtures(
+                      baseSaFixtures,
+                      sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_equ'),
+                      saSeasonYear
+                    )
+                  : leagueId === 'liga_equ_2'
+                    ? ensureEcuadorSerieBFixtures(
+                        baseSaFixtures,
+                        sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_equ_2'),
+                        saSeasonYear
+                      )
+                    : leagueId === 'liga_par' &&
+                        (needsParaguayFormatMigration ||
+                          needsParaguaySegundaMigration ||
+                          !hasCompleteSavedLeague)
+                      ? ensureParaguayLigaFixtures(
+                          baseSaFixtures,
+                          sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_par'),
+                          saSeasonYear
+                        )
+                      : leagueId === 'liga_par_2'
+                        ? ensureParaguayIntermediaFixtures(
+                            baseSaFixtures,
+                            sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_par_2'),
+                            saSeasonYear
+                          )
+                        : leagueId === 'liga_per' &&
+                            (needsPeruFormatMigration ||
+                              needsPeruSegundaMigration ||
+                              !hasCompleteSavedLeague)
+                          ? ensurePeruLigaFixtures(
+                              baseSaFixtures,
+                              sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_per'),
+                              saSeasonYear
+                            )
+                          : leagueId === 'liga_per_2'
+                            ? ensurePeruLiga2Fixtures(
+                                baseSaFixtures,
+                                sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_per_2'),
+                                saSeasonYear
+                              )
+                            : baseSaFixtures;
     standingsSouthAmerica[leagueId] = hasCompleteSavedLeague
       ? savedStd
       : saTemplate.standingsSouthAmerica[leagueId];
@@ -3894,8 +4099,33 @@ function sanitizeSave(save: GameSave): GameSave {
       Array.isArray(remappedCup) &&
       remappedCup.length < 33 &&
       !remappedCup.some((f) => f.played);
+    const shouldUpgradeColombiaCup =
+      cupId === 'sa_copa_colombia' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 37 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeEcuadorCup =
+      cupId === 'sa_copa_ecuador' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 29 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeParaguayCup =
+      cupId === 'sa_copa_paraguay' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 27 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradePeruCup =
+      cupId === 'sa_copa_peru' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 37 &&
+      !remappedCup.some((f) => f.played);
     fixturesSouthAmericanCups[cupId] =
-      shouldUpgradeBoliviaCup || shouldUpgradeChileCup
+      shouldUpgradeBoliviaCup ||
+      shouldUpgradeChileCup ||
+      shouldUpgradeColombiaCup ||
+      shouldUpgradeEcuadorCup ||
+      shouldUpgradeParaguayCup ||
+      shouldUpgradePeruCup
         ? saCupsTemplates[cupId] || []
         : mergeCupTemplateWithPlayed(saCupsTemplates[cupId] || [], remappedCup);
   }
@@ -4171,7 +4401,18 @@ function sanitizeSave(save: GameSave): GameSave {
     argentinaSegundaVersion: CURRENT_ARGENTINA_SEGUNDA_VERSION,
     boliviaSegundaVersion: CURRENT_BOLIVIA_SEGUNDA_VERSION,
     chileSegundaVersion: CURRENT_CHILE_SEGUNDA_VERSION,
+    colombiaFormatVersion: CURRENT_COLOMBIA_FORMAT_VERSION,
+    colombiaSegundaVersion: CURRENT_COLOMBIA_SEGUNDA_VERSION,
+    ecuadorFormatVersion: CURRENT_ECUADOR_FORMAT_VERSION,
+    ecuadorSegundaVersion: CURRENT_ECUADOR_SEGUNDA_VERSION,
+    paraguayFormatVersion: CURRENT_PARAGUAY_FORMAT_VERSION,
+    paraguaySegundaVersion: CURRENT_PARAGUAY_SEGUNDA_VERSION,
+    peruFormatVersion: CURRENT_PERU_FORMAT_VERSION,
+    peruSegundaVersion: CURRENT_PERU_SEGUNDA_VERSION,
     argentinaPromediosHistory: save.argentinaPromediosHistory,
+    colombiaPromediosHistory: save.colombiaPromediosHistory,
+    paraguayPromediosHistory: save.paraguayPromediosHistory,
+    paraguayBPromediosHistory: save.paraguayBPromediosHistory,
     saudiArabia2026RosterVersion: CURRENT_SAUDI_2026_ROSTER_VERSION,
     mexico2026RosterVersion: CURRENT_MEXICO_2026_ROSTER_VERSION,
     usaMls2026RosterVersion: CURRENT_USA_MLS_2026_ROSTER_VERSION,
@@ -6307,6 +6548,14 @@ export default function App() {
       argentinaSegundaVersion: CURRENT_ARGENTINA_SEGUNDA_VERSION,
       boliviaSegundaVersion: CURRENT_BOLIVIA_SEGUNDA_VERSION,
       chileSegundaVersion: CURRENT_CHILE_SEGUNDA_VERSION,
+      colombiaFormatVersion: CURRENT_COLOMBIA_FORMAT_VERSION,
+      colombiaSegundaVersion: CURRENT_COLOMBIA_SEGUNDA_VERSION,
+      ecuadorFormatVersion: CURRENT_ECUADOR_FORMAT_VERSION,
+      ecuadorSegundaVersion: CURRENT_ECUADOR_SEGUNDA_VERSION,
+      paraguayFormatVersion: CURRENT_PARAGUAY_FORMAT_VERSION,
+      paraguaySegundaVersion: CURRENT_PARAGUAY_SEGUNDA_VERSION,
+      peruFormatVersion: CURRENT_PERU_FORMAT_VERSION,
+      peruSegundaVersion: CURRENT_PERU_SEGUNDA_VERSION,
       saudiArabia2026RosterVersion: CURRENT_SAUDI_2026_ROSTER_VERSION,
       mexico2026RosterVersion: CURRENT_MEXICO_2026_ROSTER_VERSION,
       usaMls2026RosterVersion: CURRENT_USA_MLS_2026_ROSTER_VERSION,
@@ -12571,6 +12820,26 @@ export default function App() {
         completedPrev.standingsSouthAmerica?.liga_arg || [],
         completedPrev.argentinaPromediosHistory
       );
+      const colChamps = resolveColombiaChampions(
+        completedPrev.fixturesSouthAmerica?.liga_col,
+        completedPrev.standingsSouthAmerica?.liga_col
+      );
+      const colRelegatedIds = computeColombiaRelegatedIds(
+        completedPrev.standingsSouthAmerica?.liga_col || [],
+        completedPrev.colombiaPromediosHistory
+      );
+      const equOutcome = resolveEcuadorSeasonOutcome(
+        completedPrev.fixturesSouthAmerica?.liga_equ,
+        completedPrev.standingsSouthAmerica?.liga_equ
+      );
+      const parChamps = resolveParaguayChampions(
+        completedPrev.fixturesSouthAmerica?.liga_par,
+        completedPrev.standingsSouthAmerica?.liga_par
+      );
+      const perChamps = resolvePeruChampions(
+        completedPrev.fixturesSouthAmerica?.liga_per,
+        completedPrev.standingsSouthAmerica?.liga_per
+      );
 
       // Sistema Real de Classificação CONMEBOL (47 clubes na Libertadores + 56 na Sul-Americana)
       const conmebolQualifiers = computeConmebolContinentalQualifiers({
@@ -12587,6 +12856,18 @@ export default function App() {
         argentinaClausuraChampId: argChamps.clausuraChampId,
         argentinaLigaChampId: argChamps.ligaChampId,
         argentinaRelegatedIds: argRelegatedIds,
+        colombiaAperturaChampId: colChamps.aperturaChampId || undefined,
+        colombiaFinalizacionChampId: colChamps.finalizacionChampId || undefined,
+        colombiaRelegatedIds: colRelegatedIds,
+        ecuadorChampId: equOutcome.ligaChampId || undefined,
+        ecuadorRunnerUpId: equOutcome.ligaRunnerUpId || undefined,
+        ecuadorRegularLeaderId: equOutcome.regularSeasonLeaderId || undefined,
+        ecuadorCopaLigaChampId: equOutcome.copaLigaChampId || undefined,
+        ecuadorCopaLigaRunnerUpId: equOutcome.copaLigaRunnerUpId || undefined,
+        paraguayAperturaChampId: parChamps.aperturaChampId || undefined,
+        paraguayClausuraChampId: parChamps.clausuraChampId || undefined,
+        peruAperturaChampId: perChamps.aperturaChampId || undefined,
+        peruClausuraChampId: perChamps.clausuraChampId || undefined,
         targetSeasonYear: nextYear,
       });
 
@@ -12728,6 +13009,22 @@ export default function App() {
         completedPrev.standingsSouthAmerica?.liga_arg || [],
         curSaYear
       );
+      const updatedColPromediosHistory = recordColombiaSeasonIntoPromediosHistory(
+        completedPrev.colombiaPromediosHistory,
+        completedPrev.fixturesSouthAmerica?.liga_col,
+        completedPrev.standingsSouthAmerica?.liga_col || [],
+        curSaYear
+      );
+      const updatedParPromediosHistory = recordParaguaySeasonIntoPromediosHistory(
+        completedPrev.paraguayPromediosHistory,
+        completedPrev.standingsSouthAmerica?.liga_par || [],
+        curSaYear
+      );
+      const updatedParBPromediosHistory = recordParaguayBSeasonIntoPromediosHistory(
+        completedPrev.paraguayBPromediosHistory,
+        completedPrev.standingsSouthAmerica?.liga_par_2 || [],
+        curSaYear
+      );
       const arg2Outcome = resolvePrimeraNacionalOutcome(
         completedPrev.fixturesSouthAmerica?.liga_arg_2,
         completedPrev.standingsSouthAmerica?.liga_arg_2,
@@ -12838,6 +13135,90 @@ export default function App() {
       );
       const chi3PromotedSet = new Set(chiTier3Pool.slice(0, chi2RelegatedSet.size));
 
+      // Troca dos 2 rebaixados por Promedios da Liga BetPlay (liga_col) por 2 acessos do Torneo BetPlay (liga_col_2) — sem rebaixamento na 2ª divisão
+      const col2Table = completedPrev.standingsSouthAmerica?.liga_col_2 || [];
+      const col2Outcome = resolveColombiaBOutcome(
+        completedPrev.fixturesSouthAmerica?.liga_col_2,
+        col2Table
+      );
+      const colRelegatedSet = new Set(colRelegatedIds);
+      const colPromotedIds = col2Outcome.promotedIds
+        .filter((id) => !colRelegatedSet.has(id))
+        .slice(0, colRelegatedIds.length);
+      const colPromotedSet = new Set(colPromotedIds);
+
+      // Troca dos 2 rebaixados do Quadrangular da Permanência (liga_equ) pelos 2 independentes promovidos da Serie B (liga_equ_2)
+      // e rebaixamento dos 2 últimos do Hexagonal pela Permanência da Serie B (3 filiais impedidas de subir)
+      const equ2Table = completedPrev.standingsSouthAmerica?.liga_equ_2 || [];
+      const equ2Outcome = resolveEcuadorBOutcome(
+        completedPrev.fixturesSouthAmerica?.liga_equ_2,
+        equ2Table
+      );
+      const equRelegatedIds = equOutcome.relegatedIds;
+      const equRelegatedSet = new Set(equRelegatedIds);
+      const equPromotedIds = equ2Outcome.promotedIds
+        .filter((id) => !equRelegatedSet.has(id))
+        .slice(0, equRelegatedIds.length);
+      const equPromotedSet = new Set(equPromotedIds);
+      const equ2RelegatedSet = new Set(equ2Outcome.relegatedIds);
+      const equTier3Pool = updatedClubsSeedForEqu(clubsAfterYouthRolloverSa);
+      function updatedClubsSeedForEqu(list: Club[]): string[] {
+        return list
+          .filter((c) => c.country === 'Equador' && c.division === 'SA' && c.ecuadorLeagueTier === 3)
+          .map((c) => c.id);
+      }
+      const equ3PromotedSet = new Set(
+        equTier3Pool.filter((id) => !equPromotedSet.has(id)).slice(0, equ2RelegatedSet.size)
+      );
+
+      // Troca dos 2 rebaixados por Promedio (liga_par) pelos 2 promovidos da División Intermedia (liga_par_2)
+      // e rebaixamento dos 3 piores no Promedio da División Intermedia (se houver pool de 3ª divisão)
+      const parTable = completedPrev.standingsSouthAmerica?.liga_par || [];
+      const par2Table = completedPrev.standingsSouthAmerica?.liga_par_2 || [];
+      const parRelegatedIds = computeParaguayRelegatedIds(
+        parTable.map((s) => s.teamId),
+        parTable,
+        completedPrev.paraguayPromediosHistory,
+        curSaYear,
+        2
+      );
+      const par2Outcome = resolveParaguayBOutcome(
+        completedPrev.fixturesSouthAmerica?.liga_par_2,
+        par2Table,
+        completedPrev.paraguayBPromediosHistory,
+        curSaYear
+      );
+      const parRelegatedSet = new Set(parRelegatedIds);
+      const parPromotedIds = par2Outcome.promotedIds
+        .filter((id) => !parRelegatedSet.has(id))
+        .slice(0, parRelegatedIds.length);
+      const parPromotedSet = new Set(parPromotedIds);
+      const par2RelegatedSet = new Set(par2Outcome.relegatedIds);
+      const parTier3Pool = clubsAfterYouthRolloverSa
+        .filter((c) => c.country === 'Paraguai' && c.division === 'SA' && c.paraguayLeagueTier === 3)
+        .map((c) => c.id);
+      const par3PromotedSet = new Set(
+        parTier3Pool.filter((id) => !parPromotedSet.has(id)).slice(0, par2RelegatedSet.size)
+      );
+
+      // Troca dos 2 rebaixados da Liga 1 FPF (liga_per) pelos 2 promovidos independentes da Liga 2 (liga_per_2)
+      const perTable = completedPrev.standingsSouthAmerica?.liga_per || [];
+      const per2Table = completedPrev.standingsSouthAmerica?.liga_per_2 || [];
+      const perRelegatedIds = perTable.slice(-2).map((s) => s.teamId);
+      const per2Outcome = resolvePeruBOutcome(per2Table);
+      const perRelegatedSet = new Set(perRelegatedIds);
+      const perPromotedIds = per2Outcome.promotedIds
+        .filter((id) => !perRelegatedSet.has(id))
+        .slice(0, perRelegatedIds.length);
+      const perPromotedSet = new Set(perPromotedIds);
+      const per2RelegatedSet = new Set(per2Outcome.relegatedIds);
+      const perTier3Pool = clubsAfterYouthRolloverSa
+        .filter((c) => c.country === 'Peru' && c.division === 'SA' && c.peruLeagueTier === 3)
+        .map((c) => c.id);
+      const per3PromotedSet = new Set(
+        perTier3Pool.filter((id) => !perPromotedSet.has(id)).slice(0, per2RelegatedSet.size)
+      );
+
       argRelegatedIds.forEach((cid) => relegatedClubIdsSet.add(cid));
       argPromotedIds.forEach((cid) => promotedClubIdsSet.add(cid));
       arg2RelegatedSet.forEach((cid) => relegatedClubIdsSet.add(cid));
@@ -12850,6 +13231,20 @@ export default function App() {
       chiPromotedIds.forEach((cid) => promotedClubIdsSet.add(cid));
       chi2RelegatedSet.forEach((cid) => relegatedClubIdsSet.add(cid));
       chi3PromotedSet.forEach((cid) => promotedClubIdsSet.add(cid));
+      colRelegatedIds.forEach((cid) => relegatedClubIdsSet.add(cid));
+      colPromotedIds.forEach((cid) => promotedClubIdsSet.add(cid));
+      equRelegatedIds.forEach((cid) => relegatedClubIdsSet.add(cid));
+      equPromotedIds.forEach((cid) => promotedClubIdsSet.add(cid));
+      equ2RelegatedSet.forEach((cid) => relegatedClubIdsSet.add(cid));
+      equ3PromotedSet.forEach((cid) => promotedClubIdsSet.add(cid));
+      parRelegatedIds.forEach((cid) => relegatedClubIdsSet.add(cid));
+      parPromotedIds.forEach((cid) => promotedClubIdsSet.add(cid));
+      par2RelegatedSet.forEach((cid) => relegatedClubIdsSet.add(cid));
+      par3PromotedSet.forEach((cid) => promotedClubIdsSet.add(cid));
+      perRelegatedIds.forEach((cid) => relegatedClubIdsSet.add(cid));
+      perPromotedIds.forEach((cid) => promotedClubIdsSet.add(cid));
+      per2RelegatedSet.forEach((cid) => relegatedClubIdsSet.add(cid));
+      per3PromotedSet.forEach((cid) => promotedClubIdsSet.add(cid));
 
       const ratingsTransitionedClubs = applySeasonEndRatingsTransition(
         clubsAfterYouthRolloverSa,
@@ -12875,7 +13270,21 @@ export default function App() {
         chiRelegatedSet.size > 0 ||
         chiPromotedSet.size > 0 ||
         chi2RelegatedSet.size > 0 ||
-        chi3PromotedSet.size > 0
+        chi3PromotedSet.size > 0 ||
+        colRelegatedSet.size > 0 ||
+        colPromotedSet.size > 0 ||
+        equRelegatedSet.size > 0 ||
+        equPromotedSet.size > 0 ||
+        equ2RelegatedSet.size > 0 ||
+        equ3PromotedSet.size > 0 ||
+        parRelegatedSet.size > 0 ||
+        parPromotedSet.size > 0 ||
+        par2RelegatedSet.size > 0 ||
+        par3PromotedSet.size > 0 ||
+        perRelegatedSet.size > 0 ||
+        perPromotedSet.size > 0 ||
+        per2RelegatedSet.size > 0 ||
+        per3PromotedSet.size > 0
           ? updatedClubsBase.map((c) => {
               if (argRelegatedSet.has(c.id)) return { ...c, argentinaLeagueTier: 2 as const };
               if (argPromotedSet.has(c.id)) return { ...c, argentinaLeagueTier: 1 as const };
@@ -12889,6 +13298,20 @@ export default function App() {
               if (chiPromotedSet.has(c.id)) return { ...c, chileLeagueTier: 1 as const };
               if (chi2RelegatedSet.has(c.id)) return { ...c, chileLeagueTier: 3 as const };
               if (chi3PromotedSet.has(c.id)) return { ...c, chileLeagueTier: 2 as const };
+              if (colRelegatedSet.has(c.id)) return { ...c, colombiaLeagueTier: 2 as const };
+              if (colPromotedSet.has(c.id)) return { ...c, colombiaLeagueTier: 1 as const };
+              if (equRelegatedSet.has(c.id)) return { ...c, ecuadorLeagueTier: 2 as const };
+              if (equPromotedSet.has(c.id)) return { ...c, ecuadorLeagueTier: 1 as const };
+              if (equ2RelegatedSet.has(c.id) && equ3PromotedSet.size > 0) return { ...c, ecuadorLeagueTier: 3 as const };
+              if (equ3PromotedSet.has(c.id)) return { ...c, ecuadorLeagueTier: 2 as const };
+              if (parRelegatedSet.has(c.id)) return { ...c, paraguayLeagueTier: 2 as const };
+              if (parPromotedSet.has(c.id)) return { ...c, paraguayLeagueTier: 1 as const };
+              if (par2RelegatedSet.has(c.id) && par3PromotedSet.size > 0) return { ...c, paraguayLeagueTier: 3 as const };
+              if (par3PromotedSet.has(c.id)) return { ...c, paraguayLeagueTier: 2 as const };
+              if (perRelegatedSet.has(c.id)) return { ...c, peruLeagueTier: 2 as const };
+              if (perPromotedSet.has(c.id)) return { ...c, peruLeagueTier: 1 as const };
+              if (per2RelegatedSet.has(c.id) && per3PromotedSet.size > 0) return { ...c, peruLeagueTier: 3 as const };
+              if (per3PromotedSet.has(c.id)) return { ...c, peruLeagueTier: 2 as const };
               return c;
             })
           : updatedClubsBase;
@@ -13227,7 +13650,18 @@ export default function App() {
         argentinaSegundaVersion: CURRENT_ARGENTINA_SEGUNDA_VERSION,
         boliviaSegundaVersion: CURRENT_BOLIVIA_SEGUNDA_VERSION,
         chileSegundaVersion: CURRENT_CHILE_SEGUNDA_VERSION,
+        colombiaFormatVersion: CURRENT_COLOMBIA_FORMAT_VERSION,
+        colombiaSegundaVersion: CURRENT_COLOMBIA_SEGUNDA_VERSION,
+        ecuadorFormatVersion: CURRENT_ECUADOR_FORMAT_VERSION,
+        ecuadorSegundaVersion: CURRENT_ECUADOR_SEGUNDA_VERSION,
+        paraguayFormatVersion: CURRENT_PARAGUAY_FORMAT_VERSION,
+        paraguaySegundaVersion: CURRENT_PARAGUAY_SEGUNDA_VERSION,
+        peruFormatVersion: CURRENT_PERU_FORMAT_VERSION,
+        peruSegundaVersion: CURRENT_PERU_SEGUNDA_VERSION,
         argentinaPromediosHistory: updatedArgPromediosHistory,
+        colombiaPromediosHistory: updatedColPromediosHistory,
+        paraguayPromediosHistory: updatedParPromediosHistory,
+        paraguayBPromediosHistory: updatedParBPromediosHistory,
         saudiArabia2026RosterVersion: CURRENT_SAUDI_2026_ROSTER_VERSION,
         mexico2026RosterVersion: CURRENT_MEXICO_2026_ROSTER_VERSION,
         usaMls2026RosterVersion: CURRENT_USA_MLS_2026_ROSTER_VERSION,
@@ -16448,6 +16882,9 @@ export default function App() {
             europeSeasonYear={gameState.europeSeasonYear}
             saSeasonYear={gameState.saSeasonYear}
             argentinaPromediosHistory={gameState.argentinaPromediosHistory}
+            colombiaPromediosHistory={gameState.colombiaPromediosHistory}
+            paraguayPromediosHistory={gameState.paraguayPromediosHistory}
+            paraguayBPromediosHistory={gameState.paraguayBPromediosHistory}
             initialCompetition={standingsInitialComp}
             initialSubTab={standingsInitialSubTab}
             initialEstadualGroup={standingsInitialEstadualGroup}
