@@ -204,6 +204,7 @@ const SA_LEAGUE_TO_SCOPE: Record<string, string> = {
   liga_col: 'COL',
   liga_col_2: 'COL',
   liga_uru: 'URU',
+  liga_uru_2: 'URU',
   liga_equ: 'ECU',
   liga_equ_2: 'ECU',
   liga_chi: 'CHI',
@@ -215,6 +216,7 @@ const SA_LEAGUE_TO_SCOPE: Record<string, string> = {
   liga_bol: 'BOL',
   liga_bol_2: 'BOL',
   liga_ven: 'VEN',
+  liga_ven_2: 'VEN',
 };
 
 const SA_CUP_TO_SCOPE: Record<string, string> = {

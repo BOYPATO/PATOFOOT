@@ -174,6 +174,31 @@ import {
   resolvePeruBOutcome,
 } from '../utils/peruSegundaEngine';
 import {
+  computeUruguayAnnualStandings,
+  computeUruguayPromediosDesc,
+  computeUruguayRelegatedIds,
+  computeUruguaySplitStandings,
+  resolveUruguaySeasonOutcome,
+  type UruguayPromediosHistory,
+} from '../utils/uruguayLeagueEngine';
+import {
+  computeUruguayBAnnualStandings,
+  computeUruguayBPromediosDesc,
+  isUruguayBCompetenciaGroupFixture,
+  resolveUruguayBOutcome,
+} from '../utils/uruguaySegundaEngine';
+import {
+  computeVenezuelaAnnualStandings,
+  computeVenezuelaSplitStandings,
+  resolveVenezuelaSeasonOutcome,
+} from '../utils/venezuelaLeagueEngine';
+import {
+  computeVenezuelaBGroupStandings,
+  computeVenezuelaBOverallStandings,
+  isVenezuelaAffiliateClub,
+  resolveVenezuelaBOutcome,
+} from '../utils/venezuelaSegundaEngine';
+import {
   EUROPEAN_LEAGUES_META,
   EUROPEAN_LEAGUE_DOMESTIC_CUP,
   isEuropeanLeague,
@@ -322,6 +347,8 @@ interface StandingsViewProps {
   colombiaPromediosHistory?: ColombiaPromediosHistory;
   paraguayPromediosHistory?: ParaguayPromediosHistory;
   paraguayBPromediosHistory?: ParaguayPromediosHistory;
+  uruguayPromediosHistory?: UruguayPromediosHistory;
+  uruguayBPromediosHistory?: UruguayPromediosHistory;
   calibratingSaLeagueId?: string | null;
   saAiFeedback?: string | null;
   onCalibrateSouthAmericaLeague?: (target: SouthAmericanLeagueId | 'ALL') => void;
@@ -650,8 +677,8 @@ export const SOUTH_AMERICA_COUNTRY_FOLDERS: SouthAmericaCountryFolder[] = [
     id: 'URU',
     name: 'Uruguai',
     flag: '🇺🇾',
-    competitions: ['liga_uru', 'sa_copa_uruguay', 'sa_supercopa_uruguay'],
-    description: 'Campeonato Uruguayo, Copa Uruguay & Supercopa Uruguaya (3 competições)',
+    competitions: ['liga_uru', 'liga_uru_2', 'sa_copa_uruguay', 'sa_supercopa_uruguay'],
+    description: 'Liga AUF Uruguaya (Inicial/Apertura/Clausura · Z-3 Promedio), Segunda División (14 clubes · Z-2 Promedio), Copa AUF Uruguay (30 clubes) & Supercopa (4 competições)',
   },
   {
     id: 'EQU',
@@ -692,8 +719,8 @@ export const SOUTH_AMERICA_COUNTRY_FOLDERS: SouthAmericaCountryFolder[] = [
     id: 'VEN',
     name: 'Venezuela',
     flag: '🇻🇪',
-    competitions: ['liga_ven', 'sa_copa_venezuela', 'sa_supercopa_venezuela'],
-    description: 'Liga FUTVE, Copa Venezuela & Supercopa Venezuela (3 competições)',
+    competitions: ['liga_ven', 'liga_ven_2', 'sa_copa_venezuela', 'sa_supercopa_venezuela'],
+    description: 'Liga FUTVE (14), Liga FUTVE 2 (17), Copa Venezuela (31) & Supercopa (4 competições)',
   },
   {
     id: 'CONMEBOL',
@@ -716,6 +743,7 @@ export const SOUTH_AMERICA_COUNTRY_FOLDERS: SouthAmericaCountryFolder[] = [
       'sa_copa_colombia',
       'sa_superliga_colombia',
       'liga_uru',
+      'liga_uru_2',
       'sa_copa_uruguay',
       'sa_supercopa_uruguay',
       'liga_equ',
@@ -739,13 +767,14 @@ export const SOUTH_AMERICA_COUNTRY_FOLDERS: SouthAmericaCountryFolder[] = [
       'sa_copa_bolivia',
       'sa_supercopa_bolivia',
       'liga_ven',
+      'liga_ven_2',
       'sa_copa_venezuela',
       'sa_supercopa_venezuela',
       'libertadores',
       'sulamericana',
       'recopa_sulamericana',
     ],
-    description: 'Todas as competições da América do Sul (16 Ligas + 18 Copas/Supercopas + 3 CONMEBOL)',
+    description: 'Todas as competições da América do Sul (18 Ligas + 18 Copas/Supercopas + 3 CONMEBOL)',
   },
 ];
 
@@ -922,6 +951,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   colombiaPromediosHistory,
   paraguayPromediosHistory,
   paraguayBPromediosHistory,
+  uruguayPromediosHistory,
+  uruguayBPromediosHistory,
   calibratingSaLeagueId = null,
   saAiFeedback = null,
   onCalibrateSouthAmericaLeague,
@@ -1099,7 +1130,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   const [mlsTableView, setMlsTableView] = useState<'conferences' | 'overall'>('conferences');
   const [sudanTableView, setSudanTableView] = useState<'groups' | 'overall'>('groups');
   const [tableSliceFilter, setTableSliceFilter] = useState<
-    'geral' | 'turno1' | 'turno2' | 'promedios' | 'zona_a' | 'zona_b' | 'casa' | 'fora'
+    'geral' | 'inicial' | 'turno1' | 'turno2' | 'promedios' | 'zona_a' | 'zona_b' | 'casa' | 'fora'
   >('geral');
   const [isDrawModalOpen, setIsDrawModalOpen] = useState<boolean>(false);
   const [selectedMatchDetailFixture, setSelectedMatchDetailFixture] = useState<Fixture | null>(null);
@@ -1237,6 +1268,22 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       fixturesSouthAmerica?.liga_per,
       standingsSouthAmerica?.liga_per
     );
+    const uruOutcome = resolveUruguaySeasonOutcome(
+      fixturesSouthAmerica?.liga_uru,
+      standingsSouthAmerica?.liga_uru
+    );
+    const uruTable = standingsSouthAmerica?.liga_uru || [];
+    const uruRelegatedIds = computeUruguayRelegatedIds(
+      uruTable.map((s) => s.teamId),
+      uruTable,
+      uruguayPromediosHistory,
+      saSeasonYear ?? seasonYear,
+      3
+    );
+    const venOutcome = resolveVenezuelaSeasonOutcome(
+      fixturesSouthAmerica?.liga_ven,
+      standingsSouthAmerica?.liga_ven
+    );
     return computeConmebolContinentalQualifiers({
       clubs,
       standingsA,
@@ -1263,6 +1310,14 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
       paraguayClausuraChampId: parChamps.clausuraChampId || undefined,
       peruAperturaChampId: perChamps.aperturaChampId || undefined,
       peruClausuraChampId: perChamps.clausuraChampId || undefined,
+      uruguayChampionId: uruOutcome.championId || undefined,
+      uruguayRunnerUpId: uruOutcome.runnerUpId || undefined,
+      uruguayInicialChampId: uruOutcome.inicialChampId || undefined,
+      uruguayRelegatedIds: uruRelegatedIds,
+      venezuelaChampionId: venOutcome.championId || undefined,
+      venezuelaRunnerUpId: venOutcome.runnerUpId || undefined,
+      venezuelaAperturaChampId: venOutcome.aperturaChampId || undefined,
+      venezuelaClausuraChampId: venOutcome.clausuraChampId || undefined,
       targetSeasonYear: (saSeasonYear ?? seasonYear) + 1,
       reservePendingCupSlots: true,
     });
@@ -1274,6 +1329,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
     fixturesSouthAmerica,
     argentinaPromediosHistory,
     colombiaPromediosHistory,
+    uruguayPromediosHistory,
     fixturesLibertadores,
     fixturesSulamericana,
     fixturesCopaBrasil,
@@ -5929,14 +5985,23 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               const isParaguayIntermedia = selectedComp === 'liga_par_2';
               const isPeruLeague = selectedComp === 'liga_per';
               const isPeruLiga2 = selectedComp === 'liga_per_2';
+              const isUruguayLeague = selectedComp === 'liga_uru';
+              const isUruguaySegunda = selectedComp === 'liga_uru_2';
+              const isVenezuelaLeague = selectedComp === 'liga_ven';
+              const isVenezuelaSegunda = selectedComp === 'liga_ven_2';
               const effectiveSlice =
                 !isArgentinaLeague &&
                 !isColombiaLeague &&
                 !isParaguayLeague &&
                 !isParaguayIntermedia &&
+                !isUruguayLeague &&
+                !isUruguaySegunda &&
                 tableSliceFilter === 'promedios'
                   ? 'geral'
+                  : !isUruguayLeague && !isUruguaySegunda && tableSliceFilter === 'inicial'
+                  ? 'geral'
                   : !isPrimeraNacional &&
+                    !isVenezuelaSegunda &&
                     (tableSliceFilter === 'zona_a' || tableSliceFilter === 'zona_b')
                   ? 'geral'
                   : tableSliceFilter;
@@ -6089,6 +6154,90 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               const per2Outcome = isPeruLiga2
                 ? resolvePeruBOutcome(baseOrderedStandings)
                 : null;
+              const uruAnnual = isUruguayLeague
+                ? computeUruguayAnnualStandings(currentFixtures, baseOrderedStandings)
+                : [];
+              const uruInicial = isUruguayLeague
+                ? computeUruguaySplitStandings(currentFixtures, baseOrderedStandings, 'inicial')
+                : [];
+              const uruApertura = isUruguayLeague
+                ? computeUruguaySplitStandings(currentFixtures, baseOrderedStandings, 'apertura')
+                : [];
+              const uruClausura = isUruguayLeague
+                ? computeUruguaySplitStandings(currentFixtures, baseOrderedStandings, 'clausura')
+                : [];
+              const uruOutcome = isUruguayLeague
+                ? resolveUruguaySeasonOutcome(currentFixtures, uruAnnual)
+                : null;
+              const uruPromediosRows = isUruguayLeague
+                ? computeUruguayPromediosDesc(
+                    uruAnnual.map((s) => s.teamId),
+                    uruAnnual,
+                    uruguayPromediosHistory,
+                    saSeasonYear ?? seasonYear
+                  )
+                : [];
+              const uruRelegatedSet = new Set(
+                isUruguayLeague
+                  ? computeUruguayRelegatedIds(
+                      uruAnnual.map((s) => s.teamId),
+                      uruAnnual,
+                      uruguayPromediosHistory,
+                      saSeasonYear ?? seasonYear,
+                      3
+                    )
+                  : []
+              );
+              const uruBAnnual = isUruguaySegunda
+                ? computeUruguayBAnnualStandings(currentFixtures, baseOrderedStandings)
+                : [];
+              const uruBCompStandings = isUruguaySegunda
+                ? computeUruguayBAnnualStandings(
+                    currentFixtures.filter(isUruguayBCompetenciaGroupFixture),
+                    baseOrderedStandings
+                  )
+                : [];
+              const uruBPromediosRows = isUruguaySegunda
+                ? computeUruguayBPromediosDesc(
+                    uruBAnnual.map((s) => s.teamId),
+                    uruBAnnual,
+                    uruguayBPromediosHistory,
+                    saSeasonYear ?? seasonYear
+                  )
+                : [];
+              const uruBOutcome = isUruguaySegunda
+                ? resolveUruguayBOutcome(
+                    currentFixtures,
+                    uruBAnnual,
+                    uruguayBPromediosHistory,
+                    saSeasonYear ?? seasonYear
+                  )
+                : null;
+              const uruBRelegatedSet = new Set(uruBOutcome?.relegatedIds || []);
+              const venAnnual = isVenezuelaLeague
+                ? computeVenezuelaAnnualStandings(currentFixtures, baseOrderedStandings)
+                : [];
+              const venApertura = isVenezuelaLeague
+                ? computeVenezuelaSplitStandings(currentFixtures, baseOrderedStandings, 'apertura')
+                : [];
+              const venClausura = isVenezuelaLeague
+                ? computeVenezuelaSplitStandings(currentFixtures, baseOrderedStandings, 'clausura')
+                : [];
+              const venOutcome = isVenezuelaLeague
+                ? resolveVenezuelaSeasonOutcome(currentFixtures, venAnnual)
+                : null;
+              const venBOverall = isVenezuelaSegunda
+                ? computeVenezuelaBOverallStandings(currentFixtures, baseOrderedStandings)
+                : [];
+              const venBOcc = isVenezuelaSegunda
+                ? computeVenezuelaBGroupStandings(currentFixtures, 'occidental')
+                : [];
+              const venBOri = isVenezuelaSegunda
+                ? computeVenezuelaBGroupStandings(currentFixtures, 'oriental')
+                : [];
+              const venBOutcome = isVenezuelaSegunda
+                ? resolveVenezuelaBOutcome(currentFixtures, venBOverall)
+                : null;
 
               const orderedTableStandings: Standing[] =
                 isPrimeraNacional && effectiveSlice === 'zona_a'
@@ -6107,6 +6256,18 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                     )
                   : isPrimeraNacional && effectiveSlice === 'geral'
                   ? sortPrimeraNacionalStandings(baseOrderedStandings)
+                  : isVenezuelaSegunda && effectiveSlice === 'zona_a'
+                  ? venBOcc
+                  : isVenezuelaSegunda && effectiveSlice === 'zona_b'
+                  ? venBOri
+                  : isVenezuelaSegunda && effectiveSlice === 'geral'
+                  ? venBOverall
+                  : isVenezuelaLeague && effectiveSlice === 'geral'
+                  ? venAnnual
+                  : isVenezuelaLeague && effectiveSlice === 'turno1'
+                  ? venApertura
+                  : isVenezuelaLeague && effectiveSlice === 'turno2'
+                  ? venClausura
                   : isColombiaLeague && (effectiveSlice === 'geral' || effectiveSlice === 'promedios')
                   ? colReclasificacion
                   : isColombiaPrimeraB && effectiveSlice === 'geral'
@@ -6123,6 +6284,18 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   ? perApertura
                   : isPeruLeague && effectiveSlice === 'turno2'
                   ? perClausura
+                  : isUruguayLeague && effectiveSlice === 'geral'
+                  ? uruAnnual
+                  : isUruguayLeague && effectiveSlice === 'inicial'
+                  ? uruInicial
+                  : isUruguayLeague && effectiveSlice === 'turno1'
+                  ? uruApertura
+                  : isUruguayLeague && effectiveSlice === 'turno2'
+                  ? uruClausura
+                  : isUruguaySegunda && effectiveSlice === 'geral'
+                  ? uruBAnnual
+                  : isUruguaySegunda && effectiveSlice === 'inicial'
+                  ? uruBCompStandings
                   : effectiveSlice === 'geral' || effectiveSlice === 'promedios'
                   ? baseOrderedStandings
                   : baseOrderedStandings
@@ -6242,7 +6415,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               );
 
               const sliceTabs: Array<{
-                id: 'geral' | 'turno1' | 'turno2' | 'promedios' | 'zona_a' | 'zona_b' | 'casa' | 'fora';
+                id: 'geral' | 'inicial' | 'turno1' | 'turno2' | 'promedios' | 'zona_a' | 'zona_b' | 'casa' | 'fora';
                 label: string;
               }> = isUefaLeaguePhase
                 ? [
@@ -6303,6 +6476,40 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 : isPeruLiga2
                 ? [
                     { id: 'geral', label: 'Liga 2 (34R)' },
+                    { id: 'casa', label: 'Em casa' },
+                    { id: 'fora', label: 'Fora' },
+                  ]
+                : isUruguayLeague
+                ? [
+                    { id: 'geral', label: 'Anual (37R)' },
+                    { id: 'inicial', label: 'Inicial (R1–7)' },
+                    { id: 'turno1', label: 'Apertura (R9–23)' },
+                    { id: 'turno2', label: 'Clausura (R24–38)' },
+                    { id: 'promedios', label: 'Promedios (Z-3)' },
+                    { id: 'casa', label: 'Em casa' },
+                    { id: 'fora', label: 'Fora' },
+                  ]
+                : isUruguaySegunda
+                ? [
+                    { id: 'geral', label: 'Anual (32R)' },
+                    { id: 'inicial', label: 'Competencia' },
+                    { id: 'promedios', label: 'Promedios (Z-2)' },
+                    { id: 'casa', label: 'Em casa' },
+                    { id: 'fora', label: 'Fora' },
+                  ]
+                : isVenezuelaLeague
+                ? [
+                    { id: 'geral', label: 'Acumulada (26R)' },
+                    { id: 'turno1', label: 'Apertura (R1–13)' },
+                    { id: 'turno2', label: 'Clausura (R20–32)' },
+                    { id: 'casa', label: 'Em casa' },
+                    { id: 'fora', label: 'Fora' },
+                  ]
+                : isVenezuelaSegunda
+                ? [
+                    { id: 'geral', label: 'Geral (17)' },
+                    { id: 'zona_a', label: 'Centro-Ocidental (8)' },
+                    { id: 'zona_b', label: 'Centro-Oriental (9)' },
                     { id: 'casa', label: 'Em casa' },
                     { id: 'fora', label: 'Fora' },
                   ]
@@ -6368,13 +6575,29 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           ? 'FPF · 18 clubes · 6 estrang. (5 em campo) · 1 Sub-23 · 2.200 min Sub-20 · Z-2'
                           : isPeruLiga2
                           ? 'FPF · 18 clubes · 34R · 2 acessos (filiais bloqueadas) · Z-2 Liga 3'
+                          : isUruguayLeague
+                          ? 'AUF · 16 clubes · 37 jogos (Inicial + Apertura + Clausura) · Z-3 Promedios (2 temp.)'
+                          : isUruguaySegunda
+                          ? 'AUF · 14 clubes · 32 jogos (Competencia + Regular) + Playoffs 3º acesso · Z-2 Promedios'
+                          : isVenezuelaLeague
+                          ? 'FVF · 14 clubes · Apertura/Clausura (13R + QF/SF/Final ida/volta) + Final Absoluta · Z-1'
+                          : isVenezuelaSegunda
+                          ? 'FVF · 17 clubes · 2 grupos (4 turnos) + Repescagem + Mata-mata · 1 acesso (filiais bloqueadas)'
                           : isPrimeraNacional
                           ? 'Tabela Geral · Pontos → SG → GP → V'
                           : `${orderedTableStandings.length} clubes`
+                        : effectiveSlice === 'inicial'
+                        ? isUruguayLeague
+                          ? 'Torneo Inicial (Copa de la Liga AUF · 2 grupos de 8 + final) · Vaga Sul-Americana'
+                          : 'Torneo Competencia (2 grupos de 7 + final) · Soma na Anual e garante vaga nos playoffs'
                         : effectiveSlice === 'zona_a'
-                        ? 'Zona A (18) · 1º Final · 2º–8º Reducido · 17º–18º Rebaixamento'
+                        ? isVenezuelaSegunda
+                          ? 'Centro-Ocidental (8) · 4 turnos · 1º–3º Quartas diretas · 4º Repescagem'
+                          : 'Zona A (18) · 1º Final · 2º–8º Reducido · 17º–18º Rebaixamento'
                         : effectiveSlice === 'zona_b'
-                        ? 'Zona B (18) · 1º Final · 2º–8º Reducido · 17º–18º Rebaixamento'
+                        ? isVenezuelaSegunda
+                          ? 'Centro-Oriental (9) · 4 turnos · 1º–4º Quartas diretas · 5º Repescagem'
+                          : 'Zona B (18) · 1º Final · 2º–8º Reducido · 17º–18º Rebaixamento'
                         : effectiveSlice === 'turno1'
                         ? isArgentinaLeague
                           ? 'Apertura (R1–15) · Top 16 vão às Oitavas'
@@ -6386,6 +6609,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           ? 'Apertura (29/jan–27/jun · 22 rodadas) · Campeão vai à Libertadores'
                           : isPeruLeague
                           ? 'Apertura (R1–17) · Bolsa Sub-20: 1.100 min (teto 120/jogo)'
+                          : isUruguayLeague
+                          ? 'Apertura (20/mar–04/jul · 15R) · Campeão vai à Semifinal'
+                          : isVenezuelaLeague
+                          ? 'Apertura (13R · 22/jan–18/abr) · Top 8 vão às Quartas ida/volta'
                           : `Rodadas 1–${halfRoundCutoff}`
                         : effectiveSlice === 'turno2'
                         ? isArgentinaLeague
@@ -6398,6 +6625,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           ? 'Clausura (16/jul–5/dez · 22 rodadas) · Campeão vai à Libertadores'
                           : isPeruLeague
                           ? 'Clausura (R18–34) · Bolsa Sub-20: 1.100 min (teto 120/jogo)'
+                          : isUruguayLeague
+                          ? 'Clausura (07/ago–14/nov · 15R) · Campeão vai à Semifinal'
+                          : isVenezuelaLeague
+                          ? 'Clausura (13R · 10/jul–03/out) · Top 8 vão às Quartas ida/volta'
                           : `Rodadas ${halfRoundCutoff + 1}–${maxLeagueRound}`
                         : effectiveSlice === 'promedios'
                         ? isColombiaLeague
@@ -6406,6 +6637,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           ? 'Média APF das últimas 3 temporadas (2025–2027) · 2 piores caem'
                           : isParaguayIntermedia
                           ? 'Média APF na División Intermedia · 3 piores caem para a 3ª divisão'
+                          : isUruguayLeague
+                          ? 'Média AUF das últimas 2 temporadas · 3 piores caem para a Segunda División'
+                          : isUruguaySegunda
+                          ? 'Média AUF (2026 + 2027) · 2 piores caem para a Primera Divisional C'
                           : 'Média de pontos das últimas 3 temporadas · pior cai'
                         : effectiveSlice === 'casa'
                         ? 'Desempenho como Mandante'
@@ -7046,7 +7281,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           })}
                         </tbody>
                       </table>
-                    ) : (isParaguayLeague || isParaguayIntermedia) && effectiveSlice === 'promedios' ? (
+                    ) : (isParaguayLeague || isParaguayIntermedia || isUruguayLeague || isUruguaySegunda) && effectiveSlice === 'promedios' ? (
                       <table className="w-full min-w-[700px] text-left text-xs">
                         <thead className="bg-[#0a0d13] text-slate-400 uppercase tracking-wider font-semibold border-b border-white/[0.06]">
                           <tr>
@@ -7061,11 +7296,25 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-white/[0.05] font-medium">
-                          {(isParaguayLeague ? parPromediosRows : parBPromediosRows).map((row, idx, arr) => {
+                          {(isParaguayLeague
+                            ? parPromediosRows
+                            : isParaguayIntermedia
+                            ? parBPromediosRows
+                            : isUruguayLeague
+                            ? uruPromediosRows
+                            : uruBPromediosRows
+                          ).map((row, idx, arr) => {
                             const club = clubsByIdMap.get(row.teamId);
                             if (!club) return null;
                             const isUser = club.id === userClub.id;
-                            const relCut = isParaguayLeague ? 2 : 3;
+                            const relCut = isParaguayLeague
+                              ? 2
+                              : isParaguayIntermedia
+                              ? 3
+                              : isUruguayLeague
+                              ? 3
+                              : 2;
+                            const maxSeasons = isUruguayLeague || isUruguaySegunda ? 2 : 3;
                             const isRel = idx >= arr.length - relCut;
                             const badgeCls = isRel
                               ? 'text-rose-200 bg-rose-950 font-bold border border-rose-700/50'
@@ -7121,7 +7370,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                   {row.totalPlayed}
                                 </td>
                                 <td className="py-3 px-3 text-center font-mono tabular-nums text-slate-400">
-                                  {row.seasonsCount}/3
+                                  {row.seasonsCount}/{maxSeasons}
                                 </td>
                                 <td className="py-3 px-3 text-center font-mono tabular-nums text-slate-300">
                                   {row.currentPoints} ({row.currentPlayed}j)
@@ -7129,7 +7378,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                 <td className="py-3 px-4 text-center whitespace-nowrap">
                                   {isRel ? (
                                     <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                                      {isParaguayLeague ? 'Rebaixado (Z-2)' : 'Rebaixado (Z-3)'}
+                                      {`Rebaixado (Z-${relCut})`}
                                     </span>
                                   ) : (
                                     <span className="text-[10px] font-semibold text-emerald-400">
@@ -7185,6 +7434,14 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                             ? parRelegatedSet.has(club.id)
                             : isParaguayIntermedia
                             ? parBRelegatedSet.has(club.id)
+                            : isUruguayLeague
+                            ? uruRelegatedSet.has(club.id)
+                            : isUruguaySegunda
+                            ? uruBRelegatedSet.has(club.id)
+                            : isVenezuelaLeague
+                            ? pos === orderedTableStandings.length
+                            : isVenezuelaSegunda
+                            ? false
                             : isPrimeraNacional
                             ? (effectiveSlice === 'zona_a' || effectiveSlice === 'zona_b')
                               ? pos > orderedTableStandings.length - 2
@@ -7395,8 +7652,45 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               zoneBadge =
                                 'text-rose-200 bg-rose-950 font-bold border border-rose-700/50';
                             }
+                          } else if (isUruguayLeague && (effectiveSlice === 'inicial' || effectiveSlice === 'turno1' || effectiveSlice === 'turno2')) {
+                            if (pos === 1) {
+                              zoneBadge = 'text-slate-950 bg-amber-400 font-black';
+                            } else {
+                              zoneBadge = 'text-slate-400 bg-slate-900';
+                            }
+                          } else if (isUruguaySegunda) {
+                            if (pos <= 2) {
+                              zoneBadge = 'text-slate-950 bg-emerald-400 font-black';
+                            } else if (pos <= 6) {
+                              zoneBadge = 'text-sky-200 bg-sky-950 font-bold border border-sky-500/50';
+                            } else if (isRelegated) {
+                              zoneBadge =
+                                'text-rose-200 bg-rose-950 font-bold border border-rose-700/50';
+                            }
+                          } else if (isVenezuelaLeague && (effectiveSlice === 'turno1' || effectiveSlice === 'turno2')) {
+                            if (pos <= 8) {
+                              zoneBadge = 'text-sky-200 bg-sky-950 font-bold border border-sky-500/50';
+                            } else {
+                              zoneBadge = 'text-slate-400 bg-slate-900';
+                            }
+                          } else if (isVenezuelaSegunda) {
+                            if (venBOutcome?.promotedId === club.id && effectiveSlice === 'geral') {
+                              zoneBadge = 'text-slate-950 bg-emerald-400 font-black';
+                            } else if (isVenezuelaAffiliateClub(club.id)) {
+                              zoneBadge = 'text-amber-200 bg-amber-950 font-bold border border-amber-500/60';
+                            } else if (
+                              (effectiveSlice === 'zona_a' && pos <= 3) ||
+                              (effectiveSlice === 'zona_b' && pos <= 4)
+                            ) {
+                              zoneBadge = 'text-sky-200 bg-sky-950 font-bold border border-sky-500/50';
+                            } else if (
+                              (effectiveSlice === 'zona_a' && pos === 4) ||
+                              (effectiveSlice === 'zona_b' && pos === 5)
+                            ) {
+                              zoneBadge = 'text-amber-200 bg-amber-950 font-bold border border-amber-500/40';
+                            }
                           } else if (leagueQual) {
-                            if (isRelegated && (isArgentinaLeague || isColombiaLeague || isParaguayLeague || isPeruLeague)) {
+                            if (isRelegated && (isArgentinaLeague || isColombiaLeague || isParaguayLeague || isPeruLeague || isUruguayLeague || isVenezuelaLeague)) {
                               zoneBadge =
                                 'text-rose-200 bg-rose-950 font-bold border border-rose-700/50';
                             } else if (libQual) {
@@ -7775,6 +8069,89 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                                           ↓ Liga 3
                                         </span>
                                       )}
+                                      {isUruguayLeague && uruOutcome?.inicialChampId === club.id && (
+                                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-emerald-400/20 text-emerald-300 border border-emerald-400/40">
+                                          ★ Inicial
+                                        </span>
+                                      )}
+                                      {isUruguayLeague && uruOutcome?.aperturaChampId === club.id && (
+                                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                                          ★ Apertura
+                                        </span>
+                                      )}
+                                      {isUruguayLeague && uruOutcome?.clausuraChampId === club.id && (
+                                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-sky-400/20 text-sky-300 border border-sky-400/40">
+                                          ★ Clausura
+                                        </span>
+                                      )}
+                                      {isUruguayLeague && isRelegated && effectiveSlice === 'geral' && (
+                                        <span
+                                          className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                                          title="Rebaixado pelo Promedio (Z-3)"
+                                        >
+                                          ↓ Promedio
+                                        </span>
+                                      )}
+                                      {isUruguaySegunda && pos <= 2 && effectiveSlice === 'geral' && (
+                                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-emerald-400/20 text-emerald-300 border border-emerald-400/40">
+                                          ↑ Acesso
+                                        </span>
+                                      )}
+                                      {isUruguaySegunda && pos >= 3 && pos <= 6 && effectiveSlice === 'geral' && (
+                                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-sky-400/20 text-sky-300 border border-sky-400/40">
+                                          Playoff
+                                        </span>
+                                      )}
+                                      {isUruguaySegunda && isRelegated && effectiveSlice === 'geral' && (
+                                        <span
+                                          className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                                          title="Rebaixado pelo Promedio (Z-2)"
+                                        >
+                                          ↓ Promedio
+                                        </span>
+                                      )}
+                                      {isVenezuelaLeague && venOutcome?.aperturaChampId === club.id && (
+                                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                                          ★ Apertura
+                                        </span>
+                                      )}
+                                      {isVenezuelaLeague && venOutcome?.clausuraChampId === club.id && (
+                                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-sky-400/20 text-sky-300 border border-sky-400/40">
+                                          ★ Clausura
+                                        </span>
+                                      )}
+                                      {isVenezuelaLeague && isRelegated && effectiveSlice === 'geral' && (
+                                        <span
+                                          className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                                          title="Rebaixado para a Liga FUTVE 2 (Z-1)"
+                                        >
+                                          ↓ Liga 2
+                                        </span>
+                                      )}
+                                      {isVenezuelaSegunda && venBOutcome?.promotedId === club.id && effectiveSlice === 'geral' && (
+                                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-emerald-400/20 text-emerald-300 border border-emerald-400/40">
+                                          ↑ Acesso
+                                        </span>
+                                      )}
+                                      {isVenezuelaSegunda && isVenezuelaAffiliateClub(club.id) && (
+                                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-amber-500/15 text-amber-300 border border-amber-500/40">
+                                          FILIAL
+                                        </span>
+                                      )}
+                                      {isVenezuelaSegunda &&
+                                        ((effectiveSlice === 'zona_a' && pos <= 3) ||
+                                          (effectiveSlice === 'zona_b' && pos <= 4)) && (
+                                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-sky-400/20 text-sky-300 border border-sky-400/40">
+                                            Quartas
+                                          </span>
+                                        )}
+                                      {isVenezuelaSegunda &&
+                                        ((effectiveSlice === 'zona_a' && pos === 4) ||
+                                          (effectiveSlice === 'zona_b' && pos === 5)) && (
+                                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-amber-400/15 text-amber-300 border border-amber-400/40">
+                                            Repescagem
+                                          </span>
+                                        )}
                                       {isPrimeraNacional && arg2Outcome?.championId === club.id && (
                                         <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-emerald-400/20 text-emerald-300 border border-emerald-400/40">
                                           🏆 Campeão · Acesso

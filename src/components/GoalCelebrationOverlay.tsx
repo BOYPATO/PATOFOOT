@@ -324,36 +324,33 @@ export const GoalCelebrationOverlay: React.FC<GoalCelebrationOverlayProps> = ({
       {/* Fireworks & Confetti Canvas */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
 
-      {/* Crisp Broadcast Goal Scorer Banner */}
+      {/* Wide Translucent Broadcast GOOOL! Ribbon */}
       <div
-        className="relative px-6 py-4 rounded-xl bg-slate-950/90 border-2 text-center animate-in zoom-in-90 fade-in duration-300 max-w-[90%]"
+        className="relative w-[94%] max-w-2xl px-6 py-4 sm:py-5 text-center animate-in zoom-in-95 fade-in duration-300 border-y-2 shadow-[0_12px_48px_rgba(0,0,0,0.65)] backdrop-blur-[3px]"
         style={{
-          borderColor: celebration.primaryColor || '#10b981',
+          background: `linear-gradient(90deg, transparent 0%, ${celebration.primaryColor || '#b91c1c'}c8 18%, ${celebration.primaryColor || '#b91c1c'}e6 50%, ${celebration.primaryColor || '#b91c1c'}c8 82%, transparent 100%)`,
+          borderColor: celebration.secondaryColor || '#facc15',
         }}
       >
-        <div className="flex items-center justify-center gap-2 mb-1">
-          <span className="text-[11px] font-black uppercase tracking-[0.22em] text-amber-300">
-            {celebration.isPenalty ? 'GOL DE PÊNALTI!' : 'GOOOOL!'}
-          </span>
-          <span className="text-[11px] font-mono font-bold text-slate-300 tabular-nums">
+        <div
+          className="text-4xl sm:text-6xl font-black font-display italic tracking-[0.18em] text-white leading-none drop-shadow-[0_4px_14px_rgba(0,0,0,0.7)]"
+        >
+          {celebration.isPenalty ? 'GOL!' : 'GOOOL!'}
+        </div>
+
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-xs sm:text-sm font-extrabold text-white drop-shadow">
+          <span className="font-mono tabular-nums px-1.5 py-0.5 rounded bg-black/45 text-amber-300 text-[11px]">
             {celebration.minute}&apos;
           </span>
-        </div>
-
-        <div className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight truncate">
-          {celebration.scorerName}
-        </div>
-
-        <div className="mt-1 flex items-center justify-center gap-2 text-xs font-bold text-slate-300">
-          <span
-            className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/30"
-            style={{ backgroundColor: celebration.primaryColor || '#10b981' }}
-          />
-          <span className="truncate">{celebration.teamName}</span>
+          <span className="tracking-tight">{celebration.scorerName}</span>
+          <span className="text-white/50">·</span>
+          <span className="text-white/85 uppercase text-[11px] tracking-wider">
+            {celebration.teamName}
+          </span>
           {celebration.assistName && (
             <>
-              <span className="text-slate-500">·</span>
-              <span className="text-emerald-300 truncate">
+              <span className="text-white/50">·</span>
+              <span className="text-amber-200 text-[11px] font-bold">
                 Assist.: {celebration.assistName}
               </span>
             </>

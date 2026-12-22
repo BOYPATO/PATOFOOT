@@ -64,6 +64,25 @@ import {
   isPeruAffiliateClub,
   resolvePeruBOutcome,
 } from './peruSegundaEngine';
+import {
+  generateUruguayLigaSchedule,
+  resolveDefaultUruguay2027Tier,
+  resolveUruguaySeasonOutcome,
+} from './uruguayLeagueEngine';
+import {
+  generateUruguaySegundaSchedule,
+  resolveUruguayBOutcome,
+} from './uruguaySegundaEngine';
+import {
+  generateVenezuelaLigaSchedule,
+  resolveDefaultVenezuela2027Tier,
+  resolveVenezuelaSeasonOutcome,
+} from './venezuelaLeagueEngine';
+import {
+  generateVenezuelaSegundaSchedule,
+  isVenezuelaAffiliateClub,
+  resolveVenezuelaBOutcome,
+} from './venezuelaSegundaEngine';
 
 export interface SouthAmericanLeagueConfig {
   id: SouthAmericanLeagueId;
@@ -97,6 +116,7 @@ export const SOUTH_AMERICAN_LEAGUE_IDS: SouthAmericanLeagueId[] = [
   'liga_col',
   'liga_col_2',
   'liga_uru',
+  'liga_uru_2',
   'liga_equ',
   'liga_equ_2',
   'liga_chi',
@@ -108,6 +128,7 @@ export const SOUTH_AMERICAN_LEAGUE_IDS: SouthAmericanLeagueId[] = [
   'liga_bol',
   'liga_bol_2',
   'liga_ven',
+  'liga_ven_2',
 ];
 
 /**
@@ -252,30 +273,57 @@ export const SOUTH_AMERICAN_LEAGUES_META: Record<SouthAmericanLeagueId, SouthAme
   },
   liga_uru: {
     id: 'liga_uru',
-    name: 'Campeonato Uruguayo Primera División',
+    name: 'Liga AUF Uruguaya',
     shortName: 'Liga Uruguai',
     country: 'Uruguai',
     flagCode: 'URU',
     flagEmoji: '🇺🇾',
     federation: 'AUF',
     clubsCount: 16,
-    totalRounds: 30,
-    libertadoresBerths: 3,
-    libertadoresDirectBerths: 3,
-    libertadoresPhase2Berths: 0,
-    libertadoresPhase1Berths: 0,
-    sulamericanaBerths: 3,
-    sulamericanaDirectBerths: 3,
-    sulamericanaPreliminaryBerths: 0,
+    totalRounds: 40,
+    libertadoresBerths: 4,
+    libertadoresDirectBerths: 2,
+    libertadoresPhase2Berths: 1,
+    libertadoresPhase1Berths: 1,
+    sulamericanaBerths: 4,
+    sulamericanaDirectBerths: 0,
+    sulamericanaPreliminaryBerths: 4,
     relegationSlots: 3,
     championPrize: 20_000_000,
     runnerUpPrize: 11_000_000,
     primaryColor: '#60a5fa',
     secondaryColor: '#1e3a8a',
     formatSummary:
-      '16 clubes em 30 rodadas. 3 vagas diretas na Libertadores (1º–3º) e 3 vagas na Sul-Americana (4º–6º).',
+      '16 clubes · 37 jogos na Anual: Torneo Inicial (2×8 + final, vaga Sula), Apertura (15R), Clausura (15R) e Finais (SF + Final). Z-3 pelo Promedio (2 temporadas).',
     continentalCriteriaSummary:
-      'Libertadores: 1º ao 3º colocado do Campeonato Uruguaio. Sul-Americana: 4º ao 6º colocado (logo após as vagas da Libertadores).',
+      'Libertadores (4): Campeão e Vice (Grupos), melhor da Anual (Fase 2), Campeão Copa AUF Uruguay se não rebaixado (Fase 1). Sul-Americana (4): Campeão do Torneo Inicial + melhores da Anual.',
+  },
+  liga_uru_2: {
+    id: 'liga_uru_2',
+    name: 'Segunda División Profesional',
+    shortName: 'Segunda URU',
+    country: 'Uruguai',
+    flagCode: 'URU',
+    flagEmoji: '🇺🇾',
+    federation: 'AUF',
+    clubsCount: 14,
+    totalRounds: 37,
+    libertadoresBerths: 0,
+    libertadoresDirectBerths: 0,
+    libertadoresPhase2Berths: 0,
+    libertadoresPhase1Berths: 0,
+    sulamericanaBerths: 0,
+    sulamericanaDirectBerths: 0,
+    sulamericanaPreliminaryBerths: 0,
+    relegationSlots: 2,
+    championPrize: 4_200_000,
+    runnerUpPrize: 2_500_000,
+    primaryColor: '#2563eb',
+    secondaryColor: '#eff6ff',
+    formatSummary:
+      '14 clubes: Torneo Competencia (2×7 + final), Fase Regular (26R) e Playoffs do 3º acesso (3º–6º). Top 2 sobem direto; Z-2 pelo Promedio (2026+2027).',
+    continentalCriteriaSummary:
+      'Acesso: 3 vagas (campeão, vice e vencedor dos playoffs). Rebaixamento: 2 últimos pelo promedio. Todos os 14 clubes disputam a Copa AUF Uruguay.',
   },
   liga_equ: {
     id: 'liga_equ',
@@ -556,23 +604,50 @@ export const SOUTH_AMERICAN_LEAGUES_META: Record<SouthAmericanLeagueId, SouthAme
     flagEmoji: '🇻🇪',
     federation: 'FVF / Liga FUTVE',
     clubsCount: 14,
-    totalRounds: 26,
-    libertadoresBerths: 2,
+    totalRounds: 40,
+    libertadoresBerths: 4,
     libertadoresDirectBerths: 2,
-    libertadoresPhase2Berths: 0,
-    libertadoresPhase1Berths: 0,
-    sulamericanaBerths: 3,
-    sulamericanaDirectBerths: 3,
-    sulamericanaPreliminaryBerths: 0,
-    relegationSlots: 2,
+    libertadoresPhase2Berths: 1,
+    libertadoresPhase1Berths: 1,
+    sulamericanaBerths: 4,
+    sulamericanaDirectBerths: 0,
+    sulamericanaPreliminaryBerths: 4,
+    relegationSlots: 1,
     championPrize: 14_500_000,
     runnerUpPrize: 7_500_000,
     primaryColor: '#9f1239',
     secondaryColor: '#facc15',
     formatSummary:
-      '14 clubes em 26 rodadas. 2 vagas diretas na Libertadores (1º–2º) e 3 vagas na Sul-Americana (3º–5º).',
+      '14 clubes · Apertura (13R + QF/SF/Final ida/volta), Clausura (13R + QF/SF/Final ida/volta) e Final Absoluta ida/volta. Z-1 rebaixado.',
     continentalCriteriaSummary:
-      'Libertadores: 1º e 2º colocado do Campeonato Venezuelano. Sul-Americana: 3º ao 5º colocado (logo após as vagas da Libertadores).',
+      'Libertadores (4): Campeão Absoluto e 1º da Acumulada (Grupos), Fase 2 e Fase 1 pela Acumulada. Sul-Americana (4): próximos 4 da Tabela Acumulada.',
+  },
+  liga_ven_2: {
+    id: 'liga_ven_2',
+    name: 'Liga FUTVE 2',
+    shortName: 'Liga FUTVE 2',
+    country: 'Venezuela',
+    flagCode: 'VEN',
+    flagEmoji: '🇻🇪',
+    federation: 'FVF',
+    clubsCount: 17,
+    totalRounds: 43,
+    libertadoresBerths: 0,
+    libertadoresDirectBerths: 0,
+    libertadoresPhase2Berths: 0,
+    libertadoresPhase1Berths: 0,
+    sulamericanaBerths: 0,
+    sulamericanaDirectBerths: 0,
+    sulamericanaPreliminaryBerths: 0,
+    relegationSlots: 0,
+    championPrize: 3_500_000,
+    runnerUpPrize: 2_000_000,
+    primaryColor: '#b91c1c',
+    secondaryColor: '#fef08a',
+    formatSummary:
+      '17 clubes · 2 grupos regionalizados (4 turnos) + Repescagem (jogo único) + Quartas, Semis e Final ida/volta. 1 acesso.',
+    continentalCriteriaSummary:
+      'Acesso: apenas o campeão independente sobe à Liga FUTVE. Todos os 17 clubes disputam a Copa Venezuela.',
   },
 };
 
@@ -601,7 +676,7 @@ export function getSouthAmericanLeagueByCountry(country?: string | null): SouthA
 }
 
 export function getClubSouthAmericanLeagueId(
-  club?: (Pick<Club, 'division' | 'country' | 'argentinaLeagueTier' | 'boliviaLeagueTier' | 'chileLeagueTier' | 'colombiaLeagueTier' | 'ecuadorLeagueTier' | 'paraguayLeagueTier' | 'peruLeagueTier'> & { id?: string }) | null
+  club?: (Pick<Club, 'division' | 'country' | 'argentinaLeagueTier' | 'boliviaLeagueTier' | 'chileLeagueTier' | 'colombiaLeagueTier' | 'ecuadorLeagueTier' | 'paraguayLeagueTier' | 'peruLeagueTier' | 'uruguayLeagueTier' | 'venezuelaLeagueTier'> & { id?: string }) | null
 ): SouthAmericanLeagueId | null {
   if (!club || club.division !== 'SA') return null;
   if (club.country === 'Argentina') {
@@ -681,6 +756,28 @@ export function getClubSouthAmericanLeagueId(
     if (tier === 2) return 'liga_per_2';
     return null;
   }
+  if (club.country === 'Uruguai') {
+    const tier = resolveDefaultUruguay2027Tier({
+      id: club.id || '',
+      country: club.country,
+      division: club.division,
+      uruguayLeagueTier: club.uruguayLeagueTier,
+    });
+    if (tier === 1) return 'liga_uru';
+    if (tier === 2) return 'liga_uru_2';
+    return null;
+  }
+  if (club.country === 'Venezuela') {
+    const tier = resolveDefaultVenezuela2027Tier({
+      id: club.id || '',
+      country: club.country,
+      division: club.division,
+      venezuelaLeagueTier: club.venezuelaLeagueTier,
+    });
+    if (tier === 1) return 'liga_ven';
+    if (tier === 2) return 'liga_ven_2';
+    return null;
+  }
   if (
     club.id?.startsWith('sa_arg2_') ||
     club.id?.startsWith('sa_bol2_') ||
@@ -688,7 +785,9 @@ export function getClubSouthAmericanLeagueId(
     club.id?.startsWith('sa_col2_') ||
     club.id?.startsWith('sa_equ2_') ||
     club.id?.startsWith('sa_par2_') ||
-    club.id?.startsWith('sa_per2_')
+    club.id?.startsWith('sa_per2_') ||
+    club.id?.startsWith('sa_uru2_') ||
+    club.id?.startsWith('sa_ven2_')
   ) {
     return null;
   }
@@ -760,6 +859,22 @@ export function getClubsForSouthAmericanLeague(clubs: Club[], leagueId: SouthAme
         if (c.country !== 'Peru') return false;
         return resolveDefaultPeru2027Tier(c) === 2;
       }
+      if (leagueId === 'liga_uru') {
+        if (c.country !== 'Uruguai') return false;
+        return resolveDefaultUruguay2027Tier(c) === 1;
+      }
+      if (leagueId === 'liga_uru_2') {
+        if (c.country !== 'Uruguai') return false;
+        return resolveDefaultUruguay2027Tier(c) === 2;
+      }
+      if (leagueId === 'liga_ven') {
+        if (c.country !== 'Venezuela') return false;
+        return resolveDefaultVenezuela2027Tier(c) === 1;
+      }
+      if (leagueId === 'liga_ven_2') {
+        if (c.country !== 'Venezuela') return false;
+        return resolveDefaultVenezuela2027Tier(c) === 2;
+      }
       return (
         !c.id.startsWith('sa_arg2_') &&
         !c.id.startsWith('sa_bol2_') &&
@@ -768,6 +883,8 @@ export function getClubsForSouthAmericanLeague(clubs: Club[], leagueId: SouthAme
         !c.id.startsWith('sa_equ2_') &&
         !c.id.startsWith('sa_par2_') &&
         !c.id.startsWith('sa_per2_') &&
+        !c.id.startsWith('sa_uru2_') &&
+        !c.id.startsWith('sa_ven2_') &&
         getSouthAmericanLeagueByCountry(c.country) === leagueId
       );
     })
@@ -813,14 +930,16 @@ export function getClubsForSouthAmericanLeague(clubs: Club[], leagueId: SouthAme
       return a.shortName.localeCompare(b.shortName);
     });
 
-  const targetEven =
-    matching.length >= meta.clubsCount
+  const allowOddCount = leagueId === 'liga_ven_2';
+  const targetCount = allowOddCount
+    ? Math.min(matching.length, meta.clubsCount)
+    : matching.length >= meta.clubsCount
       ? meta.clubsCount
       : matching.length % 2 === 0
       ? matching.length
       : Math.max(0, matching.length - 1);
 
-  return matching.slice(0, targetEven);
+  return matching.slice(0, targetCount);
 }
 
 /**
@@ -864,6 +983,18 @@ export function generateSouthAmericanLeagueSchedule(
   }
   if (leagueId === 'liga_per_2') {
     return generatePeruLiga2Schedule(leagueClubs, seasonYear);
+  }
+  if (leagueId === 'liga_uru') {
+    return generateUruguayLigaSchedule(leagueClubs, seasonYear);
+  }
+  if (leagueId === 'liga_uru_2') {
+    return generateUruguaySegundaSchedule(leagueClubs, seasonYear);
+  }
+  if (leagueId === 'liga_ven') {
+    return generateVenezuelaLigaSchedule(leagueClubs, seasonYear);
+  }
+  if (leagueId === 'liga_ven_2') {
+    return generateVenezuelaSegundaSchedule(leagueClubs, seasonYear);
   }
   const numTeams = leagueClubs.length;
   if (numTeams < 2) return [];
@@ -1051,6 +1182,8 @@ export interface QualifiedClubEntry {
     | 'Vice Copa Ecuador (Repasse)'
     | 'Campeão Copa de la Liga'
     | 'Vice Copa de la Liga (Repasse)'
+    | 'Campeão do Torneo Inicial'
+    | 'Campeão Copa AUF Uruguay'
     | 'Classificado Fase 3 (Repescagem)';
 }
 
@@ -1276,9 +1409,9 @@ export const CONMEBOL_COUNTRY_DISTRIBUTION_TABLE: ConmebolCountrySlotConfig[] = 
     sulamericanaGrupos: 0,
     sulamericanaPreliminar: 4,
     criteriaLibertadores:
-      'Grupos (2): Campeão e Vice do Campeonato Uruguaio. 2ª Fase Pré (1): Melhor da Tabela Anual. 1ª Fase Pré (1): 2º melhor da Tabela Anual.',
+      'Grupos (2): Campeão e Vice do Campeonato Uruguaio. 2ª Fase Pré (1): Melhor da Tabela Anual fora dos grupos. 1ª Fase Pré (1): Campeão da Copa AUF Uruguay (somente se permanecer na 1ª divisão; caso contrário desce para a Anual).',
     criteriaSulamericana:
-      '1ª Fase (4): Campeão do Intermedio, campeão Apertura/Clausura fora da final + 2 melhores seguintes da Tabela Anual.',
+      '1ª Fase (4): Campeão do Torneo Inicial (se fora da Libertadores) + melhores seguintes da Tabela Anual.',
   },
   {
     country: 'Venezuela',
@@ -1376,6 +1509,14 @@ export function computeConmebolContinentalQualifiers(params: {
   paraguayClausuraChampId?: string;
   peruAperturaChampId?: string;
   peruClausuraChampId?: string;
+  uruguayChampionId?: string;
+  uruguayRunnerUpId?: string;
+  uruguayInicialChampId?: string;
+  uruguayRelegatedIds?: string[];
+  venezuelaChampionId?: string;
+  venezuelaRunnerUpId?: string;
+  venezuelaAperturaChampId?: string;
+  venezuelaClausuraChampId?: string;
   targetSeasonYear?: number;
   reservePendingCupSlots?: boolean;
 }): ConmebolQualificationReport {
@@ -1405,11 +1546,20 @@ export function computeConmebolContinentalQualifiers(params: {
     paraguayClausuraChampId,
     peruAperturaChampId,
     peruClausuraChampId,
+    uruguayChampionId,
+    uruguayRunnerUpId,
+    uruguayInicialChampId,
+    uruguayRelegatedIds = [],
+    venezuelaChampionId,
+    venezuelaRunnerUpId,
+    venezuelaAperturaChampId,
+    venezuelaClausuraChampId,
     targetSeasonYear = 2027,
     reservePendingCupSlots = false,
   } = params;
   const argRelegatedSet = new Set(argentinaRelegatedIds);
   const colRelegatedSet = new Set(colombiaRelegatedIds);
+  const uruRelegatedSet = new Set(uruguayRelegatedIds);
 
   const clubMap = new Map<string, Club>();
   clubs.forEach((c) => clubMap.set(c.id, c));
@@ -1760,6 +1910,39 @@ export function computeConmebolContinentalQualifiers(params: {
           if (!next) break;
           tryAddLib(next.teamId, 'libertadores_grupos', 'Vaga Direta Liga');
         }
+      } else if (cfg.country === 'Uruguai') {
+        // Uruguai 1 e 2 (Grupos): Campeão e Vice do Campeonato Uruguaio
+        if (uruguayChampionId) {
+          tryAddLib(uruguayChampionId, 'libertadores_grupos', 'Campeão Nacional');
+        }
+        if (uruguayRunnerUpId) {
+          tryAddLib(uruguayRunnerUpId, 'libertadores_grupos', 'Vice-Campeão Nacional');
+        }
+        while (countryLibGrupos.length < cfg.libertadoresGrupos) {
+          const next = nextAvailableFromLeague();
+          if (!next) break;
+          tryAddLib(next.teamId, 'libertadores_grupos', 'Vaga Direta Liga');
+        }
+      } else if (cfg.country === 'Venezuela') {
+        // Venezuela 1 e 2 (Grupos): Campeão Absoluto e melhor da Acumulada / Vice
+        if (venezuelaChampionId) {
+          tryAddLib(venezuelaChampionId, 'libertadores_grupos', 'Campeão Nacional');
+        }
+        if (venezuelaRunnerUpId && venezuelaRunnerUpId !== venezuelaChampionId) {
+          tryAddLib(venezuelaRunnerUpId, 'libertadores_grupos', 'Vice-Campeão Nacional');
+        } else {
+          if (venezuelaAperturaChampId) {
+            tryAddLib(venezuelaAperturaChampId, 'libertadores_grupos', 'Campeão do Apertura');
+          }
+          if (venezuelaClausuraChampId) {
+            tryAddLib(venezuelaClausuraChampId, 'libertadores_grupos', 'Campeão do Clausura');
+          }
+        }
+        while (countryLibGrupos.length < cfg.libertadoresGrupos) {
+          const next = nextAvailableFromLeague();
+          if (!next) break;
+          tryAddLib(next.teamId, 'libertadores_grupos', 'Vaga Direta Liga');
+        }
       } else {
         while (countryLibGrupos.length < cfg.libertadoresGrupos) {
           const next = nextAvailableFromLeague();
@@ -1851,6 +2034,18 @@ export function computeConmebolContinentalQualifiers(params: {
               'Vice Copa Ecuador (Repasse)'
             );
           }
+        } else if (cfg.country === 'Uruguai' && domesticCupChampions.sa_copa_uruguay) {
+          // Regra oficial AUF: Campeão da Copa AUF Uruguay só fica com Uruguai 4 se estiver na 1ª divisão
+          // na temporada seguinte (NÃO rebaixado e NÃO de divisão inferior). Vice NÃO herda: desce para a Anual.
+          const copaUruId = domesticCupChampions.sa_copa_uruguay;
+          const copaUruClub = clubMap.get(copaUruId);
+          const copaUruEligible =
+            copaUruClub &&
+            resolveDefaultUruguay2027Tier(copaUruClub) === 1 &&
+            !uruRelegatedSet.has(copaUruId);
+          if (copaUruEligible) {
+            tryAddLib(copaUruId, 'libertadores_pre_fase1', 'Campeão Copa AUF Uruguay');
+          }
         }
         while (countryLibPre1.length < cfg.libertadoresPreFase1) {
           const next = nextAvailableFromLeague();
@@ -1926,6 +2121,9 @@ export function computeConmebolContinentalQualifiers(params: {
       if (countrySulaClubs.length === 0 && ecuadorCopaLigaRunnerUpId) {
         tryAddSula(ecuadorCopaLigaRunnerUpId, 'Vice Copa de la Liga (Repasse)');
       }
+    } else if (cfg.country === 'Uruguai' && uruguayInicialChampId) {
+      // Uruguai: Campeão do Torneo Inicial garante vaga na Sul-Americana (se não for à Libertadores)
+      tryAddSula(uruguayInicialChampId, 'Campeão do Torneo Inicial');
     }
 
     while (countrySulaClubs.length < cfg.sulamericanaTotal) {
@@ -3004,6 +3202,22 @@ export function awardSouthAmericanLeagueEndPrizes(params: {
       leagueId === 'liga_per_2'
         ? resolvePeruBOutcome(table)
         : null;
+    const uruOutcome =
+      leagueId === 'liga_uru'
+        ? resolveUruguaySeasonOutcome(fixturesSouthAmerica?.liga_uru, table)
+        : null;
+    const uru2Outcome =
+      leagueId === 'liga_uru_2'
+        ? resolveUruguayBOutcome(fixturesSouthAmerica?.liga_uru_2, table, undefined, seasonYear)
+        : null;
+    const venOutcome =
+      leagueId === 'liga_ven'
+        ? resolveVenezuelaSeasonOutcome(fixturesSouthAmerica?.liga_ven, table)
+        : null;
+    const ven2Outcome =
+      leagueId === 'liga_ven_2'
+        ? resolveVenezuelaBOutcome(fixturesSouthAmerica?.liga_ven_2, table)
+        : null;
 
     const champId =
       arg2Outcome?.championId ||
@@ -3014,6 +3228,10 @@ export function awardSouthAmericanLeagueEndPrizes(params: {
       equ2Outcome?.championId ||
       par2Outcome?.championId ||
       per2Outcome?.championId ||
+      uruOutcome?.championId ||
+      uru2Outcome?.promotedIds[0] ||
+      venOutcome?.championId ||
+      ven2Outcome?.championId ||
       table[0]?.teamId;
     const runnerId =
       arg2Outcome?.championRunnerUpId ||
@@ -3023,6 +3241,10 @@ export function awardSouthAmericanLeagueEndPrizes(params: {
       equ2Outcome?.runnerUpId ||
       par2Outcome?.runnerUpId ||
       per2Outcome?.runnerUpId ||
+      uruOutcome?.runnerUpId ||
+      uru2Outcome?.promotedIds[1] ||
+      venOutcome?.runnerUpId ||
+      ven2Outcome?.runnerUpId ||
       table[1]?.teamId;
     if (champId) {
       championClubIds.push(champId);
@@ -3055,11 +3277,57 @@ export function awardSouthAmericanLeagueEndPrizes(params: {
                                 ? `${meta.name} (Tabela Acumulada)`
                                 : leagueId === 'liga_per_2'
                                   ? 'Liga 2 FPF (Peru)'
-                                  : meta.name,
+                                  : leagueId === 'liga_uru'
+                                    ? 'Liga AUF Uruguaya (Campeonato Uruguaio)'
+                                    : leagueId === 'liga_uru_2'
+                                      ? 'Segunda División Profesional (AUF)'
+                                      : leagueId === 'liga_ven'
+                                        ? 'Liga FUTVE (Final Absoluta)'
+                                        : leagueId === 'liga_ven_2'
+                                          ? 'Liga FUTVE 2 (FVF)'
+                                          : meta.name,
         championTeamName: champClub?.name || champId,
         runnerUpTeamName: runnerClub?.name || runnerId || 'Vice-campeão',
         userWon: champId === userClubId,
       });
+    }
+
+    // Uruguai: Troféus de Torneo Inicial, Apertura e Clausura
+    if (leagueId === 'liga_uru' && uruOutcome) {
+      const addUruShort = (id: string | null, label: string) => {
+        if (!id) return;
+        championClubIds.push(id);
+        const c = clubMap.get(id);
+        trophies.push({
+          year: seasonYear,
+          competition: label,
+          championTeamName: c?.name || id,
+          runnerUpTeamName: '—',
+          userWon: id === userClubId,
+        });
+      };
+      addUruShort(uruOutcome.inicialChampId, 'Torneo Inicial (Copa de la Liga AUF)');
+      addUruShort(uruOutcome.aperturaChampId, 'Torneo Apertura (AUF)');
+      addUruShort(uruOutcome.clausuraChampId, 'Torneo Clausura (AUF)');
+    }
+
+    // Venezuela: Troféus de Apertura e Clausura
+    if (leagueId === 'liga_ven' && venOutcome) {
+      const addVenShort = (id: string | null, runner: string | null, label: string) => {
+        if (!id) return;
+        championClubIds.push(id);
+        const c = clubMap.get(id);
+        const r = runner ? clubMap.get(runner) : undefined;
+        trophies.push({
+          year: seasonYear,
+          competition: label,
+          championTeamName: c?.name || id,
+          runnerUpTeamName: r?.name || runner || 'Vice-campeão',
+          userWon: id === userClubId,
+        });
+      };
+      addVenShort(venOutcome.aperturaChampId, venOutcome.aperturaRunnerUpId, 'Torneo Apertura (Liga FUTVE)');
+      addVenShort(venOutcome.clausuraChampId, venOutcome.clausuraRunnerUpId, 'Torneo Clausura (Liga FUTVE)');
     }
 
     // Equador: Troféu de Líder da Fase Regular (R30) e Copa de la Liga
@@ -3265,6 +3533,17 @@ export function awardSouthAmericanLeagueEndPrizes(params: {
         else if (per2Outcome?.promotedIds.includes(row.teamId)) amount = meta.runnerUpPrize;
         else if (pos <= 6) amount = Math.round(meta.runnerUpPrize * 0.45);
         else amount = Math.round(meta.runnerUpPrize * 0.2);
+      } else if (leagueId === 'liga_uru_2') {
+        if (uru2Outcome?.promotedIds[0] === row.teamId) amount = meta.championPrize;
+        else if (uru2Outcome?.promotedIds.includes(row.teamId)) amount = meta.runnerUpPrize;
+        else if (pos <= 6) amount = Math.round(meta.runnerUpPrize * 0.45);
+        else amount = Math.round(meta.runnerUpPrize * 0.2);
+      } else if (leagueId === 'liga_ven_2') {
+        if (ven2Outcome?.championId === row.teamId) amount = meta.championPrize;
+        else if (ven2Outcome?.promotedId === row.teamId || ven2Outcome?.runnerUpId === row.teamId)
+          amount = meta.runnerUpPrize;
+        else if (pos <= 8) amount = Math.round(meta.runnerUpPrize * 0.4);
+        else amount = Math.round(meta.runnerUpPrize * 0.2);
       } else if (pos === 1) amount = meta.championPrize;
       else if (pos === 2) amount = meta.runnerUpPrize;
       else if (pos <= meta.libertadoresBerths) amount = Math.round(meta.runnerUpPrize * 0.65);
@@ -3289,6 +3568,9 @@ export function awardSouthAmericanLeagueEndPrizes(params: {
         const isPar2Relegated = Boolean(par2Outcome?.relegatedIds.includes(row.teamId));
         const isPer2Promoted = Boolean(per2Outcome?.promotedIds.includes(row.teamId));
         const isPer2Relegated = Boolean(per2Outcome?.relegatedIds.includes(row.teamId));
+        const isUru2Promoted = Boolean(uru2Outcome?.promotedIds.includes(row.teamId));
+        const isUru2Relegated = Boolean(uru2Outcome?.relegatedIds.includes(row.teamId));
+        const isVen2Promoted = Boolean(ven2Outcome?.promotedIds.includes(row.teamId));
         const qualNote =
           leagueId === 'liga_arg_2'
             ? isArg2Promoted
@@ -3334,6 +3616,18 @@ export function awardSouthAmericanLeagueEndPrizes(params: {
                 : isPeruAffiliateClub(row.teamId)
                   ? 'Equipe filial: impedida de subir à Liga 1 pelo regulamento FPF.'
                   : 'Temporada encerrada na Liga 2 FPF.'
+            : leagueId === 'liga_uru_2'
+            ? isUru2Promoted
+              ? 'Parabéns! Acesso garantido à Liga AUF Uruguaya!'
+              : isUru2Relegated
+                ? 'Equipe rebaixada pelo Promedio para a Primera Divisional C.'
+                : 'Temporada encerrada na Segunda División Profesional.'
+            : leagueId === 'liga_ven_2'
+            ? isVen2Promoted
+              ? 'Parabéns! Acesso garantido à Liga FUTVE (1ª divisão da Venezuela)!'
+              : isVenezuelaAffiliateClub(row.teamId)
+                ? 'Equipe filial: impedida de subir à Liga FUTVE pelo regulamento FVF.'
+                : 'Temporada encerrada na Liga FUTVE 2.'
             : pos <= meta.libertadoresBerths
             ? 'Classificado para a CONMEBOL Libertadores!'
             : pos <= meta.libertadoresBerths + meta.sulamericanaBerths
@@ -3352,7 +3646,7 @@ export function awardSouthAmericanLeagueEndPrizes(params: {
             amount / 1_000_000
           ).toFixed(1)}M de direitos e premiação. ${qualNote}`,
           type:
-            row.teamId === champId || isArg2Promoted || isBol2Promoted || isChi2Promoted || isCol2Promoted || isEqu2Promoted || isPar2Promoted || isPer2Promoted
+            row.teamId === champId || isArg2Promoted || isBol2Promoted || isChi2Promoted || isCol2Promoted || isEqu2Promoted || isPar2Promoted || isPer2Promoted || isVen2Promoted
               ? 'AWARD'
               : 'FINANCE',
           read: false,

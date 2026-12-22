@@ -105,7 +105,7 @@ const SA_CUP_MIN_COUNTS: Record<SouthAmericanCupId, number> = {
   sa_supercopa_argentina: 1,
   sa_copa_colombia: 37,
   sa_superliga_colombia: 1,
-  sa_copa_uruguay: 17,
+  sa_copa_uruguay: 31,
   sa_supercopa_uruguay: 1,
   sa_copa_ecuador: 29,
   sa_supercopa_ecuador: 1,
@@ -117,7 +117,7 @@ const SA_CUP_MIN_COUNTS: Record<SouthAmericanCupId, number> = {
   sa_supercopa_peru: 1,
   sa_copa_bolivia: 33,
   sa_supercopa_bolivia: 1,
-  sa_copa_venezuela: 15,
+  sa_copa_venezuela: 32,
   sa_supercopa_venezuela: 1,
 };
 

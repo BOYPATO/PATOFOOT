@@ -313,72 +313,88 @@ export const Header: React.FC<HeaderProps> = React.memo(({
           </button>
         </div>
 
-        {/* Center Zone (xl+): Unboxed Date, Season/Round & +1 Day */}
-        <div className="hidden xl:flex items-center gap-2.5 text-xs shrink-0">
+        {/* Center Zone (lg+): Compact Search Trigger Bar matching reference */}
+        <div className="hidden lg:flex items-center flex-1 max-w-md mx-2">
           <button
             type="button"
             onClick={() => {
               soundEngine.playClick();
-              setActiveTab('calendar');
+              onOpenGlobalSearch();
             }}
-            className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-slate-200 hover:text-white hover:bg-slate-800/70 font-medium transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-            title="Abrir Calendário Completo"
+            title="Pesquisar jogadores, times ou competições (Ctrl + K)"
+            aria-label="Pesquisar"
+            className="w-full h-9 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/[0.08] flex items-center justify-between gap-2 text-xs text-slate-400 hover:text-slate-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259]"
           >
-            <Calendar className="w-3.5 h-3.5 text-[#7ee259] shrink-0" />
-            <span className="font-mono tabular-nums">
-              {formatShortDate(currentDate)}/{currentDate.slice(2, 4)}
+            <span className="flex items-center gap-2 min-w-0">
+              <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <span className="truncate">Buscar jogador, clube, técnico...</span>
             </span>
-            <span className="text-slate-600 font-sans" aria-hidden="true">
-              ·
-            </span>
-            <span className="text-slate-400 font-mono tabular-nums">
-              {seasonLabel} · R{currentRound}/{totalRounds}
-            </span>
+            <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded bg-black/40 border border-white/[0.08] text-[10px] font-mono text-slate-500 shrink-0">
+              Ctrl K
+            </kbd>
           </button>
-
-          {onAdvanceDay && (
-            <>
-              <span className="h-4 w-px bg-white/[0.08]" aria-hidden="true" />
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  onAdvanceDay();
-                }}
-                className="px-2.5 py-1.5 rounded-lg text-[#8fea6c] hover:text-white hover:bg-[#7ee259]/12 text-xs font-semibold transition-colors flex items-center gap-1 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259]"
-                title="Avançar 1 Dia de Treino e Descanso (+20% Físico para o elenco)"
-              >
-                <Plus className="w-3.5 h-3.5 shrink-0" />
-                <span>+1 Dia</span>
-              </button>
-            </>
-          )}
         </div>
 
-        {/* Right Zone: Clean controls + Lime Primary CTA */}
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        {/* Right Zone: Stacked CAIXA + Date + Controls + Emerald CTA */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {
               soundEngine.playClick();
               setActiveTab('finances');
             }}
-            title="Ver Finanças & Estádio"
-            className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-white/[0.06] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259] ${
-              isNegativeBalance ? 'text-rose-300' : 'text-slate-200'
-            }`}
+            title={`Ver Finanças & Estádio (${formatCurrency(userClub.finances.balance)})`}
+            className="hidden sm:flex flex-col items-end px-2.5 py-1 rounded-lg hover:bg-white/[0.06] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259]"
           >
-            <Wallet
-              className={`w-3.5 h-3.5 shrink-0 ${
-                isNegativeBalance ? 'text-rose-400' : 'text-[#7ee259]'
+            <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500 leading-none flex items-center gap-1">
+              <Wallet
+                className={`w-2.5 h-2.5 shrink-0 ${
+                  isNegativeBalance ? 'text-rose-400' : 'text-[#7ee259]'
+                }`}
+              />
+              Caixa
+            </span>
+            <span
+              className={`font-mono tabular-nums text-xs font-extrabold leading-tight mt-0.5 ${
+                isNegativeBalance ? 'text-rose-400' : 'text-white'
               }`}
-            />
-            <span className="font-mono tabular-nums">
-              {formatCurrency(userClub.finances.balance)}
+            >
+              {formatCompactCurrency(userClub.finances.balance)}
             </span>
           </button>
 
-          <span className="hidden sm:block h-4 w-px bg-white/[0.08] mx-0.5" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              setActiveTab('calendar');
+            }}
+            className="hidden xl:flex flex-col items-end px-2.5 py-1 rounded-lg hover:bg-white/[0.06] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259]"
+            title="Abrir Calendário Completo"
+          >
+            <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500 leading-none font-mono tabular-nums">
+              {seasonLabel} · R{currentRound}/{totalRounds}
+            </span>
+            <span className="text-xs font-semibold text-slate-200 leading-tight mt-0.5 flex items-center gap-1 font-mono tabular-nums">
+              <Calendar className="w-3 h-3 text-[#7ee259] shrink-0" />
+              {formatShortDate(currentDate)}/{currentDate.slice(2, 4)}
+            </span>
+          </button>
+
+          {onAdvanceDay && (
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                onAdvanceDay();
+              }}
+              className="hidden xl:inline-flex px-2.5 h-8 rounded-lg bg-white/[0.04] hover:bg-[#7ee259]/12 border border-white/[0.08] text-[#8fea6c] hover:text-white text-xs font-semibold transition-colors items-center gap-1 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259]"
+              title="Avançar 1 Dia de Treino e Descanso (+20% Físico para o elenco)"
+            >
+              <Plus className="w-3.5 h-3.5 shrink-0" />
+              <span>+1 Dia</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -388,14 +404,12 @@ export const Header: React.FC<HeaderProps> = React.memo(({
             }}
             title="Pesquisar jogadores, times ou competições (Ctrl + K)"
             aria-label="Pesquisar"
-            className="hidden sm:flex items-center gap-1.5 p-2 lg:px-2.5 lg:py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            className="hidden sm:inline-flex lg:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
           >
             <Search className="w-4 h-4 text-slate-300 shrink-0" />
-            <span className="hidden lg:inline">Buscar</span>
-            <span className="hidden 2xl:inline text-[10px] font-mono text-slate-500 ml-0.5">
-              Ctrl K
-            </span>
           </button>
+
+          <span className="hidden sm:block h-5 w-px bg-white/[0.08] mx-0.5" aria-hidden="true" />
 
           <button
             type="button"
@@ -742,10 +756,10 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                 soundEngine.playClick();
                 onOpenMatchModal();
               }}
-              className="ml-0.5 sm:ml-1 flex items-center gap-1.5 px-3 sm:px-4 min-h-[38px] rounded-xl lime-cta-btn font-extrabold text-xs sm:text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259]"
+              className="ml-0.5 sm:ml-1 flex items-center gap-1.5 px-3.5 sm:px-5 min-h-[38px] rounded-xl lime-cta-btn font-black text-xs sm:text-sm tracking-tight transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259]"
             >
               <PlayCircle className="w-4 h-4 shrink-0" />
-              <span>{isTodayMatchDay ? 'Jogar' : 'Jogar rodada'}</span>
+              <span>{isTodayMatchDay ? 'Jogar' : 'Próximo Jogo'}</span>
             </button>
           )}
         </div>

@@ -14,6 +14,7 @@ import {
   MAX_SQUAD_SIZE,
 } from '../types/game';
 import { getClubEconomyProfile } from '../utils/clubEconomyScale';
+import { computeRealisticStartingBudget } from '../utils/seasonBudgetEngine';
 import {
   calibrateAllClubsRealism,
   computeRealisticPotential,
@@ -211,6 +212,8 @@ import { COLOMBIA_SEGUNDA_2026 } from './colombiaSegunda2026';
 import { ECUADOR_SEGUNDA_2026 } from './ecuadorSegunda2026';
 import { PARAGUAY_SEGUNDA_2026 } from './paraguaySegunda2026';
 import { PERU_SEGUNDA_2026 } from './peruSegunda2026';
+import { URUGUAY_SEGUNDA_2026 } from './uruguaySegunda2026';
+import { VENEZUELA_SEGUNDA_2026 } from './venezuelaSegunda2026';
 import { ensureArgentina2027ClubTiers } from '../utils/argentinaPrimeraNacionalEngine';
 import {
   FREE_AGENTS_2026_SPECS,
@@ -908,29 +911,37 @@ function buildInitialClubFinances(params: {
     Math.round(Math.max(commercialSponsor, weeklyExpenses * 0.62) / 1_000) * 1_000
   );
 
-  const balanceMultiplier =
-    econ.tierId === 'EST'
-      ? 0.45
-      : econ.tierId === 'BR_D'
-      ? 0.9
-      : econ.tierId === 'BR_C' || econ.tierId === 'EU_4'
-      ? 1.5
-      : econ.tierId === 'TIER_LOWER_PRO'
-      ? 1.8
-      : econ.tierId === 'BR_B' || econ.tierId === 'EU_3' || econ.tierId === 'SA_MID'
-      ? 3.0
-      : econ.tierId === 'SA_TOP' || econ.tierId === 'WL_HIGH'
-      ? 6.0
-      : econ.tierId === 'BR_A'
-      ? 8.5
-      : econ.tierId === 'EU_2'
-      ? 9.5
-      : econ.tierId === 'WL_ELITE'
-      ? 18.0
-      : 16.0;
-
-  const startingBalance =
-    Math.round((Math.max(320_000, rep * 450_000 * balanceMultiplier)) / 10_000) * 10_000;
+  const startingBalance = computeRealisticStartingBudget({
+    id: params.id,
+    name: '',
+    shortName: '',
+    initials: '',
+    state: '',
+    division: params.division,
+    reputation: params.reputation,
+    country: params.country,
+    europeanLeagueId: params.europeanLeagueId,
+    southAmericanLeagueId: params.southAmericanLeagueId,
+    worldLeagueId: params.worldLeagueId,
+    colors: { primary: '', secondary: '', text: '' },
+    stadium: { name: '', capacity: params.stadiumCapacity, ticketPrice: 0, level: facilityLevel },
+    finances: {
+      balance: 0,
+      weeklySponsor,
+      weeklyExpenses,
+      stadiumLevel: facilityLevel,
+      trainingFacilityLevel: facilityLevel,
+      medicalFacilityLevel: facilityLevel,
+      youthAcademyLevel: facilityLevel,
+      seasonTicketHolders: 0,
+      totalIncomeSeason: 0,
+      totalExpensesSeason: 0,
+    },
+    tactics: { formation: '4-3-3', mentality: 'Equilibrado', marking: 'Normal', passing: 'Misto' },
+    squad: params.squad,
+    isUser: false,
+    managerName: '',
+  });
 
   const ticketHoldersRatio =
     econ.tierId === 'EST'
@@ -2653,6 +2664,122 @@ function buildSouthAmericanCopaExtraClubs(): Club[] {
       reputation: c.reputation,
       country: 'Peru',
       peruLeagueTier: c.tierLevel,
+      southAmericanLeagueId: undefined,
+      rivals: getDefaultClubRivals(c.id),
+      colors: {
+        primary: c.primaryColor,
+        secondary: c.secondaryColor,
+        text,
+      },
+      stadium: {
+        name: c.stadiumName,
+        capacity,
+        ticketPrice: econ.refTicket,
+        level: finances.stadiumLevel,
+      },
+      finances,
+      tactics: buildDefaultTactics(squad),
+      squad,
+      isUser: false,
+      managerName: c.managerName,
+    });
+  }
+
+  // Clubes da Segunda División Profesional e recém-promovidos da Liga AUF Uruguaya 2027 (14 clubes)
+  for (const c of URUGUAY_SEGUNDA_2026) {
+    const clubContext = {
+      id: c.id,
+      division: 'SA' as Division,
+      country: 'Uruguai',
+      reputation: c.reputation,
+      state: 'URU',
+    };
+    const finalTuples: CuratedPlayerTuple[] = c.players.map((p) => [
+      p[0],
+      p[1],
+      p[2],
+      p[3],
+      p[4],
+      p[5],
+    ]);
+    const squad = buildCuratedPlayersForClub(c.id, 'uru2_26', finalTuples, clubContext);
+    const econ = getClubEconomyProfile(clubContext);
+    const capacity = c.stadiumCapacity;
+    const finances = buildInitialClubFinances({
+      ...clubContext,
+      stadiumCapacity: capacity,
+      squad,
+    });
+    const text = contrastTextForHex(c.primaryColor);
+
+    saExtra.push({
+      id: c.id,
+      name: c.name,
+      shortName: c.shortName,
+      initials: makeShortInitials(c.shortName),
+      state: 'URU',
+      division: 'SA',
+      reputation: c.reputation,
+      country: 'Uruguai',
+      uruguayLeagueTier: c.tierLevel,
+      southAmericanLeagueId: undefined,
+      rivals: getDefaultClubRivals(c.id),
+      colors: {
+        primary: c.primaryColor,
+        secondary: c.secondaryColor,
+        text,
+      },
+      stadium: {
+        name: c.stadiumName,
+        capacity,
+        ticketPrice: econ.refTicket,
+        level: finances.stadiumLevel,
+      },
+      finances,
+      tactics: buildDefaultTactics(squad),
+      squad,
+      isUser: false,
+      managerName: c.managerName,
+    });
+  }
+
+  // Clubes da Liga FUTVE 2 e recém-promovido da Liga FUTVE 2027 (17 clubes)
+  for (const c of VENEZUELA_SEGUNDA_2026) {
+    const clubContext = {
+      id: c.id,
+      division: 'SA' as Division,
+      country: 'Venezuela',
+      reputation: c.reputation,
+      state: 'VEN',
+    };
+    const finalTuples: CuratedPlayerTuple[] = c.players.map((p) => [
+      p[0],
+      p[1],
+      p[2],
+      p[3],
+      p[4],
+      p[5],
+    ]);
+    const squad = buildCuratedPlayersForClub(c.id, 'ven2_26', finalTuples, clubContext);
+    const econ = getClubEconomyProfile(clubContext);
+    const capacity = c.stadiumCapacity;
+    const finances = buildInitialClubFinances({
+      ...clubContext,
+      stadiumCapacity: capacity,
+      squad,
+    });
+    const text = contrastTextForHex(c.primaryColor);
+
+    saExtra.push({
+      id: c.id,
+      name: c.name,
+      shortName: c.shortName,
+      initials: makeShortInitials(c.shortName),
+      state: 'VEN',
+      division: 'SA',
+      reputation: c.reputation,
+      country: 'Venezuela',
+      venezuelaLeagueTier: c.tierLevel,
       southAmericanLeagueId: undefined,
       rivals: getDefaultClubRivals(c.id),
       colors: {

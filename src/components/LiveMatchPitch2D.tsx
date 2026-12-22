@@ -85,6 +85,8 @@ interface LiveMatchPitch2DProps {
   onSkipVarReview?: () => void;
   showSectorOverlay: boolean;
   showFormationLines?: boolean;
+  cameraMode?: '2d' | '3d_lite' | '3d';
+  followBall?: boolean;
   sectorPercentages: {
     homeThirdPct: number;
     midThirdPct: number;
@@ -208,6 +210,8 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
   onSkipVarReview,
   showSectorOverlay,
   showFormationLines = true,
+  cameraMode = '2d',
+  followBall = false,
   sectorPercentages,
   championTeamId = null,
   championClubName,
@@ -836,17 +840,61 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
 
   const ballScale = 1 + Math.min(0.55, ball.z * 0.55);
   const ballShadowOffset = Math.min(10, ball.z * 14);
+  const isTilted3D = cameraMode === '3d' || cameraMode === '3d_lite';
+  const tiltDeg = cameraMode === '3d' ? 24 : cameraMode === '3d_lite' ? 14 : 0;
+  const followShiftPct = followBall
+    ? Math.max(-10, Math.min(10, (50 - ball.x) * 0.24))
+    : 0;
+  const followScale = followBall ? 1.12 : 1;
 
   return (
     <div
-      className="relative w-full aspect-[2.05/1] rounded-2xl overflow-hidden border-2 border-emerald-950 shadow-2xl select-none"
+      className="relative w-full aspect-[2.05/1] rounded-2xl overflow-hidden border border-white/[0.1] shadow-2xl select-none"
       style={{
-        contain: 'layout paint',
-        backgroundColor: '#2c6b22',
-        backgroundImage:
-          'radial-gradient(ellipse at 50% 48%, rgba(84, 178, 52, 0.35) 0%, rgba(28, 72, 20, 0.72) 100%)',
+        backgroundColor: '#070a0f',
+        backgroundImage: isTilted3D
+          ? 'radial-gradient(ellipse at 50% 0%, rgba(16, 40, 28, 0.72) 0%, rgba(7, 10, 15, 0.98) 65%)'
+          : undefined,
+        perspective: isTilted3D ? '1050px' : undefined,
       }}
     >
+      {/* Subtle Far Stadium Stand Strip in 3D modes */}
+      {isTilted3D && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 inset-x-0 h-[14%] z-[1] flex flex-col justify-end overflow-hidden"
+          style={{
+            background:
+              'repeating-linear-gradient(90deg, rgba(250,204,21,0.10) 0px, rgba(250,204,21,0.10) 3px, rgba(15,23,42,0.5) 3px, rgba(15,23,42,0.5) 8px, rgba(244,63,94,0.10) 8px, rgba(244,63,94,0.10) 11px, rgba(15,23,42,0.55) 11px, rgba(15,23,42,0.55) 18px)',
+            maskImage: 'linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.9) 100%)',
+          }}
+        >
+          <div className="h-[5px] w-full bg-gradient-to-r from-emerald-900 via-slate-950 via-sky-900 to-rose-900 border-t border-white/20 opacity-90" />
+        </div>
+      )}
+
+      <div
+        className="w-full h-full transition-transform duration-500 ease-out"
+        style={{
+          transformOrigin: '50% 82%',
+          transform: isTilted3D
+            ? `rotateX(${tiltDeg}deg) scale(${(cameraMode === '3d' ? 0.96 : 0.97) * followScale}) translateX(${followShiftPct}%)`
+            : followBall
+            ? `scale(${followScale}) translateX(${followShiftPct}%)`
+            : undefined,
+        }}
+      >
+      <div
+        className={`relative w-full h-full overflow-hidden ${
+          isTilted3D ? 'rounded-xl border-2 border-emerald-950/90 shadow-[0_24px_50px_rgba(0,0,0,0.7)]' : 'border-2 border-emerald-950 rounded-2xl'
+        }`}
+        style={{
+          contain: 'layout paint',
+          backgroundColor: '#2c6b22',
+          backgroundImage:
+            'radial-gradient(ellipse at 50% 48%, rgba(84, 178, 52, 0.35) 0%, rgba(28, 72, 20, 0.72) 100%)',
+        }}
+      >
       {/* Realistic Alternating Mown Grass Stripes */}
       <div className="absolute inset-0 flex pointer-events-none">
         {Array.from({ length: 14 }).map((_, i) => (
@@ -1828,6 +1876,8 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
           }`}
         />
       )}
+      </div>
+      </div>
     </div>
   );
 });

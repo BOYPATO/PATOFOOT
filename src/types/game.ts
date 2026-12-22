@@ -21,6 +21,7 @@ export type SouthAmericanLeagueId =
   | 'liga_col'
   | 'liga_col_2'
   | 'liga_uru'
+  | 'liga_uru_2'
   | 'liga_equ'
   | 'liga_equ_2'
   | 'liga_chi'
@@ -31,7 +32,8 @@ export type SouthAmericanLeagueId =
   | 'liga_per_2'
   | 'liga_bol'
   | 'liga_bol_2'
-  | 'liga_ven';
+  | 'liga_ven'
+  | 'liga_ven_2';
 
 export type EuropeanLeagueId =
   | 'eng_premier'
@@ -921,6 +923,8 @@ export interface Club {
   ecuadorLeagueTier?: 1 | 2 | 3; // 1 = LigaPro Serie A, 2 = LigaPro Serie B, 3 = Segunda Categoría
   paraguayLeagueTier?: 1 | 2 | 3; // 1 = Copa de Primera APF, 2 = División Intermedia APF, 3 = Primera B / Nacional B
   peruLeagueTier?: 1 | 2 | 3; // 1 = Liga 1 FPF, 2 = Liga 2 FPF, 3 = Liga 3 / Copa Perú
+  uruguayLeagueTier?: 1 | 2 | 3; // 1 = Liga AUF Uruguaya, 2 = Segunda División Profesional, 3 = Primera Divisional C
+  venezuelaLeagueTier?: 1 | 2 | 3; // 1 = Liga FUTVE, 2 = Liga FUTVE 2, 3 = Tercera División
   europeanLeagueId?: EuropeanLeagueId; // Liga europeia específica (ex: 4 divisões da Inglaterra)
   worldLeagueId?: WorldLeagueId; // Liga da América do Norte, Ásia/Rússia ou África
   rivals?: string[]; // IDs dos clubes rivais históricos e diretos
@@ -2988,10 +2992,16 @@ export interface GameSave {
   paraguaySegundaVersion?: number;
   peruFormatVersion?: number;
   peruSegundaVersion?: number;
+  uruguayFormatVersion?: number;
+  uruguaySegundaVersion?: number;
+  venezuelaFormatVersion?: number;
+  venezuelaSegundaVersion?: number;
   argentinaPromediosHistory?: Record<string, Array<{ seasonYear: number; points: number; played: number }>>;
   colombiaPromediosHistory?: Record<string, Array<{ seasonYear: number; points: number; played: number }>>;
   paraguayPromediosHistory?: Record<string, Array<{ seasonYear: number; points: number; played: number }>>;
   paraguayBPromediosHistory?: Record<string, Array<{ seasonYear: number; points: number; played: number }>>;
+  uruguayPromediosHistory?: Record<string, Array<{ seasonYear: number; points: number; played: number }>>;
+  uruguayBPromediosHistory?: Record<string, Array<{ seasonYear: number; points: number; played: number }>>;
   inbox: InboxMessage[];
   transferMarket: Player[]; // Free agents
   freeAgents2026Version?: number;

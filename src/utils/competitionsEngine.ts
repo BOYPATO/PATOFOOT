@@ -377,17 +377,33 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
   },
   liga_uru: {
     id: 'liga_uru',
-    name: 'Campeonato Uruguayo Primera División',
+    name: 'Liga AUF Uruguaya',
     shortName: 'Liga Uruguai',
     description:
-      'A elite uruguaia (AUF) com 16 clubes na Tabla Anual de 30 rodadas. G-3 classifica-se para a CONMEBOL Libertadores e do 4º ao 6º disputa a CONMEBOL Sul-Americana.',
+      '124ª edição da elite uruguaia (AUF) com 16 clubes e 37 jogos na Tabela Anual: Torneo Inicial (2 grupos de 8 + final, vaga Sula), Apertura (15R), Clausura (15R) e Finais (SF + Final). Z-3 pelo Promedio (2 temporadas). 8 vagas CONMEBOL (4 Lib / 4 Sula).',
     badgeEmoji: '🇺🇾',
     primaryColor: '#60a5fa',
     secondaryColor: '#1e3a8a',
     isCup: false,
     category: 'south_america',
     officialClubsCount: 16,
-    formatSummary: '16 clubes · 30 rodadas · G-3 Libertadores / 4º–6º Sul-Americana',
+    formatSummary:
+      '16 clubes · Inicial (R1–8) + Apertura (R9–23) + Clausura (R24–38) + Finais · Z-3 Promedios · 4 Lib / 4 Sula',
+  },
+  liga_uru_2: {
+    id: 'liga_uru_2',
+    name: 'Segunda División Profesional (2ª URU)',
+    shortName: 'Segunda URU',
+    description:
+      '120ª edição da segunda divisão do Uruguai (AUF) com 14 clubes: Torneo Competencia (2 grupos de 7 + final), Fase Regular (26R) e Playoffs do 3º acesso (3º–6º). Campeão e vice sobem direto. Z-2 pelo Promedio (2026 + 2027).',
+    badgeEmoji: '🇺🇾',
+    primaryColor: '#2563eb',
+    secondaryColor: '#eff6ff',
+    isCup: false,
+    category: 'south_america',
+    officialClubsCount: 14,
+    formatSummary:
+      '14 clubes · Competencia (R1–7) + Regular (26R) + Playoffs 3º acesso · 3 acessos · Z-2 Promedios',
   },
   liga_equ: {
     id: 'liga_equ',
@@ -536,14 +552,30 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Liga FUTVE Primera División (Venezuela)',
     shortName: 'Liga Venezuela',
     description:
-      'A primeira divisão venezuelana (FVF / Liga FUTVE) com 14 clubes em 26 rodadas. G-2 garante vaga na CONMEBOL Libertadores e do 3º ao 5º disputam a CONMEBOL Sul-Americana.',
+      'A primeira divisão venezuelana (FVF / Liga FUTVE) com 14 clubes no novo formato 2027: Apertura (13R + Quartas/Semis/Final ida e volta), Clausura (13R + Quartas/Semis/Final ida e volta) e Final Absoluta ida e volta. 4 vagas Libertadores e 4 Sul-Americana; Z-1 rebaixado.',
     badgeEmoji: '🇻🇪',
     primaryColor: '#9f1239',
     secondaryColor: '#facc15',
     isCup: false,
     category: 'south_america',
     officialClubsCount: 14,
-    formatSummary: '14 clubes · 26 rodadas · G-2 Libertadores / 3º–5º Sul-Americana',
+    formatSummary:
+      '14 clubes · Apertura/Clausura (13R + QF/SF/Final ida/volta) + Final Absoluta · Z-1 · 4 Lib / 4 Sula',
+  },
+  liga_ven_2: {
+    id: 'liga_ven_2',
+    name: 'Liga FUTVE 2 (2ª VEN)',
+    shortName: 'Liga FUTVE 2',
+    description:
+      'A segunda divisão da Venezuela (FVF) com 17 clubes divididos em 2 grupos regionalizados (Centro-Ocidental com 8 e Centro-Oriental com 9) em 4 turnos, seguidos de repescagem em jogo único e mata-mata ida e volta. Apenas o campeão (independente) sobe à Liga FUTVE.',
+    badgeEmoji: '🇻🇪',
+    primaryColor: '#b91c1c',
+    secondaryColor: '#fef08a',
+    isCup: false,
+    category: 'south_america',
+    officialClubsCount: 17,
+    formatSummary:
+      '17 clubes · 2 grupos (4 turnos) + Repescagem + QF/SF/Final ida/volta · 1 acesso',
   },
   champions_league: {
     id: 'champions_league',
@@ -1587,14 +1619,14 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Copa AUF Uruguay',
     shortName: 'Copa Uruguai',
     description:
-      'A Copa nacional do futebol uruguaio! 16 clubes, Semifinais em ida e volta e Grande Final no histórico Estadio Centenario em Montevidéu.',
+      'A Copa nacional do futebol uruguaio! Todos os 30 clubes (16 da Liga AUF Uruguaya + 14 da Segunda División): 14 jogos na Fase Preliminar (2 melhores da 1ª entram nas Oitavas), Quartas, Semifinais ida e volta e Final no Estadio Centenario. Campeão leva vaga Uruguai 4 na Libertadores (somente se permanecer na 1ª divisão).',
     badgeEmoji: '🇺🇾',
     primaryColor: '#60a5fa',
     secondaryColor: '#1e3a8a',
     isCup: true,
     category: 'south_america',
-    officialClubsCount: 16,
-    formatSummary: '16 clubes · Semifinais Ida e Volta · Final no mítico Estadio Centenario',
+    officialClubsCount: 30,
+    formatSummary: '30 clubes · Preliminar (14 jogos) + Oitavas + Quartas + Semis Ida/Volta + Final no Centenario',
   },
   sa_supercopa_uruguay: {
     id: 'sa_supercopa_uruguay',
@@ -1755,14 +1787,14 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     name: 'Copa Venezuela (FVF)',
     shortName: 'Copa Venezuela',
     description:
-      'O torneio eliminatório da Venezuela! 14 clubes da Liga FUTVE, fase preliminar, Quartas, Semifinais em ida e volta e Final no Estádio Olímpico da UCV.',
+      'O torneio eliminatório da Venezuela reunindo todos os 31 clubes (14 da Liga FUTVE + 17 da Liga FUTVE 2)! 1 cabeça de chave entra direto nas Oitavas, 30 clubes disputam a Fase Preliminar, Oitavas, Quartas, Semifinais ida e volta e Final no Estádio Olímpico da UCV.',
     badgeEmoji: '🇻🇪',
     primaryColor: '#78350f',
     secondaryColor: '#facc15',
     isCup: true,
     category: 'south_america',
-    officialClubsCount: 14,
-    formatSummary: '14 clubes · Semifinais Ida e Volta · Final no Olímpico da UCV em Caracas',
+    officialClubsCount: 31,
+    formatSummary: '31 clubes (1ª + 2ª) · Preliminar, Oitavas, Quartas, Semi ida/volta e Final na UCV',
   },
   sa_supercopa_venezuela: {
     id: 'sa_supercopa_venezuela',
@@ -10976,23 +11008,25 @@ export function structureSouthAmericanCupCalendar(
       break;
     }
     case 'sa_copa_uruguay': {
+      const r32 = findNonCollidingMidweekDate({
+        seasonYear,
+        targetMonth: 7,
+        startDayOfMonth: 17,
+        preferredDayOfWeek: 3,
+        leagueOccupiedDates,
+        blockedDates,
+      });
+      blockedDates.add(r32);
       const r16 = findNonCollidingMidweekDate({
         seasonYear,
-        targetMonth: 3,
+        targetMonth: 8,
         startDayOfMonth: 18,
         preferredDayOfWeek: 3,
         leagueOccupiedDates,
         blockedDates,
       });
+      blockedDates.add(r16);
       const qf = findNonCollidingMidweekDate({
-        seasonYear,
-        targetMonth: 5,
-        startDayOfMonth: 20,
-        preferredDayOfWeek: 3,
-        leagueOccupiedDates,
-        blockedDates,
-      });
-      const sf_ida = findNonCollidingMidweekDate({
         seasonYear,
         targetMonth: 9,
         startDayOfMonth: 16,
@@ -11000,23 +11034,34 @@ export function structureSouthAmericanCupCalendar(
         leagueOccupiedDates,
         blockedDates,
       });
+      blockedDates.add(qf);
+      const sf_ida = findNonCollidingMidweekDate({
+        seasonYear,
+        targetMonth: 10,
+        startDayOfMonth: 14,
+        preferredDayOfWeek: 3,
+        leagueOccupiedDates,
+        blockedDates,
+      });
       blockedDates.add(sf_ida);
       const sf_volta = findNonCollidingMidweekDate({
         seasonYear,
-        targetMonth: 9,
-        startDayOfMonth: 30,
+        targetMonth: 10,
+        startDayOfMonth: 28,
         preferredDayOfWeek: 3,
         leagueOccupiedDates,
         blockedDates,
       });
+      blockedDates.add(sf_volta);
       const fin = findNonCollidingMidweekDate({
         seasonYear,
         targetMonth: 11,
-        startDayOfMonth: 4,
+        startDayOfMonth: 24,
         preferredDayOfWeek: 3,
         leagueOccupiedDates,
         blockedDates,
       });
+      registerPhaseDates('preliminar', [r32]);
       registerPhaseDates('oitavas', [r16]);
       registerPhaseDates('quartas', [qf]);
       registerPhaseDates('semifinal_ida', [sf_ida]);
@@ -11416,10 +11461,19 @@ export function structureSouthAmericanCupCalendar(
       break;
     }
     case 'sa_copa_venezuela': {
-      const r16 = findNonCollidingMidweekDate({
+      const prelim = findNonCollidingMidweekDate({
         seasonYear,
         targetMonth: 4,
-        startDayOfMonth: 29,
+        startDayOfMonth: 8,
+        preferredDayOfWeek: 3,
+        leagueOccupiedDates,
+        blockedDates,
+      });
+      blockedDates.add(prelim);
+      const r16 = findNonCollidingMidweekDate({
+        seasonYear,
+        targetMonth: 5,
+        startDayOfMonth: 6,
         preferredDayOfWeek: 3,
         leagueOccupiedDates,
         blockedDates,
@@ -11457,6 +11511,7 @@ export function structureSouthAmericanCupCalendar(
         leagueOccupiedDates,
         blockedDates,
       });
+      registerPhaseDates('preliminar', [prelim]);
       registerPhaseDates('oitavas', [r16]);
       registerPhaseDates('quartas', [qf]);
       registerPhaseDates('semifinal_ida', [sf_ida]);

@@ -652,6 +652,32 @@ import {
   resolvePeruBOutcome,
 } from './utils/peruSegundaEngine';
 import {
+  CURRENT_URUGUAY_FORMAT_VERSION,
+  CURRENT_URUGUAY_SEGUNDA_VERSION,
+  computeUruguayRelegatedIds,
+  ensureUruguayLigaFixtures,
+  recordUruguaySeasonIntoPromediosHistory,
+  resolveDefaultUruguay2027Tier,
+  resolveUruguaySeasonOutcome,
+} from './utils/uruguayLeagueEngine';
+import {
+  ensureUruguaySegundaFixtures,
+  recordUruguayBSeasonIntoPromediosHistory,
+  resolveUruguayBOutcome,
+} from './utils/uruguaySegundaEngine';
+import {
+  CURRENT_VENEZUELA_FORMAT_VERSION,
+  CURRENT_VENEZUELA_SEGUNDA_VERSION,
+  computeVenezuelaAnnualStandings,
+  ensureVenezuelaLigaFixtures,
+  resolveDefaultVenezuela2027Tier,
+  resolveVenezuelaSeasonOutcome,
+} from './utils/venezuelaLeagueEngine';
+import {
+  ensureVenezuelaSegundaFixtures,
+  resolveVenezuelaBOutcome,
+} from './utils/venezuelaSegundaEngine';
+import {
   applyCalibratedSouthAmericaProfilesToClubs,
   calibrateAllSouthAmericanLeaguesWithAI,
   calibrateSouthAmericanLeagueWithAI,
@@ -1230,6 +1256,14 @@ function sanitizeSave(save: GameSave): GameSave {
     (save.peruFormatVersion ?? 0) < CURRENT_PERU_FORMAT_VERSION;
   const needsPeruSegundaMigration =
     (save.peruSegundaVersion ?? 0) < CURRENT_PERU_SEGUNDA_VERSION;
+  const needsUruguayFormatMigration =
+    (save.uruguayFormatVersion ?? 0) < CURRENT_URUGUAY_FORMAT_VERSION;
+  const needsUruguaySegundaMigration =
+    (save.uruguaySegundaVersion ?? 0) < CURRENT_URUGUAY_SEGUNDA_VERSION;
+  const needsVenezuelaFormatMigration =
+    (save.venezuelaFormatVersion ?? 0) < CURRENT_VENEZUELA_FORMAT_VERSION;
+  const needsVenezuelaSegundaMigration =
+    (save.venezuelaSegundaVersion ?? 0) < CURRENT_VENEZUELA_SEGUNDA_VERSION;
   const needsSaudiArabia2026RosterMigration =
     (save.saudiArabia2026RosterVersion ?? 0) < CURRENT_SAUDI_2026_ROSTER_VERSION;
   const needsMexico2026RosterMigration =
@@ -1980,6 +2014,40 @@ function sanitizeSave(save: GameSave): GameSave {
                 peruLeagueTier: templateClub?.peruLeagueTier,
               })
           : clubWorking.peruLeagueTier,
+      uruguayLeagueTier:
+        clubCountry === 'Uruguai' && resolvedDivision === 'SA'
+          ? needsUruguaySegundaMigration
+            ? resolveDefaultUruguay2027Tier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                uruguayLeagueTier: clubWorking.uruguayLeagueTier,
+              })
+            : clubWorking.uruguayLeagueTier ||
+              resolveDefaultUruguay2027Tier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                uruguayLeagueTier: templateClub?.uruguayLeagueTier,
+              })
+          : clubWorking.uruguayLeagueTier,
+      venezuelaLeagueTier:
+        clubCountry === 'Venezuela' && resolvedDivision === 'SA'
+          ? needsVenezuelaSegundaMigration
+            ? resolveDefaultVenezuela2027Tier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                venezuelaLeagueTier: clubWorking.venezuelaLeagueTier,
+              })
+            : clubWorking.venezuelaLeagueTier ||
+              resolveDefaultVenezuela2027Tier({
+                id: clubWorking.id,
+                country: clubCountry,
+                division: resolvedDivision,
+                venezuelaLeagueTier: templateClub?.venezuelaLeagueTier,
+              })
+          : clubWorking.venezuelaLeagueTier,
       southAmericanLeagueId:
         clubWorking.id.startsWith('sa_arg2_') ||
         clubWorking.id.startsWith('sa_bol2_') ||
@@ -1987,7 +2055,9 @@ function sanitizeSave(save: GameSave): GameSave {
         clubWorking.id.startsWith('sa_col2_') ||
         clubWorking.id.startsWith('sa_equ2_') ||
         clubWorking.id.startsWith('sa_par2_') ||
-        clubWorking.id.startsWith('sa_per2_')
+        clubWorking.id.startsWith('sa_per2_') ||
+        clubWorking.id.startsWith('sa_uru2_') ||
+        clubWorking.id.startsWith('sa_ven2_')
           ? undefined
           : clubWorking.southAmericanLeagueId || templateClub?.southAmericanLeagueId,
       worldLeagueId:
@@ -3801,6 +3871,10 @@ function sanitizeSave(save: GameSave): GameSave {
       !(needsParaguayFormatMigration && leagueId === 'liga_par') &&
       !(needsPeruSegundaMigration && (leagueId === 'liga_per_2' || leagueId === 'liga_per')) &&
       !(needsPeruFormatMigration && leagueId === 'liga_per') &&
+      !(needsUruguaySegundaMigration && (leagueId === 'liga_uru_2' || leagueId === 'liga_uru')) &&
+      !(needsUruguayFormatMigration && leagueId === 'liga_uru') &&
+      !(needsVenezuelaSegundaMigration && (leagueId === 'liga_ven_2' || leagueId === 'liga_ven')) &&
+      !(needsVenezuelaFormatMigration && leagueId === 'liga_ven') &&
       Array.isArray(savedFix) &&
       savedFix.length > 0 &&
       Array.isArray(savedStd) &&
@@ -3888,7 +3962,37 @@ function sanitizeSave(save: GameSave): GameSave {
                                 sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_per_2'),
                                 saSeasonYear
                               )
-                            : baseSaFixtures;
+                            : leagueId === 'liga_uru' &&
+                                (needsUruguayFormatMigration ||
+                                  needsUruguaySegundaMigration ||
+                                  !hasCompleteSavedLeague)
+                              ? ensureUruguayLigaFixtures(
+                                  baseSaFixtures,
+                                  sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_uru'),
+                                  saSeasonYear
+                                )
+                              : leagueId === 'liga_uru_2'
+                                ? ensureUruguaySegundaFixtures(
+                                    baseSaFixtures,
+                                    sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_uru_2'),
+                                    saSeasonYear
+                                  )
+                                : leagueId === 'liga_ven' &&
+                                    (needsVenezuelaFormatMigration ||
+                                      needsVenezuelaSegundaMigration ||
+                                      !hasCompleteSavedLeague)
+                                  ? ensureVenezuelaLigaFixtures(
+                                      baseSaFixtures,
+                                      sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_ven'),
+                                      saSeasonYear
+                                    )
+                                  : leagueId === 'liga_ven_2'
+                                    ? ensureVenezuelaSegundaFixtures(
+                                        baseSaFixtures,
+                                        sanitizedClubs.filter((c) => getClubSouthAmericanLeagueId(c) === 'liga_ven_2'),
+                                        saSeasonYear
+                                      )
+                                    : baseSaFixtures;
     standingsSouthAmerica[leagueId] = hasCompleteSavedLeague
       ? savedStd
       : saTemplate.standingsSouthAmerica[leagueId];
@@ -4119,13 +4223,25 @@ function sanitizeSave(save: GameSave): GameSave {
       Array.isArray(remappedCup) &&
       remappedCup.length < 37 &&
       !remappedCup.some((f) => f.played);
+    const shouldUpgradeUruguayCup =
+      cupId === 'sa_copa_uruguay' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 31 &&
+      !remappedCup.some((f) => f.played);
+    const shouldUpgradeVenezuelaCup =
+      cupId === 'sa_copa_venezuela' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 32 &&
+      !remappedCup.some((f) => f.played);
     fixturesSouthAmericanCups[cupId] =
       shouldUpgradeBoliviaCup ||
       shouldUpgradeChileCup ||
       shouldUpgradeColombiaCup ||
       shouldUpgradeEcuadorCup ||
       shouldUpgradeParaguayCup ||
-      shouldUpgradePeruCup
+      shouldUpgradePeruCup ||
+      shouldUpgradeUruguayCup ||
+      shouldUpgradeVenezuelaCup
         ? saCupsTemplates[cupId] || []
         : mergeCupTemplateWithPlayed(saCupsTemplates[cupId] || [], remappedCup);
   }
@@ -4409,10 +4525,16 @@ function sanitizeSave(save: GameSave): GameSave {
     paraguaySegundaVersion: CURRENT_PARAGUAY_SEGUNDA_VERSION,
     peruFormatVersion: CURRENT_PERU_FORMAT_VERSION,
     peruSegundaVersion: CURRENT_PERU_SEGUNDA_VERSION,
+    uruguayFormatVersion: CURRENT_URUGUAY_FORMAT_VERSION,
+    uruguaySegundaVersion: CURRENT_URUGUAY_SEGUNDA_VERSION,
+    venezuelaFormatVersion: CURRENT_VENEZUELA_FORMAT_VERSION,
+    venezuelaSegundaVersion: CURRENT_VENEZUELA_SEGUNDA_VERSION,
     argentinaPromediosHistory: save.argentinaPromediosHistory,
     colombiaPromediosHistory: save.colombiaPromediosHistory,
     paraguayPromediosHistory: save.paraguayPromediosHistory,
     paraguayBPromediosHistory: save.paraguayBPromediosHistory,
+    uruguayPromediosHistory: save.uruguayPromediosHistory,
+    uruguayBPromediosHistory: save.uruguayBPromediosHistory,
     saudiArabia2026RosterVersion: CURRENT_SAUDI_2026_ROSTER_VERSION,
     mexico2026RosterVersion: CURRENT_MEXICO_2026_ROSTER_VERSION,
     usaMls2026RosterVersion: CURRENT_USA_MLS_2026_ROSTER_VERSION,
@@ -6556,6 +6678,10 @@ export default function App() {
       paraguaySegundaVersion: CURRENT_PARAGUAY_SEGUNDA_VERSION,
       peruFormatVersion: CURRENT_PERU_FORMAT_VERSION,
       peruSegundaVersion: CURRENT_PERU_SEGUNDA_VERSION,
+      uruguayFormatVersion: CURRENT_URUGUAY_FORMAT_VERSION,
+      uruguaySegundaVersion: CURRENT_URUGUAY_SEGUNDA_VERSION,
+      venezuelaFormatVersion: CURRENT_VENEZUELA_FORMAT_VERSION,
+      venezuelaSegundaVersion: CURRENT_VENEZUELA_SEGUNDA_VERSION,
       saudiArabia2026RosterVersion: CURRENT_SAUDI_2026_ROSTER_VERSION,
       mexico2026RosterVersion: CURRENT_MEXICO_2026_ROSTER_VERSION,
       usaMls2026RosterVersion: CURRENT_USA_MLS_2026_ROSTER_VERSION,
@@ -12840,6 +12966,22 @@ export default function App() {
         completedPrev.fixturesSouthAmerica?.liga_per,
         completedPrev.standingsSouthAmerica?.liga_per
       );
+      const uruOutcome = resolveUruguaySeasonOutcome(
+        completedPrev.fixturesSouthAmerica?.liga_uru,
+        completedPrev.standingsSouthAmerica?.liga_uru
+      );
+      const uruTableForQual = completedPrev.standingsSouthAmerica?.liga_uru || [];
+      const uruRelegatedIdsForQual = computeUruguayRelegatedIds(
+        uruTableForQual.map((s) => s.teamId),
+        uruTableForQual,
+        completedPrev.uruguayPromediosHistory,
+        curSaYear,
+        3
+      );
+      const venOutcome = resolveVenezuelaSeasonOutcome(
+        completedPrev.fixturesSouthAmerica?.liga_ven,
+        completedPrev.standingsSouthAmerica?.liga_ven
+      );
 
       // Sistema Real de Classificação CONMEBOL (47 clubes na Libertadores + 56 na Sul-Americana)
       const conmebolQualifiers = computeConmebolContinentalQualifiers({
@@ -12868,6 +13010,14 @@ export default function App() {
         paraguayClausuraChampId: parChamps.clausuraChampId || undefined,
         peruAperturaChampId: perChamps.aperturaChampId || undefined,
         peruClausuraChampId: perChamps.clausuraChampId || undefined,
+        uruguayChampionId: uruOutcome.championId || undefined,
+        uruguayRunnerUpId: uruOutcome.runnerUpId || undefined,
+        uruguayInicialChampId: uruOutcome.inicialChampId || undefined,
+        uruguayRelegatedIds: uruRelegatedIdsForQual,
+        venezuelaChampionId: venOutcome.championId || undefined,
+        venezuelaRunnerUpId: venOutcome.runnerUpId || undefined,
+        venezuelaAperturaChampId: venOutcome.aperturaChampId || undefined,
+        venezuelaClausuraChampId: venOutcome.clausuraChampId || undefined,
         targetSeasonYear: nextYear,
       });
 
@@ -13023,6 +13173,16 @@ export default function App() {
       const updatedParBPromediosHistory = recordParaguayBSeasonIntoPromediosHistory(
         completedPrev.paraguayBPromediosHistory,
         completedPrev.standingsSouthAmerica?.liga_par_2 || [],
+        curSaYear
+      );
+      const updatedUruPromediosHistory = recordUruguaySeasonIntoPromediosHistory(
+        completedPrev.uruguayPromediosHistory,
+        completedPrev.standingsSouthAmerica?.liga_uru || [],
+        curSaYear
+      );
+      const updatedUruBPromediosHistory = recordUruguayBSeasonIntoPromediosHistory(
+        completedPrev.uruguayBPromediosHistory,
+        completedPrev.standingsSouthAmerica?.liga_uru_2 || [],
         curSaYear
       );
       const arg2Outcome = resolvePrimeraNacionalOutcome(
@@ -13219,6 +13379,52 @@ export default function App() {
         perTier3Pool.filter((id) => !perPromotedSet.has(id)).slice(0, per2RelegatedSet.size)
       );
 
+      // Troca dos 3 rebaixados pelo Promedio (Z-3) da Liga AUF Uruguaya pelos 3 promovidos da Segunda División
+      const uruTable = completedPrev.standingsSouthAmerica?.liga_uru || [];
+      const uru2Table = completedPrev.standingsSouthAmerica?.liga_uru_2 || [];
+      const uruRelegatedIds = computeUruguayRelegatedIds(
+        uruTable.map((s) => s.teamId),
+        uruTable,
+        completedPrev.uruguayPromediosHistory,
+        curSaYear,
+        3
+      );
+      const uru2Outcome = resolveUruguayBOutcome(
+        completedPrev.fixturesSouthAmerica?.liga_uru_2,
+        uru2Table,
+        completedPrev.uruguayBPromediosHistory,
+        curSaYear
+      );
+      const uruRelegatedSet = new Set(uruRelegatedIds);
+      const uruPromotedIds = uru2Outcome.promotedIds
+        .filter((id) => !uruRelegatedSet.has(id))
+        .slice(0, uruRelegatedIds.length);
+      const uruPromotedSet = new Set(uruPromotedIds);
+      const uru2RelegatedSet = new Set(uru2Outcome.relegatedIds);
+      const uruTier3Pool = clubsAfterYouthRolloverSa
+        .filter((c) => c.country === 'Uruguai' && c.division === 'SA' && c.uruguayLeagueTier === 3)
+        .map((c) => c.id);
+      const uru3PromotedSet = new Set(
+        uruTier3Pool.filter((id) => !uruPromotedSet.has(id)).slice(0, uru2RelegatedSet.size)
+      );
+
+      // Troca do último colocado (Z-1) da Liga FUTVE pelo campeão (independente) da Liga FUTVE 2
+      const venAnnualTable = computeVenezuelaAnnualStandings(
+        completedPrev.fixturesSouthAmerica?.liga_ven,
+        completedPrev.standingsSouthAmerica?.liga_ven
+      );
+      const ven2Table = completedPrev.standingsSouthAmerica?.liga_ven_2 || [];
+      const venRelegatedIds = venAnnualTable.length > 0 ? [venAnnualTable[venAnnualTable.length - 1].teamId] : [];
+      const ven2Outcome = resolveVenezuelaBOutcome(
+        completedPrev.fixturesSouthAmerica?.liga_ven_2,
+        ven2Table
+      );
+      const venRelegatedSet = new Set(venRelegatedIds);
+      const venPromotedIds = ven2Outcome.promotedIds
+        .filter((id) => !venRelegatedSet.has(id))
+        .slice(0, venRelegatedIds.length);
+      const venPromotedSet = new Set(venPromotedIds);
+
       argRelegatedIds.forEach((cid) => relegatedClubIdsSet.add(cid));
       argPromotedIds.forEach((cid) => promotedClubIdsSet.add(cid));
       arg2RelegatedSet.forEach((cid) => relegatedClubIdsSet.add(cid));
@@ -13245,6 +13451,12 @@ export default function App() {
       perPromotedIds.forEach((cid) => promotedClubIdsSet.add(cid));
       per2RelegatedSet.forEach((cid) => relegatedClubIdsSet.add(cid));
       per3PromotedSet.forEach((cid) => promotedClubIdsSet.add(cid));
+      uruRelegatedIds.forEach((cid) => relegatedClubIdsSet.add(cid));
+      uruPromotedIds.forEach((cid) => promotedClubIdsSet.add(cid));
+      uru2RelegatedSet.forEach((cid) => relegatedClubIdsSet.add(cid));
+      uru3PromotedSet.forEach((cid) => promotedClubIdsSet.add(cid));
+      venRelegatedIds.forEach((cid) => relegatedClubIdsSet.add(cid));
+      venPromotedIds.forEach((cid) => promotedClubIdsSet.add(cid));
 
       const ratingsTransitionedClubs = applySeasonEndRatingsTransition(
         clubsAfterYouthRolloverSa,
@@ -13284,7 +13496,13 @@ export default function App() {
         perRelegatedSet.size > 0 ||
         perPromotedSet.size > 0 ||
         per2RelegatedSet.size > 0 ||
-        per3PromotedSet.size > 0
+        per3PromotedSet.size > 0 ||
+        uruRelegatedSet.size > 0 ||
+        uruPromotedSet.size > 0 ||
+        uru2RelegatedSet.size > 0 ||
+        uru3PromotedSet.size > 0 ||
+        venRelegatedSet.size > 0 ||
+        venPromotedSet.size > 0
           ? updatedClubsBase.map((c) => {
               if (argRelegatedSet.has(c.id)) return { ...c, argentinaLeagueTier: 2 as const };
               if (argPromotedSet.has(c.id)) return { ...c, argentinaLeagueTier: 1 as const };
@@ -13312,6 +13530,12 @@ export default function App() {
               if (perPromotedSet.has(c.id)) return { ...c, peruLeagueTier: 1 as const };
               if (per2RelegatedSet.has(c.id) && per3PromotedSet.size > 0) return { ...c, peruLeagueTier: 3 as const };
               if (per3PromotedSet.has(c.id)) return { ...c, peruLeagueTier: 2 as const };
+              if (uruRelegatedSet.has(c.id)) return { ...c, uruguayLeagueTier: 2 as const };
+              if (uruPromotedSet.has(c.id)) return { ...c, uruguayLeagueTier: 1 as const };
+              if (uru2RelegatedSet.has(c.id) && uru3PromotedSet.size > 0) return { ...c, uruguayLeagueTier: 3 as const };
+              if (uru3PromotedSet.has(c.id)) return { ...c, uruguayLeagueTier: 2 as const };
+              if (venRelegatedSet.has(c.id)) return { ...c, venezuelaLeagueTier: 2 as const };
+              if (venPromotedSet.has(c.id)) return { ...c, venezuelaLeagueTier: 1 as const };
               return c;
             })
           : updatedClubsBase;
@@ -13658,10 +13882,16 @@ export default function App() {
         paraguaySegundaVersion: CURRENT_PARAGUAY_SEGUNDA_VERSION,
         peruFormatVersion: CURRENT_PERU_FORMAT_VERSION,
         peruSegundaVersion: CURRENT_PERU_SEGUNDA_VERSION,
+        uruguayFormatVersion: CURRENT_URUGUAY_FORMAT_VERSION,
+        uruguaySegundaVersion: CURRENT_URUGUAY_SEGUNDA_VERSION,
+        venezuelaFormatVersion: CURRENT_VENEZUELA_FORMAT_VERSION,
+        venezuelaSegundaVersion: CURRENT_VENEZUELA_SEGUNDA_VERSION,
         argentinaPromediosHistory: updatedArgPromediosHistory,
         colombiaPromediosHistory: updatedColPromediosHistory,
         paraguayPromediosHistory: updatedParPromediosHistory,
         paraguayBPromediosHistory: updatedParBPromediosHistory,
+        uruguayPromediosHistory: updatedUruPromediosHistory,
+        uruguayBPromediosHistory: updatedUruBPromediosHistory,
         saudiArabia2026RosterVersion: CURRENT_SAUDI_2026_ROSTER_VERSION,
         mexico2026RosterVersion: CURRENT_MEXICO_2026_ROSTER_VERSION,
         usaMls2026RosterVersion: CURRENT_USA_MLS_2026_ROSTER_VERSION,
@@ -16885,6 +17115,8 @@ export default function App() {
             colombiaPromediosHistory={gameState.colombiaPromediosHistory}
             paraguayPromediosHistory={gameState.paraguayPromediosHistory}
             paraguayBPromediosHistory={gameState.paraguayBPromediosHistory}
+            uruguayPromediosHistory={gameState.uruguayPromediosHistory}
+            uruguayBPromediosHistory={gameState.uruguayBPromediosHistory}
             initialCompetition={standingsInitialComp}
             initialSubTab={standingsInitialSubTab}
             initialEstadualGroup={standingsInitialEstadualGroup}

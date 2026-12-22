@@ -6,8 +6,11 @@ import {
   EuropeanLeagueId,
   GameSave,
   ManagerSpecialtyId,
+  SouthAmericanLeagueId,
   WorldLeagueId,
 } from '../types/game';
+import { computeRealisticStartingBudget } from '../utils/seasonBudgetEngine';
+import stadiumNightBackdrop from '../assets/images/stadium_night_backdrop_1797951336706.jpg';
 import { MANAGER_SPECIALTIES } from '../utils/managerSpecialtyEngine';
 import {
   CAREER_CHALLENGES,
@@ -410,9 +413,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
   const [managerName, setManagerName] = useState<string>(
     savedCareer?.managerName || authSession?.displayName || 'Treinador'
   );
-  const [selectedDivision, setSelectedDivision] = useState<CareerPickerRegion>('A');
+  const [selectedDivision, setSelectedDivision] = useState<CareerPickerRegion>('SA');
+  const [selectedBrDivision, setSelectedBrDivision] = useState<'ALL' | 'A' | 'B' | 'C' | 'D' | 'EST'>('A');
   const [selectedEstadualUf, setSelectedEstadualUf] = useState<BrazilianStateUF | 'ALL'>('ALL');
-  const [selectedSaCountry, setSelectedSaCountry] = useState<string>('ALL');
+  const [selectedSaCountry, setSelectedSaCountry] = useState<string>('Brasil');
+  const [selectedSaLeague, setSelectedSaLeague] = useState<SouthAmericanLeagueId | 'ALL'>('ALL');
+  const [selectedEuCountry, setSelectedEuCountry] = useState<string>('ALL');
   const [selectedEuLeague, setSelectedEuLeague] = useState<EuropeanLeagueId | 'ALL'>('ALL');
   const [selectedWlLeague, setSelectedWlLeague] = useState<WorldLeagueId | 'ALL'>('ALL');
   const [selectedClubId, setSelectedClubId] = useState<string>(
@@ -549,8 +555,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
       AFRICA: [],
     };
     const estByUf = new Map<BrazilianStateUF, Club[]>();
+    const brUniqueById = new Map<string, Club>();
     const saByCountry = new Map<string, Club[]>();
+    const saByLeague = new Map<SouthAmericanLeagueId, Club[]>();
+    const saAllCombined: Club[] = [];
     const euByLeague = new Map<EuropeanLeagueId, Club[]>();
+    const euByCountry = new Map<string, Club[]>();
     const wlByLeague = new Map<WorldLeagueId, Club[]>();
     const allPlayableClubs: Club[] = [];
 
@@ -559,8 +569,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
         clubById,
         byDivision,
         estByUf,
+        brAll: [] as Club[],
+        saAllCombined,
         saByCountry,
+        saByLeague,
         euByLeague,
+        euByCountry,
         wlByLeague,
         allPlayableClubs,
       };
@@ -586,6 +600,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
 
       if (c.division === 'A' || c.division === 'B' || c.division === 'C' || c.division === 'D') {
         byDivision[c.division].push(c);
+        brUniqueById.set(c.id, c);
       }
 
       if (
@@ -595,6 +610,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
         (c.division === 'EST' || allEstadualParticipantIds.has(c.id))
       ) {
         byDivision.EST.push(c);
+        brUniqueById.set(c.id, c);
         const mappedUfs = estCfgById.get(c.id);
         if (mappedUfs && mappedUfs.length > 0) {
           for (const uf of mappedUfs) {
@@ -608,10 +624,17 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
 
       if (c.division === 'SA') {
         byDivision.SA.push(c);
+        saAllCombined.push(c);
         const country = c.country || '';
         const list = saByCountry.get(country);
         if (list) list.push(c);
         else saByCountry.set(country, [c]);
+        const saId = getClubSouthAmericanLeagueId(c);
+        if (saId) {
+          const lList = saByLeague.get(saId);
+          if (lList) lList.push(c);
+          else saByLeague.set(saId, [c]);
+        }
       } else if (c.division === 'EU') {
         byDivision.EU.push(c);
         const euId = getClubEuropeanLeagueId(c);
@@ -619,6 +642,20 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
           const list = euByLeague.get(euId);
           if (list) list.push(c);
           else euByLeague.set(euId, [c]);
+          const country = EUROPEAN_LEAGUES_META[euId].country || c.country || 'Europa';
+          const cList = euByCountry.get(country);
+          if (cList) {
+            if (!cList.some((existing) => existing.id === c.id)) cList.push(c);
+          } else {
+            euByCountry.set(country, [c]);
+          }
+        } else if (c.country) {
+          const cList = euByCountry.get(c.country);
+          if (cList) {
+            if (!cList.some((existing) => existing.id === c.id)) cList.push(c);
+          } else {
+            euByCountry.set(c.country, [c]);
+          }
         }
       } else if (c.division === 'WL') {
         byDivision.WL.push(c);
@@ -634,16 +671,75 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
       }
     }
 
+    const brAll = Array.from(brUniqueById.values());
+    saByCountry.set('Brasil', brAll);
+    saAllCombined.unshift(...brAll);
+
     return {
       clubById,
       byDivision,
       estByUf,
+      brAll,
+      saAllCombined,
       saByCountry,
+      saByLeague,
       euByLeague,
+      euByCountry,
       wlByLeague,
       allPlayableClubs,
     };
   }, [showClubPicker, clubs, allEstadualParticipantIds]);
+
+  // Grouped Country Folders for América do Sul (Brasil + all SA nations) and Europa
+  const saCountryFolders = useMemo(() => {
+    const map = new Map<string, { country: string; flagEmoji: string; leagueIds: SouthAmericanLeagueId[] }>();
+    for (const saId of SOUTH_AMERICAN_LEAGUE_IDS) {
+      const meta = SOUTH_AMERICAN_LEAGUES_META[saId];
+      const existing = map.get(meta.country);
+      if (existing) {
+        existing.leagueIds.push(saId);
+      } else {
+        map.set(meta.country, {
+          country: meta.country,
+          flagEmoji: meta.flagEmoji,
+          leagueIds: [saId],
+        });
+      }
+    }
+    const others = Array.from(map.values()).sort((a, b) => a.country.localeCompare(b.country, 'pt-BR'));
+    return [
+      { country: 'Brasil', flagEmoji: '🇧🇷', leagueIds: [] as SouthAmericanLeagueId[] },
+      ...others,
+    ];
+  }, []);
+
+  const euCountryFolders = useMemo(() => {
+    const map = new Map<string, { country: string; flagEmoji: string; leagueIds: EuropeanLeagueId[] }>();
+    for (const euId of EUROPEAN_LEAGUE_IDS) {
+      const meta = EUROPEAN_LEAGUES_META[euId];
+      const country = meta.country || 'Europa';
+      if (country === 'Europa') continue;
+      const existing = map.get(country);
+      if (existing) {
+        existing.leagueIds.push(euId);
+      } else {
+        map.set(country, {
+          country,
+          flagEmoji: meta.flagEmoji,
+          leagueIds: [euId],
+        });
+      }
+    }
+    const priorityOrder = ['Inglaterra', 'Espanha', 'Itália', 'Alemanha', 'França', 'Portugal', 'Holanda'];
+    return Array.from(map.values()).sort((a, b) => {
+      const ia = priorityOrder.indexOf(a.country);
+      const ib = priorityOrder.indexOf(b.country);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.country.localeCompare(b.country, 'pt-BR');
+    });
+  }, []);
 
   const sectorRatingsCache = useMemo(
     () => new Map<string, ReturnType<typeof getClubSectorRatings>>(),
@@ -683,11 +779,32 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
               setSelectedDivision('AFRICA');
             }
             setSelectedWlLeague(wlId || 'ALL');
-          } else {
-            setSelectedDivision(favClub.division);
+          } else if (
+            favClub.division === 'A' ||
+            favClub.division === 'B' ||
+            favClub.division === 'C' ||
+            favClub.division === 'D' ||
+            favClub.division === 'EST'
+          ) {
+            setSelectedDivision('SA');
+            setSelectedSaCountry('Brasil');
+            setSelectedBrDivision(favClub.division);
             if (favClub.division === 'EST' && favClub.state) {
               setSelectedEstadualUf(favClub.state as BrazilianStateUF);
             }
+          } else if (favClub.division === 'EU') {
+            setSelectedDivision('EU');
+            const euId = getClubEuropeanLeagueId(favClub);
+            setSelectedEuCountry(
+              euId ? EUROPEAN_LEAGUES_META[euId].country || favClub.country || 'ALL' : favClub.country || 'ALL'
+            );
+            setSelectedEuLeague(euId || 'ALL');
+          } else if (favClub.division === 'SA') {
+            setSelectedDivision('SA');
+            setSelectedSaCountry(favClub.country || 'ALL');
+            setSelectedSaLeague(getClubSouthAmericanLeagueId(favClub) || 'ALL');
+          } else {
+            setSelectedDivision(favClub.division);
           }
         }
       }
@@ -727,8 +844,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
   }, [
     showClubPicker,
     selectedDivision,
+    selectedBrDivision,
     selectedEstadualUf,
     selectedSaCountry,
+    selectedSaLeague,
+    selectedEuCountry,
     selectedEuLeague,
     selectedWlLeague,
     clubSearchQuery,
@@ -738,7 +858,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
     if (!showClubPicker) return [];
     const q = clubSearchQuery.trim().toLowerCase();
 
-    // Global instant search across all 930+ clubs when typing 2+ characters
+    // Global instant search across all clubs when typing 2+ characters
     if (q.length >= 2) {
       return clubCatalogIndex.allPlayableClubs.filter(
         (c) =>
@@ -755,15 +875,38 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
         selectedWlLeague !== 'ALL'
           ? clubCatalogIndex.wlByLeague.get(selectedWlLeague) || []
           : clubCatalogIndex.byDivision[selectedDivision];
+    } else if (selectedDivision === 'SA') {
+      if (selectedSaCountry === 'ALL') {
+        baseList = clubCatalogIndex.saAllCombined;
+      } else if (selectedSaCountry === 'Brasil') {
+        if (selectedBrDivision === 'ALL') {
+          baseList = clubCatalogIndex.brAll;
+        } else if (selectedBrDivision === 'EST') {
+          baseList =
+            selectedEstadualUf !== 'ALL'
+              ? clubCatalogIndex.estByUf.get(selectedEstadualUf) || []
+              : clubCatalogIndex.byDivision.EST;
+        } else {
+          baseList = clubCatalogIndex.byDivision[selectedBrDivision] || [];
+        }
+      } else if (selectedSaLeague !== 'ALL') {
+        baseList = clubCatalogIndex.saByLeague.get(selectedSaLeague) || [];
+      } else {
+        baseList = clubCatalogIndex.saByCountry.get(selectedSaCountry) || [];
+      }
+    } else if (selectedDivision === 'EU') {
+      if (selectedEuLeague !== 'ALL') {
+        baseList = clubCatalogIndex.euByLeague.get(selectedEuLeague) || [];
+      } else if (selectedEuCountry !== 'ALL') {
+        baseList = clubCatalogIndex.euByCountry.get(selectedEuCountry) || [];
+      } else {
+        baseList = clubCatalogIndex.byDivision.EU;
+      }
     } else if (selectedDivision === 'EST') {
       baseList =
         selectedEstadualUf !== 'ALL'
           ? clubCatalogIndex.estByUf.get(selectedEstadualUf) || []
           : clubCatalogIndex.byDivision.EST;
-    } else if (selectedDivision === 'SA' && selectedSaCountry !== 'ALL') {
-      baseList = clubCatalogIndex.saByCountry.get(selectedSaCountry) || [];
-    } else if (selectedDivision === 'EU' && selectedEuLeague !== 'ALL') {
-      baseList = clubCatalogIndex.euByLeague.get(selectedEuLeague) || [];
     } else {
       baseList = clubCatalogIndex.byDivision[selectedDivision] || [];
     }
@@ -778,8 +921,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
   }, [
     showClubPicker,
     selectedDivision,
+    selectedBrDivision,
     selectedEstadualUf,
     selectedSaCountry,
+    selectedSaLeague,
+    selectedEuCountry,
     selectedEuLeague,
     selectedWlLeague,
     clubSearchQuery,
@@ -1040,13 +1186,19 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
   };
 
   return (
-    <div className="relative min-h-[100dvh] bg-[#070c16] text-white flex flex-col justify-between overflow-x-clip select-none">
-      {/* Subtle Lightweight Atmospheric Backdrop */}
+    <div className="relative min-h-[100dvh] bg-[#080b10] text-white flex flex-col justify-between overflow-x-clip select-none">
+      {/* Atmospheric Night Stadium Backdrop */}
+      <img
+        src={stadiumNightBackdrop}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 w-full h-full object-cover object-center opacity-45"
+      />
       <div
-        className="absolute inset-0 pointer-events-none"
+        className="pointer-events-none fixed inset-0"
         style={{
-          backgroundImage:
-            'radial-gradient(circle at 50% 45%, rgba(14, 165, 233, 0.12), transparent 52%), radial-gradient(circle at 12% 10%, rgba(2, 132, 199, 0.12), transparent 40%), radial-gradient(circle at 88% 90%, rgba(6, 182, 212, 0.10), transparent 40%)',
+          background:
+            'linear-gradient(180deg, rgba(7,11,17,0.72) 0%, rgba(7,11,17,0.68) 42%, rgba(7,11,17,0.92) 85%, #070a0f 100%)',
         }}
       />
 
@@ -2409,24 +2561,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                 }
               }}
             >
-              {/* Division Tabs */}
-              <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 overflow-x-auto horizontal-league-scroll max-w-full">
+              {/* Continent Folders (Brasil grouped inside América do Sul, Europe grouped by country) */}
+              <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-white/[0.08] overflow-x-auto horizontal-league-scroll max-w-full">
                 {(
                   [
-                    { id: 'A', label: 'Série A' },
-                    { id: 'B', label: 'Série B' },
-                    { id: 'C', label: 'Série C' },
-                    { id: 'D', label: 'Série D' },
-                    { id: 'EST', label: 'Estaduais (27)' },
-                    { id: 'SA', label: 'América do Sul' },
-                    { id: 'NA', label: 'América do Norte' },
-                    { id: 'EU', label: 'Europa' },
-                    { id: 'ASIA_RUS', label: 'Ásia & Rússia' },
-                    { id: 'AFRICA', label: 'África' },
+                    { id: 'SA', label: 'América do Sul', count: clubCatalogIndex.saAllCombined.length },
+                    { id: 'EU', label: 'Europa', count: clubCatalogIndex.byDivision.EU.length },
+                    { id: 'NA', label: 'América do Norte', count: clubCatalogIndex.byDivision.NA.length },
+                    { id: 'ASIA_RUS', label: 'Ásia', count: clubCatalogIndex.byDivision.ASIA_RUS.length },
+                    { id: 'AFRICA', label: 'África', count: clubCatalogIndex.byDivision.AFRICA.length },
                   ] as const
                 ).map((tab) => {
-                  const tabClubs = clubCatalogIndex.byDivision[tab.id];
-                  const divCount = tabClubs.length;
+                  const active = selectedDivision === tab.id;
                   return (
                     <button
                       key={tab.id}
@@ -2435,222 +2581,388 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                         soundEngine.playClick();
                         setSelectedDivision(tab.id);
                         setClubSearchQuery('');
-                        if (tab.id !== 'EST') {
+                        if (tab.id === 'SA') {
+                          setSelectedSaCountry('Brasil');
+                          setSelectedSaLeague('ALL');
+                          setSelectedBrDivision('A');
                           setSelectedEstadualUf('ALL');
-                        }
-                        if (tab.id !== 'SA') {
-                          setSelectedSaCountry('ALL');
-                        }
-                        if (tab.id !== 'EU') {
+                          if (clubCatalogIndex.byDivision.A[0]) {
+                            setSelectedClubId(clubCatalogIndex.byDivision.A[0].id);
+                          }
+                        } else if (tab.id === 'EU') {
+                          setSelectedEuCountry('ALL');
                           setSelectedEuLeague('ALL');
+                          if (clubCatalogIndex.byDivision.EU[0]) {
+                            setSelectedClubId(clubCatalogIndex.byDivision.EU[0].id);
+                          }
+                        } else {
+                          setSelectedWlLeague('ALL');
+                          const firstWl = clubCatalogIndex.byDivision[tab.id][0];
+                          if (firstWl) setSelectedClubId(firstWl.id);
                         }
-                        setSelectedWlLeague('ALL');
-                        if (tabClubs[0]) setSelectedClubId(tabClubs[0].id);
                       }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                        selectedDivision === tab.id
-                          ? 'bg-sky-400 text-slate-950 font-black'
-                          : 'text-slate-400 hover:text-white'
+                      className={`px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#7ee259] text-[#071105] font-black'
+                          : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
                       }`}
                     >
                       <span>{tab.label}</span>{' '}
-                      <span className="font-mono tabular-nums opacity-75">({divCount})</span>
+                      <span className="font-mono tabular-nums opacity-75">({tab.count})</span>
                     </button>
                   );
                 })}
               </div>
 
-            {/* Brazilian 27 State Championships Scrollable Bar */}
-            {selectedDivision === 'EST' && (
-              <CareerLeagueScrollBar
-                title="Campeonatos Estaduais do Brasil 2027 (27 Unidades Federativas)"
-                subtitle="Selecione qualquer estado para comandar um clube e disputar vagas na Série D, Copa do Brasil, Copa do Nordeste ou Copa Verde"
-                accentColor="emerald"
-              >
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    soundEngine.playClick();
-                    setSelectedEstadualUf('ALL');
-                    const firstEst = clubCatalogIndex.byDivision.EST[0];
-                    if (firstEst) setSelectedClubId(firstEst.id);
-                    const btn = e.currentTarget;
-                    btn.parentElement?.scrollTo({ left: 0, behavior: 'smooth' });
-                  }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                    selectedEstadualUf === 'ALL'
-                      ? 'bg-emerald-400 text-slate-950 font-black shadow-sm'
-                      : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700'
-                  }`}
-                >
-                  Todos os 27 Estaduais ({clubCatalogIndex.byDivision.EST.length})
-                </button>
-                {ESTADUAIS_2026_CONFIG.map((cfg) => {
-                  const stateClubs = clubCatalogIndex.estByUf.get(cfg.uf) || [];
-                  const active = selectedEstadualUf === cfg.uf;
-                  return (
-                    <button
-                      key={cfg.uf}
-                      type="button"
-                      onClick={(e) => {
-                        soundEngine.playClick();
-                        setSelectedEstadualUf(cfg.uf);
-                        if (stateClubs[0]) {
-                          setSelectedClubId(stateClubs[0].id);
-                        }
-                        const btn = e.currentTarget;
-                        const parent = btn.parentElement;
-                        if (parent) {
-                          const targetScroll =
-                            btn.offsetLeft - parent.clientWidth / 2 + btn.clientWidth / 2;
-                          parent.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
-                        }
-                      }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1.5 cursor-pointer ${
-                        active
-                          ? 'bg-emerald-400 text-slate-950 font-black shadow-sm'
-                          : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700'
-                      }`}
-                    >
-                      <span>{cfg.shortName}</span>
-                      <span className="font-mono tabular-nums opacity-75">
-                        ({stateClubs.length})
-                      </span>
-                    </button>
-                  );
-                })}
-              </CareerLeagueScrollBar>
-            )}
-
-            {/* South American National League Scrollable Bar */}
+            {/* América do Sul: Country Folders (Brasil + all SA countries) */}
             {selectedDivision === 'SA' && (
-              <CareerLeagueScrollBar
-                title={`Ligas da América do Sul (${SOUTH_AMERICAN_LEAGUE_IDS.length} Ligas Nacionais)`}
-                subtitle="Arraste a barra, use a roda do mouse ou clique nas setas para ver todas"
-                accentColor="emerald"
-              >
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    soundEngine.playClick();
-                    setSelectedSaCountry('ALL');
-                    const firstSa = clubCatalogIndex.byDivision.SA[0];
-                    if (firstSa) setSelectedClubId(firstSa.id);
-                    const btn = e.currentTarget;
-                    btn.parentElement?.scrollTo({ left: 0, behavior: 'smooth' });
-                  }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                    selectedSaCountry === 'ALL'
-                      ? 'bg-emerald-400 text-slate-950 font-black shadow-sm'
-                      : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700'
-                  }`}
+              <div className="space-y-2.5">
+                <CareerLeagueScrollBar
+                  title={`Países da América do Sul (${saCountryFolders.length} pastas · Brasil + CONMEBOL)`}
+                  subtitle="Escolha um país para ver suas divisões e estaduais"
+                  accentColor="emerald"
                 >
-                  🌎 Todas as 9 Ligas ({clubCatalogIndex.byDivision.SA.length})
-                </button>
-                {SOUTH_AMERICAN_LEAGUE_IDS.map((saId) => {
-                  const meta = SOUTH_AMERICAN_LEAGUES_META[saId];
-                  const countryClubs = clubCatalogIndex.saByCountry.get(meta.country) || [];
-                  const active = selectedSaCountry === meta.country;
-                  return (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      soundEngine.playClick();
+                      setSelectedSaCountry('ALL');
+                      setSelectedSaLeague('ALL');
+                      const firstSa = clubCatalogIndex.saAllCombined[0];
+                      if (firstSa) setSelectedClubId(firstSa.id);
+                      e.currentTarget.parentElement?.scrollTo({ left: 0, behavior: 'smooth' });
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      selectedSaCountry === 'ALL'
+                        ? 'bg-[#7ee259] text-[#071105] font-black shadow-sm'
+                        : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700'
+                    }`}
+                  >
+                    🌎 Todos ({clubCatalogIndex.saAllCombined.length})
+                  </button>
+                  {saCountryFolders.map((folder) => {
+                    const countryClubs = clubCatalogIndex.saByCountry.get(folder.country) || [];
+                    const active = selectedSaCountry === folder.country;
+                    return (
+                      <button
+                        key={folder.country}
+                        type="button"
+                        onClick={(e) => {
+                          soundEngine.playClick();
+                          setSelectedSaCountry(folder.country);
+                          setSelectedSaLeague('ALL');
+                          setSelectedEstadualUf('ALL');
+                          if (folder.country === 'Brasil') {
+                            setSelectedBrDivision('A');
+                            if (clubCatalogIndex.byDivision.A[0]) {
+                              setSelectedClubId(clubCatalogIndex.byDivision.A[0].id);
+                            }
+                          } else if (countryClubs[0]) {
+                            setSelectedClubId(countryClubs[0].id);
+                          }
+                          const btn = e.currentTarget;
+                          const parent = btn.parentElement;
+                          if (parent) {
+                            const targetScroll =
+                              btn.offsetLeft - parent.clientWidth / 2 + btn.clientWidth / 2;
+                            parent.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
+                          }
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1.5 cursor-pointer ${
+                          active
+                            ? 'bg-[#7ee259] text-[#071105] font-black shadow-sm'
+                            : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700'
+                        }`}
+                      >
+                        <span>{folder.flagEmoji}</span>
+                        <span>{folder.country}</span>
+                        <span className="font-mono tabular-nums opacity-75">
+                          ({countryClubs.length})
+                        </span>
+                      </button>
+                    );
+                  })}
+                </CareerLeagueScrollBar>
+
+                {/* Sub-bar: Brasil Competitions inside Brasil folder */}
+                {selectedSaCountry === 'Brasil' && (
+                  <div className="flex items-center gap-1.5 flex-wrap px-1">
+                    {(
+                      [
+                        { id: 'ALL', label: 'Todas do Brasil', count: clubCatalogIndex.brAll.length },
+                        { id: 'A', label: 'Série A', count: clubCatalogIndex.byDivision.A.length },
+                        { id: 'B', label: 'Série B', count: clubCatalogIndex.byDivision.B.length },
+                        { id: 'C', label: 'Série C', count: clubCatalogIndex.byDivision.C.length },
+                        { id: 'D', label: 'Série D', count: clubCatalogIndex.byDivision.D.length },
+                        { id: 'EST', label: 'Estaduais (27)', count: clubCatalogIndex.byDivision.EST.length },
+                      ] as const
+                    ).map((brTab) => {
+                      const active = selectedBrDivision === brTab.id;
+                      return (
+                        <button
+                          key={brTab.id}
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            setSelectedBrDivision(brTab.id);
+                            setSelectedEstadualUf('ALL');
+                            const list =
+                              brTab.id === 'ALL'
+                                ? clubCatalogIndex.brAll
+                                : clubCatalogIndex.byDivision[brTab.id];
+                            if (list[0]) setSelectedClubId(list[0].id);
+                          }}
+                          className={`px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer border ${
+                            active
+                              ? 'bg-emerald-500/20 text-[#8fea6c] border-[#7ee259]/50'
+                              : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'
+                          }`}
+                        >
+                          {brTab.label}{' '}
+                          <span className="font-mono tabular-nums opacity-75">({brTab.count})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Sub-bar: State picker when Estaduais selected inside Brasil */}
+                {selectedSaCountry === 'Brasil' && selectedBrDivision === 'EST' && (
+                  <CareerLeagueScrollBar
+                    title="Campeonatos Estaduais do Brasil 2027 (27 Unidades Federativas)"
+                    subtitle="Selecione qualquer estado para comandar um clube e disputar vagas na Série D, Copa do Brasil, Copa do Nordeste ou Copa Verde"
+                    accentColor="emerald"
+                  >
                     <button
-                      key={saId}
                       type="button"
                       onClick={(e) => {
                         soundEngine.playClick();
-                        setSelectedSaCountry(meta.country);
-                        if (countryClubs[0]) {
-                          setSelectedClubId(countryClubs[0].id);
-                        }
-                        const btn = e.currentTarget;
-                        const parent = btn.parentElement;
-                        if (parent) {
-                          const targetScroll =
-                            btn.offsetLeft - parent.clientWidth / 2 + btn.clientWidth / 2;
-                          parent.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
-                        }
+                        setSelectedEstadualUf('ALL');
+                        const firstEst = clubCatalogIndex.byDivision.EST[0];
+                        if (firstEst) setSelectedClubId(firstEst.id);
+                        e.currentTarget.parentElement?.scrollTo({ left: 0, behavior: 'smooth' });
                       }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1.5 cursor-pointer ${
-                        active
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                        selectedEstadualUf === 'ALL'
                           ? 'bg-emerald-400 text-slate-950 font-black shadow-sm'
                           : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700'
                       }`}
                     >
-                      <span>{meta.flagEmoji}</span>
-                      <span>{meta.country}</span>
-                      <span className="font-mono tabular-nums opacity-75">
-                        ({countryClubs.length})
-                      </span>
+                      Todos os 27 Estaduais ({clubCatalogIndex.byDivision.EST.length})
                     </button>
-                  );
-                })}
-              </CareerLeagueScrollBar>
+                    {ESTADUAIS_2026_CONFIG.map((cfg) => {
+                      const stateClubs = clubCatalogIndex.estByUf.get(cfg.uf) || [];
+                      const active = selectedEstadualUf === cfg.uf;
+                      return (
+                        <button
+                          key={cfg.uf}
+                          type="button"
+                          onClick={(e) => {
+                            soundEngine.playClick();
+                            setSelectedEstadualUf(cfg.uf);
+                            if (stateClubs[0]) setSelectedClubId(stateClubs[0].id);
+                            const btn = e.currentTarget;
+                            const parent = btn.parentElement;
+                            if (parent) {
+                              const targetScroll =
+                                btn.offsetLeft - parent.clientWidth / 2 + btn.clientWidth / 2;
+                              parent.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
+                            }
+                          }}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1.5 cursor-pointer ${
+                            active
+                              ? 'bg-emerald-400 text-slate-950 font-black shadow-sm'
+                              : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700'
+                          }`}
+                        >
+                          <span>{cfg.shortName}</span>
+                          <span className="font-mono tabular-nums opacity-75">
+                            ({stateClubs.length})
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </CareerLeagueScrollBar>
+                )}
+
+                {/* Sub-bar: Multi-division picker for SA countries (Argentina, Bolívia, Chile, Colômbia, Equador, Paraguai, Peru, Uruguai, Venezuela) */}
+                {selectedSaCountry !== 'ALL' &&
+                  selectedSaCountry !== 'Brasil' &&
+                  (() => {
+                    const folder = saCountryFolders.find((f) => f.country === selectedSaCountry);
+                    if (!folder || folder.leagueIds.length <= 1) return null;
+                    const countryTotal = (clubCatalogIndex.saByCountry.get(folder.country) || []).length;
+                    return (
+                      <div className="flex items-center gap-1.5 flex-wrap px-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            setSelectedSaLeague('ALL');
+                            const first = clubCatalogIndex.saByCountry.get(folder.country)?.[0];
+                            if (first) setSelectedClubId(first.id);
+                          }}
+                          className={`px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer border ${
+                            selectedSaLeague === 'ALL'
+                              ? 'bg-emerald-500/20 text-[#8fea6c] border-[#7ee259]/50'
+                              : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'
+                          }`}
+                        >
+                          Todas ({countryTotal})
+                        </button>
+                        {folder.leagueIds.map((saId) => {
+                          const meta = SOUTH_AMERICAN_LEAGUES_META[saId];
+                          const lClubs = clubCatalogIndex.saByLeague.get(saId) || [];
+                          const active = selectedSaLeague === saId;
+                          return (
+                            <button
+                              key={saId}
+                              type="button"
+                              onClick={() => {
+                                soundEngine.playClick();
+                                setSelectedSaLeague(saId);
+                                if (lClubs[0]) setSelectedClubId(lClubs[0].id);
+                              }}
+                              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer border ${
+                                active
+                                  ? 'bg-emerald-500/20 text-[#8fea6c] border-[#7ee259]/50'
+                                  : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'
+                              }`}
+                            >
+                              {meta.shortName}{' '}
+                              <span className="font-mono tabular-nums opacity-75">
+                                ({lClubs.length})
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+              </div>
             )}
 
-            {/* European National League Scrollable Bar */}
+            {/* Europa: Country Folders (e.g. Inglaterra contains Premier League, Championship, League One, League Two) */}
             {selectedDivision === 'EU' && (
-              <CareerLeagueScrollBar
-                title={`Ligas da Europa (${EUROPEAN_LEAGUE_IDS.length} Ligas Nacionais)`}
-                subtitle="Arraste a barra, use a roda do mouse ou clique nas setas para ver todas"
-                accentColor="sky"
-              >
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    soundEngine.playClick();
-                    setSelectedEuLeague('ALL');
-                    const firstEu = clubCatalogIndex.byDivision.EU[0];
-                    if (firstEu) setSelectedClubId(firstEu.id);
-                    const btn = e.currentTarget;
-                    btn.parentElement?.scrollTo({ left: 0, behavior: 'smooth' });
-                  }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                    selectedEuLeague === 'ALL'
-                      ? 'bg-sky-400 text-slate-950 font-black shadow-sm'
-                      : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700'
-                  }`}
+              <div className="space-y-2.5">
+                <CareerLeagueScrollBar
+                  title={`Países da Europa (${euCountryFolders.length} pastas nacionais)`}
+                  subtitle="Todas as divisões de cada país reunidas em uma única pasta"
+                  accentColor="sky"
                 >
-                  🌍 Todas as 13 Ligas ({clubCatalogIndex.byDivision.EU.length})
-                </button>
-                {EUROPEAN_LEAGUE_IDS.map((euId) => {
-                  const meta = EUROPEAN_LEAGUES_META[euId];
-                  const leagueClubs = clubCatalogIndex.euByLeague.get(euId) || [];
-                  const active = selectedEuLeague === euId;
-                  return (
-                    <button
-                      key={euId}
-                      type="button"
-                      onClick={(e) => {
-                        soundEngine.playClick();
-                        setSelectedEuLeague(euId);
-                        if (leagueClubs[0]) {
-                          setSelectedClubId(leagueClubs[0].id);
-                        }
-                        const btn = e.currentTarget;
-                        const parent = btn.parentElement;
-                        if (parent) {
-                          const targetScroll =
-                            btn.offsetLeft - parent.clientWidth / 2 + btn.clientWidth / 2;
-                          parent.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
-                        }
-                      }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1.5 cursor-pointer ${
-                        active
-                          ? 'bg-sky-400 text-slate-950 font-black shadow-sm'
-                          : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700'
-                      }`}
-                    >
-                      <span>{meta.flagEmoji}</span>
-                      <span>{meta.shortName}</span>
-                      <span className="font-mono tabular-nums opacity-75">
-                        ({leagueClubs.length})
-                      </span>
-                    </button>
-                  );
-                })}
-              </CareerLeagueScrollBar>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      soundEngine.playClick();
+                      setSelectedEuCountry('ALL');
+                      setSelectedEuLeague('ALL');
+                      const firstEu = clubCatalogIndex.byDivision.EU[0];
+                      if (firstEu) setSelectedClubId(firstEu.id);
+                      e.currentTarget.parentElement?.scrollTo({ left: 0, behavior: 'smooth' });
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      selectedEuCountry === 'ALL'
+                        ? 'bg-sky-400 text-slate-950 font-black shadow-sm'
+                        : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700'
+                    }`}
+                  >
+                    🌍 Todos ({clubCatalogIndex.byDivision.EU.length})
+                  </button>
+                  {euCountryFolders.map((folder) => {
+                    const countryClubs = clubCatalogIndex.euByCountry.get(folder.country) || [];
+                    const active = selectedEuCountry === folder.country;
+                    return (
+                      <button
+                        key={folder.country}
+                        type="button"
+                        onClick={(e) => {
+                          soundEngine.playClick();
+                          setSelectedEuCountry(folder.country);
+                          setSelectedEuLeague('ALL');
+                          if (countryClubs[0]) {
+                            setSelectedClubId(countryClubs[0].id);
+                          }
+                          const btn = e.currentTarget;
+                          const parent = btn.parentElement;
+                          if (parent) {
+                            const targetScroll =
+                              btn.offsetLeft - parent.clientWidth / 2 + btn.clientWidth / 2;
+                            parent.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
+                          }
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1.5 cursor-pointer ${
+                          active
+                            ? 'bg-sky-400 text-slate-950 font-black shadow-sm'
+                            : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700'
+                        }`}
+                      >
+                        <span>{folder.flagEmoji}</span>
+                        <span>{folder.country}</span>
+                        <span className="font-mono tabular-nums opacity-75">
+                          ({countryClubs.length})
+                        </span>
+                      </button>
+                    );
+                  })}
+                </CareerLeagueScrollBar>
+
+                {/* Sub-bar: Divisions inside selected European Country Folder */}
+                {selectedEuCountry !== 'ALL' &&
+                  (() => {
+                    const folder = euCountryFolders.find((f) => f.country === selectedEuCountry);
+                    if (!folder || folder.leagueIds.length <= 1) return null;
+                    const countryTotal = (clubCatalogIndex.euByCountry.get(folder.country) || []).length;
+                    return (
+                      <div className="flex items-center gap-1.5 flex-wrap px-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            setSelectedEuLeague('ALL');
+                            const first = clubCatalogIndex.euByCountry.get(folder.country)?.[0];
+                            if (first) setSelectedClubId(first.id);
+                          }}
+                          className={`px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer border ${
+                            selectedEuLeague === 'ALL'
+                              ? 'bg-sky-500/20 text-sky-300 border-sky-400/50'
+                              : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'
+                          }`}
+                        >
+                          Todas ({countryTotal})
+                        </button>
+                        {folder.leagueIds.map((euId) => {
+                          const meta = EUROPEAN_LEAGUES_META[euId];
+                          const lClubs = clubCatalogIndex.euByLeague.get(euId) || [];
+                          const active = selectedEuLeague === euId;
+                          return (
+                            <button
+                              key={euId}
+                              type="button"
+                              onClick={() => {
+                                soundEngine.playClick();
+                                setSelectedEuLeague(euId);
+                                if (lClubs[0]) setSelectedClubId(lClubs[0].id);
+                              }}
+                              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer border ${
+                                active
+                                  ? 'bg-sky-500/20 text-sky-300 border-sky-400/50'
+                                  : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'
+                              }`}
+                            >
+                              {meta.shortName}{' '}
+                              <span className="font-mono tabular-nums opacity-75">
+                                ({lClubs.length})
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+              </div>
             )}
 
-            {/* North America, Asia & Russia, and Africa Scrollable League Bars */}
+            {/* North America, Asia, and Africa Scrollable League Bars */}
             {(selectedDivision === 'NA' ||
               selectedDivision === 'ASIA_RUS' ||
               selectedDivision === 'AFRICA') &&
@@ -2665,7 +2977,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                   selectedDivision === 'NA'
                     ? 'Ligas da América do Norte (EUA, México & Canadá · Vagas Internacionais e Mundial)'
                     : selectedDivision === 'ASIA_RUS'
-                    ? 'Ligas da Ásia & Rússia (Arábia Saudita, Japão & Rússia · Temporada 2026/27)'
+                    ? 'Ligas da Ásia (Arábia Saudita, Japão, Coreia, Rússia & Ásia · Temporada 2026/27)'
                     : 'Ligas da África (Egito, Marrocos, Argélia, África do Sul, Tunísia, Tanzânia, RD Congo, Angola, Sudão, Senegal, Nigéria, Moçambique, Mali, Gana, Costa do Marfim & Camarões · Vagas Internacionais e Mundial)';
                 const groupClubs = clubCatalogIndex.byDivision[selectedDivision];
                 const groupTotal = groupClubs.length;
@@ -2861,10 +3173,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                             rec.division === 'B' ||
                             rec.division === 'C' ||
                             rec.division === 'D' ||
-                            rec.division === 'EST' ||
-                            rec.division === 'SA' ||
-                            rec.division === 'EU'
+                            rec.division === 'EST'
                           ) {
+                            setSelectedDivision('SA');
+                            setSelectedSaCountry('Brasil');
+                            setSelectedBrDivision(rec.division);
+                          } else if (rec.division === 'SA' || rec.division === 'EU') {
                             setSelectedDivision(rec.division);
                           }
                           setSelectedClubId(rec.id);
@@ -2892,7 +3206,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                               clubCatalogIndex.allPlayableClubs
                             );
                             if (rec) {
-                              setSelectedDivision('D');
+                              setSelectedDivision('SA');
+                              setSelectedSaCountry('Brasil');
+                              setSelectedBrDivision('D');
                               setSelectedClubId(rec.id);
                             }
                           } else if (ch.id === 'SEM_CLUBE_ZERO') {
@@ -2901,7 +3217,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                               clubCatalogIndex.allPlayableClubs
                             );
                             if (rec) {
-                              setSelectedDivision(rec.division === 'EST' ? 'EST' : 'D');
+                              setSelectedDivision('SA');
+                              setSelectedSaCountry('Brasil');
+                              setSelectedBrDivision(rec.division === 'EST' ? 'EST' : 'D');
                               setSelectedClubId(rec.id);
                             }
                           }
@@ -3137,9 +3455,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                         </strong>
                       </div>
                       <div className="flex justify-between py-1.5 border-b border-slate-800">
-                        <span className="text-slate-400">Orçamento Base</span>
-                        <strong className="text-sky-400 font-mono tabular-nums">
-                          {formatCurrency(selectedClub.finances.balance)}
+                        <span className="text-slate-400">Orçamento Inicial</span>
+                        <strong className="text-[#7ee259] font-mono tabular-nums">
+                          {formatCurrency(computeRealisticStartingBudget(selectedClub))}
                         </strong>
                       </div>
                       <div className="flex justify-between py-1.5 border-b border-slate-800">
@@ -3196,7 +3514,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                     </div>
                     <div className="text-[11px] text-slate-400 truncate tabular-nums">
                       OVR {getCachedSectorRatings(selectedClub).overall} · Orçamento{' '}
-                      {formatCurrency(selectedClub.finances.balance)}
+                      {formatCurrency(computeRealisticStartingBudget(selectedClub))}
                     </div>
                   </div>
                 </div>

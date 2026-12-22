@@ -10,15 +10,20 @@ import { formatShortDate } from '../utils/calendarUtils';
 import { COMPETITIONS_CATALOG } from '../utils/competitionsEngine';
 import {
   Building2,
+  Calendar,
+  Dumbbell,
   Globe,
   HelpCircle,
+  Inbox,
+  LayoutDashboard,
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
-  PlayCircle,
   RefreshCw,
   Settings,
+  ShieldCheck,
   ShoppingBag,
+  Sliders,
   SlidersHorizontal,
   Trophy,
   Users,
@@ -99,24 +104,54 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
 }) => {
   const openSponsorSlots = Math.max(0, 4 - countActiveSponsors(userClub.sponsors));
   const primaryActive = resolvePrimaryNavTabId(activeTab);
-  const clubBadgeCount =
+  const financesBadgeCount =
     (userClub.finances.balance < 0 ? 1 : 0) +
-    (jobOffersBadge || 0) +
     (!classicFastMode ? openSponsorSlots : 0);
 
   const marketTotalBadge = (marketBadge || 0) + (scoutingBadge || 0);
 
   const navGroups: NavGroupConfig[] = [
     {
-      groupTitle: 'Menu Principal',
+      groupTitle: 'Geral',
       items: [
+        { id: 'hub', label: 'Central', icon: LayoutDashboard },
         {
-          id: 'hub',
-          label: 'Jogar',
-          icon: PlayCircle,
+          id: 'inbox',
+          label: 'Notícias',
+          icon: Inbox,
           badge: unreadCount > 0 ? unreadCount : undefined,
         },
+      ],
+    },
+    {
+      groupTitle: 'Elenco',
+      items: [
         { id: 'squad', label: 'Elenco', icon: Users },
+        { id: 'tactics', label: 'Táticas', icon: Sliders },
+        { id: 'training', label: 'Treinos', icon: Dumbbell },
+      ],
+    },
+    {
+      groupTitle: 'Competições',
+      items: [
+        {
+          id: 'standings',
+          label: 'Classificação',
+          icon: Trophy,
+          badge: selecaoBadge && selecaoBadge > 0 ? selecaoBadge : undefined,
+        },
+        { id: 'calendar', label: 'Calendário', icon: Calendar },
+      ],
+    },
+    {
+      groupTitle: 'Clube',
+      items: [
+        {
+          id: 'finances',
+          label: 'Finanças & Estádio',
+          icon: Building2,
+          badge: financesBadgeCount > 0 ? financesBadgeCount : undefined,
+        },
         {
           id: 'market',
           label: 'Mercado',
@@ -124,16 +159,10 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
           badge: marketTotalBadge > 0 ? marketTotalBadge : undefined,
         },
         {
-          id: 'standings',
-          label: 'Competições',
-          icon: Trophy,
-          badge: selecaoBadge && selecaoBadge > 0 ? selecaoBadge : undefined,
-        },
-        {
-          id: 'finances',
-          label: 'Clube',
-          icon: Building2,
-          badge: clubBadgeCount > 0 ? clubBadgeCount : undefined,
+          id: 'board',
+          label: 'Diretoria',
+          icon: ShieldCheck,
+          badge: jobOffersBadge && jobOffersBadge > 0 ? jobOffersBadge : undefined,
         },
       ],
     },
@@ -235,7 +264,22 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
 
             {group.items.map((item) => {
               const Icon = item.icon;
-              const isActive = primaryActive === item.id;
+              const isActive =
+                activeTab === item.id ||
+                (item.id === 'squad' && activeTab === 'players') ||
+                (item.id === 'market' && (activeTab === 'scouting' || activeTab === 'youth')) ||
+                (item.id === 'standings' &&
+                  (activeTab === 'champions_archive' ||
+                    activeTab === 'comp_stats' ||
+                    activeTab === 'clubs' ||
+                    activeTab === 'selecao' ||
+                    activeTab === 'selecao_minha' ||
+                    activeTab === 'selecao_mundo')) ||
+                (item.id === 'finances' && activeTab === 'sponsors') ||
+                (item.id === 'board' &&
+                  (activeTab === 'awards' || activeTab === 'trophies' || activeTab === 'history')) ||
+                (!['inbox', 'tactics', 'training', 'calendar', 'board', 'squad', 'players', 'market', 'scouting', 'youth', 'standings', 'champions_archive', 'comp_stats', 'clubs', 'selecao', 'selecao_minha', 'selecao_mundo', 'finances', 'sponsors', 'awards', 'trophies', 'history'].includes(activeTab) &&
+                  primaryActive === item.id);
               return (
                 <button
                   key={item.id}

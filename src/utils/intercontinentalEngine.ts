@@ -114,6 +114,31 @@ function createWorldGuestClub(params: {
   benchOvr: number;
 }): Club {
   const squad = buildGuestSquad(params.id, params.starters, params.benchOvr, params.country);
+  const isSaudiGiant = params.id === 'guest_hil';
+  const isOceaniaGuest = params.id.includes('auc') || params.country === 'Nova Zelândia';
+  const isAfrGuest = params.country === 'África do Sul' || params.country === 'Egito' || params.country === 'Marrocos';
+  const guestBalance = isSaudiGiant
+    ? 185_000_000
+    : isOceaniaGuest
+    ? 4_500_000
+    : isAfrGuest
+    ? 26_000_000
+    : 52_000_000;
+  const guestWeeklySponsor = isSaudiGiant
+    ? 4_800_000
+    : isOceaniaGuest
+    ? 220_000
+    : isAfrGuest
+    ? 850_000
+    : 1_900_000;
+  const guestWeeklyExpenses = isSaudiGiant
+    ? 3_600_000
+    : isOceaniaGuest
+    ? 160_000
+    : isAfrGuest
+    ? 620_000
+    : 1_350_000;
+  const guestCapacity = isSaudiGiant ? 26000 : isOceaniaGuest ? 12000 : isAfrGuest ? 35000 : 62000;
   return {
     id: params.id,
     name: params.name,
@@ -121,7 +146,7 @@ function createWorldGuestClub(params: {
     initials: params.initials,
     state: 'INT',
     division: 'SA',
-    reputation: 5,
+    reputation: isOceaniaGuest ? 3 : isAfrGuest ? 4 : 5,
     country: params.country,
     colors: {
       primary: params.primary,
@@ -130,21 +155,21 @@ function createWorldGuestClub(params: {
     },
     stadium: {
       name: params.stadiumName,
-      capacity: 82000,
-      ticketPrice: 280,
-      level: 5,
+      capacity: guestCapacity,
+      ticketPrice: isSaudiGiant ? 180 : isOceaniaGuest ? 45 : 110,
+      level: isOceaniaGuest ? 3 : isAfrGuest ? 4 : 5,
     },
     finances: {
-      balance: 950000000,
-      weeklySponsor: 8500000,
-      weeklyExpenses: 6200000,
-      stadiumLevel: 5,
-      trainingFacilityLevel: 5,
-      medicalFacilityLevel: 5,
-      youthAcademyLevel: 5,
-      seasonTicketHolders: 65000,
-      totalIncomeSeason: 450000000,
-      totalExpensesSeason: 320000000,
+      balance: guestBalance,
+      weeklySponsor: guestWeeklySponsor,
+      weeklyExpenses: guestWeeklyExpenses,
+      stadiumLevel: isOceaniaGuest ? 3 : isAfrGuest ? 4 : 5,
+      trainingFacilityLevel: isOceaniaGuest ? 3 : isAfrGuest ? 4 : 5,
+      medicalFacilityLevel: isOceaniaGuest ? 3 : isAfrGuest ? 4 : 5,
+      youthAcademyLevel: isOceaniaGuest ? 3 : isAfrGuest ? 4 : 5,
+      seasonTicketHolders: Math.round(guestCapacity * 0.4),
+      totalIncomeSeason: 0,
+      totalExpensesSeason: 0,
     },
     tactics: {
       formation: '4-3-3',

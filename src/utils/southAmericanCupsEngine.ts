@@ -558,22 +558,147 @@ export function generateCopaUruguayFixtures(
   seasonYear: number = 2026,
   leagueFixtures: Fixture[] = []
 ): Fixture[] {
-  const uruClubs = getClubsForSouthAmericanLeague(clubs, 'liga_uru');
-  const pool = pseudoShuffle(uruClubs, seasonYear + 33).slice(0, 16);
+  const uru1 = pseudoShuffle(getClubsForSouthAmericanLeague(clubs, 'liga_uru'), seasonYear + 33);
+  const uru2 = pseudoShuffle(getClubsForSouthAmericanLeague(clubs, 'liga_uru_2'), seasonYear + 133);
+
+  const cal = structureSouthAmericanCupCalendar('sa_copa_uruguay', seasonYear, leagueFixtures);
+  const r32Date = cal.datesByPhase.preliminar?.[0] || `${seasonYear}-07-17`;
+  const r16Date = cal.datesByPhase.oitavas?.[0] || `${seasonYear}-08-18`;
+  const qfDate = cal.datesByPhase.quartas?.[0] || `${seasonYear}-09-16`;
+  const sf_ida = cal.datesByPhase.semifinal_ida?.[0] || `${seasonYear}-10-14`;
+  const sf_volta = cal.datesByPhase.semifinal_volta?.[0] || `${seasonYear}-10-28`;
+  const finDate = cal.datesByPhase.final?.[0] || `${seasonYear}-11-24`;
+
+  const fixtures: Fixture[] = [];
+
+  // Formato oficial 30 clubes (16 da 1ª divisão + 14 da 2ª divisão):
+  // - 2 cabeças de chave da 1ª divisão entram direto nas Oitavas (byes).
+  // - Demais 14 da 1ª enfrentam os 14 da 2ª em 14 jogos únicos na Fase Preliminar (16-avos).
+  if (uru1.length >= 16 && uru2.length >= 14) {
+    const seededByes = uru1.slice(0, 2);
+    const uru1Prelim = uru1.slice(2, 16); // 14 clubes
+    const uru2Prelim = uru2.slice(0, 14); // 14 clubes
+
+    // Fase Preliminar (14 jogos únicos, mandos alternados favorecendo a 2ª divisão)
+    for (let i = 0; i < 14; i++) {
+      const a = uru1Prelim[i];
+      const b = uru2Prelim[i];
+      const home = i % 2 === 0 ? b : a;
+      const away = i % 2 === 0 ? a : b;
+      fixtures.push({
+        id: `sa_c_uru_r32_m${i}`,
+        round: 1,
+        competition: 'sa_copa_uruguay',
+        cupPhase: '16-avos de Final',
+        homeTeamId: home.id,
+        awayTeamId: away.id,
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: r32Date,
+        time: i % 2 === 0 ? '19:00' : '21:15',
+        stadiumName: home.stadium?.name || getClubStadiumName(home),
+      });
+    }
+
+    // Oitavas de Final (8 jogos: 2 cabeças de chave + 6 cruzamentos da preliminar)
+    for (let i = 0; i < 8; i++) {
+      const homeSeed = i < 2 ? seededByes[i] : undefined;
+      fixtures.push({
+        id: `sa_c_uru_r16_m${i}`,
+        round: 2,
+        competition: 'sa_copa_uruguay',
+        cupPhase: 'Oitavas de Final',
+        homeTeamId: homeSeed ? homeSeed.id : 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: r16Date,
+        time: i % 2 === 0 ? '19:30' : '21:30',
+        stadiumName: homeSeed
+          ? homeSeed.stadium?.name || getClubStadiumName(homeSeed)
+          : 'A definir',
+      });
+    }
+
+    // Quartas (4 jogos)
+    for (let i = 0; i < 4; i++) {
+      fixtures.push({
+        id: `sa_c_uru_qf_m${i}`,
+        round: 3,
+        competition: 'sa_copa_uruguay',
+        cupPhase: 'Quartas de Final',
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: qfDate,
+        time: '20:00',
+        stadiumName: 'A definir',
+      });
+    }
+
+    // Semifinais (2 confrontos ida e volta)
+    for (let i = 0; i < 2; i++) {
+      fixtures.push({
+        id: `sa_c_uru_sf_m${i}_ida`,
+        round: 4,
+        competition: 'sa_copa_uruguay',
+        cupPhase: 'Semifinal • Ida',
+        leg: 1,
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: sf_ida,
+        time: '20:00',
+        stadiumName: 'A definir',
+      });
+      fixtures.push({
+        id: `sa_c_uru_sf_m${i}_volta`,
+        round: 5,
+        competition: 'sa_copa_uruguay',
+        cupPhase: 'Semifinal • Volta',
+        leg: 2,
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: sf_volta,
+        time: '20:00',
+        stadiumName: 'A definir',
+      });
+    }
+
+    // Grande Final (Estadio Centenario)
+    fixtures.push({
+      id: 'sa_c_uru_final',
+      round: 6,
+      competition: 'sa_copa_uruguay',
+      cupPhase: 'Grande Final',
+      homeTeamId: 'tbd',
+      awayTeamId: 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: finDate,
+      time: '20:30',
+      stadiumName: 'Estadio Centenario (Montevidéu)',
+    });
+
+    return fixtures;
+  }
+
+  // Fallback 16 clubes
+  const pool = [...uru1].slice(0, 16);
   while (pool.length < 16) {
     pool.push({ id: `uru_dummy_${pool.length}` } as Club);
   }
 
-  const cal = structureSouthAmericanCupCalendar('sa_copa_uruguay', seasonYear, leagueFixtures);
-  const r16Date = cal.datesByPhase.oitavas?.[0] || `${seasonYear}-03-18`;
-  const qfDate = cal.datesByPhase.quartas?.[0] || `${seasonYear}-05-20`;
-  const sf_ida = cal.datesByPhase.semifinal_ida?.[0] || `${seasonYear}-09-16`;
-  const sf_volta = cal.datesByPhase.semifinal_volta?.[0] || `${seasonYear}-09-30`;
-  const finDate = cal.datesByPhase.final?.[0] || `${seasonYear}-11-04`;
-
-  const fixtures: Fixture[] = [];
-
-  // Oitavas (8 jogos)
   for (let i = 0; i < 8; i++) {
     const h = pool[i];
     const a = pool[15 - i];
@@ -593,7 +718,6 @@ export function generateCopaUruguayFixtures(
     });
   }
 
-  // Quartas (4 jogos)
   for (let i = 0; i < 4; i++) {
     fixtures.push({
       id: `sa_c_uru_qf_m${i}`,
@@ -611,7 +735,6 @@ export function generateCopaUruguayFixtures(
     });
   }
 
-  // Semifinais (2 jogos de ida e volta)
   for (let i = 0; i < 2; i++) {
     fixtures.push({
       id: `sa_c_uru_sf_m${i}_ida`,
@@ -645,7 +768,6 @@ export function generateCopaUruguayFixtures(
     });
   }
 
-  // Grande Final (Estadio Centenario)
   fixtures.push({
     id: 'sa_c_uru_final',
     round: 5,
@@ -1764,13 +1886,164 @@ export function generateCopaVenezuelaFixtures(
   seasonYear: number = 2026,
   leagueFixtures: Fixture[] = []
 ): Fixture[] {
-  const venClubs = getClubsForSouthAmericanLeague(clubs, 'liga_ven');
-  const pool = pseudoShuffle(venClubs, seasonYear + 99).slice(0, 14);
-  while (pool.length < 14) {
-    pool.push({ id: `ven_dummy_${pool.length}` } as Club);
+  const ven1 = pseudoShuffle(getClubsForSouthAmericanLeague(clubs, 'liga_ven'), seasonYear + 99);
+  const ven2 = pseudoShuffle(getClubsForSouthAmericanLeague(clubs, 'liga_ven_2'), seasonYear + 199);
+
+  // Deduplica mantendo ordem (1ª divisão primeiro)
+  const seen = new Set<string>();
+  const combined: Club[] = [];
+  for (const c of [...ven1, ...ven2]) {
+    if (!seen.has(c.id)) {
+      seen.add(c.id);
+      combined.push(c);
+    }
   }
 
   const cal = structureSouthAmericanCupCalendar('sa_copa_venezuela', seasonYear, leagueFixtures);
+
+  // Formato oficial com TODOS os 31 clubes (14 Liga FUTVE + 17 Liga FUTVE 2):
+  // • 1 cabeça de chave da 1ª divisão com bye direto às Oitavas (r16)
+  // • Fase Preliminar (r32): 15 jogos únicos (30 clubes restantes -> 15 vencedores + 1 bye = 16 nas Oitavas)
+  // • Oitavas (r16): 8 jogos únicos
+  // • Quartas (qf): 4 jogos únicos
+  // • Semifinais (sf): 2 confrontos ida e volta
+  // • Grande Final (final): jogo único no Estádio Olímpico da UCV
+  if (combined.length >= 24) {
+    const pool = combined.slice(0, 31);
+    while (pool.length < 31) {
+      pool.push({ id: `ven_dummy_${pool.length}` } as Club);
+    }
+    const byeClub = pool[0];
+    const prelimPool = pseudoShuffle(pool.slice(1), seasonYear + 299);
+
+    const r32Date = cal.datesByPhase.preliminar?.[0] || `${seasonYear}-04-08`;
+    const r16Date = cal.datesByPhase.oitavas?.[0] || `${seasonYear}-05-06`;
+    const qfDate = cal.datesByPhase.quartas?.[0] || `${seasonYear}-07-15`;
+    const sf_ida = cal.datesByPhase.semifinal_ida?.[0] || `${seasonYear}-09-23`;
+    const sf_volta = cal.datesByPhase.semifinal_volta?.[0] || `${seasonYear}-10-07`;
+    const finDate = cal.datesByPhase.final?.[0] || `${seasonYear}-11-04`;
+
+    const fixtures: Fixture[] = [];
+
+    // 1. Fase Preliminar (15 jogos únicos -> 15 vencedores)
+    for (let i = 0; i < 15; i++) {
+      const h = prelimPool[i * 2];
+      const a = prelimPool[i * 2 + 1];
+      fixtures.push({
+        id: `sa_c_ven_r32_m${i}`,
+        round: 1,
+        competition: 'sa_copa_venezuela',
+        cupPhase: 'Fase Preliminar',
+        homeTeamId: h.id,
+        awayTeamId: a.id,
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: r32Date,
+        time: i % 2 === 0 ? '16:00' : '19:00',
+        stadiumName: h.stadium?.name || getClubStadiumName(h),
+      });
+    }
+
+    // 2. Oitavas de Final (8 jogos únicos; jogo 0 tem bye do melhor seed da Liga FUTVE)
+    for (let i = 0; i < 8; i++) {
+      const isByeMatch = i === 0;
+      fixtures.push({
+        id: `sa_c_ven_r16_m${i}`,
+        round: 2,
+        competition: 'sa_copa_venezuela',
+        cupPhase: 'Oitavas de Final',
+        homeTeamId: isByeMatch ? byeClub.id : 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: r16Date,
+        time: i % 2 === 0 ? '16:30' : '19:00',
+        stadiumName: isByeMatch
+          ? byeClub.stadium?.name || getClubStadiumName(byeClub)
+          : 'A definir',
+      });
+    }
+
+    // 3. Quartas de Final (4 jogos únicos)
+    for (let i = 0; i < 4; i++) {
+      fixtures.push({
+        id: `sa_c_ven_qf_m${i}`,
+        round: 3,
+        competition: 'sa_copa_venezuela',
+        cupPhase: 'Quartas de Final',
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: qfDate,
+        time: '19:00',
+        stadiumName: 'A definir',
+      });
+    }
+
+    // 4. Semifinais (Ida e Volta)
+    for (let i = 0; i < 2; i++) {
+      fixtures.push(
+        {
+          id: `sa_c_ven_sf_m${i}_ida`,
+          round: 4,
+          competition: 'sa_copa_venezuela',
+          cupPhase: 'Semifinal • Ida',
+          leg: 1,
+          homeTeamId: 'tbd',
+          awayTeamId: 'tbd',
+          homeScore: null,
+          awayScore: null,
+          played: false,
+          date: sf_ida,
+          time: '19:00',
+          stadiumName: 'A definir',
+        },
+        {
+          id: `sa_c_ven_sf_m${i}_volta`,
+          round: 5,
+          competition: 'sa_copa_venezuela',
+          cupPhase: 'Semifinal • Volta',
+          leg: 2,
+          homeTeamId: 'tbd',
+          awayTeamId: 'tbd',
+          homeScore: null,
+          awayScore: null,
+          played: false,
+          date: sf_volta,
+          time: '19:00',
+          stadiumName: 'A definir',
+        }
+      );
+    }
+
+    // 5. Grande Final (jogo único no Olímpico da UCV)
+    fixtures.push({
+      id: 'sa_c_ven_final',
+      round: 6,
+      competition: 'sa_copa_venezuela',
+      cupPhase: 'Grande Final',
+      homeTeamId: 'tbd',
+      awayTeamId: 'tbd',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: finDate,
+      time: '19:30',
+      stadiumName: 'Estadio Olímpico de la UCV (Caracas)',
+    });
+
+    return fixtures;
+  }
+
+  // Fallback legado (14 clubes apenas)
+  const pool = pseudoShuffle(ven1, seasonYear + 99).slice(0, 14);
+  while (pool.length < 14) {
+    pool.push({ id: `ven_dummy_${pool.length}` } as Club);
+  }
   const f1Date = cal.datesByPhase.oitavas?.[0] || `${seasonYear}-04-29`;
   const qfDate = cal.datesByPhase.quartas?.[0] || `${seasonYear}-07-15`;
   const sf_ida = cal.datesByPhase.semifinal_ida?.[0] || `${seasonYear}-09-23`;
@@ -1778,8 +2051,6 @@ export function generateCopaVenezuelaFixtures(
   const finDate = cal.datesByPhase.final?.[0] || `${seasonYear}-11-04`;
 
   const fixtures: Fixture[] = [];
-
-  // 1ª Fase Preliminar (6 jogos entre os times 2 a 13)
   for (let i = 0; i < 6; i++) {
     const h = pool[2 + i];
     const a = pool[13 - i];
@@ -1798,8 +2069,6 @@ export function generateCopaVenezuelaFixtures(
       stadiumName: h.stadium?.name || getClubStadiumName(h),
     });
   }
-
-  // Quartas (4 jogos: Top 2 seeds + 6 vencedores da 1ª Fase)
   for (let i = 0; i < 4; i++) {
     const h = i < 2 ? pool[i].id : 'tbd';
     fixtures.push({
@@ -1817,42 +2086,40 @@ export function generateCopaVenezuelaFixtures(
       stadiumName: i < 2 ? (pool[i].stadium?.name || getClubStadiumName(pool[i])) : 'A definir',
     });
   }
-
-  // Semifinais (Ida e Volta)
   for (let i = 0; i < 2; i++) {
-    fixtures.push({
-      id: `sa_c_ven_sf_m${i}_ida`,
-      round: 3,
-      competition: 'sa_copa_venezuela',
-      cupPhase: 'Semifinal • Ida',
-      leg: 1,
-      homeTeamId: 'tbd',
-      awayTeamId: 'tbd',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: sf_ida,
-      time: '19:00',
-      stadiumName: 'A definir',
-    });
-    fixtures.push({
-      id: `sa_c_ven_sf_m${i}_volta`,
-      round: 4,
-      competition: 'sa_copa_venezuela',
-      cupPhase: 'Semifinal • Volta',
-      leg: 2,
-      homeTeamId: 'tbd',
-      awayTeamId: 'tbd',
-      homeScore: null,
-      awayScore: null,
-      played: false,
-      date: sf_volta,
-      time: '19:00',
-      stadiumName: 'A definir',
-    });
+    fixtures.push(
+      {
+        id: `sa_c_ven_sf_m${i}_ida`,
+        round: 3,
+        competition: 'sa_copa_venezuela',
+        cupPhase: 'Semifinal • Ida',
+        leg: 1,
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: sf_ida,
+        time: '19:00',
+        stadiumName: 'A definir',
+      },
+      {
+        id: `sa_c_ven_sf_m${i}_volta`,
+        round: 4,
+        competition: 'sa_copa_venezuela',
+        cupPhase: 'Semifinal • Volta',
+        leg: 2,
+        homeTeamId: 'tbd',
+        awayTeamId: 'tbd',
+        homeScore: null,
+        awayScore: null,
+        played: false,
+        date: sf_volta,
+        time: '19:00',
+        stadiumName: 'A definir',
+      }
+    );
   }
-
-  // Grande Final
   fixtures.push({
     id: 'sa_c_ven_final',
     round: 5,
@@ -1867,7 +2134,6 @@ export function generateCopaVenezuelaFixtures(
     time: '19:30',
     stadiumName: 'Estadio Olímpico de la UCV (Caracas)',
   });
-
   return fixtures;
 }
 
@@ -2112,7 +2378,28 @@ export function syncSouthAmericanCupsKnockoutBrackets(params: {
   }
   syncStandard16Bracket('sa_copa_colombia', 'sa_c_col', true);
 
-  // 3. Uruguai
+  // 3. Uruguai (30 clubes: 14 jogos 16-avos -> Oitavas com 2 byes -> Quartas -> Semis Ida/Volta -> Final)
+  if (result.sa_copa_uruguay) {
+    let fix = [...result.sa_copa_uruguay];
+    if (fix.some((f) => f.id === 'sa_c_uru_r32_m0')) {
+      for (let i = 0; i < 2; i++) {
+        const w = resolveTieWinner(undefined, getFix(fix, `sa_c_uru_r32_m${i}`));
+        if (w) {
+          const r16Fix = getFix(fix, `sa_c_uru_r16_m${i}`);
+          fix = assignSingleLegSlots(fix, `sa_c_uru_r16_m${i}`, r16Fix?.homeTeamId, w);
+        }
+      }
+      for (let i = 0; i < 6; i++) {
+        const wA = resolveTieWinner(undefined, getFix(fix, `sa_c_uru_r32_m${2 + i * 2}`));
+        const wB = resolveTieWinner(undefined, getFix(fix, `sa_c_uru_r32_m${2 + i * 2 + 1}`));
+        if (wA || wB) {
+          fix = assignSingleLegSlots(fix, `sa_c_uru_r16_m${2 + i}`, wA, wB);
+          fix = updateStadiumIfKnown(fix, `sa_c_uru_r16_m${2 + i}`, wA);
+        }
+      }
+      result.sa_copa_uruguay = fix;
+    }
+  }
   syncStandard16Bracket('sa_copa_uruguay', 'sa_c_uru', true);
 
   // 4. Equador (28 clubes: 12 jogos da 1ª fase -> Oitavas com 4 cabeças-de-chave -> Quartas -> Semis Ida/Volta -> Final)
@@ -2243,46 +2530,62 @@ export function syncSouthAmericanCupsKnockoutBrackets(params: {
   }
   syncStandard16Bracket('sa_copa_bolivia', 'sa_c_bol', true);
 
-  // 9. Venezuela (14 clubes: 6 preliminares -> QF)
+  // 9. Venezuela (novo formato 31 clubes: 15 preliminares r32 + 1 bye -> r16 -> QF -> SF ida/volta -> Final; com fallback legado 14 clubes)
   if (result.sa_copa_venezuela) {
     let fix = [...result.sa_copa_venezuela];
-    // Preliminares -> QF slots
-    const w0 = resolveTieWinner(undefined, getFix(fix, 'sa_c_ven_f1_m0'));
-    const w1 = resolveTieWinner(undefined, getFix(fix, 'sa_c_ven_f1_m1'));
-    const w2 = resolveTieWinner(undefined, getFix(fix, 'sa_c_ven_f1_m2'));
-    const w3 = resolveTieWinner(undefined, getFix(fix, 'sa_c_ven_f1_m3'));
-    const w4 = resolveTieWinner(undefined, getFix(fix, 'sa_c_ven_f1_m4'));
-    const w5 = resolveTieWinner(undefined, getFix(fix, 'sa_c_ven_f1_m5'));
-
-    if (w0) fix = fix.map((f) => (f.id === 'sa_c_ven_qf_m0' ? { ...f, awayTeamId: w0 } : f));
-    if (w1) fix = fix.map((f) => (f.id === 'sa_c_ven_qf_m1' ? { ...f, awayTeamId: w1 } : f));
-    if (w2 || w3) {
-      fix = assignSingleLegSlots(fix, 'sa_c_ven_qf_m2', w2, w3);
-      fix = updateStadiumIfKnown(fix, 'sa_c_ven_qf_m2', w2);
-    }
-    if (w4 || w5) {
-      fix = assignSingleLegSlots(fix, 'sa_c_ven_qf_m3', w4, w5);
-      fix = updateStadiumIfKnown(fix, 'sa_c_ven_qf_m3', w4);
-    }
-
-    // QF -> SF
-    for (let i = 0; i < 2; i++) {
-      const qf0W = resolveTieWinner(undefined, getFix(fix, `sa_c_ven_qf_m${i * 2}`));
-      const qf1W = resolveTieWinner(undefined, getFix(fix, `sa_c_ven_qf_m${i * 2 + 1}`));
-      if (qf0W || qf1W) {
-        fix = assignTwoLeggedSlots(fix, `sa_c_ven_sf_m${i}_ida`, `sa_c_ven_sf_m${i}_volta`, qf0W, qf1W);
-        fix = updateStadiumIfKnown(fix, `sa_c_ven_sf_m${i}_ida`, qf0W);
-        fix = updateStadiumIfKnown(fix, `sa_c_ven_sf_m${i}_volta`, qf1W);
+    const has31Format = fix.some((f) => f.id.startsWith('sa_c_ven_r32_'));
+    if (has31Format) {
+      // r32_m0 -> bye (r16_m0 awayTeamId)
+      const w0 = resolveTieWinner(undefined, getFix(fix, 'sa_c_ven_r32_m0'));
+      if (w0) {
+        fix = fix.map((f) => (f.id === 'sa_c_ven_r16_m0' ? { ...f, awayTeamId: w0 } : f));
       }
-    }
+      // r32_m1..14 -> r16_m1..7
+      for (let i = 1; i < 8; i++) {
+        const wa = resolveTieWinner(undefined, getFix(fix, `sa_c_ven_r32_m${i * 2 - 1}`));
+        const wb = resolveTieWinner(undefined, getFix(fix, `sa_c_ven_r32_m${i * 2}`));
+        if (wa || wb) {
+          fix = assignSingleLegSlots(fix, `sa_c_ven_r16_m${i}`, wa, wb);
+          fix = updateStadiumIfKnown(fix, `sa_c_ven_r16_m${i}`, wa);
+        }
+      }
+      result.sa_copa_venezuela = fix;
+      syncStandard16Bracket('sa_copa_venezuela', 'sa_c_ven', true);
+    } else {
+      // Fallback legado (14 clubes: 6 preliminares -> QF)
+      const w0 = resolveTieWinner(undefined, getFix(fix, 'sa_c_ven_f1_m0'));
+      const w1 = resolveTieWinner(undefined, getFix(fix, 'sa_c_ven_f1_m1'));
+      const w2 = resolveTieWinner(undefined, getFix(fix, 'sa_c_ven_f1_m2'));
+      const w3 = resolveTieWinner(undefined, getFix(fix, 'sa_c_ven_f1_m3'));
+      const w4 = resolveTieWinner(undefined, getFix(fix, 'sa_c_ven_f1_m4'));
+      const w5 = resolveTieWinner(undefined, getFix(fix, 'sa_c_ven_f1_m5'));
 
-    // SF -> Final
-    const sf0W = resolveTieWinner(getFix(fix, 'sa_c_ven_sf_m0_ida'), getFix(fix, 'sa_c_ven_sf_m0_volta'));
-    const sf1W = resolveTieWinner(getFix(fix, 'sa_c_ven_sf_m1_ida'), getFix(fix, 'sa_c_ven_sf_m1_volta'));
-    if (sf0W || sf1W) {
-      fix = assignSingleLegSlots(fix, 'sa_c_ven_final', sf0W, sf1W);
+      if (w0) fix = fix.map((f) => (f.id === 'sa_c_ven_qf_m0' ? { ...f, awayTeamId: w0 } : f));
+      if (w1) fix = fix.map((f) => (f.id === 'sa_c_ven_qf_m1' ? { ...f, awayTeamId: w1 } : f));
+      if (w2 || w3) {
+        fix = assignSingleLegSlots(fix, 'sa_c_ven_qf_m2', w2, w3);
+        fix = updateStadiumIfKnown(fix, 'sa_c_ven_qf_m2', w2);
+      }
+      if (w4 || w5) {
+        fix = assignSingleLegSlots(fix, 'sa_c_ven_qf_m3', w4, w5);
+        fix = updateStadiumIfKnown(fix, 'sa_c_ven_qf_m3', w4);
+      }
+      for (let i = 0; i < 2; i++) {
+        const qf0W = resolveTieWinner(undefined, getFix(fix, `sa_c_ven_qf_m${i * 2}`));
+        const qf1W = resolveTieWinner(undefined, getFix(fix, `sa_c_ven_qf_m${i * 2 + 1}`));
+        if (qf0W || qf1W) {
+          fix = assignTwoLeggedSlots(fix, `sa_c_ven_sf_m${i}_ida`, `sa_c_ven_sf_m${i}_volta`, qf0W, qf1W);
+          fix = updateStadiumIfKnown(fix, `sa_c_ven_sf_m${i}_ida`, qf0W);
+          fix = updateStadiumIfKnown(fix, `sa_c_ven_sf_m${i}_volta`, qf1W);
+        }
+      }
+      const sf0W = resolveTieWinner(getFix(fix, 'sa_c_ven_sf_m0_ida'), getFix(fix, 'sa_c_ven_sf_m0_volta'));
+      const sf1W = resolveTieWinner(getFix(fix, 'sa_c_ven_sf_m1_ida'), getFix(fix, 'sa_c_ven_sf_m1_volta'));
+      if (sf0W || sf1W) {
+        fix = assignSingleLegSlots(fix, 'sa_c_ven_final', sf0W, sf1W);
+      }
+      result.sa_copa_venezuela = fix;
     }
-    result.sa_copa_venezuela = fix;
   }
 
   return result;

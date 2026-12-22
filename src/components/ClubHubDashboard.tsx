@@ -493,360 +493,342 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* HERO: Club-Reactive Command Showcase (Inspired by clean football manager hub) */}
-      <section className="relative overflow-hidden rounded-xl club-hero-surface border border-slate-800">
-        {/* Razor-thin top club-color accent line */}
-        <div
-          aria-hidden="true"
-          className="h-[3px] w-full"
-          style={{ background: 'var(--club-accent-line)' }}
-        />
-
-        <div className="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          {/* Left 7 cols: Club Crest, Season Year, Live Jerseys & 3 Clean Clickable KPIs */}
-          <div className="lg:col-span-7 flex flex-col justify-between gap-5">
-            <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4 text-center sm:text-left">
-              <div className="flex flex-col sm:flex-row items-center sm:items-center gap-4 min-w-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    onNavigateTab('finances');
-                  }}
-                  title={`Abrir gestão do ${userClub.name}`}
-                  className="shrink-0 group cursor-pointer transition-transform duration-200 hover:scale-105"
-                >
-                  <ClubCrest club={userClub} size="xl" rounded="2xl" />
-                </button>
-
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-slate-300 truncate">
-                    {userClub.name}
-                    {gameState.managerName ? (
-                      <span className="text-slate-500"> · {gameState.managerName}</span>
-                    ) : null}
-                  </div>
-                  <div className="flex items-baseline justify-center sm:justify-start gap-2.5 mt-0.5">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-                      Temporada
-                    </span>
-                    <h1 className="text-4xl sm:text-5xl font-black font-display tracking-tight text-white leading-none tabular-nums">
-                      {heroSeasonLabel}
-                    </h1>
-                  </div>
-                  <p className="text-xs text-slate-400 mt-1.5 truncate">
-                    {leagueSlice.compLabel} · {leagueSlice.userPosition}º lugar · {managerSpecialty.title}
-                  </p>
-                </div>
+      {/* HERO HEADER: Bold Club Identity + Split Dual-Gradient Match Card + Pulso do Clube */}
+      <section className="space-y-4">
+        {/* Clean Club Display Header */}
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                onNavigateTab('finances');
+              }}
+              title={`Abrir gestão do ${userClub.name}`}
+              className="shrink-0 cursor-pointer transition-transform duration-200 hover:scale-105"
+            >
+              <ClubCrest club={userClub} size="lg" rounded="xl" />
+            </button>
+            <div className="min-w-0">
+              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#7ee259]/12 text-[#8fea6c] text-[10px] font-bold uppercase tracking-wider mb-1">
+                <span>Central do Clube</span>
+                <span className="text-[#7ee259]/60">·</span>
+                <span className="font-mono tabular-nums">{heroSeasonLabel}</span>
               </div>
-
-              {/* Interactive Club Home & Away Jerseys */}
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  onNavigateTab('squad');
-                }}
-                title="Uniformes do clube — clique para escalar o elenco"
-                className="hidden sm:flex items-center shrink-0 group cursor-pointer pt-1"
-              >
-                <div className="-mr-4 opacity-80 group-hover:opacity-100 group-hover:-translate-x-1 transition-all duration-200">
-                  <ClubKitSvg
-                    kit={clubKits.away}
-                    initials={userClub.initials}
-                    squadNumber="10"
-                    size="sm"
-                    showShorts={false}
-                  />
-                </div>
-                <div className="relative z-10 group-hover:scale-105 transition-transform duration-200">
-                  <ClubKitSvg
-                    kit={clubKits.home}
-                    initials={userClub.initials}
-                    squadNumber="10"
-                    size="md"
-                    showShorts={false}
-                  />
-                </div>
-              </button>
-            </div>
-
-            {/* 3 Clean Flat KPI Cards (Elenco · Força média · Finanças) */}
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  onNavigateTab('squad');
-                }}
-                className="text-left rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] hover:border-white/[0.15] px-3.5 py-3 transition-colors cursor-pointer group"
-              >
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
-                  <Users className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#7ee259] transition-colors shrink-0" />
-                  <span className="truncate">Elenco</span>
-                </div>
-                <div className="mt-1.5 flex items-baseline gap-1 font-mono tabular-nums">
-                  <strong className="text-xl sm:text-2xl font-extrabold text-white">
-                    {userClub.squad.length}
-                  </strong>
-                  <span className="text-[11px] text-slate-500">/40</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  onNavigateTab('tactics');
-                }}
-                className="text-left rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] hover:border-white/[0.15] px-3.5 py-3 transition-colors cursor-pointer group"
-              >
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
-                  <Zap className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#7ee259] transition-colors shrink-0" />
-                  <span className="truncate">Força média</span>
-                </div>
-                <div className="mt-1.5 flex items-baseline gap-1.5 font-mono tabular-nums">
-                  <strong className="text-xl sm:text-2xl font-extrabold text-white">
-                    {userSectors.overall}
-                  </strong>
-                  {userSectors.deltaOverall !== 0 && (
-                    <span
-                      className={`text-[11px] font-bold ${
-                        userSectors.deltaOverall > 0 ? 'text-[#7ee259]' : 'text-rose-400'
-                      }`}
-                    >
-                      {userSectors.deltaOverall > 0
-                        ? `+${userSectors.deltaOverall}`
-                        : userSectors.deltaOverall}
-                    </span>
-                  )}
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  onNavigateTab('finances');
-                }}
-                className="text-left rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] hover:border-white/[0.15] px-3.5 py-3 transition-colors cursor-pointer group"
-              >
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
-                  <Wallet className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#7ee259] transition-colors shrink-0" />
-                  <span className="truncate">Finanças</span>
-                </div>
-                <div className="mt-1.5 font-mono tabular-nums truncate">
-                  <strong
-                    className={`text-base sm:text-xl font-extrabold ${
-                      userClub.finances.balance < 0 ? 'text-rose-400' : 'text-white'
-                    }`}
-                  >
-                    {formatCompact(userClub.finances.balance)}
-                  </strong>
-                </div>
-              </button>
+              <h1 className="text-2xl sm:text-4xl font-black font-display tracking-tight text-white leading-none uppercase truncate">
+                {userClub.name}
+              </h1>
+              <p className="text-xs text-slate-400 mt-1.5 truncate">
+                {formatCalendarDate(gameState.currentDate)} · {userClub.stadium?.name || 'Estádio Principal'} · {leagueSlice.compLabel}
+              </p>
             </div>
           </div>
 
-          {/* Right 5 cols: Sleek Next Match Strip + Bold Pitch-Lime CTA */}
-          <div className="lg:col-span-5 flex flex-col gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              onNavigateTab('squad');
+            }}
+            title="Uniformes do clube — clique para escalar o elenco"
+            className="hidden md:flex items-center shrink-0 group cursor-pointer"
+          >
+            <div className="-mr-4 opacity-80 group-hover:opacity-100 group-hover:-translate-x-1 transition-all duration-200">
+              <ClubKitSvg
+                kit={clubKits.away}
+                initials={userClub.initials}
+                squadNumber="10"
+                size="sm"
+                showShorts={false}
+              />
+            </div>
+            <div className="relative z-10 group-hover:scale-105 transition-transform duration-200">
+              <ClubKitSvg
+                kit={clubKits.home}
+                initials={userClub.initials}
+                squadNumber="10"
+                size="sm"
+                showShorts={false}
+              />
+            </div>
+          </button>
+        </div>
+
+        {/* Split Hero Row: Dual-Team-Gradient Next Match (8 cols) + Pulso do Clube (4 cols) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          {/* Left 8 cols: Next Match Showcase Card */}
+          <div className="lg:col-span-8 flex flex-col">
             {upcomingFixture && upcomingOpponent ? (
-              <>
-                {/* Next Match Strip */}
-                <div className="rounded-2xl bg-black/35 border border-white/[0.08] p-3.5 sm:p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="shrink-0 pr-3 border-r border-white/[0.08]">
-                      <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                        {isTodayMatchDay ? 'Dia de Jogo' : 'Próximo Jogo'}
-                      </div>
-                      <div className="text-xs sm:text-sm font-bold text-white font-mono tabular-nums mt-0.5 whitespace-nowrap">
-                        {upcomingFixture.date
-                          ? formatCalendarDate(upcomingFixture.date)
-                          : `Rodada ${upcomingFixture.round}`}
-                      </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
-                        {isTodayMatchDay
-                          ? upcomingFixture.time || '16:00'
-                          : daysUntilNextMatch > 0
-                          ? `em ${daysUntilNextMatch} ${daysUntilNextMatch === 1 ? 'dia' : 'dias'}`
-                          : upcomingFixture.time || '16:00'}
-                      </div>
+              (() => {
+                const isUserHome = upcomingFixture.homeTeamId === userClub.id;
+                const homeClub = isUserHome ? userClub : upcomingOpponent;
+                const awayClub = isUserHome ? upcomingOpponent : userClub;
+                const homeSec = isUserHome ? userSectors : oppSectors;
+                const awaySec = isUserHome ? oppSectors : userSectors;
+                const homePrimary = homeClub.colors?.primary || '#1e3a8a';
+                const awayPrimary = awayClub.colors?.primary || '#14532d';
+                const matchStadium = homeClub.stadium?.name || userClub.stadium?.name || 'Estádio';
+                const matchCap = homeClub.stadium?.capacity || 0;
+
+                return (
+                  <div
+                    className="relative flex-1 overflow-hidden rounded-2xl border border-white/[0.1] p-5 sm:p-6 flex flex-col justify-between min-h-[230px]"
+                    style={{
+                      background: `linear-gradient(108deg, ${homePrimary}d9 0%, ${homePrimary}70 34%, #11151d 50%, ${awayPrimary}70 66%, ${awayPrimary}d9 100%)`,
+                    }}
+                  >
+                    {/* Dark vignette for effortless typography contrast */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background:
+                          'linear-gradient(180deg, rgba(9,11,15,0.45) 0%, rgba(9,11,15,0.18) 45%, rgba(9,11,15,0.82) 100%)',
+                      }}
+                    />
+
+                    {/* Giant subtle watermark initials */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -left-3 top-6 text-[110px] sm:text-[140px] font-black font-display leading-none text-white/[0.06] select-none uppercase"
+                    >
+                      {homeClub.initials.slice(0, 3)}
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -right-3 top-6 text-[110px] sm:text-[140px] font-black font-display leading-none text-white/[0.06] select-none uppercase"
+                    >
+                      {awayClub.initials.slice(0, 3)}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundEngine.playClick();
-                        onInspectClub(upcomingOpponent.id);
-                      }}
-                      title={`Ver dossiê de ${upcomingOpponent.name}`}
-                      className="flex-1 min-w-0 flex items-center gap-3 text-left group cursor-pointer"
-                    >
-                      <ClubCrest club={upcomingOpponent} size="md" rounded="xl" />
-                      <div className="min-w-0 flex-1">
-                        <div className="text-sm sm:text-base font-extrabold text-white group-hover:text-[#7ee259] transition-colors truncate">
-                          {upcomingOpponent.shortName}
-                        </div>
-                        <div className="text-[11px] text-slate-400 truncate mt-0.5">
-                          {compMeta?.shortName || 'Campeonato'} ·{' '}
-                          {upcomingFixture.homeTeamId === userClub.id ? 'Casa' : 'Fora'}
-                          {oppSectors ? ` · OVR ${oppSectors.overall}` : ''}
-                        </div>
-                        {rivalry?.isDerby && (
-                          <div className="text-[11px] font-semibold text-amber-400 truncate mt-0.5">
-                            {rivalry.derbyName}
-                          </div>
-                        )}
-                      </div>
-                    </button>
+                    {/* Top Meta Labels */}
+                    <div className="relative z-10 flex flex-wrap items-center justify-center gap-2 text-[11px] font-extrabold uppercase tracking-wider">
+                      <span className="px-2.5 py-0.5 rounded bg-[#7ee259] text-[#081206]">
+                        {isTodayMatchDay ? 'Dia de Jogo' : 'Próximo Jogo'}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded bg-black/55 border border-white/15 text-slate-100">
+                        {compMeta?.shortName || leagueSlice.compLabel} · Rodada {upcomingFixture.round}
+                      </span>
+                      {rivalry?.isDerby && (
+                        <span className="px-2.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-amber-200">
+                          {rivalry.derbyName}
+                        </span>
+                      )}
+                    </div>
 
-                    {compMeta && (
-                      <div className="shrink-0 opacity-85">
-                        <CompetitionCrest meta={compMeta} size="sm" />
+                    {/* Teams Confrontation Center */}
+                    <div className="relative z-10 grid grid-cols-11 items-center gap-2 my-5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          onInspectClub(homeClub.id);
+                        }}
+                        className="col-span-4 flex flex-col items-center text-center gap-2 group cursor-pointer"
+                      >
+                        <div className="transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)]">
+                          <ClubCrest club={homeClub} size="xl" rounded="2xl" />
+                        </div>
+                        <div className="min-w-0 w-full">
+                          <div className="text-sm sm:text-xl font-black font-display uppercase tracking-tight text-white truncate drop-shadow">
+                            {homeClub.shortName}
+                          </div>
+                          <div className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-mono tabular-nums text-white/85">
+                            {isUserHome && (
+                              <span className="px-1.5 py-0.5 rounded bg-[#7ee259]/25 text-[#b6f79c] font-bold text-[9px] uppercase font-sans">
+                                Você
+                              </span>
+                            )}
+                            <span className="px-1.5 py-0.5 rounded bg-black/45 text-white/90">
+                              OVR {homeSec?.overall ?? '—'}
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+
+                      <div className="col-span-3 flex flex-col items-center justify-center text-center">
+                        <span className="text-3xl sm:text-4xl font-black font-display italic tracking-tight text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.65)]">
+                          VS
+                        </span>
+                        <div className="mt-1 text-xs font-mono font-bold text-white/95 whitespace-nowrap">
+                          {upcomingFixture.date
+                            ? formatCalendarDate(upcomingFixture.date)
+                            : `R${upcomingFixture.round}`}
+                        </div>
+                        <div className="text-[11px] text-white/75 tabular-nums whitespace-nowrap">
+                          {isTodayMatchDay
+                            ? upcomingFixture.time || '16:00'
+                            : daysUntilNextMatch > 0
+                            ? `em ${daysUntilNextMatch} ${daysUntilNextMatch === 1 ? 'dia' : 'dias'}`
+                            : upcomingFixture.time || '16:00'}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          onInspectClub(awayClub.id);
+                        }}
+                        className="col-span-4 flex flex-col items-center text-center gap-2 group cursor-pointer"
+                      >
+                        <div className="transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)]">
+                          <ClubCrest club={awayClub} size="xl" rounded="2xl" />
+                        </div>
+                        <div className="min-w-0 w-full">
+                          <div className="text-sm sm:text-xl font-black font-display uppercase tracking-tight text-white truncate drop-shadow">
+                            {awayClub.shortName}
+                          </div>
+                          <div className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-mono tabular-nums text-white/85">
+                            {!isUserHome && (
+                              <span className="px-1.5 py-0.5 rounded bg-[#7ee259]/25 text-[#b6f79c] font-bold text-[9px] uppercase font-sans">
+                                Você
+                              </span>
+                            )}
+                            <span className="px-1.5 py-0.5 rounded bg-black/45 text-white/90">
+                              OVR {awaySec?.overall ?? '—'}
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+
+                    {/* Readiness Warning Bar (only when needed) */}
+                    {(preMatchReadiness.hasAlerts ||
+                      preMatchReadiness.penduradosStarters.length > 0 ||
+                      quickHubFeedback) && (
+                      <div className="relative z-10 mb-3 px-3 py-2 rounded-xl bg-black/55 border border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          {preMatchReadiness.unavailableCount > 0 ? (
+                            <ShieldAlert className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                          ) : preMatchReadiness.fatiguedStarters.length > 0 ? (
+                            <HeartPulse className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                          ) : preMatchReadiness.penduradosStarters.length > 0 ? (
+                            <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                          ) : (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#7ee259] shrink-0" />
+                          )}
+                          <span className="text-slate-100 truncate">
+                            {quickHubFeedback &&
+                            !preMatchReadiness.hasAlerts &&
+                            preMatchReadiness.penduradosStarters.length === 0
+                              ? quickHubFeedback
+                              : [
+                                  preMatchReadiness.injuredStarters.length > 0
+                                    ? `${preMatchReadiness.injuredStarters.length} lesionado(s)`
+                                    : null,
+                                  preMatchReadiness.suspendedStarters.length > 0
+                                    ? `${preMatchReadiness.suspendedStarters.length} suspenso(s)`
+                                    : null,
+                                  preMatchReadiness.fatiguedStarters.length > 0
+                                    ? `${preMatchReadiness.fatiguedStarters.length} cansado(s)`
+                                    : null,
+                                  preMatchReadiness.penduradosStarters.length > 0
+                                    ? `${preMatchReadiness.penduradosStarters.length} pendurado(s)`
+                                    : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                          </span>
+                        </div>
+                        {preMatchReadiness.hasAlerts && onApplyAssistantLineup && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              const res = buildRotatedRestedLineup(
+                                userClub,
+                                upcomingFixture?.competition,
+                                75
+                              );
+                              onApplyAssistantLineup(res.updatedSquad, res.updatedTactics);
+                              setQuickHubFeedback(res.summaryText);
+                              setTimeout(() => setQuickHubFeedback(null), 4000);
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                          >
+                            Corrigir 11
+                          </button>
+                        )}
                       </div>
                     )}
-                  </div>
 
-                  {/* Inline Pre-Match Readiness Alert (only when starters are unavailable/fatigued) */}
-                  {(preMatchReadiness.hasAlerts ||
-                    preMatchReadiness.penduradosStarters.length > 0 ||
-                    quickHubFeedback) && (
-                    <div className="mt-3 pt-2.5 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        {preMatchReadiness.unavailableCount > 0 ? (
-                          <ShieldAlert className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                        ) : preMatchReadiness.fatiguedStarters.length > 0 ? (
-                          <HeartPulse className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                        ) : preMatchReadiness.penduradosStarters.length > 0 ? (
-                          <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                        ) : (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#7ee259] shrink-0" />
+                    {/* Bottom Stadium + Action Controls */}
+                    <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-white/10">
+                      <div className="text-[11px] text-white/80 font-medium truncate">
+                        {matchStadium}
+                        {matchCap > 0 && (
+                          <span className="font-mono tabular-nums text-white/60">
+                            {' '}· {matchCap.toLocaleString('pt-BR')} lugares
+                          </span>
                         )}
-                        <span className="text-slate-300 truncate">
-                          {quickHubFeedback &&
-                          !preMatchReadiness.hasAlerts &&
-                          preMatchReadiness.penduradosStarters.length === 0
-                            ? quickHubFeedback
-                            : [
-                                preMatchReadiness.injuredStarters.length > 0
-                                  ? `${preMatchReadiness.injuredStarters.length} lesionado(s)`
-                                  : null,
-                                preMatchReadiness.suspendedStarters.length > 0
-                                  ? `${preMatchReadiness.suspendedStarters.length} suspenso(s)`
-                                  : null,
-                                preMatchReadiness.fatiguedStarters.length > 0
-                                  ? `${preMatchReadiness.fatiguedStarters.length} cansado(s)`
-                                  : null,
-                                preMatchReadiness.penduradosStarters.length > 0
-                                  ? `${preMatchReadiness.penduradosStarters.length} pendurado(s)`
-                                  : null,
-                              ]
-                                .filter(Boolean)
-                                .join(' · ')}
-                        </span>
                       </div>
 
-                      {preMatchReadiness.hasAlerts && onApplyAssistantLineup && (
+                      <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => {
                             soundEngine.playClick();
-                            const res = buildRotatedRestedLineup(
-                              userClub,
-                              upcomingFixture?.competition,
-                              75
-                            );
-                            onApplyAssistantLineup(res.updatedSquad, res.updatedTactics);
-                            setQuickHubFeedback(res.summaryText);
-                            setTimeout(() => setQuickHubFeedback(null), 4000);
+                            setShowMatchScoutDetails((prev) => !prev);
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                          className={`px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                            showMatchScoutDetails
+                              ? 'bg-[#7ee259]/25 border-[#7ee259]/50 text-[#b6f79c]'
+                              : 'bg-black/55 hover:bg-black/75 border-white/15 text-white'
+                          }`}
                         >
-                          Corrigir 11
+                          <Eye className="w-3.5 h-3.5 shrink-0" />
+                          <span>Dossiê</span>
                         </button>
-                      )}
-                    </div>
-                  )}
-                </div>
 
-                {/* Dominant Pitch-Lime Primary Action CTA */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    onPlayMatch();
-                  }}
-                  className="w-full lime-cta-btn rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 transition-all duration-150 active:scale-[0.99] cursor-pointer text-left"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-lg bg-black/15 flex items-center justify-center shrink-0">
-                      <PlayCircle className="w-5 h-5 text-[#081206]" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-sm sm:text-base font-black tracking-tight leading-tight">
-                        {isTodayMatchDay ? 'Jogar Partida Agora' : 'Ir Direto para o Jogo'}
-                      </div>
-                      <div className="text-[11px] font-semibold text-[#081206]/75 truncate mt-0.5">
-                        {isTodayMatchDay
-                          ? `${userClub.shortName} × ${upcomingOpponent.shortName}`
-                          : 'Avança até o dia da partida e abre a escalação'}
+                        {!isTodayMatchDay && daysUntilNextMatch > 0 && (
+                          <button
+                            type="button"
+                            onClick={onAdvanceToMatch}
+                            title="Avança dia a dia até o jogo e pausa em propostas ou lesões graves"
+                            className="px-3 py-1.5 rounded-lg bg-black/55 hover:bg-black/75 border border-white/15 text-white text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                          >
+                            <FastForward className="w-3.5 h-3.5 text-[#7ee259] shrink-0" />
+                            <span>Avançar</span>
+                          </button>
+                        )}
+
+                        {onInstantResult && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              onInstantResult();
+                            }}
+                            title="Simular a partida em 1 clique"
+                            className="px-3 py-1.5 rounded-lg bg-black/55 hover:bg-black/75 border border-white/15 text-amber-200 text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                          >
+                            <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                            <span>Simular</span>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            onPlayMatch();
+                          }}
+                          className="lime-cta-btn px-4 py-1.5 rounded-lg font-black text-xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all"
+                        >
+                          <PlayCircle className="w-4 h-4 shrink-0" />
+                          <span>{isTodayMatchDay ? 'Jogar Agora' : 'Ir p/ Jogo'}</span>
+                        </button>
                       </div>
                     </div>
                   </div>
-                  <ArrowRight className="w-5 h-5 shrink-0 text-[#081206]" />
-                </button>
-
-                {/* Sleek Secondary Quick Actions Row */}
-                <div className="flex flex-wrap items-center gap-2">
-                  {!isTodayMatchDay && daysUntilNextMatch > 0 && (
-                    <button
-                      type="button"
-                      onClick={onAdvanceToMatch}
-                      title="Avança dia a dia até o jogo e pausa automaticamente se chegar proposta, lesão grave ou Deadline Day"
-                      className="flex-1 min-w-[125px] px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-200 hover:text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
-                    >
-                      <FastForward className="w-3.5 h-3.5 text-[#7ee259] shrink-0" />
-                      <span>Avanço Inteligente</span>
-                    </button>
-                  )}
-
-                  {onInstantResult && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundEngine.playClick();
-                        onInstantResult();
-                      }}
-                      title="Simular a partida em 1 clique e abrir o resumo pós-jogo"
-                      className="flex-1 min-w-[120px] px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-200 hover:text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
-                    >
-                      <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                      <span>Simular Rápido</span>
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      setShowMatchScoutDetails((prev) => !prev);
-                    }}
-                    className={`px-3 py-2 rounded-xl border text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                      showMatchScoutDetails
-                        ? 'bg-[#7ee259]/15 border-[#7ee259]/40 text-[#8fea6c]'
-                        : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.08] text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    <Eye className="w-3.5 h-3.5 shrink-0" />
-                    <span>Dossiê</span>
-                  </button>
-                </div>
-              </>
+                );
+              })()
             ) : (
-              <div className="rounded-2xl bg-black/30 border border-white/[0.08] p-5 text-center space-y-3">
-                <Trophy className="w-9 h-9 text-amber-400 mx-auto" />
+              <div className="flex-1 obsidian-panel rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-3 min-h-[220px]">
+                <Trophy className="w-10 h-10 text-amber-400" />
                 <div>
-                  <h3 className="text-base font-bold text-white">
+                  <h3 className="text-lg font-bold text-white">
                     Temporada {heroSeasonLabel} Concluída
                   </h3>
                   <p className="text-xs text-slate-400 mt-1">
@@ -859,7 +841,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                     soundEngine.playClick();
                     onFinishSeason();
                   }}
-                  className="w-full lime-cta-btn rounded-xl px-4 py-3 font-black text-xs flex items-center justify-center gap-2 cursor-pointer"
+                  className="lime-cta-btn rounded-xl px-5 py-2.5 font-black text-xs flex items-center gap-2 cursor-pointer"
                 >
                   <span>Abrir Retrospectiva {heroSeasonLabel}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -867,7 +849,258 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
               </div>
             )}
           </div>
+
+          {/* Right 4 cols: Pulso do Clube card */}
+          <div className="lg:col-span-4 obsidian-panel rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.06]">
+              <div className="flex items-center gap-2">
+                <span className="w-1 h-4 rounded-full bg-[#7ee259]" aria-hidden="true" />
+                <h2 className="text-xs font-black uppercase tracking-wider text-white">
+                  Pulso do Clube
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onNavigateTab('board');
+                }}
+                className="text-[11px] font-semibold text-[#7ee259] hover:text-[#9af07a] cursor-pointer"
+              >
+                Diretoria →
+              </button>
+            </div>
+
+            <div className="space-y-3.5">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-400">Confiança da Diretoria</span>
+                  <strong className="font-mono tabular-nums text-white">{boardConfidence}%</strong>
+                </div>
+                <div className="h-2 rounded-full bg-white/[0.07] overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      boardConfidence >= 65
+                        ? 'bg-gradient-to-r from-emerald-500 to-[#7ee259]'
+                        : boardConfidence >= 40
+                        ? 'bg-amber-400'
+                        : 'bg-rose-500'
+                    }`}
+                    style={{ width: `${Math.max(5, Math.min(100, boardConfidence))}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-400">Apoio da Torcida</span>
+                  <strong className="font-mono tabular-nums text-white">{fanConfidence}%</strong>
+                </div>
+                <div className="h-2 rounded-full bg-white/[0.07] overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      fanConfidence >= 65
+                        ? 'bg-gradient-to-r from-amber-500 to-[#7ee259]'
+                        : fanConfidence >= 40
+                        ? 'bg-amber-400'
+                        : 'bg-rose-500'
+                    }`}
+                    style={{ width: `${Math.max(5, Math.min(100, fanConfidence))}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onNavigateTab('finances');
+                  }}
+                  className="text-left rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] px-3 py-2.5 transition-colors cursor-pointer"
+                >
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Folha Mensal
+                  </div>
+                  <div className="text-sm font-black font-mono tabular-nums text-white mt-0.5 truncate">
+                    {formatCompact(monthlyPayroll)}
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onNavigateTab('sponsors');
+                  }}
+                  className="text-left rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] px-3 py-2.5 transition-colors cursor-pointer"
+                >
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Patrocínios
+                  </div>
+                  <div className="text-sm font-black font-mono tabular-nums text-[#8fea6c] mt-0.5">
+                    {activeSponsorsCount}/4 cotas
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div className="pt-2.5 border-t border-white/[0.06] text-[11px] text-slate-400 truncate">
+              Técnico:{' '}
+              <strong className="text-slate-200 font-semibold">
+                {gameState.managerName || 'Você'}
+              </strong>{' '}
+              <span className="text-slate-600">·</span> {managerSpecialty.title}
+            </div>
+          </div>
         </div>
+
+        {/* 6-KPI Flat Strip */}
+        {(() => {
+          const userStandingRow = leagueSlice.rows.find((r) => r.row.teamId === userClub.id)?.row;
+          return (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onNavigateTab('standings');
+                }}
+                className="text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3.5 py-3 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <span>Posição</span>
+                  <Trophy className="w-3.5 h-3.5 text-[#7ee259]" />
+                </div>
+                <div className="text-2xl font-black font-mono tabular-nums text-white mt-1.5">
+                  {leagueSlice.userPosition}º
+                </div>
+                <div className="text-[10px] text-slate-500 truncate mt-0.5">
+                  {compMeta?.shortName || 'Liga'}
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onNavigateTab('standings');
+                }}
+                className="text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3.5 py-3 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <span>Pontos</span>
+                  <TrendingUp className="w-3.5 h-3.5 text-sky-400" />
+                </div>
+                <div className="text-2xl font-black font-mono tabular-nums text-white mt-1.5">
+                  {userStandingRow?.points ?? 0}
+                </div>
+                <div className="text-[10px] font-mono tabular-nums text-slate-500 truncate mt-0.5">
+                  {userStandingRow
+                    ? `${userStandingRow.won}V ${userStandingRow.drawn}E ${userStandingRow.lost}D`
+                    : '0V 0E 0D'}
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onNavigateTab('tactics');
+                }}
+                className="text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3.5 py-3 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <span>Força</span>
+                  <Zap className="w-3.5 h-3.5 text-amber-400" />
+                </div>
+                <div className="flex items-baseline gap-1.5 mt-1.5">
+                  <span className="text-2xl font-black font-mono tabular-nums text-white">
+                    {userSectors.overall}
+                  </span>
+                  {userSectors.deltaOverall !== 0 && (
+                    <span
+                      className={`text-[11px] font-mono font-bold ${
+                        userSectors.deltaOverall > 0 ? 'text-[#7ee259]' : 'text-rose-400'
+                      }`}
+                    >
+                      {userSectors.deltaOverall > 0
+                        ? `+${userSectors.deltaOverall}`
+                        : userSectors.deltaOverall}
+                    </span>
+                  )}
+                </div>
+                <div className="text-[10px] font-mono text-slate-500 truncate mt-0.5">
+                  {userClub.squad.length} atletas · {userClub.tactics.formation}
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onNavigateTab('finances');
+                }}
+                className="text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3.5 py-3 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <span>Caixa</span>
+                  <Wallet className="w-3.5 h-3.5 text-[#7ee259]" />
+                </div>
+                <div
+                  className={`text-lg font-black font-mono tabular-nums mt-2 truncate ${
+                    userClub.finances.balance < 0 ? 'text-rose-400' : 'text-white'
+                  }`}
+                >
+                  {formatCompact(userClub.finances.balance)}
+                </div>
+                <div className="text-[10px] text-slate-500 truncate mt-0.5">
+                  Orçamento livre
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onNavigateTab('squad');
+                }}
+                className="text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3.5 py-3 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <span>DM</span>
+                  <HeartPulse className="w-3.5 h-3.5 text-rose-400" />
+                </div>
+                <div className="text-2xl font-black font-mono tabular-nums text-white mt-1.5">
+                  {injuredCount + suspendedCount}
+                </div>
+                <div className="text-[10px] text-slate-500 truncate mt-0.5">
+                  {injuredCount} les. · {suspendedCount} susp.
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  onNavigateTab('finances');
+                }}
+                className="text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3.5 py-3 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <span>Estádio</span>
+                  <Users className="w-3.5 h-3.5 text-slate-400" />
+                </div>
+                <div className="text-lg font-black font-mono tabular-nums text-white mt-2 truncate">
+                  {(userClub.stadium?.capacity || 0).toLocaleString('pt-BR')}
+                </div>
+                <div className="text-[10px] text-slate-500 truncate mt-0.5">
+                  {fanConfidence}% apoio
+                </div>
+              </button>
+            </div>
+          );
+        })()}
       </section>
 
       {/* Expandable Match Scout & Head-to-Head Sector Breakdown (On-Demand) */}

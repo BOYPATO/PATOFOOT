@@ -352,6 +352,8 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     gameSettings.defaultShowSectorMap
   );
   const [showFormationLines, setShowFormationLines] = useState<boolean>(true);
+  const [pitchCameraMode, setPitchCameraMode] = useState<'2d' | '3d_lite' | '3d'>('3d_lite');
+  const [followBall, setFollowBall] = useState<boolean>(false);
   const [showMatchOptionsMenu, setShowMatchOptionsMenu] = useState<boolean>(false);
   const [possessionCounts, setPossessionCounts] = useState<{ home: number; away: number }>({
     home: 1,
@@ -4833,9 +4835,9 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           </div>
         )}
 
-        {/* Halftime Locker Room & Pep Talk Panel (45') */}
+        {/* Halftime Locker Room & Pep Talk Panel (45') — Mobile only; desktop uses centered overlay on pitch */}
         {isHalftime && !isFinished && (
-          <div className="bg-slate-950 border-b border-amber-500/30 px-4 sm:px-5 py-3 space-y-2.5 shrink-0 max-h-[38vh] overflow-y-auto">
+          <div className="sm:hidden bg-slate-950 border-b border-amber-500/30 px-4 sm:px-5 py-3 space-y-2.5 shrink-0 max-h-[38vh] overflow-y-auto">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <Megaphone className="w-4 h-4 text-amber-400 shrink-0" />
@@ -5275,96 +5277,326 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
 
         {/* Main Split-Screen Broadcast Area: Scrollable vertically on mobile/tablet, locked split-screen on desktop */}
         <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 overflow-y-auto lg:overflow-hidden">
-          {/* Left / Main Stage (8 cols): 2D Live Pitch + Compact Touchline Command Dock */}
+          {/* Left / Main Stage (8 cols): 2D/3D Live Pitch + Compact Touchline Command Dock */}
           <div className="shrink-0 lg:shrink lg:col-span-8 lg:min-h-0 lg:overflow-y-auto p-3 sm:p-4 flex flex-col gap-2.5 bg-slate-950/35">
-            {/* 60fps Live 2D Pitch — Always pinned in direct view */}
-            <LiveMatchPitch2D
-              homeClub={currentHomeClub}
-              awayClub={currentAwayClub}
-              homeStarters={homeStarters}
-              awayStarters={awayStarters}
-              homeBaseSlots={homeBaseSlots}
-              awayBaseSlots={awayBaseSlots}
-              homeDefendsLeft={homeDefendsLeft}
-              isSecondHalf={isSecondHalf}
-              isUserHome={isUserHome}
-              isPlaying={isPlaying}
-              isHalftime={isHalftime}
-              isFinished={isFinished}
-              isPausedByStoppage={
-                isSubModalOpen ||
-                Boolean(activeVarReview) ||
-                Boolean(pendingInjuryStoppage) ||
-                Boolean(noSubsInjuryAlert) ||
-                isPenaltyShootoutActive
-              }
-              speed={speed}
-              minute={minute}
-              inGameTactic={inGameTactic}
-              preferredPossession={possessionTeam}
-              events={events}
-              yellowCardPlayerIds={yellowCardPlayerIds}
-              redCardPlayerIds={redCardPlayerIds}
-              goalScorerPlayerIds={goalScorerPlayerIds}
-              homeCaptainId={homeSpecialists.captain?.id}
-              awayCaptainId={awaySpecialists.captain?.id}
-              homeCornerTakerId={homeSpecialists.cornerTaker?.id}
-              awayCornerTakerId={awaySpecialists.cornerTaker?.id}
-              homeFreekickTakerId={homeSpecialists.freekickTaker?.id}
-              awayFreekickTakerId={awaySpecialists.freekickTaker?.id}
-              activeShot={activeShot}
-              activeKeeperDive={activeKeeperDive}
-              activeGoalNetShake={activeGoalNetShake}
-              activeWoodworkFlash={activeWoodworkFlash}
-              stagedSetPiece={stagedSetPiece}
-              setPieceExecution={setPieceExecution}
-              hoveredSetPieceOption={hoveredSetPieceOption}
-              activeRefereeCallout={activeRefereeCallout}
-              weather={matchWeather}
-              activeVarReview={activeVarReview}
-              onSkipVarReview={handleSkipVarReview}
-              showSectorOverlay={showSectorOverlay}
-              showFormationLines={showFormationLines}
-              sectorPercentages={sectorPercentages}
-              championTeamId={
-                isFinished && cupPrizeInfo?.isChampion
-                  ? userClub.id
-                  : isFinished && cupPrizeInfo?.isRunnerUp
-                  ? isUserHome
-                    ? currentAwayClub.id
-                    : currentHomeClub.id
-                  : null
-              }
-              championClubName={
-                isFinished && cupPrizeInfo?.isChampion
-                  ? userClub.shortName || userClub.name
-                  : isFinished && cupPrizeInfo?.isRunnerUp
-                  ? isUserHome
-                    ? currentAwayClub.shortName || currentAwayClub.name
-                    : currentHomeClub.shortName || currentHomeClub.name
-                  : undefined
-              }
-              isFinalMatch={Boolean(cupPrizeInfo?.isChampion || cupPrizeInfo?.isRunnerUp)}
-              onSelectStarterOnPitch={handleSelectStarterOnPitch}
-              onSelectSetPieceDecision={handleExecuteSetPieceDecision}
-              onHoverSetPieceDecision={setHoveredSetPieceOption}
-              onPitchRestart={handlePitchRestart}
-              onLiveTelemetrySample={(liveBallX) => {
-                setSectorCounts((prev) => {
-                  if (liveBallX < 34) {
-                    return homeDefendsLeft
-                      ? { ...prev, homeThird: prev.homeThird + 1 }
-                      : { ...prev, awayThird: prev.awayThird + 1 };
+            {/* Broadcast Camera & Match View Toggle Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px]">
+              <div className="flex items-center gap-2 text-slate-300 font-bold uppercase tracking-wider min-w-0">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                    isFinished
+                      ? 'bg-slate-500'
+                      : isHalftime
+                      ? 'bg-amber-400'
+                      : 'bg-[#7ee259]'
+                  }`}
+                />
+                <span className="truncate">
+                  {isFinished
+                    ? 'Fim de Jogo'
+                    : isHalftime
+                    ? 'Intervalo · 45\''
+                    : activeShot
+                    ? `${activeShot.type} · ${activeShot.shooterName}`
+                    : `${possessionTeam === 'home' ? homeClub.shortName : awayClub.shortName} · ${minute}'`}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center bg-[#090b0f] border border-white/[0.08] rounded-lg p-0.5">
+                  {(
+                    [
+                      { id: '3d', label: '3D' },
+                      { id: '3d_lite', label: '3D Leve' },
+                      { id: '2d', label: '2D' },
+                    ] as const
+                  ).map((cam) => (
+                    <button
+                      key={cam.id}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setPitchCameraMode(cam.id);
+                      }}
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                        pitchCameraMode === cam.id
+                          ? 'bg-white/[0.14] text-white'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {cam.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="hidden sm:flex items-center bg-[#090b0f] border border-white/[0.08] rounded-lg p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setFollowBall(false);
+                    }}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                      !followBall ? 'bg-white/[0.14] text-white' : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    Campo Inteiro
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setFollowBall(true);
+                    }}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                      followBall ? 'bg-white/[0.14] text-white' : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    Seguir Bola
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 60fps Live Pitch Stage + Centered Intervalo Overlay */}
+            <div className="relative">
+              <LiveMatchPitch2D
+                homeClub={currentHomeClub}
+                awayClub={currentAwayClub}
+                homeStarters={homeStarters}
+                awayStarters={awayStarters}
+                homeBaseSlots={homeBaseSlots}
+                awayBaseSlots={awayBaseSlots}
+                homeDefendsLeft={homeDefendsLeft}
+                isSecondHalf={isSecondHalf}
+                isUserHome={isUserHome}
+                isPlaying={isPlaying}
+                isHalftime={isHalftime}
+                isFinished={isFinished}
+                isPausedByStoppage={
+                  isSubModalOpen ||
+                  Boolean(activeVarReview) ||
+                  Boolean(pendingInjuryStoppage) ||
+                  Boolean(noSubsInjuryAlert) ||
+                  isPenaltyShootoutActive
+                }
+                speed={speed}
+                minute={minute}
+                inGameTactic={inGameTactic}
+                preferredPossession={possessionTeam}
+                events={events}
+                yellowCardPlayerIds={yellowCardPlayerIds}
+                redCardPlayerIds={redCardPlayerIds}
+                goalScorerPlayerIds={goalScorerPlayerIds}
+                homeCaptainId={homeSpecialists.captain?.id}
+                awayCaptainId={awaySpecialists.captain?.id}
+                homeCornerTakerId={homeSpecialists.cornerTaker?.id}
+                awayCornerTakerId={awaySpecialists.cornerTaker?.id}
+                homeFreekickTakerId={homeSpecialists.freekickTaker?.id}
+                awayFreekickTakerId={awaySpecialists.freekickTaker?.id}
+                activeShot={activeShot}
+                activeKeeperDive={activeKeeperDive}
+                activeGoalNetShake={activeGoalNetShake}
+                activeWoodworkFlash={activeWoodworkFlash}
+                stagedSetPiece={stagedSetPiece}
+                setPieceExecution={setPieceExecution}
+                hoveredSetPieceOption={hoveredSetPieceOption}
+                activeRefereeCallout={activeRefereeCallout}
+                weather={matchWeather}
+                activeVarReview={activeVarReview}
+                onSkipVarReview={handleSkipVarReview}
+                showSectorOverlay={showSectorOverlay}
+                showFormationLines={showFormationLines}
+                cameraMode={pitchCameraMode}
+                followBall={followBall}
+                sectorPercentages={sectorPercentages}
+                championTeamId={
+                  isFinished && cupPrizeInfo?.isChampion
+                    ? userClub.id
+                    : isFinished && cupPrizeInfo?.isRunnerUp
+                    ? isUserHome
+                      ? currentAwayClub.id
+                      : currentHomeClub.id
+                    : null
+                }
+                championClubName={
+                  isFinished && cupPrizeInfo?.isChampion
+                    ? userClub.shortName || userClub.name
+                    : isFinished && cupPrizeInfo?.isRunnerUp
+                    ? isUserHome
+                      ? currentAwayClub.shortName || currentAwayClub.name
+                      : currentHomeClub.shortName || currentHomeClub.name
+                    : undefined
+                }
+                isFinalMatch={Boolean(cupPrizeInfo?.isChampion || cupPrizeInfo?.isRunnerUp)}
+                onSelectStarterOnPitch={handleSelectStarterOnPitch}
+                onSelectSetPieceDecision={handleExecuteSetPieceDecision}
+                onHoverSetPieceDecision={setHoveredSetPieceOption}
+                onPitchRestart={handlePitchRestart}
+                onLiveTelemetrySample={(liveBallX) => {
+                  setSectorCounts((prev) => {
+                    if (liveBallX < 34) {
+                      return homeDefendsLeft
+                        ? { ...prev, homeThird: prev.homeThird + 1 }
+                        : { ...prev, awayThird: prev.awayThird + 1 };
+                    }
+                    if (liveBallX > 66) {
+                      return homeDefendsLeft
+                        ? { ...prev, awayThird: prev.awayThird + 1 }
+                        : { ...prev, homeThird: prev.homeThird + 1 };
+                    }
+                    return { ...prev, midThird: prev.midThird + 1 };
+                  });
+                }}
+              />
+
+              {/* Centered Intervalo (Half-Time) Broadcast Overlay */}
+              {isHalftime && !isFinished && (
+                <div className="hidden sm:flex absolute inset-0 z-30 items-center justify-center p-4 bg-slate-950/55 backdrop-blur-[2px] rounded-2xl">
+                  <div className="w-full max-w-md rounded-2xl bg-[#11151d]/95 border border-white/[0.12] shadow-[0_24px_64px_rgba(0,0,0,0.75)] p-5 space-y-3.5 text-center">
+                    <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                      Intervalo · 45&apos;
+                    </div>
+
+                    <div className="flex items-center justify-center gap-4">
+                      <span className="text-sm font-black uppercase tracking-tight text-white truncate max-w-[125px]">
+                        {homeClub.shortName}
+                      </span>
+                      <span className="px-3 py-1 rounded-xl bg-black/55 border border-white/10 font-mono text-2xl font-black text-white tabular-nums">
+                        {homeScore} – {awayScore}
+                      </span>
+                      <span className="text-sm font-black uppercase tracking-tight text-white truncate max-w-[125px]">
+                        {awayClub.shortName}
+                      </span>
+                    </div>
+
+                    <div className="space-y-1.5 text-xs pt-2 border-t border-white/[0.08] font-mono tabular-nums">
+                      {[
+                        { label: 'Posse de Bola', h: `${liveHomePossession}%`, a: `${liveAwayPossession}%` },
+                        { label: 'Chutes (No Gol)', h: `${stats.homeShots} (${stats.homeShotsOnTarget})`, a: `${stats.awayShots} (${stats.awayShotsOnTarget})` },
+                        { label: 'xG', h: (stats.homeXG ?? 0).toFixed(2), a: (stats.awayXG ?? 0).toFixed(2) },
+                        { label: 'Escanteios', h: `${stats.homeCorners}`, a: `${stats.awayCorners}` },
+                      ].map((row) => (
+                        <div key={row.label} className="grid grid-cols-3 items-center py-0.5">
+                          <span className="text-left font-bold text-white">{row.h}</span>
+                          <span className="text-center font-sans text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                            {row.label}
+                          </span>
+                          <span className="text-right font-bold text-white">{row.a}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {!halftimePepTalk ? (
+                      <div className="pt-2 border-t border-white/[0.08] space-y-2 text-left">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 text-center">
+                          Vestiário · Escolha o Tom
+                        </div>
+                        <div className="flex flex-wrap justify-center gap-1.5">
+                          {HALFTIME_PEP_TALKS_CATALOG.map((option) => (
+                            <button
+                              key={option.tone}
+                              type="button"
+                              onClick={() => handleDeliverHalftimePepTalk(option.tone)}
+                              className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-amber-400/20 border border-white/[0.1] hover:border-amber-400/50 text-[11px] font-bold text-slate-100 cursor-pointer transition-colors"
+                            >
+                              {option.title}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-200 font-semibold">
+                        {halftimePepTalk.title} · {halftimePepTalk.reactionBadge}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-2 gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleOpenGeneralSubModal}
+                        disabled={subsUsed >= MAX_USER_SUBS}
+                        className="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-bold text-slate-100 cursor-pointer transition-colors disabled:opacity-40"
+                      >
+                        Tática / Substituir
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleStartSecondHalf}
+                        className="lime-cta-btn px-3 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Play className="w-3.5 h-3.5 fill-current" />
+                        <span>Iniciar 2º Tempo</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Fluxo de Pressão (Live Match Momentum Bar) */}
+            <div className="rounded-xl bg-[#0b0e14] border border-white/[0.07] px-3 py-2 flex items-center gap-3">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap shrink-0">
+                Fluxo de Pressão
+              </span>
+              <div className="flex-1 flex items-center gap-[2px] h-5">
+                {Array.from({ length: 18 }).map((_, idx) => {
+                  const bucketStart = idx * 5;
+                  const bucketEnd = bucketStart + 5;
+                  const reached = isFinished || minute >= bucketEnd || (minute > bucketStart && minute > 0);
+                  if (!reached) {
+                    return (
+                      <div
+                        key={idx}
+                        className="flex-1 h-1 rounded-sm bg-white/[0.06]"
+                      />
+                    );
                   }
-                  if (liveBallX > 66) {
-                    return homeDefendsLeft
-                      ? { ...prev, awayThird: prev.awayThird + 1 }
-                      : { ...prev, homeThird: prev.homeThird + 1 };
+                  const bucketEvents = events.filter(
+                    (ev) => ev.minute > bucketStart && ev.minute <= bucketEnd
+                  );
+                  let balance = (liveHomePossession - 50) * 0.08;
+                  for (const ev of bucketEvents) {
+                    const weight =
+                      ev.type === 'GOL' || ev.type === 'PENALTI_GOL'
+                        ? 3.2
+                        : ev.type === 'DEFESAÇA' || ev.type === 'CHUTE_TRAVE'
+                        ? 1.9
+                        : ev.type === 'ESCANTEIO' || ev.type === 'FALTA_PERIGOSA'
+                        ? 1.2
+                        : 0.2;
+                    balance += ev.isHomeTeam ? weight : -weight;
                   }
-                  return { ...prev, midThird: prev.midThird + 1 };
-                });
-              }}
-            />
+                  const isHomeDom = balance >= 0;
+                  const mag = Math.min(100, Math.max(22, Math.abs(balance) * 28));
+                  const barColor = isHomeDom
+                    ? homeClub.colors?.primary || '#38bdf8'
+                    : awayClub.colors?.primary || '#f59e0b';
+                  return (
+                    <div
+                      key={idx}
+                      className="flex-1 h-full flex flex-col justify-center"
+                      title={`${bucketStart}'–${bucketEnd}'`}
+                    >
+                      <div
+                        className="w-full rounded-[2px] transition-all duration-300"
+                        style={{
+                          height: `${Math.round(mag / 2)}%`,
+                          backgroundColor: barColor,
+                          opacity: 0.9,
+                          alignSelf: 'center',
+                          marginTop: isHomeDom ? '0' : 'auto',
+                          marginBottom: isHomeDom ? 'auto' : '0',
+                        }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+              <span className="text-[10px] font-mono text-slate-500 whitespace-nowrap shrink-0 tabular-nums">
+                0&apos; · 45&apos; · 90&apos;
+              </span>
+            </div>
 
             {/* Interactive Set-Piece Command Strip (Appears directly below the pitch for User Corners, Free Kicks & Attacking Throw-Ins) */}
             {activeSetPiecePrompt && !isFinished && (
@@ -5916,86 +6148,82 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
                     </span>
                   </div>
 
-                  {/* Live Possession */}
-                  <div>
-                    <div className="flex justify-between font-mono font-bold mb-1 text-slate-200">
-                      <span>{liveHomePossession}%</span>
-                      <span className="text-slate-400 font-sans font-normal text-[11px]">Posse de Bola</span>
-                      <span>{liveAwayPossession}%</span>
-                    </div>
-                    <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden flex">
-                      <div
-                        className="bg-sky-400 h-full transition-opacity duration-200"
-                        style={{ width: `${liveHomePossession}%` }}
-                      />
-                      <div className="bg-amber-400 h-full flex-1" />
-                    </div>
-                  </div>
+                  {/* Sleek Dual-Color Broadcast Comparison Bars */}
+                  {(() => {
+                    const homeBarColor = homeClub.colors?.primary || '#38bdf8';
+                    const awayBarColor = awayClub.colors?.primary || '#f59e0b';
+                    const rows = [
+                      {
+                        label: 'Posse de Bola',
+                        hVal: liveHomePossession,
+                        aVal: liveAwayPossession,
+                        hText: `${liveHomePossession}%`,
+                        aText: `${liveAwayPossession}%`,
+                      },
+                      {
+                        label: 'Finalizações',
+                        hVal: stats.homeShots,
+                        aVal: stats.awayShots,
+                        hText: String(stats.homeShots),
+                        aText: String(stats.awayShots),
+                      },
+                      {
+                        label: 'No Gol',
+                        hVal: stats.homeShotsOnTarget,
+                        aVal: stats.awayShotsOnTarget,
+                        hText: String(stats.homeShotsOnTarget),
+                        aText: String(stats.awayShotsOnTarget),
+                      },
+                      {
+                        label: 'Gols Esperados (xG)',
+                        hVal: stats.homeXG ?? 0,
+                        aVal: stats.awayXG ?? 0,
+                        hText: (stats.homeXG ?? 0).toFixed(2),
+                        aText: (stats.awayXG ?? 0).toFixed(2),
+                      },
+                      {
+                        label: 'Escanteios',
+                        hVal: stats.homeCorners,
+                        aVal: stats.awayCorners,
+                        hText: String(stats.homeCorners),
+                        aText: String(stats.awayCorners),
+                      },
+                    ];
 
-                  {/* 3-Sector Territorial Dominance */}
-                  <div>
-                    <div className="flex justify-between text-[11px] mb-1 text-slate-400">
-                      <span className="font-mono font-semibold text-slate-300">
-                        {sectorPercentages.homeThirdPct}%
-                      </span>
-                      <span>Território (Def · Meio · Ata)</span>
-                      <span className="font-mono font-semibold text-slate-300">
-                        {sectorPercentages.awayThirdPct}%
-                      </span>
-                    </div>
-                    <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden flex">
-                      <div
-                        className="bg-rose-400/80 h-full"
-                        style={{ width: `${sectorPercentages.homeThirdPct}%` }}
-                        title={`Terço Defensivo ${homeClub.shortName}: ${sectorPercentages.homeThirdPct}%`}
-                      />
-                      <div
-                        className="bg-slate-500 h-full"
-                        style={{ width: `${sectorPercentages.midThirdPct}%` }}
-                        title={`Meio-Campo: ${sectorPercentages.midThirdPct}%`}
-                      />
-                      <div
-                        className="bg-emerald-400/80 h-full flex-1"
-                        title={`Terço Defensivo ${awayClub.shortName}: ${sectorPercentages.awayThirdPct}%`}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Expected Goals (xG) */}
-                  <div>
-                    <div className="flex justify-between font-semibold mb-1 text-slate-200 tabular-nums">
-                      <span className="font-mono text-sky-300">{(stats.homeXG ?? 0).toFixed(2)}</span>
-                      <span className="text-slate-400 font-normal text-[11px]">xG (Gols Esperados)</span>
-                      <span className="font-mono text-amber-300">{(stats.awayXG ?? 0).toFixed(2)}</span>
-                    </div>
-                    <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden flex">
-                      {(() => {
-                        const hXg = stats.homeXG ?? 0;
-                        const aXg = stats.awayXG ?? 0;
-                        const totalXg = hXg + aXg;
-                        const hPct = totalXg > 0 ? Math.round((hXg / totalXg) * 100) : 50;
-                        return (
-                          <>
-                            <div className="bg-sky-400 h-full transition-all" style={{ width: `${hPct}%` }} />
-                            <div className="bg-amber-400 h-full flex-1" />
-                          </>
-                        );
-                      })()}
-                    </div>
-                  </div>
-
-                  {/* Shots */}
-                  <div>
-                    <div className="flex justify-between font-semibold mb-1 text-slate-300">
-                      <span className="font-mono">{stats.homeShots}</span>
-                      <span className="text-slate-400 font-normal text-[11px]">Finalizações (No Gol)</span>
-                      <span className="font-mono">{stats.awayShots}</span>
-                    </div>
-                    <div className="flex justify-between text-[11px] text-slate-400 font-mono -mt-0.5 mb-1">
-                      <span>{stats.homeShotsOnTarget} no gol</span>
-                      <span>{stats.awayShotsOnTarget} no gol</span>
-                    </div>
-                  </div>
+                    return (
+                      <div className="space-y-2">
+                        {rows.map((row) => {
+                          const total = row.hVal + row.aVal;
+                          const hPct = total > 0 ? Math.round((row.hVal / total) * 100) : 50;
+                          return (
+                            <div key={row.label}>
+                              <div className="flex items-baseline justify-between mb-1">
+                                <span className="font-mono font-extrabold text-white text-xs tabular-nums">
+                                  {row.hText}
+                                </span>
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                  {row.label}
+                                </span>
+                                <span className="font-mono font-extrabold text-white text-xs tabular-nums">
+                                  {row.aText}
+                                </span>
+                              </div>
+                              <div className="w-full h-1.5 bg-white/[0.07] rounded-full overflow-hidden flex gap-[2px]">
+                                <div
+                                  className="h-full rounded-l-full transition-all duration-300"
+                                  style={{ width: `${hPct}%`, backgroundColor: homeBarColor }}
+                                />
+                                <div
+                                  className="h-full flex-1 rounded-r-full transition-all duration-300"
+                                  style={{ backgroundColor: awayBarColor }}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
 
                   {/* Compact 3-row metric grid (Passes, Escanteios, Faltas, Impedimentos, Laterais, Cartões) */}
                   <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 pt-1 border-t border-slate-800/80 text-[11px]">
