@@ -12,8 +12,9 @@ import {
   PlayerSlotFitEvaluation,
   resolveClubLineupTacticalReport,
 } from './tacticalPositioningEngine';
+import { resolveClubEloOverall } from '../data/clubEloOveralls';
 
-export const CURRENT_RATINGS_VERSION = 9;
+export const CURRENT_RATINGS_VERSION = 10;
 
 interface OfficialPlayerMeta {
   name?: string;
@@ -314,130 +315,44 @@ export function makeAiOverallLookupKey(clubId: string, playerName: string): stri
  * levando em conta sua divisão, reputação e identidade histórica.
  */
 export function getBaselineClubSectorTarget(
-  club: Pick<Club, 'id' | 'division' | 'reputation' | 'europeanLeagueId' | 'southAmericanLeagueId' | 'worldLeagueId'>
+  club: Pick<Club, 'id' | 'division' | 'reputation' | 'europeanLeagueId' | 'southAmericanLeagueId' | 'worldLeagueId'> &
+    Partial<Pick<Club, 'name' | 'shortName' | 'country'>>
 ): ClubTargetSectorProfile {
+  const clubElo = resolveClubEloOverall({
+    id: club.id,
+    name: club.name || club.id,
+    shortName: club.shortName || club.name || club.id,
+    division: club.division,
+    reputation: club.reputation,
+    country: club.country,
+    europeanLeagueId: club.europeanLeagueId,
+    southAmericanLeagueId: club.southAmericanLeagueId,
+    worldLeagueId: club.worldLeagueId,
+  });
+
   const known = REAL_CLUB_SECTOR_TARGETS[club.id];
-  if (known) return known;
+  if (known) {
+    // Preserva o perfil relativo DEF/MEI/ATA do clube e desloca a média para bater exatamente com o ClubElo
+    const knownAvg = known.def * 0.34 + known.mei * 0.33 + known.ata * 0.33;
+    const shift = clubElo.overall - knownAvg;
+    const clampSector = (v: number) => Math.max(41, Math.min(96, Math.round(v)));
+    return {
+      def: clampSector(known.def + shift),
+      mei: clampSector(known.mei + shift),
+      ata: clampSector(known.ata + shift),
+    };
+  }
 
   const h = deterministicHash(club.id);
   const defBias = (h % 3) - 1;
   const meiBias = ((h >> 3) % 3) - 1;
   const ataBias = ((h >> 6) % 3) - 1;
-
-  let base = 60;
-  if (club.division === 'A') {
-    base = club.reputation >= 5 ? 77 : club.reputation === 4 ? 74 : 71;
-  } else if (club.division === 'B') {
-    base = club.reputation >= 4 ? 67 : club.reputation === 3 ? 65 : 63;
-  } else if (club.division === 'C') {
-    base = club.reputation >= 3 ? 61 : 59;
-  } else if (club.division === 'D') {
-    base = club.reputation >= 2 ? 55 : 53;
-  } else if (club.division === 'EST') {
-    base = club.reputation >= 2 ? 50 : 48;
-  } else if (club.division === 'SA') {
-    if (club.id.startsWith('sa_arg2_')) {
-      base = club.reputation >= 3 ? 62 : 60;
-    } else if (club.id.startsWith('sa_chi2_')) {
-      base = club.reputation >= 3 ? 63 : 60;
-    } else if (club.id.startsWith('sa_col2_')) {
-      base = club.reputation >= 3 ? 62 : 59;
-    } else if (club.id.startsWith('sa_equ2_')) {
-      base = club.reputation >= 64 ? 64 : club.reputation >= 60 ? 60 : 58;
-    } else if (club.id.startsWith('sa_par2_')) {
-      base = club.reputation >= 64 ? 64 : club.reputation >= 60 ? 60 : 57;
-    } else if (club.id.startsWith('sa_per2_')) {
-      base = club.reputation >= 65 ? 65 : club.reputation >= 61 ? 61 : 58;
-    } else if (club.id.startsWith('sa_uru2_')) {
-      base = club.reputation >= 63 ? 64 : club.reputation >= 59 ? 61 : 58;
-    } else if (club.id.startsWith('sa_ven2_')) {
-      base = club.reputation >= 64 ? 62 : club.reputation >= 58 ? 59 : 56;
-    } else {
-      base = club.reputation >= 5 ? 74 : club.reputation === 4 ? 70 : club.reputation === 3 ? 66 : 63;
-    }
-  } else if (club.division === 'EU') {
-    if (club.id.startsWith('eu_eng5_')) {
-      base = club.reputation >= 2 ? 55 : 53;
-    } else if (
-      club.id.startsWith('eu_esp3_') ||
-      club.id.startsWith('eu_ita3_') ||
-      club.id.startsWith('eu_fra3_') ||
-      club.id.startsWith('eu_ger3_')
-    ) {
-      base = club.reputation >= 3 ? 64 : 61;
-    } else if (
-      club.id.startsWith('eu_por2_') ||
-      club.id.startsWith('eu_ned2_') ||
-      club.id.startsWith('eu_bel2_') ||
-      club.id.startsWith('eu_tur2_') ||
-      club.id.startsWith('eu_gre2_') ||
-      club.id.startsWith('eu_nor2_') ||
-      club.id.startsWith('eu_den2_') ||
-      club.id.startsWith('eu_sui2_') ||
-      club.id.startsWith('eu_swe2_') ||
-      club.id.startsWith('eu_sco2_')
-    ) {
-      base = club.reputation >= 3 ? 63 : 60;
-    } else if (club.europeanLeagueId === 'eng_league_two') {
-      base = club.reputation >= 2 ? 62 : 60;
-    } else if (club.europeanLeagueId === 'eng_league_one') {
-      base = club.reputation >= 3 ? 66 : 64;
-    } else if (club.europeanLeagueId === 'eng_championship') {
-      base = club.reputation >= 4 ? 74 : 71;
-    } else if (
-      club.europeanLeagueId === 'ger_bundesliga2' ||
-      club.europeanLeagueId === 'esp_laliga2' ||
-      club.europeanLeagueId === 'ita_serie_b'
-    ) {
-      base = club.reputation >= 4 ? 72 : club.reputation === 3 ? 69 : 67;
-    } else if (club.europeanLeagueId === 'fra_ligue2') {
-      base = club.reputation >= 4 ? 71 : club.reputation === 3 ? 68 : 66;
-    } else {
-      base = club.reputation >= 5 ? 83 : club.reputation === 4 ? 77 : club.reputation === 3 ? 72 : 68;
-    }
-  } else if (club.division === 'WL') {
-    if (club.worldLeagueId === 'can_cpl') {
-      base = 64;
-    } else if (club.worldLeagueId === 'crc_primera') {
-      base = club.reputation >= 3 ? 68 : club.reputation === 2 ? 64 : 61;
-    } else if (club.worldLeagueId === 'jam_premier') {
-      base = club.reputation >= 3 ? 65 : club.reputation === 2 ? 61 : 58;
-    } else if (club.worldLeagueId === 'hon_liga') {
-      base = club.reputation >= 3 ? 67 : club.reputation === 2 ? 63 : 59;
-    } else if (club.worldLeagueId === 'pan_lpf') {
-      base = club.reputation >= 3 ? 66 : club.reputation === 2 ? 62 : 59;
-    } else if (club.worldLeagueId === 'slv_primera') {
-      base = club.reputation >= 3 ? 66 : club.reputation === 2 ? 62 : 58;
-    } else if (club.worldLeagueId === 'gua_liga') {
-      base = club.reputation >= 3 ? 67 : club.reputation === 2 ? 63 : 59;
-    } else if (club.worldLeagueId === 'concacaf_especial') {
-      base = club.reputation >= 3 ? 65 : 61;
-    } else if (club.worldLeagueId === 'egy_premier' || club.worldLeagueId === 'mar_botola' || club.worldLeagueId === 'alg_ligue1' || club.worldLeagueId === 'rsa_psl' || club.worldLeagueId === 'tun_ligue1' || club.worldLeagueId === 'tan_premier' || club.worldLeagueId === 'cod_linafoot' || club.worldLeagueId === 'ang_girabola' || club.worldLeagueId === 'sud_premier' || club.worldLeagueId === 'sen_ligue1' || club.worldLeagueId === 'nga_npfl' || club.worldLeagueId === 'moz_mocambola' || club.worldLeagueId === 'mli_premiere' || club.worldLeagueId === 'gha_premier' || club.worldLeagueId === 'civ_ligue1' || club.worldLeagueId === 'cmr_elite1' || club.worldLeagueId === 'irn_pro') {
-      base = club.reputation >= 4 ? 72 : club.reputation === 3 ? 67 : 64;
-    } else if (club.worldLeagueId === 'uzb_super' || club.worldLeagueId === 'tha_league1' || club.worldLeagueId === 'irq_stars') {
-      base = club.reputation >= 4 ? 70 : club.reputation === 3 ? 66 : 62;
-    } else if (club.worldLeagueId === 'ind_isl') {
-      base = club.reputation >= 4 ? 69 : club.reputation === 3 ? 65 : 61;
-    } else if (club.worldLeagueId === 'bhr_premier') {
-      base = club.reputation >= 4 ? 68 : club.reputation === 3 ? 64 : 60;
-    } else if (club.worldLeagueId === 'uae_pro' || club.worldLeagueId === 'qat_stars') {
-      base = club.reputation >= 4 ? 73 : club.reputation === 3 ? 69 : 64;
-    } else if (
-      club.worldLeagueId === 'jpn_j1' ||
-      club.worldLeagueId === 'kor_k1' ||
-      club.worldLeagueId === 'chn_csl' ||
-      club.worldLeagueId === 'aus_aleague'
-    ) {
-      base = club.reputation >= 4 ? 71 : club.reputation === 3 ? 68 : 66;
-    } else {
-      base = club.reputation >= 5 ? 78 : club.reputation === 4 ? 73 : club.reputation === 3 ? 69 : 66;
-    }
-  }
+  const base = clubElo.overall;
 
   return {
-    def: Math.max(50, Math.min(91, base + defBias)),
-    mei: Math.max(50, Math.min(91, base + meiBias)),
-    ata: Math.max(50, Math.min(92, base + ataBias)),
+    def: Math.max(41, Math.min(96, base + defBias)),
+    mei: Math.max(41, Math.min(96, base + meiBias)),
+    ata: Math.max(41, Math.min(96, base + ataBias)),
   };
 }
 
@@ -697,18 +612,19 @@ export function getClubSectorRatings(
   };
 }
 
-function getDivisionOverallBounds(club: Club): { minDiv: number; maxDiv: number } {
+function getDivisionOverallBounds(club: Club, clubEloTarget?: number): { minDiv: number; maxDiv: number } {
+  // Garante margem suficiente acima/abaixo da meta do ClubElo para preservar hierarquia interna do elenco
+  let baseBounds: { minDiv: number; maxDiv: number };
   if (club.division === 'EU') {
-    if (club.id.startsWith('eu_eng5_')) return { minDiv: 46, maxDiv: 62 };
-    if (
+    if (club.id.startsWith('eu_eng5_')) baseBounds = { minDiv: 52, maxDiv: 74 };
+    else if (
       club.id.startsWith('eu_esp3_') ||
       club.id.startsWith('eu_ita3_') ||
       club.id.startsWith('eu_fra3_') ||
       club.id.startsWith('eu_ger3_')
     ) {
-      return { minDiv: 52, maxDiv: 71 };
-    }
-    if (
+      baseBounds = { minDiv: 58, maxDiv: 80 };
+    } else if (
       club.id.startsWith('eu_por2_') ||
       club.id.startsWith('eu_ned2_') ||
       club.id.startsWith('eu_bel2_') ||
@@ -720,97 +636,61 @@ function getDivisionOverallBounds(club: Club): { minDiv: number; maxDiv: number 
       club.id.startsWith('eu_swe2_') ||
       club.id.startsWith('eu_sco2_')
     ) {
-      return { minDiv: 52, maxDiv: 70 };
-    }
-    if (club.europeanLeagueId === 'eng_league_two') return { minDiv: 53, maxDiv: 68 };
-    if (club.europeanLeagueId === 'eng_league_one') return { minDiv: 57, maxDiv: 74 };
-    if (club.europeanLeagueId === 'eng_championship') return { minDiv: 61, maxDiv: 79 };
-    if (
+      baseBounds = { minDiv: 56, maxDiv: 78 };
+    } else if (club.europeanLeagueId === 'eng_league_two') baseBounds = { minDiv: 57, maxDiv: 76 };
+    else if (club.europeanLeagueId === 'eng_league_one') baseBounds = { minDiv: 60, maxDiv: 80 };
+    else if (club.europeanLeagueId === 'eng_championship') baseBounds = { minDiv: 63, maxDiv: 85 };
+    else if (
       club.europeanLeagueId === 'ger_bundesliga2' ||
       club.europeanLeagueId === 'fra_ligue2' ||
       club.europeanLeagueId === 'esp_laliga2' ||
       club.europeanLeagueId === 'ita_serie_b'
     ) {
-      return { minDiv: 59, maxDiv: 78 };
-    }
-    if (
+      baseBounds = { minDiv: 62, maxDiv: 85 };
+    } else if (
       club.europeanLeagueId === 'eng_premier' ||
       club.europeanLeagueId === 'esp_laliga' ||
       club.europeanLeagueId === 'ita_serie_a' ||
       club.europeanLeagueId === 'ger_bundesliga' ||
       club.europeanLeagueId === 'fra_ligue1'
     ) {
-      return { minDiv: 64, maxDiv: 93 };
+      baseBounds = { minDiv: 68, maxDiv: 97 };
+    } else {
+      baseBounds = { minDiv: 56, maxDiv: 92 };
     }
-    return { minDiv: 59, maxDiv: 84 };
+  } else if (club.division === 'WL') {
+    baseBounds = { minDiv: 40, maxDiv: 88 };
+  } else if (club.division === 'A') {
+    baseBounds = { minDiv: 66, maxDiv: 91 };
+  } else if (club.division === 'B') {
+    baseBounds = { minDiv: 60, maxDiv: 85 };
+  } else if (club.division === 'C') {
+    baseBounds = { minDiv: 56, maxDiv: 79 };
+  } else if (club.division === 'D') {
+    baseBounds = { minDiv: 52, maxDiv: 74 };
+  } else if (club.division === 'EST') {
+    baseBounds = { minDiv: 46, maxDiv: 68 };
+  } else {
+    // SA
+    if (club.id.startsWith('sa_arg2_')) baseBounds = { minDiv: 58, maxDiv: 82 };
+    else if (club.id.startsWith('sa_bol2_')) baseBounds = { minDiv: 52, maxDiv: 74 };
+    else if (club.id.startsWith('sa_chi2_')) baseBounds = { minDiv: 56, maxDiv: 78 };
+    else if (club.id.startsWith('sa_col2_')) baseBounds = { minDiv: 56, maxDiv: 78 };
+    else if (club.id.startsWith('sa_equ2_')) baseBounds = { minDiv: 54, maxDiv: 76 };
+    else if (club.id.startsWith('sa_par2_')) baseBounds = { minDiv: 54, maxDiv: 76 };
+    else if (club.id.startsWith('sa_per2_')) baseBounds = { minDiv: 54, maxDiv: 76 };
+    else if (club.id.startsWith('sa_uru2_')) baseBounds = { minDiv: 54, maxDiv: 76 };
+    else if (club.id.startsWith('sa_ven2_')) baseBounds = { minDiv: 52, maxDiv: 74 };
+    else baseBounds = { minDiv: 58, maxDiv: 89 };
   }
 
-  if (club.division === 'WL') {
-    if (club.worldLeagueId === 'can_cpl') return { minDiv: 56, maxDiv: 71 };
-    if (club.worldLeagueId === 'crc_primera') return { minDiv: 56, maxDiv: 74 };
-    if (club.worldLeagueId === 'jam_premier') return { minDiv: 53, maxDiv: 71 };
-    if (club.worldLeagueId === 'hon_liga') return { minDiv: 55, maxDiv: 73 };
-    if (club.worldLeagueId === 'pan_lpf') return { minDiv: 54, maxDiv: 72 };
-    if (club.worldLeagueId === 'slv_primera') return { minDiv: 54, maxDiv: 72 };
-    if (club.worldLeagueId === 'gua_liga') return { minDiv: 55, maxDiv: 73 };
-    if (club.worldLeagueId === 'concacaf_especial') return { minDiv: 53, maxDiv: 71 };
-    if (club.worldLeagueId === 'uae_pro' || club.worldLeagueId === 'qat_stars') return { minDiv: 58, maxDiv: 80 };
-    if (club.worldLeagueId === 'irn_pro') return { minDiv: 57, maxDiv: 78 };
-    if (club.worldLeagueId === 'uzb_super' || club.worldLeagueId === 'tha_league1' || club.worldLeagueId === 'irq_stars') return { minDiv: 55, maxDiv: 75 };
-    if (club.worldLeagueId === 'ind_isl') return { minDiv: 54, maxDiv: 74 };
-    if (club.worldLeagueId === 'bhr_premier') return { minDiv: 53, maxDiv: 73 };
-    if (
-      club.worldLeagueId === 'jpn_j1' ||
-      club.worldLeagueId === 'kor_k1' ||
-      club.worldLeagueId === 'chn_csl' ||
-      club.worldLeagueId === 'aus_aleague' ||
-      club.worldLeagueId === 'egy_premier' ||
-      club.worldLeagueId === 'mar_botola' ||
-      club.worldLeagueId === 'alg_ligue1' ||
-      club.worldLeagueId === 'rsa_psl' ||
-      club.worldLeagueId === 'tun_ligue1' ||
-      club.worldLeagueId === 'tan_premier' ||
-      club.worldLeagueId === 'cod_linafoot' ||
-      club.worldLeagueId === 'ang_girabola' ||
-      club.worldLeagueId === 'sud_premier' ||
-      club.worldLeagueId === 'sen_ligue1' ||
-      club.worldLeagueId === 'nga_npfl' ||
-      club.worldLeagueId === 'moz_mocambola' ||
-      club.worldLeagueId === 'mli_premiere' ||
-      club.worldLeagueId === 'gha_premier' ||
-      club.worldLeagueId === 'civ_ligue1' ||
-      club.worldLeagueId === 'cmr_elite1'
-    ) {
-      return { minDiv: 59, maxDiv: 79 };
-    }
-    return { minDiv: 61, maxDiv: 83 };
+  if (typeof clubEloTarget === 'number') {
+    return {
+      minDiv: Math.min(baseBounds.minDiv, Math.max(36, clubEloTarget - 10)),
+      maxDiv: Math.max(baseBounds.maxDiv, Math.min(97, clubEloTarget + 7)),
+    };
   }
-
-  if (club.division === 'A') return { minDiv: 62, maxDiv: 84 };
-  if (club.division === 'B') return { minDiv: 56, maxDiv: 73 };
-  if (club.division === 'C') return { minDiv: 51, maxDiv: 67 };
-  if (club.division === 'D') return { minDiv: 46, maxDiv: 61 };
-  if (club.division === 'EST') return { minDiv: 42, maxDiv: 57 };
-
-  // SA
-  if (club.id.startsWith('sa_arg2_')) return { minDiv: 53, maxDiv: 69 };
-  if (club.id.startsWith('sa_bol2_')) return { minDiv: 50, maxDiv: 67 };
-  if (club.id.startsWith('sa_chi2_')) return { minDiv: 54, maxDiv: 71 };
-  if (club.id.startsWith('sa_col2_')) return { minDiv: 52, maxDiv: 70 };
-  if (club.id.startsWith('sa_equ2_')) return { minDiv: 51, maxDiv: 69 };
-  if (club.id.startsWith('sa_par2_')) return { minDiv: 50, maxDiv: 68 };
-  if (club.id.startsWith('sa_per2_')) return { minDiv: 50, maxDiv: 68 };
-  if (club.id.startsWith('sa_uru2_')) return { minDiv: 50, maxDiv: 68 };
-  if (club.id.startsWith('sa_ven2_')) return { minDiv: 48, maxDiv: 67 };
-  if (club.southAmericanLeagueId === 'liga_arg') return { minDiv: 59, maxDiv: 79 };
-  if (
-    club.southAmericanLeagueId === 'liga_per' ||
-    club.southAmericanLeagueId === 'liga_bol' ||
-    club.southAmericanLeagueId === 'liga_ven'
-  ) {
-    return { minDiv: 55, maxDiv: 74 };
-  }
-  return { minDiv: 57, maxDiv: 77 };
+  return baseBounds;
 }
 
 /**
@@ -825,7 +705,8 @@ export function calibrateClubSquadRealism(
 ): Club {
   const aiMap = aiCacheOverride ?? getCachedAiOverallMap();
   const target = getBaselineClubSectorTarget(club);
-  const { minDiv, maxDiv } = getDivisionOverallBounds(club);
+  const clubEloAvg = Math.round(target.def * 0.34 + target.mei * 0.33 + target.ata * 0.33);
+  const { minDiv, maxDiv } = getDivisionOverallBounds(club, clubEloAvg);
   const isUserClubForMigration = Boolean(options?.userClubId && club.id === options.userClubId);
   const preserveUserProgress =
     Boolean(options?.preserveUserProgress) && (!options?.userClubId || isUserClubForMigration);
@@ -1048,18 +929,11 @@ export function calibrateClubSquadRealism(
     };
   });
 
-  // Pass 3 (Brasil & América do Sul): Garante que clubes sul-americanos com estrelas ancoradas também atinjam
-  // exatamente as metas realistas de DEF/MEI/ATA preservando a hierarquia interna do elenco.
-  const isSouthAmericanAligned =
-    club.division === 'A' ||
-    club.division === 'B' ||
-    club.division === 'C' ||
-    club.division === 'D' ||
-    club.division === 'EST' ||
-    club.division === 'SA';
-
-  if (isSouthAmericanAligned && club.id !== 'fla') {
-    const brazilShiftByBucket: Record<'DEF' | 'MEI' | 'ATA', number> = {
+  // Pass 3 (Global ClubElo Alignment): Garante que TODOS os clubes (Brasil, América do Sul, Europa e Mundo,
+  // incluindo Flamengo, gigantes europeus e futuros times adicionados) fiquem fiéis ao overall alvo ClubElo
+  // preservando a hierarquia interna do elenco e as diferenças relativas entre DEF/MEI/ATA.
+  {
+    const shiftByBucket: Record<'DEF' | 'MEI' | 'ATA', number> = {
       DEF: 0,
       MEI: 0,
       ATA: 0,
@@ -1073,22 +947,18 @@ export function calibrateClubSquadRealism(
         bucketKey === 'DEF' ? target.def : bucketKey === 'MEI' ? target.mei : target.ata;
       const avg = activePlayers.reduce((sum, p) => sum + p.overall, 0) / activePlayers.length;
       const diff = bucketTarget - avg;
-      if (Math.abs(diff) >= 0.65) {
-        brazilShiftByBucket[bucketKey] = Math.max(-8, Math.min(8, Math.round(diff)));
+      if (Math.abs(diff) >= 0.55) {
+        shiftByBucket[bucketKey] = Math.max(-14, Math.min(14, Math.round(diff)));
       }
     });
 
-    if (
-      brazilShiftByBucket.DEF !== 0 ||
-      brazilShiftByBucket.MEI !== 0 ||
-      brazilShiftByBucket.ATA !== 0
-    ) {
+    if (shiftByBucket.DEF !== 0 || shiftByBucket.MEI !== 0 || shiftByBucket.ATA !== 0) {
       for (let i = 0; i < calibratedSquad.length; i++) {
         const p = calibratedSquad[i];
         const b = getPlayerSectorBucket(p);
-        const rawShift = brazilShiftByBucket[b];
+        const rawShift = shiftByBucket[b];
         if (rawShift === 0) continue;
-        const appliedShift = activeIndices.has(i) ? rawShift : Math.round(rawShift * 0.75);
+        const appliedShift = activeIndices.has(i) ? rawShift : Math.round(rawShift * 0.85);
         if (appliedShift === 0) continue;
         const shiftedOvr = Math.max(minDiv, Math.min(maxDiv, p.overall + appliedShift));
         if (shiftedOvr === p.overall) continue;
@@ -1106,6 +976,34 @@ export function calibrateClubSquadRealism(
           wage: econ.wage,
         };
       }
+    }
+  }
+
+  // Pass 4 (Fine-tune final Overall): Corrige eventual diferença de ±1 causada por penalidade posicional
+  // para que o OVR exibido no jogo (getClubSectorRatings) bata exatamente com a meta do ClubElo.
+  const preFinalCheck: Club = { ...club, squad: calibratedSquad };
+  const preFinalSectors = getClubSectorRatings(preFinalCheck);
+  const finalDelta = Math.max(-4, Math.min(4, Math.round(clubEloAvg - preFinalSectors.rawOverall)));
+  if (Math.abs(finalDelta) >= 1) {
+    for (let i = 0; i < calibratedSquad.length; i++) {
+      const p = calibratedSquad[i];
+      const appliedShift = activeIndices.has(i) ? finalDelta : Math.round(finalDelta * 0.85);
+      if (appliedShift === 0) continue;
+      const shiftedOvr = Math.max(38, Math.min(97, p.overall + appliedShift));
+      if (shiftedOvr === p.overall) continue;
+      const econ = recalculatePlayerEconomics(shiftedOvr, p.age, club.division, club);
+      const potential = Math.max(
+        shiftedOvr,
+        computeRealisticPotential(shiftedOvr, p.age, club.division)
+      );
+      calibratedSquad[i] = {
+        ...p,
+        overall: shiftedOvr,
+        seasonStartOverall: shiftedOvr,
+        potential,
+        marketValue: econ.marketValue,
+        wage: econ.wage,
+      };
     }
   }
 

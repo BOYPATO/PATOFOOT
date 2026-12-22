@@ -5,6 +5,7 @@ import { OFC_GUEST_CLUBS } from '../data/ofcChampionsData';
 import { getVerifiedClubCrestUrl } from '../data/clubCrestsCatalog';
 import { resolvePlayerNationality } from './nationalityUtils';
 import { computeWorldInternationalQualifiers } from './worldLeaguesEngine';
+import { calibrateClubSquadRealism } from './clubRatingsEngine';
 
 interface GuestPlayerSeed {
   name: string;
@@ -300,7 +301,7 @@ export const ALL_WORLD_GUEST_CLUBS: Club[] = [
   ...CONCACAF_GUEST_CLUBS,
   ...AFC_GUEST_CLUBS,
   ...OFC_GUEST_CLUBS,
-];
+].map((club) => calibrateClubSquadRealism(club, undefined, { preserveUserProgress: false }));
 
 const LEGACY_GUEST_IDS = ['guest_rma', 'guest_mci', 'guest_bay', 'guest_int_mil'];
 export const WORLD_GUEST_CLUB_IDS = new Set<string>([
