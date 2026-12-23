@@ -612,7 +612,7 @@ function buildGeneratedYouthBoy(params: {
       detailedRole: role,
     overall,
     potential,
-    trainingProgress: Math.floor(Math.random() * 35),
+    trainingProgress: 0,
     evolutionsCount: 0,
     age,
     condition: 100,
@@ -1278,7 +1278,7 @@ export function runYouthAcademyTrainingSession(
     }
 
     const rate = getYouthBoyTrainingRate(workingClub, boy);
-    const sessionGain = Math.max(3.5, Math.min(9, Math.round(rate.dailyXp * 5 * 10) / 10));
+    const sessionGain = Math.max(1.2, Math.min(3.5, Math.round(rate.dailyXp * 2.0 * 10) / 10));
     let progress = Math.round(((p.trainingProgress || 0) + sessionGain) * 10) / 10;
     let nextOvr = p.overall;
     let evolutions = p.evolutionsCount || 0;

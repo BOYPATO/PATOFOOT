@@ -1,4 +1,5 @@
 import type { Club } from "../types/game";
+import { resolveSofifaFc27ClubRating } from "./sofifaFc27Ratings";
 
 /**
  * Catálogo oficial de overalls baseado no arquivo ClubElo (1.535 clubes).
@@ -2585,18 +2586,53 @@ export function estimateClubEloOverall(club: ClubLookupInput): number {
 }
 
 /**
- * Resolve sempre um overall alvo alinhado ao ClubElo:
- * - Se o clube existir no arquivo ClubElo: usa o valor exato (source = "clubelo").
- * - Caso contrário (incluindo futuros clubes adicionados): estima pela curva ClubElo (source = "estimated").
+ * Converte um overall da escala ClubElo para a escala EA FC 27 (SoFIFA),
+ * mantendo hierarquia coerente entre todos os continentes e divisões.
+ */
+function scaleClubEloToFc27(clubElo: number, club: ClubLookupInput): number {
+  const isBrazilOrSa =
+    club.division === "A" ||
+    club.division === "B" ||
+    club.division === "C" ||
+    club.division === "D" ||
+    club.division === "EST" ||
+    club.division === "SA";
+
+  if (isBrazilOrSa) {
+    if (clubElo >= 78) {
+      return Math.max(72, Math.min(76, Math.round(72 + (clubElo - 78) * 0.5)));
+    }
+    return Math.max(41, Math.round(clubElo - 6));
+  }
+
+  if (clubElo >= 78) {
+    return Math.max(76, Math.min(86, Math.round(0.56 * clubElo + 32.0)));
+  }
+  return Math.max(41, Math.round(clubElo - 2));
+}
+
+/**
+ * Resolve sempre um overall alvo alinhado ao EA FC 27 (SoFIFA):
+ * - Se o clube estiver no snapshot oficial SoFIFA FC27 (75 principais): usa o valor exato (source = "sofifa_fc27").
+ * - Se existir no arquivo ClubElo: aplica conversão calibrada ClubElo → FC27 (source = "clubelo").
+ * - Caso contrário (incluindo futuros clubes adicionados): estima pela curva ClubElo convertida para FC27 (source = "estimated").
  */
 export function resolveClubEloOverall(club: ClubLookupInput): {
   overall: number;
-  source: "clubelo" | "estimated";
+  source: "sofifa_fc27" | "clubelo" | "estimated";
   matchedKey?: string;
 } {
+  const sofifa = resolveSofifaFc27ClubRating(club.id);
+  if (sofifa) {
+    return { overall: sofifa.overall, source: "sofifa_fc27", matchedKey: `fc27:${club.id}` };
+  }
   const exact = getClubEloTargetOverall(club);
   if (exact) {
-    return { overall: exact.overall, source: "clubelo", matchedKey: exact.matchedKey };
+    return {
+      overall: scaleClubEloToFc27(exact.overall, club),
+      source: "clubelo",
+      matchedKey: exact.matchedKey,
+    };
   }
-  return { overall: estimateClubEloOverall(club), source: "estimated" };
+  return { overall: scaleClubEloToFc27(estimateClubEloOverall(club), club), source: "estimated" };
 }

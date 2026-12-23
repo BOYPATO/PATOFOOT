@@ -639,7 +639,8 @@ export function creditCpuPlayersFromFixtures(
   clubs: Club[],
   completedCpuFixtures: Fixture[],
   skipClubIds: Set<string> = new Set(),
-  includeCards: boolean = true
+  includeCards: boolean = true,
+  skipDynamicRatings: boolean = false
 ): Club[] {
   if (completedCpuFixtures.length === 0) return clubs;
 
@@ -732,6 +733,10 @@ export function creditCpuPlayersFromFixtures(
       squad: updatedSquad,
     };
   });
+
+  if (skipDynamicRatings) {
+    return creditedClubs;
+  }
 
   return applyCpuClubsDynamicRatingsAfterFixtures(
     creditedClubs,
@@ -5538,6 +5543,11 @@ export interface SimulateCpuFixturesOptions {
    * competitions (group stages and knockouts) to complete even if rescheduled slightly past `cutoffDate`.
    */
   finishHemispherePools?: 'SA_BR' | 'EU' | 'ALL';
+  /**
+   * When true (used strictly during initial Day-1 save creation pre-simulation),
+   * populates standings and player match stats without shifting any club's overall.
+   */
+  skipDynamicRatings?: boolean;
 }
 
 /**
@@ -5938,7 +5948,13 @@ export function simulateCpuFixturesUpToDate(
     }
 
     const mergedFixtures = mergeCompletedFixturesIntoState(workingState, simulatedBatch);
-    const updatedClubs = creditCpuPlayersFromFixtures(workingState.clubs, simulatedBatch);
+    const updatedClubs = creditCpuPlayersFromFixtures(
+      workingState.clubs,
+      simulatedBatch,
+      undefined,
+      true,
+      Boolean(options?.skipDynamicRatings)
+    );
 
     const passStandings = recomputeAllStandings(
       {

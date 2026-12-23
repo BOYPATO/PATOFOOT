@@ -998,15 +998,15 @@ function settleLoansInternal(
           const upSeasonMult = getSeasonalProgressionMultiplier(player, 'UP');
           const baseLoanXp = playedThisWeek
             ? player.age <= 21
-              ? 4.2
-              : player.age <= 24
-              ? 2.8
-              : player.age <= 28
               ? 1.4
-              : 0.5
+              : player.age <= 24
+              ? 0.9
+              : player.age <= 28
+              ? 0.45
+              : 0.15
             : player.age <= 21
-            ? 0.9
-            : 0.3;
+            ? 0.25
+            : 0.1;
           let newProgress =
             Math.round(((player.trainingProgress || 0) + baseLoanXp * upSeasonMult) * 10) / 10;
           if (

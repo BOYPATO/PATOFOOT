@@ -7971,7 +7971,7 @@ export function generateEstadualFixtures(
         ? year === 2027
           ? {
               groupDates: [
-                '2027-01-10',
+                '2027-01-03',
                 '2027-01-13',
                 '2027-01-17',
                 '2027-01-20',
@@ -7999,7 +7999,7 @@ export function generateEstadualFixtures(
         ? year === 2027
           ? {
               groupDates: [
-                '2027-01-13',
+                '2027-01-12',
                 '2027-01-17',
                 '2027-01-20',
                 '2027-01-23',
@@ -8032,7 +8032,7 @@ export function generateEstadualFixtures(
         : cfg.key === 'gaucho'
         ? {
             groupDates: [
-              `${year}-01-10`,
+              year === 2027 ? '2027-01-09' : `${year}-01-10`,
               `${year}-01-13`,
               `${year}-01-17`,
               `${year}-01-20`,
@@ -8047,7 +8047,7 @@ export function generateEstadualFixtures(
         ? year === 2027
           ? {
               groupDates: [
-                '2027-01-10',
+                '2027-01-03',
                 '2027-01-13',
                 '2027-01-17',
                 '2027-01-20',
@@ -8142,7 +8142,7 @@ export function generateEstadualFixtures(
         : cfg.key === 'sulmatogrossense'
         ? {
             groupDates: [
-              `${year}-01-16`,
+              year === 2027 ? '2027-01-09' : `${year}-01-16`,
               `${year}-01-20`,
               year === 2027 ? '2027-01-23' : `${year}-01-24`,
               `${year}-01-31`,
@@ -8249,7 +8249,7 @@ export function generateEstadualFixtures(
         : cfg.key === 'cearense'
         ? {
             groupDates: [
-              `${year}-01-05`,
+              year === 2027 ? '2027-01-03' : `${year}-01-05`,
               `${year}-01-10`,
               `${year}-01-13`,
               `${year}-01-17`,
@@ -8313,7 +8313,7 @@ export function generateEstadualFixtures(
         : cfg.key === 'pernambucano'
         ? {
             groupDates: [
-              `${year}-01-09`,
+              year === 2027 ? '2027-01-02' : `${year}-01-09`,
               `${year}-01-13`,
               `${year}-01-17`,
               `${year}-01-20`,
@@ -8405,11 +8405,54 @@ export function generateEstadualFixtures(
             { tier: estadualTier }
           );
 
+    // Garante exatamente as datas oficiais de abertura dos Estaduais 2027 (mapa fornecido)
+    if (year === 2027 && sched.groupDates.length > 0) {
+      const official2027OpeningDates: Record<string, string> = {
+        pernambucano: '2027-01-02',
+        cearense: '2027-01-03',
+        goiano: '2027-01-03',
+        mineiro: '2027-01-03',
+        paranaense: '2027-01-03',
+        acreano: '2027-01-09',
+        alagoano: '2027-01-09',
+        amazonense: '2027-01-09',
+        baiano: '2027-01-09',
+        brasiliense: '2027-01-09',
+        maranhense: '2027-01-09',
+        sulmatogrossense: '2027-01-09',
+        matogrossense: '2027-01-09',
+        paraense: '2027-01-09',
+        piauiense: '2027-01-09',
+        potiguar: '2027-01-09',
+        gaucho: '2027-01-09',
+        catarinense: '2027-01-09',
+        sergipano: '2027-01-09',
+        paulistao: '2027-01-10',
+        capixaba: '2027-01-12',
+        carioca: '2027-01-13',
+        paraibano: '2027-01-16',
+        rondoniense: '2027-01-16',
+        roraimense: '2027-01-16',
+        tocantinense: '2027-01-16',
+        amapaense: '2027-01-23',
+      };
+      const opening = official2027OpeningDates[cfg.key];
+      if (opening) {
+        sched.groupDates[0] = opening;
+      }
+    }
+
     const minEstDate =
-      cfg.key === 'cearense'
-        ? `${year}-01-05`
-        : cfg.key === 'paranaense' || (cfg.key === 'mineiro' && year !== 2027)
-        ? `${year}-01-06`
+      cfg.key === 'pernambucano' && year === 2027
+        ? '2027-01-02'
+        : cfg.key === 'cearense'
+        ? year === 2027
+          ? '2027-01-03'
+          : `${year}-01-05`
+        : cfg.key === 'paranaense' || cfg.key === 'mineiro' || (cfg.key === 'goiano' && year === 2027)
+        ? year === 2027
+          ? '2027-01-03'
+          : `${year}-01-06`
         : cfg.key === 'catarinense' ||
           cfg.key === 'maranhense' ||
           cfg.key === 'piauiense' ||
@@ -8417,8 +8460,15 @@ export function generateEstadualFixtures(
           cfg.key === 'alagoano' ||
           cfg.key === 'sergipano' ||
           cfg.key === 'baiano' ||
-          cfg.key === 'potiguar'
+          cfg.key === 'potiguar' ||
+          cfg.key === 'gaucho' ||
+          cfg.key === 'paraense' ||
+          cfg.key === 'sulmatogrossense'
         ? `${year}-01-09`
+        : cfg.key === 'capixaba' && year === 2027
+        ? '2027-01-12'
+        : cfg.key === 'carioca' && year === 2027
+        ? '2027-01-13'
         : getSeasonStartDate(year);
     const getSafeEstadualTimeForDate = (isoDate: string, idx: number, isClassicMatch: boolean = false): string => {
       const [yy, mm, dd] = isoDate.split('-').map(Number);

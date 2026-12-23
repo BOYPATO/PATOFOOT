@@ -699,7 +699,7 @@ function finalizePreSeasonCampaign(params: {
         p.overall < pot &&
         developedYouthNames.length < 2
       ) {
-        nextProgress = Math.min(95, nextProgress + 28);
+        nextProgress = Math.min(95, nextProgress + 6);
         developedYouthNames.push(p.name);
       }
       return {

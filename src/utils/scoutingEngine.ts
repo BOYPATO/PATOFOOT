@@ -477,7 +477,7 @@ export function generateProspectsForMission(
       isSubstitute: false,
       squadNumber: randomInt(30, 98),
       ratingAverage: 0,
-      trainingProgress: randomInt(15, 55),
+      trainingProgress: 0,
       potential: truePotential,
       individualTrainingFocus: 'EQUILIBRADO',
       evolutionsCount: 0,

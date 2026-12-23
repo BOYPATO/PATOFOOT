@@ -6901,7 +6901,9 @@ export default function App() {
 
     // Pre-simulate the other hemisphere's already-elapsed fixtures & international dates up to `startDate` so both calendars coexist authentically from Day 1!
     const ensuredNewSave = ensureEuropeanAndDomesticSchedulesInSave(syncedNewSave);
-    const preSimClubs = simulateCpuFixturesUpToDate(ensuredNewSave, startDate, false);
+    const preSimClubs = simulateCpuFixturesUpToDate(ensuredNewSave, startDate, false, {
+      skipDynamicRatings: true,
+    });
     const preSimWithNt = syncNationalTeamByDate(preSimClubs, startDate, true);
     const newSave = ensureEuropeanAndDomesticSchedulesInSave(
       syncOffContinentCalendarRollover(preSimWithNt)

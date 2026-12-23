@@ -281,7 +281,7 @@ export function advanceClubMentorships(
     const scaledDelta = Math.max(6, Math.round(progressDelta * (0.85 + compat.score / 250)));
     const nextProgress = Math.min(100, pair.progress + scaledDelta);
     const upSeasonMult = getSeasonalProgressionMultiplier(protege, 'UP');
-    const rawBonusXp = 3.5 + (compat.xpBoostPct / 100) * 5;
+    const rawBonusXp = 1.0 + (compat.xpBoostPct / 100) * 1.4;
     const bonusXp = Math.round(rawBonusXp * upSeasonMult * 10) / 10;
     const maxPot = protege.potential ?? Math.min(94, protege.overall + 5);
 

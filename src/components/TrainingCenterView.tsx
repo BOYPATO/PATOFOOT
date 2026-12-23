@@ -644,7 +644,7 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
       if (activeFocus === 'FISICO') {
         const physBonus = physCoach ? physCoach.stars * 2 : 0;
         const facilityRecBonus = activeTrainingSpecs.postMatchRecoveryBonus;
-        const lightXp = Math.round(1.5 * upSeasonMult * 10) / 10;
+        const lightXp = Math.round(0.4 * upSeasonMult * 10) / 10;
         return {
           ...player,
           condition: Math.min(100, player.condition + 14 + physBonus + facilityRecBonus),
@@ -655,8 +655,8 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
         };
       }
 
-      // Ganho semanal realista (padronizado com evolução por jogos e curva etária)
-      let xpGain = (4.5 + Math.random() * 2.5) * ctMultiplier;
+      // Ganho semanal lento e realista (desempenho em campo é o principal motor)
+      let xpGain = (1.4 + Math.random() * 1.0) * ctMultiplier;
 
       if (player.position === 'GK' && gkCoach) xpGain *= 1 + gkCoach.stars * 0.04;
       if (player.position === 'DF' && defCoach) xpGain *= 1 + defCoach.stars * 0.035;
@@ -665,15 +665,15 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
       }
 
       if (player.age <= 20) {
-        xpGain *= 1.25;
+        xpGain *= 1.1;
       } else if (player.age <= 24) {
-        xpGain *= 1.05;
+        xpGain *= 0.85;
       } else if (player.age <= 28) {
-        xpGain *= 0.78;
+        xpGain *= 0.52;
       } else if (player.age <= 31) {
-        xpGain *= 0.45;
+        xpGain *= 0.28;
       } else {
-        xpGain *= 0.25;
+        xpGain *= 0.08;
       }
 
       if (activeFocus === 'FINALIZACAO' && player.position === 'FW') xpGain *= 1.22;
@@ -899,15 +899,15 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
     const upSeasonMult = getSeasonalProgressionMultiplier(player, 'UP');
     const ageMult =
       player.age <= 20
-        ? 1.25
+        ? 1.1
         : player.age <= 24
-        ? 1.05
+        ? 0.85
         : player.age <= 28
-        ? 0.78
+        ? 0.52
         : player.age <= 31
-        ? 0.45
-        : 0.25;
-    const rawXp = (7 + Math.random() * 4) * ctMultiplier * ageMult * upSeasonMult;
+        ? 0.28
+        : 0.08;
+    const rawXp = (2.0 + Math.random() * 1.4) * ctMultiplier * ageMult * upSeasonMult;
     const xpGain = Math.round(rawXp * 10) / 10;
 
     let newProgress = Math.round(((player.trainingProgress || 0) + xpGain) * 10) / 10;
