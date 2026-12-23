@@ -6,6 +6,7 @@ import {
   YouthAcademyBoy,
   YouthAcademyState,
   YouthAgeGroupFilter,
+  YouthCategoryDivision,
   YouthTrainingFocus,
   YouthTrainingIntensity,
   YouthTryoutTier,
@@ -16,11 +17,14 @@ import {
   YOUTH_TRAINING_FOCUSES,
   YOUTH_TRAINING_INTENSITIES,
   YOUTH_TRYOUT_TIERS,
+  buildYouthUpcomingFixtures,
   canPromoteYouthBoy,
   createInitialYouthAcademy,
   getTryoutCost,
-  getYouthBoyTrainingRate,
+  getYouthCategoryDivisionLabel,
+  getYouthRecommendations,
   getYouthTrainingCooldownDays,
+  resolveYouthCategory,
 } from '../utils/youthAcademyEngine';
 import {
   getActiveProjectForFacility,
@@ -31,31 +35,31 @@ import {
   getRequiredYouthLevelForTryoutTier,
   getYouthFacilitySpecs,
 } from '../utils/clubFacilitiesEngine';
-import { formatPlayerNationalityFull } from '../utils/nationalityUtils';
-import { PlayerAvatar } from './PlayerAvatar';
-import { comparePlayersByPosition } from '../utils/playerOrdering';
-import { usePlayerInspection } from '../context/PlayerInspectionContext';
+import { formatShortDate } from '../utils/calendarUtils';
+import { ClubCrest } from './ClubCrest';
+import { YouthPlayerProfileModal } from './YouthPlayerProfileModal';
 import { soundEngine } from '../services/soundEngine';
 import {
-  GraduationCap,
-  UserPlus,
-  Users,
-  Trash2,
-  CheckCircle2,
-  XCircle,
   ArrowUpRight,
-  Search,
-  Star,
-  Lock,
+  CheckCircle2,
+  ChevronRight,
   Dumbbell,
   Flame,
-  TrendingUp,
+  Lock,
+  Search,
+  Star,
+  UserPlus,
+  XCircle,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+
+type AcademyHubTab = 'U17' | 'U20' | 'EVALUATION' | 'ELIGIBLE' | 'HISTORY' | 'TRYOUTS';
 
 interface YouthAcademySectionProps {
   userClub: Club;
   currentDate: string;
+  seasonYear?: number;
+  leagueLabel?: string;
   onRunTryout: (params: {
     tier: YouthTryoutTier;
     roleFocus: DetailedRole | 'ALL';
@@ -77,6 +81,8 @@ interface YouthAcademySectionProps {
     playerName?: string;
   };
   onReleaseBoy: (boyId: string) => void;
+  onMoveBoyCategory?: (boyId: string, target: YouthCategoryDivision) => void;
+  onToggleBoyEvaluation?: (boyId: string) => void;
   onUpgradeYouthAcademy: () => {
     success: boolean;
     errorMessage?: string;
@@ -95,47 +101,45 @@ interface YouthAcademySectionProps {
   };
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'AB';
+  if (parts.length === 1) return parts[0].slice(0, 1).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
   userClub,
   currentDate,
+  seasonYear = 2027,
+  leagueLabel = 'Temporada Oficial',
   onRunTryout,
   onRecruitCandidate,
   onDismissCandidate,
   onPromoteBoy,
   onReleaseBoy,
+  onMoveBoyCategory,
+  onToggleBoyEvaluation,
   onUpgradeYouthAcademy,
   onUpdateTrainingPlan,
   onSetBoyFocus,
   onRunTrainingSession,
 }) => {
-  const inspection = usePlayerInspection();
   const academy: YouthAcademyState = useMemo(
     () => userClub.youthAcademy || createInitialYouthAcademy(userClub, currentDate),
     [userClub, currentDate]
   );
 
-  const activeTrainingFocus: YouthTrainingFocus = academy.trainingFocus || 'EQUILIBRADO';
-  const activeTrainingIntensity: YouthTrainingIntensity = academy.trainingIntensity || 'MODERADO';
-  const trainingCooldownDays = useMemo(
-    () => getYouthTrainingCooldownDays(userClub, currentDate),
-    [userClub, currentDate]
-  );
-  const activeFocusMeta =
-    YOUTH_TRAINING_FOCUSES.find((f) => f.id === activeTrainingFocus) || YOUTH_TRAINING_FOCUSES[0];
-  const activeIntensityMeta =
-    YOUTH_TRAINING_INTENSITIES.find((i) => i.id === activeTrainingIntensity) ||
-    YOUTH_TRAINING_INTENSITIES[1];
+  const [activeTab, setActiveTab] = useState<AcademyHubTab>('U20');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [rosterRoleFilter, setRosterRoleFilter] = useState<DetailedRole | 'ALL'>('ALL');
+  const [selectedBoyId, setSelectedBoyId] = useState<string | null>(null);
 
   // Peneira Configuration State
   const [selectedTier, setSelectedTier] = useState<YouthTryoutTier>('COMUNITARIA');
   const [roleFocus, setRoleFocus] = useState<DetailedRole | 'ALL'>('ALL');
   const [ageGroup, setAgeGroup] = useState<YouthAgeGroupFilter>('ALL');
 
-  // Academy Roster Filter & Release Confirmation
-  const [rosterRoleFilter, setRosterRoleFilter] = useState<DetailedRole | 'ALL'>('ALL');
-  const [confirmReleaseId, setConfirmReleaseId] = useState<string | null>(null);
-
-  // Inline Feedback Banner
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -149,29 +153,55 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
     }).format(val);
 
   const formatCompactCurrency = (val: number) => {
-    if (val >= 1000000) {
-      return `R$ ${(val / 1000000).toFixed(2).replace('.', ',')} mi`;
-    }
-    return `R$ ${Math.round(val / 1000)} mil`;
+    if (val >= 1_000_000) return `R$ ${(val / 1_000_000).toFixed(2).replace('.', ',')} mi`;
+    return `R$ ${Math.round(val / 1_000)} mil`;
   };
+
+  const u17Players = useMemo(
+    () => academy.players.filter((b) => resolveYouthCategory(b) === 'U17'),
+    [academy.players]
+  );
+  const u20Players = useMemo(
+    () => academy.players.filter((b) => resolveYouthCategory(b) === 'U20'),
+    [academy.players]
+  );
+  const evaluationPlayers = useMemo(
+    () => academy.players.filter((b) => Boolean(b.inEvaluation)),
+    [academy.players]
+  );
+  const eligiblePlayers = useMemo(
+    () => academy.players.filter((b) => canPromoteYouthBoy(b).allowed),
+    [academy.players]
+  );
+  const promotionHistory = useMemo(
+    () => academy.promotionHistory || [],
+    [academy.promotionHistory]
+  );
+
+  const recommendations = useMemo(
+    () => getYouthRecommendations({ ...userClub, youthAcademy: academy }, 3),
+    [userClub, academy]
+  );
+
+  const upcomingFixtures = useMemo(() => {
+    const active = (academy.upcomingFixtures || []).filter((f) => !f.played);
+    if (active.length > 0) return active.slice(0, 4);
+    return buildYouthUpcomingFixtures(userClub, currentDate, 4);
+  }, [academy.upcomingFixtures, userClub, currentDate]);
 
   const activeTryoutCandidates = useMemo(
     () => academy.lastTryoutCandidates.filter((c) => !c.dismissed),
     [academy.lastTryoutCandidates]
   );
-
   const pendingTryoutCandidates = useMemo(
     () => activeTryoutCandidates.filter((c) => !c.recruited),
     [activeTryoutCandidates]
   );
 
-  const filteredAcademyPlayers = useMemo(() => {
-    const list =
-      rosterRoleFilter === 'ALL'
-        ? academy.players
-        : academy.players.filter((b) => b.player.detailedRole === rosterRoleFilter);
-    return [...list].sort((a, b) => comparePlayersByPosition(a.player, b.player));
-  }, [academy.players, rosterRoleFilter]);
+  const selectedBoy = useMemo(
+    () => academy.players.find((b) => b.id === selectedBoyId) || null,
+    [academy.players, selectedBoyId]
+  );
 
   const youthLevel = getEffectiveFacilityLevel(userClub, 'youth');
   const youthSpecs = getYouthFacilitySpecs(youthLevel);
@@ -186,6 +216,52 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
   const upgradeCost = getFacilityUpgradeCost(userClub, 'youth');
   const upgradeDays = getFacilityUpgradeDurationDays(Math.min(5, youthLevel + 1));
 
+  const activeTrainingFocus: YouthTrainingFocus = academy.trainingFocus || 'EQUILIBRADO';
+  const activeTrainingIntensity: YouthTrainingIntensity = academy.trainingIntensity || 'MODERADO';
+  const trainingCooldownDays = useMemo(
+    () => getYouthTrainingCooldownDays(userClub, currentDate),
+    [userClub, currentDate]
+  );
+  const activeFocusMeta =
+    YOUTH_TRAINING_FOCUSES.find((f) => f.id === activeTrainingFocus) || YOUTH_TRAINING_FOCUSES[0];
+  const activeIntensityMeta =
+    YOUTH_TRAINING_INTENSITIES.find((i) => i.id === activeTrainingIntensity) ||
+    YOUTH_TRAINING_INTENSITIES[1];
+
+  const baseListForTab = useMemo(() => {
+    if (activeTab === 'U17') return u17Players;
+    if (activeTab === 'U20') return u20Players;
+    if (activeTab === 'EVALUATION') return evaluationPlayers;
+    if (activeTab === 'ELIGIBLE') return eligiblePlayers;
+    return academy.players;
+  }, [activeTab, u17Players, u20Players, evaluationPlayers, eligiblePlayers, academy.players]);
+
+  const filteredRows = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return [...baseListForTab]
+      .filter((boy) => {
+        if (rosterRoleFilter !== 'ALL' && boy.player.detailedRole !== rosterRoleFilter) return false;
+        if (q && !boy.player.name.toLowerCase().includes(q) && !boy.player.detailedRole.toLowerCase().includes(q)) {
+          return false;
+        }
+        return true;
+      })
+      .sort(
+        (a, b) =>
+          (b.player.potential || b.player.overall) - (a.player.potential || a.player.overall) ||
+          b.player.overall - a.player.overall
+      );
+  }, [baseListForTab, searchQuery, rosterRoleFilter]);
+
+  const tabTitle: Record<AcademyHubTab, string> = {
+    U17: 'Sub-17',
+    U20: 'Sub-20',
+    EVALUATION: 'Em avaliação',
+    ELIGIBLE: 'Profissional elegível',
+    HISTORY: 'Histórico de promoções',
+    TRYOUTS: 'Peneiras & Estrutura do CT',
+  };
+
   const handleExecuteTryout = () => {
     soundEngine.playClick();
     const res = onRunTryout({
@@ -193,20 +269,15 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
       roleFocus,
       ageGroup,
     });
-
     if (!res.success) {
       soundEngine.playWhistle(false);
-      setFeedback({
-        type: 'error',
-        text: res.errorMessage || 'Não foi possível realizar a peneira.',
-      });
+      setFeedback({ type: 'error', text: res.errorMessage || 'Não foi possível realizar a peneira.' });
       return;
     }
-
     soundEngine.playFanfare();
     setFeedback({
       type: 'success',
-      text: `${YOUTH_TRYOUT_TIERS[effectiveSelectedTier].label} concluída! ${res.candidatesCount || youthSpecs.candidatesRange[0]} garotos se destacaram nos testes e aguardam sua aprovação abaixo.`,
+      text: `${YOUTH_TRYOUT_TIERS[effectiveSelectedTier].label} concluída! ${res.candidatesCount || youthSpecs.candidatesRange[0]} atletas aguardam avaliação.`,
     });
   };
 
@@ -215,17 +286,13 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
     const res = onRecruitCandidate(candidateId);
     if (!res.success) {
       soundEngine.playWhistle(false);
-      setFeedback({
-        type: 'error',
-        text: res.errorMessage || `Limite de ${maxYouthPlayers} jogadores na base atingido.`,
-      });
+      setFeedback({ type: 'error', text: res.errorMessage || `Limite de ${maxYouthPlayers} atletas na base.` });
       return;
     }
-
     soundEngine.playFanfare();
     setFeedback({
       type: 'success',
-      text: `${res.boyName || 'Garoto'} foi aprovado na peneira e integrado ao alojamento da base (${academy.players.length + 1}/${maxYouthPlayers})!`,
+      text: `${res.boyName || 'Atleta'} integrado às categorias de base (${academy.players.length + 1}/${maxYouthPlayers}).`,
     });
   };
 
@@ -233,19 +300,40 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
     const res = onPromoteBoy(boy.id);
     if (!res.success) {
       soundEngine.playWhistle(false);
-      setFeedback({
-        type: 'error',
-        text: res.errorMessage || 'Não foi possível promover o atleta.',
-      });
+      setFeedback({ type: 'error', text: res.errorMessage || 'Não foi possível promover o atleta.' });
       return;
     }
-
+    setSelectedBoyId(null);
     soundEngine.playFanfare();
     confetti({ particleCount: 75, spread: 65 });
     setFeedback({
       type: 'success',
-      text: `${boy.player.name} (${boy.player.detailedRole}, ${boy.player.age} anos) assinou contrato profissional e subiu para o elenco principal do ${userClub.name}!`,
+      text: `${boy.player.name} (${boy.player.detailedRole}, ${boy.player.age} anos) assinou contrato profissional e subiu ao elenco principal!`,
     });
+  };
+
+  const handleMoveCategory = (boyId: string, target: YouthCategoryDivision) => {
+    const boy = academy.players.find((b) => b.id === boyId);
+    if (onMoveBoyCategory) {
+      onMoveBoyCategory(boyId, target);
+      setFeedback({
+        type: 'success',
+        text: `${boy?.player.name || 'Atleta'} transferido para o ${getYouthCategoryDivisionLabel(target)}.`,
+      });
+    }
+  };
+
+  const handleToggleEvaluation = (boyId: string) => {
+    const boy = academy.players.find((b) => b.id === boyId);
+    if (onToggleBoyEvaluation) {
+      onToggleBoyEvaluation(boyId);
+      setFeedback({
+        type: 'success',
+        text: boy?.inEvaluation
+          ? `${boy.player.name} removido da lista de avaliação.`
+          : `${boy?.player.name || 'Atleta'} marcado para avaliação da comissão.`,
+      });
+    }
   };
 
   const handleUpgradeStructure = () => {
@@ -253,34 +341,31 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
     const res = onUpgradeYouthAcademy();
     if (!res.success) {
       soundEngine.playWhistle(false);
-      setFeedback({
-        type: 'error',
-        text: res.errorMessage || 'Não foi possível iniciar a ampliação do CT da Base.',
-      });
+      setFeedback({ type: 'error', text: res.errorMessage || 'Não foi possível iniciar a ampliação do CT.' });
       return;
     }
     soundEngine.playFanfare();
     const nextMax = getYouthFacilitySpecs(res.newLevel || Math.min(5, youthLevel + 1)).maxPlayers;
     setFeedback({
       type: 'success',
-      text: `Obra do CT da Base Nível ${res.newLevel || youthLevel + 1}/5 iniciada (${upgradeDays} dias)! Ao concluir, o alojamento subirá para ${nextMax} vagas.`,
+      text: `Ampliação do CT da Base Nv.${res.newLevel || youthLevel + 1}/5 iniciada (${upgradeDays}d). Capacidade futura: ${nextMax} vagas.`,
     });
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Inline Feedback Banner */}
       {feedback && (
         <div
           className={`rounded-xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs ${
             feedback.type === 'success'
-              ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200'
+              ? 'bg-[#d4f35c]/10 border-[#d4f35c]/35 text-[#e6fa96]'
               : 'bg-rose-950/40 border-rose-500/40 text-rose-200'
           }`}
         >
           <div className="flex items-center gap-2">
             {feedback.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#d4f35c] shrink-0" />
             ) : (
               <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
             )}
@@ -289,826 +374,847 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="text-slate-400 hover:text-white font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+            className="text-slate-300 hover:text-white font-semibold cursor-pointer"
           >
             Fechar
           </button>
         </div>
       )}
 
-      {/* Youth Academy Capacity & Infrastructure Overview */}
-      <div className="bg-slate-950 border border-slate-800 rounded-xl p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
-              <GraduationCap className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-white">
-                Categorias de Base do {userClub.shortName} · Alojamento & Peneiras
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
-                <span>{youthSpecs.title}</span>
-                <span className="mx-1.5">·</span>
-                <span>Capacidade: {maxYouthPlayers} atletas na base</span>
-                <span className="mx-1.5">·</span>
-                <span>
-                  Elenco Pro:{' '}
-                  <strong
-                    className={
-                      userClub.squad.length >= MAX_SQUAD_SIZE
-                        ? 'text-amber-300'
-                        : 'text-emerald-300'
-                    }
-                  >
-                    {userClub.squad.length}/{MAX_SQUAD_SIZE}
-                  </strong>
-                </span>
-                <span className="mx-1.5">·</span>
-                <span>CT Base Nv.{youthLevel}/5</span>
-                <span className="mx-1.5">·</span>
-                <span>Evolução {youthSpecs.dailyXpMult.toFixed(2)}x</span>
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            {activeYouthProject ? (
-              <div className="px-3.5 py-2 rounded-lg bg-amber-950/40 border border-amber-500/40 text-xs font-semibold text-amber-300 whitespace-nowrap shrink-0 tabular-nums">
-                Obra Nv.{activeYouthProject.targetLevel} em andamento ·{' '}
-                {getProjectProgressInfo(activeYouthProject, currentDate).daysRemaining}d restantes
-              </div>
-            ) : (
-              youthLevel < 5 && (
-                <button
-                  type="button"
-                  onClick={handleUpgradeStructure}
-                  className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-sky-300 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums flex items-center gap-1.5"
-                >
-                  <ArrowUpRight className="w-3.5 h-3.5 text-sky-400" />
-                  <span>
-                    Iniciar Obra Base Nv.{youthLevel + 1} ({formatCompactCurrency(upgradeCost)} · {upgradeDays}d)
-                  </span>
-                </button>
-              )
-            )}
-          </div>
-        </div>
-
-        {/* Dynamic Capacity Visual Occupancy Meter (4 to 16 slots by level) */}
-        <div className="bg-slate-900/70 border border-slate-800/90 rounded-xl p-4 space-y-2.5 tabular-nums">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-semibold text-slate-200">
-              Ocupação do Alojamento da Base:{' '}
-              <strong className={isAcademyFull ? 'text-amber-400' : 'text-emerald-400'}>
-                {academy.players.length}/{maxYouthPlayers} jogadores
-              </strong>
-            </span>
-            <span className="text-slate-400">
-              {openSlots > 0
-                ? `${openSlots} ${openSlots === 1 ? 'vaga aberta' : 'vagas abertas'} para novos garotos`
-                : youthLevel < 5
-                ? `Base completa (${academy.players.length}/${maxYouthPlayers}) — amplie o CT para até ${getYouthFacilitySpecs(youthLevel + 1).maxPlayers} vagas`
-                : `Base completa (${academy.players.length}/${maxYouthPlayers}) — promova ou dispense para abrir vaga`}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            {Array.from({ length: Math.max(maxYouthPlayers, academy.players.length) }).map((_, idx) => {
-              const filled = idx < academy.players.length;
-              return (
-                <div
-                  key={idx}
-                  className={`h-2.5 flex-1 rounded-sm transition-colors ${
-                    filled
-                      ? isAcademyFull
-                        ? 'bg-amber-400'
-                        : 'bg-emerald-400'
-                      : 'bg-slate-800'
-                  }`}
-                  title={
-                    filled
-                      ? `Vaga ${idx + 1}: ${academy.players[idx]?.player.name}`
-                      : `Vaga ${idx + 1}: Disponível`
-                  }
-                />
-              );
-            })}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-400 pt-0.5">
-            <span>Peneiras realizadas: {academy.totalTryoutsHeld}</span>
-            <span>·</span>
-            <span>Garotos promovidos ao profissional: {academy.totalPromotedCount}</span>
-            <span>·</span>
-            <span>Pesquisa atual: {youthSpecs.candidatesRange[0]}–{youthSpecs.candidatesRange[1]} garotos/peneira</span>
-          </div>
-        </div>
-      </div>
-
-      {/* SECTION 1: ORGANIZAR PENEIRAS PARA RECRUTAR GAROTOS */}
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      {/* Main Container matching Matchday 27 Categorias de Base */}
+      <div className="rounded-2xl bg-[#121519] border border-white/[0.08] p-4 sm:p-6 space-y-5">
+        {/* Top Header Row */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Search className="w-4 h-4 text-sky-400" />
-              <span>Organizar Peneira (Recrutamento de Garotos)</span>
-            </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Abra avaliações para garotos de 15 a 18 anos, analise o relatório da banca técnica e aprove os melhores nomes para as {maxYouthPlayers} vagas da base.
-            </p>
+            <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#d4f35c]">
+              Centro de Formação
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-0.5 font-display">
+              Categorias de base
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-5 shrink-0">
+            <div className="flex items-center gap-2.5">
+              <ClubCrest club={userClub} size="md" />
+              <div>
+                <div className="text-sm font-bold text-white leading-tight">{userClub.shortName}</div>
+                <div className="text-xs text-slate-400">Temporada {seasonYear}</div>
+              </div>
+            </div>
+            <div className="hidden sm:block h-8 w-px bg-white/[0.08]" aria-hidden="true" />
+            <div className="hidden sm:block text-right tabular-nums">
+              <div className="text-sm font-bold text-white font-mono">
+                {formatShortDate(currentDate)}/{currentDate.slice(0, 4)}
+              </div>
+              <div className="text-xs text-slate-400">{leagueLabel}</div>
+            </div>
           </div>
         </div>
 
-        {/* Tryout Tier Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          {(['COMUNITARIA', 'ESTADUAL', 'NACIONAL'] as YouthTryoutTier[]).map((tierKey) => {
-            const tier = YOUTH_TRYOUT_TIERS[tierKey];
-            const cost = getTryoutCost(userClub, tierKey);
-            const isUnlocked = youthSpecs.allowedTiers.includes(tierKey);
-            const reqLv = getRequiredYouthLevelForTryoutTier(tierKey);
-            const active = effectiveSelectedTier === tierKey && isUnlocked;
-            const [minC, maxC] = youthSpecs.candidatesRange;
-            const revealedCount =
-              minC === maxC
-                ? minC
-                : tierKey === 'NACIONAL'
-                ? maxC
-                : tierKey === 'ESTADUAL'
-                ? Math.round((minC + maxC) / 2)
-                : minC;
+        {/* Hero KPI Strip with subtle Mini-Pitch Graphic */}
+        <div className="rounded-xl border border-white/[0.08] bg-[#161a1f] overflow-hidden grid grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr_1fr]">
+          {/* Left Graphic Title */}
+          <div className="col-span-2 lg:col-span-1 relative p-4 sm:p-5 bg-gradient-to-br from-[#1d261a] via-[#171d18] to-[#15181c] border-b lg:border-b-0 lg:border-r border-white/[0.07] overflow-hidden">
+            {/* Subtle Pitch SVG lines */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 220 120"
+              className="absolute inset-0 w-full h-full opacity-20 pointer-events-none"
+              preserveAspectRatio="xMidYMid slice"
+            >
+              <rect x="8" y="8" width="204" height="104" fill="none" stroke="#d4f35c" strokeWidth="1" />
+              <line x1="150" y1="8" x2="150" y2="112" stroke="#d4f35c" strokeWidth="1" />
+              <circle cx="150" cy="60" r="24" fill="none" stroke="#d4f35c" strokeWidth="1" />
+              <path d="M 150 28 A 32 32 0 0 0 150 92" fill="none" stroke="#d4f35c" strokeWidth="1" strokeDasharray="3 3" />
+            </svg>
+            <div className="relative z-10 flex flex-col justify-between h-full">
+              <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#d4f35c]">
+                Desenvolvimento
+              </span>
+              <div className="mt-2">
+                <div className="text-base sm:text-lg font-extrabold text-white leading-tight font-display">
+                  Da base ao
+                  <br className="hidden sm:block" /> profissional
+                </div>
+                <div className="text-xs text-slate-400 mt-1 tabular-nums">
+                  {academy.players.length}/{maxYouthPlayers} atletas em formação
+                </div>
+              </div>
+            </div>
+          </div>
 
+          {/* KPI 1: Sub-17 */}
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              setActiveTab('U17');
+            }}
+            className="text-left p-4 sm:p-5 border-b sm:border-b lg:border-b-0 border-r border-white/[0.07] hover:bg-white/[0.03] transition-colors cursor-pointer"
+          >
+            <div className="text-xs text-slate-400 font-medium">Sub-17</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono tabular-nums mt-1">
+              {u17Players.length}
+            </div>
+            <div className="text-[11px] text-slate-500 mt-0.5">atletas</div>
+          </button>
+
+          {/* KPI 2: Sub-20 */}
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              setActiveTab('U20');
+            }}
+            className="text-left p-4 sm:p-5 border-b lg:border-b-0 lg:border-r border-white/[0.07] hover:bg-white/[0.03] transition-colors cursor-pointer"
+          >
+            <div className="text-xs text-slate-400 font-medium">Sub-20</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono tabular-nums mt-1">
+              {u20Players.length}
+            </div>
+            <div className="text-[11px] text-slate-500 mt-0.5">atletas</div>
+          </button>
+
+          {/* KPI 3: Em avaliação */}
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              setActiveTab('EVALUATION');
+            }}
+            className="text-left p-4 sm:p-5 border-r border-white/[0.07] hover:bg-white/[0.03] transition-colors cursor-pointer"
+          >
+            <div className="text-xs text-amber-300/90 font-medium">Em avaliação</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono tabular-nums mt-1">
+              {evaluationPlayers.length + pendingTryoutCandidates.length}
+            </div>
+            <div className="text-[11px] text-slate-500 mt-0.5">aguardam decisão</div>
+          </button>
+
+          {/* KPI 4: Promoções */}
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              setActiveTab('HISTORY');
+            }}
+            className="text-left p-4 sm:p-5 hover:bg-white/[0.03] transition-colors cursor-pointer"
+          >
+            <div className="text-xs text-sky-300/90 font-medium">Promoções</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono tabular-nums mt-1">
+              {academy.totalPromotedCount}
+            </div>
+            <div className="text-[11px] text-slate-500 mt-0.5">registradas</div>
+          </button>
+        </div>
+
+        {/* Underline Tabs Bar */}
+        <div className="flex items-center gap-6 border-b border-white/[0.08] overflow-x-auto no-native-scrollbar">
+          {(
+            [
+              { id: 'U17', label: 'Sub-17', count: u17Players.length },
+              { id: 'U20', label: 'Sub-20', count: u20Players.length },
+              {
+                id: 'EVALUATION',
+                label: 'Em avaliação',
+                count: evaluationPlayers.length,
+              },
+              {
+                id: 'ELIGIBLE',
+                label: 'Profissional elegível',
+                count: eligiblePlayers.length,
+              },
+              { id: 'HISTORY', label: 'Histórico', count: promotionHistory.length },
+              {
+                id: 'TRYOUTS',
+                label: 'Peneiras & CT',
+                count: pendingTryoutCandidates.length || undefined,
+              },
+            ] as Array<{ id: AcademyHubTab; label: string; count?: number }>
+          ).map((tab) => {
+            const active = activeTab === tab.id;
             return (
               <button
-                key={tierKey}
+                key={tab.id}
                 type="button"
-                disabled={!isUnlocked}
                 onClick={() => {
-                  if (!isUnlocked) return;
                   soundEngine.playClick();
-                  setSelectedTier(tierKey);
+                  setActiveTab(tab.id);
                 }}
-                className={`text-left p-4 rounded-xl border transition-colors flex flex-col justify-between gap-3 ${
-                  !isUnlocked
-                    ? 'bg-slate-900/30 border-slate-800/70 text-slate-500 opacity-65 cursor-not-allowed'
-                    : active
-                    ? 'bg-sky-950/40 border-sky-400 text-white cursor-pointer'
-                    : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-slate-900 cursor-pointer'
+                className={`relative pb-3 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <div className="space-y-1.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <h4 className={`font-bold text-sm ${isUnlocked ? 'text-white' : 'text-slate-400'}`}>
-                      {tier.label}
-                    </h4>
-                    {!isUnlocked && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-400 shrink-0 whitespace-nowrap">
-                        <Lock className="w-3 h-3" />
-                        CT Base Nv.{reqLv}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-slate-400 leading-relaxed">{tier.description}</p>
-                </div>
-
-                <div className="pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs tabular-nums">
-                  <span className="text-slate-300">
-                    {isUnlocked ? (
-                      <>
-                        Revela <strong>{revealedCount} garotos</strong>
-                      </>
-                    ) : (
-                      <span className="text-slate-500">Bloqueada no Nv.{youthLevel}</span>
-                    )}
+                <span>{tab.label}</span>
+                {tab.count !== undefined && tab.count > 0 && tab.id === 'TRYOUTS' && (
+                  <span className="font-mono text-[10px] font-bold text-[#0b0d0f] bg-[#d4f35c] px-1.5 py-0.5 rounded">
+                    {tab.count}
                   </span>
-                  <strong className="text-emerald-400 font-mono font-bold">
-                    {formatCurrency(cost)}
-                  </strong>
-                </div>
+                )}
+                {active && (
+                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#d4f35c] rounded-full" />
+                )}
               </button>
             );
           })}
         </div>
 
-        {/* Filters & Run Tryout Action */}
-        <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-4 flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="space-y-1">
-              <label className="block text-[11px] font-semibold text-slate-400">
-                Posição Buscada na Peneira
-              </label>
-              <select
-                value={roleFocus}
-                onChange={(e) => setRoleFocus(e.target.value as DetailedRole | 'ALL')}
-                className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400"
-              >
-                <option value="ALL">Todas as Posições</option>
-                <option value="GOL">Goleiros (GOL)</option>
-                <option value="LAT">Laterais (LAT)</option>
-                <option value="ZAG">Zagueiros (ZAG)</option>
-                <option value="VOL">Volantes (VOL)</option>
-                <option value="MEI">Meias Armadores (MEI)</option>
-                <option value="ATA">Atacantes (ATA)</option>
-              </select>
-            </div>
-
-            <div className="space-y-1">
-              <label className="block text-[11px] font-semibold text-slate-400">
-                Faixa Etária dos Garotos
-              </label>
-              <select
-                value={ageGroup}
-                onChange={(e) => setAgeGroup(e.target.value as YouthAgeGroupFilter)}
-                className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400"
-              >
-                <option value="ALL">Todas (15 a 18 anos)</option>
-                <option value="SUB_15">Sub-15 (15 anos)</option>
-                <option value="SUB_17">Sub-17 (16 e 17 anos)</option>
-                <option value="SUB_20">Sub-20 (18 anos)</option>
-              </select>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleExecuteTryout}
-            className="px-5 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-xs sm:text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums shadow-lg shadow-sky-500/15"
-          >
-            Realizar Peneira ({formatCurrency(currentTryoutCost)})
-          </button>
-        </div>
-
-        {/* Tryout Evaluation Board (Boys Discovered in Last Tryout) */}
-        {activeTryoutCandidates.length > 0 && (
-          <div className="pt-2 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-4">
-              <div>
-                <h4 className="text-sm font-bold text-white">
-                  Garotos Avaliados na Última Peneira ({pendingTryoutCandidates.length} aguardando decisão)
-                </h4>
-                <p className="text-xs text-slate-400">
-                  {academy.lastTryoutLabel || 'Peneira Oficial'} · Aprove os melhores talentos para integrarem o grupo de até {maxYouthPlayers} atletas da base.
-                </p>
-              </div>
-              <span className="text-xs text-slate-400 tabular-nums">
-                Vagas livres na base: <strong className="text-white">{openSlots}</strong>
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              {activeTryoutCandidates.map((cand) => {
-                const p = cand.player;
-                const pot = p.potential || p.overall + 8;
-                const isGem = cand.potentialTier === 'Joia da Base';
-
-                return (
-                  <div
-                    key={cand.id}
-                    className={`rounded-xl border p-4 flex flex-col justify-between gap-3 ${
-                      cand.recruited
-                        ? 'bg-emerald-950/20 border-emerald-500/40'
-                        : isGem
-                        ? 'bg-slate-900/90 border-amber-500/40'
-                        : 'bg-slate-900/70 border-slate-800'
-                    }`}
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2.5 min-w-0">
-                          <PlayerAvatar
-                            player={p}
-                            club={userClub}
-                            clubPrimaryColor={userClub.colors.primary}
-                            clubTextColor={userClub.colors.text}
-                            size="sm"
-                          />
-                          <div className="min-w-0">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                soundEngine.playClick();
-                                inspection?.inspectPlayer(p, userClub);
-                              }}
-                              className="font-bold text-sm text-white hover:text-sky-300 transition-colors truncate block text-left cursor-pointer max-w-full"
-                            >
-                              {p.name}
-                            </button>
-                            <p className="text-xs text-slate-400 tabular-nums mt-0.5">
-                              <strong className="text-sky-300">{p.detailedRole}</strong>
-                              <span className="mx-1.5">·</span>
-                              <span>{p.age} anos ({cand.categoryLabel})</span>
-                              <span className="mx-1.5">·</span>
-                              <span>{formatPlayerNationalityFull(p, userClub.country)}</span>
-                              <span className="mx-1.5">·</span>
-                              <span>{cand.originCity}</span>
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="text-right shrink-0 tabular-nums">
-                          <div className="text-xs text-slate-400">OVR / POT</div>
-                          <div className="text-sm font-mono font-black text-white">
-                            {p.overall} <span className="text-slate-500">/</span>{' '}
-                            <span className="text-sky-400">{pot}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="text-xs text-slate-300 flex flex-wrap items-center gap-1.5">
-                        <Star
-                          className={`w-3.5 h-3.5 shrink-0 ${
-                            isGem ? 'text-amber-400 fill-amber-400' : 'text-sky-400'
-                          }`}
-                        />
-                        <span className={isGem ? 'text-amber-300 font-semibold' : 'text-sky-300 font-semibold'}>
-                          {cand.potentialTier}
-                        </span>
-                        <span className="text-slate-600">·</span>
-                        <span className="text-slate-400">{p.specialSkill}</span>
-                        <span className="text-slate-600">·</span>
-                        <span className="text-slate-400">{p.preferredFoot}</span>
-                      </div>
-
-                      <p className="text-[11px] text-slate-400 leading-relaxed">
-                        “{cand.evaluatorNote}”
-                      </p>
-                    </div>
-
-                    <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
-                      {cand.recruited ? (
-                        <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>Integrado à Base do Clube</span>
-                        </span>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              soundEngine.playClick();
-                              onDismissCandidate(cand.id);
-                            }}
-                            className="px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                          >
-                            Dispensar
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={isAcademyFull}
-                            onClick={() => handleApproveBoy(cand.id)}
-                            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                              isAcademyFull
-                                ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                                : 'bg-emerald-400 hover:bg-emerald-300 text-slate-950 cursor-pointer'
-                            }`}
-                          >
-                            <UserPlus className="w-3.5 h-3.5" />
-                            <span>{isAcademyFull ? 'Base Lotada (10/10)' : 'Aprovar para a Base'}</span>
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 1.5: CENTRO DE TREINAMENTO DA BASE */}
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
-          <div className="space-y-1">
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Dumbbell className="w-4 h-4 text-emerald-400" />
-              <span>Treinamento das Categorias de Base</span>
-            </h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Configure o programa técnico da base para lapidar os garotos antes de subirem ao profissional (idade mínima de promoção: <strong className="text-slate-200">{MIN_YOUTH_PROMOTION_AGE} anos</strong>).
-            </p>
-          </div>
-
-          <button
-            type="button"
-            disabled={trainingCooldownDays > 0 || academy.players.length === 0 || !onRunTrainingSession}
-            onClick={() => {
-              if (!onRunTrainingSession) return;
-              soundEngine.playClick();
-              const res = onRunTrainingSession();
-              if (res.success) {
-                if (res.evolvedBoys && res.evolvedBoys.length > 0) {
-                  confetti({ particleCount: 45, spread: 55, origin: { y: 0.65 } });
-                  const evoText = res.evolvedBoys
-                    .map((b) => `${b.name} (${b.role} → OVR ${b.newOvr})`)
-                    .join(', ');
-                  setFeedback({
-                    type: 'success',
-                    text: `Treino Especial da Base concluído com ${res.trainedCount} atletas! Evolução imediata: ${evoText}.`,
-                  });
-                } else {
-                  setFeedback({
-                    type: 'success',
-                    text: `Treino Especial da Base concluído! Todos os ${res.trainedCount} garotos receberam um salto de evolução no CT da Base.`,
-                  });
-                }
-              } else {
-                setFeedback({
-                  type: 'error',
-                  text: res.errorMessage || 'Não foi possível realizar o treino da base.',
-                });
-              }
-            }}
-            className={`px-4 py-2.5 rounded-xl font-black text-xs transition-colors flex items-center justify-center gap-2 whitespace-nowrap shrink-0 tabular-nums ${
-              trainingCooldownDays > 0 || academy.players.length === 0
-                ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                : 'bg-emerald-400 hover:bg-emerald-300 text-slate-950 cursor-pointer'
-            }`}
-          >
-            <Flame className="w-4 h-4" />
-            <span>
-              {trainingCooldownDays > 0
-                ? `Treino Especial em ${trainingCooldownDays} ${trainingCooldownDays === 1 ? 'dia' : 'dias'}`
-                : `Executar Treino Especial da Base (a cada ${YOUTH_TRAINING_COOLDOWN_DAYS}d)`}
-            </span>
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          {/* Foco Coletivo */}
-          <div className="lg:col-span-8 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-300">Foco Coletivo da Base</span>
-              <span className="text-[11px] text-emerald-400 font-medium">
-                {activeFocusMeta.label}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {YOUTH_TRAINING_FOCUSES.map((focus) => {
-                const isSelected = activeTrainingFocus === focus.id;
-                return (
-                  <button
-                    key={focus.id}
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      onUpdateTrainingPlan?.({ trainingFocus: focus.id });
-                    }}
-                    className={`px-3 py-2 rounded-xl border text-left transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-emerald-500/15 border-emerald-400/70 text-white'
-                        : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
-                    }`}
-                  >
-                    <div className="text-xs font-bold">{focus.shortLabel}</div>
-                    <div className="text-[10px] text-slate-400 mt-0.5 truncate">
-                      Ideal: {focus.idealRoles.join(', ')}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
-              {activeFocusMeta.description}
-            </p>
-          </div>
-
-          {/* Intensidade */}
-          <div className="lg:col-span-4 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-300">Intensidade de Carga</span>
-              <span className="text-[11px] text-sky-400 font-mono font-semibold">
-                {activeIntensityMeta.multiplier.toFixed(2)}x XP
-              </span>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {YOUTH_TRAINING_INTENSITIES.map((inten) => {
-                const isSelected = activeTrainingIntensity === inten.id;
-                const lockedIntensity = inten.id === 'INTENSO' && !youthSpecs.allowIntenseTraining;
-                return (
-                  <button
-                    key={inten.id}
-                    type="button"
-                    disabled={lockedIntensity}
-                    onClick={() => {
-                      if (lockedIntensity) return;
-                      soundEngine.playClick();
-                      onUpdateTrainingPlan?.({ trainingIntensity: inten.id });
-                    }}
-                    className={`px-2.5 py-2.5 rounded-xl border text-center transition-colors ${
-                      lockedIntensity
-                        ? 'bg-slate-900/30 border-slate-800/60 text-slate-600 cursor-not-allowed'
-                        : isSelected
-                        ? 'bg-sky-500/15 border-sky-400/70 text-white cursor-pointer'
-                        : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700 cursor-pointer'
-                    }`}
-                  >
-                    <div className="text-xs font-bold flex items-center justify-center gap-1">
-                      {lockedIntensity && <Lock className="w-3 h-3 text-amber-400" />}
-                      <span>{inten.label}</span>
-                    </div>
-                    <div className="text-[10px] font-mono text-sky-300 mt-0.5">
-                      {lockedIntensity ? 'CT Base Nv.3+' : `${inten.multiplier.toFixed(2)}x`}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
-              {activeIntensityMeta.description}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* SECTION 2: ELENCO DA BASE DO CLUBE */}
-      <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="text-base font-bold text-white flex items-center gap-2 tabular-nums">
-              <Users className="w-4 h-4 text-emerald-400" />
-              <span>
-                Elenco da Base do Clube ({academy.players.length}/{maxYouthPlayers} Jogadores)
-              </span>
-            </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Garotos evoluem diariamente conforme o foco do CT da Base e os treinos especiais. Promoção ao profissional liberada a partir dos {MIN_YOUTH_PROMOTION_AGE} anos.
-            </p>
-          </div>
-
-          {/* Role Filter */}
-          <div className="flex items-center gap-1 p-1 bg-slate-900 rounded-lg overflow-x-auto">
-            {(['ALL', 'GOL', 'LAT', 'ZAG', 'VOL', 'MEI', 'ATA'] as const).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setRosterRoleFilter(r);
-                }}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  rosterRoleFilter === r
-                    ? 'bg-slate-800 text-white font-semibold'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                {r === 'ALL' ? 'Todos' : r}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {filteredAcademyPlayers.length === 0 ? (
-          <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-8 text-center space-y-2">
-            <p className="text-sm font-semibold text-slate-300">
-              Nenhum garoto encontrado nesta posição na base ({academy.players.length}/{maxYouthPlayers} vagas ocupadas).
-            </p>
-            <p className="text-xs text-slate-500">
-              Realize uma peneira acima para recrutar novos talentos Sub-15, Sub-17 e Sub-20!
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredAcademyPlayers.map((boy) => {
-              const p = boy.player;
-              const pot = p.potential || p.overall + 6;
-              const progress = Math.min(100, Math.floor(p.trainingProgress || 0));
-              const isConfirmingRelease = confirmReleaseId === boy.id;
-              const eligibility = canPromoteYouthBoy(boy);
-              const trainRate = getYouthBoyTrainingRate(userClub, boy);
-              const initialOvr =
-                boy.initialOverall ?? Math.max(45, p.overall - (p.evolutionsCount || 0));
-              const gainedInAcademy = Math.max(0, p.overall - initialOvr);
-
-              return (
-                <div
-                  key={boy.id}
-                  className="bg-slate-900/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3.5"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-2.5 min-w-0">
-                        <PlayerAvatar
-                          player={p}
-                          club={userClub}
-                          clubPrimaryColor={userClub.colors.primary}
-                          clubTextColor={userClub.colors.text}
-                          size="sm"
-                        />
-                        <div className="min-w-0">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              soundEngine.playClick();
-                              inspection?.inspectPlayer(p, userClub);
-                            }}
-                            className="font-bold text-sm sm:text-base text-white hover:text-sky-300 transition-colors truncate block text-left cursor-pointer max-w-full"
-                          >
-                            {p.name}
-                          </button>
-                          <p className="text-xs text-slate-400 tabular-nums mt-0.5">
-                            <strong className="text-sky-300">{p.detailedRole}</strong>
-                            <span className="mx-1.5">·</span>
-                            <span>{p.age} anos ({boy.categoryLabel})</span>
-                            <span className="mx-1.5">·</span>
-                            <span>{formatPlayerNationalityFull(p, userClub.country)}</span>
-                            <span className="mx-1.5">·</span>
-                            <span>{boy.originCity}</span>
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="text-right shrink-0 tabular-nums">
-                        <span className="block text-[11px] text-slate-500">Força / Potencial</span>
-                        <strong className="text-base font-mono font-black text-white">
-                          {p.overall} <span className="text-slate-600">/</span>{' '}
-                          <span className="text-emerald-400">{pot}</span>
-                        </strong>
-                        {gainedInAcademy > 0 && (
-                          <span className="block text-[10px] font-bold text-emerald-400">
-                            ▲ +{gainedInAcademy} na base
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Clean Unboxed Metadata */}
-                    <div className="text-xs text-slate-300 flex flex-wrap items-center gap-1.5 tabular-nums">
-                      <span
-                        className={
-                          boy.potentialTier === 'Joia da Base'
-                            ? 'text-amber-300 font-semibold'
-                            : 'text-emerald-300 font-semibold'
-                        }
-                      >
-                        {boy.potentialTier}
-                      </span>
-                      <span className="text-slate-600">·</span>
-                      <span className="text-slate-300">{p.specialSkill}</span>
-                      <span className="text-slate-600">·</span>
-                      <span className="text-slate-400">{p.preferredFoot}</span>
-                      {!eligibility.allowed && (
-                        <>
-                          <span className="text-slate-600">·</span>
-                          <span className="text-amber-300 font-semibold">
-                            Sobe aos {MIN_YOUTH_PROMOTION_AGE} anos (falta {eligibility.yearsRemaining}{' '}
-                            {eligibility.yearsRemaining === 1 ? 'ano' : 'anos'})
-                          </span>
-                        </>
-                      )}
-                    </div>
-
-                    {/* Individual Training Focus + Live Synergy */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 border border-slate-800/80 rounded-lg px-2.5 py-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <TrendingUp className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                        <label
-                          htmlFor={`youth-focus-${boy.id}`}
-                          className="text-[11px] text-slate-400 whitespace-nowrap"
-                        >
-                          Foco:
-                        </label>
-                        <select
-                          id={`youth-focus-${boy.id}`}
-                          value={boy.individualFocus || 'PADRAO'}
-                          onChange={(e) => {
-                            soundEngine.playClick();
-                            onSetBoyFocus?.(
-                              boy.id,
-                              e.target.value as YouthTrainingFocus | 'PADRAO'
-                            );
-                          }}
-                          className="bg-slate-900 border border-slate-700 rounded-md px-2 py-1 text-[11px] text-white font-semibold focus:outline-none focus:border-emerald-400 cursor-pointer"
-                        >
-                          <option value="PADRAO">
-                            Padrão da Base ({activeFocusMeta.shortLabel})
-                          </option>
-                          {YOUTH_TRAINING_FOCUSES.map((f) => (
-                            <option key={f.id} value={f.id}>
-                              {f.shortLabel}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div className="text-[11px] font-mono tabular-nums flex items-center gap-1.5">
-                        <span
-                          className={
-                            trainRate.synergyLabel === 'Sinergia Alta'
-                              ? 'text-emerald-400 font-bold'
-                              : trainRate.synergyLabel === 'Sinergia Boa'
-                              ? 'text-sky-400 font-semibold'
-                              : 'text-slate-400'
-                          }
-                        >
-                          {trainRate.synergyLabel}
-                        </span>
-                        <span className="text-slate-600">·</span>
-                        <span className="text-slate-200 font-semibold">+{trainRate.dailyXp.toFixed(1)}%/dia</span>
-                      </div>
-                    </div>
-
-                    {/* Youth Development Progress Bar */}
-                    <div className="space-y-1 tabular-nums">
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-slate-400">
-                          Evolução no CT da Base {gainedInAcademy > 0 ? `(entrou ${initialOvr} → ${p.overall})` : ''}
-                        </span>
-                        <span className="font-mono text-sky-400 font-semibold">
-                          {p.overall >= pot ? 'Teto atingido na base' : `${progress}% para OVR ${p.overall + 1}`}
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full bg-slate-950 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-emerald-400 transition-all duration-200"
-                          style={{ width: `${Math.max(6, progress)}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 tabular-nums pt-0.5">
-                      <span>Passe estimado: <strong className="text-slate-200 font-mono">{formatCompactCurrency(p.marketValue)}</strong></span>
-                      <span>1º Contrato Pro: <strong className="text-slate-200 font-mono">{formatCurrency(p.wage)}/mês</strong></span>
-                    </div>
+        {/* Main 2-Column Workspace */}
+        <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-4 items-start">
+          {/* Left Primary Content */}
+          <div className="rounded-xl border border-white/[0.08] bg-[#161a1f] overflow-hidden min-w-0">
+            {/* Roster Table Views: U17, U20, EVALUATION, ELIGIBLE */}
+            {(activeTab === 'U17' ||
+              activeTab === 'U20' ||
+              activeTab === 'EVALUATION' ||
+              activeTab === 'ELIGIBLE') && (
+              <>
+                <div className="p-4 sm:p-5 border-b border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-lg font-extrabold text-white font-display">
+                      {tabTitle[activeTab]}
+                    </h3>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      Formação · Temporada {seasonYear} · {filteredRows.length}{' '}
+                      {filteredRows.length === 1 ? 'atleta' : 'atletas'}
+                    </p>
                   </div>
 
-                  {/* Actions: Promote to Senior Squad (>=16 only) or Release from 10-slot Base */}
-                  <div className="pt-3 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2">
-                    {isConfirmingRelease ? (
-                      <div className="flex items-center gap-2 w-full justify-between">
-                        <span className="text-xs text-rose-300">Liberar vaga na base?</span>
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setConfirmReleaseId(null)}
-                            className="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
-                          >
-                            Cancelar
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              soundEngine.playClick();
-                              onReleaseBoy(boy.id);
-                              setConfirmReleaseId(null);
-                              setFeedback({
-                                type: 'success',
-                                text: `${p.name} foi liberado das categorias de base. Vaga aberta no alojamento (${academy.players.length - 1}/${maxYouthPlayers}).`,
-                              });
-                            }}
-                            className="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-slate-950 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
-                          >
-                            Confirmar Dispensa
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            soundEngine.playClick();
-                            setConfirmReleaseId(boy.id);
-                          }}
-                          className="px-3 py-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-rose-300 text-xs font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-                          title="Dispensar da base para abrir vaga"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>Dispensar</span>
-                        </button>
-
-                        {eligibility.allowed ? (
-                          <button
-                            type="button"
-                            onClick={() => handlePromoteToPro(boy)}
-                            className="px-4 py-2 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-xs transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-                          >
-                            <UserPlus className="w-3.5 h-3.5" />
-                            <span>Promover ao Profissional</span>
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled
-                            title={eligibility.reason}
-                            className="px-3.5 py-2 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-400 font-bold text-xs flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-not-allowed"
-                          >
-                            <Lock className="w-3.5 h-3.5 text-amber-400" />
-                            <span>
-                              Subir aos {MIN_YOUTH_PROMOTION_AGE} anos ({p.age} anos)
-                            </span>
-                          </button>
-                        )}
-                      </>
-                    )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Buscar atleta"
+                        className="pl-8 pr-3 py-2 rounded-lg bg-[#111418] border border-white/[0.1] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#d4f35c] w-44"
+                      />
+                    </div>
+                    <select
+                      value={rosterRoleFilter}
+                      onChange={(e) => setRosterRoleFilter(e.target.value as DetailedRole | 'ALL')}
+                      aria-label="Filtrar por posição"
+                      className="px-3 py-2 rounded-lg bg-[#111418] border border-white/[0.1] text-xs text-white focus:outline-none focus:border-[#d4f35c] cursor-pointer"
+                    >
+                      <option value="ALL">Todas posições</option>
+                      <option value="GOL">GOL</option>
+                      <option value="ZAG">ZAG</option>
+                      <option value="LAT">LAT</option>
+                      <option value="VOL">VOL</option>
+                      <option value="MEI">MEI</option>
+                      <option value="ATA">ATA</option>
+                    </select>
                   </div>
                 </div>
-              );
-            })}
+
+                {filteredRows.length === 0 ? (
+                  <div className="p-10 text-center space-y-2">
+                    <p className="text-sm font-semibold text-slate-200">
+                      {activeTab === 'EVALUATION'
+                        ? 'Nenhum atleta marcado para avaliação.'
+                        : activeTab === 'ELIGIBLE'
+                        ? `Nenhum jovem atingiu ${MIN_YOUTH_PROMOTION_AGE} anos ainda.`
+                        : `Nenhum atleta encontrado no ${tabTitle[activeTab]}.`}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Use o botão Gerenciar em um jogador para mover entre Sub-17 e Sub-20, ou abra uma peneira.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveTab('TRYOUTS');
+                      }}
+                      className="mt-2 px-4 py-2 rounded-lg bg-[#d4f35c] hover:bg-[#e1fb75] text-[#0b0d0f] font-bold text-xs cursor-pointer"
+                    >
+                      Ir para Peneiras & CT
+                    </button>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse min-w-[640px]">
+                      <thead>
+                        <tr className="border-b border-white/[0.07] text-[10px] font-bold tracking-wider uppercase text-slate-500">
+                          <th className="py-3 pl-4 pr-3">Atleta</th>
+                          <th className="py-3 px-2">Pos.</th>
+                          <th className="py-3 px-2 text-right">Idade</th>
+                          <th className="py-3 px-2 text-right">OVR</th>
+                          <th className="py-3 px-2 text-right">POT</th>
+                          <th className="py-3 px-2 text-right">Minutos</th>
+                          <th className="py-3 px-3">Evolução</th>
+                          <th className="py-3 pl-2 pr-4 text-right">Ação</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/[0.05] text-xs">
+                        {filteredRows.map((boy) => {
+                          const p = boy.player;
+                          const pot = p.potential || p.overall + 8;
+                          const progress = Math.min(100, Math.floor(p.trainingProgress || 0));
+                          const cat = getYouthCategoryDivisionLabel(resolveYouthCategory(boy));
+                          return (
+                            <tr
+                              key={boy.id}
+                              onClick={() => {
+                                soundEngine.playClick();
+                                setSelectedBoyId(boy.id);
+                              }}
+                              className="hover:bg-white/[0.03] transition-colors cursor-pointer"
+                            >
+                              <td className="py-3 pl-4 pr-3">
+                                <div className="flex items-center gap-3">
+                                  <div className="w-9 h-9 rounded-lg bg-[#20252c] border border-white/[0.08] flex items-center justify-center font-mono text-[11px] font-bold text-slate-300 shrink-0">
+                                    {getInitials(p.name)}
+                                  </div>
+                                  <div className="min-w-0">
+                                    <div className="font-bold text-white truncate flex items-center gap-1.5">
+                                      <span>{p.name}</span>
+                                      {boy.inEvaluation && (
+                                        <Star className="w-3 h-3 fill-amber-400 text-amber-400 shrink-0" />
+                                      )}
+                                    </div>
+                                    <div className="text-[11px] text-slate-500">
+                                      {cat} · {boy.originCity}
+                                    </div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-3 px-2 font-mono font-bold text-slate-200">
+                                {p.detailedRole}
+                              </td>
+                              <td className="py-3 px-2 text-right font-mono tabular-nums text-slate-300">
+                                {p.age}
+                              </td>
+                              <td className="py-3 px-2 text-right font-mono tabular-nums font-bold text-white">
+                                {p.overall}
+                              </td>
+                              <td className="py-3 px-2 text-right font-mono tabular-nums font-extrabold text-[#d4f35c]">
+                                {pot}
+                              </td>
+                              <td className="py-3 px-2 text-right font-mono tabular-nums text-slate-300">
+                                {boy.youthMinutes ?? 0}
+                              </td>
+                              <td className="py-3 px-3">
+                                <div className="w-24 h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+                                  <div
+                                    className="h-full rounded-full bg-[#d4f35c]"
+                                    style={{ width: `${p.overall >= pot ? 100 : Math.max(0, progress)}%` }}
+                                  />
+                                </div>
+                              </td>
+                              <td className="py-3 pl-2 pr-4 text-right">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    soundEngine.playClick();
+                                    setSelectedBoyId(boy.id);
+                                  }}
+                                  className="px-3.5 py-1.5 rounded-lg bg-[#1e2329] hover:bg-[#2a313a] border border-white/[0.1] text-xs font-semibold text-white transition-colors whitespace-nowrap cursor-pointer"
+                                >
+                                  Gerenciar
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* HISTORY TAB */}
+            {activeTab === 'HISTORY' && (
+              <div className="p-4 sm:p-5 space-y-4">
+                <div>
+                  <h3 className="text-lg font-extrabold text-white font-display">
+                    Histórico de promoções
+                  </h3>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Atletas formados na base promovidos ao elenco principal do {userClub.shortName}.
+                  </p>
+                </div>
+
+                {promotionHistory.length === 0 ? (
+                  <div className="py-10 text-center text-xs text-slate-400">
+                    Nenhuma promoção registrada ainda. Promova atletas com {MIN_YOUTH_PROMOTION_AGE}+ anos pelo botão Gerenciar.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse min-w-[560px]">
+                      <thead>
+                        <tr className="border-b border-white/[0.07] text-[10px] font-bold tracking-wider uppercase text-slate-500">
+                          <th className="py-2.5 pr-3">Atleta</th>
+                          <th className="py-2.5 px-2">Origem</th>
+                          <th className="py-2.5 px-2">Pos.</th>
+                          <th className="py-2.5 px-2 text-right">OVR</th>
+                          <th className="py-2.5 px-2 text-right">POT</th>
+                          <th className="py-2.5 pl-2 text-right">Data</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/[0.05] text-xs tabular-nums">
+                        {promotionHistory.map((rec) => (
+                          <tr key={rec.id}>
+                            <td className="py-3 pr-3 font-bold text-white">
+                              {rec.playerName}{' '}
+                              <span className="font-mono font-normal text-slate-500">#{rec.squadNumber}</span>
+                            </td>
+                            <td className="py-3 px-2 text-slate-300">{rec.fromCategory}</td>
+                            <td className="py-3 px-2 font-mono text-slate-200">{rec.detailedRole}</td>
+                            <td className="py-3 px-2 text-right font-mono font-bold text-white">
+                              {rec.overallAtPromotion}
+                            </td>
+                            <td className="py-3 px-2 text-right font-mono font-bold text-[#d4f35c]">
+                              {rec.potential}
+                            </td>
+                            <td className="py-3 pl-2 text-right font-mono text-slate-400">
+                              {formatShortDate(rec.promotedDate)}/{rec.promotedDate.slice(0, 4)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TRYOUTS & CT TRAINING TAB */}
+            {activeTab === 'TRYOUTS' && (
+              <div className="p-4 sm:p-5 space-y-6">
+                {/* CT Base Level & Upgrade */}
+                <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/[0.07]">
+                  <div>
+                    <h3 className="text-lg font-extrabold text-white font-display">
+                      Peneiras & Estrutura do CT da Base
+                    </h3>
+                    <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
+                      {youthSpecs.title} · CT Base Nv.{youthLevel}/5 · Vagas: {academy.players.length}/{maxYouthPlayers} · Elenco Pro: {userClub.squad.length}/{MAX_SQUAD_SIZE}
+                    </p>
+                  </div>
+
+                  {activeYouthProject ? (
+                    <span className="text-xs font-semibold text-amber-300 font-mono tabular-nums">
+                      Obra Nv.{activeYouthProject.targetLevel} · {getProjectProgressInfo(activeYouthProject, currentDate).daysRemaining}d restantes
+                    </span>
+                  ) : (
+                    youthLevel < 5 && (
+                      <button
+                        type="button"
+                        onClick={handleUpgradeStructure}
+                        className="px-3.5 py-2 rounded-lg bg-[#1e2329] hover:bg-[#2a313a] border border-white/[0.1] text-xs font-semibold text-[#d4f35c] flex items-center gap-1.5 cursor-pointer tabular-nums"
+                      >
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                        <span>
+                          Ampliar Base Nv.{youthLevel + 1} ({formatCompactCurrency(upgradeCost)} · {upgradeDays}d)
+                        </span>
+                      </button>
+                    )
+                  )}
+                </div>
+
+                {/* Tryout Tiers */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {(['COMUNITARIA', 'ESTADUAL', 'NACIONAL'] as YouthTryoutTier[]).map((tierKey) => {
+                    const tier = YOUTH_TRYOUT_TIERS[tierKey];
+                    const cost = getTryoutCost(userClub, tierKey);
+                    const isUnlocked = youthSpecs.allowedTiers.includes(tierKey);
+                    const reqLv = getRequiredYouthLevelForTryoutTier(tierKey);
+                    const active = effectiveSelectedTier === tierKey && isUnlocked;
+
+                    return (
+                      <button
+                        key={tierKey}
+                        type="button"
+                        disabled={!isUnlocked}
+                        onClick={() => {
+                          if (!isUnlocked) return;
+                          soundEngine.playClick();
+                          setSelectedTier(tierKey);
+                        }}
+                        className={`text-left p-4 rounded-xl border transition-colors flex flex-col justify-between gap-3 ${
+                          !isUnlocked
+                            ? 'bg-white/[0.02] border-white/[0.05] text-slate-500 opacity-60 cursor-not-allowed'
+                            : active
+                            ? 'bg-[#d4f35c]/10 border-[#d4f35c]/60 text-white cursor-pointer'
+                            : 'bg-[#111418] border-white/[0.08] text-slate-300 hover:border-white/[0.18] cursor-pointer'
+                        }`}
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="font-bold text-sm text-white">{tier.shortLabel}</span>
+                            {!isUnlocked && (
+                              <span className="text-[10px] font-semibold text-amber-400 inline-flex items-center gap-1 shrink-0">
+                                <Lock className="w-3 h-3" /> Nv.{reqLv}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-slate-400 leading-relaxed">{tier.description}</p>
+                        </div>
+                        <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-xs tabular-nums">
+                          <span className="text-slate-400">{tier.gemChanceLabel}</span>
+                          <strong className="font-mono text-[#d4f35c]">{formatCurrency(cost)}</strong>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Tryout Controls */}
+                <div className="flex flex-wrap items-end justify-between gap-3 bg-[#111418] border border-white/[0.07] rounded-xl p-4">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="space-y-1">
+                      <label className="block text-[11px] text-slate-400">Posição buscada</label>
+                      <select
+                        value={roleFocus}
+                        onChange={(e) => setRoleFocus(e.target.value as DetailedRole | 'ALL')}
+                        className="bg-[#161a1f] border border-white/[0.1] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#d4f35c]"
+                      >
+                        <option value="ALL">Todas as posições</option>
+                        <option value="GOL">Goleiros (GOL)</option>
+                        <option value="ZAG">Zagueiros (ZAG)</option>
+                        <option value="LAT">Laterais (LAT)</option>
+                        <option value="VOL">Volantes (VOL)</option>
+                        <option value="MEI">Meias (MEI)</option>
+                        <option value="ATA">Atacantes (ATA)</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="block text-[11px] text-slate-400">Faixa etária</label>
+                      <select
+                        value={ageGroup}
+                        onChange={(e) => setAgeGroup(e.target.value as YouthAgeGroupFilter)}
+                        className="bg-[#161a1f] border border-white/[0.1] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#d4f35c]"
+                      >
+                        <option value="ALL">Todas (15 a 18 anos)</option>
+                        <option value="SUB_17">Sub-17 (16 e 17 anos)</option>
+                        <option value="SUB_20">Sub-20 (18 anos)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleExecuteTryout}
+                    className="px-5 py-2.5 rounded-lg bg-[#d4f35c] hover:bg-[#e1fb75] text-[#0b0d0f] font-extrabold text-xs cursor-pointer tabular-nums"
+                  >
+                    Realizar peneira ({formatCurrency(currentTryoutCost)})
+                  </button>
+                </div>
+
+                {/* Evaluated Tryout Candidates */}
+                {activeTryoutCandidates.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-xs">
+                      <h4 className="font-bold text-white">
+                        Candidatos da última peneira ({pendingTryoutCandidates.length} pendentes)
+                      </h4>
+                      <span className="text-slate-400 tabular-nums">Vagas abertas: {openSlots}</span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {activeTryoutCandidates.map((cand) => {
+                        const p = cand.player;
+                        const pot = p.potential || p.overall + 8;
+                        return (
+                          <div
+                            key={cand.id}
+                            className="rounded-xl border border-white/[0.08] bg-[#111418] p-4 flex flex-col justify-between gap-3"
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <div className="font-bold text-sm text-white truncate">{p.name}</div>
+                                <div className="text-xs text-slate-400 mt-0.5 tabular-nums">
+                                  {p.detailedRole} · {p.age} anos · {getYouthCategoryDivisionLabel(resolveYouthCategory(cand))} · {cand.originCity}
+                                </div>
+                                <div className="text-[11px] text-slate-400 mt-1">{cand.evaluatorNote}</div>
+                              </div>
+                              <div className="text-right shrink-0 font-mono tabular-nums">
+                                <div className="text-xs text-slate-500">OVR / POT</div>
+                                <div className="text-sm font-black text-white">
+                                  {p.overall} / <span className="text-[#d4f35c]">{pot}</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06]">
+                              {cand.recruited ? (
+                                <span className="text-xs font-semibold text-[#d4f35c] inline-flex items-center gap-1.5">
+                                  <CheckCircle2 className="w-3.5 h-3.5" /> Integrado à base
+                                </span>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      soundEngine.playClick();
+                                      onDismissCandidate(cand.id);
+                                    }}
+                                    className="px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-xs text-slate-400 hover:text-white cursor-pointer"
+                                  >
+                                    Dispensar
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={isAcademyFull}
+                                    onClick={() => handleApproveBoy(cand.id)}
+                                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
+                                      isAcademyFull
+                                        ? 'bg-white/[0.06] text-slate-500 cursor-not-allowed'
+                                        : 'bg-[#d4f35c] hover:bg-[#e1fb75] text-[#0b0d0f] cursor-pointer'
+                                    }`}
+                                  >
+                                    <UserPlus className="w-3.5 h-3.5" />
+                                    <span>{isAcademyFull ? 'Base cheia' : 'Aprovar'}</span>
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Youth Training Plan */}
+                <div className="pt-4 border-t border-white/[0.07] space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                        <Dumbbell className="w-4 h-4 text-[#d4f35c]" />
+                        <span>Plano de treino da base</span>
+                      </h4>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        Foco: {activeFocusMeta.label} · Intensidade: {activeIntensityMeta.label} ({activeIntensityMeta.multiplier.toFixed(2)}x XP)
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={trainingCooldownDays > 0 || academy.players.length === 0 || !onRunTrainingSession}
+                      onClick={() => {
+                        if (!onRunTrainingSession) return;
+                        soundEngine.playClick();
+                        const res = onRunTrainingSession();
+                        if (res.success) {
+                          if (res.evolvedBoys && res.evolvedBoys.length > 0) {
+                            confetti({ particleCount: 40, spread: 50 });
+                          }
+                          setFeedback({
+                            type: 'success',
+                            text:
+                              res.evolvedBoys && res.evolvedBoys.length > 0
+                                ? `Treino especial concluído! Evolução: ${res.evolvedBoys.map((b) => `${b.name} (OVR ${b.newOvr})`).join(', ')}.`
+                                : `Treino especial concluído para ${res.trainedCount} atletas da base.`,
+                          });
+                        } else {
+                          setFeedback({
+                            type: 'error',
+                            text: res.errorMessage || 'Não foi possível executar o treino.',
+                          });
+                        }
+                      }}
+                      className={`px-4 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1.5 tabular-nums ${
+                        trainingCooldownDays > 0 || academy.players.length === 0
+                          ? 'bg-white/[0.06] text-slate-500 cursor-not-allowed'
+                          : 'bg-[#d4f35c] hover:bg-[#e1fb75] text-[#0b0d0f] cursor-pointer'
+                      }`}
+                    >
+                      <Flame className="w-3.5 h-3.5" />
+                      <span>
+                        {trainingCooldownDays > 0
+                          ? `Próximo treino em ${trainingCooldownDays}d`
+                          : `Treino especial (${YOUTH_TRAINING_COOLDOWN_DAYS}d)`}
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                    <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {YOUTH_TRAINING_FOCUSES.map((focus) => {
+                        const selected = activeTrainingFocus === focus.id;
+                        return (
+                          <button
+                            key={focus.id}
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              onUpdateTrainingPlan?.({ trainingFocus: focus.id });
+                            }}
+                            className={`px-3 py-2 rounded-lg border text-left text-xs transition-colors cursor-pointer ${
+                              selected
+                                ? 'bg-[#d4f35c]/12 border-[#d4f35c]/55 text-white font-bold'
+                                : 'bg-[#111418] border-white/[0.08] text-slate-400 hover:text-white'
+                            }`}
+                          >
+                            {focus.shortLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="lg:col-span-4 grid grid-cols-3 gap-2">
+                      {YOUTH_TRAINING_INTENSITIES.map((inten) => {
+                        const selected = activeTrainingIntensity === inten.id;
+                        const locked = inten.id === 'INTENSO' && !youthSpecs.allowIntenseTraining;
+                        return (
+                          <button
+                            key={inten.id}
+                            type="button"
+                            disabled={locked}
+                            onClick={() => {
+                              if (locked) return;
+                              soundEngine.playClick();
+                              onUpdateTrainingPlan?.({ trainingIntensity: inten.id });
+                            }}
+                            className={`px-2 py-2 rounded-lg border text-center text-xs transition-colors ${
+                              locked
+                                ? 'bg-white/[0.02] border-white/[0.05] text-slate-600 cursor-not-allowed'
+                                : selected
+                                ? 'bg-[#d4f35c]/12 border-[#d4f35c]/55 text-white font-bold cursor-pointer'
+                                : 'bg-[#111418] border-white/[0.08] text-slate-400 hover:text-white cursor-pointer'
+                            }`}
+                          >
+                            <div>{inten.label}</div>
+                            <div className="text-[10px] font-mono text-[#d4f35c] mt-0.5">
+                              {locked ? 'Nv.3+' : `${inten.multiplier.toFixed(2)}x`}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
-        )}
+
+          {/* Right Sidebar: Recomendações + Próximos compromissos */}
+          <div className="space-y-4">
+            {/* Recomendações */}
+            <div className="rounded-xl border border-white/[0.08] bg-[#161a1f] p-4 sm:p-5 space-y-3">
+              <div>
+                <div className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#d4f35c]">
+                  Comissão da Base
+                </div>
+                <h3 className="text-base font-extrabold text-white mt-0.5 font-display">
+                  Recomendações
+                </h3>
+              </div>
+
+              {recommendations.length === 0 ? (
+                <p className="text-xs text-slate-500">Sem atletas suficientes na base ainda.</p>
+              ) : (
+                <div className="space-y-2.5">
+                  {recommendations.map((boy, idx) => {
+                    const pot = boy.player.potential || boy.player.overall + 8;
+                    const cat = getYouthCategoryDivisionLabel(resolveYouthCategory(boy));
+                    return (
+                      <button
+                        key={boy.id}
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setSelectedBoyId(boy.id);
+                        }}
+                        className="w-full p-3 rounded-xl bg-[#111418] hover:bg-white/[0.05] border border-white/[0.07] transition-colors flex items-center gap-3 text-left cursor-pointer"
+                      >
+                        <span className="font-mono text-xs text-slate-500 w-5 shrink-0">
+                          0{idx + 1}
+                        </span>
+                        <div className="w-9 h-9 rounded-lg bg-[#20252c] border border-white/[0.08] flex items-center justify-center font-mono text-[11px] font-bold text-slate-200 shrink-0">
+                          {getInitials(boy.player.name)}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-bold text-white truncate">
+                            {boy.player.name}
+                          </div>
+                          <div className="text-[11px] text-slate-400 truncate">
+                            {boy.player.detailedRole} · {cat}
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0 tabular-nums">
+                          <div className="text-lg font-extrabold text-[#d4f35c] font-mono leading-none">
+                            {pot}
+                          </div>
+                          <div className="text-[9px] font-bold uppercase tracking-wider text-slate-500 mt-0.5">
+                            POT
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Próximos compromissos */}
+            <div className="rounded-xl border border-white/[0.08] bg-[#161a1f] p-4 sm:p-5 space-y-3">
+              <div>
+                <div className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#d4f35c]">
+                  Compromissos
+                </div>
+                <h3 className="text-base font-extrabold text-white mt-0.5 font-display">
+                  Próximos compromissos
+                </h3>
+              </div>
+
+              <div className="space-y-2">
+                {upcomingFixtures.map((fix) => (
+                  <button
+                    key={fix.id}
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setActiveTab(fix.category);
+                    }}
+                    className="w-full p-3 rounded-xl bg-[#111418] hover:bg-white/[0.04] border border-white/[0.07] transition-colors flex items-center gap-3 text-left cursor-pointer"
+                  >
+                    <div className="px-2 py-1.5 rounded-lg bg-[#1c2128] border border-white/[0.08] text-center shrink-0 min-w-[46px] tabular-nums">
+                      <div className="text-xs font-bold text-white font-mono leading-none">
+                        {formatShortDate(fix.date)}
+                      </div>
+                      <div className="text-[9px] font-bold uppercase text-slate-500 mt-1">
+                        DATA
+                      </div>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-bold text-white">
+                        {getYouthCategoryDivisionLabel(fix.category)}
+                      </div>
+                      <div className="text-[11px] text-slate-400 truncate">
+                        {fix.isHome ? 'Casa' : 'Fora'} vs {fix.opponentName}
+                      </div>
+                    </div>
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
+
+      {/* Youth Player Profile Modal */}
+      <YouthPlayerProfileModal
+        boy={selectedBoy}
+        userClub={userClub}
+        seasonYear={seasonYear}
+        onClose={() => setSelectedBoyId(null)}
+        onMoveCategory={handleMoveCategory}
+        onToggleEvaluation={handleToggleEvaluation}
+        onPromoteBoy={handlePromoteToPro}
+        onReleaseBoy={(boyId) => {
+          const b = academy.players.find((x) => x.id === boyId);
+          onReleaseBoy(boyId);
+          setFeedback({
+            type: 'success',
+            text: `${b?.player.name || 'Atleta'} dispensado das categorias de base.`,
+          });
+        }}
+        onSetBoyFocus={onSetBoyFocus}
+      />
     </div>
   );
 };

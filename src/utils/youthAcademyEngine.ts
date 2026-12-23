@@ -7,9 +7,12 @@ import {
   Player,
   Position,
   YouthAcademyBoy,
+  YouthAcademyFixture,
   YouthAcademyState,
   YouthAgeGroupFilter,
+  YouthCategoryDivision,
   YouthPotentialTier,
+  YouthPromotionRecord,
   YouthTrainingFocus,
   YouthTrainingIntensity,
   YouthTryoutCandidate,
@@ -483,6 +486,126 @@ export function getCategoryFromAge(age: number): 'Sub-15' | 'Sub-17' | 'Sub-20' 
   return 'Sub-20';
 }
 
+export function resolveYouthCategory(boy: YouthAcademyBoy): YouthCategoryDivision {
+  if (boy.category === 'U17' || boy.category === 'U20') return boy.category;
+  return boy.player.age <= 17 ? 'U17' : 'U20';
+}
+
+export function getYouthCategoryDivisionLabel(cat: YouthCategoryDivision): 'Sub-17' | 'Sub-20' {
+  return cat === 'U17' ? 'Sub-17' : 'Sub-20';
+}
+
+function hashYouthSeed(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+export function computeYouthBirthDate(boy: YouthAcademyBoy, referenceYear = 2027): string {
+  if (boy.birthDate) return boy.birthDate;
+  const seed = hashYouthSeed(`${boy.id}_${boy.player.name}`);
+  const day = String((seed % 28) + 1).padStart(2, '0');
+  const month = String(((seed >> 5) % 12) + 1).padStart(2, '0');
+  const year = referenceYear - boy.player.age;
+  return `${day}/${month}/${year}`;
+}
+
+const BRAZIL_YOUTH_OPPONENTS = [
+  'Athletico-PR',
+  'Fluminense',
+  'Grêmio',
+  'Internacional',
+  'Santos',
+  'Cruzeiro',
+  'Bahia',
+  'Fortaleza',
+  'Red Bull Bragantino',
+  'Atlético-MG',
+  'Botafogo',
+  'Vasco da Gama',
+  'Coritiba',
+  'Sport',
+  'Ceará',
+  'América-MG',
+];
+
+const INTL_YOUTH_OPPONENTS = [
+  'Sporting Academy',
+  'Benfica Campus',
+  'Ajax Jong',
+  'RB Salzburg U19',
+  'Independiente del Valle',
+  'River Plate Reserva',
+  'Boca Juniors Reserva',
+  'Nacional-URU',
+  'Peñarol-URU',
+  'Olympique Lyon B',
+  'PSV Jong',
+  'Porto B',
+];
+
+function addDaysIso(isoDate: string, daysToAdd: number): string {
+  const baseMs = parseYouthCalendarDateMs(isoDate);
+  if (Number.isNaN(baseMs)) return isoDate;
+  const next = new Date(baseMs + daysToAdd * 86400000);
+  return next.toISOString().split('T')[0];
+}
+
+export function buildYouthUpcomingFixtures(
+  club: Club,
+  currentDate: string,
+  count = 4
+): YouthAcademyFixture[] {
+  const isBrazil = !club.country || club.country === 'Brasil' || ['A', 'B', 'C', 'D'].includes(club.division);
+  const pool = (isBrazil ? BRAZIL_YOUTH_OPPONENTS : INTL_YOUTH_OPPONENTS).filter(
+    (name) => !name.toLowerCase().includes((club.shortName || '').toLowerCase())
+  );
+  const seed = hashYouthSeed(`${club.id}_${currentDate}`);
+  const fixtures: YouthAcademyFixture[] = [];
+  const offsets = [2, 5, 9, 13, 17, 21];
+
+  for (let i = 0; i < count; i++) {
+    const category: YouthCategoryDivision = i % 2 === 0 ? 'U17' : 'U20';
+    const opponent = pool[(seed + i * 3) % pool.length] || 'Equipe Convidada';
+    const comp =
+      category === 'U17'
+        ? isBrazil
+          ? 'Campeonato Sub-17'
+          : 'Copa Formação Sub-17'
+        : isBrazil
+        ? 'Campeonato Sub-20'
+        : 'Copa Formação Sub-20';
+    fixtures.push({
+      id: `yfix_${club.id}_${category}_${addDaysIso(currentDate, offsets[i] ?? (i + 1) * 4)}_${i}`,
+      date: addDaysIso(currentDate, offsets[i] ?? (i + 1) * 4),
+      category,
+      opponentName: opponent,
+      competitionLabel: comp,
+      isHome: (seed + i) % 2 === 0,
+      played: false,
+    });
+  }
+  return fixtures;
+}
+
+export function getYouthRecommendations(
+  club: Club,
+  limit = 3
+): YouthAcademyBoy[] {
+  const players = club.youthAcademy?.players || [];
+  return [...players]
+    .sort(
+      (a, b) =>
+        (b.player.potential || b.player.overall) - (a.player.potential || a.player.overall) ||
+        b.player.overall - a.player.overall ||
+        a.player.age - b.player.age
+    )
+    .slice(0, limit);
+}
+
 export function getPotentialTier(potential: number): YouthPotentialTier {
   if (potential >= 87) return 'Joia da Base';
   if (potential >= 82) return 'Grande Promessa';
@@ -637,30 +760,45 @@ function buildGeneratedYouthBoy(params: {
     club.country || 'Brasil'
   );
 
+  const refYear = /^\d{4}/.test(currentDate) ? Number(currentDate.slice(0, 4)) : 2027;
+  const derivedCat: YouthCategoryDivision = age <= 17 ? 'U17' : 'U20';
+  const boyId = `yboy_${player.id}`;
+  const birthSeed = hashYouthSeed(`${boyId}_${fullName}`);
+  const birthDay = String((birthSeed % 28) + 1).padStart(2, '0');
+  const birthMonth = String(((birthSeed >> 5) % 12) + 1).padStart(2, '0');
+
   return {
-    id: `yboy_${player.id}`,
+    id: boyId,
     player,
     originCity,
     tryoutSource,
     joinedDate: currentDate,
     categoryLabel: getCategoryFromAge(age),
+    category: derivedCat,
+    inEvaluation: false,
+    birthDate: `${birthDay}/${birthMonth}/${refYear - age}`,
     potentialTier,
     evaluatorNote: pickRandom(EVALUATOR_NOTES_BY_TIER[potentialTier]),
     initialOverall: player.overall,
     individualFocus: 'PADRAO',
     academyTrainingSessions: 0,
+    youthMatches: 0,
+    youthMinutes: 0,
+    youthRatingAvg: 0,
+    youthMorale: 68,
+    youthCondition: 100,
   };
 }
 
 export function createInitialYouthAcademy(
   club: Club,
-  currentDate: string = '2026-01-15'
+  currentDate: string = '2027-01-01'
 ): YouthAcademyState {
   const usedNames = new Set<string>(club.squad.map((p) => p.name));
   const maxPlayers = getClubMaxYouthPlayers(club);
-  const initialCount = Math.min(maxPlayers, Math.max(2, Math.min(6, Math.round(maxPlayers * 0.55))));
-  const rolePool: DetailedRole[] = ['ATA', 'MEI', 'ZAG', 'GOL', 'LAT', 'VOL'];
-  const agePool = [16, 15, 17, 15, 16, 17];
+  const initialCount = Math.min(maxPlayers, Math.max(4, Math.min(8, Math.round(maxPlayers * 0.65))));
+  const rolePool: DetailedRole[] = ['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'ATA', 'MEI', 'ZAG'];
+  const agePool = [16, 17, 18, 16, 18, 17, 19, 18];
   const initialRoles = rolePool.slice(0, initialCount);
 
   const players: YouthAcademyBoy[] = initialRoles.map((role, idx) =>
@@ -683,29 +821,49 @@ export function createInitialYouthAcademy(
     lastTryoutCandidates: [],
     totalTryoutsHeld: 0,
     totalPromotedCount: 0,
+    promotionHistory: [],
+    upcomingFixtures: buildYouthUpcomingFixtures(club, currentDate, 4),
+    lastSimulatedFixtureDate: currentDate,
     trainingFocus: 'EQUILIBRADO',
     trainingIntensity: 'MODERADO',
     totalTrainingSessions: 0,
   };
 }
 
-export function ensureClubYouthAcademy(club: Club, currentDate: string = '2026-01-15'): Club {
+export function ensureClubYouthAcademy(club: Club, currentDate: string = '2027-01-01'): Club {
   if (club.youthAcademy && Array.isArray(club.youthAcademy.players)) {
     const maxPlayers = getClubMaxYouthPlayers(club);
     const keepLimit = Math.max(maxPlayers, club.youthAcademy.players.length);
+    const refYear = /^\d{4}/.test(currentDate) ? Number(currentDate.slice(0, 4)) : 2027;
+    const activeFixtures =
+      club.youthAcademy.upcomingFixtures && club.youthAcademy.upcomingFixtures.some((f) => !f.played)
+        ? club.youthAcademy.upcomingFixtures
+        : buildYouthUpcomingFixtures(club, currentDate, 4);
+
     return {
       ...club,
       youthAcademy: {
         ...club.youthAcademy,
         players: club.youthAcademy.players.slice(0, keepLimit).map((b) => ({
           ...b,
+          category: resolveYouthCategory(b),
+          inEvaluation: b.inEvaluation ?? false,
+          birthDate: b.birthDate ?? computeYouthBirthDate(b, refYear),
           initialOverall: b.initialOverall ?? Math.max(45, b.player.overall - (b.player.evolutionsCount || 0)),
           individualFocus: b.individualFocus ?? 'PADRAO',
           academyTrainingSessions: b.academyTrainingSessions ?? 0,
+          youthMatches: b.youthMatches ?? 0,
+          youthMinutes: b.youthMinutes ?? 0,
+          youthRatingAvg: b.youthRatingAvg ?? 0,
+          youthMorale: b.youthMorale ?? 68,
+          youthCondition: b.youthCondition ?? 100,
         })),
         lastTryoutCandidates: club.youthAcademy.lastTryoutCandidates || [],
         totalTryoutsHeld: club.youthAcademy.totalTryoutsHeld || 0,
         totalPromotedCount: club.youthAcademy.totalPromotedCount || 0,
+        promotionHistory: club.youthAcademy.promotionHistory || [],
+        upcomingFixtures: activeFixtures,
+        lastSimulatedFixtureDate: club.youthAcademy.lastSimulatedFixtureDate || currentDate,
         trainingFocus: club.youthAcademy.trainingFocus || 'EQUILIBRADO',
         trainingIntensity: club.youthAcademy.trainingIntensity || 'MODERADO',
         totalTrainingSessions: club.youthAcademy.totalTrainingSessions || 0,
@@ -906,8 +1064,19 @@ export function recruitCandidateToAcademy(
     tryoutSource: candidate.tryoutSource,
     joinedDate: currentDate,
     categoryLabel: candidate.categoryLabel,
+    category: resolveYouthCategory(candidate),
+    inEvaluation: false,
+    birthDate: candidate.birthDate ?? computeYouthBirthDate(candidate),
     potentialTier: candidate.potentialTier,
     evaluatorNote: candidate.evaluatorNote,
+    initialOverall: candidate.player.overall,
+    individualFocus: 'PADRAO',
+    academyTrainingSessions: 0,
+    youthMatches: 0,
+    youthMinutes: 0,
+    youthRatingAvg: 0,
+    youthMorale: 70,
+    youthCondition: 100,
   };
 
   const updatedAcademy: YouthAcademyState = {
@@ -924,6 +1093,50 @@ export function recruitCandidateToAcademy(
     updatedClub: {
       ...club,
       youthAcademy: updatedAcademy,
+    },
+  };
+}
+
+export function moveYouthBoyCategory(
+  club: Club,
+  boyId: string,
+  targetCategory: YouthCategoryDivision,
+  currentDate: string = '2027-01-01'
+): Club {
+  const ensured = ensureClubYouthAcademy(club, currentDate);
+  const academy = ensured.youthAcademy!;
+  const label = getYouthCategoryDivisionLabel(targetCategory);
+  return {
+    ...ensured,
+    youthAcademy: {
+      ...academy,
+      players: academy.players.map((b) =>
+        b.id === boyId
+          ? {
+              ...b,
+              category: targetCategory,
+              categoryLabel: targetCategory === 'U17' && b.player.age <= 15 ? 'Sub-15' : label,
+            }
+          : b
+      ),
+    },
+  };
+}
+
+export function toggleYouthBoyEvaluation(
+  club: Club,
+  boyId: string,
+  currentDate: string = '2027-01-01'
+): Club {
+  const ensured = ensureClubYouthAcademy(club, currentDate);
+  const academy = ensured.youthAcademy!;
+  return {
+    ...ensured,
+    youthAcademy: {
+      ...academy,
+      players: academy.players.map((b) =>
+        b.id === boyId ? { ...b, inEvaluation: !b.inEvaluation } : b
+      ),
     },
   };
 }
@@ -1006,6 +1219,20 @@ export function promoteBoyToSeniorSquad(
     condition: 100,
   });
 
+  const fromCat = getYouthCategoryDivisionLabel(resolveYouthCategory(boy));
+  const promotionRecord: YouthPromotionRecord = {
+    id: `promo_${Date.now()}_${promotedPlayer.id}`,
+    playerName: promotedPlayer.name,
+    detailedRole: promotedPlayer.detailedRole,
+    age: promotedPlayer.age,
+    fromCategory: fromCat,
+    overallAtPromotion: promotedPlayer.overall,
+    potential: promotedPlayer.potential || promotedPlayer.overall,
+    promotedDate: currentDate,
+    squadNumber: nextSquadNumber,
+    originCity: boy.originCity,
+  };
+
   const updatedClub: Club = {
     ...club,
     squad: [...club.squad, promotedPlayer],
@@ -1013,6 +1240,7 @@ export function promoteBoyToSeniorSquad(
       ...academy,
       players: academy.players.filter((b) => b.id !== boyId),
       totalPromotedCount: academy.totalPromotedCount + 1,
+      promotionHistory: [promotionRecord, ...(academy.promotionHistory || [])],
     },
   };
 
@@ -1432,12 +1660,69 @@ export function progressYouthAcademyDays(
     };
   });
 
+  const currMs = parseYouthCalendarDateMs(currentDate);
+  const existingFixtures =
+    workingClub.youthAcademy.upcomingFixtures && workingClub.youthAcademy.upcomingFixtures.length > 0
+      ? workingClub.youthAcademy.upcomingFixtures
+      : buildYouthUpcomingFixtures(workingClub, currentDate, 4);
+
+  const dueCategories: YouthCategoryDivision[] = [];
+  let updatedFixtures = existingFixtures.map((fix) => {
+    const fixMs = parseYouthCalendarDateMs(fix.date);
+    if (!fix.played && !Number.isNaN(fixMs) && !Number.isNaN(currMs) && fixMs <= currMs) {
+      dueCategories.push(fix.category);
+      const resSeed = hashYouthSeed(`${fix.id}_${currentDate}`);
+      const gf = resSeed % 4;
+      const ga = (resSeed >> 3) % 3;
+      return { ...fix, played: true, resultLabel: `${gf} - ${ga}` };
+    }
+    return fix;
+  });
+
+  if (updatedFixtures.filter((f) => !f.played).length < 2) {
+    updatedFixtures = [
+      ...updatedFixtures.filter((f) => !f.played),
+      ...buildYouthUpcomingFixtures(workingClub, currentDate, 4),
+    ].slice(0, 4);
+  }
+
+  const boysAfterMatches = dueCategories.length > 0
+    ? updatedBoys.map((boy) => {
+        const boyCat = resolveYouthCategory(boy);
+        const matchesForBoy = dueCategories.filter((c) => c === boyCat).length;
+        if (matchesForBoy === 0) return boy;
+        let matches = boy.youthMatches ?? 0;
+        let minutes = boy.youthMinutes ?? 0;
+        let avg = boy.youthRatingAvg ?? 0;
+        let morale = boy.youthMorale ?? 68;
+        for (let m = 0; m < matchesForBoy; m++) {
+          const seed = hashYouthSeed(`${boy.id}_${currentDate}_${m}`);
+          const playedMin = 45 + (seed % 46); // 45..90
+          const rating = Number((6.2 + ((seed >> 4) % 21) / 10).toFixed(1)); // 6.2..8.2
+          avg = matches === 0 ? rating : Number((((avg * matches) + rating) / (matches + 1)).toFixed(2));
+          matches += 1;
+          minutes += playedMin;
+          morale = Math.min(96, Math.max(48, morale + (rating >= 7.2 ? 2 : 1)));
+        }
+        return {
+          ...boy,
+          youthMatches: matches,
+          youthMinutes: minutes,
+          youthRatingAvg: avg,
+          youthMorale: morale,
+          youthCondition: Math.max(82, Math.min(100, (boy.youthCondition ?? 100) - matchesForBoy * 4 + 3)),
+        };
+      })
+    : updatedBoys;
+
   return {
     updatedClub: {
       ...workingClub,
       youthAcademy: {
         ...workingClub.youthAcademy,
-        players: updatedBoys,
+        players: boysAfterMatches,
+        upcomingFixtures: updatedFixtures,
+        lastSimulatedFixtureDate: currentDate,
       },
     },
     inboxMessages: [...aggregatedInbox, ...inboxMessages],
@@ -1448,9 +1733,12 @@ export function processAnnualYouthAcademyRollover(club: Club): Club {
   if (!club.youthAcademy) return club;
   const agedPlayers = club.youthAcademy.players.map((boy) => {
     const nextAge = boy.player.age + 1;
+    const prevCat = resolveYouthCategory(boy);
+    const nextCat: YouthCategoryDivision = nextAge >= 18 ? 'U20' : prevCat;
     return {
       ...boy,
-      categoryLabel: getCategoryFromAge(nextAge),
+      category: nextCat,
+      categoryLabel: nextAge >= 18 ? 'Sub-20' : getCategoryFromAge(nextAge),
       player: {
         ...boy.player,
         age: nextAge,

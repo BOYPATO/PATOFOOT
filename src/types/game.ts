@@ -111,7 +111,8 @@ export type WorldLeagueId =
   | 'mli_premiere'
   | 'gha_premier'
   | 'civ_ligue1'
-  | 'cmr_elite1';
+  | 'cmr_elite1'
+  | 'nzl_national';
 
 export type WorldContinentalId = 'copa_internacional' | 'concacaf_champions' | 'afc_champions' | 'afc_champions_2' | 'caf_champions' | 'caf_confederation' | 'ofc_champions' | 'leagues_cup';
 
@@ -218,7 +219,8 @@ export type WorldCupId =
   | 'wl_cup_mli'
   | 'wl_cup_gha'
   | 'wl_cup_civ'
-  | 'wl_cup_cmr';
+  | 'wl_cup_cmr'
+  | 'wl_cup_nzl';
 
 export type CompetitionType = 
   | 'serie_a' 
@@ -960,6 +962,32 @@ export type YouthTrainingFocus =
 
 export type YouthTrainingIntensity = 'LEVE' | 'MODERADO' | 'INTENSO';
 
+export type YouthCategoryDivision = 'U17' | 'U20';
+
+export interface YouthPromotionRecord {
+  id: string;
+  playerName: string;
+  detailedRole: DetailedRole;
+  age: number;
+  fromCategory: 'Sub-17' | 'Sub-20';
+  overallAtPromotion: number;
+  potential: number;
+  promotedDate: string;
+  squadNumber: number;
+  originCity: string;
+}
+
+export interface YouthAcademyFixture {
+  id: string;
+  date: string;
+  category: YouthCategoryDivision;
+  opponentName: string;
+  competitionLabel: string;
+  isHome: boolean;
+  played?: boolean;
+  resultLabel?: string;
+}
+
 export interface YouthAcademyBoy {
   id: string;
   player: Player;
@@ -967,11 +995,19 @@ export interface YouthAcademyBoy {
   tryoutSource: string;
   joinedDate: string;
   categoryLabel: 'Sub-15' | 'Sub-17' | 'Sub-20';
+  category?: YouthCategoryDivision;
+  inEvaluation?: boolean;
+  birthDate?: string;
   potentialTier: YouthPotentialTier;
   evaluatorNote: string;
   initialOverall?: number; // Força inicial ao chegar na base
   individualFocus?: YouthTrainingFocus | 'PADRAO'; // Foco individual de treino na base
   academyTrainingSessions?: number; // Sessões especiais concluídas na base
+  youthMatches?: number;
+  youthMinutes?: number;
+  youthRatingAvg?: number;
+  youthMorale?: number; // 0..100
+  youthCondition?: number; // 0..100
 }
 
 export interface YouthTryoutCandidate extends YouthAcademyBoy {
@@ -982,12 +1018,15 @@ export interface YouthTryoutCandidate extends YouthAcademyBoy {
 export type AutoTryoutFrequency = 'OFF' | 'MONTHLY' | 'QUARTERLY' | 'ANNUAL';
 
 export interface YouthAcademyState {
-  players: YouthAcademyBoy[]; // Máximo de 10 jogadores na base
+  players: YouthAcademyBoy[];
   lastTryoutCandidates: YouthTryoutCandidate[];
   lastTryoutDate?: string;
   lastTryoutLabel?: string;
   totalTryoutsHeld: number;
   totalPromotedCount: number;
+  promotionHistory?: YouthPromotionRecord[];
+  upcomingFixtures?: YouthAcademyFixture[];
+  lastSimulatedFixtureDate?: string;
   autoTryoutFrequency?: AutoTryoutFrequency;
   autoTryoutTier?: YouthTryoutTier;
   autoTryoutRoleFocus?: DetailedRole | 'ALL';

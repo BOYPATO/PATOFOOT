@@ -44,6 +44,7 @@ export function isKnockoutFixture(fixture?: Fixture | null): boolean {
     (comp === 'ofc_champions' && (fixture.leg !== undefined || fixture.round >= 7)) ||
     (comp === 'usa_mls' && fixture.id.includes('_po_')) ||
     (comp === 'sud_premier' && fixture.id.includes('_po_')) ||
+    (comp === 'nzl_national' && fixture.id.includes('_po_')) ||
     fixture.id.includes('_playoff_') ||
     fixture.leg !== undefined ||
     phaseLower.includes('play-off') ||

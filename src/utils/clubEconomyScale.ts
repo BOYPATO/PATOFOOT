@@ -77,6 +77,7 @@ const WL_COUNTRY_TO_LEAGUE: Record<string, WorldLeagueId> = {
   'RD Congo': 'cod_linafoot',
   Angola: 'ang_girabola',
   'Sudão': 'sud_premier',
+  'Nova Zelândia': 'nzl_national',
   Senegal: 'sen_ligue1',
   'Nigéria': 'nga_npfl',
   'Moçambique': 'moz_mocambola',

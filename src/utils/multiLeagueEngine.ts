@@ -40,6 +40,7 @@ import {
   isSudanPlayoffFixture,
   syncSudanPlayoffBracket,
 } from './sudanPremierEngine';
+import { syncNewZealandLeagueBracket } from './newZealandLeagueEngine';
 import {
   isArgentinaPlayoffFixture,
   syncArgentinaPlayoffBrackets,
@@ -5174,6 +5175,13 @@ export function syncDynamicKnockoutBrackets(state: {
     fixturesWorldLeagues.sud_premier = syncSudanPlayoffBracket(
       fixturesWorldLeagues.sud_premier,
       state.standingsWorldLeagues.sud_premier,
+      state.clubs || []
+    );
+  }
+  if (fixturesWorldLeagues.nzl_national) {
+    fixturesWorldLeagues.nzl_national = syncNewZealandLeagueBracket(
+      fixturesWorldLeagues.nzl_national,
+      state.standingsWorldLeagues?.nzl_national,
       state.clubs || []
     );
   }

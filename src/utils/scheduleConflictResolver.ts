@@ -58,6 +58,7 @@ const SPLIT_YEAR_WORLD_CUP_SET = new Set<string>([
   'wl_cup_gha',
   'wl_cup_civ',
   'wl_cup_cmr',
+  'wl_cup_nzl',
 ]);
 
 // ============================================================================
@@ -281,6 +282,7 @@ const WL_LEAGUE_TO_SCOPE: Record<string, string> = {
   gha_premier: 'GHA',
   civ_ligue1: 'CIV',
   cmr_elite1: 'CMR',
+  nzl_national: 'NZL',
 };
 
 const WL_CUP_TO_SCOPE: Record<string, string> = {
@@ -324,6 +326,7 @@ const WL_CUP_TO_SCOPE: Record<string, string> = {
   wl_cup_gha: 'GHA',
   wl_cup_civ: 'CIV',
   wl_cup_cmr: 'CMR',
+  wl_cup_nzl: 'NZL',
 };
 
 const COUNTRY_NAME_TO_SCOPE: Record<string, string> = {

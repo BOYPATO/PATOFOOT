@@ -13,6 +13,7 @@ import {
   Calendar,
   Dumbbell,
   Globe,
+  GraduationCap,
   HelpCircle,
   Inbox,
   LayoutDashboard,
@@ -127,6 +128,7 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
       groupTitle: 'Elenco',
       items: [
         { id: 'squad', label: 'Elenco', icon: Users },
+        { id: 'youth', label: 'Categorias de base', icon: GraduationCap },
         { id: 'tactics', label: 'Táticas', icon: Sliders },
         { id: 'training', label: 'Treinos', icon: Dumbbell },
       ],
@@ -267,7 +269,7 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
               const isActive =
                 activeTab === item.id ||
                 (item.id === 'squad' && activeTab === 'players') ||
-                (item.id === 'market' && (activeTab === 'scouting' || activeTab === 'youth')) ||
+                (item.id === 'market' && activeTab === 'scouting') ||
                 (item.id === 'standings' &&
                   (activeTab === 'champions_archive' ||
                     activeTab === 'comp_stats' ||

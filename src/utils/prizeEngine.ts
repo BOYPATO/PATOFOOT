@@ -1759,6 +1759,19 @@ export const CUP_PRIZES_CATALOG: CupPhasePrize[] = [
     runnerUpPrize: 3200000,
   },
   {
+    competition: 'wl_cup_nzl',
+    phaseMatchString: 'semi',
+    phaseDisplayName: 'Classificação à Final da Copa da Nova Zelândia',
+    winnerPrize: 1200000,
+  },
+  {
+    competition: 'wl_cup_nzl',
+    phaseMatchString: 'final',
+    phaseDisplayName: 'Título da Copa da Nova Zelândia',
+    winnerPrize: 4500000,
+    runnerUpPrize: 1800000,
+  },
+  {
     competition: 'wl_cup_sen',
     phaseMatchString: 'semi',
     phaseDisplayName: 'Classificação à Final da Copa do Senegal',

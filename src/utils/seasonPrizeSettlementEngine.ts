@@ -25,6 +25,7 @@ import {
 import { JAN_DEC_WORLD_CUP_IDS, SPLIT_YEAR_WORLD_CUP_IDS } from './worldCupsEngine';
 import { resolveMlsCupChampionId } from './usaMlsEngine';
 import { resolveSudanChampionId } from './sudanPremierEngine';
+import { resolveNewZealandChampionId } from './newZealandLeagueEngine';
 import { computeAnnualBoardInvestment } from './seasonBudgetEngine';
 import { settleAnnualTransferInstallments } from './clubCashflowTools';
 import { recordFinanceLedgerMutation } from './financialFairPlayEngine';
@@ -647,6 +648,7 @@ const DOMESTIC_CUP_DISPLAY_NAMES: Record<string, string> = {
   wl_cup_cod: 'Coupe du Congo',
   wl_cup_ang: 'Taça de Angola',
   wl_cup_sud: 'Copa do Sudão',
+  wl_cup_nzl: 'Copa da Nova Zelândia',
   wl_cup_sen: 'Copa do Senegal',
   wl_cup_nga: 'Copa da Nigéria',
   wl_cup_moz: 'Taça de Moçambique',
@@ -1069,6 +1071,14 @@ export function settleAllSeasonEndPrizes(
           sorted = [
             ...sorted.filter((s) => s.teamId === sudChamp),
             ...sorted.filter((s) => s.teamId !== sudChamp),
+          ];
+        }
+      } else if (leagueId === 'nzl_national') {
+        const nzChamp = resolveNewZealandChampionId(state.fixturesWorldLeagues?.nzl_national);
+        if (nzChamp) {
+          sorted = [
+            ...sorted.filter((s) => s.teamId === nzChamp),
+            ...sorted.filter((s) => s.teamId !== nzChamp),
           ];
         }
       }

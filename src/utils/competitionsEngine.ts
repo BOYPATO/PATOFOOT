@@ -2408,6 +2408,21 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     officialClubsCount: WORLD_LEAGUES_META.sud_premier.clubsCount,
     formatSummary: '32 clubes · 2 Grupos de 16 (30 rodadas) + Mata-mata Ida e Volta · Z-2/grupo',
   },
+  nzl_national: {
+    id: 'nzl_national',
+    name: WORLD_LEAGUES_META.nzl_national.name,
+    shortName: WORLD_LEAGUES_META.nzl_national.shortName,
+    description:
+      'A Liga Nacional da Nova Zelândia reúne 30 clubes em 3 grupos regionais de 10 (Liga Norte, Liga Central e Liga Sul) em 1 turno. Os 4 melhores de cada grupo avançam à Segunda Fase (12 clubes, turno e returno) e os 8 melhores disputam o Mata-Mata em ida e volta!',
+    badgeEmoji: WORLD_LEAGUES_META.nzl_national.flagEmoji,
+    primaryColor: WORLD_LEAGUES_META.nzl_national.primaryColor,
+    secondaryColor: '#0284c7',
+    logoUrl: 'https://cdn.soccerwiki.org/images/logos/leagues/178_1350920234.jpg',
+    isCup: false,
+    category: 'world_league',
+    officialClubsCount: WORLD_LEAGUES_META.nzl_national.clubsCount,
+    formatSummary: '30 clubes · 3x10 (1 turno) → 12 clubes (turno/returno) → Top 8 Ida e Volta',
+  },
   sen_ligue1: {
     id: 'sen_ligue1',
     name: WORLD_LEAGUES_META.sen_ligue1.name,
@@ -2880,6 +2895,21 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     category: 'world_league',
     officialClubsCount: 32,
     formatSummary: '32 clubes · 16-avos a Final em jogo único',
+  },
+  wl_cup_nzl: {
+    id: 'wl_cup_nzl',
+    name: 'Copa da Nova Zelândia',
+    shortName: 'Copa Nova Zelândia',
+    description:
+      'A tradicional Copa da Nova Zelândia reunindo todos os 30 clubes das Ligas Norte, Central e Sul em mata-mata nacional até a Grande Final.',
+    badgeEmoji: '🇳🇿',
+    primaryColor: '#111827',
+    secondaryColor: '#0284c7',
+    logoUrl: 'https://cdn.soccerwiki.org/images/logos/leagues/178_1350920234.jpg',
+    isCup: true,
+    category: 'world_league',
+    officialClubsCount: 30,
+    formatSummary: '30 clubes · 1ª Fase + Oitavas a Final em jogo único',
   },
   wl_cup_alg: {
     id: 'wl_cup_alg',

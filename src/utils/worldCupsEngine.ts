@@ -51,6 +51,7 @@ export const WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_gha',
   'wl_cup_civ',
   'wl_cup_cmr',
+  'wl_cup_nzl',
 ];
 
 export const JAN_DEC_WORLD_CUP_IDS: WorldCupId[] = [
@@ -97,6 +98,7 @@ export const SPLIT_YEAR_WORLD_CUP_IDS: WorldCupId[] = [
   'wl_cup_gha',
   'wl_cup_civ',
   'wl_cup_cmr',
+  'wl_cup_nzl',
 ];
 
 export function isWorldCup(comp: string): comp is WorldCupId {
@@ -3619,6 +3621,130 @@ export function generateSudanCupFixtures(
 }
 
 // =========================================================
+// 5h-nz. NOVA ZELÂNDIA: Copa da Nova Zelândia (todos os 30 clubes da liga)
+// 2 cabeças de chave avançam direto às Oitavas; 28 clubes disputam a 1ª Fase (14 jogos)
+// =========================================================
+export function generateNewZealandCupFixtures(
+  clubs: Club[],
+  splitSeasonYear: number = 2026,
+  options?: GenerateWorldCupsOptions
+): Fixture[] {
+  const nextYear = splitSeasonYear + 1;
+  const nzClubs = getWorldLeagueClubs(clubs, 'nzl_national');
+  if (nzClubs.length < 16) return [];
+
+  const sortedByRep = [...nzClubs].sort((a, b) => {
+    if (b.reputation !== a.reputation) return b.reputation - a.reputation;
+    return a.id.localeCompare(b.id);
+  });
+  const bye1 = sortedByRep[0];
+  const bye2 = sortedByRep[1];
+  const prePool = pseudoShuffle(sortedByRep.slice(2), splitSeasonYear * 313);
+  const fixtures: Fixture[] = [];
+
+  for (let i = 0; i < 14 && i * 2 + 1 < prePool.length; i++) {
+    const home = prePool[i * 2];
+    const away = prePool[i * 2 + 1];
+    fixtures.push({
+      id: `nzl_cup_pre_m${i}`,
+      round: 1,
+      competition: 'wl_cup_nzl',
+      homeTeamId: home.id,
+      awayTeamId: away.id,
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-09-30`,
+      time: '15:00',
+      stadiumName: getClubStadiumName(home),
+      cupPhase: '1ª Fase',
+      groupName: 'Copa da Nova Zelândia · 1ª Fase (30 clubes)',
+    });
+  }
+
+  for (let i = 0; i < 8; i++) {
+    const isBye1 = i === 0;
+    const isBye2 = i === 4;
+    const preHome = isBye1 ? bye1.id : isBye2 ? bye2.id : 'TBD_NZL_CUP_PRE';
+    const preStadium = isBye1
+      ? getClubStadiumName(bye1)
+      : isBye2
+      ? getClubStadiumName(bye2)
+      : 'Estádio a definir';
+    fixtures.push({
+      id: `nzl_cup_r16_m${i}`,
+      round: 2,
+      competition: 'wl_cup_nzl',
+      homeTeamId: preHome,
+      awayTeamId: 'TBD_NZL_CUP_PRE',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${splitSeasonYear}-11-18`,
+      time: '15:00',
+      stadiumName: preStadium,
+      cupPhase: 'Oitavas de Final',
+      groupName: 'Copa da Nova Zelândia · Oitavas de Final',
+    });
+  }
+
+  for (let i = 0; i < 4; i++) {
+    fixtures.push({
+      id: `nzl_cup_qf_m${i}`,
+      round: 3,
+      competition: 'wl_cup_nzl',
+      homeTeamId: 'TBD_NZL_CUP_R16',
+      awayTeamId: 'TBD_NZL_CUP_R16',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-02-03`,
+      time: '15:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Quartas de Final',
+      groupName: 'Copa da Nova Zelândia · Quartas de Final',
+    });
+  }
+
+  for (let i = 0; i < 2; i++) {
+    fixtures.push({
+      id: `nzl_cup_sf_m${i}`,
+      round: 4,
+      competition: 'wl_cup_nzl',
+      homeTeamId: 'TBD_NZL_CUP_QF',
+      awayTeamId: 'TBD_NZL_CUP_QF',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: `${nextYear}-03-31`,
+      time: '15:00',
+      stadiumName: 'Estádio a definir',
+      cupPhase: 'Semifinal',
+      groupName: 'Copa da Nova Zelândia · Semifinal',
+    });
+  }
+
+  fixtures.push({
+    id: 'nzl_cup_final',
+    round: 5,
+    competition: 'wl_cup_nzl',
+    homeTeamId: 'TBD_NZL_CUP_SF0',
+    awayTeamId: 'TBD_NZL_CUP_SF1',
+    homeScore: null,
+    awayScore: null,
+    played: false,
+    date: `${nextYear}-05-22`,
+    time: '15:00',
+    stadiumName: 'Kiwitea Street (Auckland)',
+    cupPhase: 'Grande Final',
+    groupName: 'Copa da Nova Zelândia · Grande Final',
+  });
+
+  const blocked = buildSplitYearBlockedSet('nzl_national', splitSeasonYear, options);
+  return resolveCupScheduleConflicts(fixtures, blocked, `${splitSeasonYear}-09-10`, `${nextYear}-05-28`);
+}
+
+// =========================================================
 // 5i. SENEGAL: Coupe du Sénégal / Copa do Senegal (32 clubes: 16 Ligue 1 + 16 convidados)
 // =========================================================
 export function generateSenegalCupFixtures(
@@ -5388,6 +5514,9 @@ export function generateAllWorldCupsFixtures(
   if (targets.has('wl_cup_cmr')) {
     result.wl_cup_cmr = generateCameroonCupFixtures(clubs, splitYear, options);
   }
+  if (targets.has('wl_cup_nzl')) {
+    result.wl_cup_nzl = generateNewZealandCupFixtures(clubs, splitYear, options);
+  }
   if (targets.has('wl_cup_sau')) {
     result.wl_cup_sau = generateSaudiKingsCupFixtures(clubs, splitYear, options);
   }
@@ -5800,6 +5929,48 @@ export function syncWorldCupsKnockoutBrackets(params: {
       }
     }
     result.wl_cup_sud = syncFromR16ToFinal(sud, 'sud_sc');
+  }
+
+  // 5h-nz. Copa da Nova Zelândia (30 clubes: 14 jogos preliminares + 2 byes -> R16 -> QF -> SF -> Final)
+  if (result.wl_cup_nzl) {
+    let nzl = [...result.wl_cup_nzl];
+    const hasPre = nzl.some((f) => f.id.startsWith('nzl_cup_pre_'));
+    if (hasPre) {
+      const preW = Array.from({ length: 14 }, (_, idx) =>
+        resolveTieWinner(undefined, getFix(nzl, `nzl_cup_pre_m${idx}`))
+      );
+      if (preW[0]) {
+        nzl = assignSingleLegSlots(nzl, 'nzl_cup_r16_m0', undefined, preW[0]);
+      }
+      if (preW[1] || preW[2]) {
+        nzl = assignSingleLegSlots(nzl, 'nzl_cup_r16_m1', preW[1], preW[2]);
+        nzl = updateStadiumIfKnown(nzl, 'nzl_cup_r16_m1', preW[1]);
+      }
+      if (preW[3] || preW[4]) {
+        nzl = assignSingleLegSlots(nzl, 'nzl_cup_r16_m2', preW[3], preW[4]);
+        nzl = updateStadiumIfKnown(nzl, 'nzl_cup_r16_m2', preW[3]);
+      }
+      if (preW[5] || preW[6]) {
+        nzl = assignSingleLegSlots(nzl, 'nzl_cup_r16_m3', preW[5], preW[6]);
+        nzl = updateStadiumIfKnown(nzl, 'nzl_cup_r16_m3', preW[5]);
+      }
+      if (preW[7]) {
+        nzl = assignSingleLegSlots(nzl, 'nzl_cup_r16_m4', undefined, preW[7]);
+      }
+      if (preW[8] || preW[9]) {
+        nzl = assignSingleLegSlots(nzl, 'nzl_cup_r16_m5', preW[8], preW[9]);
+        nzl = updateStadiumIfKnown(nzl, 'nzl_cup_r16_m5', preW[8]);
+      }
+      if (preW[10] || preW[11]) {
+        nzl = assignSingleLegSlots(nzl, 'nzl_cup_r16_m6', preW[10], preW[11]);
+        nzl = updateStadiumIfKnown(nzl, 'nzl_cup_r16_m6', preW[10]);
+      }
+      if (preW[12] || preW[13]) {
+        nzl = assignSingleLegSlots(nzl, 'nzl_cup_r16_m7', preW[12], preW[13]);
+        nzl = updateStadiumIfKnown(nzl, 'nzl_cup_r16_m7', preW[12]);
+      }
+    }
+    result.wl_cup_nzl = syncFromR16ToFinal(nzl, 'nzl_cup');
   }
 
   // 5i. Coupe du Sénégal (32 clubes: R32 -> R16 -> QF -> SF -> Final)

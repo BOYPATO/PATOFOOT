@@ -13,6 +13,7 @@ import {
   getAvailableSponsorOptionsForSlot,
 } from '../utils/sponsorEngine';
 import { soundEngine } from '../services/soundEngine';
+import { ClubCrest } from './ClubCrest';
 import confetti from 'canvas-confetti';
 import {
   Handshake,
@@ -43,6 +44,7 @@ export const SponsorsView: React.FC<SponsorsViewProps> = ({
   const [selectedSlot, setSelectedSlot] = useState<SponsorSlotType>(initialOpenSlot);
   const [profileFilter, setProfileFilter] = useState<'ALL' | SponsorStrategyProfile>('ALL');
   const [confirmingReplaceOption, setConfirmingReplaceOption] = useState<SponsorOption | null>(null);
+  const [contractPreviewOption, setContractPreviewOption] = useState<SponsorOption | null>(null);
   const [confirmingTerminateSlot, setConfirmingTerminateSlot] = useState<SponsorSlotType | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -86,11 +88,7 @@ export const SponsorsView: React.FC<SponsorsViewProps> = ({
 
   const handleChooseOption = (option: SponsorOption) => {
     soundEngine.playClick();
-    if (activeSlotContract && activeSlotContract.id !== option.id && activeSlotContract.roundsRemaining > 0) {
-      setConfirmingReplaceOption(option);
-      return;
-    }
-    executeSign(option);
+    setContractPreviewOption(option);
   };
 
   const executeSign = (option: SponsorOption) => {
@@ -108,6 +106,7 @@ export const SponsorsView: React.FC<SponsorsViewProps> = ({
     soundEngine.playFanfare();
     confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
     setConfirmingReplaceOption(null);
+    setContractPreviewOption(null);
 
     const nextEmpty = SPONSOR_SLOTS_ORDER.find(
       (s) => s !== option.slot && !club.sponsors?.[s]
@@ -783,19 +782,19 @@ export const SponsorsView: React.FC<SponsorsViewProps> = ({
                         <button
                           type="button"
                           onClick={() => handleChooseOption(option)}
-                          className="w-full py-2 px-4 rounded-lg bg-slate-800 hover:bg-sky-500 text-slate-200 hover:text-slate-950 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                          className="w-full py-2 px-4 rounded-lg bg-[#1d2229] hover:bg-[#d4f35c] text-slate-200 hover:text-[#0b0d0f] border border-white/[0.08] font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                         >
                           <RefreshCw className="w-3.5 h-3.5 shrink-0" />
-                          <span>Trocar para {option.shortLabel}</span>
+                          <span>Ver contrato</span>
                         </button>
                       ) : (
                         <button
                           type="button"
                           onClick={() => handleChooseOption(option)}
-                          className="w-full py-2 px-4 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                          className="w-full py-2 px-4 rounded-lg bg-[#d4f35c] hover:bg-[#e1fb75] text-[#0b0d0f] font-extrabold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                         >
                           <Handshake className="w-4 h-4 shrink-0" />
-                          <span>Escolher {option.shortLabel}</span>
+                          <span>Ver contrato</span>
                         </button>
                       )}
                     </div>
@@ -806,6 +805,182 @@ export const SponsorsView: React.FC<SponsorsViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Official Sponsorship Contract Modal (Matchday 27 paper sheet style) */}
+      {contractPreviewOption && (() => {
+        const isReplacing = Boolean(
+          activeSlotContract &&
+            activeSlotContract.id !== contractPreviewOption.id &&
+            activeSlotContract.roundsRemaining > 0
+        );
+        const penalty = isReplacing ? computeProRataPenalty(selectedSlot) : 0;
+        const netSigning = contractPreviewOption.signingBonus - penalty;
+        const guaranteedTotal =
+          contractPreviewOption.signingBonus +
+          contractPreviewOption.perRoundAmount * contractPreviewOption.totalRounds;
+        const slotMeta = SPONSOR_SLOTS_META[selectedSlot];
+
+        return (
+          <div
+            className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+            onClick={() => setContractPreviewOption(null)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Contrato de patrocínio: ${contractPreviewOption.companyName}`}
+              className="w-full max-w-3xl bg-[#181b1e] border border-white/[0.12] rounded-2xl shadow-2xl overflow-hidden my-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Dark Modal Header */}
+              <div className="px-5 py-4 flex items-center justify-between border-b border-white/[0.08]">
+                <div>
+                  <div className="text-[10px] font-bold tracking-[0.14em] uppercase text-slate-400">
+                    Departamento Comercial
+                  </div>
+                  <h3 className="text-lg font-extrabold text-white font-display">
+                    Contrato de patrocínio
+                  </h3>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-semibold text-[#d4f35c]">
+                    Aguardando assinatura
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setContractPreviewOption(null)}
+                    aria-label="Fechar contrato"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.08] cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* White Legal Document Sheet */}
+              <div className="p-4 sm:p-6 bg-[#111417] max-h-[68vh] overflow-y-auto">
+                <div className="bg-[#f8f8f5] text-[#17191c] rounded-lg px-6 sm:px-9 py-7 shadow-lg space-y-5 font-serif">
+                  <div className="flex items-center justify-between pb-4 border-b border-slate-300">
+                    <ClubCrest club={club} size="md" />
+                    <div className="text-center">
+                      <div className="text-[10px] font-sans font-bold tracking-[0.14em] uppercase text-slate-500">
+                        Departamento Comercial
+                      </div>
+                      <div className="text-sm font-sans font-extrabold tracking-wide text-slate-900 uppercase">
+                        Acordo Comercial
+                      </div>
+                    </div>
+                    <div
+                      className="w-11 h-11 rounded-full flex items-center justify-center font-sans font-black text-xs text-slate-950 shrink-0 shadow-sm"
+                      style={{ backgroundColor: contractPreviewOption.accentColor }}
+                    >
+                      {contractPreviewOption.shortLabel.slice(0, 3)}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between text-[11px] font-sans text-slate-500">
+                    <span>Cota: {slotMeta.title}</span>
+                    <span>Perfil: {contractPreviewOption.profile}</span>
+                  </div>
+
+                  <h4 className="text-xl font-bold text-center text-slate-900">
+                    Instrumento particular de patrocínio esportivo
+                  </h4>
+
+                  <p className="text-sm leading-relaxed text-slate-700">
+                    Pelo presente instrumento, <strong>{club.name}</strong> e{' '}
+                    <strong>{contractPreviewOption.companyName}</strong> ({contractPreviewOption.sector}) estabelecem
+                    parceria comercial nas condições abaixo.
+                  </p>
+
+                  <div className="space-y-1.5">
+                    <h5 className="text-sm font-bold text-slate-900">1. Objeto do contrato</h5>
+                    <p className="text-xs leading-relaxed text-slate-700">
+                      Direitos de exposição comercial e associação institucional na cota{' '}
+                      <strong>{slotMeta.title}</strong> do uniforme oficial do clube.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h5 className="text-sm font-bold text-slate-900">2. Vigência e remuneração</h5>
+                    <div className="divide-y divide-slate-200 text-xs font-sans border-y border-slate-200 tabular-nums">
+                      <div className="py-2 flex justify-between">
+                        <span className="text-slate-600">Vigência</span>
+                        <span className="font-bold text-slate-900">
+                          {contractPreviewOption.totalRounds} rodadas
+                        </span>
+                      </div>
+                      <div className="py-2 flex justify-between">
+                        <span className="text-slate-600">Luvas na assinatura</span>
+                        <span className="font-bold text-slate-900 font-mono">
+                          +{formatBRL(contractPreviewOption.signingBonus)}
+                        </span>
+                      </div>
+                      <div className="py-2 flex justify-between">
+                        <span className="text-slate-600">Parcela fixa por rodada</span>
+                        <span className="font-bold text-slate-900 font-mono">
+                          {formatBRL(contractPreviewOption.perRoundAmount)} / jogo
+                        </span>
+                      </div>
+                      <div className="py-2 flex justify-between">
+                        <span className="text-slate-600">Bônus por vitória / gol</span>
+                        <span className="font-bold text-slate-900 font-mono">
+                          +{formatBRL(contractPreviewOption.winBonus)} · +{formatBRL(contractPreviewOption.goalBonus)}
+                        </span>
+                      </div>
+                      <div className="py-2 flex justify-between">
+                        <span className="text-slate-600">Valor total garantido</span>
+                        <span className="font-extrabold text-slate-900 font-mono">
+                          {formatBRL(guaranteedTotal)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {isReplacing && activeSlotContract && (
+                    <div className="rounded-md bg-amber-50 border border-amber-200 p-3.5 text-xs font-sans text-amber-950 space-y-1 tabular-nums">
+                      <div className="font-bold">Substituição do contrato vigente ({activeSlotContract.companyName})</div>
+                      <p>
+                        Multa rescisória pro-rata estimada:{' '}
+                        <strong className="font-mono text-rose-700">-{formatBRL(penalty)}</strong>.
+                        Impacto imediato no caixa após assinatura:{' '}
+                        <strong className="font-mono">
+                          {netSigning >= 0 ? `+${formatBRL(netSigning)}` : formatBRL(netSigning)}
+                        </strong>.
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="space-y-1">
+                    <h5 className="text-sm font-bold text-slate-900">3. Obrigações e rescisão</h5>
+                    <p className="text-xs leading-relaxed text-slate-700">
+                      Os pagamentos recorrentes são creditados automaticamente após cada rodada realizada. Em caso de rescisão antecipada, aplica-se multa proporcional às rodadas restantes.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Footer Actions */}
+              <div className="px-5 py-4 bg-[#181b1e] border-t border-white/[0.08] flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setContractPreviewOption(null)}
+                  className="px-4 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-xs font-semibold text-slate-200 cursor-pointer"
+                >
+                  Voltar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => executeSign(contractPreviewOption)}
+                  className="px-5 py-2 rounded-lg bg-[#d4f35c] hover:bg-[#e1fb75] text-[#0b0d0f] font-extrabold text-xs cursor-pointer"
+                >
+                  {isReplacing ? 'Assinar e substituir' : 'Assinar contrato'}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };

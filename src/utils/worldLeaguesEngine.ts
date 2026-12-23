@@ -23,6 +23,10 @@ import {
 import { formatMoney } from './prizeEngine';
 import { generateUsaMlsSeason, resolveMlsCupChampionId } from './usaMlsEngine';
 import { generateSudanPremierSeason, resolveSudanChampionId } from './sudanPremierEngine';
+import {
+  generateNewZealandLeagueSeason,
+  resolveNewZealandChampionId,
+} from './newZealandLeagueEngine';
 import { KOREA_COPA_EXTRA_2026 } from '../data/koreaCopaExtra2026';
 import { CHINA_COPA_EXTRA_2026 } from '../data/chinaCopaExtra2026';
 import { SAUDI_COPA_EXTRA_2026 } from '../data/saudiCopaExtra2026';
@@ -101,14 +105,14 @@ export function isExtraCupOnlyClubId(clubId?: string | null): boolean {
   return Boolean(clubId && EXTRA_CUP_ONLY_CLUB_IDS.has(clubId));
 }
 
-export type WorldMacroRegion = 'AMERICA_NORTE' | 'ASIA_RUSSIA' | 'AFRICA';
+export type WorldMacroRegion = 'AMERICA_NORTE' | 'ASIA_RUSSIA' | 'AFRICA' | 'OCEANIA';
 
 export interface WorldLeagueMeta {
   id: WorldLeagueId;
   country: string;
   macroRegion: WorldMacroRegion;
   macroRegionLabel: string;
-  confederationCode: 'CONCACAF' | 'AFC' | 'UEFA/RPL' | 'CAF';
+  confederationCode: 'CONCACAF' | 'AFC' | 'UEFA/RPL' | 'CAF' | 'OFC';
   name: string;
   shortName: string;
   flagEmoji: string;
@@ -162,11 +166,13 @@ export const WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'gha_premier',
   'civ_ligue1',
   'cmr_elite1',
+  'nzl_national',
 ];
 
 export const NORTH_AMERICAN_LEAGUE_IDS: WorldLeagueId[] = ['usa_mls', 'mex_ligamx', 'can_cpl', 'crc_primera', 'jam_premier', 'hon_liga', 'pan_lpf', 'slv_primera', 'gua_liga', 'concacaf_especial'];
 export const ASIA_RUSSIA_LEAGUE_IDS: WorldLeagueId[] = ['sau_pro', 'uae_pro', 'qat_stars', 'irn_pro', 'uzb_super', 'tha_league1', 'irq_stars', 'ind_isl', 'bhr_premier', 'jpn_j1', 'kor_k1', 'chn_csl', 'aus_aleague', 'rus_premier'];
 export const AFRICA_LEAGUE_IDS: WorldLeagueId[] = ['egy_premier', 'mar_botola', 'alg_ligue1', 'rsa_psl', 'tun_ligue1', 'tan_premier', 'cod_linafoot', 'ang_girabola', 'sud_premier', 'sen_ligue1', 'nga_npfl', 'moz_mocambola', 'mli_premiere', 'gha_premier', 'civ_ligue1', 'cmr_elite1'];
+export const OCEANIA_LEAGUE_IDS: WorldLeagueId[] = ['nzl_national'];
 export const SPLIT_YEAR_WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'sau_pro',
   'uae_pro',
@@ -198,6 +204,7 @@ export const SPLIT_YEAR_WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'gha_premier',
   'civ_ligue1',
   'cmr_elite1',
+  'nzl_national',
 ];
 export const JAN_DEC_WORLD_LEAGUE_IDS: WorldLeagueId[] = [
   'usa_mls',
@@ -218,6 +225,10 @@ export function isAsiaRussiaLeague(comp: CompetitionType | string): boolean {
 
 export function isAfricaLeague(comp: CompetitionType | string): boolean {
   return (AFRICA_LEAGUE_IDS as string[]).includes(comp);
+}
+
+export function isOceaniaLeague(comp: CompetitionType | string): boolean {
+  return (OCEANIA_LEAGUE_IDS as string[]).includes(comp);
 }
 
 export function isSplitYearWorldLeague(comp: CompetitionType | string): boolean {
@@ -907,6 +918,23 @@ export const WORLD_LEAGUES_META: Record<WorldLeagueId, WorldLeagueMeta> = {
     championPrize: 18_000_000,
     runnerUpPrize: 9_000_000,
   },
+  nzl_national: {
+    id: 'nzl_national',
+    country: 'Nova Zelândia',
+    macroRegion: 'OCEANIA',
+    macroRegionLabel: 'Oceania',
+    confederationCode: 'OFC',
+    name: 'Liga Nacional da Nova Zelândia',
+    shortName: 'NZ National League',
+    flagEmoji: '🇳🇿',
+    primaryColor: '#111827',
+    clubsCount: 30,
+    totalRounds: 37,
+    internationalBerths: 2,
+    relegationSlots: 0,
+    championPrize: 10_000_000,
+    runnerUpPrize: 5_000_000,
+  },
 };
 
 export const COUNTRY_TO_WORLD_LEAGUE_ID: Record<string, WorldLeagueId> = {
@@ -949,6 +977,7 @@ export const COUNTRY_TO_WORLD_LEAGUE_ID: Record<string, WorldLeagueId> = {
   Gana: 'gha_premier',
   'Costa do Marfim': 'civ_ligue1',
   'Camarões': 'cmr_elite1',
+  'Nova Zelândia': 'nzl_national',
 };
 
 export function isWorldLeague(comp: CompetitionType | string): comp is WorldLeagueId {
@@ -1185,6 +1214,9 @@ export function generateWorldLeagueSeason(
   if (leagueId === 'sud_premier') {
     return generateSudanPremierSeason(clubs, seasonYear);
   }
+  if (leagueId === 'nzl_national') {
+    return generateNewZealandLeagueSeason(clubs, seasonYear);
+  }
   if (clubs.length < 4) {
     return { fixtures: [], standings: [] };
   }
@@ -1291,6 +1323,10 @@ export function resolveWorldLeagueChampionId(
     const sudChamp = resolveSudanChampionId(fixturesWorldLeagues?.sud_premier);
     if (sudChamp) return sudChamp;
   }
+  if (leagueId === 'nzl_national') {
+    const nzChamp = resolveNewZealandChampionId(fixturesWorldLeagues?.nzl_national);
+    if (nzChamp) return nzChamp;
+  }
   return standingsWorldLeagues?.[leagueId]?.[0]?.teamId;
 }
 
@@ -1335,6 +1371,8 @@ export function computeWorldInternationalQualifiers(
         ? resolveMlsCupChampionId(fixturesWorldLeagues?.usa_mls)
         : leagueId === 'sud_premier'
         ? resolveSudanChampionId(fixturesWorldLeagues?.sud_premier)
+        : leagueId === 'nzl_national'
+        ? resolveNewZealandChampionId(fixturesWorldLeagues?.nzl_national)
         : undefined;
     const prioritizedIds = mlsCupChampId
       ? [mlsCupChampId, ...orderedIds.filter((id) => id !== mlsCupChampId)]
@@ -1462,6 +1500,8 @@ export function awardWorldLeagueEndPrizes(
         ? resolveMlsCupChampionId(fixturesWorldLeagues?.usa_mls)
         : leagueId === 'sud_premier'
         ? resolveSudanChampionId(fixturesWorldLeagues?.sud_premier)
+        : leagueId === 'nzl_national'
+        ? resolveNewZealandChampionId(fixturesWorldLeagues?.nzl_national)
         : undefined;
     const orderedForPrize = playoffChampId
       ? [

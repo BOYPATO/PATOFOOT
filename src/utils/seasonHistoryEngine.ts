@@ -227,6 +227,7 @@ const COUNTRY_BY_PREFIX: Array<{ prefix: string; meta: CompetitionCountryMeta }>
   { prefix: 'wl_cup_gha', meta: { countryKey: 'ghana', countryLabel: 'Gana', countryFlag: '🇬🇭' } },
   { prefix: 'wl_cup_civ', meta: { countryKey: 'ivory_coast', countryLabel: 'Costa do Marfim', countryFlag: '🇨🇮' } },
   { prefix: 'wl_cup_cmr', meta: { countryKey: 'cameroon', countryLabel: 'Camarões', countryFlag: '🇨🇲' } },
+  { prefix: 'wl_cup_nzl', meta: { countryKey: 'new_zealand', countryLabel: 'Nova Zelândia', countryFlag: '🇳🇿' } },
 ];
 
 export function resolveCompetitionCountryMeta(

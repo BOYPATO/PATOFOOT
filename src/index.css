@@ -97,13 +97,13 @@
 }
 
 .lime-cta-btn {
-  background-color: #7ee259;
-  color: #081206;
-  box-shadow: 0 6px 18px -10px rgba(126, 226, 89, 0.42);
+  background-color: #d4f35c;
+  color: #0b0d0f;
+  box-shadow: 0 6px 18px -10px rgba(212, 243, 92, 0.45);
 }
 
 .lime-cta-btn:hover {
-  background-color: #8fea6c;
+  background-color: #e1fb75;
 }
 
 /* Universal smooth 2-axis scroll guarantees for every tab page, table, and horizontal bar */

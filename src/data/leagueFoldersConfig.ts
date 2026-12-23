@@ -1014,6 +1014,29 @@ const RAW_COUNTRY_FOLDERS: CompetitionFolderEntry[] = [
     cupsHighlights: ['Copa da Austrália (16 clubes)', 'Final no AAMI Park (Melbourne)'],
   },
   {
+    id: 'NZL',
+    name: 'Nova Zelândia',
+    flag: '🇳🇿',
+    continentId: 'OCEANIA',
+    regionTag: 'MUNDO',
+    wlLeagueIds: ['nzl_national'],
+    competitions: ['nzl_national', 'wl_cup_nzl'],
+    description: 'Liga Nacional (30 clubes · 3 grupos → Segunda Fase → Mata-Mata ida e volta) & Copa da Nova Zelândia (30 clubes)',
+    clubsSummary: '30 clubes · Liga Norte, Central e Sul + Copa (30 clubes)',
+    headline: 'Auckland City, Wellington Olympic, Cashmere Technical e mais na elite neozelandesa',
+    leaguesDetail: [
+      {
+        name: 'Liga Nacional da Nova Zelândia',
+        detail: '1ª Fase: 3 grupos de 10 (1 turno, top 4) · 2ª Fase: 12 clubes (turno e returno, top 8) · Mata-Mata ida e volta',
+        clubs: '30 clubes',
+      },
+    ],
+    cupsHighlights: [
+      'Copa da Nova Zelândia com todos os 30 clubes da liga',
+      'Fases preliminares e mata-mata até a Grande Final',
+    ],
+  },
+  {
     id: 'SPECIAL',
     name: 'Ligas Especiais (Europa)',
     flag: '⭐',
@@ -1610,11 +1633,14 @@ const RAW_REGIONAL_CONTINENTS: ContinentFolderGroup[] = [
     id: 'OCEANIA',
     name: 'Oceania',
     shortLabel: 'Oceania',
-    subtitle: 'Liga dos Campeões da Oceania (OFC Champions League)',
+    subtitle: 'OFC Champions League + Nova Zelândia (30 clubes + Copa)',
     flag: '🌊',
     accent: 'sky',
-    countries: [REGIONAL_CONTINENTAL_FOLDERS.OCEANIA],
-    competitions: [...REGIONAL_CONTINENTAL_FOLDERS.OCEANIA.competitions],
+    countries: [REGIONAL_CONTINENTAL_FOLDERS.OCEANIA, ...countriesForContinent('OCEANIA')],
+    competitions: [
+      ...REGIONAL_CONTINENTAL_FOLDERS.OCEANIA.competitions,
+      ...countriesForContinent('OCEANIA').flatMap((c) => c.competitions),
+    ],
   },
   {
     id: 'EUROPA',

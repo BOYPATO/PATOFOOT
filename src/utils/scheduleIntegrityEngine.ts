@@ -162,6 +162,7 @@ const WORLD_CUP_MIN_COUNTS: Record<WorldCupId, number> = {
   wl_cup_gha: 31,
   wl_cup_civ: 31,
   wl_cup_cmr: 15,
+  wl_cup_nzl: 29,
 };
 
 function isValidIsoDate(d?: string): d is string {
@@ -405,6 +406,8 @@ export function ensureEuropeanAndDomesticSchedulesInSave(state: GameSave): GameS
     const minFix =
       leagueId === 'sud_premier'
         ? 510
+        : leagueId === 'nzl_national'
+        ? 280
         : getLeagueMinFixtures(meta.clubsCount, meta.totalRounds);
     const fixOk = isFixturePoolHealthy(
       fixList,

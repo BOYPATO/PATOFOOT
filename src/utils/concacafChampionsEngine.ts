@@ -4,6 +4,10 @@ import { resolveMlsCupChampionId, sortMlsStandings } from './usaMlsEngine';
 import { resolveTieWinner } from './multiLeagueEngine';
 import { getClubWorldLeagueId } from './worldLeaguesEngine';
 import { addDays, isDateInFifaPause } from './calendarUtils';
+import {
+  CONCACAF_2026_BYE_R16_IDS,
+  CONCACAF_2026_ROUND1_PAIRS,
+} from '../data/concacafChampionsData';
 
 export interface ConcacafQualificationPlan {
   byeR16Ids: string[]; // 5 clubs entering directly in the Round of 16
@@ -93,6 +97,25 @@ export function selectConcacafChampionsParticipants(
 ): ConcacafQualificationPlan {
   const allClubs = withWorldGuestClubs(rawClubs);
   const clubsMap = new Map<string, Club>(allClubs.map((c) => [c.id, c]));
+
+  // Chaveamento oficial da Concacaf Champions Cup 2027 (5 cabeças de chave nas Oitavas + 11 confrontos da 1ª Rodada)
+  if (_year === 2027) {
+    const byeValid = CONCACAF_2026_BYE_R16_IDS.every((id) => clubsMap.has(id));
+    const pairsValid = CONCACAF_2026_ROUND1_PAIRS.every(
+      ([a, b]) => clubsMap.has(a) && clubsMap.has(b)
+    );
+    if (byeValid && pairsValid) {
+      return {
+        byeR16Ids: [...CONCACAF_2026_BYE_R16_IDS],
+        round1Pairs: CONCACAF_2026_ROUND1_PAIRS.map(([a, b]) => [a, b] as [string, string]),
+        allParticipants: [
+          ...CONCACAF_2026_BYE_R16_IDS,
+          ...CONCACAF_2026_ROUND1_PAIRS.flatMap(([a, b]) => [a, b]),
+        ],
+      };
+    }
+  }
+
   const picked = new Set<string>();
 
   const getLeagueOrdered = (leagueId: WorldLeagueId): string[] => {
@@ -316,7 +339,7 @@ export function generateConcacafChampionsFixtures(
   const qfVoltaDate = pickCleanDate(`${year}-04-14`, qfIdaDate);
   const sfIdaDate = pickCleanDate(`${year}-04-28`, qfVoltaDate);
   const sfVoltaDate = pickCleanDate(`${year}-05-05`, sfIdaDate);
-  const finalDate = pickCleanDate(`${year}-06-05`, sfVoltaDate);
+  const finalDate = year === 2027 ? '2027-06-05' : pickCleanDate(`${year}-06-05`, sfVoltaDate);
 
   // 1. Primeira Rodada (11 ties = 22 matches)
   plan.round1Pairs.forEach(([homeId, awayId], idx) => {
@@ -353,16 +376,18 @@ export function generateConcacafChampionsFixtures(
   });
 
   // 2. Oitavas de Final (8 ties = 16 matches: 5 Byes + 11 Round One winners)
+  // Lado Esquerdo (SF-1): R16-1 (m0) & R16-2 (m1) -> QF-1 | R16-3 (m2) & R16-4 (m3) -> QF-2
+  // Lado Direito  (SF-2): R16-5 (m4) & R16-6 (m5) -> QF-3 | R16-7 (m6) & R16-8 (m7) -> QF-4
   const [bye0, bye1, bye2, bye3, bye4] = plan.byeR16Ids;
   const r16Pairings: Array<[string, string]> = [
-    ['TBD_CONCACAF_R1_W10', bye0 || 'TBD_CONCACAF_BYE0'], // Mex 1 (Toluca) hosts Leg 2
-    ['TBD_CONCACAF_R1_W8', 'TBD_CONCACAF_R1_W9'],
-    ['TBD_CONCACAF_R1_W0', bye1 || 'TBD_CONCACAF_BYE1'],  // MLS Cup (Inter Miami) hosts Leg 2
-    ['TBD_CONCACAF_R1_W1', 'TBD_CONCACAF_R1_W2'],
-    ['TBD_CONCACAF_R1_W7', bye2 || 'TBD_CONCACAF_BYE2'],  // Leagues Cup / Shield (Seattle) hosts Leg 2
-    ['TBD_CONCACAF_R1_W5', 'TBD_CONCACAF_R1_W6'],
-    ['TBD_CONCACAF_R1_W4', bye3 || 'TBD_CONCACAF_BYE3'],  // Central America (Alajuelense) hosts Leg 2
-    ['TBD_CONCACAF_R1_W3', bye4 || 'TBD_CONCACAF_BYE4'],  // Caribbean (Mount Pleasant) hosts Leg 2
+    ['TBD_CONCACAF_R1_W0', bye0 || 'TBD_CONCACAF_BYE0'], // R16-1: W1 x CF Cruz Azul
+    ['TBD_CONCACAF_R1_W1', bye1 || 'TBD_CONCACAF_BYE1'], // R16-2: W2 x Mount Pleasant FA
+    ['TBD_CONCACAF_R1_W2', 'TBD_CONCACAF_R1_W3'], // R16-3: W3 x W4
+    ['TBD_CONCACAF_R1_W4', bye2 || 'TBD_CONCACAF_BYE2'], // R16-4: W5 x LD Alajuelense
+    ['TBD_CONCACAF_R1_W5', bye3 || 'TBD_CONCACAF_BYE3'], // R16-5: W6 x Toluca
+    ['TBD_CONCACAF_R1_W6', 'TBD_CONCACAF_R1_W7'], // R16-6: W7 x W8
+    ['TBD_CONCACAF_R1_W8', 'TBD_CONCACAF_R1_W9'], // R16-7: W9 x W10
+    ['TBD_CONCACAF_R1_W10', bye4 || 'TBD_CONCACAF_BYE4'], // R16-8: W11 x Vancouver Whitecaps
   ];
 
   r16Pairings.forEach(([slotA, slotB], idx) => {
@@ -587,15 +612,15 @@ export function syncConcacafChampionsBracket(
     );
   }
 
-  // Assign into Oitavas de Final slots (11 R1 winners + 5 pre-seeded Byes)
-  updateTwoLegs('conc_r16_m0_ida', 'conc_r16_m0_volta', r1Winners[10], undefined);
-  updateTwoLegs('conc_r16_m1_ida', 'conc_r16_m1_volta', r1Winners[8], r1Winners[9]);
-  updateTwoLegs('conc_r16_m2_ida', 'conc_r16_m2_volta', r1Winners[0], undefined);
-  updateTwoLegs('conc_r16_m3_ida', 'conc_r16_m3_volta', r1Winners[1], r1Winners[2]);
-  updateTwoLegs('conc_r16_m4_ida', 'conc_r16_m4_volta', r1Winners[7], undefined);
-  updateTwoLegs('conc_r16_m5_ida', 'conc_r16_m5_volta', r1Winners[5], r1Winners[6]);
-  updateTwoLegs('conc_r16_m6_ida', 'conc_r16_m6_volta', r1Winners[4], undefined);
-  updateTwoLegs('conc_r16_m7_ida', 'conc_r16_m7_volta', r1Winners[3], undefined);
+  // Assign into Oitavas de Final slots (11 R1 winners + 5 pre-seeded Byes — chaveamento oficial 2027)
+  updateTwoLegs('conc_r16_m0_ida', 'conc_r16_m0_volta', r1Winners[0], undefined); // R16-1: W1 x CF Cruz Azul
+  updateTwoLegs('conc_r16_m1_ida', 'conc_r16_m1_volta', r1Winners[1], undefined); // R16-2: W2 x Mount Pleasant FA
+  updateTwoLegs('conc_r16_m2_ida', 'conc_r16_m2_volta', r1Winners[2], r1Winners[3]); // R16-3: W3 x W4
+  updateTwoLegs('conc_r16_m3_ida', 'conc_r16_m3_volta', r1Winners[4], undefined); // R16-4: W5 x LD Alajuelense
+  updateTwoLegs('conc_r16_m4_ida', 'conc_r16_m4_volta', r1Winners[5], undefined); // R16-5: W6 x Toluca
+  updateTwoLegs('conc_r16_m5_ida', 'conc_r16_m5_volta', r1Winners[6], r1Winners[7]); // R16-6: W7 x W8
+  updateTwoLegs('conc_r16_m6_ida', 'conc_r16_m6_volta', r1Winners[8], r1Winners[9]); // R16-7: W9 x W10
+  updateTwoLegs('conc_r16_m7_ida', 'conc_r16_m7_volta', r1Winners[10], undefined); // R16-8: W11 x Vancouver Whitecaps
 
   // Oitavas -> Quartas
   for (let q = 0; q < 4; q++) {

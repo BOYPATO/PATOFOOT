@@ -159,6 +159,11 @@ import {
   pickSudanPlayersWithPhotos,
   resolveSudanClubLogoByIdOrName,
 } from '../utils/soccerWikiSudanEngine';
+import {
+  NEW_ZEALAND_CLUB_ID_TO_SOCCERWIKI_ID,
+  pickNewZealandPlayersWithPhotos,
+  resolveNewZealandClubLogoByIdOrName,
+} from '../utils/soccerWikiNewZealandEngine';
 import { SENEGAL_COPA_EXTRA_2026 } from './senegalCopaExtra2026';
 import {
   SENEGAL_CLUB_ID_TO_SOCCERWIKI_ID,
@@ -616,7 +621,7 @@ function resolveRegionKey(country?: string): keyof typeof PROCEDURAL_NAMES_BY_RE
     return 'ARAB';
   }
   if (c.includes('portugal')) return 'PT';
-  if (c.includes('inglaterra') || c.includes('escócia') || c.includes('gales') || c.includes('estados unidos') || c.includes('canadá')) {
+  if (c.includes('inglaterra') || c.includes('escócia') || c.includes('gales') || c.includes('estados unidos') || c.includes('canadá') || c.includes('austrália') || c.includes('australia') || c.includes('nova zelândia') || c.includes('nova zelandia')) {
     return 'EN';
   }
   if (c.includes('frança') || c.includes('franca') || c.includes('bélgica')) return 'FR';
@@ -1198,6 +1203,8 @@ export function getDefaultClubRivals(clubId: string): string[] {
   return Array.from(RIVAL_MAP.get(clubId) || []);
 }
 
+const NEW_ZEALAND_LEAGUE_USED_SW_IDS = new Set<number>();
+
 // === PROCEDURAL SQUAD GENERATOR FOR NON-CURATED CLUBS (SÉRIE D, ESTADUAIS, JPN, EGY, MAR) ===
 function buildProceduralSquad(params: {
   id: string;
@@ -1206,7 +1213,14 @@ function buildProceduralSquad(params: {
   country: string;
   worldLeagueId?: WorldLeagueId;
 }): Player[] {
-  const [minOvr, maxOvr] = getBaseDivisionOvrRange(params.division, params.reputation);
+  const [minOvr, maxOvr] =
+    params.worldLeagueId === 'nzl_national'
+      ? params.reputation >= 3
+        ? [59, 66]
+        : params.reputation >= 2
+        ? [55, 62]
+        : [52, 59]
+      : getBaseDivisionOvrRange(params.division, params.reputation);
   const templateRoles: DetailedRole[] = [
     'GOL', 'GOL', 'GOL',
     'LAT', 'LAT', 'LAT', 'LAT',
@@ -1285,6 +1299,12 @@ function buildProceduralSquad(params: {
           templateRoles.length,
           stableHash(params.id),
           sudanLeagueUsedIds
+        )
+      : params.worldLeagueId === 'nzl_national'
+      ? pickNewZealandPlayersWithPhotos(
+          templateRoles.length,
+          stableHash(params.id),
+          NEW_ZEALAND_LEAGUE_USED_SW_IDS
         )
       : params.worldLeagueId === 'sen_ligue1'
       ? pickSenegalPlayersWithPhotos(
@@ -1666,7 +1686,11 @@ function buildNonEuClubFromMeta(meta: NonEuClubMetaTuple): Club {
   const cameroonLogo = id.startsWith('wl_cmr_')
     ? resolveCameroonClubLogoByIdOrName(id, name) || undefined
     : undefined;
-  const resolvedSwId = swEgyptId || swMoroccoId || swAlgeriaId || swSouthAfricaId || swTunisiaId || swTanzaniaId || swDrCongoId || swAngolaId || swSudanId || swSenegalId || swNigeriaId || swMozambiqueId || swMaliId || swGhanaId || swIvoryCoastId || swCameroonId;
+  const swNewZealandId = NEW_ZEALAND_CLUB_ID_TO_SOCCERWIKI_ID[id];
+  const newZealandLogo = id.startsWith('wl_nzl_')
+    ? resolveNewZealandClubLogoByIdOrName(id, name) || undefined
+    : undefined;
+  const resolvedSwId = swEgyptId || swMoroccoId || swAlgeriaId || swSouthAfricaId || swTunisiaId || swTanzaniaId || swDrCongoId || swAngolaId || swSudanId || swSenegalId || swNigeriaId || swMozambiqueId || swMaliId || swGhanaId || swIvoryCoastId || swCameroonId || swNewZealandId;
 
   return {
     id,
@@ -1681,7 +1705,7 @@ function buildNonEuClubFromMeta(meta: NonEuClubMetaTuple): Club {
     worldLeagueId,
     rivals: getDefaultClubRivals(id),
     colors: { primary, secondary, text },
-    logoUrl: CUSTOM_CLUB_LOGOS[id] || egyptLogo || moroccoLogo || algeriaLogo || southAfricaLogo || tunisiaLogo || tanzaniaLogo || drCongoLogo || angolaLogo || sudanLogo || senegalLogo || nigeriaLogo || mozambiqueLogo || maliLogo || ghanaLogo || ivoryCoastLogo || cameroonLogo,
+    logoUrl: CUSTOM_CLUB_LOGOS[id] || egyptLogo || moroccoLogo || algeriaLogo || southAfricaLogo || tunisiaLogo || tanzaniaLogo || drCongoLogo || angolaLogo || sudanLogo || senegalLogo || nigeriaLogo || mozambiqueLogo || maliLogo || ghanaLogo || ivoryCoastLogo || cameroonLogo || newZealandLogo,
     ...(resolvedSwId ? { soccerWikiId: resolvedSwId } : {}),
     stadium: {
       name: stadiumName,

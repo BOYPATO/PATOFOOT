@@ -239,6 +239,13 @@ import {
   resolveSudanChampionId,
   sortSudanStandings,
 } from '../utils/sudanPremierEngine';
+import {
+  NEW_ZEALAND_PHASE1_GROUPS,
+  computeNewZealandPhaseStandings,
+  getNewZealandSlotLabel,
+  isNewZealandPlayoffFixture,
+  resolveNewZealandChampionId,
+} from '../utils/newZealandLeagueEngine';
 import { getIntercontinentalSlotLabel, withWorldGuestClubs } from '../utils/intercontinentalEngine';
 import {
   computeSuperMundial32Qualifiers,
@@ -1129,6 +1136,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
   const [selectedBracketPhase, setSelectedBracketPhase] = useState<string>('ALL');
   const [mlsTableView, setMlsTableView] = useState<'conferences' | 'overall'>('conferences');
   const [sudanTableView, setSudanTableView] = useState<'groups' | 'overall'>('groups');
+  const [nzTableView, setNzTableView] = useState<'phase1' | 'phase2'>('phase1');
   const [tableSliceFilter, setTableSliceFilter] = useState<
     'geral' | 'inicial' | 'turno1' | 'turno2' | 'promedios' | 'zona_a' | 'zona_b' | 'casa' | 'fora'
   >('geral');
@@ -2641,7 +2649,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   cKey !== 'serie_b' &&
                   cKey !== 'serie_c' &&
                   cKey !== 'usa_mls' &&
-                  cKey !== 'sud_premier'
+                  cKey !== 'sud_premier' &&
+                  cKey !== 'nzl_national'
                 ) {
                   setActiveTab('table');
                 } else if (
@@ -3198,7 +3207,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         cKey !== 'serie_b' &&
                         cKey !== 'serie_c' &&
                         cKey !== 'usa_mls' &&
-                        cKey !== 'sud_premier'
+                        cKey !== 'sud_premier' &&
+                        cKey !== 'nzl_national'
                       ) {
                         setActiveTab('table');
                       } else if (
@@ -3550,6 +3560,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 selectedComp === 'serie_c' ||
                 selectedComp === 'usa_mls' ||
                 selectedComp === 'sud_premier' ||
+                selectedComp === 'nzl_national' ||
                 selectedComp === 'liga_arg' ||
                 selectedComp === 'liga_arg_2' ||
                 selectedComp === 'liga_chi_2' ||
@@ -3588,6 +3599,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       ? 'Playoffs (MLS Cup)'
                       : selectedComp === 'sud_premier'
                       ? 'Mata-Mata (Oitavas–Final)'
+                      : selectedComp === 'nzl_national'
+                      ? 'Mata-Mata (Quartas–Final)'
                       : selectedComp === 'liga_arg'
                       ? 'Apertura & Clausura'
                       : selectedComp === 'liga_arg_2'
@@ -5954,6 +5967,229 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       '32 clubes · Top 8 de cada grupo avançam às Oitavas em Ida e Volta',
                       overallSorted,
                       true
+                    )
+                  )}
+                </div>
+              );
+            })()
+          ) : selectedComp === 'nzl_national' ? (
+            (() => {
+              const nzClubs = clubs.filter(
+                (c) => c.worldLeagueId === 'nzl_national' || c.id.startsWith('wl_nzl_')
+              );
+              const { phase1ByGroup, phase2Standings } = computeNewZealandPhaseStandings(
+                currentFixtures,
+                nzClubs
+              );
+              const nzChampId = resolveNewZealandChampionId(currentFixtures);
+
+              const renderNzTable = (
+                title: string,
+                subtitle: string,
+                rows: Standing[],
+                qualCut: number,
+                qualLabel: string
+              ) => (
+                <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+                  <div className="p-4 bg-black border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                      <h3 className="font-black text-white text-sm flex items-center gap-2">
+                        <CompetitionCrest meta={compMeta} size="xs" />
+                        <span>{title}</span>
+                      </h3>
+                      <p className="text-[11px] text-slate-400 mt-0.5">{subtitle}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2.5 text-[10px] text-slate-400">
+                      <span className="flex items-center gap-1">
+                        <span className="w-2.5 h-2.5 rounded bg-emerald-400" /> {qualLabel}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[540px] text-left text-xs">
+                      <thead className="bg-black text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
+                        <tr>
+                          <th className="py-2 px-2 w-9 text-center">#</th>
+                          <th className="py-2 px-3">Clube</th>
+                          <th className="py-2 px-2 text-center">OVR</th>
+                          <th className="py-2 px-2 text-center font-bold text-sky-300">P</th>
+                          <th className="py-2 px-1.5 text-center">J</th>
+                          <th className="py-2 px-1.5 text-center">V</th>
+                          <th className="py-2 px-1.5 text-center">E</th>
+                          <th className="py-2 px-1.5 text-center">D</th>
+                          <th className="py-2 px-1.5 text-center">GP</th>
+                          <th className="py-2 px-1.5 text-center">GC</th>
+                          <th className="py-2 px-1.5 text-center">SG</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-800/70">
+                        {rows.length === 0 ? (
+                          <tr>
+                            <td colSpan={11} className="py-8 text-center text-slate-500">
+                              Aguardando classificação da Primeira Fase (Top 4 de cada grupo).
+                            </td>
+                          </tr>
+                        ) : (
+                          rows.map((st, idx) => {
+                            const club = clubsByIdMap.get(st.teamId);
+                            if (!club) return null;
+                            const isUser = club.id === userClub.id;
+                            const isChamp = Boolean(nzChampId && club.id === nzChampId);
+                            const isQual = idx < qualCut;
+                            const sectors = getClubSectorRatings(club);
+                            return (
+                              <tr
+                                key={st.teamId}
+                                className={`transition-colors hover:bg-slate-900/70 ${
+                                  isUser ? 'bg-sky-500/10' : ''
+                                }`}
+                              >
+                                <td className="py-2 px-2 text-center font-mono font-bold">
+                                  <span
+                                    className={`inline-flex items-center justify-center w-6 h-6 rounded-md text-[11px] ${
+                                      isChamp
+                                        ? 'bg-amber-400 text-slate-950 font-black'
+                                        : isQual
+                                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                                        : 'text-slate-400'
+                                    }`}
+                                  >
+                                    {idx + 1}
+                                  </span>
+                                </td>
+                                <td className="py-2 px-3">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (onInspectClub) {
+                                        soundEngine.playClick();
+                                        onInspectClub(club.id);
+                                      }
+                                    }}
+                                    className={`flex items-center gap-2 text-left hover:text-sky-300 transition-colors ${
+                                      onInspectClub ? 'cursor-pointer' : ''
+                                    }`}
+                                  >
+                                    <ClubCrest club={club} size="sm" rounded="md" />
+                                    <span className={`font-bold ${isUser ? 'text-sky-300' : 'text-white'}`}>
+                                      {club.shortName || club.name}
+                                    </span>
+                                    {isChamp && (
+                                      <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                                    )}
+                                  </button>
+                                </td>
+                                <td className="py-2 px-2 text-center font-mono tabular-nums font-bold text-slate-300">
+                                  {sectors.overall}
+                                </td>
+                                <td className="py-2 px-2 text-center font-black text-sky-400 font-mono text-sm tabular-nums">
+                                  {st.points}
+                                </td>
+                                <td className="py-2 px-1.5 text-center font-mono tabular-nums text-slate-200">
+                                  {st.played}
+                                </td>
+                                <td className="py-2 px-1.5 text-center font-mono tabular-nums text-slate-300">
+                                  {st.won}
+                                </td>
+                                <td className="py-2 px-1.5 text-center font-mono tabular-nums text-slate-400">
+                                  {st.drawn}
+                                </td>
+                                <td className="py-2 px-1.5 text-center font-mono tabular-nums text-slate-400">
+                                  {st.lost}
+                                </td>
+                                <td className="py-2 px-1.5 text-center font-mono tabular-nums text-slate-300">
+                                  {st.goalsFor}
+                                </td>
+                                <td className="py-2 px-1.5 text-center font-mono tabular-nums text-slate-400">
+                                  {st.goalsAgainst}
+                                </td>
+                                <td
+                                  className={`py-2 px-1.5 text-center font-mono tabular-nums font-bold ${
+                                    st.goalDifference > 0
+                                      ? 'text-emerald-400'
+                                      : st.goalDifference < 0
+                                      ? 'text-rose-400'
+                                      : 'text-slate-400'
+                                  }`}
+                                >
+                                  {st.goalDifference > 0 ? `+${st.goalDifference}` : st.goalDifference}
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+
+              return (
+                <div className="space-y-4">
+                  <div className="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setNzTableView('phase1');
+                        }}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                          nzTableView === 'phase1'
+                            ? 'bg-emerald-400 text-slate-950 shadow'
+                            : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800'
+                        }`}
+                      >
+                        1ª Fase · 3 Grupos (10+10+10)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setNzTableView('phase2');
+                        }}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                          nzTableView === 'phase2'
+                            ? 'bg-amber-400 text-slate-950 shadow'
+                            : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800'
+                        }`}
+                      >
+                        2ª Fase · 12 Clubes (Turno/Returno)
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveTab('bracket');
+                      }}
+                      className="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-400/15 hover:bg-sky-400/25 text-sky-300 border border-sky-400/40 cursor-pointer"
+                    >
+                      Ver Mata-Mata (Ida e Volta) →
+                    </button>
+                  </div>
+
+                  {nzTableView === 'phase1' ? (
+                    <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+                      {NEW_ZEALAND_PHASE1_GROUPS.map((grpName) => (
+                        <React.Fragment key={grpName}>
+                          {renderNzTable(
+                            grpName,
+                            '10 clubes · 1 turno (9 rodadas) · Top 4 avançam',
+                            phase1ByGroup[grpName] || [],
+                            4,
+                            '2ª Fase (1º–4º)'
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  ) : (
+                    renderNzTable(
+                      'Segunda Fase — Liga Nacional da Nova Zelândia',
+                      '12 classificados · Turno e returno (22 rodadas) · Top 8 ao Mata-Mata',
+                      phase2Standings,
+                      8,
+                      'Quartas de Final (1º–8º)'
                     )
                   )}
                 </div>
@@ -9948,6 +10184,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 ? bracketPool.filter((f) => isMlsPlayoffFixture(f))
                 : selectedComp === 'sud_premier'
                 ? bracketPool.filter((f) => isSudanPlayoffFixture(f))
+                : selectedComp === 'nzl_national'
+                ? bracketPool.filter((f) => isNewZealandPlayoffFixture(f))
                 : selectedComp === 'liga_arg'
                 ? bracketPool.filter((f) => isArgentinaPlayoffFixture(f))
                 : selectedComp === 'liga_arg_2'
@@ -10039,6 +10277,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           ? `Audi MLS Cup Playoffs ${seasonYear}`
                           : selectedComp === 'sud_premier'
                           ? `Sudan Premier League · Mata-Mata (Ida e Volta) ${seasonYear}`
+                          : selectedComp === 'nzl_national'
+                          ? `Liga Nacional da Nova Zelândia · Mata-Mata (Ida e Volta) ${seasonYear}`
                           : selectedComp === 'liga_arg'
                           ? `Liga Profesional Argentina · Mata-Mata Apertura & Clausura (16 clubes) ${seasonYear}`
                           : selectedComp === 'liga_arg_2'
@@ -10505,6 +10745,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               ? getMlsPlayoffSlotLabel(fix.homeTeamId)
                               : fix.homeTeamId.toUpperCase().startsWith('TBD_SUD_')
                               ? getSudanPlayoffSlotLabel(fix.homeTeamId)
+                              : fix.homeTeamId.toUpperCase().startsWith('TBD_NZL_')
+                              ? getNewZealandSlotLabel(fix.homeTeamId)
                               : fix.homeTeamId.toUpperCase().startsWith('TBD_')
                               ? getIntercontinentalSlotLabel(fix.homeTeamId)
                               : 'A Definir';
@@ -10515,6 +10757,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               ? getMlsPlayoffSlotLabel(fix.awayTeamId)
                               : fix.awayTeamId.toUpperCase().startsWith('TBD_SUD_')
                               ? getSudanPlayoffSlotLabel(fix.awayTeamId)
+                              : fix.awayTeamId.toUpperCase().startsWith('TBD_NZL_')
+                              ? getNewZealandSlotLabel(fix.awayTeamId)
                               : fix.awayTeamId.toUpperCase().startsWith('TBD_')
                               ? getIntercontinentalSlotLabel(fix.awayTeamId)
                               : 'A Definir';
@@ -12547,6 +12791,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 ? getMlsPlayoffSlotLabel(fix.homeTeamId)
                 : fix.homeTeamId.toUpperCase().startsWith('TBD_SUD_')
                 ? getSudanPlayoffSlotLabel(fix.homeTeamId)
+                : fix.homeTeamId.toUpperCase().startsWith('TBD_NZL_')
+                ? getNewZealandSlotLabel(fix.homeTeamId)
                 : fix.homeTeamId.toUpperCase().startsWith('TBD_')
                 ? getIntercontinentalSlotLabel(fix.homeTeamId)
                 : 'A Definir';
@@ -12557,6 +12803,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 ? getMlsPlayoffSlotLabel(fix.awayTeamId)
                 : fix.awayTeamId.toUpperCase().startsWith('TBD_SUD_')
                 ? getSudanPlayoffSlotLabel(fix.awayTeamId)
+                : fix.awayTeamId.toUpperCase().startsWith('TBD_NZL_')
+                ? getNewZealandSlotLabel(fix.awayTeamId)
                 : fix.awayTeamId.toUpperCase().startsWith('TBD_')
                 ? getIntercontinentalSlotLabel(fix.awayTeamId)
                 : 'A Definir';

@@ -521,26 +521,26 @@ export const CONCACAF_GUEST_CLUBS: Club[] = [
   }),
 ];
 
-// Copa dos Campeões da CONCACAF 2027 — 5 cabeças de chave (Oitavas de Final)
+// Copa dos Campeões da CONCACAF 2027 — 5 cabeças de chave diretos nas Oitavas de Final
 export const CONCACAF_2026_BYE_R16_IDS: string[] = [
-  'wl_mex_caz', // Cruz Azul (Campeão Liga MX Clausura 2026)
-  'wl_mex_tol', // Toluca (Campeão Leagues Cup 2026)
-  'wl_usa_van', // Vancouver Whitecaps FC (Campeão MLS Cup 2026)
-  CONCACAF_CENTRAL_AMERICA_CHAMP_ID, // LD Alajuelense (Campeão Copa Centro-Americana 2026)
-  CONCACAF_CARIBBEAN_CHAMP_ID, // Mount Pleasant FA (Campeão Copa do Caribe 2026)
+  'wl_mex_caz', // R16-1: CF Cruz Azul
+  CONCACAF_CARIBBEAN_CHAMP_ID, // R16-2: Mount Pleasant FA
+  CONCACAF_CENTRAL_AMERICA_CHAMP_ID, // R16-4: LD Alajuelense
+  'wl_mex_tol', // R16-5: Deportivo Toluca
+  'wl_usa_van', // R16-8: Vancouver Whitecaps FC
 ];
 
-// Exatamente 11 confrontos (22 clubes) — Primeira Fase CONCACAF 2027 (sem duelos do mesmo país)
+// Exatamente 11 confrontos (22 clubes) — Primeira Fase CONCACAF 2027 (ordem oficial [B manda Ida, A manda Volta])
 export const CONCACAF_2026_ROUND1_PAIRS: Array<[string, string]> = [
-  ['guest_conc_car', 'wl_usa_mia'], // W0 -> R16 vs Toluca (bye1)
-  ['guest_conc_mot', 'wl_mex_tig'], // W1 -> R16 vs W2
-  ['guest_conc_pmu', 'wl_usa_nsh'], // W2 -> R16 vs W1
-  ['guest_conc_mar', 'wl_mex_mty'], // W3 -> R16 vs Mount Pleasant (bye4)
-  ['wl_can_for', 'wl_mex_ame'], // W4 -> R16 vs Alajuelense (bye3)
-  ['guest_conc_vio', 'wl_mex_chi'], // W5 -> R16 vs W6
-  ['wl_can_cav', 'wl_usa_ne'], // W6 -> R16 vs W5
-  ['guest_conc_oli', 'wl_usa_dal'], // W7 -> R16 vs Vancouver Whitecaps (bye2)
-  ['guest_conc_sap', 'wl_mex_pac'], // W8 -> R16 vs W9
-  ['wl_mex_leo', 'wl_usa_stl'], // W9 -> R16 vs W8
-  ['wl_can_ao', 'wl_mex_pum'], // W10 -> R16 vs Cruz Azul (bye0)
+  ['guest_conc_car', 'wl_usa_mia'], // Jogo 1 (W1): CS Cartaginés x Inter Miami CF -> R16-1 vs CF Cruz Azul
+  ['guest_conc_mot', 'wl_usa_stl'], // Jogo 2 (W2): FC Motagua x St. Louis City SC -> R16-2 vs Mount Pleasant
+  ['wl_can_cav', 'wl_mex_tig'], // Jogo 3 (W3): Cavalry FC x Tigres UANL -> R16-3 vs W4
+  ['guest_conc_oli', 'wl_mex_leo'], // Jogo 4 (W4): CD Olimpia x Club León -> R16-3 vs W3
+  ['wl_can_for', 'wl_mex_ame'], // Jogo 5 (W5): Forge FC x Club América -> R16-4 vs LD Alajuelense
+  ['guest_conc_pmu', 'wl_mex_pum'], // Jogo 6 (W6): Portmore United x Pumas UNAM -> R16-5 vs Toluca
+  ['wl_usa_ne', 'wl_usa_nsh'], // Jogo 7 (W7): New England Revolution x Nashville SC -> R16-6 vs W8
+  ['wl_can_ao', 'wl_mex_mty'], // Jogo 8 (W8): Atlético Ottawa x CF Monterrey -> R16-6 vs W7
+  ['guest_conc_sap', 'wl_mex_chi'], // Jogo 9 (W9): Deportivo Saprissa x CD Guadalajara -> R16-7 vs W10
+  ['guest_conc_vio', 'wl_mex_pac'], // Jogo 10 (W10): Violette AC x CF Pachuca -> R16-7 vs W9
+  ['guest_conc_mar', 'wl_usa_dal'], // Jogo 11 (W11): CD Marathón x FC Dallas -> R16-8 vs Vancouver Whitecaps
 ];

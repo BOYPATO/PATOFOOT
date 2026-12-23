@@ -9,6 +9,7 @@ import {
   ScoutedProspect,
   ScoutingNetworkState,
   YouthAgeGroupFilter,
+  YouthCategoryDivision,
   YouthTrainingFocus,
   YouthTrainingIntensity,
   YouthTryoutTier,
@@ -117,6 +118,8 @@ interface ScoutingViewProps {
     playerName?: string;
   };
   onReleaseYouthBoy: (boyId: string) => void;
+  onMoveYouthBoyCategory?: (boyId: string, target: YouthCategoryDivision) => void;
+  onToggleYouthBoyEvaluation?: (boyId: string) => void;
   onUpgradeYouthAcademy: () => {
     success: boolean;
     errorMessage?: string;
@@ -134,6 +137,7 @@ interface ScoutingViewProps {
     trainedCount?: number;
   };
   onAdvanceDay?: () => void;
+  seasonYear?: number;
 }
 
 export const ScoutingView: React.FC<ScoutingViewProps> = ({
@@ -152,11 +156,14 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
   onDismissYouthCandidate,
   onPromoteYouthBoy,
   onReleaseYouthBoy,
+  onMoveYouthBoyCategory,
+  onToggleYouthBoyEvaluation,
   onUpgradeYouthAcademy,
   onUpdateYouthTrainingPlan,
   onSetYouthBoyFocus,
   onRunYouthTrainingSession,
   onAdvanceDay,
+  seasonYear,
 }) => {
   const inspection = usePlayerInspection();
   const [subTab, setSubTab] = useState<ScoutingSubTab>(
@@ -532,43 +539,45 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Overview & Segmented Navigation */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#7ee259]/15 border border-[#7ee259]/30 text-[#7ee259] flex items-center justify-center shrink-0">
-              <Compass className="w-5 h-5" />
+      <div className={subTab === 'academy' ? 'flex flex-wrap items-center justify-between gap-3' : 'bg-[#121519] border border-white/[0.08] rounded-xl p-4 sm:p-5 space-y-4'}>
+        {subTab !== 'academy' && (
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#d4f35c]/15 border border-[#d4f35c]/30 text-[#d4f35c] flex items-center justify-center shrink-0">
+                <Compass className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-base sm:text-lg font-black text-white tracking-tight">
+                  Olheiros &amp; Recrutamento
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
+                  Central Nv.{scoutingLevel}/5 ({scoutingSpecs.title}) · até {scoutingSpecs.maxSimultaneousMissions} missões · Base {youthRosterCount}/{maxYouthPlayers}
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-black text-white tracking-tight">
-                Olheiros &amp; Base do Clube
-              </h2>
-              <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
-                Central Nv.{scoutingLevel}/5 ({scoutingSpecs.title}) · até {scoutingSpecs.maxSimultaneousMissions} missões · Base {youthRosterCount}/{maxYouthPlayers}
-              </p>
-            </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 tabular-nums">
-            <div>
-              <span className="block text-[10px] uppercase tracking-wider text-slate-500">Livres</span>
-              <strong className="text-white text-sm font-bold">
-                {availableScouts.length}/{scoutingNetwork.scouts.length}
-              </strong>
-            </div>
-            <span className="text-white/10" aria-hidden="true">|</span>
-            <div>
-              <span className="block text-[10px] uppercase tracking-wider text-slate-500">Mapeados</span>
-              <strong className="text-[#7ee259] text-sm font-bold">{visibleProspects.length}</strong>
-            </div>
-            <span className="text-white/10" aria-hidden="true">|</span>
-            <div>
-              <span className="block text-[10px] uppercase tracking-wider text-slate-500">Caixa</span>
-              <strong className="text-white text-sm font-mono font-bold">
-                {formatCurrency(userClub.finances.balance)}
-              </strong>
+            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 tabular-nums">
+              <div>
+                <span className="block text-[10px] uppercase tracking-wider text-slate-500">Livres</span>
+                <strong className="text-white text-sm font-bold">
+                  {availableScouts.length}/{scoutingNetwork.scouts.length}
+                </strong>
+              </div>
+              <span className="text-white/10" aria-hidden="true">|</span>
+              <div>
+                <span className="block text-[10px] uppercase tracking-wider text-slate-500">Mapeados</span>
+                <strong className="text-[#d4f35c] text-sm font-bold">{visibleProspects.length}</strong>
+              </div>
+              <span className="text-white/10" aria-hidden="true">|</span>
+              <div>
+                <span className="block text-[10px] uppercase tracking-wider text-slate-500">Caixa</span>
+                <strong className="text-white text-sm font-mono font-bold">
+                  {formatCurrency(userClub.finances.balance)}
+                </strong>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Clean Segmented Control */}
         <div className="flex items-center gap-1 p-1 bg-[#090b0f] border border-white/[0.08] rounded-xl overflow-x-auto no-scrollbar">
@@ -1679,16 +1688,24 @@ export const ScoutingView: React.FC<ScoutingViewProps> = ({
         </div>
       )}
 
-      {/* SUBTAB ACADEMY: BASE DO CLUBE (ATÉ 10 JOGADORES) & PENEIRAS */}
+      {/* SUBTAB ACADEMY: CATEGORIAS DE BASE SUB-17 / SUB-20 & PENEIRAS */}
       {subTab === 'academy' && (
         <YouthAcademySection
           userClub={userClub}
           currentDate={currentDate}
+          seasonYear={seasonYear}
+          leagueLabel={
+            userClub.division === 'EU' || userClub.division === 'SA' || userClub.division === 'WL'
+              ? userClub.country || 'Liga Oficial'
+              : `Brasileirão Série ${userClub.division}`
+          }
           onRunTryout={onRunYouthTryout}
           onRecruitCandidate={onRecruitYouthCandidate}
           onDismissCandidate={onDismissYouthCandidate}
           onPromoteBoy={onPromoteYouthBoy}
           onReleaseBoy={onReleaseYouthBoy}
+          onMoveBoyCategory={onMoveYouthBoyCategory}
+          onToggleBoyEvaluation={onToggleYouthBoyEvaluation}
           onUpgradeYouthAcademy={onUpgradeYouthAcademy}
           onUpdateTrainingPlan={onUpdateYouthTrainingPlan}
           onSetBoyFocus={onSetYouthBoyFocus}

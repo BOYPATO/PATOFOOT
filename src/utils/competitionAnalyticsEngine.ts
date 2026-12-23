@@ -135,6 +135,7 @@ const TIER3_MID_IDS = new Set<string>([
   'gha_premier',
   'civ_ligue1',
   'cmr_elite1',
+  'nzl_national',
   'can_cpl',
   'crc_primera',
   'jam_premier',

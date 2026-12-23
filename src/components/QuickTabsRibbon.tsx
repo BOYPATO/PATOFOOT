@@ -16,12 +16,13 @@ export function resolvePrimaryNavTabId(activeTab: string): string {
   if (
     activeTab === 'squad' ||
     activeTab === 'players' ||
+    activeTab === 'youth' ||
     activeTab === 'tactics' ||
     activeTab === 'training'
   ) {
     return 'squad';
   }
-  if (activeTab === 'market' || activeTab === 'scouting' || activeTab === 'youth') {
+  if (activeTab === 'market' || activeTab === 'scouting') {
     return 'market';
   }
   if (

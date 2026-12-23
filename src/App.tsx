@@ -230,6 +230,7 @@ import { applySoccerWikiMaliPackToSave } from './utils/soccerWikiMaliEngine';
 import { applySoccerWikiGhanaPackToSave } from './utils/soccerWikiGhanaEngine';
 import { applySoccerWikiIvoryCoastPackToSave } from './utils/soccerWikiIvoryCoastEngine';
 import { applySoccerWikiCameroonPackToSave } from './utils/soccerWikiCameroonEngine';
+import { applySoccerWikiNewZealandPackToSave } from './utils/soccerWikiNewZealandEngine';
 import { applyVerifiedClubCrestsToClubs } from './data/clubCrestsCatalog';
 import { soundEngine } from './services/soundEngine';
 import { Header } from './components/Header';
@@ -525,6 +526,8 @@ import {
   dismissTryoutCandidateFromList,
   promoteBoyToSeniorSquad,
   releaseBoyFromYouthAcademy,
+  moveYouthBoyCategory,
+  toggleYouthBoyEvaluation,
   getYouthUpgradeCost,
   progressYouthAcademyDays,
   processAnnualYouthAcademyRollover,
@@ -3452,7 +3455,8 @@ function sanitizeSave(save: GameSave): GameSave {
       leagueId === 'mli_premiere' ||
       leagueId === 'gha_premier' ||
       leagueId === 'civ_ligue1' ||
-      leagueId === 'cmr_elite1'
+      leagueId === 'cmr_elite1' ||
+      leagueId === 'nzl_national'
         ? savedStd.length === expectedCount &&
           !savedStd.some((s) => isExtraCupOnlyClubId(s.teamId))
         : savedStd.length >= expectedCount);
@@ -3545,16 +3549,32 @@ function sanitizeSave(save: GameSave): GameSave {
   const hasPlayedConcacaf = Array.isArray(save.fixturesConcacafChampions)
     ? save.fixturesConcacafChampions.some((f) => f.played)
     : false;
-  const hasConcacaf2027Club = Array.isArray(save.fixturesConcacafChampions)
-    ? save.fixturesConcacafChampions.some(
-        (f) => f.homeTeamId === 'guest_conc_sap' || f.awayTeamId === 'guest_conc_sap'
-      )
-    : false;
+  const hasOfficialConcacaf2027Bracket =
+    saSeasonYear !== 2027 ||
+    (Array.isArray(save.fixturesConcacafChampions) &&
+      save.fixturesConcacafChampions.some(
+        (f) =>
+          f.id === 'conc_r1_m0_ida' &&
+          f.homeTeamId === 'guest_conc_car' &&
+          f.awayTeamId === 'wl_usa_mia'
+      ) &&
+      save.fixturesConcacafChampions.some(
+        (f) =>
+          f.id === 'conc_r1_m1_ida' &&
+          f.homeTeamId === 'guest_conc_mot' &&
+          f.awayTeamId === 'wl_usa_stl'
+      ) &&
+      save.fixturesConcacafChampions.some(
+        (f) => f.id === 'conc_r16_m0_volta' && f.homeTeamId === 'wl_mex_caz'
+      ) &&
+      save.fixturesConcacafChampions.some(
+        (f) => f.id === 'conc_r16_m7_volta' && f.homeTeamId === 'wl_usa_van'
+      ));
   const needsConcacafMigration =
     needsCalendarMigration ||
     !Array.isArray(save.fixturesConcacafChampions) ||
     save.fixturesConcacafChampions.length < 51 ||
-    (!hasPlayedConcacaf && !hasConcacaf2027Club);
+    (!hasPlayedConcacaf && !hasOfficialConcacaf2027Bracket);
   const fixturesConcacafChampions = needsConcacafMigration
     ? concacafTemplate.fixtures
     : mergeCupTemplateWithPlayed(concacafTemplate.fixtures, save.fixturesConcacafChampions);
@@ -4314,6 +4334,11 @@ function sanitizeSave(save: GameSave): GameSave {
       Array.isArray(remappedCup) &&
       remappedCup.length < 31 &&
       !remappedCup.some((f) => f.played);
+    const shouldUpgradeNzlCup =
+      cupId === 'wl_cup_nzl' &&
+      Array.isArray(remappedCup) &&
+      remappedCup.length < 29 &&
+      !remappedCup.some((f) => f.played);
     const shouldUpgradeSenCup =
       cupId === 'wl_cup_sen' &&
       Array.isArray(remappedCup) &&
@@ -4355,7 +4380,7 @@ function sanitizeSave(save: GameSave): GameSave {
       (!Array.isArray(remappedCup) ||
         !remappedCup.some((f) => f.played));
     fixturesWorldCups[cupId] =
-      shouldUpgradeSplitAfricanCup || shouldUpgradeEgyCup || shouldUpgradeMarCup || shouldUpgradeAlgCup || shouldUpgradeRsaCup || shouldUpgradeTunCup || shouldUpgradeTanCup || shouldUpgradeCodCup || shouldUpgradeAngCup || shouldUpgradeSudCup || shouldUpgradeSenCup || shouldUpgradeNgaCup || shouldUpgradeMozCup || shouldUpgradeMliCup || shouldUpgradeGhaCup || shouldUpgradeCivCup || shouldUpgradeCmrCup
+      shouldUpgradeSplitAfricanCup || shouldUpgradeEgyCup || shouldUpgradeMarCup || shouldUpgradeAlgCup || shouldUpgradeRsaCup || shouldUpgradeTunCup || shouldUpgradeTanCup || shouldUpgradeCodCup || shouldUpgradeAngCup || shouldUpgradeSudCup || shouldUpgradeNzlCup || shouldUpgradeSenCup || shouldUpgradeNgaCup || shouldUpgradeMozCup || shouldUpgradeMliCup || shouldUpgradeGhaCup || shouldUpgradeCivCup || shouldUpgradeCmrCup
         ? worldCupsTemplates[cupId] || []
         : mergeCupTemplateWithPlayed(
             worldCupsTemplates[cupId] || [],
@@ -4994,9 +5019,10 @@ function sanitizeSave(save: GameSave): GameSave {
   const withSoccerWikiGhana = applySoccerWikiGhanaPackToSave(withSoccerWikiMali).updatedSave;
   const withSoccerWikiIvoryCoast = applySoccerWikiIvoryCoastPackToSave(withSoccerWikiGhana).updatedSave;
   const withSoccerWikiCameroon = applySoccerWikiCameroonPackToSave(withSoccerWikiIvoryCoast).updatedSave;
+  const withSoccerWikiNewZealand = applySoccerWikiNewZealandPackToSave(withSoccerWikiCameroon).updatedSave;
   const withVerifiedCrests: GameSave = {
-    ...withSoccerWikiCameroon,
-    clubs: applyVerifiedClubCrestsToClubs(withSoccerWikiCameroon.clubs || []),
+    ...withSoccerWikiNewZealand,
+    clubs: applyVerifiedClubCrestsToClubs(withSoccerWikiNewZealand.clubs || []),
   };
   const withRebalancedEconomy = rebalanceSaveEconomy(withVerifiedCrests);
 
@@ -9857,6 +9883,30 @@ export default function App() {
     });
   };
 
+  const handleMoveYouthBoyCategory = (boyId: string, target: 'U17' | 'U20') => {
+    setGameState((prev) => {
+      if (!prev) return null;
+      return {
+        ...prev,
+        clubs: prev.clubs.map((c) =>
+          c.id === userClub.id ? moveYouthBoyCategory(c, boyId, target, prev.currentDate) : c
+        ),
+      };
+    });
+  };
+
+  const handleToggleYouthBoyEvaluation = (boyId: string) => {
+    setGameState((prev) => {
+      if (!prev) return null;
+      return {
+        ...prev,
+        clubs: prev.clubs.map((c) =>
+          c.id === userClub.id ? toggleYouthBoyEvaluation(c, boyId, prev.currentDate) : c
+        ),
+      };
+    });
+  };
+
   const handleUpdateYouthTrainingPlan = (params: {
     trainingFocus?: YouthTrainingFocus;
     trainingIntensity?: YouthTrainingIntensity;
@@ -10753,7 +10803,7 @@ export default function App() {
         ? comp === 'usa_mls'
           ? userFixture.round === WORLD_LEAGUES_META.usa_mls.totalRounds &&
             !isMlsPlayoffFixture(userFixture)
-          : comp === 'sud_premier'
+          : comp === 'sud_premier' || comp === 'nzl_national'
           ? false
           : userFixture.round >= WORLD_LEAGUES_META[comp].totalRounds
         : Boolean(
@@ -17258,11 +17308,14 @@ export default function App() {
             onDismissYouthCandidate={handleDismissYouthCandidate}
             onPromoteYouthBoy={handlePromoteYouthBoy}
             onReleaseYouthBoy={handleReleaseYouthBoy}
+            onMoveYouthBoyCategory={handleMoveYouthBoyCategory}
+            onToggleYouthBoyEvaluation={handleToggleYouthBoyEvaluation}
             onUpgradeYouthAcademy={handleUpgradeYouthAcademy}
             onUpdateYouthTrainingPlan={handleUpdateYouthTrainingPlan}
             onSetYouthBoyFocus={handleSetYouthBoyFocus}
             onRunYouthTrainingSession={handleRunYouthTrainingSession}
             onAdvanceDay={handleAdvanceDay}
+            seasonYear={gameState.currentSeasonYear}
           />
         )}
 

@@ -1385,6 +1385,16 @@ export function regenerateClubCompetitionDraw(
   }
 
   if (competition === 'concacaf_champions') {
+    if (year === 2027) {
+      return {
+        updatedSave: {
+          ...save,
+          drawnCompetitions: nextDrawn,
+        },
+        regenerated: false,
+        feedback: `Chaveamento oficial da ${compName} ${year} confirmado!`,
+      };
+    }
     const r1Ida = existingFixtures.filter((f) => f.cupPhase === 'Primeira Rodada' && f.leg === 1);
     const r1Homes = shuffleArray(r1Ida.map((f) => f.homeTeamId));
     const r1Aways = shuffleArray(r1Ida.map((f) => f.awayTeamId));
