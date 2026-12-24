@@ -1,0 +1,590 @@
+﻿clube,numero,jogador,posicao
+Jong Ajax,,Charlie Setford,Goleiro
+Jong Ajax,,Aymean El Hani,Goleiro
+Jong Ajax,,Joeri Heerkens,Goleiro
+Jong Ajax,,Valentijn van der Velde,Goleiro
+Jong Ajax,,Paul Reverson,Goleiro
+Jong Ajax,,Dies Janse,Defensor
+Jong Ajax,,Avery Appiah,Defensor
+Jong Ajax,,Fouad Zahouani,Defensor
+Jong Ajax,,Gerónimo Spina,Defensor
+Jong Ajax,,Jinairo Johnson,Defensor
+Jong Ajax,,Mylo van der Lans,Defensor
+Jong Ajax,,Luuk Beekman,Defensor
+Jong Ajax,,Marvyn Muzungu,Defensor
+Jong Ajax,,Leroy Fränkel,Defensor
+Jong Ajax,,Sinclair de Falco,Defensor
+Jong Ajax,,Kennynho Kasanwirjo,Defensor
+Jong Ajax,,Jahyendrow Amour,Defensor
+Jong Ajax,,Luca Messori,Meio-campista
+Jong Ajax,,Jano Monserrate,Meio-campista
+Jong Ajax,,Mark Verkuijl,Meio-campista
+Jong Ajax,,Ryan van de Pavert,Meio-campista
+Jong Ajax,,Abdoulaye Camara,Meio-campista
+Jong Ajax,,Abdellah Ouazane,Meio-campista
+Jong Ajax,,Damián van der Vaart,Meio-campista
+Jong Ajax,,Tijn Peters,Meio-campista
+Jong Ajax,,Thijmen Romers,Meio-campista
+Jong Ajax,,Mohamed Abdalla,Meio-campista
+Jong Ajax,,Levi Acheampong,Meio-campista
+Jong Ajax,,Leo Salazar Hinojosa,Meio-campista
+Jong Ajax,,David Kalokoh,Atacante
+Jong Ajax,,Emre Ünüvar,Atacante
+Jong Ajax,,Jan Faberski,Atacante
+Jong Ajax,,Diego Pugno,Atacante
+Jong Ajax,,Rayane Bounida,Atacante
+Jong Ajax,,Pharell Nash,Atacante
+Jong Ajax,,Paulo Silva,Atacante
+Jong Ajax,,Younes Elias Mechrouch,Atacante
+Jong Ajax,,Jeshurun Simeon,Atacante
+Jong Ajax,,Nafairon Landvreugd,Atacante
+Jong Ajax,,Anass Moumane,Atacante
+Heracles Almelo,16,Timo Jansink,Goleiro
+Heracles Almelo,33,Leco Zeevalkink,Goleiro
+Heracles Almelo,4,Damon Mirani,Defensor
+Heracles Almelo,3,Mario Borac,Defensor
+Heracles Almelo,14,Maurice Wrusch,Defensor
+Heracles Almelo,35,Stijn Bultman,Defensor
+Heracles Almelo,23,Mike te Wierik,Defensor
+Heracles Almelo,25,Manny Rodríguez,Defensor
+Heracles Almelo,15,David Vicente,Defensor
+Heracles Almelo,2,Mimeirhel Benita,Defensor
+Heracles Almelo,32,Sem Scheperman,Meio-campista
+Heracles Almelo,20,Rhys Bozinovski,Meio-campista
+Heracles Almelo,26,Daniël van Kaam,Meio-campista
+Heracles Almelo,5,Djevencio van der Kust,Meio-campista
+Heracles Almelo,17,Tristan van Gilst,Meio-campista
+Heracles Almelo,11,Jeff Reine-Adélaïde,Meio-campista
+Heracles Almelo,10,Thomas Bruns,Meio-campista
+Heracles Almelo,18,Max Hauswirth,Atacante
+Heracles Almelo,6,David Tomić,Atacante
+Heracles Almelo,21,Yvandro Borges Sanches,Atacante
+NAC Breda,1,Michael Verrips,Goleiro
+NAC Breda,23,Roy Kortsmit,Goleiro
+NAC Breda,31,Kostas Lamprou,Goleiro
+NAC Breda,2,Boyd Lucassen,Defensor
+NAC Breda,4,Leo Greiml,Defensor
+NAC Breda,5,Jayden Candelaria,Defensor
+NAC Breda,12,Jan Van den Bergh,Defensor
+NAC Breda,17,Mohamed Bouchouari,Defensor
+NAC Breda,22,Rio Hillen,Defensor
+NAC Breda,6,Maximilien Balard,Meio-campista
+NAC Breda,8,Fredrik Jensen,Meio-campista
+NAC Breda,10,Mohamed Nassoh,Meio-campista
+NAC Breda,11,Gabriel Osei Misehouy,Meio-campista
+NAC Breda,34,Imran Nazih,Meio-campista
+NAC Breda,78,Jannes Van Hecke,Meio-campista
+NAC Breda,9,Moussa Soumano,Atacante
+NAC Breda,14,Kamal Sowah,Atacante
+NAC Breda,19,Paul Gladon,Atacante
+NAC Breda,20,Mats Seuntjens,Atacante
+NAC Breda,28,Charles-Andreas Brym,Atacante
+NAC Breda,55,Brahim Ghalidi,Atacante
+Roda JC Kerkrade,1,Justin Treichel,Goleiro
+Roda JC Kerkrade,21,Martin Stojcevic,Goleiro
+Roda JC Kerkrade,28,Jay-Jay Van Damme,Goleiro
+Roda JC Kerkrade,34,Beer Bouvy,Goleiro
+Roda JC Kerkrade,3,Marco Tol,Defensor
+Roda JC Kerkrade,5,Koen Jansen,Defensor
+Roda JC Kerkrade,14,Xander Van Den Berg,Defensor
+Roda JC Kerkrade,17,Guilherme Peixoto,Defensor
+Roda JC Kerkrade,25,Bram Marsman,Defensor
+Roda JC Kerkrade,30,Yaya Stevelmans,Defensor
+Roda JC Kerkrade,33,Dario van den Buijs,Defensor
+Roda JC Kerkrade,2,Luuk Verheij,Meio-campista
+Roda JC Kerkrade,4,Joshua Nisbet,Meio-campista
+Roda JC Kerkrade,6,Mitchell Paulissen,Meio-campista
+Roda JC Kerkrade,8,Jeremiah Mensah,Meio-campista
+Roda JC Kerkrade,11,Dyon Dorenbosch,Meio-campista
+Roda JC Kerkrade,15,Lucas Beerten,Meio-campista
+Roda JC Kerkrade,19,Noah Crabu,Meio-campista
+Roda JC Kerkrade,20,Mokrane Bentoumi,Meio-campista
+Roda JC Kerkrade,22,Rayan Khoums,Meio-campista
+Roda JC Kerkrade,24,Jérôme Deom,Meio-campista
+Roda JC Kerkrade,27,Keanu Van Mieghem,Meio-campista
+Roda JC Kerkrade,32,Nadir Maoujoudi,Meio-campista
+Roda JC Kerkrade,7,Cain Seedorf,Atacante
+Roda JC Kerkrade,9,Anthony van den Hurk,Atacante
+Roda JC Kerkrade,10,Fynn Schenten,Atacante
+Roda JC Kerkrade,26,Joey Sleegers,Atacante
+Roda JC Kerkrade,29,Zakarya Khaldi,Atacante
+Roda JC Kerkrade,31,Larson Ferati,Atacante
+FC Emmen,,Kelle Roos,Goleiro
+FC Emmen,,Jack Cooper Love,Linha
+FC Emmen,,Freddy Quispel,Linha
+FC Emmen,,Michael Breij,Linha
+FC Emmen,,Sybrand Veldhuis,Linha
+FC Emmen,,Nelson Amadin,Linha
+FC Emmen,,Bryan Van Hove,Linha
+FC Emmen,,Mustafa Abdullatif,Linha
+FC Emmen,,Chiel Sunder,Linha
+FC Emmen,,Sam Karssies,Linha
+FC Emmen,,Yanis Dedelhomme,Linha
+FC Emmen,,Alessandro Hojabrpour,Linha
+FC Emmen,,Daan Lambers,Linha
+FC Emmen,,Luca Everink,Linha
+FC Emmen,,Torben Rhein,Linha
+FC Emmen,,Joshua Mukeh,Linha
+FC Emmen,,Rodney Kongolo,Linha
+FC Emmen,,Luca Denk,Linha
+FC Emmen,,Casper Staring,Linha
+FC Emmen,,Stan Van Manen,Linha
+FC Emmen,,Christian Østergaard,Linha
+FC Emmen,,Vincent Carus,Linha
+FC Emmen,,Antonie Huijzer,Linha
+FC Emmen,,David Voute,Linha
+FC Emmen,,David Timmerman,Linha
+Jong FC Utrecht,,Wessel Kooy,Defensor
+Jong FC Utrecht,,Viggo Plantinga,Defensor
+Jong FC Utrecht,,Oualid Agougil,Meio-campista
+Jong FC Utrecht,,Abdullah Aslani,Meio-campista
+Jong FC Utrecht,,Nour Bouhilal,Meio-campista
+Jong FC Utrecht,,Noa Dundas,Meio-campista
+Jong FC Utrecht,,Massien Ghaddari,Meio-campista
+Jong FC Utrecht,,Kenji Goes,Meio-campista
+Jong FC Utrecht,,Matyáš Havelka,Meio-campista
+Jong FC Utrecht,,Jaygo van Ommeren,Meio-campista
+Jong FC Utrecht,,Jessey Sneijder,Meio-campista
+Jong FC Utrecht,,Nick de Vos,Meio-campista
+Jong FC Utrecht,,Tijn den Boggende,Atacante
+Jong FC Utrecht,,Emmanuel Chigozie Owen,Atacante
+Jong FC Utrecht,,Jesper Eujen,Atacante
+Jong FC Utrecht,,Nana Gyamfi-Amoah,Atacante
+Jong FC Utrecht,,Jerayno Hunte,Atacante
+Jong FC Utrecht,,Björn Menzo,Atacante
+Jong FC Utrecht,,Richie Omorowa,Atacante
+Jong FC Utrecht,,Levi Rietveld,Atacante
+RKC Waalwijk,1,Niek Schiks,Goleiro
+RKC Waalwijk,13,Xander Mulder,Goleiro
+RKC Waalwijk,16,Mark Spenkelink,Goleiro
+RKC Waalwijk,31,Luuk Vogels,Goleiro
+RKC Waalwijk,99,Bart Tinus,Goleiro
+RKC Waalwijk,2,Bjarn Zorgdrager,Defensor
+RKC Waalwijk,3,Sven van der Plas,Defensor
+RKC Waalwijk,4,Liam van Gelderen,Defensor
+RKC Waalwijk,5,Juan Familia-Castillo,Defensor
+RKC Waalwijk,6,Loek Postma,Defensor
+RKC Waalwijk,25,Navajo Bakboord,Defensor
+RKC Waalwijk,30,Jordy de Wijs,Defensor
+RKC Waalwijk,33,Faissal Al Mazyani,Defensor
+RKC Waalwijk,42,Bart Kemmeren,Defensor
+RKC Waalwijk,55,Nazjir Held,Defensor
+RKC Waalwijk,7,Ryan Fage,Meio-campista
+RKC Waalwijk,8,Jochem Nap,Meio-campista
+RKC Waalwijk,10,Richard van der Venne,Meio-campista
+RKC Waalwijk,10,Thijs van Leeuwen,Meio-campista
+RKC Waalwijk,14,Jean-Paul Boëtius,Meio-campista
+RKC Waalwijk,21,Marcel Schaapman,Meio-campista
+RKC Waalwijk,22,Tim van de Loo,Meio-campista
+RKC Waalwijk,24,Azzedine Dkidak,Meio-campista
+RKC Waalwijk,25,Melle Witteveen,Meio-campista
+RKC Waalwijk,45,Amin el Harchaoui,Meio-campista
+RKC Waalwijk,9,Jesse van de Haar,Atacante
+RKC Waalwijk,11,Yoram van der Veen,Atacante
+RKC Waalwijk,17,Roy Kuijpers,Atacante
+RKC Waalwijk,18,Rein van Hedel,Atacante
+RKC Waalwijk,19,Haye van Gemert,Atacante
+RKC Waalwijk,20,Keyan Varela,Atacante
+RKC Waalwijk,27,Finn Stokkers,Atacante
+RKC Waalwijk,,Virgil Misidjan,Atacante
+RKC Waalwijk,28,Quentin van Beekveld,Outro
+Almere City FC,1,Wessel Speel,Goleiro
+Almere City FC,12,Tristan Kuijsten,Goleiro
+Almere City FC,24,Malcolm Mateyo,Goleiro
+Almere City FC,30,Joël van der Wilt,Goleiro
+Almere City FC,2,Martin Wasinski,Defensor
+Almere City FC,3,Joey Jacobs,Defensor
+Almere City FC,4,James Lawrence,Defensor
+Almere City FC,5,Teun Bijleveld,Defensor
+Almere City FC,15,Misha Engel,Defensor
+Almere City FC,16,Tiziano Vianello,Defensor
+Almere City FC,22,Emmanuel van de Blaak,Defensor
+Almere City FC,26,Twan van der Zeeuw,Defensor
+Almere City FC,33,Jereno van Gom,Defensor
+Almere City FC,44,Damian van Bruggen,Defensor
+Almere City FC,6,Enzo Cornelisse,Meio-campista
+Almere City FC,8,Milan de Haan,Meio-campista
+Almere City FC,10,Jamie Jacobs,Meio-campista
+Almere City FC,14,Mees Hoedemakers,Meio-campista
+Almere City FC,19,Olivier de Nijs,Meio-campista
+Almere City FC,20,Job Kalisvaart,Meio-campista
+Almere City FC,21,Hamza el Dahri,Meio-campista
+Almere City FC,23,Jochem Ritmeester van de Kamp,Meio-campista
+Almere City FC,7,Byron Burgering,Atacante
+Almere City FC,9,Ferdy Druijf,Atacante
+Almere City FC,11,Marley Dors,Atacante
+Almere City FC,17,Emmanuel Poku,Atacante
+Almere City FC,18,Bas Huisman,Atacante
+Almere City FC,25,Immanuel Ghogli,Atacante
+De Graafschap,1,Ties Wieggers,Goleiro
+De Graafschap,22,Paul Reverson,Goleiro
+De Graafschap,31,Sam Bouwman,Goleiro
+De Graafschap,31,Kaj Altenburg,Goleiro
+De Graafschap,33,Rick Jonkers,Goleiro
+De Graafschap,2,Jannes Wieckhoff,Defensor
+De Graafschap,3,Rowan Besselink,Defensor
+De Graafschap,4,Joran Hardeman,Defensor
+De Graafschap,5,Levi Schoppema,Defensor
+De Graafschap,14,Gijs Bolk,Defensor
+De Graafschap,15,Thomas Kok,Defensor
+De Graafschap,16,Nolan Martens,Defensor
+De Graafschap,21,Kaya Symons,Defensor
+De Graafschap,24,Jason Meerstadt,Defensor
+De Graafschap,25,Mark Pabai,Defensor
+De Graafschap,6,Clint Leemans,Meio-campista
+De Graafschap,8,Donny Warmerdam,Meio-campista
+De Graafschap,10,Fedde de Jong,Meio-campista
+De Graafschap,18,Denzel Eijken,Meio-campista
+De Graafschap,20,Gabriele Finocchiaro,Meio-campista
+De Graafschap,23,Mark Diemers,Meio-campista
+De Graafschap,27,Nart Ahmeti,Meio-campista
+De Graafschap,28,Jorn Triep,Meio-campista
+De Graafschap,30,Benjamin Mambo,Meio-campista
+De Graafschap,32,Tygo Grotenhuis,Meio-campista
+De Graafschap,34,Nic Hartgers,Meio-campista
+De Graafschap,36,Tim Braem,Meio-campista
+De Graafschap,37,Cem Eroglu,Meio-campista
+De Graafschap,37,Timo Meijles,Meio-campista
+De Graafschap,38,Milan Smits,Meio-campista
+De Graafschap,7,Bjorn Van Zijl,Atacante
+De Graafschap,9,Julian Kania,Atacante
+De Graafschap,11,Toivo Mero,Atacante
+De Graafschap,17,Nathan Kaninda,Atacante
+De Graafschap,40,Kyano Kwint,Atacante
+Jong PSV,,Daan Hulleman,Goleiro
+Jong PSV,,Stijn Kuijsten,Goleiro
+Jong PSV,,Eskil Moedt,Goleiro
+Jong PSV,,Khadim Ngom,Goleiro
+Jong PSV,,Nick Olij,Goleiro
+Jong PSV,,Tijn Smolenaars,Goleiro
+Jong PSV,,Floris Bos,Defensor
+Jong PSV,,Michael Bresser,Defensor
+Jong PSV,,Sébas Ditmer,Defensor
+Jong PSV,,King Duah,Defensor
+Jong PSV,,Emre Can Duran,Defensor
+Jong PSV,,Brent Jonkers,Defensor
+Jong PSV,,Rivas Manuhutu,Defensor
+Jong PSV,,Fabian Merién,Defensor
+Jong PSV,,Madi Monamay,Defensor
+Jong PSV,,Kyano Penso,Defensor
+Jong PSV,,Loek Schakenraad,Defensor
+Jong PSV,,Dyran Stam,Defensor
+Jong PSV,,Mathieu Buyens,Meio-campista
+Jong PSV,,Jonas Colaes,Meio-campista
+Jong PSV,,Shuryjano Cornecion,Meio-campista
+Jong PSV,,Jaden de Guzmán,Meio-campista
+Jong PSV,,Noah Fernandez,Meio-campista
+Jong PSV,,Philip Holseter-Karlsen,Meio-campista
+Jong PSV,,Jim Koller,Meio-campista
+Jong PSV,,Wessel Kuhn,Meio-campista
+Jong PSV,,Boet Mulders,Meio-campista
+Jong PSV,,Givenciyo Sabajo,Meio-campista
+Jong PSV,,Souleymane Sidibe,Meio-campista
+Jong PSV,,Manuel Bahaty,Atacante
+Jong PSV,,Jaïro Beerens,Atacante
+Jong PSV,,Amir Bouhamdi,Atacante
+Jong PSV,,Samuel Dumbili,Atacante
+Jong PSV,,Mikkel Hansen,Atacante
+Jong PSV,,Austyn Jones,Atacante
+Jong PSV,,Fabio Kluit,Atacante
+Jong PSV,,Jorvimar Martina,Atacante
+Jong PSV,,Lyfe Oldenstam,Atacante
+Jong PSV,,Will Ostrander,Atacante
+Jong PSV,,Keziah Oteng-Mensah,Atacante
+Jong PSV,,Liam van Nistelrooy,Atacante
+Jong PSV,,Gino Verhulst,Atacante
+FC Den Bosch,1,Pepijn Van De Merbel,Goleiro
+FC Den Bosch,21,Finn Murre,Goleiro
+FC Den Bosch,31,Tjemme Bijlsma,Goleiro
+FC Den Bosch,66,Roel Van Balsfoort,Goleiro
+FC Den Bosch,2,Sheddy Barglan,Defensor
+FC Den Bosch,3,Stan Maas,Defensor
+FC Den Bosch,4,Jasper van Heertum,Defensor
+FC Den Bosch,15,Reda Akmum,Defensor
+FC Den Bosch,22,Jeffry Fortes,Defensor
+FC Den Bosch,25,Silvan Bröker,Defensor
+FC Den Bosch,33,Mees Laros,Defensor
+FC Den Bosch,41,Kai de Rooij,Defensor
+FC Den Bosch,53,Jayden Ettienne,Defensor
+FC Den Bosch,10,Devon De Corte,Meio-campista
+FC Den Bosch,11,Jack de Vries,Meio-campista
+FC Den Bosch,16,Bohao Wang,Meio-campista
+FC Den Bosch,18,Hessel Eikelboom,Meio-campista
+FC Den Bosch,35,Boris van Schuppen,Meio-campista
+FC Den Bosch,37,Hamza Ouzinebe,Meio-campista
+FC Den Bosch,39,Sufyan Van Daalen,Meio-campista
+FC Den Bosch,54,Jari De Kruijff,Meio-campista
+FC Den Bosch,55,Giovanni Hessels,Meio-campista
+FC Den Bosch,56,Levi Moniharapon,Meio-campista
+FC Den Bosch,7,Genrich Sillé,Atacante
+FC Den Bosch,8,Kévin Monzialo,Atacante
+FC Den Bosch,9,Sebastian Karlsson Grach,Atacante
+FC Den Bosch,17,Emian-Johar Semedo,Atacante
+FC Den Bosch,19,Rafi Wolters,Atacante
+FC Den Bosch,27,Lorenzo Hoffman,Atacante
+FC Den Bosch,40,Ilias Boumassaoudi,Atacante
+FC Eindhoven,1,Jort Borgmans,Goleiro
+FC Eindhoven,30,Nino Fancito,Goleiro
+FC Eindhoven,31,Niek Janssen,Goleiro
+FC Eindhoven,2,Tyrese Simons,Defensor
+FC Eindhoven,4,Junior Poortvliet,Defensor
+FC Eindhoven,5,Rens Boon,Defensor
+FC Eindhoven,16,Bram Rovers,Defensor
+FC Eindhoven,17,Luc Netten,Defensor
+FC Eindhoven,20,Raf van de Riet,Defensor
+FC Eindhoven,22,Clint Essers,Defensor
+FC Eindhoven,23,Gedion Constancia,Defensor
+FC Eindhoven,29,Hyman Ali,Defensor
+FC Eindhoven,35,Jens Elbers,Defensor
+FC Eindhoven,44,Owen Renfrum,Defensor
+FC Eindhoven,6,Guus Beaumont,Meio-campista
+FC Eindhoven,8,Xander Blomme,Meio-campista
+FC Eindhoven,11,Mika de Jonge,Meio-campista
+FC Eindhoven,14,Niek Munsters,Meio-campista
+FC Eindhoven,15,Zakaria Haddaoui,Meio-campista
+FC Eindhoven,18,Antonio Baždarić,Meio-campista
+FC Eindhoven,23,Ryan Meijer,Meio-campista
+FC Eindhoven,25,Lennon Smulders,Meio-campista
+FC Eindhoven,7,Hugo Deenen,Atacante
+FC Eindhoven,9,Kevin van Veen,Atacante
+FC Eindhoven,10,Lasse Abildgaard,Atacante
+FC Eindhoven,13,Amir Bryson,Atacante
+FC Eindhoven,19,Siegert Baartmans,Atacante
+FC Eindhoven,21,Akin Ozcan,Atacante
+FC Eindhoven,27,Emre Ekşi,Atacante
+FC Eindhoven,28,Rayan Buifrahi,Atacante
+FC Eindhoven,32,Milan Hoek,Atacante
+FC Eindhoven,77,Vicente Besuijen,Atacante
+FC Volendam,1,Hidde Jurjus,Goleiro
+FC Volendam,16,Roy Steur,Goleiro
+FC Volendam,22,Dion Vlak,Goleiro
+FC Volendam,,Yaell Samson,Goleiro
+FC Volendam,,Lex Koning,Goleiro
+FC Volendam,2,Precious Ugwu,Defensor
+FC Volendam,3,Mawouna Amevor,Defensor
+FC Volendam,4,Erik Schouten,Defensor
+FC Volendam,5,Daan Bisschops,Defensor
+FC Volendam,12,Déron Payne,Defensor
+FC Volendam,25,Luca Blondeau,Defensor
+FC Volendam,28,Nash Bijnoe,Defensor
+FC Volendam,63,Jaïr Haakmat,Defensor
+FC Volendam,,Mike Kleijn,Defensor
+FC Volendam,,Pestana,Defensor
+FC Volendam,6,Alex Plat,Meio-campista/Atacante
+FC Volendam,7,Nick Doodeman,Meio-campista/Atacante
+FC Volendam,8,Daan Huisman,Meio-campista/Atacante
+FC Volendam,9,Henk Veerman,Meio-campista/Atacante
+FC Volendam,10,Reuven Niemeijer,Meio-campista/Atacante
+FC Volendam,11,Kayden Wolff,Meio-campista/Atacante
+FC Volendam,14,Serigne Deme,Meio-campista/Atacante
+FC Volendam,18,Nordin Bukala,Meio-campista/Atacante
+FC Volendam,29,Jesper Tielemans,Meio-campista/Atacante
+FC Volendam,34,Mohammed Belfqih,Meio-campista/Atacante
+FC Volendam,46,Mika van der Horst,Meio-campista/Atacante
+FC Volendam,67,Frederik Ihler,Meio-campista/Atacante
+FC Volendam,,Younes Jaber,Meio-campista/Atacante
+MVV Maastricht,1,Hugo Wentges,Goleiro
+MVV Maastricht,12,Sep van der Heijden,Goleiro
+MVV Maastricht,23,Sebastiaan Timmers,Goleiro
+MVV Maastricht,23,Victor Goffings,Goleiro
+MVV Maastricht,2,Milan Hofland,Defensor
+MVV Maastricht,3,Wout Coomans,Defensor
+MVV Maastricht,4,Dylan Timber,Defensor
+MVV Maastricht,5,Lars Schenk,Defensor
+MVV Maastricht,6,Finn Dicke,Defensor
+MVV Maastricht,15,Djairo Tehubijuluw,Defensor
+MVV Maastricht,22,Sven Bouland,Defensor
+MVV Maastricht,25,Yaël Liesdek,Defensor
+MVV Maastricht,33,Tristan Bomble,Defensor
+MVV Maastricht,8,Stan Van Dessel,Meio-campista
+MVV Maastricht,10,Olivier Dumont,Meio-campista
+MVV Maastricht,16,Robert Klaasen,Meio-campista
+MVV Maastricht,17,Sil van der Wegen,Meio-campista
+MVV Maastricht,18,Elias Sierra,Meio-campista
+MVV Maastricht,19,Mika Luijendijk,Meio-campista
+MVV Maastricht,20,Amine Amgar,Meio-campista
+MVV Maastricht,26,Adriano Mansala-Mpudi,Meio-campista
+MVV Maastricht,27,Naïm Matoug,Meio-campista
+MVV Maastricht,7,Lennerd Daneels,Atacante
+MVV Maastricht,9,Toni Vinogradac,Atacante
+MVV Maastricht,11,Thijme Verheijen,Atacante
+MVV Maastricht,14,Mats Kuipers,Atacante
+MVV Maastricht,21,Delano Asante,Atacante
+MVV Maastricht,24,Noa El Hamdaoui,Atacante
+MVV Maastricht,29,Onesime Zimuangana,Atacante
+MVV Maastricht,31,Yanis Bourard,Atacante
+MVV Maastricht,34,Samy Moumni,Atacante
+SBV Vitesse,1,Connor van den Berg,Goleiro
+SBV Vitesse,23,Jayden Siecker,Goleiro
+SBV Vitesse,25,Tyrick Bodak,Goleiro
+SBV Vitesse,31,Maximilian Brüll,Goleiro
+SBV Vitesse,2,Solomon Bonnah,Defensor
+SBV Vitesse,14,Omar Achouitar,Defensor
+SBV Vitesse,15,Luuk Wouters,Defensor
+SBV Vitesse,17,Valon Zumberi,Defensor
+SBV Vitesse,22,Xiamaro Thenu,Defensor
+SBV Vitesse,24,Nathan Markelo,Defensor
+SBV Vitesse,28,Alexander Büttner,Defensor
+SBV Vitesse,43,Chiel Olde Keizer,Defensor
+SBV Vitesse,55,Marcus Steffen,Defensor
+SBV Vitesse,6,Marco Schikora,Meio-campista
+SBV Vitesse,8,Ricardo-Felipe Schwarz,Meio-campista
+SBV Vitesse,11,Yuval Ranon,Meio-campista
+SBV Vitesse,16,Pontus Dahbo,Meio-campista
+SBV Vitesse,33,Mathijs Marschalk,Meio-campista
+SBV Vitesse,34,Youssef Ouallil,Meio-campista
+SBV Vitesse,38,Koen te Veluwe,Meio-campista
+SBV Vitesse,42,Teun Bosch,Meio-campista
+SBV Vitesse,7,Nino Zonneveld,Atacante
+SBV Vitesse,9,Naoufal Bannis,Atacante
+SBV Vitesse,13,João Pinto,Atacante
+SBV Vitesse,19,Jeredy Hilterman,Atacante
+SBV Vitesse,20,Filipe de Carvalho,Atacante
+SBV Vitesse,21,Ayman Sellouf,Atacante
+SBV Vitesse,27,Eduard Probst,Atacante
+VVV-Venlo,1,Trevor Doornbusch,Goleiro
+VVV-Venlo,13,Youri Schoonderwaldt,Goleiro
+VVV-Venlo,22,Zidane Taylan,Goleiro
+VVV-Venlo,4,Éanna Clancy,Defensor
+VVV-Venlo,5,Lars de Blok,Defensor
+VVV-Venlo,14,Raf Vullers,Defensor
+VVV-Venlo,15,Tijn Joosten,Defensor
+VVV-Venlo,16,Philip Heise,Defensor
+VVV-Venlo,21,Luis Görlich,Defensor
+VVV-Venlo,31,Michael Davis,Defensor
+VVV-Venlo,33,Gabin Blancquart,Defensor
+VVV-Venlo,35,Yousri el Anbri,Defensor
+VVV-Venlo,44,Finn van der Sterren,Defensor
+VVV-Venlo,46,Jay de Graef,Defensor
+VVV-Venlo,6,Andreas Verstraeten,Meio-campista
+VVV-Venlo,8,Ismaïl Oulad M'hand,Meio-campista
+VVV-Venlo,10,Alex Schalk,Meio-campista
+VVV-Venlo,24,Mohammed Odriss,Meio-campista
+VVV-Venlo,38,Tristan Schenkhuizen,Meio-campista
+VVV-Venlo,45,Jari Horsten,Meio-campista
+VVV-Venlo,7,Edhy Zuliani,Atacante
+VVV-Venlo,9,Matheos Tsigkas,Atacante
+VVV-Venlo,11,Nassim Ait Mouhou,Atacante
+VVV-Venlo,17,Leon Schmidt,Atacante
+VVV-Venlo,19,Thomas Janssen,Atacante
+VVV-Venlo,34,Amir Rais,Atacante
+VVV-Venlo,43,Devy Hendrikx,Atacante
+VVV-Venlo,47,Maarten van Grootel,Atacante
+Jong AZ,,Kiyani Zeggen,Goleiro
+Jong AZ,,Ismail Ka,Goleiro
+Jong AZ,,Koen Schilder,Goleiro
+Jong AZ,,Jur Schipper,Goleiro
+Jong AZ,,Nick Homan,Goleiro
+Jong AZ,,Andrea Natali,Defensor
+Jong AZ,,Rion Ichihara,Defensor
+Jong AZ,,Frej Elkjær,Defensor
+Jong AZ,,Mathijs Menu,Defensor
+Jong AZ,,Rayan Atikallah,Defensor
+Jong AZ,,Iain de Jongh,Defensor
+Jong AZ,,Kevin van Ouytsel,Defensor
+Jong AZ,,Jeremiah Esajas,Defensor
+Jong AZ,,Saviola Simons,Defensor
+Jong AZ,,Kiani Inge,Defensor
+Jong AZ,,Jesper Zwart,Defensor
+Jong AZ,,Rio Robbemond,Meio-campista
+Jong AZ,,Julian Sijbrands,Meio-campista
+Jong AZ,,Enoch Mastoras,Meio-campista
+Jong AZ,,Julian Oerip,Meio-campista
+Jong AZ,,Bogdan Budko,Meio-campista
+Jong AZ,,Rick Luijer,Meio-campista
+Jong AZ,,Hessel de Wit,Meio-campista
+Jong AZ,,Melle Roede,Meio-campista
+Jong AZ,,Tómas Johannessen,Meio-campista
+Jong AZ,,Tycho de Wit,Atacante
+Jong AZ,,Maximilian Ibrahimović,Atacante
+Jong AZ,,Kevin Toppenberg,Atacante
+Jong AZ,,Jasper Hartog,Atacante
+Jong AZ,,Jerolldino Bergraaf,Atacante
+Jong AZ,,Bendegúz Kovács,Atacante
+Jong AZ,,Yoël van den Ban,Atacante
+FC Dordrecht,1,Calvin Raatsie,Goleiro
+FC Dordrecht,,Yanick van Osch,Goleiro
+FC Dordrecht,28,Tim Coremans,Goleiro
+FC Dordrecht,13,Thomas Artic,Goleiro
+FC Dordrecht,13,Finn Oldenstam,Goleiro
+FC Dordrecht,,Dean Hogervorst,Goleiro
+FC Dordrecht,2,Adil Lechkar,Defensor
+FC Dordrecht,3,Stan Henderikx,Defensor
+FC Dordrecht,4,Jaden Pinas,Defensor
+FC Dordrecht,5,Beni Mpanzu,Defensor
+FC Dordrecht,15,Yannis M'Bemba,Defensor
+FC Dordrecht,22,Jurre van Aken,Defensor
+FC Dordrecht,23,Lucas Woudenberg,Defensor
+FC Dordrecht,44,Björn Hardley,Defensor
+FC Dordrecht,51,Lucas Gardenier,Defensor
+FC Dordrecht,6,Lorenzo Riccio,Meio-campista
+FC Dordrecht,8,Senne Vugts,Meio-campista
+FC Dordrecht,10,Ayoub Ouarghi,Meio-campista
+FC Dordrecht,14,Seung-gyun Bae,Meio-campista
+FC Dordrecht,17,Rochanio Lenz,Meio-campista
+FC Dordrecht,18,Robin van Asten,Meio-campista
+FC Dordrecht,21,Martin Vetkal,Meio-campista
+FC Dordrecht,27,Dion van Zanten,Meio-campista
+FC Dordrecht,45,Sidali Bouraba,Meio-campista
+FC Dordrecht,7,Nick Venema,Atacante
+FC Dordrecht,9,Joey de Bie,Atacante
+FC Dordrecht,11,Nicolás Rossi,Atacante
+FC Dordrecht,16,Lucas Román,Atacante
+FC Dordrecht,29,Ninho Felicia,Atacante
+FC Dordrecht,34,Mohamed Kessrioui,Atacante
+FC Dordrecht,77,Dario Sits,Atacante
+FC Dordrecht,98,Noah Bischof,Atacante
+FC Dordrecht,,Yunus Younous,Atacante
+Helmond Sport,1,Menno Bergsen,Goleiro
+Helmond Sport,21,Wessel van der Heijden,Goleiro
+Helmond Sport,23,Adam El Maach,Goleiro
+Helmond Sport,2,Rayen van Bree,Defensor
+Helmond Sport,3,Flor Van den Eynden,Defensor
+Helmond Sport,4,Brian Koglin,Defensor
+Helmond Sport,5,Thomas Poll,Defensor
+Helmond Sport,14,Lovro Golič,Defensor
+Helmond Sport,17,Wassim Lantaki,Defensor
+Helmond Sport,20,Sem Dekkers,Defensor
+Helmond Sport,43,Tijn Landheer,Defensor
+Helmond Sport,6,Michel Ludwig,Meio-campista
+Helmond Sport,8,Pol Llonch,Meio-campista
+Helmond Sport,10,Dean Huiberts,Meio-campista
+Helmond Sport,22,Alen Dizdarević,Meio-campista
+Helmond Sport,35,Nicolas Meissner,Meio-campista
+Helmond Sport,44,Xander van der Velde,Meio-campista
+Helmond Sport,47,Dayen Geerts,Meio-campista
+Helmond Sport,7,Joep van der Sluijs,Atacante
+Helmond Sport,9,Labinot Bajrami,Atacante
+Helmond Sport,11,Livio Cicero,Atacante
+Helmond Sport,19,Helgi Fródi Ingason,Atacante
+Helmond Sport,30,Kiton Ekoli,Atacante
+Helmond Sport,34,Tarik Essakkati,Atacante
+Helmond Sport,41,Julian Geerts,Atacante
+Helmond Sport,94,Mauro Lenaerts,Atacante
+TOP Oss,1,Mike Havekotte,Goleiro
+TOP Oss,16,Devin Remie,Goleiro
+TOP Oss,30,Sven Jansen,Goleiro
+TOP Oss,2,Ilounga Pata,Defensor
+TOP Oss,3,Leonel Miguel,Defensor
+TOP Oss,4,Quint Jansen,Defensor
+TOP Oss,12,Alvaro Henry,Defensor
+TOP Oss,14,Maxim Mariani,Defensor
+TOP Oss,21,Thomas Cox,Defensor
+TOP Oss,23,Delano Vianello,Defensor
+TOP Oss,24,Jay Kuiper,Defensor
+TOP Oss,26,Julian Kuijpers,Defensor
+TOP Oss,33,Lars Zonneveld,Defensor
+TOP Oss,5,Jafar Bynoe,Meio-campista
+TOP Oss,6,Milo Horemans,Meio-campista
+TOP Oss,8,Marcelencio Esajas,Meio-campista
+TOP Oss,10,Richard van der Venne,Meio-campista
+TOP Oss,11,Justin Mathieu,Meio-campista
+TOP Oss,28,Lars Mol,Meio-campista
+TOP Oss,9,Andy Visser,Atacante
+TOP Oss,17,Mauresmo Hinoke,Atacante
+TOP Oss,18,Kyanno Silva,Atacante
+TOP Oss,19,Franslyn Nsingi,Atacante
+TOP Oss,22,Mert Erkan,Atacante
+TOP Oss,25,Jacey Pansa,Atacante
+TOP Oss,27,Maurilio de Lannoy,Atacante
+TOP Oss,99,Siriné Doucouré,Atacante

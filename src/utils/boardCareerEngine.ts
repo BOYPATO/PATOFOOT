@@ -917,7 +917,9 @@ export function computeInitialManagerReputation(club: Club): number {
           club.europeanLeagueId === 'ger_bundesliga2' ||
           club.europeanLeagueId === 'fra_ligue2' ||
           club.europeanLeagueId === 'esp_laliga2' ||
-          club.europeanLeagueId === 'ita_serie_b'
+          club.europeanLeagueId === 'ita_serie_b' ||
+          club.europeanLeagueId === 'por_liga2' ||
+          club.europeanLeagueId === 'ned_eerste'
         ? 58
         : 70
       : club.division === 'WL'

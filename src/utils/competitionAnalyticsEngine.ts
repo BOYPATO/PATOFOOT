@@ -113,6 +113,8 @@ const TIER3_MID_IDS = new Set<string>([
   'ita_serie_b',
   'ger_bundesliga2',
   'fra_ligue2',
+  'por_liga2',
+  'ned_eerste',
   'eu_special_2',
   'sui_super_league',
   'gre_super_league',

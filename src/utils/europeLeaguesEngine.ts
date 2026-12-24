@@ -19,6 +19,13 @@ import {
 } from './calendarUtils';
 import { generateInitialStandings } from '../data/initialData';
 import { getClubSectorRatings } from './clubRatingsEngine';
+import { isPortugalBTeam } from '../data/portugal22026Rosters';
+import { isNetherlandsJongTeam } from '../data/netherlands22026Rosters';
+import {
+  generateEersteDivisieNacompetitieFixtures,
+  resolveEersteDivisiePlayoffWinnerId,
+  sortEersteDivisieStandings,
+} from './eersteDivisieEngine';
 
 export interface EuropeanLeagueConfig {
   id: EuropeanLeagueId;
@@ -61,7 +68,9 @@ export const EUROPEAN_LEAGUE_IDS: EuropeanLeagueId[] = [
   'fra_ligue1',
   'fra_ligue2',
   'por_primeira',
+  'por_liga2',
   'ned_eredivisie',
+  'ned_eerste',
   'bel_pro_league',
   'tur_super_lig',
   'gre_super_league',
@@ -588,7 +597,31 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#16a34a',
     secondaryColor: '#dc2626',
     formatSummary:
-      '18 clubes em pontos corridos (34 rodadas). Campeão e vice diretos na Champions League, 3º na 3ª Fase dos Playoffs da UCL, Campeão da Taça de Portugal direto na Europa League, 4º direto na Conference League e 2 rebaixados.',
+      '18 clubes em pontos corridos (34 rodadas). Campeão e vice diretos na Champions League, 3º na 3ª Fase dos Playoffs da UCL, Campeão da Taça de Portugal direto na Europa League, 4º direto na Conference League. 16º disputa Playoff de Manutenção (Ida e Volta) contra o 3º elegível da Liga Portugal 2; 17º e 18º caem direto.',
+  },
+  por_liga2: {
+    id: 'por_liga2',
+    name: 'Liga Portugal 2 Meu Super',
+    shortName: 'Liga Portugal 2 (2ª POR)',
+    country: 'Portugal',
+    flagCode: 'POR',
+    flagEmoji: '🇵🇹',
+    federation: 'FPF / Liga Portugal (2ª Divisão)',
+    tier: 2,
+    clubsCount: 18,
+    totalRounds: 34,
+    uclBerths: 0,
+    uelBerths: 0,
+    ueclBerths: 0,
+    promotionSlots: 2,
+    playoffSlots: 1,
+    relegationSlots: 3,
+    championPrize: 14_000_000,
+    runnerUpPrize: 8_500_000,
+    primaryColor: '#15803d',
+    secondaryColor: '#0f172a',
+    formatSummary:
+      '18 clubes em pontos corridos (34 rodadas). 1º e 2º elegíveis sobem direto à Primeira Liga; o 3º elegível disputa o Play-off de Subida/Descida (Ida e Volta) contra o 16º da Primeira Liga. Equipas B (Benfica B, Sporting B, Porto B) não podem subir nem ocupam vaga de acesso. 16º vai ao Play-off da Liga 3; 17º e 18º caem direto.',
   },
   ned_eredivisie: {
     id: 'ned_eredivisie',
@@ -614,7 +647,31 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#f97316',
     secondaryColor: '#1d4ed8',
     formatSummary:
-      '18 clubes em pontos corridos (34 rodadas). Campeão e vice diretos na Champions League, 3º na 3ª Fase dos Playoffs da UCL, Campeão da KNVB Beker direto na Europa League, 4º nos Playoffs da Conference League e 2 rebaixados.',
+      '18 clubes em pontos corridos (34 rodadas). Campeão e vice diretos na Champions League, 3º na 3ª Fase dos Playoffs da UCL, Campeão da KNVB Beker direto na Europa League, 4º nos Playoffs da Conference League. 16º disputa a Nacompetitie (entra nas Semifinais); 17º e 18º caem direto.',
+  },
+  ned_eerste: {
+    id: 'ned_eerste',
+    name: 'Eerste Divisie (Keuken Kampioen Divisie)',
+    shortName: 'Eerste Divisie (2ª HOL)',
+    country: 'Holanda',
+    flagCode: 'NED',
+    flagEmoji: '🇳🇱',
+    federation: 'KNVB (2ª Divisão)',
+    tier: 2,
+    clubsCount: 20,
+    totalRounds: 38,
+    uclBerths: 0,
+    uelBerths: 0,
+    ueclBerths: 0,
+    promotionSlots: 2,
+    playoffSlots: 6,
+    relegationSlots: 0,
+    championPrize: 12_000_000,
+    runnerUpPrize: 7_500_000,
+    primaryColor: '#ea580c',
+    secondaryColor: '#0f172a',
+    formatSummary:
+      '20 clubes em pontos corridos (38 rodadas). Desempate: SG → GP → V. Top 2 elegíveis sobem direto à Eredivisie. 4 Períodos de 9 rodadas (R1–R36) + 2 melhores gerais formam os 6 clubes da Nacompetitie junto ao 16º da Eredivisie (Quartas, Semis e Final em ida e volta). Times Jong (Ajax, PSV, AZ, Utrecht) não sobem nem jogam play-offs. Sem rebaixamento comum.',
   },
   bel_pro_league: {
     id: 'bel_pro_league',
@@ -1607,6 +1664,48 @@ export function generateEuropeanLeagueSchedule(
       groupName: 'Bundesliga 16º × 2. Bundesliga 3º · Jogo de Volta',
       leg: 2,
     });
+  }
+
+  if (leagueId === 'por_liga2') {
+    // Play-off oficial de subida/descida de Portugal (Ida e Volta):
+    // 3º elegível da Liga Portugal 2 (pulando Equipas B) × 16º da Primeira Liga
+    const playoffIdaDate = `${seasonYear + 1}-05-23`;
+    const playoffVoltaDate = `${seasonYear + 1}-05-30`;
+
+    fixtures.push({
+      id: 'por_liga2_playoff_ida',
+      round: 35,
+      competition: 'por_liga2',
+      homeTeamId: 'TBD_POR_L2_3RD',
+      awayTeamId: 'TBD_POR_L1_16TH',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: playoffIdaDate,
+      time: '17:00',
+      cupPhase: 'Play-off de Subida/Descida (Ida)',
+      groupName: 'Liga Portugal 2 3º Elegível × Primeira Liga 16º · Jogo de Ida',
+      leg: 1,
+    });
+    fixtures.push({
+      id: 'por_liga2_playoff_volta',
+      round: 36,
+      competition: 'por_liga2',
+      homeTeamId: 'TBD_POR_L1_16TH',
+      awayTeamId: 'TBD_POR_L2_3RD',
+      homeScore: null,
+      awayScore: null,
+      played: false,
+      date: playoffVoltaDate,
+      time: '17:00',
+      cupPhase: 'Play-off de Subida/Descida (Volta)',
+      groupName: 'Liga Portugal 2 3º Elegível × Primeira Liga 16º · Jogo de Volta',
+      leg: 2,
+    });
+  }
+
+  if (leagueId === 'ned_eerste') {
+    fixtures.push(...generateEersteDivisieNacompetitieFixtures(seasonYear));
   }
 
   if (leagueId === 'fra_ligue2') {
@@ -2881,6 +2980,118 @@ export function applyEnglishPyramidPromotionRelegation(
     bl2Relegated.forEach((id) => {
       relegatedClubIds.push(id);
     });
+  }
+
+  // Pirâmide Portuguesa: Primeira Liga <-> Liga Portugal 2 Meu Super
+  // - 17º e 18º da Primeira Liga caem direto para a Liga Portugal 2
+  // - Equipas B (SL Benfica B, Sporting CP B, FC Porto B) NÃO podem subir nem ocupam vaga de acesso/play-off
+  // - 1º e 2º elegíveis da Liga Portugal 2 sobem direto para a Primeira Liga
+  // - 3º elegível da Liga Portugal 2 × 16º da Primeira Liga disputam Play-off de Subida/Descida (Ida e Volta)
+  // - 16º (play-off Liga 3), 17º e 18º da Liga Portugal 2 registrados como rebaixados
+  const porL1Ids = getSortedIds('por_primeira');
+  const porL2Ids = getSortedIds('por_liga2');
+
+  if (porL1Ids.length >= 18 && porL2Ids.length >= 18) {
+    const porL1DirectRelegated = porL1Ids.slice(-2); // 17º e 18º
+    const porL1Sixteenth = porL1Ids[15]; // 16º
+    const porL2EligibleForPromotion = porL2Ids.filter((id) => !isPortugalBTeam(id));
+    const porL2DirectPromoted = porL2EligibleForPromotion.slice(0, 2); // 1º e 2º elegíveis
+    const porL2ThirdEligible = porL2EligibleForPromotion[2]; // 3º elegível
+
+    porL1DirectRelegated.forEach((id) => {
+      newLeagueByClub.set(id, 'por_liga2');
+      relegatedClubIds.push(id);
+    });
+    porL2DirectPromoted.forEach((id) => {
+      newLeagueByClub.set(id, 'por_primeira');
+      promotedClubIds.push(id);
+    });
+
+    const porL2Fixtures = fixturesEurope?.por_liga2 || [];
+    const leg1 = porL2Fixtures.find((f) => f.id === 'por_liga2_playoff_ida');
+    const leg2 = porL2Fixtures.find((f) => f.id === 'por_liga2_playoff_volta');
+
+    let porPlayoffWinnerId: string | undefined;
+    if (
+      leg1 &&
+      leg2 &&
+      leg1.played &&
+      leg2.played &&
+      leg1.homeScore !== null &&
+      leg1.awayScore !== null &&
+      leg2.homeScore !== null &&
+      leg2.awayScore !== null &&
+      !leg1.homeTeamId.startsWith('TBD') &&
+      !leg1.awayTeamId.startsWith('TBD')
+    ) {
+      const teamA = leg1.homeTeamId; // 3º elegível Liga Portugal 2
+      const teamB = leg1.awayTeamId; // 16º Primeira Liga
+      const scoreA =
+        leg1.homeScore + (leg2.homeTeamId === teamA ? leg2.homeScore : leg2.awayScore);
+      const scoreB =
+        leg1.awayScore + (leg2.homeTeamId === teamB ? leg2.homeScore : leg2.awayScore);
+      if (scoreA > scoreB) {
+        porPlayoffWinnerId = teamA;
+      } else if (scoreB > scoreA) {
+        porPlayoffWinnerId = teamB;
+      } else if (leg2.penaltiesHome !== undefined && leg2.penaltiesAway !== undefined) {
+        porPlayoffWinnerId =
+          leg2.penaltiesHome > leg2.penaltiesAway ? leg2.homeTeamId : leg2.awayTeamId;
+      }
+    }
+
+    if (porPlayoffWinnerId === porL2ThirdEligible && porL1Sixteenth && porL2ThirdEligible) {
+      newLeagueByClub.set(porL2ThirdEligible, 'por_primeira');
+      promotedClubIds.push(porL2ThirdEligible);
+      newLeagueByClub.set(porL1Sixteenth, 'por_liga2');
+      relegatedClubIds.push(porL1Sixteenth);
+    }
+
+    // 16º (play-off Liga 3), 17º e 18º marcados na zona de descida
+    const porL2Relegated = porL2Ids.slice(-3);
+    porL2Relegated.forEach((id) => {
+      relegatedClubIds.push(id);
+    });
+  }
+
+  // Pirâmide Holandesa: Eredivisie <-> Eerste Divisie (Keuken Kampioen Divisie)
+  // - 17º e 18º da Eredivisie caem direto para a Eerste Divisie
+  // - 1º e 2º elegíveis (não-Jong) da Eerste Divisie sobem direto para a Eredivisie
+  // - 4 campeões de período (R1–R36) + 2 melhores restantes + 16º Eredivisie disputam Nacompetitie (ida e volta)
+  // - Sem rebaixamento comum da Eerste Divisie para clubes principais (KNVB)
+  const nedL1Rows = standingsEurope?.ned_eredivisie || [];
+  const nedL2Rows = standingsEurope?.ned_eerste || [];
+  if (nedL1Rows.length >= 18 && nedL2Rows.length >= 20) {
+    const nedL1Ordered = sortEersteDivisieStandings(nedL1Rows).map((r) => r.teamId);
+    const nedL2Ordered = sortEersteDivisieStandings(nedL2Rows).map((r) => r.teamId);
+    const nedL1DirectRelegated = nedL1Ordered.slice(-2); // 17º e 18º
+    const nedL1Sixteenth = nedL1Ordered[15]; // 16º
+    const nedL2Eligible = nedL2Ordered.filter((id) => !isNetherlandsJongTeam(id));
+    const nedL2DirectPromoted = nedL2Eligible.slice(0, 2);
+
+    nedL1DirectRelegated.forEach((id) => {
+      newLeagueByClub.set(id, 'ned_eerste');
+      relegatedClubIds.push(id);
+    });
+    nedL2DirectPromoted.forEach((id) => {
+      newLeagueByClub.set(id, 'ned_eredivisie');
+      promotedClubIds.push(id);
+    });
+
+    const nacompetitieWinnerId = resolveEersteDivisiePlayoffWinnerId(
+      fixturesEurope?.ned_eerste || []
+    );
+    if (
+      nacompetitieWinnerId &&
+      nacompetitieWinnerId !== nedL1Sixteenth &&
+      !isNetherlandsJongTeam(nacompetitieWinnerId) &&
+      nedL1Sixteenth
+    ) {
+      newLeagueByClub.set(nacompetitieWinnerId, 'ned_eredivisie');
+      promotedClubIds.push(nacompetitieWinnerId);
+      newLeagueByClub.set(nedL1Sixteenth, 'ned_eerste');
+      relegatedClubIds.push(nedL1Sixteenth);
+    }
   }
 
   // Pirâmide Francesa: Ligue 1 <-> Ligue 2

@@ -1,0 +1,15 @@
+{
+  "PlayerData": [],
+  "ClubData": [],
+  "LeagueData": [
+    {
+      "ID": 178,
+      "Name": "National League",
+      "ImageURL": "https://cdn.soccerwiki.org/images/logos/leagues/178_1350920234.jpg"
+    }
+  ],
+  "CupData": [],
+  "StadiumData": [],
+  "ManagerData": [],
+  "InternationalData": []
+}

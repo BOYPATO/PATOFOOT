@@ -584,21 +584,21 @@ export function computeNewZealandPhaseStandings(
       h.won++;
       h.points += 3;
       a.lost++;
-      h.form = [...h.form, 'W'].slice(-5);
-      a.form = [...a.form, 'L'].slice(-5);
+      h.form = [...h.form, 'V' as const].slice(-5);
+      a.form = [...a.form, 'D' as const].slice(-5);
     } else if (f.homeScore < f.awayScore) {
       a.won++;
       a.points += 3;
       h.lost++;
-      a.form = [...a.form, 'W'].slice(-5);
-      h.form = [...h.form, 'L'].slice(-5);
+      a.form = [...a.form, 'V' as const].slice(-5);
+      h.form = [...h.form, 'D' as const].slice(-5);
     } else {
       h.drawn++;
       a.drawn++;
       h.points += 1;
       a.points += 1;
-      h.form = [...h.form, 'D'].slice(-5);
-      a.form = [...a.form, 'D'].slice(-5);
+      h.form = [...h.form, 'E' as const].slice(-5);
+      a.form = [...a.form, 'E' as const].slice(-5);
     }
   };
 

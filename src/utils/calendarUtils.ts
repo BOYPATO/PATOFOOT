@@ -2640,8 +2640,12 @@ export function getEuropeanLeagueScheduleDates(
     // 7 a 9 de agosto de 2026 até 23 de maio de 2027
     startSunday = `${seasonYear}-08-09`;
     endSunday = `${nextYear}-05-23`;
-  } else if (leagueId === 'por_primeira') {
-    // Início agosto de 2026 até 16 de maio de 2027
+  } else if (leagueId === 'ned_eerste') {
+    // 7 de agosto de 2026 até 14 de maio de 2027 (38 rodadas antes da Nacompetitie)
+    startSunday = `${seasonYear}-08-09`;
+    endSunday = `${nextYear}-05-16`;
+  } else if (leagueId === 'por_primeira' || leagueId === 'por_liga2') {
+    // Início agosto de 2026 até 16 de maio de 2027 (antes do Play-off de Subida/Descida)
     startSunday = `${seasonYear}-08-23`;
     endSunday = `${nextYear}-05-16`;
   } else if (leagueId === 'bel_pro_league') {

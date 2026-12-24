@@ -737,7 +737,9 @@ export function resolveClubEconomyTier(club?: ClubEconomyContext | null): Econom
       euId === 'esp_laliga2' ||
       euId === 'ita_serie_b' ||
       euId === 'por_primeira' ||
+      euId === 'por_liga2' ||
       euId === 'ned_eredivisie' ||
+      euId === 'ned_eerste' ||
       euId === 'tur_super_lig' ||
       euId === 'bel_pro_league' ||
       euId === 'gre_super_league' ||
@@ -864,6 +866,24 @@ export function getClubEconomyProfile(club?: ClubEconomyContext | null): ClubEco
       tierLabel: '2. Bundesliga (2ª ALE)',
       broadcastBaseBase: 2_100_000,
       commercialMult: 1.05,
+    };
+  }
+
+  if (euId === 'por_liga2') {
+    return {
+      ...base,
+      tierLabel: 'Liga Portugal 2 (2ª POR)',
+      broadcastBaseBase: 950_000,
+      commercialMult: 0.9,
+    };
+  }
+
+  if (euId === 'ned_eerste') {
+    return {
+      ...base,
+      tierLabel: 'Eerste Divisie (2ª HOL)',
+      broadcastBaseBase: 1_100_000,
+      commercialMult: 0.95,
     };
   }
 

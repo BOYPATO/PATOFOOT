@@ -114,9 +114,11 @@ const COMP_PRIORITY: Record<string, number> = {
   fra_coupe_de_france: 3,
   fra_trophee_champions: 4,
   por_primeira: 1,
+  por_liga2: 2,
   por_taca_portugal: 2,
   por_taca_liga: 3,
   por_supertaca: 4,
+  ned_eerste: 2,
 };
 
 function inferCompetitionFormat(comp: SeasonCompetitionArchive): 'LEAGUE' | 'KNOCKOUT' {

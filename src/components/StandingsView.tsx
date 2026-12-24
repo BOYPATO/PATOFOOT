@@ -17,6 +17,9 @@ import {
   SeasonHistoryRecord,
 } from '../types/game';
 import { getCurrentRealWorldSyncPeriod } from '../services/october2026SquadAiService';
+import { isPortugalBTeam } from '../data/portugal22026Rosters';
+import { isNetherlandsJongTeam } from '../data/netherlands22026Rosters';
+import { EERSTE_DIVISIE_SLOT_LABELS, isEersteDivisiePlayoffFixture } from '../utils/eersteDivisieEngine';
 import {
   Trophy,
   Award,
@@ -453,15 +456,15 @@ export const EUROPE_COUNTRY_FOLDERS: EuropeCountryFolder[] = [
     id: 'POR',
     name: 'Portugal',
     flag: '🇵🇹',
-    competitions: ['por_primeira', 'por_taca_portugal', 'por_taca_liga', 'por_supertaca'],
-    description: 'Liga Portugal Betclic, Taça de Portugal, Taça da Liga & Supertaça Cândido de Oliveira (4 competições)',
+    competitions: ['por_primeira', 'por_liga2', 'por_taca_portugal', 'por_taca_liga', 'por_supertaca'],
+    description: 'Liga Portugal Betclic, Liga Portugal 2 Meu Super, Taça de Portugal, Taça da Liga & Supertaça Cândido de Oliveira (5 competições)',
   },
   {
     id: 'NED',
     name: 'Holanda',
     flag: '🇳🇱',
-    competitions: ['ned_eredivisie', 'ned_knvb_beker', 'ned_johan_cruyff'],
-    description: 'Eredivisie, KNVB Beker & Johan Cruijff Schaal (3 competições)',
+    competitions: ['ned_eredivisie', 'ned_eerste', 'ned_knvb_beker', 'ned_johan_cruyff'],
+    description: 'Eredivisie, Eerste Divisie (Keuken Kampioen Divisie), KNVB Beker & Johan Cruijff Schaal (4 competições)',
   },
   {
     id: 'BEL',
@@ -598,10 +601,12 @@ export const EUROPE_COUNTRY_FOLDERS: EuropeCountryFolder[] = [
       'fra_coupe_de_france',
       'fra_trophee_champions',
       'por_primeira',
+      'por_liga2',
       'por_taca_portugal',
       'por_taca_liga',
       'por_supertaca',
       'ned_eredivisie',
+      'ned_eerste',
       'ned_knvb_beker',
       'ned_johan_cruyff',
       'bel_pro_league',
@@ -2642,6 +2647,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                   cKey !== 'eng_league_one' &&
                   cKey !== 'ger_bundesliga' &&
                   cKey !== 'ger_bundesliga2' &&
+                  cKey !== 'por_primeira' &&
+                  cKey !== 'por_liga2' &&
+                  cKey !== 'ned_eredivisie' &&
+                  cKey !== 'ned_eerste' &&
                   cKey !== 'fra_ligue1' &&
                   cKey !== 'fra_ligue2' &&
                   cKey !== 'esp_laliga2' &&
@@ -3200,6 +3209,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         cKey !== 'eng_league_one' &&
                         cKey !== 'ger_bundesliga' &&
                         cKey !== 'ger_bundesliga2' &&
+                        cKey !== 'por_primeira' &&
+                        cKey !== 'por_liga2' &&
+                        cKey !== 'ned_eredivisie' &&
+                        cKey !== 'ned_eerste' &&
                         cKey !== 'fra_ligue1' &&
                         cKey !== 'fra_ligue2' &&
                         cKey !== 'esp_laliga2' &&
@@ -3552,6 +3565,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 selectedComp === 'eng_league_one' ||
                 selectedComp === 'ger_bundesliga' ||
                 selectedComp === 'ger_bundesliga2' ||
+                selectedComp === 'por_primeira' ||
+                selectedComp === 'por_liga2' ||
+                selectedComp === 'ned_eredivisie' ||
+                selectedComp === 'ned_eerste' ||
                 selectedComp === 'fra_ligue1' ||
                 selectedComp === 'fra_ligue2' ||
                 selectedComp === 'esp_laliga2' ||
@@ -3593,6 +3610,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       ? 'Playoffs (3º–6º)'
                       : selectedComp === 'ger_bundesliga' || selectedComp === 'ger_bundesliga2'
                       ? 'Playoff (16º × 3º)'
+                      : selectedComp === 'por_primeira' || selectedComp === 'por_liga2'
+                      ? 'Play-off (16º × 3º)'
+                      : selectedComp === 'ned_eredivisie' || selectedComp === 'ned_eerste'
+                      ? 'Nacompetitie (7 clubes)'
                       : selectedComp === 'fra_ligue1' || selectedComp === 'fra_ligue2'
                       ? 'Play-offs & Barrage'
                       : selectedComp === 'usa_mls'
@@ -7020,6 +7041,48 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                             <span>Rebaixamento (16º–18º · 3 times)</span>
                           </span>
                         </>
+                      ) : selectedComp === 'por_liga2' ? (
+                        <>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-emerald-400" />
+                            <span>Acesso Direto à Primeira Liga (1º–2º elegíveis)</span>
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-sky-400" />
+                            <span>Play-off de Subida (3º elegível vs 16º Primeira Liga · Ida e Volta)</span>
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-slate-500" />
+                            <span>Equipas B (Benfica B, Sporting B, Porto B · sem subida)</span>
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-orange-400" />
+                            <span>Play-off de Manutenção Liga 3 (16º)</span>
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-rose-500" />
+                            <span>Descida Direta Liga 3 (17º–18º)</span>
+                          </span>
+                        </>
+                      ) : selectedComp === 'ned_eerste' ? (
+                        <>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-emerald-400" />
+                            <span>Acesso Direto à Eredivisie (1º–2º elegíveis)</span>
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-sky-400" />
+                            <span>Nacompetitie (4 Campeões de Período R1–R36 + 2 melhores gerais + 16º Eredivisie)</span>
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-slate-500" />
+                            <span>Times Jong (Ajax, PSV, AZ, Utrecht · sem subida/play-offs)</span>
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded bg-amber-400/70" />
+                            <span>Sem rebaixamento comum (KNVB)</span>
+                          </span>
+                        </>
                       ) : selectedComp === 'fra_ligue2' ? (
                         <>
                           <span className="flex items-center gap-1.5">
@@ -7733,6 +7796,35 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               zoneBadge =
                                 'text-rose-200 bg-rose-950 font-bold border border-rose-700/50';
                             }
+                          } else if (selectedComp === 'por_liga2') {
+                            const eligibleRank = orderedTableStandings
+                              .slice(0, pos)
+                              .filter((r) => !isPortugalBTeam(r.teamId)).length;
+                            if (pos === 16) {
+                              zoneBadge = 'text-slate-950 bg-orange-400 font-black';
+                            } else if (pos >= 17) {
+                              zoneBadge =
+                                'text-rose-200 bg-rose-950 font-bold border border-rose-700/50';
+                            } else if (isPortugalBTeam(st.teamId)) {
+                              zoneBadge =
+                                'text-slate-300 bg-slate-800/90 font-bold border border-slate-600/60';
+                            } else if (eligibleRank <= 2) {
+                              zoneBadge = 'text-slate-950 bg-emerald-400 font-black';
+                            } else if (eligibleRank === 3) {
+                              zoneBadge = 'text-slate-950 bg-sky-400 font-black';
+                            }
+                          } else if (selectedComp === 'ned_eerste') {
+                            const eligibleRank = orderedTableStandings
+                              .slice(0, pos)
+                              .filter((r) => !isNetherlandsJongTeam(r.teamId)).length;
+                            if (isNetherlandsJongTeam(st.teamId)) {
+                              zoneBadge =
+                                'text-slate-300 bg-slate-800/90 font-bold border border-slate-600/60';
+                            } else if (eligibleRank <= 2) {
+                              zoneBadge = 'text-slate-950 bg-emerald-400 font-black';
+                            } else if (eligibleRank <= 8) {
+                              zoneBadge = 'text-slate-950 bg-sky-400 font-black';
+                            }
                           } else if (selectedComp === 'fra_ligue2') {
                             if (pos <= 2) {
                               zoneBadge = 'text-slate-950 bg-emerald-400 font-black';
@@ -7977,6 +8069,12 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               : pos === 3
                               ? 'border-b-2 border-sky-500/50'
                               : pos === orderedTableStandings.length - 3
+                              ? 'border-b border-rose-500/50'
+                              : ''
+                            : selectedComp === 'por_liga2'
+                            ? pos === 15
+                              ? 'border-b border-orange-500/50'
+                              : pos === 16
                               ? 'border-b border-rose-500/50'
                               : ''
                             : selectedComp === 'fra_ligue2'
@@ -10215,6 +10313,18 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 ? (fixturesEurope?.ger_bundesliga2 || []).filter((f) =>
                     f.id.startsWith('ger_bundesliga2_playoff_')
                   )
+                : selectedComp === 'por_liga2'
+                ? bracketPool.filter((f) => f.id.startsWith('por_liga2_playoff_'))
+                : selectedComp === 'por_primeira'
+                ? (fixturesEurope?.por_liga2 || []).filter((f) =>
+                    f.id.startsWith('por_liga2_playoff_')
+                  )
+                : selectedComp === 'ned_eerste'
+                ? bracketPool.filter((f) => isEersteDivisiePlayoffFixture(f))
+                : selectedComp === 'ned_eredivisie'
+                ? (fixturesEurope?.ned_eerste || []).filter((f) =>
+                    isEersteDivisiePlayoffFixture(f)
+                  )
                 : selectedComp === 'fra_ligue2'
                 ? bracketPool.filter((f) => f.id.startsWith('fra_ligue2_playoff_'))
                 : selectedComp === 'fra_ligue1'
@@ -10301,6 +10411,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                           ? `EFL League One · Playoffs de Acesso (3º ao 6º) ${seasonYear}`
                           : selectedComp === 'ger_bundesliga' || selectedComp === 'ger_bundesliga2'
                           ? `Alemanha · Playoff de Acesso/Rebaixamento (Bundesliga 16º × 2. Bundesliga 3º) ${formatEuropeanSeason(europeSeasonYear ?? seasonYear)}`
+                          : selectedComp === 'por_primeira' || selectedComp === 'por_liga2'
+                          ? `Portugal · Play-off de Subida/Descida (Primeira Liga 16º × Liga Portugal 2 3º elegível) ${formatEuropeanSeason(europeSeasonYear ?? seasonYear)}`
+                          : selectedComp === 'ned_eredivisie' || selectedComp === 'ned_eerste'
+                          ? `Holanda · Nacompetitie Keuken Kampioen Play-offs (6 Eerste Divisie + 16º Eredivisie) ${formatEuropeanSeason(europeSeasonYear ?? seasonYear)}`
                           : selectedComp === 'fra_ligue1' || selectedComp === 'fra_ligue2'
                           ? `França · Play-offs de Acesso (3º–5º) & Barrage Ligue 1/Ligue 2 ${formatEuropeanSeason(europeSeasonYear ?? seasonYear)}`
                           : selectedComp === 'esp_laliga2'
@@ -10448,6 +10562,32 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       </div>
                       <p className="text-[11px] text-slate-300">
                         18 clubes em 34 rodadas. Os 2 primeiros (1º e 2º) sobem direto para a Bundesliga; o 3º colocado enfrenta o 16º da Bundesliga em jogos de Ida e Volta pelo Playoff de Acesso/Rebaixamento (vencedor joga a 1ª Divisão). Os 3 últimos (16º, 17º e 18º) são rebaixados.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {(selectedComp === 'por_primeira' || selectedComp === 'por_liga2') && (
+                  <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 text-xs text-emerald-100/90 flex flex-wrap items-center justify-between gap-2">
+                    <div className="space-y-0.5">
+                      <div className="font-black text-emerald-300">
+                        🇵🇹 Regulamento Oficial · Liga Portugal 2 Meu Super ({formatEuropeanSeason(europeSeasonYear ?? seasonYear)})
+                      </div>
+                      <p className="text-[11px] text-slate-300">
+                        18 clubes em 34 rodadas (ida e volta). 1º e 2º elegíveis sobem direto à Primeira Liga; o 3º elegível disputa Play-off de Subida/Descida (Ida e Volta) contra o 16º da Primeira Liga. Equipas B (SL Benfica B, Sporting CP B e FC Porto B) não podem subir nem ocupam vaga de acesso. 16º vai ao Play-off de manutenção contra a Liga 3; 17º e 18º descem direto.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {(selectedComp === 'ned_eredivisie' || selectedComp === 'ned_eerste') && (
+                  <div className="rounded-xl bg-orange-500/10 border border-orange-500/30 p-3.5 text-xs text-orange-100/90 flex flex-wrap items-center justify-between gap-2">
+                    <div className="space-y-0.5">
+                      <div className="font-black text-orange-300">
+                        🇳🇱 Regulamento Oficial · Eerste Divisie & Nacompetitie ({formatEuropeanSeason(europeSeasonYear ?? seasonYear)})
+                      </div>
+                      <p className="text-[11px] text-slate-300">
+                        20 clubes em 38 rodadas (ida e volta). Desempate: Saldo de Gols → Gols Pró → Vitórias. 1º e 2º elegíveis sobem direto à Eredivisie. Os 4 períodos de 9 rodadas (R1–R9, R10–R18, R19–R27 e R28–R36; R37–R38 não contam) garantem vaga na Nacompetitie aos líderes elegíveis (+ 2 melhores da geral), juntando-se ao 16º da Eredivisie em Quartas, Semis e Final (ida e volta). Times Jong (Ajax, PSV, AZ, Utrecht) não podem subir nem jogar play-offs; sem rebaixamento comum.
                       </p>
                     </div>
                   </div>
@@ -10747,6 +10887,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               ? getSudanPlayoffSlotLabel(fix.homeTeamId)
                               : fix.homeTeamId.toUpperCase().startsWith('TBD_NZL_')
                               ? getNewZealandSlotLabel(fix.homeTeamId)
+                              : fix.homeTeamId.toUpperCase().startsWith('TBD_NED_')
+                              ? EERSTE_DIVISIE_SLOT_LABELS[fix.homeTeamId] || 'A Definir'
                               : fix.homeTeamId.toUpperCase().startsWith('TBD_')
                               ? getIntercontinentalSlotLabel(fix.homeTeamId)
                               : 'A Definir';
@@ -10759,6 +10901,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               ? getSudanPlayoffSlotLabel(fix.awayTeamId)
                               : fix.awayTeamId.toUpperCase().startsWith('TBD_NZL_')
                               ? getNewZealandSlotLabel(fix.awayTeamId)
+                              : fix.awayTeamId.toUpperCase().startsWith('TBD_NED_')
+                              ? EERSTE_DIVISIE_SLOT_LABELS[fix.awayTeamId] || 'A Definir'
                               : fix.awayTeamId.toUpperCase().startsWith('TBD_')
                               ? getIntercontinentalSlotLabel(fix.awayTeamId)
                               : 'A Definir';
@@ -12793,6 +12937,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 ? getSudanPlayoffSlotLabel(fix.homeTeamId)
                 : fix.homeTeamId.toUpperCase().startsWith('TBD_NZL_')
                 ? getNewZealandSlotLabel(fix.homeTeamId)
+                : fix.homeTeamId.toUpperCase().startsWith('TBD_NED_')
+                ? EERSTE_DIVISIE_SLOT_LABELS[fix.homeTeamId] || 'A Definir'
                 : fix.homeTeamId.toUpperCase().startsWith('TBD_')
                 ? getIntercontinentalSlotLabel(fix.homeTeamId)
                 : 'A Definir';
@@ -12805,6 +12951,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 ? getSudanPlayoffSlotLabel(fix.awayTeamId)
                 : fix.awayTeamId.toUpperCase().startsWith('TBD_NZL_')
                 ? getNewZealandSlotLabel(fix.awayTeamId)
+                : fix.awayTeamId.toUpperCase().startsWith('TBD_NED_')
+                ? EERSTE_DIVISIE_SLOT_LABELS[fix.awayTeamId] || 'A Definir'
                 : fix.awayTeamId.toUpperCase().startsWith('TBD_')
                 ? getIntercontinentalSlotLabel(fix.awayTeamId)
                 : 'A Definir';

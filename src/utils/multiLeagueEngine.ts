@@ -13,6 +13,11 @@ import {
 } from '../types/game';
 import { simulateQuickMatch } from '../services/matchSimulation';
 import { ESTADUAL_TOURNAMENT_KEYS } from './competitionsEngine';
+import { isPortugalBTeam } from '../data/portugal22026Rosters';
+import {
+  isEersteDivisiePlayoffFixture,
+  syncEersteDivisiePlayoffBracket,
+} from './eersteDivisieEngine';
 import { isAfcIntercontinentalPhase1Host, withWorldGuestClubs } from './intercontinentalEngine';
 import { applyCpuClubsDynamicRatingsAfterFixtures } from './clubRatingsEngine';
 import {
@@ -3210,6 +3215,66 @@ function syncGermanRelegationPlayoffBracket(
 }
 
 /**
+ * Sincroniza o Play-off de Subida/Descida de Portugal (Primeira Liga 16º × Liga Portugal 2 3º elegível):
+ * - Equipas B (SL Benfica B, Sporting CP B, FC Porto B) são ignoradas na disputa pela vaga de subida/play-off
+ * - Ida na casa do 3º elegível da Liga Portugal 2, Volta na casa do 16º da Primeira Liga
+ */
+function syncPortugueseRelegationPlayoffBracket(
+  l2Fixtures: Fixture[],
+  l1Fixtures?: Fixture[],
+  l1Standings?: Standing[],
+  l2Standings?: Standing[]
+): Fixture[] {
+  const hasPlayoff = l2Fixtures.some((f) => f.id === 'por_liga2_playoff_ida');
+  if (!hasPlayoff) return l2Fixtures;
+
+  let list = [...l2Fixtures];
+  const l2RegularGames = list.filter((f) => isStandingsFixture(f));
+  const l2RegularDone = l2RegularGames.length > 0 && l2RegularGames.every((f) => f.played);
+
+  const l1RegularGames = (l1Fixtures || []).filter((f) => isStandingsFixture(f));
+  const l1RegularDone = l1RegularGames.length > 0 && l1RegularGames.every((f) => f.played);
+
+  if (
+    l1RegularDone &&
+    l2RegularDone &&
+    l1Standings &&
+    l1Standings.length >= 16 &&
+    l2Standings &&
+    l2Standings.length >= 6
+  ) {
+    const sortTable = (table: Standing[]) =>
+      [...table].sort(
+        (a, b) =>
+          b.points - a.points ||
+          b.won - a.won ||
+          b.goalDifference - a.goalDifference ||
+          b.goalsFor - a.goalsFor
+      );
+
+    const l1Ordered = sortTable(l1Standings);
+    const l2Ordered = sortTable(l2Standings);
+    const l2Eligible = l2Ordered.filter((row) => !isPortugalBTeam(row.teamId));
+
+    const l1Sixteenth = l1Ordered[15]?.teamId;
+    const l2ThirdEligible = l2Eligible[2]?.teamId;
+
+    if (l1Sixteenth && l2ThirdEligible) {
+      // Ida na casa do 3º elegível da Liga Portugal 2, Volta na casa do 16º da Primeira Liga
+      list = assignTwoLeggedSlots(
+        list,
+        'por_liga2_playoff_ida',
+        'por_liga2_playoff_volta',
+        l2ThirdEligible,
+        l1Sixteenth
+      );
+    }
+  }
+
+  return list;
+}
+
+/**
  * Sincroniza os Play-offs Internos da Ligue 2 (3º ao 5º) e o Barrage Acesso/Rebaixamento (Ligue 1 16º × Ligue 2):
  * - Play-off 1 (Jogo Único): 4º colocado (casa) × 5º colocado
  * - Play-off 2 (Jogo Único): 3º colocado (casa) × Vencedor Play-off 1
@@ -5065,6 +5130,22 @@ export function syncDynamicKnockoutBrackets(state: {
       state.standingsEurope.ger_bundesliga2
     );
   }
+  if (fixturesEurope.por_liga2 && state.standingsEurope?.por_liga2) {
+    fixturesEurope.por_liga2 = syncPortugueseRelegationPlayoffBracket(
+      fixturesEurope.por_liga2,
+      fixturesEurope.por_primeira,
+      state.standingsEurope.por_primeira,
+      state.standingsEurope.por_liga2
+    );
+  }
+  if (fixturesEurope.ned_eerste && state.standingsEurope?.ned_eerste) {
+    fixturesEurope.ned_eerste = syncEersteDivisiePlayoffBracket(
+      fixturesEurope.ned_eerste,
+      fixturesEurope.ned_eredivisie,
+      state.standingsEurope.ned_eredivisie,
+      state.standingsEurope.ned_eerste
+    );
+  }
   if (fixturesEurope.fra_ligue2 && state.standingsEurope?.fra_ligue2) {
     fixturesEurope.fra_ligue2 = syncFrenchPlayoffAndBarrageBracket(
       fixturesEurope.fra_ligue2,
@@ -5612,6 +5693,10 @@ export function simulateCpuFixturesUpToDate(
     (f.competition === 'serie_c' && f.round >= 46) ||
     f.id.startsWith('ger_bundesliga2_playoff_') ||
     ((f.competition === 'ger_bundesliga' || f.competition === 'ger_bundesliga2') && f.round >= 34) ||
+    f.id.startsWith('por_liga2_playoff_') ||
+    ((f.competition === 'por_primeira' || f.competition === 'por_liga2') && f.round >= 34) ||
+    isEersteDivisiePlayoffFixture(f) ||
+    (f.competition === 'ned_eerste' && f.round >= 38) ||
     f.id.startsWith('fra_ligue2_playoff_') ||
     ((f.competition === 'fra_ligue1' || f.competition === 'fra_ligue2') && f.round >= 34) ||
     f.id.startsWith('esp_laliga2_playoff_') ||

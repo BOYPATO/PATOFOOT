@@ -1962,7 +1962,10 @@ export function generateTacaDePortugalFixtures(clubs: Club[], seasonYear: number
   const nextYear = seasonYear + 1;
   const clubMap = new Map<string, Club>(clubs.map((c) => [c.id, c]));
   const por = getClubsForEuropeanLeague(clubs, 'por_primeira');
-  const porExtra = clubs.filter((c) => c.id.startsWith('eu_por2_') || c.id === 'eu_sp1_tor');
+  const porBTeamIds = new Set(['eu_por2_slbb', 'eu_por2_scpb', 'eu_por2_fcpb']);
+  const porExtra = clubs.filter(
+    (c) => (c.id.startsWith('eu_por2_') && !porBTeamIds.has(c.id)) || c.id === 'eu_sp1_tor'
+  );
   const fixtures: Fixture[] = [];
 
   const addQuartasToFinal = () => {
@@ -2177,7 +2180,8 @@ export function generateTacaDaLigaPortugalFixtures(
 ): Fixture[] {
   const clubMap = new Map<string, Club>(clubs.map((c) => [c.id, c]));
   const por = getClubsForEuropeanLeague(clubs, 'por_primeira');
-  const porExtra = clubs.filter((c) => c.id.startsWith('eu_por2_'));
+  const porBTeamIds = new Set(['eu_por2_slbb', 'eu_por2_scpb', 'eu_por2_fcpb']);
+  const porExtra = clubs.filter((c) => c.id.startsWith('eu_por2_') && !porBTeamIds.has(c.id));
   const FINAL_FOUR_STADIUM = 'Estádio Dr. Magalhães Pessoa, Leiria';
 
   let qfPairs: Array<[string, string, string, string]>;
@@ -2318,7 +2322,15 @@ export function generatePortugueseSupercupFixtures(clubs: Club[], seasonYear: nu
 export function generateKnvbBekerFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
   const nextYear = seasonYear + 1;
   const nedDiv1 = getClubsForEuropeanLeague(clubs, 'ned_eredivisie').slice(0, 18);
-  const nedDiv2 = clubs.filter((c) => c.id.startsWith('eu_ned2_')).slice(0, 14);
+  const nedJongIds = new Set([
+    'eu_ned2_jong_ajax',
+    'eu_ned2_jong_psv',
+    'eu_ned2_jong_az',
+    'eu_ned2_jong_utr',
+  ]);
+  const nedDiv2 = clubs
+    .filter((c) => c.id.startsWith('eu_ned2_') && !nedJongIds.has(c.id))
+    .slice(0, 14);
   const fixtures: Fixture[] = [];
 
   // Regra da 1ª Fase: clubes da 1ª Divisão (Eredivisie) não se enfrentam na 1ª fase.

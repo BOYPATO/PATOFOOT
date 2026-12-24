@@ -47,8 +47,10 @@ import {
 
 import { TOP5_CLUBS_META, TOP5_SQUADS_DATA, Top5PlayerTuple } from './europeTop5Rosters2026';
 import { PORTUGAL_LEAGUE_2026 } from './portugal2026Rosters';
+import { PORTUGAL_LEAGUE_2_2026 } from './portugal22026Rosters';
 import { BELGIUM_LEAGUE_2026 } from './belgium2026Rosters';
 import { NETHERLANDS_LEAGUE_2026 } from './netherlands2026Rosters';
+import { NETHERLANDS_LEAGUE_2_2026 } from './netherlands22026Rosters';
 import { TURKEY_LEAGUE_2026 } from './turkey2026Rosters';
 import { GREECE_LEAGUE_2026 } from './greece2026Rosters';
 import { SCOTLAND_LEAGUE_2026 } from './scotland2026Rosters';
@@ -1893,8 +1895,10 @@ function buildAllEuropeanClubs(): Club[] {
   };
 
   pushEuLeague(PORTUGAL_LEAGUE_2026, 'por_primeira', 'Portugal', 'POR');
+  pushEuLeague(PORTUGAL_LEAGUE_2_2026, 'por_liga2', 'Portugal', 'POR');
   pushEuLeague(BELGIUM_LEAGUE_2026, 'bel_pro_league', 'Bélgica', 'BEL');
   pushEuLeague(NETHERLANDS_LEAGUE_2026, 'ned_eredivisie', 'Holanda', 'NED');
+  pushEuLeague(NETHERLANDS_LEAGUE_2_2026, 'ned_eerste', 'Holanda', 'NED');
   pushEuLeague(TURKEY_LEAGUE_2026, 'tur_super_lig', 'Turquia', 'TUR');
   pushEuLeague(GREECE_LEAGUE_2026, 'gre_super_league', 'Grécia', 'GRE');
   pushEuLeague(SCOTLAND_LEAGUE_2026, 'sco_premiership', 'Escócia', 'SCO');

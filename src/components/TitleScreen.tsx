@@ -51,6 +51,7 @@ import {
   NORTH_AMERICAN_LEAGUE_IDS,
   ASIA_RUSSIA_LEAGUE_IDS,
   AFRICA_LEAGUE_IDS,
+  OCEANIA_LEAGUE_IDS,
   WORLD_LEAGUES_META,
   getClubWorldLeagueId,
   isSplitCalendarClub,
@@ -138,7 +139,7 @@ interface TitleScreenProps {
   oct2026TotalClubsCount?: number;
 }
 
-type CareerPickerRegion = Division | 'NA' | 'ASIA_RUS' | 'AFRICA';
+type CareerPickerRegion = Division | 'NA' | 'ASIA_RUS' | 'AFRICA' | 'OCEANIA';
 
 interface CareerLeagueScrollBarProps {
   title: string;
@@ -553,6 +554,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
       WL: [],
       ASIA_RUS: [],
       AFRICA: [],
+      OCEANIA: [],
     };
     const estByUf = new Map<BrazilianStateUF, Club[]>();
     const brUniqueById = new Map<string, Club>();
@@ -582,6 +584,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
 
     const naSet = new Set<string>(NORTH_AMERICAN_LEAGUE_IDS);
     const asiaSet = new Set<string>(ASIA_RUSSIA_LEAGUE_IDS);
+    const oceaniaSet = new Set<string>(OCEANIA_LEAGUE_IDS);
 
     const estCfgById = new Map<string, BrazilianStateUF[]>();
     for (const cfg of ESTADUAIS_2026_CONFIG) {
@@ -666,6 +669,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
           else wlByLeague.set(wlId, [c]);
           if (naSet.has(wlId)) byDivision.NA.push(c);
           else if (asiaSet.has(wlId)) byDivision.ASIA_RUS.push(c);
+          else if (oceaniaSet.has(wlId)) byDivision.OCEANIA.push(c);
           else byDivision.AFRICA.push(c);
         }
       }
@@ -775,6 +779,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
               setSelectedDivision('NA');
             } else if (wlId && (ASIA_RUSSIA_LEAGUE_IDS as readonly string[]).includes(wlId)) {
               setSelectedDivision('ASIA_RUS');
+            } else if (wlId && (OCEANIA_LEAGUE_IDS as readonly string[]).includes(wlId)) {
+              setSelectedDivision('OCEANIA');
             } else {
               setSelectedDivision('AFRICA');
             }
@@ -870,7 +876,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
     }
 
     let baseList: Club[];
-    if (selectedDivision === 'NA' || selectedDivision === 'ASIA_RUS' || selectedDivision === 'AFRICA') {
+    if (
+      selectedDivision === 'NA' ||
+      selectedDivision === 'ASIA_RUS' ||
+      selectedDivision === 'AFRICA' ||
+      selectedDivision === 'OCEANIA'
+    ) {
       baseList =
         selectedWlLeague !== 'ALL'
           ? clubCatalogIndex.wlByLeague.get(selectedWlLeague) || []
@@ -2570,6 +2581,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                     { id: 'NA', label: 'América do Norte', count: clubCatalogIndex.byDivision.NA.length },
                     { id: 'ASIA_RUS', label: 'Ásia', count: clubCatalogIndex.byDivision.ASIA_RUS.length },
                     { id: 'AFRICA', label: 'África', count: clubCatalogIndex.byDivision.AFRICA.length },
+                    { id: 'OCEANIA', label: 'Oceania', count: clubCatalogIndex.byDivision.OCEANIA.length },
                   ] as const
                 ).map((tab) => {
                   const active = selectedDivision === tab.id;
@@ -2962,22 +2974,27 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
               </div>
             )}
 
-            {/* North America, Asia, and Africa Scrollable League Bars */}
+            {/* North America, Asia, Africa, and Oceania Scrollable League Bars */}
             {(selectedDivision === 'NA' ||
               selectedDivision === 'ASIA_RUS' ||
-              selectedDivision === 'AFRICA') &&
+              selectedDivision === 'AFRICA' ||
+              selectedDivision === 'OCEANIA') &&
               (() => {
                 const groupIds =
                   selectedDivision === 'NA'
                     ? NORTH_AMERICAN_LEAGUE_IDS
                     : selectedDivision === 'ASIA_RUS'
                     ? ASIA_RUSSIA_LEAGUE_IDS
+                    : selectedDivision === 'OCEANIA'
+                    ? OCEANIA_LEAGUE_IDS
                     : AFRICA_LEAGUE_IDS;
                 const barTitle =
                   selectedDivision === 'NA'
                     ? 'Ligas da América do Norte (EUA, México & Canadá · Vagas Internacionais e Mundial)'
                     : selectedDivision === 'ASIA_RUS'
                     ? 'Ligas da Ásia (Arábia Saudita, Japão, Coreia, Rússia & Ásia · Temporada 2026/27)'
+                    : selectedDivision === 'OCEANIA'
+                    ? 'Ligas da Oceania (Nova Zelândia · Temporada 2026/27)'
                     : 'Ligas da África (Egito, Marrocos, Argélia, África do Sul, Tunísia, Tanzânia, RD Congo, Angola, Sudão, Senegal, Nigéria, Moçambique, Mali, Gana, Costa do Marfim & Camarões · Vagas Internacionais e Mundial)';
                 const groupClubs = clubCatalogIndex.byDivision[selectedDivision];
                 const groupTotal = groupClubs.length;
