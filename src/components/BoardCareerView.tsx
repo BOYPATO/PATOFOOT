@@ -6,10 +6,12 @@ import {
   Club,
   ConfederationCode,
   Division,
+  FormationType,
   GameSave,
   ManagerCareerState,
   ManagerJobOffer,
   NationalTeamJobOffer,
+  RealCoachProfile,
 } from '../types/game';
 import {
   Briefcase,
@@ -84,6 +86,19 @@ interface BoardCareerViewProps {
   onScoutNationalVacancies?: () => { offersCount: number; feedbackText: string };
   onApplyNationalJob?: (teamId: string) => { accepted: boolean; feedbackText: string };
   onHireRealCoachForClub?: (coachId: string) => {
+    success: boolean;
+    feedbackText: string;
+  };
+  onAppointFreeCoachToEntity?: (
+    coachId: string,
+    target: {
+      entityType: 'CLUB' | 'NATIONAL_TEAM';
+      entityId: string;
+      entityName: string;
+      confederation?: ConfederationCode;
+      currentCoachName?: string;
+    }
+  ) => {
     success: boolean;
     feedbackText: string;
   };
@@ -186,6 +201,7 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
   onScoutNationalVacancies,
   onApplyNationalJob,
   onHireRealCoachForClub,
+  onAppointFreeCoachToEntity,
   onResignFromClub,
   onApplyToClubJob,
   onResolveLockerDemand,
@@ -205,10 +221,20 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
 
   const [carouselSection, setCarouselSection] = useState<
     'hire_free' | 'clubs_radar' | 'national_teams' | 'movements'
-  >('clubs_radar');
+  >('hire_free');
   const [radarDivision, setRadarDivision] = useState<Division>('A');
   const [ntConfedFilter, setNtConfedFilter] = useState<'ALL' | ConfederationCode>('ALL');
   const [coachSearch, setCoachSearch] = useState<string>('');
+  const [freeFilter, setFreeFilter] = useState<
+    'ALL' | 'ELITE' | 'HIGH_PPM' | 'CHAMPIONS' | 'BRASIL' | 'EUROPA' | 'SUL_AMERICA'
+  >('ALL');
+  const [freeFormationFilter, setFreeFormationFilter] = useState<'ALL' | FormationType>('ALL');
+  const [freeSort, setFreeSort] = useState<
+    'prestige' | 'ppm' | 'cheapest' | 'youngest' | 'oldest' | 'trophies'
+  >('prestige');
+  const [selectedCoachModalId, setSelectedCoachModalId] = useState<string | null>(null);
+  const [appointTargetType, setAppointTargetType] = useState<'CLUB' | 'NATIONAL_TEAM'>('CLUB');
+  const [appointTargetId, setAppointTargetId] = useState<string>('');
   const [confirmHireCoachId, setConfirmHireCoachId] = useState<string | null>(null);
   const [confirmResign, setConfirmResign] = useState<boolean>(false);
 
@@ -320,17 +346,143 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
       });
   }, [gameState.clubs, radarDivision, coachSearch, userClub.id, career.boardConfidence, carousel]);
 
+  const EURO_COUNTRIES = useMemo(
+    () =>
+      new Set([
+        'alemanha', 'austria', 'áustria', 'belgica', 'bélgica', 'croacia', 'croácia',
+        'dinamarca', 'escocia', 'escócia', 'espanha', 'franca', 'frança', 'georgia',
+        'geórgia', 'holanda', 'hungria', 'inglaterra', 'irlanda', 'italia', 'itália',
+        'noruega', 'pais de gales', 'país de gales', 'polonia', 'polônia', 'portugal',
+        'republica tcheca', 'república tcheca', 'romenia', 'romênia', 'russia', 'rússia',
+        'servia', 'sérvia', 'suecia', 'suécia', 'suica', 'suíça', 'turquia', 'ucrania', 'ucrânia',
+      ]),
+    []
+  );
+  const SA_COUNTRIES = useMemo(
+    () =>
+      new Set([
+        'argentina', 'bolivia', 'bolívia', 'brasil', 'chile', 'colombia', 'colômbia',
+        'equador', 'paraguai', 'peru', 'uruguai', 'venezuela',
+      ]),
+    []
+  );
+
   const filteredFreeCoaches = useMemo(() => {
     const q = coachSearch.trim().toLowerCase();
-    return carousel.freeAgentCoaches.filter((c) => {
+    const list = carousel.freeAgentCoaches.filter((c) => {
+      if (freeFormationFilter !== 'ALL' && c.preferredFormation !== freeFormationFilter) {
+        return false;
+      }
+      const natLower = (c.nationality || '').toLowerCase();
+      if (freeFilter === 'ELITE' && c.prestige < 85) return false;
+      if (freeFilter === 'HIGH_PPM' && (c.ppm ?? 0) < 1.7) return false;
+      if (freeFilter === 'CHAMPIONS' && (c.trophies ?? 0) <= 0) return false;
+      if (freeFilter === 'BRASIL' && natLower !== 'brasil') return false;
+      if (freeFilter === 'EUROPA' && !EURO_COUNTRIES.has(natLower)) return false;
+      if (freeFilter === 'SUL_AMERICA' && !SA_COUNTRIES.has(natLower)) return false;
       if (!q) return true;
       return (
         c.name.toLowerCase().includes(q) ||
         c.styleLabel.toLowerCase().includes(q) ||
-        c.nationality.toLowerCase().includes(q)
+        c.nationality.toLowerCase().includes(q) ||
+        (c.lastTeam || '').toLowerCase().includes(q) ||
+        (c.roleLabel || '').toLowerCase().includes(q)
       );
     });
-  }, [carousel.freeAgentCoaches, coachSearch]);
+    return [...list].sort((a, b) => {
+      if (freeSort === 'ppm') return (b.ppm ?? 0) - (a.ppm ?? 0) || b.prestige - a.prestige;
+      if (freeSort === 'cheapest') return a.signingFee - b.signingFee || b.prestige - a.prestige;
+      if (freeSort === 'youngest') return a.age - b.age || b.prestige - a.prestige;
+      if (freeSort === 'oldest') return b.age - a.age || b.prestige - a.prestige;
+      if (freeSort === 'trophies') return (b.trophies ?? 0) - (a.trophies ?? 0) || b.prestige - a.prestige;
+      return b.prestige - a.prestige || (b.ppm ?? 0) - (a.ppm ?? 0);
+    });
+  }, [
+    carousel.freeAgentCoaches,
+    coachSearch,
+    freeFilter,
+    freeFormationFilter,
+    freeSort,
+    EURO_COUNTRIES,
+    SA_COUNTRIES,
+  ]);
+
+  const marketKpis = useMemo(() => {
+    const freeList = carousel.freeAgentCoaches;
+    const eliteCount = freeList.filter((c) => c.prestige >= 85).length;
+    const championsCount = freeList.filter((c) => (c.trophies ?? 0) > 0).length;
+    const topPpmCoach = freeList.reduce<RealCoachProfile | null>(
+      (best, cur) => ((cur.ppm ?? 0) > (best?.ppm ?? 0) ? cur : best),
+      null
+    );
+    const pressuredClubsCount = gameState.clubs.filter(
+      (c) => c.id !== userClub.id && (carousel.clubCoachSecurity[c.id] ?? 72) <= 50
+    ).length;
+    const pressuredNtsCount = NATIONAL_TEAMS_CATALOG.filter((team) => {
+      const isMine =
+        Boolean(gameState.nationalTeam?.isUserCoach) &&
+        (gameState.nationalTeam?.userTeamId || 'nt_bra') === team.id;
+      if (isMine) return false;
+      const rec = getNationalTeamCoachRecord(gameState.nationalTeam, team.id, managerName);
+      return rec.security <= 55;
+    }).length;
+    return {
+      totalFree: freeList.length,
+      eliteCount,
+      championsCount,
+      topPpmCoach,
+      pressuredTotal: pressuredClubsCount + pressuredNtsCount,
+      pressuredClubsCount,
+      pressuredNtsCount,
+    };
+  }, [carousel, gameState.clubs, gameState.nationalTeam, managerName, userClub.id]);
+
+  const appointableClubs = useMemo(() => {
+    return gameState.clubs
+      .filter((c) => c.id !== userClub.id)
+      .map((c) => ({
+        id: c.id,
+        name: c.name,
+        subtitle: c.country && c.country !== 'Brasil' ? c.country : `Série ${c.division}`,
+        coachName: c.managerName,
+        security: carousel.clubCoachSecurity[c.id] ?? 72,
+      }))
+      .sort((a, b) => a.security - b.security || a.name.localeCompare(b.name));
+  }, [gameState.clubs, userClub.id, carousel.clubCoachSecurity]);
+
+  const appointableNationalTeams = useMemo(() => {
+    return NATIONAL_TEAMS_CATALOG.filter((team) => {
+      const isMine =
+        Boolean(gameState.nationalTeam?.isUserCoach) &&
+        (gameState.nationalTeam?.userTeamId || 'nt_bra') === team.id;
+      return !isMine;
+    })
+      .map((team) => {
+        const rec = getNationalTeamCoachRecord(gameState.nationalTeam, team.id, managerName);
+        return {
+          id: team.id,
+          name: team.name,
+          confederation: team.confederation,
+          subtitle: `${team.confederation} · Força ${team.strength}`,
+          coachName: rec.coachName,
+          security: rec.security,
+        };
+      })
+      .sort((a, b) => a.security - b.security || a.name.localeCompare(b.name));
+  }, [gameState.nationalTeam, managerName]);
+
+  const selectedCoachProfile = useMemo(
+    () => carousel.freeAgentCoaches.find((c) => c.id === selectedCoachModalId) || null,
+    [carousel.freeAgentCoaches, selectedCoachModalId]
+  );
+
+  const currentUserCoachProfile = useMemo(
+    () => buildRealCoachProfileFromName(managerName, userClub),
+    [managerName, userClub]
+  );
+
+  const formatPpm = (ppm?: number) =>
+    typeof ppm === 'number' && ppm > 0 ? ppm.toFixed(2).replace('.', ',') : '—';
 
   const boardDesc = getConfidenceDescriptor(career.boardConfidence);
   const fanDesc = getConfidenceDescriptor(career.fanConfidence);
@@ -405,8 +557,38 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
     soundEngine.playClick();
     const res = onHireRealCoachForClub(coachId);
     setConfirmHireCoachId(null);
+    setSelectedCoachModalId(null);
     if (res.success) {
       soundEngine.playFanfare();
+    } else {
+      soundEngine.playWhistle(false);
+    }
+    setActionBanner({
+      positive: res.success,
+      message: res.feedbackText,
+    });
+  };
+
+  const handleAppointToExternal = (coach: RealCoachProfile) => {
+    if (!onAppointFreeCoachToEntity) return;
+    const pool = appointTargetType === 'CLUB' ? appointableClubs : appointableNationalTeams;
+    const chosen = pool.find((x) => x.id === appointTargetId) || pool[0];
+    if (!chosen) return;
+    soundEngine.playClick();
+    const res = onAppointFreeCoachToEntity(coach.id, {
+      entityType: appointTargetType,
+      entityId: chosen.id,
+      entityName: chosen.name,
+      confederation:
+        appointTargetType === 'NATIONAL_TEAM'
+          ? (chosen as (typeof appointableNationalTeams)[number]).confederation
+          : undefined,
+      currentCoachName: chosen.coachName,
+    });
+    if (res.success) {
+      soundEngine.playFanfare();
+      setSelectedCoachModalId(null);
+      setAppointTargetId('');
     } else {
       soundEngine.playWhistle(false);
     }
@@ -966,14 +1148,28 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800">
               <div>
                 <h3 className="text-base font-bold text-white">
-                  Central de Treinadores Reais & Dança das Cadeiras ({seasonYear})
+                  Mercado de Técnicos & Dança das Cadeiras ({seasonYear})
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Acompanhe a pressão sobre os técnicos de todas as divisões, candidate-se a cargos ameaçados ou contrate um treinador real livre para comandar o {userClub.name}.
+                  Explore técnicos livres com aproveitamento e histórico, contrate para o {userClub.name} ou movimente clubes e seleções em crise diretamente pelo mercado.
                 </p>
               </div>
 
               <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 overflow-x-auto self-start lg:self-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setCarouselSection('hire_free');
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    carouselSection === 'hire_free'
+                      ? 'bg-[#7ee259] text-[#081206] font-bold'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  Mercado de Livres ({carousel.freeAgentCoaches.length})
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -1000,21 +1196,7 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
                       : 'text-slate-300 hover:text-white'
                   }`}
                 >
-                  Técnicos de Seleções ({NATIONAL_TEAMS_CATALOG.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setCarouselSection('hire_free');
-                  }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    carouselSection === 'hire_free'
-                      ? 'bg-emerald-400 text-slate-950 font-bold'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  Técnicos Livres ({carousel.freeAgentCoaches.length})
+                  Seleções ({NATIONAL_TEAMS_CATALOG.length})
                 </button>
                 <button
                   type="button"
@@ -1028,8 +1210,56 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
                       : 'text-slate-300 hover:text-white'
                   }`}
                 >
-                  Demissões & Anúncios ({carousel.movementHistory.length})
+                  Demissões ({carousel.movementHistory.length})
                 </button>
+              </div>
+            </div>
+
+            {/* Compact KPI Overview Strip */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3.5">
+                <div className="text-[11px] font-medium text-slate-400">Livres no mercado</div>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <span className="text-xl font-black text-white font-mono tabular-nums">
+                    {marketKpis.totalFree}
+                  </span>
+                  <span className="text-[11px] text-[#7ee259] font-semibold">
+                    {marketKpis.eliteCount} elite (85+)
+                  </span>
+                </div>
+              </div>
+              <div className="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3.5">
+                <div className="text-[11px] font-medium text-slate-400">Maior média (PPM)</div>
+                <div className="mt-1 flex items-baseline gap-2 min-w-0">
+                  <span className="text-xl font-black text-sky-400 font-mono tabular-nums">
+                    {formatPpm(marketKpis.topPpmCoach?.ppm)}
+                  </span>
+                  <span className="text-[11px] text-slate-300 truncate">
+                    {marketKpis.topPpmCoach?.name || '—'}
+                  </span>
+                </div>
+              </div>
+              <div className="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3.5">
+                <div className="text-[11px] font-medium text-slate-400">Cargos pressionados</div>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <span className="text-xl font-black text-amber-400 font-mono tabular-nums">
+                    {marketKpis.pressuredTotal}
+                  </span>
+                  <span className="text-[11px] text-slate-400 tabular-nums">
+                    {marketKpis.pressuredClubsCount} clubes · {marketKpis.pressuredNtsCount} seleções
+                  </span>
+                </div>
+              </div>
+              <div className="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3.5">
+                <div className="text-[11px] font-medium text-slate-400">Campeões & trocas</div>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <span className="text-xl font-black text-emerald-400 font-mono tabular-nums">
+                    {marketKpis.championsCount}
+                  </span>
+                  <span className="text-[11px] text-slate-400 tabular-nums">
+                    com título · {carousel.movementHistory.length} trocas
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -1350,103 +1580,268 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
               </div>
             )}
 
-            {/* SECTION B: CONTRATAR TREINADOR REAL LIVRE PARA O SEU CLUBE */}
+            {/* SECTION B: MERCADO INTERATIVO DE TÉCNICOS LIVRES */}
             {carouselSection === 'hire_free' && (
               <div className="space-y-4">
-                <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                  <div className="text-slate-300 leading-relaxed">
-                    Como presidente/diretor do <strong className="text-white">{userClub.name}</strong>, você pode encerrar o ciclo de{' '}
-                    <strong className="text-amber-300">{managerName}</strong> (multa rescisória de{' '}
-                    <span className="font-mono tabular-nums">{formatCurrency(currentSeveranceCost)}</span>) e contratar qualquer treinador real disponível abaixo. O esquema tático preferido do novo comandante será aplicado automaticamente.
+                {/* Interactive Filters & Sorting Controls */}
+                <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
+                  <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                    {(
+                      [
+                        { id: 'ALL', label: 'Todos' },
+                        { id: 'ELITE', label: 'Elite (85+)' },
+                        { id: 'HIGH_PPM', label: 'PPM ≥ 1,70' },
+                        { id: 'CHAMPIONS', label: 'Campeões' },
+                        { id: 'BRASIL', label: 'Brasil' },
+                        { id: 'EUROPA', label: 'Europa' },
+                        { id: 'SUL_AMERICA', label: 'Am. do Sul' },
+                      ] as const
+                    ).map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setFreeFilter(f.id);
+                        }}
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                          freeFilter === f.id
+                            ? 'bg-[#7ee259] text-[#081206] font-bold'
+                            : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <select
+                      value={freeFormationFilter}
+                      onChange={(e) => setFreeFormationFilter(e.target.value as 'ALL' | FormationType)}
+                      className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-[#7ee259] cursor-pointer"
+                    >
+                      <option value="ALL">Qualquer esquema</option>
+                      <option value="4-2-3-1">4-2-3-1</option>
+                      <option value="4-3-3">4-3-3</option>
+                      <option value="4-4-2">4-4-2</option>
+                      <option value="3-5-2">3-5-2</option>
+                      <option value="3-4-3">3-4-3</option>
+                      <option value="4-1-4-1">4-1-4-1</option>
+                    </select>
+
+                    <select
+                      value={freeSort}
+                      onChange={(e) =>
+                        setFreeSort(
+                          e.target.value as
+                            | 'prestige'
+                            | 'ppm'
+                            | 'cheapest'
+                            | 'youngest'
+                            | 'oldest'
+                            | 'trophies'
+                        )
+                      }
+                      className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-[#7ee259] cursor-pointer"
+                    >
+                      <option value="prestige">Ordenar: Prestígio</option>
+                      <option value="ppm">Ordenar: Maior PPM</option>
+                      <option value="cheapest">Ordenar: Menor custo</option>
+                      <option value="trophies">Ordenar: Títulos</option>
+                      <option value="youngest">Ordenar: Mais jovem</option>
+                      <option value="oldest">Ordenar: Mais experiente</option>
+                    </select>
+
+                    <span className="text-slate-400 font-mono tabular-nums pl-1">
+                      {filteredFreeCoaches.length} exibidos
+                    </span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                  {filteredFreeCoaches.map((coach) => {
-                    const totalCost = currentSeveranceCost + coach.signingFee;
-                    const canAfford = userClub.finances.balance >= totalCost;
-                    const isConfirming = confirmHireCoachId === coach.id;
+                {filteredFreeCoaches.length === 0 ? (
+                  <div className="text-center py-12 border border-dashed border-slate-800 rounded-xl">
+                    <Users className="w-8 h-8 text-slate-600 mx-auto mb-2.5" />
+                    <p className="text-sm font-semibold text-slate-200">
+                      Nenhum técnico encontrado com esses filtros
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCoachSearch('');
+                        setFreeFilter('ALL');
+                        setFreeFormationFilter('ALL');
+                      }}
+                      className="mt-3 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+                    >
+                      Limpar filtros
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                    {filteredFreeCoaches.map((coach) => {
+                      const totalCost = currentSeveranceCost + coach.signingFee;
+                      const canAfford = userClub.finances.balance >= totalCost;
+                      const isConfirming = confirmHireCoachId === coach.id;
+                      const ppmColor =
+                        (coach.ppm ?? 0) >= 1.85
+                          ? 'text-[#7ee259]'
+                          : (coach.ppm ?? 0) >= 1.55
+                          ? 'text-sky-400'
+                          : 'text-slate-300';
 
-                    return (
-                      <div
-                        key={coach.id}
-                        className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-4"
-                      >
-                        <div>
-                          <div className="flex items-start justify-between gap-3">
-                            <div>
-                              <h4 className="text-sm font-bold text-white">{coach.name}</h4>
-                              <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
-                                {coach.nationality} · {coach.age} anos · Prestígio{' '}
-                                <strong className="text-sky-400 font-mono">{coach.prestige}</strong>
-                              </p>
+                      return (
+                        <div
+                          key={coach.id}
+                          className="bg-slate-950/75 border border-slate-800 hover:border-slate-700 rounded-xl p-4 flex flex-col justify-between gap-3.5 transition-colors"
+                        >
+                          <div>
+                            <div className="flex items-start justify-between gap-2.5">
+                              <div className="min-w-0">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    soundEngine.playClick();
+                                    setSelectedCoachModalId(coach.id);
+                                    setAppointTargetId('');
+                                  }}
+                                  className="text-left text-sm font-bold text-white hover:text-[#7ee259] transition-colors cursor-pointer truncate block max-w-full"
+                                >
+                                  {coach.name}
+                                </button>
+                                <p className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
+                                  {coach.nationality} · {coach.age} anos
+                                  {coach.roleLabel && coach.roleLabel !== 'Treinador'
+                                    ? ` · ${coach.roleLabel}`
+                                    : ''}
+                                </p>
+                              </div>
+
+                              <div className="text-right shrink-0 font-mono tabular-nums">
+                                <div className="text-base font-black text-sky-400 leading-none">
+                                  {coach.prestige}
+                                </div>
+                                <div className="text-[10px] text-slate-500 mt-0.5">prestígio</div>
+                              </div>
                             </div>
-                            <div className="text-right text-xs font-mono tabular-nums shrink-0">
-                              <div className="text-emerald-400 font-bold">
+
+                            {/* Key Transfermarkt-style stats row */}
+                            <div className="mt-3 grid grid-cols-3 gap-2 py-2.5 border-y border-slate-800/70 text-[11px]">
+                              <div>
+                                <div className="text-slate-500">Média PPM</div>
+                                <div className={`font-mono font-bold tabular-nums mt-0.5 ${ppmColor}`}>
+                                  {formatPpm(coach.ppm)}
+                                </div>
+                              </div>
+                              <div>
+                                <div className="text-slate-500">Livre desde</div>
+                                <div className="font-mono text-slate-200 tabular-nums mt-0.5">
+                                  {coach.freeSince || 'Livre'}
+                                </div>
+                              </div>
+                              <div className="min-w-0">
+                                <div className="text-slate-500">Títulos</div>
+                                <div className="font-mono font-bold text-amber-300 tabular-nums mt-0.5 inline-flex items-center gap-1">
+                                  {(coach.trophies ?? 0) > 0 ? (
+                                    <>
+                                      <Trophy className="w-3 h-3 shrink-0" />
+                                      <span>{coach.trophies}</span>
+                                    </>
+                                  ) : (
+                                    <span className="text-slate-500">—</span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="mt-2.5 space-y-1 text-xs">
+                              <div className="text-slate-200 truncate">
+                                <span className="text-sky-300 font-semibold">
+                                  {coach.preferredFormation} · {coach.mentality}
+                                </span>
+                              </div>
+                              <div className="text-[11px] text-slate-400 truncate">
+                                {coach.styleLabel}
+                              </div>
+                              {coach.lastTeam && (
+                                <div className="text-[11px] text-slate-500 truncate">
+                                  Último trabalho: <span className="text-slate-300">{coach.lastTeam}</span>
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="mt-3 flex items-center justify-between text-[11px] font-mono tabular-nums">
+                              <span className="text-emerald-400 font-bold">
                                 {formatCurrency(coach.monthlySalaryDemand)}/mês
-                              </div>
-                              <div className="text-[11px] text-slate-500">
+                              </span>
+                              <span className="text-slate-400">
                                 Luvas: {formatCurrency(coach.signingFee)}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="pt-3 border-t border-slate-800/80 space-y-2 text-xs">
+                            <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono tabular-nums">
+                              <span>Total c/ rescisão:</span>
+                              <strong className={canAfford ? 'text-white' : 'text-rose-400'}>
+                                {formatCurrency(totalCost)}
+                              </strong>
+                            </div>
+
+                            {isConfirming ? (
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleConfirmHireRealCoach(coach.id)}
+                                  className="flex-1 px-2.5 py-1.5 rounded-lg bg-[#7ee259] hover:bg-[#91ea6f] text-[#081206] font-bold whitespace-nowrap cursor-pointer transition-colors"
+                                >
+                                  Confirmar
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmHireCoachId(null)}
+                                  className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold whitespace-nowrap cursor-pointer transition-colors"
+                                >
+                                  Cancelar
+                                </button>
                               </div>
-                            </div>
-                          </div>
-
-                          <div className="mt-3 text-xs text-slate-300">
-                            <span className="text-sky-300 font-semibold">
-                              {coach.preferredFormation} · {coach.mentality}
-                            </span>{' '}
-                            · {coach.styleLabel}
+                            ) : (
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    soundEngine.playClick();
+                                    setSelectedCoachModalId(coach.id);
+                                    setAppointTargetId('');
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                                >
+                                  Ver perfil
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={!canAfford}
+                                  onClick={() => {
+                                    soundEngine.playClick();
+                                    setConfirmHireCoachId(coach.id);
+                                  }}
+                                  className={`flex-1 px-2.5 py-1.5 rounded-lg font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors ${
+                                    canAfford
+                                      ? 'bg-sky-400 hover:bg-sky-300 text-slate-950 cursor-pointer'
+                                      : 'bg-slate-900 text-slate-600 border border-slate-800 cursor-not-allowed'
+                                  }`}
+                                >
+                                  <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                                  <span>Contratar</span>
+                                </button>
+                              </div>
+                            )}
                           </div>
                         </div>
-
-                        <div className="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <span className="text-slate-400 font-mono tabular-nums">
-                            Total c/ rescisão:{' '}
-                            <strong className={canAfford ? 'text-white' : 'text-rose-400'}>
-                              {formatCurrency(totalCost)}
-                            </strong>
-                          </span>
-
-                          {isConfirming ? (
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => handleConfirmHireRealCoach(coach.id)}
-                                className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
-                              >
-                                Confirmar Anúncio
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmHireCoachId(null)}
-                                className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
-                              >
-                                Cancelar
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={!canAfford}
-                              onClick={() => {
-                                soundEngine.playClick();
-                                setConfirmHireCoachId(coach.id);
-                              }}
-                              className={`px-3.5 py-1.5 rounded-lg font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
-                                canAfford
-                                  ? 'bg-sky-400 hover:bg-sky-300 text-slate-950 cursor-pointer'
-                                  : 'bg-slate-900 text-slate-600 border border-slate-800 cursor-not-allowed'
-                              }`}
-                            >
-                              <UserCheck className="w-3.5 h-3.5 shrink-0" />
-                              <span>Demitir Atual & Contratar</span>
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
@@ -2242,6 +2637,227 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
               : { feedbackText: 'Coletiva concluída.' }
           }
         />
+      )}
+      {/* MODAL INTERATIVO: PERFIL, COMPARAÇÃO E CONTRATAÇÃO NO MERCADO */}
+      {selectedCoachProfile && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setSelectedCoachModalId(null)}
+        >
+          <div
+            className="w-full max-w-2xl bg-[#0d1117] border border-slate-700 rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-5 border-b border-slate-800 flex items-start justify-between gap-4">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#7ee259]">
+                  Mercado de Técnicos · Perfil Completo
+                </div>
+                <h3 className="text-xl font-black text-white mt-0.5">
+                  {selectedCoachProfile.name}
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
+                  {selectedCoachProfile.nationality} · {selectedCoachProfile.age} anos ·{' '}
+                  {selectedCoachProfile.roleLabel || 'Treinador'}
+                  {selectedCoachProfile.lastTeam
+                    ? ` · Último trabalho: ${selectedCoachProfile.lastTeam}`
+                    : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedCoachModalId(null)}
+                className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 cursor-pointer"
+              >
+                Fechar
+              </button>
+            </div>
+
+            <div className="p-5 space-y-5 overflow-y-auto text-xs">
+              {/* Highlight stats */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                  <div className="text-slate-500">Prestígio</div>
+                  <div className="text-xl font-black text-sky-400 font-mono tabular-nums mt-0.5">
+                    {selectedCoachProfile.prestige}
+                  </div>
+                </div>
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                  <div className="text-slate-500">Média PPM</div>
+                  <div className="text-xl font-black text-[#7ee259] font-mono tabular-nums mt-0.5">
+                    {formatPpm(selectedCoachProfile.ppm)}
+                  </div>
+                </div>
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                  <div className="text-slate-500">Livre desde</div>
+                  <div className="text-sm font-bold text-white font-mono tabular-nums mt-1.5">
+                    {selectedCoachProfile.freeSince || 'Livre'}
+                  </div>
+                </div>
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                  <div className="text-slate-500">Títulos</div>
+                  <div className="text-xl font-black text-amber-300 font-mono tabular-nums mt-0.5">
+                    {selectedCoachProfile.trophies ?? 0}
+                  </div>
+                </div>
+              </div>
+
+              {/* Head-to-head comparison vs current club manager */}
+              <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+                <div className="font-bold text-white mb-3">
+                  Comparativo com o comando atual ({userClub.shortName})
+                </div>
+                <div className="grid grid-cols-3 gap-2 text-[11px] font-semibold text-slate-500 pb-2 border-b border-slate-800">
+                  <span>Critério</span>
+                  <span className="text-white">{selectedCoachProfile.name}</span>
+                  <span className="text-amber-300">{managerName} (Atual)</span>
+                </div>
+                <div className="divide-y divide-slate-800/70">
+                  <div className="grid grid-cols-3 gap-2 py-2">
+                    <span className="text-slate-400">Prestígio</span>
+                    <span className="font-mono font-bold text-sky-400 tabular-nums">
+                      {selectedCoachProfile.prestige}
+                    </span>
+                    <span className="font-mono text-slate-300 tabular-nums">
+                      {currentUserCoachProfile.prestige}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 py-2">
+                    <span className="text-slate-400">Esquema / Estilo</span>
+                    <span className="text-slate-100">
+                      {selectedCoachProfile.preferredFormation} · {selectedCoachProfile.mentality}
+                    </span>
+                    <span className="text-slate-300">
+                      {userClub.tactics.formation} · {userClub.tactics.mentality}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 py-2">
+                    <span className="text-slate-400">Filosofia</span>
+                    <span className="text-slate-200">{selectedCoachProfile.styleLabel}</span>
+                    <span className="text-slate-400">{currentUserCoachProfile.styleLabel}</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 py-2">
+                    <span className="text-slate-400">Salário mensal</span>
+                    <span className="font-mono text-emerald-400 font-bold tabular-nums">
+                      {formatCurrency(selectedCoachProfile.monthlySalaryDemand)}
+                    </span>
+                    <span className="font-mono text-slate-300 tabular-nums">
+                      {formatCurrency(career.monthlySalary)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action 1: Hire for user club */}
+              <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div className="font-bold text-white">
+                    Contratar para o {userClub.name}
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-0.5 font-mono tabular-nums">
+                    Rescisão ({formatCurrency(currentSeveranceCost)}) + Luvas (
+                    {formatCurrency(selectedCoachProfile.signingFee)}) ={' '}
+                    <strong className="text-white">
+                      {formatCurrency(currentSeveranceCost + selectedCoachProfile.signingFee)}
+                    </strong>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={
+                    userClub.finances.balance <
+                    currentSeveranceCost + selectedCoachProfile.signingFee
+                  }
+                  onClick={() => handleConfirmHireRealCoach(selectedCoachProfile.id)}
+                  className={`px-4 py-2 rounded-lg font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors ${
+                    userClub.finances.balance >=
+                    currentSeveranceCost + selectedCoachProfile.signingFee
+                      ? 'bg-[#7ee259] hover:bg-[#91ea6f] text-[#081206] cursor-pointer'
+                      : 'bg-slate-900 text-slate-600 border border-slate-800 cursor-not-allowed'
+                  }`}
+                >
+                  <UserCheck className="w-4 h-4 shrink-0" />
+                  <span>Demitir Atual & Contratar</span>
+                </button>
+              </div>
+
+              {/* Action 2: Appoint to any club or national team */}
+              {onAppointFreeCoachToEntity && (
+                <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
+                  <div>
+                    <div className="font-bold text-white">
+                      Movimentar Mercado: Contratar em outro clube ou seleção
+                    </div>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      Os cargos mais pressionados aparecem no topo. O treinador substituído entra automaticamente na lista de técnicos livres.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAppointTargetType('CLUB');
+                          setAppointTargetId('');
+                        }}
+                        className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                          appointTargetType === 'CLUB'
+                            ? 'bg-sky-400 text-slate-950 font-bold'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        Clube
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAppointTargetType('NATIONAL_TEAM');
+                          setAppointTargetId('');
+                        }}
+                        className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                          appointTargetType === 'NATIONAL_TEAM'
+                            ? 'bg-indigo-400 text-slate-950 font-bold'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        Seleção
+                      </button>
+                    </div>
+
+                    <select
+                      value={
+                        appointTargetId ||
+                        (appointTargetType === 'CLUB'
+                          ? appointableClubs[0]?.id || ''
+                          : appointableNationalTeams[0]?.id || '')
+                      }
+                      onChange={(e) => setAppointTargetId(e.target.value)}
+                      className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400 cursor-pointer"
+                    >
+                      {(appointTargetType === 'CLUB'
+                        ? appointableClubs
+                        : appointableNationalTeams
+                      ).map((opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {opt.name} ({opt.subtitle}) · Atual: {opt.coachName} ({opt.security}%)
+                        </option>
+                      ))}
+                    </select>
+
+                    <button
+                      type="button"
+                      onClick={() => handleAppointToExternal(selectedCoachProfile)}
+                      className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                    >
+                      Oficializar Troca
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

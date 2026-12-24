@@ -1,0 +1,262 @@
+TECNICOS LIVRES
+
+Didier Deschamps	Didier Deschamps
+58 anos
+Treinador
+31/07/2026	1,90	França	1
+Gareth Southgate	Gareth Southgate
+56 anos
+Treinador
+16/07/2024	1,67	Inglaterra	-
+Pep Guardiola	Pep Guardiola
+55 anos
+Treinador
+30/06/2026	2.32	Manchester City FC	-
+Slot Arne	Slot Arne
+48 anos
+Treinador
+30/05/2026	2.02	Liverpool FC	-
+Julian Nagelsmann	Julian Nagelsmann
+39 anos
+Treinador
+03/07/2026	1,95	Alemanha	1
+Michael Carrick	Michael Carrick
+45 anos
+Treinador
+12/11/2026	1,60	Manchester United FC	-
+Joaquim Löw	Joaquim Löw
+66 anos
+Treinador
+31/07/2021	1,87	Alemanha	-
+Igor Tudor	Igor Tudor
+48 anos
+Treinador
+29/03/2026	1,58	Tottenham Hotspur	-
+Ronald Koeman	Ronald Koeman
+63 anos
+Treinador
+31/07/2026	1,83	Holanda	-
+Thiago Motta	Thiago Motta
+44 anos
+Treinador
+23/03/2025	1,56	Juventus FC	-
+Sean Dyche	Sean Dyche
+55 anos
+Treinador
+12/02/2026	1,33	Nottingham Forest	-
+Pierre Sage	Pierre Sage
+47 anos
+Treinador
+12/11/2026	1,91	Crystal Palace FC	-
+Eddie Howe	Eddie Howe
+49 anos
+Treinador
+31/07/2026	1,54	Newcastle United	-
+Vítor Pereira	Vítor Pereira
+58 anos
+Treinador
+30/06/2026	1,84	Nottingham Forest	-
+Rudi Garcia	Rudi Garcia
+62 anos
+Treinador
+31/07/2026	1,74	Bélgica	-
+Emerse Faé	Emerse Faé
+42 anos
+Treinador
+31/07/2026	1,75	Costa do Marfim	-
+Ole Werner	Ole Werner
+38 anos
+Treinador
+17/06/2026	1,70	RB Leipzig	-
+Pape Thiaw	Pape Thiaw
+45 anos
+Treinador
+11/07/2026	2.22	Senegal	-
+Zsolt Löw	Zsolt Löw
+47 anos
+Treinador
+30/06/2025	1.13	RB Leipzig	-
+Jon Dahl Tomasson	Jon Dahl Tomasson
+50 anos
+Treinador
+14/10/2025	1,60	Suécia	-
+Kasper Hjulmand	Kasper Hjulmand
+54 anos
+Treinador
+30/06/2026	1,50	Bayer 04 Leverkusen	-
+Rui Borges	Rui Borges
+45 anos
+Treinador
+01/11/2026	1,80	CP Esportivo	-
+Vincenzo Montella	Vincenzo Montella
+52 anos
+Treinador
+09/10/2026	1,59	Peru	-
+Antonio Conte	Antonio Conte
+57 anos
+Treinador
+04/06/2026	1,98	Nápoles	-
+Gary O'Neil	Gary O'Neil
+43 anos
+Treinador
+30/06/2026	1.17	RC Strasbourg Alsácia	-
+Sebastián Beccacece	Sebastián Beccacece
+46 anos
+Treinador
+31/07/2026	1,51	Equador	-
+Habib Beye	Habib Beye
+49 anos
+Treinador
+30/06/2026	1,69	Olympique Marselha	-
+Marcelo Bielsa	Marcelo Bielsa
+71 anos
+Treinador
+30/06/2026	1,67	Uruguai	-
+Sam Allardyce	Sam Allardyce
+72 anos
+Treinador
+30/06/2023	1,39	Leeds United FC	-
+Fabio Grosso	Fabio Grosso
+49 anos
+Treinador
+06/09/2026	1,70	ACF Fiorentina	-
+Hugo Oliveira	Hugo Oliveira
+47 anos
+Treinador
+18/11/2026	1,46	RC Strasbourg Alsácia	-
+Rui Barros	Rui Barros
+61 anos
+Treinador
+30/06/2024	1,15	FC Porto	-
+Marcelino	Marcelino
+61 anos
+Treinador
+30/06/2026	1,63	FC Villarreal	-
+Rob Edwards	Rob Edwards
+43 anos
+Treinador
+11/06/2026	1,36	Wolverhampton Wanderers	-
+Stefano Pioli	Stefano Pioli
+61 anos
+Treinador
+04/11/2025	1,56	ACF Fiorentina	-
+Mario Yepes	Mario Yepes
+50 anos
+Treinador
+31/12/2021	1,64	Colômbia	-
+Nuno Espírito Santo	Nuno Espírito Santo
+52 anos
+Treinador
+03/11/2026	1,68	West Ham United	-
+Otto Addo	Otto Addo
+51 anos
+Treinador
+31/03/2026	1,36	Gana	-
+Masanaga Kageyama	Masanaga Kageyama
+59 anos
+Treinador
+07/10/2025	1,29	Japão	-
+Vladimir Petkovic	Vladimir Petkovic
+63 anos
+Treinador
+03/08/2026	1,76	Argélia	-
+Willy Sagnol	Willy Sagnol
+49 anos
+Treinador
+25/09/2026	1,56	Geórgia	-
+Ismail Kartal	Ismail Kartal
+65 anos
+Treinador
+27/10/2026	1,79	Fenerbahçe	-
+Franck Haise	Franck Haise
+55 anos
+Treinador
+27/11/2026	1,55	Estádio Rennais FC	-
+Rubén Baraja	Rubén Baraja
+51 anos
+Treinador
+23/12/2024	1,37	Valencia CF	-
+Nemanja Filipović	Nemanja Filipović
+51 anos
+Diretor
+12/10/2025		Servia	-
+Ralph Hasenhüttl	Ralph Hasenhüttl
+59 anos
+Treinador
+04/05/2025	1,45	VfL Wolfsburg	-
+Paulo Simonis	Paulo Simonis
+41 anos
+Treinador
+09/11/2025	1,33	VfL Wolfsburg	-
+Daniel Bauer	Daniel Bauer
+44 anos
+Treinador
+08/03/2026	1,84	VfL Wolfsburg	-
+Marc Brys	Marc Brys
+64 anos
+Treinador
+01/12/2025	1,39	Camarões	-
+Giovanni van Bronckhorst	Giovanni van Bronckhorst
+51 anos
+Treinador
+14/12/2026	1,85	Feyenoord	-
+Fernando Diniz	Fernando Diniz
+52 anos
+Treinador
+07/10/2026	1,47	SC Corinthians	-
+Títe	Título
+65 anos
+Treinador
+07/12/2026	1,82	Botafogo FR	-
+Roger Machado	Roger Machado
+51 anos
+Treinador
+13/05/2026	1,67	São Paulo FC	-
+Sylvinho	Sylvinho
+52 anos
+Treinador
+19/05/2026	1,46	Albânia	-
+Jairo Swirsky	Jairo Swirsky
+58 anos
+Treinador
+20/11/2024	3,00	SC Internacional	-
+Oswaldo de Oliveira	Oswaldo de Oliveira
+76 anos
+Treinador
+27/09/2019	1,72	Fluminense FC	-
+André Jardine	André Jardine
+47 anos
+Treinador
+01/12/2026	1,77	Clube Shabab Al-Ahli	-
+Fernando Seabra	Fernando Seabra
+49 anos
+Treinador
+27/10/2026	1,49	Coritiba FC	-
+Jádson Viera	Jádson Viera
+45 anos
+Treinador
+31/12/2026	1,48	CA Independente	-
+Paulo Autori	Paulo Autori
+70 anos
+Treinador
+08/11/2026	1,51	Fortaleza EC	-
+David Luiz	David Luiz
+39 anos
+Inter-estagiário
+04/12/2026		Paphos FC	-
+Rafael Guanaes	Rafael Guanaes
+45 anos
+Treinador
+03/12/2026	1,57	Mirasol FC	-
+Léo Condé	Léo Condé
+48 anos
+Treinador
+15/09/2026	1,50	Clube do Remo	-
+Gilmar Dal Pozzo	Gilmar Dal Pozzo
+57 anos
+Treinador
+06/09/2026	1,50	Esporte Recife	-
+Thiago Carpini	Thiago Carpini
+42 anos
+Treinador
+07/12/2026	1,49	Clube do Remo

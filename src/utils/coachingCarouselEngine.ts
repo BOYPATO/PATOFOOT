@@ -134,7 +134,7 @@ export const INITIAL_FREE_AGENT_REAL_COACHES: RealCoachProfile[] = [
     id: 'rc_fernando_diniz',
     name: 'Fernando Diniz',
     nationality: 'Brasil',
-    age: 51,
+    age: 52,
     prestige: 85,
     preferredFormation: '4-3-3',
     mentality: 'Ofensivo',
@@ -142,6 +142,11 @@ export const INITIAL_FREE_AGENT_REAL_COACHES: RealCoachProfile[] = [
     styleLabel: 'Posse Associativa & Aproximação',
     monthlySalaryDemand: 1_050_000,
     signingFee: 2_200_000,
+    roleLabel: 'Treinador',
+    freeSince: '07/10/2026',
+    ppm: 1.47,
+    lastTeam: 'SC Corinthians',
+    trophies: 0,
   },
   {
     id: 'rc_felipao',
@@ -212,7 +217,7 @@ export const INITIAL_FREE_AGENT_REAL_COACHES: RealCoachProfile[] = [
     id: 'rc_roger_machado',
     name: 'Roger Machado',
     nationality: 'Brasil',
-    age: 50,
+    age: 51,
     prestige: 82,
     preferredFormation: '4-2-3-1',
     mentality: 'Equilibrado',
@@ -220,6 +225,11 @@ export const INITIAL_FREE_AGENT_REAL_COACHES: RealCoachProfile[] = [
     styleLabel: 'Organização Tática & Corredores',
     monthlySalaryDemand: 780_000,
     signingFee: 1_600_000,
+    roleLabel: 'Treinador',
+    freeSince: '13/05/2026',
+    ppm: 1.67,
+    lastTeam: 'São Paulo FC',
+    trophies: 0,
   },
   {
     id: 'rc_mano_menezes',
@@ -303,7 +313,7 @@ export const INITIAL_FREE_AGENT_REAL_COACHES: RealCoachProfile[] = [
     id: 'rc_leo_conde',
     name: 'Léo Condé',
     nationality: 'Brasil',
-    age: 47,
+    age: 48,
     prestige: 78,
     preferredFormation: '4-2-3-1',
     mentality: 'Equilibrado',
@@ -311,6 +321,11 @@ export const INITIAL_FREE_AGENT_REAL_COACHES: RealCoachProfile[] = [
     styleLabel: 'Equilíbrio & Bola Parada Forte',
     monthlySalaryDemand: 480_000,
     signingFee: 950_000,
+    roleLabel: 'Treinador',
+    freeSince: '15/09/2026',
+    ppm: 1.5,
+    lastTeam: 'Clube do Remo',
+    trophies: 0,
   },
   {
     id: 'rc_antonio_oliveira',
@@ -420,7 +435,7 @@ export const INITIAL_FREE_AGENT_REAL_COACHES: RealCoachProfile[] = [
     id: 'rc_dal_pozzo',
     name: 'Gilmar Dal Pozzo',
     nationality: 'Brasil',
-    age: 56,
+    age: 57,
     prestige: 73,
     preferredFormation: '4-4-2',
     mentality: 'Defensivo',
@@ -428,6 +443,11 @@ export const INITIAL_FREE_AGENT_REAL_COACHES: RealCoachProfile[] = [
     styleLabel: 'Firmeza Defensiva',
     monthlySalaryDemand: 270_000,
     signingFee: 520_000,
+    roleLabel: 'Treinador',
+    freeSince: '06/09/2026',
+    ppm: 1.5,
+    lastTeam: 'Sport Recife',
+    trophies: 0,
   },
   {
     id: 'rc_barroca',
@@ -485,7 +505,7 @@ export const INITIAL_FREE_AGENT_REAL_COACHES: RealCoachProfile[] = [
     id: 'rc_gareth_southgate',
     name: 'Gareth Southgate',
     nationality: 'Inglaterra',
-    age: 55,
+    age: 56,
     prestige: 88,
     preferredFormation: '4-2-3-1',
     mentality: 'Equilibrado',
@@ -493,6 +513,11 @@ export const INITIAL_FREE_AGENT_REAL_COACHES: RealCoachProfile[] = [
     styleLabel: 'Gestão de Seleções & Organização Tática',
     monthlySalaryDemand: 1_550_000,
     signingFee: 3_500_000,
+    roleLabel: 'Treinador',
+    freeSince: '16/07/2024',
+    ppm: 1.67,
+    lastTeam: 'Inglaterra',
+    trophies: 0,
   },
   {
     id: 'rc_graham_potter',
@@ -511,7 +536,7 @@ export const INITIAL_FREE_AGENT_REAL_COACHES: RealCoachProfile[] = [
     id: 'rc_sean_dyche',
     name: 'Sean Dyche',
     nationality: 'Inglaterra',
-    age: 54,
+    age: 55,
     prestige: 81,
     preferredFormation: '4-4-2',
     mentality: 'Defensivo',
@@ -519,12 +544,17 @@ export const INITIAL_FREE_AGENT_REAL_COACHES: RealCoachProfile[] = [
     styleLabel: 'Solidez Física & Bola Aérea Inglesa',
     monthlySalaryDemand: 890_000,
     signingFee: 1_900_000,
+    roleLabel: 'Treinador',
+    freeSince: '12/02/2026',
+    ppm: 1.33,
+    lastTeam: 'Nottingham Forest',
+    trophies: 0,
   },
   {
     id: 'rc_gary_oneil',
     name: "Gary O'Neil",
     nationality: 'Inglaterra',
-    age: 42,
+    age: 43,
     prestige: 79,
     preferredFormation: '4-2-3-1',
     mentality: 'Equilibrado',
@@ -532,6 +562,11 @@ export const INITIAL_FREE_AGENT_REAL_COACHES: RealCoachProfile[] = [
     styleLabel: 'Transição Rápida & Adaptação ao Rival',
     monthlySalaryDemand: 680_000,
     signingFee: 1_400_000,
+    roleLabel: 'Treinador',
+    freeSince: '30/06/2026',
+    ppm: 1.17,
+    lastTeam: 'RC Strasbourg',
+    trophies: 0,
   },
   {
     id: 'rc_steven_gerrard',
@@ -662,6 +697,11 @@ export const INITIAL_FREE_AGENT_REAL_COACHES: RealCoachProfile[] = [
     styleLabel: 'Posse Progressiva & Escola Alemã',
     monthlySalaryDemand: 1_350_000,
     signingFee: 2_800_000,
+    roleLabel: 'Treinador',
+    freeSince: '31/07/2021',
+    ppm: 1.87,
+    lastTeam: 'Alemanha',
+    trophies: 0,
   },
   {
     id: 'rc_rafael_benitez',
@@ -675,6 +715,1031 @@ export const INITIAL_FREE_AGENT_REAL_COACHES: RealCoachProfile[] = [
     styleLabel: 'Compactação Estratégica & Copas',
     monthlySalaryDemand: 1_150_000,
     signingFee: 2_300_000,
+  },
+  // Lista ampliada de técnicos reais livres no mercado (2026/27)
+  {
+    id: 'rc_didier_deschamps',
+    name: 'Didier Deschamps',
+    nationality: 'França',
+    age: 58,
+    prestige: 91,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Equilibrado',
+    passing: 'Misto',
+    styleLabel: 'Pragmatismo Campeão & Mata-Mata',
+    monthlySalaryDemand: 1_950_000,
+    signingFee: 4_500_000,
+    roleLabel: 'Treinador',
+    freeSince: '31/07/2026',
+    ppm: 1.9,
+    lastTeam: 'França',
+    trophies: 1,
+  },
+  {
+    id: 'rc_pep_guardiola',
+    name: 'Pep Guardiola',
+    nationality: 'Espanha',
+    age: 55,
+    prestige: 97,
+    preferredFormation: '4-3-3',
+    mentality: 'Ofensivo',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Jogo de Posição & Domínio Total',
+    monthlySalaryDemand: 3_200_000,
+    signingFee: 7_500_000,
+    roleLabel: 'Treinador',
+    freeSince: '30/06/2026',
+    ppm: 2.32,
+    lastTeam: 'Manchester City FC',
+    trophies: 0,
+  },
+  {
+    id: 'rc_arne_slot',
+    name: 'Arne Slot',
+    nationality: 'Holanda',
+    age: 48,
+    prestige: 92,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Ofensivo',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Pressão Organizada & Ritmo Alto',
+    monthlySalaryDemand: 2_300_000,
+    signingFee: 5_200_000,
+    roleLabel: 'Treinador',
+    freeSince: '30/05/2026',
+    ppm: 2.02,
+    lastTeam: 'Liverpool FC',
+    trophies: 0,
+  },
+  {
+    id: 'rc_julian_nagelsmann',
+    name: 'Julian Nagelsmann',
+    nationality: 'Alemanha',
+    age: 39,
+    prestige: 91,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Pressão Total',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Fluidez Moderna & Intensidade Alemã',
+    monthlySalaryDemand: 2_100_000,
+    signingFee: 4_800_000,
+    roleLabel: 'Treinador',
+    freeSince: '03/07/2026',
+    ppm: 1.95,
+    lastTeam: 'Alemanha',
+    trophies: 1,
+  },
+  {
+    id: 'rc_michael_carrick',
+    name: 'Michael Carrick',
+    nationality: 'Inglaterra',
+    age: 45,
+    prestige: 82,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Ofensivo',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Construção Limpa & Mobilidade',
+    monthlySalaryDemand: 1_100_000,
+    signingFee: 2_400_000,
+    roleLabel: 'Treinador',
+    freeSince: '12/11/2026',
+    ppm: 1.6,
+    lastTeam: 'Manchester United FC',
+    trophies: 0,
+  },
+  {
+    id: 'rc_igor_tudor',
+    name: 'Igor Tudor',
+    nationality: 'Croácia',
+    age: 48,
+    prestige: 82,
+    preferredFormation: '3-4-3',
+    mentality: 'Pressão Total',
+    passing: 'Misto',
+    styleLabel: 'Marcação Individual & Ritmo Físico',
+    monthlySalaryDemand: 1_150_000,
+    signingFee: 2_500_000,
+    roleLabel: 'Treinador',
+    freeSince: '29/03/2026',
+    ppm: 1.58,
+    lastTeam: 'Tottenham Hotspur',
+    trophies: 0,
+  },
+  {
+    id: 'rc_ronald_koeman',
+    name: 'Ronald Koeman',
+    nationality: 'Holanda',
+    age: 63,
+    prestige: 86,
+    preferredFormation: '4-3-3',
+    mentality: 'Equilibrado',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Escola Holandesa & Solidez',
+    monthlySalaryDemand: 1_450_000,
+    signingFee: 3_100_000,
+    roleLabel: 'Treinador',
+    freeSince: '31/07/2026',
+    ppm: 1.83,
+    lastTeam: 'Holanda',
+    trophies: 0,
+  },
+  {
+    id: 'rc_thiago_motta',
+    name: 'Thiago Motta',
+    nationality: 'Itália',
+    age: 44,
+    prestige: 84,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Equilibrado',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Saída Curta & Controle de Espaço',
+    monthlySalaryDemand: 1_350_000,
+    signingFee: 2_900_000,
+    roleLabel: 'Treinador',
+    freeSince: '23/03/2025',
+    ppm: 1.56,
+    lastTeam: 'Juventus FC',
+    trophies: 0,
+  },
+  {
+    id: 'rc_pierre_sage',
+    name: 'Pierre Sage',
+    nationality: 'França',
+    age: 47,
+    prestige: 84,
+    preferredFormation: '4-3-3',
+    mentality: 'Ofensivo',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Protagonismo Coletivo & Transições',
+    monthlySalaryDemand: 1_250_000,
+    signingFee: 2_700_000,
+    roleLabel: 'Treinador',
+    freeSince: '12/11/2026',
+    ppm: 1.91,
+    lastTeam: 'Crystal Palace FC',
+    trophies: 0,
+  },
+  {
+    id: 'rc_eddie_howe',
+    name: 'Eddie Howe',
+    nationality: 'Inglaterra',
+    age: 49,
+    prestige: 86,
+    preferredFormation: '4-3-3',
+    mentality: 'Pressão Total',
+    passing: 'Misto',
+    styleLabel: 'Intensidade Inglesa & Pressão Alta',
+    monthlySalaryDemand: 1_650_000,
+    signingFee: 3_600_000,
+    roleLabel: 'Treinador',
+    freeSince: '31/07/2026',
+    ppm: 1.54,
+    lastTeam: 'Newcastle United',
+    trophies: 0,
+  },
+  {
+    id: 'rc_vitor_pereira',
+    name: 'Vítor Pereira',
+    nationality: 'Portugal',
+    age: 58,
+    prestige: 85,
+    preferredFormation: '3-4-3',
+    mentality: 'Equilibrado',
+    passing: 'Misto',
+    styleLabel: 'Rigor Tático & Competitividade',
+    monthlySalaryDemand: 1_300_000,
+    signingFee: 2_800_000,
+    roleLabel: 'Treinador',
+    freeSince: '30/06/2026',
+    ppm: 1.84,
+    lastTeam: 'Nottingham Forest',
+    trophies: 0,
+  },
+  {
+    id: 'rc_rudi_garcia',
+    name: 'Rudi Garcia',
+    nationality: 'França',
+    age: 62,
+    prestige: 82,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Ofensivo',
+    passing: 'Misto',
+    styleLabel: 'Ataque pelos Lados & Experiência',
+    monthlySalaryDemand: 1_080_000,
+    signingFee: 2_300_000,
+    roleLabel: 'Treinador',
+    freeSince: '31/07/2026',
+    ppm: 1.74,
+    lastTeam: 'Bélgica',
+    trophies: 0,
+  },
+  {
+    id: 'rc_emerse_fae',
+    name: 'Emerse Faé',
+    nationality: 'Costa do Marfim',
+    age: 42,
+    prestige: 79,
+    preferredFormation: '4-3-3',
+    mentality: 'Equilibrado',
+    passing: 'Misto',
+    styleLabel: 'Energia Coletiva & Força Física',
+    monthlySalaryDemand: 680_000,
+    signingFee: 1_450_000,
+    roleLabel: 'Treinador',
+    freeSince: '31/07/2026',
+    ppm: 1.75,
+    lastTeam: 'Costa do Marfim',
+    trophies: 0,
+  },
+  {
+    id: 'rc_ole_werner',
+    name: 'Ole Werner',
+    nationality: 'Alemanha',
+    age: 38,
+    prestige: 81,
+    preferredFormation: '3-5-2',
+    mentality: 'Ofensivo',
+    passing: 'Misto',
+    styleLabel: 'Verticalidade Alemã & Jovens',
+    monthlySalaryDemand: 940_000,
+    signingFee: 2_000_000,
+    roleLabel: 'Treinador',
+    freeSince: '17/06/2026',
+    ppm: 1.7,
+    lastTeam: 'RB Leipzig',
+    trophies: 0,
+  },
+  {
+    id: 'rc_pape_thiaw',
+    name: 'Pape Thiaw',
+    nationality: 'Senegal',
+    age: 45,
+    prestige: 81,
+    preferredFormation: '4-3-3',
+    mentality: 'Equilibrado',
+    passing: 'Misto',
+    styleLabel: 'Transição Africana & Organização',
+    monthlySalaryDemand: 760_000,
+    signingFee: 1_600_000,
+    roleLabel: 'Treinador',
+    freeSince: '11/07/2026',
+    ppm: 2.22,
+    lastTeam: 'Senegal',
+    trophies: 0,
+  },
+  {
+    id: 'rc_zsolt_low',
+    name: 'Zsolt Löw',
+    nationality: 'Hungria',
+    age: 47,
+    prestige: 76,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Pressão Total',
+    passing: 'Misto',
+    styleLabel: 'Escola Red Bull & Pressing',
+    monthlySalaryDemand: 620_000,
+    signingFee: 1_250_000,
+    roleLabel: 'Treinador',
+    freeSince: '30/06/2025',
+    ppm: 1.13,
+    lastTeam: 'RB Leipzig',
+    trophies: 0,
+  },
+  {
+    id: 'rc_jon_dahl_tomasson',
+    name: 'Jon Dahl Tomasson',
+    nationality: 'Dinamarca',
+    age: 50,
+    prestige: 79,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Ofensivo',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Jogo Apoiado Nórdico & Ataque',
+    monthlySalaryDemand: 720_000,
+    signingFee: 1_500_000,
+    roleLabel: 'Treinador',
+    freeSince: '14/10/2025',
+    ppm: 1.6,
+    lastTeam: 'Suécia',
+    trophies: 0,
+  },
+  {
+    id: 'rc_kasper_hjulmand',
+    name: 'Kasper Hjulmand',
+    nationality: 'Dinamarca',
+    age: 54,
+    prestige: 83,
+    preferredFormation: '3-4-3',
+    mentality: 'Ofensivo',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Leitura Tática & Gestão Humana',
+    monthlySalaryDemand: 1_050_000,
+    signingFee: 2_200_000,
+    roleLabel: 'Treinador',
+    freeSince: '30/06/2026',
+    ppm: 1.5,
+    lastTeam: 'Bayer 04 Leverkusen',
+    trophies: 0,
+  },
+  {
+    id: 'rc_rui_borges',
+    name: 'Rui Borges',
+    nationality: 'Portugal',
+    age: 45,
+    prestige: 83,
+    preferredFormation: '4-4-2',
+    mentality: 'Ofensivo',
+    passing: 'Misto',
+    styleLabel: 'Disciplina Portuguesa & Verticalidade',
+    monthlySalaryDemand: 980_000,
+    signingFee: 2_100_000,
+    roleLabel: 'Treinador',
+    freeSince: '01/11/2026',
+    ppm: 1.8,
+    lastTeam: 'Sporting CP',
+    trophies: 0,
+  },
+  {
+    id: 'rc_vincenzo_montella',
+    name: 'Vincenzo Montella',
+    nationality: 'Itália',
+    age: 52,
+    prestige: 81,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Ofensivo',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Técnica Italiana & Ataque Fluido',
+    monthlySalaryDemand: 960_000,
+    signingFee: 2_050_000,
+    roleLabel: 'Treinador',
+    freeSince: '09/10/2026',
+    ppm: 1.59,
+    lastTeam: 'Peru',
+    trophies: 0,
+  },
+  {
+    id: 'rc_antonio_conte',
+    name: 'Antonio Conte',
+    nationality: 'Itália',
+    age: 57,
+    prestige: 92,
+    preferredFormation: '3-5-2',
+    mentality: 'Pressão Total',
+    passing: 'Misto',
+    styleLabel: 'Exigência Máxima & Alas Dominantes',
+    monthlySalaryDemand: 2_400_000,
+    signingFee: 5_500_000,
+    roleLabel: 'Treinador',
+    freeSince: '04/06/2026',
+    ppm: 1.98,
+    lastTeam: 'Napoli',
+    trophies: 0,
+  },
+  {
+    id: 'rc_sebastian_beccacece',
+    name: 'Sebastián Beccacece',
+    nationality: 'Argentina',
+    age: 46,
+    prestige: 80,
+    preferredFormation: '3-4-3',
+    mentality: 'Pressão Total',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Intensidade Sul-Americana & Posse',
+    monthlySalaryDemand: 780_000,
+    signingFee: 1_650_000,
+    roleLabel: 'Treinador',
+    freeSince: '31/07/2026',
+    ppm: 1.51,
+    lastTeam: 'Equador',
+    trophies: 0,
+  },
+  {
+    id: 'rc_habib_beye',
+    name: 'Habib Beye',
+    nationality: 'Senegal',
+    age: 49,
+    prestige: 80,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Equilibrado',
+    passing: 'Misto',
+    styleLabel: 'Organização Moderna & Transição',
+    monthlySalaryDemand: 820_000,
+    signingFee: 1_750_000,
+    roleLabel: 'Treinador',
+    freeSince: '30/06/2026',
+    ppm: 1.69,
+    lastTeam: 'Olympique Marselha',
+    trophies: 0,
+  },
+  {
+    id: 'rc_marcelo_bielsa',
+    name: 'Marcelo Bielsa',
+    nationality: 'Argentina',
+    age: 71,
+    prestige: 87,
+    preferredFormation: '3-4-3',
+    mentality: 'Pressão Total',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Ritmo Alucinante & Marcação Pressão',
+    monthlySalaryDemand: 1_450_000,
+    signingFee: 3_200_000,
+    roleLabel: 'Treinador',
+    freeSince: '30/06/2026',
+    ppm: 1.67,
+    lastTeam: 'Uruguai',
+    trophies: 0,
+  },
+  {
+    id: 'rc_sam_allardyce',
+    name: 'Sam Allardyce',
+    nationality: 'Inglaterra',
+    age: 72,
+    prestige: 76,
+    preferredFormation: '4-4-2',
+    mentality: 'Defensivo',
+    passing: 'Longo (Contra-ataque)',
+    styleLabel: 'Sobrevivência & Bola Parada',
+    monthlySalaryDemand: 680_000,
+    signingFee: 1_350_000,
+    roleLabel: 'Treinador',
+    freeSince: '30/06/2023',
+    ppm: 1.39,
+    lastTeam: 'Leeds United FC',
+    trophies: 0,
+  },
+  {
+    id: 'rc_fabio_grosso',
+    name: 'Fabio Grosso',
+    nationality: 'Itália',
+    age: 49,
+    prestige: 80,
+    preferredFormation: '4-3-3',
+    mentality: 'Ofensivo',
+    passing: 'Misto',
+    styleLabel: 'Amplitude & Equilíbrio Italiano',
+    monthlySalaryDemand: 810_000,
+    signingFee: 1_700_000,
+    roleLabel: 'Treinador',
+    freeSince: '06/09/2026',
+    ppm: 1.7,
+    lastTeam: 'ACF Fiorentina',
+    trophies: 0,
+  },
+  {
+    id: 'rc_hugo_oliveira',
+    name: 'Hugo Oliveira',
+    nationality: 'Portugal',
+    age: 47,
+    prestige: 75,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Equilibrado',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Desenvolvimento & Compactação',
+    monthlySalaryDemand: 520_000,
+    signingFee: 1_050_000,
+    roleLabel: 'Treinador',
+    freeSince: '18/11/2026',
+    ppm: 1.46,
+    lastTeam: 'RC Strasbourg',
+    trophies: 0,
+  },
+  {
+    id: 'rc_rui_barros',
+    name: 'Rui Barros',
+    nationality: 'Portugal',
+    age: 61,
+    prestige: 72,
+    preferredFormation: '4-3-3',
+    mentality: 'Equilibrado',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Formação & Controle de Meio',
+    monthlySalaryDemand: 390_000,
+    signingFee: 780_000,
+    roleLabel: 'Treinador',
+    freeSince: '30/06/2024',
+    ppm: 1.15,
+    lastTeam: 'FC Porto',
+    trophies: 0,
+  },
+  {
+    id: 'rc_marcelino',
+    name: 'Marcelino',
+    nationality: 'Espanha',
+    age: 61,
+    prestige: 84,
+    preferredFormation: '4-4-2',
+    mentality: 'Equilibrado',
+    passing: 'Misto',
+    styleLabel: 'Dupla Linha de 4 & Contra-Golpe',
+    monthlySalaryDemand: 1_250_000,
+    signingFee: 2_700_000,
+    roleLabel: 'Treinador',
+    freeSince: '30/06/2026',
+    ppm: 1.63,
+    lastTeam: 'Villarreal CF',
+    trophies: 0,
+  },
+  {
+    id: 'rc_rob_edwards',
+    name: 'Rob Edwards',
+    nationality: 'País de Gales',
+    age: 43,
+    prestige: 75,
+    preferredFormation: '3-5-2',
+    mentality: 'Defensivo',
+    passing: 'Longo (Contra-ataque)',
+    styleLabel: 'Intensidade Física & Jogo Direto',
+    monthlySalaryDemand: 580_000,
+    signingFee: 1_150_000,
+    roleLabel: 'Treinador',
+    freeSince: '11/06/2026',
+    ppm: 1.36,
+    lastTeam: 'Wolverhampton Wanderers',
+    trophies: 0,
+  },
+  {
+    id: 'rc_stefano_pioli',
+    name: 'Stefano Pioli',
+    nationality: 'Itália',
+    age: 61,
+    prestige: 85,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Ofensivo',
+    passing: 'Misto',
+    styleLabel: 'Transição Dinâmica & Gestão',
+    monthlySalaryDemand: 1_400_000,
+    signingFee: 3_000_000,
+    roleLabel: 'Treinador',
+    freeSince: '04/11/2025',
+    ppm: 1.56,
+    lastTeam: 'ACF Fiorentina',
+    trophies: 0,
+  },
+  {
+    id: 'rc_mario_yepes',
+    name: 'Mario Yepes',
+    nationality: 'Colômbia',
+    age: 50,
+    prestige: 74,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Equilibrado',
+    passing: 'Misto',
+    styleLabel: 'Liderança Defensiva & Raça',
+    monthlySalaryDemand: 410_000,
+    signingFee: 820_000,
+    roleLabel: 'Treinador',
+    freeSince: '31/12/2021',
+    ppm: 1.64,
+    lastTeam: 'Colômbia',
+    trophies: 0,
+  },
+  {
+    id: 'rc_nuno_espirito_santo',
+    name: 'Nuno Espírito Santo',
+    nationality: 'Portugal',
+    age: 52,
+    prestige: 85,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Defensivo',
+    passing: 'Longo (Contra-ataque)',
+    styleLabel: 'Bloco Baixo & Contra-Ataque Letal',
+    monthlySalaryDemand: 1_450_000,
+    signingFee: 3_100_000,
+    roleLabel: 'Treinador',
+    freeSince: '03/11/2026',
+    ppm: 1.68,
+    lastTeam: 'West Ham United',
+    trophies: 0,
+  },
+  {
+    id: 'rc_otto_addo',
+    name: 'Otto Addo',
+    nationality: 'Gana',
+    age: 51,
+    prestige: 75,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Equilibrado',
+    passing: 'Misto',
+    styleLabel: 'Desenvolvimento & Transição Rápida',
+    monthlySalaryDemand: 490_000,
+    signingFee: 980_000,
+    roleLabel: 'Treinador',
+    freeSince: '31/03/2026',
+    ppm: 1.36,
+    lastTeam: 'Gana',
+    trophies: 0,
+  },
+  {
+    id: 'rc_masanaga_kageyama',
+    name: 'Masanaga Kageyama',
+    nationality: 'Japão',
+    age: 59,
+    prestige: 71,
+    preferredFormation: '4-4-2',
+    mentality: 'Equilibrado',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Disciplina Japonesa & Posse',
+    monthlySalaryDemand: 320_000,
+    signingFee: 640_000,
+    roleLabel: 'Treinador',
+    freeSince: '07/10/2025',
+    ppm: 1.29,
+    lastTeam: 'Japão',
+    trophies: 0,
+  },
+  {
+    id: 'rc_vladimir_petkovic',
+    name: 'Vladimir Petkovic',
+    nationality: 'Suíça',
+    age: 63,
+    prestige: 83,
+    preferredFormation: '4-3-3',
+    mentality: 'Equilibrado',
+    passing: 'Misto',
+    styleLabel: 'Solidez Internacional & Versatilidade',
+    monthlySalaryDemand: 1_050_000,
+    signingFee: 2_250_000,
+    roleLabel: 'Treinador',
+    freeSince: '03/08/2026',
+    ppm: 1.76,
+    lastTeam: 'Argélia',
+    trophies: 0,
+  },
+  {
+    id: 'rc_willy_sagnol',
+    name: 'Willy Sagnol',
+    nationality: 'França',
+    age: 49,
+    prestige: 80,
+    preferredFormation: '3-5-2',
+    mentality: 'Defensivo',
+    passing: 'Longo (Contra-ataque)',
+    styleLabel: 'Compactação & Surpresa em Transição',
+    monthlySalaryDemand: 790_000,
+    signingFee: 1_650_000,
+    roleLabel: 'Treinador',
+    freeSince: '25/09/2026',
+    ppm: 1.56,
+    lastTeam: 'Geórgia',
+    trophies: 0,
+  },
+  {
+    id: 'rc_ismail_kartal',
+    name: 'Ismail Kartal',
+    nationality: 'Turquia',
+    age: 65,
+    prestige: 81,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Ofensivo',
+    passing: 'Misto',
+    styleLabel: 'Força em Casa & Bola Aérea',
+    monthlySalaryDemand: 880_000,
+    signingFee: 1_850_000,
+    roleLabel: 'Treinador',
+    freeSince: '27/10/2026',
+    ppm: 1.79,
+    lastTeam: 'Fenerbahçe',
+    trophies: 0,
+  },
+  {
+    id: 'rc_franck_haise',
+    name: 'Franck Haise',
+    nationality: 'França',
+    age: 55,
+    prestige: 82,
+    preferredFormation: '3-4-3',
+    mentality: 'Pressão Total',
+    passing: 'Misto',
+    styleLabel: 'Pressão Alta & Alas Agressivos',
+    monthlySalaryDemand: 990_000,
+    signingFee: 2_100_000,
+    roleLabel: 'Treinador',
+    freeSince: '27/11/2026',
+    ppm: 1.55,
+    lastTeam: 'Stade Rennais FC',
+    trophies: 0,
+  },
+  {
+    id: 'rc_ruben_baraja',
+    name: 'Rubén Baraja',
+    nationality: 'Espanha',
+    age: 51,
+    prestige: 77,
+    preferredFormation: '4-4-2',
+    mentality: 'Defensivo',
+    passing: 'Misto',
+    styleLabel: 'Garra Espanhola & Lançamento de Jovens',
+    monthlySalaryDemand: 640_000,
+    signingFee: 1_300_000,
+    roleLabel: 'Treinador',
+    freeSince: '23/12/2024',
+    ppm: 1.37,
+    lastTeam: 'Valencia CF',
+    trophies: 0,
+  },
+  {
+    id: 'rc_nemanja_filipovic',
+    name: 'Nemanja Filipović',
+    nationality: 'Sérvia',
+    age: 51,
+    prestige: 68,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Equilibrado',
+    passing: 'Misto',
+    styleLabel: 'Gestão Técnica & Planejamento',
+    monthlySalaryDemand: 290_000,
+    signingFee: 560_000,
+    roleLabel: 'Diretor',
+    freeSince: '12/10/2025',
+    lastTeam: 'Sérvia',
+    trophies: 0,
+  },
+  {
+    id: 'rc_ralph_hasenhuttl',
+    name: 'Ralph Hasenhüttl',
+    nationality: 'Áustria',
+    age: 59,
+    prestige: 81,
+    preferredFormation: '4-4-2',
+    mentality: 'Pressão Total',
+    passing: 'Misto',
+    styleLabel: 'Pressing Contínuo & Transição',
+    monthlySalaryDemand: 940_000,
+    signingFee: 2_000_000,
+    roleLabel: 'Treinador',
+    freeSince: '04/05/2025',
+    ppm: 1.45,
+    lastTeam: 'VfL Wolfsburg',
+    trophies: 0,
+  },
+  {
+    id: 'rc_paul_simonis',
+    name: 'Paul Simonis',
+    nationality: 'Holanda',
+    age: 41,
+    prestige: 76,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Ofensivo',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Construção Holandesa Moderna',
+    monthlySalaryDemand: 540_000,
+    signingFee: 1_100_000,
+    roleLabel: 'Treinador',
+    freeSince: '09/11/2025',
+    ppm: 1.33,
+    lastTeam: 'VfL Wolfsburg',
+    trophies: 0,
+  },
+  {
+    id: 'rc_daniel_bauer',
+    name: 'Daniel Bauer',
+    nationality: 'Alemanha',
+    age: 44,
+    prestige: 77,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Ofensivo',
+    passing: 'Misto',
+    styleLabel: 'Eficiência Ofensiva & Intensidade',
+    monthlySalaryDemand: 590_000,
+    signingFee: 1_200_000,
+    roleLabel: 'Treinador',
+    freeSince: '08/03/2026',
+    ppm: 1.84,
+    lastTeam: 'VfL Wolfsburg',
+    trophies: 0,
+  },
+  {
+    id: 'rc_marc_brys',
+    name: 'Marc Brys',
+    nationality: 'Bélgica',
+    age: 64,
+    prestige: 76,
+    preferredFormation: '4-3-3',
+    mentality: 'Equilibrado',
+    passing: 'Misto',
+    styleLabel: 'Experiência Belga & Organização',
+    monthlySalaryDemand: 560_000,
+    signingFee: 1_120_000,
+    roleLabel: 'Treinador',
+    freeSince: '01/12/2025',
+    ppm: 1.39,
+    lastTeam: 'Camarões',
+    trophies: 0,
+  },
+  {
+    id: 'rc_giovanni_van_bronckhorst',
+    name: 'Giovanni van Bronckhorst',
+    nationality: 'Holanda',
+    age: 51,
+    prestige: 84,
+    preferredFormation: '4-3-3',
+    mentality: 'Ofensivo',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Posse Equilibrada & Copas Europeias',
+    monthlySalaryDemand: 1_180_000,
+    signingFee: 2_550_000,
+    roleLabel: 'Treinador',
+    freeSince: '14/12/2026',
+    ppm: 1.85,
+    lastTeam: 'Feyenoord',
+    trophies: 0,
+  },
+  {
+    id: 'rc_tite',
+    name: 'Tite',
+    nationality: 'Brasil',
+    age: 65,
+    prestige: 89,
+    preferredFormation: '4-1-4-1',
+    mentality: 'Equilibrado',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Equilíbrio Entre Linhas & Solidez',
+    monthlySalaryDemand: 1_650_000,
+    signingFee: 3_600_000,
+    roleLabel: 'Treinador',
+    freeSince: '07/12/2026',
+    ppm: 1.82,
+    lastTeam: 'Botafogo FR',
+    trophies: 0,
+  },
+  {
+    id: 'rc_sylvinho',
+    name: 'Sylvinho',
+    nationality: 'Brasil',
+    age: 52,
+    prestige: 79,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Equilibrado',
+    passing: 'Misto',
+    styleLabel: 'Organização Defensiva & Coletividade',
+    monthlySalaryDemand: 720_000,
+    signingFee: 1_500_000,
+    roleLabel: 'Treinador',
+    freeSince: '19/05/2026',
+    ppm: 1.46,
+    lastTeam: 'Albânia',
+    trophies: 0,
+  },
+  {
+    id: 'rc_jairo_swirsky',
+    name: 'Jairo Swirsky',
+    nationality: 'Brasil',
+    age: 58,
+    prestige: 78,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Ofensivo',
+    passing: 'Misto',
+    styleLabel: 'Aproveitamento Alto & Jogo Direto',
+    monthlySalaryDemand: 480_000,
+    signingFee: 960_000,
+    roleLabel: 'Treinador',
+    freeSince: '20/11/2024',
+    ppm: 3.0,
+    lastTeam: 'SC Internacional',
+    trophies: 0,
+  },
+  {
+    id: 'rc_oswaldo_oliveira',
+    name: 'Oswaldo de Oliveira',
+    nationality: 'Brasil',
+    age: 76,
+    prestige: 76,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Equilibrado',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Experiência Clássica & Vestiário',
+    monthlySalaryDemand: 420_000,
+    signingFee: 820_000,
+    roleLabel: 'Treinador',
+    freeSince: '27/09/2019',
+    ppm: 1.72,
+    lastTeam: 'Fluminense FC',
+    trophies: 0,
+  },
+  {
+    id: 'rc_andre_jardine',
+    name: 'André Jardine',
+    nationality: 'Brasil',
+    age: 47,
+    prestige: 84,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Ofensivo',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Posse Criativa & Títulos',
+    monthlySalaryDemand: 1_050_000,
+    signingFee: 2_250_000,
+    roleLabel: 'Treinador',
+    freeSince: '01/12/2026',
+    ppm: 1.77,
+    lastTeam: 'Shabab Al-Ahli',
+    trophies: 0,
+  },
+  {
+    id: 'rc_fernando_seabra',
+    name: 'Fernando Seabra',
+    nationality: 'Brasil',
+    age: 49,
+    prestige: 79,
+    preferredFormation: '4-3-3',
+    mentality: 'Ofensivo',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Pressão Coordenada & Base Forte',
+    monthlySalaryDemand: 540_000,
+    signingFee: 1_080_000,
+    roleLabel: 'Treinador',
+    freeSince: '27/10/2026',
+    ppm: 1.49,
+    lastTeam: 'Coritiba FC',
+    trophies: 0,
+  },
+  {
+    id: 'rc_jadson_viera',
+    name: 'Jádson Viera',
+    nationality: 'Uruguai',
+    age: 45,
+    prestige: 75,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Equilibrado',
+    passing: 'Misto',
+    styleLabel: 'Competitividade Sul-Americana',
+    monthlySalaryDemand: 390_000,
+    signingFee: 780_000,
+    roleLabel: 'Treinador',
+    freeSince: '31/12/2026',
+    ppm: 1.48,
+    lastTeam: 'Independiente',
+    trophies: 0,
+  },
+  {
+    id: 'rc_paulo_autuori',
+    name: 'Paulo Autuori',
+    nationality: 'Brasil',
+    age: 70,
+    prestige: 82,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Equilibrado',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Experiência Campeã & Gestão',
+    monthlySalaryDemand: 780_000,
+    signingFee: 1_550_000,
+    roleLabel: 'Treinador',
+    freeSince: '08/11/2026',
+    ppm: 1.51,
+    lastTeam: 'Fortaleza EC',
+    trophies: 0,
+  },
+  {
+    id: 'rc_david_luiz',
+    name: 'David Luiz',
+    nationality: 'Brasil',
+    age: 39,
+    prestige: 70,
+    preferredFormation: '3-5-2',
+    mentality: 'Equilibrado',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Liderança de Campo & Transição',
+    monthlySalaryDemand: 280_000,
+    signingFee: 540_000,
+    roleLabel: 'Interino',
+    freeSince: '04/12/2026',
+    lastTeam: 'Paphos FC',
+    trophies: 0,
+  },
+  {
+    id: 'rc_rafael_guanaes',
+    name: 'Rafael Guanaes',
+    nationality: 'Brasil',
+    age: 45,
+    prestige: 79,
+    preferredFormation: '4-3-3',
+    mentality: 'Ofensivo',
+    passing: 'Curto (Posse)',
+    styleLabel: 'Jogo Coletivo Moderno',
+    monthlySalaryDemand: 520_000,
+    signingFee: 1_040_000,
+    roleLabel: 'Treinador',
+    freeSince: '03/12/2026',
+    ppm: 1.57,
+    lastTeam: 'Mirassol FC',
+    trophies: 0,
+  },
+  {
+    id: 'rc_thiago_carpini',
+    name: 'Thiago Carpini',
+    nationality: 'Brasil',
+    age: 42,
+    prestige: 79,
+    preferredFormation: '4-2-3-1',
+    mentality: 'Equilibrado',
+    passing: 'Misto',
+    styleLabel: 'Intensidade & Organização',
+    monthlySalaryDemand: 510_000,
+    signingFee: 1_020_000,
+    roleLabel: 'Treinador',
+    freeSince: '07/12/2026',
+    ppm: 1.49,
+    lastTeam: 'Clube do Remo',
+    trophies: 0,
   },
 ];
 
@@ -1274,9 +2339,59 @@ export function buildRealCoachProfileFromName(
   };
 }
 
-export function createInitialCoachingCarousel(clubs: Club[]): CoachingCarouselState {
+export function normalizeCoachNameKey(name: string): string {
+  return (name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+const INITIAL_FREE_COACH_BY_KEY = new Map<string, RealCoachProfile>(
+  INITIAL_FREE_AGENT_REAL_COACHES.map((c) => [normalizeCoachNameKey(c.name), c])
+);
+
+export function getEmployedCoachNames(
+  clubs: Club[],
+  nationalTeam?: GameSave['nationalTeam']
+): Set<string> {
+  const employed = new Set<string>();
+  clubs.forEach((c) => {
+    if (c.managerName) employed.add(normalizeCoachNameKey(c.managerName));
+  });
+  if (nationalTeam?.teamCoaches) {
+    Object.values(nationalTeam.teamCoaches).forEach((rec) => {
+      if (rec?.coachName) employed.add(normalizeCoachNameKey(rec.coachName));
+    });
+  }
+  return employed;
+}
+
+function enrichCoachWithTemplate(coach: RealCoachProfile): RealCoachProfile {
+  const cleanCoach = stripLegacyCoachPhoto(coach);
+  const tmpl = INITIAL_FREE_COACH_BY_KEY.get(normalizeCoachNameKey(cleanCoach.name));
+  const merged: RealCoachProfile = tmpl
+    ? {
+        ...cleanCoach,
+        roleLabel: cleanCoach.roleLabel ?? tmpl.roleLabel,
+        freeSince: cleanCoach.freeSince ?? tmpl.freeSince,
+        ppm: cleanCoach.ppm ?? tmpl.ppm,
+        lastTeam: cleanCoach.lastTeam ?? tmpl.lastTeam,
+        trophies: cleanCoach.trophies ?? tmpl.trophies,
+      }
+    : cleanCoach;
+  if (merged.soccerWikiId) return merged;
+  const sw = resolveAnySoccerWikiCoachId(merged.name);
+  return sw ? { ...merged, soccerWikiId: sw.soccerWikiId } : merged;
+}
+
+export function createInitialCoachingCarousel(
+  clubs: Club[],
+  nationalTeam?: GameSave['nationalTeam']
+): CoachingCarouselState {
   const clubCoachSecurity: Record<string, number> = {};
-  const employedNames = new Set(clubs.map((c) => c.managerName.trim().toLowerCase()));
+  const employedNames = getEmployedCoachNames(clubs, nationalTeam);
 
   clubs.forEach((c) => {
     const seedOffset = (c.id.charCodeAt(0) * 5 + c.id.charCodeAt(c.id.length - 1)) % 14;
@@ -1284,17 +2399,8 @@ export function createInitialCoachingCarousel(clubs: Club[]): CoachingCarouselSt
   });
 
   const freeAgentCoaches = INITIAL_FREE_AGENT_REAL_COACHES.filter(
-    (coach) => !employedNames.has(coach.name.trim().toLowerCase())
-  ).map((coach) => {
-    const cleanCoach = stripLegacyCoachPhoto(coach);
-    const sw = resolveAnySoccerWikiCoachId(cleanCoach.name);
-    return sw
-      ? {
-          ...cleanCoach,
-          soccerWikiId: cleanCoach.soccerWikiId ?? sw.soccerWikiId,
-        }
-      : cleanCoach;
-  });
+    (coach) => !employedNames.has(normalizeCoachNameKey(coach.name))
+  ).map(enrichCoachWithTemplate);
 
   return {
     clubCoachSecurity,
@@ -1306,10 +2412,10 @@ export function createInitialCoachingCarousel(clubs: Club[]): CoachingCarouselSt
 export function ensureCoachingCarouselState(state: GameSave): CoachingCarouselState {
   const existing = state.coachingCarousel;
   if (!existing) {
-    return createInitialCoachingCarousel(state.clubs);
+    return createInitialCoachingCarousel(state.clubs, state.nationalTeam);
   }
 
-  const employedNames = new Set(state.clubs.map((c) => c.managerName.trim().toLowerCase()));
+  const employedNames = getEmployedCoachNames(state.clubs, state.nationalTeam);
   const nextSecurity: Record<string, number> = { ...existing.clubCoachSecurity };
   state.clubs.forEach((c) => {
     if (typeof nextSecurity[c.id] !== 'number') {
@@ -1317,32 +2423,27 @@ export function ensureCoachingCarouselState(state: GameSave): CoachingCarouselSt
     }
   });
 
-  const seenFreeIds = new Set<string>();
+  const seenFreeKeys = new Set<string>();
   const cleanedFree = (existing.freeAgentCoaches || []).filter((coach) => {
-    const key = coach.name.trim().toLowerCase();
-    if (employedNames.has(key) || seenFreeIds.has(key)) return false;
-    seenFreeIds.add(key);
+    const key = normalizeCoachNameKey(coach.name);
+    if (!key || employedNames.has(key) || seenFreeKeys.has(key)) return false;
+    seenFreeKeys.add(key);
     return true;
   });
 
-  // Top up from initial pool if needed
+  // Top up from initial pool so newly added free agents appear immediately in existing saves too
   INITIAL_FREE_AGENT_REAL_COACHES.forEach((tmpl) => {
-    const key = tmpl.name.trim().toLowerCase();
-    if (!employedNames.has(key) && !seenFreeIds.has(key)) {
-      seenFreeIds.add(key);
+    const key = normalizeCoachNameKey(tmpl.name);
+    if (key && !employedNames.has(key) && !seenFreeKeys.has(key)) {
+      seenFreeKeys.add(key);
       cleanedFree.push(tmpl);
     }
   });
 
   return {
     clubCoachSecurity: nextSecurity,
-    freeAgentCoaches: cleanedFree.map((coach) => {
-      const cleanCoach = stripLegacyCoachPhoto(coach);
-      if (cleanCoach.soccerWikiId) return cleanCoach;
-      const sw = resolveAnySoccerWikiCoachId(cleanCoach.name);
-      return sw ? { ...cleanCoach, soccerWikiId: sw.soccerWikiId } : cleanCoach;
-    }),
-    movementHistory: (existing.movementHistory || []).slice(0, 80),
+    freeAgentCoaches: cleanedFree.map(enrichCoachWithTemplate),
+    movementHistory: (existing.movementHistory || []).slice(0, 100),
   };
 }
 
@@ -1614,10 +2715,17 @@ export function processRoundCoachingCarousel(state: GameSave): GameSave {
     if (!hiredCoach) continue;
 
     freePool = freePool.filter((c) => c.id !== hiredCoach.id);
-    if (!freePool.some((c) => c.name.toLowerCase() === oldCoachProfile.name.toLowerCase())) {
+    if (
+      !freePool.some(
+        (c) => normalizeCoachNameKey(c.name) === normalizeCoachNameKey(oldCoachProfile.name)
+      )
+    ) {
       freePool.push({
         ...oldCoachProfile,
         prestige: Math.max(60, oldCoachProfile.prestige - 1),
+        roleLabel: oldCoachProfile.roleLabel || 'Treinador',
+        freeSince: formatShortDate(state.currentDate),
+        lastTeam: club.name,
       });
     }
 
@@ -1812,10 +2920,18 @@ export function hireRealHeadCoachForUserClub(
   const outgoingProfile = buildRealCoachProfileFromName(outgoingName, userClub);
   let nextFreePool = carousel.freeAgentCoaches.filter((c) => c.id !== targetCoach.id);
   if (
-    outgoingName.trim().toLowerCase() !== targetCoach.name.trim().toLowerCase() &&
-    !nextFreePool.some((c) => c.name.toLowerCase() === outgoingName.trim().toLowerCase())
+    normalizeCoachNameKey(outgoingName) !== normalizeCoachNameKey(targetCoach.name) &&
+    !nextFreePool.some((c) => normalizeCoachNameKey(c.name) === normalizeCoachNameKey(outgoingName))
   ) {
-    nextFreePool = [outgoingProfile, ...nextFreePool];
+    nextFreePool = [
+      {
+        ...outgoingProfile,
+        roleLabel: outgoingProfile.roleLabel || 'Treinador',
+        freeSince: formatShortDate(state.currentDate),
+        lastTeam: userClub.name,
+      },
+      ...nextFreePool,
+    ];
   }
 
   const updatedClubs = state.clubs.map((c) => {
@@ -2295,3 +3411,248 @@ export function syncCarouselAfterUserClubSwitch(
     },
   };
 }
+
+/**
+ * Permite contratar diretamente um técnico livre do mercado para substituir o comandante
+ * de qualquer clube (não-usuário) ou seleção nacional (não-usuário), devolvendo o
+ * técnico demitido ao mercado de agentes livres com data e último trabalho atualizados.
+ */
+export function appointFreeCoachToExternalEntity(
+  state: GameSave,
+  coachId: string,
+  target: {
+    entityType: 'CLUB' | 'NATIONAL_TEAM';
+    entityId: string;
+    entityName: string;
+    confederation?: CoachMovementRecord['confederation'];
+    currentCoachName?: string;
+  }
+): {
+  success: boolean;
+  feedbackText: string;
+  updatedState: GameSave;
+} {
+  const carousel = ensureCoachingCarouselState(state);
+  const targetCoach = carousel.freeAgentCoaches.find((c) => c.id === coachId);
+  if (!targetCoach) {
+    return {
+      success: false,
+      feedbackText: 'Treinador não encontrado no mercado de livres.',
+      updatedState: state,
+    };
+  }
+
+  if (target.entityType === 'CLUB') {
+    if (target.entityId === state.userClubId) {
+      return hireRealHeadCoachForUserClub(state, coachId);
+    }
+    const targetClub = state.clubs.find((c) => c.id === target.entityId);
+    if (!targetClub) {
+      return {
+        success: false,
+        feedbackText: 'Clube não encontrado.',
+        updatedState: state,
+      };
+    }
+
+    const oldCoachName = targetClub.managerName;
+    const oldCoachProfile = buildRealCoachProfileFromName(oldCoachName, targetClub);
+    let nextFreePool = carousel.freeAgentCoaches.filter((c) => c.id !== targetCoach.id);
+    if (
+      oldCoachName &&
+      normalizeCoachNameKey(oldCoachName) !== normalizeCoachNameKey(targetCoach.name) &&
+      !nextFreePool.some((c) => normalizeCoachNameKey(c.name) === normalizeCoachNameKey(oldCoachName))
+    ) {
+      nextFreePool = [
+        {
+          ...oldCoachProfile,
+          roleLabel: oldCoachProfile.roleLabel || 'Treinador',
+          freeSince: formatShortDate(state.currentDate),
+          lastTeam: targetClub.name,
+        },
+        ...nextFreePool,
+      ];
+    }
+
+    const severance = Math.min(
+      Math.max(150_000, Math.round(targetClub.finances.balance * 0.03)),
+      oldCoachProfile.monthlySalaryDemand * 2
+    );
+
+    const updatedClubs = state.clubs.map((c) => {
+      if (c.id !== targetClub.id) return c;
+      return {
+        ...c,
+        managerName: targetCoach.name,
+        tactics: {
+          ...c.tactics,
+          formation: targetCoach.preferredFormation,
+          mentality: targetCoach.mentality,
+          passing: targetCoach.passing,
+        },
+        finances: {
+          ...c.finances,
+          balance: Math.max(0, c.finances.balance - severance),
+          totalExpensesSeason: c.finances.totalExpensesSeason + severance,
+        },
+      };
+    });
+
+    const movement: CoachMovementRecord = {
+      id: `cmov_mkt_club_${targetClub.id}_${Date.now()}`,
+      entityType: 'CLUB',
+      date: state.currentDate,
+      round: state.currentRound,
+      seasonYear: state.currentSeasonYear,
+      clubId: targetClub.id,
+      clubName: targetClub.name,
+      clubDivision: targetClub.division,
+      sackedCoachName: oldCoachName,
+      hiredCoachName: targetCoach.name,
+      severancePaid: severance,
+      reason: 'Contratação no Mercado de Técnicos Livres',
+      eventType: 'SACKED_AND_HIRED',
+    };
+
+    const inboxMsg: InboxMessage = {
+      id: `msg_mkt_club_${targetClub.id}_${Date.now()}`,
+      title: `Mercado de Técnicos: ${targetClub.shortName} contrata ${targetCoach.name}`,
+      message: `O ${targetClub.name} encerrou o ciclo de ${oldCoachName} (que agora está livre no mercado) e fechou com ${targetCoach.name} (${targetCoach.preferredFormation}, ${targetCoach.styleLabel}).`,
+      date: formatShortDate(state.currentDate),
+      round: state.currentRound,
+      read: false,
+      type: 'BOARD',
+    };
+
+    return {
+      success: true,
+      feedbackText: `${targetCoach.name} anunciado no ${targetClub.name}! ${oldCoachName} entrou no mercado de técnicos livres.`,
+      updatedState: {
+        ...state,
+        clubs: updatedClubs,
+        inbox: [inboxMsg, ...state.inbox],
+        coachingCarousel: {
+          clubCoachSecurity: {
+            ...carousel.clubCoachSecurity,
+            [targetClub.id]: 78,
+          },
+          freeAgentCoaches: nextFreePool,
+          movementHistory: [movement, ...carousel.movementHistory].slice(0, 100),
+        },
+      },
+    };
+  }
+
+  // NATIONAL_TEAM
+  if (!state.nationalTeam) {
+    return {
+      success: false,
+      feedbackText: 'Dados de seleções indisponíveis.',
+      updatedState: state,
+    };
+  }
+  const teamId = target.entityId;
+  if (state.nationalTeam.isUserCoach && (state.nationalTeam.userTeamId || 'nt_bra') === teamId) {
+    return {
+      success: false,
+      feedbackText: 'Você comanda esta seleção atualmente.',
+      updatedState: state,
+    };
+  }
+
+  const prevRecord = state.nationalTeam.teamCoaches?.[teamId];
+  const oldCoachName = prevRecord?.coachName || target.currentCoachName || '';
+  const nextTeamCoaches = {
+    ...(state.nationalTeam.teamCoaches || {}),
+    [teamId]: {
+      coachName: targetCoach.name,
+      nationality: targetCoach.nationality,
+      prestige: targetCoach.prestige,
+      security: 78,
+      matches: 0,
+      wins: 0,
+      draws: 0,
+      losses: 0,
+    },
+  };
+
+  let nextFreePool = carousel.freeAgentCoaches.filter((c) => c.id !== targetCoach.id);
+  if (
+    oldCoachName &&
+    normalizeCoachNameKey(oldCoachName) !== normalizeCoachNameKey(targetCoach.name) &&
+    normalizeCoachNameKey(oldCoachName) !== normalizeCoachNameKey(state.managerName) &&
+    !nextFreePool.some((c) => normalizeCoachNameKey(c.name) === normalizeCoachNameKey(oldCoachName))
+  ) {
+    const estPrestige = prevRecord?.prestige || 74;
+    const estSalary = Math.round((estPrestige * 11_000) / 10_000) * 10_000;
+    nextFreePool = [
+      {
+        id: `rc_nt_free_${normalizeCoachNameKey(oldCoachName).replace(/[^a-z0-9]+/g, '_')}`,
+        name: oldCoachName,
+        nationality: prevRecord?.nationality || target.entityName,
+        age: 49,
+        prestige: estPrestige,
+        preferredFormation: '4-2-3-1',
+        mentality: 'Equilibrado',
+        passing: 'Misto',
+        styleLabel: 'Experiência em Seleções',
+        monthlySalaryDemand: estSalary,
+        signingFee: estSalary * 2,
+        roleLabel: 'Treinador',
+        freeSince: formatShortDate(state.currentDate),
+        lastTeam: target.entityName,
+        trophies: 0,
+      },
+      ...nextFreePool,
+    ];
+  }
+
+  const movement: CoachMovementRecord = {
+    id: `cmov_mkt_nt_${teamId}_${Date.now()}`,
+    entityType: 'NATIONAL_TEAM',
+    date: state.currentDate,
+    round: state.currentRound,
+    seasonYear: state.currentSeasonYear,
+    clubId: teamId,
+    clubName: target.entityName,
+    clubDivision: 'SELECAO',
+    confederation: target.confederation,
+    sackedCoachName: oldCoachName || undefined,
+    hiredCoachName: targetCoach.name,
+    reason: 'Contratação no Mercado de Técnicos Livres',
+    eventType: 'SACKED_AND_HIRED',
+  };
+
+  const inboxMsg: InboxMessage = {
+    id: `msg_mkt_nt_${teamId}_${Date.now()}`,
+    title: `Mercado de Seleções: ${target.entityName} anuncia ${targetCoach.name}`,
+    message: `A federação de ${target.entityName} fechou com ${targetCoach.name} (${targetCoach.nationality}, prestígio ${targetCoach.prestige})${
+      oldCoachName ? ` para o lugar de ${oldCoachName}, agora livre no mercado` : ''
+    }.`,
+    date: formatShortDate(state.currentDate),
+    round: state.currentRound,
+    read: false,
+    type: 'NATIONAL_TEAM',
+  };
+
+  return {
+    success: true,
+    feedbackText: `${targetCoach.name} assumiu a seleção de ${target.entityName}!${
+      oldCoachName ? ` ${oldCoachName} entrou no mercado de livres.` : ''
+    }`,
+    updatedState: {
+      ...state,
+      nationalTeam: {
+        ...state.nationalTeam,
+        teamCoaches: nextTeamCoaches,
+      },
+      inbox: [inboxMsg, ...state.inbox],
+      coachingCarousel: {
+        ...carousel,
+        freeAgentCoaches: nextFreePool,
+        movementHistory: [movement, ...carousel.movementHistory].slice(0, 100),
+      },
+    },
+  };
+}
+

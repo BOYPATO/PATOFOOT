@@ -820,6 +820,7 @@ import {
   ensureCoachingCarouselState,
   processRoundCoachingCarousel,
   hireRealHeadCoachForUserClub,
+  appointFreeCoachToExternalEntity,
   resignUserFromCurrentClub,
   applyForClubCoachingJob,
   syncCarouselAfterUserClubSwitch,
@@ -6931,9 +6932,13 @@ export default function App() {
       skipDynamicRatings: true,
     });
     const preSimWithNt = syncNationalTeamByDate(preSimClubs, startDate, true);
-    const newSave = ensureEuropeanAndDomesticSchedulesInSave(
+    const newSaveBase = ensureEuropeanAndDomesticSchedulesInSave(
       syncOffContinentCalendarRollover(preSimWithNt)
     );
+    const newSave: GameSave = {
+      ...newSaveBase,
+      coachingCarousel: ensureCoachingCarouselState(newSaveBase),
+    };
 
     const finalNewSave: GameSave = targetSlotNum
       ? {
@@ -14100,6 +14105,24 @@ export default function App() {
     return { success: result.success, feedbackText: result.feedbackText };
   };
 
+  const handleAppointFreeCoachToEntity = (
+    coachId: string,
+    target: {
+      entityType: 'CLUB' | 'NATIONAL_TEAM';
+      entityId: string;
+      entityName: string;
+      confederation?: import('./types/game').ConfederationCode;
+      currentCoachName?: string;
+    }
+  ): { success: boolean; feedbackText: string } => {
+    if (!gameState) return { success: false, feedbackText: 'Jogo não carregado.' };
+    const result = appointFreeCoachToExternalEntity(gameState, coachId, target);
+    if (result.success) {
+      setGameState(result.updatedState);
+    }
+    return { success: result.success, feedbackText: result.feedbackText };
+  };
+
   const handleResignFromClub = (): { offersCount: number } => {
     if (!gameState) return { offersCount: 0 };
     const result = resignUserFromCurrentClub(gameState);
@@ -17377,6 +17400,7 @@ export default function App() {
             onScoutNationalVacancies={handleScoutNationalVacancies}
             onApplyNationalJob={handleApplyNationalJob}
             onHireRealCoachForClub={handleHireRealCoachForUserClub}
+            onAppointFreeCoachToEntity={handleAppointFreeCoachToEntity}
             onResignFromClub={handleResignFromClub}
             onApplyToClubJob={handleApplyToClubJob}
             onResolveLockerDemand={handleResolveLockerDemand}

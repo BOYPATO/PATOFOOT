@@ -2031,6 +2031,11 @@ export interface RealCoachProfile {
   monthlySalaryDemand: number;
   signingFee: number;
   soccerWikiId?: number;
+  roleLabel?: string;
+  freeSince?: string;
+  ppm?: number;
+  lastTeam?: string;
+  trophies?: number;
 }
 
 export interface CoachMovementRecord {

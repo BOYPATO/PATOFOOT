@@ -29,6 +29,7 @@ import {
   PastWorldCupRecord,
   Player,
   Position,
+  RealCoachProfile,
   SelecaoTacticStyle,
   TrophyRecord,
   WorldCupQualifiersCycle,
@@ -10172,35 +10173,63 @@ export function getNationalTeamCoachRecord(
   return buildInitialCoachRecordForTeam(getNationalTeamById(teamId));
 }
 
+function normCoachKeyNt(name: string): string {
+  return (name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
 function pickReplacementNationalCoach(
   coachesMap: Record<string, NationalTeamCoachRecord>,
   team: NationalTeamProfile,
-  excludeNames: string[] = []
+  excludeNames: string[] = [],
+  freeAgentPool: RealCoachProfile[] = [],
+  clubs: Club[] = []
 ): { coachName: string; nationality: string; prestige: number } {
   const excludedSet = new Set(
     (excludeNames || [])
       .filter((n): n is string => typeof n === 'string' && n.trim().length > 0)
-      .map((n) => n.trim().toLowerCase())
+      .map((n) => normCoachKeyNt(n))
   );
   const usedNames = new Set(
     Object.values(coachesMap || {})
-      .map((r) => (r?.coachName || '').trim().toLowerCase())
+      .map((r) => normCoachKeyNt(r?.coachName || ''))
       .filter(Boolean)
   );
-  const candidates = NATIONAL_REPLACEMENT_COACHES.filter(
-    (c) => !excludedSet.has(c.coachName.toLowerCase())
-  ).sort((a, b) => {
-    const aFree = usedNames.has(a.coachName.toLowerCase()) ? 1 : 0;
-    const bFree = usedNames.has(b.coachName.toLowerCase()) ? 1 : 0;
-    if (aFree !== bFree) return aFree - bFree;
-    return Math.abs(a.prestige - team.strength) - Math.abs(b.prestige - team.strength);
+  clubs.forEach((c) => {
+    if (c?.managerName) usedNames.add(normCoachKeyNt(c.managerName));
   });
 
-  if (candidates.length > 0 && !excludedSet.has(candidates[0].coachName.toLowerCase())) {
+  // 1) Prefer real free-agent coaches from the live coach market
+  const marketCandidates = freeAgentPool
+    .filter((c) => {
+      const k = normCoachKeyNt(c.name);
+      return Boolean(k) && !excludedSet.has(k) && !usedNames.has(k) && c.roleLabel !== 'Diretor';
+    })
+    .sort((a, b) => Math.abs(a.prestige - team.strength) - Math.abs(b.prestige - team.strength));
+
+  if (marketCandidates.length > 0) {
+    const chosen = marketCandidates[0];
+    return {
+      coachName: chosen.name,
+      nationality: chosen.nationality,
+      prestige: chosen.prestige,
+    };
+  }
+
+  // 2) Fallback to static national replacement pool
+  const candidates = NATIONAL_REPLACEMENT_COACHES.filter(
+    (c) => !excludedSet.has(normCoachKeyNt(c.coachName)) && !usedNames.has(normCoachKeyNt(c.coachName))
+  ).sort((a, b) => Math.abs(a.prestige - team.strength) - Math.abs(b.prestige - team.strength));
+
+  if (candidates.length > 0) {
     return candidates[0];
   }
   const fb = buildInitialCoachRecordForTeam(team);
-  if (!excludedSet.has(fb.coachName.toLowerCase())) {
+  if (!excludedSet.has(normCoachKeyNt(fb.coachName))) {
     return { coachName: fb.coachName, nationality: fb.nationality, prestige: fb.prestige };
   }
   return {
@@ -12693,7 +12722,13 @@ function executeTeamMatchAndRewards(
           : s
       );
 
-      const replacement = pickReplacementNationalCoach(teamCoaches, myTeam, [state.managerName]);
+      const replacement = pickReplacementNationalCoach(
+        teamCoaches,
+        myTeam,
+        [state.managerName],
+        state.coachingCarousel?.freeAgentCoaches || [],
+        state.clubs
+      );
       teamCoaches[focusTeamId] = {
         coachName: replacement.coachName,
         nationality: replacement.nationality,
@@ -12905,10 +12940,60 @@ function appendNationalMovementsToState(
   movements: CoachMovementRecord[]
 ): GameSave {
   if (movements.length === 0 || !state.coachingCarousel) return state;
+
+  const employedNow = new Set<string>();
+  state.clubs.forEach((c) => {
+    if (c.managerName) employedNow.add(normCoachKeyNt(c.managerName));
+  });
+  Object.values(state.nationalTeam?.teamCoaches || {}).forEach((rec) => {
+    if (rec?.coachName) employedNow.add(normCoachKeyNt(rec.coachName));
+  });
+
+  let nextFree = [...(state.coachingCarousel.freeAgentCoaches || [])];
+
+  for (const mov of movements) {
+    if (mov.hiredCoachName) {
+      const hiredKey = normCoachKeyNt(mov.hiredCoachName);
+      nextFree = nextFree.filter((c) => normCoachKeyNt(c.name) !== hiredKey);
+    }
+    if (
+      mov.sackedCoachName &&
+      mov.sackedCoachName.trim().length >= 3 &&
+      !mov.sackedCoachName.startsWith('Técnico Interino') &&
+      normCoachKeyNt(mov.sackedCoachName) !== normCoachKeyNt(state.managerName)
+    ) {
+      const sackedKey = normCoachKeyNt(mov.sackedCoachName);
+      const alreadyInFree = nextFree.some((c) => normCoachKeyNt(c.name) === sackedKey);
+      if (!employedNow.has(sackedKey) && !alreadyInFree) {
+        const ntProfile = getNationalTeamById(mov.clubId);
+        const estPrestige = Math.max(62, Math.min(88, (ntProfile?.strength || 74) - 2));
+        const monthlySalary = Math.round((estPrestige * 11_000) / 10_000) * 10_000;
+        nextFree.push({
+          id: `rc_nt_free_${sackedKey.replace(/[^a-z0-9]+/g, '_')}`,
+          name: mov.sackedCoachName,
+          nationality: ntProfile?.name || 'Internacional',
+          age: 48,
+          prestige: estPrestige,
+          preferredFormation: '4-2-3-1',
+          mentality: 'Equilibrado',
+          passing: 'Misto',
+          styleLabel: 'Experiência em Seleções',
+          monthlySalaryDemand: monthlySalary,
+          signingFee: monthlySalary * 2,
+          roleLabel: 'Treinador',
+          freeSince: formatShortDate(mov.date || state.currentDate),
+          lastTeam: mov.clubName,
+          trophies: 0,
+        });
+      }
+    }
+  }
+
   return {
     ...state,
     coachingCarousel: {
       ...state.coachingCarousel,
+      freeAgentCoaches: nextFree,
       movementHistory: [...movements, ...state.coachingCarousel.movementHistory].slice(0, 100),
     },
   };
@@ -12943,11 +13028,18 @@ function processNationalTeamCarouselAndOffers(
     .sort((a, b) => a.rec.security - b.rec.security)
     .slice(0, 2);
 
+  let rollingFreePool = [...(state.coachingCarousel?.freeAgentCoaches || [])];
   for (const { team, rec } of cpuSackingCandidates) {
-    const replacement = pickReplacementNationalCoach(coachesMap, team, [
-      rec.coachName,
-      state.managerName,
-    ]);
+    const replacement = pickReplacementNationalCoach(
+      coachesMap,
+      team,
+      [rec.coachName, state.managerName],
+      rollingFreePool,
+      state.clubs
+    );
+    rollingFreePool = rollingFreePool.filter(
+      (c) => normCoachKeyNt(c.name) !== normCoachKeyNt(replacement.coachName)
+    );
     coachesMap[team.id] = {
       coachName: replacement.coachName,
       nationality: replacement.nationality,
@@ -13426,7 +13518,13 @@ export function appointUserToNationalTeam(
 
   if (prevTeamId && prevTeamId !== teamId) {
     const prevTeam = getNationalTeamById(prevTeamId);
-    const replacement = pickReplacementNationalCoach(coachesMap, prevTeam, [state.managerName]);
+    const replacement = pickReplacementNationalCoach(
+      coachesMap,
+      prevTeam,
+      [state.managerName],
+      state.coachingCarousel?.freeAgentCoaches || [],
+      state.clubs
+    );
     coachesMap[prevTeamId] = {
       coachName: replacement.coachName,
       nationality: replacement.nationality,
@@ -13906,7 +14004,13 @@ export function resignFromSelecaoRole(state: GameSave): GameSave {
 
   if (leftTeamId) {
     const team = getNationalTeamById(leftTeamId);
-    const replacement = pickReplacementNationalCoach(coachesMap, team, [state.managerName]);
+    const replacement = pickReplacementNationalCoach(
+      coachesMap,
+      team,
+      [state.managerName],
+      state.coachingCarousel?.freeAgentCoaches || [],
+      state.clubs
+    );
     coachesMap[leftTeamId] = {
       coachName: replacement.coachName,
       nationality: replacement.nationality,
