@@ -2652,6 +2652,11 @@ export function getEuropeanLeagueScheduleDates(
     // Encerramento em 23 de maio de 2027
     startSunday = `${seasonYear}-08-23`;
     endSunday = `${nextYear}-05-23`;
+  } else if (leagueId === 'bel_challenger_pro') {
+    // 14 de agosto de 2026 até 15 de maio de 2027 (30 rodadas antes dos Promotion Play-offs)
+    startSunday = `${seasonYear}-08-16`;
+    endSunday = `${nextYear}-05-16`;
+    finalDayOfWeek = 6;
   } else {
     // Demais ligas: início depois de 15 de agosto até o fim de maio
     startSunday = `${seasonYear}-08-23`;

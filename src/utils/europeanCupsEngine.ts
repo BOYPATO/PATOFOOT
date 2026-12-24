@@ -8,6 +8,7 @@ import {
 } from './calendarUtils';
 import { assignSingleLegSlots, assignTwoLeggedSlots, resolveTieWinner } from './multiLeagueEngine';
 import { getClubStadiumName } from './englishCupsEngine';
+import { isBelgiumU23Team } from '../data/belgium22026Rosters';
 
 export const EUROPEAN_CUP_IDS: EuropeanCupId[] = [
   'eng_efl_trophy',
@@ -2564,7 +2565,9 @@ export function generateDutchSupercupFixtures(clubs: Club[], seasonYear: number 
 export function generateCrokyCupFixtures(clubs: Club[], seasonYear: number = 2026): Fixture[] {
   const nextYear = seasonYear + 1;
   const belDiv1 = getClubsForEuropeanLeague(clubs, 'bel_pro_league').slice(0, 18);
-  const belDiv2 = clubs.filter((c) => c.id.startsWith('eu_bel2_')).slice(0, 14);
+  const belDiv2 = clubs
+    .filter((c) => c.id.startsWith('eu_bel2_') && !isBelgiumU23Team(c.id))
+    .slice(0, 14);
   const fixtures: Fixture[] = [];
 
   // Regra da 1ª Fase: clubes da 1ª Divisão (Jupiler Pro League) não se enfrentam na 1ª fase.

@@ -53,6 +53,7 @@ export type EuropeanLeagueId =
   | 'ned_eredivisie'
   | 'ned_eerste'
   | 'bel_pro_league'
+  | 'bel_challenger_pro'
   | 'tur_super_lig'
   | 'gre_super_league'
   | 'nor_eliteserien'

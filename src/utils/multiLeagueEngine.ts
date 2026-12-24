@@ -18,6 +18,10 @@ import {
   isEersteDivisiePlayoffFixture,
   syncEersteDivisiePlayoffBracket,
 } from './eersteDivisieEngine';
+import {
+  isChallengerProPlayoffFixture,
+  syncChallengerProPlayoffBracket,
+} from './challengerProLeagueEngine';
 import { isAfcIntercontinentalPhase1Host, withWorldGuestClubs } from './intercontinentalEngine';
 import { applyCpuClubsDynamicRatingsAfterFixtures } from './clubRatingsEngine';
 import {
@@ -5146,6 +5150,12 @@ export function syncDynamicKnockoutBrackets(state: {
       state.standingsEurope.ned_eerste
     );
   }
+  if (fixturesEurope.bel_challenger_pro && state.standingsEurope?.bel_challenger_pro) {
+    fixturesEurope.bel_challenger_pro = syncChallengerProPlayoffBracket(
+      fixturesEurope.bel_challenger_pro,
+      state.standingsEurope.bel_challenger_pro
+    );
+  }
   if (fixturesEurope.fra_ligue2 && state.standingsEurope?.fra_ligue2) {
     fixturesEurope.fra_ligue2 = syncFrenchPlayoffAndBarrageBracket(
       fixturesEurope.fra_ligue2,
@@ -5697,6 +5707,8 @@ export function simulateCpuFixturesUpToDate(
     ((f.competition === 'por_primeira' || f.competition === 'por_liga2') && f.round >= 34) ||
     isEersteDivisiePlayoffFixture(f) ||
     (f.competition === 'ned_eerste' && f.round >= 38) ||
+    isChallengerProPlayoffFixture(f) ||
+    (f.competition === 'bel_challenger_pro' && f.round >= 30) ||
     f.id.startsWith('fra_ligue2_playoff_') ||
     ((f.competition === 'fra_ligue1' || f.competition === 'fra_ligue2') && f.round >= 34) ||
     f.id.startsWith('esp_laliga2_playoff_') ||

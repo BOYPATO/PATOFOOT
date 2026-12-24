@@ -915,7 +915,21 @@ export const COMPETITIONS_CATALOG: Record<CompetitionType, CompetitionMeta> = {
     isCup: false,
     category: 'europe',
     officialClubsCount: 18,
-    formatSummary: '18 clubes · 34 rodadas · Campeão Champions / 2º Europa League (+ Croky Cup) / 3º–4º Conference',
+    formatSummary: '18 clubes · 34 rodadas · Campeão Champions / 2º Europa League (+ Croky Cup) / 3º–4º Conference · 17º–18º Z-2',
+  },
+  bel_challenger_pro: {
+    id: 'bel_challenger_pro',
+    name: EUROPEAN_LEAGUES_META.bel_challenger_pro.name,
+    shortName: EUROPEAN_LEAGUES_META.bel_challenger_pro.shortName,
+    description: EUROPEAN_LEAGUES_META.bel_challenger_pro.formatSummary,
+    badgeEmoji: '🇧🇪',
+    primaryColor: EUROPEAN_LEAGUES_META.bel_challenger_pro.primaryColor,
+    secondaryColor: EUROPEAN_LEAGUES_META.bel_challenger_pro.secondaryColor,
+    isCup: false,
+    category: 'europe',
+    officialClubsCount: 15,
+    formatSummary:
+      '15 clubes (11 principais + 4 sub-23) · 30 rodadas (28 jogos/clube) · 1º elegível sobe direto · 2º–5º Promotion Play-offs (ida e volta) · 14º–15º caem sem imunidade sub-23',
   },
   ukr_premier: {
     id: 'ukr_premier',

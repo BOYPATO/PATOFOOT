@@ -41,7 +41,8 @@ export function getClubLeaguePrestige(club: Club): BallonDorLeaguePrestige {
         euId === 'esp_laliga2' ||
         euId === 'ita_serie_b' ||
         euId === 'por_liga2' ||
-        euId === 'ned_eerste'
+        euId === 'ned_eerste' ||
+        euId === 'bel_challenger_pro'
     );
     if (isLowerTier) {
       return {

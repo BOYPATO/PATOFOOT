@@ -119,6 +119,7 @@ const COMP_PRIORITY: Record<string, number> = {
   por_taca_liga: 3,
   por_supertaca: 4,
   ned_eerste: 2,
+  bel_challenger_pro: 2,
 };
 
 function inferCompetitionFormat(comp: SeasonCompetitionArchive): 'LEAGUE' | 'KNOCKOUT' {

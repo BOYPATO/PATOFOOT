@@ -26,6 +26,12 @@ import {
   resolveEersteDivisiePlayoffWinnerId,
   sortEersteDivisieStandings,
 } from './eersteDivisieEngine';
+import { isBelgiumU23Team } from '../data/belgium22026Rosters';
+import {
+  generateChallengerProPlayoffFixtures,
+  resolveChallengerProPlayoffWinnerId,
+  sortChallengerProStandings,
+} from './challengerProLeagueEngine';
 
 export interface EuropeanLeagueConfig {
   id: EuropeanLeagueId;
@@ -72,6 +78,7 @@ export const EUROPEAN_LEAGUE_IDS: EuropeanLeagueId[] = [
   'ned_eredivisie',
   'ned_eerste',
   'bel_pro_league',
+  'bel_challenger_pro',
   'tur_super_lig',
   'gre_super_league',
   'nor_eliteserien',
@@ -697,7 +704,31 @@ export const EUROPEAN_LEAGUES_META: Record<EuropeanLeagueId, EuropeanLeagueConfi
     primaryColor: '#eab308',
     secondaryColor: '#dc2626',
     formatSummary:
-      '18 clubes em pontos corridos (34 rodadas). Campeão direto na Champions League, vice na 3ª Fase dos Playoffs da UCL, Campeão da Croky Cup na 3ª Fase dos Playoffs da Europa League, 3º nos Playoffs da Conference League e 2 rebaixados.',
+      '18 clubes em pontos corridos (34 rodadas). Campeão direto na Champions League, vice na 3ª Fase dos Playoffs da UCL, Campeão da Croky Cup na 3ª Fase dos Playoffs da Europa League, 3º nos Playoffs da Conference League e 2 rebaixados diretos para a Challenger Pro League.',
+  },
+  bel_challenger_pro: {
+    id: 'bel_challenger_pro',
+    name: 'Challenger Pro League',
+    shortName: 'Challenger Pro (2ª BEL)',
+    country: 'Bélgica',
+    flagCode: 'BEL',
+    flagEmoji: '🇧🇪',
+    federation: 'RBFA / Pro League (2ª Divisão)',
+    tier: 2,
+    clubsCount: 15,
+    totalRounds: 30,
+    uclBerths: 0,
+    uelBerths: 0,
+    ueclBerths: 0,
+    promotionSlots: 1,
+    playoffSlots: 4,
+    relegationSlots: 2,
+    championPrize: 8_500_000,
+    runnerUpPrize: 5_000_000,
+    primaryColor: '#eab308',
+    secondaryColor: '#0f172a',
+    formatSummary:
+      '15 clubes (11 principais + 4 sub-23) em 30 rodadas (28 jogos por clube, 1 folga por rodada). Desempate: Pts → V → SG → GP → V fora → SG fora → GP fora. Campeão elegível sobe direto; 2º ao 5º elegíveis disputam Promotion Play-offs (ida e volta) pela 2ª vaga. Times sub-23 não sobem, mas caem normalmente (14º e 15º rebaixados sem proteção).',
   },
   tur_super_lig: {
     id: 'tur_super_lig',
@@ -1706,6 +1737,10 @@ export function generateEuropeanLeagueSchedule(
 
   if (leagueId === 'ned_eerste') {
     fixtures.push(...generateEersteDivisieNacompetitieFixtures(seasonYear));
+  }
+
+  if (leagueId === 'bel_challenger_pro') {
+    fixtures.push(...generateChallengerProPlayoffFixtures(seasonYear));
   }
 
   if (leagueId === 'fra_ligue2') {
@@ -3092,6 +3127,42 @@ export function applyEnglishPyramidPromotionRelegation(
       newLeagueByClub.set(nedL1Sixteenth, 'ned_eerste');
       relegatedClubIds.push(nedL1Sixteenth);
     }
+  }
+
+  // Pirâmide Belga (2026/27): Jupiler Pro League <-> Challenger Pro League
+  // - 17º e 18º da Jupiler Pro League caem direto para a Challenger Pro League
+  // - 1º elegível (não sub-23) da Challenger Pro League sobe direto
+  // - 2º ao 5º elegíveis disputam Promotion Play-offs (ida e volta); vencedor sobe direto
+  // - 14º e 15º da Challenger Pro League (incluindo sub-23 — sem imunidade após decisão da BMA) caem
+  const belL1Rows = standingsEurope?.bel_pro_league || [];
+  const belL2Rows = standingsEurope?.bel_challenger_pro || [];
+  const belL2Fixtures = fixturesEurope?.bel_challenger_pro || [];
+  if (belL1Rows.length >= 18 && belL2Rows.length >= 15) {
+    const belL1Ordered = sortChallengerProStandings(belL1Rows).map((r) => r.teamId);
+    const belL2Ordered = sortChallengerProStandings(belL2Rows, belL2Fixtures).map((r) => r.teamId);
+    const belL1DirectRelegated = belL1Ordered.slice(-2); // 17º e 18º
+    const belL2Eligible = belL2Ordered.filter((id) => !isBelgiumU23Team(id));
+    const belL2Champion = belL2Eligible[0];
+
+    belL1DirectRelegated.forEach((id) => {
+      newLeagueByClub.set(id, 'bel_challenger_pro');
+      relegatedClubIds.push(id);
+    });
+    if (belL2Champion) {
+      newLeagueByClub.set(belL2Champion, 'bel_pro_league');
+      promotedClubIds.push(belL2Champion);
+    }
+
+    const belPoWinnerId = resolveChallengerProPlayoffWinnerId(belL2Fixtures);
+    if (belPoWinnerId && belPoWinnerId !== belL2Champion && !isBelgiumU23Team(belPoWinnerId)) {
+      newLeagueByClub.set(belPoWinnerId, 'bel_pro_league');
+      promotedClubIds.push(belPoWinnerId);
+    }
+
+    // 14º e 15º (sub-23 caem normalmente, sem proteção!)
+    belL2Ordered.slice(-2).forEach((id) => {
+      relegatedClubIds.push(id);
+    });
   }
 
   // Pirâmide Francesa: Ligue 1 <-> Ligue 2

@@ -742,6 +742,7 @@ export function resolveClubEconomyTier(club?: ClubEconomyContext | null): Econom
       euId === 'ned_eerste' ||
       euId === 'tur_super_lig' ||
       euId === 'bel_pro_league' ||
+      euId === 'bel_challenger_pro' ||
       euId === 'gre_super_league' ||
       euId === 'eu_special_1'
     ) {
@@ -884,6 +885,15 @@ export function getClubEconomyProfile(club?: ClubEconomyContext | null): ClubEco
       tierLabel: 'Eerste Divisie (2ª HOL)',
       broadcastBaseBase: 1_100_000,
       commercialMult: 0.95,
+    };
+  }
+
+  if (euId === 'bel_challenger_pro') {
+    return {
+      ...base,
+      tierLabel: 'Challenger Pro League (2ª BEL)',
+      broadcastBaseBase: 850_000,
+      commercialMult: 0.85,
     };
   }
 

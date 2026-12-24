@@ -146,6 +146,7 @@ const EU_LEAGUE_TO_SCOPE: Record<string, string> = {
   ned_eredivisie: 'NED',
   ned_eerste: 'NED',
   bel_pro_league: 'BEL',
+  bel_challenger_pro: 'BEL',
   tur_super_lig: 'TUR',
   gre_super_league: 'GRE',
   nor_eliteserien: 'NOR',

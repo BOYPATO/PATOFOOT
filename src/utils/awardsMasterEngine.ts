@@ -862,6 +862,7 @@ function getCompetitionPrizeMultiplier(compId: string): number {
     compId === 'fra_ligue2' ||
     compId === 'por_liga2' ||
     compId === 'ned_eerste' ||
+    compId === 'bel_challenger_pro' ||
     compId === 'europa_league' ||
     compId === 'sulamericana' ||
     compId === 'copa_brasil'

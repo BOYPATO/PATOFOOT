@@ -649,7 +649,8 @@ function getDivisionOverallBounds(club: Club, clubEloTarget?: number): { minDiv:
       club.id.startsWith('eu_swe2_') ||
       club.id.startsWith('eu_sco2_') ||
       club.europeanLeagueId === 'por_liga2' ||
-      club.europeanLeagueId === 'ned_eerste'
+      club.europeanLeagueId === 'ned_eerste' ||
+      club.europeanLeagueId === 'bel_challenger_pro'
     ) {
       baseBounds = { minDiv: 56, maxDiv: 78 };
     } else if (club.europeanLeagueId === 'eng_league_two') baseBounds = { minDiv: 57, maxDiv: 76 };
