@@ -71,7 +71,7 @@ export const TOP5_CLUBS_META: Top5ClubMeta[] = [
   { id: 'eu_com', name: "Como 1907", shortName: "Como", reputation: 3, primaryColor: '#0055A5', managerName: "Cesc Fàbregas", leagueId: 'ita_serie_a', country: 'Itália', state: 'ITA' },
   { id: 'eu_fio', name: "ACF Fiorentina", shortName: "Fiorentina", reputation: 4, primaryColor: '#482E92', managerName: "Raffaele Palladino", leagueId: 'ita_serie_a', country: 'Itália', state: 'ITA' },
   { id: 'eu_fro', name: "Frosinone Calcio", shortName: "Frosinone", reputation: 3, primaryColor: '#FACC15', managerName: "Leandro Greco", leagueId: 'ita_serie_a', country: 'Itália', state: 'ITA' },
-  { id: 'eu_gen', name: "Genoa CFC", shortName: "Genoa", reputation: 3, primaryColor: '#AD1919', managerName: "Patrick Vieira", leagueId: 'ita_serie_a', country: 'Itália', state: 'ITA' },
+  { id: 'eu_gen', name: "Genoa CFC", shortName: "Genoa", reputation: 3, primaryColor: '#AD1919', managerName: "Daniele De Rossi", leagueId: 'ita_serie_a', country: 'Itália', state: 'ITA' },
   { id: 'eu_int', name: "Inter de Milão", shortName: "Inter de Milão", reputation: 5, primaryColor: '#010E80', managerName: "Simone Inzaghi", leagueId: 'ita_serie_a', country: 'Itália', state: 'ITA' },
   { id: 'eu_juv', name: "Juventus FC", shortName: "Juventus", reputation: 5, primaryColor: '#111111', managerName: "Thiago Motta", leagueId: 'ita_serie_a', country: 'Itália', state: 'ITA' },
   { id: 'eu_laz', name: "SS Lazio", shortName: "Lazio", reputation: 4, primaryColor: '#87D8F7', managerName: "Maurizio Sarri", leagueId: 'ita_serie_a', country: 'Itália', state: 'ITA' },

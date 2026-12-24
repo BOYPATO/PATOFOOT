@@ -136,7 +136,7 @@ const FRANCE_COPA_EXTRA_SEEDS: FranceCopaExtraClubSeed[] = [
     reputation: 3,
     primaryColor: '#111827',
     stadiumName: 'Stade de la Licorne',
-    managerName: 'Omar Daf',
+    managerName: 'Luka Elsner',
     baseOvr: 66,
   },
   {

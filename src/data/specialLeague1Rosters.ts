@@ -105,7 +105,7 @@ export const SPECIAL_LEAGUE_1_2026: SpecialClubData[] = [
     stateCode: "SVK",
     reputation: 3,
     primaryColor: "#009FE3",
-    managerName: "Vladimir Weiss",
+    managerName: "Michal Scasny",
     players: [
       ["Dominik Takac", "GOL", 75, 27, 71, "Eslováquia"],
       ["Aleksandar Popovic", "GOL", 74, 27, 1, "Sérvia"],

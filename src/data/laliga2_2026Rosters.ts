@@ -135,7 +135,7 @@ export const LALIGA2_LEAGUE_2026: LaLiga2ClubData[] = [
     shortName: "Real Oviedo",
     reputation: 3,
     primaryColor: "#1d4ed8",
-    managerName: "Veljko Paunović",
+    managerName: "Javier Calleja",
     players: [
       ["Aarón Escandell", "GOL", 75, 31, 13, "Espanha"],
       ["Miguel Narváez", "GOL", 70, 24, 1, "Espanha"],

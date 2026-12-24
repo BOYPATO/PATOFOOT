@@ -622,7 +622,7 @@ export const SPECIAL_LEAGUE_2_2026: SpecialClubData[] = [
     stateCode: "SVN",
     reputation: 3,
     primaryColor: "#6B21A8",
-    managerName: "Boštjan Cesar",
+    managerName: "Radomir Đalović",
     players: [
       ["Ažbe Jug", "GOL", 70, 34, 1, "Eslovênia"],
       ["Menno Bergsen", "GOL", 67, 27, 81, "Holanda"],

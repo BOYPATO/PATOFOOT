@@ -159,7 +159,7 @@ const ITALY_COPA_EXTRA_SEEDS: ItalyCopaExtraClubSeed[] = [
     reputation: 3,
     primaryColor: '#1d4ed8',
     stadiumName: 'Stadio Mario Rigamonti',
-    managerName: 'Rolando Maran',
+    managerName: 'Pierpaolo Bisoli',
     baseOvr: 65,
   },
 ];

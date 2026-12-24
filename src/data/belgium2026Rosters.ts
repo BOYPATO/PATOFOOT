@@ -96,7 +96,7 @@ export const BELGIUM_LEAGUE_2026: BelgiumClubData[] = [
     shortName: "Union SG",
     reputation: 4,
     primaryColor: "#FACC15",
-    managerName: "Sébastien Pocognoli",
+    managerName: "Karel Geraerts",
     players: [
       ["Hervé Koffi", "GOL", 77, 30, 12, "Burkina Faso"],
       ["Vic Chambaere", "GOL", 71, 23, 1, "Bélgica"],

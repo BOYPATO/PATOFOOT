@@ -1364,7 +1364,7 @@ export const NETHERLANDS_LEAGUE_2_2026: Netherlands2ClubData[] = [
     "reputation": 3,
     "primaryColor": "#eab308",
     "stadiumName": "Mandemakers Stadion (Waalwijk)",
-    "managerName": "Henk Fraser",
+    "managerName": "Sander Duits",
     "isJongTeam": false,
     "players": [
       [
