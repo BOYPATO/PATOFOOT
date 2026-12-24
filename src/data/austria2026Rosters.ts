@@ -18,7 +18,7 @@ export const AUSTRIA_LEAGUE_2026: AustriaClubData[] = [
     shortName: "RB Salzburg",
     reputation: 4,
     primaryColor: "#D20A11",
-    managerName: "Pepijn Lijnders",
+    managerName: "Danny Röhl",
     players: [
       ["Christian Zawieschitzky", "GOL", 77, 19, 52, "Áustria"],
       ["Christian Früchtl", "GOL", 73, 26, 1, "Alemanha"],
@@ -58,7 +58,7 @@ export const AUSTRIA_LEAGUE_2026: AustriaClubData[] = [
     shortName: "Sturm Graz",
     reputation: 3,
     primaryColor: "#000000",
-    managerName: "Christian Ilzer",
+    managerName: "Christoph Witamwas",
     players: [
       ["Daniil Khudyakov", "GOL", 75, 22, 53, "Rússia"],
       ["Adam Stejskal", "GOL", 70, 24, 1, "República Tcheca"],
@@ -96,7 +96,7 @@ export const AUSTRIA_LEAGUE_2026: AustriaClubData[] = [
     shortName: "LASK",
     reputation: 3,
     primaryColor: "#111111",
-    managerName: "Markus Schopp",
+    managerName: "Stefan Krenn",
     players: [
       ["Lukas Jungwirth", "GOL", 75, 22, 1, "Áustria"],
       ["Tobias Schützenauer", "GOL", 68, 29, 33, "Áustria"],
@@ -166,7 +166,7 @@ export const AUSTRIA_LEAGUE_2026: AustriaClubData[] = [
     shortName: "Austria Viena",
     reputation: 3,
     primaryColor: "#6D28D9",
-    managerName: "Stephan Helm",
+    managerName: "Maximilian Uhlig",
     stadiumName: "Generali Arena (Viena)",
     players: [
       ["Manuel Hofer","GOL",73,30,1,"Áustria"],
@@ -200,7 +200,7 @@ export const AUSTRIA_LEAGUE_2026: AustriaClubData[] = [
     shortName: "Wolfsberger",
     reputation: 3,
     primaryColor: "#111827",
-    managerName: "Dietmar Kühbauer",
+    managerName: "Manfred Schmid",
     stadiumName: "Lavanttal-Arena (Wolfsberg)",
     players: [
       ["David Berger","GOL",69,29,1,"Áustria"],
@@ -234,7 +234,7 @@ export const AUSTRIA_LEAGUE_2026: AustriaClubData[] = [
     shortName: "Hartberg",
     reputation: 2,
     primaryColor: "#0284C7",
-    managerName: "Manfred Schmid",
+    managerName: "Markus Schopp",
     stadiumName: "Profertil Arena (Hartberg)",
     players: [
       ["Florian Schneider","GOL",68,26,1,"Áustria"],
@@ -268,7 +268,7 @@ export const AUSTRIA_LEAGUE_2026: AustriaClubData[] = [
     shortName: "SV Ried",
     reputation: 2,
     primaryColor: "#16A34A",
-    managerName: "Maximilian Senft",
+    managerName: "Mario Despotović",
     stadiumName: "Josko Arena (Ried)",
     players: [
       ["Julian Müller","GOL",68,26,1,"Áustria"],
@@ -370,7 +370,7 @@ export const AUSTRIA_LEAGUE_2026: AustriaClubData[] = [
     shortName: "Lustenau",
     reputation: 2,
     primaryColor: "#059669",
-    managerName: "Markus Mader",
+    managerName: "Martin Brenner",
     stadiumName: "Reichshofstadion (Lustenau)",
     players: [
       ["Christian Mayr","GOL",67,26,1,"Áustria"],
@@ -404,7 +404,7 @@ export const AUSTRIA_LEAGUE_2026: AustriaClubData[] = [
     shortName: "Grazer AK",
     reputation: 2,
     primaryColor: "#DC2626",
-    managerName: "Rene Poms",
+    managerName: "Gerald Scheiblehner",
     stadiumName: "Merkur Arena (Graz)",
     players: [
       ["Manuel Mayr","GOL",69,27,1,"Áustria"],

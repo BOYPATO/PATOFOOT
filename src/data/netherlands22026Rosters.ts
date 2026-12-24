@@ -1648,7 +1648,7 @@ export const NETHERLANDS_LEAGUE_2_2026: Netherlands2ClubData[] = [
     "reputation": 2,
     "primaryColor": "#dc2626",
     "stadiumName": "Yanmar Stadion (Almere)",
-    "managerName": "Jeroen Rijsdijk",
+    "managerName": "Hedwiges Maduro",
     "isJongTeam": false,
     "players": [
       [

@@ -276,7 +276,7 @@ export const SPECIAL_LEAGUE_1_2026: SpecialClubData[] = [
     stateCode: "SVN",
     reputation: 2,
     primaryColor: "#003366",
-    managerName: "Albert Riera",
+    managerName: "Damir Krznar",
     players: [
       ["Zan-Luk Leban", "GOL", 72, 23, 1, "Eslovênia"],
       ["Ziga Frelih", "GOL", 68, 28, 23, "Eslovênia"],
@@ -318,7 +318,7 @@ export const SPECIAL_LEAGUE_1_2026: SpecialClubData[] = [
     stateCode: "POR",
     reputation: 2,
     primaryColor: "#15803D",
-    managerName: "Tiago Fernandes",
+    managerName: "Luís Freire",
     players: [
       ["Lucas Paes", "GOL", 72, 28, 1, "Brasil"],
       ["Adriel", "GOL", 72, 25, 31, "Brasil"],

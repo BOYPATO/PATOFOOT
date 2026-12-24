@@ -52,7 +52,7 @@ export const NORWAY_LEAGUE_2026: NorwayClubData[] = [
     shortName: "Viking",
     reputation: 3,
     primaryColor: "#002B49",
-    managerName: "Bjarte Lunde Aarsheim",
+    managerName: "Bjarte Lunde Aarsheim / Morten Jensen",
     players: [
       ["Lubomir Belko", "GOL", 73, 24, 30, "Eslováquia"],
       ["Arild Østbø", "GOL", 65, 35, 1, "Noruega"],
@@ -92,7 +92,7 @@ export const NORWAY_LEAGUE_2026: NorwayClubData[] = [
     shortName: "Molde",
     reputation: 4,
     primaryColor: "#0055A5",
-    managerName: "Erling Moe",
+    managerName: "Martin Falk",
     players: [
       ["Albert Posiadala", "GOL", 72, 23, 22, "Polônia"],
       ["Mads Kikkenborg", "GOL", 70, 27, 1, "Dinamarca"],
@@ -131,7 +131,7 @@ export const NORWAY_LEAGUE_2026: NorwayClubData[] = [
     shortName: "Rosenborg",
     reputation: 4,
     primaryColor: "#FFFFFF",
-    managerName: "Alfred Johansson",
+    managerName: "Alexander Tettey",
     players: [
       ["Leopold Wahlstedt", "GOL", 72, 27, 1, "Suécia"],
       ["Rasmus Sandberg", "GOL", 68, 25, 12, "Noruega"],
@@ -243,7 +243,7 @@ export const NORWAY_LEAGUE_2026: NorwayClubData[] = [
     shortName: "Sarpsborg",
     reputation: 2,
     primaryColor: "#004F9F",
-    managerName: "Christian Michelsen",
+    managerName: "Even Sel",
     players: [
       ["Leander Øy", "GOL", 73, 23, 87, "Noruega"],
       ["Jacob Pryts", "GOL", 67, 28, 1, "Dinamarca"],
@@ -313,7 +313,7 @@ export const NORWAY_LEAGUE_2026: NorwayClubData[] = [
     shortName: "Lillestrøm",
     reputation: 3,
     primaryColor: "#FACC15",
-    managerName: "Dag-Eilev Fagermo",
+    managerName: "Hans Erik Ødegaard",
     players: [
       ["Pontus Dahlberg", "GOL", 74, 27, 12, "Suécia"],
       ["Stefan Hagerup", "GOL", 65, 32, 1, "Noruega"],
@@ -380,7 +380,7 @@ export const NORWAY_LEAGUE_2026: NorwayClubData[] = [
     shortName: "Fredrikstad",
     reputation: 3,
     primaryColor: "#DC2626",
-    managerName: "Mikkjal Thomassen",
+    managerName: "Jørgen Isnes",
     players: [
       ["Martin Børsheim", "GOL", 71, 21, 77, "Noruega"],
       ["Jasper Silva Torkildsen", "GOL", 67, 22, 30, "Noruega"],
@@ -454,7 +454,7 @@ export const NORWAY_LEAGUE_2026: NorwayClubData[] = [
     shortName: "Vålerenga",
     reputation: 3,
     primaryColor: "#003399",
-    managerName: "Geir Bakke",
+    managerName: "Petter Myhre",
     players: [
       ["Oscar Hedvall", "GOL", 69, 28, 1, "Dinamarca"],
       ["Sander Lønning", "GOL", 67, 24, 13, "Noruega"],
@@ -491,7 +491,7 @@ export const NORWAY_LEAGUE_2026: NorwayClubData[] = [
     shortName: "HamKam",
     reputation: 2,
     primaryColor: "#15803D",
-    managerName: "Jakob Michelsen",
+    managerName: "Thomas Myhre",
     players: [
       ["Marco Sandberg", "GOL", 67, 36, 12, "Suécia"],
       ["Sander Østraat", "GOL", 65, 21, 13, "Noruega"],

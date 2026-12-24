@@ -17,7 +17,7 @@ export const LIGUE2_LEAGUE_2026: Ligue2ClubData[] = [
     shortName: "Saint-Étienne",
     reputation: 4,
     primaryColor: "#008D42",
-    managerName: "Eirik Horneland",
+    managerName: "Olivier Dall'Oglio",
     players: [
       ["Gautier Larsonneur", "GOL", 75, 29, 30, "França"],
       ["Mamour Ndiaye", "GOL", 73, 21, 1, "Senegal"],

@@ -17,7 +17,7 @@ export const SCOTLAND_LEAGUE_2026: ScotlandClubData[] = [
     shortName: "Rangers",
     reputation: 4,
     primaryColor: "#0033A0",
-    managerName: "Philippe Clement",
+    managerName: "Derek McInnes",
     players: [
       ["Ivor Pandur", "GOL", 76, 26, 1, "Croácia"],
       ["Liam Kelly", "GOL", 73, 30, 31, "Escócia"],
@@ -94,7 +94,7 @@ export const SCOTLAND_LEAGUE_2026: ScotlandClubData[] = [
     shortName: "Hearts",
     reputation: 3,
     primaryColor: "#800000",
-    managerName: "Neil Critchley",
+    managerName: "Wouter Vrancken",
     players: [
       ["Beau Reus", "GOL", 74, 25, 1, "Holanda"],
       ["Zander Clark", "GOL", 73, 34, 28, "Escócia"],
@@ -137,7 +137,7 @@ export const SCOTLAND_LEAGUE_2026: ScotlandClubData[] = [
     shortName: "Hibernian",
     reputation: 3,
     primaryColor: "#006633",
-    managerName: "David Gray",
+    managerName: "Marink Reedijk",
     players: [
       ["Rafael Sallinger", "GOL", 73, 30, 1, "Áustria"],
       ["Freddie Owens", "GOL", 66, 21, 35, "Escócia"],
@@ -174,7 +174,7 @@ export const SCOTLAND_LEAGUE_2026: ScotlandClubData[] = [
     shortName: "Motherwell",
     reputation: 2,
     primaryColor: "#C49600",
-    managerName: "Stuart Kettlewell",
+    managerName: "Alfred Johansson",
     players: [
       ["Alex Paulsen", "GOL", 73, 24, 1, "Nova Zelândia"],
       ["Matty Connelly", "GOL", 66, 23, 21, "Escócia"],
@@ -211,7 +211,7 @@ export const SCOTLAND_LEAGUE_2026: ScotlandClubData[] = [
     shortName: "Aberdeen",
     reputation: 3,
     primaryColor: "#E31B23",
-    managerName: "Jimmy Thelin",
+    managerName: "Mario Frick",
     players: [
       ["Marius Müller", "GOL", 73, 33, 27, "Alemanha"],
       ["Daniel Klein", "GOL", 66, 25, 30, "Alemanha"],
@@ -281,7 +281,7 @@ export const SCOTLAND_LEAGUE_2026: ScotlandClubData[] = [
     shortName: "St. Mirren",
     reputation: 2,
     primaryColor: "#000000",
-    managerName: "Stephen Robinson",
+    managerName: "Craig McLeish",
     players: [
       ["Jacob Chapman", "GOL", 72, 26, 1, "Austrália"],
       ["Ryan Mullen", "GOL", 66, 25, 31, "Escócia"],
@@ -318,7 +318,7 @@ export const SCOTLAND_LEAGUE_2026: ScotlandClubData[] = [
     shortName: "Dundee FC",
     reputation: 2,
     primaryColor: "#002B49",
-    managerName: "Tony Docherty",
+    managerName: "Steven Pressley",
     players: [
       ["Owen Goodman", "GOL", 72, 22, 1, "Canadá"],
       ["Kieran O'Hara", "GOL", 66, 30, 13, "Irlanda"],
@@ -353,7 +353,7 @@ export const SCOTLAND_LEAGUE_2026: ScotlandClubData[] = [
     shortName: "Kilmarnock",
     reputation: 2,
     primaryColor: "#004F9F",
-    managerName: "Derek McInnes",
+    managerName: "David Gray",
     players: [
       ["Nico Mantl", "GOL", 73, 26, 58, "Alemanha"],
       ["Maksymilian Stryjek", "GOL", 68, 30, 1, "Polônia"],

@@ -17,7 +17,7 @@ export const CHAMPIONSHIP_LEAGUE_2026: ChampionshipClubData[] = [
     shortName: "West Ham",
     reputation: 4,
     primaryColor: "#7A263A",
-    managerName: "Graham Potter",
+    managerName: "Nuno Espírito Santo",
     players: [
       ["Mads Hermansen", "GOL", 78, 26, 1, "Dinamarca"],
       ["Alphonse Areola", "GOL", 75, 33, 23, "França"],
@@ -55,7 +55,7 @@ export const CHAMPIONSHIP_LEAGUE_2026: ChampionshipClubData[] = [
     shortName: "Wolves",
     reputation: 3,
     primaryColor: "#FDB913",
-    managerName: "Vítor Pereira",
+    managerName: "Gary O'Neil",
     players: [
       ["José Sá", "GOL", 74, 33, 1, "Portugal"],
       ["João Virgínia", "GOL", 71, 27, 13, "Portugal"],
@@ -93,7 +93,7 @@ export const CHAMPIONSHIP_LEAGUE_2026: ChampionshipClubData[] = [
     shortName: "Middlesbrough",
     reputation: 3,
     primaryColor: "#E03A3E",
-    managerName: "Michael Carrick",
+    managerName: "Rob Edwards",
     players: [
       ["Radek Vítek", "GOL", 76, 23, 1, "República Tcheca"],
       ["Sol Brynn", "GOL", 76, 26, 31, "Inglaterra"],
@@ -131,7 +131,7 @@ export const CHAMPIONSHIP_LEAGUE_2026: ChampionshipClubData[] = [
     shortName: "Southampton",
     reputation: 4,
     primaryColor: "#D71920",
-    managerName: "Will Still",
+    managerName: "Russell Martin",
     players: [
       ["Daniel Peretz", "GOL", 76, 26, 1, "Israel"],
       ["Aaron Ramsdale", "GOL", 76, 28, 32, "Inglaterra"],

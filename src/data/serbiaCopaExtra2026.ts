@@ -83,7 +83,7 @@ export const SERBIA_COPA_EXTRA_2026: SerbiaCopaExtraClubData[] = [
     reputation: 2,
     primaryColor: '#111827',
     stadiumName: 'Stadion kraj Moravice',
-    managerName: 'Radovan Ćurčić',
+    managerName: 'Mladen Dodić',
     tierLevel: 2,
     players: makeSerbianExtraSquad(4, 65),
   },

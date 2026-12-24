@@ -18,7 +18,7 @@ export const SERBIA_LEAGUE_2026: SerbiaClubData[] = [
     shortName: "Estrela Vermelha",
     reputation: 3,
     primaryColor: "#D4021D",
-    managerName: "Vladan Milojevic",
+    managerName: "Albert Riera",
     stadiumName: "Stadion Rajko Mitić",
     players: [
       ["Matheus", "GOL", 75, 34, 1, "Brasil"],
@@ -60,7 +60,7 @@ export const SERBIA_LEAGUE_2026: SerbiaClubData[] = [
     shortName: "Partizan",
     reputation: 3,
     primaryColor: "#111111",
-    managerName: "Savo Milošević",
+    managerName: "Aleksandar Stanojević",
     stadiumName: "Stadion Partizana",
     players: [
       ["Aleksandar Jovanović", "GOL", 74, 33, 1, "Sérvia"],
@@ -128,7 +128,7 @@ export const SERBIA_LEAGUE_2026: SerbiaClubData[] = [
     shortName: "Čukarički",
     reputation: 2,
     primaryColor: "#1F2937",
-    managerName: "Marko Savić",
+    managerName: "Mihajlo Trajković",
     stadiumName: "Stadion na Banovom brdu",
     players: [
       ["Nikola Mirković", "GOL", 69, 35, 1, "Sérvia"],
@@ -194,7 +194,7 @@ export const SERBIA_LEAGUE_2026: SerbiaClubData[] = [
     shortName: "Železničar",
     reputation: 2,
     primaryColor: "#0EA5E9",
-    managerName: "Branko Mirjačić",
+    managerName: "Radomir Koković",
     stadiumName: "SC Mladost Pančevo",
     players: [
       ["Zoran Popović", "GOL", 69, 38, 1, "Sérvia"],
@@ -227,7 +227,7 @@ export const SERBIA_LEAGUE_2026: SerbiaClubData[] = [
     shortName: "IMT",
     reputation: 2,
     primaryColor: "#E11D48",
-    managerName: "Zoran Vasiljević",
+    managerName: "Zoran Popović",
     stadiumName: "Stadion Lagator",
     players: [
       ["Goran Vukliš", "GOL", 67, 39, 1, "Sérvia"],
@@ -260,7 +260,7 @@ export const SERBIA_LEAGUE_2026: SerbiaClubData[] = [
     shortName: "Radnik Surdulica",
     reputation: 2,
     primaryColor: "#2563EB",
-    managerName: "Dušan Đorđević",
+    managerName: "Marko Savić",
     stadiumName: "Stadion FK Radnik",
     players: [
       ["Stefan Ranđelović", "GOL", 67, 28, 1, "Sérvia"],
@@ -293,7 +293,7 @@ export const SERBIA_LEAGUE_2026: SerbiaClubData[] = [
     shortName: "Novi Pazar",
     reputation: 2,
     primaryColor: "#1D4ED8",
-    managerName: "Tomislav Sivić",
+    managerName: "Nikola Drinčić",
     stadiumName: "Gradski stadion Novi Pazar",
     players: [
       ["Željko Samčović", "GOL", 68, 24, 1, "Sérvia"],
@@ -326,7 +326,7 @@ export const SERBIA_LEAGUE_2026: SerbiaClubData[] = [
     shortName: "Mladost Lučani",
     reputation: 2,
     primaryColor: "#1E40AF",
-    managerName: "Nikola Trajković",
+    managerName: "Nemanja Glušica",
     stadiumName: "Stadion Mladost Lučani",
     players: [
       ["Saša Stamenković", "GOL", 69, 41, 1, "Sérvia"],
@@ -359,7 +359,7 @@ export const SERBIA_LEAGUE_2026: SerbiaClubData[] = [
     shortName: "Radnički Niš",
     reputation: 2,
     primaryColor: "#B91C1C",
-    managerName: "Nikola Drinčić",
+    managerName: "Radovan Ćurčić",
     stadiumName: "Stadion Čair",
     players: [
       ["Strahinja Manojlović", "GOL", 68, 24, 1, "Sérvia"],
@@ -425,7 +425,7 @@ export const SERBIA_LEAGUE_2026: SerbiaClubData[] = [
     shortName: "Mačva Šabac",
     reputation: 2,
     primaryColor: "#DC2626",
-    managerName: "Nemanja Glušica",
+    managerName: "Zoran Rendulić",
     stadiumName: "Stadion FK Mačva",
     players: [
       ["Nikola Savić", "GOL", 66, 25, 1, "Sérvia"],
@@ -458,7 +458,7 @@ export const SERBIA_LEAGUE_2026: SerbiaClubData[] = [
     shortName: "Zemun",
     reputation: 2,
     primaryColor: "#1D4ED8",
-    managerName: "Milan Kuljić",
+    managerName: "Gjorgji Mojsov",
     stadiumName: "Stadion Zemun",
     players: [
       ["Mladen Živković", "GOL", 66, 37, 1, "Sérvia"],

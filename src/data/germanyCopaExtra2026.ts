@@ -285,7 +285,7 @@ const GERMANY_COPA_EXTRA_SEEDS: GermanyCopaExtraClubSeed[] = [
     reputation: 2,
     primaryColor: '#dc2626',
     stadiumName: 'Sportpark Höhenberg (Colônia)',
-    managerName: 'Olaf Janßen',
+    managerName: 'Marian Wilhelm',
     baseOvr: 64,
   },
   {

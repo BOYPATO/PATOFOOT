@@ -445,7 +445,7 @@ export const PORTUGAL_LEAGUE_2026: PortugalClubData[] = [
     shortName: "Casa Pia",
     reputation: 2,
     primaryColor: "#111111",
-    managerName: "João Pereira",
+    managerName: "Gonçalo Santos",
     players: [
       ["Patrick Sequieira", "GOL", 74, 27, 1, "Costa Rica"],
       ["André Gomes", "GOL", 74, 22, 31, "Portugal"],
@@ -636,7 +636,7 @@ export const PORTUGAL_LEAGUE_2026: PortugalClubData[] = [
     shortName: "Ac. Viseu",
     reputation: 2,
     primaryColor: "#111111",
-    managerName: "Rui Ferreira",
+    managerName: "Sérgio Vieira",
     players: [
       ["Juan Soriano", "GOL", 70, 29, 12, "Espanha"],
       ["Ewerton", "GOL", 68, 28, 98, "Brasil"],

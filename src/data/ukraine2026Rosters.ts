@@ -18,7 +18,7 @@ export const UKRAINE_LEAGUE_2026: UkraineClubData[] = [
     shortName: "Shakhtar",
     reputation: 4,
     primaryColor: "#F26522",
-    managerName: "Arda Turan",
+    managerName: "Marino Pušić",
     players: [
       ["Dmytro Riznyk", "GOL", 79, 27, 31, "Ucrânia"],
       ["Kiril Fesyun", "GOL", 73, 24, 23, "Ucrânia"],
@@ -92,7 +92,7 @@ export const UKRAINE_LEAGUE_2026: UkraineClubData[] = [
     shortName: "Polissya",
     reputation: 3,
     primaryColor: "#15803D",
-    managerName: "Imad Ashour",
+    managerName: "Imad Ashur",
     stadiumName: "Tsentralnyi Stadium (Zhytomyr)",
     players: [
       ["Pavlo Polegenko", "GOL", 71, 26, 1, "Ucrânia"],
@@ -194,7 +194,7 @@ export const UKRAINE_LEAGUE_2026: UkraineClubData[] = [
     shortName: "LNZ Cherkasy",
     reputation: 3,
     primaryColor: "#7C3AED",
-    managerName: "Andrés Carrasco",
+    managerName: "Roman Hryhorchuk",
     stadiumName: "Cherkasy Arena (Cherkasy)",
     players: [
       ["Bogdan Sagaydak", "GOL", 69, 29, 1, "Ucrânia"],
@@ -262,7 +262,7 @@ export const UKRAINE_LEAGUE_2026: UkraineClubData[] = [
     shortName: "Kolos",
     reputation: 3,
     primaryColor: "#0F172A",
-    managerName: "Oleksandr Pozdieiev",
+    managerName: "Ruslan Kostyshyn",
     stadiumName: "Kolos Stadium (Kovalivka)",
     players: [
       ["Arseniy Kilyevyi", "GOL", 70, 26, 1, "Ucrânia"],
@@ -330,7 +330,7 @@ export const UKRAINE_LEAGUE_2026: UkraineClubData[] = [
     shortName: "Veres",
     reputation: 2,
     primaryColor: "#B91C1C",
-    managerName: "Oleg Shandruk",
+    managerName: "Oleh Shandruk",
     stadiumName: "Avanhard Stadium (Rivne)",
     players: [
       ["Yegor Bulgakov", "GOL", 69, 28, 1, "Ucrânia"],

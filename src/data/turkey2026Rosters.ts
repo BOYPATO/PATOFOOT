@@ -372,7 +372,7 @@ export const TURKEY_LEAGUE_2026: TurkeyClubData[] = [
     shortName: "Kasımpaşa",
     reputation: 2,
     primaryColor: "#0055A5",
-    managerName: "Sami Uğurlu",
+    managerName: "Burak Yılmaz",
     players: [
       ["Andreas Gianniotis", "GOL", 75, 33, 1, "Grécia"],
       ["Ali Emre Yanar", "GOL", 66, 28, 25, "Turquia"],
@@ -414,7 +414,7 @@ export const TURKEY_LEAGUE_2026: TurkeyClubData[] = [
     shortName: "Alanyaspor",
     reputation: 2,
     primaryColor: "#F97316",
-    managerName: "Fatih Tekke",
+    managerName: "Sami Uğurlu",
     players: [
       ["Mert Bayram", "GOL", 68, 21, 23, "Turquia"],
       ["Paulo Victor", "GOL", 66, 39, 48, "Brasil"],
@@ -451,7 +451,7 @@ export const TURKEY_LEAGUE_2026: TurkeyClubData[] = [
     shortName: "Konyaspor",
     reputation: 2,
     primaryColor: "#16A34A",
-    managerName: "Ali Çamdalı",
+    managerName: "Recep Uçar",
     players: [
       ["Deniz Ertaş", "GOL", 74, 21, 1, "Turquia"],
       ["Bahadır Güngördü", "GOL", 68, 30, 13, "Turquia"],
@@ -489,7 +489,7 @@ export const TURKEY_LEAGUE_2026: TurkeyClubData[] = [
     shortName: "Amed SK",
     reputation: 2,
     primaryColor: "#16A34A",
-    managerName: "Ersun Yanal",
+    managerName: "Servet Çetin",
     players: [
       ["Alban Lafont", "GOL", 78, 27, 40, "Costa do Marfim"],
       ["Burak Bozan", "GOL", 68, 26, 27, "Turquia"],
@@ -568,7 +568,7 @@ export const TURKEY_LEAGUE_2026: TurkeyClubData[] = [
     shortName: "Gençlerbirliği",
     reputation: 2,
     primaryColor: "#DC2626",
-    managerName: "Recep Uçar",
+    managerName: "Hüseyin Eroğlu",
     players: [
       ["İrfan Can Eğribayat", "GOL", 70, 28, 70, "Turquia"],
       ["Gökhan Akkan", "GOL", 66, 31, 23, "Turquia"],
@@ -607,7 +607,7 @@ export const TURKEY_LEAGUE_2026: TurkeyClubData[] = [
     shortName: "Kocaelispor",
     reputation: 2,
     primaryColor: "#16A34A",
-    managerName: "Ertuğrul Sağlam",
+    managerName: "İsmet Taşdemir",
     players: [
       ["Serhat Öztaşdelen", "GOL", 70, 21, 83, "Turquia"],
       ["Aleksandar Jovanović", "GOL", 68, 33, 1, "Sérvia"],

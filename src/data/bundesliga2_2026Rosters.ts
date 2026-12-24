@@ -96,7 +96,7 @@ export const BUNDESLIGA2_LEAGUE_2026: Bundesliga2ClubData[] = [
     shortName: "St. Pauli",
     reputation: 3,
     primaryColor: "#62432F",
-    managerName: "Alexander Blessin",
+    managerName: "Timo Schultz",
     players: [
       ["Ben Voll", "GOL", 71, 25, 1, "Alemanha"],
       ["Dimitar Mitov", "GOL", 71, 29, 33, "Bulgária"],

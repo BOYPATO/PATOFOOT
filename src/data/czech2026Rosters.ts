@@ -18,7 +18,7 @@ export const CZECH_LEAGUE_2026: CzechClubData[] = [
     shortName: "Slavia Praga",
     reputation: 4,
     primaryColor: "#D4021D",
-    managerName: "Jindrich Trpisovsky",
+    managerName: "Jindřich Trpišovský",
     players: [
       ["Nazar Domchak", "GOL", 76, 19, 29, "Ucrânia"],
       ["Jakub Markovic", "GOL", 76, 25, 35, "República Tcheca"],
@@ -57,7 +57,7 @@ export const CZECH_LEAGUE_2026: CzechClubData[] = [
     shortName: "Sparta Praga",
     reputation: 4,
     primaryColor: "#8A1538",
-    managerName: "Lars Friis",
+    managerName: "Brian Priske",
     players: [
       ["Jakub Surovcik", "GOL", 75, 24, 44, "Eslováquia"],
       ["Krisztián Hegyi", "GOL", 69, 24, 47, "Hungria"],
@@ -135,7 +135,7 @@ export const CZECH_LEAGUE_2026: CzechClubData[] = [
     shortName: "Jablonec",
     reputation: 2,
     primaryColor: "#008000",
-    managerName: "Lubos Kozel",
+    managerName: "Luboš Kozel",
     players: [
       ["Klemen Mihelak", "GOL", 70, 24, 99, "Eslovênia"],
       ["Michal Kukucka", "GOL", 66, 24, 33, "Eslováquia"],
@@ -175,7 +175,7 @@ export const CZECH_LEAGUE_2026: CzechClubData[] = [
     shortName: "Slovácko",
     reputation: 2,
     primaryColor: "#1E3A8A",
-    managerName: "Roman West",
+    managerName: "Ondřej Smetana",
     stadiumName: "Městský fotbalový stadion (Uherské Hradiště)",
     players: [
       ["Dominik Pospíšil","GOL",68,29,1,"República Tcheca"],
@@ -243,7 +243,7 @@ export const CZECH_LEAGUE_2026: CzechClubData[] = [
     shortName: "Baník Ostrava",
     reputation: 3,
     primaryColor: "#1D4ED8",
-    managerName: "Pavel Hapal",
+    managerName: "Tomáš Novotný",
     stadiumName: "Městský stadion v Ostravě",
     players: [
       ["Kryštof Marek","GOL",71,29,1,"República Tcheca"],
@@ -345,7 +345,7 @@ export const CZECH_LEAGUE_2026: CzechClubData[] = [
     shortName: "Zbrojovka Brno",
     reputation: 2,
     primaryColor: "#DC2626",
-    managerName: "Jaroslav Hynek",
+    managerName: "Martin Svědík",
     stadiumName: "Městský stadion Srbská (Brno)",
     players: [
       ["Jiří Horák","GOL",68,29,1,"República Tcheca"],
@@ -447,7 +447,7 @@ export const CZECH_LEAGUE_2026: CzechClubData[] = [
     shortName: "Pardubice",
     reputation: 2,
     primaryColor: "#B91C1C",
-    managerName: "Jiří Saňák",
+    managerName: "David Střihavka",
     stadiumName: "CFIG Arena (Pardubice)",
     players: [
       ["Josef Blažek","GOL",68,27,1,"República Tcheca"],
@@ -515,7 +515,7 @@ export const CZECH_LEAGUE_2026: CzechClubData[] = [
     shortName: "Artis Brno",
     reputation: 2,
     primaryColor: "#0F766E",
-    managerName: "Jan Trousil",
+    managerName: "Jiří Saňák",
     stadiumName: "Stadion Za Lužánkami (Brno)",
     players: [
       ["Dominik Blažek","GOL",67,30,1,"República Tcheca"],
@@ -549,7 +549,7 @@ export const CZECH_LEAGUE_2026: CzechClubData[] = [
     shortName: "Sigma Olomouc",
     reputation: 3,
     primaryColor: "#1E40AF",
-    managerName: "Tomáš Janotka",
+    managerName: "Pavel Hapal",
     stadiumName: "Andrův stadion (Olomouc)",
     players: [
       ["Vladimír Růžička","GOL",71,26,1,"República Tcheca"],

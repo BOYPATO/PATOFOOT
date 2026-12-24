@@ -303,7 +303,7 @@ export const SPECIAL_LEAGUE_2_2026: SpecialClubData[] = [
     stateCode: "LVA",
     reputation: 2,
     primaryColor: "#0055A5",
-    managerName: "Simo Valakari",
+    managerName: "Adrián Guľa",
     players: [
       ["Kenan Piric", "GOL", 70, 32, 12, "Bósnia e Herzegovina"],
       ["Krisjanis Zviedris", "GOL", 68, 29, 1, "Letônia"],
@@ -502,7 +502,7 @@ export const SPECIAL_LEAGUE_2_2026: SpecialClubData[] = [
     stateCode: "FIN",
     reputation: 2,
     primaryColor: "#FACC15",
-    managerName: "Jani Honkavaara",
+    managerName: "Jarkko Wiss",
     players: [
       ["Johannes Kreidl", "GOL", 70, 30, 1, "Áustria"],
       ["Hemmo Riihimäki", "GOL", 66, 23, 12, "Finlândia"],

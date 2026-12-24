@@ -1,0 +1,207 @@
+﻿pais,divisao,nivel,clube,tecnico,nacionalidade,status,observacao
+Inglaterra,Premier League,1,Arsenal,Mikel Arteta,Espanha,Confirmado,
+Inglaterra,Premier League,1,Aston Villa,Unai Emery,Espanha,Confirmado,
+Inglaterra,Premier League,1,AFC Bournemouth,Andoni Iraola,Espanha,Confirmado,
+Inglaterra,Premier League,1,Brentford,Keith Andrews,Irlanda,Confirmado,
+Inglaterra,Premier League,1,Brighton & Hove Albion,Fabian Hürzeler,Alemanha,Confirmado,
+Inglaterra,Premier League,1,Chelsea,Liam Rosenior,Inglaterra,Confirmado,
+Inglaterra,Premier League,1,Crystal Palace,Oliver Glasner,Áustria,Confirmado,
+Inglaterra,Premier League,1,Everton,David Moyes,Escócia,Confirmado,
+Inglaterra,Premier League,1,Fulham,Marco Silva,Portugal,Confirmado,
+Inglaterra,Premier League,1,Leeds United,Daniel Farke,Alemanha,Confirmado,
+Inglaterra,Premier League,1,Liverpool,Arne Slot,Holanda,Confirmado,
+Inglaterra,Premier League,1,Manchester City,Pep Guardiola,Espanha,Confirmado,
+Inglaterra,Premier League,1,Manchester United,Michael Carrick,Inglaterra,Confirmado,
+Inglaterra,Premier League,1,Newcastle United,Eddie Howe,Inglaterra,Confirmado,
+Inglaterra,Premier League,1,Nottingham Forest,Vítor Pereira,Portugal,Confirmado,
+Inglaterra,Premier League,1,Sunderland,Régis Le Bris,França,Confirmado,
+Inglaterra,Premier League,1,Tottenham Hotspur,Igor Tudor,Croácia,Confirmado,
+Inglaterra,Premier League,1,West Ham United,Nuno Espírito Santo,Portugal,Confirmado,
+Inglaterra,Premier League,1,Coventry City,Frank Lampard,Inglaterra,Confirmado,
+Inglaterra,Premier League,1,Ipswich Town,Kieran McKenna,Irlanda do Norte,Confirmado,
+Alemanha,Bundesliga,1,Bayern Munich,Vincent Kompany,Bélgica,Confirmado,
+Alemanha,Bundesliga,1,Bayer Leverkusen,Carles Martínez Novell,Espanha,Confirmado,
+Alemanha,Bundesliga,1,Borussia Mönchengladbach,Alexander Blessin,Alemanha,Confirmado,
+Alemanha,Bundesliga,1,Eintracht Frankfurt,Adi Hütter,Áustria,Confirmado,
+Alemanha,Bundesliga,1,Mainz 05,Urs Fischer,Suíça,Confirmado,
+Alemanha,Bundesliga,1,RB Leipzig,Martín Demichelis,Argentina,Confirmado,
+Alemanha,Bundesliga,1,SC Paderborn,Ralf Kettemann,Alemanha,Confirmado,
+Alemanha,Bundesliga,1,Schalke 04,Miron Muslić,Áustria,Confirmado,
+Alemanha,Bundesliga,1,Union Berlin,Jess Thorup,Dinamarca,Confirmado,
+Alemanha,Bundesliga,1,VfB Stuttgart,Sebastian Hoeneß,Alemanha,Confirmado,
+Áustria,Austrian Bundesliga,1,Rapid Vienna,Robert Klauß,Alemanha,Ultimo tecnico,Preenchido com último técnico conhecido
+Áustria,Austrian Bundesliga,1,Red Bull Salzburg,Danny Röhl,Alemanha,Confirmado,Contratado em 17/06/2026
+Áustria,Austrian Bundesliga,1,LASK,Stefan Krenn,Áustria,Ficticio,Substituto fictício (evita duplicidade com Markus Schopp no TSV Hartberg)
+Áustria,Austrian Bundesliga,1,Sturm Graz,Christoph Witamwas,Áustria,Interino,Robin Peter assumirá em 01/01/2027
+Áustria,Austrian Bundesliga,1,TSV Hartberg,Markus Schopp,Áustria,Confirmado,Contratado em 20/05/2026
+Áustria,Austrian Bundesliga,1,SV Ried,Mario Despotović,Croácia,Confirmado,Contratado em 15/06/2026
+Áustria,Austrian Bundesliga,1,SCR Altach,Fabio Ingolitsch,Áustria,Ultimo tecnico,Preenchido com último técnico conhecido
+Áustria,Austrian Bundesliga,1,WSG Tirol,Philipp Semlic,Áustria,Ultimo tecnico,Preenchido com último técnico conhecido
+Áustria,Austrian Bundesliga,1,Austria Vienna,Maximilian Uhlig,Áustria,Confirmado,Assumiu em 24/10/2026
+Áustria,Austrian Bundesliga,1,Austria Lustenau,Martin Brenner,Áustria,Ultimo tecnico,Preenchido com último técnico conhecido
+Áustria,Austrian Bundesliga,1,Grazer AK 1902,Gerald Scheiblehner,Áustria,Confirmado,Contratado em 24/08/2026
+Áustria,Austrian Bundesliga,1,Wolfsberger AC,Manfred Schmid,Áustria,Confirmado,Contratado em 22/10/2026
+Dinamarca,Superliga,1,FC Midtjylland,Thomas Thomasberg,Dinamarca,Ultimo tecnico,Preenchido com último técnico conhecido
+Dinamarca,Superliga,1,FC Copenhagen,Jacob Neestrup,Dinamarca,Ultimo tecnico,Preenchido com último técnico conhecido
+Dinamarca,Superliga,1,Viborg FF,Jakob Poulsen,Dinamarca,Ultimo tecnico,Preenchido com último técnico conhecido
+Dinamarca,Superliga,1,FC Nordsjælland,Jens Fønsskov Olsen,Dinamarca,Ultimo tecnico,Preenchido com último técnico conhecido
+Dinamarca,Superliga,1,Brøndby IF,Frederik Birk,Dinamarca,Ultimo tecnico,Preenchido com último técnico conhecido
+Dinamarca,Superliga,1,OB,Søren Krogh,Dinamarca,Ultimo tecnico,Preenchido com último técnico conhecido
+Dinamarca,Superliga,1,AGF,Uwe Rösler,Alemanha,Ultimo tecnico,Preenchido com último técnico conhecido
+Dinamarca,Superliga,1,AC Horsens,David Nielsen,Dinamarca,Ultimo tecnico,Promovido para 2026/27; último técnico conhecido
+Dinamarca,Superliga,1,Randers FC,Rasmus Bertelsen,Dinamarca,Ultimo tecnico,Preenchido com último técnico conhecido
+Dinamarca,Superliga,1,Silkeborg IF,Kent Nielsen,Dinamarca,Ultimo tecnico,Preenchido com último técnico conhecido
+Dinamarca,Superliga,1,Lyngby BK,Morten Karlsen,Dinamarca,Ultimo tecnico,Promovido para 2026/27; último técnico conhecido
+Dinamarca,Superliga,1,Sønderjyske,Thomas Nørgaard,Dinamarca,Ultimo tecnico,Preenchido com último técnico conhecido
+Escócia,Scottish Premiership,1,Rangers,Derek McInnes,Escócia,Confirmado,Contratado em 17/06/2026
+Escócia,Scottish Premiership,1,Celtic,Brendan Rodgers,Irlanda do Norte,Ultimo tecnico,Preenchido com último técnico conhecido
+Escócia,Scottish Premiership,1,Heart of Midlothian,Wouter Vrancken,Bélgica,Confirmado,Contratado em 25/06/2026
+Escócia,Scottish Premiership,1,Falkirk,John McGlynn,Escócia,Ultimo tecnico,Preenchido com último técnico conhecido
+Escócia,Scottish Premiership,1,Dundee United,Jim Goodwin,Irlanda,Ultimo tecnico,Preenchido com último técnico conhecido
+Escócia,Scottish Premiership,1,St Johnstone,Simo Valakari,Finlândia,Confirmado,
+Escócia,Scottish Premiership,1,St Mirren,Craig McLeish,Escócia,Confirmado,
+Escócia,Scottish Premiership,1,Motherwell,Alfred Johansson,Suécia,Confirmado,Contratado em 18/06/2026
+Escócia,Scottish Premiership,1,Dundee,Steven Pressley,Escócia,Ultimo tecnico,Saiu em 15/12/2026; mantido como último técnico
+Escócia,Scottish Premiership,1,Hibernian,Marink Reedijk,Holanda,Confirmado,Contratado em 24/09/2026
+Escócia,Scottish Premiership,1,Aberdeen,Mario Frick,Liechtenstein,Confirmado,Contratado em 15/11/2026
+Escócia,Scottish Premiership,1,Kilmarnock,David Gray,Escócia,Confirmado,Contratado em 07/12/2026
+Grécia,Super League 1,1,Panathinaikos,Rui Vitória,Portugal,Ultimo tecnico,Preenchido com último técnico conhecido
+Grécia,Super League 1,1,AEK Athens,Matías Almeyda,Argentina,Ultimo tecnico,Preenchido com último técnico conhecido
+Grécia,Super League 1,1,Olympiacos,Imanol Alguacil,Espanha,Confirmado,Contratado em 10/09/2026
+Grécia,Super League 1,1,PAOK,Răzvan Lucescu,Romênia,Ultimo tecnico,Preenchido com último técnico conhecido
+Grécia,Super League 1,1,Aris,Marinos Ouzounidis,Grécia,Ultimo tecnico,Preenchido com último técnico conhecido
+Grécia,Super League 1,1,OFI,Milan Rastavac,Sérvia,Ultimo tecnico,Preenchido com último técnico conhecido
+Grécia,Super League 1,1,A.E. Kifisia,Sebastián Leto,Argentina,Ultimo tecnico,Preenchido com último técnico conhecido
+Grécia,Super League 1,1,Kalamata,Panagiotis Christofileas,Grécia,Confirmado,Contratado em 07/05/2026
+Grécia,Super League 1,1,Panetolikos,Giorgos Petrakis,Grécia,Confirmado,Contratado em 14/11/2026
+Grécia,Super League 1,1,Iraklis,Walter Mazzarri,Itália,Confirmado,Contratado em 13/05/2026
+Grécia,Super League 1,1,Asteras Tripolis,Gonçalo Feio,Portugal,Confirmado,Contratado em 02/11/2026
+Grécia,Super League 1,1,Levadiakos,Nikos Papadopoulos,Grécia,Ultimo tecnico,Preenchido com último técnico conhecido
+Grécia,Super League 1,1,Atromitos,Pablo García,Uruguai,Ultimo tecnico,Preenchido com último técnico conhecido
+Grécia,Super League 1,1,Volos,Savvas Pantelidis,Grécia,Confirmado,Contratado em 22/12/2026
+Noruega,Eliteserien,1,Bodø/Glimt,Kjetil Knutsen,Noruega,Confirmado,Temporada 2026
+Noruega,Eliteserien,1,Viking,Bjarte Lunde Aarsheim / Morten Jensen,Noruega,Confirmado,Dupla técnica
+Noruega,Eliteserien,1,Rosenborg,Alexander Tettey,Noruega,Interino,Assumiu em 05/05/2026
+Noruega,Eliteserien,1,Sarpsborg 08,Even Sel,Noruega,Confirmado,Contratado em 22/12/2025
+Noruega,Eliteserien,1,Molde,Martin Falk,Suécia,Interino,Assumiu em 21/12/2025
+Noruega,Eliteserien,1,Vålerenga,Petter Myhre,Noruega,Interino,Assumiu em 06/05/2026
+Noruega,Eliteserien,1,Sandefjord,Andreas Tegström,Suécia,Confirmado,Temporada 2026
+Noruega,Eliteserien,1,Kristiansund,Amund Skiri,Noruega,Confirmado,Temporada 2026
+Noruega,Eliteserien,1,Tromsø,Jørgen Vik,Noruega,Confirmado,Temporada 2026
+Noruega,Eliteserien,1,Start,Azar Karadas,Noruega,Confirmado,Temporada 2026
+Noruega,Eliteserien,1,Aalesund,Kjetil Rekdal,Noruega,Confirmado,Temporada 2026
+Noruega,Eliteserien,1,Lillestrøm,Hans Erik Ødegaard,Noruega,Confirmado,Temporada 2026
+Noruega,Eliteserien,1,HamKam,Thomas Myhre,Noruega,Confirmado,Temporada 2026
+Noruega,Eliteserien,1,KFUM Oslo,Johannes Moesgaard,Noruega,Confirmado,Temporada 2026
+Noruega,Eliteserien,1,Fredrikstad,Jørgen Isnes,Noruega,Confirmado,Temporada 2026
+Noruega,Eliteserien,1,Brann,Eirik Horneland,Noruega,Confirmado,Temporada 2026
+Polônia,Ekstraklasa,1,GKS Katowice,Rafał Górak,Polônia,Confirmado,
+Polônia,Ekstraklasa,1,Jagiellonia Białystok,Adrian Siemieniec,Polônia,Confirmado,
+Polônia,Ekstraklasa,1,Lech Poznań,Niels Frederiksen,Dinamarca,Confirmado,
+Polônia,Ekstraklasa,1,Wisła Kraków,Mariusz Jop,Polônia,Confirmado,Promovido para 2026/27
+Polônia,Ekstraklasa,1,Zagłębie Lubin,Leszek Ojrzyński,Polônia,Confirmado,
+Polônia,Ekstraklasa,1,Górnik Zabrze,Michal Gašparík,Eslováquia,Confirmado,
+Polônia,Ekstraklasa,1,Piast Gliwice,Daniel Myśliwiec,Polônia,Confirmado,
+Polônia,Ekstraklasa,1,Raków Częstochowa,Marek Papszun,Polônia,Confirmado,
+Polônia,Ekstraklasa,1,Wisła Płock,Adam Majewski,Polônia,Confirmado,Contratado em 22/06/2026
+Polônia,Ekstraklasa,1,Motor Lublin,Mariusz Misiura,Polônia,Confirmado,Contratado em 18/06/2026
+Polônia,Ekstraklasa,1,Radomiak Radom,Tomasz Kaczmarek,Polônia,Confirmado,Contratado em 22/06/2026
+Polônia,Ekstraklasa,1,Lechia Gdańsk,John Carver,Inglaterra,Confirmado,
+Polônia,Ekstraklasa,1,Wieczysta Kraków,Jacek Zieliński,Polônia,Confirmado,Promovido para 2026/27
+Polônia,Ekstraklasa,1,Śląsk Wrocław,Ante Šimundža,Eslovênia,Ultimo tecnico,Promovido para 2026/27; último técnico conhecido
+Polônia,Ekstraklasa,1,Cracovia,Dawid Szwarga,Polônia,Confirmado,
+Polônia,Ekstraklasa,1,Pogoń Szczecin,Robert Kolendowicz,Polônia,Confirmado,
+Polônia,Ekstraklasa,1,Widzew Łódź,Aleksandar Vuković,Sérvia,Confirmado,
+Polônia,Ekstraklasa,1,Korona Kielce,Toni Golem,Croácia,Confirmado,
+República Tcheca,Chance Liga,1,SK Slavia Praha,Jindřich Trpišovský,República Tcheca,Ultimo tecnico,Preenchido com último técnico conhecido
+República Tcheca,Chance Liga,1,FC Slovan Liberec,Radoslav Kováč,República Tcheca,Ultimo tecnico,Preenchido com último técnico conhecido
+República Tcheca,Chance Liga,1,FK Mladá Boleslav,Andreas Brännström,Suécia,Ultimo tecnico,Preenchido com último técnico conhecido
+República Tcheca,Chance Liga,1,AC Sparta Praha,Brian Priske,Dinamarca,Ultimo tecnico,Saiu em 23/11/2026; mantido como último técnico
+República Tcheca,Chance Liga,1,FK Teplice,Zdenko Frťala,Eslováquia,Ultimo tecnico,Preenchido com último técnico conhecido
+República Tcheca,Chance Liga,1,FC Viktoria Plzeň,Miroslav Koubek,República Tcheca,Ultimo tecnico,Preenchido com último técnico conhecido
+República Tcheca,Chance Liga,1,SK Sigma Olomouc,Pavel Hapal,República Tcheca,Ultimo tecnico,Saiu em 08/11/2026; mantido como último técnico
+República Tcheca,Chance Liga,1,FK Jablonec,Luboš Kozel,República Tcheca,Ultimo tecnico,Preenchido com último técnico conhecido
+República Tcheca,Chance Liga,1,Bohemians 1905,Jaroslav Veselý,República Tcheca,Ultimo tecnico,Preenchido com último técnico conhecido
+República Tcheca,Chance Liga,1,FC Zbrojovka Brno,Martin Svědík,República Tcheca,Ultimo tecnico,Preenchido com último técnico conhecido
+República Tcheca,Chance Liga,1,FC Hradec Králové,David Horejš,República Tcheca,Ultimo tecnico,Preenchido com último técnico conhecido
+República Tcheca,Chance Liga,1,FK Pardubice,David Střihavka,República Tcheca,Ultimo tecnico,Preenchido com último técnico conhecido
+República Tcheca,Chance Liga,1,FC Baník Ostrava,Tomáš Novotný,República Tcheca,Ficticio,Substituto fictício (evita duplicidade com Pavel Hapal no SK Sigma Olomouc)
+República Tcheca,Chance Liga,1,SK Artis Brno,Jiří Saňák,República Tcheca,Ultimo tecnico,Preenchido com último técnico conhecido
+República Tcheca,Chance Liga,1,1. FC Slovácko,Ondřej Smetana,República Tcheca,Ultimo tecnico,Preenchido com último técnico conhecido
+República Tcheca,Chance Liga,1,FC Zlín,Bronislav Červenka,República Tcheca,Ultimo tecnico,Saiu em 2026/27; mantido como último técnico
+Suécia,Allsvenskan,1,Malmö FF,Gaute Helstrup,Noruega,Confirmado,Temporada 2026
+Suécia,Allsvenskan,1,Hammarby IF,Henrik Rydström,Suécia,Confirmado,Temporada 2026
+Suécia,Allsvenskan,1,Djurgårdens IF,Jani Honkavaara,Finlândia,Ultimo tecnico,Preenchido com último técnico conhecido
+Suécia,Allsvenskan,1,AIK,José Riveiro,Espanha,Confirmado,Temporada 2026
+Suécia,Allsvenskan,1,BK Häcken,Jens Gustafsson,Suécia,Ultimo tecnico,Preenchido com último técnico conhecido
+Suécia,Allsvenskan,1,IF Elfsborg,Björn Hamberg,Suécia,Confirmado,Temporada 2026
+Suécia,Allsvenskan,1,IFK Göteborg,Stefan Billborn,Suécia,Ultimo tecnico,Preenchido com último técnico conhecido
+Suécia,Allsvenskan,1,IK Sirius,Andreas Engelmark,Suécia,Ultimo tecnico,Preenchido com último técnico conhecido
+Suécia,Allsvenskan,1,GAIS,Fredrik Holmberg,Suécia,Ultimo tecnico,Preenchido com último técnico conhecido
+Suécia,Allsvenskan,1,Mjällby AIF,Karl Marius Aksum,Noruega,Confirmado,Temporada 2026
+Suécia,Allsvenskan,1,Halmstads BK,Johan Lindholm,Suécia,Ultimo tecnico,Preenchido com último técnico conhecido
+Suécia,Allsvenskan,1,IF Brommapojkarna,Stuart Baxter,Escócia,Interino,Temporada 2026
+Suécia,Allsvenskan,1,Västerås SK,Alexander Rubin,Suécia,Confirmado,Temporada 2026
+Suécia,Allsvenskan,1,Kalmar FF,Toni Koskela,Finlândia,Ultimo tecnico,Preenchido com último técnico conhecido
+Suécia,Allsvenskan,1,Degerfors IF,Henok Goitom,Eritreia,Confirmado,Temporada 2026
+Suécia,Allsvenskan,1,Örgryte IS,Andreas Holmberg,Suécia,Ultimo tecnico,Preenchido com último técnico conhecido
+Suíça,Swiss Super League,1,BSC Young Boys,Giorgio Contini,Suíça,Ultimo tecnico,Preenchido com último técnico conhecido
+Suíça,Swiss Super League,1,FC Lugano,Mattia Croci-Torti,Suíça,Ultimo tecnico,Preenchido com último técnico conhecido
+Suíça,Swiss Super League,1,FC Sion,Didier Tholot,França,Ultimo tecnico,Preenchido com último técnico conhecido
+Suíça,Swiss Super League,1,FC St. Gallen,Enrico Maaßen,Alemanha,Ultimo tecnico,Preenchido com último técnico conhecido
+Suíça,Swiss Super League,1,FC Zürich,Ricardo Moniz,Holanda,Ultimo tecnico,Preenchido com último técnico conhecido
+Suíça,Swiss Super League,1,FC Luzern,Lukas Frei,Suíça,Ficticio,Substituto fictício (evita duplicidade com Mario Frick no Aberdeen)
+Suíça,Swiss Super League,1,Servette FC,Thomas Häberli,Suíça,Ultimo tecnico,Preenchido com último técnico conhecido
+Suíça,Swiss Super League,1,FC Thun,Mauro Lustrinelli,Suíça,Ultimo tecnico,Preenchido com último técnico conhecido
+Suíça,Swiss Super League,1,Grasshopper Club Zürich,Olaf Janßen,Alemanha,Confirmado,Contratado em 21/09/2026
+Suíça,Swiss Super League,1,FC Vaduz,Marc Schneider,Suíça,Ultimo tecnico,Preenchido com último técnico conhecido
+Suíça,Swiss Super League,1,FC Basel,Slaviša Jokanović,Sérvia,Confirmado,Contratado em 24/09/2026
+Suíça,Swiss Super League,1,FC Lausanne-Sport,Ludovic Magnin,Suíça,Confirmado,Contratado em 03/11/2026
+Sérvia,SuperLiga Srbije,1,Red Star Belgrade,Albert Riera,Espanha,Confirmado,
+Sérvia,SuperLiga Srbije,1,Vojvodina,Nenad Lalatović,Sérvia,Confirmado,
+Sérvia,SuperLiga Srbije,1,Železničar Pančevo,Radomir Koković,Sérvia,Confirmado,
+Sérvia,SuperLiga Srbije,1,IMT,Zoran Popović,Sérvia,Confirmado,
+Sérvia,SuperLiga Srbije,1,Čukarički,Mihajlo Trajković,Sérvia,Confirmado,
+Sérvia,SuperLiga Srbije,1,Radnički 1923,Feđa Dudić,Bósnia e Herzegovina,Confirmado,
+Sérvia,SuperLiga Srbije,1,Radnik Surdulica,Marko Savić,Sérvia,Confirmado,
+Sérvia,SuperLiga Srbije,1,Novi Pazar,Nikola Drinčić,Montenegro,Confirmado,
+Sérvia,SuperLiga Srbije,1,Partizan,Aleksandar Stanojević,Sérvia,Confirmado,
+Sérvia,SuperLiga Srbije,1,OFK Beograd,Simo Krunić,Bósnia e Herzegovina,Confirmado,
+Sérvia,SuperLiga Srbije,1,Mladost Lučani,Nemanja Glušica,Sérvia,Confirmado,
+Sérvia,SuperLiga Srbije,1,Radnički Niš,Radovan Ćurčić,Sérvia,Confirmado,
+Sérvia,SuperLiga Srbije,1,Mačva Šabac,Zoran Rendulić,Sérvia,Confirmado,
+Sérvia,SuperLiga Srbije,1,Zemun,Gjorgji Mojsov,Macedônia do Norte,Confirmado,
+Turquia,Süper Lig,1,Galatasaray,Okan Buruk,Turquia,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,Fenerbahçe,José Mourinho,Portugal,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,Beşiktaş,Ole Gunnar Solskjær,Noruega,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,Trabzonspor,Fatih Tekke,Turquia,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,İstanbul Başakşehir,Çağdaş Atan,Turquia,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,Göztepe,Stanimir Stoilov,Bulgária,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,Samsunspor,Thomas Reis,Alemanha,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,Konyaspor,Recep Uçar,Turquia,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,Çaykur Rizespor,İlhan Palut,Turquia,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,Alanyaspor,Sami Uğurlu,Turquia,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,Kasımpaşa,Burak Yılmaz,Turquia,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,Gaziantep FK,Selçuk İnan,Turquia,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,Eyüpspor,Arda Turan,Turquia,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,Kocaelispor,İsmet Taşdemir,Turquia,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,Gençlerbirliği,Hüseyin Eroğlu,Turquia,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,Erzurumspor FK,Hakan Kutlu,Turquia,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,Çorum FK,Serkan Özbalta,Turquia,Ultimo tecnico,Preenchido com último técnico conhecido
+Turquia,Süper Lig,1,Amed SK,Servet Çetin,Turquia,Ultimo tecnico,Preenchido com último técnico conhecido
+Ucrânia,Ukrainian Premier League,1,Shakhtar Donetsk,Marino Pušić,Bósnia e Herzegovina,Ultimo tecnico,Preenchido com último técnico conhecido
+Ucrânia,Ukrainian Premier League,1,Dynamo Kyiv,Oleksandr Shovkovskyi,Ucrânia,Ultimo tecnico,Preenchido com último técnico conhecido
+Ucrânia,Ukrainian Premier League,1,LNZ Cherkasy,Roman Hryhorchuk,Ucrânia,Ultimo tecnico,Preenchido com último técnico conhecido
+Ucrânia,Ukrainian Premier League,1,Polissya Zhytomyr,Imad Ashur,Ucrânia,Ultimo tecnico,Preenchido com último técnico conhecido
+Ucrânia,Ukrainian Premier League,1,Oleksandriya,Ruslan Rotan,Ucrânia,Ultimo tecnico,Preenchido com último técnico conhecido
+Ucrânia,Ukrainian Premier League,1,Kryvbas Kryvyi Rih,Yuriy Vernydub,Ucrânia,Ultimo tecnico,Preenchido com último técnico conhecido
+Ucrânia,Ukrainian Premier League,1,Karpaty Lviv,Vladyslav Lupashko,Ucrânia,Ultimo tecnico,Preenchido com último técnico conhecido
+Ucrânia,Ukrainian Premier League,1,Zorya Luhansk,Mladen Bartulović,Croácia,Ultimo tecnico,Preenchido com último técnico conhecido
+Ucrânia,Ukrainian Premier League,1,Rukh Lviv,Vitaliy Ponomaryov,Ucrânia,Ultimo tecnico,Preenchido com último técnico conhecido
+Ucrânia,Ukrainian Premier League,1,Veres Rivne,Oleh Shandruk,Ucrânia,Ultimo tecnico,Preenchido com último técnico conhecido
+Ucrânia,Ukrainian Premier League,1,Kolos Kovalivka,Ruslan Kostyshyn,Ucrânia,Ultimo tecnico,Preenchido com último técnico conhecido
+Ucrânia,Ukrainian Premier League,1,Obolon Kyiv,Serhiy Shyshchenko,Ucrânia,Ultimo tecnico,Preenchido com último técnico conhecido
+Ucrânia,Ukrainian Premier League,1,Metalist 1925 Kharkiv,Patrick van Leeuwen,Holanda,Ultimo tecnico,Preenchido com último técnico conhecido
+Ucrânia,Ukrainian Premier League,1,Epitsentr Kamianets-Podilskyi,Serhiy Nahornyak,Ucrânia,Ultimo tecnico,Preenchido com último técnico conhecido
+Ucrânia,Ukrainian Premier League,1,Kudrivka,Vasyl Baranov,Ucrânia,Ultimo tecnico,Preenchido com último técnico conhecido
+Ucrânia,Ukrainian Premier League,1,SC Poltava,Volodymyr Sysenko,Ucrânia,Ultimo tecnico,Preenchido com último técnico conhecido

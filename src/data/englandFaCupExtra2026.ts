@@ -221,7 +221,7 @@ const ENGLAND_FACUP_EXTRA_SEEDS: EnglandFaCupExtraClubSeed[] = [
     reputation: 2,
     primaryColor: '#dc2626',
     stadiumName: 'Moss Lane, Altrincham',
-    managerName: 'Phil Parkinson',
+    managerName: 'Mark Beesley',
     tierLevel: 5,
     baseOvr: 56,
   },

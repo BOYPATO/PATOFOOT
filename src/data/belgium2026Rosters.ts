@@ -175,7 +175,7 @@ export const BELGIUM_LEAGUE_2026: BelgiumClubData[] = [
     shortName: "Gent",
     reputation: 3,
     primaryColor: "#1D4ED8",
-    managerName: "Wouter Vrancken",
+    managerName: "Danijel Milićević",
     players: [
       ["Davy Roef", "GOL", 74, 32, 33, "Bélgica"],
       ["Kjell Peersman", "GOL", 68, 22, 30, "Bélgica"],
@@ -418,7 +418,7 @@ export const BELGIUM_LEAGUE_2026: BelgiumClubData[] = [
     shortName: "Cercle Brugge",
     reputation: 2,
     primaryColor: "#16A34A",
-    managerName: "Miron Muslic",
+    managerName: "Jimmy De Wulf",
     players: [
       ["Gaëtan Coucke", "GOL", 70, 28, 1, "Bélgica"],
       ["Yann Lienard", "GOL", 66, 23, 21, "França"],
@@ -535,7 +535,7 @@ export const BELGIUM_LEAGUE_2026: BelgiumClubData[] = [
     shortName: "Zulte Waregem",
     reputation: 2,
     primaryColor: "#16A34A",
-    managerName: "Vincent Euvrard",
+    managerName: "Sven Vandenbroeck",
     players: [
       ["Brent Gabriel", "GOL", 72, 27, 13, "Bélgica"],
       ["Luís Bostyn", "GOL", 68, 33, 1, "Bélgica"],
@@ -690,7 +690,7 @@ export const BELGIUM_LEAGUE_2026: BelgiumClubData[] = [
     shortName: "Beveren",
     reputation: 2,
     primaryColor: "#FACC15",
-    managerName: "Marink Reedijk",
+    managerName: "Wim De Decker",
     players: [
       ["Johannes Schenk", "GOL", 72, 23, 1, "Alemanha"],
       ["Maxim Deman", "GOL", 66, 25, 16, "Bélgica"],

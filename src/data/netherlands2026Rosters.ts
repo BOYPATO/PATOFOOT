@@ -97,7 +97,7 @@ export const NETHERLANDS_LEAGUE_2026: NetherlandsClubData[] = [
     shortName: "Feyenoord",
     reputation: 4,
     primaryColor: "#EE2737",
-    managerName: "Brian Priske",
+    managerName: "Robin van Persie",
     players: [
       ["Tjark Ernst", "GOL", 77, 23, 1, "Alemanha"],
       ["Florian Kastenmeier", "GOL", 73, 29, 33, "Alemanha"],
@@ -299,7 +299,7 @@ export const NETHERLANDS_LEAGUE_2026: NetherlandsClubData[] = [
     shortName: "Heerenveen",
     reputation: 2,
     primaryColor: "#1D4ED8",
-    managerName: "Robin van Persie",
+    managerName: "Henk Brugge",
     players: [
       ["Bernt Klaverboer", "GOL", 74, 21, 1, "Holanda"],
       ["Andries Noppert", "GOL", 68, 32, 44, "Holanda"],

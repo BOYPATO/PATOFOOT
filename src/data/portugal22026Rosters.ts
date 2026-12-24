@@ -159,7 +159,7 @@ export const PORTUGAL_LEAGUE_2_2026: Portugal2ClubData[] = [
     reputation: 3,
     primaryColor: '#15803d',
     stadiumName: 'Estádio Aurélio Pereira, Alcochete',
-    managerName: 'João Pereira',
+    managerName: 'Pedro Coelho',
     isBTeam: true,
     players: makeNamedRoster(
       'eu_por2_scpb',
@@ -205,7 +205,7 @@ export const PORTUGAL_LEAGUE_2_2026: Portugal2ClubData[] = [
     reputation: 2,
     primaryColor: '#1d4ed8',
     stadiumName: 'Estádio Manuel Marques, Torres Vedras',
-    managerName: 'Tiago Fernandes',
+    managerName: 'Tulipa',
     players: [
       ...makeNamedRoster(
         'eu_por2_tor',
@@ -310,7 +310,7 @@ export const PORTUGAL_LEAGUE_2_2026: Portugal2ClubData[] = [
     reputation: 3,
     primaryColor: '#dc2626',
     stadiumName: 'Estádio do CD das Aves, Vila das Aves',
-    managerName: 'Rui Ferreira',
+    managerName: 'José Mota',
     players: makeNamedRoster(
       'eu_por2_afs',
       66,

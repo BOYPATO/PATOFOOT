@@ -91,7 +91,7 @@ export const LEAGUE_ONE_2026: LeagueOneClubData[] = [
     shortName: "Sheff Wed",
     reputation: 3,
     primaryColor: "#0066B3",
-    managerName: "Danny Röhl",
+    managerName: "Henrik Pedersen",
     players: [
       ["Joe Lumley", "GOL", 66, 31, 1, "Inglaterra"],
       ["Ashley Maynard-Brewer", "GOL", 64, 27, 13, "Austrália"],
@@ -394,7 +394,7 @@ export const LEAGUE_ONE_2026: LeagueOneClubData[] = [
     shortName: "Plymouth",
     reputation: 3,
     primaryColor: "#004A2F",
-    managerName: "Miron Muslic",
+    managerName: "Kevin Nancekivell",
     players: [
       ["Murphy Cooper", "GOL", 66, 24, 1, "Inglaterra"],
       ["James Storer", "GOL", 62, 22, 21, "Irlanda"],

@@ -17,7 +17,7 @@ export const GREECE_LEAGUE_2026: GreeceClubData[] = [
     shortName: "Olympiacos",
     reputation: 4,
     primaryColor: "#DC2626",
-    managerName: "José Luis Mendilibar",
+    managerName: "Imanol Alguacil",
     players: [
       ["Stefan Ortega", "GOL", 80, 34, 1, "Alemanha"],
       ["Balsa Popovic", "GOL", 73, 26, 31, "Montenegro"],
@@ -350,7 +350,7 @@ export const GREECE_LEAGUE_2026: GreeceClubData[] = [
     shortName: "Volos",
     reputation: 2,
     primaryColor: "#1E3A8A",
-    managerName: "Kostas Bratsos",
+    managerName: "Savvas Pantelidis",
     players: [
       ["Marios Siabanis", "GOL", 70, 27, 1, "Grécia"],
       ["Alexei Koselev", "GOL", 66, 32, 55, "Moldávia"],
@@ -388,7 +388,7 @@ export const GREECE_LEAGUE_2026: GreeceClubData[] = [
     shortName: "Panetolikos",
     reputation: 2,
     primaryColor: "#F59E0B",
-    managerName: "Giannis Petrakis",
+    managerName: "Giorgos Petrakis",
     players: [
       ["Yevgeniy Kucherenko", "GOL", 68, 27, 99, "Ucrânia"],
       ["Vasilios Xenopoulos", "GOL", 68, 28, 23, "Grécia"],
@@ -428,7 +428,7 @@ export const GREECE_LEAGUE_2026: GreeceClubData[] = [
     shortName: "Asteras",
     reputation: 2,
     primaryColor: "#1E3A8A",
-    managerName: "Savvas Pantelidis",
+    managerName: "Gonçalo Feio",
     players: [
       ["Vasilios Chatziemmanouil", "GOL", 68, 27, 61, "Grécia"],
       ["Spyros Angelidis", "GOL", 66, 21, 71, "Grécia"],
@@ -470,7 +470,7 @@ export const GREECE_LEAGUE_2026: GreeceClubData[] = [
     shortName: "Kalamata",
     reputation: 2,
     primaryColor: "#111111",
-    managerName: "Nikos Anastopoulos",
+    managerName: "Panagiotis Christofileas",
     players: [
       ["Nikola Vasiljevic", "GOL", 68, 30, 40, "Sérvia"],
       ["Panagiotis Ginis", "GOL", 66, 27, 26, "Grécia"],
@@ -513,7 +513,7 @@ export const GREECE_LEAGUE_2026: GreeceClubData[] = [
     shortName: "Iraklis",
     reputation: 2,
     primaryColor: "#0055A5",
-    managerName: "Babis Tennes",
+    managerName: "Walter Mazzarri",
     players: [
       ["Georgios Athanasiadis", "GOL", 68, 33, 33, "Grécia"],
       ["Panagiotis Tsintotas", "GOL", 66, 33, 16, "Grécia"],

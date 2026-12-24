@@ -139,7 +139,7 @@ const ITALY_COPA_EXTRA_SEEDS: ItalyCopaExtraClubSeed[] = [
     reputation: 2,
     primaryColor: '#b91c1c',
     stadiumName: 'Stadio Alfredo Viviani',
-    managerName: 'Pietro De Giorgio',
+    managerName: 'Giuseppe Raffaele',
     baseOvr: 62,
   },
   {

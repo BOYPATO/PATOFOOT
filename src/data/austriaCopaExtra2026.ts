@@ -162,7 +162,7 @@ export const AUSTRIA_COPA_EXTRA_2026: AustriaCopaExtraClubData[] = [
     reputation: 2,
     primaryColor: "#0284C7",
     stadiumName: "Hofmann Personal Stadion (Linz)",
-    managerName: "Gerald Scheiblehner",
+    managerName: "Thomas Sageder",
     tierLevel: 2,
     players: [
       ["Marco Auer","GOL",67,29,1,"Áustria"],

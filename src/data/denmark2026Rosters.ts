@@ -130,7 +130,7 @@ export const DENMARK_LEAGUE_2026: DenmarkClubData[] = [
     shortName: "Brøndby",
     reputation: 4,
     primaryColor: "#FACC15",
-    managerName: "Jesper Sørensen",
+    managerName: "Frederik Birk",
     players: [
       ["Patrick Pentz", "GOL", 75, 29, 1, "Áustria"],
       ["Gavin Beavers", "GOL", 69, 21, 13, "Estados Unidos"],
@@ -426,7 +426,7 @@ export const DENMARK_LEAGUE_2026: DenmarkClubData[] = [
     shortName: "Horsens",
     reputation: 2,
     primaryColor: "#FACC15",
-    managerName: "Martin Retov",
+    managerName: "David Nielsen",
     players: [
       ["Matej Delac", "GOL", 73, 34, 1, "Croácia"],
       ["Anders Hoff", "GOL", 66, 23, 31, "Dinamarca"],

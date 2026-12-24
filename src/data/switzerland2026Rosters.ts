@@ -17,7 +17,7 @@ export const SWITZERLAND_LEAGUE_2026: SwitzerlandClubData[] = [
     shortName: "Young Boys",
     reputation: 4,
     primaryColor: "#FACC15",
-    managerName: "Patrick Rahmen",
+    managerName: "Giorgio Contini",
     players: [
       ["Marvin Keller", "GOL", 77, 24, 1, "Suíça"],
       ["Joël Mall", "GOL", 66, 35, 18, "Chipre"],
@@ -53,7 +53,7 @@ export const SWITZERLAND_LEAGUE_2026: SwitzerlandClubData[] = [
     shortName: "FC Basel",
     reputation: 4,
     primaryColor: "#DC2626",
-    managerName: "Fabio Celestini",
+    managerName: "Slaviša Jokanović",
     players: [
       ["Jonas Omlin", "GOL", 72, 32, 1, "Suíça"],
       ["Mirko Salvi", "GOL", 66, 32, 13, "Suíça"],
@@ -211,7 +211,7 @@ export const SWITZERLAND_LEAGUE_2026: SwitzerlandClubData[] = [
     shortName: "St. Gallen",
     reputation: 3,
     primaryColor: "#15803D",
-    managerName: "Enrico Maassen",
+    managerName: "Enrico Maaßen",
     players: [
       ["Lawrence Ati Zigi", "GOL", 75, 29, 1, "Gana"],
       ["Lukas Watkowiak", "GOL", 67, 30, 25, "Alemanha"],
@@ -251,7 +251,7 @@ export const SWITZERLAND_LEAGUE_2026: SwitzerlandClubData[] = [
     shortName: "Luzern",
     reputation: 3,
     primaryColor: "#003399",
-    managerName: "Mario Frick",
+    managerName: "Lukas Frei",
     players: [
       ["Karlo Letica", "GOL", 75, 29, 30, "Croácia"],
       ["Simon Simoni", "GOL", 69, 22, 1, "Albânia"],
@@ -369,7 +369,7 @@ export const SWITZERLAND_LEAGUE_2026: SwitzerlandClubData[] = [
     shortName: "Grasshoppers",
     reputation: 3,
     primaryColor: "#004F9F",
-    managerName: "Marco Schällibaum",
+    managerName: "Olaf Janßen",
     players: [
       ["Marvin Hübel", "GOL", 71, 23, 1, "Suíça"],
       ["Justin Hammel", "GOL", 71, 25, 71, "Suíça"],

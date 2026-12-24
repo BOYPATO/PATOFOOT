@@ -103,7 +103,7 @@ export const POLAND_LEAGUE_2026: PolandClubData[] = [
     shortName: "Legia",
     reputation: 4,
     primaryColor: "#15803D",
-    managerName: "Gonçalo Feio",
+    managerName: "Edward Iordănescu",
     stadiumName: "Stadion Wojska Polskiego (Varsóvia)",
     players: [
       ["Wojciech Kowalczyk","GOL",75,26,1,"Polônia"],
@@ -171,7 +171,7 @@ export const POLAND_LEAGUE_2026: PolandClubData[] = [
     shortName: "Górnik Zabrze",
     reputation: 3,
     primaryColor: "#1E3A8A",
-    managerName: "Jan Urban",
+    managerName: "Michal Gašparík",
     stadiumName: "Arena Zabrze",
     players: [
       ["Grzegorz Pawłowski","GOL",72,27,1,"Polônia"],
@@ -205,7 +205,7 @@ export const POLAND_LEAGUE_2026: PolandClubData[] = [
     shortName: "Zagłębie",
     reputation: 3,
     primaryColor: "#EA580C",
-    managerName: "Marcin Włodarski",
+    managerName: "Leszek Ojrzyński",
     stadiumName: "KGHM Zagłębie Arena",
     players: [
       ["Kacper Wróbel","GOL",69,27,1,"Polônia"],
@@ -239,7 +239,7 @@ export const POLAND_LEAGUE_2026: PolandClubData[] = [
     shortName: "Piast Gliwice",
     reputation: 3,
     primaryColor: "#1D4ED8",
-    managerName: "Aleksandar Vuković",
+    managerName: "Daniel Myśliwiec",
     stadiumName: "Stadion Miejski w Gliwicach",
     players: [
       ["Piotr Wróbel","GOL",71,29,1,"Polônia"],
@@ -375,7 +375,7 @@ export const POLAND_LEAGUE_2026: PolandClubData[] = [
     shortName: "Cracovia",
     reputation: 3,
     primaryColor: "#DC2626",
-    managerName: "Dawid Kroczek",
+    managerName: "Dawid Szwarga",
     stadiumName: "Stadion Cracovii",
     players: [
       ["Jakub Jaworski","GOL",70,28,1,"Polônia"],
@@ -409,7 +409,7 @@ export const POLAND_LEAGUE_2026: PolandClubData[] = [
     shortName: "Motor Lublin",
     reputation: 2,
     primaryColor: "#FACC15",
-    managerName: "Mateusz Stolarski",
+    managerName: "Mariusz Misiura",
     stadiumName: "Arena Lublin",
     players: [
       ["Jerzy Dudek","GOL",68,27,1,"Polônia"],
@@ -443,7 +443,7 @@ export const POLAND_LEAGUE_2026: PolandClubData[] = [
     shortName: "Korona Kielce",
     reputation: 2,
     primaryColor: "#EAB308",
-    managerName: "Jacek Zieliński",
+    managerName: "Toni Golem",
     stadiumName: "Exbud Arena (Kielce)",
     players: [
       ["Wojciech Dudek","GOL",69,29,1,"Polônia"],
@@ -477,7 +477,7 @@ export const POLAND_LEAGUE_2026: PolandClubData[] = [
     shortName: "Widzew Łódź",
     reputation: 3,
     primaryColor: "#DC2626",
-    managerName: "Daniel Myśliwiec",
+    managerName: "Aleksandar Vuković",
     stadiumName: "Stadion Widzewa (Łódź)",
     players: [
       ["Patryk Król","GOL",71,26,1,"Polônia"],
@@ -511,7 +511,7 @@ export const POLAND_LEAGUE_2026: PolandClubData[] = [
     shortName: "Wisła Płock",
     reputation: 2,
     primaryColor: "#0284C7",
-    managerName: "Mariusz Misiura",
+    managerName: "Adam Majewski",
     stadiumName: "Orlen Stadion (Płock)",
     players: [
       ["Grzegorz Kozłowski","GOL",67,29,1,"Polônia"],
@@ -545,7 +545,7 @@ export const POLAND_LEAGUE_2026: PolandClubData[] = [
     shortName: "Radomiak",
     reputation: 2,
     primaryColor: "#16A34A",
-    managerName: "Bruno Baltazar",
+    managerName: "Tomasz Kaczmarek",
     stadiumName: "Stadion im. Braci Czachorów",
     players: [
       ["Jakub Nowicki","GOL",68,28,1,"Polônia"],
@@ -579,7 +579,7 @@ export const POLAND_LEAGUE_2026: PolandClubData[] = [
     shortName: "Wieczysta",
     reputation: 2,
     primaryColor: "#EAB308",
-    managerName: "Sławomir Peszko",
+    managerName: "Jacek Zieliński",
     stadiumName: "Stadion Wieczystej (Cracóvia)",
     players: [
       ["Adam Michalski","GOL",67,29,1,"Polônia"],
@@ -613,7 +613,7 @@ export const POLAND_LEAGUE_2026: PolandClubData[] = [
     shortName: "Śląsk Wrocław",
     reputation: 3,
     primaryColor: "#15803D",
-    managerName: "Jacek Magiera",
+    managerName: "Ante Šimundža",
     stadiumName: "Tarczyński Arena (Wrocław)",
     players: [
       ["Jerzy Nowak","GOL",71,26,1,"Polônia"],

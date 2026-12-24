@@ -17,7 +17,7 @@ export const SWEDEN_LEAGUE_2026: SwedenClubData[] = [
     shortName: "Hammarby",
     reputation: 3,
     primaryColor: "#15803D",
-    managerName: "Kim Hellberg",
+    managerName: "Henrik Rydström",
     players: [
       ["Warner Hahn", "GOL", 73, 34, 1, "Suriname"],
       ["Felix Jakobsson", "GOL", 68, 27, 27, "Suécia"],
@@ -50,7 +50,7 @@ export const SWEDEN_LEAGUE_2026: SwedenClubData[] = [
     shortName: "Djurgården",
     reputation: 3,
     primaryColor: "#002D72",
-    managerName: "Roberth Björknesjö",
+    managerName: "Jani Honkavaara",
     players: [
       ["Jacob Rinne", "GOL", 75, 33, 35, "Suécia"],
       ["Lukas Jonsson", "GOL", 66, 34, 30, "Suécia"],
@@ -85,7 +85,7 @@ export const SWEDEN_LEAGUE_2026: SwedenClubData[] = [
     shortName: "Malmö FF",
     reputation: 4,
     primaryColor: "#38BDF8",
-    managerName: "Henrik Rydström",
+    managerName: "Gaute Helstrup",
     players: [
       ["Robin Olsen", "GOL", 76, 36, 1, "Suécia"],
       ["Johan Dahlin", "GOL", 67, 40, 27, "Suécia"],
@@ -126,7 +126,7 @@ export const SWEDEN_LEAGUE_2026: SwedenClubData[] = [
     shortName: "AIK",
     reputation: 4,
     primaryColor: "#111111",
-    managerName: "Mikkjal Thomassen",
+    managerName: "José Riveiro",
     players: [
       ["Kalle Joelsson", "GOL", 69, 28, 30, "Suécia"],
       ["Kristoffer Nordfeldt", "GOL", 75, 37, 15, "Suécia"],
@@ -168,7 +168,7 @@ export const SWEDEN_LEAGUE_2026: SwedenClubData[] = [
     shortName: "Sirius",
     reputation: 2,
     primaryColor: "#1D4ED8",
-    managerName: "Christer Mattiasson",
+    managerName: "Andreas Engelmark",
     players: [
       ["David Celic", "GOL", 73, 23, 34, "Suécia"],
       ["Ismael Diawara", "GOL", 66, 31, 1, "Mali"],
@@ -202,7 +202,7 @@ export const SWEDEN_LEAGUE_2026: SwedenClubData[] = [
     shortName: "Häcken",
     reputation: 3,
     primaryColor: "#FACC15",
-    managerName: "Joop Oosterveld",
+    managerName: "Jens Gustafsson",
     players: [
       ["David Andersson", "GOL", 70, 23, 35, "Suécia"],
       ["Andreas Linde", "GOL", 66, 33, 1, "Suécia"],
@@ -237,7 +237,7 @@ export const SWEDEN_LEAGUE_2026: SwedenClubData[] = [
     shortName: "Mjällby",
     reputation: 2,
     primaryColor: "#EAB308",
-    managerName: "Anders Torstensson",
+    managerName: "Karl Marius Aksum",
     players: [
       ["Robin Wallinder", "GOL", 73, 27, 13, "Suécia"],
       ["Sebastian Hansen", "GOL", 68, 20, 1, "Noruega"],
@@ -313,7 +313,7 @@ export const SWEDEN_LEAGUE_2026: SwedenClubData[] = [
     shortName: "Elfsborg",
     reputation: 3,
     primaryColor: "#F59E0B",
-    managerName: "Oscar Hiljemark",
+    managerName: "Björn Hamberg",
     players: [
       ["Theo Sander", "GOL", 72, 21, 12, "Dinamarca"],
       ["Isak Pettersson", "GOL", 74, 29, 31, "Suécia"],
@@ -386,7 +386,7 @@ export const SWEDEN_LEAGUE_2026: SwedenClubData[] = [
     shortName: "Kalmar FF",
     reputation: 2,
     primaryColor: "#DC2626",
-    managerName: "Stefan Larsson",
+    managerName: "Toni Koskela",
     players: [
       ["Samuel Brolin", "GOL", 73, 26, 1, "Suécia"],
       ["Jakob Kindberg", "GOL", 66, 32, 30, "Suécia"],
@@ -424,7 +424,7 @@ export const SWEDEN_LEAGUE_2026: SwedenClubData[] = [
     shortName: "Västerås",
     reputation: 2,
     primaryColor: "#15803D",
-    managerName: "Kalle Karlsson",
+    managerName: "Alexander Rubin",
     players: [
       ["Elis Jäger", "GOL", 70, 21, 34, "Suécia"],
       ["Anton Fagerström", "GOL", 73, 34, 1, "Suécia"],
@@ -461,7 +461,7 @@ export const SWEDEN_LEAGUE_2026: SwedenClubData[] = [
     shortName: "Brommapojkarna",
     reputation: 2,
     primaryColor: "#DC2626",
-    managerName: "Olof Mellberg",
+    managerName: "Stuart Baxter",
     players: [
       ["Leo Cavallius", "GOL", 70, 21, 1, "Suécia"],
       ["Davor Blazevic", "GOL", 66, 33, 25, "Suécia"],
@@ -499,7 +499,7 @@ export const SWEDEN_LEAGUE_2026: SwedenClubData[] = [
     shortName: "Halmstad",
     reputation: 2,
     primaryColor: "#2563EB",
-    managerName: "Magnus Haglund",
+    managerName: "Johan Lindholm",
     players: [
       ["Tim Rönning", "GOL", 68, 27, 1, "Suécia"],
       ["Gabriel Wallentin", "ZAG", 68, 25, 3, "Suécia"],
@@ -567,7 +567,7 @@ export const SWEDEN_LEAGUE_2026: SwedenClubData[] = [
     shortName: "Degerfors",
     reputation: 2,
     primaryColor: "#DC2626",
-    managerName: "William Lundin",
+    managerName: "Henok Goitom",
     players: [
       ["Matvei Igonen", "GOL", 68, 30, 38, "Estônia"],
       ["Wille Jakobsson", "GOL", 66, 24, 1, "Suécia"],

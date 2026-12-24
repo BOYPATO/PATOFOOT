@@ -92,7 +92,7 @@ export const CZECH_COPA_EXTRA_2026: CzechCopaExtraClubData[] = [
     reputation: 2,
     primaryColor: "#1E40AF",
     stadiumName: "Stadion Kollárova ulice (Vlašim)",
-    managerName: "Martin Hyský",
+    managerName: "Aleš Majer",
     tierLevel: 2,
     players: [
       ["Vladimír Král","GOL",64,26,1,"República Tcheca"],
@@ -547,7 +547,7 @@ export const CZECH_COPA_EXTRA_2026: CzechCopaExtraClubData[] = [
     reputation: 1,
     primaryColor: "#B91C1C",
     stadiumName: "Stadion SC Xaverov (Praga)",
-    managerName: "David Střihavka",
+    managerName: "Jan Jelínek",
     tierLevel: 2,
     players: [
       ["Matěj Bartoš","GOL",62,26,1,"República Tcheca"],

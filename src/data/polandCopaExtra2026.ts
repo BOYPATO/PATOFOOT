@@ -92,7 +92,7 @@ export const POLAND_COPA_EXTRA_2026: PolandCopaExtraClubData[] = [
     reputation: 2,
     primaryColor: "#EAB308",
     stadiumName: "Stadion Miejski w Gdyni",
-    managerName: "Dawid Szwarga",
+    managerName: "Tomasz Grzegorczyk",
     tierLevel: 2,
     players: [
       ["Zbigniew Dąbrowski","GOL",66,26,1,"Polônia"],
@@ -162,7 +162,7 @@ export const POLAND_COPA_EXTRA_2026: PolandCopaExtraClubData[] = [
     reputation: 3,
     primaryColor: "#16A34A",
     stadiumName: "Polsat Plus Arena Gdańsk",
-    managerName: "Szymon Grabowski",
+    managerName: "John Carver",
     tierLevel: 2,
     players: [
       ["Jan Mazur","GOL",66,28,1,"Polônia"],

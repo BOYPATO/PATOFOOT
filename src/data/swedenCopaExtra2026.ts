@@ -141,7 +141,7 @@ const SWEDEN_COPA_EXTRA_SEEDS: SwedenCopaExtraClubSeed[] = [
     reputation: 3,
     primaryColor: '#1d4ed8',
     stadiumName: 'Platinumcars Arena (Norrköping)',
-    managerName: 'Martin Falk',
+    managerName: 'Andreas Alm',
     tierLevel: 2,
     baseOvr: 67,
   },
