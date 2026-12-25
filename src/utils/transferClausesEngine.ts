@@ -10,6 +10,7 @@ export interface ClausePackageInput {
   sellOnPercentage: number; // 0 | 10 | 20 | 30
   enableGoalBonus: boolean;
   enableAppearancesBonus: boolean;
+  enableTitleBonus?: boolean;
 }
 
 export function computeDefaultMilestoneBonusAmount(marketValue: number): number {
@@ -29,8 +30,9 @@ export function computePurchaseUpfrontDiscountFactor(pkg: ClausePackageInput): n
 
   if (pkg.enableGoalBonus) discount += 0.04;
   if (pkg.enableAppearancesBonus) discount += 0.04;
+  if (pkg.enableTitleBonus) discount += 0.05;
 
-  return Math.min(0.25, discount);
+  return Math.min(0.28, discount);
 }
 
 /**
@@ -48,6 +50,7 @@ export function computeSaleAdjustedUpfrontOffer(
 
   if (pkg.enableGoalBonus) factor -= 0.02;
   if (pkg.enableAppearancesBonus) factor -= 0.02;
+  if (pkg.enableTitleBonus) factor -= 0.02;
 
   return Math.max(250_000, Math.round((baseOfferPrice * factor) / 50_000) * 50_000);
 }
@@ -64,12 +67,14 @@ export function buildTransferClauseRecord(params: {
   if (
     pkg.sellOnPercentage <= 0 &&
     !pkg.enableGoalBonus &&
-    !pkg.enableAppearancesBonus
+    !pkg.enableAppearancesBonus &&
+    !pkg.enableTitleBonus
   ) {
     return null;
   }
 
   const bonusUnit = computeDefaultMilestoneBonusAmount(player.marketValue);
+  const titleBonusUnit = Math.max(200_000, Math.round((bonusUnit * 1.25) / 50_000) * 50_000);
   const goalTarget = player.position === 'FW' ? 10 : player.position === 'MF' ? 6 : 4;
   const appTarget = 15;
 
@@ -92,6 +97,9 @@ export function buildTransferClauseRecord(params: {
     appearancesBonusTarget: pkg.enableAppearancesBonus ? appTarget : undefined,
     matchesBaseline: player.matches || 0,
     appearancesBonusPaid: false,
+    titleBonusAmount: pkg.enableTitleBonus ? titleBonusUnit : undefined,
+    titleBaselineCount: undefined,
+    titleBonusPaid: false,
     settledSellOn: pkg.sellOnPercentage <= 0,
     createdDate: currentDate,
   };
@@ -250,13 +258,57 @@ export function evaluateActiveTransferClausesProgress(save: GameSave): GameSave 
         }
       }
 
+      // 4. Check Title Bonus Milestone (club holding the player won a new trophy)
+      if (
+        !nextClause.titleBonusPaid &&
+        nextClause.titleBonusAmount &&
+        nextClause.titleBonusAmount > 0
+      ) {
+        const liveTrophiesCount = (save.trophyHistory || []).filter(
+          (t) =>
+            t.championTeamName === live.club.name ||
+            (live.club.id === save.userClubId && t.userWon)
+        ).length;
+        if (nextClause.titleBaselineCount === undefined) {
+          nextClause.titleBaselineCount = liveTrophiesCount;
+        }
+        const baseline = nextClause.titleBaselineCount;
+        if (liveTrophiesCount > baseline) {
+          nextClause.titleBonusPaid = true;
+          if (nextClause.direction === 'RECEIVABLE') {
+            userBalanceDelta += nextClause.titleBonusAmount;
+            newInbox.push({
+              id: `clause_title_in_${Date.now()}_${cl.id}`,
+              title: `🏆 Bônus por Título Recebido: ${cl.playerName}`,
+              message: `${cl.playerName} conquistou um título oficial pelo ${live.club.name}! O bônus contratual de ${fmt(nextClause.titleBonusAmount)} foi creditado nos cofres do seu clube.`,
+              date: save.currentDate,
+              round: save.currentRound,
+              read: false,
+              type: 'FINANCE',
+            });
+          } else {
+            userBalanceDelta -= nextClause.titleBonusAmount;
+            newInbox.push({
+              id: `clause_title_out_${Date.now()}_${cl.id}`,
+              title: `🏆 Bônus por Título Pago: ${cl.playerName}`,
+              message: `Com a conquista de título pelo seu clube, foi pago o bônus contratual de ${fmt(nextClause.titleBonusAmount)} ao ${cl.counterpartyClubName} referente a ${cl.playerName}.`,
+              date: save.currentDate,
+              round: save.currentRound,
+              read: false,
+              type: 'FINANCE',
+            });
+          }
+        }
+      }
+
       return nextClause;
     })
     .filter((cl) => {
       const sellOnDone = cl.sellOnPercentage <= 0 || Boolean(cl.settledSellOn);
       const goalsDone = !cl.goalBonusAmount || Boolean(cl.goalBonusPaid);
       const appsDone = !cl.appearancesBonusAmount || Boolean(cl.appearancesBonusPaid);
-      return !(sellOnDone && goalsDone && appsDone);
+      const titleDone = !cl.titleBonusAmount || Boolean(cl.titleBonusPaid);
+      return !(sellOnDone && goalsDone && appsDone && titleDone);
     });
 
   if (userBalanceDelta === 0 && newInbox.length === 0) {

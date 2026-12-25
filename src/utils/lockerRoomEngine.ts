@@ -3,6 +3,8 @@ import {
   Fixture,
   GameSave,
   InboxMessage,
+  LockerRoomPromise,
+  LockerRoomPromiseType,
   LockerRoomState,
   ManagerCareerState,
   Morale,
@@ -29,6 +31,82 @@ export function shiftMorale(current: Morale, delta: -1 | 0 | 1): Morale {
   return order[Math.max(0, Math.min(order.length - 1, safe + delta))];
 }
 
+export interface CaptainImpactSummary {
+  captain: Player | null;
+  isAssigned: boolean;
+  leadershipScore: number; // 0..100
+  harmonyBonus: number; // -3..+7
+  statusLabel: string;
+  description: string;
+}
+
+export function computeCaptainImpact(club: Club): CaptainImpactSummary {
+  const squad = club.squad || [];
+  if (squad.length === 0) {
+    return {
+      captain: null,
+      isAssigned: false,
+      leadershipScore: 50,
+      harmonyBonus: 0,
+      statusLabel: 'Sem capitão',
+      description: 'Defina um líder para fortalecer a harmonia do vestiário.',
+    };
+  }
+
+  const assignedId = club.tactics?.captainId;
+  const assigned = assignedId ? squad.find((p) => p.id === assignedId) : undefined;
+  const captain =
+    assigned ||
+    [...squad]
+      .filter((p) => p.isStarter)
+      .sort((a, b) => b.age * 0.4 + b.overall - (a.age * 0.4 + a.overall))[0] ||
+    squad[0];
+
+  const ageFactor = captain.age >= 29 ? 26 : captain.age >= 25 ? 18 : captain.age >= 22 ? 10 : 4;
+  const ovrFactor = Math.max(0, Math.min(35, (captain.overall - 55) * 1.1));
+  const moraleFactor = (MORALE_SCORES[captain.morale] ?? 60) * 0.25;
+  const starterBonus = captain.isStarter ? 14 : 0;
+  const leadershipScore = Math.max(
+    20,
+    Math.min(100, Math.round(ageFactor + ovrFactor + moraleFactor + starterBonus))
+  );
+
+  let harmonyBonus = 0;
+  let statusLabel = 'Liderança equilibrada';
+  let description = `${captain.name} mantém respeito entre titulares e reservas.`;
+
+  if (captain.morale === 'Baixa' || captain.morale === 'Péssima') {
+    harmonyBonus = -3;
+    statusLabel = 'Capitão insatisfeito';
+    description = `A baixa moral de ${captain.name} contamina o ambiente interno. Converse ou troque a faixa.`;
+  } else if (!captain.isStarter && assigned) {
+    harmonyBonus = -2;
+    statusLabel = 'Capitão no banco';
+    description = `${captain.name} perdeu a titularidade e reduziu seu peso de liderança em campo.`;
+  } else if (leadershipScore >= 82) {
+    harmonyBonus = 7;
+    statusLabel = 'Voz de comando';
+    description = `${captain.name} é referência absoluta no grupo e blinda o vestiário (+7 harmonia).`;
+  } else if (leadershipScore >= 68) {
+    harmonyBonus = 4;
+    statusLabel = 'Boa liderança';
+    description = `${captain.name} transmite confiança ao elenco e eleva o foco coletivo (+4 harmonia).`;
+  } else if (leadershipScore >= 55) {
+    harmonyBonus = 2;
+    statusLabel = 'Líder em formação';
+    description = `${captain.name} constrói respeito no vestiário (+2 harmonia).`;
+  }
+
+  return {
+    captain,
+    isAssigned: Boolean(assigned),
+    leadershipScore,
+    harmonyBonus,
+    statusLabel,
+    description,
+  };
+}
+
 export function computeSquadHarmonyScore(
   club: Club,
   activeDemandsCount: number = 0
@@ -39,8 +117,9 @@ export function computeSquadHarmonyScore(
     0
   );
   const baseAvg = sum / club.squad.length;
-  const penalty = activeDemandsCount * 6;
-  return Math.max(15, Math.min(100, Math.round(baseAvg - penalty)));
+  const captainBonus = computeCaptainImpact(club).harmonyBonus;
+  const penalty = activeDemandsCount * 5;
+  return Math.max(15, Math.min(100, Math.round(baseAvg + captainBonus - penalty)));
 }
 
 export function ensureLockerRoomState(save: GameSave): LockerRoomState {
@@ -56,6 +135,7 @@ export function ensureLockerRoomState(save: GameSave): LockerRoomState {
       resolvedDemandsHistory: save.lockerRoom.resolvedDemandsHistory || [],
       pressHistory: save.lockerRoom.pressHistory || [],
       lastTalkRoundByPlayer: save.lockerRoom.lastTalkRoundByPlayer || {},
+      activePromises: save.lockerRoom.activePromises || [],
     };
   }
   return {
@@ -65,6 +145,7 @@ export function ensureLockerRoomState(save: GameSave): LockerRoomState {
     activePressConference: null,
     pressHistory: [],
     lastTalkRoundByPlayer: {},
+    activePromises: [],
   };
 }
 
@@ -315,6 +396,132 @@ export function createOnDemandPressConference(
   };
 }
 
+export function createPreDerbyPressConference(
+  save: GameSave,
+  userClub: Club,
+  rivalName: string = 'o grande rival'
+): PressConferenceSession {
+  const captain = computeCaptainImpact(userClub).captain;
+  const captainLabel = captain?.name || 'nosso capitão';
+  const r = save.currentRound;
+  const questions: PressConferenceQuestion[] = [
+    {
+      id: `pderby_1_${r}`,
+      outletName: 'TV Esporte Brasil',
+      journalistName: 'Mauro Nogueira',
+      questionText: `Clássico à vista contra ${rivalName}! O ${userClub.shortName} entra para impor o jogo desde o primeiro minuto ou vai apostar na solidez defensiva?`,
+      options: [
+        {
+          id: 'pd_1_attack',
+          toneLabel: 'Prometer Ousadia',
+          responseText: 'Clássico não se joga com medo. Vamos sufocar o adversário e jogar para cima pela nossa torcida!',
+          boardDelta: 1,
+          fanDelta: 6,
+          moraleShift: 1,
+          reputationDelta: 2,
+          headlineResult: `Clima quente: técnico promete ${userClub.shortName} ofensivo no clássico`,
+        },
+        {
+          id: 'pd_1_tactical',
+          toneLabel: 'Equilíbrio Tático',
+          responseText: 'Vamos competir cada palmo do campo com inteligência emocional e organização defensiva.',
+          boardDelta: 3,
+          fanDelta: 2,
+          moraleShift: 1,
+          reputationDelta: 1,
+          headlineResult: `Planejamento tático frio marca véspera de clássico do ${userClub.shortName}`,
+        },
+        {
+          id: 'pd_1_mindgame',
+          toneLabel: 'Jogar a Pressão p/ Rival',
+          responseText: 'O favoritismo da imprensa é todo deles. Nosso time vai dar a resposta dentro das quatro linhas.',
+          boardDelta: 2,
+          fanDelta: 4,
+          moraleShift: 0,
+          reputationDelta: 1,
+          headlineResult: `Técnico do ${userClub.shortName} transfere pressão para ${rivalName} antes do clássico`,
+        },
+      ],
+    },
+    {
+      id: `pderby_2_${r}`,
+      outletName: 'Rádio Arena FM',
+      journalistName: 'Helena Vasconcelos',
+      questionText: `Em um clássico tenso, qual tem sido o papel de ${captainLabel} na liderança do vestiário nesta semana decisiva?`,
+      options: [
+        {
+          id: 'pd_2_captain',
+          toneLabel: 'Exaltar o Capitão',
+          responseText: `${captainLabel} puxou a fila nos treinos e sabe exatamente o peso dessa camisa em clássicos.`,
+          boardDelta: 2,
+          fanDelta: 4,
+          moraleShift: 1,
+          reputationDelta: 1,
+          headlineResult: `${captainLabel} ganha moral máxima como líder do ${userClub.shortName} para o clássico`,
+        },
+        {
+          id: 'pd_2_group',
+          toneLabel: 'Força Coletiva',
+          responseText: 'Nosso capitão é fundamental, mas clássico se ganha com os onze em campo e o banco vibrando junto.',
+          boardDelta: 2,
+          fanDelta: 2,
+          moraleShift: 1,
+          reputationDelta: 1,
+          headlineResult: `União do grupo é trunfo apontado pelo comando do ${userClub.shortName}`,
+        },
+        {
+          id: 'pd_2_demand',
+          toneLabel: 'Cobrar Cabeça Fria',
+          responseText: 'Quem perder o controle emocional prejudica o clube. Espero disciplina absoluta do primeiro ao último minuto.',
+          boardDelta: 3,
+          fanDelta: 1,
+          moraleShift: 0,
+          reputationDelta: 1,
+          headlineResult: `Comissão cobra controle emocional antes de duelo pesado`,
+        },
+      ],
+    },
+    {
+      id: `pderby_3_${r}`,
+      outletName: 'Portal Futebol Total',
+      journalistName: 'Ricardo Salles',
+      questionText: `A torcida promete lotar o estádio. Que recado você manda para quem vai empurrar o ${userClub.shortName} no clássico?`,
+      options: [
+        {
+          id: 'pd_3_passion',
+          toneLabel: 'Convocar o Caldeirão',
+          responseText: 'Empurrem do início ao fim porque cada dividida nossa vai ser com alma e suor por essas cores!',
+          boardDelta: 1,
+          fanDelta: 6,
+          moraleShift: 1,
+          reputationDelta: 1,
+          headlineResult: `Técnico convoca torcida e inflama clássico pelo ${userClub.shortName}`,
+        },
+        {
+          id: 'pd_3_respect',
+          toneLabel: 'Respeito & Foco',
+          responseText: 'A festa da arquibancada faz a diferença. Vamos retribuir com entrega total e futebol de qualidade.',
+          boardDelta: 3,
+          fanDelta: 3,
+          moraleShift: 0,
+          reputationDelta: 2,
+          headlineResult: `Discurso sereno e mobilizador na véspera do clássico`,
+        },
+      ],
+    },
+  ];
+
+  return {
+    id: `press_derby_${save.currentSeasonYear}_${save.currentRound}_${Date.now()}`,
+    round: save.currentRound,
+    date: save.currentDate,
+    contextTitle: `Coletiva Pré-Clássico · ${userClub.shortName} vs ${rivalName}`,
+    contextSubtitle: `Véspera de duelo decisivo · ${formatCalendarDate(save.currentDate)}`,
+    completed: false,
+    questions,
+  };
+}
+
 /**
  * Runs at the end of every round (`handleFinishRound`) to:
  * 1) Check promised playing time on resolved demands
@@ -410,6 +617,71 @@ export function processRoundLockerRoomAndPress(params: {
     }
     return item;
   });
+
+  // 1b. Check active contract & playing-time promises
+  const existingPromises = [...(baseLocker.activePromises || [])];
+  baseLocker.activePromises = existingPromises.map((pr) => {
+    if (pr.status !== 'ACTIVE') return pr;
+    const targetPlayer = updatedSquad.find((p) => p.id === pr.playerId);
+    if (!targetPlayer) return { ...pr, status: 'FULFILLED' as const };
+
+    if (pr.promiseType === 'STARTER_MINUTES' && currentRound >= pr.deadlineRound) {
+      if (targetPlayer.isStarter) {
+        updatedSquad = updatedSquad.map((p) =>
+          p.id === targetPlayer.id ? { ...p, morale: 'Excelente' } : p
+        );
+        newInboxMessages.push({
+          id: `msg_pr_ok_${currentRound}_${targetPlayer.id}`,
+          title: `Promessa Cumprida: ${targetPlayer.name}`,
+          message: `Você cumpriu a promessa de titularidade com ${targetPlayer.name}. A confiança no vestiário subiu!`,
+          date: currentDate,
+          round: currentRound,
+          read: false,
+          type: 'DRESSING_ROOM',
+        });
+        return { ...pr, status: 'FULFILLED' as const };
+      }
+      updatedSquad = updatedSquad.map((p) =>
+        p.id === targetPlayer.id ? { ...p, morale: 'Baixa' } : p
+      );
+      newInboxMessages.push({
+        id: `msg_pr_fail_${currentRound}_${targetPlayer.id}`,
+        title: `Promessa Quebrada: ${targetPlayer.name}`,
+        message: `${targetPlayer.name} cobrou a promessa de minutos entre os titulares até a Rodada ${pr.deadlineRound} e saiu chateado.`,
+        date: currentDate,
+        round: currentRound,
+        read: false,
+        type: 'DRESSING_ROOM',
+      });
+      return { ...pr, status: 'BROKEN' as const };
+    }
+
+    if (pr.promiseType === 'RENEWAL') {
+      if ((targetPlayer.contractYears || 0) >= 2) {
+        updatedSquad = updatedSquad.map((p) =>
+          p.id === targetPlayer.id ? { ...p, morale: 'Excelente' } : p
+        );
+        return { ...pr, status: 'FULFILLED' as const };
+      }
+      if (currentRound >= pr.deadlineRound) {
+        updatedSquad = updatedSquad.map((p) =>
+          p.id === targetPlayer.id ? { ...p, morale: shiftMorale(p.morale, -1) } : p
+        );
+        newInboxMessages.push({
+          id: `msg_pr_ren_fail_${currentRound}_${targetPlayer.id}`,
+          title: `Vestiário: Renovação atrasada de ${targetPlayer.name}`,
+          message: `O prazo combinado com ${targetPlayer.name} para renovação contratual expirou na Rodada ${pr.deadlineRound}.`,
+          date: currentDate,
+          round: currentRound,
+          read: false,
+          type: 'DRESSING_ROOM',
+        });
+        return { ...pr, status: 'BROKEN' as const };
+      }
+    }
+
+    return pr;
+  }).slice(0, 14);
 
   // 2. Possibly generate 1 new realistic player demand (max 3 active pending demands)
   const pendingDemands = baseLocker.activeDemands.filter((d) => d.status === 'PENDING');
@@ -825,5 +1097,158 @@ export function submitPressConferenceAnswers(params: {
     updatedLockerRoom: nextLocker,
     updatedCareer: nextCareer,
     feedbackText: `Manchete: "${completedSession.summaryHeadline}" (${deltaParts.join(' · ') || 'Repercussão equilibrada'}).`,
+  };
+}
+
+export function changeClubCaptain(params: {
+  save: GameSave;
+  newCaptainId: string;
+}): {
+  updatedClubs: Club[];
+  updatedLockerRoom: LockerRoomState;
+  feedbackText: string;
+  positive: boolean;
+} {
+  const { save, newCaptainId } = params;
+  const locker = ensureLockerRoomState(save);
+  const userClub = save.clubs.find((c) => c.id === save.userClubId);
+  const nextCap = userClub?.squad.find((p) => p.id === newCaptainId);
+
+  if (!userClub || !nextCap) {
+    return {
+      updatedClubs: save.clubs,
+      updatedLockerRoom: locker,
+      feedbackText: 'Jogador não encontrado para assumir a faixa de capitão.',
+      positive: false,
+    };
+  }
+
+  const prevCapId = userClub.tactics?.captainId;
+  if (prevCapId === newCaptainId) {
+    return {
+      updatedClubs: save.clubs,
+      updatedLockerRoom: locker,
+      feedbackText: `${nextCap.name} já é o capitão oficial do ${userClub.shortName}.`,
+      positive: true,
+    };
+  }
+
+  const updatedSquad = userClub.squad.map((p) => {
+    if (p.id === newCaptainId) {
+      return { ...p, morale: shiftMorale(p.morale, 1) };
+    }
+    if (prevCapId && p.id === prevCapId && p.injuryWeeks === 0) {
+      return { ...p, morale: shiftMorale(p.morale, -1) };
+    }
+    return p;
+  });
+
+  const updatedClub: Club = {
+    ...userClub,
+    squad: updatedSquad,
+    tactics: {
+      ...userClub.tactics,
+      captainId: newCaptainId,
+    },
+  };
+
+  const impact = computeCaptainImpact(updatedClub);
+  const nextLocker: LockerRoomState = {
+    ...locker,
+    harmonyScore: computeSquadHarmonyScore(
+      updatedClub,
+      locker.activeDemands.filter((d) => d.status === 'PENDING').length
+    ),
+  };
+
+  return {
+    updatedClubs: save.clubs.map((c) => (c.id === userClub.id ? updatedClub : c)),
+    updatedLockerRoom: nextLocker,
+    feedbackText: `${nextCap.name} agora é o capitão do ${userClub.shortName}! Impacto no vestiário: ${impact.harmonyBonus >= 0 ? `+${impact.harmonyBonus}` : impact.harmonyBonus} de harmonia (${impact.statusLabel}).`,
+    positive: impact.harmonyBonus >= 0,
+  };
+}
+
+export function createLockerRoomPromise(params: {
+  save: GameSave;
+  playerId: string;
+  promiseType: LockerRoomPromiseType;
+}): {
+  updatedClubs: Club[];
+  updatedLockerRoom: LockerRoomState;
+  feedbackText: string;
+  positive: boolean;
+} {
+  const { save, playerId, promiseType } = params;
+  const locker = ensureLockerRoomState(save);
+  const userClub = save.clubs.find((c) => c.id === save.userClubId);
+  const player = userClub?.squad.find((p) => p.id === playerId);
+
+  if (!userClub || !player) {
+    return {
+      updatedClubs: save.clubs,
+      updatedLockerRoom: locker,
+      feedbackText: 'Atleta não encontrado.',
+      positive: false,
+    };
+  }
+
+  const currentPromises = locker.activePromises || [];
+  const alreadyActive = currentPromises.some(
+    (p) => p.playerId === playerId && p.promiseType === promiseType && p.status === 'ACTIVE'
+  );
+  if (alreadyActive) {
+    return {
+      updatedClubs: save.clubs,
+      updatedLockerRoom: locker,
+      feedbackText: `Já existe uma promessa ativa deste tipo para ${player.name}.`,
+      positive: false,
+    };
+  }
+
+  const deadlineRound =
+    promiseType === 'STARTER_MINUTES'
+      ? save.currentRound + 3
+      : promiseType === 'RENEWAL'
+      ? save.currentRound + 5
+      : save.currentRound + 18;
+
+  const summaryMap: Record<LockerRoomPromiseType, string> = {
+    STARTER_MINUTES: `Titularidade até a R${deadlineRound}`,
+    RENEWAL: `Renovar contrato (2+ anos) até a R${deadlineRound}`,
+    WIN_TITLE: `Brigar e conquistar um título na temporada`,
+    PROMOTION: `Conquistar o acesso na temporada`,
+  };
+
+  const newPromise: LockerRoomPromise = {
+    id: `pr_${promiseType}_${Date.now()}_${playerId}`,
+    playerId,
+    playerName: player.name,
+    playerRole: player.detailedRole,
+    promiseType,
+    createdRound: save.currentRound,
+    deadlineRound,
+    status: 'ACTIVE',
+    summaryText: summaryMap[promiseType],
+  };
+
+  const updatedSquad = userClub.squad.map((p) =>
+    p.id === playerId ? { ...p, morale: shiftMorale(p.morale, 1) } : p
+  );
+  const updatedClub: Club = { ...userClub, squad: updatedSquad };
+  const nextLocker: LockerRoomState = {
+    ...locker,
+    activePromises: [newPromise, ...currentPromises].slice(0, 14),
+    harmonyScore: computeSquadHarmonyScore(
+      updatedClub,
+      locker.activeDemands.filter((d) => d.status === 'PENDING').length
+    ),
+  };
+
+  return {
+    updatedClubs: save.clubs.map((c) => (c.id === userClub.id ? updatedClub : c)),
+    updatedLockerRoom: nextLocker,
+    feedbackText: `Promessa firmada com ${player.name}: "${newPromise.summaryText}". A moral do atleta subiu!`,
+    positive: true,
   };
 }

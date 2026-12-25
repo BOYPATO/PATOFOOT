@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   Award,
   BarChart3,
@@ -13,9 +13,14 @@ import {
   Sparkles,
   Star,
   Target,
+  TrendingUp,
   Trophy,
   Users,
 } from 'lucide-react';
+
+const SeasonEvolutionCharts = lazy(() =>
+  import('./SeasonEvolutionCharts').then((m) => ({ default: m.SeasonEvolutionCharts }))
+);
 import {
   Club,
   GameSave,
@@ -39,7 +44,7 @@ interface SeasonHistoryViewProps {
 
 type TopMode = 'YEAR_BY_YEAR' | 'ALL_TIME';
 type YearSubTab = 'honors' | 'champions' | 'toty' | 'scorers';
-type AllTimeSubTab = 'clubs' | 'scorers' | 'legends';
+type AllTimeSubTab = 'clubs' | 'scorers' | 'legends' | 'evolution';
 type CompTierFilter = 'ALL' | 'CONTINENTAL_WORLD' | 'NACIONAL' | 'COPA' | 'ESTADUAL';
 type ScorerSortKey = 'GOALS' | 'ASSISTS' | 'CONTRIBUTIONS';
 
@@ -1397,6 +1402,11 @@ export const SeasonHistoryView: React.FC<SeasonHistoryViewProps> = ({
                   label: 'Hall da Fama, Recordes & Seleção de Todos os Tempos',
                   icon: Star,
                 },
+                {
+                  id: 'evolution',
+                  label: 'Evolução & Gráficos',
+                  icon: TrendingUp,
+                },
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -1822,6 +1832,24 @@ export const SeasonHistoryView: React.FC<SeasonHistoryViewProps> = ({
                 </div>
               </div>
             </div>
+          )}
+
+          {allTimeSubTab === 'evolution' && (
+            <Suspense
+              fallback={
+                <div className="bg-[#090f1d] border border-slate-800 rounded-2xl p-10 text-center text-xs font-bold text-slate-400">
+                  Carregando gráficos e recordes do clube...
+                </div>
+              }
+            >
+              <SeasonEvolutionCharts
+                gameState={gameState}
+                userClub={userClub}
+                allSeasons={allSeasons}
+                onInspectClub={onInspectClub}
+                onInspectPlayer={onInspectPlayer}
+              />
+            </Suspense>
           )}
         </div>
       )}

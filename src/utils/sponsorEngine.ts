@@ -913,3 +913,78 @@ export function processRoundSponsors(
     sponsorInboxMessages,
   };
 }
+
+export interface PitchSponsorBoard {
+  id: string;
+  label: string;
+  accentColor: string;
+  bgColor: string;
+  textColor: string;
+  isClubSponsor?: boolean;
+}
+
+/**
+ * Returns the LED advertising boards displayed around the 2D stadium pitch.
+ * Prioritizes active sponsors contracted by the home and away clubs, then fills
+ * remaining boards with official sponsor brands from the game catalog.
+ */
+export function getMatchPitchSponsorBoards(
+  homeClub: Club,
+  awayClub: Club
+): PitchSponsorBoard[] {
+  const boards: PitchSponsorBoard[] = [];
+  const seen = new Set<string>();
+
+  const pushClubSponsors = (club: Club) => {
+    const sponsors = club.sponsors;
+    if (!sponsors) return;
+    SPONSOR_SLOTS_ORDER.forEach((slot) => {
+      const c = sponsors[slot];
+      if (!c) return;
+      const key = (c.shortLabel || c.companyName).toUpperCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      boards.push({
+        id: `club_${club.id}_${slot}`,
+        label: (c.shortLabel || c.companyName.split(' ')[0]).toUpperCase(),
+        accentColor: c.accentColor || '#38bdf8',
+        bgColor: '#070c16',
+        textColor: '#f8fafc',
+        isClubSponsor: true,
+      });
+    });
+  };
+
+  pushClubSponsors(homeClub);
+  pushClubSponsors(awayClub);
+
+  // Fill up to 16 distinct LED boards with official game sponsor brands
+  const catalogOrder = RAW_SPONSOR_CATALOG;
+  for (let i = 0; i < catalogOrder.length && boards.length < 16; i++) {
+    const tpl = catalogOrder[i];
+    const key = tpl.shortLabel.toUpperCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    boards.push({
+      id: tpl.id,
+      label: key,
+      accentColor: tpl.accentColor,
+      bgColor: i % 3 === 0 ? '#09111f' : i % 3 === 1 ? '#0c1322' : '#08101c',
+      textColor: '#f8fafc',
+      isClubSponsor: false,
+    });
+  }
+
+  // Always include the game's own title board in the broadcast rotation
+  boards.push({
+    id: 'patofoot_official',
+    label: 'PATOFOOT',
+    accentColor: '#34d399',
+    bgColor: '#052e16',
+    textColor: '#ecfdf5',
+    isClubSponsor: false,
+  });
+
+  return boards;
+}
+

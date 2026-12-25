@@ -83,16 +83,28 @@ export const ClubCrest: React.FC<ClubCrestProps> = ({
     );
   }
 
+  const primary = club.colors?.primary || '#1e293b';
+  const secondary = club.colors?.secondary || primary;
+  const textColor = club.colors?.text || '#ffffff';
+  const monogram = (club.initials || club.shortName?.slice(0, 3) || 'CLB').toUpperCase().slice(0, 3);
+
   return (
     <div
-      className={`inline-flex items-center justify-center shrink-0 font-black tracking-tight shadow-sm border border-white/15 select-none ${sizeCls} ${roundedCls} ${className}`}
+      className={`relative inline-flex items-center justify-center shrink-0 font-black tracking-tight shadow-sm border border-white/20 overflow-hidden select-none ${sizeCls} ${roundedCls} ${className}`}
       style={{
-        backgroundColor: club.colors?.primary || '#1e293b',
-        color: club.colors?.text || '#ffffff',
+        background: `linear-gradient(145deg, ${primary} 58%, ${secondary} 100%)`,
+        color: textColor,
       }}
       title={club.shortName || club.name}
     >
-      {club.initials || club.shortName?.slice(0, 3).toUpperCase() || 'CLB'}
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-[18%] opacity-85"
+        style={{ backgroundColor: secondary }}
+      />
+      <span className="relative z-10 leading-none drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]">
+        {monogram}
+      </span>
     </div>
   );
 };

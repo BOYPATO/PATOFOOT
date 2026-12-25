@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Club, LockerRoomState } from '../types/game';
+import { Club, LockerRoomPromiseType, LockerRoomState } from '../types/game';
+import { computeCaptainImpact } from '../utils/lockerRoomEngine';
 import { soundEngine } from '../services/soundEngine';
 import { ClubCrest } from './ClubCrest';
-import { CheckCircle2, HeartHandshake, MessageSquare, Mic, Search } from 'lucide-react';
+import { CheckCircle2, Crown, Flame, HeartHandshake, MessageSquare, Mic, Search } from 'lucide-react';
 
 interface LockerRoomPressPanelProps {
   mode: 'locker_room' | 'press';
@@ -17,7 +18,12 @@ interface LockerRoomPressPanelProps {
     playerId: string,
     tone: 'PRAISE_FORM' | 'DEMAND_FOCUS' | 'REST_RECOVERY'
   ) => { feedbackText: string; positive: boolean };
-  onStartPressConference: () => void;
+  onChangeCaptain?: (newCaptainId: string) => { feedbackText: string; positive: boolean };
+  onCreatePromise?: (
+    playerId: string,
+    promiseType: LockerRoomPromiseType
+  ) => { feedbackText: string; positive: boolean };
+  onStartPressConference: (kind?: 'NORMAL' | 'PRE_DERBY') => void;
   onSubmitPressConference: (answers: Record<string, string>) => { feedbackText: string };
 }
 
@@ -36,6 +42,8 @@ export const LockerRoomPressPanel: React.FC<LockerRoomPressPanelProps> = ({
   lockerRoom,
   onResolveDemand,
   onHoldPlayerTalk,
+  onChangeCaptain,
+  onCreatePromise,
   onStartPressConference,
   onSubmitPressConference,
 }) => {
@@ -51,6 +59,13 @@ export const LockerRoomPressPanel: React.FC<LockerRoomPressPanelProps> = ({
     () => lockerRoom.activeDemands.filter((d) => d.status === 'PENDING'),
     [lockerRoom.activeDemands]
   );
+
+  const activePromises = useMemo(
+    () => (lockerRoom.activePromises || []).filter((p) => p.status === 'ACTIVE'),
+    [lockerRoom.activePromises]
+  );
+
+  const captainImpact = useMemo(() => computeCaptainImpact(userClub), [userClub]);
 
   const sortedSquad = useMemo(
     () =>
@@ -260,6 +275,91 @@ export const LockerRoomPressPanel: React.FC<LockerRoomPressPanelProps> = ({
                 <span className="text-slate-400">Reuniões pendentes</span>
                 <span className="font-mono font-bold text-white">{pendingDemands.length}</span>
               </div>
+            </div>
+          </div>
+
+          {/* Captain Leadership & Active Promises Row */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+            <div className="rounded-xl bg-[#161a1f] border border-white/[0.08] p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#d4f35c] flex items-center gap-1.5">
+                  <Crown className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Capitão do vestiário</span>
+                </div>
+                <span
+                  className={`text-xs font-mono font-bold tabular-nums ${
+                    captainImpact.harmonyBonus >= 0 ? 'text-[#d4f35c]' : 'text-rose-400'
+                  }`}
+                >
+                  {captainImpact.harmonyBonus >= 0
+                    ? `+${captainImpact.harmonyBonus}`
+                    : captainImpact.harmonyBonus}{' '}
+                  harmonia
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-sm font-extrabold text-white truncate">
+                    {captainImpact.captain?.name || 'Não definido'}{' '}
+                    <span className="text-xs font-normal text-slate-400">
+                      · {captainImpact.statusLabel} (Liderança {captainImpact.leadershipScore})
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                    {captainImpact.description}
+                  </p>
+                </div>
+                {onChangeCaptain && (
+                  <select
+                    aria-label="Escolher capitão"
+                    value={captainImpact.captain?.id || ''}
+                    onChange={(e) => {
+                      soundEngine.playClick();
+                      setFeedback(onChangeCaptain(e.target.value));
+                    }}
+                    className="bg-[#111418] border border-white/[0.12] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#d4f35c]"
+                  >
+                    {sortedSquad.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} ({p.detailedRole} · {p.age}a · OVR {p.overall})
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-[#161a1f] border border-white/[0.08] p-4 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#d4f35c]">
+                  Promessas em andamento
+                </div>
+                <span className="text-xs font-mono text-slate-400 tabular-nums">
+                  {activePromises.length} ativa{activePromises.length === 1 ? '' : 's'}
+                </span>
+              </div>
+              {activePromises.length === 0 ? (
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Nenhuma promessa de titularidade ou renovação aberta. Use a conversa 1 a 1 abaixo para firmar compromissos com atletas insatisfeitos.
+                </p>
+              ) : (
+                <div className="space-y-1.5 max-h-[96px] overflow-y-auto pr-1">
+                  {activePromises.map((pr) => (
+                    <div
+                      key={pr.id}
+                      className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#111418] border border-white/[0.06] text-xs"
+                    >
+                      <span className="text-white font-semibold truncate">
+                        {pr.playerName}{' '}
+                        <span className="text-slate-400 font-normal">· {pr.summaryText}</span>
+                      </span>
+                      <span className="font-mono text-[11px] text-amber-300 shrink-0 tabular-nums">
+                        R{pr.deadlineRound}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -525,6 +625,46 @@ export const LockerRoomPressPanel: React.FC<LockerRoomPressPanelProps> = ({
                 </button>
               </div>
             </div>
+
+            {onCreatePromise && selectedPlayer && (
+              <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-slate-400">
+                  Promessas p/ <strong className="text-slate-200">{selectedPlayer.name}</strong>:
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setFeedback(onCreatePromise(selectedPlayer.id, 'STARTER_MINUTES'));
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-[#111418] hover:bg-[#d4f35c]/12 border border-white/[0.1] hover:border-[#d4f35c]/40 text-slate-200 font-semibold cursor-pointer"
+                  >
+                    Prometer titularidade
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setFeedback(onCreatePromise(selectedPlayer.id, 'RENEWAL'));
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-[#111418] hover:bg-sky-500/15 border border-white/[0.1] hover:border-sky-400/40 text-sky-300 font-semibold cursor-pointer"
+                  >
+                    Prometer renovação
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setFeedback(onCreatePromise(selectedPlayer.id, 'WIN_TITLE'));
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-[#111418] hover:bg-amber-500/15 border border-white/[0.1] hover:border-amber-400/40 text-amber-300 font-semibold cursor-pointer"
+                  >
+                    Meta: Título
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -587,18 +727,32 @@ export const LockerRoomPressPanel: React.FC<LockerRoomPressPanelProps> = ({
               </div>
             )}
             {!activePress && (
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setSelectedAnswers({});
-                  onStartPressConference();
-                }}
-                className="px-4 py-2 rounded-lg bg-[#d4f35c] hover:bg-[#e1fb75] text-[#0b0d0f] font-extrabold text-xs cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1.5"
-              >
-                <Mic className="w-3.5 h-3.5" />
-                <span>Convocar coletiva no CT</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setSelectedAnswers({});
+                    onStartPressConference('PRE_DERBY');
+                  }}
+                  className="px-3.5 py-2 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/45 text-amber-200 font-bold text-xs cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1.5"
+                >
+                  <Flame className="w-3.5 h-3.5" />
+                  <span>Pré-clássico</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setSelectedAnswers({});
+                    onStartPressConference('NORMAL');
+                  }}
+                  className="px-4 py-2 rounded-lg bg-[#d4f35c] hover:bg-[#e1fb75] text-[#0b0d0f] font-extrabold text-xs cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1.5"
+                >
+                  <Mic className="w-3.5 h-3.5" />
+                  <span>Convocar coletiva no CT</span>
+                </button>
+              </div>
             )}
           </div>
         </div>

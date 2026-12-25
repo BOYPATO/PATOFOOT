@@ -36,6 +36,10 @@ interface LoanedPlayersPanelProps {
     agreedFee: number
   ) => { success: boolean; message: string };
   onTriggerBuyOption?: (player: Player, contractYears?: number) => boolean;
+  onNegotiateLoanBuyOption?: (
+    playerId: string,
+    proposedBuyOptionFee: number
+  ) => { accepted: boolean; message: string; suggestedFee?: number };
   onTerminateLoanEarly?: (player: Player) => boolean;
   onOpenSquadManagement?: () => void;
 }
@@ -54,12 +58,16 @@ export const LoanedPlayersPanel: React.FC<LoanedPlayersPanelProps> = ({
   onRecallLoanedOutPlayer,
   onSellLoanedOutPlayer,
   onTriggerBuyOption,
+  onNegotiateLoanBuyOption,
   onTerminateLoanEarly,
   onOpenSquadManagement,
 }) => {
   const [subFilter, setSubFilter] = useState<'out' | 'in'>('out');
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmRecallId, setConfirmRecallId] = useState<string | null>(null);
+  const [editingBuyoutId, setEditingBuyoutId] = useState<string | null>(null);
+  const [proposedBuyoutVal, setProposedBuyoutVal] = useState<number>(0);
+  const [suggestedBuyoutVal, setSuggestedBuyoutVal] = useState<number | null>(null);
   const [pendingBuyOffer, setPendingBuyOffer] = useState<{
     playerId: string;
     destinationClubId: string;
@@ -581,46 +589,131 @@ export const LoanedPlayersPanel: React.FC<LoanedPlayersPanelProps> = ({
                   </span>
                 </div>
 
-                <div className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
-                  {onTerminateLoanEarly && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundEngine.playClick();
-                        const ok = onTerminateLoanEarly(player);
-                        setFeedback({
-                          ok,
-                          text: ok
-                            ? `${player.name} foi devolvido antecipadamente ao ${parentClub?.shortName || 'clube de origem'}.`
-                            : 'Não foi possível encerrar o empréstimo.',
-                        });
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-rose-950/50 border border-slate-700 hover:border-rose-500/40 text-xs font-bold text-rose-300 cursor-pointer transition-colors"
-                    >
-                      <Undo2 className="w-3.5 h-3.5" />
-                      <span>Devolver Antecipadamente</span>
-                    </button>
-                  )}
+                <div className="pt-2 border-t border-slate-800/80 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {onTerminateLoanEarly && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            const ok = onTerminateLoanEarly(player);
+                            setFeedback({
+                              ok,
+                              text: ok
+                                ? `${player.name} foi devolvido antecipadamente ao ${parentClub?.shortName || 'clube de origem'}.`
+                                : 'Não foi possível encerrar o empréstimo.',
+                            });
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-rose-950/50 border border-slate-700 hover:border-rose-500/40 text-xs font-bold text-rose-300 cursor-pointer transition-colors"
+                        >
+                          <Undo2 className="w-3.5 h-3.5" />
+                          <span>Devolver</span>
+                        </button>
+                      )}
+                      {onNegotiateLoanBuyOption && !player.loanBuyObligation && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            if (editingBuyoutId === player.id) {
+                              setEditingBuyoutId(null);
+                              setSuggestedBuyoutVal(null);
+                            } else {
+                              setEditingBuyoutId(player.id);
+                              setProposedBuyoutVal(player.loanBuyOptionFee || player.marketValue);
+                              setSuggestedBuyoutVal(null);
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-sky-300 cursor-pointer transition-colors"
+                        >
+                          <span>{player.loanBuyOptionFee ? 'Ajustar Passe' : 'Fixar Opção'}</span>
+                        </button>
+                      )}
+                    </div>
 
-                  {onTriggerBuyOption && (
-                    <button
-                      type="button"
-                      disabled={!canAffordBuyout}
-                      onClick={() => {
-                        soundEngine.playClick();
-                        const ok = onTriggerBuyOption(player, 3);
-                        setFeedback({
-                          ok,
-                          text: ok
-                            ? `Opção de compra exercida! ${player.name} agora é jogador definitivo do ${userClub.shortName}.`
-                            : `Saldo insuficiente para exercer a opção de compra (${formatMoneyBRL(buyoutFee)}).`,
-                        });
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-bold text-xs cursor-pointer disabled:cursor-not-allowed transition-colors"
-                    >
-                      <BadgeDollarSign className="w-3.5 h-3.5" />
-                      <span>Exercer Compra ({formatMoneyBRL(buyoutFee)})</span>
-                    </button>
+                    {onTriggerBuyOption && (
+                      <button
+                        type="button"
+                        disabled={!canAffordBuyout}
+                        onClick={() => {
+                          soundEngine.playClick();
+                          const ok = onTriggerBuyOption(player, 3);
+                          setFeedback({
+                            ok,
+                            text: ok
+                              ? `Opção de compra exercida! ${player.name} agora é jogador definitivo do ${userClub.shortName}.`
+                              : `Saldo insuficiente para exercer a opção de compra (${formatMoneyBRL(buyoutFee)}).`,
+                          });
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-bold text-xs cursor-pointer disabled:cursor-not-allowed transition-colors"
+                      >
+                        <BadgeDollarSign className="w-3.5 h-3.5" />
+                        <span>Exercer Compra ({formatMoneyBRL(buyoutFee)})</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {editingBuyoutId === player.id && onNegotiateLoanBuyOption && (
+                    <div className="rounded-lg bg-slate-950 border border-sky-500/35 p-3 space-y-2 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-sky-300">
+                          Negociar Passe Fixo c/ {parentClub?.shortName || 'clube'}
+                        </span>
+                        <span className="font-mono font-bold text-white">
+                          {formatMoneyBRL(proposedBuyoutVal)}
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={Math.max(100_000, Math.round(player.marketValue * 0.65 / 50_000) * 50_000)}
+                        max={Math.max(500_000, Math.round(player.marketValue * 1.45 / 50_000) * 50_000)}
+                        step={50_000}
+                        value={proposedBuyoutVal}
+                        onChange={(e) => setProposedBuyoutVal(Number(e.target.value))}
+                        className="w-full accent-sky-400 cursor-pointer"
+                      />
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        {suggestedBuyoutVal ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProposedBuyoutVal(suggestedBuyoutVal);
+                              const res = onNegotiateLoanBuyOption(player.id, suggestedBuyoutVal);
+                              setFeedback({ ok: res.accepted, text: res.message });
+                              if (res.accepted) {
+                                setEditingBuyoutId(null);
+                                setSuggestedBuyoutVal(null);
+                              }
+                            }}
+                            className="px-2.5 py-1 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold cursor-pointer"
+                          >
+                            Aceitar {formatMoneyBRL(suggestedBuyoutVal)}
+                          </button>
+                        ) : (
+                          <span className="text-[11px] text-slate-400">
+                            Valor de mercado: {formatMoneyBRL(player.marketValue)}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            const res = onNegotiateLoanBuyOption(player.id, proposedBuyoutVal);
+                            setFeedback({ ok: res.accepted, text: res.message });
+                            if (res.accepted) {
+                              setEditingBuyoutId(null);
+                              setSuggestedBuyoutVal(null);
+                            } else if (res.suggestedFee) {
+                              setSuggestedBuyoutVal(res.suggestedFee);
+                            }
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black cursor-pointer"
+                        >
+                          Propor Aditivo
+                        </button>
+                      </div>
+                    </div>
                   )}
                 </div>
               </div>

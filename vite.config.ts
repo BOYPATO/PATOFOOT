@@ -179,8 +179,19 @@ export default defineConfig(() => {
             ) {
               return 'data-europe-rosters';
             }
+            if (id.includes('southAmericaCuratedRosters2026')) {
+              return 'data-south-america-rosters';
+            }
+            if (id.includes('clubCrestsCatalog')) {
+              return 'data-club-crests';
+            }
             if (
-              id.includes('southAmericaCuratedRosters2026') ||
+              id.includes('worldClubsMeta2026') ||
+              id.includes('estaduais2026Config')
+            ) {
+              return 'data-clubs-meta';
+            }
+            if (
               id.includes('worldCuratedRosters2026') ||
               id.includes('worldLeaguesData') ||
               id.includes('usaMls2026Data')

@@ -2117,6 +2117,24 @@ export interface PressConferenceSession {
   summaryHeadline?: string;
 }
 
+export type LockerRoomPromiseType =
+  | 'STARTER_MINUTES'
+  | 'RENEWAL'
+  | 'WIN_TITLE'
+  | 'PROMOTION';
+
+export interface LockerRoomPromise {
+  id: string;
+  playerId: string;
+  playerName: string;
+  playerRole: DetailedRole;
+  promiseType: LockerRoomPromiseType;
+  createdRound: number;
+  deadlineRound: number;
+  status: 'ACTIVE' | 'FULFILLED' | 'BROKEN';
+  summaryText: string;
+}
+
 export interface LockerRoomState {
   harmonyScore: number; // 0 to 100
   activeDemands: PlayerLockerDemand[];
@@ -2124,6 +2142,7 @@ export interface LockerRoomState {
   activePressConference?: PressConferenceSession | null;
   pressHistory: PressConferenceSession[];
   lastTalkRoundByPlayer: Record<string, number>;
+  activePromises?: LockerRoomPromise[];
 }
 
 export type SeasonContinentScope = 'SA_BR' | 'EU';
@@ -3263,6 +3282,9 @@ export interface ActiveTransferClause {
   appearancesBonusTarget?: number;
   matchesBaseline: number;
   appearancesBonusPaid?: boolean;
+  titleBonusAmount?: number;
+  titleBaselineCount?: number;
+  titleBonusPaid?: boolean;
   settledSellOn?: boolean;
   createdDate: string;
 }

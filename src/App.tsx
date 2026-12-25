@@ -56,11 +56,19 @@ import {
   SavedMarketSearchPreset,
   TransferInstallmentPlan,
 } from './types/game';
-import { DynamicDilemmaModal } from './components/DynamicDilemmaModal';
-import { PreMatchLineupModal } from './components/PreMatchLineupModal';
-import { LoanedPlayersPanel } from './components/LoanedPlayersPanel';
 import { SquadClubBanner } from './components/SquadClubBanner';
-import { GameOpeningScene } from './components/GameOpeningScene';
+const DynamicDilemmaModal = lazy(() =>
+  import('./components/DynamicDilemmaModal').then((m) => ({ default: m.DynamicDilemmaModal }))
+);
+const PreMatchLineupModal = lazy(() =>
+  import('./components/PreMatchLineupModal').then((m) => ({ default: m.PreMatchLineupModal }))
+);
+const LoanedPlayersPanel = lazy(() =>
+  import('./components/LoanedPlayersPanel').then((m) => ({ default: m.LoanedPlayersPanel }))
+);
+const GameOpeningScene = lazy(() =>
+  import('./components/GameOpeningScene').then((m) => ({ default: m.GameOpeningScene }))
+);
 import { resolveClubTheme } from './utils/clubTheme';
 import { submitBoardRequest } from './utils/boardRequestsEngine';
 import {
@@ -880,7 +888,10 @@ import {
 } from './utils/ofcChampionsEngine';
 import { generateLeaguesCupFixturesAndStandings } from './utils/leaguesCupEngine';
 import {
+  changeClubCaptain,
+  createLockerRoomPromise,
   createOnDemandPressConference,
+  createPreDerbyPressConference,
   ensureLockerRoomState,
   holdIndividualPlayerTalk,
   processRoundLockerRoomAndPress,
@@ -7225,20 +7236,22 @@ export default function App() {
         language={gameSettings.language || 'pt-BR'}
         onChangeLanguage={handleChangeLanguage}
       >
-        <GameOpeningScene
-          savedCareer={gameState}
-          savedClub={activeUserClub ?? null}
-          isHydratingSave={isHydratingSave}
-          onEnterSavedCareer={() => {
-            setShowOpeningScene(false);
-            handleExitOfficialSiteToGame(false);
-            setIsAtTitleScreen(false);
-          }}
-          onEnterTitleMenu={() => {
-            setShowOpeningScene(false);
-            handleExitOfficialSiteToGame(true);
-          }}
-        />
+        <Suspense fallback={bootSplashFallback}>
+          <GameOpeningScene
+            savedCareer={gameState}
+            savedClub={activeUserClub ?? null}
+            isHydratingSave={isHydratingSave}
+            onEnterSavedCareer={() => {
+              setShowOpeningScene(false);
+              handleExitOfficialSiteToGame(false);
+              setIsAtTitleScreen(false);
+            }}
+            onEnterTitleMenu={() => {
+              setShowOpeningScene(false);
+              handleExitOfficialSiteToGame(true);
+            }}
+          />
+        </Suspense>
         <OfflineIndicator />
         <PWAUpdatePrompt />
       </LanguageProvider>
@@ -9600,7 +9613,8 @@ export default function App() {
           const sellOnDone = cl.sellOnPercentage <= 0 || Boolean(cl.settledSellOn);
           const goalsDone = !cl.goalBonusAmount || Boolean(cl.goalBonusPaid);
           const appsDone = !cl.appearancesBonusAmount || Boolean(cl.appearancesBonusPaid);
-          return !(sellOnDone && goalsDone && appsDone);
+          const titleDone = !cl.titleBonusAmount || Boolean(cl.titleBonusPaid);
+          return !(sellOnDone && goalsDone && appsDone && titleDone);
         });
 
       const delta = clause.direction === 'RECEIVABLE' ? buyoutAmount : -buyoutAmount;
@@ -14269,12 +14283,51 @@ export default function App() {
     return { feedbackText: res.feedbackText, positive: res.positive };
   };
 
-  const handleStartPressConference = () => {
+  const handleChangeClubCaptain = (
+    newCaptainId: string
+  ): { feedbackText: string; positive: boolean } => {
+    if (!gameState) return { feedbackText: 'Jogo não carregado.', positive: false };
+    const res = changeClubCaptain({ save: gameState, newCaptainId });
+    setGameState((prev) =>
+      prev
+        ? {
+            ...prev,
+            clubs: res.updatedClubs,
+            lockerRoom: res.updatedLockerRoom,
+          }
+        : null
+    );
+    return { feedbackText: res.feedbackText, positive: res.positive };
+  };
+
+  const handleCreateLockerPromise = (
+    playerId: string,
+    promiseType: 'STARTER_MINUTES' | 'RENEWAL' | 'WIN_TITLE' | 'PROMOTION'
+  ): { feedbackText: string; positive: boolean } => {
+    if (!gameState) return { feedbackText: 'Jogo não carregado.', positive: false };
+    const res = createLockerRoomPromise({ save: gameState, playerId, promiseType });
+    setGameState((prev) =>
+      prev
+        ? {
+            ...prev,
+            clubs: res.updatedClubs,
+            lockerRoom: res.updatedLockerRoom,
+          }
+        : null
+    );
+    return { feedbackText: res.feedbackText, positive: res.positive };
+  };
+
+  const handleStartPressConference = (kind: 'NORMAL' | 'PRE_DERBY' = 'NORMAL') => {
     setGameState((prev) => {
       if (!prev) return null;
       const currentClub = prev.clubs.find((c) => c.id === prev.userClubId) || userClub;
       const locker = ensureLockerRoomState(prev);
-      const session = createOnDemandPressConference(prev, currentClub);
+      const nextOppName = upcomingOpponentClub?.shortName || 'o grande rival';
+      const session =
+        kind === 'PRE_DERBY'
+          ? createPreDerbyPressConference(prev, currentClub, nextOppName)
+          : createOnDemandPressConference(prev, currentClub);
       return {
         ...prev,
         lockerRoom: {
@@ -17021,6 +17074,7 @@ export default function App() {
                 onRecallLoanedOutPlayer={handleRecallLoanedOutPlayer}
                 onSellLoanedOutPlayer={handleSellLoanedOutPlayer}
                 onTriggerBuyOption={handleTriggerBuyOption}
+                onNegotiateLoanBuyOption={handleNegotiateLoanBuyOption}
                 onTerminateLoanEarly={handleTerminateLoanEarly}
                 onOpenSquadManagement={() => setSquadSubView('management')}
               />
@@ -17405,6 +17459,8 @@ export default function App() {
             onApplyToClubJob={handleApplyToClubJob}
             onResolveLockerDemand={handleResolveLockerDemand}
             onHoldPlayerTalk={handleHoldPlayerTalk}
+            onChangeCaptain={handleChangeClubCaptain}
+            onCreatePromise={handleCreateLockerPromise}
             onStartPressConference={handleStartPressConference}
             onSubmitPressConference={handleSubmitPressConference}
           />
@@ -18790,14 +18846,16 @@ export default function App() {
       )}
 
       {/* Dynamic Season Dilemmas Modal */}
-      <DynamicDilemmaModal
-        isOpen={isDilemmaModalOpen}
-        clubName={userClub.name}
-        dilemmasState={ensureDilemmasState(gameState)}
-        onClose={() => setIsDilemmaModalOpen(false)}
-        onSelectChoice={handleResolveDilemma}
-        onGenerateNewDilemma={handleTriggerManualDilemma}
-      />
+      {isDilemmaModalOpen && (
+        <DynamicDilemmaModal
+          isOpen={isDilemmaModalOpen}
+          clubName={userClub.name}
+          dilemmasState={ensureDilemmasState(gameState)}
+          onClose={() => setIsDilemmaModalOpen(false)}
+          onSelectChoice={handleResolveDilemma}
+          onGenerateNewDilemma={handleTriggerManualDilemma}
+        />
+      )}
       </Suspense>
       </ModalErrorBoundary>
       <MobileBottomNav

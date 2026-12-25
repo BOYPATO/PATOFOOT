@@ -692,6 +692,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
   const [purchaseSellOnPct, setPurchaseSellOnPct] = useState<number>(0);
   const [purchaseGoalBonus, setPurchaseGoalBonus] = useState<boolean>(false);
   const [purchaseAppsBonus, setPurchaseAppsBonus] = useState<boolean>(false);
+  const [purchaseTitleBonus, setPurchaseTitleBonus] = useState<boolean>(false);
   const [installmentPlan, setInstallmentPlan] = useState<TransferInstallmentPlan>('CASH');
   const [signingBonus, setSigningBonus] = useState<number>(0);
   const [guaranteedStarter, setGuaranteedStarter] = useState<boolean>(false);
@@ -735,6 +736,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
   const [sellBlockReason, setSellBlockReason] = useState<string | undefined>(undefined);
   const [sellClausePct, setSellClausePct] = useState<number>(0);
   const [sellGoalBonus, setSellGoalBonus] = useState<boolean>(false);
+  const [sellTitleBonus, setSellTitleBonus] = useState<boolean>(false);
   const [counteredClubs, setCounteredClubs] = useState<
     Record<string, { status: 'NEGOTIATED' | 'FAILED'; fee: number }>
   >({});
@@ -1413,6 +1415,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     setPurchaseSellOnPct(0);
     setPurchaseGoalBonus(false);
     setPurchaseAppsBonus(false);
+    setPurchaseTitleBonus(false);
     setInstallmentPlan('CASH');
     setSigningBonus(0);
     setGuaranteedStarter(false);
@@ -1665,10 +1668,11 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
       sellOnPercentage: purchaseSellOnPct,
       enableGoalBonus: purchaseGoalBonus,
       enableAppearancesBonus: purchaseAppsBonus,
+      enableTitleBonus: purchaseTitleBonus,
     };
     const clauseDiscount = computePurchaseUpfrontDiscountFactor(activePurchaseClausePkg);
     const hasPurchaseClauses =
-      purchaseSellOnPct > 0 || purchaseGoalBonus || purchaseAppsBonus;
+      purchaseSellOnPct > 0 || purchaseGoalBonus || purchaseAppsBonus || purchaseTitleBonus;
 
     const sellerCalc = computeSellerMinimumAcceptableFee({
       sellerClub: club,
@@ -1865,6 +1869,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
     setSellingPlayer(player);
     setSellClausePct(0);
     setSellGoalBonus(false);
+    setSellTitleBonus(false);
     setCounteredClubs({});
     setActiveCounterBuyerId(null);
     setCustomCounterFee(0);
@@ -6379,7 +6384,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                         )}
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums bg-slate-900/60 border border-slate-800 rounded-xl p-2.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono tabular-nums bg-slate-900/60 border border-slate-800 rounded-xl p-2.5">
                         <div>
                           <span className="text-[10px] font-sans text-slate-500 block">
                             Meta de Gols
@@ -6403,6 +6408,20 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                               {cl.appearancesBonusPaid
                                 ? 'Liquidado'
                                 : `${appsSince}/${cl.appearancesBonusTarget} (${formatCurrency(cl.appearancesBonusAmount)})`}
+                            </span>
+                          ) : (
+                            <span className="text-slate-500">Não incluída</span>
+                          )}
+                        </div>
+                        <div>
+                          <span className="text-[10px] font-sans text-slate-500 block">
+                            Bônus por Título
+                          </span>
+                          {cl.titleBonusAmount ? (
+                            <span className={cl.titleBonusPaid ? 'text-emerald-400 font-bold' : 'text-amber-300'}>
+                              {cl.titleBonusPaid
+                                ? 'Liquidado'
+                                : formatCurrency(cl.titleBonusAmount)}
                             </span>
                           ) : (
                             <span className="text-slate-500">Não incluída</span>
@@ -8124,7 +8143,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                   <span>Cláusulas Adicionais na Venda (% Mais-Valia & Metas)</span>
                 </span>
                 <span className="text-[11px] text-slate-400">
-                  {sellClausePct > 0 || sellGoalBonus
+                  {sellClausePct > 0 || sellGoalBonus || sellTitleBonus
                     ? 'Reduz leve entrada à vista em troca de lucro na revenda/metas'
                     : '100% à vista sem cláusulas futuras'}
                 </span>
@@ -8160,6 +8179,20 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                   }`}
                 >
                   + Bônus por Gols ({formatCurrency(computeDefaultMilestoneBonusAmount(sellingPlayer.marketValue))})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setSellTitleBonus((prev) => !prev);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg border font-bold cursor-pointer ${
+                    sellTitleBonus
+                      ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                      : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
+                  }`}
+                >
+                  + Bônus Título ({formatCurrency(Math.max(200_000, Math.round((computeDefaultMilestoneBonusAmount(sellingPlayer.marketValue) * 1.25) / 50_000) * 50_000))})
                 </button>
               </div>
             </div>
@@ -8230,6 +8263,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                     sellOnPercentage: sellClausePct,
                     enableGoalBonus: sellGoalBonus,
                     enableAppearancesBonus: false,
+                    enableTitleBonus: sellTitleBonus,
                   };
                   const finalCashOffer = computeSaleAdjustedUpfrontOffer(baseFee, saleClausePkg);
                   const liveDeltaPct = Math.round(
@@ -8331,7 +8365,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                                 onClick={() => {
                                   if (!onSellPlayerToClub) return;
                                   soundEngine.playClick();
-                                  const hasClauses = sellClausePct > 0 || sellGoalBonus;
+                                  const hasClauses = sellClausePct > 0 || sellGoalBonus || sellTitleBonus;
                                   const sold = onSellPlayerToClub(
                                     sellingPlayer.id,
                                     buyer.club.id,
@@ -8775,6 +8809,25 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                     </div>
                   ))}
                 </div>
+                {/* Live Auction Power Bar: User vs Top Rival */}
+                {(() => {
+                  const totalPts = Math.max(1, warEval.userPowerScore + warEval.rivalPowerScore);
+                  const userPct = Math.max(15, Math.min(85, Math.round((warEval.userPowerScore / totalPts) * 100)));
+                  return (
+                    <div className="space-y-1 pt-0.5">
+                      <div className="flex items-center justify-between text-[10px] font-mono font-bold tabular-nums">
+                        <span className="text-emerald-300">Sua oferta · {warEval.userPowerScore.toFixed(0)} pts</span>
+                        <span className="text-rose-300">{warEval.topRival?.clubShortName || 'Rival'} · {warEval.rivalPowerScore.toFixed(0)} pts</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-rose-500/40 overflow-hidden flex">
+                        <div
+                          className="h-full bg-emerald-400 transition-all duration-300"
+                          style={{ width: `${userPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })()}
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <span className="text-[11px] text-slate-300">{warEval.summary}</span>
                   {warEval.status !== 'WINNING' && (
@@ -9045,6 +9098,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 sellOnPercentage: purchaseSellOnPct,
                 enableGoalBonus: purchaseGoalBonus,
                 enableAppearancesBonus: purchaseAppsBonus,
+                enableTitleBonus: purchaseTitleBonus,
               });
               const discFactor = negotiatingPlayer.discountFactor ?? 1;
               const estMinFee = Math.max(
@@ -9058,6 +9112,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
               const bonusVal = computeDefaultMilestoneBonusAmount(
                 negotiatingPlayer.player.marketValue
               );
+              const titleBonusVal = Math.max(200_000, Math.round((bonusVal * 1.25) / 50_000) * 50_000);
 
               return (
                 <div className="mb-4 p-3 rounded-xl bg-slate-800/60 border border-slate-700/80 space-y-2.5 text-xs tabular-nums">
@@ -9091,7 +9146,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                     ))}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
                     <button
                       type="button"
                       onClick={() => {
@@ -9119,6 +9174,20 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                       }`}
                     >
                       Bônus 15J ({formatCurrency(bonusVal)})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setPurchaseTitleBonus((p) => !p);
+                      }}
+                      className={`px-2.5 py-1.5 rounded-lg border text-left font-semibold cursor-pointer transition-colors ${
+                        purchaseTitleBonus
+                          ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
+                          : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      Bônus Título ({formatCurrency(titleBonusVal)})
                     </button>
                   </div>
 
@@ -9160,6 +9229,7 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                   sellOnPercentage: purchaseSellOnPct,
                   enableGoalBonus: purchaseGoalBonus,
                   enableAppearancesBonus: purchaseAppsBonus,
+                  enableTitleBonus: purchaseTitleBonus,
                 }),
               });
               return (

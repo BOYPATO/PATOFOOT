@@ -115,7 +115,12 @@ interface BoardCareerViewProps {
     playerId: string,
     tone: 'PRAISE_FORM' | 'DEMAND_FOCUS' | 'REST_RECOVERY'
   ) => { feedbackText: string; positive: boolean };
-  onStartPressConference?: () => void;
+  onChangeCaptain?: (newCaptainId: string) => { feedbackText: string; positive: boolean };
+  onCreatePromise?: (
+    playerId: string,
+    promiseType: 'STARTER_MINUTES' | 'RENEWAL' | 'WIN_TITLE' | 'PROMOTION'
+  ) => { feedbackText: string; positive: boolean };
+  onStartPressConference?: (kind?: 'NORMAL' | 'PRE_DERBY') => void;
   onSubmitPressConference?: (
     answers: Record<string, string>
   ) => { feedbackText: string };
@@ -206,6 +211,8 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
   onApplyToClubJob,
   onResolveLockerDemand,
   onHoldPlayerTalk,
+  onChangeCaptain,
+  onCreatePromise,
   onStartPressConference,
   onSubmitPressConference,
 }) => {
@@ -2630,7 +2637,9 @@ export const BoardCareerView: React.FC<BoardCareerViewProps> = ({
               ? onHoldPlayerTalk(playerId, tone)
               : { feedbackText: 'Conversa realizada.', positive: true }
           }
-          onStartPressConference={() => onStartPressConference?.()}
+          onChangeCaptain={onChangeCaptain}
+          onCreatePromise={onCreatePromise}
+          onStartPressConference={(kind) => onStartPressConference?.(kind)}
           onSubmitPressConference={(answers) =>
             onSubmitPressConference
               ? onSubmitPressConference(answers)
