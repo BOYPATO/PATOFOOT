@@ -85,7 +85,7 @@ export const SAUDI_COPA_EXTRA_2026: SaudiCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Al-Bukayriyah Club Stadium',
     capacity: 5000,
-    managerName: 'Nandinho',
+    managerName: 'Khaled Al-Atawi',
     players: makeSaudiExtraSquad(3, 63),
   },
   {
@@ -228,7 +228,7 @@ export const SAUDI_COPA_EXTRA_2026: SaudiCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'King Abdul Aziz Stadium',
     capacity: 38000,
-    managerName: 'Daniel Carreño',
+    managerName: 'Bogdan Andone',
     players: makeSaudiExtraSquad(14, 67),
   },
   {
@@ -254,7 +254,7 @@ export const SAUDI_COPA_EXTRA_2026: SaudiCopaExtraClubData[] = [
     secondaryColor: '#facc15',
     stadiumName: 'Prince Sultan bin Abdulaziz Stadium',
     capacity: 20000,
-    managerName: 'Nuno Almeida',
+    managerName: 'Cosmin Contra',
     players: makeSaudiExtraSquad(16, 68),
   },
   {

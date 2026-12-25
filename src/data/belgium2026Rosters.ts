@@ -491,7 +491,7 @@ export const BELGIUM_LEAGUE_2026: BelgiumClubData[] = [
     shortName: "OH Leuven",
     reputation: 2,
     primaryColor: "#111111",
-    managerName: "Óscar García",
+    managerName: 'Chris Coleman',
     players: [
       ["Dani van den Heuvel", "GOL", 70, 23, 1, "Holanda"],
       ["Kiany Vroman", "GOL", 68, 22, 13, "Bélgica"],

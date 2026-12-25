@@ -69,7 +69,7 @@ export const ANGOLA_COPA_EXTRA_2026: AngolaCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Estádio dos Coqueiros (Luanda)',
     capacity: 12000,
-    managerName: 'Zeca Amaral',
+    managerName: 'Ernesto Castanheira',
     players: makeAngolaExtraSquad('wl_ang_ael', 60),
   },
   {
@@ -108,7 +108,7 @@ export const ANGOLA_COPA_EXTRA_2026: AngolaCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Estádio do Kilamba (Luanda)',
     capacity: 10000,
-    managerName: 'António Caldas',
+    managerName: 'Hélder Ramos',
     players: makeAngolaExtraSquad('wl_ang_gue', 60),
   },
   {
@@ -134,7 +134,7 @@ export const ANGOLA_COPA_EXTRA_2026: AngolaCopaExtraClubData[] = [
     secondaryColor: '#111111',
     stadiumName: 'Estádio 4 de Janeiro (Uíge)',
     capacity: 12000,
-    managerName: 'Filipe Nzanza',
+    managerName: 'Avelino Lopes',
     players: makeAngolaExtraSquad('wl_ang_kim', 59),
   },
   {
@@ -147,7 +147,7 @@ export const ANGOLA_COPA_EXTRA_2026: AngolaCopaExtraClubData[] = [
     secondaryColor: '#facc15',
     stadiumName: 'Estádio Municipal do Dande',
     capacity: 7000,
-    managerName: 'Mário Soares',
+    managerName: 'Ivo Campos',
     players: makeAngolaExtraSquad('wl_ang_nam', 58),
   },
   {
@@ -160,7 +160,7 @@ export const ANGOLA_COPA_EXTRA_2026: AngolaCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Estádio da Baía-Farta (Benguela)',
     capacity: 6000,
-    managerName: 'Albano César',
+    managerName: 'Sérgio Traguil',
     players: makeAngolaExtraSquad('wl_ang_hcb', 59),
   },
   {
@@ -186,7 +186,7 @@ export const ANGOLA_COPA_EXTRA_2026: AngolaCopaExtraClubData[] = [
     secondaryColor: '#dc2626',
     stadiumName: 'Estádio do Buraco (Benguela)',
     capacity: 10000,
-    managerName: 'Miller Gomes',
+    managerName: 'Kito Ribeiro',
     players: makeAngolaExtraSquad('wl_ang_mar', 59),
   },
   {

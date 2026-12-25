@@ -120,7 +120,7 @@ export const IRAN_COPA_EXTRA_2026: IranCopaExtraClubData[] = [
     secondaryColor: '#1e3a8a',
     stadiumName: 'Takhti Stadium Jam',
     capacity: 15000,
-    managerName: 'Mehdi Tartar',
+    managerName: 'Mansour Ebrahimzadeh',
     logoUrl: 'https://cdn.soccerwiki.org/images/logos/clubs/4851.jpg',
     players: makeIranExtraSquad('wl_irn_pjj', 63),
   },

@@ -230,7 +230,7 @@ export const GameOpeningScene: React.FC<GameOpeningSceneProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Abertura oficial do PATOFOOT 2026"
+      aria-label="Abertura oficial do PATOFOOT"
       className={`fixed inset-0 z-50 bg-[#050811] text-slate-100 flex flex-col justify-between overflow-x-hidden overflow-y-auto select-none transition-opacity duration-200 ${
         isExiting ? 'opacity-0' : 'opacity-100'
       }`}
@@ -254,7 +254,7 @@ export const GameOpeningScene: React.FC<GameOpeningSceneProps> = ({
       <header className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-[max(0.85rem,env(safe-area-inset-top))] pb-2 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0 text-[11px] font-bold tracking-[0.2em] uppercase text-slate-300/90">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span className="truncate">PATOFOOT 2026 · TEMPORADA OFICIAL</span>
+          <span className="truncate">PATOFOOT · TEMPORADA OFICIAL</span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -300,7 +300,7 @@ export const GameOpeningScene: React.FC<GameOpeningSceneProps> = ({
                 {!logoFailed ? (
                   <img
                     src={PATOFOOT_LOGO_URL}
-                    alt="Escudo oficial PATOFOOT 2026"
+                    alt="Escudo oficial PATOFOOT"
                     draggable={false}
                     onError={() => setLogoFailed(true)}
                     className="w-full h-full object-contain select-none"
@@ -317,10 +317,7 @@ export const GameOpeningScene: React.FC<GameOpeningSceneProps> = ({
             </div>
 
             <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[0.98] text-balance">
-              PATOFOOT{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-amber-300">
-                2026
-              </span>
+              PATOFOOT
             </h1>
 
             <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-slate-300 max-w-xl leading-relaxed">
@@ -330,19 +327,19 @@ export const GameOpeningScene: React.FC<GameOpeningSceneProps> = ({
             {/* Unboxed Stats Row */}
             <div className="mt-4 flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1.5 text-xs sm:text-sm font-semibold text-slate-200 tabular-nums">
               <span>
-                <strong className="text-emerald-300 font-extrabold">1.370</strong> Clubes Oficiais
+                <strong className="text-emerald-300 font-extrabold">2.587</strong> Clubes Oficiais
               </span>
               <span className="text-slate-600" aria-hidden="true">·</span>
               <span>
-                <strong className="text-sky-300 font-extrabold">72</strong> Ligas
+                <strong className="text-sky-300 font-extrabold">95</strong> Ligas
               </span>
               <span className="text-slate-600" aria-hidden="true">·</span>
               <span>
-                <strong className="text-amber-300 font-extrabold">118</strong> Competições
+                <strong className="text-amber-300 font-extrabold">241</strong> Competições
               </span>
               <span className="text-slate-600" aria-hidden="true">·</span>
               <span>
-                <strong className="text-yellow-300 font-extrabold">48</strong> Seleções
+                <strong className="text-yellow-300 font-extrabold">195</strong> Seleções
               </span>
             </div>
           </div>
@@ -353,7 +350,7 @@ export const GameOpeningScene: React.FC<GameOpeningSceneProps> = ({
               {/* Chapter Tabs */}
               <div
                 role="tablist"
-                aria-label="Destaques do PATOFOOT 2026"
+                aria-label="Destaques do PATOFOOT"
                 className="grid grid-cols-4 border-b border-slate-800/90 bg-slate-900/70"
               >
                 {OPENING_CHAPTERS.map((chapter, idx) => {

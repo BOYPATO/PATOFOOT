@@ -78,7 +78,7 @@ const WORLD_NUMBERS_BREAKDOWN = [
   { region: 'Europa', detail: '32 ligas e divisões + taças nacionais', count: '836 clubes' },
   { region: 'América do Norte, Ásia, África e Oceania', detail: '41 ligas mundiais + copas', count: '1.091 clubes' },
   { region: 'Seleções Nacionais', detail: 'CAF 56 · UEFA 54 · AFC 48 · CONCACAF 16 · OFC 11 · CONMEBOL 10', count: '195 seleções' },
-  { region: 'Mercado de Técnicos', detail: 'Treinadores reais livres para clubes e seleções', count: '104 livres' },
+  { region: 'Mercado de Técnicos', detail: '66 livres no início · catálogo de 104 treinadores reais', count: '66 livres' },
 ];
 
 const PLAYABLE_ACTIONS = [
@@ -210,10 +210,10 @@ const FEATURE_PILLARS = [
   },
   {
     number: '05',
-    title: 'Mercado interativo de técnicos com 104 nomes livres',
+    title: 'Mercado interativo de técnicos (66 livres no início)',
     description:
-      'Clubes e seleções demitem e contratam treinadores de verdade ao longo das temporadas. Acompanhe o carrossel de técnicos, negocie trocas e veja os 104 treinadores livres disponíveis.',
-    meta: '104 técnicos livres · Dança das cadeiras · Clubes e seleções',
+      'Clubes e seleções demitem e contratam treinadores de verdade ao longo das temporadas. Acompanhe a dança das cadeiras, negocie trocas e escolha entre 66 técnicos livres no início (catálogo de 104 treinadores reais).',
+    meta: '66 técnicos livres · Dança das cadeiras · Clubes e seleções',
     featured: false,
   },
   {
@@ -387,7 +387,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
       : 'https://patofoot.app/site';
 
   const whatsappShareHref = `https://wa.me/?text=${encodeURIComponent(
-    `Jogue PATOFOOT 2027 grátis: 2.587 clubes em 98 países, 95 ligas, 241 competições, 62.332 jogadores, 195 seleções, mercado de técnicos e motor 2D com clima e VAR: ${shareUrl}`
+    `Jogue PATOFOOT grátis: 2.587 clubes em 98 países, 95 ligas, 241 competições, 62.332 jogadores, 195 seleções, mercado de técnicos e motor 2D com clima e VAR: ${shareUrl}`
   )}`;
 
   const handlePrimaryPlay = () => {
@@ -606,7 +606,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
 
                 <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl mb-8">
                   95 ligas e divisões, 27 estaduais e 241 competições somando copas e mundiais.
-                  São 62.332 jogadores, 195 seleções, mercado interativo com 104 técnicos livres,
+                  São 62.332 jogadores, 195 seleções, mercado interativo com 66 técnicos livres,
                   motor 2D com clima e VAR, bola parada, mentoria e estádio.
                 </p>
 
@@ -2058,7 +2058,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
             </span>
             <span className="text-xs text-slate-600">·</span>
             <span className="text-xs text-slate-400">
-              Temporada 2027 · 2.587 clubes · 95 ligas · 241 competições · 195 seleções · 104 técnicos livres
+              PATOFOOT · 2.587 clubes · 95 ligas · 241 competições · 195 seleções · 66 técnicos livres
             </span>
           </div>
 

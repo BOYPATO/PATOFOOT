@@ -24,7 +24,7 @@ interface FeedbackPrivacyPanelProps {
 }
 
 export const FeedbackPrivacyPanel: React.FC<FeedbackPrivacyPanelProps> = ({
-  contextLabel = 'PATOFOOT 2026',
+  contextLabel = 'PATOFOOT',
 }) => {
   const trainerAuth = useTrainerAuth();
   const [subTab, setSubTab] = useState<'feedback' | 'privacy'>('feedback');

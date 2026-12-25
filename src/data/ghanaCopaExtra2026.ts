@@ -56,7 +56,7 @@ export const GHANA_COPA_EXTRA_2026: GhanaCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Berekum Sports Stadium (Berekum)',
     capacity: 10000,
-    managerName: 'Samuel Boadu',
+    managerName: 'Yaw Preko',
     players: makeGhanaExtraSquad('wl_gha_bci', 59),
   },
   {
@@ -108,7 +108,7 @@ export const GHANA_COPA_EXTRA_2026: GhanaCopaExtraClubData[] = [
     secondaryColor: '#dc2626',
     stadiumName: 'Tamale Municipal Park',
     capacity: 5000,
-    managerName: 'Bashir Hayford',
+    managerName: 'Kwasi Appiah Jr.',
     players: makeGhanaExtraSquad('wl_gha_san', 58),
   },
   {
@@ -161,7 +161,7 @@ export const GHANA_COPA_EXTRA_2026: GhanaCopaExtraClubData[] = [
     secondaryColor: '#111111',
     stadiumName: 'Tema Sports Stadium',
     capacity: 5000,
-    managerName: 'Evans Adotey',
+    managerName: 'Annor Walker',
     players: makeGhanaExtraSquad('wl_gha_bcs', 58),
   },
   {
@@ -187,7 +187,7 @@ export const GHANA_COPA_EXTRA_2026: GhanaCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Ohene Ameyaw Park (Techiman)',
     capacity: 5000,
-    managerName: 'Yaw Acheampong',
+    managerName: 'Maxwell Konadu',
     players: makeGhanaExtraSquad('wl_gha_ele', 61),
   },
   {

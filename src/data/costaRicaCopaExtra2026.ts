@@ -252,7 +252,7 @@ export const COSTA_RICA_COPA_EXTRA_2026: CostaRicaCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Estadio Ecológico',
     capacity: 2000,
-    managerName: 'Horacio Esquivel',
+    managerName: 'Luis Diego Arnáez',
     logoUrl: 'https://cdn.soccerwiki.org/images/logos/clubs/3083.png',
     players: makeCostaRicaExtraSquad('wl_crc_ucr', 59),
   },

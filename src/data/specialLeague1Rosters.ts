@@ -147,7 +147,7 @@ export const SPECIAL_LEAGUE_1_2026: SpecialClubData[] = [
     stateCode: "HUN",
     reputation: 3,
     primaryColor: "#007A3D",
-    managerName: "Pascal Jansen",
+    managerName: 'Robbie Keane',
     players: [
       ["Dénes Dibusz", "GOL", 72, 35, 90, "Hungria"],
       ["Ádám Varga", "GOL", 68, 27, 1, "Hungria"],

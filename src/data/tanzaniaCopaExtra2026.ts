@@ -56,7 +56,7 @@ export const TANZANIA_COPA_EXTRA_2026: TanzaniaCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Mtwara Nangwanda Sijaona Stadium',
     capacity: 15000,
-    managerName: 'Salum Mayanga',
+    managerName: 'Hemed Suleiman',
     players: makeTanzaniaExtraSquad('wl_tan_ban', 59),
   },
   {
@@ -186,7 +186,7 @@ export const TANZANIA_COPA_EXTRA_2026: TanzaniaCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Majimaji Stadium',
     capacity: 15000,
-    managerName: 'Mecky Maxime',
+    managerName: 'Charles Mkwasa',
     players: makeTanzaniaExtraSquad('wl_tan_son', 60),
   },
   {

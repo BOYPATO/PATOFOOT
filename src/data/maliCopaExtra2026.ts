@@ -56,7 +56,7 @@ export const MALI_COPA_EXTRA_2026: MaliCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Stade Modibo Keïta (Bamako)',
     capacity: 35000,
-    managerName: 'Mamadou Coulibaly',
+    managerName: 'Fousseni Diawara',
     players: makeMaliExtraSquad('wl_mli_uni', 59),
   },
   {

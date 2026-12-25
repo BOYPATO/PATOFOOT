@@ -2112,7 +2112,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                 <span className="font-bold text-white">Motor 2D, Clima &amp; VAR</span> · Chuva, neblina, altitude, bola parada e notas 0–10.
               </div>
               <div>
-                <span className="font-bold text-white">Mercado &amp; 104 Técnicos Livres</span> · Compras, empréstimos, Lei Bosman e troca de treinadores.
+                <span className="font-bold text-white">Mercado &amp; Técnicos Livres</span> · Compras, empréstimos, Lei Bosman e 66 treinadores livres.
               </div>
               <div>
                 <span className="font-bold text-white">Criar Clube &amp; 195 Seleções</span> · Escudo próprio, Datas FIFA e Copa do Mundo de 48 seleções.
@@ -2514,7 +2514,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                   </p>
                 </div>
                 <span className="text-[11px] font-mono tabular-nums text-emerald-400 font-bold">
-                  104 técnicos livres no mercado
+                  66 técnicos livres no início
                 </span>
               </div>
 
@@ -2556,7 +2556,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                   },
                   {
                     title: 'Mercado da Bola & Técnicos',
-                    desc: 'Negocie os 62.332 jogadores, use empréstimos, Lei Bosman e olheiros, e acompanhe o mercado interativo com 104 técnicos livres.',
+                    desc: 'Negocie os 62.332 jogadores, use empréstimos, Lei Bosman e olheiros, e acompanhe o mercado interativo com 66 técnicos livres (catálogo de 104).',
                   },
                   {
                     title: 'Criar Meu Clube & Base Sub-20',
@@ -2587,7 +2587,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 sm:gap-4 text-xs text-slate-500">
           <span>PATOFOOT · Simulador de Futebol Manager</span>
           <div className="flex flex-wrap items-center gap-3">
-            <span>241 Competições · 195 Seleções · 104 Técnicos Livres · Motor 2D, Clima &amp; VAR</span>
+            <span>241 Competições · 195 Seleções · 66 Técnicos Livres · Motor 2D, Clima &amp; VAR</span>
             {onOpenSupport && (
               <button
                 type="button"

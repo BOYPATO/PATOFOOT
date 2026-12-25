@@ -82,7 +82,7 @@ export const DR_CONGO_COPA_EXTRA_2026: DrCongoCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: "Stade Municipal d'Isiro",
     capacity: 6000,
-    managerName: 'Jean-Claude Loboko',
+    managerName: 'Médard Lusadisu',
     players: makeDrCongoExtraSquad('wl_cod_mpe', 59),
   },
   {
@@ -136,7 +136,7 @@ export const DR_CONGO_COPA_EXTRA_2026: DrCongoCopaExtraClubData[] = [
     secondaryColor: '#facc15',
     stadiumName: 'Stade de la Concorde (Bukavu)',
     capacity: 10000,
-    managerName: 'Ambroise Luende',
+    managerName: 'Mankeur Ndiaye',
     players: makeDrCongoExtraSquad('wl_cod_etk', 61),
   },
   {
@@ -162,7 +162,7 @@ export const DR_CONGO_COPA_EXTRA_2026: DrCongoCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Stade Tata Raphaël (Kinshasa)',
     capacity: 30000,
-    managerName: 'Bruno Bla',
+    managerName: 'Benoît Mutombo',
     players: makeDrCongoExtraSquad('wl_cod_mke', 61),
   },
   {
@@ -175,7 +175,7 @@ export const DR_CONGO_COPA_EXTRA_2026: DrCongoCopaExtraClubData[] = [
     secondaryColor: '#15803d',
     stadiumName: 'Stade Tata Raphaël (Kinshasa)',
     capacity: 30000,
-    managerName: 'Éric Tshibasu',
+    managerName: 'Tshilumbu Mukendi',
     players: makeDrCongoExtraSquad('wl_cod_fcrc', 63),
   },
   {

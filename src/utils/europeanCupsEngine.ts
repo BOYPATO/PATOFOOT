@@ -1964,8 +1964,13 @@ export function generateTacaDePortugalFixtures(clubs: Club[], seasonYear: number
   const clubMap = new Map<string, Club>(clubs.map((c) => [c.id, c]));
   const por = getClubsForEuropeanLeague(clubs, 'por_primeira');
   const porBTeamIds = new Set(['eu_por2_slbb', 'eu_por2_scpb', 'eu_por2_fcpb']);
+  const hasSp1Torreense = clubMap.has('eu_sp1_tor');
   const porExtra = clubs.filter(
-    (c) => (c.id.startsWith('eu_por2_') && !porBTeamIds.has(c.id)) || c.id === 'eu_sp1_tor'
+    (c) =>
+      (c.id.startsWith('eu_por2_') &&
+        !porBTeamIds.has(c.id) &&
+        !(hasSp1Torreense && c.id === 'eu_por2_tor')) ||
+      c.id === 'eu_sp1_tor'
   );
   const fixtures: Fixture[] = [];
 

@@ -17,7 +17,7 @@ export const SWEDEN_LEAGUE_2026: SwedenClubData[] = [
     shortName: "Hammarby",
     reputation: 3,
     primaryColor: "#15803D",
-    managerName: "Henrik Rydström",
+    managerName: 'Kim Hellberg',
     players: [
       ["Warner Hahn", "GOL", 73, 34, 1, "Suriname"],
       ["Felix Jakobsson", "GOL", 68, 27, 27, "Suécia"],
@@ -126,7 +126,7 @@ export const SWEDEN_LEAGUE_2026: SwedenClubData[] = [
     shortName: "AIK",
     reputation: 4,
     primaryColor: "#111111",
-    managerName: "José Riveiro",
+    managerName: 'Mikkjal Thomassen',
     players: [
       ["Kalle Joelsson", "GOL", 69, 28, 30, "Suécia"],
       ["Kristoffer Nordfeldt", "GOL", 75, 37, 15, "Suécia"],

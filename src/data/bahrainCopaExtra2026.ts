@@ -62,7 +62,7 @@ export const BAHRAIN_COPA_EXTRA_2026: BahrainCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Buri Sports Ground',
     capacity: 5000,
-    managerName: 'Ali Ashoor',
+    managerName: 'Marjan Eid',
     players: makeBahrainExtraSquad('wl_bhr_tad', 56),
   },
   {

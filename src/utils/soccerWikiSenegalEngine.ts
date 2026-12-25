@@ -135,6 +135,8 @@ export function pickSenegalPlayersWithPhotos(
   const withPhoto = pool.filter((p) => Boolean(p.ImageURL && p.ImageURL.trim().length > 0));
   const withoutPhoto = pool.filter((p) => !p.ImageURL || p.ImageURL.trim().length === 0);
 
+  const usedNames = new Set<string>();
+
   const pickFrom = (
     arr: SoccerWikiSenegalPlayerEntry[],
     need: number
@@ -150,10 +152,14 @@ export function pickSenegalPlayersWithPhotos(
       const entry = arr[idx % arr.length];
       idx += step;
       if (usedIds.has(entry.ID)) continue;
+      const formattedName = formatSoccerWikiSenegalPlayerName(entry);
+      const nameKey = normKey(formattedName);
+      if (usedNames.has(nameKey)) continue;
       usedIds.add(entry.ID);
+      usedNames.add(nameKey);
       picked.push({
         soccerWikiId: entry.ID,
-        name: formatSoccerWikiSenegalPlayerName(entry),
+        name: formattedName,
       });
     }
     return picked;

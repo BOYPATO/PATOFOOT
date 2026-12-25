@@ -61,7 +61,7 @@ export const LALIGA2_LEAGUE_2026: LaLiga2ClubData[] = [
     shortName: "Girona",
     reputation: 4,
     primaryColor: "#e11d48",
-    managerName: "Míchel",
+    managerName: 'Francisco Rodríguez',
     players: [
       ["Paulo Gazzaniga", "GOL", 75, 34, 13, "Argentina"],
       ["Vladyslav Krapyvtsov", "GOL", 70, 21, 25, "Ucrânia"],

@@ -229,7 +229,7 @@ const SWEDEN_COPA_EXTRA_SEEDS: SwedenCopaExtraClubSeed[] = [
     reputation: 2,
     primaryColor: '#0284c7',
     stadiumName: 'Södertälje Fotbollsarena (Södertälje)',
-    managerName: 'Mesut Meral',
+    managerName: 'Rebaz Hassan',
     tierLevel: 2,
     baseOvr: 63,
   },

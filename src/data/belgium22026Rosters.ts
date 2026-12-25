@@ -3353,7 +3353,7 @@ export const BELGIUM_LEAGUE_2_2026: Belgium2ClubData[] = [
     "reputation": 2,
     "primaryColor": "#b91c1c",
     "stadiumName": "Stade du Pairay (Seraing)",
-    "managerName": "Mbaye Leye",
+    "managerName": 'Kevin Caprasse',
     "players": [
       [
         "Boris Ngoua",

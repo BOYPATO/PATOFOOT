@@ -82,7 +82,7 @@ export const TUNISIA_COPA_EXTRA_2026: TunisiaCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Stade Municipal de Soliman',
     capacity: 6000,
-    managerName: 'Anis Boujelbene',
+    managerName: 'Mohamed Ali Maalej',
     logoUrl: 'https://cdn.soccerwiki.org/images/logos/clubs/5418.png',
     players: makeTunisiaExtraSquad('wl_tun_ass', 62),
   },
@@ -137,7 +137,7 @@ export const TUNISIA_COPA_EXTRA_2026: TunisiaCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: "Stade du Rugby de M'saken",
     capacity: 6000,
-    managerName: 'Mohamed Mkacher',
+    managerName: 'Kamel Kolsi',
     players: makeTunisiaExtraSquad('wl_tun_csm', 60),
   },
   {
@@ -229,7 +229,7 @@ export const TUNISIA_COPA_EXTRA_2026: TunisiaCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Stade Mongi Slim',
     capacity: 6000,
-    managerName: 'Imed Ben Younes',
+    managerName: 'Fethi Jebel',
     players: makeTunisiaExtraSquad('wl_tun_scm', 60),
   },
   {

@@ -56,7 +56,7 @@ export const SENEGAL_COPA_EXTRA_2026: SenegalCopaExtraClubData[] = [
     secondaryColor: '#facc15',
     stadiumName: 'Stade Lat-Dior (Thiès)',
     capacity: 15000,
-    managerName: 'Cheikh Gueye',
+    managerName: 'Moussa Dieng',
     players: makeSenegalExtraSquad('wl_sen_ami', 60),
   },
   {
@@ -121,7 +121,7 @@ export const SENEGAL_COPA_EXTRA_2026: SenegalCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Stade Municipal des Parcelles Assainies',
     capacity: 6000,
-    managerName: 'Malick Daf',
+    managerName: 'Pape Boubacar Gadiaga',
     players: makeSenegalExtraSquad('wl_sen_cam', 61),
   },
   {
@@ -212,7 +212,7 @@ export const SENEGAL_COPA_EXTRA_2026: SenegalCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Stade Demba Diop (Dakar)',
     capacity: 15000,
-    managerName: 'Amara Traoré',
+    managerName: 'Demba Mbaye',
     logoUrl: 'https://cdn.soccerwiki.org/images/logos/clubs/4051.png',
     players: makeSenegalExtraSquad('wl_sen_ngb', 61),
   },
@@ -252,7 +252,7 @@ export const SENEGAL_COPA_EXTRA_2026: SenegalCopaExtraClubData[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Stade de Port Autonome (Dakar)',
     capacity: 5000,
-    managerName: 'Lamine Ndiaye',
+    managerName: 'Joseph Koto',
     players: makeSenegalExtraSquad('wl_sen_por', 60),
   },
 ];

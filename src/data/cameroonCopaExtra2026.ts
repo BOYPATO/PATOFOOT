@@ -69,7 +69,7 @@ export const CAMEROON_COPA_EXTRA_2026: CameroonCopaExtraClubData[] = [
     secondaryColor: '#facc15',
     stadiumName: 'Stade de la Réunification (Douala)',
     capacity: 30000,
-    managerName: 'David Pagou',
+    managerName: 'Emmanuel Ndoumbe',
     players: makeCameroonExtraSquad('wl_cmr_ast', 61),
   },
 ];
