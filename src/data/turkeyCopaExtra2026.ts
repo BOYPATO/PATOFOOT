@@ -248,7 +248,7 @@ const TURKEY_COPA_EXTRA_SEEDS: TurkeyCopaExtraClubSeed[] = [
     reputation: 3,
     primaryColor: '#e11d48',
     stadiumName: 'Corendon Airlines Park (Antália)',
-    managerName: 'Alex de Souza',
+    managerName: 'Emre Belözoğlu',
     tierLevel: 2,
     baseOvr: 70,
   },

@@ -233,7 +233,7 @@ export { CURRENT_FREE_AGENTS_2026_VERSION };
 // === VERSIONS OF OFFICIAL 2026 ROSTERS ===
 export const CURRENT_FLAMENGO_ROSTER_VERSION = 2;
 export const CURRENT_PALMEIRAS_ROSTER_VERSION = 2;
-export const CURRENT_SERIE_A_2026_ROSTER_VERSION = 4;
+export const CURRENT_SERIE_A_2026_ROSTER_VERSION = 5;
 export const CURRENT_SERIE_B_2026_ROSTER_VERSION = 2;
 export const CURRENT_SERIE_C_2026_ROSTER_VERSION = 3;
 export const CURRENT_POTIGUAR_2026_ROSTER_VERSION = 3;
@@ -1001,8 +1001,9 @@ function buildCuratedPlayersForClub(
     worldLeagueId?: WorldLeagueId;
   }
 ): Player[] {
+  const effectiveMaxSquadSize = Math.max(MAX_SQUAD_SIZE, tuples.length);
   const seenNums = new Set<number>();
-  const players = tuples.slice(0, MAX_SQUAD_SIZE).map((tuple, idx) => {
+  const players = tuples.slice(0, effectiveMaxSquadSize).map((tuple, idx) => {
     const [name, role, ovr, age, rawNum, nat] = tuple;
     let num = Math.max(1, Math.min(99, rawNum || idx + 1));
     while (seenNums.has(num)) {
@@ -1041,7 +1042,7 @@ function buildCuratedPlayersForClub(
         )
       : normalizeBalancedLineup(players);
 
-  return trimSquadToMaxPlayers(ensured, MAX_SQUAD_SIZE, true);
+  return trimSquadToMaxPlayers(ensured, effectiveMaxSquadSize, true);
 }
 
 function applyCuratedRosterMapToClub(

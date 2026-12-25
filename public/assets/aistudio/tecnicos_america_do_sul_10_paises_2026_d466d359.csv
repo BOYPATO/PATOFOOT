@@ -1,0 +1,359 @@
+﻿pais,divisao,nivel,clube,tecnico,nacionalidade,status,observacao
+Brasil,Brasileirão Série A,1,Athletico Paranaense,Odair Hellmann,Brasil,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Atlético Mineiro,Eduardo Domínguez,Argentina,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Bahia,Rogério Ceni,Brasil,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Botafogo,Tite,Brasil,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Chapecoense,Vinícius Bergantin,Brasil,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Corinthians,Clarence Seedorf,Holanda,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Coritiba,Guilherme Bossle,Brasil,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Cruzeiro,Artur Jorge,Portugal,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Flamengo,Leonardo Jardim,Portugal,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Fluminense,Marcão,Brasil,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Grêmio,Renato Gaúcho,Brasil,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Internacional,Eduardo Baptista,Brasil,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Mirassol,Rafael Guanaes,Brasil,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Palmeiras,Abel Ferreira,Portugal,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Red Bull Bragantino,Vagner Mancini,Brasil,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Remo,Thiago Carpini,Brasil,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Santos,Cuca,Brasil,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,São Paulo,Dorival Júnior,Brasil,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Vasco da Gama,Pedro Emanuel,Portugal,Confirmado,Temporada 2026
+Brasil,Brasileirão Série A,1,Vitória,Rafael Lacerda,Brasil,Confirmado,Temporada 2026
+Brasil,Brasileirão Série B,2,América Mineiro,William Batista,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Athletic Club,Roger Silva,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Atlético Goianiense,Cláudio Tencati,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Avaí,Jair Ventura,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Botafogo-SP,Márcio Zanardi,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Ceará,Léo Condé,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,CRB,Umberto Louzer,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Criciúma,Zé Ricardo,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Cuiabá,Guto Ferreira,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Fortaleza,Juan Pablo Vojvoda,Argentina,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Goiás,Daniel Paulista,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Juventude,Fábio Matias,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Londrina,Claudinei Oliveira,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Náutico,Marquinhos Santos,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Novorizontino,Enderson Moreira,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Operário Ferroviário,Bruno Pivetti,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Ponte Preta,Alberto Valentim,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,São Bernardo,Ricardo Catalá,Brasil,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Sport Recife,Pepa,Portugal,Ultimo tecnico,Temporada 2026
+Brasil,Brasileirão Série B,2,Vila Nova,Mozart,Brasil,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Aldosivi,Andrés Yllana,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Argentinos Juniors,Nicolás Diez,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Atlético Tucumán,Lucas Pusineri,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Banfield,Ariel Broggi,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Barracas Central,Rubén Darío Insúa,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Belgrano,Ricardo Zielinski,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Boca Juniors,Fernando Gago,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Central Córdoba (SdE),Omar De Felippe,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Defensa y Justicia,Pablo De Muner,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Deportivo Riestra,Gustavo Benítez,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Estudiantes (LP),Leandro Desábato,Argentina,Ficticio,Substituto fictício (evita duplicidade com Eduardo Domínguez no Atlético-MG)
+Argentina,Liga Profesional,1,Estudiantes (RC),Iván Delfino,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Gimnasia y Esgrima (LP),Diego Flores,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Gimnasia y Esgrima (M),Ezequiel Medrán,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Huracán,Frank Darío Kudelka,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Independiente,Julio Vaccari,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Independiente Rivadavia,Alfredo Berti,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Instituto,Pedro Troglio,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Lanús,Mauricio Pellegrino,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Newell's Old Boys,Cristian Fabbiani,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Platense,Favio Orsi,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Racing Club,Gustavo Costas,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,River Plate,Marcelo Gallardo,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Rosario Central,Ariel Holan,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,San Lorenzo,Miguel Ángel Russo,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Sarmiento (J),Javier Sanguinetti,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Talleres (C),Alexander Medina,Uruguai,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Tigre,Diego Dabove,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Unión de Santa Fe,Kily González,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Liga Profesional,1,Vélez Sarsfield,Guillermo Barros Schelotto,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Acassuso,Juan José Serrizuela,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Agropecuario,Adrián Adrover,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,All Boys,Mariano Campodónico,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Almagro,Lucas Sparapani,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Almirante Brown,Fabián Nardozza,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Atlanta,Luis García,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Atlético Rafaela,Sebastián Varela,Argentina,Ficticio,Substituto fictício (evita duplicidade com Iván Delfino)
+Argentina,Primera Nacional,2,Central Norte,Víctor Riggio,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Chacarita Juniors,Juan Manuel Azconzábal,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Chaco For Ever,Ricardo Pancaldo,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Ciudad Bolívar,Diego Funes,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Colegiales,Leonardo Fernández,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Colón,Ariel Pereyra,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Defensores de Belgrano,Carlos Mayor,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Deportivo Madryn,Leandro Gracián,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Deportivo Maipú,Juan Manuel Sara,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Deportivo Morón,Walter Otta,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Estudiantes (BA),Andrés Montenegro,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Ferro Carril Oeste,Alfredo Grelak,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Gimnasia (J),Matías Módolo,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Gimnasia y Tiro,Fernando Quiroz,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Godoy Cruz,Esteban Solari,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Güemes (SdE),Marcelo Vázquez,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Los Andes,Leonardo Lemos,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Midland,Joaquín Iturrería,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Mitre (SdE),Mario Sciacqua,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Nueva Chicago,Rodrigo Braña,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Patronato,Gabriel Gómez,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Quilmes,Sergio Rondina,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Racing de Córdoba,Diego Cochas,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,San Martín (SJ),Raúl Antuña,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,San Martín (T),Ariel Martos,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,San Miguel,Gustavo Coleoni,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,San Telmo,César Monasterio,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Temperley,Aníbal Biggeri,Argentina,Ultimo tecnico,Temporada 2026
+Argentina,Primera Nacional,2,Tristán Suárez,José María Martínez,Argentina,Ultimo tecnico,Temporada 2026
+Bolívia,División Profesional,1,Always Ready,Eduardo Villegas,Bolívia,Ultimo tecnico,Temporada 2026
+Bolívia,División Profesional,1,Aurora,Daniel Farrar,Paraguai,Ultimo tecnico,Temporada 2026
+Bolívia,División Profesional,1,Blooming,Mauricio Soria,Bolívia,Ultimo tecnico,Temporada 2026
+Bolívia,División Profesional,1,Bolívar,Flavio Robatto,Argentina,Ultimo tecnico,Temporada 2026
+Bolívia,División Profesional,1,Guabirá,Rolando Carlen,Argentina,Ultimo tecnico,Temporada 2026
+Bolívia,División Profesional,1,GV San José,Dalcio Giovagnoli,Argentina,Ultimo tecnico,Temporada 2026
+Bolívia,División Profesional,1,Independiente Petrolero,Marcelo Robledo,Argentina,Ultimo tecnico,Temporada 2026
+Bolívia,División Profesional,1,Jorge Wilstermann,Luciano Theiler,Argentina,Ultimo tecnico,Temporada 2026
+Bolívia,División Profesional,1,Nacional Potosí,César Vigevani,Argentina,Ultimo tecnico,Temporada 2026
+Bolívia,División Profesional,1,Oriente Petrolero,Rodrigo Venegas,Chile,Ultimo tecnico,Temporada 2026
+Bolívia,División Profesional,1,Real Oruro,Alberto Illanes,Bolívia,Ultimo tecnico,Temporada 2026
+Bolívia,División Profesional,1,Real Tomayapo,Humberto Viviani,Bolívia,Ultimo tecnico,Temporada 2026
+Bolívia,División Profesional,1,San Antonio Bulo Bulo,Julio César Baldivieso,Bolívia,Ultimo tecnico,Temporada 2026
+Bolívia,División Profesional,1,The Strongest,Antônio Carlos Zago,Brasil,Ultimo tecnico,Temporada 2026
+Bolívia,División Profesional,1,Universitario de Vinto,Thiago Leitão,Brasil,Ultimo tecnico,Temporada 2026
+Bolívia,División Profesional,1,ABB,Pablo Godoy,Paraguai,Ultimo tecnico,Temporada 2026
+Bolívia,Copa Simón Bolívar,2,Royal Pari,David de la Torre,México,Ultimo tecnico,Temporada 2026
+Bolívia,Copa Simón Bolívar,2,Real Potosí,Cleibson Ferreira,Brasil,Ultimo tecnico,Temporada 2026
+Bolívia,Copa Simón Bolívar,2,San José de Oruro,Ramiro Vargas,Bolívia,Ficticio,Técnico fictício para evitar duplicidade
+Bolívia,Copa Simón Bolívar,2,Destroyers,Víctor Hugo Andrada,Argentina,Ultimo tecnico,Temporada 2026
+Bolívia,Copa Simón Bolívar,2,Ciclón de Tarija,Horacio Pacheco,Bolívia,Ultimo tecnico,Temporada 2026
+Bolívia,Copa Simón Bolívar,2,Universitario de Sucre,Jhonny Serrudo,Bolívia,Ultimo tecnico,Temporada 2026
+Bolívia,Copa Simón Bolívar,2,Torre Fuerte,Claudio Chacior,Argentina,Ultimo tecnico,Temporada 2026
+Bolívia,Copa Simón Bolívar,2,Ciudad Nueva Santa Cruz,Cristian Tórrez,Bolívia,Ultimo tecnico,Temporada 2026
+Bolívia,Copa Simón Bolívar,2,FATIC,Sergio Apaza,Bolívia,Ultimo tecnico,Temporada 2026
+Bolívia,Copa Simón Bolívar,2,Chaco Petrolero,Oscar Sanz,Bolívia,Ultimo tecnico,Temporada 2026
+Bolívia,Copa Simón Bolívar,2,Stormer's,Dailer Gutiérrez,Bolívia,Ficticio,Técnico fictício para evitar duplicidade
+Bolívia,Copa Simón Bolívar,2,García Ágreda,Luis Palacios,Bolívia,Ficticio,Técnico fictício para evitar duplicidade
+Bolívia,Copa Simón Bolívar,2,Tiquipaya,Marcelo Angulo,Bolívia,Ficticio,Técnico fictício para evitar duplicidade
+Bolívia,Copa Simón Bolívar,2,Vaca Díez,Carlos Hurtado,Bolívia,Ultimo tecnico,Temporada 2026
+Bolívia,Copa Simón Bolívar,2,Sport Boys Warnes,Néstor Clausen,Argentina,Ultimo tecnico,Temporada 2026
+Bolívia,Copa Simón Bolívar,2,Sur-Car,Armando Ibáñez,Bolívia,Ultimo tecnico,Temporada 2026
+Chile,Liga de Primera,1,Audax Italiano,Juan José Ribera,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Primera,1,Cobresal,Gustavo Huerta,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Primera,1,Colo-Colo,Jorge Almirón,Argentina,Ultimo tecnico,Temporada 2026
+Chile,Liga de Primera,1,Coquimbo Unido,Esteban González,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Primera,1,Deportes La Serena,Erwin Durán,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Primera,1,Deportes Limache,Víctor Rivero,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Primera,1,Everton de Viña del Mar,Gustavo Leal,Brasil,Ultimo tecnico,Temporada 2026
+Chile,Liga de Primera,1,Huachipato,Jaime García,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Primera,1,Ñublense,Francisco Arrué,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Primera,1,O'Higgins,Francisco Meneghini,Argentina,Ultimo tecnico,Temporada 2026
+Chile,Liga de Primera,1,Palestino,Lucas Bovaglio,Argentina,Ultimo tecnico,Temporada 2026
+Chile,Liga de Primera,1,Unión La Calera,Walter Lemma,Argentina,Ultimo tecnico,Temporada 2026
+Chile,Liga de Primera,1,Universidad Católica,Tiago Nunes,Brasil,Ultimo tecnico,Temporada 2026
+Chile,Liga de Primera,1,Universidad de Chile,Gustavo Álvarez,Argentina,Ultimo tecnico,Temporada 2026
+Chile,Liga de Primera,1,Universidad de Concepción,Cristián Muñoz,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Primera,1,Deportes Concepción,Manuel Suárez,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Ascenso,2,Cobreloa,César Bravo,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Ascenso,2,Curicó Unido,Héctor Almandoz,Argentina,Ultimo tecnico,Temporada 2026
+Chile,Liga de Ascenso,2,Deportes Antofagasta,Hernán Peña,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Ascenso,2,Deportes Copiapó,Hernán Caputto,Argentina,Ultimo tecnico,Temporada 2026
+Chile,Liga de Ascenso,2,Deportes Iquique,Miguel Ramírez,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Ascenso,2,Deportes Puerto Montt,Jaime Vera,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Ascenso,2,Deportes Recoleta,Luis Landeros,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Ascenso,2,Deportes Santa Cruz,Felipe Núñez,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Ascenso,2,Deportes Temuco,Mario Salas,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Ascenso,2,Magallanes,Braulio Leal,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Ascenso,2,Rangers de Talca,Miguel Ponce,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Ascenso,2,San Luis de Quillota,Damián Muñoz,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Ascenso,2,San Marcos de Arica,Germán Cavalieri,Argentina,Ultimo tecnico,Temporada 2026
+Chile,Liga de Ascenso,2,Santiago Wanderers,Héctor Robles,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Ascenso,2,Unión Española,José Luis Sierra,Chile,Ultimo tecnico,Temporada 2026
+Chile,Liga de Ascenso,2,Unión San Felipe,Ítalo Pinochet,Chile,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Águilas Doradas,Pedro Depablos,Venezuela,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Alianza FC,Hubert Bodhert,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,América de Cali,Jorge da Silva,Uruguai,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Atlético Bucaramanga,Leonel Álvarez,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Atlético Nacional,Javier Gandolfi,Argentina,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Boyacá Chicó,Juan Carlos Álvarez,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Cúcuta Deportivo,Bernardo Redín,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Deportes Tolima,Ismael Rescalvo,Espanha,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Deportivo Cali,Alfredo Arias,Uruguai,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Deportivo Pasto,Camilo Ayala,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Deportivo Pereira,Luis Fernando Suárez,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Fortaleza CEIF,Sebastián Oliveros,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Independiente Medellín,Alejandro Restrepo,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Independiente Santa Fe,Jorge Bava,Uruguai,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Internacional de Bogotá,Alexis García,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Jaguares de Córdoba,Álvaro Hernández,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Junior Barranquilla,César Farías,Venezuela,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Llaneros,Jaime de la Pava,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Millonarios,David González,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera A,1,Once Caldas,Hernán Darío Herrera,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera B,2,Atlético FC,Clodoaldo,Brasil,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera B,2,Barranquilla FC,Nelson Flórez,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera B,2,Boca Juniors de Cali,José Manuel Rodríguez,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera B,2,Bogotá FC,Néstor Rodríguez,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera B,2,Deportes Quindío,Carlos Eduardo Velasco,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera B,2,Envigado,Andrés Orozco,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera B,2,Internacional FC de Palmira,Héctor Cárdenas,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera B,2,Itagüí Leones,Giovanny Hernández,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera B,2,Orsomarso,Steven Sánchez,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera B,2,Patriotas Boyacá,Jonathan Risueño,Espanha,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera B,2,Real Cartagena,Sebastián Viera,Uruguai,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera B,2,Real Cundinamarca,Juan David Niño,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera B,2,Real Santander,Óscar Álvarez,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera B,2,Tigres FC,Jorge Castro,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera B,2,Unión Magdalena,Jorge Luis Pinto,Colômbia,Ultimo tecnico,Temporada 2026
+Colômbia,Categoría Primera B,2,Atlético Huila,Diego Corredor,Colômbia,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie A,1,Aucas,Gabriel Pereyra,Argentina,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie A,1,Barcelona SC,Segundo Castillo,Equador,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie A,1,Delfín,Nicolás Chietino,Argentina,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie A,1,Deportivo Cuenca,Norberto Araujo,Argentina,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie A,1,El Nacional,Omar Asad,Argentina,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie A,1,Emelec,Jorge Célico,Argentina,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie A,1,Independiente del Valle,Javier Rabanal,Espanha,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie A,1,LDU Quito,Pablo Sánchez,Argentina,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie A,1,Libertad FC,Juan Carlos León,Equador,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie A,1,Macará,Alex Pallarés,Espanha,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie A,1,Manta FC,Efrén Mera,Equador,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie A,1,Mushuc Runa,Éver Hugo Almeida,Paraguai,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie A,1,Orense,Santiago Escobar,Colômbia,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie A,1,Técnico Universitario,Paúl Vélez,Equador,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie A,1,Universidad Católica (ECU),Diego Martínez,Equador,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie A,1,Vinotinto del Ecuador,Juan Grabowski,Argentina,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie B,2,Guayaquil City,Pool Gavilánez,Equador,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie B,2,Cumbayá,Armando Osma,Colômbia,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie B,2,Imbabura,Galo Rodríguez,Equador,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie B,2,9 de Octubre,Juan Carlos Zamora,Equador,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie B,2,Gualaceo,Cipriano Valentim,Brasil,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie B,2,Independiente Juniors,Leonardo Vanegas,Equador,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie B,2,Chacaritas,Geovanny Cumbicus,Equador,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie B,2,San Antonio FC,Mateo Hidalgo,Equador,Ficticio,Técnico fictício para evitar duplicidade
+Equador,LigaPro Serie B,2,Vargas Torres,Luis Tenorio,Equador,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie B,2,Leones del Norte,Juan Zubeldía,Argentina,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie B,2,22 de Julio,Carlos Calderón,Equador,Ultimo tecnico,Temporada 2026
+Equador,LigaPro Serie B,2,Atlético Vinotinto,Esteban Benítez,Equador,Ficticio,Técnico fictício para evitar duplicidade
+Paraguai,Primera División,1,2 de Mayo,Felipe Giménez,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,Primera División,1,Atlético Tembetary,Arturo Villasanti,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,Primera División,1,Cerro Porteño,Diego Martínez (PAR),Argentina,Ultimo tecnico,Temporada 2026
+Paraguai,Primera División,1,Deportivo Recoleta,Jorge González,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,Primera División,1,General Caballero JLM,Troadio Duarte,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,Primera División,1,Guaraní,Francisco Arce,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,Primera División,1,Libertad,Sergio Aquino,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,Primera División,1,Nacional (PAR),Pedro Sarabia,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,Primera División,1,Olimpia,Martín Palermo,Argentina,Ultimo tecnico,Temporada 2026
+Paraguai,Primera División,1,Sportivo Ameliano,Aldo Bobadilla,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,Primera División,1,Sportivo Luqueño,Gustavo Morínigo,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,Primera División,1,Sportivo Trinidense,José Arrúa,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,División Intermedia,2,Sol de América,Roberto Torres,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,División Intermedia,2,Tacuary,Enrique Vera,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,División Intermedia,2,Rubio Ñu,Héctor Marecos,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,División Intermedia,2,Resistencia SC,Hugo Marcelo Ovelar,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,División Intermedia,2,Sportivo San Lorenzo,Sergio Orteman,Uruguai,Ultimo tecnico,Temporada 2026
+Paraguai,División Intermedia,2,Fernando de la Mora,Juan Manuel Salgueiro,Uruguai,Ultimo tecnico,Temporada 2026
+Paraguai,División Intermedia,2,Independiente CG,Humberto Ovelar,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,División Intermedia,2,Deportivo Santaní,Edgar Denis,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,División Intermedia,2,Guaireña FC,Rolando Chilavert,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,División Intermedia,2,Pastoreo FC,Elio Espínola,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,División Intermedia,2,Encarnación FC,Joel Maidana,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,División Intermedia,2,Sportivo Carapeguá,Romualdo Agüero,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,División Intermedia,2,12 de Junio VH,Germán Centurión,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,División Intermedia,2,Deportivo Capiatá,Julio Irrazábal,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,División Intermedia,2,River Plate (PAR),Celso Ayala,Paraguai,Ultimo tecnico,Temporada 2026
+Paraguai,División Intermedia,2,Guaraní de Fram,Derlis Cáceres,Paraguai,Ficticio,Técnico fictício para evitar duplicidade
+Peru,Liga 1,1,ADT Tarma,Carlos Desio,Argentina,Ultimo tecnico,Temporada 2026
+Peru,Liga 1,1,Alianza Atlético,Gerardo Ameli,Argentina,Ultimo tecnico,Temporada 2026
+Peru,Liga 1,1,Alianza Lima,Néstor Gorosito,Argentina,Ultimo tecnico,Temporada 2026
+Peru,Liga 1,1,Atlético Grau,Ángel Comizzo,Argentina,Ultimo tecnico,Temporada 2026
+Peru,Liga 1,1,Cienciano,Cristian Díaz,Argentina,Ultimo tecnico,Temporada 2026
+Peru,Liga 1,1,Comerciantes Unidos,Martín Cardetti,Argentina,Ultimo tecnico,Temporada 2026
+Peru,Liga 1,1,Cusco FC,Miguel Rondelli,Argentina,Ultimo tecnico,Temporada 2026
+Peru,Liga 1,1,Deportivo Garcilaso,Guillermo Duró,Argentina,Ultimo tecnico,Temporada 2026
+Peru,Liga 1,1,Deportivo Moquegua,Jaime Serna,Peru,Ultimo tecnico,Temporada 2026
+Peru,Liga 1,1,FBC Melgar,Walter Ribonetto,Argentina,Ultimo tecnico,Temporada 2026
+Peru,Liga 1,1,FC Cajamarca,Juan Pajuelo,Peru,Ultimo tecnico,Temporada 2026
+Peru,Liga 1,1,Juan Pablo II College,Santiago Acasiete,Peru,Ultimo tecnico,Temporada 2026
+Peru,Liga 1,1,Los Chankas,Jorge Vivaldo,Argentina,Ultimo tecnico,Temporada 2026
+Peru,Liga 1,1,Sport Boys,Cristian Paulucci,Argentina,Ultimo tecnico,Temporada 2026
+Peru,Liga 1,1,Sport Huancayo,Richard Pellejero,Uruguai,Confirmado,Temporada 2026
+Peru,Liga 1,1,Sporting Cristal,Guillermo Farré,Argentina,Ultimo tecnico,Temporada 2026
+Peru,Liga 1,1,Universitario,Fabián Bustos,Argentina,Ultimo tecnico,Temporada 2026
+Peru,Liga 1,1,UTC Cajamarca,Hernán Darío Gómez,Colômbia,Ultimo tecnico,Temporada 2026
+Peru,Liga 2,2,Academia Cantolao,Jersi Sócola,Peru,Confirmado,Temporada 2026
+Peru,Liga 2,2,ADA Jaén,John Bodmer,Colômbia,Confirmado,Temporada 2026
+Peru,Liga 2,2,Alianza Universidad,Carlos Silvestri,Peru,Confirmado,Temporada 2026
+Peru,Liga 2,2,Ayacucho FC,Edgar Ospina,Colômbia,Ultimo tecnico,Temporada 2026
+Peru,Liga 2,2,Bentín Tacna Heroica,Jesús Oropesa,Peru,Ultimo tecnico,Temporada 2026
+Peru,Liga 2,2,Carlos A. Mannucci,Pablo Peirano,Uruguai,Ultimo tecnico,Temporada 2026
+Peru,Liga 2,2,Comerciantes FC,Juan Carlos Bazalar,Peru,Ultimo tecnico,Temporada 2026
+Peru,Liga 2,2,Deportivo Binacional,Erick Torres,Peru,Ultimo tecnico,Temporada 2026
+Peru,Liga 2,2,Deportivo Llacuabamba,Fernando Nogara,Argentina,Ultimo tecnico,Temporada 2026
+Peru,Liga 2,2,Estudiantil CNI,Emilio Montani,Peru,Ultimo tecnico,Temporada 2026
+Peru,Liga 2,2,FC San Marcos,Eduardo Asca,Peru,Ultimo tecnico,Temporada 2026
+Peru,Liga 2,2,Pirata FC,Segundo Quiroz,Peru,Ultimo tecnico,Temporada 2026
+Peru,Liga 2,2,Santos FC Nazca,Nolberto Solano,Peru,Ultimo tecnico,Temporada 2026
+Peru,Liga 2,2,Sport Huancayo II,Duilio Cisneros,Peru,Ultimo tecnico,Temporada 2026
+Peru,Liga 2,2,Unión Comercio,Raymundo Paz,Peru,Ultimo tecnico,Temporada 2026
+Peru,Liga 2,2,Unión Minas,Víctor Rivera,Peru,Ultimo tecnico,Temporada 2026
+Peru,Liga 2,2,Universidad César Vallejo,Guillermo Salas,Peru,Ultimo tecnico,Temporada 2026
+Peru,Liga 2,2,Universidad San Martín,Víctor Reyes,Peru,Ultimo tecnico,Temporada 2026
+Uruguai,Liga AUF Uruguaya,1,Boston River,Jádson Viera,Brasil,Ultimo tecnico,Temporada 2026
+Uruguai,Liga AUF Uruguaya,1,Cerro,Tabaré Silva,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Liga AUF Uruguaya,1,Cerro Largo,Danielo Núñez,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Liga AUF Uruguaya,1,Danubio,Alejandro Apud,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Liga AUF Uruguaya,1,Defensor Sporting,Álvaro Navarro,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Liga AUF Uruguaya,1,Juventud de Las Piedras,Diego Monarriz,Argentina,Ultimo tecnico,Temporada 2026
+Uruguai,Liga AUF Uruguaya,1,Liverpool Montevideo,Joaquín Papa,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Liga AUF Uruguaya,1,Montevideo City Torque,Martín Cicotello,Argentina,Ultimo tecnico,Temporada 2026
+Uruguai,Liga AUF Uruguaya,1,Montevideo Wanderers,Antonio Pacheco,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Liga AUF Uruguaya,1,Nacional (URU),Martín Lasarte,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Liga AUF Uruguaya,1,Peñarol,Diego Aguirre,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Liga AUF Uruguaya,1,Progreso,Javier Méndez,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Liga AUF Uruguaya,1,Racing Montevideo,Cristian Chambian,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Liga AUF Uruguaya,1,Albion,Ignacio Risso,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Liga AUF Uruguaya,1,Central Español,Pablo de León,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Liga AUF Uruguaya,1,Deportivo Maldonado,Martín Piñeyro,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Segunda División Profesional,2,Atenas de San Carlos,Juan Carlos Carrasco,Uruguai,Confirmado,Temporada 2026
+Uruguai,Segunda División Profesional,2,Cerrito,Sebastián Denegri,Uruguai,Confirmado,Temporada 2026
+Uruguai,Segunda División Profesional,2,Colón FC,Federico Nieves,Uruguai,Ficticio,Substituto fictício (evita duplicidade com Pedro Depablos no Águilas Doradas)
+Uruguai,Segunda División Profesional,2,Fénix,Gonzalo Viña,Uruguai,Confirmado,Temporada 2026
+Uruguai,Segunda División Profesional,2,Huracán FC,Adrián Fernández,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Segunda División Profesional,2,La Luz,Darlyn Gayol,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Segunda División Profesional,2,Miramar Misiones,Walter Pandiani,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Segunda División Profesional,2,Oriental de La Paz,Mathías Corujo,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Segunda División Profesional,2,Paysandú FC,Uriel Pesce,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Segunda División Profesional,2,Plaza Colonia,Sebastián Díaz,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Segunda División Profesional,2,Rentistas,Julio Fuentes,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Segunda División Profesional,2,River Plate (URU),Diego López,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Segunda División Profesional,2,Tacuarembó FC,Luis González,Uruguai,Ultimo tecnico,Temporada 2026
+Uruguai,Segunda División Profesional,2,Uruguay Montevideo,Richard Pellejero (URU),Uruguai,Ficticio,Substituto fictício (evita duplicidade com Richard Pellejero no Sport Huancayo)
+Venezuela,Liga FUTVE,1,Academia Puerto Cabello,Vasco Faísca,Portugal,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE,1,Anzoátegui FC,Leonardo González,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE,1,Carabobo,Diego Merino,Espanha,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE,1,Caracas FC,Fernando Aristeguieta,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE,1,Deportivo La Guaira,Juan Domingo Tolisano,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE,1,Deportivo Táchira,Edgar Pérez Greco,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE,1,Estudiantes de Mérida,Daniel Farías,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE,1,Metropolitanos,Roland Marcenaro,Uruguai,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE,1,Monagas,Jhonny Ferreira,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE,1,Portuguesa FC,Giancarlo Maldonado,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE,1,Rayo Zuliano,Javier Villafraz,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE,1,Universidad Central,Daniel Sasso,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE,1,Yaracuyanos,Dayron Pérez,Colômbia,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE,1,Zamora FC,José María Morr,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE 2,2,Angostura FC,Osmar Castillo,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE 2,2,Aragua FC,Yoimer Segovia,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE 2,2,Atlético El Vigía,Rodín Duque,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE 2,2,Barquisimeto SC,Fernando Torres (VEN),Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE 2,2,Bolívar SC,Edward Leonet,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE 2,2,Deportivo Miranda,Andrea Fabri,Itália,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE 2,2,Dynamo Puerto,Juvencio Betancourt,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE 2,2,Héroes de Falcón,Pastor Márquez,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE 2,2,Marítimo de La Guaira,Tony Franco,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE 2,2,Mineros de Guayana,Jesús Cabello,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE 2,2,Nueva Esparta,Yosduan Rodríguez,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE 2,2,Real Frontera,Edwin Quilagury,Colômbia,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE 2,2,Titanes FC,Josué Ortiz,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE 2,2,Trujillanos,Oswaldo Chaurant,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE 2,2,Ureña SC,Adolfo Monsalve,Venezuela,Ultimo tecnico,Temporada 2026
+Venezuela,Liga FUTVE 2,2,Academia Rey,Norlen González,Venezuela,Ultimo tecnico,Temporada 2026

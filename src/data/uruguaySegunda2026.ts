@@ -205,7 +205,7 @@ const URUGUAY_SEGUNDA_SEEDS: UruguaySegundaClubSeed[] = [
     secondaryColor: '#111111',
     stadiumName: 'Parque Suero',
     stadiumCapacity: 2500,
-    managerName: 'Damián Santín',
+    managerName: 'Federico Nieves',
     tierLevel: 1,
     baseOvr: 62,
     featuredPlayers: [
@@ -226,7 +226,7 @@ const URUGUAY_SEGUNDA_SEEDS: UruguaySegundaClubSeed[] = [
     secondaryColor: '#C62828',
     stadiumName: 'Estadio Ateniense',
     stadiumCapacity: 6000,
-    managerName: 'Hugo Parga',
+    managerName: 'Juan Carlos Carrasco',
     tierLevel: 2,
     baseOvr: 61,
     featuredPlayers: [
@@ -262,7 +262,7 @@ const URUGUAY_SEGUNDA_SEEDS: UruguaySegundaClubSeed[] = [
     secondaryColor: '#FFFFFF',
     stadiumName: 'Parque Bossio',
     stadiumCapacity: 3000,
-    managerName: 'Pablo Gaglianone',
+    managerName: 'Adrián Fernández',
     tierLevel: 2,
     baseOvr: 59,
     featuredPlayers: [
@@ -279,7 +279,7 @@ const URUGUAY_SEGUNDA_SEEDS: UruguaySegundaClubSeed[] = [
     secondaryColor: '#1B5E20',
     stadiumName: 'Parque Liebig’s',
     stadiumCapacity: 6000,
-    managerName: 'Marcelo Méndez',
+    managerName: 'Darlyn Gayol',
     tierLevel: 2,
     baseOvr: 60,
     featuredPlayers: [
@@ -297,7 +297,7 @@ const URUGUAY_SEGUNDA_SEEDS: UruguaySegundaClubSeed[] = [
     secondaryColor: '#FFFFFF',
     stadiumName: 'Parque Capurro',
     stadiumCapacity: 5500,
-    managerName: 'Nicolás Vigneri',
+    managerName: 'Gonzalo Viña',
     tierLevel: 2,
     baseOvr: 61,
     featuredPlayers: [
@@ -316,7 +316,7 @@ const URUGUAY_SEGUNDA_SEEDS: UruguaySegundaClubSeed[] = [
     secondaryColor: '#1565C0',
     stadiumName: 'Estadio Parque Artigas',
     stadiumCapacity: 25000,
-    managerName: 'Juan Ramón Silvera',
+    managerName: 'Uriel Pesce',
     tierLevel: 2,
     baseOvr: 59,
     featuredPlayers: [
@@ -333,7 +333,7 @@ const URUGUAY_SEGUNDA_SEEDS: UruguaySegundaClubSeed[] = [
     secondaryColor: '#FFFFFF',
     stadiumName: 'Parque Federico Omar Saroldi',
     stadiumCapacity: 6000,
-    managerName: 'Francisco Palladino',
+    managerName: 'Diego López',
     tierLevel: 2,
     baseOvr: 61,
     featuredPlayers: [
@@ -370,7 +370,7 @@ const URUGUAY_SEGUNDA_SEEDS: UruguaySegundaClubSeed[] = [
     secondaryColor: '#FFFFFF',
     stadiumName: 'Estadio Ingeniero Raúl Goyenola',
     stadiumCapacity: 12000,
-    managerName: 'Matías Rosa',
+    managerName: 'Luis González',
     tierLevel: 2,
     baseOvr: 58,
     featuredPlayers: [

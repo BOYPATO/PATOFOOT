@@ -166,7 +166,7 @@ const SEEDS: ParaguaySegundaClubSeed[] = [
     secondaryColor: '#FFFFFF',
     stadiumName: 'Estadio Juan José Vázquez',
     stadiumCapacity: 4928,
-    managerName: 'Humberto Ovelar',
+    managerName: 'Edgar Denis',
     tierLevel: 1,
     baseOvr: 64,
     featuredPlayers: [
@@ -241,7 +241,7 @@ const SEEDS: ParaguaySegundaClubSeed[] = [
     secondaryColor: '#FFFFFF',
     stadiumName: 'Estadio Parque del Guairá',
     stadiumCapacity: 12000,
-    managerName: 'Euberto García',
+    managerName: 'Rolando Chilavert',
     tierLevel: 2,
     baseOvr: 61,
     featuredPlayers: [
@@ -258,7 +258,7 @@ const SEEDS: ParaguaySegundaClubSeed[] = [
     secondaryColor: '#E10600',
     stadiumName: 'Estadio Tomás Beggan Correa',
     stadiumCapacity: 6500,
-    managerName: 'Daniel Farrar',
+    managerName: 'Hugo Marcelo Ovelar',
     tierLevel: 2,
     baseOvr: 60,
     featuredPlayers: [
@@ -275,7 +275,7 @@ const SEEDS: ParaguaySegundaClubSeed[] = [
     secondaryColor: '#FCD116',
     stadiumName: 'Estadio Lic. Erico Galeano',
     stadiumCapacity: 15000,
-    managerName: 'Héctor Marecos',
+    managerName: 'Julio Irrazábal',
     tierLevel: 2,
     baseOvr: 60,
     featuredPlayers: [
@@ -292,7 +292,7 @@ const SEEDS: ParaguaySegundaClubSeed[] = [
     secondaryColor: '#FFFFFF',
     stadiumName: 'Estadio Facundo de León Fossati',
     stadiumCapacity: 5000,
-    managerName: 'Juan Manuel Salgueiro',
+    managerName: 'Germán Centurión',
     tierLevel: 2,
     baseOvr: 60,
     featuredPlayers: [
@@ -327,7 +327,7 @@ const SEEDS: ParaguaySegundaClubSeed[] = [
     secondaryColor: '#FFFFFF',
     stadiumName: 'Estadio Ricardo Gregor',
     stadiumCapacity: 4000,
-    managerName: 'Humberto García',
+    managerName: 'Humberto Ovelar',
     tierLevel: 2,
     baseOvr: 59,
     featuredPlayers: [
@@ -344,7 +344,7 @@ const SEEDS: ParaguaySegundaClubSeed[] = [
     secondaryColor: '#FFFFFF',
     stadiumName: 'Estadio Municipal de Carapeguá',
     stadiumCapacity: 10000,
-    managerName: 'Hugo Marcelo Ovelar',
+    managerName: 'Romualdo Agüero',
     tierLevel: 2,
     baseOvr: 59,
   },

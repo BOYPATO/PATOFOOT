@@ -176,7 +176,7 @@ export const SAUDI_COPA_EXTRA_2026: SaudiCopaExtraClubData[] = [
     secondaryColor: '#111827',
     stadiumName: 'King Abdullah Sport City Stadium',
     capacity: 25000,
-    managerName: 'Odair Hellmann',
+    managerName: 'Igor Jovićević',
     players: makeSaudiExtraSquad(10, 67),
   },
   {

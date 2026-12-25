@@ -174,7 +174,7 @@ export const LALIGA2_LEAGUE_2026: LaLiga2ClubData[] = [
     shortName: "Las Palmas",
     reputation: 3,
     primaryColor: "#facc15",
-    managerName: "Diego Martínez",
+    managerName: "Luis García Plaza",
     players: [
       ["José Antonio Caro", "GOL", 70, 32, 13, "Espanha"],
       ["Adri Suárez", "GOL", 70, 21, 35, "Espanha"],

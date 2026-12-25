@@ -178,7 +178,7 @@ const CHILE_SEGUNDA_SEEDS: ChileSegundaClubSeed[] = [
     secondaryColor: '#111111',
     stadiumName: 'Estadio Municipal Lucio Fariña',
     stadiumCapacity: 7680,
-    managerName: 'Humberto Suazo',
+    managerName: 'Damián Muñoz',
     tierLevel: 1,
     baseOvr: 67,
     featuredPlayers: [
@@ -196,7 +196,7 @@ const CHILE_SEGUNDA_SEEDS: ChileSegundaClubSeed[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Estadio Calvo y Bascuñán',
     stadiumCapacity: 21178,
-    managerName: 'Luis Marcoleta',
+    managerName: 'Hernán Peña',
     tierLevel: 2,
     baseOvr: 65,
     featuredPlayers: [
@@ -214,7 +214,7 @@ const CHILE_SEGUNDA_SEEDS: ChileSegundaClubSeed[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Estadio Elías Figueroa Brander',
     stadiumCapacity: 20575,
-    managerName: 'Francisco Palladino',
+    managerName: 'Héctor Robles',
     tierLevel: 2,
     baseOvr: 66,
     featuredPlayers: [
@@ -230,7 +230,7 @@ const CHILE_SEGUNDA_SEEDS: ChileSegundaClubSeed[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Estadio Municipal de San Bernardo',
     stadiumCapacity: 3500,
-    managerName: 'Miguel Ponce',
+    managerName: 'Braulio Leal',
     tierLevel: 2,
     baseOvr: 65,
     featuredPlayers: [
@@ -247,7 +247,7 @@ const CHILE_SEGUNDA_SEEDS: ChileSegundaClubSeed[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Estadio Carlos Dittborn',
     stadiumCapacity: 10000,
-    managerName: 'Iván Sandrock',
+    managerName: 'Germán Cavalieri',
     tierLevel: 2,
     baseOvr: 64,
     featuredPlayers: [
@@ -268,7 +268,7 @@ const CHILE_SEGUNDA_SEEDS: ChileSegundaClubSeed[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Estadio Leonel Sánchez Lineros',
     stadiumCapacity: 5000,
-    managerName: 'Francisco Arrué',
+    managerName: 'Luis Landeros',
     tierLevel: 2,
     baseOvr: 64,
     featuredPlayers: [
@@ -304,7 +304,7 @@ const CHILE_SEGUNDA_SEEDS: ChileSegundaClubSeed[] = [
     secondaryColor: '#facc15',
     stadiumName: 'Estadio Santa Laura',
     stadiumCapacity: 19887,
-    managerName: 'Gonzalo Villagra',
+    managerName: 'José Luis Sierra',
     tierLevel: 2,
     baseOvr: 66,
     featuredPlayers: [
@@ -321,7 +321,7 @@ const CHILE_SEGUNDA_SEEDS: ChileSegundaClubSeed[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Estadio Tierra de Campeones',
     stadiumCapacity: 13171,
-    managerName: 'Hernán Peña',
+    managerName: 'Miguel Ramírez',
     tierLevel: 2,
     baseOvr: 66,
     featuredPlayers: [
@@ -358,7 +358,7 @@ const CHILE_SEGUNDA_SEEDS: ChileSegundaClubSeed[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Estadio Germán Becker',
     stadiumCapacity: 18413,
-    managerName: 'Arturo Sanhueza',
+    managerName: 'Mario Salas',
     tierLevel: 2,
     baseOvr: 64,
     featuredPlayers: [
@@ -378,7 +378,7 @@ const CHILE_SEGUNDA_SEEDS: ChileSegundaClubSeed[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Estadio La Granja',
     stadiumCapacity: 8278,
-    managerName: 'Damián Muñoz',
+    managerName: 'Héctor Almandoz',
     tierLevel: 2,
     baseOvr: 64,
     featuredPlayers: [
@@ -397,7 +397,7 @@ const CHILE_SEGUNDA_SEEDS: ChileSegundaClubSeed[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Estadio Joaquín Muñoz García',
     stadiumCapacity: 5000,
-    managerName: 'Nelson Garrido',
+    managerName: 'Felipe Núñez',
     tierLevel: 2,
     baseOvr: 62,
   },
@@ -410,7 +410,7 @@ const CHILE_SEGUNDA_SEEDS: ChileSegundaClubSeed[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Estadio Municipal de San Felipe',
     stadiumCapacity: 10000,
-    managerName: 'Luis Landeros',
+    managerName: 'Ítalo Pinochet',
     tierLevel: 2,
     baseOvr: 63,
   },
@@ -443,7 +443,7 @@ const CHILE_SEGUNDA_SEEDS: ChileSegundaClubSeed[] = [
     secondaryColor: '#111111',
     stadiumName: 'Estadio Fiscal de Talca',
     stadiumCapacity: 16070,
-    managerName: 'Ivo Basay',
+    managerName: 'Miguel Ponce',
     tierLevel: 3,
     baseOvr: 63,
     featuredPlayers: [

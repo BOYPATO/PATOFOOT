@@ -254,7 +254,7 @@ const BOLIVIA_SEGUNDA_SEEDS: BoliviaSegundaClubSeed[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Estadio Edgar Peña Gutiérrez',
     stadiumCapacity: 15000,
-    managerName: 'Claudio Chacior',
+    managerName: 'Cristian Tórrez',
     baseOvr: 63,
   },
   {
@@ -278,7 +278,7 @@ const BOLIVIA_SEGUNDA_SEEDS: BoliviaSegundaClubSeed[] = [
     secondaryColor: '#ffffff',
     stadiumName: 'Estadio Sebastián Ramírez',
     stadiumCapacity: 5500,
-    managerName: 'Álvaro Peña',
+    managerName: 'Marcelo Angulo',
     baseOvr: 60,
   },
   {

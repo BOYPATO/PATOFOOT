@@ -240,7 +240,7 @@ const PORTUGAL_COPA_EXTRA_SEEDS: PortugalCopaExtraClubSeed[] = [
     reputation: 1,
     primaryColor: '#b91c1c',
     stadiumName: 'Estádio José Arcanjo, Olhão',
-    managerName: 'Vasco Faísca',
+    managerName: 'Tiago Fernandes',
     tierLevel: 5,
     baseOvr: 52,
   },
