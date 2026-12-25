@@ -28,7 +28,7 @@ export const INTRO_VIDEO_CHAPTERS: VideoChapter[] = [
     id: 'visao-geral',
     number: '01',
     title: 'Visão Geral do Jogo',
-    summary: '1.333 clubes reais, 72 ligas, 33.466 jogadores e 48 seleções.',
+    summary: '2.587 clubes, 95 ligas, 241 competições, 62.332 jogadores e 195 seleções.',
     startSec: 0,
     endSec: 7,
   },

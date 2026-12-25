@@ -51,24 +51,60 @@ type DemoSetPieceRoutine = 'SEGUNDO_PAU' | 'PRIMEIRO_PAU' | 'CURTO_ENSAIADO';
 
 const CORE_STATS = [
   {
-    value: '1.333',
-    label: 'Clubes reais com escudos',
-    detail: 'Do 1º ao 4º escalão + modo Criar Meu Clube',
+    value: '2.587',
+    label: 'Clubes em 98 países',
+    detail: '338 Brasil · 322 América do Sul · 836 Europa · 1.091 Mundo',
   },
   {
-    value: '72',
-    label: 'Ligas oficiais',
-    detail: '118 competições somando copas e continentais',
+    value: '95',
+    label: 'Ligas e divisões',
+    detail: '241 competições com 27 estaduais, 119 copas e 17 continentais',
   },
   {
-    value: '33.466',
+    value: '62.332',
     label: 'Jogadores cadastrados',
-    detail: 'Elencos completos + 42 promessas Sub-20 por ano',
+    detail: '62.132 em elencos · 200 livres · 42 promessas Sub-20/ano',
   },
   {
-    value: '48',
+    value: '195',
     label: 'Seleções nacionais',
-    detail: '56 países, Datas FIFA e Copa do Mundo',
+    detail: '6 confederações, Datas FIFA e Copa do Mundo de 48',
+  },
+];
+
+const WORLD_NUMBERS_BREAKDOWN = [
+  { region: 'Brasil', detail: 'Séries A, B, C, D + 27 Estaduais + 4 copas', count: '338 clubes' },
+  { region: 'América do Sul', detail: '9 países · 1ª e 2ª divisões + copas', count: '322 clubes' },
+  { region: 'Europa', detail: '32 ligas e divisões + taças nacionais', count: '836 clubes' },
+  { region: 'América do Norte, Ásia, África e Oceania', detail: '41 ligas mundiais + copas', count: '1.091 clubes' },
+  { region: 'Seleções Nacionais', detail: 'CAF 56 · UEFA 54 · AFC 48 · CONCACAF 16 · OFC 11 · CONMEBOL 10', count: '195 seleções' },
+  { region: 'Mercado de Técnicos', detail: 'Treinadores reais livres para clubes e seleções', count: '104 livres' },
+];
+
+const PLAYABLE_ACTIONS = [
+  {
+    title: 'Disputar ligas, estaduais e mundiais',
+    detail: 'Libertadores, Champions, Sul-Americana, Europa, Conference, AFC, CAF, CONCACAF, OFC e Super Mundial de Clubes.',
+  },
+  {
+    title: 'Comandar partidas no Motor 2D',
+    detail: 'Mude tática ao vivo, reaja a chuva, neblina e altitude, veja revisão de VAR, gritos da beira do campo e bola parada.',
+  },
+  {
+    title: 'Negociar jogadores e técnicos',
+    detail: 'Compre, venda, empreste, use Lei Bosman, envie olheiros pelo mundo e contrate treinadores no mercado interativo.',
+  },
+  {
+    title: 'Desenvolver base, elenco e CT',
+    detail: 'Monte duplas de mentoria Sub-20, treine atributos, acompanhe entrosamento 0–100 e revele novas joias todo ano.',
+  },
+  {
+    title: 'Administrar clube e finanças',
+    detail: 'Expanda o estádio, feche patrocínios, equilibre folha salarial, cumpra metas da diretoria e suba no ranking global.',
+  },
+  {
+    title: 'Construir história em 195 seleções',
+    detail: 'Receba propostas de federações por mérito, convoque os 23 nas Datas FIFA e dispute Eliminatórias até a Copa do Mundo.',
   },
 ];
 
@@ -144,7 +180,7 @@ const FEATURE_PILLARS = [
     number: '01',
     title: 'Motor 2D realista com clima, VAR e lances de bola parada',
     description:
-      'Faltas com barreira, impedimentos, escanteios, laterais, revisão interativa de VAR em gols ajustados e 5 condições climáticas que mudam o ritmo e o cansaço em campo.',
+      'Faltas com barreira, impedimentos, escanteios, laterais, revisão interativa de VAR em gols ajustados e condições climáticas que mudam o ritmo e o cansaço em campo.',
     meta: 'Clima dinâmico · VAR em tela · Gritos da beira do campo',
     featured: true,
   },
@@ -160,32 +196,48 @@ const FEATURE_PILLARS = [
     number: '03',
     title: 'Modo Criar Meu Clube — do zero ao topo',
     description:
-      'Escolha nome, sigla, cores, estádio, desenho de escudo exclusivo e elenco inicial para começar na Série D, C, B, A ou League Two — preservando todos os escudos reais dos demais clubes.',
+      'Escolha nome, sigla, cores, estádio, desenho de escudo exclusivo e elenco inicial para começar na Série D, C, B, A ou League Two — preservando todos os escudos reais dos 2.587 clubes.',
     meta: 'Escudo próprio · 5 divisões de entrada · Elenco balanceado',
     featured: false,
   },
   {
     number: '04',
-    title: 'Seleções nacionais por proposta e convocação pré-Data FIFA',
+    title: '195 seleções nacionais, Datas FIFA e Copa do Mundo de 48',
     description:
-      'Federações avaliam seu nível de técnico antes de enviar propostas. Aceite o cargo sem sair do seu clube e receba alertas 1 semana antes das Datas FIFA e Copas para convocar os 23.',
-    meta: '48 seleções · Propostas por reputação · Alertas de convocação',
+      'Federações das 6 confederações avaliam seu nível antes de enviar propostas. Aceite o cargo sem sair do clube e receba alertas 1 semana antes das Datas FIFA para convocar os 23.',
+    meta: '195 seleções · Eliminatórias globais · Copa do Mundo (48)',
     featured: false,
   },
   {
     number: '05',
-    title: 'Entrosamento de elenco, mentoria e bola parada personalizada',
+    title: 'Mercado interativo de técnicos com 104 nomes livres',
     description:
-      'Forme até 3 duplas de mentoria entre veteranos e jovens no CT para acelerar evolução e transferir características, e defina quem ataca a área, fica na sobra e protege o contra-ataque.',
-    meta: 'Entrosamento 0–100 · Mentoria no CT · Funções na área',
+      'Clubes e seleções demitem e contratam treinadores de verdade ao longo das temporadas. Acompanhe o carrossel de técnicos, negocie trocas e veja os 104 treinadores livres disponíveis.',
+    meta: '104 técnicos livres · Dança das cadeiras · Clubes e seleções',
     featured: false,
   },
   {
     number: '06',
-    title: 'Carreiras infinitas, 100% gratuito e pronto para offline',
+    title: 'Transferências, empréstimos, Lei Bosman e olheiros',
     description:
-      'Todo ano 42 novas joias Sub-20 surgem no mercado enquanto veteranos 35+ se aposentam naturalmente. Roda direto no navegador ou instalado como app no Android, iPhone e PC.',
-    meta: 'Gratuito · Save local e nuvem · App instalável (PWA)',
+      'Explore 62.332 jogadores com filtros de posição, idade, contrato e valor de mercado. Envie olheiros, feche pré-contratos gratuitos e acompanhe janelas de transferências.',
+    meta: '62.332 jogadores · 200 agentes livres · Olheiros mundiais',
+    featured: false,
+  },
+  {
+    number: '07',
+    title: 'Entrosamento, mentoria no CT, estádio e finanças',
+    description:
+      'Forme duplas de mentoria entre veteranos e jovens no CT, personalize funções na área em bola parada, amplie o estádio, feche patrocínios e cumpra os objetivos da diretoria.',
+    meta: 'Entrosamento 0–100 · Mentoria Sub-20 · Patrocínios e estádio',
+    featured: false,
+  },
+  {
+    number: '08',
+    title: '5 espaços de carreira, desafios rápidos e app offline',
+    description:
+      'Gerencie até 5 carreiras paralelas com backup em nuvem ou arquivo .json, inicie desafios em 1 clique, dispute o ranking global e jogue instalado no Android, iPhone ou PC.',
+    meta: '100% gratuito · 5 saves e nuvem · App instalável (PWA)',
     featured: false,
   },
 ];
@@ -335,7 +387,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
       : 'https://patofoot.app/site';
 
   const whatsappShareHref = `https://wa.me/?text=${encodeURIComponent(
-    `Jogue PATOFOOT 2027 grátis: 1.333 clubes reais, 72 ligas, motor 2D com clima e VAR, modo Criar Meu Clube e 48 seleções: ${shareUrl}`
+    `Jogue PATOFOOT 2027 grátis: 2.587 clubes em 98 países, 95 ligas, 241 competições, 62.332 jogadores, 195 seleções, mercado de técnicos e motor 2D com clima e VAR: ${shareUrl}`
   )}`;
 
   const handlePrimaryPlay = () => {
@@ -427,7 +479,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
       try {
         await navigator.share({
           title: 'PATOFOOT — Futebol Manager Mundial',
-          text: '1.333 clubes reais, 72 ligas, motor 2D com clima e VAR, Criar Meu Clube e 48 seleções.',
+          text: '2.587 clubes, 95 ligas, 241 competições, 62.332 jogadores, 195 seleções, mercado de técnicos e motor 2D com clima e VAR.',
           url: shareUrl,
         });
         return;
@@ -549,13 +601,13 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                     textWrap: 'balance',
                   }}
                 >
-                  Comande 1.333 clubes reais ou funde o seu do zero ao topo.
+                  Comande 2.587 clubes reais ou funde o seu do zero ao topo.
                 </h1>
 
                 <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl mb-8">
-                  72 ligas oficiais do Brasil, América do Sul, Europa e Mundo com motor 2D ao vivo,
-                  clima dinâmico, revisão de VAR, bola parada personalizada, mentoria no CT e
-                  propostas reais para treinar 48 seleções.
+                  95 ligas e divisões, 27 estaduais e 241 competições somando copas e mundiais.
+                  São 62.332 jogadores, 195 seleções, mercado interativo com 104 técnicos livres,
+                  motor 2D com clima e VAR, bola parada, mentoria e estádio.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4 mb-8">
@@ -667,8 +719,8 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
               </div>
 
               <p className="text-sm text-slate-400 max-w-md leading-relaxed">
-                Da escolha do clube ao motor 2D com chuva, VAR, copas continentais e 48 seleções —
-                assista direto aqui ou baixe o vídeo em MP4 para compartilhar.
+                Da escolha do clube ao motor 2D com chuva, VAR, copas continentais, mercado de
+                técnicos e 195 seleções — assista direto aqui ou baixe o vídeo em MP4 para compartilhar.
               </p>
             </div>
 
@@ -1462,8 +1514,9 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                       </h3>
                       <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
                         Você não precisa abandonar seu clube. Ganhe títulos, eleve seu nível de
-                        treinador e receba convites formais das federações — com notificação 1
-                        semana antes de cada Data FIFA e Copa para montar a lista dos 23.
+                        treinador e receba convites das 195 seleções das 6 confederações — com
+                        notificação 1 semana antes de cada Data FIFA, Eliminatórias e Copa do Mundo
+                        de 48 seleções para montar a lista dos 23.
                       </p>
                     </div>
 
@@ -1604,7 +1657,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
               </article>
             </div>
 
-            {/* Secondary Editorial Numbered Grid (03 to 06) */}
+            {/* Secondary Editorial Numbered Grid (03 to 08) */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
               {FEATURE_PILLARS.slice(2).map((item) => (
                 <article
@@ -1634,6 +1687,74 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                 </article>
               ))}
             </div>
+
+            {/* Verified World Scale & What You Can Do Summary */}
+            <div className="mt-16 pt-12 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-10">
+              <div className="lg:col-span-5">
+                <p className="text-sm font-semibold text-amber-300 mb-2">
+                  Base de dados atualizada · Números reais
+                </p>
+                <h3
+                  className="text-2xl sm:text-3xl font-extrabold text-white mb-5 leading-tight"
+                  style={{ fontFamily: "'Barlow Condensed', 'Outfit', sans-serif" }}
+                >
+                  Raio-X do que já está dentro do jogo
+                </h3>
+                <div className="divide-y divide-white/10 border-t border-b border-white/10">
+                  {WORLD_NUMBERS_BREAKDOWN.map((row) => (
+                    <div
+                      key={row.region}
+                      className="py-3.5 flex items-baseline justify-between gap-4"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-white">{row.region}</div>
+                        <div className="text-xs text-slate-400 mt-0.5 leading-snug">
+                          {row.detail}
+                        </div>
+                      </div>
+                      <span
+                        className="text-sm font-bold text-emerald-400 tabular-nums whitespace-nowrap shrink-0"
+                        style={{ fontFamily: "'JetBrains Mono', monospace" }}
+                      >
+                        {row.count}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                <p className="text-sm font-semibold text-emerald-400 mb-2">
+                  O que dá para fazer e jogar
+                </p>
+                <h3
+                  className="text-2xl sm:text-3xl font-extrabold text-white mb-5 leading-tight"
+                  style={{ fontFamily: "'Barlow Condensed', 'Outfit', sans-serif" }}
+                >
+                  Da prancheta do CT ao título mundial
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
+                  {PLAYABLE_ACTIONS.map((action, idx) => (
+                    <div key={action.title} className="pt-4 border-t border-white/10">
+                      <div className="flex items-baseline gap-2 mb-1.5">
+                        <span
+                          className="text-xs font-bold text-amber-300 tabular-nums"
+                          style={{ fontFamily: "'JetBrains Mono', monospace" }}
+                        >
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <h4 className="text-sm sm:text-base font-bold text-white leading-snug">
+                          {action.title}
+                        </h4>
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        {action.detail}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1657,7 +1778,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
                   </h2>
                   <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
                     Personalize nome, sigla, cores e escudo próprio exclusivamente para o seu clube
-                    criado, mantendo intactos os escudos originais de todos os 1.333 clubes reais do
+                    criado, mantendo intactos os escudos originais de todos os 2.587 clubes reais do
                     jogo.
                   </p>
                 </div>
@@ -1937,7 +2058,7 @@ export const OfficialWebsiteView: React.FC<OfficialWebsiteViewProps> = ({
             </span>
             <span className="text-xs text-slate-600">·</span>
             <span className="text-xs text-slate-400">
-              Temporada 2027 · 1.333 clubes reais · 72 ligas · 48 seleções
+              Temporada 2027 · 2.587 clubes · 95 ligas · 241 competições · 195 seleções · 104 técnicos livres
             </span>
           </div>
 

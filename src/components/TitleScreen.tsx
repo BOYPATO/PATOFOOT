@@ -1385,7 +1385,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                 PATO<span className="text-sky-400">FOOT</span>
               </h1>
               <p className="mt-1 text-xs text-slate-400">
-                1.333 clubes mundiais · 72 ligas · 27 estaduais · Copa do Mundo · 5 espaços de carreira
+                2.587 clubes · 95 ligas · 27 estaduais · 241 competições · 195 seleções · 5 espaços de carreira
               </p>
             </div>
           </div>
@@ -1418,6 +1418,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
 
         {/* Gate 1: Trainer Login / Account Creation / Recovery when not authenticated */}
         {!authSession ? (
+          <>
           <div className="w-full max-w-md bg-[#0c1424]/95 border border-slate-800 rounded-2xl p-6 sm:p-7 shadow-2xl">
             {authMode === 'recover' ? (
               <div className="space-y-4">
@@ -2086,6 +2087,39 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
               </>
             )}
           </div>
+          <section className="w-full max-w-4xl mt-6 bg-[#0c1424]/85 border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-center sm:text-left divide-y sm:divide-y-0 divide-slate-800/70">
+              {[
+                { value: '2.587', label: 'Clubes reais' },
+                { value: '95', label: 'Ligas e divisões' },
+                { value: '27', label: 'Estaduais BR' },
+                { value: '241', label: 'Competições' },
+                { value: '195', label: 'Seleções' },
+                { value: '62.332', label: 'Jogadores' },
+              ].map((stat) => (
+                <div key={stat.label} className="pt-2 sm:pt-0">
+                  <div className="text-lg sm:text-xl font-black text-white font-mono tabular-nums leading-none">
+                    {stat.value}
+                  </div>
+                  <div className="text-[11px] font-semibold text-sky-400 mt-1">
+                    {stat.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2.5 text-[11px] text-slate-300 leading-snug">
+              <div>
+                <span className="font-bold text-white">Motor 2D, Clima &amp; VAR</span> · Chuva, neblina, altitude, bola parada e notas 0–10.
+              </div>
+              <div>
+                <span className="font-bold text-white">Mercado &amp; 104 Técnicos Livres</span> · Compras, empréstimos, Lei Bosman e troca de treinadores.
+              </div>
+              <div>
+                <span className="font-bold text-white">Criar Clube &amp; 195 Seleções</span> · Escudo próprio, Datas FIFA e Copa do Mundo de 48 seleções.
+              </div>
+            </div>
+          </section>
+          </>
         ) : (
           <div className="w-full space-y-4">
             {/* Primary Instant-Resume Card OR Quick Welcome Banner */}
@@ -2467,6 +2501,83 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                 </button>
               )}
             </div>
+
+            {/* Game Scope & What You Can Do Overview */}
+            <section className="w-full bg-slate-950/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h3 className="text-xs sm:text-sm font-extrabold text-white">
+                    O que tem no jogo &amp; o que dá para jogar
+                  </h3>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    Números reais da base atual · 98 países representados · 17 torneios continentais e mundiais
+                  </p>
+                </div>
+                <span className="text-[11px] font-mono tabular-nums text-emerald-400 font-bold">
+                  104 técnicos livres no mercado
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-3 border-t border-slate-800/80">
+                {[
+                  { value: '2.587', label: 'Clubes', detail: 'BR 338 · SA 322 · EU 836 · Mundo 1.091' },
+                  { value: '95', label: 'Ligas e divisões', detail: 'Série A–D, 1ª e 2ª divs.' },
+                  { value: '27', label: 'Estaduais BR', detail: '178 clubes estaduais' },
+                  { value: '241', label: 'Competições', detail: '119 copas · 17 continentais' },
+                  { value: '195', label: 'Seleções', detail: '6 confederações + Copa 48' },
+                  { value: '62.332', label: 'Jogadores', detail: '62.132 em elencos + 200 livres' },
+                ].map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800/80"
+                  >
+                    <div className="text-lg font-black text-white font-mono tabular-nums leading-none">
+                      {stat.value}
+                    </div>
+                    <div className="text-[11px] font-bold text-sky-400 mt-1">
+                      {stat.label}
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-0.5 leading-snug">
+                      {stat.detail}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 pt-3 border-t border-slate-800/80">
+                {[
+                  {
+                    title: 'Ligas, Estaduais & Copas',
+                    desc: 'Brasileirão A–D, 27 Estaduais, Europa, América do Sul, Ásia, África, América do Norte, Oceania, Libertadores, Champions e Mundiais.',
+                  },
+                  {
+                    title: 'Motor 2D com Clima & VAR',
+                    desc: 'Simulação ao vivo com chuva, neblina, altitude, faltas, escanteios ensaiados, revisão de VAR, mapa de chutes xG e notas 0–10.',
+                  },
+                  {
+                    title: 'Mercado da Bola & Técnicos',
+                    desc: 'Negocie os 62.332 jogadores, use empréstimos, Lei Bosman e olheiros, e acompanhe o mercado interativo com 104 técnicos livres.',
+                  },
+                  {
+                    title: 'Criar Meu Clube & Base Sub-20',
+                    desc: 'Funde seu clube com escudo próprio em 5 divisões de entrada, forme duplas de mentoria no CT e revele 42 promessas todo ano.',
+                  },
+                  {
+                    title: 'Estádio, Finanças & Diretoria',
+                    desc: 'Expanda a arena, negocie patrocínios, equilibre a folha salarial, cumpra metas de temporada e suba no Ranking Global.',
+                  },
+                  {
+                    title: '195 Seleções & Copa do Mundo',
+                    desc: 'Receba propostas de federações por mérito, convoque os 23 nas Datas FIFA e dispute Eliminatórias até a Copa de 48 seleções.',
+                  },
+                ].map((item) => (
+                  <div key={item.title} className="space-y-0.5">
+                    <h4 className="text-xs font-extrabold text-white">{item.title}</h4>
+                    <p className="text-[11px] text-slate-400 leading-relaxed">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
           </div>
         )}
       </main>
@@ -2476,7 +2587,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 sm:gap-4 text-xs text-slate-500">
           <span>PATOFOOT · Simulador de Futebol Manager</span>
           <div className="flex flex-wrap items-center gap-3">
-            <span>Calendário Completo · Lei Bosman · Olheiros · Seleção Brasileira</span>
+            <span>241 Competições · 195 Seleções · 104 Técnicos Livres · Motor 2D, Clima &amp; VAR</span>
             {onOpenSupport && (
               <button
                 type="button"

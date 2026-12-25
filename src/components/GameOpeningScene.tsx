@@ -81,8 +81,8 @@ const OPENING_CHAPTERS: OpeningChapter[] = [
     tag: 'GLÓRIA E SELEÇÕES',
     title: 'Copas Continentais e Copa do Mundo',
     description:
-      'Conquiste Libertadores, Champions League, Mundial de Clubes e assuma uma das 48 seleções rumo ao título mundial.',
-    highlights: ['118 Competições', 'Mundial de Clubes', '48 Seleções na Copa'],
+      'Conquiste Libertadores, Champions League, Mundial de Clubes e assuma uma das 195 seleções rumo à Copa do Mundo.',
+    highlights: ['241 Competições', 'Mundial de Clubes', '195 Seleções'],
     accentText: 'text-yellow-300',
     accentBar: 'bg-yellow-400',
     icon: Trophy,
