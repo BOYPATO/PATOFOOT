@@ -219,6 +219,7 @@ import {
   DECEMBER_2026_TRANSFERS_VERSION,
   applyDecember2026TransfersToClubs,
   applyDecember2026TransfersToFreeAgents,
+  applyInvalidPlayersCleanup,
 } from './data/december2026TransfersOverride';
 import {
   CURRENT_SOCCERWIKI_BRASIL_VERSION,
@@ -4564,9 +4565,11 @@ function sanitizeSave(save: GameSave): GameSave {
     getCachedWorldAiProfiles()
   );
 
-  const rawOct2026HydratedClubs = applyCachedOct2026SquadsToClubs(
-    calibratedClubs,
-    getCachedOct2026SquadProfiles()
+  const rawOct2026HydratedClubs = applyInvalidPlayersCleanup(
+    applyCachedOct2026SquadsToClubs(
+      calibratedClubs,
+      getCachedOct2026SquadProfiles()
+    )
   );
   const preCalibratedClubs = needsRatingsMigration
     ? calibrateAllClubsRealism(rawOct2026HydratedClubs, {

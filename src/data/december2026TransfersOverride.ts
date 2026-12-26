@@ -2,7 +2,7 @@ import { Club, DetailedRole, Division, Player, Position } from '../types/game';
 import { getClubEconomyProfile } from '../utils/clubEconomyScale';
 import { computeRealisticPotential, recalculatePlayerEconomics } from '../utils/clubRatingsEngine';
 
-export const DECEMBER_2026_TRANSFERS_VERSION = 2;
+export const DECEMBER_2026_TRANSFERS_VERSION = 3;
 
 interface ClubToClubTransferSpec {
   name: string;
@@ -255,6 +255,11 @@ const EXTERNAL_LOANS_OUT: readonly ClubDepartureSpec[] = [
   { name: 'Justin Ferizaj', fromClubId: 'eu_cra' },
   { name: 'Michael Luxon', fromClubId: 'eu_gil' },
   { name: 'Jackson Izquierdo', fromClubId: 'eu_cra' },
+];
+
+// Remoções de atletas inexistentes/inválidos em elencos específicos (sem enviar para agentes livres)
+const REMOVED_INVALID_PLAYERS: readonly ClubDepartureSpec[] = [
+  { name: 'Luiz da Silva', fromClubId: 'fla' },
 ];
 
 // Grupo 4: Contratações para clubes existentes no jogo (atleta ainda não presente no clube)
@@ -756,6 +761,16 @@ export function applyDecember2026TransfersToClubs(
     }
   }
 
+  // 3D) Remove invalid/non-existent players from specific clubs
+  for (const spec of REMOVED_INVALID_PLAYERS) {
+    const fromClub = getClub(spec.fromClubId);
+    if (!fromClub) continue;
+    const { updatedClub, removedPlayer } = removePlayerFromClub(fromClub, spec.name);
+    if (removedPlayer) {
+      setClub(updatedClub);
+    }
+  }
+
   // 4) New signings into in-game clubs
   for (const spec of NEW_SIGNINGS) {
     const toClub = getClub(spec.toClubId);
@@ -836,4 +851,26 @@ export function applyDecember2026TransfersToFreeAgents(
   }
 
   return result;
+}
+
+export function applyInvalidPlayersCleanup(clubs: Club[]): Club[] {
+  const targetClubIds = new Set(REMOVED_INVALID_PLAYERS.map((s) => s.fromClubId));
+  let changed = false;
+  const next = clubs.map((club) => {
+    if (!targetClubIds.has(club.id)) return club;
+    let current = club;
+    let clubChanged = false;
+    for (const spec of REMOVED_INVALID_PLAYERS) {
+      if (spec.fromClubId !== club.id) continue;
+      const { updatedClub, removedPlayer } = removePlayerFromClub(current, spec.name);
+      if (removedPlayer) {
+        current = updatedClub;
+        clubChanged = true;
+      }
+    }
+    if (!clubChanged) return club;
+    changed = true;
+    return recalcClubOverallSummary(current);
+  });
+  return changed ? next : clubs;
 }
