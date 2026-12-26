@@ -5164,6 +5164,12 @@ export default function App() {
   const [openCreateClubOnTitle, setOpenCreateClubOnTitle] = useState<boolean>(false);
   const [isTitleCatalogRequested, setIsTitleCatalogRequested] = useState<boolean>(false);
   const [titleSlotsRefreshKey, setTitleSlotsRefreshKey] = useState<number>(0);
+  const [isStartingCareer, setIsStartingCareer] = useState<boolean>(false);
+  const [startCareerProgress, setStartCareerProgress] = useState<{
+    step: string;
+    pct: number;
+  }>({ step: 'Preparando temporada...', pct: 10 });
+  const startingCareerLockRef = useRef<boolean>(false);
   const getOfficialSiteRouteState = useCallback((): {
     wantsSite: boolean;
     section?: 'baixar-app' | 'compartilhar';
@@ -6475,36 +6481,51 @@ export default function App() {
       customClub?: Club;
     }
   ) => {
+    if (startingCareerLockRef.current) return;
+    startingCareerLockRef.current = true;
     setIsOct2026ModalOpen(false);
-    const chosenSpecialty = getManagerSpecialtyProfile(options?.managerSpecialty);
-    const chosenChallenge = getCareerChallengeDefinition(options?.challengeId);
+    setIsStartingCareer(true);
+    setStartCareerProgress({ step: 'Preparando clubes e elencos...', pct: 12 });
 
-    const difficultyBudgetMult =
-      gameSettings.difficulty === 'CASUAL'
-        ? 1.15
-        : gameSettings.difficulty === 'REALISTA'
-        ? 0.88
-        : 1.0;
-    const budgetMultiplier = difficultyBudgetMult * chosenChallenge.budgetMultiplier;
+    const yieldToUi = () =>
+      new Promise<void>((resolve) => {
+        setTimeout(resolve, 16);
+      });
 
-    const clubs = calibrateAllClubsRealism(
-      applyCachedOct2026SquadsToClubs(
-        applyCalibratedWorldProfilesToClubs(
-          applyCalibratedEuropeProfilesToClubs(
-            applyCalibratedSouthAmericaProfilesToClubs(
-              generateInitialClubs(),
-              getCachedSouthAmericaAiProfiles()
+    void (async () => {
+      try {
+        await yieldToUi();
+        const chosenSpecialty = getManagerSpecialtyProfile(options?.managerSpecialty);
+        const chosenChallenge = getCareerChallengeDefinition(options?.challengeId);
+
+        const difficultyBudgetMult =
+          gameSettings.difficulty === 'CASUAL'
+            ? 1.15
+            : gameSettings.difficulty === 'REALISTA'
+            ? 0.88
+            : 1.0;
+        const budgetMultiplier = difficultyBudgetMult * chosenChallenge.budgetMultiplier;
+
+        const baseClubs = getBaseInitialClubsReadonly();
+        const withOverrides = applyCachedOct2026SquadsToClubs(
+          applyCalibratedWorldProfilesToClubs(
+            applyCalibratedEuropeProfilesToClubs(
+              applyCalibratedSouthAmericaProfilesToClubs(
+                baseClubs,
+                getCachedSouthAmericaAiProfiles()
+              ),
+              getCachedEuropeAiProfiles()
             ),
-            getCachedEuropeAiProfiles()
+            getCachedWorldAiProfiles()
           ),
-          getCachedWorldAiProfiles()
-        ),
-        getCachedOct2026SquadProfiles()
-      ),
-      { preserveUserProgress: false }
-    );
-    const customClub = options?.customClub;
-    const updatedClubs = clubs.map((baseClub) => {
+          getCachedOct2026SquadProfiles()
+        );
+        const clubs =
+          withOverrides === baseClubs
+            ? baseClubs
+            : calibrateAllClubsRealism(withOverrides, { preserveUserProgress: false });
+        const customClub = options?.customClub;
+        const updatedClubs = clubs.map((baseClub) => {
       const c = customClub && baseClub.id === customClub.id ? customClub : baseClub;
       const realisticStartBalance = computeRealisticStartingBudget(c);
       return {
@@ -6548,6 +6569,9 @@ export default function App() {
       ? '2026-12-01'
       : getSouthAmericaSeasonStartDate(saSeasonYear); // 01/01 de cada ano na América do Sul / Brasil
     const startDateDisplay = `${startDate.slice(8, 10)}/${startDate.slice(5, 7)}/${startDate.slice(0, 4)}`;
+
+    setStartCareerProgress({ step: 'Gerando ligas e calendário mundial...', pct: 32 });
+    await yieldToUi();
 
     const fixturesA = generateLeagueSchedule(serieAClubs, 'serie_a', saSeasonYear);
     const fixturesB = generateLeagueSchedule(serieBClubs, 'serie_b', saSeasonYear);
@@ -6975,6 +6999,9 @@ export default function App() {
       transferClauses: [],
     };
 
+    setStartCareerProgress({ step: 'Calibrando nacionalidades e economia...', pct: 58 });
+    await yieldToUi();
+
     // Synchronize real-world FIFA nationalities & calibrate save economy across all clubs before Day 1 simulation
     const initialClubsMap = new Map(finalClubs.map((c) => [c.id, c]));
     const syncedWithSoccerWiki = upgradeSaveWithSoccerWikiGuatemala(
@@ -6999,16 +7026,23 @@ export default function App() {
       ),
       initialClubsMap
     );
-    const syncedNewSave = rebalanceSaveEconomy({
-      ...syncedWithSoccerWiki,
-      clubs: applyVerifiedClubCrestsToClubs(syncedWithSoccerWiki.clubs || []),
-    });
+    const syncedNewSave = rebalanceSaveEconomy(syncedWithSoccerWiki);
+
+    setStartCareerProgress({ step: 'Sincronizando campeonatos em andamento...', pct: 76 });
+    await yieldToUi();
 
     // Pre-simulate the other hemisphere's already-elapsed fixtures & international dates up to `startDate` so both calendars coexist authentically from Day 1!
-    const ensuredNewSave = ensureEuropeanAndDomesticSchedulesInSave(syncedNewSave);
+    const ensuredNewSave = ensureEuropeanAndDomesticSchedulesInSave(syncedNewSave, {
+      skipConflictResolution: true,
+    });
     const preSimClubs = simulateCpuFixturesUpToDate(ensuredNewSave, startDate, false, {
       skipDynamicRatings: true,
+      deferScheduleConflictResolution: true,
     });
+
+    setStartCareerProgress({ step: 'Finalizando estreia no clube...', pct: 92 });
+    await yieldToUi();
+
     const preSimWithNt = syncNationalTeamByDate(preSimClubs, startDate, true);
     const newSaveBase = ensureEuropeanAndDomesticSchedulesInSave(
       syncOffContinentCalendarRollover(preSimWithNt)
@@ -7025,12 +7059,6 @@ export default function App() {
           saveName: `Espaço ${targetSlotNum} · ${selectedClubPreview?.shortName || 'Clube'}`,
         }
       : newSave;
-
-    if (targetSlotNum) {
-      void persistCareerSave(`brasfoot_slot_${targetSlotNum}`, finalNewSave).then((ok) => {
-        if (ok) setHasAnySlotSaveState(true);
-      });
-    }
 
     setGameState(finalNewSave);
     setSmartAdvanceNotice(null);
@@ -7049,6 +7077,22 @@ export default function App() {
       setActiveTab('squad');
     }
     setIsAtTitleScreen(false);
+
+    if (targetSlotNum) {
+      // Persist after the first frame paints so gzip/JSON serialization never stalls entering the game
+      setTimeout(() => {
+        void persistCareerSave(`brasfoot_slot_${targetSlotNum}`, finalNewSave).then((ok) => {
+          if (ok) setHasAnySlotSaveState(true);
+        });
+      }, 250);
+    }
+      } catch (err) {
+        console.error('Erro ao iniciar nova carreira:', err);
+      } finally {
+        startingCareerLockRef.current = false;
+        setIsStartingCareer(false);
+      }
+    })();
   };
 
   const activeUserClub = gameState
@@ -7488,6 +7532,27 @@ export default function App() {
           />
         )}
         </Suspense>
+        {isStartingCareer && (
+          <div className="fixed inset-0 z-[120] bg-[#070c16]/90 backdrop-blur-sm flex items-center justify-center p-6 select-none">
+            <div className="w-full max-w-sm rounded-2xl bg-slate-900/95 border border-slate-700/80 shadow-2xl p-6 text-center space-y-4">
+              <div className="w-10 h-10 mx-auto rounded-full border-2 border-emerald-400/25 border-t-emerald-400 animate-spin" />
+              <div className="space-y-1">
+                <p className="text-base font-extrabold text-white tracking-tight">
+                  Criando nova carreira
+                </p>
+                <p className="text-xs text-slate-300 font-medium">
+                  {startCareerProgress.step}
+                </p>
+              </div>
+              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                  style={{ width: `${startCareerProgress.pct}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
         <OfflineIndicator />
         <PWAUpdatePrompt />
       </LanguageProvider>

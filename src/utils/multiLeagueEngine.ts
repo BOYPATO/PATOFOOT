@@ -3872,12 +3872,29 @@ export function syncDynamicKnockoutBrackets(state: {
   standingsSouthAmerica?: Partial<Record<SouthAmericanLeagueId, Standing[]>>;
   standingsEurope?: Partial<Record<EuropeanLeagueId, Standing[]>>;
   standingsWorldLeagues?: Partial<Record<WorldLeagueId, Standing[]>>;
+}, options?: {
+  touchedCompetitions?: Set<CompetitionType>;
+  clubsMapWithGuests?: Map<string, Club>;
 }) {
+  const touched = options?.touchedCompetitions;
+  const shouldSync = (...comps: CompetitionType[]): boolean =>
+    !touched || comps.some((c) => touched.has(c));
+  let touchedAnyEuCup = !touched;
+  let touchedAnySaCup = !touched;
+  let touchedAnyWlCup = !touched;
+  if (touched) {
+    touched.forEach((comp) => {
+      if (!touchedAnyEuCup && isEuropeanCup(comp)) touchedAnyEuCup = true;
+      if (!touchedAnySaCup && isSouthAmericanCup(comp)) touchedAnySaCup = true;
+      if (!touchedAnyWlCup && isWorldCup(comp)) touchedAnyWlCup = true;
+    });
+  }
+
   const getFix = (list: Fixture[], id: string) => list.find((f) => f.id === id);
 
   // 1. Copa do Brasil (9 fases oficiais: 1ª -> 2ª -> 3ª -> 4ª -> 5ª -> Oitavas -> Quartas -> Semifinal -> Final Única)
-  let cdb = [...state.fixturesCopaBrasil];
-  const has2026Phases = cdb.some((f) => f.id === 'cdb_f1_m0');
+  let cdb = shouldSync('copa_brasil') ? [...state.fixturesCopaBrasil] : state.fixturesCopaBrasil;
+  const has2026Phases = shouldSync('copa_brasil') && cdb.some((f) => f.id === 'cdb_f1_m0');
 
   if (has2026Phases) {
     // 1ª Fase (20 jogos em 2027+ [40 clubes] / 14 em 2026 [28 clubes]) -> 2ª Fase (m0..m{f1Count-1} awayTeamId)
@@ -4010,36 +4027,42 @@ export function syncDynamicKnockoutBrackets(state: {
   }
 
   // Semifinal -> Grande Final (Jogo Único 2026 + fallback legacy two-legged)
-  const cdbFin1 = resolveTieWinner(getFix(cdb, 'cdb_semi_m0_ida'), getFix(cdb, 'cdb_semi_m0_volta'));
-  const cdbFin2 = resolveTieWinner(getFix(cdb, 'cdb_semi_m1_ida'), getFix(cdb, 'cdb_semi_m1_volta'));
-  cdb = assignSingleLegSlots(cdb, 'cdb_final_unica', cdbFin1, cdbFin2);
-  cdb = assignTwoLeggedSlots(cdb, 'cdb_final_ida', 'cdb_final_volta', cdbFin1, cdbFin2);
+  if (shouldSync('copa_brasil')) {
+    const cdbFin1 = resolveTieWinner(getFix(cdb, 'cdb_semi_m0_ida'), getFix(cdb, 'cdb_semi_m0_volta'));
+    const cdbFin2 = resolveTieWinner(getFix(cdb, 'cdb_semi_m1_ida'), getFix(cdb, 'cdb_semi_m1_volta'));
+    cdb = assignSingleLegSlots(cdb, 'cdb_final_unica', cdbFin1, cdbFin2);
+    cdb = assignTwoLeggedSlots(cdb, 'cdb_final_ida', 'cdb_final_volta', cdbFin1, cdbFin2);
+  }
 
   // 2. Libertadores (Pré-Libertadores 1ª/2ª/3ª Fase -> 8 Grupos -> Oitavas Pote 1 x Pote 2 -> Quartas -> Semifinal -> Final Única)
-  const libSync = syncLibertadoresPreliminaryAndBracket(
-    state.fixturesLibertadores,
-    state.standingsLibertadores,
-    state.clubs
-  );
+  const libSync = shouldSync('libertadores', 'sulamericana')
+    ? syncLibertadoresPreliminaryAndBracket(
+        state.fixturesLibertadores,
+        state.standingsLibertadores,
+        state.clubs
+      )
+    : { fixtures: state.fixturesLibertadores, standings: state.standingsLibertadores };
   const lib = libSync.fixtures;
   const libStandingsSynced = libSync.standings;
 
   // 3. Sul-Americana (1ª Fase Nacional -> 8 Grupos com 4 eliminados da Pré-Lib -> Playoffs olímpicos -> Oitavas sorteadas Pote 1 x Pote 2 -> Final Única)
-  const sulaSync = syncSulamericanaWithPlayoffsBracket(
-    state.fixturesSulamericana,
-    state.standingsSulamericana,
-    lib,
-    libStandingsSynced,
-    state.clubs
-  );
+  const sulaSync = shouldSync('libertadores', 'sulamericana')
+    ? syncSulamericanaWithPlayoffsBracket(
+        state.fixturesSulamericana,
+        state.standingsSulamericana,
+        lib,
+        libStandingsSynced,
+        state.clubs
+      )
+    : { fixtures: state.fixturesSulamericana, standings: state.standingsSulamericana };
   const sula = sulaSync.fixtures;
   const sulaStandingsSynced = sulaSync.standings;
 
   // 4. Brasileirão Série D 2027 (16 grupos A01–A16 -> Top 4 = 64 clubes -> 2ª Fase cruzamento olímpico ->
   //    3ª Fase -> Oitavas -> Quartas re-ranqueadas 1ºx8º..4ºx5º -> Semis re-ranqueadas 1ºx4º & 2ºx3º -> Final)
-  let serieD = [...(state.fixturesD || [])];
+  let serieD = shouldSync('serie_d') ? [...(state.fixturesD || [])] : (state.fixturesD || []);
   const standingsD = state.standingsD || [];
-  const hasSerieDKnockout = serieD.some((f) => f.id === 'sd_f2_m0_ida');
+  const hasSerieDKnockout = shouldSync('serie_d') && serieD.some((f) => f.id === 'sd_f2_m0_ida');
   if (hasSerieDKnockout) {
     const sdGroupGames = serieD.filter((f) => isStandingsFixture(f));
     const allSdGroupPlayed = sdGroupGames.length > 0 && sdGroupGames.every((f) => f.played);
@@ -4180,16 +4203,18 @@ export function syncDynamicKnockoutBrackets(state: {
   }
 
   // 5. Campeonatos Estaduais 2026 (Todos os 27 Estados + formatos oficiais de mata-mata 1 ou 2 jogos + byes)
-  let est = [...state.fixturesEstadual];
+  let est = shouldSync('estadual') ? [...state.fixturesEstadual] : state.fixturesEstadual;
   const groupNameToKey: Record<string, string> = {
     ...ESTADUAL_TOURNAMENT_KEYS,
     'Copa do Nordeste': 'ne',
     'Copa Sul-Centro-Norte': 'scn',
   };
 
-  const estGroups = Array.from(
-    new Set(state.standingsEstadual.map((s) => s.group).filter(Boolean))
-  ) as string[];
+  const estGroups = shouldSync('estadual')
+    ? (Array.from(
+        new Set(state.standingsEstadual.map((s) => s.group).filter(Boolean))
+      ) as string[])
+    : [];
 
   estGroups.forEach((grp) => {
     const cfg = getEstadualConfigByName(grp);
@@ -4783,91 +4808,136 @@ export function syncDynamicKnockoutBrackets(state: {
   };
 
   // 5b. Copa do Nordeste (20 clubes, 4 grupos de 5) & Copa Verde (24 clubes: 12 Norte + 12 Centro-Oeste)
-  const cne = syncCopaNordesteCup(
-    state.fixturesCopaNordeste || [],
-    state.standingsCopaNordeste || []
-  );
-  const cv = syncCopaVerdeCup(
-    state.fixturesCopaVerde || [],
-    state.standingsCopaVerde || []
-  );
+  const cne = shouldSync('copa_nordeste')
+    ? syncCopaNordesteCup(
+        state.fixturesCopaNordeste || [],
+        state.standingsCopaNordeste || []
+      )
+    : (state.fixturesCopaNordeste || []);
+  const cv = shouldSync('copa_verde')
+    ? syncCopaVerdeCup(
+        state.fixturesCopaVerde || [],
+        state.standingsCopaVerde || []
+      )
+    : (state.fixturesCopaVerde || []);
 
   // 6. UEFA Champions League, Europa League & Conference League (36 clubes em Fase de Liga -> Playoffs 9º–24º -> Oitavas Top 8 -> Quartas -> Semifinal -> Final Única)
-  const ucl = syncUefaLeague36Bracket(
-    state.fixturesChampionsLeague || [],
-    state.standingsChampionsLeague || [],
-    'ucl',
-    'ucl_final'
-  );
-  const uel = syncUefaLeague36Bracket(
-    state.fixturesEuropaLeague || [],
-    state.standingsEuropaLeague || [],
-    'uel',
-    'uel_final'
-  );
-  const uecl = syncUefaLeague36Bracket(
-    state.fixturesConferenceLeague || [],
-    state.standingsConferenceLeague || [],
-    'uecl',
-    'uecl_final'
-  );
+  const ucl = shouldSync('champions_league')
+    ? syncUefaLeague36Bracket(
+        state.fixturesChampionsLeague || [],
+        state.standingsChampionsLeague || [],
+        'ucl',
+        'ucl_final'
+      )
+    : (state.fixturesChampionsLeague || []);
+  const uel = shouldSync('europa_league')
+    ? syncUefaLeague36Bracket(
+        state.fixturesEuropaLeague || [],
+        state.standingsEuropaLeague || [],
+        'uel',
+        'uel_final'
+      )
+    : (state.fixturesEuropaLeague || []);
+  const uecl = shouldSync('conference_league')
+    ? syncUefaLeague36Bracket(
+        state.fixturesConferenceLeague || [],
+        state.standingsConferenceLeague || [],
+        'uecl',
+        'uecl_final'
+      )
+    : (state.fixturesConferenceLeague || []);
 
   // 6b. Champions Internacional FIFA (32 clubes: América do Norte, Ásia/Rússia e África -> Oitavas -> Quartas -> Semifinal -> Final Única)
-  const cint = syncContinental32Bracket(
-    state.fixturesCopaInternacional || [],
-    state.standingsCopaInternacional || [],
-    'cint',
-    'cint_final'
-  );
+  const cint = shouldSync('copa_internacional')
+    ? syncContinental32Bracket(
+        state.fixturesCopaInternacional || [],
+        state.standingsCopaInternacional || [],
+        'cint',
+        'cint_final'
+      )
+    : (state.fixturesCopaInternacional || []);
 
   // 6c. Copa dos Campeões da CONCACAF (27 clubes · Fev–Mai · Gol fora até Semi · Final Única)
-  const concacaf = syncConcacafChampionsBracket(
-    state.fixturesConcacafChampions || [],
-    state.clubs || []
-  );
+  const concacaf = shouldSync('concacaf_champions')
+    ? syncConcacafChampionsBracket(
+        state.fixturesConcacafChampions || [],
+        state.clubs || []
+      )
+    : (state.fixturesConcacafChampions || []);
 
   // 6d. Liga dos Campeões de Elite da AFC (32 clubes em Oeste/Leste · 8 rodadas · Oitavas Ida/Volta · Finais em Sede Única na Arábia Saudita)
-  const clubsMapWithGuests = new Map<string, Club>(
-    withWorldGuestClubs(state.clubs || []).map((c) => [c.id, c])
+  const needsGuestMap = shouldSync(
+    'afc_champions',
+    'afc_champions_2',
+    'caf_champions',
+    'caf_confederation'
   );
-  const afc = syncAfcChampionsBracket(
-    state.fixturesAfcChampions || [],
-    state.standingsAfcChampions || [],
-    clubsMapWithGuests
-  );
-  const afc2 = syncAfcChampionsTwoBracket(
-    state.fixturesAfcChampionsTwo || [],
-    state.standingsAfcChampionsTwo || [],
-    clubsMapWithGuests
-  );
-  const caf = syncCafChampionsBracket(
-    state.fixturesCafChampions || [],
-    state.standingsCafChampions || [],
-    clubsMapWithGuests
-  );
-  const caf2 = syncCafConfederationBracket(
-    state.fixturesCafConfederation || [],
-    state.standingsCafConfederation || [],
-    clubsMapWithGuests
-  );
+  const clubsMapWithGuests = needsGuestMap
+    ? options?.clubsMapWithGuests ||
+      new Map<string, Club>(withWorldGuestClubs(state.clubs || []).map((c) => [c.id, c]))
+    : new Map<string, Club>();
+  const afc = shouldSync('afc_champions')
+    ? syncAfcChampionsBracket(
+        state.fixturesAfcChampions || [],
+        state.standingsAfcChampions || [],
+        clubsMapWithGuests
+      )
+    : (state.fixturesAfcChampions || []);
+  const afc2 = shouldSync('afc_champions_2')
+    ? syncAfcChampionsTwoBracket(
+        state.fixturesAfcChampionsTwo || [],
+        state.standingsAfcChampionsTwo || [],
+        clubsMapWithGuests
+      )
+    : (state.fixturesAfcChampionsTwo || []);
+  const caf = shouldSync('caf_champions')
+    ? syncCafChampionsBracket(
+        state.fixturesCafChampions || [],
+        state.standingsCafChampions || [],
+        clubsMapWithGuests
+      )
+    : (state.fixturesCafChampions || []);
+  const caf2 = shouldSync('caf_confederation')
+    ? syncCafConfederationBracket(
+        state.fixturesCafConfederation || [],
+        state.standingsCafConfederation || [],
+        clubsMapWithGuests
+      )
+    : (state.fixturesCafConfederation || []);
 
   // 6e. Liga dos Campeões da Oceania (16 clubes · 4 grupos de 4 ida/volta · Mata-mata ida/volta)
-  const ofc = syncOfcChampionsKnockoutBrackets(
-    state.fixturesOfcChampions || [],
-    state.standingsOfcChampions || [],
-    state.clubs || []
-  );
+  const ofc = shouldSync('ofc_champions')
+    ? syncOfcChampionsKnockoutBrackets(
+        state.fixturesOfcChampions || [],
+        state.standingsOfcChampions || [],
+        state.clubs || []
+      )
+    : (state.fixturesOfcChampions || []);
 
   // 6f. Leagues Cup (36 clubes: 18 MLS + 18 Liga MX · Fase 1 sem empates · Mata-mata único)
-  const lc = syncLeaguesCupKnockoutBrackets(
-    state.fixturesLeaguesCup || [],
-    state.standingsLeaguesCup || [],
-    state.clubs || []
-  );
+  const lc = shouldSync('leagues_cup')
+    ? syncLeaguesCupKnockoutBrackets(
+        state.fixturesLeaguesCup || [],
+        state.standingsLeaguesCup || [],
+        state.clubs || []
+      )
+    : (state.fixturesLeaguesCup || []);
 
   // 7. Copa Intercontinental FIFA (Playoff África–Ásia–Pacífico, Copa África–Ásia–Pacífico, Dérbi das Américas, Copa Challenger e Final)
-  let intercont = [...(state.fixturesIntercontinental || [])];
-  if (intercont.length > 0) {
+  const shouldSyncIntercont = shouldSync(
+    'intercontinental',
+    'libertadores',
+    'champions_league',
+    'concacaf_champions',
+    'afc_champions',
+    'caf_champions',
+    'ofc_champions',
+    'copa_internacional'
+  );
+  let intercont = shouldSyncIntercont
+    ? [...(state.fixturesIntercontinental || [])]
+    : (state.fixturesIntercontinental || []);
+  if (shouldSyncIntercont && intercont.length > 0) {
     const libChampId = resolveTieWinner(undefined, getFix(lib, 'lib_grande_final'));
     const cintChampId = resolveTieWinner(undefined, getFix(cint, 'cint_final'));
     const concacafCupChampId = resolveCupChampionId(concacaf);
@@ -5099,34 +5169,36 @@ export function syncDynamicKnockoutBrackets(state: {
     }
   }
 
-  const smwc = syncSuperMundialKnockoutBracket(
-    state.fixturesSuperMundial || [],
-    state.standingsSuperMundial || []
-  );
+  const smwc = shouldSync('super_mundial_clubes')
+    ? syncSuperMundialKnockoutBracket(
+        state.fixturesSuperMundial || [],
+        state.standingsSuperMundial || []
+      )
+    : (state.fixturesSuperMundial || []);
 
   // 8. EFL Championship, League One & League Two Playoffs
   const fixturesEurope: Partial<Record<EuropeanLeagueId, Fixture[]>> = {
     ...(state.fixturesEurope || {}),
   };
-  if (fixturesEurope.eng_championship && state.standingsEurope?.eng_championship) {
+  if (shouldSync('eng_championship') && fixturesEurope.eng_championship && state.standingsEurope?.eng_championship) {
     fixturesEurope.eng_championship = syncChampionshipPlayoffBracket(
       fixturesEurope.eng_championship,
       state.standingsEurope.eng_championship
     );
   }
-  if (fixturesEurope.eng_league_one && state.standingsEurope?.eng_league_one) {
+  if (shouldSync('eng_league_one') && fixturesEurope.eng_league_one && state.standingsEurope?.eng_league_one) {
     fixturesEurope.eng_league_one = syncLeagueOnePlayoffBracket(
       fixturesEurope.eng_league_one,
       state.standingsEurope.eng_league_one
     );
   }
-  if (fixturesEurope.eng_league_two && state.standingsEurope?.eng_league_two) {
+  if (shouldSync('eng_league_two') && fixturesEurope.eng_league_two && state.standingsEurope?.eng_league_two) {
     fixturesEurope.eng_league_two = syncLeagueTwoPlayoffBracket(
       fixturesEurope.eng_league_two,
       state.standingsEurope.eng_league_two
     );
   }
-  if (fixturesEurope.ger_bundesliga2 && state.standingsEurope?.ger_bundesliga2) {
+  if (shouldSync('ger_bundesliga', 'ger_bundesliga2') && fixturesEurope.ger_bundesliga2 && state.standingsEurope?.ger_bundesliga2) {
     fixturesEurope.ger_bundesliga2 = syncGermanRelegationPlayoffBracket(
       fixturesEurope.ger_bundesliga2,
       fixturesEurope.ger_bundesliga,
@@ -5134,7 +5206,7 @@ export function syncDynamicKnockoutBrackets(state: {
       state.standingsEurope.ger_bundesliga2
     );
   }
-  if (fixturesEurope.por_liga2 && state.standingsEurope?.por_liga2) {
+  if (shouldSync('por_primeira', 'por_liga2') && fixturesEurope.por_liga2 && state.standingsEurope?.por_liga2) {
     fixturesEurope.por_liga2 = syncPortugueseRelegationPlayoffBracket(
       fixturesEurope.por_liga2,
       fixturesEurope.por_primeira,
@@ -5142,7 +5214,7 @@ export function syncDynamicKnockoutBrackets(state: {
       state.standingsEurope.por_liga2
     );
   }
-  if (fixturesEurope.ned_eerste && state.standingsEurope?.ned_eerste) {
+  if (shouldSync('ned_eredivisie', 'ned_eerste') && fixturesEurope.ned_eerste && state.standingsEurope?.ned_eerste) {
     fixturesEurope.ned_eerste = syncEersteDivisiePlayoffBracket(
       fixturesEurope.ned_eerste,
       fixturesEurope.ned_eredivisie,
@@ -5150,13 +5222,13 @@ export function syncDynamicKnockoutBrackets(state: {
       state.standingsEurope.ned_eerste
     );
   }
-  if (fixturesEurope.bel_challenger_pro && state.standingsEurope?.bel_challenger_pro) {
+  if (shouldSync('bel_challenger_pro') && fixturesEurope.bel_challenger_pro && state.standingsEurope?.bel_challenger_pro) {
     fixturesEurope.bel_challenger_pro = syncChallengerProPlayoffBracket(
       fixturesEurope.bel_challenger_pro,
       state.standingsEurope.bel_challenger_pro
     );
   }
-  if (fixturesEurope.fra_ligue2 && state.standingsEurope?.fra_ligue2) {
+  if (shouldSync('fra_ligue1', 'fra_ligue2') && fixturesEurope.fra_ligue2 && state.standingsEurope?.fra_ligue2) {
     fixturesEurope.fra_ligue2 = syncFrenchPlayoffAndBarrageBracket(
       fixturesEurope.fra_ligue2,
       fixturesEurope.fra_ligue1,
@@ -5164,13 +5236,13 @@ export function syncDynamicKnockoutBrackets(state: {
       state.standingsEurope.fra_ligue2
     );
   }
-  if (fixturesEurope.esp_laliga2 && state.standingsEurope?.esp_laliga2) {
+  if (shouldSync('esp_laliga2') && fixturesEurope.esp_laliga2 && state.standingsEurope?.esp_laliga2) {
     fixturesEurope.esp_laliga2 = syncSpanishLaLiga2PlayoffBracket(
       fixturesEurope.esp_laliga2,
       state.standingsEurope.esp_laliga2
     );
   }
-  if (fixturesEurope.ita_serie_b && state.standingsEurope?.ita_serie_b) {
+  if (shouldSync('ita_serie_b') && fixturesEurope.ita_serie_b && state.standingsEurope?.ita_serie_b) {
     fixturesEurope.ita_serie_b = syncItalianSerieBPlayoffBracket(
       fixturesEurope.ita_serie_b,
       state.standingsEurope.ita_serie_b
@@ -5178,72 +5250,82 @@ export function syncDynamicKnockoutBrackets(state: {
   }
 
   // 9. Copas Inglesas (Community Shield, Carabao Cup & FA Cup)
-  const englishCupsSynced = syncEnglishCupsKnockoutBracket({
-    fixturesEngCommunityShield: state.fixturesEngCommunityShield,
-    fixturesEngEflCup: state.fixturesEngEflCup,
-    fixturesEngFaCup: state.fixturesEngFaCup,
-    clubs: state.clubs,
-  });
+  const englishCupsSynced = shouldSync('eng_community_shield', 'eng_efl_cup', 'eng_fa_cup')
+    ? syncEnglishCupsKnockoutBracket({
+        fixturesEngCommunityShield: state.fixturesEngCommunityShield,
+        fixturesEngEflCup: state.fixturesEngEflCup,
+        fixturesEngFaCup: state.fixturesEngFaCup,
+        clubs: state.clubs,
+      })
+    : {
+        fixturesEngCommunityShield: state.fixturesEngCommunityShield,
+        fixturesEngEflCup: state.fixturesEngEflCup,
+        fixturesEngFaCup: state.fixturesEngFaCup,
+      };
 
   // 10. Copas Nacionais Europeias
-  const europeanCupsSynced = syncEuropeanCupsKnockoutBrackets({
-    fixturesEuropeanCups: state.fixturesEuropeanCups,
-    clubs: state.clubs,
-  });
+  const europeanCupsSynced = touchedAnyEuCup
+    ? syncEuropeanCupsKnockoutBrackets({
+        fixturesEuropeanCups: state.fixturesEuropeanCups,
+        clubs: state.clubs,
+      })
+    : state.fixturesEuropeanCups;
 
   // 11. Copas Nacionais Sul-Americanas
-  const southAmericanCupsSynced = syncSouthAmericanCupsKnockoutBrackets({
-    fixturesSouthAmericanCups: state.fixturesSouthAmericanCups,
-    clubs: state.clubs,
-  });
+  const southAmericanCupsSynced = touchedAnySaCup
+    ? syncSouthAmericanCupsKnockoutBrackets({
+        fixturesSouthAmericanCups: state.fixturesSouthAmericanCups,
+        clubs: state.clubs,
+      })
+    : state.fixturesSouthAmericanCups;
 
   // 11b. Liga Profesional Argentina (AFA) — Mata-Mata Apertura (R1–15) & Clausura (R16–30)
   const fixturesSouthAmerica: Partial<Record<SouthAmericanLeagueId, Fixture[]>> = {
     ...(state.fixturesSouthAmerica || {}),
   };
-  if (fixturesSouthAmerica.liga_arg && state.standingsSouthAmerica?.liga_arg) {
+  if (shouldSync('liga_arg') && fixturesSouthAmerica.liga_arg && state.standingsSouthAmerica?.liga_arg) {
     fixturesSouthAmerica.liga_arg = syncArgentinaPlayoffBrackets(
       fixturesSouthAmerica.liga_arg,
       state.standingsSouthAmerica.liga_arg,
       state.clubs || []
     );
   }
-  if (fixturesSouthAmerica.liga_arg_2 && state.standingsSouthAmerica?.liga_arg_2) {
+  if (shouldSync('liga_arg_2') && fixturesSouthAmerica.liga_arg_2 && state.standingsSouthAmerica?.liga_arg_2) {
     fixturesSouthAmerica.liga_arg_2 = syncPrimeraNacionalPlayoffBrackets(
       fixturesSouthAmerica.liga_arg_2,
       state.standingsSouthAmerica.liga_arg_2,
       state.clubs || []
     );
   }
-  if (fixturesSouthAmerica.liga_chi_2 && state.standingsSouthAmerica?.liga_chi_2) {
+  if (shouldSync('liga_chi_2') && fixturesSouthAmerica.liga_chi_2 && state.standingsSouthAmerica?.liga_chi_2) {
     fixturesSouthAmerica.liga_chi_2 = syncChilePrimeraBPlayoffBrackets(
       fixturesSouthAmerica.liga_chi_2,
       state.standingsSouthAmerica.liga_chi_2,
       state.clubs || []
     );
   }
-  if (fixturesSouthAmerica.liga_col && state.standingsSouthAmerica?.liga_col) {
+  if (shouldSync('liga_col') && fixturesSouthAmerica.liga_col && state.standingsSouthAmerica?.liga_col) {
     fixturesSouthAmerica.liga_col = syncColombiaPlayoffBrackets(
       fixturesSouthAmerica.liga_col,
       state.standingsSouthAmerica.liga_col,
       state.clubs || []
     );
   }
-  if (fixturesSouthAmerica.liga_col_2 && state.standingsSouthAmerica?.liga_col_2) {
+  if (shouldSync('liga_col_2') && fixturesSouthAmerica.liga_col_2 && state.standingsSouthAmerica?.liga_col_2) {
     fixturesSouthAmerica.liga_col_2 = syncColombiaBPlayoffBrackets(
       fixturesSouthAmerica.liga_col_2,
       state.standingsSouthAmerica.liga_col_2,
       state.clubs || []
     );
   }
-  if (fixturesSouthAmerica.liga_equ && state.standingsSouthAmerica?.liga_equ) {
+  if (shouldSync('liga_equ') && fixturesSouthAmerica.liga_equ && state.standingsSouthAmerica?.liga_equ) {
     fixturesSouthAmerica.liga_equ = syncEcuadorPlayoffBrackets(
       fixturesSouthAmerica.liga_equ,
       state.standingsSouthAmerica.liga_equ,
       state.clubs || []
     );
   }
-  if (fixturesSouthAmerica.liga_equ_2 && state.standingsSouthAmerica?.liga_equ_2) {
+  if (shouldSync('liga_equ_2') && fixturesSouthAmerica.liga_equ_2 && state.standingsSouthAmerica?.liga_equ_2) {
     fixturesSouthAmerica.liga_equ_2 = syncEcuadorBHexagonals(
       fixturesSouthAmerica.liga_equ_2,
       state.standingsSouthAmerica.liga_equ_2,
@@ -5255,21 +5337,21 @@ export function syncDynamicKnockoutBrackets(state: {
   const fixturesWorldLeagues: Partial<Record<WorldLeagueId, Fixture[]>> = {
     ...(state.fixturesWorldLeagues || {}),
   };
-  if (fixturesWorldLeagues.usa_mls && state.standingsWorldLeagues?.usa_mls) {
+  if (shouldSync('usa_mls') && fixturesWorldLeagues.usa_mls && state.standingsWorldLeagues?.usa_mls) {
     fixturesWorldLeagues.usa_mls = syncMlsPlayoffBracket(
       fixturesWorldLeagues.usa_mls,
       state.standingsWorldLeagues.usa_mls,
       state.clubs || []
     );
   }
-  if (fixturesWorldLeagues.sud_premier && state.standingsWorldLeagues?.sud_premier) {
+  if (shouldSync('sud_premier') && fixturesWorldLeagues.sud_premier && state.standingsWorldLeagues?.sud_premier) {
     fixturesWorldLeagues.sud_premier = syncSudanPlayoffBracket(
       fixturesWorldLeagues.sud_premier,
       state.standingsWorldLeagues.sud_premier,
       state.clubs || []
     );
   }
-  if (fixturesWorldLeagues.nzl_national) {
+  if (shouldSync('nzl_national') && fixturesWorldLeagues.nzl_national) {
     fixturesWorldLeagues.nzl_national = syncNewZealandLeagueBracket(
       fixturesWorldLeagues.nzl_national,
       state.standingsWorldLeagues?.nzl_national,
@@ -5278,20 +5360,22 @@ export function syncDynamicKnockoutBrackets(state: {
   }
 
   // 13. Copas Nacionais da América do Norte, Ásia/Rússia & África
-  const worldCupsSynced = syncWorldCupsKnockoutBrackets({
-    fixturesWorldCups: state.fixturesWorldCups,
-    clubs: state.clubs,
-  });
+  const worldCupsSynced = touchedAnyWlCup
+    ? syncWorldCupsKnockoutBrackets({
+        fixturesWorldCups: state.fixturesWorldCups,
+        clubs: state.clubs,
+      })
+    : state.fixturesWorldCups;
 
   // 14. Brasileirão Série B · Playoff de Acesso (3º ao 6º)
-  const serieB = state.fixturesB
+  const serieB = shouldSync('serie_b') && state.fixturesB
     ? syncSerieBPlayoffBracket(state.fixturesB, state.standingsB)
-    : undefined;
+    : state.fixturesB;
 
   // 15. Brasileirão Série C · Playoff de Acesso (4º ao 7º)
-  const serieC = state.fixturesC
+  const serieC = shouldSync('serie_c') && state.fixturesC
     ? syncSerieCPlayoffBracket(state.fixturesC, state.standingsC)
-    : undefined;
+    : state.fixturesC;
 
   return {
     fixturesCopaBrasil: cdb,
@@ -5647,6 +5731,11 @@ export interface SimulateCpuFixturesOptions {
    * populates standings and player match stats without shifting any club's overall.
    */
   skipDynamicRatings?: boolean;
+  /**
+   * When true, defers cross-competition conflict resolution to a single pass
+   * after all chronological waves finish (much faster during batch pre-sim).
+   */
+  deferScheduleConflictResolution?: boolean;
 }
 
 /**
@@ -5664,6 +5753,7 @@ export function simulateCpuFixturesUpToDate(
   let effectiveCutoffDate = cutoffDate;
   let effectiveIncludeCurrentDate = includeCurrentDate;
   const stopAtUserFixture = Boolean(options?.stopAtUserFixture);
+  const deferScheduleConflictResolution = Boolean(options?.deferScheduleConflictResolution);
   const minCurrentDate = options?.minCurrentDate || state.currentDate;
   const finishHemispherePools = options?.finishHemispherePools;
 
@@ -5777,6 +5867,24 @@ export function simulateCpuFixturesUpToDate(
 
   let anyFixturesSimulated = false;
   let pendingScheduleConflictCheck = false;
+  let cachedClubsSource: Club[] | null = null;
+  let cachedClubsMap: Map<string, Club> | null = null;
+  const syncCachedClubsMap = (nextClubs: Club[]): Map<string, Club> => {
+    if (!cachedClubsMap || !cachedClubsSource || cachedClubsSource.length !== nextClubs.length) {
+      cachedClubsMap = new Map<string, Club>(withWorldGuestClubs(nextClubs).map((c) => [c.id, c]));
+      cachedClubsSource = nextClubs;
+      return cachedClubsMap;
+    }
+    if (nextClubs !== cachedClubsSource) {
+      for (let i = 0; i < nextClubs.length; i++) {
+        if (nextClubs[i] !== cachedClubsSource[i]) {
+          cachedClubsMap.set(nextClubs[i].id, nextClubs[i]);
+        }
+      }
+      cachedClubsSource = nextClubs;
+    }
+    return cachedClubsMap;
+  };
 
   // Helper to detect whether syncDynamicKnockoutBrackets actually assigned any new team slots
   const didBracketsChange = (
@@ -5905,10 +6013,18 @@ export function simulateCpuFixturesUpToDate(
       });
 
       if (didBracketsChange(workingState, preBrackets)) {
-        workingState = resolveCrossCompetitionScheduleConflicts({
-          ...workingState,
-          ...preBrackets,
-        });
+        if (deferScheduleConflictResolution) {
+          workingState = {
+            ...workingState,
+            ...preBrackets,
+          };
+          pendingScheduleConflictCheck = true;
+        } else {
+          workingState = resolveCrossCompetitionScheduleConflicts({
+            ...workingState,
+            ...preBrackets,
+          });
+        }
       }
     }
 
@@ -6018,8 +6134,7 @@ export function simulateCpuFixturesUpToDate(
       }
     }
 
-    const allClubsWithGuests = withWorldGuestClubs(workingState.clubs);
-    const clubsMap = new Map<string, Club>(allClubsWithGuests.map((c) => [c.id, c]));
+    const clubsMap = syncCachedClubsMap(workingState.clubs);
     const templateClub = workingState.clubs[0];
 
     const simulatedBatch: Fixture[] = waveFixtures.map((f) => {
@@ -6126,6 +6241,9 @@ export function simulateCpuFixturesUpToDate(
         standingsSouthAmerica: passStandings.standingsSouthAmerica,
         standingsEurope: passStandings.standingsEurope,
         standingsWorldLeagues: passStandings.standingsWorldLeagues,
+      }, {
+        touchedCompetitions,
+        clubsMapWithGuests: syncCachedClubsMap(updatedClubs),
       });
 
       const nextWaveState: GameSave = {
@@ -6136,7 +6254,10 @@ export function simulateCpuFixturesUpToDate(
         ...syncedBrackets,
       };
 
-      if (didBracketsChange({ ...workingState, ...mergedFixtures }, syncedBrackets)) {
+      if (deferScheduleConflictResolution) {
+        workingState = nextWaveState;
+        pendingScheduleConflictCheck = true;
+      } else if (didBracketsChange({ ...workingState, ...mergedFixtures }, syncedBrackets)) {
         workingState = resolveCrossCompetitionScheduleConflicts(nextWaveState);
         pendingScheduleConflictCheck = false;
       } else {

@@ -303,7 +303,10 @@ function hasAnyMissingDateOrTime(list: Fixture[] | undefined): boolean {
  *
  * Fast-path: returns `state` untouched in <1ms when all pools are healthy.
  */
-export function ensureEuropeanAndDomesticSchedulesInSave(state: GameSave): GameSave {
+export function ensureEuropeanAndDomesticSchedulesInSave(
+  state: GameSave,
+  options?: { skipConflictResolution?: boolean }
+): GameSave {
   if (!state || !Array.isArray(state.clubs) || state.clubs.length === 0) {
     return state;
   }
@@ -499,7 +502,9 @@ export function ensureEuropeanAndDomesticSchedulesInSave(state: GameSave): GameS
     brokenSaCups.length > 0;
 
   if (!anyRepairNeeded) {
-    return resolveCrossCompetitionScheduleConflicts(state);
+    return options?.skipConflictResolution
+      ? state
+      : resolveCrossCompetitionScheduleConflicts(state);
   }
 
   let nextFixturesEurope: Partial<Record<EuropeanLeagueId, Fixture[]>> = {
@@ -844,9 +849,12 @@ export function ensureEuropeanAndDomesticSchedulesInSave(state: GameSave): GameS
     standingsWorldLeagues: recomputed.standingsWorldLeagues,
   });
 
-  return resolveCrossCompetitionScheduleConflicts({
+  const merged: GameSave = {
     ...repairedDraft,
     ...recomputed,
     ...syncedBrackets,
-  });
+  };
+  return options?.skipConflictResolution
+    ? merged
+    : resolveCrossCompetitionScheduleConflicts(merged);
 }

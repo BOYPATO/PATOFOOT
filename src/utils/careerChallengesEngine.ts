@@ -28,7 +28,7 @@ export const CAREER_CHALLENGES: CareerChallengeDefinition[] = [
     shortLabel: 'Livre',
     difficultyLabel: 'Padrão',
     description:
-      'Escolha qualquer um dos 1.284 clubes mundiais e escreva sua própria história sem restrições.',
+      'Escolha qualquer um dos 2.587 clubes mundiais e escreva sua própria história sem restrições.',
     targetDescription: 'Conquiste títulos, evolua sua reputação e chegue ao topo do futebol mundial.',
     rulesSummary: [
       'Orçamento e metas fiéis ao clube escolhido',
