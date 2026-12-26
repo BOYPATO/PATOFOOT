@@ -1,0 +1,2338 @@
+TRANFERENCIAS
+
+ogadores	Idade	Nac.	Origem	Destino	
+Quantia paga
+Fawaz Abdullahi	Fawaz Abdullahi
+Volante
+23	Nigéria	
+Dinamo Minsk	Dinamo Minsk
+Bielorrússia Vysshaya Liga
+ML Vitebsk	ML Vitebsk
+Bielorrússia Vysshaya Liga
+custo zero
+Héctor Herrera	Héctor Herrera
+Meia Central
+36	México
+Portugal	
+Houston Dynamo FC	Houston
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Diadié Samassékou	Diadié Samassékou
+Volante
+30	Mali	
+Houston Dynamo FC	Houston
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Duane Holmes	Duane Holmes
+Meia Direita
+32	Estados Unidos
+Inglaterra	
+Houston Dynamo FC	Houston
+Estados Unidos MLS
+Sem clube	Sem clube
+
+Jogadores	Idade	Nac.	Original	Destino	
+Quantia paga
+Zé Marcos	Zé Marcos
+Zagueiro
+28	Brasil	
+EC Vitória	Vitória
+BrasilBrasil
+CA Juventus	Juventus-SP
+Brasil Campeonato Paulista
+?
+Kauan Lindes	Kauan Lindes
+Meia Ofensivo
+23	Brasil	
+Botafogo FR	Botafogo
+BrasilBrasil
+Santa Cruz FC	Santa Cruz
+Brasil Campeonato Pernambucano
+?
+Carlinhos	Carlinhos
+Centroavante
+29	Brasil	
+CR Flamengo	Flamengo
+BrasilBrasil
+Ceará SC	Ceará
+BrasilBrasil
+custo zero
+Zé Ricardo	Zé Ricardo
+Volante
+30	Brasil	
+Avaí FC	Avaí
+BrasilBrasil
+Chapecoense	Chapecoense
+BrasilBrasil
+?
+Nathan Camargo	Nathan Camargo
+Volante
+21	Brasil	
+RB Bragantino Sub-20	Bragantino Sub-20
+BrasilBrasil
+Chapecoense	Chapecoense
+BrasilBrasil
+?
+Leo Naldi	Leo Naldi
+Volante
+25	Brasil	
+EC Vitória	Vitória
+BrasilBrasil
+Grêmio Novorizontino	Novorizontino
+Brasil Campeonato Paulista
+?
+Hayen Palacios	Hayen Palacios
+Diretor Lateral
+27	Colômbia	
+Atlético Paranaense	Athletico-PR
+BrasilBrasil
+Independente Medellín	Indep. Medellín
+ColômbiaColômbia
+?
+Riquelme	Riquelme
+Esq. Lateral
+24	Brasil	
+CR Vasco da Gama	Vasco da Gama
+BrasilBrasil
+CRB	CRB
+BrasilBrasil
+custo zero
+Tchê Tchê	Tchê Tchê
+Meia Central
+34	Brasil	
+CR Vasco da Gama	Vasco da Gama
+BrasilBrasil
+Sem mais	Sem mais
+-
+Daniel Fuzato	Daniel Fuzato
+Goleiro
+29	Brasil
+Itália	
+CR Vasco da Gama	Vasco da Gama
+BrasilBrasil
+Sem mais	Sem mais
+-
+Fabricio Bustos	Fabricio Bustos
+Diretor Lateral
+30	Argentina	
+Coritiba FC	Coritiba
+BrasilBrasil
+Sem mais	Sem mais
+-
+Ramon	Ramon
+Esq. Lateral
+25	Brasil	
+SC Internacional	Internacional
+Brasil Campeonato Gaúcho
+EC Vitória	Vitória
+BrasilBrasil
+800 milhões
+Dylan Borrero	Dylan Borrero
+Ponta-Esquerda
+24	Colômbia	
+Chapecoense	Chapecoense
+BrasilBrasil
+Sem mais	Sem mais
+-
+Wesley Natã	Wesley Natã
+Ponta-Esquerda
+18	Brasil	
+Fluminense FC Sub-20	Fluminense U20
+BrasilBrasil
+Fluminense FC	Fluminense
+BrasilBrasil
+-
+Jair	Jair
+Volante
+32	Brasil	
+CR Vasco da Gama	Vasco da Gama
+BrasilBrasil
+Sem mais	Sem mais
+-
+Yago Felipe	Yago Felipe
+Meia Central
+31	Brasil	
+Chapecoense	Chapecoense
+BrasilBrasil
+Sem mais	Sem mais
+-
+Alexis Alvariño	Alexis Alvariño
+Zagueiro
+25	Argentina	
+Clube do Remo	Remo
+BrasilBrasil
+Botafogo FC	Botafogo-SP
+Brasil Campeonato Paulista
+?
+Robert Renan	Robert Renan
+Zagueiro
+23	Brasil	
+Zenit São Petersburgo	Zênite
+Rússia Premier League
+CR Vasco da Gama	Vasco da Gama
+BrasilBrasil
+€8,00mi
+Marcinho	Marcinho
+Ponta Direita
+31	Brasil	
+Chapecoense	Chapecoense
+BrasilBrasil
+Sem mais	Sem mais
+-
+Everton Ribeiro	Everton Ribeiro
+Meia Ofensivo
+37	Brasil	
+EC Bahia	Bahia
+BrasilBrasil
+Sem mais	Sem mais
+-
+Perotti	Perotti
+Centroavante
+29	Brasil	
+Chapecoense	Chapecoense
+BrasilBrasil
+Grêmio Novorizontino	Novorizontino
+Brasil Campeonato Paulista
+custo zero
+Jáderson	Jáderson
+Ponta-Esquerda
+26	Brasil	
+Clube do Remo	Remo
+BrasilBrasil
+Ferroviária	Ferroviária
+Brasil Campeonato Paulista
+custo zero
+João Paulo	João Paulo
+Zagueiro
+29	Brasil	
+Chapecoense	Chapecoense
+BrasilBrasil
+Sem mais	Sem mais
+-
+Claudinho	Claudinho
+Diretor Lateral
+26	Brasil	
+EC Vitória	Vitória
+BrasilBrasil
+Sem mais	Sem mais
+-
+Carlos Terán	Carlos Terán
+Zagueiro
+26	Colômbia	
+Atlético Paranaense	Athletico-PR
+BrasilBrasil
+Sem mais	Sem mais
+-
+
+Jogadores	Idade	Nac.	Original	Destino	
+Quantia paga
+Patrick Brey	Patrick Brey
+Esq. Lateral
+29	Brasil
+Alemanha	
+Botafogo FC	Botafogo-SP
+Brasil Campeonato Paulista
+Clube do Remo	Remo
+BrasilBrasil
+custo zero
+Diego Tarzia	Diego Tarzia
+Ponta-Esquerda
+23	Argentina	
+CA Independente	Independente
+Argentina Torneio Apertura
+EC Vitória	Vitória
+BrasilBrasil
+€ 2,30 milhões
+Castanha	Castanha
+Ponta Direita
+27	Brasil	
+Clube do Remo	Remo
+BrasilBrasil
+Sem mais	Sem mais
+Jogadores	Idade	Nac.	Original	Destino	
+Quantia paga
+Rodrigo Rodrigues	Rodrigo Rodrigues
+Centroavante
+26	Brasil
+Espanha	
+Mirasol FC	Mirasol
+Brasil Campeonato Paulista
+Operador FEC	Operário-PR
+BrasilBrasil
+?
+Hereda	Hereda
+Diretor Lateral
+28	Brasil	
+CRB	CRB
+BrasilBrasil
+Sem mais	Sem mais
+-
+Danielzinho	Danielzinho
+Meia Ofensivo
+30	Brasil	
+CRB	CRB
+BrasilBrasil
+Sem mais	Sem mais
+-
+Thiaguinho	Thiaguinho
+Ponta Direita
+25	Brasil	
+CRB	CRB
+BrasilBrasil
+CE	juventude
+Brasil Campeonato Gaúcho
+?
+Lucas Lovat	Lucas Lovat
+Esq. Lateral
+29	Brasil	
+CRB	CRB
+BrasilBrasil
+Ferroviária	Ferroviária
+Brasil Campeonato Paulista
+?
+Jota	Jota
+Meia Central
+22	Brasil	
+Clube Atlético	Atlético
+BrasilBrasil
+CA Juventus	Juventus-SP
+Brasil Campeonato Paulista
+Empréstimo
+André Luís	André Luís
+Centroavante
+32	Brasil	
+Mirasol FC	Mirasol
+Brasil Campeonato Paulista
+Vila Nova FC	Vila Nova
+BrasilBrasil
+?
+Kaique Rocha	Kaique Rocha
+Zagueiro
+25	Brasil	
+Casa Pia AC	Casa Pia
+Portugal Liga Portuguesa
+Ceará SC	Ceará
+BrasilBrasil
+custo zero
+Carlos Hernández	Carlos Hernández
+Centroavante
+21	Panamá	
+Veraguas United FC	Veraguas United
+Panamá Liga Panameña Clausura
+CRB	CRB
+BrasilBrasil
+Empréstimo
+Carlinhos	Carlinhos
+Centroavante
+29	Brasil	
+CR Flamengo	Flamengo
+BrasilBrasil
+Ceará SC	Ceará
+BrasilBrasil
+custo zero
+Zé Ricardo	Zé Ricardo
+Volante
+30	Brasil	
+Avaí FC	Avaí
+BrasilBrasil
+Chapecoense	Chapecoense
+BrasilBrasil
+?
+Lourenço	Lourenço
+Meia Central
+29	Brasil	
+Goiás EC	Goiás
+BrasilBrasil
+Vila Nova FC	Vila Nova
+BrasilBrasil
+custo zero
+Marcelo Hermes	Marcelo Hermes
+Esq. Lateral
+31	Brasil	
+Criciúma EC	Criciúma
+BrasilBrasil
+Grêmio Novorizontino	Novorizontino
+Brasil Campeonato Paulista
+?
+Lucas Ribeiro	Lucas Ribeiro
+Zagueiro
+27	Brasil	
+Goiás EC	Goiás
+BrasilBrasil
+Grêmio Novorizontino	Novorizontino
+Brasil Campeonato Paulista
+custo zero
+Filipe Machado	Filipe Machado
+Volante
+30	Brasil	
+Goiás EC	Goiás
+BrasilBrasil
+Sem mais	Sem mais
+-
+Riquelme	Riquelme
+Esq. Lateral
+24	Brasil	
+CR Vasco da Gama	Vasco da Gama
+BrasilBrasil
+CRB	CRB
+BrasilBrasil
+custo zero
+Jailson	Jailson
+Volante
+31	Brasil	
+Fortaleza EC	Fortaleza
+BrasilBrasil
+Sem mais	Sem mais
+-
+Miranda	Miranda
+Zagueiro
+26	Brasil	
+Operador FEC	Operário-PR
+BrasilBrasil
+Ceará SC	Ceará
+BrasilBrasil
+?
+Pedro Henrique	Pedro Henrique
+Centroavante
+30	Brasil	
+Cuiabá EC	Cuiabá
+BrasilBrasil
+Radom Radomiak Radom	Radomiak
+Polônia Ekstraklasa
+custo zero
+Thalis	Thalis
+Meia Ofensivo
+30	Brasil	
+Londrina EC	Londrina
+BrasilBrasil
+Sem mais	Sem mais
+-
+Fábio Gomes	Fábio Gomes
+Centroavante
+29	Brasil	
+Cuiabá EC	Cuiabá
+BrasilBrasil
+Sem mais	Sem mais
+-
+-
+Antônio Carlos	Antônio Carlos
+Zagueiro
+33	Brasil	
+Houston Dynamo FC	Houston
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Jair	Jair
+Volante
+32	Brasil	
+CR Vasco da Gama	Vasco da Gama
+Brasil Brasil
+Sem clube	Sem clube
+-
+Yago Felipe	Yago Felipe
+Meia Central
+31	Brasil	
+Chapecoense	Chapecoense
+Brasil Brasil
+Sem clube	Sem clube
+-
+Pedrão	Pedrão
+Zagueiro
+29	Brasil	
+Maccabi Haifa	Maccabi Haifa
+Israel Ligat ha'Al
+Sem clube	Sem clube
+-
+Samuel Gustafson	Samuel Gustafson
+Volante
+31	Suécia	
+Urawa Red Diamonds	Urawa Reds
+Japão J1 League
+Hammarby IF	Hammarby
+Suécia Suécia
+custo zero
+Arsen Ashirbek	Arsen Ashirbek
+Lateral Dir.
+23	Cazaquistão	
+Yelimay Semey	Yelimay
+Cazaquistão Premier Liga
+Ordabasy Tschimkent	Ordabasy
+Cazaquistão Premier Liga
+custo zero
+Piero Magallanes	Piero Magallanes
+Ponta-Direita
+25	Perú	
+Sport Huancayo	Sport Huancayo
+Perú Perú
+FBC Melgar	FBC Melgar
+Perú Perú
+custo zero
+Clever Ferreira	Clever Ferreira
+Zagueiro
+23	Paraguai	
+Sportivo Ameliano	CS Ameliano
+Paraguai Primera División Apertura
+Club Atlético Tucumán	Atl. Tucumán
+Argentina Torneo Apertura
+€560mil
+Alexis Alvariño	Alexis Alvariño
+Zagueiro
+25	Argentina	
+Clube do Remo	Remo
+Brasil Brasil
+Botafogo FC	Botafogo-SP
+Brasil Campeonato Paulista
+?
+Ostap Prytula	Ostap Prytula
+Meia Ofensivo
+26	Ucrânia	
+FK Oleksandriya	FK Oleksandriya
+Ucrânia Persha Liga
+Sem clube	Sem clube
+-
+Oscar Kapskarmo	Oscar Kapskarmo
+Centroavante
+26	Noruega	
+Egersunds IK	Egersund
+Noruega OBOS-ligaen
+Sandefjord Fotball	Sandefjord
+Noruega Eliteserien
+?
+Erick Canales	Erick Canales
+Lateral Dir.
+25	Perú	
+Deportivo Garcilaso	Dep. Garcilaso
+Perú Perú
+Club Sporting Cristal	Sport. Cristal
+Perú Perú
+custo zero
+Yeimar Gómez Andrade	Yeimar Gómez Andrade
+Zagueiro
+34	Colômbia	
+Seattle Sounders FC	Seattle
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Antino Lopez	Antino Lopez
+Zagueiro
+24	Estados Unidos	
+Seattle Sounders FC	Seattle
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Caden Clark	Caden Clark
+Meia Ofensivo
+23	Estados Unidos	
+Seattle Sounders FC	Seattle
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Kamal Miller	Kamal Miller
+Zagueiro
+29	Canadá
+Jamaica	
+Portland Timbers	Portland
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Omir Fernandez	Omir Fernandez
+Ponta-Direita
+27	Estados Unidos
+México	
+Portland Timbers	Portland
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Philip Quinton	Philip Quinton
+Zagueiro
+27	Estados Unidos	
+Real Salt Lake City	Salt Lake
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Saba Lobjanidze	Saba Lobjanidze
+Ponta-Esquerda
+32	Geórgia	
+Real Salt Lake City	Salt Lake
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Alexandros Katranis	Alexandros Katranis
+Lateral Esq.
+28	Grécia	
+Real Salt Lake City	Salt Lake
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Hugo Lloris	Hugo Lloris
+Goleiro
+40	França	
+Los Angeles FC	LAFC
+Estados Unidos MLS
+Fim de carreira	Fim de carreira
+-
+Jogadores	Idade	Nac.	Origem	Destino	
+Quantia paga
+David Ayala	David Ayala
+Volante
+24	Argentina	
+Inter Miami CF	Miami
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+David Seger	David Seger
+Meia Central
+27	Suécia	
+BK Häcken	Häcken
+Suécia Suécia
+AIK	AIK
+Suécia Suécia
+custo zero
+Ulrik Fredriksen	Ulrik Fredriksen
+Zagueiro
+27	Noruega	
+Fredrikstad FK	Fredrikstad FK
+Noruega Eliteserien
+Sem clube	Sem clube
+-
+Dylan Borrero	Dylan Borrero
+Ponta-Esquerda
+24	Colômbia	
+Chapecoense	Chapecoense
+Brasil Brasil
+Sem clube	Sem clube
+-
+Daniel De Sousa	Daniel De Sousa
+Ponta-Direita
+22	Venezuela
+Portugal	
+Universidad Central de Venezuela	UCV FC
+Venezuela Venezuela
+Deportivo La Guaira	Dep. La Guaira
+Venezuela Venezuela
+custo zero
+Antony Velasco	Antony Velasco
+Centroavante
+27	Colômbia	
+Anzoátegui FC	Anzoátegui
+Venezuela Venezuela
+Portuguesa FC	Portuguesa FC
+Venezuela Venezuela
+Empréstimo
+Santiago Daniele	Santiago Daniele
+Zagueiro
+21	Argentina	
+CA Chacarita Juniors	Chacarita Jrs.
+Argentina Primera Nacional
+CA Banfield	Banfield
+Argentina Torneo Apertura
+€90mil
+Tah Anunga	Tah Anunga
+Meia Central
+30	Camarões
+Estados Unidos	
+FC Cincinnati	Cincinnati
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Teenage Hadebe	Teenage Hadebe
+Zagueiro
+31	Zimbabué	
+FC Cincinnati	Cincinnati
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Matas Ramanauskas	Matas Ramanauskas
+Meia Central
+26	Lituânia	
+FK Panevezys	Panevezys
+Lituânia Lituânia
+FK Banga Gargzdai	Banga
+Lituânia Lituânia
+custo zero
+Édgar Zaldívar	Édgar Zaldívar
+Volante
+30	México	
+Atlas Guadalajara	Atlas
+México Liga MX Apertura
+Club Necaxa	Necaxa
+México Liga MX Apertura
+custo zero
+Andy Velasco	Andy Velasco
+Zagueiro
+28	Equador	
+Independiente del Valle	Independiente
+Equador LigaPro Serie A
+Cusco FC	Cusco FC
+Perú Perú
+custo zero
+Miranda	Miranda
+Zagueiro
+26	Brasil	
+Operário FEC	Operário-PR
+Brasil Brasil
+Ceará SC	Ceará
+Brasil Brasil
+?
+Pedrinho	Pedrinho
+Ponta-Esquerda
+27	Brasil
+Itália	
+São Bernardo FC	São Bernardo
+Brasil Campeonato Paulista
+CA Juventus	Juventus-SP
+Brasil Campeonato Paulista
+?
+Pedro Henrique	Pedro Henrique
+Centroavante
+30	Brasil	
+Cuiabá EC	Cuiabá
+Brasil Brasil
+Radomiak Radom	Radomiak
+Polónia Ekstraklasa
+custo zero
+Malte Hallin	Malte Hallin
+Zagueiro
+19	Suécia	
+GIF Sundsvall	GIF Sundsvall
+Suécia Ettan Norra
+Sem clube	Sem clube
+-
+Wesley Natã	Wesley Natã
+Ponta-Esquerda
+18	Brasil	
+Fluminense FC U20	Fluminense U20
+Brasil Brasil
+Fluminense FC	Fluminense
+Brasil Brasil
+-
+Anderson Julio	Anderson Julio
+Ponta-Direita
+30	Equador	
+FC Dallas	Dallas
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Missael Morales	Missael Morales
+Volante
+25	México	
+CD Malacateco	Malacateco
+Guatemala Liga Nacional Apertura
+Sem clube	Sem clube
+-
+Junior Hernández	Junior Hernández
+Lateral Esq.
+27	Colômbia	
+Deportes Tolima	Deportes Tolima
+Colômbia Colômbia
+Junior FC	Junior FC
+Colômbia Colômbia
+?
+Brayan Rovira	Brayan Rovira
+Volante
+30	Colômbia	
+Deportes Tolima	Deportes Tolima
+Colômbia Colômbia
+Junior FC	Junior FC
+Colômbia Colômbia
+?
+Davit Kereselidze	Davit Kereselidze
+Goleiro
+27	Geórgia	
+FC Dila Gori	FC Dila
+Geórgia Erovnuli Liga
+Sem clube	Sem clube
+-
+Filip Benkovic	Filip Benkovic
+Zagueiro
+29	Croácia	
+Shenzhen Peng City Reserves	SZ Peng C. Res.
+China China
+Sem clube	Sem clube
+-
+Andrea Compagno	Andrea Compagno
+Centroavante
+30	Itália	
+Jeonbuk Hyundai Motors	Jeonbuk Hyundai
+Coreia do Sul Coreia do Sul
+Sem clube	Sem clube
+-
+Agustín Álvarez	Agustín Álvarez
+Volante
+25	Uruguai	
+Montevideo City Torque	Mvd City Torque
+Uruguai Liga AUF Apertura
+Club Sporting Cristal	Sport. Cristal
+Perú Perú
+€280mil
+Jogadores	Idade	Nac.	Origem	Destino	
+Quantia paga
+Choco Lozano	Choco Lozano
+Centroavante
+33	Honduras
+Espanha	
+Sem clube	Sem clube
+Deportivo Pasto	Deportivo Pasto
+Colômbia Colômbia
+-
+Bojan Milosavljevic	Bojan Milosavljevic
+Goleiro
+28	Suiça
+Sérvia	
+Lokomotiv Plovdiv	Loko Plovdiv
+Bulgária efbet Liga
+Sem clube	Sem clube
+-
+Giorgi Zaria	Giorgi Zaria
+Meia Ofensivo
+29	Geórgia	
+FK Aktobe	Aktobe
+Cazaquistão Premier Liga
+Sem clube	Sem clube
+-
+Amine Benchaib	Amine Benchaib
+Meia Ofensivo
+28	Bélgica
+Marrocos	
+FK Kauno Zalgiris	Kauno Zalgiris
+Lituânia Lituânia
+Sem clube	Sem clube
+-
+Riquelme	Riquelme
+Lateral Esq.
+24	Brasil	
+CR Vasco da Gama	Vasco da Gama
+Brasil Brasil
+CRB	CRB
+Brasil Brasil
+custo zero
+Tchê Tchê	Tchê Tchê
+Meia Central
+34	Brasil	
+CR Vasco da Gama	Vasco da Gama
+Brasil Brasil
+Sem clube	Sem clube
+-
+Daniel Fuzato	Daniel Fuzato
+Goleiro
+29	Brasil
+Itália	
+CR Vasco da Gama	Vasco da Gama
+Brasil Brasil
+Sem clube	Sem clube
+-
+Fabricio Bustos	Fabricio Bustos
+Lateral Dir.
+30	Argentina	
+Coritiba FC	Coritiba
+Brasil Brasil
+Sem clube	Sem clube
+-
+José Martines	José Martines
+Ponta-Direita
+24	Bolívia	
+CSKA 1948	CSKA 1948
+Bulgária efbet Liga
+Club Deportivo Guabirá	Guabirá
+Bolívia División Profesional
+custo zero
+Brian Sobrero	Brian Sobrero
+Meia Ofensivo
+28	Argentina	
+CSKA 1948	CSKA 1948
+Bulgária efbet Liga
+Botev Plovdiv	Botev Plovdiv
+Bulgária efbet Liga
+custo zero
+Guido Vadalá	Guido Vadalá
+Meia Ofensivo
+29	Argentina
+Itália	
+Coquimbo Unido	Coquimbo
+Chile Liga Primera
+Sem clube	Sem clube
+-
+Danil Skorko	Danil Skorko
+Lateral Dir.
+24	Ucrânia	
+FK Oleksandriya	FK Oleksandriya
+Ucrânia Persha Liga
+Sem clube	Sem clube
+-
+Ramon	Ramon
+Lateral Esq.
+25	Brasil	
+SC Internacional	Internacional
+Brasil Campeonato Gaúcho
+EC Vitória	Vitória
+Brasil Brasil
+€800mil
+Adilbek Zhumakhanov	Adilbek Zhumakhanov
+Zagueiro
+23	Cazaquistão	
+Yelimay Semey	Yelimay
+Cazaquistão Premier Liga
+Qyzyljar Petropavlovsk	Qyzyljar
+Cazaquistão Premier Liga
+custo zero
+Esteban Obregón	Esteban Obregón
+Ponta-Direita
+25	Argentina	
+Montevideo City Torque	Mvd City Torque
+Uruguai Liga AUF Apertura
+Puebla FC	Puebla FC
+México Liga MX Apertura
+€1.00mi
+Stiven Vega	Stiven Vega
+Volante
+28	Colômbia	
+Millonarios Bogotá	Millonarios
+Colômbia Colômbia
+Sem clube	Sem clube
+-
+Jonathan González	Jonathan González
+Volante
+27	México
+Estados Unidos	
+San Jose Earthquakes	SJ Earthquakes
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Noel Buck	Noel Buck
+Meia Central
+21	Inglaterra
+Estados Unidos	
+San Jose Earthquakes	SJ Earthquakes
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Ian Harkes	Ian Harkes
+Meia Central
+31	Estados Unidos
+Inglaterra	
+San Jose Earthquakes	SJ Earthquakes
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Jack Skahan	Jack Skahan
+Meia Central
+28	Estados Unidos	
+San Jose Earthquakes	SJ Earthquakes
+Estados Unidos MLS
+Fim de carreira	Fim de carreira
+-
+Steven Moreira	Steven Moreira
+Lateral Dir.
+32	Cabo Verde
+França	
+Columbus Crew	Columbus
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Jailson	Jailson
+Volante
+31	Brasil	
+Fortaleza EC	Fortaleza
+Brasil Brasil
+Sem clube	Sem clube
+-
+Ronaldo Martínez	Ronaldo Martínez
+Centroavante
+30	Paraguai	
+CA Talleres	CA Talleres
+Argentina Torneo Apertura
+CA Vélez Sarsfield	Vélez Sarsfield
+Argentina Torneo Apertura
+€2.15mi
+Luis Suárez	Luis Suárez
+Centroavante
+39	Uruguai	
+Inter Miami CF	Miami
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Sergio Reguilón	Sergio Reguilón
+Lateral Esq.
+30	Espanha	
+Inter Miami CF	Miami
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Jogadores	Idade	Nac.	Origem	Destino	
+Quantia paga
+Juan Ignacio Díaz	Juan Ignacio Díaz
+Zagueiro
+28	Argentina	
+CD Universidad Católica	Univ. Católica
+Chile Liga Primera
+Sem clube	Sem clube
+-
+Elias Hagen	Elias Hagen
+Volante
+26	Noruega	
+Vålerenga Fotball Elite	Vålerenga
+Noruega Eliteserien
+FCSB	FCSB
+Roménia SuperLiga
+€300mil
+Jakhongir Urozov	Jakhongir Urozov
+Zagueiro
+22	Uzbequistão	
+Dinamo Samarqand	Dinamo
+Uzbequistão Superliga
+Rubin Kazan	Rubin Kazan
+Rússia Premier Liga
+€700mil
+Léo Naldi	Léo Naldi
+Volante
+25	Brasil	
+EC Vitória	Vitória
+Brasil Brasil
+Grêmio Novorizontino	Novorizontino
+Brasil Campeonato Paulista
+?
+Marcelo Benevenuto	Marcelo Benevenuto
+Zagueiro
+30	Brasil	
+Sport Recife	Sport
+Brasil Campeonato Pernambucano
+Sem clube	Sem clube
+-
+Patrick de Paula	Patrick de Paula
+Volante
+27	Brasil	
+Sport Recife	Sport
+Brasil Campeonato Pernambucano
+Sem clube	Sem clube
+-
+Daniel Rojas	Daniel Rojas
+Volante
+26	Bolívia	
+Club Independiente Petrolero	Ind. Petrolero
+Bolívia División Profesional
+Club Aurora	Aurora
+Bolívia División Profesional
+?
+Marcelo Hermes	Marcelo Hermes
+Lateral Esq.
+31	Brasil	
+Criciúma EC	Criciúma
+Brasil Brasil
+Grêmio Novorizontino	Novorizontino
+Brasil Campeonato Paulista
+?
+Sunday Anyanwu	Sunday Anyanwu
+Zagueiro
+26	Nigéria	
+Östersunds FK	Östersund
+Suécia Suécia
+Sem clube	Sem clube
+-
+Hayen Palacios	Hayen Palacios
+Lateral Dir.
+27	Colômbia	
+Athletico Paranaense	Athletico-PR
+Brasil Brasil
+Independiente Medellín	Indep. Medellín
+Colômbia Colômbia
+?
+Nathan	Nathan
+Lateral Dir.
+25	Brasil	
+Santos FC	Santos
+Brasil Campeonato Paulista
+Sem clube	Sem clube
+-
+Lucas Ribeiro	Lucas Ribeiro
+Zagueiro
+27	Brasil	
+Goiás EC	Goiás
+Brasil Brasil
+Grêmio Novorizontino	Novorizontino
+Brasil Campeonato Paulista
+custo zero
+Abdoulaye Doucouré	Abdoulaye Doucouré
+Meia Central
+33	Mali
+França	
+Charlotte FC	Charlotte
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Djibril Diani	Djibril Diani
+Volante
+28	França
+Mali	
+Charlotte FC	Charlotte
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Nikola Petković	Nikola Petković
+Meia Central
+23	Sérvia	
+Charlotte FC	Charlotte
+Estados Unidos MLS
+Seattle Sounders FC	Seattle
+Estados Unidos MLS
+draft
+Liel Abada	Liel Abada
+Ponta-Direita
+25	Israel	
+Charlotte FC	Charlotte
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Oliver Zandén	Oliver Zandén
+Lateral Esq.
+25	Suécia	
+IF Brommapojkarna	Brommapojkarna
+Suécia Suécia
+FC Viktoria Plzen	Viktoria Plzen
+República Checa Chance Liga
+€2.20mi
+Arnold Garita	Arnold Garita
+Centroavante
+31	Camarões
+França	
+Shenzhen Juniors	SZ Juniors
+China China
+Sem clube	Sem clube
+-
+Emil Kornvig	Emil Kornvig
+Meia Ofensivo
+26	Dinamarca	
+Widzew Lodz	Widzew
+Polónia Ekstraklasa
+FK Bodø/Glimt	Bodø/Glimt
+Noruega Eliteserien
+€2.00mi
+Rafael Monti	Rafael Monti
+Centroavante
+27	Argentina	
+SD Aucas	SD Aucas
+Equador LigaPro Serie A
+Sem clube	Sem clube
+-
+José Rivera	José Rivera
+Centroavante
+29	Perú	
+Universitario de Deportes	Universitario
+Perú Perú
+FBC Melgar	FBC Melgar
+Perú Perú
+custo zero
+Barthélémy Diedhiou	Barthélémy Diedhiou
+Ponta-Direita
+25	Senegal	
+FK Auda	Auda
+Letónia Letónia
+Sem clube	Sem clube
+-
+Carlos Robles	Carlos Robles
+Zagueiro
+26	México	
+Atlético La Paz	Atlético La Paz
+México Liga Expansión MX Cl.
+Puebla FC	Puebla FC
+México Liga MX Apertura
+Empréstimo
+Nauryzbek Zhagorov	Nauryzbek Zhagorov
+Lateral Dir.
+28	Cazaquistão	
+Tobol Kostanay	Tobol Kostanay
+Cazaquistão Premier Liga
+Qyzyljar Petropavlovsk	Qyzyljar
+Cazaquistão Premier Liga
+custo zero
+Filipe Machado	Filipe Machado
+Volante
+30	Brasil	
+Goiás EC	Goiás
+Brasil Brasil
+Sem clube	Sem clube
+Jogadores	Idade	Nac.	Origem	Destino	
+Quantia paga
+Lasha Dvali	Lasha Dvali
+Zagueiro
+31	Geórgia	
+CSKA 1948	CSKA 1948
+Bulgária efbet Liga
+Sem clube	Sem clube
+-
+Frédéric Maciel	Frédéric Maciel
+Ponta-Direita
+32	Portugal
+França	
+CSKA 1948	CSKA 1948
+Bulgária efbet Liga
+Sem clube	Sem clube
+-
+Luka Gagnidze	Luka Gagnidze
+Meia Central
+23	Geórgia	
+Sem clube	Sem clube
+Riga FC	Riga
+Letónia Letónia
+-
+Carlinhos	Carlinhos
+Centroavante
+29	Brasil	
+CR Flamengo	Flamengo
+Brasil Brasil
+Ceará SC	Ceará
+Brasil Brasil
+custo zero
+Zé Ricardo	Zé Ricardo
+Volante
+30	Brasil	
+Avaí FC	Avaí
+Brasil Brasil
+Chapecoense	Chapecoense
+Brasil Brasil
+?
+Nathan Camargo	Nathan Camargo
+Volante
+21	Brasil	
+RB Bragantino U20	Bragantino U20
+Brasil Brasil
+Chapecoense	Chapecoense
+Brasil Brasil
+?
+Rafael Tolói	Rafael Tolói
+Zagueiro
+36	Itália
+Brasil	
+São Paulo FC	São Paulo
+Brasil Campeonato Paulista
+Sem clube	Sem clube
+-
+Rogelio Cortéz	Rogelio Cortéz
+Meia Ofensivo
+22	México	
+Club Necaxa	Necaxa
+México Liga MX Apertura
+Sem clube	Sem clube
+-
+Carlos Vargas	Carlos Vargas
+Lateral Esq.
+27	México	
+Club Necaxa	Necaxa
+México Liga MX Apertura
+Sem clube	Sem clube
+-
+Misael Pedroza	Misael Pedroza
+Centroavante
+23	México	
+Club Necaxa	Necaxa
+México Liga MX Apertura
+Tlaxcala FC	Tlaxcala
+México Liga Expansión MX Cl.
+custo zero
+Emilio Martínez	Emilio Martínez
+Lateral Dir.
+23	México	
+Club Necaxa	Necaxa
+México Liga MX Apertura
+Atlético La Paz	Atlético La Paz
+México Liga Expansión MX Cl.
+custo zero
+Kevin Rosero	Kevin Rosero
+Meia Direita
+28	Colômbia	
+Club Necaxa	Necaxa
+México Liga MX Apertura
+Sem clube	Sem clube
+-
+Eduardo García	Eduardo García
+Goleiro
+24	México	
+CD Tapatío	Tapatío
+México Liga Expansión MX Cl.
+Puebla FC	Puebla FC
+México Liga MX Apertura
+?
+Luis Estupiñán	Luis Estupiñán
+Ponta-Esquerda
+27	Equador	
+LDU Quito	LDU Quito
+Equador LigaPro Serie A
+Sem clube	Sem clube
+-
+Mattis Adolfsson	Mattis Adolfsson
+Zagueiro
+25	Suécia	
+Östers IF	Östers IF
+Suécia Suécia
+FK Zalgiris Vilnius	Zalgiris
+Lituânia Lituânia
+?
+Sang-bin Jeong	Sang-bin Jeong
+Centroavante
+24	Coreia do Sul	
+St. Louis CITY SC	St. Louis CITY
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Kyle Hiebert	Kyle Hiebert
+Zagueiro
+29	Canadá	
+St. Louis CITY SC	St. Louis CITY
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Tomáš Ostrák	Tomáš Ostrák
+Meia Ofensivo
+26	República Checa	
+St. Louis CITY SC	St. Louis CITY
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Célio Pompeu	Célio Pompeu
+Ponta-Esquerda
+27	Brasil	
+St. Louis CITY SC	St. Louis CITY
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Gaëtan Laborde	Gaëtan Laborde
+Centroavante
+32	França	
+Al-Diriyah FC	Al-Diriyah
+Arábia Saudita Saudi Pro League
+Sem clube	Sem clube
+-
+Lourenço	Lourenço
+Meia Central
+29	Brasil	
+Goiás EC	Goiás
+Brasil Brasil
+Vila Nova FC	Vila Nova
+Brasil Brasil
+custo zero
+Francisco Solé	Francisco Solé
+Volante
+29	Argentina	
+Universidad Central de Venezuela	UCV FC
+Venezuela Venezuela
+Sem clube	Sem clube
+-
+Solomon John	Solomon John
+Ponta-Direita
+25	Nigéria	
+FK Mlada Boleslav	Mlada Boleslav
+República Checa Chance Liga
+FC Viktoria Plzen	Viktoria Plzen
+República Checa Chance Liga
+€3.00mi
+Jeffrey Gouweleeuw	Jeffrey Gouweleeuw
+Zagueiro
+35	Holanda	
+FC Augsburg	Augsburg
+Alemanha Bundesliga
+Fim de carreira	Fim de carreira
+-
+Carlos Gruezo	Carlos Gruezo
+Volante
+31	Equador	
+Sem clube	Sem clube
+Universitario de Deportes	Universitario
+Perú Perú
+-
+Jogadores	Idade	Nac.	Origem	Destino	
+Quantia paga
+Lucas Fernandes	Lucas Fernandes
+Meia Ofensivo
+29	Brasil	
+São Bernardo FC	São Bernardo
+Brasil Campeonato Paulista
+EC Noroeste	Noroeste
+Brasil Campeonato Paulista
+?
+Joan Castro	Joan Castro
+Lateral Dir.
+29	Colômbia	
+Internacional de Bogotá	Inter Bogotá
+Colômbia Colômbia
+Sem clube	Sem clube
+-
+Ever Valencia	Ever Valencia
+Ponta-Esquerda
+29	Colômbia	
+Deportes Tolima	Deportes Tolima
+Colômbia Colômbia
+Sem clube	Sem clube
+?
+Chukwubuikem Ikwuemesi	Chukwubuikem Ikwuemesi
+Centroavante
+25	Nigéria	
+Oud-Heverlee Leuven	OH Leuven
+Bélgica Jupiler Pro League
+Estrela Vermelha de Belgrado	Estrela V.
+Sérvia Super liga Srbije
+€1.30mi
+Kaique Rocha	Kaique Rocha
+Zagueiro
+25	Brasil	
+Casa Pia AC	Casa Pia
+Portugal Liga Portugal
+Ceará SC	Ceará
+Brasil Brasil
+custo zero
+Sanel Bojadzic	Sanel Bojadzic
+Centroavante
+28	Noruega	
+Odds BK	Odd
+Noruega OBOS-ligaen
+Wolfsberger AC	Wolfsberger AC
+Áustria Bundesliga
+custo zero
+Moisés Villarroel	Moisés Villarroel
+Meia Central
+28	Bolívia	
+Blooming Santa Cruz	Club Blooming
+Bolívia División Profesional
+Bolívar La Paz	Bolívar
+Bolívia División Profesional
+custo zero
+Adalid Terrazas	Adalid Terrazas
+Meia Ofensivo
+26	Bolívia	
+San Antonio Bulo Bulo	SA Bulo Bulo
+Bolívia División Profesional
+Club Always Ready	Always Ready
+Bolívia División Profesional
+custo zero
+Djordje Jovanovic	Djordje Jovanovic
+Ponta-Esquerda
+25	Sérvia	
+FK Radnik Surdulica	Radnik
+Sérvia Super liga Srbije
+Sem clube	Sem clube
+-
+Nurillo Tukhtasinov	Nurillo Tukhtasinov
+Meia Ofensivo
+29	Uzbequistão	
+Dinamo Samarqand	Dinamo
+Uzbequistão Superliga
+Sem clube	Sem clube
+-
+Facundo Rodríguez	Facundo Rodríguez
+Zagueiro
+26	Argentina
+Itália	
+Club Estudiantes de La Plata	Estudiantes LP
+Argentina Torneo Apertura
+CSKA Sofia	CSKA Sofia
+Bulgária efbet Liga
+€1.40mi
+Mamadou Diallo	Mamadou Diallo
+Centroavante
+30	Mauritânia
+França	
+CSKA 1948	CSKA 1948
+Bulgária efbet Liga
+Sem clube	Sem clube
+-
+Jordan Morán	Jordan Morán
+Lateral Dir.
+24	Equador	
+Leones FC	Leones FC
+Equador LigaPro Serie A
+AD Nueve de Octubre	AD 9 de Octubre
+Equador LigaPro Serie A
+custo zero
+Eduardo	Eduardo
+Meia Ofensivo
+37	Brasil	
+Mirassol FC	Mirassol
+Brasil Campeonato Paulista
+Grêmio Novorizontino	Novorizontino
+Brasil Campeonato Paulista
+custo zero
+Ricardo Graça	Ricardo Graça
+Zagueiro
+29	Brasil
+Portugal	
+Sem clube	Sem clube
+Santa Cruz FC	Santa Cruz
+Brasil Campeonato Pernambucano
+-
+Pedro Silva Torrejón	Pedro Silva Torrejón
+Lateral Esq.
+29	Argentina
+Itália	
+Club de Gimnasia y Esgrima La Plata	Gimnasia
+Argentina Torneo Apertura
+Sem clube	Sem clube
+-
+Matheus Donelli	Matheus Donelli
+Goleiro
+24	Brasil
+Emirados Árabes Unidos	
+SC Corinthians	Corinthians
+Brasil Campeonato Paulista
+Shabab Al-Ahli Club	Shabab Al-Ahli
+Emirados Árabes Unidos UAE Pro League
+?
+Rémy Cabella	Rémy Cabella
+Meia Ofensivo
+36	França
+Itália	
+Volos FC	Volos
+Grécia Super League 1
+Sem clube	Sem clube
+-
+David Idowu	David Idowu
+Volante
+26	Nigéria	
+Arda Kardzhali	Arda Kardzhali
+Bulgária efbet Liga
+Sem clube	Sem clube
+-
+Carlos Hernández	Carlos Hernández
+Centroavante
+21	Panamá	
+Veraguas United FC	Veraguas United
+Panamá Liga Panameña Clausura
+CRB	CRB
+Brasil Brasil
+Empréstimo
+Thiago Servín	Thiago Servín
+Zagueiro
+23	Paraguai	
+Club Guaraní	Guaraní
+Paraguai Primera División Apertura
+CD Universidad Católica	Univ. Católica
+Chile Liga Primera
+custo zero
+Abdoulaye Touré	Abdoulaye Touré
+Volante
+32	Guiné
+França	
+Sem clube	Sem clube
+Marko FC	Marko
+Grécia Super League 2
+-
+Elio Rufener	Elio Rufener
+Meia Ofensivo
+19	Suiça	
+BSC Young Boys	Young Boys
+Suiça Super League
+FC Vaduz	FC Vaduz
+Liechtenstein Super League
+Empréstimo
+Elio Rufener	Elio Rufener
+Meia Ofensivo
+19	Suiça	
+BSC Young Boys U21	BSC YB U21
+Suiça Promotion League
+BSC Young Boys	Young Boys
+Suiça Super League
+-
+Julien Lamy	Julien Lamy
+Ponta-Direita
+27	França
+Camarões	
+Lokomotiv Plovdiv	Loko Plovdiv
+Bulgária efbet Liga
+Sem clube	Sem clube
+-Jogadores	Idade	Nac.	Origem	Destino	
+Quantia paga
+Sergio Akieme	Sergio Akieme
+Lateral Esq.
+29	Espanha
+Guiné Equatorial	
+Stade Reims	Reims
+França Ligue 2
+Málaga CF	Málaga CF
+Espanha LaLiga
+Empréstimo
+Zé Marcos	Zé Marcos
+Zagueiro
+28	Brasil	
+EC Vitória	Vitória
+Brasil Brasil
+CA Juventus	Juventus-SP
+Brasil Campeonato Paulista
+?
+Sergio Rochet	Sergio Rochet
+Goleiro
+33	Uruguai
+Itália	
+SC Internacional	Internacional
+Brasil Campeonato Gaúcho
+Sem clube	Sem clube
+-
+Alef Manga	Alef Manga
+Ponta-Esquerda
+32	Brasil	
+Sem clube	Sem clube
+São Bernardo FC	São Bernardo
+Brasil Campeonato Paulista
+-
+Yuri Alberto	Yuri Alberto
+Centroavante
+25	Brasil
+Itália	
+SC Corinthians	Corinthians
+Brasil Campeonato Paulista
+Sem clube	Sem clube
+-
+Ramón Juárez	Ramón Juárez
+Zagueiro
+25	México	
+CF América	América
+México Liga MX Apertura
+Atlas Guadalajara	Atlas
+México Liga MX Apertura
+Empréstimo
+Álvaro Madrid	Álvaro Madrid
+Meia Central
+31	Chile	
+CD Everton	Everton
+Chile Liga Primera
+CSD Colo-Colo	Colo-Colo
+Chile Liga Primera
+€470mil
+Bruno Rodrigues	Bruno Rodrigues
+Ponta-Esquerda
+29	Brasil	
+SE Palmeiras	Palmeiras
+Brasil Campeonato Paulista
+Grêmio FBPA	Grêmio
+Brasil Campeonato Gaúcho
+?
+Aleksandr Zuev	Aleksandr Zuev
+Ponta-Esquerda
+30	Cazaquistão
+Rússia	
+Tobol Kostanay	Tobol Kostanay
+Cazaquistão Premier Liga
+Zhenis Astana	Zhenis
+Cazaquistão Premier Liga
+custo zero
+Cristian Pavón	Cristian Pavón
+Ponta-Direita
+30	Argentina
+Itália	
+Grêmio FBPA	Grêmio
+Brasil Campeonato Gaúcho
+CA Talleres	CA Talleres
+Argentina Torneo Apertura
+custo zero
+Mathías Llontop	Mathías Llontop
+Lateral Esq.
+24	Perú	
+FBC Melgar	FBC Melgar
+Perú Perú
+Universitario de Deportes	Universitario
+Perú Perú
+custo zero
+Aleksandr Zuev	Aleksandr Zuev
+Ponta-Esquerda
+30	Cazaquistão
+Rússia	
+Tobol Kostanay	Tobol Kostanay
+Cazaquistão Premier Liga
+Zhenis Astana	Zhenis
+Cazaquistão Premier Liga
+custo zero
+Tomás Palacios	Tomás Palacios
+Zagueiro
+23	Argentina	
+Inter de Milão	Inter
+Itália Serie A
+Club Estudiantes de La Plata	Estudiantes LP
+Argentina Torneo Apertura
+€6.50mi
+Lucas Lovat	Lucas Lovat
+Lateral Esq.
+29	Brasil	
+CRB	CRB
+Brasil Brasil
+Ferroviária	Ferroviária
+Brasil Campeonato Paulista
+?
+Martín Ortega	Martín Ortega
+Lateral Dir.
+27	Argentina
+Itália	
+CA Newell's Old Boys	Newell's
+Argentina Torneo Apertura
+Sem clube	Sem clube
+-
+Ian Glavinovich	Ian Glavinovich
+Zagueiro
+25	Argentina
+Croácia	
+CA Newell's Old Boys	Newell's
+Argentina Torneo Apertura
+Sem clube	Sem clube
+-
+Oleksandr Zinchenko	Oleksandr Zinchenko
+Lateral Esq.
+30	Ucrânia	
+Sem clube	Sem clube
+Royal Antuérpia FC	Antuérpia
+Bélgica Jupiler Pro League
+-
+Sebastian Nebyla	Sebastian Nebyla
+Meia Central
+24	Eslováquia	
+FK Jablonec	Jablonec
+República Checa Chance Liga
+FC Viktoria Plzen	Viktoria Plzen
+República Checa Chance Liga
+€1.00mi
+Strahinja Manojlovic	Strahinja Manojlovic
+Goleiro
+24	Sérvia
+Bósnia-Herzegovina	
+FK Radnicki Nis	Radnicki Nis
+Sérvia Super liga Srbije
+FK Novi Pazar	Novi Pazar
+Sérvia Super liga Srbije
+?
+Vladislav Vasiljev	Vladislav Vasiljev
+Meia Ofensivo
+29	Cazaquistão	
+Okzhetpes Kokshetau	Okzhetpes
+Cazaquistão Premier Liga
+Shakhter Karaganda	Shakhter K.
+Cazaquistão Premier Liga
+custo zero
+Gregori Anangonó	Gregori Anangonó
+Lateral Dir.
+28	Equador	
+CD Universidad Católica	Univ. Católica
+Equador LigaPro Serie A
+CS Emelec	CS Emelec
+Equador LigaPro Serie A
+custo zero
+Jota	Jota
+Meia Central
+22	Brasil	
+Athletic Club	Athletic
+Brasil Brasil
+CA Juventus	Juventus-SP
+Brasil Campeonato Paulista
+Empréstimo
+Kauan Lindes	Kauan Lindes
+Meia Ofensivo
+23	Brasil	
+Botafogo FR	Botafogo
+Brasil Brasil
+Santa Cruz FC	Santa Cruz
+Brasil Campeonato Pernambucano
+?
+André Luis	André Luis
+Centroavante
+32	Brasil	
+Mirassol FC	Mirassol
+Brasil Campeonato Paulista
+Vila Nova FC	Vila Nova
+Brasil Brasil
+?
+Thiago Maia	Thiago Maia
+Volante
+29	Brasil	
+SC Internacional	Internacional
+Brasil Campeonato Gaúcho
+Sem clube	Sem clube
+ogadores	Idade	Nac.	Origem	Destino	
+Quantia paga
+Rodrigo Rey	Rodrigo Rey
+Goleiro
+35	Argentina
+Itália	
+CA Independiente	Independiente
+Argentina Torneo Apertura
+Sem clube	Sem clube
+-
+Sam Vines	Sam Vines
+Lateral Esq.
+27	Estados Unidos	
+Houston Dynamo FC	Houston
+Estados Unidos MLS
+MLS Pool	MLS Pool
+Estados Unidos Estados Unidos
+custo zero
+Felipe Raipán	Felipe Raipán
+Centroavante
+16	Chile	
+CSD Colo-Colo U18	Colo-Colo U18
+Chile Chile
+CSD Colo-Colo U21	Colo-Colo U21
+Chile Chile
+-
+Josué Colmán	Josué Colmán
+Ponta-Esquerda
+28	Paraguai	
+Club Nacional Asunción	Nacional
+Paraguai Primera División Apertura
+Club Libertad Asuncion	Libertad
+Paraguai Primera División Apertura
+custo zero
+Juan Camilo Pérez	Juan Camilo Pérez
+Lateral Esq.
+28	Venezuela
+Colômbia	
+Carabobo FC	Carabobo FC
+Venezuela Venezuela
+Sem clube	Sem clube
+-
+Nikolay Minkov	Nikolay Minkov
+Lateral Dir.
+29	Bulgária	
+Sem clube	Sem clube
+Cherno More Varna	Cherno More
+Bulgária efbet Liga
+-
+Tim Oermann	Tim Oermann
+Zagueiro
+23	Alemanha	
+Bayer 04 Leverkusen	Leverkusen
+Alemanha Bundesliga
+VfL Wolfsburg	Wolfsburg
+Alemanha 2. Bundesliga
+Empréstimo
+Neto Moura	Neto Moura
+Volante
+30	Brasil	
+Mirassol FC	Mirassol
+Brasil Campeonato Paulista
+Grêmio Novorizontino	Novorizontino
+Brasil Campeonato Paulista
+?
+Thiaguinho	Thiaguinho
+Ponta-Direita
+25	Brasil	
+CRB	CRB
+Brasil Brasil
+EC Juventude	Juventude
+Brasil Campeonato Gaúcho
+?
+Diego Medina	Diego Medina
+Ponta-Direita
+25	México	
+Santos Laguna	Santos Laguna
+México Liga MX Apertura
+Tampico Madero	Tampico Madero
+México Liga Expansión MX Cl.
+Empréstimo
+Antonio Briseño	Antonio Briseño
+Zagueiro
+32	México
+Espanha	
+Deportivo Toluca	Toluca
+México Liga MX Apertura
+Querétaro FC	Querétaro FC
+México Liga MX Apertura
+?
+Matías Borgogno	Matías Borgogno
+Goleiro
+28	Argentina
+Itália	
+CA San Martín (San Juan)	San Martín (SJ)
+Argentina Primera Nacional
+Defensa y Justicia	Def y Justicia
+Argentina Torneo Apertura
+?
+Diego Valdés	Diego Valdés
+Meia Ofensivo
+32	Chile	
+CA Vélez Sarsfield	Vélez Sarsfield
+Argentina Torneo Apertura
+Sem clube	Sem clube
+-
+Tanner Beason	Tanner Beason
+Zagueiro
+29	Estados Unidos	
+New England Revolution	New England
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Diego Fagúndez	Diego Fagúndez
+Ponta-Esquerda
+31	Uruguai
+Estados Unidos	
+New England Revolution	New England
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Wilson Harris	Wilson Harris
+Centroavante
+27	Estados Unidos
+Israel	
+New England Revolution	New England
+Estados Unidos MLS
+Sem clube	Sem clube
+-
+Sam Adekugbe	Sam Adekugbe
+Lateral Esq.
+31	Canadá
+Nigéria	
+Vancouver Whitecaps FC	Vancouver
+Canadá MLS
+Sem clube	Sem clube
+-
+Ranko Veselinović	Ranko Veselinović
+Zagueiro
+27	Sérvia	
+Vancouver Whitecaps FC	Vancouver
+Canadá MLS
+Sem clube	Sem clube
+-
+Mathías Laborda	Mathías Laborda
+Zagueiro
+27	Uruguai
+Itália	
+Vancouver Whitecaps FC	Vancouver
+Canadá MLS
+UNAM Pumas	UNAM Pumas
+México Liga MX Apertura
+custo zero
+Felipe Mora	Felipe Mora
+Centroavante
+33	Chile	
+Atlético de San Luis	San Luis
+México Liga MX Apertura
+CF Universidad de Chile	U. de Chile
+Chile Liga Primera
+custo zero
+Hamza Mendyl	Hamza Mendyl
+Lateral Esq.
+29	Marrocos
+Costa do Marfim	
+Volos FC	Volos
+Grécia Super League 1
+Sem clube	Sem clube
+-
+Aldair Gutiérrez	Aldair Gutiérrez
+Lateral Dir.
+28	Colômbia	
+Atletico Bucaramanga	A. Bucaramanga
+Colômbia Colômbia
+Sem clube	Sem clube
+-
+Yahav Gurfinkel	Yahav Gurfinkel
+Lateral Esq.
+28	Israel
+Hungria	
+Sem clube	Sem clube
+Beitar Jerusalem	B. Jerusalem
+Israel Ligat ha'Al
+-
+Franco Cristaldo	Franco Cristaldo
+Meia Ofensivo
+30	Argentina
+Paraguai	
+CA Talleres	CA Talleres
+Argentina Torneo Apertura
+Sem clube	Sem clube
+-
+Matías Pellegrini	Matías Pellegrini
+Ponta-Direita
+26	Argentina	
+CA Vélez Sarsfield	Vélez Sarsfield
+Argentina Torneo Apertura
+Sem clube	Sem clube
+ogadores	Idade	Nac.	Origem	Destino	
+Quantia paga
+Esteban Fernández	Esteban Fernández
+Meia Ofensivo
+24	Argentina	
+Arsenal FC	Arsenal Sarandí
+Argentina Primera Nacional
+CA Gimnasia y Esgrima (Mendoza)	Gimnasia (M)
+Argentina Torneo Apertura
+?
+Noah Allen	Noah Allen
+Lateral Esq.
+22	Grécia
+Estados Unidos	
+Inter Miami CF	Miami
+Estados Unidos MLS
+Chicago Fire FC	Chicago
+Estados Unidos MLS
+€3.10mi
+Leonel Mosevich	Leonel Mosevich
+Zagueiro
+29	Argentina	
+AA Argentinos Juniors	Argentinos Jrs.
+Argentina Torneo Apertura
+Instituto ACC	Instituto ACC
+Argentina Torneo Apertura
+€375mil
+Jan Biegański	Jan Biegański
+Volante
+24	Polónia	
+MKS Pogon de Estetino	Pogon
+Polónia Ekstraklasa
+Wieczysta Krakow	Wieczysta
+Polónia Ekstraklasa
+€250mil
+Fidel Brice Ambina	Fidel Brice Ambina
+Volante
+25	Camarões	
+Vålerenga Fotball Elite	Vålerenga
+Noruega Eliteserien
+San Jose Earthquakes	SJ Earthquakes
+Estados Unidos MLS
+€1.80mi
+Jesse Lingard	Jesse Lingard
+Meia Ofensivo
+34	Inglaterra
+São Vicente e Granadinas	
+SC Corinthians	Corinthians
+Brasil Campeonato Paulista
+Sem clube	Sem clube
+-
+Hugo	Hugo
+Lateral Esq.
+29	Brasil	
+SC Corinthians	Corinthians
+Brasil Campeonato Paulista
+Sem clube	Sem clube
+-
+Lucas Possignolo	Lucas Possignolo
+Zagueiro
+32	Brasil
+Portugal	
+Zhejiang FC	ZJ FC
+China China
+Sem clube	Sem clube
+-
+Matthew Corcoran	Matthew Corcoran
+Volante
+20	Estados Unidos	
+Nashville SC	Nashville
+Estados Unidos MLS
+Charlotte FC	Charlotte
+Estados Unidos MLS
+€1.50mi
+Filip Milojevic	Filip Milojevic
+Zagueiro
+21	Áustria
+Sérvia	
+SCR Altach	SCR Altach
+Áustria Bundesliga
+1.FC Heidenheim 1846	Heidenheim
+Alemanha 2. Bundesliga
+€450mil
+Ilya Moskalenchik	Ilya Moskalenchik
+Lateral Esq.
+23	Bielorrússia	
+Arsenal Tula	Arsenal Tula
+Rússia 1.Division
+ML Vitebsk	ML Vitebsk
+Bielorrússia Vysshaya Liga
+custo zero
+Nicolás Johansen	Nicolás Johansen
+Centroavante
+27	Argentina	
+Coquimbo Unido	Coquimbo
+Chile Liga Primera
+CF Atlante	Atlante
+México Liga MX Apertura
+€880mil
+Hrvoje Ilic	Hrvoje Ilic
+Meia Ofensivo
+27	Croácia	
+Yelimay Semey	Yelimay
+Cazaquistão Premier Liga
+Sem clube	Sem clube
+-
+Finn Porath	Finn Porath
+Meia Ofensivo
+29	Alemanha	
+Schalke 04	Schalke
+Alemanha Bundesliga
+VfL Osnabrück	VfL Osnabrück
+Alemanha 2. Bundesliga
+?
+André Boman	André Boman
+Lateral Dir.
+25	Suécia	
+Halmstads BK	Halmstads BK
+Suécia Suécia
+FCSB	FCSB
+Roménia SuperLiga
+?
+Hernan Lupu	Hernan Lupu
+Volante
+22	Perú	
+Alianza Atlético Sullana	Alianza Atl.
+Perú Perú
+Universitario de Deportes	Universitario
+Perú Perú
+custo zero
+Ronaldo	Ronaldo
+Volante
+30	Brasil	
+SC Internacional	Internacional
+Brasil Campeonato Gaúcho
+Sem clube	Sem clube
+-
+Felipe Obradovich	Felipe Obradovich
+Volante
+20	Argentina	
+Club Ferro Carril Oeste	Ferro
+Argentina Primera Nacional
+1.FC Nuremberg	Nuremberg
+Alemanha 2. Bundesliga
+€935mil
+Luis Gamboa	Luis Gamboa
+Ponta-Direita
+18	México	
+Atlas Guadalajara	Atlas
+México Liga MX Apertura
+Santos Laguna	Santos Laguna
+México Liga MX Apertura
+€500mil
+Rodrigo Schlegel	Rodrigo Schlegel
+Zagueiro
+29	Argentina
+Alemanha	
+Sem clube	Sem clube
+FC Juárez	FC Juárez
+México Liga MX Apertura
+-
+Alejandro Gómez	Alejandro Gómez
+Zagueiro
+24	México	
+Club Tijuana	Club Tijuana
+México Liga MX Apertura
+CF Monterrey	Monterrey
+México Liga MX Apertura
+?
+Jordán Mohor	Jordán Mohor
+Meia Esquerda
+26	Equador	
+CD Macará	CD Macará
+Equador LigaPro Serie A
+CS Emelec	CS Emelec
+Equador LigaPro Serie A
+custo zero
+Lucas Bruera	Lucas Bruera
+Goleiro
+29	Argentina	
+AA Estudiantes (Río Cuarto)	Estudiantes RC
+Argentina Primera Nacional
+Estudiantes de Mérida	Estudiantes
+Venezuela Venezuela
+custo zero
+Alejandro Azócar	Alejandro Azócar
+Ponta-Direita
+26	Chile	
+Coquimbo Unido	Coquimbo
+Chile Liga Primera
+Sem clube	Sem clube
+-
+Jack Elliott	Jack Elliott
+Zagueiro
+31	Inglaterra
+Escócia	
+Chicago Fire FC	Chicago
+Estados Unidos MLS
+Austin FC	Austin
+Estados Unidos MLS
+€465mil
+
+Jogadores	Idade	Nac.	Origem	Destino	
+Quantia paga
+Santiago Cartagena	Santiago Cartagena
+Volante
+24	Uruguai	
+Club Deportivo Maldonado	CD Maldonado
+Uruguai Liga AUF Apertura
+Sem clube	Sem clube
+-
+Isak Hansen-Aarøen	Isak Hansen-Aarøen
+Meia Central
+22	Noruega	
+NEC Nijmegen	NEC Nijmegen
+Holanda Eredivisie
+Hammarby IF	Hammarby
+Suécia Suécia
+?
+Jae-min Seo	Jae-min Seo
+Meia Central
+23	Coreia do Sul	
+Incheon United	Incheon Utd.
+Coreia do Sul Coreia do Sul
+Jeonbuk Hyundai Motors	Jeonbuk Hyundai
+Coreia do Sul Coreia do Sul
+?
+Dorny Romero	Dorny Romero
+Centroavante
+28	República Dominicana	
+Bolívar La Paz	Bolívar
+Bolívia División Profesional
+Sem clube	Sem clube
+-
+Denzell García	Denzell García
+Volante
+23	México	
+FC Juárez	FC Juárez
+México Liga MX Apertura
+Atlas Guadalajara	Atlas
+México Liga MX Apertura
+€7.95mi
+José Pachuca	José Pachuca
+Zagueiro
+21	México	
+Puebla FC	Puebla FC
+México Liga MX Apertura
+Club Tijuana	Club Tijuana
+México Liga MX Apertura
+Empréstimo
+André Bava	André Bava
+Ponta-Esquerda
+29	Brasil
+Itália	
+Sem clube	Sem clube
+Santa Cruz FC	Santa Cruz
+Brasil Campeonato Pernambucano
+-
+Rodrigo Rodrigues	Rodrigo Rodrigues
+Centroavante
+26	Brasil
+Espanha	
+Mirassol FC	Mirassol
+Brasil Campeonato Paulista
+Operário FEC	Operário-PR
+Brasil Brasil
+?
+Mateo Gamarra	Mateo Gamarra
+Zagueiro
+26	Paraguai	
+Club Olimpia	Olimpia
+Paraguai Primera División Apertura
+CF Monterrey	Monterrey
+México Liga MX Apertura
+€3.75mi
+Maximiliano Romero	Maximiliano Romero
+Centroavante
+27	Argentina	
+AA Argentinos Juniors	Argentinos Jrs.
+Argentina Torneo Apertura
+Club León	León
+México Liga MX Apertura
+?
+Pablo González	Pablo González
+Meia Ofensivo
+30	Uruguai	
+Guayaquil City FC	Guayaquil City
+Equador LigaPro Serie A
+CD Macará	CD Macará
+Equador LigaPro Serie A
+custo zero
+Mauricio Arrasco	Mauricio Arrasco
+Meia Ofensivo
+22	Perú	
+FC Cajamarca	FC Cajamarca
+Perú Perú
+Club Alianza Lima	Alianza Lima
+Perú Perú
+custo zero
+Hereda	Hereda
+Lateral Dir.
+28	Brasil	
+CRB	CRB
+Brasil Brasil
+Sem clube	Sem clube
+-
+Danielzinho	Danielzinho
+Meia Ofensivo
+30	Brasil	
+CRB	CRB
+Brasil Brasil
+Sem clube	Sem clube
+-
+Fernandinho	Fernandinho
+Ponta-Esquerda
+29	Brasil	
+Mirassol FC	Mirassol
+Brasil Campeonato Paulista
+Sem clube	Sem clube
+-
+Facundo Silvera	Facundo Silvera
+Lateral Esq.
+29	Uruguai	
+Montevideo City Torque	Mvd City Torque
+Uruguai Liga AUF Apertura
+Club Nacional	Nacional
+Uruguai Liga AUF Apertura
+custo zero
+Segundo Portocarrero	Segundo Portocarrero
+Lateral Esq.
+30	Equador	
+Leones FC	Leones FC
+Equador LigaPro Serie A
+Persepolis FC	Persepolis FC
+Irão Persian Gulf League
+custo zero
+Santiago Kubiszyn	Santiago Kubiszyn
+Meia Ofensivo
+24	Argentina	
+Club Deportivo Morón	Dep. Morón
+Argentina Primera Nacional
+Sem clube	Sem clube
+-
+Richarlison	Richarlison
+Centroavante
+29	Brasil	
+Tottenham Hotspur 	Tottenham
+Inglaterra Premier League
+Trabzonspor	Trabzonspor
+Turquia Süper Lig
+€8.00mi
+Bård Finne	Bård Finne
+Centroavante
+31	Noruega	
+SK Brann	SK Brann
+Noruega Eliteserien
+Sem clube	Sem clube
+-
+Fabrício Daniel	Fabrício Daniel
+Ponta-Direita
+29	Brasil	
+São Bernardo FC	São Bernardo
+Brasil Campeonato Paulista
+Sem clube	Sem clube
+-
+Enzo	Enzo
+Lateral Esq.
+24	Brasil	
+CSA	CSA
+Brasil Brasil
+São Bernardo FC	São Bernardo
+Brasil Campeonato Paulista
+?
+Richet Gómez	Richet Gómez
+Zagueiro
+28	Bolívia	
+Club Always Ready	Always Ready
+Bolívia División Profesional
+Bolívar La Paz	Bolívar
+Bolívia División Profesional
+custo zero
+Juan David Cuesta	Juan David Cuesta
+Lateral Dir.
+29	Colômbia	
+Once Caldas	Once Caldas
+Colômbia Colômbia
+Junior FC	Junior FC
+Colômbia Colômbia
+?
+Luciano Paredes	Luciano Paredes
+Lateral Dir.
+24	Argentina	
+Club Deportivo Maipú	Dep. Maipú
+Argentina Primera Nacional
+CA Gimnasia y Esgrima (Mendoza)	Gimnasia (M)
+Argentina Torneo Apertura
+?

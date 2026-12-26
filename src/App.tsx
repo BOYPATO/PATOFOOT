@@ -216,6 +216,11 @@ import {
   WORLD_STADIUMS_VERSION,
 } from './data/worldStadiumsOverride';
 import {
+  DECEMBER_2026_TRANSFERS_VERSION,
+  applyDecember2026TransfersToClubs,
+  applyDecember2026TransfersToFreeAgents,
+} from './data/december2026TransfersOverride';
+import {
   CURRENT_SOCCERWIKI_BRASIL_VERSION,
   upgradeSaveWithSoccerWikiBrasil,
 } from './utils/soccerWikiBrazilEngine';
@@ -1476,6 +1481,8 @@ function sanitizeSave(save: GameSave): GameSave {
     (save.southAmericaStadiumsVersion ?? 0) < SOUTH_AMERICA_STADIUMS_VERSION;
   const needsWorldStadiumsMigration =
     (save.worldStadiumsVersion ?? 0) < WORLD_STADIUMS_VERSION;
+  const needsDecember2026TransfersMigration =
+    (save.december2026TransfersVersion ?? 0) < DECEMBER_2026_TRANSFERS_VERSION;
   const needsSerieD2027ParticipantsMigration =
     (save.serieD2027ParticipantsVersion ?? 0) < CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION &&
     saSeasonYear <= 2027;
@@ -4561,12 +4568,23 @@ function sanitizeSave(save: GameSave): GameSave {
     calibratedClubs,
     getCachedOct2026SquadProfiles()
   );
-  const oct2026HydratedClubs = needsRatingsMigration
+  const preCalibratedClubs = needsRatingsMigration
     ? calibrateAllClubsRealism(rawOct2026HydratedClubs, {
         preserveUserProgress: true,
         userClubId: resolvedSaveUserClubId,
       })
     : rawOct2026HydratedClubs;
+  const dec2026TransfersResult = needsDecember2026TransfersMigration
+    ? applyDecember2026TransfersToClubs(
+        preCalibratedClubs,
+        (save.transferMarket || []).map((p) =>
+          ensurePlayerContractFields(p, p.nationality || 'Brasil')
+        )
+      )
+    : null;
+  const oct2026HydratedClubs = dec2026TransfersResult
+    ? dec2026TransfersResult.clubs
+    : preCalibratedClubs;
 
   const hydratedUserClub =
     oct2026HydratedClubs.find((c) => c.id === resolvedSaveUserClubId) || oct2026HydratedClubs[0];
@@ -4602,6 +4620,7 @@ function sanitizeSave(save: GameSave): GameSave {
     europeStadiumsVersion: EUROPE_STADIUMS_VERSION,
     southAmericaStadiumsVersion: SOUTH_AMERICA_STADIUMS_VERSION,
     worldStadiumsVersion: WORLD_STADIUMS_VERSION,
+    december2026TransfersVersion: DECEMBER_2026_TRANSFERS_VERSION,
     serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
     serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
     ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,
@@ -4693,6 +4712,15 @@ function sanitizeSave(save: GameSave): GameSave {
           (p) => !p.id.startsWith('fa_2026_') && !signedPlayerIds.has(p.id)
         );
         baseMarket = [...freshFreeAgents, ...dynamicCareerFreeAgents];
+      }
+      if (dec2026TransfersResult) {
+        baseMarket = applyDecember2026TransfersToFreeAgents(
+          baseMarket,
+          oct2026HydratedClubs,
+          dec2026TransfersResult.releasedToFreeAgents,
+          dec2026TransfersResult.consumedFreeAgentIds,
+          dec2026TransfersResult.consumedFreeAgentNames
+        );
       }
       const activeMarketYear = save.currentSeasonYear || 2026;
       const youthPrefix = `youth_market_${activeMarketYear}_`;
@@ -6784,6 +6812,7 @@ export default function App() {
       europeStadiumsVersion: EUROPE_STADIUMS_VERSION,
       southAmericaStadiumsVersion: SOUTH_AMERICA_STADIUMS_VERSION,
       worldStadiumsVersion: WORLD_STADIUMS_VERSION,
+      december2026TransfersVersion: DECEMBER_2026_TRANSFERS_VERSION,
       serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
       serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
       ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,
@@ -14066,6 +14095,7 @@ export default function App() {
         europeStadiumsVersion: EUROPE_STADIUMS_VERSION,
         southAmericaStadiumsVersion: SOUTH_AMERICA_STADIUMS_VERSION,
         worldStadiumsVersion: WORLD_STADIUMS_VERSION,
+        december2026TransfersVersion: DECEMBER_2026_TRANSFERS_VERSION,
         serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
         serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
         ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,

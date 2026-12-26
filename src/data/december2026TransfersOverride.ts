@@ -1,0 +1,839 @@
+import { Club, DetailedRole, Division, Player, Position } from '../types/game';
+import { getClubEconomyProfile } from '../utils/clubEconomyScale';
+import { computeRealisticPotential, recalculatePlayerEconomics } from '../utils/clubRatingsEngine';
+
+export const DECEMBER_2026_TRANSFERS_VERSION = 2;
+
+interface ClubToClubTransferSpec {
+  name: string;
+  fromClubId: string;
+  toClubId: string;
+  age?: number;
+  detailedRole?: DetailedRole;
+  nationality?: string;
+}
+
+interface FreeAgentSigningSpec {
+  name: string;
+  toClubId: string;
+  age: number;
+  detailedRole: DetailedRole;
+  overall: number;
+  nationality: string;
+}
+
+interface ClubDepartureSpec {
+  name: string;
+  fromClubId: string;
+  age?: number;
+}
+
+interface NewSigningSpec {
+  idSuffix: string;
+  name: string;
+  toClubId: string;
+  age: number;
+  detailedRole: DetailedRole;
+  overall: number;
+  nationality: string;
+}
+
+// Grupo 1: Transferências Clube → Clube (atletas reais presentes no clube de origem no jogo)
+const CLUB_TO_CLUB_TRANSFERS: readonly ClubToClubTransferSpec[] = [
+  // Lote 1 (Dezembro 2026)
+  { name: 'Jack Maher', fromClubId: 'wl_usa_nsh', toClubId: 'wl_usa_sj', age: 27, detailedRole: 'ZAG' },
+  { name: 'Nathan Bishop', fromClubId: 'eu_wim', toClubId: 'eu_lut', age: 27, detailedRole: 'GOL' },
+  { name: 'Tobias Brenan', fromClubId: 'eu_bro', toClubId: 'eu_eng5_wea', age: 20, detailedRole: 'MEI' },
+  { name: 'Jeff King', fromClubId: 'eu_yor', toClubId: 'eu_eng5_bor', age: 30, detailedRole: 'MEI' },
+  { name: 'Ronan Maher', fromClubId: 'eu_wal', toClubId: 'eu_eng5_yeo', age: 21, detailedRole: 'MEI' },
+  { name: 'Craig Hewitt', fromClubId: 'eu_yor', toClubId: 'eu_eng5_scu', age: 23, detailedRole: 'MEI' },
+  { name: 'Mathis Lainé', fromClubId: 'eu_sb29', toClubId: 'eu_fra3_fbb', age: 19, detailedRole: 'ATA' },
+  { name: 'César Obongo', fromClubId: 'eu_dfco', toClubId: 'eu_fra3_orl', age: 20, detailedRole: 'LAT' },
+  // Lote 2 (Dezembro 2026)
+  { name: 'Zé Marcos', fromClubId: 'vit', toClubId: 'sp_juv', age: 28, detailedRole: 'ZAG' },
+  { name: 'Zé Ricardo', fromClubId: 'ava', toClubId: 'cha', age: 30, detailedRole: 'VOL' },
+  { name: 'Riquelme', fromClubId: 'vas', toClubId: 'crb', age: 24, detailedRole: 'LAT' },
+  { name: 'Jáderson', fromClubId: 'rem', toClubId: 'afe', age: 26, detailedRole: 'ATA' },
+  { name: 'Patrick Brey', fromClubId: 'bsp', toClubId: 'rem', age: 29, detailedRole: 'LAT' },
+  { name: 'Thiaguinho', fromClubId: 'crb', toClubId: 'juv', age: 25, detailedRole: 'ATA' },
+  { name: 'Lucas Lovat', fromClubId: 'crb', toClubId: 'afe', age: 29, detailedRole: 'LAT' },
+  { name: 'Jota', fromClubId: 'ath', toClubId: 'sp_juv', age: 22, detailedRole: 'MEI' },
+  { name: 'André Luís', fromClubId: 'mir', toClubId: 'vil', age: 32, detailedRole: 'ATA' },
+  { name: 'Kaique Rocha', fromClubId: 'eu_cas_pt', toClubId: 'cea', age: 25, detailedRole: 'ZAG' },
+  { name: 'Marcelo Hermes', fromClubId: 'cri', toClubId: 'nov', age: 31, detailedRole: 'LAT' },
+  { name: 'Lucas Ribeiro', fromClubId: 'goi', toClubId: 'nov', age: 27, detailedRole: 'ZAG' },
+  { name: 'Miranda', fromClubId: 'ope', toClubId: 'cea', age: 26, detailedRole: 'ZAG' },
+  { name: 'Pedro Henrique', fromClubId: 'cui', toClubId: 'eu_pol_rad', age: 30, detailedRole: 'ATA' },
+  { name: 'Piero Magalhães', fromClubId: 'shu', toClubId: 'mel', age: 25, detailedRole: 'ATA' },
+  { name: 'Erick Canales', fromClubId: 'dga', toClubId: 'scr', age: 25, detailedRole: 'LAT' },
+  { name: 'David Seger', fromClubId: 'eu_hac_se', toClubId: 'eu_aik_se', age: 27, detailedRole: 'MEI' },
+  { name: 'Daniel De Sousa', fromClubId: 'ucv', toClubId: 'lgu', age: 22, detailedRole: 'ATA' },
+  { name: 'Antônio Velasco', fromClubId: 'anz', toClubId: 'por_ve', age: 27, detailedRole: 'ATA' },
+  { name: 'Édgar Zaldívar', fromClubId: 'wl_mex_atl', toClubId: 'wl_mex_nec', age: 30, detailedRole: 'VOL' },
+  { name: 'Andy Velasco', fromClubId: 'idv', toClubId: 'cus', age: 28, detailedRole: 'ZAG' },
+  { name: 'Pedrinho', fromClubId: 'sbe', toClubId: 'sp_juv', age: 27, detailedRole: 'ATA' },
+  { name: 'Júnior Hernández', fromClubId: 'tol', toClubId: 'jun', age: 27, detailedRole: 'LAT' },
+  { name: 'Brayan Rovira', fromClubId: 'tol', toClubId: 'jun', age: 30, detailedRole: 'VOL' },
+  { name: 'Esteban Obregón', fromClubId: 'mct', toClubId: 'wl_mex_pue', age: 25, detailedRole: 'ATA' },
+  { name: 'Daniel Rojas', fromClubId: 'ipe', toClubId: 'aur', age: 26, detailedRole: 'VOL' },
+  { name: 'Oliver Zandén', fromClubId: 'eu_bp_se', toClubId: 'eu_sp1_plz', age: 25, detailedRole: 'LAT' },
+  { name: 'José Rivera', fromClubId: 'uni', toClubId: 'mel', age: 29, detailedRole: 'ATA' },
+  { name: 'Misael Pedroza', fromClubId: 'wl_mex_nec', toClubId: 'wl_mxe_tla', age: 23, detailedRole: 'ATA' },
+  { name: 'Emílio Martínez', fromClubId: 'wl_mex_nec', toClubId: 'wl_mxe_lap', age: 23, detailedRole: 'LAT' },
+  { name: 'Lucas Fernandes', fromClubId: 'sbe', toClubId: 'sp_nor', age: 29, detailedRole: 'MEI' },
+  { name: 'Chukwubuikem Ikwuemesi', fromClubId: 'eu_ohl', toClubId: 'eu_sp2_est', age: 25, detailedRole: 'ATA' },
+  { name: 'Moisés Villarroel', fromClubId: 'blo', toClubId: 'bol', age: 28, detailedRole: 'MEI' },
+  { name: 'Adalide Terrazas', fromClubId: 'sab', toClubId: 'alw', age: 26, detailedRole: 'MEI' },
+  { name: 'Jordan Morán', fromClubId: 'equ_leo', toClubId: 'sa_equ2_9_de_octubre', age: 24, detailedRole: 'LAT' },
+  { name: 'Eduardo', fromClubId: 'mir', toClubId: 'nov', age: 37, detailedRole: 'MEI' },
+  { name: 'Thiago Servín', fromClubId: 'gua_py', toClubId: 'uca', age: 23, detailedRole: 'ZAG' },
+  { name: 'Sergio Akieme', fromClubId: 'eu_sdr', toClubId: 'eu_mlg', age: 29, detailedRole: 'LAT' },
+  { name: 'Ramón Juárez', fromClubId: 'wl_mex_ame', toClubId: 'wl_mex_atl', age: 25, detailedRole: 'ZAG' },
+  { name: 'Cristian Pavón', fromClubId: 'gre', toClubId: 'tal', age: 30, detailedRole: 'ATA' },
+  { name: 'Sebastian Nebyla', fromClubId: 'eu_sp2_jab', toClubId: 'eu_sp1_plz', age: 24, detailedRole: 'MEI' },
+  { name: 'Strahinja Manojlović', fromClubId: 'eu_srb_radnis', toClubId: 'eu_srb_np', age: 24, detailedRole: 'GOL' },
+  { name: 'Gregori Anangonó', fromClubId: 'uca_eq', toClubId: 'eme', age: 28, detailedRole: 'LAT' },
+  { name: 'Josué Colmán', fromClubId: 'nac_py', toClubId: 'lib', age: 28, detailedRole: 'ATA' },
+  { name: 'Tim Oermann', fromClubId: 'eu_b04', toClubId: 'eu_wob', age: 23, detailedRole: 'ZAG' },
+  { name: 'Neto Moura', fromClubId: 'mir', toClubId: 'nov', age: 30, detailedRole: 'VOL' },
+  { name: 'Diego Medina', fromClubId: 'wl_mex_san', toClubId: 'wl_mxe_jai', age: 25, detailedRole: 'ATA' },
+  { name: 'Antonio Briseño', fromClubId: 'wl_mex_tol', toClubId: 'wl_mex_que', age: 32, detailedRole: 'ZAG' },
+  { name: 'Mathías Laborda', fromClubId: 'wl_usa_van', toClubId: 'wl_mex_pum', age: 27, detailedRole: 'ZAG' },
+  { name: 'Felipe Mora', fromClubId: 'wl_mex_slp', toClubId: 'uch', age: 33, detailedRole: 'ATA' },
+  { name: 'Fidel Brice Ambina', fromClubId: 'eu_val_no', toClubId: 'wl_usa_sj', age: 25, detailedRole: 'VOL' },
+  { name: 'Matthew Corcoran', fromClubId: 'wl_usa_nsh', toClubId: 'wl_usa_clt', age: 20, detailedRole: 'VOL' },
+  { name: 'Nicolás Johansen', fromClubId: 'coq', toClubId: 'wl_mex_ate', age: 27, detailedRole: 'ATA' },
+  { name: 'Finn Porath', fromClubId: 'eu_s04', toClubId: 'eu_vfl', age: 29, detailedRole: 'MEI' },
+  { name: 'André Boman', fromClubId: 'eu_hal_se', toClubId: 'eu_sp2_ste', age: 25, detailedRole: 'LAT' },
+  { name: 'Hernan Lupu', fromClubId: 'aas', toClubId: 'uni', age: 22, detailedRole: 'VOL' },
+  { name: 'Felipe Obradovich', fromClubId: 'sa_arg2_ferro', toClubId: 'eu_fcn', age: 20, detailedRole: 'VOL' },
+  { name: 'Luís Gamboa', fromClubId: 'wl_mex_atl', toClubId: 'wl_mex_san', age: 18, detailedRole: 'ATA' },
+  { name: 'Alejandro Gómez', fromClubId: 'wl_mex_tij', toClubId: 'wl_mex_mty', age: 24, detailedRole: 'ZAG' },
+  { name: 'Jordânia Mohor', fromClubId: 'mac', toClubId: 'eme', age: 26, detailedRole: 'MEI' },
+  { name: 'Lucas Bruera', fromClubId: 'erc', toClubId: 'eme_ve', age: 29, detailedRole: 'GOL' },
+  { name: 'Jack Elliott', fromClubId: 'wl_usa_chi', toClubId: 'wl_usa_aus', age: 31, detailedRole: 'ZAG' },
+  { name: 'Isak Hansen-Aarøen', fromClubId: 'eu_nec', toClubId: 'eu_ham_se', age: 22, detailedRole: 'MEI' },
+  { name: 'Denzell García', fromClubId: 'wl_mex_jua', toClubId: 'wl_mex_atl', age: 23, detailedRole: 'VOL' },
+  { name: 'José Pachuca', fromClubId: 'wl_mex_pue', toClubId: 'wl_mex_tij', age: 21, detailedRole: 'ZAG' },
+  { name: 'Mateo Gamarra', fromClubId: 'oli', toClubId: 'wl_mex_mty', age: 26, detailedRole: 'ZAG' },
+  { name: 'Pablo González', fromClubId: 'equ_gua', toClubId: 'mac', age: 30, detailedRole: 'MEI' },
+  { name: 'Mauricio Arrasco', fromClubId: 'per_caj', toClubId: 'ali', age: 22, detailedRole: 'MEI' },
+  { name: 'Facundo Silvera', fromClubId: 'mct', toClubId: 'nac', age: 29, detailedRole: 'LAT' },
+  { name: 'Segundo Portocarrero', fromClubId: 'equ_leo', toClubId: 'wl_irn_prs', age: 30, detailedRole: 'LAT' },
+  { name: 'Richarlison', fromClubId: 'eu_tot', toClubId: 'eu_tra_tr', age: 29, detailedRole: 'ATA' },
+  { name: 'Richet Gómez', fromClubId: 'alw', toClubId: 'bol', age: 28, detailedRole: 'ZAG' },
+  { name: 'Juan David Cuesta', fromClubId: 'onc', toClubId: 'jun', age: 29, detailedRole: 'LAT' },
+];
+
+// Grupo 2: Agentes livres já presentes no mercado → Clube do jogo
+const FREE_AGENT_SIGNINGS: readonly FreeAgentSigningSpec[] = [
+  // Lote 1
+  { name: 'Glenn Bijl', toClubId: 'eu_exc', age: 31, detailedRole: 'LAT', overall: 69, nationality: 'Holanda' },
+  { name: 'Carlos Júnior', toClubId: 'wl_tha_bru', age: 31, detailedRole: 'ATA', overall: 75, nationality: 'Brasil' },
+  // Lote 2
+  { name: 'Choco Lozano', toClubId: 'pas', age: 33, detailedRole: 'ATA', overall: 69, nationality: 'Honduras' },
+  { name: 'Luka Gagnidze', toClubId: 'eu_sp2_rig', age: 23, detailedRole: 'MEI', overall: 71, nationality: 'Geórgia' },
+  { name: 'Carlos Gruezo', toClubId: 'uni', age: 31, detailedRole: 'VOL', overall: 72, nationality: 'Equador' },
+  { name: 'Ricardo Graça', toClubId: 'stc', age: 29, detailedRole: 'ZAG', overall: 69, nationality: 'Brasil' },
+  { name: 'Alef Manga', toClubId: 'sbe', age: 32, detailedRole: 'ATA', overall: 72, nationality: 'Brasil' },
+  { name: 'Oleksandr Zinchenko', toClubId: 'eu_ant', age: 30, detailedRole: 'LAT', overall: 79, nationality: 'Ucrânia' },
+  { name: 'Rodrigo Schlegel', toClubId: 'wl_mex_jua', age: 29, detailedRole: 'ZAG', overall: 75, nationality: 'Argentina' },
+];
+
+// Grupo 3A: Aposentadorias (remove do clube, não vai para agentes livres)
+const RETIREMENTS: readonly ClubDepartureSpec[] = [
+  // Lote 1
+  { name: 'Nuno Santos', fromClubId: 'eu_scp' },
+  { name: 'Hugo Wentges', fromClubId: 'eu_ned2_mvv' },
+  // Lote 2
+  { name: 'Hugo Lloris', fromClubId: 'wl_usa_lafc' },
+  { name: 'Jack Skahan', fromClubId: 'wl_usa_sj' },
+  { name: 'Jeffrey Gouweleeuw', fromClubId: 'eu_fca' },
+];
+
+// Grupo 3B: Rescisões / Sem clube (remove do clube e envia para agentes livres)
+const RELEASES_TO_FREE_AGENTS: readonly ClubDepartureSpec[] = [
+  // Lote 1
+  { name: 'Benito Raman', fromClubId: 'eu_mec', age: 32 },
+  { name: 'Jawad El Yamiq', fromClubId: 'eu_eyu', age: 34 },
+  { name: 'Aleksandar Jovanović', fromClubId: 'eu_koc', age: 33 },
+  // Lote 2
+  { name: 'Héctor Herrera', fromClubId: 'wl_usa_hou', age: 36 },
+  { name: 'Diadié Samassekou', fromClubId: 'wl_usa_hou', age: 30 },
+  { name: 'Duane Holmes', fromClubId: 'wl_usa_hou', age: 32 },
+  { name: 'Tchê Tchê', fromClubId: 'vas', age: 34 },
+  { name: 'Daniel Fuzato', fromClubId: 'vas', age: 29 },
+  { name: 'Fabricio Bustos', fromClubId: 'cfc', age: 30 },
+  { name: 'Dylan Borrero', fromClubId: 'cha', age: 24 },
+  { name: 'Jair', fromClubId: 'vas', age: 32 },
+  { name: 'Yago Felipe', fromClubId: 'cha', age: 31 },
+  { name: 'Marcinho', fromClubId: 'cha', age: 31 },
+  { name: 'Everton Ribeiro', fromClubId: 'bah', age: 37 },
+  { name: 'João Paulo', fromClubId: 'cha', age: 29 },
+  { name: 'Carlos Terán', fromClubId: 'cap', age: 26 },
+  { name: 'Hereda', fromClubId: 'crb', age: 28 },
+  { name: 'Danielzinho', fromClubId: 'crb', age: 30 },
+  { name: 'Jailson', fromClubId: 'for', age: 31 },
+  { name: 'Thalis', fromClubId: 'lon', age: 30 },
+  { name: 'Fábio Gomes', fromClubId: 'cui', age: 29 },
+  { name: 'Antônio Carlos', fromClubId: 'wl_usa_hou', age: 33 },
+  { name: 'Yeimar Gómez Andrade', fromClubId: 'wl_usa_sea', age: 34 },
+  { name: 'Antino Lopez', fromClubId: 'wl_usa_sea', age: 24 },
+  { name: 'Caden Clark', fromClubId: 'wl_usa_sea', age: 23 },
+  { name: 'Kamal Miller', fromClubId: 'wl_usa_por', age: 29 },
+  { name: 'Omir Fernandez', fromClubId: 'wl_usa_por', age: 27 },
+  { name: 'Filipe Quinton', fromClubId: 'wl_usa_rsl', age: 27 },
+  { name: 'Saba Lobjanidze', fromClubId: 'wl_usa_rsl', age: 32 },
+  { name: 'Alexandros Katranis', fromClubId: 'wl_usa_rsl', age: 28 },
+  { name: 'David Ayala', fromClubId: 'wl_usa_mia', age: 24 },
+  { name: 'Ulrik Fredriksen', fromClubId: 'eu_fre_no', age: 27 },
+  { name: 'Tah Anunga', fromClubId: 'wl_usa_cin', age: 30 },
+  { name: 'Adolescente Hadebe', fromClubId: 'wl_usa_cin', age: 31 },
+  { name: 'Anderson Julio', fromClubId: 'wl_usa_dal', age: 30 },
+  { name: 'Amine Benchaib', fromClubId: 'eu_sp2_zal', age: 28 },
+  { name: 'Guido Vadalá', fromClubId: 'coq', age: 29 },
+  { name: 'Stiven Vega', fromClubId: 'mil', age: 28 },
+  { name: 'Jonathan González', fromClubId: 'wl_usa_sj', age: 27 },
+  { name: 'Noel Buck', fromClubId: 'wl_usa_sj', age: 21 },
+  { name: 'Ian Harkes', fromClubId: 'wl_usa_sj', age: 31 },
+  { name: 'Steven Moreira', fromClubId: 'wl_usa_clb', age: 32 },
+  { name: 'Luis Suárez', fromClubId: 'wl_usa_mia', age: 39 },
+  { name: 'Sergio Reguilón', fromClubId: 'wl_usa_mia', age: 30 },
+  { name: 'Juan Ignacio Díaz', fromClubId: 'uca', age: 28 },
+  { name: 'Marcelo Benevenuto', fromClubId: 'spo', age: 30 },
+  { name: 'Patrick de Paula', fromClubId: 'spo', age: 27 },
+  { name: 'Abdoulaye Doucouré', fromClubId: 'wl_usa_clt', age: 33 },
+  { name: 'Djibril Diani', fromClubId: 'wl_usa_clt', age: 28 },
+  { name: 'Liel Abada', fromClubId: 'wl_usa_clt', age: 25 },
+  { name: 'Rafael Monti', fromClubId: 'auc', age: 27 },
+  { name: 'Rafael Tolói', fromClubId: 'sao', age: 36 },
+  { name: 'Rogelio Cortéz', fromClubId: 'wl_mex_nec', age: 22 },
+  { name: 'Carlos Vargas', fromClubId: 'wl_mex_nec', age: 27 },
+  { name: 'Kevin Rosero', fromClubId: 'wl_mex_nec', age: 28 },
+  { name: 'Sang-bin Jeong', fromClubId: 'wl_usa_stl', age: 24 },
+  { name: 'Kyle Hiebert', fromClubId: 'wl_usa_stl', age: 29 },
+  { name: 'Tomas Ostrák', fromClubId: 'wl_usa_stl', age: 26 },
+  { name: 'Célio Pompeu', fromClubId: 'wl_usa_stl', age: 27 },
+  { name: 'Gaëtan Laborde', fromClubId: 'wl_sau_dir', age: 32 },
+  { name: 'Francisco Solé', fromClubId: 'ucv', age: 29 },
+  { name: 'Joan Castro', fromClubId: 'col_ibo', age: 29 },
+  { name: 'Ever Valencia', fromClubId: 'tol', age: 29 },
+  { name: 'Pedro Silva Torrejón', fromClubId: 'glp', age: 29 },
+  { name: 'Rémy Cabella', fromClubId: 'eu_vol_gr', age: 36 },
+  { name: 'Sérgio Rochet', fromClubId: 'int', age: 33 },
+  { name: 'Yuri Alberto', fromClubId: 'cor', age: 25 },
+  { name: 'Martín Ortega', fromClubId: 'nob', age: 27 },
+  { name: 'Ian Glavinovich', fromClubId: 'nob', age: 25 },
+  { name: 'Thiago Maia', fromClubId: 'int', age: 29 },
+  { name: 'Rodrigo Rey', fromClubId: 'ind', age: 35 },
+  { name: 'Juan Camilo Pérez', fromClubId: 'cbb', age: 28 },
+  { name: 'Diego Valdés', fromClubId: 'vel', age: 32 },
+  { name: 'Tanner Beason', fromClubId: 'wl_usa_ne', age: 29 },
+  { name: 'Diego Fagúndez', fromClubId: 'wl_usa_ne', age: 31 },
+  { name: 'Wilson Harris', fromClubId: 'wl_usa_ne', age: 27 },
+  { name: 'Sam Adekugbe', fromClubId: 'wl_usa_van', age: 31 },
+  { name: 'Ranko Veselinović', fromClubId: 'wl_usa_van', age: 27 },
+  { name: 'Hamza Mendyl', fromClubId: 'eu_vol_gr', age: 29 },
+  { name: 'Aldair Gutiérrez', fromClubId: 'buc', age: 28 },
+  { name: 'Franco Cristaldo', fromClubId: 'tal', age: 30 },
+  { name: 'Matías Pellegrini', fromClubId: 'vel', age: 26 },
+  { name: 'Jesse Lingard', fromClubId: 'cor', age: 34 },
+  { name: 'Hugo', fromClubId: 'cor', age: 29 },
+  { name: 'Ronaldo', fromClubId: 'int', age: 30 },
+  { name: 'Alejandro Azócar', fromClubId: 'coq', age: 26 },
+  { name: 'Santiago Cartagena', fromClubId: 'uru_mal', age: 24 },
+  { name: 'Dorny Romero', fromClubId: 'bol', age: 28 },
+  { name: 'Fernandinho', fromClubId: 'mir', age: 29 },
+  { name: 'Santiago Kubiszyn', fromClubId: 'sa_arg2_moron', age: 24 },
+  { name: 'Bård Finne', fromClubId: 'eu_bra_no', age: 31 },
+  { name: 'Fabrício Daniel', fromClubId: 'sbe', age: 29 },
+];
+
+// Grupo 3C: Empréstimos para clubes fora do jogo (remove do clube de origem)
+const EXTERNAL_LOANS_OUT: readonly ClubDepartureSpec[] = [
+  { name: 'Louis Millard', fromClubId: 'eu_swi' },
+  { name: 'Justin Ferizaj', fromClubId: 'eu_cra' },
+  { name: 'Michael Luxon', fromClubId: 'eu_gil' },
+  { name: 'Jackson Izquierdo', fromClubId: 'eu_cra' },
+];
+
+// Grupo 4: Contratações para clubes existentes no jogo (atleta ainda não presente no clube)
+const NEW_SIGNINGS: readonly NewSigningSpec[] = [
+  // Lote 1
+  { idSuffix: 'tariqe_fosu', name: 'Tariqe Fosu', toClubId: 'eu_bro', age: 31, detailedRole: 'ATA', overall: 64, nationality: 'Gana' },
+  { idSuffix: 'jadel_katongo', name: 'Jadel Katongo', toClubId: 'eu_shw', age: 22, detailedRole: 'ZAG', overall: 65, nationality: 'Inglaterra' },
+  { idSuffix: 'tobi_oluwayemi', name: 'Tobi Oluwayemi', toClubId: 'eu_sco_mot', age: 23, detailedRole: 'GOL', overall: 66, nationality: 'Inglaterra' },
+  { idSuffix: 'evan_khouri', name: 'Evan Khouri', toClubId: 'eu_bnt', age: 23, detailedRole: 'MEI', overall: 62, nationality: 'Inglaterra' },
+  { idSuffix: 'ismael_benktib', name: 'Ismael Benktib', toClubId: 'wl_mar_codm', age: 28, detailedRole: 'MEI', overall: 64, nationality: 'Marrocos' },
+  { idSuffix: 'alex_blesa', name: 'Álex Blesa', toClubId: 'eu_esp3_ter', age: 24, detailedRole: 'MEI', overall: 63, nationality: 'Espanha' },
+  { idSuffix: 'rico_browne', name: 'Rico Browne', toClubId: 'eu_eng5_fgr', age: 22, detailedRole: 'ZAG', overall: 61, nationality: 'Inglaterra' },
+  { idSuffix: 'jokubas_mazionis', name: 'Jokūbas Mažionis', toClubId: 'eu_eng5_fgr', age: 20, detailedRole: 'ZAG', overall: 60, nationality: 'Lituânia' },
+  { idSuffix: 'noah_dupont', name: 'Noah DuPont', toClubId: 'eu_eng5_sby', age: 19, detailedRole: 'ZAG', overall: 59, nationality: 'Inglaterra' },
+  { idSuffix: 'belkacem_dali_amar', name: 'Belkacem Dali-Amar', toClubId: 'eu_fra3_aub', age: 28, detailedRole: 'MEI', overall: 63, nationality: 'França' },
+  { idSuffix: 'everton_oleary', name: "Everton O'Leary", toClubId: 'wl_aus_auk', age: 22, detailedRole: 'LAT', overall: 63, nationality: 'Nova Zelândia' },
+  { idSuffix: 'hui_gyun_lee', name: 'Hui Gyun Lee', toClubId: 'wl_kor_gcm', age: 28, detailedRole: 'ATA', overall: 68, nationality: 'Coreia do Sul' },
+  { idSuffix: 'niklas_ramsbacher', name: 'Niklas Ramsbacher', toClubId: 'eu_aut_wac', age: 19, detailedRole: 'MEI', overall: 62, nationality: 'Áustria' },
+  // Lote 2
+  { idSuffix: 'nathan_camargo', name: 'Nathan Camargo', toClubId: 'cha', age: 21, detailedRole: 'VOL', overall: 62, nationality: 'Brasil' },
+  { idSuffix: 'jose_martines', name: 'José Martines', toClubId: 'gua_bo', age: 24, detailedRole: 'ATA', overall: 61, nationality: 'Bolívia' },
+  { idSuffix: 'elio_rufener', name: 'Elio Rufener', toClubId: 'eu_vad_ch', age: 19, detailedRole: 'MEI', overall: 62, nationality: 'Suíça' },
+  { idSuffix: 'andre_bava', name: 'André Bava', toClubId: 'stc', age: 29, detailedRole: 'ATA', overall: 65, nationality: 'Brasil' },
+];
+
+export const DECEMBER_2026_CONSUMED_FREE_AGENT_NAMES = new Set<string>(
+  FREE_AGENT_SIGNINGS.map((s) => normPlayerName(s.name))
+);
+
+export function normPlayerName(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/['’`\-_.]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function getPositionFromRole(role: DetailedRole): Position {
+  if (role === 'GOL') return 'GK';
+  if (role === 'ZAG' || role === 'LAT') return 'DF';
+  if (role === 'VOL' || role === 'MEI') return 'MF';
+  return 'FW';
+}
+
+function stableHash(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h >>> 0);
+}
+
+function getDefaultSpecialSkill(role: DetailedRole, overall: number, seed: number): string {
+  const skillsByRole: Record<DetailedRole, string[]> = {
+    GOL: ['Reflexos', 'Saída de Gol', 'Defesa de Pênalti', 'Reposição Rápida'],
+    ZAG: ['Marcação Firme', 'Jogo Aéreo', 'Desarme Limpo', 'Liderança Defensiva'],
+    LAT: ['Cruzamento Preciso', 'Apoio Ofensivo', 'Fôlego', 'Cobertura Rápida'],
+    VOL: ['Cão de Guarda', 'Passe Vertical', 'Interceptação', 'Resistência'],
+    MEI: ['Visão de Jogo', 'Passe Decisivo', 'Chute de Longe', 'Bola Parada'],
+    ATA: ['Finalizador Clínico', 'Drible Curto', 'Faro de Gol', 'Velocista'],
+  };
+  if (overall < 64 && seed % 3 === 0) return 'Regular';
+  const pool = skillsByRole[role];
+  return pool[seed % pool.length];
+}
+
+function pickAvailableSquadNumber(squad: Player[], role: DetailedRole, seed: number): number {
+  const used = new Set(squad.map((p) => p.squadNumber));
+  const preferred: number[] =
+    role === 'GOL'
+      ? [1, 12, 22, 23, 30, 31, 33, 40]
+      : role === 'ZAG'
+      ? [2, 3, 4, 5, 13, 14, 15, 24, 26, 28, 34]
+      : role === 'LAT'
+      ? [2, 6, 16, 19, 21, 25, 27, 29, 32]
+      : role === 'VOL'
+      ? [5, 6, 8, 15, 17, 18, 21, 24, 28, 35]
+      : role === 'MEI'
+      ? [7, 8, 10, 11, 14, 16, 18, 20, 22, 27, 36]
+      : [9, 10, 11, 17, 18, 19, 20, 23, 29, 37, 39];
+  for (const num of preferred) {
+    if (!used.has(num)) return num;
+  }
+  for (let n = 1; n <= 99; n++) {
+    const candidate = ((n + seed) % 99) + 1;
+    if (!used.has(candidate)) return candidate;
+  }
+  return 99;
+}
+
+function buildClubContext(club: Club) {
+  return {
+    id: club.id,
+    division: club.division,
+    reputation: club.reputation,
+    country: club.country,
+    europeanLeagueId: club.europeanLeagueId,
+    southAmericanLeagueId: club.southAmericanLeagueId,
+    worldLeagueId: club.worldLeagueId,
+  };
+}
+
+function adaptPlayerEconomicsForClub(player: Player, club: Club): Player {
+  const ctx = buildClubContext(club);
+  const { marketValue, wage } = recalculatePlayerEconomics(
+    player.overall,
+    player.age,
+    club.division,
+    ctx
+  );
+  const profile = getClubEconomyProfile(ctx);
+  const releaseClause = Math.max(
+    profile.clauseFloor,
+    Math.round((marketValue * (player.overall >= 80 ? 2.4 : 1.9)) / 10_000) * 10_000
+  );
+  return {
+    ...player,
+    wage,
+    marketValue,
+    releaseClause,
+    potential: computeRealisticPotential(player.overall, player.age, club.division),
+  };
+}
+
+function createSignedPlayer(
+  id: string,
+  name: string,
+  detailedRole: DetailedRole,
+  overall: number,
+  age: number,
+  nationality: string,
+  club: Club
+): Player {
+  const seed = stableHash(`${id}_${name}_${club.id}`);
+  const safeOvr = Math.max(48, Math.min(96, Math.round(overall)));
+  const safeAge = Math.max(16, Math.min(43, Math.round(age)));
+  const squadNumber = pickAvailableSquadNumber(club.squad, detailedRole, seed);
+  const ctx = buildClubContext(club);
+  const { marketValue, wage } = recalculatePlayerEconomics(safeOvr, safeAge, club.division, ctx);
+  const profile = getClubEconomyProfile(ctx);
+  const releaseClause = Math.max(
+    profile.clauseFloor,
+    Math.round((marketValue * (safeOvr >= 80 ? 2.4 : 1.9)) / 10_000) * 10_000
+  );
+  const contractYears =
+    safeAge <= 21 ? 3 + (seed % 2) : safeAge >= 33 ? 1 + (seed % 2) : 2 + (seed % 3);
+  const preferredFoot: Player['preferredFoot'] =
+    seed % 11 === 0 ? 'Ambidestro' : seed % 4 === 0 ? 'Canhoto' : 'Destro';
+
+  return {
+    id,
+    name,
+    nationality,
+    position: getPositionFromRole(detailedRole),
+    detailedRole,
+    overall: safeOvr,
+    age: safeAge,
+    condition: 96 + (seed % 5),
+    morale: 'Boa',
+    wage,
+    marketValue,
+    releaseClause,
+    contractYears,
+    preferredFoot,
+    specialSkill: getDefaultSpecialSkill(detailedRole, safeOvr, seed),
+    matches: 0,
+    goals: 0,
+    assists: 0,
+    yellowCards: 0,
+    redCards: 0,
+    competitionYellowCards: {},
+    competitionRedCards: {},
+    suspensions: [],
+    isSuspended: false,
+    injuryWeeks: 0,
+    isStarter: false,
+    isSubstitute: false,
+    squadNumber,
+    ratingAverage: Number((6.5 + Math.min(1.1, Math.max(0, (safeOvr - 62) * 0.035))).toFixed(1)),
+    seasonStartOverall: safeOvr,
+    potential: computeRealisticPotential(safeOvr, safeAge, club.division),
+  };
+}
+
+function promoteReplacementIfStarterRemoved(squad: Player[], removed: Player): Player[] {
+  if (!removed.isStarter) return squad;
+  const currentStarters = squad.filter((p) => p.isStarter).length;
+  if (currentStarters >= 11) return squad;
+
+  const candidates = squad
+    .filter((p) => !p.isStarter)
+    .sort((a, b) => {
+      const aSamePos = a.position === removed.position ? 1 : 0;
+      const bSamePos = b.position === removed.position ? 1 : 0;
+      if (aSamePos !== bSamePos) return bSamePos - aSamePos;
+      const aSub = a.isSubstitute ? 1 : 0;
+      const bSub = b.isSubstitute ? 1 : 0;
+      if (aSub !== bSub) return bSub - aSub;
+      return b.overall - a.overall;
+    });
+  const replacement = candidates[0];
+  if (!replacement) return squad;
+
+  return squad.map((p) =>
+    p.id === replacement.id
+      ? {
+          ...p,
+          isStarter: true,
+          isSubstitute: false,
+          pitchSlot: removed.pitchSlot,
+        }
+      : p
+  );
+}
+
+function removePlayerFromClub(
+  club: Club,
+  targetName: string
+): { updatedClub: Club; removedPlayer: Player | null } {
+  const targetNorm = normPlayerName(targetName);
+  const idx = club.squad.findIndex((p) => normPlayerName(p.name) === targetNorm);
+  if (idx === -1) return { updatedClub: club, removedPlayer: null };
+
+  const removed = club.squad[idx];
+  const remaining = club.squad.filter((_, i) => i !== idx);
+  const rebalanced = promoteReplacementIfStarterRemoved(remaining, removed);
+  return {
+    updatedClub: {
+      ...club,
+      squad: rebalanced,
+    },
+    removedPlayer: removed,
+  };
+}
+
+function hasPlayerByName(club: Club, name: string): boolean {
+  const target = normPlayerName(name);
+  return club.squad.some((p) => normPlayerName(p.name) === target);
+}
+
+function recalcClubOverallSummary(club: Club): Club {
+  if (club.squad.length === 0) return club;
+  const starters = club.squad.filter((p) => p.isStarter);
+  const pool =
+    starters.length > 0
+      ? starters
+      : [...club.squad].sort((a, b) => b.overall - a.overall).slice(0, 11);
+  const avg = (items: Player[], fallback: number) =>
+    items.length > 0
+      ? Math.round(items.reduce((sum, p) => sum + p.overall, 0) / items.length)
+      : fallback;
+
+  const overall = avg(pool, 60);
+  const attack = avg(
+    pool.filter((p) => p.position === 'FW'),
+    overall
+  );
+  const midfield = avg(
+    pool.filter((p) => p.position === 'MF'),
+    overall
+  );
+  const defense = avg(
+    pool.filter((p) => p.position === 'GK' || p.position === 'DF'),
+    overall
+  );
+  const totalSquadWages = club.squad.reduce((sum, p) => sum + (p.wage || 0), 0);
+
+  return {
+    ...club,
+    finances: club.finances
+      ? {
+          ...club.finances,
+          weeklyExpenses: totalSquadWages,
+        }
+      : club.finances,
+    ...(club.seasonStartSectorRatings
+      ? {
+          seasonStartSectorRatings: {
+            overall,
+            defense,
+            midfield,
+            attack,
+          },
+        }
+      : {}),
+  };
+}
+
+export interface December2026TransfersResult {
+  clubs: Club[];
+  releasedToFreeAgents: Player[];
+  consumedFreeAgentIds: Set<string>;
+  consumedFreeAgentNames: Set<string>;
+  touchedClubIds: Set<string>;
+}
+
+export function applyDecember2026TransfersToClubs(
+  clubs: Club[],
+  freeAgentsSource: Player[] = []
+): December2026TransfersResult {
+  const clubIndexById = new Map<string, number>();
+  for (let i = 0; i < clubs.length; i++) {
+    clubIndexById.set(clubs[i].id, i);
+  }
+
+  const nextClubs = clubs.slice();
+  const touchedClubIds = new Set<string>();
+  const releasedToFreeAgents: Player[] = [];
+  const consumedFreeAgentIds = new Set<string>();
+  const consumedFreeAgentNames = new Set<string>();
+
+  const getClub = (id: string): Club | null => {
+    const idx = clubIndexById.get(id);
+    return idx === undefined ? null : nextClubs[idx];
+  };
+  const setClub = (club: Club) => {
+    const idx = clubIndexById.get(club.id);
+    if (idx === undefined) return;
+    nextClubs[idx] = club;
+    touchedClubIds.add(club.id);
+  };
+
+  // Build lookup of free agents by normalized name
+  const freeAgentByNormName = new Map<string, Player>();
+  for (const fa of freeAgentsSource) {
+    const key = normPlayerName(fa.name);
+    if (!freeAgentByNormName.has(key)) {
+      freeAgentByNormName.set(key, fa);
+    }
+  }
+
+  // 1) Club → Club transfers
+  for (const spec of CLUB_TO_CLUB_TRANSFERS) {
+    const fromClub = getClub(spec.fromClubId);
+    const toClub = getClub(spec.toClubId);
+    if (!fromClub || !toClub) continue;
+
+    const { updatedClub: updatedFrom, removedPlayer } = removePlayerFromClub(fromClub, spec.name);
+    if (removedPlayer) {
+      setClub(updatedFrom);
+    }
+
+    if (hasPlayerByName(toClub, spec.name)) {
+      continue;
+    }
+
+    if (removedPlayer) {
+      const targetRole = spec.detailedRole || removedPlayer.detailedRole;
+      const movedBase: Player = {
+        ...removedPlayer,
+        name: removedPlayer.name,
+        age: spec.age ?? removedPlayer.age,
+        detailedRole: targetRole,
+        position: getPositionFromRole(targetRole),
+        nationality: spec.nationality || removedPlayer.nationality,
+        isStarter: false,
+        isSubstitute: false,
+        pitchSlot: undefined,
+        squadNumber: pickAvailableSquadNumber(
+          toClub.squad,
+          targetRole,
+          stableHash(`${removedPlayer.id}_${toClub.id}`)
+        ),
+        matches: 0,
+        goals: 0,
+        assists: 0,
+        yellowCards: 0,
+        redCards: 0,
+        competitionYellowCards: {},
+        competitionRedCards: {},
+        suspensions: [],
+        isSuspended: false,
+        injuryWeeks: 0,
+      };
+      const movedPlayer = adaptPlayerEconomicsForClub(movedBase, toClub);
+      setClub({
+        ...toClub,
+        squad: [...toClub.squad, movedPlayer],
+      });
+    }
+  }
+
+  // 2) Free Agents → In-game Clubs
+  for (const spec of FREE_AGENT_SIGNINGS) {
+    const toClub = getClub(spec.toClubId);
+    if (!toClub) continue;
+    const key = normPlayerName(spec.name);
+    const sourceFa = freeAgentByNormName.get(key);
+    if (sourceFa) {
+      consumedFreeAgentIds.add(sourceFa.id);
+    }
+    consumedFreeAgentNames.add(key);
+
+    if (hasPlayerByName(toClub, spec.name)) {
+      continue;
+    }
+
+    const signedPlayer = sourceFa
+      ? adaptPlayerEconomicsForClub(
+          {
+            ...sourceFa,
+            age: spec.age,
+            detailedRole: spec.detailedRole,
+            position: getPositionFromRole(spec.detailedRole),
+            nationality: sourceFa.nationality || spec.nationality,
+            isStarter: false,
+            isSubstitute: false,
+            pitchSlot: undefined,
+            squadNumber: pickAvailableSquadNumber(
+              toClub.squad,
+              spec.detailedRole,
+              stableHash(`${sourceFa.id}_${toClub.id}`)
+            ),
+          },
+          toClub
+        )
+      : createSignedPlayer(
+          `dec2026_fa_${spec.toClubId}_${key.replace(/\s+/g, '_')}`,
+          spec.name,
+          spec.detailedRole,
+          spec.overall,
+          spec.age,
+          spec.nationality,
+          toClub
+        );
+
+    setClub({
+      ...toClub,
+      squad: [...toClub.squad, signedPlayer],
+    });
+  }
+
+  // 3A) Retirements (remove from origin club only)
+  for (const spec of RETIREMENTS) {
+    const fromClub = getClub(spec.fromClubId);
+    if (!fromClub) continue;
+    const { updatedClub, removedPlayer } = removePlayerFromClub(fromClub, spec.name);
+    if (removedPlayer) {
+      setClub(updatedClub);
+    }
+  }
+
+  // 3B) Releases (remove from origin club & add to Free Agents)
+  for (const spec of RELEASES_TO_FREE_AGENTS) {
+    const fromClub = getClub(spec.fromClubId);
+    if (!fromClub) continue;
+    const { updatedClub, removedPlayer } = removePlayerFromClub(fromClub, spec.name);
+    if (removedPlayer) {
+      setClub(updatedClub);
+      const targetDiv: Division =
+        removedPlayer.overall >= 76
+          ? 'A'
+          : removedPlayer.overall >= 70
+          ? 'B'
+          : removedPlayer.overall >= 62
+          ? 'C'
+          : 'EST';
+      const nat = removedPlayer.nationality || fromClub.country || 'Brasil';
+      const age = spec.age ?? removedPlayer.age;
+      const { marketValue, wage } = recalculatePlayerEconomics(
+        removedPlayer.overall,
+        age,
+        targetDiv,
+        { division: targetDiv, country: nat }
+      );
+      releasedToFreeAgents.push({
+        ...removedPlayer,
+        id: `fa_dec2026_${normPlayerName(removedPlayer.name).replace(/\s+/g, '_')}`,
+        age,
+        wage,
+        marketValue,
+        isStarter: false,
+        isSubstitute: false,
+        pitchSlot: undefined,
+        contractYears: 1,
+        matches: 0,
+        goals: 0,
+        assists: 0,
+        yellowCards: 0,
+        redCards: 0,
+        competitionYellowCards: {},
+        competitionRedCards: {},
+        suspensions: [],
+        isSuspended: false,
+      });
+    }
+  }
+
+  // 3C) Loans out to non-game clubs (remove from origin club only)
+  for (const spec of EXTERNAL_LOANS_OUT) {
+    const fromClub = getClub(spec.fromClubId);
+    if (!fromClub) continue;
+    const { updatedClub, removedPlayer } = removePlayerFromClub(fromClub, spec.name);
+    if (removedPlayer) {
+      setClub(updatedClub);
+    }
+  }
+
+  // 4) New signings into in-game clubs
+  for (const spec of NEW_SIGNINGS) {
+    const toClub = getClub(spec.toClubId);
+    if (!toClub) continue;
+    if (hasPlayerByName(toClub, spec.name)) continue;
+
+    const signedPlayer = createSignedPlayer(
+      `dec2026_${spec.toClubId}_${spec.idSuffix}`,
+      spec.name,
+      spec.detailedRole,
+      spec.overall,
+      spec.age,
+      spec.nationality,
+      toClub
+    );
+    setClub({
+      ...toClub,
+      squad: [...toClub.squad, signedPlayer],
+    });
+  }
+
+  // Recalculate summary ratings/wages for touched clubs
+  for (const clubId of touchedClubIds) {
+    const idx = clubIndexById.get(clubId);
+    if (idx !== undefined) {
+      nextClubs[idx] = recalcClubOverallSummary(nextClubs[idx]);
+    }
+  }
+
+  return {
+    clubs: nextClubs,
+    releasedToFreeAgents,
+    consumedFreeAgentIds,
+    consumedFreeAgentNames,
+    touchedClubIds,
+  };
+}
+
+export function applyDecember2026TransfersToFreeAgents(
+  freeAgents: Player[],
+  clubsAfter: Club[],
+  releasedToFreeAgents: Player[],
+  consumedFreeAgentIds: Set<string>,
+  consumedFreeAgentNames: Set<string> = DECEMBER_2026_CONSUMED_FREE_AGENT_NAMES
+): Player[] {
+  const clubPlayerIds = new Set<string>();
+  const clubPlayerNormNames = new Set<string>();
+  for (const club of clubsAfter) {
+    for (const p of club.squad || []) {
+      clubPlayerIds.add(p.id);
+      clubPlayerNormNames.add(normPlayerName(p.name));
+    }
+  }
+
+  const seenIds = new Set<string>();
+  const seenNames = new Set<string>();
+  const result: Player[] = [];
+
+  for (const fa of freeAgents) {
+    const norm = normPlayerName(fa.name);
+    if (consumedFreeAgentIds.has(fa.id)) continue;
+    if (consumedFreeAgentNames.has(norm)) continue;
+    if (clubPlayerIds.has(fa.id)) continue;
+    if (seenIds.has(fa.id) || seenNames.has(norm)) continue;
+    seenIds.add(fa.id);
+    seenNames.add(norm);
+    result.push(fa);
+  }
+
+  for (const released of releasedToFreeAgents) {
+    const norm = normPlayerName(released.name);
+    if (consumedFreeAgentNames.has(norm)) continue;
+    if (clubPlayerIds.has(released.id)) continue;
+    if (seenIds.has(released.id) || seenNames.has(norm)) continue;
+    seenIds.add(released.id);
+    seenNames.add(norm);
+    result.push(released);
+  }
+
+  return result;
+}

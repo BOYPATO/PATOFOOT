@@ -41,6 +41,10 @@ import { applyEuropeStadiumsOverride } from './europeStadiumsOverride';
 import { applySouthAmericaStadiumsOverride } from './southAmericaStadiumsOverride';
 import { applyWorldStadiumsOverride } from './worldStadiumsOverride';
 import {
+  applyDecember2026TransfersToClubs,
+  applyDecember2026TransfersToFreeAgents,
+} from './december2026TransfersOverride';
+import {
   BRAZIL_SERIES_A_B_C_META,
   BRAZIL_SERIE_D_META,
   BRAZIL_ESTADUAIS_EXTRA_META,
@@ -3665,18 +3669,32 @@ export function generateInitialClubs(): Club[] {
     seen.add(club.id);
     uniqueClubs.push(club);
   }
-  return calibrateAllClubsRealism(
-    applyWorldStadiumsOverride(
-      applySouthAmericaStadiumsOverride(
-        applyEuropeStadiumsOverride(
-          applyBrazilStadiumsOverride(
-            applyVerifiedClubCrestsToClubs(ensureArgentina2027ClubTiers(uniqueClubs))
-          )
+  const clubsBeforeDecTransfers = applyWorldStadiumsOverride(
+    applySouthAmericaStadiumsOverride(
+      applyEuropeStadiumsOverride(
+        applyBrazilStadiumsOverride(
+          applyVerifiedClubCrestsToClubs(ensureArgentina2027ClubTiers(uniqueClubs))
         )
       )
     )
   );
+  const dec2026Transfers = applyDecember2026TransfersToClubs(
+    clubsBeforeDecTransfers,
+    buildBaseFreeAgents()
+  );
+  cachedDec2026TransfersDelta = {
+    releasedToFreeAgents: dec2026Transfers.releasedToFreeAgents,
+    consumedFreeAgentIds: dec2026Transfers.consumedFreeAgentIds,
+    consumedFreeAgentNames: dec2026Transfers.consumedFreeAgentNames,
+  };
+  return calibrateAllClubsRealism(dec2026Transfers.clubs);
 }
+
+let cachedDec2026TransfersDelta: {
+  releasedToFreeAgents: Player[];
+  consumedFreeAgentIds: Set<string>;
+  consumedFreeAgentNames: Set<string>;
+} | null = null;
 
 export function getBaseInitialClubsReadonly(): Club[] {
   if (!cachedReadonlyClubs) {
@@ -4046,7 +4064,7 @@ export function generateInitialStandings(clubIds: string[]): Standing[] {
   }));
 }
 
-export function generateFreeAgents(): Player[] {
+function buildBaseFreeAgents(): Player[] {
   return FREE_AGENTS_2026_SPECS.map(([name, role, ovr, age, nat], idx) => {
     const targetDiv: Division = ovr >= 76 ? 'A' : ovr >= 70 ? 'B' : ovr >= 62 ? 'C' : 'EST';
     return createPlayer(
@@ -4064,4 +4082,18 @@ export function generateFreeAgents(): Player[] {
       { division: targetDiv, country: nat }
     );
   });
+}
+
+export function generateFreeAgents(): Player[] {
+  const baseFreeAgents = buildBaseFreeAgents();
+  const clubsAfter = getBaseInitialClubsReadonly();
+  const delta = cachedDec2026TransfersDelta;
+  if (!delta) return baseFreeAgents;
+  return applyDecember2026TransfersToFreeAgents(
+    baseFreeAgents,
+    clubsAfter,
+    delta.releasedToFreeAgents,
+    delta.consumedFreeAgentIds,
+    delta.consumedFreeAgentNames
+  );
 }

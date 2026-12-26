@@ -1,0 +1,4083 @@
+TRANFERENCIAS
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Matic Vrbanec	Matic Vrbanec
+Meia Central
+30	
+NK Alumínio Kidricevo	Alumínio NK
+Eslovênia Prva Liga
+Yangon City FC	Cidade de Yangon
+Myanmar Liga M
+custo zero
+Ollie Dewsbury	Ollie Dewsbury
+Centroavante
+18	
+Bristol Rovers	Bristol Rovers
+Inglaterra Liga Dois
+Truro City FC	Cidade de Truro
+Inglaterra Liga Nacional Sul
+Empréstimo
+Gaddafi Wahab	Gaddafi Wahab
+Meia Ofensivo
+31	
+Kitara FC	Kitara
+Uganda Campeonato Ugandense
+Jamus FC	Jamus FC
+Sudão do SulSudão do Sul
+?
+Jogadores	Idade	Origem	Destino	
+Quantia paga
+Nemanja Krusevac	Nemanja Krusevac
+Meia Central
+28	
+Life FC	Life FC
+Camboja CPL
+Siem Reap United	Siem Reap Utd.
+Camboja Camboja
+custo zero
+Vesley Chea	Vesley Chea
+Volante
+28	
+Boeung Ket	Boeung Ket
+Camboja CPL
+ISI Dangkor Senchey FC	Dangkor Senchey
+Camboja CPL
+Empréstimo
+Tariqe Fosu	Tariqe Fosu
+Ponta-Esquerda
+31	
+Sem clube	Sem clube
+Bromley FC	Bromley
+Inglaterra League One
+-
+Seavleng Phork	Seavleng Phork
+Zagueiro
+21	
+ISI Dangkor Senchey FC	Dangkor Senchey
+Camboja CPL
+Sem clube	Sem clube
+-
+
+Jogadores	Idade	Origem	Destino	
+Quantia paga
+Jack Maher	Jack Maher
+Zagueiro
+27	
+Nashville SC	Nashville
+Estados Unidos MLS
+San Jose Earthquakes	SJ Earthquakes
+Estados Unidos MLS
+draft
+Tomas Alvarado	Tomas Alvarado
+Meia Ofensivo
+28	
+Waterside Karori AFC	Wat. Karori
+Nova Zelândia Central League
+Manurewa AFC	Manurewa
+Nova Zelândia Nova Zelândia
+custo zero
+Simone Fiore	Simone Fiore
+Meia Central
+22	
+FBC Gravina	Gravina
+Itália Serie D - H
+US Angri 1927	Angri
+Itália Itália
+custo zero
+Brandon O'Neill	Brandon O'Neill
+Volante
+32	
+Perth Glory	Perth Glory
+Austrália A-League Men
+UWA Nedlands FC	UWA Nedlands
+Austrália Austrália
+?
+Jadel Katongo	Jadel Katongo
+Zagueiro
+22	
+Sem clube	Sem clube
+Sheffield Wednesday	Sheff Wed
+Inglaterra League One
+-
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Yaniv Bazini	Yaniv Bazini
+Centroavante
+27	
+Condado de Orange, Carolina do Sul	Condado de Orange
+Estados Unidos USLC
+Rhode Island FC	Rhode Island FC
+Estados Unidos USLC
+custo zero
+Pietro Giannini	Pietro Giannini
+Atacante
+18	
+Caldiero Terme	Caldiero
+Itália Série D - B
+AC Oppeano	Oppeano
+ItáliaItália
+custo zero
+Houssou Landry	Houssou Landry
+Meia Central
+25	
+Bateria de Charleston	charleston
+Estados Unidos USLC
+Clube Atlético Boise	AC Boise
+Estados Unidos USL1
+custo zero
+Klajdi Lusha	Klajdi Lusha
+Centroavante
+23	
+SSD Valenzana Mado	Valenzana Mado
+Itália Série D - A
+ASD Sant'Angelo 1907	Santo Ângelo
+Itália Série D - D
+?
+Shamit Shome	Shamit Shome
+Meia Central
+29	
+Cosmos de Nova York	NY Cosmos
+Estados Unidos USL1
+Sem mais	Sem mais
+-
+Jason Bucknor	Jason Bucknor
+Diretor Lateral
+24	
+Sem mais	Sem mais
+Fort Lauderdale United FC	Fort Lauderdale
+Estados UnidosEstados Unidos
+-
+Luís Millard	Luís Millard
+Ponta Direita
+18	
+Swindon Town FC	Cidade de Swindon
+Inglaterra Liga Dois
+Cidade de Bath	Cidade de Bath
+InglaterraInglaterra
+Empréstimo
+Rumores atuais
+Santos
+Santos
+ 
+Goiás EC
+?
+Murilo
+Murilo
+ 
+Besiktas JK
+?
+Luísão
+Luísão
+ 
+Esporte Recife
+?
+Wallace
+Wallace
+ 
+SL Benfica
+?
+Kaio Jorge
+Kaio Jorge
+ 
+Manchester United FC
+?
+Centro de Rumores
+Últimas transferências
+ogadores	Idade	Original	Destino	
+Quantia paga
+Valerio Baldassi	Valerio Baldassi
+Ponta-Esquerda
+27	
+Santegidiese 1948	Santegídio
+Itália Série D - F
+Ischia Isola Verde	Ísquia
+Itália Série D - H
+custo zero
+Onesime Tembe	Onesime Tembe
+Centroavante
+22	
+Real Forio 2014	Real Forio
+Itália Série D - H
+ASD Solofra	Solofra
+ItáliaItália
+custo zero
+Giorgio Probo	Giorgio Probo
+Meia Central
+27	
+Las Vegas Lights FC	Luzes LV
+Estados Unidos USLC
+Phoenix Rising FC	Fênix Ressurge
+Estados Unidos USLC
+custo zero
+Lorenzo Carbone	Lorenzo Carbone
+Meia Central
+24	
+Aranova	Aranova
+Itália Série D - G
+FC Rieti 1936	Rieti
+ItáliaItália
+custo zero
+Callum Kennett	Callum Kennett
+Goleiro
+22	
+Christchurch United	Christchurch
+Nova Liga Sul
+South Island United FC	Ilha Sul
+NovaNova
+custo zero
+Jason Bissi Mouelle	Jason Bissi Mouelle
+Zagueiro
+18	
+Hamburgo II	Hamburgo II
+Alemanha Liga Regional Norte
+Hambúrguer SV	Hamburgo
+Alemanha Bundesliga
+-
+Ignacio Lores Varela	Ignacio Lores Varela
+Meia Ofensivo
+35	
+Clube Atlético Palermo	Athl Palermo
+Itália Série D - I
+Fim de carreira	Fim de carreira
+-
+Federico Mastropietro	Federico Mastropietro
+Seg. Atacante
+27	
+Sem mais	Sem mais
+Paganese Calcio 1926	Paganês
+Itália Série D - G
+-
+Cihat Çelik	Cihat Çelik
+Meia Central
+30	
+Sivasspor	Sivasspor
+Peru 1ª Liga
+Sem mais	Sem mais
+-
+Ruon Tongyik	Ruon Tongyik
+Zagueiro
+29	
+Sem mais	Sem mais
+South Melbourne FC	South Melbourne
+Austrália NPL Victoria
+-
+Jogadores	Idade	Origem	Destino	
+Quantia paga
+Mouhammad Maiga Silvestri	Mouhammad Maiga Silvestri
+Lateral Dir.
+19	
+Santegidiese 1948	Santegidiese
+Itália Serie D - F
+Soccer Trani	Soccer Trani
+Itália Itália
+custo zero
+Mouhamadou War	Mouhamadou War
+Lateral Dir.
+26	
+Orange County SC	Orange County
+Estados Unidos USLC
+Colorado Springs Switchbacks FC	Switchbacks FC
+Estados Unidos USLC
+custo zero
+Nelson Flores	Nelson Flores
+Lateral Esq.
+27	
+San Antonio FC	San Antonio FC
+Estados Unidos USLC
+Loudoun United FC	Loudoun United
+Estados Unidos USLC
+custo zero
+Stefan Stojanovic	Stefan Stojanovic
+Centroavante
+25	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Monterey Bay FC	Monterey Bay
+Estados Unidos USLC
+custo zero
+Arsenije Vranic	Arsenije Vranic
+Seg. Atacante
+23	
+US Triestina	Triestina
+Itália Serie D - C
+Cjarlins Muzane	Cjarlins Muzane
+Itália Serie D - C
+?
+Sergio Kalaj	Sergio Kalaj
+Zagueiro
+26	
+Spezia Calcio	Spezia Calcio
+Itália Serie C - B
+Fim de carreira	Fim de carreira
+-
+Nuno Santos	Nuno Santos
+Lateral Esq.
+31	
+Sporting CP	Sporting
+Portugal Liga Portugal
+Fim de carreira	Fim de carreira
+-
+Graham Momodu	Graham Momodu
+Zagueiro
+23	
+Sem clube	Sem clube
+SS Villacidrese	Villacidrese
+Itália Itália
+-
+Filippo Berti	Filippo Berti
+Meia Ofensivo
+19	
+US Recanatese	Recanatese
+Itália Serie D - F
+Sem clube	Sem clube
+-
+Issaka Abudu Diarra	Issaka Abudu Diarra
+Centroavante
+32	
+Sem clube	Sem clube
+Al-Jahra SC	Al-Jahra
+Kuwait Kuwait
+-
+
+Jogadores	Idade	Origem	Destino	
+Quantia paga
+Luis Navarro	Luis Navarro
+Zagueiro
+30	
+Manukau United FC	Manukau
+Nova Zelândia Northern League
+North Shore United	North Shore Utd
+Nova Zelândia Nova Zelândia
+custo zero
+Tobias Brenan	Tobias Brenan
+Meia Central
+20	
+Bromley FC	Bromley
+Inglaterra League One
+Wealdstone FC	Wealdstone
+Inglaterra National League
+Empréstimo
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Bilal Khamlich	Bilal Khamlich
+Meia Central
+18	
+Nuova Igea Virtus	Igea Virtus
+Itália Série D - I
+Triestina dos EUA	Triestina
+Itália Série D - C
+custo zero
+Nathan Bishop	Nathan Bishop
+Goleiro
+27	
+AFC Wimbledon	AFC Wimbledon
+Inglaterra Liga Um
+Cidade de Luton	Luton
+Inglaterra Liga Um
+Empréstimo
+Alessandro Coriolano	Alessandro Coriolano
+Meia Ofensivo
+20	
+Licatá Calcio	Licatta
+Itália Série D - I
+Ragusa Calcio	Ragusa
+Itália Série D - I
+custo zero
+Mattia Tirapelle	Mattia Tirapelle
+Seg. Atacante
+19	
+União La Rocca Altavilla	Altavila
+Itália Série D - C
+FC Bassano 1903	Bassano
+Itália Série D - C
+custo zero
+Francesco Semeraro	Francesco Semeraro
+Esq. Lateral
+25	
+Vigor Campagnano GialloBlu	Campagnano
+Itália Série D - G
+Palmese	Palmese
+Itália Série D - H
+custo zero
+Edoardo Cizza	Edoardo Cizza
+Goleiro
+29	
+ASD Sant'Angelo 1907	Santo Ângelo
+Itália Série D - D
+ASD Castellana Fontana	Elenco Fontana
+ItáliaItália
+custo zero
+Hugo Wentges	Hugo Wentges
+Goleiro
+24	
+MVV Maastricht	MVV Maastricht
+Holanda Divisão de Campeões da Cozinha
+Fim de carreira	Fim de carreira
+-
+Ismael Benktib	Ismael Benktib
+Meia Central
+28	
+Sem mais	Sem mais
+COD Meknes	COD Meknes
+Marrocos Botola Pro Inwi
+-
+Carlos Júnior	Carlos Júnior
+Ponta Direita
+31	
+Sem mais	Sem mais
+Buriram United	Buriram Utd.
+Tailândia Liga Tailandesa
+-
+Raman Chibsah	Raman Chibsah
+Meia Central
+33	
+Sem mais	Sem mais
+ASD United Albinea	Albinea
+ItáliaItália
+-
+Steliyan Stoyanov	Steliyan Stoyanov
+Meia Central
+20	
+Vigor Lamezia Calcio	Vigor Lamezia
+Itália Série D - I
+Sem mais	Sem mais
+-
+Tobi Oluwayemi	Tobi Oluwayemi
+Goleiro
+23	
+Sem mais	Sem mais
+Motherwell FC	Motherwell FC
+Escócia Campeonato
+-
+Gorka Larrucea	Gorka Larrucea
+Meia Central
+33	
+Sem mais	Sem mais
+FC Barakaldo	FC Barakaldo
+Espanha Primeira Federação - Gr. I
+-
+Nicola Pepa	Nicola Pepa
+Ponta Direita
+19	
+Sem mais	Sem mais
+ACD Sangiustese	Sanguíneos
+ItáliaItália
+-
+Jordan Ibe	Jordan Ibe
+Ponta Direita
+31	
+Sem mais	Sem mais
+Chatham Town	Chatham
+InglaterraInglaterra
+-
+Alejandro Ginard	Alejandro Ginard
+Ponta-Esquerda
+23	
+Recanatese dos EUA	Recanatese
+Itália Série D - F
+Sem mais	Sem mais
+-
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Raúl Asencio	Raúl Asencio
+Centroavante
+28	
+Palmese	Palmese
+Itália Série D - H
+ASD Digiesse Praia Tortora	Praia Tortora
+Itália Série D - I
+custo zero
+Francesco Bonfiglio	Francesco Bonfiglio
+Ponta-Esquerda
+29	
+Paganese Calcio 1926	Paganês
+Itália Série D - G
+ASD Modica Calcio	Modica Calcio
+Itália Série D - I
+custo zero
+Justin Ferizaj	Justin Ferizaj
+Meia Central
+21	
+Crawley Town FC	Crawley Town FC
+Inglaterra Liga Dois
+Farnborough FC	Farnborough
+Inglaterra Liga Nacional Sul
+Empréstimo
+Vincenzo Barone	Vincenzo Barone
+Ponta Direita
+31	
+FC Turris 1944	Turris
+Itália Série D - H
+Real Aversa 1925	Aversa Real
+Itália Série D - H
+custo zero
+Edoardo Caruso	Edoardo Caruso
+Meia Esquerda
+18	
+AC Campodarsego	Campodarsego
+Itália Série D - C
+Nissan FC	Nissan FC
+Itália Série D - I
+custo zero
+Manuel Pisano	Manuel Pisano
+Centroavante
+20	
+SSD Imperia 1923	Império
+Itália Série D - A
+SC Ligorna 1922	Ligorna
+Itália Série D - A
+custo zero
+Nicolau Fantoni	Nicolau Fantoni
+Zagueiro
+24	
+Altamura SS	Altamura
+Itália Série C - C
+União La Rocca Altavilla	Altavila
+Itália Série D - C
+custo zero
+Alessio Pralini	Alessio Pralini
+Zagueiro
+33	
+Città di Anagni Calcio	Anagni
+Itália Série D - G
+Tivoli Calcio 1919	Tivoli
+ItáliaItália
+custo zero
+Salif Sangare	Salif Sangare
+Centroavante
+28	
+AC Saluzzo	Saluzzo
+Itália Série D - A
+AC Bra	Sutiã
+Itália Série D - A
+custo zero
+Tulu	Tulu
+Zagueiro
+29	
+Miami FC	Miami FC
+Estados Unidos USLC
+Fort Lauderdale United FC	Fort Lauderdale
+Estados UnidosEstados Unidos
+custo zero
+Pietro Biancheri	Pietro Biancheri
+Centroavante
+24	
+ASD Cairese	Cairose
+ItáliaItália
+USD Ovadese Silvanês	Ovadese
+ItáliaItália
+custo zero
+Javain Brown	Javain Brown
+Diretor Lateral
+27	
+Lexington, Carolina do Sul	Lexington, Carolina do Sul
+Estados Unidos USLC
+Phoenix Rising FC	Fênix Ressurge
+Estados Unidos USLC
+custo zero
+Christian Pinzón	Christian Pinzón
+Meia Esquerda
+28	
+Las Vegas Lights FC	Luzes LV
+Estados Unidos USLC
+Detroit City FC	Cidade de Detroit
+Estados Unidos USLC
+custo zero
+Lautaro Pizzo	Lautaro Pizzo
+Zagueiro
+27	
+AS Bisceglie 1913	Bisceglie
+Itália Série D - H
+FC Francavilla 1931	Francavilla
+Itália Série D - H
+custo zero
+Karim Laribi	Karim Laribi
+Meia Central
+35	
+Albalonga	Albalonga
+Itália Série D - G
+Atlético Ardea	Em Ardea
+ItáliaItália
+custo zero
+Filippo Dodde	Filippo Dodde
+Meia Central
+20	
+Atlético Lodigiani	A. Lodigiani
+Itália Série D - G
+Celle Varazze	Varazze
+Itália Série D - A
+custo zero
+Mario Nardelli	Mario Nardelli
+Meia Direita
+19	
+EUA Venafro	Venafro
+Itália Série D - G
+Castelo de Belmonte	Belmonte Cas
+ItáliaItália
+custo zero
+Georgios Ganopoulos	Georgios Ganopoulos
+Ponta Direita
+21	
+Apolo Kalamaria	Kalamaria
+Grécia Superliga 2
+Veria 1960	Veria 1960
+GréciaGrécia
+custo zero
+Damiano Rastelli	Damiano Rastelli
+Ponta-Esquerda
+20	
+Pro Sesto 1913	Pro Sesto
+Itália Série D - D
+Franco Scarioni 1925	Scarioni 1925
+ItáliaItália
+custo zero
+Josh Rogerson	Josh Rogerson
+Zagueiro
+26	
+Christchurch United	Christchurch
+Nova Liga Sul
+South Island United FC	Ilha Sul
+NovaNova
+custo zero
+Michele Marano	Michele Marano
+Goleiro
+22	
+FCD St. Pauls	São Paulo
+ItáliaItália
+AC Trento	Trento
+Itália Série C - A
+?
+Salvatore Parisi	Salvatore Parisi
+Ponta-Esquerda
+19	
+Caldiero Terme	Caldiero
+Itália Série D - B
+União La Rocca Altavilla	Altavila
+Itália Série D - C
+?
+Bryan Bello	Bryan Bello
+Diretor Lateral
+20	
+Sem mais	Sem mais
+Gelbison	Gelbison
+Itália Série D - G
+-
+Farès Ben Rahem	Farès Ben Rahem
+Diretor Lateral
+19	
+FC Turris 1944	Turris
+Itália Série D - H
+Sem mais	Sem mais
+-
+Afonso Ambrósio	Afonso Ambrósio
+Ponta-Esquerda
+19	
+FC Turris 1944	Turris
+Itália Série D - H
+Sem mais	Sem mais
+-
+
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Francesco Felleca	Francesco Felleca
+Ponta-Esquerda
+28	
+Real Aversa 1925	Aversa Real
+Itália Série D - H
+Paganese Calcio 1926	Paganês
+Itália Série D - G
+custo zero
+Carlo Martorelli	Carlo Martorelli
+Meia Central
+27	
+Ragusa Calcio	Ragusa
+Itália Série D - I
+Gelbison	Gelbison
+Itália Série D - G
+custo zero
+Andrea Cittadino	Andrea Cittadino
+Meia Central
+32	
+Santegidiese 1948	Santegídio
+Itália Série D - F
+Anzio Calcio 1924	Anzio
+Itália Série D - G
+custo zero
+Francesco Iuliano	Francesco Iuliano
+Centroavante
+22	
+Gladiador 1924	gladiador
+Itália Série D - H
+Termoli Calcio 1920	Termoli
+Itália Série D - F
+custo zero
+Luigi Aquino	Luigi Aquino
+Zagueiro
+24	
+Atlético Lodigiani	A. Lodigiani
+Itália Série D - G
+Meninos americanos Caivaneses	Meninos americanos Caivaneses
+ItáliaItália
+custo zero
+Lorenzo Busato	Lorenzo Busato
+Zagueiro
+22	
+Calcio Sandonà	Sandonà
+Itália Série D - C
+AC Campodarsego	Campodarsego
+Itália Série D - C
+custo zero
+Alessandro Latini	Alessandro Latini
+Volante
+23	
+Oltrepò FBC	Oltrepò
+Itália Série D - D
+ASD Sant'Angelo 1907	Santo Ângelo
+Itália Série D - D
+custo zero
+Luca Scimia	Luca Scimia
+Meia Central
+27	
+Santegidiese 1948	Santegídio
+Itália Série D - F
+SS Maceratese 1922	Macerados
+Itália Série D - F
+custo zero
+Carlos Mogue Jr.	Carlos Mogue Jr.
+Meia Central
+23	
+Louisville City FC	Cidade de Louisville
+Estados Unidos USLC
+Chattanooga FC	Chattanooga FC
+Estados Unidos MLS Next Pro
+custo zero
+Lorenzo Noto	Lorenzo Noto
+Meia Central
+19	
+Pavia Calcio 1911	Pavia
+Itália Série D - D
+SC Ligorna 1922	Ligorna
+Itália Série D - A
+custo zero
+Soufiane Sekka	Soufiane Sekka
+Centroavante
+27	
+ASD La Biellese	Biellese
+Itália Série D - A
+Borgosesia Calcio	Borgosésia
+Itália Série D - A
+custo zero
+Dimitrios Ananiadis	Dimitrios Ananiadis
+Meia Central
+23	
+Zakynthos FC	Zakynthos
+Grécia Superliga 2
+Ethnikos Neo Keramidi	Neo Keramidi
+GréciaGrécia
+custo zero
+Santiago Patiño	Santiago Patiño
+Centroavante
+29	
+San Antonio FC	San Antonio FC
+Estados Unidos USLC
+Atletismo de Hartford	Hartford
+Estados Unidos USLC
+custo zero
+Sam Gleadle	Sam Gleadle
+Esq. Lateral
+30	
+Louisville City FC	Cidade de Louisville
+Estados Unidos USLC
+Indy Eleven	Indy Eleven
+Estados Unidos USLC
+custo zero
+Ollie van Rijssel	Ollie van Rijssel
+Esq. Lateral
+26	
+Christchurch United	Christchurch
+Nova Liga Sul
+South Island United FC	Ilha Sul
+NovaNova
+custo zero
+Muhammed Lamin Kanteh	Muhammed Lamin Kanteh
+Meia Central
+18	
+União Clodiense Chioggia	Clodiense
+Itália Série D - C
+AC Vigasio	Vigasio
+ItáliaItália
+Empréstimo
+Mattia Bozza	Mattia Bozza
+Volante
+20	
+AC Mestre	Mestre
+Itália Série D - C
+Calcio Sandonà	Sandonà
+Itália Série D - C
+?
+Yanis Leerman	Yanis Leerman
+Zagueiro
+28	
+Tampa Bay Rowdies	TB Rowdies
+Estados Unidos USLC
+Miami FC	Miami FC
+Estados Unidos USLC
+?
+Jawad El Yamiq	Jawad El Yamiq
+Zagueiro
+34	
+Eyüpspor	Eyüpspor
+Peru Super Liga
+Sem mais	Sem mais
+-
+Gianluca Barba	Gianluca Barba
+Meia Central
+31	
+Piacenza Calcio 1919	Piacenza
+Itália Série D - B
+Sem mais	Sem mais
+-
+Ryan Williams	Ryan Williams
+Meia Central
+35	
+Detroit City FC	Cidade de Detroit
+Estados Unidos USLC
+Fim de carreira	Fim de carreira
+-
+Evan Khouri	Evan Khouri
+Meia Ofensivo
+23	
+Sem mais	Sem mais
+Barnet FC	Barnet
+Inglaterra Liga Dois
+-
+Gianmarco Begheldo	Gianmarco Begheldo
+Meia Ofensivo
+23	
+Sem mais	Sem mais
+FC Calvi Noale	Calvi Noale
+Itália Série D - C
+-
+Arnaud Mboumbou	Arnaud Mboumbou
+Centroavante
+20	
+AC Campodarsego	Campodarsego
+Itália Série D - C
+Sem mais	Sem mais
+-
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Jack Harper	Jack Harper
+Centroavante
+30	
+Nuova Igea Virtus	Igea Virtus
+Itália Série D - I
+Triestina dos EUA	Triestina
+Itália Série D - C
+custo zero
+Filippo De Lazzari	Filippo De Lazzari
+Diretor Lateral
+19	
+Treviso FBC 1993	Treviso
+Itália Série C - A
+Celle Varazze	Varazze
+Itália Série D - A
+custo zero
+Jokūbas Mažionis	Jokūbas Mažionis
+Zagueiro
+20	
+Ipswich Town Sub-21	Ipswich Sub-21
+Inglaterra Premier League 2
+Rovers Verdes da Floresta	Verde Floresta
+Inglaterra Liga Nacional
+Empréstimo
+Felipe Perestrello Vaz	Felipe Perestrello Vaz
+Meia Central
+21	
+Ragusa Calcio	Ragusa
+Itália Série D - I
+Gelbison	Gelbison
+Itália Série D - G
+custo zero
+Simone Pagni	Simone Pagni
+Meia Central
+22	
+FC Francavilla 1931	Francavilla
+Itália Série D - H
+AC Nardò	Nardò
+Itália Série D - H
+custo zero
+Giacomo Rossi	Giacomo Rossi
+Ponta-Esquerda
+22	
+ASD Monastir 1983	Monastir
+Itália Série D - G
+Pontedera, EUA, 1912	Pontedera, EUA
+Itália Série D - D
+custo zero
+Mirko Esposito	Mirko Esposito
+Diretor Lateral
+30	
+Giulianova Calcio	Giulianova
+Itália Série D - F
+Lanciano FC	Lanciano FC
+Itália Série D - F
+custo zero
+Giuseppe Acatullo	Giuseppe Acatullo
+Meia Central
+20	
+Sasso Marconi 1924	Sasso Marconi
+Itália Série D - E
+ASC Arcetana	Arcetana
+ItáliaItália
+custo zero
+Marco Bonfiglioli	Marco Bonfiglioli
+Volante
+22	
+Sasso Marconi 1924	Sasso Marconi
+Itália Série D - E
+Imolese Calcio 1919	Imoles
+ItáliaItália
+custo zero
+Georgios Kalaitzis	Georgios Kalaitzis
+Diretor Lateral
+24	
+Macedônios	Macedônios
+GréciaGrécia
+Poseidon Nea Michaniona	Poseidon Mich.
+GréciaGrécia
+custo zero
+Eric Calvillo	Eric Calvillo
+Meia Central
+28	
+Locomotiva El Paso FC	El Paso
+Estados Unidos USLC
+Atlético Dallas	Atlântico Dallas
+Estados UnidosEstados Unidos
+custo zero
+Maximiliano Uggè	Maximiliano Uggè
+Zagueiro
+35	
+Chievo Verona	Chievo Verona
+Itália Série D - B
+ASD GC Castelnuovo DG	ASD Castelnuovo
+ItáliaItália
+custo zero
+Bruno Barranco	Bruno Barranco
+Centroavante
+29	
+Aurora Pro Patria	Pró Pátria
+Itália Série D - D
+Virtus Francavilla Calcio	V. Francavilla
+Itália Série D - H
+custo zero
+Agostinho Williams	Agostinho Williams
+Centroavante
+29	
+Atletismo de Hartford	Hartford
+Estados Unidos USLC
+Colorado Springs Switchbacks FC	Switchbacks FC
+Estados Unidos USLC
+custo zero
+Roberto Inturri	Roberto Inturri
+Goleiro
+18	
+L'Aquila 1927	L'Aquila
+Itália Série D - F
+Città di Gela	Gela
+Itália Série D - I
+custo zero
+Simone Addessi	Simone Addessi
+Centroavante
+20	
+Santegidiese 1948	Santegídio
+Itália Série D - F
+Nuova Igea Virtus	Igea Virtus
+Itália Série D - I
+custo zero
+Luca Gozzo	Luca Gozzo
+Ponta-Esquerda
+22	
+Derthona FBC	Derthona
+Itália Série D - A
+Calcio Avola 1949	Calcio Avola
+Itália Série D - I
+custo zero
+Antônio Pio Stellacci	Antônio Pio Stellacci
+Esq. Lateral
+24	
+SCD Progresso Calcio	Progresso
+Itália Série D - E
+Sasso Marconi 1924	Sasso Marconi
+Itália Série D - E
+custo zero
+Sofiane Djeffal	Sofiane Djeffal
+Meia Central
+27	
+Novo México Unido	Novo México Utd.
+Estados Unidos USLC
+Cascades FC	Cascades FC
+Estados UnidosEstados Unidos
+custo zero
+Edison Azcona	Edison Azcona
+Ponta-Esquerda
+23	
+Las Vegas Lights FC	Luzes LV
+Estados Unidos USLC
+Chattanooga FC	Chattanooga FC
+Estados Unidos MLS Next Pro
+custo zero
+Alessio Gulinatti	Alessio Gulinatti
+Volante
+28	
+Varesina Calcio	Varesina
+Itália Série D - D
+SCD Progresso Calcio	Progresso
+Itália Série D - E
+custo zero
+Douglas Martínez	Douglas Martínez
+Centroavante
+29	
+Bateria de Charleston	charleston
+Estados Unidos USLC
+Tampa Bay Rowdies	TB Rowdies
+Estados Unidos USLC
+custo zero
+Riccardo Nobile	Riccardo Nobile
+Zagueiro
+20	
+San Donato Tavarnelle	São Donato
+Itália Série D - E
+ASD Grassina	Grassina
+Itália Série D - E
+?
+Frederico Ndongue	Frederico Ndongue
+Centroavante
+20	
+Nuova Ternana 1925	Ternana
+Itália Série D - E
+San Donato Tavarnelle	São Donato
+Itália Série D - E
+Empréstimo
+Lorenzo Dellavalle	Lorenzo Dellavalle
+Zagueiro
+22	
+Piscina da MLS	Piscina da MLS
+Estados UnidosEstados Unidos
+Locomotiva El Paso FC	El Paso
+Estados Unidos USLC
+-
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Gabriele Papaserio	Gabriele Papaserio
+Meia Central
+19	
+Licatá Calcio	Licatta
+Itália Série D - I
+Città di Gela	Gela
+Itália Série D - I
+custo zero
+Giuseppe Lopez	Giuseppe Lopez
+Centroavante
+29	
+AS Bisceglie 1913	Bisceglie
+Itália Série D - H
+Taranto SS	Taranto
+ItáliaItália
+custo zero
+Alberto Soragni	Alberto Soragni
+Seg. Atacante
+20	
+Caldiero Terme	Caldiero
+Itália Série D - B
+AC Vigasio	Vigasio
+ItáliaItália
+custo zero
+Vincenzo Di Gianni	Vincenzo Di Gianni
+Centroavante
+20	
+Sassari Latte Dolce	Latte Dolce
+Itália Série D - G
+Atlético Ardea	Em Ardea
+ItáliaItália
+custo zero
+Amando Moreno	Amando Moreno
+Ponta-Esquerda
+31	
+Locomotiva El Paso FC	El Paso
+Estados Unidos USLC
+San Antonio FC	San Antonio FC
+Estados Unidos USLC
+custo zero
+Matteo Magliocchetti	Matteo Magliocchetti
+Meia Central
+27	
+Celle Varazze	Varazze
+Itália Série D - A
+Città di Anagni Calcio	Anagni
+Itália Série D - G
+custo zero
+Christian Raggioli	Christian Raggioli
+Centroavante
+20	
+Agricultura dos EUA 1927	Ataque
+ItáliaItália
+EUA Gioiosa Jonica	Gioiosa Jonica
+ItáliaItália
+custo zero
+Shawn Smart	Shawn Smart
+Meia Direita
+22	
+Las Vegas Lights FC	Luzes LV
+Estados Unidos USLC
+Atlanta United 2	ATL UTD 2
+Estados Unidos MLS Next Pro
+custo zero
+Aodhan Quinn	Aodhan Quinn
+Volante
+34	
+Indy Eleven	Indy Eleven
+Estados Unidos USLC
+Lexington, Carolina do Sul	Lexington, Carolina do Sul
+Estados Unidos USLC
+custo zero
+Langston Blackstock	Langston Blackstock
+Diretor Lateral
+26	
+Bateria de Charleston	charleston
+Estados Unidos USLC
+FC Tulsa	Tulsa
+Estados Unidos USLC
+custo zero
+Gianluca Maggiore	Gianluca Maggiore
+Esq. Lateral
+19	
+ASD K-Sport Montecchio	K-Sport
+Itália Série D - F
+USD Scanzorosciate	Scanzorosciate
+Itália Série D - B
+custo zero
+Fabio Enapoliti	Fabio Enapoliti
+Ponta Direita
+18	
+L'Aquila 1927	L'Aquila
+Itália Série D - F
+Pro Pellaro	Pro Pellaro
+ItáliaItália
+custo zero
+Mathis Lainé	Mathis Lainé
+Centroavante
+19	
+Estádio Brestois 29	Peito
+França Ligue 1
+Futebol Bourg-en-Bresse Péronnas 01	Bourg-en-Bresse
+França Ligue 3
+Empréstimo
+Samuele Oltremarini	Samuele Oltremarini
+Centroavante
+24	
+Taranto SS	Taranto
+ItáliaItália
+Trem de Futebol	Trem de Futebol
+ItáliaItália
+Empréstimo
+Marco Simonelli	Marco Simonelli
+Ponta-Esquerda
+26	
+SS Maceratese 1922	Macerados
+Itália Série D - F
+Città di Anagni Calcio	Anagni
+Itália Série D - G
+?
+Yi você Wang	Yi você Wang
+Zagueiro
+27	
+Sem mais	Sem mais
+Atacantes de Kaohsiung	Atacantes
+Taipei Chinês Premier League de Futebol
+-
+Chih Chuan Wei	Chih Chuan Wei
+Meia Central
+23	
+Sem mais	Sem mais
+Atacantes de Kaohsiung	Atacantes
+Taipei Chinês Premier League de Futebol
+-
+Jamaal Lascelles	Jamaal Lascelles
+Zagueiro
+33	
+Sem mais	Sem mais
+Fim de carreira	Fim de carreira
+-
+Mansour Sy	Mansour Sy
+Meia Ofensivo
+29	
+Sem mais	Sem mais
+Nîmes Olímpica	Nîmes Olímpica
+França Nacional 1 - Grupo C
+-
+Francesco Allegretti	Francesco Allegretti
+Diretor Lateral
+20	
+Gladiador 1924	gladiador
+Itália Série D - H
+Sem mais	Sem mais
+-
+Alessio Lazazzera	Alessio Lazazzera
+Zagueiro
+30	
+Gladiador 1924	gladiador
+Itália Série D - H
+Sem mais	Sem mais
+-
+Alberto Solís	Alberto Solís
+Meia Ofensivo
+28	
+Sem mais	Sem mais
+Fim de carreira	Fim de carreira
+-
+Oğuzhan Aydoğan	Oğuzhan Aydoğan
+Meia Ofensivo
+29	
+Ümraniyespor	Ümraniyespor
+Peru 1ª Liga
+Sem mais	Sem mais
+-
+ogadores	Idade	Origem	Destino	
+Quantia paga
+Illal Osumanu	Illal Osumanu
+Zagueiro
+30	
+Pittsburgh Riverhounds SC	Pittsburgh
+Estados Unidos USLC
+Portland Hearts of Pine	Hearts of Pine
+Estados Unidos USL1
+custo zero
+Everton O'Leary	Everton O'Leary
+Lateral Dir.
+22	
+Birkenhead United	Birkenhead
+Nova Zelândia National League Championship
+Auckland FC	Auckland FC
+Nova Zelândia A-League Men
+custo zero
+Malik Pinto	Malik Pinto
+Volante
+24	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Indy Eleven	Indy Eleven
+Estados Unidos USLC
+custo zero
+Niccolò Eccheli	Niccolò Eccheli
+Zagueiro
+18	
+Virtus Bolzano	Virtus Bolzano
+Itália Serie D - C
+Mori Santo Stefano	Santo Stefano
+Itália Itália
+custo zero
+Delentz Pierre	Delentz Pierre
+Zagueiro
+26	
+FC Tulsa	Tulsa
+Estados Unidos USLC
+Colorado Springs Switchbacks FC	Switchbacks FC
+Estados Unidos USLC
+custo zero
+Benito Raman	Benito Raman
+Centroavante
+32	
+KV Mechelen	KV Mechelen
+Bélgica Jupiler Pro League
+Sem clube	Sem clube
+-
+Francesco Acerbi	Francesco Acerbi
+Zagueiro
+38	
+Sem clube	Sem clube
+Fim de carreira	Fim de carreira
+-
+Tommaso Pampaloni	Tommaso Pampaloni
+Meia Central
+24	
+US Fiorenzuola 1922	Fiorenzuola
+Itália Serie D - B
+Sem clube	Sem clube
+-
+Boubakary Diarra	Boubakary Diarra
+Volante
+33	
+Sem clube	Sem clube
+Gzira United Football Club	Gzira United FC
+Malta Premier League Opening Round
+-
+
+Jogadores	Idade	Origem	Destino	
+Quantia paga
+Shintaro Shimizu	Shintaro Shimizu
+Centroavante
+34	
+ISI Dangkor Senchey FC	Dangkor Senchey
+Camboja CPL
+Shan United	Shan United
+Myanmar M League
+custo zero
+Shuto Ono	Shuto Ono
+Meia Central
+25	
+Sem clube	Sem clube
+Shan United	Shan United
+Myanmar M League
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Tommaso Busatto	Tommaso Busatto
+Centroavante
+24	
+Vigor Campagnano GialloBlu	Campagnano
+Itália Série D - G
+SS Cittadella Modena	Cidade de Modena
+Itália Série D - D
+custo zero
+Giuseppe Polichetti	Giuseppe Polichetti
+Ponta-Esquerda
+24	
+AS Melfi	Melfi
+Itália Série D - H
+Fidelis Andria 2018	Fidelis Andria
+Itália Série D - H
+custo zero
+Raffaele Vacca	Raffaele Vacca
+Meia Central
+35	
+Nuova Igea Virtus	Igea Virtus
+Itália Série D - I
+Acireale Calcio	Acireale
+ItáliaItália
+custo zero
+Riccardo Correnti	Riccardo Correnti
+Meia Central
+25	
+Martina Calcio 1947	Martina
+Itália Série D - H
+FBC Gravina	Gravina
+Itália Série D - H
+custo zero
+Igor Radrezza	Igor Radrezza
+Meia Ofensivo
+33	
+União Clodiense Chioggia	Clodiense
+Itália Série D - C
+Luparense FC	Luparense
+Itália Série D - C
+custo zero
+Giuseppe D'Amore	Giuseppe D'Amore
+Meia Central
+22	
+Ragusa Calcio	Ragusa
+Itália Série D - I
+Acireale Calcio	Acireale
+ItáliaItália
+custo zero
+Riccardo Mancini	Riccardo Mancini
+Centroavante
+19	
+ASD Terranuova Traiana	Terranuova
+Itália Série D - E
+SCD Progresso Calcio	Progresso
+Itália Série D - E
+custo zero
+Matteo Boriosi	Matteo Boriosi
+Centroavante
+26	
+Polisportiva Pietralunghese	Pietralung ele é
+Itália Série D - F
+San Donato Tavarnelle	São Donato
+Itália Série D - E
+custo zero
+Emanuele Annaloro	Emanuele Annaloro
+Meio-Campo
+18	
+Celle Varazze	Varazze
+Itália Série D - A
+USD Sestri Levante 1919	Sestri Levante
+Itália Série D - A
+custo zero
+Giuseppe Albo	Giuseppe Albo
+Diretor Lateral
+19	
+Casarano Calcio	Casarano
+Itália Série C - C
+Vigor Campagnano GialloBlu	Campagnano
+Itália Série D - G
+?
+Emanuele Marcaletti	Emanuele Marcaletti
+Zagueiro
+24	
+EUA Fiorenzuola 1922	Fiorenzuola
+Itália Série D - B
+Città di Casale	Casale
+ItáliaItália
+?
+Rico Browne	Rico Browne
+Zagueiro
+22	
+Walsall FC	Walsall FC
+Inglaterra Liga Dois
+Rovers Verdes da Floresta	Verde Floresta
+Inglaterra Liga Nacional
+?
+Leonardo Barsotti	Leonardo Barsotti
+Meia Esquerda
+20	
+ASD Tau Calcio Altopascio	orvalho
+Itália Série D - E
+Santegidiese 1948	Santegídio
+Itália Série D - F
+?
+Lorenz Rachinger	Lorenz Rachinger
+Esq. Lateral
+20	
+SpVgg Greuther Fürth II	Gr. Fürth II
+Alemanha Liga Regional da Baviera
+Sem mais	Sem mais
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Sebastião Elefante	Sebastião Elefante
+Esq. Lateral
+22	
+Brindisi FC	Brindisi
+Itália Série D - H
+Unipomézia	Unipomézia
+Itália Série D - G
+custo zero
+Gioele Deiana Testoni	Gioele Deiana Testoni
+Meia Ofensivo
+23	
+ASD Castrumfavara	Favara
+Itália Série D - I
+Giulianova Calcio	Giulianova
+Itália Série D - F
+custo zero
+Winston Ceesay	Winston Ceesay
+Meia Central
+26	
+Città di Gela	Gela
+Itália Série D - I
+Licatá Calcio	Licatta
+Itália Série D - I
+custo zero
+Momar Thiam	Momar Thiam
+Ponta-Esquerda
+23	
+Anzio Calcio 1924	Anzio
+Itália Série D - G
+Nuova Igea Virtus	Igea Virtus
+Itália Série D - I
+custo zero
+Jeff King	Jeff King
+Meia Direita
+30	
+Cidade de York	Cidade de York
+Inglaterra Liga Dois
+Boreham Wood FC	Boreham Wood
+Inglaterra Liga Nacional
+custo zero
+Federico Cardella	Federico Cardella
+Centroavante
+32	
+Nocerina 1910	Nocerina
+Itália Série D - H
+FC Turris 1944	Turris
+Itália Série D - H
+custo zero
+Gabriele Gibilterra	Gabriele Gibilterra
+Ponta Direita
+26	
+SC Ligorna 1922	Ligorna
+Itália Série D - A
+Unipomézia	Unipomézia
+Itália Série D - G
+custo zero
+Francesco Russo	Francesco Russo
+Meia Central
+30	
+Virtus Francavilla Calcio	V. Francavilla
+Itália Série D - H
+Fidelis Andria 2018	Fidelis Andria
+Itália Série D - H
+custo zero
+Francesco Rodio	Francesco Rodio
+Esq. Lateral
+25	
+Vigor Lamezia Calcio	Vigor Lamezia
+Itália Série D - I
+Nissan FC	Nissan FC
+Itália Série D - I
+custo zero
+Simone Mancini	Simone Mancini
+Centroavante
+27	
+Albalonga	Albalonga
+Itália Série D - G
+Anzio Calcio 1924	Anzio
+Itália Série D - G
+custo zero
+Alessandro Valenti	Alessandro Valenti
+Ponta-Esquerda
+20	
+Città di Gela	Gela
+Itália Série D - I
+Oltrepò FBC	Oltrepò
+Itália Série D - D
+custo zero
+Alessandro Miola	Alessandro Miola
+Volante
+25	
+Trastevere Calcio	Trastevere
+Itália Série D - G
+Vigor Campagnano GialloBlu	Campagnano
+Itália Série D - G
+custo zero
+Marco Alarcón	Marco Alarcón
+Ponta Direita
+25	
+UD Poblesse	UD Poblesse
+Espanha Segunda Federação - Gr. III
+UE Porreres	UE Porreres
+EspanhaEspanha
+custo zero
+Simone Mattia	Simone Mattia
+Zagueiro
+30	
+Palmese	Palmese
+Itália Série D - H
+Aranova	Aranova
+Itália Série D - G
+custo zero
+Davide Lauritano	Davide Lauritano
+Goleiro
+19	
+Gladiador 1924	gladiador
+Itália Série D - H
+Casoria Calcio	Casoria
+ItáliaItália
+custo zero
+Bachir Ndiaye	Bachir Ndiaye
+Volante
+27	
+Miami FC	Miami FC
+Estados Unidos USLC
+Indy Eleven	Indy Eleven
+Estados Unidos USLC
+custo zero
+Marcelo Palomino	Marcelo Palomino
+Meia Ofensivo
+25	
+Condado de Orange, Carolina do Sul	Condado de Orange
+Estados Unidos USLC
+Locomotiva El Paso FC	El Paso
+Estados Unidos USLC
+custo zero
+Michael Adedokun	Michael Adedokun
+Meia Ofensivo
+25	
+Lexington, Carolina do Sul	Lexington, Carolina do Sul
+Estados Unidos USLC
+Monterey Bay FC	Baía de Monterey
+Estados Unidos USLC
+custo zero
+Andrea Auci	Andrea Auci
+Ponta Direita
+19	
+Aurora Pro Patria	Pró Pátria
+Itália Série D - D
+Sasso Marconi 1924	Sasso Marconi
+Itália Série D - E
+Empréstimo
+Lorenzo Mori	Lorenzo Mori
+Atacante
+17	
+Pontedera, EUA, 1912	Pontedera, EUA
+Itália Série D - D
+San Donato Tavarnelle Juniores	San Donato U19
+ItáliaItália
+?
+Ronan Maher	Ronan Maher
+Meia Esquerda
+21	
+Walsall FC	Walsall FC
+Inglaterra Liga Dois
+Yeovil Town FC	Yeovil
+Inglaterra Liga Nacional
+?
+Riccardo Casini	Riccardo Casini
+Meia Central
+34	
+Luparense FC	Luparense
+Itália Série D - C
+União Clodiense Chioggia	Clodiense
+Itália Série D - C
+?
+Ruben Falla	Ruben Falla
+Zagueiro
+24	
+Ischia Isola Verde	Ísquia
+Itália Série D - H
+AS Melfi	Melfi
+Itália Série D - H
+Empréstimo
+Cristian Turola	Cristian Turola
+Meia Esquerda
+18	
+Coriano Tropical	Coriano
+Itália Série D - D
+EUA Fiorenzuola 1922	Fiorenzuola
+Itália Série D - B
+Empréstimo
+Matteo Colombi	Matteo Colombi
+Centroavante
+32	
+AC Bra	Sutiã
+Itália Série D - A
+AC Este 1920	Este
+Itália Série D - C
+?
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Zach Zengue	Zach Zengue
+Ponta-Esquerda
+22	
+Equipe de Columbus	Colombo
+Estados Unidos MLS
+Cidade de St. Louis, Carolina do Sul	Cidade de St. Louis
+Estados Unidos MLS
+€ 231 milhões
+Manlio Di Masi	Manlio Di Masi
+Volante
+26	
+SC Ligorna 1922	Ligorna
+Itália Série D - A
+FC Nola 1925	Nola
+ItáliaItália
+custo zero
+Ivan De Santis	Ivan De Santis
+Zagueiro
+29	
+Unipomézia	Unipomézia
+Itália Série D - G
+AS Bisceglie 1913	Bisceglie
+Itália Série D - H
+custo zero
+Antonio Memeo	Antonio Memeo
+Volante
+22	
+Ischia Isola Verde	Ísquia
+Itália Série D - H
+ASD Digiesse Praia Tortora	Praia Tortora
+Itália Série D - I
+custo zero
+Rodolfo Moisés	Rodolfo Moisés
+Zagueiro
+25	
+US Vibonese Calcio 1928	Vibonese
+Itália Série D - I
+Gelbison	Gelbison
+Itália Série D - G
+custo zero
+Ndiaye Mbaba	Ndiaye Mbaba
+Ponta Direita
+25	
+Siracusa Calcio	Siracusa
+Itália Série D - I
+Ragusa Calcio	Ragusa
+Itália Série D - I
+custo zero
+Francesco Merighi	Francesco Merighi
+Meia Central
+21	
+Sasso Marconi 1924	Sasso Marconi
+Itália Série D - E
+AC Osteria Grande	Osteria Grande
+ItáliaItália
+custo zero
+Vincenzo Ferrara	Vincenzo Ferrara
+Centroavante
+23	
+Nuova Igea Virtus	Igea Virtus
+Itália Série D - I
+Siracusa Calcio	Siracusa
+Itália Série D - I
+custo zero
+Mattia Tumminelli	Mattia Tumminelli
+Diretor Lateral
+29	
+Nuova Igea Virtus	Igea Virtus
+Itália Série D - I
+Palmese	Palmese
+Itália Série D - H
+custo zero
+Giuseppe Tedesco	Giuseppe Tedesco
+Centroavante
+29	
+Termoli Calcio 1920	Termoli
+Itália Série D - F
+Nissan FC	Nissan FC
+Itália Série D - I
+custo zero
+Stefano Longo	Stefano Longo
+Centroavante
+24	
+Ischia Isola Verde	Ísquia
+Itália Série D - H
+ASD Modica Calcio	Modica Calcio
+Itália Série D - I
+custo zero
+Roberto Esposito	Roberto Esposito
+Ponta-Esquerda
+32	
+Gelbison	Gelbison
+Itália Série D - G
+Real Forio 2014	Real Forio
+Itália Série D - H
+custo zero
+Antônio Messina	Antônio Messina
+Centroavante
+26	
+Ebolitana Calcio 1925	Ebolitana
+Itália Série D - H
+Brindisi FC	Brindisi
+Itália Série D - H
+custo zero
+Manuel Tarpanelli	Manuel Tarpanelli
+Esq. Lateral
+19	
+ASD Angelana 1930	Angelana
+Itália Série D - F
+Foligno Calcio 1928	Foligno
+Itália Série D - F
+custo zero
+Niccolò Pepe	Niccolò Pepe
+Goleiro
+18	
+CS Scandicci 1908	Scandicci
+Itália Série D - E
+USD Antella '99	Antella
+ItáliaItália
+custo zero
+Salvatore Incatásciato	Salvatore Incatásciato
+Meia Central
+28	
+ASD Modica Calcio	Modica Calcio
+Itália Série D - I
+ASD Giarre 1946	Guitarra
+ItáliaItália
+custo zero
+Michael Luxon	Michael Luxon
+Volante
+18	
+Gillingham FC	Gillingham
+Inglaterra Liga Dois
+Walton & Hersham FC	Walton e Hersh.
+Inglaterra Liga Nacional Sul
+Empréstimo
+Falou Samb	Falou Samb
+Centroavante
+29	
+SSD Imperia 1923	Império
+Itália Série D - A
+Polisportiva Pietralunghese	Pietralung ele é
+Itália Série D - F
+custo zero
+Mani Kumar Lama	Mani Kumar Lama
+Volante
+30	
+Clube da Força Policial Armada	Clube APF
+NepalNepal
+Kathmandu RayZRs FC	RayZRs
+NepalNepal
+custo zero
+Mattia Palma	Mattia Palma
+Centroavante
+27	
+Coriano Tropical	Coriano
+Itália Série D - D
+SSD Valenzana Mado	Valenzana Mado
+Itália Série D - A
+custo zero
+Pietro Zeni	Pietro Zeni
+Meia Ofensivo
+25	
+Pastor Alemão Lascaris	Láscaris
+Itália Série D - A
+Giovanile Centallo	Centrallo
+ItáliaItália
+custo zero
+Michael Edwards	Michael Edwards
+Zagueiro
+26	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Loudoun United FC	Loudoun United
+Estados Unidos USLC
+custo zero
+Tobias Del Piero	Tobias Del Piero
+Ponta Direita
+19	
+Pontedera, EUA, 1912	Pontedera, EUA
+Itália Série D - D
+Virtus Bolzano	Virtus Bolzano
+Itália Série D - C
+?
+Noah Fuson	Noah Fuson
+Centroavante
+26	
+Rhode Island FC	Rhode Island FC
+Estados Unidos USLC
+Lexington, Carolina do Sul	Lexington, Carolina do Sul
+Estados Unidos USLC
+?
+Evan Conway	Evan Conway
+Centroavante
+29	
+Tampa Bay Rowdies	TB Rowdies
+Estados Unidos USLC
+San Antonio FC	San Antonio FC
+Estados Unidos USLC
+?
+
+Jogadores	Idade	Origem	Destino	
+Quantia paga
+Alessio Faella	Alessio Faella
+Ponta-Direita
+29	
+Real Aversa 1925	Real Aversa
+Itália Serie D - H
+Gladiator 1924	Gladiator
+Itália Serie D - H
+custo zero
+Haris Zeb	Haris Zeb
+Ponta-Esquerda
+25	
+Broadmeadow Magic FC	Broadmeadow
+Austrália Austrália
+South Island United FC	South Island
+Nova Zelândia Nova Zelândia
+custo zero
+Lewis Hilton	Lewis Hilton
+Meia Central
+33	
+Tampa Bay Rowdies	TB Rowdies
+Estados Unidos USLC
+Colorado Springs Switchbacks FC	Switchbacks FC
+Estados Unidos USLC
+custo zero
+Gaetano Anaclerio	Gaetano Anaclerio
+Lateral Esq.
+18	
+AS Bisceglie 1913	Bisceglie
+Itália Serie D - H
+Real Forio 2014	Real Forio
+Itália Serie D - H
+custo zero
+Nana Welbeck	Nana Welbeck
+Volante
+32	
+SSD Imperia 1923	Imperia
+Itália Serie D - A
+ASD Nibbiano & Valtidone	Nibbiano
+Itália Serie D - B
+custo zero
+Riccardo D'Antoni	Riccardo D'Antoni
+Centroavante
+24	
+Calcio Brusaporto	Brusaporto
+Itália Serie D - B
+Savona FBC	Savona
+Itália Itália
+custo zero
+Alessandro Milesi	Alessandro Milesi
+Lateral Esq.
+26	
+Miami FC	Miami FC
+Estados Unidos USLC
+Rhode Island FC	Rhode Island FC
+Estados Unidos USLC
+custo zero
+Daniele Proietti Zolla	Daniele Proietti Zolla
+Meia Esquerda
+21	
+Sporting Club Trestina	Trestina
+Itália Serie D - F
+SSD Nuova Alba	Nuova Alba
+Itália Itália
+Empréstimo
+Samuele Piccardo	Samuele Piccardo
+Centroavante
+23	
+ASD Millesimo Calcio	Millesimo
+Itália Serie D - A
+Savona FBC	Savona
+Itália Itália
+?
+Musah Mohammed	Musah Mohammed
+Volante
+24	
+Sivasspor	Sivasspor
+Turquia 1.Lig
+Sem clube	Sem clube
+-
+Kaspar Roomussaar	Kaspar Roomussaar
+Meia Central
+23	
+Harju JK Laagri	Harju JK
+Estónia Premium Liiga
+Pausa	Pausa
+-
+Sori Mané	Sori Mané
+Zagueiro
+30	
+Al-Ahli SC (Syria)	Al-Ahli SC
+Síria Síria
+Sem clube	Sem clube
+Jogadores	Idade	Origem	Destino	
+Quantia paga
+Moustapha Boye	Moustapha Boye
+Centroavante
+20	
+ASD Grassina	Grassina
+Itália Serie D - E
+Enna Calcio	Enna
+Itália Serie D - I
+custo zero
+Filippo Qendro	Filippo Qendro
+Lateral Dir.
+19	
+Foligno Calcio 1928	Foligno
+Itália Serie D - F
+Sporting Club Trestina	Trestina
+Itália Serie D - F
+custo zero
+Ayush Ghalan	Ayush Ghalan
+Ponta-Direita
+22	
+Pokhara Thunders	Thunders
+Nepal Nepal
+Karnali Surkhet FC	Karnali Surkhet
+Nepal Nepal
+custo zero
+Francesco Viscomi	Francesco Viscomi
+Zagueiro
+35	
+Gelbison	Gelbison
+Itália Serie D - G
+Vigor Campagnano GialloBlu	Campagnano
+Itália Serie D - G
+custo zero
+Lamar Batista	Lamar Batista
+Zagueiro
+28	
+FC Tulsa	Tulsa
+Estados Unidos USLC
+San Antonio FC	San Antonio FC
+Estados Unidos USLC
+custo zero
+Andrea Munaretto	Andrea Munaretto
+Zagueiro
+34	
+US Triestina	Triestina
+Itália Serie D - C
+L'Aquila 1927	L'Aquila
+Itália Serie D - F
+?
+Noah Sy	Noah Sy
+Zagueiro
+19	
+Standard de Liège	Standard Liège
+Bélgica Jupiler Pro League
+Standard Lieja 16 FC	SL16 FC
+Bélgica 1ste Nationale FFA
+-
+Etienne Catena	Etienne Catena
+Zagueiro
+22	
+Sem clube	Sem clube
+Città di Anagni Calcio	Anagni
+Itália Serie D - G
+-
+Craig Hewitt	Craig Hewitt
+Meia Esquerda
+23	
+York City	York City
+Inglaterra League Two
+Scunthorpe United	Scunthorpe Utd.
+Inglaterra National League
+Empréstimo
+Gabriel Padovan	Gabriel Padovan
+Zagueiro
+26	
+Celle Varazze	Varazze
+Itália Serie D - A
+Sem clube	Sem clube
+-
+Emmanuel Ditu Buensi	Emmanuel Ditu Buensi
+Meia Ofensivo
+18	
+FC Urartu Erewan II	Urartu II
+Arménia First League
+Sem clube	Sem clube
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Nick Firmino	Nick Firmino
+Meia Central
+25	
+Lexington, Carolina do Sul	Lexington, Carolina do Sul
+Estados Unidos USLC
+Colorado Springs Switchbacks FC	Switchbacks FC
+Estados Unidos USLC
+custo zero
+Hui Gyun Lee	Hui Gyun Lee
+Seg. Atacante
+28	
+Ulsan HD FC	Ulsan HD
+Coréia do Sul K League 1
+Gimcheon Sangmu	Gimcheon Sangmu
+Coréia do Sul K League 1
+Empréstimo
+Alessio Randisi	Alessio Randisi
+Ponta Direita
+18	
+Oltrepò FBC	Oltrepò
+Itália Série D - D
+Pontedera, EUA, 1912	Pontedera, EUA
+Itália Série D - D
+custo zero
+Charlie Beale	Charlie Beale
+Volante
+23	
+Christchurch United	Christchurch
+Nova Liga Sul
+South Island United FC	Ilha Sul
+NovaNova
+custo zero
+Sanish Shrestha	Sanish Shrestha
+Diretor Lateral
+26	
+Clube de Futebol Machhindra	Machhindra FC
+NepalNepal
+Lalitpur City FC	Cidade de Lalitpur
+NepalNepal
+custo zero
+Kiran Chemjong	Kiran Chemjong
+Goleiro
+36	
+Clube Esportivo Unido de Nagaland	Nagaland Unida
+Índia Liga de Futebol Indiana
+Dharan Bulls FC	Touros de Dharan
+NepalNepal
+custo zero
+Luís Carlos Martínez	Luís Carlos Martínez
+Centroavante
+31	
+Solbiatese Calcio 1911	Solbiatese
+Itália Série D - D
+Calcio Brusaporto	Brusaporto
+Itália Série D - B
+custo zero
+Gabriele Amoruso	Gabriele Amoruso
+Seg. Atacante
+19	
+Tritium Calcio 1908	Trítio
+Itália Série D - B
+USD Tribiano	USD Tribiano
+ItáliaItália
+custo zero
+Adolfo Domínguez	Adolfo Domínguez
+Volante
+35	
+Venados FC Yucatán	Venados FC
+México Liga Expansión MX Cl.
+Alacranes de Durango	Alacranes
+México Liga Expansión MX Cl.
+custo zero
+Lucas Cekrezi	Lucas Cekrezi
+Diretor Lateral
+18	
+Turim Primavera	Turim Sub-20
+Itália Primavera 1
+Alessandria Calcio 1912	Alessandria
+Itália Série D - A
+?
+Dimitar Ivanov	Dimitar Ivanov
+Ponta-Esquerda
+23	
+Sem mais	Sem mais
+Belasitsa Petrich	Belasitsa
+BulgáriaBulgária
+-
+Federico Vázquez	Federico Vázquez
+Centroavante
+33	
+Sem mais	Sem mais
+Virtus Francavilla Calcio	V. Francavilla
+Itália Série D - H
+-
+Marcelin Gando	Marcelin Gando
+Ponta-Esquerda
+29	
+Sem mais	Sem mais
+Odi SC	Odi SC
+Maldivas D. Premier League
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Lucho	Lucho
+Ponta Direita
+26	
+Anzio Calcio 1924	Anzio
+Itália Série D - G
+ASD Calcio San Cataldo	São Cataldo
+ItáliaItália
+custo zero
+Tanasiy Kosovan	Tanasiy Kosovan
+Meia Central
+31	
+Gelbison	Gelbison
+Itália Série D - G
+Nissan FC	Nissan FC
+Itália Série D - I
+custo zero
+Mauro Soldani	Mauro Soldani
+Zagueiro
+18	
+Fidelis Andria 2018	Fidelis Andria
+Itália Série D - H
+Santegidiese 1948	Santegídio
+Itália Série D - F
+custo zero
+Pablo Banegas	Pablo Banegas
+Ponta Direita
+34	
+AC Mestre	Mestre
+Itália Série D - C
+Santegidiese 1948	Santegídio
+Itália Série D - F
+custo zero
+Nicola Faccin	Nicola Faccin
+Centroavante
+19	
+FC Bassano 1903	Bassano
+Itália Série D - C
+ACD Villafranchese	Villafranchese
+ItáliaItália
+custo zero
+Georgios Koulouris	Georgios Koulouris
+Ponta Direita
+22	
+Apolo Kalamaria	Kalamaria
+Grécia Superliga 2
+Asteras Agios Nikolaos	Ast.Ag.Nikolaos
+GréciaGrécia
+custo zero
+Francesco Margiotta	Francesco Margiotta
+Centroavante
+33	
+SSD Imperia 1923	Império
+Itália Série D - A
+Giulianova Calcio	Giulianova
+Itália Série D - F
+custo zero
+Lewis Partridge	Lewis Partridge
+Esq. Lateral
+21	
+Christchurch United	Christchurch
+Nova Liga Sul
+South Island United FC	Ilha Sul
+NovaNova
+custo zero
+Noah DuPont	Noah DuPont
+Zagueiro
+19	
+West Bromwich Albion Sub-21	West Brom U21
+Inglaterra Premier League 2
+Salisbury FC	Salisbury
+Inglaterra Liga Nacional Sul
+Empréstimo
+Francesco Tommasi	Francesco Tommasi
+Goleiro
+20	
+FC Legnago Salus	Legnago
+Itália Série D - C
+Sem mais	Sem mais
+-
+Gabriele Nicolai	Gabriele Nicolai
+Diretor Lateral
+19	
+Sem mais	Sem mais
+Carrarese Giovanni	Carrarese Giov.
+ItáliaItália
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Spyros Glynos	Spyros Glynos
+Ponta Direita
+29	
+Nestos Chrysoupoli	Nestos
+Grécia Superliga 2
+Ethnikos de Pireu	Etn. de Pireu
+GréciaGrécia
+custo zero
+Alessandro Locchi	Alessandro Locchi
+Meia Central
+30	
+Polisportiva Pietralunghese	Pietralung ele é
+Itália Série D - F
+Castiglionês dos EUA 1919	Castiglionês
+ItáliaItália
+custo zero
+Belkacem Dali-Amar	Belkacem Dali-Amar
+Meia Ofensivo
+28	
+Orléans, EUA	Orléans, EUA
+França Ligue 3
+SC Aubagne Air Bel	Aubagne Air Bel
+França Ligue 3
+custo zero
+Antônio Gómez	Antônio Gómez
+Diretor Lateral
+18	
+Vigor Lamezia Calcio	Vigor Lamezia
+Itália Série D - I
+Chievo Verona	Chievo Verona
+Itália Série D - B
+custo zero
+Francesco Morano	Francesco Morano
+Ponta Direita
+20	
+Trastevere Calcio	Trastevere
+Itália Série D - G
+Lucchese Calcio SSDRL	Lucchese
+Itália Série D - E
+custo zero
+Lorenzo Bardini	Lorenzo Bardini
+Zagueiro
+26	
+AC Bra	Sutiã
+Itália Série D - A
+Pontedera, EUA, 1912	Pontedera, EUA
+Itália Série D - D
+custo zero
+Davide Cipolletti	Davide Cipolletti
+Zagueiro
+25	
+Teramo Calcio 1913	Teramo
+Itália Série D - F
+Santegidiese 1948	Santegídio
+Itália Série D - F
+custo zero
+Kamal Rizq	Kamal Rizq
+Centroavante
+34	
+SS Cittadella Modena	Cidade de Modena
+Itália Série D - D
+FC Pistoiese	Pistoiese
+Itália Série D - D
+custo zero
+Andrea Zini	Andrea Zini
+Ponta Direita
+28	
+L'Aquila 1927	L'Aquila
+Itália Série D - F
+Lucchese Calcio SSDRL	Lucchese
+Itália Série D - E
+custo zero
+Alex Anderson	Alex Anderson
+Centroavante
+31	
+Las Vegas Lights FC	Luzes LV
+Estados Unidos USLC
+Locomotiva El Paso FC	El Paso
+Estados Unidos USLC
+custo zero
+Então Nishikawa	Então Nishikawa
+Esq. Lateral
+25	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Chutadores de Richmond	Richmond
+Estados Unidos USL1
+custo zero
+Christian Barberini	Christian Barberini
+Volante
+27	
+Albalonga	Albalonga
+Itália Série D - G
+ASD Manfredonia Calcio	Manfredonia
+Itália Série D - H
+custo zero
+Mattia Gueli	Mattia Gueli
+Meia Ofensivo
+29	
+Ossese	Ossese
+Itália Série D - G
+Alghero 1945	Alghero
+ItáliaItália
+custo zero
+Matteo Zenoni	Matteo Zenoni
+Ponta-Esquerda
+24	
+ASD Angelana 1930	Angelana
+Itália Série D - F
+ASD Castrumfavara	Favara
+Itália Série D - I
+custo zero
+Allen Gavilanes	Allen Gavilanes
+Meia Esquerda
+27	
+Indy Eleven	Indy Eleven
+Estados Unidos USLC
+Corações de pinheiro de Portland	Corações de pinheiro
+Estados Unidos USL1
+custo zero
+Jackson Izquierdo	Jackson Izquierdo
+Goleiro
+22	
+Crawley Town FC	Crawley Town FC
+Inglaterra Liga Dois
+Walton & Hersham FC	Walton e Hersh.
+Inglaterra Liga Nacional Sul
+Empréstimo
+Marlon Vargas	Marlon Vargas
+Meia Ofensivo
+25	
+Novo México Unido	Novo México Utd.
+Estados Unidos USLC
+AC Grand Rapids	Grand Rapids
+Estados UnidosEstados Unidos
+custo zero
+Christian Foglio	Christian Foglio
+Meia Central
+22	
+AC Bra	Sutiã
+Itália Série D - A
+1913 Seregno Calcio	Seregno
+ItáliaItália
+custo zero
+Antonino Pisciotta	Antonino Pisciotta
+Ponta Direita
+21	
+Clube Atlético Palermo	Athl Palermo
+Itália Série D - I
+Nuova Igea Virtus	Igea Virtus
+Itália Série D - I
+custo zero
+Gianmarco Staffa	Gianmarco Staffa
+Volante
+26	
+Aranova	Aranova
+Itália Série D - G
+Albalonga	Albalonga
+Itália Série D - G
+custo zero
+Salvatore Malafronte	Salvatore Malafronte
+Esq. Lateral
+18	
+US Vibonese Calcio 1928	Vibonese
+Itália Série D - I
+Palmese	Palmese
+Itália Série D - H
+custo zero
+Federico Liscia	Federico Liscia
+Ponta-Esquerda
+18	
+Santegidiese 1948	Santegídio
+Itália Série D - F
+EUA San Salvador	São Salvador
+ItáliaItália
+custo zero
+Takumi Matsumura	Takumi Matsumura
+Centroavante
+22	
+JEF United Chiba	JEF Utd. Chiba
+Japão Liga J1
+Gainare Tottori	Gainare Tottori
+Japão Liga J3
+Empréstimo
+Roberto Convitto	Roberto Convitto
+Ponta-Esquerda
+30	
+Scafatese Calcio 1922	Escafato
+Itália Série C - C
+Reggina 1914	Reggina
+Itália Série D - I
+?
+Bilário Azizi	Bilário Azizi
+Volante
+21	
+Santegidiese 1948	Santegídio
+Itália Série D - F
+Aurora Pro Patria	Pró Pátria
+Itália Série D - D
+?
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Antônio D'Angelo	Antônio D'Angelo
+Centroavante
+28	
+AC Afragolese 1944	Afragolese
+Itália Série D - G
+Ebolitana Calcio 1925	Ebolitana
+Itália Série D - H
+?
+Jacopo Castellan	Jacopo Castellan
+Meia Ofensivo
+19	
+FC Calvi Noale	Calvi Noale
+Itália Série D - C
+Calcio Sandonà	Sandonà
+Itália Série D - C
+?
+Riccardo Corallini	Riccardo Corallini
+Esq. Lateral
+19	
+FC Trapani 1905	Trapani
+Itália Série D - I
+ASD Castrumfavara	Favara
+Itália Série D - I
+?
+Andrea Vanegas	Andrea Vanegas
+Meia Central
+19	
+Pastor Alemão Lascaris	Láscaris
+Itália Série D - A
+AC Cuneo 1905 Olmo	Cuneo
+ItáliaItália
+?
+Gabriele Federico	Gabriele Federico
+Volante
+21	
+AC Bra	Sutiã
+Itália Série D - A
+USD Lavagnese 1919	Lavagnese
+ItáliaItália
+?
+Alexandre Zuddas	Alexandre Zuddas
+Meia Central
+21	
+Tritium Calcio 1908	Trítio
+Itália Série D - B
+CS Trevigliese	Trevigliese
+ItáliaItália
+?
+Ivan Varone	Ivan Varone
+Meia Central
+34	
+Giugliano Calcio 1928	Giugliano
+Itália Série C - C
+Sem mais	Sem mais
+-
+Max Schreiber	Max Schreiber
+Goleiro
+23	
+Sem mais	Sem mais
+SC Fortuna Köln	Fortuna Colônia
+Alemanha 3ª Liga
+-
+Álex Blesa	Álex Blesa
+Meia Central
+24	
+Sem mais	Sem mais
+CD Teruel	CD Teruel
+Espanha Primeira Federação - Gr. II
+-
+Hakim Dongopandji	Hakim Dongopandji
+Ponta Direita
+19	
+AC Le Havre B	Le Havre B
+FrançaFrança
+Le Havre AC	Le Havre
+França Ligue 1
+-
+David Edoardo Suazo	David Edoardo Suazo
+Centroavante
+21	
+Sem mais	Sem mais
+ASD Monastir 1983	Monastir
+Itália Série D - G
+-
+Giulio Giordani	Giulio Giordani
+Seg. Atacante
+32	
+Sem mais	Sem mais
+San Donato Tavarnelle	São Donato
+Itália Série D - E
+-
+Marco Businarolo	Marco Businarolo
+Goleiro
+21	
+Sem mais	Sem mais
+FC Legnago Salus	Legnago
+Itália Série D - C
+-
+Alessio Aprile	Alessio Aprile
+Meia Central
+21	
+ASD Modica Calcio	Modica Calcio
+Itália Série D - I
+Sem mais	Sem mais
+-
+Poasa Bainivalu	Poasa Bainivalu
+Zagueiro
+34	
+Lautoka FC	Lautoka FC
+Fiji Liga Premier de Fiji
+Fim de carreira	Fim de carreira
+-
+André Luís	André Luís
+Ponta-Esquerda
+40	
+Pattaya United	Pattaya United
+Tailândia Liga Tailandesa 2
+Sem mais	Sem mais
+-
+Bryan Bello	Bryan Bello
+Diretor Lateral
+20	
+Nissan FC	Nissan FC
+Itália Série D - I
+Sem mais	Sem mais
+Jogadores	Idade	Origem	Destino	
+Quantia paga
+Nicola Torregiani	Nicola Torregiani
+Goleiro
+19	
+Teramo Calcio 1913	Teramo
+Itália Serie D - F
+AC Prato	Prato
+Itália Serie D - E
+custo zero
+Filippo Barboni	Filippo Barboni
+Zagueiro
+19	
+Polisportiva Pietralunghese	Pietralunghese
+Itália Serie D - F
+Vivi Altotevere Sansepolcro	Sansepolcro
+Itália Itália
+custo zero
+Alessio Arcopinto	Alessio Arcopinto
+Meia Central
+23	
+Calcio Sandonà	Sandonà
+Itália Serie D - C
+SS Cittadella Modena	Citt. Modena
+Itália Serie D - D
+custo zero
+Matteo Cusanno	Matteo Cusanno
+Zagueiro
+27	
+ASD Castrumfavara	Favara
+Itália Serie D - I
+Unitas Sciacca Calcio	Sciacca
+Itália Itália
+custo zero
+Emanuele Di Santo	Emanuele Di Santo
+Lateral Esq.
+21	
+SS Monopoli 1966	Monopoli
+Itália Serie C - C
+Trastevere Calcio	Trastevere
+Itália Serie D - G
+custo zero
+Devon Amoo-Mensah	Devon Amoo-Mensah
+Zagueiro
+31	
+Detroit City FC	Detroit City
+Estados Unidos USLC
+Lexington SC	Lexington SC
+Estados Unidos USLC
+custo zero
+Alessio Maccari	Alessio Maccari
+Ponta-Direita
+22	
+Foligno Calcio 1928	Foligno
+Itália Serie D - F
+Sporting Club Trestina	Trestina
+Itália Serie D - F
+custo zero
+Soufiane Belward	Soufiane Belward
+Ponta-Direita
+22	
+SS Pennarossa	Pennarossa
+San Marino Camp. Sammarinese
+Rimini FC	Rimini
+Itália Itália
+custo zero
+Leopoldo Pastafiglia	Leopoldo Pastafiglia
+Zagueiro
+32	
+Santegidiese 1948	Santegidiese
+Itália Serie D - F
+Forza e Coraggio Avezzano	Avezzano FC
+Itália Itália
+custo zero
+Stefano Battisti	Stefano Battisti
+Zagueiro
+26	
+Atletico Lodigiani	A. Lodigiani
+Itália Serie D - G
+RSB Real San Basilio	San Basilio
+Itália Itália
+custo zero
+Mattia Panzera	Mattia Panzera
+Meia Central
+20	
+Giulianova Calcio	Giulianova
+Itália Serie D - F
+Folgore Delfino Curi Pescara	Il Delfino Curi
+Itália Itália
+custo zero
+Daniele Buongiorno	Daniele Buongiorno
+Centroavante
+32	
+Derthona FBC	Derthona
+Itália Serie D - A
+USD Sestri Levante 1919	Sestri Levante
+Itália Serie D - A
+custo zero
+Simone Sini	Simone Sini
+Zagueiro
+34	
+Vigor Campagnano GialloBlu	Campagnano
+Itália Serie D - G
+Trastevere Calcio	Trastevere
+Itália Serie D - G
+custo zero
+Andrea Rizza	Andrea Rizza
+Centroavante
+21	
+Pro Palazzolo	Pro Palazzolo
+Itália Serie D - B
+FC Castiglione	Castiglione
+Itália Itália
+Empréstimo
+Abdul Rehman	Abdul Rehman
+Lateral Esq.
+18	
+PoPo FC	PoPo FC
+Paquistão Paquistão
+Khan Research Laboratories FC	KRL FC
+Paquistão Paquistão
+?
+Emanuele Bartoli	Emanuele Bartoli
+Centroavante
+19	
+USD Sestri Levante 1919	Sestri Levante
+Itália Serie D - A
+Calcio Sandonà	Sandonà
+Itália Serie D - C
+?
+Matteo Oboe	Matteo Oboe
+Centroavante
+23	
+FC Pistoiese	Pistoiese
+Itália Serie D - D
+Caldiero Terme	Caldiero
+Itália Serie D - B
+Empréstimo
+Adam Taggart	Adam Taggart
+Centroavante
+33	
+Ha Noi FC	Ha Noi FC
+Vietname V.League 1
+Kingsway Olympic	Kingsway
+Austrália Austrália
+?
+Filippo Nardi	Filippo Nardi
+Meia Central
+28	
+Sem clube	Sem clube
+Forlì FC	Forlì
+Itália Serie C - B
+-
+Marco Albano	Marco Albano
+Lateral Dir.
+19	
+Virtus Francavilla Calcio	V. Francavilla
+Itália Serie D - H
+AS Bisceglie 1913	Bisceglie
+Itália Serie D - H
+Empréstimo
+Glenn Bijl	Glenn Bijl
+Lateral Dir.
+31	
+Sem clube	Sem clube
+Excelsior Rotterdam	Excelsior
+Holanda Eredivisie
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Giuseppe La Monica	Giuseppe La Monica
+Meia Central
+30	
+Nocerina 1910	Nocerina
+Itália Série D - H
+Taranto SS	Taranto
+ItáliaItália
+custo zero
+Andrea Basanisi	Andrea Basanisi
+Meia Central
+30	
+Paganese Calcio 1926	Paganês
+Itália Série D - G
+FC Turris 1944	Turris
+Itália Série D - H
+custo zero
+Davide Arras	Davide Arras
+Centroavante
+28	
+Giulianova Calcio	Giulianova
+Itália Série D - F
+ASD Nibbiano e Valtidone	Nibbiano
+Itália Série D - B
+custo zero
+Alessio Piazza	Alessio Piazza
+Centroavante
+24	
+Gelbison	Gelbison
+Itália Série D - G
+ASD Digiesse Praia Tortora	Praia Tortora
+Itália Série D - I
+custo zero
+Andrei Ionică	Andrei Ionică
+Ponta-Esquerda
+21	
+FC Dinamo 1948 II	Dinamo II
+RomêniaRomênia
+FC Metaloglobus Bucareste	Metaloglobo
+Romênia Liga 2
+custo zero
+Mattia Mencagli	Mattia Mencagli
+Centroavante
+27	
+ASD Nibbiano e Valtidone	Nibbiano
+Itália Série D - B
+Derthona FBC	Derthona
+Itália Série D - A
+custo zero
+Mattia Cozzari	Mattia Cozzari
+Meia Central
+27	
+AC Bra	Sutiã
+Itália Série D - A
+Rovigo Calcio	Rovigo Calcio
+ItáliaItália
+custo zero
+Antônio Granata	Antônio Granata
+Zagueiro
+26	
+AZ Picerno	Picerno
+Itália Série C - C
+Gladiador 1924	gladiador
+Itália Série D - H
+custo zero
+Ignacio Pierce	Ignacio Pierce
+Centroavante
+29	
+ASD Modica Calcio	Modica Calcio
+Itália Série D - I
+Vitória Calcio	Vitória Calcio
+ItáliaItália
+custo zero
+Xhulio Karapici	Xhulio Karapici
+Meia Ofensivo
+27	
+SCD Progresso Calcio	Progresso
+Itália Série D - E
+Rovigo Calcio	Rovigo Calcio
+ItáliaItália
+custo zero
+Johnny Klein	Johnny Klein
+Meia Direita
+27	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Corações de pinheiro de Portland	Corações de pinheiro
+Estados Unidos USL1
+custo zero
+Jamie Webber	Jamie Webber
+Meia Central
+28	
+FC Tulsa	Tulsa
+Estados Unidos USLC
+Tampa Bay Rowdies	TB Rowdies
+Estados Unidos USLC
+custo zero
+Edoardo Ferrari	Edoardo Ferrari
+Ponta-Esquerda
+21	
+USD Castellanzese 1921	Castelhano
+Itália Série D - D
+Virtus Ciserano Bergamo 1909	Virtus Bergamo
+Itália Série D - B
+custo zero
+Yacine Sofiane	Yacine Sofiane
+Zagueiro
+21	
+FC Villefranche-Beaujolais	FC Villefranche
+França Ligue 3
+FC Chalonnais	FC Chalon
+França Nacional 2 - Grupo F
+custo zero
+Kalil ElMedkhar	Kalil ElMedkhar
+Ponta-Esquerda
+27	
+FC Tulsa	Tulsa
+Estados Unidos USLC
+Colorado Springs Switchbacks FC	Switchbacks FC
+Estados Unidos USLC
+custo zero
+César Obongo	César Obongo
+Diretor Lateral
+20	
+Dijon FCO	Dijon
+França Ligue 2
+Orléans, EUA	Orléans, EUA
+França Ligue 3
+Empréstimo
+Andrea Signorini	Andrea Signorini
+Zagueiro
+36	
+AS Gubbio 1910	AS Gubbio
+Itália Série C - B
+Fim de carreira	Fim de carreira
+-
+Flávio Ursino	Flávio Ursino
+Zagueiro
+19	
+Nuova Igea Virtus	Igea Virtus
+Itália Série D - I
+Sem mais	Sem mais
+-
+Mattia Marchini	Mattia Marchini
+Meia Central
+19	
+Sem mais	Sem mais
+ASD Golfo Paradiso Pro Recco Camogli Ave	Golfo Paradiso
+ItáliaItália
+ogadores	Idade	Origem	Destino	
+Quantia paga
+Mohamed Mohamed	Mohamed Mohamed
+Defensores
+24	
+Portland Hearts of Pine	Hearts of Pine
+Estados Unidos USL1
+Cascades FC	Cascades FC
+Estados Unidos Estados Unidos
+custo zero
+CJ Williams	CJ Williams
+Zagueiro
+22	
+Rhode Island FC	Rhode Island FC
+Estados Unidos USLC
+Carolina Core FC	Carolina Core
+Estados Unidos MLS Next Pro
+custo zero
+Jaylen Rodwell	Jaylen Rodwell
+Zagueiro
+24	
+Wellington Olympic AFC	Olympic
+Nova Zelândia National League Championship
+South Island United FC	South Island
+Nova Zelândia Nova Zelândia
+custo zero
+Gabriel Furghieri	Gabriel Furghieri
+Goleiro
+20	
+AC Prato	Prato
+Itália Serie D - E
+Varesina Calcio	Varesina
+Itália Serie D - D
+custo zero
+Donato Distratto	Donato Distratto
+Meia Esquerda
+19	
+Barletta 1922	Barletta
+Itália Serie C - C
+Teramo Calcio 1913	Teramo
+Itália Serie D - F
+custo zero
+Ewan Urain	Ewan Urain
+Centroavante
+26	
+Brindisi FC	Brindisi
+Itália Serie D - H
+AC Afragolese 1944	Afragolese
+Itália Serie D - G
+custo zero
+Alessandro Viotti	Alessandro Viotti
+Centroavante
+22	
+FC Calvi Noale	Calvi Noale
+Itália Serie D - C
+Eclisse Carenipievigina	Carenipievigina
+Itália Itália
+custo zero
+Hamidou Sène	Hamidou Sène
+Centroavante
+28	
+ASD Brian Lignano	Brian
+Itália Serie D - C
+Licata Calcio	Licata
+Itália Serie D - I
+custo zero
+Emanuele Zucco	Emanuele Zucco
+Meia Central
+22	
+ASD Digiesse PraiaTortora	PraiaTortora
+Itália Serie D - I
+US Gioiosa Jonica	Gioiosa Jonica
+Itália Itália
+custo zero
+Francesco Fortunato	Francesco Fortunato
+Meia Central
+21	
+ASD Castrumfavara	Favara
+Itália Serie D - I
+Avigliano	Avigliano
+Itália Itália
+custo zero
+Daniel Barbatosta	Daniel Barbatosta
+Ponta-Esquerda
+22	
+Correggese Calcio 1948	Correggese
+Itália Serie D - D
+ASD K-Sport Montecchio	K-Sport
+Itália Serie D - F
+custo zero
+Antonio Ronci	Antonio Ronci
+Centroavante
+24	
+Anzio Calcio 1924	Anzio
+Itália Serie D - G
+Vis Sezze	Vis Sezze
+Itália Itália
+custo zero
+Mattia Gallo	Mattia Gallo
+Centroavante
+30	
+US Fiorenzuola 1922	Fiorenzuola
+Itália Serie D - B
+US Recanatese	Recanatese
+Itália Serie D - F
+custo zero
+Tommaso Benvenuti	Tommaso Benvenuti
+Lateral Esq.
+20	
+Lucchese Calcio SSDRL	Lucchese
+Itália Serie D - E
+Correggese Calcio 1948	Correggese
+Itália Serie D - D
+custo zero
+Wesly Barrera	Wesly Barrera
+Ponta-Esquerda
+22	
+Santos FC Nazca	Santos FC
+Perú Liga 2
+Coronel Bolognesi	Cor. Bolognesi
+Perú Perú
+custo zero
+Jhonatan Anicama	Jhonatan Anicama
+Zagueiro
+33	
+Academia Deportiva Cantolao	AD Cantolao
+Perú Liga 2
+Chosica FC	Chosica FC
+Perú Perú
+custo zero
+Ramzi Toure Idrissou	Ramzi Toure Idrissou
+Zagueiro
+30	
+B68 Toftir	B68 Toftir
+Ilhas Faroe Meistaradeildin
+New Radiant SC	New Radiant
+Maldivas D. Premier League
+custo zero
+Arturo Ordóñez	Arturo Ordóñez
+Zagueiro
+29	
+Lexington SC	Lexington SC
+Estados Unidos USLC
+US Vibonese Calcio 1928	Vibonese
+Itália Serie D - I
+?
+Giulio Gadda	Giulio Gadda
+Goleiro
+19	
+Solbiatese Calcio 1911	Solbiatese
+Itália Serie D - D
+AC Ardor Lazzate 1973	Ardor Lazzate
+Itália Itália
+?
+Badara Diagne	Badara Diagne
+Ponta-Esquerda
+23	
+Alessandria Calcio 1912	Alessandria
+Itália Serie D - A
+AC Bra	Bra
+Itália Serie D - A
+?
+Michel Poon-Angeron	Michel Poon-Angeron
+Volante
+25	
+Portland Hearts of Pine	Hearts of Pine
+Estados Unidos USL1
+Sem clube	Sem clube
+-
+Jeciel Cedeño	Jeciel Cedeño
+Meia Ofensivo
+26	
+Detroit City FC	Detroit City
+Estados Unidos USLC
+Sem clube	Sem clube
+-
+Darren Smith	Darren Smith
+Centroavante
+30	
+Detroit City FC	Detroit City
+Estados Unidos USLC
+Sem clube	Sem clube
+-
+Chisom Egbuchulam	Chisom Egbuchulam
+Centroavante
+34	
+Detroit City FC	Detroit City
+Estados Unidos USLC
+Sem clube	Sem clube
+-
+Arquímides Ordóñez	Arquímides Ordóñez
+Centroavante
+23	
+FC Tulsa	Tulsa
+Estados Unidos USLC
+Sem clube	Sem clube
+-
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Damián Rivera	Damián Rivera
+Ponta-Esquerda
+23	
+Phoenix Rising FC	Fênix Ressurge
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Ben Morris	Ben Morris
+Centroavante
+27	
+Detroit City FC	Cidade de Detroit
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Lutero Arquimedes	Lutero Arquimedes
+Centroavante
+27	
+Novo México Unido	Novo México Utd.
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Dayonn Harris	Dayonn Harris
+Ponta Direita
+29	
+Novo México Unido	Novo México Utd.
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Gedion Zelalem	Gedion Zelalem
+Volante
+29	
+Novo México Unido	Novo México Utd.
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Arena Raiko	Arena Raiko
+Goleiro
+29	
+Novo México Unido	Novo México Utd.
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Tyler Pasher	Tyler Pasher
+Ponta Direita
+32	
+Birmingham Legion FC	Legion FC
+Estados Unidos USLC
+Fim de carreira	Fim de carreira
+-
+Phanuel Kavita	Phanuel Kavita
+Zagueiro
+33	
+Birmingham Legion FC	Legion FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Jassem Koleilat	Jassem Koleilat
+Goleiro
+27	
+Birmingham Legion FC	Legion FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Kadeem Cole	Kadeem Cole
+Meia Central
+27	
+Birmingham Legion FC	Legion FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Nico Brown	Nico Brown
+Meia Esquerda
+28	
+Birmingham Legion FC	Legion FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Romário Williams	Romário Williams
+Centroavante
+32	
+Birmingham Legion FC	Legion FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Sam McIllhatton	Sam McIllhatton
+Meia Central
+28	
+Birmingham Legion FC	Legion FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Trevor McMullen	Trevor McMullen
+Goleiro
+24	
+Birmingham Legion FC	Legion FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+AJ Paterson	AJ Paterson
+Zagueiro
+30	
+Birmingham Legion FC	Legion FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Sebastião Tregarthen	Sebastião Tregarthen
+Meia Direita
+26	
+Birmingham Legion FC	Legion FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Sebastián Saucedo	Sebastián Saucedo
+Ponta-Esquerda
+29	
+Birmingham Legion FC	Legion FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Daniel Kuzemka	Daniel Kuzemka
+Goleiro
+28	
+Bateria de Charleston	charleston
+Estados Unidos USLC
+Fim de carreira	Fim de carreira
+-
+Ethan Zubak	Ethan Zubak
+Centroavante
+28	
+Condado de Orange, Carolina do Sul	Condado de Orange
+Estados Unidos USLC
+Fim de carreira	Fim de carreira
+-
+Camilo Sánchez	Camilo Sánchez
+Seg. Atacante
+28	
+Bateria de Charleston	charleston
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Juan Torres	Juan Torres
+Ponta-Esquerda
+25	
+Bateria de Charleston	charleston
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Joey Akpunonu	Joey Akpunonu
+Zagueiro
+24	
+Bateria de Charleston	charleston
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Chris Allan	Chris Allan
+Volante
+28	
+Bateria de Charleston	charleston
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+João Berner	João Berner
+Goleiro
+35	
+Bateria de Charleston	charleston
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Alec Hughes	Alec Hughes
+Atacante
+24	
+Bateria de Charleston	charleston
+Estados Unidos USLC
+Sem mais	Sem mais
+ogadores	Idade	Original	Destino	
+Quantia paga
+Emílio Ycaza	Emílio Ycaza
+Meia Ofensivo
+29	
+Bateria de Charleston	charleston
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Luís Zamudio	Luís Zamudio
+Goleiro
+28	
+Bateria de Charleston	charleston
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Levante Johnson	Levante Johnson
+Ponta-Esquerda
+27	
+Colorado Springs Switchbacks FC	Switchbacks FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Isaías Foster	Isaías Foster
+Esq. Lateral
+23	
+Colorado Springs Switchbacks FC	Switchbacks FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Elvis Amoh	Elvis Amoh
+Centroavante
+34	
+Colorado Springs Switchbacks FC	Switchbacks FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Matt Mahoney	Matt Mahoney
+Diretor Lateral
+31	
+Colorado Springs Switchbacks FC	Switchbacks FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Duque Lacroix	Duque Lacroix
+Esq. Lateral
+33	
+Colorado Springs Switchbacks FC	Switchbacks FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Tyreek Magee	Tyreek Magee
+Meia Ofensivo
+27	
+Colorado Springs Switchbacks FC	Switchbacks FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Colin Shutler	Colin Shutler
+Goleiro
+28	
+Colorado Springs Switchbacks FC	Switchbacks FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Rhys Williams	Rhys Williams
+Diretor Lateral
+31	
+Detroit City FC	Cidade de Detroit
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Carlos Saldaña	Carlos Saldaña
+Goleiro
+30	
+Detroit City FC	Cidade de Detroit
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Triston Henry	Triston Henry
+Goleiro
+33	
+Las Vegas Lights FC	Luzes LV
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Nate Jones	Nate Jones
+Zagueiro
+25	
+Las Vegas Lights FC	Luzes LV
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Patrick Leal	Patrick Leal
+Meia Ofensivo
+23	
+Las Vegas Lights FC	Luzes LV
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Handwalla Bwana	Handwalla Bwana
+Ponta-Esquerda
+27	
+Las Vegas Lights FC	Luzes LV
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Matías Romero	Matías Romero
+Meia Central
+30	
+Miami FC	Miami FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Gerald Diaz	Gerald Diaz
+Meia Central
+27	
+Miami FC	Miami FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Tate Schmitt	Tate Schmitt
+Esq. Lateral
+29	
+Phoenix Rising FC	Fênix Ressurge
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Patrick Rakovsky	Patrick Rakovsky
+Goleiro
+33	
+Phoenix Rising FC	Fênix Ressurge
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Rafael Czichos	Rafael Czichos
+Zagueiro
+36	
+Phoenix Rising FC	Fênix Ressurge
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Esperança Avayevu	Esperança Avayevu
+Meia Ofensivo
+24	
+Phoenix Rising FC	Fênix Ressurge
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Brigham Larsen	Brigham Larsen
+Centroavante
+23	
+Pittsburgh Riverhounds SC	Pittsburgh
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Max Viera	Max Viera
+Centroavante
+22	
+Pittsburgh Riverhounds SC	Pittsburgh
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Guilherme Vacter	Guilherme Vacter
+Zagueiro
+26	
+Pittsburgh Riverhounds SC	Pittsburgh
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Mike Sheridan	Mike Sheridan
+Goleiro
+25	
+Pittsburgh Riverhounds SC	Pittsburgh
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Perrin Barnes	Perrin Barnes
+Diretor Lateral
+25	
+Pittsburgh Riverhounds SC	Pittsburgh
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Jorge Garcia	Jorge Garcia
+Meia Ofensivo
+25	
+Pittsburgh Riverhounds SC	Pittsburgh
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Brunallergen Junior Etou	Brunallergen Junior Etou
+Esq. Lateral
+32	
+Pittsburgh Riverhounds SC	Pittsburgh
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Dani Rovira	Dani Rovira
+Diretor Lateral
+29	
+Rhode Island FC	Rhode Island FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Jacob Castro	Jacob Castro
+Goleiro
+26	
+Rhode Island FC	Rhode Island FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Zachary Herivaux	Zachary Herivaux
+Meia Central
+30	
+Rhode Island FC	Rhode Island FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Aldair Sanchez	Aldair Sanchez
+Esq. Lateral
+24	
+Rhode Island FC	Rhode Island FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Jamin Gogo Peters	Jamin Gogo Peters
+Centroavante
+23	
+Rhode Island FC	Rhode Island FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Kevin Vang	Kevin Vang
+Meia Central
+26	
+Rhode Island FC	Rhode Island FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Jürgen Locadia	Jürgen Locadia
+Centroavante
+33	
+Tampa Bay Rowdies	TB Rowdies
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Laurence Wyke	Laurence Wyke
+Zagueiro
+30	
+Tampa Bay Rowdies	TB Rowdies
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Luís Álvarez	Luís Álvarez
+Meia Ofensivo
+23	
+Tampa Bay Rowdies	TB Rowdies
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Giordano Colli	Giordano Colli
+Meia Central
+26	
+FC Tulsa	Tulsa
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Grant Robinson	Grant Robinson
+Esq. Lateral
+28	
+FC Tulsa	Tulsa
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Bailey Sparks	Bailey Sparks
+Meia Central
+23	
+FC Tulsa	Tulsa
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Ian	Ian
+Zagueiro
+28	
+FC Tulsa	Tulsa
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Jackson Lee	Jackson Lee
+Goleiro
+25	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Lukas Burns	Lukas Burns
+Goleiro
+24	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Callum Frogson	Callum Frogson
+Defensores
+23	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Vuk Latinovic	Vuk Latinovic
+Zagueiro
+29	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Rocco Romeu	Rocco Romeu
+Zagueiro
+26	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Thomas Vancaeyezeele	Thomas Vancaeyezeele
+Zagueiro
+32	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Gabriel Alves	Gabriel Alves
+Esq. Lateral
+27	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Ryan McLaughlin	Ryan McLaughlin
+Diretor Lateral
+32	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Pedro Mangione	Pedro Mangione
+Meia Central
+25	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Taimu Okiyoshi	Taimu Okiyoshi
+Meia Central
+25	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Abdoulaye Kanté	Abdoulaye Kanté
+Meia Central
+26	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Antônio Fontana	Antônio Fontana
+Meia Ofensivo
+27	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Tommy McNamara	Tommy McNamara
+Ponta-Esquerda
+35	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Pierre da Silva	Pierre da Silva
+Ponta Direita
+28	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Jaden Servinia	Jaden Servinia
+Ponta Direita
+25	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Juan Carlos Obregón	Juan Carlos Obregón
+Centroavante
+29	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Aleksandar Jovanović	Aleksandar Jovanović
+Goleiro
+33	
+Kocaelispor	Kocaelispor
+Peru Super Liga
+Sem mais	Sem mais
+-
+Christopher Tiao	Christopher Tiao
+Esq. Lateral
+25	
+Um Knoxville SC	Knoxville
+Estados Unidos USL1
+Sem mais	Sem mais
+-
+Yohan Bilingi	Yohan Bilingi
+Diretor Lateral
+27	
+Quebrar	Quebrar
+SC Gjilani	SC Gjilani
+Kosovo Superliga e Kosovo
+-
+Gabriele Cugola	Gabriele Cugola
+Diretor Lateral
+22	
+Oltrepò FBC	Oltrepò
+Itália Série D - D
+Sem mais	Sem mais
+-
+Marco Bosisio	Marco Bosisio
+Zagueiro
+24	
+FC Legnago Salus	Legnago
+Itália Série D - C
+Sem mais	Sem mais
+-
+Dani Vicente	Dani Vicente
+Goleiro
+23	
+Sem mais	Sem mais
+UB Conquência	UB Conquência
+Espanha Segunda Federação - Gr. V
+-
+Francesco Lisi	Francesco Lisi
+Meia Esquerda
+37	
+Sem mais	Sem mais
+Assisi Calcio 2023	Assis
+ItáliaItália
+-
+Shaan Hundal	Shaan Hundal
+Centroavante
+27	
+Brooklyn FC	Brooklyn FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Kendall McIntosh	Kendall McIntosh
+Goleiro
+32	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Rafael Spiegel	Rafael Spiegel
+Goleiro
+33	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+David García	David García
+Zagueiro
+26	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Neveal Hackshaw	Neveal Hackshaw
+Zagueiro
+31	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Julian Bravo	Julian Bravo
+Zagueiro
+26	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Jesús De Vicente	Jesús De Vicente
+Esq. Lateral
+25	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Keegan Tinkey	Keegan Tinkey
+Esq. Lateral
+26	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Tommy McCabe	Tommy McCabe
+Volante
+28	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Mark Fisher	Mark Fisher
+Meio-Campo
+25	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Bobosi Byaruhanga	Bobosi Byaruhanga
+Meia Central
+24	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+Jogadores	Idade	Original	Destino	
+Quantia paga
+Tyler Gibson	Tyler Gibson
+Meia Central
+35	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Wolfgang Prentice	Wolfgang Prentice
+Meia Esquerda
+26	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Bruno Lapa	Bruno Lapa
+Meia Ofensivo
+29	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Danny Trejo	Danny Trejo
+Ponta-Esquerda
+28	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Bertin Jacquesson	Bertin Jacquesson
+Ponta Direita
+25	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Faysal Bettache	Faysal Bettache
+Ponta Direita
+26	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Florian Valot	Florian Valot
+Ponta Direita
+33	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Peter Wilson	Peter Wilson
+Centroavante
+30	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Jackson Kil	Jackson Kil
+Atacante
+23	
+Raízes de Oakland, Carolina do Sul	Raízes de Oakland
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Gill de verdade	Gill de verdade
+Meia Direita
+23	
+Um Knoxville SC	Knoxville
+Estados Unidos USL1
+Sem mais	Sem mais
+-
+Javier Mariona	Javier Mariona
+Meia Esquerda
+22	
+AV Alta FC	AV Alta FC
+Estados Unidos USL1
+Sem mais	Sem mais
+-
+Joe Hafferty	Joe Hafferty
+Diretor Lateral
+28	
+Lexington, Carolina do Sul	Lexington, Carolina do Sul
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Patrick Seagrist	Patrick Seagrist
+Esq. Lateral
+28	
+Lexington, Carolina do Sul	Lexington, Carolina do Sul
+Estados Unidos USLC
+Fim de carreira	Fim de carreira
+-
+Braudílio Rodrigues	Braudílio Rodrigues
+Meia Ofensivo
+27	
+Lexington, Carolina do Sul	Lexington, Carolina do Sul
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Luís Felipe	Luís Felipe
+Volante
+30	
+Lexington, Carolina do Sul	Lexington, Carolina do Sul
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Malik Henry-Scott	Malik Henry-Scott
+Centroavante
+25	
+Lexington, Carolina do Sul	Lexington, Carolina do Sul
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Milo Yosef	Milo Yosef
+Ponta Direita
+28	
+Lexington, Carolina do Sul	Lexington, Carolina do Sul
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Brooks Thompson	Brooks Thompson
+Goleiro
+24	
+Lexington, Carolina do Sul	Lexington, Carolina do Sul
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Jimmy Farkarlun	Jimmy Farkarlun
+Ponta Direita
+25	
+Locomotiva El Paso FC	El Paso
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Omar Mora	Omar Mora
+Centroavante
+22	
+Locomotiva El Paso FC	El Paso
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Nicolás Cardona	Nicolás Cardona
+Esq. Lateral
+27	
+Locomotiva El Paso FC	El Paso
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Zyen Jones	Zyen Jones
+Ponta Direita
+26	
+Locomotiva El Paso FC	El Paso
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Sebastián Mora-Mora	Sebastián Mora-Mora
+Goleiro
+28	
+Locomotiva El Paso FC	El Paso
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Álvaro Quezada	Álvaro Quezada
+Diretor Lateral
+27	
+Locomotiva El Paso FC	El Paso
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Ricky Ruiz	Ricky Ruiz
+Meia Direita
+30	
+Locomotiva El Paso FC	El Paso
+Estados Unidos USLC
+Sem mais	Sem mais
+-Jogadores	Idade	Original	Destino	
+Quantia paga
+Memorando Diaz	Memorando Diaz
+Diretor Lateral
+31	
+Locomotiva El Paso FC	El Paso
+Estados Unidos USLC
+Fim de carreira	Fim de carreira
+-
+Ricardo Sánchez	Ricardo Sánchez
+Goleiro
+32	
+San Antonio FC	San Antonio FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Alexis Souahy	Alexis Souahy
+Zagueiro
+31	
+San Antonio FC	San Antonio FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Emil Cuello	Emil Cuello
+Esq. Lateral
+29	
+San Antonio FC	San Antonio FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Rec Buckmaster	Rec Buckmaster
+Diretor Lateral
+30	
+San Antonio FC	San Antonio FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Nicky Hernandez	Nicky Hernandez
+Meia Central
+28	
+San Antonio FC	San Antonio FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Jorge Hernández	Jorge Hernández
+Meia Ofensivo
+26	
+San Antonio FC	San Antonio FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Emmanuel Johnson	Emmanuel Johnson
+Ponta Direita
+23	
+San Antonio FC	San Antonio FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Alex Greive	Alex Greive
+Centroavante
+27	
+San Antonio FC	San Antonio FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Diogo Pacheco	Diogo Pacheco
+Centroavante
+28	
+San Antonio FC	San Antonio FC
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Edoardo Colombo	Edoardo Colombo
+Goleiro
+25	
+Clube de Futebol Gzira United	Gzira United FC
+Malta Rodada de abertura da Premier League
+Sem mais	Sem mais
+-
+Yonatan Teper	Yonatan Teper
+Volante
+26	
+Sem mais	Sem mais
+Hapoel Kfar Shalem	H. Kfar Shalem
+Israel Liga Leumit
+-
+Gerardo Iannaccone	Gerardo Iannaccone
+Goleiro
+20	
+Sem mais	Sem mais
+ASD Sporting Ponte 2019	Sp.Ponte 2019
+ItáliaItália
+-
+Oege-Sietse van Lingen	Oege-Sietse van Lingen
+Centroavante
+27	
+FC Urartu Yerevan	FC Urartu
+Armênia Premier League
+Sem mais	Sem mais
+-
+Dani Atanes	Dani Atanes
+Goleiro
+25	
+UB Conquência	UB Conquência
+Espanha Segunda Federação - Gr. V
+Sem mais	Sem mais
+-
+Julen Ekiza	Julen Ekiza
+Meia Ofensivo
+29	
+Sem mais	Sem mais
+Penya Deportiva Santa Eulalia	Penya Deportiva
+Espanha Segunda Federação - Gr. III
+-
+Cristo Hadjipaschalis	Cristo Hadjipaschalis
+Meia Central
+27	
+Atletismo de Hartford	Hartford
+Estados Unidos USLC
+Sem mais	Sem mais
+-
+Thomas Haas	Thomas Haas
+Meia Direita
+28	
+Quebrar	Quebrar
+DJK Vilzing	DJK Vilzing
+Alemanha Liga Regional da Baviera
+-
+Niklas Ramsbacher	Niklas Ramsbacher
+Meia Direita
+19	
+WAC/Santo André II	WAC II
+Áustria RL Sul
+Wolfsberger AC	Wolfsberger AC
+Áustria Bundesliga
+-
+Joshua Ramos	Joshua Ramos
+Meia Direita
+26	
+Lobos Vermelhos de Chattanooga SC	Lobos Vermelhos
+Estados Unidos USL1
+Sem mais	Sem mais
