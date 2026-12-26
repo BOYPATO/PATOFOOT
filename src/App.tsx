@@ -200,6 +200,22 @@ import {
   getEstadualTotalRounds,
 } from './data/estaduais2026Config';
 import {
+  BRAZIL_STADIUMS_OVERRIDE,
+  BRAZIL_STADIUMS_VERSION,
+} from './data/brazilStadiumsOverride';
+import {
+  EUROPE_STADIUMS_OVERRIDE,
+  EUROPE_STADIUMS_VERSION,
+} from './data/europeStadiumsOverride';
+import {
+  SOUTH_AMERICA_STADIUMS_OVERRIDE,
+  SOUTH_AMERICA_STADIUMS_VERSION,
+} from './data/southAmericaStadiumsOverride';
+import {
+  WORLD_STADIUMS_OVERRIDE,
+  WORLD_STADIUMS_VERSION,
+} from './data/worldStadiumsOverride';
+import {
   CURRENT_SOCCERWIKI_BRASIL_VERSION,
   upgradeSaveWithSoccerWikiBrasil,
 } from './utils/soccerWikiBrazilEngine';
@@ -1452,6 +1468,14 @@ function sanitizeSave(save: GameSave): GameSave {
     (save.potiguar2026RosterVersion ?? 0) < CURRENT_POTIGUAR_2026_ROSTER_VERSION;
   const needsEstaduais2026Migration =
     (save.estaduais2026Version ?? 0) < CURRENT_ESTADUAIS_2026_VERSION;
+  const needsBrazilStadiumsMigration =
+    (save.brazilStadiumsVersion ?? 0) < BRAZIL_STADIUMS_VERSION;
+  const needsEuropeStadiumsMigration =
+    (save.europeStadiumsVersion ?? 0) < EUROPE_STADIUMS_VERSION;
+  const needsSouthAmericaStadiumsMigration =
+    (save.southAmericaStadiumsVersion ?? 0) < SOUTH_AMERICA_STADIUMS_VERSION;
+  const needsWorldStadiumsMigration =
+    (save.worldStadiumsVersion ?? 0) < WORLD_STADIUMS_VERSION;
   const needsSerieD2027ParticipantsMigration =
     (save.serieD2027ParticipantsVersion ?? 0) < CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION &&
     saSeasonYear <= 2027;
@@ -1858,24 +1882,59 @@ function sanitizeSave(save: GameSave): GameSave {
           ? templateClub!.shortName
           : clubWorking.shortName,
       colors: shouldSyncGoiatubaMeta && templateClub?.colors ? templateClub.colors : clubWorking.colors,
-      stadium:
-        shouldSyncGoiatubaMeta && templateClub?.stadium
-          ? templateClub.stadium
-          : templateClub?.stadium &&
-            ((clubWorking.id === 'ms_bat' && clubWorking.stadium?.name === 'João de Souza') ||
-              ((clubWorking.id === 'oms' || clubWorking.id === 'est_ms_cem') &&
-                clubWorking.stadium?.name === 'Morenão') ||
-              (clubWorking.id === 'est_ro_bar' && clubWorking.stadium?.name === 'Aluizão') ||
-              (clubWorking.id === 'est_ro_gaz' && clubWorking.stadium?.name === 'Aluizão'))
-          ? {
-              ...clubWorking.stadium,
-              name: templateClub.stadium.name,
-              capacity:
-                (clubWorking.stadium?.level ?? 1) <= 1
-                  ? templateClub.stadium.capacity
-                  : clubWorking.stadium.capacity,
-            }
-          : clubWorking.stadium,
+      stadium: (() => {
+        const baseStadium =
+          shouldSyncGoiatubaMeta && templateClub?.stadium
+            ? templateClub.stadium
+            : templateClub?.stadium &&
+              ((clubWorking.id === 'ms_bat' && clubWorking.stadium?.name === 'João de Souza') ||
+                ((clubWorking.id === 'oms' || clubWorking.id === 'est_ms_cem') &&
+                  clubWorking.stadium?.name === 'Morenão') ||
+                (clubWorking.id === 'est_ro_bar' && clubWorking.stadium?.name === 'Aluizão') ||
+                (clubWorking.id === 'est_ro_gaz' && clubWorking.stadium?.name === 'Aluizão'))
+            ? {
+                ...clubWorking.stadium,
+                name: templateClub.stadium.name,
+                capacity:
+                  (clubWorking.stadium?.level ?? 1) <= 1
+                    ? templateClub.stadium.capacity
+                    : clubWorking.stadium.capacity,
+              }
+            : clubWorking.stadium;
+        if (needsBrazilStadiumsMigration && BRAZIL_STADIUMS_OVERRIDE[clubWorking.id]) {
+          const ov = BRAZIL_STADIUMS_OVERRIDE[clubWorking.id];
+          return {
+            ...baseStadium,
+            name: ov.name,
+            capacity: ov.capacity,
+          };
+        }
+        if (needsEuropeStadiumsMigration && EUROPE_STADIUMS_OVERRIDE[clubWorking.id]) {
+          const ov = EUROPE_STADIUMS_OVERRIDE[clubWorking.id];
+          return {
+            ...baseStadium,
+            name: ov.name,
+            capacity: ov.capacity,
+          };
+        }
+        if (needsSouthAmericaStadiumsMigration && SOUTH_AMERICA_STADIUMS_OVERRIDE[clubWorking.id]) {
+          const ov = SOUTH_AMERICA_STADIUMS_OVERRIDE[clubWorking.id];
+          return {
+            ...baseStadium,
+            name: ov.name,
+            capacity: ov.capacity,
+          };
+        }
+        if (needsWorldStadiumsMigration && WORLD_STADIUMS_OVERRIDE[clubWorking.id]) {
+          const ov = WORLD_STADIUMS_OVERRIDE[clubWorking.id];
+          return {
+            ...baseStadium,
+            name: ov.name,
+            capacity: ov.capacity,
+          };
+        }
+        return baseStadium;
+      })(),
       managerName:
         (!save.coachingCarousel || shouldSyncGoiatubaMeta) &&
         clubWorking.id !== resolvedSaveUserClubId &&
@@ -4539,6 +4598,10 @@ function sanitizeSave(save: GameSave): GameSave {
     serieC2026RosterVersion: CURRENT_SERIE_C_2026_ROSTER_VERSION,
     potiguar2026RosterVersion: CURRENT_POTIGUAR_2026_ROSTER_VERSION,
     estaduais2026Version: CURRENT_ESTADUAIS_2026_VERSION,
+    brazilStadiumsVersion: BRAZIL_STADIUMS_VERSION,
+    europeStadiumsVersion: EUROPE_STADIUMS_VERSION,
+    southAmericaStadiumsVersion: SOUTH_AMERICA_STADIUMS_VERSION,
+    worldStadiumsVersion: WORLD_STADIUMS_VERSION,
     serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
     serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
     ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,
@@ -6693,6 +6756,10 @@ export default function App() {
       serieC2026RosterVersion: CURRENT_SERIE_C_2026_ROSTER_VERSION,
       potiguar2026RosterVersion: CURRENT_POTIGUAR_2026_ROSTER_VERSION,
       estaduais2026Version: CURRENT_ESTADUAIS_2026_VERSION,
+      brazilStadiumsVersion: BRAZIL_STADIUMS_VERSION,
+      europeStadiumsVersion: EUROPE_STADIUMS_VERSION,
+      southAmericaStadiumsVersion: SOUTH_AMERICA_STADIUMS_VERSION,
+      worldStadiumsVersion: WORLD_STADIUMS_VERSION,
       serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
       serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
       ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,
@@ -13930,6 +13997,10 @@ export default function App() {
         settledPrizeSeasonKeys: completedPrevSettledSa.settledPrizeSeasonKeys,
         calendarVersion: 6,
         estaduais2026Version: CURRENT_ESTADUAIS_2026_VERSION,
+        brazilStadiumsVersion: BRAZIL_STADIUMS_VERSION,
+        europeStadiumsVersion: EUROPE_STADIUMS_VERSION,
+        southAmericaStadiumsVersion: SOUTH_AMERICA_STADIUMS_VERSION,
+        worldStadiumsVersion: WORLD_STADIUMS_VERSION,
         serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
         serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
         ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,

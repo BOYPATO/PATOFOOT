@@ -2922,6 +2922,10 @@ export interface GameSave {
   serieC2026RosterVersion?: number;
   potiguar2026RosterVersion?: number;
   estaduais2026Version?: number;
+  brazilStadiumsVersion?: number;
+  europeStadiumsVersion?: number;
+  southAmericaStadiumsVersion?: number;
+  worldStadiumsVersion?: number;
   serieD2027ParticipantsVersion?: number;
   serieC2027FormatVersion?: number;
   superMundial2029Version?: number;

@@ -36,6 +36,10 @@ import { SA_CURATED_ROSTERS_2026 } from './southAmericaCuratedRosters2026';
 import { WORLD_CURATED_ROSTERS_2026 } from './worldCuratedRosters2026';
 import { ESTADUAIS_2026_CONFIG } from './estaduais2026Config';
 import { applyVerifiedClubCrestsToClubs } from './clubCrestsCatalog';
+import { applyBrazilStadiumsOverride } from './brazilStadiumsOverride';
+import { applyEuropeStadiumsOverride } from './europeStadiumsOverride';
+import { applySouthAmericaStadiumsOverride } from './southAmericaStadiumsOverride';
+import { applyWorldStadiumsOverride } from './worldStadiumsOverride';
 import {
   BRAZIL_SERIES_A_B_C_META,
   BRAZIL_SERIE_D_META,
@@ -3662,7 +3666,15 @@ export function generateInitialClubs(): Club[] {
     uniqueClubs.push(club);
   }
   return calibrateAllClubsRealism(
-    applyVerifiedClubCrestsToClubs(ensureArgentina2027ClubTiers(uniqueClubs))
+    applyWorldStadiumsOverride(
+      applySouthAmericaStadiumsOverride(
+        applyEuropeStadiumsOverride(
+          applyBrazilStadiumsOverride(
+            applyVerifiedClubCrestsToClubs(ensureArgentina2027ClubTiers(uniqueClubs))
+          )
+        )
+      )
+    )
   );
 }
 

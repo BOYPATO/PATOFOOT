@@ -1,0 +1,108 @@
+﻿pais,liga,divisao,clube,cidade,estadio,capacidade
+Portugal,Primeira Liga,1,Académico de Viseu,Viseu,Estádio Municipal do Fontelo,6912
+Portugal,Primeira Liga,1,Alverca,Alverca do Ribatejo,Complexo Desportivo FC Alverca,6932
+Portugal,Primeira Liga,1,Arouca,Arouca,Estádio Municipal de Arouca,5000
+Portugal,Primeira Liga,1,Benfica,Lisboa,Estádio da Luz,68100
+Portugal,Primeira Liga,1,Braga,Braga,Estádio Municipal de Braga,30286
+Portugal,Primeira Liga,1,Casa Pia,Lisboa (jogo em Rio Maior),Estádio Municipal de Rio Maior,7000
+Portugal,Primeira Liga,1,Estoril Praia,Estoril,Estádio António Coimbra da Mota,5094
+Portugal,Primeira Liga,1,Estrela da Amadora,Amadora,Estádio José Gomes,9288
+Portugal,Primeira Liga,1,Famalicão,Vila Nova de Famalicão,Estádio Municipal de Famalicão,5186
+Portugal,Primeira Liga,1,Gil Vicente,Barcelos,Estádio Cidade de Barcelos,12046
+Portugal,Primeira Liga,1,Marítimo,Funchal,Estádio do Marítimo,10600
+Portugal,Primeira Liga,1,Moreirense,Guimarães (Moreira de Cónegos),Estádio Comendador Joaquim de Almeida Freitas,6150
+Portugal,Primeira Liga,1,Nacional,Funchal,Estádio da Madeira,5200
+Portugal,Primeira Liga,1,Porto,Porto,Estádio do Dragão,50033
+Portugal,Primeira Liga,1,Rio Ave,Vila do Conde,Estádio dos Arcos,5300
+Portugal,Primeira Liga,1,Santa Clara,Ponta Delgada,Estádio de São Miguel,12500
+Portugal,Primeira Liga,1,Sporting CP,Lisboa,Estádio José Alvalade,52095
+Portugal,Primeira Liga,1,Vitória de Guimarães,Guimarães,Estádio D. Afonso Henriques,30029
+Portugal,Liga Portugal 2,2,Académica,Coimbra,Estádio Cidade de Coimbra,29622
+Portugal,Liga Portugal 2,2,AFS,Vila das Aves,Estádio do Clube Desportivo das Aves,6230
+Portugal,Liga Portugal 2,2,Amarante,Amarante,Estádio Municipal de Amarante,5000
+Portugal,Liga Portugal 2,2,Benfica B,Seixal,Benfica Campus - Campo n.º 1,2644
+Portugal,Liga Portugal 2,2,Chaves,Chaves,Estádio Municipal Eng.º Manuel Branco Teixeira,8400
+Portugal,Liga Portugal 2,2,Farense,Faro,Estádio de São Luís,7000
+Portugal,Liga Portugal 2,2,Feirense,Santa Maria da Feira,Estádio Marcolino Castro,5401
+Portugal,Liga Portugal 2,2,Felgueiras,Felgueiras,Estádio Dr. Machado de Matos,7540
+Portugal,Liga Portugal 2,2,Leixões,Matosinhos,Estádio do Mar,6000
+Portugal,Liga Portugal 2,2,Lusitânia Lourosa,Lourosa,Estádio do Lusitânia de Lourosa FC,4900
+Portugal,Liga Portugal 2,2,Penafiel,Penafiel,Estádio Municipal 25 de Abril,5230
+Portugal,Liga Portugal 2,2,Portimonense,Portimão,Estádio Municipal de Portimão,4961
+Portugal,Liga Portugal 2,2,Porto B,Vila Nova de Gaia,Estádio Luís Filipe Menezes,3800
+Portugal,Liga Portugal 2,2,Sporting CP B,Alcochete,Estádio Aurélio Pereira,1180
+Portugal,Liga Portugal 2,2,Tondela,Tondela,Estádio João Cardoso,5000
+Portugal,Liga Portugal 2,2,Torreense,Torres Vedras,Estádio Manuel Marques,2431
+Portugal,Liga Portugal 2,2,União de Leiria,Leiria,Estádio Dr. Magalhães Pessoa,23888
+Portugal,Liga Portugal 2,2,Vizela,Vizela,Estádio do Futebol Clube de Vizela,6000
+Holanda,Eredivisie,1,ADO Den Haag,Haia,WerkTalent Stadion,15000
+Holanda,Eredivisie,1,Ajax,Amsterdã,Johan Cruyff Arena,55865
+Holanda,Eredivisie,1,AZ,Alkmaar,AFAS Stadion,19478
+Holanda,Eredivisie,1,Cambuur,Leeuwarden,Kooi Stadion,15000
+Holanda,Eredivisie,1,Excelsior,Roterdã,Van Donge & De Roo Stadion,4500
+Holanda,Eredivisie,1,Feyenoord,Roterdã,De Kuip,47500
+Holanda,Eredivisie,1,Fortuna Sittard,Sittard,Fortuna Sittard Stadion,12000
+Holanda,Eredivisie,1,Go Ahead Eagles,Deventer,De Adelaarshorst,10000
+Holanda,Eredivisie,1,Groningen,Groningen,Euroborg,22550
+Holanda,Eredivisie,1,Heerenveen,Heerenveen,Abe Lenstra Stadion,26100
+Holanda,Eredivisie,1,N.E.C.,Nijmegen,Goffertstadion,12650
+Holanda,Eredivisie,1,PEC Zwolle,Zwolle,MAC³PARK stadion,14000
+Holanda,Eredivisie,1,PSV,Eindhoven,Philips Stadion,35000
+Holanda,Eredivisie,1,Sparta Rotterdam,Roterdã,Sparta Stadion,11026
+Holanda,Eredivisie,1,Telstar,Velsen,BUKO Stadion,5338
+Holanda,Eredivisie,1,Twente,Enschede,De Grolsch Veste,30205
+Holanda,Eredivisie,1,Utrecht,Utrecht,Stadion Galgenwaard,23750
+Holanda,Eredivisie,1,Willem II,Tilburg,Koning Willem II Stadion,15220
+Holanda,Eerste Divisie,2,Almere City,Almere,Yanmar Stadion,4501
+Holanda,Eerste Divisie,2,De Graafschap,Doetinchem,De Vijverberg,12600
+Holanda,Eerste Divisie,2,Den Bosch,'s-Hertogenbosch,Stadion De Vliert,8713
+Holanda,Eerste Divisie,2,Dordrecht,Dordrecht,M-Scores Stadion,4235
+Holanda,Eerste Divisie,2,FC Eindhoven,Eindhoven,Jan Louwers Stadion,4600
+Holanda,Eerste Divisie,2,Emmen,Emmen,De Oude Meerdijk,8600
+Holanda,Eerste Divisie,2,Helmond Sport,Helmond,GS Staalwerken Stadion,3600
+Holanda,Eerste Divisie,2,Heracles Almelo,Almelo,Asito Stadion,12080
+Holanda,Eerste Divisie,2,Jong Ajax,Amsterdã,Sportpark De Toekomst,2250
+Holanda,Eerste Divisie,2,Jong AZ,Alkmaar,AFAS Trainingscomplex,1000
+Holanda,Eerste Divisie,2,Jong FC Utrecht,Utrecht,Sportcomplex Zoudenbalch,450
+Holanda,Eerste Divisie,2,Jong PSV,Eindhoven,PSV Campus De Herdgang,2500
+Holanda,Eerste Divisie,2,MVV Maastricht,Maastricht,Stadion De Geusselt,9500
+Holanda,Eerste Divisie,2,NAC Breda,Breda,Rat Verlegh Stadion,19000
+Holanda,Eerste Divisie,2,RKC Waalwijk,Waalwijk,Mandemakers Stadion,7508
+Holanda,Eerste Divisie,2,Roda JC Kerkrade,Kerkrade,Parkstad Limburg Stadion,19979
+Holanda,Eerste Divisie,2,TOP Oss,Oss,Frans Heesen Stadion,4560
+Holanda,Eerste Divisie,2,Vitesse,Arnhem,GelreDome,21248
+Holanda,Eerste Divisie,2,Volendam,Volendam,Kras Stadion,7384
+Holanda,Eerste Divisie,2,VVV-Venlo,Venlo,Covebo Stadion - De Koel,8000
+Bélgica,Belgian Pro League,1,Anderlecht,Anderlecht (Bruxelas),Constant Vanden Stock Stadium (Lotto Park),21500
+Bélgica,Belgian Pro League,1,Antwerp,Antuérpia,Bosuilstadion,21000
+Bélgica,Belgian Pro League,1,Beveren,Beveren,Freethiel Stadion,8190
+Bélgica,Belgian Pro League,1,Cercle Brugge,Bruges,Jan Breydel Stadium,29042
+Bélgica,Belgian Pro League,1,Charleroi,Charleroi,Stade du Pays de Charleroi,14000
+Bélgica,Belgian Pro League,1,Club Brugge,Bruges,Jan Breydel Stadium,29042
+Bélgica,Belgian Pro League,1,Genk,Genk,Cegeka Arena,24956
+Bélgica,Belgian Pro League,1,Gent,Gante,Planet Group Arena,20000
+Bélgica,Belgian Pro League,1,Kortrijk,Kortrijk,Guldensporen Stadion,9399
+Bélgica,Belgian Pro League,1,La Louvière,La Louvière,Easi Arena,8050
+Bélgica,Belgian Pro League,1,Lommel SK,Lommel,Soevereinstadion,8000
+Bélgica,Belgian Pro League,1,Mechelen,Mechelen,AFAS-stadion Achter de Kazerne,16700
+Bélgica,Belgian Pro League,1,OH Leuven,Leuven,Den Dreef,10000
+Bélgica,Belgian Pro League,1,Sint-Truiden,Sint-Truiden,Stayen,14600
+Bélgica,Belgian Pro League,1,Standard Liège,Liège,Stade Maurice Dufrasne,30023
+Bélgica,Belgian Pro League,1,Union SG,Forest (Bruxelas),Stade Joseph Marien,9400
+Bélgica,Belgian Pro League,1,Westerlo,Westerlo,Het Kuipje,8035
+Bélgica,Belgian Pro League,1,Zulte Waregem,Waregem,Regenboogstadion,12500
+Bélgica,Challenger Pro League,2,Beerschot,Antuérpia,Olympisch Stadion,12771
+Bélgica,Challenger Pro League,2,Club NXT U23,Bruges (jogo em Roeselare),Schiervelde (The NEST),7559
+Bélgica,Challenger Pro League,2,Dender,Denderleeuw,Dender Football Complex,6429
+Bélgica,Challenger Pro League,2,Eupen,Eupen,Kehrwegstadion,8363
+Bélgica,Challenger Pro League,2,Francs Borains,Boussu,Stade Robert Urbain,4867
+Bélgica,Challenger Pro League,2,Hasselt,Hasselt,Stedelijk Sportstadion,8800
+Bélgica,Challenger Pro League,2,Jong Genk U23,Genk (jogo em Geel),De Leunen,8000
+Bélgica,Challenger Pro League,2,Jong KAA Gent U23,Gante (Oostakker),Chillax Arena,6500
+Bélgica,Challenger Pro League,2,Lierse,Lier,Herman Vanderpoortenstadion,13539
+Bélgica,Challenger Pro League,2,Lokeren,Lokeren,Daknamstadion,12478
+Bélgica,Challenger Pro League,2,Patro Eisden Maasmechelen,Maasmechelen,Patrostadion,8143
+Bélgica,Challenger Pro League,2,RFC Liège,Liège (Ans),Stade de Rocourt,4147
+Bélgica,Challenger Pro League,2,RSCA Futures U23,Anderlecht (jogo em Deinze),Dakota Arena,8050
+Bélgica,Challenger Pro League,2,Seraing,Seraing,Stade du Pairay,7412
+Bélgica,Challenger Pro League,2,Virton,Virton,Stade Yvan Georges,4572
