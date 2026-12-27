@@ -256,6 +256,10 @@ import {
   applyGermanyOverallsToClubs,
 } from './data/germanyOverallsOverride';
 import {
+  REST_OF_WORLD_OVERALLS_VERSION,
+  applyRestOfWorldOverallsToClubs,
+} from './data/restOfWorldOverallsOverride';
+import {
   CURRENT_SOCCERWIKI_BRASIL_VERSION,
   upgradeSaveWithSoccerWikiBrasil,
 } from './utils/soccerWikiBrazilEngine';
@@ -1534,6 +1538,8 @@ function sanitizeSave(save: GameSave): GameSave {
     (save.spainOverallsVersion ?? 0) < SPAIN_OVERALLS_VERSION;
   const needsGermanyOverallsMigration =
     (save.germanyOverallsVersion ?? 0) < GERMANY_OVERALLS_VERSION;
+  const needsRestOfWorldOverallsMigration =
+    (save.restOfWorldOverallsVersion ?? 0) < REST_OF_WORLD_OVERALLS_VERSION;
   const needsSerieD2027ParticipantsMigration =
     (save.serieD2027ParticipantsVersion ?? 0) < CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION &&
     saSeasonYear <= 2027;
@@ -4678,12 +4684,18 @@ function sanitizeSave(save: GameSave): GameSave {
           skipLineupForClubId: resolvedSaveUserClubId,
         })
       : italyHydratedClubs;
-  const oct2026HydratedClubs =
+  const germanyHydratedClubs =
     needsGermanyOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
       ? applyGermanyOverallsToClubs(spainHydratedClubs, {
           skipLineupForClubId: resolvedSaveUserClubId,
         })
       : spainHydratedClubs;
+  const oct2026HydratedClubs =
+    needsRestOfWorldOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
+      ? applyRestOfWorldOverallsToClubs(germanyHydratedClubs, {
+          skipLineupForClubId: resolvedSaveUserClubId,
+        })
+      : germanyHydratedClubs;
 
   const hydratedUserClub =
     oct2026HydratedClubs.find((c) => c.id === resolvedSaveUserClubId) || oct2026HydratedClubs[0];
@@ -4728,6 +4740,7 @@ function sanitizeSave(save: GameSave): GameSave {
     italyOverallsVersion: ITALY_OVERALLS_VERSION,
     spainOverallsVersion: SPAIN_OVERALLS_VERSION,
     germanyOverallsVersion: GERMANY_OVERALLS_VERSION,
+    restOfWorldOverallsVersion: REST_OF_WORLD_OVERALLS_VERSION,
     serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
     serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
     ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,
@@ -6934,6 +6947,7 @@ export default function App() {
       italyOverallsVersion: ITALY_OVERALLS_VERSION,
       spainOverallsVersion: SPAIN_OVERALLS_VERSION,
       germanyOverallsVersion: GERMANY_OVERALLS_VERSION,
+      restOfWorldOverallsVersion: REST_OF_WORLD_OVERALLS_VERSION,
       serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
       serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
       ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,
@@ -14225,6 +14239,7 @@ export default function App() {
         italyOverallsVersion: ITALY_OVERALLS_VERSION,
         spainOverallsVersion: SPAIN_OVERALLS_VERSION,
         germanyOverallsVersion: GERMANY_OVERALLS_VERSION,
+        restOfWorldOverallsVersion: REST_OF_WORLD_OVERALLS_VERSION,
         serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
         serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
         ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,

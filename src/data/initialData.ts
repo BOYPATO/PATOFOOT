@@ -58,6 +58,7 @@ import { applyFranceOverallsToClubs } from './franceOverallsOverride';
 import { applyItalyOverallsToClubs } from './italyOverallsOverride';
 import { applySpainOverallsToClubs } from './spainOverallsOverride';
 import { applyGermanyOverallsToClubs } from './germanyOverallsOverride';
+import { applyRestOfWorldOverallsToClubs } from './restOfWorldOverallsOverride';
 import {
   BRAZIL_SERIES_A_B_C_META,
   BRAZIL_SERIE_D_META,
@@ -3701,14 +3702,16 @@ export function generateInitialClubs(): Club[] {
     consumedFreeAgentIds: dec2026Transfers.consumedFreeAgentIds,
     consumedFreeAgentNames: dec2026Transfers.consumedFreeAgentNames,
   };
-  return applyGermanyOverallsToClubs(
-    applySpainOverallsToClubs(
-      applyItalyOverallsToClubs(
-        applyFranceOverallsToClubs(
-          applyPremierLeagueOverallsToClubs(
-            applyBrasilBCOverallsToClubs(
-              applyBrasilOverallsToClubs(
-                applyWorldOverallsToClubs(calibrateAllClubsRealism(dec2026Transfers.clubs))
+  return applyRestOfWorldOverallsToClubs(
+    applyGermanyOverallsToClubs(
+      applySpainOverallsToClubs(
+        applyItalyOverallsToClubs(
+          applyFranceOverallsToClubs(
+            applyPremierLeagueOverallsToClubs(
+              applyBrasilBCOverallsToClubs(
+                applyBrasilOverallsToClubs(
+                  applyWorldOverallsToClubs(calibrateAllClubsRealism(dec2026Transfers.clubs))
+                )
               )
             )
           )
