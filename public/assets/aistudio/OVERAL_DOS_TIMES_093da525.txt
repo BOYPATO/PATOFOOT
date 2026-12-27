@@ -1,0 +1,4237 @@
+OVERAL DOS TIMES
+
+
+PSG
+Ligue 1 McDonald's
+ATA 87, MEI 85, DEF 86
+86
+
+Arsenal
+Premier League
+ATA 83, MEI 85, DEF 85
+85
+
+FC Barcelona
+LALIGA EA SPORTS
+ATA 85, MEI 87, DEF 83
+85
+
+Real Madrid
+LALIGA EA SPORTS
+ATA 87, MEI 86, DEF 83
+85
+
+Manchester City
+Premier League
+ATA 88, MEI 84, DEF 84
+84
+
+FC Bayern München
+Bundesliga
+ATA 90, MEI 84, DEF 84
+84
+VNM
+Villa Nova-MG
+RDM masculina
+ATA 84, MEI 85, DEF 83
+84
+PF
+Passo Fundo
+RDM masculina
+ATA 84, MEI 85, DEF 83
+84
+
+Liverpool
+Premier League
+ATA 86, MEI 83, DEF 81
+83
+
+Atlético de Madrid
+LALIGA EA SPORTS
+ATA 83, MEI 82, DEF 82
+83
+
+União-TO
+Brasileirão Série D
+ATA 83, MEI 85, DEF 84
+83
+
+Chelsea
+Premier League
+ATA 82, MEI 81, DEF 79
+81
+
+Man Utd
+Premier League
+ATA 84, MEI 82, DEF 80
+81
+
+Spurs
+Premier League
+ATA 79, MEI 81, DEF 81
+81
+
+Borussia Dortmund
+Bundesliga
+ATA 82, MEI 80, DEF 80
+81
+
+Inter Milan
+Serie A Enilive
+ATA 83, MEI 83, DEF 81
+81
+
+SSC Napoli
+Serie A Enilive
+ATA 79, MEI 80, DEF 80
+80
+
+AS Roma
+Serie A Enilive
+ATA 84, MEI 78, DEF 81
+80
+
+AC Milan
+Serie A Enilive
+ATA 80, MEI 80, DEF 78
+80
+
+Aston Villa
+Premier League
+ATA 80, MEI 80, DEF 79
+79
+
+Newcastle Utd
+Premier League
+ATA 78, MEI 79, DEF 80
+79
+
+Nott'm Forest
+Premier League
+ATA 78, MEI 79, DEF 79
+79
+
+Leverkusen
+Bundesliga
+ATA 84, MEI 79, DEF 79
+79
+
+Sunderland
+Premier League
+ATA 78, MEI 78, DEF 79
+79
+
+FC Porto
+Liga Portugal
+ATA 77, MEI 80, DEF 78
+79
+
+Galatasaray SK
+Trendyol Süper Lig
+ATA 78, MEI 80, DEF 78
+79
+
+Fenerbahçe SK
+Trendyol Süper Lig
+ATA 81, MEI 79, DEF 77
+79
+
+Athletic Bilbao
+LALIGA EA SPORTS
+ATA 78, MEI 78, DEF 79
+79
+
+Real Betis
+LALIGA EA SPORTS
+ATA 79, MEI 80, DEF 78
+79
+
+Villarreal CF
+LALIGA EA SPORTS
+ATA 80, MEI 79, DEF 78
+79
+
+Crystal Palace
+Premier League
+ATA 79, MEI 79, DEF 77
+79
+
+Brentford
+Premier League
+ATA 82, MEI 79, DEF 78
+79
+
+RB Leipzig
+Bundesliga
+ATA 79, MEI 78, DEF 80
+79
+
+Atalanta BC
+Serie A Enilive
+ATA 79, MEI 78, DEF 78
+79
+
+Everton
+Premier League
+ATA 77, MEI 79, DEF 77
+78
+
+Leeds United
+Premier League
+ATA 77, MEI 78, DEF 77
+78
+
+VfB Stuttgart
+Bundesliga
+ATA 80, MEI 78, DEF 78
+78
+
+Juventus FC
+Serie A Enilive
+ATA 78, MEI 77, DEF 80
+78
+
+SL Benfica
+Liga Portugal
+ATA 80, MEI 79, DEF 77
+78
+
+Real Sociedad
+LALIGA EA SPORTS
+ATA 81, MEI 78, DEF 77
+78
+
+Como 1907
+Serie A Enilive
+ATA 80, MEI 79, DEF 77
+78
+
+Brighton
+Premier League
+ATA 75, MEI 78, DEF 79
+78
+
+AFC Bournemouth
+Premier League
+ATA 79, MEI 79, DEF 77
+78
+
+Palmeiras
+Brasileirão
+ATA 77, MEI 78, DEF 78
+78
+
+Flamengo
+Brasileirão
+ATA 78, MEI 79, DEF 76
+78
+
+RC Lens
+Ligue 1 McDonald's
+ATA 78, MEI 75, DEF 77
+77
+
+OL
+Ligue 1 McDonald's
+ATA 77, MEI 77, DEF 76
+77
+
+Stade Rennais FC
+Ligue 1 McDonald's
+ATA 79, MEI 77, DEF 76
+77
+
+Fulham
+Premier League
+ATA 75, MEI 77, DEF 77
+77
+
+Sporting CP
+Liga Portugal
+ATA 79, MEI 75, DEF 78
+77
+
+Ajax
+Eredivisie
+ATA 76, MEI 77, DEF 76
+77
+
+PSV
+Eredivisie
+ATA 77, MEI 77, DEF 77
+77
+
+Celta
+LALIGA EA SPORTS
+ATA 77, MEI 77, DEF 75
+77
+
+Rayo Vallecano
+LALIGA EA SPORTS
+ATA 75, MEI 78, DEF 76
+77
+
+Al Hilal
+ROSHN Saudi League
+ATA 78, MEI 78, DEF 74
+77
+
+TSG Hoffenheim
+Bundesliga
+ATA 75, MEI 78, DEF 76
+77
+
+SC Freiburg
+Bundesliga
+ATA 77, MEI 76, DEF 76
+76
+
+LOSC
+Ligue 1 McDonald's
+ATA 77, MEI 76, DEF 77
+76
+
+AS Monaco
+Ligue 1 McDonald's
+ATA 75, MEI 77, DEF 75
+76
+
+Ipswich Town
+Premier League
+ATA 75, MEI 77, DEF 74
+76
+
+Bologna FC
+Serie A Enilive
+ATA 77, MEI 76, DEF 75
+76
+
+OM
+Ligue 1 McDonald's
+ATA 77, MEI 76, DEF 76
+76
+
+Olympiacos FC
+RDM masculina
+ATA 75, MEI 77, DEF 75
+76
+
+Beşiktaş JK
+Trendyol Süper Lig
+ATA 78, MEI 76, DEF 74
+76
+
+Valencia CF
+LALIGA EA SPORTS
+ATA 75, MEI 76, DEF 76
+76
+
+CA Osasuna
+LALIGA EA SPORTS
+ATA 82, MEI 75, DEF 75
+76
+
+Frankfurt
+Bundesliga
+ATA 82, MEI 76, DEF 74
+76
+
+Al Nassr
+ROSHN Saudi League
+ATA 84, MEI 78, DEF 73
+76
+
+SS Lazio
+Serie A Enilive
+ATA 76, MEI 78, DEF 75
+76
+
+Fluminense
+Brasileirão
+ATA 77, MEI 76, DEF 75
+76
+
+M'gladbach
+Bundesliga
+ATA 72, MEI 74, DEF 74
+75
+
+1. FSV Mainz 05
+Bundesliga
+ATA 75, MEI 77, DEF 74
+75
+
+Feyenoord
+Eredivisie
+ATA 76, MEI 76, DEF 75
+75
+
+AEK Atenas
+RDM masculina
+ATA 77, MEI 75, DEF 75
+75
+
+RCD Espanyol
+LALIGA EA SPORTS
+ATA 76, MEI 75, DEF 74
+75
+
+Sevilla FC
+LALIGA EA SPORTS
+ATA 75, MEI 74, DEF 75
+75
+
+Getafe CF
+LALIGA EA SPORTS
+ATA 74, MEI 75, DEF 75
+75
+
+River Plate
+LPF
+ATA 75, MEI 76, DEF 76
+75
+
+Panathinaikos
+RDM masculina
+ATA 76, MEI 73, DEF 76
+75
+
+ACF Fiorentina
+Serie A Enilive
+ATA 73, MEI 76, DEF 74
+75
+
+MLS All Stars
+RDM masculina
+ATA 76, MEI 77, DEF 72
+75
+
+Paris FC
+Ligue 1 McDonald's
+ATA 77, MEI 75, DEF 74
+75
+
+Al Ahli
+ROSHN Saudi League
+ATA 78, MEI 76, DEF 73
+75
+
+Al Qadsiah
+ROSHN Saudi League
+ATA 74, MEI 78, DEF 71
+75
+
+Cruzeiro
+Brasileirão
+ATA 79, MEI 74, DEF 75
+75
+
+Corinthians
+Brasileirão
+ATA 76, MEI 76, DEF 74
+75
+
+Santos
+Brasileirão
+ATA 78, MEI 75, DEF 74
+75
+
+West Ham
+EFL Championship
+ATA 76, MEI 73, DEF 74
+74
+
+Hamburger SV
+Bundesliga
+ATA 72, MEI 75, DEF 74
+74
+
+1. FC Köln
+Bundesliga
+ATA 76, MEI 73, DEF 72
+74
+
+SV Werder Bremen
+Bundesliga
+ATA 74, MEI 73, DEF 74
+74
+
+Torino FC
+Serie A Enilive
+ATA 78, MEI 74, DEF 72
+74
+
+Celtic
+Scottish Prem
+ATA 73, MEI 73, DEF 75
+74
+
+Wolves
+EFL Championship
+ATA 75, MEI 75, DEF 74
+74
+
+Club Brugge
+1A Pro League
+ATA 74, MEI 74, DEF 74
+74
+
+RC Deportivo
+LALIGA EA SPORTS
+ATA 72, MEI 74, DEF 75
+74
+
+Trabzonspor
+Trendyol Süper Lig
+ATA 75, MEI 75, DEF 72
+74
+
+D. Alavés
+LALIGA EA SPORTS
+ATA 76, MEI 74, DEF 75
+74
+
+Coventry City
+Premier League
+ATA 74, MEI 75, DEF 74
+74
+
+Union Berlin
+Bundesliga
+ATA 72, MEI 73, DEF 74
+74
+
+Levante UD
+LALIGA EA SPORTS
+ATA 75, MEI 73, DEF 75
+74
+
+Boca Juniors
+LPF
+ATA 73, MEI 75, DEF 73
+74
+
+SC Braga
+Liga Portugal
+ATA 74, MEI 76, DEF 74
+74
+
+Hull City
+Premier League
+ATA 75, MEI 74, DEF 73
+74
+
+FC Augsburg
+Bundesliga
+ATA 76, MEI 75, DEF 73
+74
+
+Sassuolo
+Serie A Enilive
+ATA 77, MEI 73, DEF 72
+74
+
+Inter Miami
+MLS
+ATA 77, MEI 76, DEF 69
+74
+
+Botafogo
+Brasileirão Série B
+ATA 74, MEI 74, DEF 74
+74
+
+Vasco da Gama
+Brasileirão
+ATA 74, MEI 74, DEF 74
+74
+
+Atlético-MG
+Brasileirão
+ATA 75, MEI 73, DEF 75
+74
+
+Internacional
+Brasileirão Série B
+ATA 74, MEI 74, DEF 73
+74
+
+Bahia
+Brasileirão
+ATA 74, MEI 75, DEF 73
+74
+
+Southampton
+EFL Championship
+ATA 75, MEI 73, DEF 73
+73
+
+FC Schalke 04
+Bundesliga
+ATA 74, MEI 72, DEF 73
+73
+
+Udinese Calcio
+Serie A Enilive
+ATA 76, MEI 73, DEF 73
+73
+
+OGC Nice
+Ligue 1 McDonald's
+ATA 76, MEI 74, DEF 72
+73
+
+Strasbourg
+Ligue 1 McDonald's
+ATA 70, MEI 74, DEF 72
+73
+
+Venezia FC
+Serie A Enilive
+ATA 75, MEI 74, DEF 71
+73
+
+Slavia Praga
+RDM masculina
+ATA 73, MEI 73, DEF 75
+73
+
+Stade Brestois 29
+Ligue 1 McDonald's
+ATA 75, MEI 72, DEF 74
+73
+
+PAOK FC
+RDM masculina
+ATA 72, MEI 75, DEF 73
+73
+
+R. Racing Club
+LALIGA EA SPORTS
+ATA 71, MEI 75, DEF 71
+73
+
+Elche CF
+LALIGA EA SPORTS
+ATA 72, MEI 73, DEF 74
+73
+
+Al Ittihad
+ROSHN Saudi League
+ATA 76, MEI 75, DEF 69
+73
+
+Monterrey
+Liga BBVA MX
+ATA 75, MEI 74, DEF 71
+73
+
+Burnley
+EFL Championship
+ATA 75, MEI 72, DEF 73
+73
+
+CF Cruz Azul
+Liga BBVA MX
+ATA 73, MEI 74, DEF 72
+73
+
+Club América
+Liga BBVA MX
+ATA 73, MEI 74, DEF 73
+73
+
+Toluca FC
+Liga BBVA MX
+ATA 75, MEI 73, DEF 74
+73
+
+AZ
+Eredivisie
+ATA 74, MEI 74, DEF 72
+73
+
+Estudiantes
+LPF
+ATA 76, MEI 73, DEF 73
+73
+
+Atl. Nacional
+RDM masculina
+ATA 75, MEI 72, DEF 72
+73
+
+Girona FC
+LALIGA HYPERMOTION
+ATA 74, MEI 72, DEF 72
+73
+
+Viktoria Plzeň
+RDM masculina
+ATA 72, MEI 75, DEF 73
+73
+
+Genoa CFC
+Serie A Enilive
+ATA 73, MEI 75, DEF 72
+73
+
+Rosario Central
+LPF
+ATA 72, MEI 74, DEF 72
+73
+
+Belgrano
+LPF
+ATA 75, MEI 72, DEF 72
+73
+
+São Paulo
+Brasileirão
+ATA 75, MEI 72, DEF 73
+73
+
+Athletico-PR
+Brasileirão
+ATA 75, MEI 73, DEF 73
+73
+
+Middlesbrough
+EFL Championship
+ATA 70, MEI 72, DEF 72
+72
+
+Parma Calcio
+Serie A Enilive
+ATA 72, MEI 71, DEF 74
+72
+
+AJ Auxerre
+Ligue 1 McDonald's
+ATA 73, MEI 71, DEF 72
+72
+
+Rangers
+Scottish Prem
+ATA 67, MEI 73, DEF 71
+72
+
+VfL Wolfsburg
+Bundesliga 2
+ATA 72, MEI 74, DEF 71
+72
+
+Dinamo Zagreb
+RDM masculina
+ATA 74, MEI 72, DEF 70
+72
+
+FC Lorient
+Ligue 1 McDonald's
+ATA 71, MEI 73, DEF 71
+72
+
+US Lecce
+Serie A Enilive
+ATA 71, MEI 71, DEF 71
+72
+
+RCD Mallorca
+LALIGA HYPERMOTION
+ATA 71, MEI 73, DEF 71
+72
+
+Málaga CF
+LALIGA EA SPORTS
+ATA 73, MEI 72, DEF 70
+72
+
+FK Bodø/Glimt
+Eliteserien
+ATA 71, MEI 72, DEF 72
+72
+
+Angers SCO
+Ligue 1 McDonald's
+ATA 72, MEI 72, DEF 72
+72
+
+Toulouse FC
+Ligue 1 McDonald's
+ATA 71, MEI 72, DEF 71
+72
+
+Cagliari Calcio
+Serie A Enilive
+ATA 70, MEI 71, DEF 74
+72
+
+Palermo
+Serie BKT
+ATA 76, MEI 72, DEF 72
+72
+
+UD Almería
+LALIGA HYPERMOTION
+ATA 71, MEI 72, DEF 72
+72
+
+Club Guadalajara
+Liga BBVA MX
+ATA 66, MEI 72, DEF 73
+72
+
+Pumas
+Liga BBVA MX
+ATA 72, MEI 71, DEF 71
+72
+
+FC Twente
+Eredivisie
+ATA 74, MEI 70, DEF 71
+72
+
+N.E.C. Nijmegen
+Eredivisie
+ATA 73, MEI 72, DEF 71
+72
+
+Club Tigres
+Liga BBVA MX
+ATA 72, MEI 73, DEF 71
+72
+
+Dynamo Kyiv
+RDM masculina
+ATA 69, MEI 73, DEF 72
+72
+
+FC Shakhtar
+RDM masculina
+ATA 71, MEI 69, DEF 73
+72
+
+Lanús
+LPF
+ATA 70, MEI 72, DEF 71
+72
+
+Frosinone Calcio
+Serie A Enilive
+ATA 72, MEI 73, DEF 70
+72
+
+PFC Ludogorets
+RDM masculina
+ATA 69, MEI 72, DEF 71
+72
+
+Grêmio
+Brasileirão
+ATA 74, MEI 73, DEF 72
+72
+
+Vitória
+Brasileirão
+ATA 73, MEI 72, DEF 72
+72
+
+Coritiba
+Brasileirão
+ATA 72, MEI 71, DEF 72
+72
+
+Mirassol
+Brasileirão
+ATA 70, MEI 71, DEF 73
+72
+
+RB Bragantino
+Brasileirão
+ATA 73, MEI 72, DEF 71
+72
+
+Birmingham City
+EFL Championship
+ATA 72, MEI 72, DEF 71
+71
+
+RSC Anderlecht
+1A Pro League
+ATA 72, MEI 70, DEF 71
+71
+
+Sparta Praga
+RDM masculina
+ATA 72, MEI 70, DEF 71
+71
+
+Viking FK
+Eliteserien
+ATA 75, MEI 70, DEF 71
+71
+
+UD Las Palmas
+LALIGA HYPERMOTION
+ATA 71, MEI 72, DEF 70
+71
+
+KRC Genk
+1A Pro League
+ATA 74, MEI 72, DEF 70
+71
+
+Chicago Fire FC
+MLS
+ATA 84, MEI 71, DEF 69
+71
+
+Lech Poznań
+PKO BP Ekstraklasa
+ATA 75, MEI 71, DEF 70
+71
+
+BSC Young Boys
+Brack Super League
+ATA 73, MEI 72, DEF 70
+71
+
+FC Midtjylland
+3F Superliga
+ATA 66, MEI 72, DEF 73
+71
+
+Le Havre AC
+Ligue 1 McDonald's
+ATA 70, MEI 71, DEF 73
+71
+
+AS Saint-Étienne
+Ligue 2 BKT
+ATA 73, MEI 72, DEF 69
+71
+
+Sampdoria
+Serie BKT
+ATA 74, MEI 72, DEF 70
+71
+
+Wrexham
+EFL Championship
+ATA 72, MEI 71, DEF 71
+71
+
+Swansea City
+EFL Championship
+ATA 72, MEI 71, DEF 70
+71
+
+Royale Union SG
+1A Pro League
+ATA 70, MEI 73, DEF 65
+71
+
+CD Leganés
+LALIGA HYPERMOTION
+ATA 72, MEI 71, DEF 69
+71
+
+Başakşehir
+Trendyol Süper Lig
+ATA 74, MEI 71, DEF 71
+71
+
+Racing Club
+LPF
+ATA 73, MEI 70, DEF 72
+71
+
+Vélez Sarsfield
+LPF
+ATA 68, MEI 71, DEF 73
+71
+
+Millonarios FC
+Sudamericana
+ATA 73, MEI 71, DEF 71
+71
+
+Peñarol
+Libertadores
+ATA 72, MEI 70, DEF 70
+71
+
+Whitecaps FC
+MLS
+ATA 73, MEI 71, DEF 70
+71
+
+Atlas FC
+Liga BBVA MX
+ATA 72, MEI 71, DEF 71
+71
+
+Independiente
+LPF
+ATA 73, MEI 70, DEF 70
+71
+
+Ind. Rivadavia
+LPF
+ATA 74, MEI 71, DEF 71
+71
+
+Al Shabab
+ROSHN Saudi League
+ATA 72, MEI 74, DEF 65
+71
+
+Al Ain FC
+RDM masculina
+ATA 71, MEI 75, DEF 70
+71
+
+IDV
+Libertadores
+ATA 71, MEI 70, DEF 71
+71
+
+LAFC
+MLS
+ATA 74, MEI 71, DEF 70
+71
+
+Çorum FK
+Trendyol Süper Lig
+ATA 71, MEI 72, DEF 71
+71
+
+Al Ahly SC
+RDM masculina
+ATA 70, MEI 72, DEF 70
+71
+
+Mamelodi Sundowns
+RDM masculina
+ATA 71, MEI 71, DEF 70
+71
+
+QPR
+EFL Championship
+ATA 70, MEI 71, DEF 71
+70
+
+FC Nantes
+Ligue 2 BKT
+ATA 70, MEI 70, DEF 70
+70
+
+Derby County
+EFL Championship
+ATA 74, MEI 70, DEF 70
+70
+
+Millwall
+EFL Championship
+ATA 68, MEI 70, DEF 71
+70
+
+RB Salzburg
+Ö. Bundesliga
+ATA 76, MEI 70, DEF 70
+70
+
+Hellas Verona
+Serie BKT
+ATA 70, MEI 70, DEF 70
+70
+
+LASK
+Ö. Bundesliga
+ATA 71, MEI 69, DEF 70
+70
+
+ESTAC Troyes
+Ligue 1 McDonald's
+ATA 70, MEI 70, DEF 69
+70
+
+Widzew Łódź
+PKO BP Ekstraklasa
+ATA 70, MEI 70, DEF 69
+70
+
+SV Elversberg
+Bundesliga
+ATA 70, MEI 70, DEF 70
+70
+
+Columbus Crew
+MLS
+ATA 70, MEI 71, DEF 69
+70
+
+New England
+MLS
+ATA 69, MEI 72, DEF 67
+70
+
+F.C. København
+3F Superliga
+ATA 70, MEI 70, DEF 70
+70
+
+Le Mans FC
+Ligue 1 McDonald's
+ATA 71, MEI 67, DEF 70
+70
+
+Modena
+Serie BKT
+ATA 69, MEI 70, DEF 69
+70
+
+Norwich City
+EFL Championship
+ATA 71, MEI 71, DEF 70
+70
+
+Sheffield Utd
+EFL Championship
+ATA 70, MEI 70, DEF 71
+70
+
+Watford
+EFL Championship
+ATA 72, MEI 69, DEF 70
+70
+
+Preston
+EFL Championship
+ATA 69, MEI 70, DEF 70
+70
+
+Stoke City
+EFL Championship
+ATA 72, MEI 70, DEF 70
+70
+
+Ferencvárosi TC
+RDM masculina
+ATA 72, MEI 70, DEF 67
+70
+
+FC Utrecht
+Eredivisie
+ATA 69, MEI 70, DEF 69
+70
+
+Estoril Praia
+Liga Portugal
+ATA 72, MEI 71, DEF 68
+70
+
+SC Paderborn 07
+Bundesliga
+ATA 70, MEI 70, DEF 70
+70
+
+Junior FC
+Libertadores
+ATA 72, MEI 69, DEF 69
+70
+
+Indep. Santa Fe
+Libertadores
+ATA 73, MEI 69, DEF 70
+70
+
+Olimpia
+Sudamericana
+ATA 71, MEI 70, DEF 70
+70
+
+Club Pachuca
+Liga BBVA MX
+ATA 70, MEI 70, DEF 71
+70
+
+FC St. Pauli
+Bundesliga 2
+ATA 69, MEI 71, DEF 69
+70
+
+Real Oviedo
+LALIGA HYPERMOTION
+ATA 71, MEI 69, DEF 71
+70
+
+LDU Quito
+Libertadores
+ATA 70, MEI 70, DEF 71
+70
+
+Argentinos Jrs.
+LPF
+ATA 70, MEI 70, DEF 69
+70
+
+Portland Timbers
+MLS
+ATA 73, MEI 70, DEF 69
+70
+
+Sounders FC
+MLS
+ATA 69, MEI 70, DEF 71
+70
+
+Heidenheim
+Bundesliga 2
+ATA 69, MEI 71, DEF 71
+70
+
+Nacional
+Libertadores
+ATA 70, MEI 68, DEF 68
+70
+
+Cremonese
+Serie BKT
+ATA 69, MEI 69, DEF 72
+70
+
+Club Tijuana
+Liga BBVA MX
+ATA 69, MEI 70, DEF 71
+70
+
+AC Monza
+Serie A Enilive
+ATA 71, MEI 72, DEF 67
+70
+
+FC Arouca
+Liga Portugal
+ATA 70, MEI 70, DEF 70
+70
+
+Orlando City
+MLS
+ATA 73, MEI 71, DEF 68
+70
+
+Talleres
+LPF
+ATA 71, MEI 69, DEF 69
+70
+
+Cerro Porteño
+Libertadores
+ATA 70, MEI 67, DEF 70
+70
+
+FC Famalicão
+Liga Portugal
+ATA 67, MEI 71, DEF 70
+70
+
+New York City FC
+MLS
+ATA 73, MEI 71, DEF 67
+70
+
+Al Khaleej
+ROSHN Saudi League
+ATA 74, MEI 70, DEF 66
+70
+
+FC Juárez
+Liga BBVA MX
+ATA 72, MEI 70, DEF 69
+70
+
+FC Cincinnati
+MLS
+ATA 69, MEI 71, DEF 68
+70
+
+Diriyah
+ROSHN Saudi League
+ATA 73, MEI 70, DEF 67
+70
+
+Nashville SC
+MLS
+ATA 73, MEI 68, DEF 72
+70
+
+Charlotte FC
+MLS
+ATA 72, MEI 70, DEF 68
+70
+
+Neom SC
+ROSHN Saudi League
+ATA 68, MEI 70, DEF 70
+70
+
+Remo
+Brasileirão Série B
+ATA 65, MEI 71, DEF 70
+70
+
+Kaiserslautern
+Bundesliga 2
+ATA 69, MEI 69, DEF 69
+69
+
+Hearts
+Scottish Prem
+ATA 66, MEI 69, DEF 70
+69
+
+Charlton Athl.
+EFL Championship
+ATA 67, MEI 69, DEF 69
+69
+
+West Brom
+EFL Championship
+ATA 68, MEI 69, DEF 70
+69
+
+VfL Bochum 1848
+Bundesliga 2
+ATA 70, MEI 68, DEF 69
+69
+
+Standard Liège
+1A Pro League
+ATA 68, MEI 68, DEF 68
+69
+
+Hajduk Split
+RDM masculina
+ATA 71, MEI 68, DEF 68
+69
+
+Omonia FC
+RDM masculina
+ATA 70, MEI 69, DEF 70
+69
+
+AGF
+3F Superliga
+ATA 68, MEI 71, DEF 69
+69
+
+Univ. Craiova
+SUPERLIGA
+ATA 68, MEI 69, DEF 70
+69
+
+Servette FC
+Brack Super League
+ATA 71, MEI 70, DEF 67
+69
+
+Górnik Zabrze
+PKO BP Ekstraklasa
+ATA 68, MEI 70, DEF 69
+69
+
+Sporting Gijón
+LALIGA HYPERMOTION
+ATA 70, MEI 70, DEF 67
+69
+
+SD Eibar
+LALIGA HYPERMOTION
+ATA 70, MEI 68, DEF 69
+69
+
+Hannover 96
+Bundesliga 2
+ATA 71, MEI 69, DEF 69
+69
+
+KAA Gent
+1A Pro League
+ATA 64, MEI 70, DEF 71
+69
+
+Sint-Truiden
+1A Pro League
+ATA 67, MEI 68, DEF 70
+69
+
+LA Galaxy
+MLS
+ATA 71, MEI 72, DEF 66
+69
+
+Houston Dynamo
+MLS
+ATA 70, MEI 71, DEF 68
+69
+
+Samsunspor
+Trendyol Süper Lig
+ATA 71, MEI 67, DEF 70
+69
+
+Basel
+Brack Super League
+ATA 68, MEI 69, DEF 67
+69
+
+San Lorenzo
+LPF
+ATA 70, MEI 70, DEF 67
+69
+
+FC Nordsjælland
+3F Superliga
+ATA 68, MEI 69, DEF 69
+69
+
+Portsmouth
+EFL Championship
+ATA 69, MEI 69, DEF 69
+69
+
+Albacete BP
+LALIGA HYPERMOTION
+ATA 69, MEI 69, DEF 69
+69
+
+Vitória SC
+Liga Portugal
+ATA 66, MEI 71, DEF 67
+69
+
+FC Groningen
+Eredivisie
+ATA 69, MEI 69, DEF 68
+69
+
+Bristol City
+EFL Championship
+ATA 68, MEI 70, DEF 69
+69
+
+FC Lugano
+Brack Super League
+ATA 72, MEI 69, DEF 69
+69
+
+Burgos CF
+LALIGA HYPERMOTION
+ATA 69, MEI 70, DEF 68
+69
+
+APOEL FC
+RDM masculina
+ATA 66, MEI 69, DEF 69
+69
+
+CD Castellón
+LALIGA HYPERMOTION
+ATA 68, MEI 68, DEF 70
+69
+
+Konyaspor
+Trendyol Süper Lig
+ATA 71, MEI 69, DEF 70
+69
+
+Gimnasia La Plata
+LPF
+ATA 68, MEI 68, DEF 69
+69
+
+América de Cali
+Sudamericana
+ATA 69, MEI 71, DEF 69
+69
+
+Indep. Medellín
+Libertadores
+ATA 68, MEI 69, DEF 69
+69
+
+SV Darmstadt 98
+Bundesliga 2
+ATA 69, MEI 69, DEF 68
+69
+
+Pisa
+Serie BKT
+ATA 71, MEI 68, DEF 70
+69
+
+Club León
+Liga BBVA MX
+ATA 72, MEI 69, DEF 69
+69
+
+Granada CF
+LALIGA HYPERMOTION
+ATA 68, MEI 71, DEF 68
+69
+
+Catanzaro
+Serie BKT
+ATA 66, MEI 69, DEF 68
+69
+
+Instituto
+LPF
+ATA 70, MEI 68, DEF 69
+69
+
+Uni. Católica
+Libertadores
+ATA 72, MEI 68, DEF 68
+69
+
+Universitario
+Libertadores
+ATA 69, MEI 69, DEF 69
+69
+
+Real Salt Lake
+MLS
+ATA 68, MEI 70, DEF 68
+69
+
+Minnesota United
+MLS
+ATA 74, MEI 68, DEF 68
+69
+
+Toronto FC
+MLS
+ATA 74, MEI 70, DEF 67
+69
+
+Defensa
+LPF
+ATA 69, MEI 68, DEF 70
+69
+
+Huracán
+LPF
+ATA 69, MEI 69, DEF 68
+69
+
+Deportes Tolima
+Libertadores
+ATA 68, MEI 70, DEF 69
+69
+
+SJ Earthquakes
+MLS
+ATA 71, MEI 71, DEF 67
+69
+
+Philadelphia
+MLS
+ATA 68, MEI 68, DEF 70
+69
+
+Platense
+LPF
+ATA 72, MEI 69, DEF 68
+69
+
+Atlanta United
+MLS
+ATA 71, MEI 67, DEF 69
+69
+
+Barracas Central
+LPF
+ATA 69, MEI 69, DEF 69
+69
+
+Qarabağ FK
+RDM masculina
+ATA 68, MEI 69, DEF 69
+69
+
+Austin FC
+MLS
+ATA 69, MEI 69, DEF 67
+69
+
+Raków
+PKO BP Ekstraklasa
+ATA 68, MEI 69, DEF 70
+69
+
+Casa Pia AC
+Liga Portugal
+ATA 69, MEI 68, DEF 69
+69
+
+San Diego FC
+MLS
+ATA 74, MEI 71, DEF 64
+69
+
+Urawa Reds
+RDM masculina
+ATA 70, MEI 69, DEF 69
+69
+
+Blackburn R.
+EFL Championship
+ATA 69, MEI 69, DEF 68
+68
+
+Bolton
+EFL Championship
+ATA 68, MEI 68, DEF 68
+68
+
+FC Metz
+Ligue 2 BKT
+ATA 68, MEI 68, DEF 68
+68
+
+Lincoln City
+EFL Championship
+ATA 66, MEI 68, DEF 68
+68
+
+Arminia Bielefeld
+Bundesliga 2
+ATA 69, MEI 68, DEF 68
+68
+
+Hertha BSC
+Bundesliga 2
+ATA 69, MEI 67, DEF 69
+68
+
+1. FC Nürnberg
+Bundesliga 2
+ATA 70, MEI 69, DEF 66
+68
+
+SK Sturm Graz
+Ö. Bundesliga
+ATA 71, MEI 68, DEF 68
+68
+
+SK Rapid
+Ö. Bundesliga
+ATA 67, MEI 68, DEF 68
+68
+
+Brøndby IF
+3F Superliga
+ATA 68, MEI 67, DEF 68
+68
+
+Rosenborg BK
+Eliteserien
+ATA 69, MEI 68, DEF 69
+68
+
+Malmö FF
+Allsvenskan
+ATA 65, MEI 67, DEF 68
+68
+
+Stade de Reims
+Ligue 2 BKT
+ATA 68, MEI 68, DEF 68
+68
+
+Molde FK
+Eliteserien
+ATA 65, MEI 67, DEF 67
+68
+
+Real Valladolid
+LALIGA HYPERMOTION
+ATA 67, MEI 68, DEF 68
+68
+
+Dynamo Dresden
+Bundesliga 2
+ATA 69, MEI 68, DEF 67
+68
+
+Holstein Kiel
+Bundesliga 2
+ATA 70, MEI 69, DEF 67
+68
+
+Fortuna Sittard
+Eredivisie
+ATA 66, MEI 69, DEF 67
+68
+
+DC United
+MLS
+ATA 70, MEI 68, DEF 67
+68
+
+FC Dallas
+MLS
+ATA 69, MEI 68, DEF 69
+68
+
+Hammarby IF
+Allsvenskan
+ATA 71, MEI 69, DEF 68
+68
+
+Estrela Amadora
+Liga Portugal
+ATA 67, MEI 67, DEF 69
+68
+
+Rio Ave FC
+Liga Portugal
+ATA 65, MEI 68, DEF 68
+68
+
+Erzurum FK
+Trendyol Süper Lig
+ATA 70, MEI 69, DEF 65
+68
+
+FC St. Gallen
+Brack Super League
+ATA 66, MEI 69, DEF 68
+68
+
+SK Brann
+Eliteserien
+ATA 67, MEI 69, DEF 67
+68
+
+FC Seoul
+RDM masculina
+ATA 68, MEI 68, DEF 70
+68
+
+Ulsan HD FC
+RDM masculina
+ATA 71, MEI 68, DEF 67
+68
+
+Jeonbuk Hyundai
+RDM masculina
+ATA 68, MEI 68, DEF 68
+68
+
+Randers FC
+3F Superliga
+ATA 72, MEI 67, DEF 68
+68
+
+Sheffield Wed
+EFL League One
+ATA 68, MEI 68, DEF 67
+68
+
+Córdoba CF
+LALIGA HYPERMOTION
+ATA 67, MEI 68, DEF 68
+68
+
+Legia Varsóvia
+PKO BP Ekstraklasa
+ATA 68, MEI 68, DEF 67
+68
+
+Gil Vicente
+Liga Portugal
+ATA 72, MEI 68, DEF 68
+68
+
+Moreirense FC
+Liga Portugal
+ATA 65, MEI 66, DEF 70
+68
+
+sc Heerenveen
+Eredivisie
+ATA 69, MEI 69, DEF 69
+68
+
+Cardiff City
+EFL Championship
+ATA 68, MEI 68, DEF 68
+68
+
+Avellino
+Serie BKT
+ATA 69, MEI 68, DEF 68
+68
+
+Go Ahead Eagles
+Eredivisie
+ATA 66, MEI 70, DEF 67
+68
+
+Gençlerbirliği
+Trendyol Süper Lig
+ATA 71, MEI 68, DEF 68
+68
+
+Rizespor
+Trendyol Süper Lig
+ATA 69, MEI 68, DEF 68
+68
+
+Santos Laguna
+Liga BBVA MX
+ATA 69, MEI 67, DEF 67
+68
+
+GKS Katowice
+PKO BP Ekstraklasa
+ATA 67, MEI 69, DEF 68
+68
+
+1. FC Magdeburg
+Bundesliga 2
+ATA 69, MEI 68, DEF 68
+68
+
+KV Mechelen
+1A Pro League
+ATA 70, MEI 68, DEF 68
+68
+
+Jagiellonia
+PKO BP Ekstraklasa
+ATA 68, MEI 69, DEF 68
+68
+
+Cracóvia
+PKO BP Ekstraklasa
+ATA 68, MEI 67, DEF 68
+68
+
+Gaziantep
+Trendyol Süper Lig
+ATA 67, MEI 69, DEF 68
+68
+
+Padova
+Serie BKT
+ATA 69, MEI 67, DEF 68
+68
+
+Bolívar
+Libertadores
+ATA 69, MEI 68, DEF 67
+68
+
+Barcelona SC
+Libertadores
+ATA 71, MEI 66, DEF 68
+68
+
+Libertad
+Libertadores
+ATA 70, MEI 67, DEF 67
+68
+
+Sporting Cristal
+Libertadores
+ATA 67, MEI 70, DEF 68
+68
+
+Korona Kielce
+PKO BP Ekstraklasa
+ATA 68, MEI 69, DEF 67
+68
+
+Kasımpaşa SK
+Trendyol Süper Lig
+ATA 72, MEI 67, DEF 67
+68
+
+GAIS
+Allsvenskan
+ATA 67, MEI 67, DEF 68
+68
+
+Unión
+LPF
+ATA 71, MEI 68, DEF 66
+68
+
+Al Taawoun
+ROSHN Saudi League
+ATA 70, MEI 70, DEF 64
+68
+
+Südtirol
+Serie BKT
+ATA 65, MEI 67, DEF 68
+68
+
+Buriram United
+RDM masculina
+ATA 69, MEI 70, DEF 67
+68
+
+Central Córdoba
+LPF
+ATA 69, MEI 67, DEF 68
+68
+
+St. Louis CITY SC
+MLS
+ATA 69, MEI 68, DEF 66
+68
+
+Alanyaspor
+Trendyol Süper Lig
+ATA 69, MEI 68, DEF 67
+68
+
+Amed
+Trendyol Süper Lig
+ATA 73, MEI 67, DEF 67
+68
+
+Chapecoense
+Brasileirão Série B
+ATA 67, MEI 68, DEF 68
+68
+
+Fortaleza
+Brasileirão
+ATA 69, MEI 67, DEF 67
+68
+
+Wydad AC
+RDM masculina
+ATA 69, MEI 67, DEF 67
+68
+
+Montpellier
+Ligue 2 BKT
+ATA 67, MEI 66, DEF 69
+67
+
+Hibernian
+Scottish Prem
+ATA 66, MEI 68, DEF 67
+67
+
+Leicester City
+EFL League One
+ATA 71, MEI 68, DEF 67
+67
+
+Fürth
+Bundesliga 2
+ATA 69, MEI 66, DEF 66
+67
+
+Royal Antwerp
+1A Pro League
+ATA 63, MEI 70, DEF 66
+67
+
+FK Austria
+Ö. Bundesliga
+ATA 68, MEI 67, DEF 68
+67
+
+C.D. Tenerife
+LALIGA HYPERMOTION
+ATA 68, MEI 67, DEF 66
+67
+
+Odense Boldklub
+3F Superliga
+ATA 67, MEI 68, DEF 65
+67
+
+FC Rapid 1923
+SUPERLIGA
+ATA 68, MEI 67, DEF 67
+67
+
+IFK Göteborg
+Allsvenskan
+ATA 66, MEI 67, DEF 65
+67
+
+Sp. Charleroi
+1A Pro League
+ATA 67, MEI 66, DEF 68
+67
+
+Red Bulls
+MLS
+ATA 70, MEI 68, DEF 65
+67
+
+Colorado Rapids
+MLS
+ATA 62, MEI 69, DEF 68
+67
+
+IF Elfsborg
+Allsvenskan
+ATA 65, MEI 68, DEF 68
+67
+
+Djurgårdens IF
+Allsvenskan
+ATA 68, MEI 67, DEF 67
+67
+
+BK Häcken
+Allsvenskan
+ATA 64, MEI 66, DEF 66
+67
+
+FC Alverca
+Liga Portugal
+ATA 69, MEI 65, DEF 67
+67
+
+Daejeon Hana
+RDM masculina
+ATA 67, MEI 67, DEF 67
+67
+
+Wisła Płock
+PKO BP Ekstraklasa
+ATA 65, MEI 67, DEF 67
+67
+
+Empoli
+Serie BKT
+ATA 67, MEI 66, DEF 68
+67
+
+Karlsruher SC
+Bundesliga 2
+ATA 67, MEI 67, DEF 68
+67
+
+Ascoli
+Serie BKT
+ATA 69, MEI 68, DEF 67
+67
+
+Nacional
+Liga Portugal
+ATA 65, MEI 66, DEF 68
+67
+
+PEC Zwolle
+Eredivisie
+ATA 66, MEI 67, DEF 67
+67
+
+Luton Town
+EFL League One
+ATA 66, MEI 66, DEF 68
+67
+
+Oxford United
+EFL League One
+ATA 68, MEI 67, DEF 67
+67
+
+Cádiz CF
+LALIGA HYPERMOTION
+ATA 68, MEI 67, DEF 66
+67
+
+Excelsior
+Eredivisie
+ATA 65, MEI 67, DEF 67
+67
+
+Sabadell FC
+LALIGA HYPERMOTION
+ATA 67, MEI 68, DEF 67
+67
+
+KV Kortrijk
+1A Pro League
+ATA 71, MEI 68, DEF 65
+67
+
+OH Leuven
+1A Pro League
+ATA 67, MEI 66, DEF 69
+67
+
+Sparta Rotterdam
+Eredivisie
+ATA 67, MEI 67, DEF 68
+67
+
+Dinamo 1948
+SUPERLIGA
+ATA 67, MEI 67, DEF 66
+67
+
+FCSB
+SUPERLIGA
+ATA 67, MEI 68, DEF 66
+67
+
+Göztepe
+Trendyol Süper Lig
+ATA 70, MEI 68, DEF 64
+67
+
+Kocaelispor
+Trendyol Süper Lig
+ATA 69, MEI 66, DEF 69
+67
+
+Club Necaxa
+Liga BBVA MX
+ATA 68, MEI 68, DEF 67
+67
+
+Querétaro FC
+Liga BBVA MX
+ATA 66, MEI 68, DEF 67
+67
+
+Club Puebla
+Liga BBVA MX
+ATA 65, MEI 66, DEF 68
+67
+
+Braunschweig
+Bundesliga 2
+ATA 66, MEI 67, DEF 67
+67
+
+Düsseldorf
+3. Liga
+ATA 65, MEI 66, DEF 67
+67
+
+Pogoń Szczecin
+PKO BP Ekstraklasa
+ATA 67, MEI 67, DEF 67
+67
+
+Zagłębie Lubin
+PKO BP Ekstraklasa
+ATA 67, MEI 66, DEF 67
+67
+
+FC Univ. Cluj
+SUPERLIGA
+ATA 68, MEI 68, DEF 67
+67
+
+FC Sion
+Brack Super League
+ATA 67, MEI 68, DEF 66
+67
+
+SK Beveren
+1A Pro League
+ATA 66, MEI 67, DEF 66
+67
+
+Cienciano
+Sudamericana
+ATA 68, MEI 67, DEF 67
+67
+
+Radomiak Radom
+PKO BP Ekstraklasa
+ATA 66, MEI 67, DEF 67
+67
+
+Motor Lublin
+PKO BP Ekstraklasa
+ATA 68, MEI 67, DEF 66
+67
+
+CF Montréal
+MLS
+ATA 69, MEI 66, DEF 65
+67
+
+Red Star FC
+Ligue 2 BKT
+ATA 66, MEI 66, DEF 67
+67
+
+Mantova
+Serie BKT
+ATA 67, MEI 67, DEF 65
+67
+
+Atlético Tucumán
+LPF
+ATA 71, MEI 65, DEF 67
+67
+
+Tigre
+LPF
+ATA 69, MEI 68, DEF 65
+67
+
+Benevento
+Serie BKT
+ATA 69, MEI 67, DEF 67
+67
+
+Al Ettifaq
+ROSHN Saudi League
+ATA 68, MEI 69, DEF 66
+67
+
+SS Juve Stabia
+Serie BKT
+ATA 67, MEI 68, DEF 66
+67
+
+Carrarese Calcio
+Serie BKT
+ATA 67, MEI 67, DEF 67
+67
+
+Cusco FC
+Libertadores
+ATA 69, MEI 68, DEF 66
+67
+
+Atlético de SL
+Liga BBVA MX
+ATA 67, MEI 67, DEF 69
+67
+
+Coquimbo Unido
+Libertadores
+ATA 66, MEI 66, DEF 68
+67
+
+Sarmiento
+LPF
+ATA 69, MEI 67, DEF 68
+67
+
+Vicenza
+Serie BKT
+ATA 68, MEI 67, DEF 68
+67
+
+City Torque
+Sudamericana
+ATA 67, MEI 68, DEF 66
+67
+
+Entella
+Serie BKT
+ATA 67, MEI 68, DEF 67
+67
+
+IK Sirius
+Allsvenskan
+ATA 69, MEI 66, DEF 67
+67
+
+Estudiantes RC
+LPF
+ATA 65, MEI 67, DEF 67
+67
+
+Dep. Riestra
+LPF
+ATA 67, MEI 66, DEF 66
+67
+
+Wieczysta Kraków
+PKO BP Ekstraklasa
+ATA 67, MEI 67, DEF 66
+67
+
+Criciúma
+Brasileirão Série B
+ATA 67, MEI 67, DEF 67
+67
+
+FURIA Novorizontino
+Brasileirão
+ATA 71, MEI 67, DEF 65
+67
+
+Espérance Tunis
+RDM masculina
+ATA 69, MEI 65, DEF 67
+67
+
+En Avant Guingamp
+Ligue 2 BKT
+ATA 65, MEI 65, DEF 67
+66
+
+Aberdeen
+Scottish Prem
+ATA 70, MEI 66, DEF 66
+66
+
+Motherwell
+Scottish Prem
+ATA 67, MEI 67, DEF 65
+66
+
+Energie Cottbus
+Bundesliga 2
+ATA 67, MEI 66, DEF 65
+66
+
+Lillestrøm SK
+Eliteserien
+ATA 68, MEI 65, DEF 65
+66
+
+Tromsø IL
+Eliteserien
+ATA 65, MEI 67, DEF 66
+66
+
+AIK
+Allsvenskan
+ATA 56, MEI 66, DEF 65
+66
+
+VfL Osnabrück
+Bundesliga 2
+ATA 69, MEI 66, DEF 66
+66
+
+SC Cambuur
+Eredivisie
+ATA 64, MEI 67, DEF 66
+66
+
+ADO Den Haag
+Eredivisie
+ATA 66, MEI 68, DEF 64
+66
+
+Sporting KC
+MLS
+ATA 63, MEI 68, DEF 65
+66
+
+FC Luzern
+Brack Super League
+ATA 66, MEI 67, DEF 66
+66
+
+Vålerenga
+Eliteserien
+ATA 65, MEI 67, DEF 66
+66
+
+Santa Clara
+Liga Portugal
+ATA 68, MEI 65, DEF 66
+66
+
+Viborg FF
+3F Superliga
+ATA 66, MEI 67, DEF 66
+66
+
+Reading
+EFL League One
+ATA 67, MEI 66, DEF 65
+66
+
+MK Dons
+EFL League One
+ATA 66, MEI 67, DEF 66
+66
+
+Bradford City
+EFL League One
+ATA 66, MEI 66, DEF 66
+66
+
+Grenoble Foot 38
+Ligue 2 BKT
+ATA 66, MEI 65, DEF 66
+66
+
+MSV Duisburg
+3. Liga
+ATA 66, MEI 66, DEF 66
+66
+
+Lausanne-Sport
+Brack Super League
+ATA 66, MEI 65, DEF 67
+66
+
+Wisła Cracóvia
+PKO BP Ekstraklasa
+ATA 67, MEI 66, DEF 64
+66
+
+Marítimo M.
+Liga Portugal
+ATA 66, MEI 67, DEF 66
+66
+
+AD Ceuta FC
+LALIGA HYPERMOTION
+ATA 65, MEI 67, DEF 66
+66
+
+Willem II
+Eredivisie
+ATA 66, MEI 65, DEF 65
+66
+
+Blackpool
+EFL League One
+ATA 66, MEI 66, DEF 65
+66
+
+Wycombe
+EFL League One
+ATA 67, MEI 65, DEF 67
+66
+
+Huddersfield
+EFL League One
+ATA 66, MEI 66, DEF 67
+66
+
+Zulte Waregem
+1A Pro League
+ATA 69, MEI 67, DEF 66
+66
+
+FC Argeș
+SUPERLIGA
+ATA 65, MEI 65, DEF 67
+66
+
+Audax Italiano
+Sudamericana
+ATA 66, MEI 67, DEF 64
+66
+
+Atlante FC
+Liga BBVA MX
+ATA 65, MEI 67, DEF 65
+66
+
+Pau FC
+Ligue 2 BKT
+ATA 64, MEI 65, DEF 67
+66
+
+Banfield
+LPF
+ATA 65, MEI 66, DEF 67
+66
+
+SS Arezzo
+Serie BKT
+ATA 68, MEI 66, DEF 66
+66
+
+Cesena
+Serie BKT
+ATA 67, MEI 66, DEF 67
+66
+
+Dep. Cuenca
+Sudamericana
+ATA 66, MEI 66, DEF 66
+66
+
+Carabobo
+Sudamericana
+ATA 68, MEI 67, DEF 66
+66
+
+Gliwice
+PKO BP Ekstraklasa
+ATA 66, MEI 65, DEF 66
+66
+
+Palestino
+Sudamericana
+ATA 64, MEI 65, DEF 67
+66
+
+Aldosivi
+LPF
+ATA 70, MEI 65, DEF 65
+66
+
+Wolfsberger AC
+Ö. Bundesliga
+ATA 65, MEI 66, DEF 65
+66
+
+Mjällby AIF
+Allsvenskan
+ATA 65, MEI 65, DEF 68
+66
+
+Juventud
+Sudamericana
+ATA 67, MEI 67, DEF 66
+66
+
+O'Higgins
+Sudamericana
+ATA 66, MEI 66, DEF 66
+66
+
+Sarpsborg 08
+Eliteserien
+ATA 66, MEI 66, DEF 66
+66
+
+Al Faisaly
+ROSHN Saudi League
+ATA 67, MEI 65, DEF 66
+66
+
+Al Fateh
+ROSHN Saudi League
+ATA 67, MEI 68, DEF 64
+66
+
+Gimnasia Mendoza
+LPF
+ATA 66, MEI 68, DEF 64
+66
+
+Al Fayha
+ROSHN Saudi League
+ATA 67, MEI 65, DEF 66
+66
+
+Abha
+ROSHN Saudi League
+ATA 73, MEI 66, DEF 63
+66
+
+FC Andorra
+LALIGA HYPERMOTION
+ATA 64, MEI 65, DEF 66
+66
+
+Macará
+Sudamericana
+ATA 66, MEI 66, DEF 65
+66
+
+Puerto Cabello
+Sudamericana
+ATA 66, MEI 65, DEF 67
+66
+
+UCV FC
+Libertadores
+ATA 67, MEI 66, DEF 66
+66
+
+Chengdu FC
+RDM masculina
+ATA 65, MEI 69, DEF 62
+66
+
+CD Eldense
+LALIGA HYPERMOTION
+ATA 66, MEI 66, DEF 66
+66
+
+Recoleta
+Sudamericana
+ATA 66, MEI 65, DEF 67
+66
+
+RAAL La Louvière
+1A Pro League
+ATA 63, MEI 66, DEF 68
+66
+
+Juventude
+Brasileirão
+ATA 67, MEI 66, DEF 66
+66
+
+Sport
+Brasileirão Série B
+ATA 69, MEI 67, DEF 65
+66
+
+Atlético-GO
+Brasileirão Série B
+ATA 69, MEI 65, DEF 67
+66
+
+Vila Nova-GO
+Brasileirão
+ATA 69, MEI 66, DEF 65
+66
+
+São Bernardo
+Brasileirão Série B
+ATA 66, MEI 66, DEF 66
+66
+
+Operario
+Brasileirão Série B
+ATA 67, MEI 65, DEF 65
+66
+GUA
+Guarani
+Brasileirão Série C
+ATA 65, MEI 65, DEF 67
+66
+
+FC Hansa Rostock
+3. Liga
+ATA 66, MEI 66, DEF 65
+65
+
+Lommel SK
+1A Pro League
+ATA 64, MEI 66, DEF 65
+65
+
+Dundee United
+Scottish Prem
+ATA 66, MEI 66, DEF 64
+65
+
+Wehen Wiesbaden
+3. Liga
+ATA 63, MEI 66, DEF 64
+65
+
+Rot-Weiss Essen
+3. Liga
+ATA 66, MEI 65, DEF 65
+65
+
+Preußen Münster
+3. Liga
+ATA 65, MEI 63, DEF 64
+65
+
+KVC Westerlo
+1A Pro League
+ATA 67, MEI 66, DEF 64
+65
+
+Thun
+Brack Super League
+ATA 64, MEI 63, DEF 66
+65
+
+Cercle Brugge
+1A Pro League
+ATA 67, MEI 66, DEF 63
+65
+
+HamKam Fotball
+Eliteserien
+ATA 61, MEI 67, DEF 64
+65
+
+Sandefjord
+Eliteserien
+ATA 64, MEI 65, DEF 63
+65
+
+AS Nancy Lorraine
+Ligue 2 BKT
+ATA 65, MEI 65, DEF 65
+65
+
+Alem. Aachen
+3. Liga
+ATA 69, MEI 64, DEF 64
+65
+
+Plymouth Argyle
+EFL League One
+ATA 65, MEI 65, DEF 66
+65
+
+Stockport
+EFL League One
+ATA 65, MEI 66, DEF 65
+65
+
+Mansfield Town
+EFL League One
+ATA 66, MEI 64, DEF 64
+65
+
+Leyton Orient
+EFL League One
+ATA 65, MEI 65, DEF 64
+65
+
+Fredrikstad FK
+Eliteserien
+ATA 65, MEI 65, DEF 65
+65
+
+SCR Altach
+Ö. Bundesliga
+ATA 63, MEI 66, DEF 63
+65
+
+Telstar
+Eredivisie
+ATA 65, MEI 64, DEF 65
+65
+
+SC Oțelul Galați
+SUPERLIGA
+ATA 63, MEI 66, DEF 64
+65
+
+Newell's
+LPF
+ATA 69, MEI 62, DEF 67
+65
+
+Celta Fortuna
+LALIGA HYPERMOTION
+ATA 65, MEI 64, DEF 65
+65
+
+UTA Arad
+SUPERLIGA
+ATA 65, MEI 66, DEF 65
+65
+
+FC Botoşani
+SUPERLIGA
+ATA 67, MEI 65, DEF 64
+65
+
+Caracas FC
+Sudamericana
+ATA 64, MEI 65, DEF 65
+65
+
+Śląsk Wrocław
+PKO BP Ekstraklasa
+ATA 64, MEI 65, DEF 64
+65
+
+USL Dunkerque
+Ligue 2 BKT
+ATA 66, MEI 64, DEF 67
+65
+
+Rodez AF
+Ligue 2 BKT
+ATA 64, MEI 65, DEF 65
+65
+
+Brommapojkarna
+Allsvenskan
+ATA 66, MEI 65, DEF 65
+65
+
+Shandong Taishan
+RDM masculina
+ATA 71, MEI 68, DEF 62
+65
+
+Académico
+Liga Portugal
+ATA 66, MEI 67, DEF 64
+65
+
+Dep. La Guaira
+Libertadores
+ATA 66, MEI 65, DEF 66
+65
+
+Boston River
+Sudamericana
+ATA 67, MEI 66, DEF 65
+65
+
+Mohun Bagan SG
+RDM masculina
+ATA 65, MEI 64, DEF 66
+65
+
+Al Hazem
+ROSHN Saudi League
+ATA 75, MEI 66, DEF 60
+65
+
+Grazer AK
+Ö. Bundesliga
+ATA 64, MEI 65, DEF 65
+65
+
+CFR 1907 Cluj
+SUPERLIGA
+ATA 69, MEI 64, DEF 65
+65
+
+Always Ready
+Libertadores
+ATA 66, MEI 64, DEF 65
+65
+
+Eyüpspor
+Trendyol Süper Lig
+ATA 58, MEI 65, DEF 64
+65
+
+FC Annecy
+Ligue 2 BKT
+ATA 66, MEI 64, DEF 65
+65
+
+KFUM-Kameratene
+Eliteserien
+ATA 63, MEI 67, DEF 63
+65
+
+Al Kholood
+ROSHN Saudi League
+ATA 66, MEI 67, DEF 63
+65
+
+Goiás
+Brasileirão Série B
+ATA 67, MEI 63, DEF 65
+65
+
+Ceará
+Brasileirão Série B
+ATA 65, MEI 65, DEF 64
+65
+
+CRB
+Brasileirão Série B
+ATA 68, MEI 65, DEF 64
+65
+
+Cuiabá
+Brasileirão Série B
+ATA 67, MEI 65, DEF 65
+65
+VR
+Volta Redonda
+Brasileirão Série C
+ATA 65, MEI 64, DEF 65
+65
+BP
+Botafogo-PB
+Brasileirão Série C
+ATA 65, MEI 66, DEF 65
+65
+
+Horizonte
+Brasileirão Série D
+ATA 66, MEI 65, DEF 65
+65
+
+Kilmarnock
+Scottish Prem
+ATA 63, MEI 64, DEF 63
+64
+
+Doncaster
+EFL League One
+ATA 66, MEI 64, DEF 63
+64
+
+FCSM
+Ligue 2 BKT
+ATA 66, MEI 64, DEF 63
+64
+
+Shamrock Rovers
+SSE Airtricity PD
+ATA 64, MEI 64, DEF 64
+64
+
+Halmstads BK
+Allsvenskan
+ATA 65, MEI 64, DEF 64
+64
+
+GC Zürich
+Brack Super League
+ATA 63, MEI 66, DEF 61
+64
+
+Stevenage
+EFL League One
+ATA 64, MEI 64, DEF 65
+64
+
+Saarbrücken
+3. Liga
+ATA 65, MEI 64, DEF 64
+64
+
+Jahn Regensburg
+3. Liga
+ATA 65, MEI 64, DEF 64
+64
+
+SV Oberbank Ried
+Ö. Bundesliga
+ATA 63, MEI 65, DEF 64
+64
+
+Austria Lustenau
+Ö. Bundesliga
+ATA 65, MEI 63, DEF 64
+64
+
+FC Zürich
+Brack Super League
+ATA 65, MEI 63, DEF 63
+64
+
+Kalmar FF
+Allsvenskan
+ATA 62, MEI 63, DEF 63
+64
+
+Sønderjyske
+3F Superliga
+ATA 65, MEI 63, DEF 63
+64
+
+Start
+Eliteserien
+ATA 64, MEI 64, DEF 63
+64
+
+Laval MFC
+Ligue 2 BKT
+ATA 63, MEI 64, DEF 64
+64
+
+Clermont Foot 63
+Ligue 2 BKT
+ATA 63, MEI 64, DEF 66
+64
+
+Wigan Athletic
+EFL League One
+ATA 62, MEI 64, DEF 64
+64
+
+TSV Hartberg
+Ö. Bundesliga
+ATA 64, MEI 66, DEF 64
+64
+
+Lyngby BK
+3F Superliga
+ATA 64, MEI 64, DEF 64
+64
+
+WSG Tirol
+Ö. Bundesliga
+ATA 65, MEI 65, DEF 62
+64
+
+HJK Helsinki
+RDM masculina
+ATA 64, MEI 65, DEF 64
+64
+
+Farul Constanța
+SUPERLIGA
+ATA 65, MEI 64, DEF 65
+64
+
+FC Petrolul
+SUPERLIGA
+ATA 65, MEI 63, DEF 65
+64
+
+SV Waldhof
+3. Liga
+ATA 65, MEI 64, DEF 64
+64
+
+Dijon
+Ligue 2 BKT
+ATA 63, MEI 65, DEF 64
+64
+
+Viktoria Köln
+3. Liga
+ATA 65, MEI 64, DEF 65
+64
+
+Real Sociedad B
+LALIGA HYPERMOTION
+ATA 65, MEI 64, DEF 64
+64
+
+Blooming
+Sudamericana
+ATA 65, MEI 65, DEF 64
+64
+
+Alianza Atlético
+Sudamericana
+ATA 64, MEI 66, DEF 64
+64
+
+FC Ingolstadt 04
+3. Liga
+ATA 66, MEI 64, DEF 65
+64
+
+Västerås SK
+Allsvenskan
+ATA 65, MEI 65, DEF 64
+64
+
+Melbourne City
+RDM masculina
+ATA 60, MEI 64, DEF 66
+64
+
+AFC Wimbledon
+EFL League One
+ATA 64, MEI 64, DEF 64
+64
+
+Bromley FC
+EFL League One
+ATA 64, MEI 64, DEF 64
+64
+
+Corvinul 1921
+SUPERLIGA
+ATA 65, MEI 64, DEF 64
+64
+
+Kristiansund BK
+Eliteserien
+ATA 65, MEI 64, DEF 63
+64
+
+Degerfors IF
+Allsvenskan
+ATA 64, MEI 65, DEF 63
+64
+
+Salford City
+EFL League Two
+ATA 68, MEI 63, DEF 65
+64
+
+Wuhan Three Towns
+RDM masculina
+ATA 74, MEI 65, DEF 61
+64
+
+Auckland FC
+RDM masculina
+ATA 65, MEI 63, DEF 65
+64
+
+US Boulogne CO
+Ligue 2 BKT
+ATA 64, MEI 65, DEF 64
+64
+
+Náutico
+Brasileirão Série B
+ATA 64, MEI 64, DEF 63
+64
+
+América-MG
+Brasileirão Série C
+ATA 65, MEI 64, DEF 63
+64
+
+Botafogo-SP
+Brasileirão Série B
+ATA 66, MEI 64, DEF 64
+64
+
+Athletic-MG
+Brasileirão Série B
+ATA 65, MEI 64, DEF 64
+64
+
+Santa Cruz
+Brasileirão Série B
+ATA 64, MEI 65, DEF 64
+64
+
+Inter de Limeira
+Brasileirão Série B
+ATA 64, MEI 64, DEF 63
+64
+
+Avaí
+Brasileirão Série C
+ATA 65, MEI 64, DEF 64
+64
+AMA
+Amazonas
+Brasileirão Série C
+ATA 64, MEI 64, DEF 64
+64
+YR
+Ypiranga-RS
+Brasileirão Série C
+ATA 64, MEI 64, DEF 63
+64
+BS
+Barra-SC
+Brasileirão Série C
+ATA 65, MEI 64, DEF 64
+64
+PC
+Paraná Clube
+RDM masculina
+ATA 66, MEI 64, DEF 63
+64
+
+Falkirk
+Scottish Prem
+ATA 59, MEI 63, DEF 64
+63
+
+Dundee FC
+Scottish Prem
+ATA 61, MEI 63, DEF 64
+63
+
+Silkeborg IF
+3F Superliga
+ATA 63, MEI 63, DEF 64
+63
+
+Örgryte IS
+Allsvenskan
+ATA 61, MEI 63, DEF 63
+63
+
+Aalesunds FK
+Eliteserien
+ATA 62, MEI 65, DEF 63
+63
+
+Chesterfield
+EFL League Two
+ATA 63, MEI 64, DEF 63
+63
+
+Port Vale
+EFL League Two
+ATA 59, MEI 64, DEF 64
+63
+
+Barnsley
+EFL League One
+ATA 63, MEI 63, DEF 63
+63
+
+Notts County
+EFL League One
+ATA 62, MEI 63, DEF 64
+63
+
+Peterborough
+EFL League One
+ATA 66, MEI 62, DEF 63
+63
+
+Cambridge Utd
+EFL League One
+ATA 63, MEI 63, DEF 62
+63
+
+Bristol Rovers
+EFL League Two
+ATA 64, MEI 63, DEF 62
+63
+
+Burton Albion
+EFL League One
+ATA 64, MEI 63, DEF 63
+63
+
+St. Mirren
+Scottish Prem
+ATA 64, MEI 62, DEF 63
+63
+
+Fortuna Köln
+3. Liga
+ATA 63, MEI 62, DEF 63
+63
+
+Würzburg
+3. Liga
+ATA 63, MEI 62, DEF 63
+63
+
+SC Verl
+3. Liga
+ATA 63, MEI 64, DEF 62
+63
+
+SV Meppen
+3. Liga
+ATA 63, MEI 63, DEF 63
+63
+
+TSV Havelse
+3. Liga
+ATA 62, MEI 63, DEF 62
+63
+
+S. Großaspach
+3. Liga
+ATA 62, MEI 63, DEF 62
+63
+
+Adelaide United
+RDM masculina
+ATA 66, MEI 62, DEF 64
+63
+
+Melb. Victory
+RDM masculina
+ATA 61, MEI 65, DEF 62
+63
+
+Newcastle Jets
+RDM masculina
+ATA 62, MEI 63, DEF 64
+63
+
+Henan FC
+RDM masculina
+ATA 72, MEI 64, DEF 62
+63
+
+WS Wanderers
+RDM masculina
+ATA 66, MEI 63, DEF 62
+63
+
+Al Riyadh
+ROSHN Saudi League
+ATA 65, MEI 65, DEF 59
+63
+
+FC Voluntari
+SUPERLIGA
+ATA 63, MEI 64, DEF 63
+63
+
+Sepsi OSK
+SUPERLIGA
+ATA 64, MEI 62, DEF 63
+63
+
+Ind. Petrolero
+Sudamericana
+ATA 68, MEI 64, DEF 60
+63
+
+Londrina
+Brasileirão Série C
+ATA 63, MEI 62, DEF 64
+63
+
+Maringá
+Brasileirão Série B
+ATA 63, MEI 64, DEF 63
+63
+ITU
+Ituano
+Brasileirão Série C
+ATA 62, MEI 63, DEF 64
+63
+PAY
+Paysandu
+Brasileirão Série C
+ATA 62, MEI 63, DEF 63
+63
+FIG
+Figueirense
+Brasileirão Série C
+ATA 62, MEI 62, DEF 64
+63
+
+Floresta
+Brasileirão Série C
+ATA 63, MEI 64, DEF 63
+63
+
+Itabaiana
+Brasileirão Série D
+ATA 66, MEI 62, DEF 63
+63
+POR
+Portuguesa
+Brasileirão Série D
+ATA 64, MEI 61, DEF 63
+63
+
+Minas do Sul
+RDM masculina
+ATA 64, MEI 64, DEF 62
+63
+SOB
+Sobradinho
+Brasileirão Série D
+ATA 63, MEI 64, DEF 63
+63
+
+Grimsby Town
+EFL League Two
+ATA 62, MEI 62, DEF 63
+62
+
+Crewe Alexandra
+EFL League Two
+ATA 63, MEI 62, DEF 63
+62
+
+Barnet
+EFL League Two
+ATA 63, MEI 61, DEF 62
+62
+
+FC Vaduz
+Brack Super League
+ATA 63, MEI 61, DEF 62
+62
+
+St. Pats
+SSE Airtricity PD
+ATA 62, MEI 61, DEF 63
+62
+
+AC Horsens
+3F Superliga
+ATA 65, MEI 62, DEF 62
+62
+
+Rotherham Utd
+EFL League Two
+ATA 63, MEI 62, DEF 63
+62
+
+Walsall
+EFL League Two
+ATA 61, MEI 62, DEF 62
+62
+
+Oldham Athletic
+EFL League Two
+ATA 61, MEI 61, DEF 62
+62
+
+Northampton
+EFL League Two
+ATA 61, MEI 63, DEF 63
+62
+
+Swindon Town
+EFL League Two
+ATA 63, MEI 61, DEF 62
+62
+
+Colchester
+EFL League Two
+ATA 61, MEI 61, DEF 63
+62
+
+Cheltenham Town
+EFL League Two
+ATA 65, MEI 63, DEF 62
+62
+
+St. Johnstone
+Scottish Prem
+ATA 63, MEI 62, DEF 62
+62
+
+Sydney FC
+RDM masculina
+ATA 64, MEI 61, DEF 65
+62
+
+FK Csíkszereda
+SUPERLIGA
+ATA 65, MEI 62, DEF 62
+62
+
+Macarthur FC
+RDM masculina
+ATA 62, MEI 64, DEF 63
+62
+
+Ponte Preta
+Brasileirão Série C
+ATA 63, MEI 62, DEF 62
+62
+
+Ferroviária
+Brasileirão Série B
+ATA 65, MEI 62, DEF 60
+62
+BRU
+Brusque
+Brasileirão Série C
+ATA 64, MEI 59, DEF 65
+62
+CR
+Caxias-RS
+Brasileirão Série C
+ATA 60, MEI 62, DEF 63
+62
+CON
+Confiança
+Brasileirão Série D
+ATA 64, MEI 60, DEF 62
+62
+PA
+Pouso Alegre
+Brasileirão Série D
+ATA 64, MEI 59, DEF 62
+62
+AZU
+Azuriz
+Brasileirão Série D
+ATA 62, MEI 61, DEF 62
+62
+BET
+Betim
+Brasileirão Série D
+ATA 63, MEI 62, DEF 61
+62
+NOR
+North
+Brasileirão Série D
+ATA 61, MEI 63, DEF 63
+62
+CAP
+Capivariano
+Brasileirão Série D
+ATA 61, MEI 62, DEF 62
+62
+
+Retrô
+Brasileirão Série D
+ATA 65, MEI 59, DEF 64
+62
+XDP
+XV de Piracicaba
+Brasileirão Série D
+ATA 62, MEI 61, DEF 63
+62
+NOR
+Noroeste
+RDM masculina
+ATA 62, MEI 60, DEF 63
+62
+CAM
+Campinense
+Brasileirão Série D
+ATA 61, MEI 66, DEF 61
+62
+SCA
+Santa Cruz-AC
+Brasileirão Série D
+ATA 61, MEI 62, DEF 64
+62
+AME
+Americano
+RDM masculina
+ATA 62, MEI 61, DEF 61
+62
+JUV
+Juventus
+RDM masculina
+ATA 64, MEI 61, DEF 62
+62
+SJS
+São José-SP
+Brasileirão Série D
+ATA 62, MEI 62, DEF 62
+62
+
+Shrewsbury
+EFL League Two
+ATA 60, MEI 60, DEF 62
+61
+
+Exeter City
+EFL League Two
+ATA 61, MEI 61, DEF 62
+61
+
+Bohemians
+SSE Airtricity PD
+ATA 61, MEI 62, DEF 60
+61
+
+Derry City
+SSE Airtricity PD
+ATA 59, MEI 62, DEF 61
+61
+
+Shelbourne
+SSE Airtricity PD
+ATA 60, MEI 61, DEF 61
+61
+
+Gillingham
+EFL League Two
+ATA 62, MEI 61, DEF 60
+61
+
+York City
+EFL League Two
+ATA 64, MEI 61, DEF 61
+61
+
+Rochdale
+EFL League Two
+ATA 61, MEI 62, DEF 60
+61
+
+Tranmere Rovers
+EFL League Two
+ATA 61, MEI 62, DEF 61
+61
+
+VfB Stuttgart II
+3. Liga
+ATA 60, MEI 62, DEF 61
+61
+
+Crawley Town
+EFL League Two
+ATA 61, MEI 61, DEF 61
+61
+
+Brisbane Roar
+RDM masculina
+ATA 61, MEI 61, DEF 61
+61
+
+Well. Phoenix
+RDM masculina
+ATA 61, MEI 62, DEF 60
+61
+
+Fleetwood Town
+EFL League Two
+ATA 62, MEI 60, DEF 62
+61
+ANÁ
+Anápolis
+Brasileirão Série C
+ATA 64, MEI 58, DEF 62
+61
+
+Maranhão
+Brasileirão Série C
+ATA 62, MEI 60, DEF 62
+61
+ASA
+ASA
+Brasileirão Série C
+ATA 61, MEI 61, DEF 61
+61
+GAM
+Gama
+Brasileirão Série C
+ATA 61, MEI 59, DEF 62
+61
+
+Marcílio Dias
+Brasileirão Série D
+ATA 59, MEI 62, DEF 61
+61
+TOM
+Tombense
+Brasileirão Série D
+ATA 62, MEI 60, DEF 60
+61
+CIA
+Cianorte
+Brasileirão Série D
+ATA 61, MEI 61, DEF 62
+61
+CAS
+Cascavel
+Brasileirão Série D
+ATA 63, MEI 59, DEF 62
+61
+VC
+Velo Clube
+Brasileirão Série D
+ATA 61, MEI 60, DEF 60
+61
+NH
+Novo Hamburgo
+Brasileirão Série D
+ATA 62, MEI 59, DEF 61
+61
+SC
+Santa Catarina
+Brasileirão Série D
+ATA 62, MEI 60, DEF 62
+61
+FDI
+Foz do Iguaçu
+Brasileirão Série D
+ATA 60, MEI 61, DEF 62
+61
+AR
+América-RN
+Brasileirão Série D
+ATA 60, MEI 62, DEF 62
+61
+
+Águia de Marabá
+Brasileirão Série D
+ATA 62, MEI 61, DEF 61
+61
+
+Porto Velho
+Brasileirão Série D
+ATA 62, MEI 60, DEF 62
+61
+OM
+Operário-MS
+Brasileirão Série D
+ATA 61, MEI 61, DEF 62
+61
+BRA
+Brasiliense
+Brasileirão Série D
+ATA 62, MEI 60, DEF 61
+61
+PIA
+Piauí
+Brasileirão Série D
+ATA 64, MEI 58, DEF 61
+61
+
+Mixto
+Brasileirão Série D
+ATA 62, MEI 60, DEF 61
+61
+
+Sergipe
+Brasileirão Série D
+ATA 60, MEI 60, DEF 61
+61
+AE
+Agro EC
+Brasileirão Série D
+ATA 61, MEI 61, DEF 61
+61
+CON
+Concórdia
+RDM masculina
+ATA 62, MEI 61, DEF 60
+61
+ANA
+Anapolina
+Brasileirão Série D
+ATA 60, MEI 61, DEF 61
+61
+HL
+Hercílio Luz
+RDM masculina
+ATA 61, MEI 61, DEF 61
+61
+CSE
+CSE
+RDM masculina
+ATA 63, MEI 59, DEF 60
+61
+
+Accrington
+EFL League Two
+ATA 59, MEI 60, DEF 61
+60
+
+TSG Hoffenheim II
+3. Liga
+ATA 60, MEI 61, DEF 57
+60
+
+Central Coast
+RDM masculina
+ATA 59, MEI 59, DEF 60
+60
+
+Perth Glory
+RDM masculina
+ATA 62, MEI 58, DEF 61
+60
+
+Newport County
+EFL League Two
+ATA 61, MEI 59, DEF 61
+60
+
+Jamshedpur FC
+RDM masculina
+ATA 57, MEI 60, DEF 61
+60
+UBE
+UberLÂNDIA
+Brasileirão Série C
+ATA 60, MEI 60, DEF 61
+60
+ABC
+ABC
+Brasileirão Série C
+ATA 60, MEI 59, DEF 61
+60
+
+Goiatuba
+Brasileirão Série C
+ATA 60, MEI 59, DEF 62
+60
+NA
+Nacional-AM
+Brasileirão Série C
+ATA 60, MEI 61, DEF 60
+60
+SJR
+São José-RS
+Brasileirão Série D
+ATA 61, MEI 58, DEF 60
+60
+
+São Luiz-RS
+Brasileirão Série D
+ATA 60, MEI 60, DEF 61
+60
+URT
+URT
+Brasileirão Série D
+ATA 62, MEI 57, DEF 61
+60
+CAM
+Camboriú
+Brasileirão Série D
+ATA 60, MEI 57, DEF 63
+60
+SJ
+São Joseense
+Brasileirão Série D
+ATA 62, MEI 58, DEF 61
+60
+
+Sousa
+Brasileirão Série D
+ATA 62, MEI 60, DEF 60
+60
+
+Imperatriz
+Brasileirão Série D
+ATA 60, MEI 59, DEF 61
+60
+
+Ferroviário-CE
+Brasileirão Série D
+ATA 61, MEI 59, DEF 61
+60
+
+Manauara
+Brasileirão Série D
+ATA 60, MEI 59, DEF 61
+60
+
+Altos
+Brasileirão Série D
+ATA 62, MEI 59, DEF 60
+60
+
+Capital-DF
+Brasileirão Série D
+ATA 61, MEI 59, DEF 61
+60
+CRA
+CRAC
+Brasileirão Série D
+ATA 60, MEI 59, DEF 61
+60
+GUA
+Guaporé
+Brasileirão Série D
+ATA 60, MEI 58, DEF 61
+60
+SB
+Serra Branca
+Brasileirão Série D
+ATA 61, MEI 58, DEF 61
+60
+
+Juazeirense
+Brasileirão Série D
+ATA 62, MEI 57, DEF 61
+60
+
+Porto Vitória
+Brasileirão Série D
+ATA 60, MEI 61, DEF 60
+60
+
+Jequié
+Brasileirão Série D
+ATA 61, MEI 60, DEF 60
+60
+BOA
+Boavista
+Brasileirão Série D
+ATA 64, MEI 59, DEF 58
+60
+SCR
+Sampaio Correa-RJ
+RDM masculina
+ATA 60, MEI 60, DEF 60
+60
+DG
+Democrata GV
+RDM masculina
+ATA 61, MEI 58, DEF 60
+60
+AP
+Atlético-PI
+Brasileirão Série D
+ATA 61, MEI 60, DEF 61
+60
+BAT
+Bataguassu
+Brasileirão Série D
+ATA 62, MEI 60, DEF 60
+60
+PAR
+Paranavaí
+RDM masculina
+ATA 62, MEI 60, DEF 60
+60
+CAM
+Cametá
+Brasileirão Série D
+ATA 61, MEI 59, DEF 60
+60
+JOI
+Joinville
+Brasileirão Série D
+ATA 60, MEI 59, DEF 61
+60
+
+Central-PE
+RDM masculina
+ATA 59, MEI 62, DEF 60
+60
+SA
+Santos-AP
+Brasileirão Série D
+ATA 60, MEI 60, DEF 60
+60
+RBV
+Rio Branco VN
+Brasileirão Série D
+ATA 61, MEI 60, DEF 61
+60
+
+Sligo Rovers
+SSE Airtricity PD
+ATA 56, MEI 59, DEF 58
+59
+
+Waterford
+SSE Airtricity PD
+ATA 61, MEI 58, DEF 58
+59
+
+Galway United
+SSE Airtricity PD
+ATA 59, MEI 59, DEF 58
+59
+
+Drogheda United
+SSE Airtricity PD
+ATA 58, MEI 58, DEF 59
+59
+
+NorthEast United
+RDM masculina
+ATA 67, MEI 58, DEF 56
+59
+
+Auckland City
+RDM masculina
+ATA 59, MEI 60, DEF 59
+59
+NI
+Nova Iguaçu
+Brasileirão Série D
+ATA 60, MEI 60, DEF 57
+59
+CSA
+CSA
+Brasileirão Série D
+ATA 57, MEI 59, DEF 60
+59
+SC
+Sampaio Corrêa
+Brasileirão Série D
+ATA 60, MEI 56, DEF 62
+59
+APA
+Aparecidense
+Brasileirão Série D
+ATA 58, MEI 59, DEF 61
+59
+LUV
+Luverdense
+Brasileirão Série D
+ATA 59, MEI 58, DEF 60
+59
+
+Treze
+Brasileirão Série D
+ATA 60, MEI 58, DEF 58
+59
+
+Manaus
+Brasileirão Série D
+ATA 60, MEI 58, DEF 60
+59
+
+Humaitá
+Brasileirão Série D
+ATA 60, MEI 57, DEF 60
+59
+
+Iguatu
+Brasileirão Série D
+ATA 60, MEI 59, DEF 59
+59
+
+Trem-AP
+Brasileirão Série D
+ATA 59, MEI 58, DEF 59
+59
+JAC
+Jacuipense
+Brasileirão Série D
+ATA 60, MEI 58, DEF 60
+59
+
+Ceilândia
+Brasileirão Série D
+ATA 58, MEI 58, DEF 60
+59
+FP
+Fluminense-PI
+Brasileirão Série D
+ATA 58, MEI 60, DEF 60
+59
+IAP
+IAPE
+Brasileirão Série D
+ATA 58, MEI 60, DEF 60
+59
+IVI
+Ivinhema
+Brasileirão Série D
+ATA 59, MEI 57, DEF 60
+59
+MON
+Monsoon
+RDM masculina
+ATA 58, MEI 60, DEF 60
+59
+BAR
+Baré
+Brasileirão Série D
+ATA 59, MEI 59, DEF 60
+59
+CAS
+Castanhal
+Brasileirão Série D
+ATA 59, MEI 59, DEF 59
+59
+JAT
+Jataiense
+Brasileirão Série D
+ATA 59, MEI 59, DEF 60
+59
+MUR
+Murici
+Brasileirão Série D
+ATA 60, MEI 58, DEF 60
+59
+POT
+Potiguar
+Brasileirão Série D
+ATA 59, MEI 59, DEF 59
+59
+RB
+Rio Branco
+Brasileirão Série D
+ATA 59, MEI 59, DEF 60
+59
+RON
+Rondoniense
+Brasileirão Série D
+ATA 59, MEI 60, DEF 60
+59
+ARA
+Araguaína
+RDM masculina
+ATA 59, MEI 60, DEF 59
+59
+AC
+Atlético-CE
+RDM masculina
+ATA 60, MEI 58, DEF 60
+59
+
+Parnahyba
+RDM masculina
+ATA 60, MEI 58, DEF 59
+59
+AB
+Atlético-BA
+RDM masculina
+ATA 60, MEI 57, DEF 60
+59
+SJA
+São José-AP
+Brasileirão Série D
+ATA 58, MEI 60, DEF 59
+59
+GRA
+Gramadense
+Brasileirão Série D
+ATA 59, MEI 59, DEF 59
+59
+DA
+Desp. Aracaju
+Brasileirão Série D
+ATA 58, MEI 58, DEF 60
+59
+MC
+Moto Club
+Brasileirão Série D
+ATA 60, MEI 58, DEF 60
+59
+
+Bengaluru FC
+RDM masculina
+ATA 61, MEI 59, DEF 56
+58
+
+United Tigers SC
+RDM masculina
+ATA 58, MEI 58, DEF 58
+58
+BAN
+Bangu
+Brasileirão Série D
+ATA 57, MEI 58, DEF 59
+58
+MAD
+Madureira
+Brasileirão Série D
+ATA 57, MEI 58, DEF 59
+58
+
+Sampaio-RR
+Brasileirão Série D
+ATA 59, MEI 57, DEF 59
+58
+
+Brasil de Pelotas
+Brasileirão Série D
+ATA 58, MEI 57, DEF 61
+58
+
+Maracanã-CE
+Brasileirão Série D
+ATA 60, MEI 56, DEF 60
+58
+DP
+Decisão-PE
+Brasileirão Série D
+ATA 58, MEI 56, DEF 58
+58
+
+Tocantinópolis
+Brasileirão Série D
+ATA 58, MEI 57, DEF 58
+58
+SRR
+São Raimundo-RR
+RDM masculina
+ATA 57, MEI 58, DEF 60
+58
+UM
+União-MT
+RDM masculina
+ATA 56, MEI 57, DEF 60
+58
+PB
+Porto-BA
+RDM masculina
+ATA 58, MEI 57, DEF 59
+58
+
+Dundalk
+SSE Airtricity PD
+ATA 53, MEI 58, DEF 58
+57
+
+Chennaiyin FC
+RDM masculina
+ATA 54, MEI 57, DEF 56
+57
+
+FC Goa
+RDM masculina
+ATA 59, MEI 54, DEF 60
+57
+
+Mumbai City FC
+RDM masculina
+ATA 65, MEI 56, DEF 56
+57
+PR
+Portuguesa-RJ
+Brasileirão Série D
+ATA 59, MEI 56, DEF 57
+57
+PS
+Primavera-SP
+Brasileirão Série D
+ATA 54, MEI 55, DEF 62
+57
+
+Tuna Luso
+Brasileirão Série D
+ATA 59, MEI 56, DEF 57
+57
+MAG
+Maguary
+Brasileirão Série D
+ATA 58, MEI 57, DEF 58
+57
+
+Guarany de Bagé
+Brasileirão Série D
+ATA 48, MEI 60, DEF 59
+56
+
+SC Delhi
+RDM masculina
+ATA 54, MEI 55, DEF 55
+55
+
+Punjab FC
+RDM masculina
+ATA 63, MEI 54, DEF 53
+55
+
+Odisha FC
+RDM masculina
+ATA 53, MEI 56, DEF 53
+54
+
+Kerala Blasters
+RDM masculina
+ATA 49, MEI 55, DEF 54
+53
+
+Inter Kashi
+RDM masculina
+ATA 59, MEI 53, DEF 52
+53
+TA1
+*TeamName_Abbr15_132727
+RDM masculina
+ATA 50, MEI 49, DEF 49
+47
+TA1
+*TeamName_Abbr15_132728
+RDM masculina
+ATA 49, MEI 50, DEF 50
+47
+TA1
+*TeamName_Abbr15_114019
+Copa Nordeste
+ATA 0, MEI 1, DEF 1
+1
+
+Sem Contrato
+Sem Contrato
+ATA 0, MEI 0, DEF 0
+0
+TA1
+*TeamName_Abbr15_112264
+Liga Mundial
+ATA 0, MEI 0, DEF 0
+0
+C1
+Clube 12
+Atletas Criados
+ATA 0, MEI 0, DEF 0
+0
+TA1
+*TeamName_Abbr15_115486
+Atletas Criados
+ATA 0, MEI 0, DEF 0
+0
+TA1
+*TeamName_Abbr15_132773
+Liga Mundial
+ATA 0, MEI 0, DEF 0
+0

@@ -45,6 +45,11 @@ import {
   applyDecember2026TransfersToFreeAgents,
 } from './december2026TransfersOverride';
 import {
+  applyBrasilOverallsToClubs,
+  applyBrasilOverallsToFreeAgents,
+} from './brasilOverallsOverride';
+import { applyWorldOverallsToClubs } from './worldOverallsOverride';
+import {
   BRAZIL_SERIES_A_B_C_META,
   BRAZIL_SERIE_D_META,
   BRAZIL_ESTADUAIS_EXTRA_META,
@@ -3687,7 +3692,9 @@ export function generateInitialClubs(): Club[] {
     consumedFreeAgentIds: dec2026Transfers.consumedFreeAgentIds,
     consumedFreeAgentNames: dec2026Transfers.consumedFreeAgentNames,
   };
-  return calibrateAllClubsRealism(dec2026Transfers.clubs);
+  return applyBrasilOverallsToClubs(
+    applyWorldOverallsToClubs(calibrateAllClubsRealism(dec2026Transfers.clubs))
+  );
 }
 
 let cachedDec2026TransfersDelta: {
@@ -4088,12 +4095,14 @@ export function generateFreeAgents(): Player[] {
   const baseFreeAgents = buildBaseFreeAgents();
   const clubsAfter = getBaseInitialClubsReadonly();
   const delta = cachedDec2026TransfersDelta;
-  if (!delta) return baseFreeAgents;
-  return applyDecember2026TransfersToFreeAgents(
-    baseFreeAgents,
-    clubsAfter,
-    delta.releasedToFreeAgents,
-    delta.consumedFreeAgentIds,
-    delta.consumedFreeAgentNames
+  if (!delta) return applyBrasilOverallsToFreeAgents(baseFreeAgents);
+  return applyBrasilOverallsToFreeAgents(
+    applyDecember2026TransfersToFreeAgents(
+      baseFreeAgents,
+      clubsAfter,
+      delta.releasedToFreeAgents,
+      delta.consumedFreeAgentIds,
+      delta.consumedFreeAgentNames
+    )
   );
 }

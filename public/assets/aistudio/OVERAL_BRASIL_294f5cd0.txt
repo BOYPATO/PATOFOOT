@@ -1,0 +1,3502 @@
+SERIE A
+
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+GA
+Giorgian De Arrascaeta
+
+Flamengo
+82	83	MEI	+1	32	82	80	82	81	45	58	3★	4★	Dir.
+SL
+Samuel Lino
+
+Flamengo
+82	83	ME	+1	27	82	70	69	80	52	70	3★	3★	Dir.
+NE
+Neymar
+
+Santos
+81	82	MEI	+1	34	75	81	83	84	40	62	5★	5★	Dir.
+TS
+Thiago Silva
+
+Fluminense
+81	81	ZAG	0	42	34	55	75	70	86	73	2★	3★	Dir.
+MP
+Matheus Pereira
+
+Cruzeiro
+80	83	MEI	+3	30	81	75	78	75	44	63	4★	3★	Esq.
+JO
+Jorginho
+
+Flamengo
+80	80	VOL	0	35	46	70	80	78	70	67	3★	3★	Dir.
+PE
+Pedro
+
+Flamengo
+80	80	ATA	0	29	70	81	67	75	46	74	3★	4★	Dir.
+VR
+Vitor Roque
+
+Palmeiras
+79	85	ATA	+6	21	87	78	66	79	34	74	4★	3★	Dir.
+LP
+Lucas Paquetá
+
+Flamengo
+79	82	MEI	+3	29	68	78	78	83	69	75	5★	4★	Esq.
+KJ
+Kaio Jorge
+
+Cruzeiro
+79	82	ATA	+3	24	81	74	64	76	45	71	3★	3★	Dir.
+JA
+Jhon Arias
+
+Palmeiras
+79	82	MD	+3	29	85	73	73	78	49	67	3★	4★	Dir.
+JL
+José Manuel López
+
+Palmeiras
+79	82	ATA	+3	26	76	78	65	72	42	74	3★	3★	Esq.
+GE
+Gerson
+
+Cruzeiro
+79	81	MC	+2	29	75	72	77	79	63	65	3★	2★	Esq.
+FÁ
+Fábio
+
+Fluminense
+79	80	GOL	+1	46	79	80	72	78	56	75	1★	2★	Dir.
+GG
+Gustavo Gómez
+
+Palmeiras
+79	79	ZAG	0	33	58	47	38	56	82	77	2★	2★	Dir.
+CM
+Carlos Miguel
+
+Palmeiras
+79	79	GOL	0	28	73	76	71	73	17	75	1★	2★	Esq.
+AP
+Andreas Pereira
+
+Palmeiras
+79	79	MEI	0	30	75	77	81	77	64	72	4★	4★	Dir.
+LJ
+Luciano Juba
+
+Bahia
+78	82	LE	+4	27	84	70	73	78	70	62	4★	3★	Esq.
+HS
+Hugo Souza
+
+Corinthians
+78	81	GOL	+3	27	79	76	70	81	27	77	1★	2★	Dir.
+JP
+Joaquín Piquerez
+
+Palmeiras
+78	80	LE	+2	28	78	68	73	74	70	76	2★	3★	Esq.
+KV
+Kevin Viveros
+
+Athletico-PR
+78	79	ATA	+1	26	80	76	65	73	53	78	3★	3★	Dir.
+HU
+Hulk
+
+Fluminense
+78	79	ATA	+1	40	78	81	78	79	49	82	4★	3★	Esq.
+LA
+Luciano Acosta
+
+Fluminense
+78	79	MEI	+1	32	79	69	72	84	46	62	5★	4★	Dir.
+MF
+Marlon Freitas
+
+Palmeiras
+78	79	MC	+1	31	74	69	72	73	80	79	2★	4★	Dir.
+GA
+Gabriel
+
+Santos
+78	78	ATA	0	30	73	78	69	77	47	72	3★	3★	Esq.
+LP
+Léo Pereira
+
+Flamengo
+78	78	ZAG	0	30	72	40	53	50	77	75	2★	2★	Esq.
+JC
+Jorge Carrascal
+
+Flamengo
+78	78	MEI	0	28	78	74	74	84	45	60	4★	3★	Dir.
+EP
+Erick Pulgar
+
+Flamengo
+78	78	VOL	0	32	70	69	76	72	75	75	3★	3★	Dir.
+AR
+Agustín Rossi
+
+Flamengo
+78	78	GOL	0	31	81	77	73	81	41	80	1★	2★	Dir.
+BH
+Bruno Henrique
+
+Flamengo
+78	78	PE	0	35	86	69	65	74	45	74	4★	3★	Dir.
+LO
+Léo Ortiz
+
+Flamengo
+78	78	ZAG	0	30	71	57	62	69	76	74	2★	2★	Dir.
+FB
+Fabrício Bruno
+
+Cruzeiro
+78	78	ZAG	0	30	77	53	58	68	77	75	2★	2★	Dir.
+AB
+Alexander Barboza
+
+Palmeiras
+78	78	ZAG	0	31	52	57	58	64	76	89	2★	3★	Esq.
+MA
+Martinelli
+
+Fluminense
+77	84	MC	+7	25	74	68	70	74	70	64	3★	3★	Dir.
+KA
+Keny Arroyo
+
+Cruzeiro
+77	81	MD	+4	20	72	66	74	75	49	61	3★	4★	Esq.
+AC
+André Carrillo
+
+Corinthians
+77	80	MEI	+3	35	81	71	75	82	49	77	4★	4★	Dir.
+RG
+Rodrigo Garro
+
+Corinthians
+77	80	MEI	+3	28	76	74	83	74	49	68	4★	2★	Esq.
+LA
+Luiz Araújo
+
+Flamengo
+77	79	MD	+2	30	86	66	73	74	44	57	4★	2★	Esq.
+LD
+Léo Duarte
+
+Atlético-MG
+77	79	ZAG	+2	30	58	39	44	66	76	78	2★	2★	Dir.
+PA
+Paulinho
+
+Palmeiras
+77	79	ATA	+2	26	84	73	71	80	40	64	4★	3★	Dir.
+RV
+Raphael Veiga
+
+Palmeiras
+77	78	MEI	+1	31	78	80	76	78	44	64	3★	3★	Esq.
+ÉV
+Éverson
+
+Atlético-MG
+77	78	GOL	+1	36	33	33	42	51	25	52	1★	3★	Dir.
+MU
+Murilo
+
+Palmeiras
+77	78	ZAG	+1	29	72	59	50	64	79	75	2★	2★	Dir.
+TV
+Tiago Volpi
+
+RB Bragantino
+77	77	GOL	0	36	77	79	61	72	34	79	1★	3★	Dir.
+GV
+Guillermo Varela
+
+Flamengo
+77	77	LD	0	33	78	42	65	70	73	70	3★	3★	Dir.
+DA
+Danilo
+
+Flamengo
+77	77	ZAG	0	35	68	68	71	70	77	72	3★	4★	Dir.
+LR
+Lucas Romero
+
+Cruzeiro
+77	77	VOL	0	32	66	62	61	69	69	80	3★	3★	Dir.
+JS
+Jefferson Savarino
+
+Fluminense
+77	77	ME	0	30	86	70	74	78	37	63	4★	4★	Dir.
+AS
+Alex Sandro
+
+Flamengo
+76	86	LE	+10	35	68	65	74	76	76	74	3★	3★	Esq.
+PM
+Pedro Morisco
+
+Coritiba
+76	85	GOL	+9	22	73	73	72	73	42	73	1★	2★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+GP
+Gonzalo Plata
+
+Flamengo
+76	80	PD	+4	26	88	69	67	81	47	62	4★	3★	Esq.
+VI
+Vitão
+
+Flamengo
+76	80	ZAG	+4	26	72	52	56	68	78	70	2★	3★	Dir.
+MA
+Marcos Antônio
+
+São Paulo
+76	80	MC	+4	26	74	69	72	75	62	58	4★	3★	Dir.
+OT
+Otávio
+
+Cruzeiro
+76	80	GOL	+4	20	77	78	62	73	50	71	1★	2★	Dir.
+TC
+Tomás Cuello
+
+Atlético-MG
+76	79	ME	+3	26	83	67	67	71	55	60	3★	3★	Dir.
+RL
+Renan Lodi
+
+Atlético-MG
+76	79	LE	+3	28	74	69	76	77	73	71	4★	3★	Esq.
+LM
+Lucas Moura
+
+São Paulo
+76	79	PD	+3	34	82	71	68	81	38	68	4★	4★	Dir.
+SS
+Santiago Sosa
+
+Vasco da Gama
+76	79	ZAG	+3	27	66	58	63	67	77	81	2★	3★	Dir.
+MA
+Mauricio
+
+Palmeiras
+76	79	MEI	+3	25	77	74	77	76	45	65	3★	3★	Esq.
+EP
+Erick Pulga
+
+Bahia
+76	78	PE	+2	26	77	71	63	78	29	49	4★	3★	Dir.
+JL
+Jean Lucas
+
+Bahia
+76	78	MC	+2	28	72	71	74	77	73	75	3★	3★	Dir.
+PC
+Philippe Coutinho
+
+Santos
+76	78	MEI	+2	34	73	72	82	80	42	60	5★	4★	Dir.
+FR
+Fred
+
+Atlético-MG
+76	78	MC	+2	33	75	71	77	81	70	76	4★	4★	Esq.
+JJ
+Jonathan Jesus
+
+Cruzeiro
+76	78	ZAG	+2	22	68	47	48	61	72	67	2★	2★	Dir.
+HÉ
+Hércules
+
+Fluminense
+76	78	VOL	+2	26	76	66	66	69	74	74	3★	3★	Dir.
+EV
+Everton
+
+Santos
+76	77	PE	+1	30	78	73	70	76	44	69	4★	3★	Dir.
+SA
+Saúl
+
+Flamengo
+76	77	MC	+1	32	69	75	75	76	77	75	3★	4★	Esq.
+LE
+Lucas Esquivel
+
+Athletico-PR
+76	77	LE	+1	25	84	53	69	66	63	76	2★	2★	Esq.
+AR
+Artur
+
+São Paulo
+76	77	PD	+1	28	86	68	69	77	48	57	4★	3★	Esq.
+JM
+João Marcelo
+
+Cruzeiro
+76	77	ZAG	+1	26	65	51	47	62	75	76	3★	2★	Dir.
+GR
+Gabriel Rojas
+
+Cruzeiro
+76	77	ME	+1	29	84	60	76	75	67	72	3★	3★	Esq.
+JO
+Josué
+
+Coritiba
+76	76	MEI	0	36	72	70	79	75	54	66	3★	3★	Esq.
+WE
+Weverton
+
+Grêmio
+76	76	GOL	0	39	75	72	70	81	34	77	1★	3★	Dir.
+AR
+Arthur
+
+Santos
+76	76	VOL	0	30	59	69	77	82	68	66	4★	3★	Dir.
+LG
+Luiz Gustavo
+
+Athletico-PR
+76	76	MC	0	39	64	68	60	70	78	76	3★	3★	Esq.
+SM
+Stiven Mendoza
+
+Athletico-PR
+76	76	ME	0	34	88	70	66	77	29	66	3★	3★	Esq.
+GB
+Gastón Benavídez
+
+Athletico-PR
+76	76	LD	0	31	67	39	55	63	70	67	2★	3★	Dir.
+LU
+Luciano
+
+São Paulo
+76	76	ATA	0	33	82	76	69	74	44	68	4★	3★	Esq.
+TM
+Thiago Mendes
+
+Vasco da Gama
+76	76	VOL	0	34	70	65	71	73	73	73	3★	3★	Dir.
+WI
+William
+
+Cruzeiro
+76	76	LD	0	31	80	56	66	68	72	72	3★	3★	Dir.
+AC
+Agustín Canobbio
+
+Fluminense
+76	76	MD	0	28	83	69	69	73	50	65	4★	4★	Dir.
+JK
+John Kennedy
+
+Fluminense
+76	76	ATA	0	24	80	73	62	72	47	75	3★	3★	Dir.
+FA
+Felipe Anderson
+
+Palmeiras
+76	76	PD	0	33	82	72	73	81	63	76	4★	4★	Dir.
+AD
+Arthur Dias
+
+Athletico-PR
+75	87	ZAG	+12	19	60	37	51	56	71	72	2★	2★	Esq.
+MD
+Memphis Depay
+
+Corinthians
+75	85	ATA	+10	32	78	82	78	83	30	75	5★	3★	Dir.
+GB
+Gabriel Bontempo
+
+Santos
+75	84	MEI	+9	21	73	67	67	70	54	56	4★	3★	Dir.
+KC
+Kaio César
+
+Corinthians
+75	83	MD	+8	22	87	60	63	79	34	49	5★	3★	Esq.
+BB
+Breno Bidon
+
+Corinthians
+75	83	MC	+8	21	68	68	71	73	66	61	3★	3★	Esq.
+CU
+Cuiabano
+
+Vasco da Gama
+75	80	LE	+5	23	84	64	69	71	71	78	3★	3★	Esq.
+AL
+Alan Lescano
+
+Vasco da Gama
+75	80	MC	+5	25	67	72	74	77	64	72	3★	3★	Esq.
+LJ
+Léo Jardim
+
+Vasco da Gama
+75	79	GOL	+4	31	83	75	71	85	26	70	1★	2★	Dir.
+LB
+Lucas Barbosa
+
+RB Bragantino
+75	78	PD	+3	25	79	73	65	71	59	73	3★	2★	Esq.
+NA
+Nicolás Acevedo
+
+Bahia
+75	78	VOL	+3	27	77	63	71	71	71	71	3★	3★	Dir.
+ER
+Emerson Royal
+
+Flamengo
+75	78	LD	+3	27	70	60	67	71	73	79	3★	3★	Dir.
+GP
+Gabriel Pec
+
+Cruzeiro
+75	78	MD	+3	25	87	68	66	78	34	70	4★	2★	Esq.
+KC
+Kevin Castaño
+
+Atlético-MG
+75	77	MC	+2	26	69	64	73	77	71	75	2★	3★	Dir.
+VH
+Victor Hugo
+
+Atlético-MG
+75	77	MC	+2	22	68	66	72	73	55	65	3★	3★	Esq.
+BE
+Bernard
+
+Atlético-MG
+75	77	PE	+2	34	79	70	75	82	40	47	4★	4★	Dir.
+GS
+Gustavo Scarpa
+
+Atlético-MG
+75	77	MEI	+2	32	78	71	76	74	45	56	4★	3★	Esq.
+LY
+Lyanco
+
+Atlético-MG
+75	77	ZAG	+2	29	61	38	46	58	76	77	2★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+RA
+Rafael
+
+São Paulo
+75	77	GOL	+2	37	80	78	66	80	35	75	1★	2★	Esq.
+JC
+Jonathan Calleri
+
+São Paulo
+75	77	ATA	+2	33	78	73	61	74	47	74	4★	2★	Dir.
+JC
+Juninho Capixaba
+
+RB Bragantino
+75	76	LE	+1	29	80	67	64	72	73	71	3★	3★	Esq.
+RE
+Reinaldo
+
+Mirassol
+75	76	LE	+1	37	75	73	76	72	73	67	3★	2★	Esq.
+RO
+Rodinei
+
+Santos
+75	76	LD	+1	34	78	66	73	79	72	76	3★	3★	Dir.
+RA
+Robert Arboleda
+
+São Paulo
+75	76	ZAG	+1	35	69	58	56	63	81	68	2★	2★	Dir.
+LS
+Luis Sinisterra
+
+Cruzeiro
+75	76	ME	+1	27	88	71	69	79	52	50	4★	4★	Dir.
+MH
+Matheus Henrique
+
+Cruzeiro
+75	76	MC	+1	29	73	63	73	79	57	66	3★	4★	Dir.
+KS
+Kevin Serna
+
+Fluminense
+75	76	PE	+1	29	88	73	71	73	63	75	3★	3★	Dir.
+IG
+Ignácio
+
+Fluminense
+75	76	ZAG	+1	30	68	54	46	55	74	79	2★	2★	Dir.
+LA
+Lucas Arcanjo
+
+Vitória
+75	75	GOL	0	28	75	72	76	72	51	73	1★	1★	Dir.
+ER
+Erick
+
+Vitória
+75	75	PD	0	29	79	63	61	75	37	47	3★	3★	Esq.
+WA
+Willian Arão
+
+Santos
+75	75	VOL	0	34	67	61	63	68	75	80	3★	3★	Dir.
+LP
+Luan Peres
+
+Santos
+75	75	ZAG	0	32	66	47	60	66	75	72	2★	2★	Esq.
+LE
+Leozinho
+
+Athletico-PR
+75	75	PD	0	28	76	57	55	63	42	53	2★	3★	Dir.
+RE
+Renê
+
+Fluminense
+75	75	LE	0	34	77	64	64	70	68	72	3★	2★	Esq.
+NO
+Nonato
+
+Fluminense
+75	75	MC	0	28	72	66	66	74	63	66	3★	2★	Dir.
+WJ
+Willian José
+
+Bahia
+74	83	ATA	+9	35	61	77	64	68	39	80	4★	4★	Dir.
+YA
+Yuri Alberto
+
+Corinthians
+74	83	ATA	+9	25	88	74	56	76	44	71	3★	2★	Dir.
+LR
+Luciano Rodríguez
+
+Cruzeiro
+74	83	ATA	+9	23	83	75	63	78	37	71	3★	4★	Dir.
+AN
+Andrew
+
+Flamengo
+74	82	GOL	+8	25	73	72	75	75	44	73	1★	2★	Dir.
+AG
+Andrés Gómez
+
+Vasco da Gama
+74	82	MD	+8	24	77	69	67	75	32	58	4★	4★	Dir.
+ÉR
+Éverton Ribeiro
+
+Bahia
+74	81	MC	+7	37	69	75	79	74	52	51	4★	3★	Esq.
+GB
+Gabriel Brazão
+
+Santos
+74	81	GOL	+7	26	74	74	72	80	28	75	1★	4★	Dir.
+BR
+Benjamín Rollheiser
+
+Santos
+74	81	MEI	+7	26	85	74	70	78	47	70	4★	2★	Esq.
+MA
+Marquinhos
+
+Cruzeiro
+74	81	PD	+7	23	82	71	71	74	41	65	4★	2★	Esq.
+EM
+Emiliano Martínez
+
+Palmeiras
+74	79	VOL	+5	27	73	58	64	71	71	70	2★	3★	Dir.
+BF
+Bruno Fuchs
+
+Palmeiras
+74	79	ZAG	+5	27	71	51	59	70	73	71	2★	3★	Dir.
+FE
+Fernando
+
+RB Bragantino
+74	78	ATA	+4	27	89	74	66	78	37	64	4★	3★	Dir.
+GH
+Guido Herrera
+
+Bahia
+74	78	GOL	+4	34	74	73	73	75	59	73	1★	2★	Esq.
+CO
+Cristian Olivera
+
+Bahia
+74	78	PD	+4	24	88	68	62	77	37	60	4★	3★	Dir.
+GM
+Gabriel Menino
+
+Santos
+74	78	MC	+4	26	74	69	74	72	66	67	3★	3★	Dir.
+NC
+Nicolás De la Cruz
+
+Flamengo
+74	78	MC	+4	29	81	75	75	77	70	68	4★	4★	Dir.
+MA
+Matheuzinho
+
+Corinthians
+74	78	LD	+4	26	80	61	71	76	67	69	2★	2★	Dir.
+CV
+Carlos Vinícius
+
+Grêmio
+74	77	ATA	+3	31	71	75	71	75	62	83	3★	3★	Esq.
+LV
+Lucas Veríssimo
+
+Santos
+74	77	ZAG	+3	31	66	59	51	65	78	69	2★	3★	Dir.
+AL
+Ayrton Lucas
+
+Flamengo
+74	77	LE	+3	29	86	65	66	77	69	69	3★	1★	Esq.
+GP
+Gabriel Paulista
+
+Corinthians
+74	77	ZAG	+3	36	64	49	65	63	77	79	2★	2★	Dir.
+MC
+Mateo Cassierra
+
+Atlético-MG
+74	77	ATA	+3	29	85	72	56	73	37	74	3★	3★	Dir.
+WE
+Wendell
+
+São Paulo
+74	77	LE	+3	33	81	58	71	74	69	75	4★	2★	Esq.
+AF
+Aldemir Ferreira
+
+São Paulo
+74	77	PE	+3	28	82	67	65	78	39	59	3★	3★	Dir.
+NM
+Nuno Moreira
+
+Vasco da Gama
+74	77	PE	+3	27	80	67	68	74	35	51	3★	3★	Dir.
+CÁ
+Cássio
+
+Cruzeiro
+74	77	GOL	+3	39	73	82	74	78	21	77	1★	3★	Esq.
+YS
+Yeferson Soteldo
+
+Fluminense
+74	77	PE	+3	29	84	65	70	80	35	64	4★	2★	Dir.
+VA
+Vanderlan
+
+RB Bragantino
+74	76	LE	+2	24	81	56	62	68	69	64	2★	2★	Esq.
+DD
+David Duarte
+
+Bahia
+74	76	ZAG	+2	31	61	25	45	47	73	78	2★	2★	Dir.
+RO
+Ronaldo
+
+Bahia
+74	76	GOL	+2	30	75	71	70	74	26	71	1★	2★	Dir.
+GH
+Gustavo Henrique
+
+Corinthians
+74	76	ZAG	+2	33	49	39	46	59	75	78	2★	2★	Dir.
+RU
+Ruan
+
+Atlético-MG
+74	76	ZAG	+2	27	63	32	39	61	73	75	2★	2★	Dir.
+CA
+Cauly
+
+São Paulo
+74	76	MEI	+2	31	74	71	74	75	49	69	3★	3★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+RR
+Robert Renan
+
+Vasco da Gama
+74	76	ZAG	+2	23	71	37	43	64	73	74	2★	3★	Esq.
+CB
+Cauan Barros
+
+Vasco da Gama
+74	76	VOL	+2	22	72	67	63	71	74	70	3★	3★	Dir.
+MV
+Matías Viña
+
+Cruzeiro
+74	76	LE	+2	29	80	65	72	76	69	69	4★	3★	Esq.
+HM
+Henry Mosquera
+
+RB Bragantino
+74	75	PD	+1	25	83	65	64	69	39	63	4★	3★	Dir.
+MA
+Matheuzinho
+
+Vitória
+74	75	MEI	+1	29	78	56	55	70	44	59	3★	3★	Esq.
+CP
+Cristian Pavón
+
+Grêmio
+74	75	PD	+1	30	84	67	70	72	55	66	4★	3★	Dir.
+MB
+Matheus Bidu
+
+Corinthians
+74	75	LE	+1	27	85	61	67	72	67	73	3★	2★	Esq.
+DU
+Dudu
+
+Atlético-MG
+74	75	PE	+1	34	73	69	70	69	38	61	5★	3★	Dir.
+ÁP
+Ángelo Preciado
+
+Atlético-MG
+74	75	MD	+1	28	87	62	70	76	66	71	3★	3★	Dir.
+DA
+Danielzinho
+
+São Paulo
+74	75	MC	+1	32	74	66	70	74	59	66	2★	3★	Dir.
+RT
+Rafael Tolói
+
+São Paulo
+74	75	ZAG	+1	36	59	51	56	67	76	76	2★	3★	Dir.
+VS
+Victor Sá
+
+São Paulo
+74	75	ME	+1	32	78	74	71	75	53	63	4★	5★	Dir.
+FC
+Facundo Colidio
+
+Vasco da Gama
+74	75	ATA	+1	26	83	70	71	80	46	71	3★	4★	Dir.
+WA
+Wanderson
+
+Cruzeiro
+74	75	PD	+1	32	81	64	73	75	55	60	4★	3★	Dir.
+LV
+Lucas Villalba
+
+Cruzeiro
+74	75	ZAG	+1	32	68	62	69	66	75	72	3★	2★	Esq.
+GU
+Guga
+
+Fluminense
+74	75	LD	+1	28	77	59	63	69	72	72	3★	2★	Dir.
+RS
+Ramón Sosa
+
+Palmeiras
+74	75	ME	+1	27	78	65	68	76	49	63	4★	4★	Dir.
+AL
+Alix
+
+RB Bragantino
+74	74	ZAG	0	27	58	53	50	49	71	63	4★	3★	Dir.
+GM
+Gustavo Marques
+
+RB Bragantino
+74	74	ZAG	0	25	66	38	27	51	73	67	2★	3★	Dir.
+JA
+Jacy
+
+Coritiba
+74	74	ZAG	0	29	60	43	52	54	70	70	2★	2★	Dir.
+BL
+Breno Lopes
+
+Coritiba
+74	74	PE	0	30	80	69	63	74	44	66	3★	3★	Dir.
+GB
+Gabriel Baralhas
+
+Vitória
+74	74	VOL	0	28	66	62	66	67	69	70	2★	2★	Dir.
+WA
+Walace
+
+Vitória
+74	74	VOL	0	31	66	66	63	69	72	78	3★	3★	Dir.
+CO
+Christian Oliva
+
+Santos
+74	74	VOL	0	30	61	63	68	67	73	73	2★	3★	Dir.
+VH
+Vitor Hugo
+
+Atlético-MG
+74	74	ZAG	0	35	62	31	38	55	75	77	2★	2★	Esq.
+MA
+Maycon
+
+Atlético-MG
+74	74	MC	0	29	75	68	74	70	61	59	3★	2★	Esq.
+SA
+Sabino
+
+São Paulo
+74	74	ZAG	0	30	66	59	50	65	73	77	2★	3★	Esq.
+DD
+Domingos Duarte
+
+São Paulo
+74	74	ZAG	0	31	51	36	57	52	75	76	2★	3★	Dir.
+LS
+Lucas Silva
+
+Cruzeiro
+74	74	VOL	0	33	70	63	72	69	70	71	3★	3★	Dir.
+LE
+Lucas Evangelista
+
+Palmeiras
+74	74	MEI	0	31	72	68	74	71	62	60	4★	2★	Esq.
+AN
+André
+
+Corinthians
+73	83	VOL	+10	20	68	61	66	67	69	67	2★	3★	Dir.
+JC
+João Cruz
+
+Athletico-PR
+73	81	MC	+8	20	52	61	62	67	55	59	3★	3★	Dir.
+MH
+Marino Hinestroza
+
+Vasco da Gama
+73	81	MD	+8	24	77	67	70	73	54	64	4★	3★	Dir.
+WY
+Wallace Yan
+
+RB Bragantino
+73	80	ATA	+7	21	74	65	57	71	46	58	3★	3★	Dir.
+JN
+Juan Ignacio Nardoni
+
+Grêmio
+73	80	MC	+7	24	75	60	72	75	71	82	3★	3★	Dir.
+AV
+Alejo Veliz
+
+Bahia
+73	80	ATA	+7	23	71	71	57	67	29	75	3★	3★	Dir.
+WE
+Wesley
+
+Cruzeiro
+73	80	PE	+7	21	73	67	61	73	24	58	4★	4★	Dir.
+JT
+João Pedro Tchoca
+
+Corinthians
+73	79	ZAG	+6	22	71	45	49	64	72	69	2★	3★	Dir.
+GP
+Gabriel Pereira
+
+Vasco da Gama
+73	79	ZAG	+6	26	70	38	60	66	73	80	2★	4★	Dir.
+GM
+Gustavo Martins
+
+Grêmio
+73	78	ZAG	+5	24	67	63	61	67	72	74	2★	2★	Dir.
+RN
+Rodrigo Nestor
+
+Bahia
+73	78	MC	+5	26	73	71	72	73	59	60	3★	3★	Esq.
+FB
+Fabricio Bustos
+
+Coritiba
+73	77	LD	+4	30	79	65	71	76	67	75	3★	3★	Dir.
+DB
+Danilo Barbosa
+
+Grêmio
+73	77	MC	+4	30	68	66	68	69	73	74	3★	3★	Dir.
+ÁB
+Álvaro Barreal
+
+Santos
+73	77	PE	+4	26	79	69	75	73	50	67	3★	3★	Esq.
+GI
+Gilberto
+
+Athletico-PR
+73	77	LD	+4	33	74	60	68	71	70	73	3★	2★	Dir.
+RE
+Reinier
+
+Atlético-MG
+73	77	MEI	+4	24	68	68	65	74	43	64	4★	4★	Dir.
+PH
+Paulo Henrique
+
+Vasco da Gama
+73	77	LD	+4	30	89	54	60	67	72	69	2★	3★	Dir.
+ZL
+Zé Lucas
+
+Cruzeiro
+73	77	VOL	+4	18	68	53	57	64	68	64	3★	3★	Dir.
+MO
+Moisés
+
+Santos
+73	76	PE	+3	30	76	69	68	69	41	62	3★	3★	Dir.
+RO
+Rony
+
+Santos
+73	76	ATA	+3	31	86	73	68	74	50	70	4★	3★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+JP
+Juan Camilo Portilla
+
+Athletico-PR
+73	76	VOL	+3	28	69	66	67	67	68	75	3★	4★	Dir.
+IG
+Igor Gomes
+
+Atlético-MG
+73	76	MEI	+3	27	72	68	70	71	44	64	4★	3★	Dir.
+IA
+Iago
+
+São Paulo
+73	76	LE	+3	29	79	55	64	73	70	72	3★	2★	Esq.
+GA
+Guilherme Arana
+
+Fluminense
+73	76	LE	+3	29	76	67	73	76	68	69	3★	2★	Esq.
+JM
+Julián Millán
+
+Fluminense
+73	76	ZAG	+3	28	77	47	52	65	76	76	2★	3★	Esq.
+KH
+Khellven
+
+Palmeiras
+73	76	LD	+3	25	78	68	71	75	68	64	3★	4★	Dir.
+GA
+Gabriel
+
+RB Bragantino
+73	75	VOL	+2	34	77	59	57	71	70	81	2★	2★	Dir.
+MA
+Marinho
+
+Vitória
+73	75	PD	+2	36	80	75	73	76	51	72	4★	3★	Esq.
+TP
+Tomás Pochettino
+
+Vitória
+73	75	MEI	+2	30	79	66	73	70	50	60	3★	3★	Dir.
+FA
+Francis Amuzu
+
+Grêmio
+73	75	PE	+2	27	93	65	65	77	38	62	4★	5★	Dir.
+WL
+Wagner Leonardo
+
+Grêmio
+73	75	ZAG	+2	27	62	53	49	59	72	78	2★	2★	Esq.
+JP
+João Paulo
+
+Santos
+73	75	GOL	+2	31	74	68	68	76	54	69	1★	2★	Dir.
+AR
+André Ramalho
+
+Corinthians
+73	75	ZAG	+2	34	55	57	57	65	78	72	2★	4★	Dir.
+KV
+Kerwin Vargas
+
+Athletico-PR
+73	75	MD	+2	24	81	61	66	68	37	60	4★	3★	Dir.
+AF
+Alan Franco
+
+Atlético-MG
+73	75	VOL	+2	28	78	56	58	73	67	72	3★	3★	Dir.
+AS
+André Silva
+
+São Paulo
+73	75	ATA	+2	29	77	72	68	75	36	69	3★	3★	Esq.
+AL
+Alisson
+
+Fluminense
+73	75	MC	+2	33	74	64	73	74	65	64	3★	3★	Dir.
+WA
+Walter
+
+Mirassol
+73	74	GOL	+1	39	32	31	36	48	21	42	1★	2★	Dir.
+PR
+Pedro Rocha
+
+Coritiba
+73	74	PE	+1	32	77	63	61	72	40	56	3★	3★	Dir.
+CG
+Caíque Gonçalves
+
+Vitória
+73	74	VOL	+1	31	58	51	60	66	68	68	2★	3★	Dir.
+WK
+Walter Kannemann
+
+Grêmio
+73	74	ZAG	+1	35	56	49	46	59	77	79	2★	2★	Esq.
+MA
+Marlon
+
+Grêmio
+73	74	LE	+1	29	79	59	70	72	69	63	3★	2★	Esq.
+GE
+Gonzalo Escobar
+
+Santos
+73	74	LE	+1	29	86	57	62	73	67	82	3★	2★	Esq.
+RA
+Raniele
+
+Corinthians
+73	74	VOL	+1	29	70	60	57	65	75	78	3★	3★	Dir.
+ED
+Enzo Díaz
+
+São Paulo
+73	74	LE	+1	31	75	66	67	74	71	81	3★	2★	Esq.
+CC
+Carlos Cuesta
+
+Vasco da Gama
+73	74	ZAG	+1	27	77	30	44	67	73	78	2★	3★	Dir.
+TT
+Tchê Tchê
+
+Vasco da Gama
+73	74	MC	+1	34	75	69	72	77	71	64	3★	2★	Dir.
+BR
+Bruno Rodrigues
+
+Cruzeiro
+73	74	PE	+1	29	77	67	71	70	43	65	2★	3★	Dir.
+GC
+Germán Cano
+
+Fluminense
+73	74	ATA	+1	38	66	78	66	72	49	69	3★	3★	Dir.
+IP
+Isidro Pitta
+
+RB Bragantino
+73	73	ATA	0	27	68	73	46	65	24	70	2★	3★	Dir.
+AS
+Agustín Sant'Anna
+
+RB Bragantino
+73	73	LD	0	29	77	58	67	71	70	70	2★	3★	Dir.
+JV
+João Victor
+
+Mirassol
+73	73	ZAG	0	29	69	50	48	61	75	75	2★	3★	Dir.
+WM
+Willian Machado
+
+Mirassol
+73	73	ZAG	0	30	53	37	43	57	73	72	2★	2★	Dir.
+IF
+Igor Formiga
+
+Mirassol
+73	73	LD	0	27	65	55	60	57	62	65	3★	3★	Dir.
+JA
+Jamerson
+
+Vitória
+73	73	LE	0	28	73	57	61	58	66	71	2★	4★	Esq.
+EM
+Emmanuel Martínez
+
+Vitória
+73	73	MC	0	32	76	62	69	74	49	70	4★	3★	Dir.
+ER
+Erick
+
+Bahia
+73	73	VOL	0	29	65	70	68	70	71	70	2★	3★	Dir.
+LI
+Lima
+
+Santos
+73	73	MC	0	30	77	67	70	75	60	62	3★	3★	Dir.
+JS
+João Schmidt
+
+Santos
+73	73	VOL	0	33	51	65	72	66	73	70	2★	3★	Esq.
+SA
+Santos
+
+Athletico-PR
+73	73	GOL	0	36	74	74	70	77	36	62	1★	2★	Dir.
+PL
+Pedro Lima
+
+São Paulo
+72	83	LD	+11	20	76	50	63	71	64	60	3★	2★	Dir.
+PM
+Pablo Maia
+
+São Paulo
+72	81	MC	+9	24	70	64	66	72	75	76	3★	3★	Dir.
+FB
+Fabián Balbuena
+
+Grêmio
+72	80	ZAG	+8	35	50	40	50	50	75	77	2★	3★	Dir.
+AL
+Alexsander
+
+Atlético-MG
+72	80	VOL	+8	23	74	48	58	66	71	72	3★	3★	Esq.
+AM
+Alan Minda
+
+Atlético-MG
+72	80	MD	+8	23	84	65	62	71	51	59	4★	3★	Dir.
+TE
+Tetê
+
+Grêmio
+72	79	MD	+7	26	83	69	70	77	42	63	4★	3★	Esq.
+MY
+Mycael
+
+Athletico-PR
+72	79	GOL	+7	22	77	70	59	78	32	64	1★	2★	Dir.
+MC
+Mateus Carvalho
+
+Vasco da Gama
+72	79	VOL	+7	24	76	58	63	65	68	58	3★	3★	Esq.
+JE
+Jefté
+
+Palmeiras
+72	79	LE	+7	23	85	53	61	70	65	73	2★	2★	Esq.
+GG
+Gabriel Grando
+
+Grêmio
+72	78	GOL	+6	26	27	32	34	47	20	44	1★	2★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+MT
+Miguel Terceros
+
+Santos
+72	78	MEI	+6	22	81	58	59	65	46	55	2★	2★	Esq.
+JH
+José Andrés Hurtado
+
+RB Bragantino
+72	77	LD	+5	25	80	52	60	68	68	61	2★	2★	Dir.
+MB
+Martin Braithwaite
+
+Grêmio
+72	77	ATA	+5	35	81	77	71	76	40	78	4★	4★	Dir.
+EA
+Evertton Araújo
+
+Flamengo
+72	77	VOL	+5	23	74	65	62	72	75	75	2★	3★	Dir.
+DB
+Damián Bobadilla
+
+São Paulo
+72	77	MC	+5	25	75	68	67	70	68	72	3★	4★	Dir.
+MF
+Matheus Fernandes
+
+RB Bragantino
+72	76	VOL	+4	28	73	64	63	74	72	66	3★	3★	Dir.
+DE
+Denilson
+
+Mirassol
+72	76	MC	+4	25	70	68	67	68	69	64	3★	3★	Dir.
+LR
+Lucas Ronier
+
+Coritiba
+72	76	MEI	+4	22	78	62	67	75	58	57	2★	3★	Esq.
+JL
+Joaquín Lavega
+
+Coritiba
+72	76	ME	+4	21	80	59	61	62	44	53	4★	2★	Esq.
+JP
+João Pedro
+
+Grêmio
+72	76	LD	+4	30	85	62	65	74	66	61	3★	2★	Dir.
+JL
+Jesse Lingard
+
+Corinthians
+72	76	MEI	+4	34	78	74	73	78	57	70	4★	3★	Dir.
+NA
+Natanael
+
+Atlético-MG
+72	76	LD	+4	24	74	56	63	65	66	63	2★	4★	Dir.
+AD
+Adson
+
+Vasco da Gama
+72	76	MD	+4	26	82	61	62	73	46	56	3★	2★	Esq.
+CL
+Cleiton
+
+RB Bragantino
+72	75	GOL	+3	29	80	84	64	79	36	64	1★	1★	Dir.
+CA
+Caio Alexandre
+
+Bahia
+72	75	VOL	+3	27	66	66	67	74	69	67	4★	3★	Dir.
+DI
+Diógenes
+
+Santos
+72	75	GOL	+3	25	67	77	69	73	32	69	1★	2★	Dir.
+GD
+Gabriel Delfim
+
+Atlético-MG
+72	75	GOL	+3	24	76	66	68	77	36	68	1★	3★	Dir.
+BR
+Brenner
+
+Vasco da Gama
+72	75	ATA	+3	26	78	72	62	75	55	70	3★	3★	Dir.
+JF
+Juan Freytes
+
+Fluminense
+72	75	ZAG	+3	26	72	56	61	64	71	77	2★	2★	Esq.
+ER
+Eric Ramires
+
+RB Bragantino
+72	74	MC	+2	26	73	66	67	72	61	60	3★	3★	Dir.
+ED
+Eduardo
+
+Mirassol
+72	74	MEI	+2	37	68	72	72	70	62	69	3★	4★	Dir.
+LO
+Lucas Oliveira
+
+Mirassol
+72	74	ZAG	+2	30	67	52	48	58	75	62	2★	3★	Dir.
+LC
+Luan Cândido
+
+Vitória
+72	74	LE	+2	25	76	69	67	72	70	73	3★	2★	Esq.
+RI
+Riccieli
+
+Vitória
+72	74	ZAG	+2	28	53	33	50	58	71	76	2★	3★	Dir.
+CA
+Cacá
+
+Vitória
+72	74	ZAG	+2	27	70	57	52	59	76	62	2★	3★	Dir.
+EV
+Everaldo
+
+Bahia
+72	74	ATA	+2	35	76	73	62	70	40	76	3★	3★	Dir.
+AL
+Allan
+
+Corinthians
+72	74	VOL	+2	29	75	63	70	75	68	73	3★	2★	Esq.
+CC
+Carlos Coronel
+
+São Paulo
+72	74	GOL	+2	29	71	70	73	73	39	71	1★	3★	Dir.
+LF
+Lucas Freitas
+
+Vasco da Gama
+72	74	ZAG	+2	25	67	40	46	56	74	64	2★	3★	Esq.
+RC
+Rodrigo Castillo
+
+Fluminense
+72	74	ATA	+2	27	81	73	61	69	25	77	2★	4★	Dir.
+ES
+Eduardo Sasha
+
+RB Bragantino
+72	73	ATA	+1	34	74	72	64	73	50	67	3★	3★	Dir.
+SG
+Sebastián Gómez
+
+Coritiba
+72	73	MC	+1	30	68	66	68	70	67	70	3★	3★	Esq.
+EB
+Emanuel Brítez
+
+Vitória
+72	73	ZAG	+1	34	65	56	52	64	72	70	2★	1★	Dir.
+MR
+Marcos Rocha
+
+Grêmio
+72	73	LD	+1	38	79	63	70	76	69	75	3★	3★	Dir.
+AD
+Ademir
+
+Bahia
+72	73	PD	+1	31	86	66	63	75	33	49	4★	3★	Esq.
+AS
+Alex Santana
+
+Corinthians
+72	73	VOL	+1	31	74	74	73	74	66	75	3★	3★	Dir.
+JA
+Jadson
+
+Athletico-PR
+72	73	VOL	+1	33	67	67	66	72	70	72	2★	3★	Dir.
+JA
+Juan Felipe Aguirre
+
+Athletico-PR
+72	73	ZAG	+1	30	59	36	47	57	71	72	2★	3★	Dir.
+CT
+Carlos Terán
+
+Athletico-PR
+72	73	ZAG	+1	26	69	31	41	49	66	71	2★	3★	Dir.
+JA
+Jair
+
+Vasco da Gama
+72	73	VOL	+1	32	63	68	69	68	73	67	3★	3★	Dir.
+JR
+José Luis Rodríguez
+
+Vasco da Gama
+72	73	LD	+1	29	78	64	68	67	68	69	2★	3★	Dir.
+NE
+Negueba
+
+Mirassol
+72	72	PE	0	27	77	64	63	67	35	67	2★	3★	Dir.
+CE
+Carlos Eduardo
+
+FURIA Novorizontino
+72	72	PD	0	30	82	62	59	72	25	49	3★	2★	Dir.
+TI
+Tinga
+
+Coritiba
+72	72	LD	0	33	76	61	59	68	70	71	2★	3★	Dir.
+NF
+Nicolás Fonseca
+
+Coritiba
+72	72	VOL	0	28	69	64	69	69	68	72	2★	2★	Dir.
+RK
+Renato Kayzer
+
+Vitória
+72	72	ATA	0	30	74	72	57	70	44	63	3★	3★	Dir.
+DO
+Dodi
+
+Grêmio
+72	72	MC	0	30	75	67	66	75	68	61	3★	3★	Dir.
+FK
+Filip Krovinović
+
+Grêmio
+72	72	MEI	0	31	65	67	71	73	60	60	4★	4★	Dir.
+TH
+Thaciano
+
+Santos
+72	72	MEI	0	31	74	68	69	73	60	78	2★	3★	Dir.
+GH
+Gustavo Henrique
+
+Santos
+72	72	VOL	0	21	68	59	60	67	61	55	2★	3★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+FA
+Fabrizio Angileri
+
+Corinthians
+72	72	LE	0	32	80	71	72	71	69	79	3★	3★	Esq.
+CÉ
+Cédric
+
+São Paulo
+72	72	LD	0	35	67	63	69	74	73	66	3★	4★	Dir.
+BD
+Bruno Duarte
+
+Vasco da Gama
+72	72	ATA	0	30	70	76	38	64	20	67	2★	3★	Dir.
+IR
+Igor Rabello
+
+Fluminense
+72	72	ZAG	0	31	62	60	54	62	73	64	2★	3★	Dir.
+JC
+João Costa
+
+Cruzeiro
+71	86	MD	+15	21	87	69	63	72	49	58	3★	3★	Esq.
+AG
+Agustín Giay
+
+Palmeiras
+71	82	LD	+11	22	82	57	60	70	71	70	2★	3★	Dir.
+TP
+Tomás Pérez
+
+Atlético-MG
+71	79	VOL	+8	21	66	52	52	66	67	66	2★	3★	Dir.
+BZ
+Bruno Zapelli
+
+Athletico-PR
+71	78	MEI	+7	24	78	66	66	73	42	64	3★	3★	Dir.
+VI
+Vitão
+
+Atlético-MG
+71	77	ZAG	+6	18	64	51	56	63	70	67	2★	3★	Dir.
+GR
+Guzmán Rodríguez
+
+RB Bragantino
+71	76	ZAG	+5	26	76	30	38	57	75	75	2★	3★	Dir.
+DA
+Dantas
+
+Athletico-PR
+71	76	ZAG	+5	22	60	46	50	53	71	67	2★	2★	Dir.
+TB
+Thiago Borbas
+
+Atlético-MG
+71	76	ATA	+5	24	79	71	54	66	24	64	2★	3★	Dir.
+LP
+Lucas Piton
+
+Vasco da Gama
+71	76	LE	+5	26	82	63	73	75	64	67	3★	3★	Esq.
+VI
+Vinicinho
+
+RB Bragantino
+71	75	PE	+4	22	77	62	65	73	57	61	4★	3★	Dir.
+AL
+Alesson
+
+Mirassol
+71	75	PE	+4	27	85	67	68	72	55	65	3★	1★	Dir.
+SH
+Shaylon
+
+Mirassol
+71	75	MEI	+4	29	78	62	71	68	36	58	4★	2★	Esq.
+FJ
+Felipe Jonatan
+
+Coritiba
+71	75	LE	+4	28	79	67	70	73	66	68	3★	1★	Esq.
+NM
+Nathan Mendes
+
+Vitória
+71	75	LD	+4	24	75	53	61	69	67	70	3★	3★	Dir.
+CP
+Caio Paulista
+
+Grêmio
+71	75	LE	+4	28	79	64	68	72	70	64	3★	1★	Esq.
+JE
+José Enamorado
+
+Grêmio
+71	75	MD	+4	27	73	67	73	72	52	59	4★	3★	Dir.
+GN
+Gui Negão
+
+Corinthians
+71	75	ATA	+4	19	72	65	49	68	42	66	3★	3★	Dir.
+MP
+Matheus Pereira
+
+Corinthians
+71	75	VOL	+4	28	67	66	71	75	67	71	3★	3★	Esq.
+JR
+Johan Rojas
+
+Vasco da Gama
+71	75	MC	+4	24	73	68	74	70	48	63	3★	3★	Dir.
+JE
+Jemmes
+
+Fluminense
+71	75	ZAG	+4	26	48	37	43	53	67	66	2★	2★	Dir.
+PR
+Pedro Raul
+
+Corinthians
+71	74	ATA	+3	30	76	73	59	70	48	78	3★	3★	Dir.
+SX
+Samuel Xavier
+
+Fluminense
+71	74	LD	+3	36	79	65	69	72	69	74	3★	2★	Dir.
+JA
+José Aldo
+
+Mirassol
+71	73	MEI	+2	28	74	64	61	62	37	62	3★	3★	Dir.
+KE
+Keiller
+
+Coritiba
+71	73	GOL	+2	30	76	76	59	76	28	67	1★	3★	Dir.
+DT
+Diego Tarzia
+
+Vitória
+71	73	ME	+2	23	70	69	58	68	46	59	3★	2★	Esq.
+FA
+Fabricio
+
+Vitória
+71	73	ATA	+2	26	79	68	60	70	39	68	3★	3★	Dir.
+RE
+Renê
+
+Vitória
+71	73	ATA	+2	23	80	70	67	72	57	68	3★	3★	Dir.
+AD
+Alexis Duarte
+
+Santos
+71	73	ZAG	+2	26	69	37	49	53	72	68	2★	2★	Dir.
+NE
+Newton
+
+São Paulo
+71	73	VOL	+2	26	72	59	63	68	71	72	3★	2★	Dir.
+DA
+David
+
+Vasco da Gama
+71	73	PE	+2	31	81	62	62	73	45	65	3★	3★	Dir.
+ES
+Eduardo Santos
+
+RB Bragantino
+71	72	ZAG	+1	29	73	52	55	59	73	66	2★	3★	Dir.
+AL
+André Luís
+
+Mirassol
+71	72	ATA	+1	32	82	71	60	70	24	72	3★	3★	Dir.
+KE
+Keno
+
+Coritiba
+71	72	PE	+1	37	78	61	66	72	51	60	4★	3★	Dir.
+TS
+Thiago Santos
+
+Coritiba
+71	72	ZAG	+1	37	68	58	60	58	72	72	2★	3★	Dir.
+MS
+Mateus Silva
+
+Vitória
+71	72	LD	+1	28	74	49	60	65	68	70	2★	3★	Dir.
+ZV
+Zé Vitor
+
+Vitória
+71	72	MC	+1	26	68	67	68	66	60	68	3★	3★	Dir.
+IV
+Igor Vinícius
+
+Santos
+71	72	LD	+1	29	82	57	72	70	69	72	3★	2★	Dir.
+CH
+Charles
+
+Corinthians
+71	72	MC	+1	30	73	65	59	68	72	70	3★	2★	Dir.
+LR
+Lucas Ramon
+
+São Paulo
+71	72	LD	+1	32	76	56	61	65	66	73	2★	3★	Dir.
+CS
+Claudio Spinelli
+
+Vasco da Gama
+71	72	ATA	+1	29	69	70	58	68	30	70	3★	2★	Dir.
+NM
+Neto Moura
+
+Mirassol
+71	71	MC	0	30	72	67	72	71	56	61	4★	3★	Dir.
+TC
+Tiago Coser
+
+Coritiba
+71	71	ZAG	0	22	62	47	52	55	62	64	2★	3★	Dir.
+BM
+Bruno Melo
+
+Coritiba
+71	71	ZAG	0	34	48	31	35	46	68	63	2★	3★	Esq.
+CA
+Camutanga
+
+Vitória
+71	71	ZAG	0	33	72	50	52	53	66	79	2★	2★	Dir.
+WA
+Wallace
+
+Grêmio
+71	71	ZAG	0	22	64	39	41	48	67	79	2★	3★	Dir.
+MV
+Mathias Villasanti
+
+Grêmio
+71	71	VOL	0	29	72	67	63	73	74	75	3★	3★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+LV
+Léo Vieira
+
+Bahia
+71	71	GOL	0	36	67	73	65	68	28	73	1★	2★	Dir.
+AB
+Aurélio Buta
+
+São Paulo
+71	71	LD	0	29	86	60	67	71	65	65	4★	4★	Dir.
+RO
+Robson
+
+FURIA Novorizontino
+71	71	ATA	0	35	72	70	61	67	56	65	3★	3★	Dir.
+AS
+Alan Saldivia
+
+Vasco da Gama
+70	78	ZAG	+8	24	71	25	47	57	69	76	2★	3★	Dir.
+NV
+Neiser Villarreal
+
+Cruzeiro
+70	78	ATA	+8	21	72	65	66	70	53	64	3★	3★	Dir.
+IS
+Ignacio Sosa
+
+RB Bragantino
+70	77	MC	+7	23	68	52	63	70	61	73	3★	2★	Dir.
+EN
+Erick Noriega
+
+Grêmio
+70	77	VOL	+7	25	68	58	59	63	69	75	2★	3★	Dir.
+FE
+Felipinho
+
+Athletico-PR
+70	77	ME	+7	25	75	50	62	67	61	58	3★	2★	Esq.
+GN
+Gustavo Neves
+
+RB Bragantino
+70	76	MC	+6	22	76	61	67	67	53	61	3★	2★	Dir.
+RÔ
+Rômulo
+
+FURIA Novorizontino
+70	76	MEI	+6	25	78	68	62	71	42	66	3★	2★	Dir.
+FA
+Fabinho
+
+RB Bragantino
+70	75	VOL	+5	24	77	61	66	68	67	64	3★	3★	Dir.
+JH
+Jose Herrera
+
+RB Bragantino
+70	75	PD	+5	23	81	65	60	68	28	59	3★	4★	Esq.
+RM
+Renato Marques
+
+Coritiba
+70	75	ATA	+5	23	75	64	52	65	46	64	3★	3★	Dir.
+RI
+Rúben Ismael
+
+Vitória
+70	75	VOL	+5	27	63	50	61	62	69	71	2★	2★	Dir.
+RG
+Román Gómez
+
+Bahia
+70	75	LD	+5	22	73	61	63	69	68	70	2★	3★	Dir.
+BA
+Bastos
+
+Fortaleza
+70	75	ZAG	+5	35	71	56	52	66	78	73	2★	3★	Dir.
+DU
+Dudu
+
+Vitória
+70	74	VOL	+4	27	69	66	61	70	69	78	2★	3★	Dir.
+RA
+Ramon
+
+Vitória
+70	74	LE	+4	25	74	48	57	68	64	59	3★	3★	Dir.
+HU
+Hugo
+
+Corinthians
+70	74	LE	+4	29	77	57	62	68	68	65	3★	3★	Esq.
+DF
+Daniel Fuzato
+
+Vasco da Gama
+70	74	GOL	+4	29	67	69	65	70	28	71	1★	3★	Dir.
+CH
+Chico
+
+Fortaleza
+70	74	ATA	+4	31	68	70	49	64	35	68	2★	4★	Dir.
+FS
+Fabiano Souza
+
+Vitória
+70	73	LD	+3	26	83	52	63	69	65	73	3★	2★	Dir.
+KA
+Kanu
+
+Bahia
+70	73	ZAG	+3	29	68	33	46	48	69	75	2★	2★	Dir.
+VI
+Vitinho
+
+Corinthians
+70	73	ME	+3	33	74	71	72	75	44	61	4★	5★	Dir.
+IS
+Ismaïla
+
+Fortaleza
+70	73	VOL	+3	31	67	54	63	67	73	76	2★	3★	Dir.
+FE
+Fernandinho
+
+Mirassol
+70	72	PE	+2	29	80	64	57	72	47	56	4★	3★	Dir.
+GS
+Gustavo Silva
+
+Mirassol
+70	72	PD	+2	29	80	61	52	67	37	66	3★	2★	Dir.
+ZM
+Zé Marcos
+
+Vitória
+70	72	ZAG	+2	28	52	54	50	49	71	70	2★	3★	Dir.
+AM
+Alex Muralha
+
+Mirassol
+70	71	GOL	+1	37	71	74	66	74	25	74	1★	3★	Dir.
+MA
+Michel Araújo
+
+Bahia
+70	71	PE	+1	30	74	67	68	72	42	56	3★	3★	Esq.
+ZL
+Zakaria Labyad
+
+Corinthians
+70	71	MD	+1	33	72	71	74	73	37	55	4★	4★	Dir.
+EC
+Edson Carioca
+
+Mirassol
+70	70	MEI	0	29	73	64	67	67	39	64	3★	3★	Dir.
+CK
+Chico Kim
+
+Mirassol
+70	70	MEI	0	35	89	52	46	58	37	52	2★	4★	Dir.
+MA
+Maicon
+
+Coritiba
+70	70	ZAG	0	38	56	62	64	58	71	66	2★	3★	Dir.
+NL
+Nacho Laquintana
+
+Vitória
+70	70	PD	0	27	85	64	62	71	35	44	3★	3★	Dir.
+JC
+Jovane Cabral
+
+Grêmio
+70	70	PE	0	28	77	71	68	72	38	68	3★	4★	Dir.
+RF
+Ryan Francisco
+
+São Paulo
+69	81	ATA	+12	20	77	69	53	67	41	65	4★	3★	Esq.
+KP
+Kauã Pascini
+
+Atlético-MG
+69	78	LE	+9	18	76	54	68	68	61	56	3★	3★	Esq.
+RI
+Riquelme
+
+Fluminense
+69	78	PD	+9	19	84	58	56	73	40	47	4★	3★	Esq.
+PM
+Pedro Milans
+
+Corinthians
+69	76	LD	+7	24	69	47	62	65	66	66	3★	2★	Dir.
+DK
+Dudu Kogitzki
+
+Athletico-PR
+69	76	MD	+7	20	74	64	69	69	52	54	3★	3★	Esq.
+GK
+Gabriel Knesowitsch
+
+Mirassol
+69	75	ZAG	+6	23	65	41	41	51	69	72	2★	2★	Dir.
+DI
+Dieguinho
+
+Corinthians
+69	75	PD	+6	19	75	62	58	64	39	56	3★	3★	Esq.
+KE
+Kenji
+
+Cruzeiro
+69	75	PE	+6	20	85	61	56	74	40	60	4★	3★	Dir.
+GF
+Gabriel Fuentes
+
+Fortaleza
+69	75	LE	+6	29	84	54	57	68	65	77	2★	3★	Esq.
+MM
+Marco Moreno
+
+Bahia
+69	74	ZAG	+5	25	67	33	47	57	68	79	2★	3★	Dir.
+AG
+Arthur Gabriel
+
+Palmeiras
+69	74	LE	+5	21	77	51	54	62	65	56	3★	3★	Esq.
+MA
+Madson
+
+FURIA Novorizontino
+69	74	LD	+5	34	75	62	62	65	71	64	3★	2★	Dir.
+ED
+Edu
+
+Vitória
+69	73	ZAG	+4	26	68	26	35	52	69	71	2★	2★	Dir.
+LD
+Léo Derik
+
+Athletico-PR
+69	73	LE	+4	21	76	48	56	63	64	66	2★	3★	Esq.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+OT
+Otávio
+
+Fluminense
+69	73	VOL	+4	32	56	56	60	73	72	75	3★	3★	Dir.
+LS
+Lucas Sasha
+
+Fortaleza
+69	73	MC	+4	36	74	64	67	69	74	74	3★	3★	Dir.
+PH
+Pedro Henrique
+
+Fortaleza
+69	73	ME	+4	36	76	69	63	72	45	65	3★	3★	Dir.
+TC
+Tomás Cardona
+
+Fortaleza
+69	73	ZAG	+4	31	40	42	43	57	72	74	2★	2★	Esq.
+LF
+Luiz Fernando
+
+Fortaleza
+69	73	PD	+4	30	80	66	66	72	44	59	3★	2★	Dir.
+VI
+Vitinho
+
+Fortaleza
+69	73	PD	+4	25	75	65	71	76	51	63	3★	3★	Esq.
+DB
+Daniel Borges
+
+Mirassol
+69	72	LD	+3	33	67	59	62	60	68	59	2★	3★	Dir.
+VL
+Victor Luís
+
+Mirassol
+69	72	LE	+3	33	76	66	69	71	65	71	3★	4★	Esq.
+PR
+Pedro Rangel
+
+Coritiba
+69	72	GOL	+3	26	26	31	29	41	19	39	1★	1★	Dir.
+RI
+Richard
+
+Coritiba
+69	72	VOL	+3	32	69	57	59	65	68	68	3★	2★	Dir.
+LÉ
+Léo
+
+Athletico-PR
+69	72	ZAG	+3	30	73	63	56	68	70	65	3★	2★	Esq.
+MC
+Mamady Cissé
+
+Atlético-MG
+69	72	VOL	+3	19	68	59	64	64	63	56	2★	3★	Dir.
+CO
+Christian Ortiz
+
+FURIA Novorizontino
+69	72	MEI	+3	34	76	66	65	72	41	54	3★	2★	Dir.
+RS
+Rafa Silva
+
+Vila Nova-GO
+69	72	ATA	+3	34	82	68	66	71	43	61	3★	2★	Dir.
+JR
+João Ricardo
+
+Fortaleza
+69	72	GOL	+3	38	75	74	64	77	32	67	1★	2★	Dir.
+LO
+Luís Oyama
+
+FURIA Novorizontino
+69	71	MC	+2	29	69	65	69	70	69	64	3★	3★	Dir.
+HL
+Helton Leite
+
+Vila Nova-GO
+69	71	GOL	+2	36	74	72	70	76	53	74	1★	2★	Dir.
+JA
+Janderson
+
+Vila Nova-GO
+69	71	PE	+2	27	81	66	60	69	40	61	4★	3★	Dir.
+BO
+Brian Ocampo
+
+Coritiba
+69	70	PE	+1	27	79	67	66	71	44	66	4★	3★	Dir.
+ML
+Marcelo Lomba
+
+Palmeiras
+69	70	GOL	+1	40	75	71	68	77	34	72	1★	2★	Dir.
+JA
+Jandrei
+
+Juventude
+69	70	GOL	+1	33	73	73	72	73	32	67	1★	2★	Dir.
+TH
+Thomazella
+
+Mirassol
+69	69	GOL	0	36	72	67	67	72	33	67	1★	2★	Dir.
+EG
+Everton Galdino
+
+Vila Nova-GO
+69	69	PD	0	29	82	66	67	72	40	64	3★	3★	Dir.
+AL
+André Luís
+
+Vila Nova-GO
+69	69	ATA	0	29	72	67	63	67	47	66	3★	2★	Esq.
+PE
+Perotti
+
+FURIA Novorizontino
+69	69	ATA	0	29	72	62	51	65	23	65	3★	3★	Esq.
+OS
+Osório
+
+São Paulo
+68	81	ZAG	+13	20	58	42	44	55	64	68	2★	3★	Dir.
+FM
+Felipe Morais
+
+Cruzeiro
+68	80	MEI	+12	18	74	53	63	72	22	39	3★	3★	Dir.
+MS
+Mateo Sanabria
+
+Bahia
+68	79	PE	+11	22	68	60	61	70	26	54	3★	2★	Dir.
+BR
+Bruninho
+
+RB Bragantino
+68	78	PE	+10	23	68	62	62	73	37	47	4★	3★	Dir.
+RO
+Rodriguinho
+
+RB Bragantino
+68	77	MC	+9	22	79	62	67	68	36	62	3★	3★	Dir.
+JA
+Japa
+
+Mirassol
+68	76	MC	+8	22	82	62	66	71	49	57	3★	3★	Esq.
+LU
+Lucca
+
+São Paulo
+68	76	PE	+8	19	82	60	60	69	44	56	4★	3★	Dir.
+DJ
+Djhordney
+
+São Paulo
+68	76	MC	+8	19	77	57	62	63	57	55	3★	3★	Dir.
+BE
+Benedetti
+
+Palmeiras
+68	76	ZAG	+8	20	62	53	47	56	68	70	2★	2★	Esq.
+KA
+Kayke
+
+Corinthians
+68	75	PD	+7	22	78	57	60	69	44	53	3★	3★	Dir.
+RO
+Rodriguinho
+
+Fortaleza
+68	75	MEI	+7	23	75	62	68	67	48	61	3★	3★	Dir.
+PG
+Pedro Gabriel
+
+Grêmio
+68	74	LE	+6	19	67	59	63	69	67	64	4★	3★	Esq.
+MS
+Matheus Soares
+
+Athletico-PR
+68	74	GOL	+6	21	67	71	60	74	42	66	1★	2★	Esq.
+AG
+Alejandro García
+
+Athletico-PR
+68	74	MEI	+6	25	71	58	61	68	48	54	2★	3★	Dir.
+KM
+Kauã Moraes
+
+Cruzeiro
+68	74	LD	+6	20	81	50	58	72	64	67	2★	3★	Dir.
+MV
+Marcos Victor
+
+Bahia
+68	73	ZAG	+5	25	62	29	37	45	66	71	2★	2★	Dir.
+LM
+Léo Maná
+
+Corinthians
+68	73	LD	+5	22	82	50	63	60	63	52	3★	3★	Dir.
+KA
+Kauê
+
+Corinthians
+68	73	GOL	+5	22	65	70	65	71	50	62	2★	3★	Dir.
+JR
+Jorge Rivaldo
+
+Athletico-PR
+68	73	ATA	+5	23	49	66	42	57	35	61	2★	2★	Esq.
+VE
+Vitor Eudes
+
+Fluminense
+68	73	GOL	+5	28	74	73	68	70	56	61	1★	3★	Dir.
+MA
+Maílton
+
+Fortaleza
+68	73	LD	+5	28	68	26	34	52	52	49	2★	3★	Dir.
+MA
+Mandaca
+
+Juventude
+68	73	MC	+5	25	73	46	61	71	69	69	3★	3★	Dir.
+LC
+Lucas Crispim
+
+Fortaleza
+68	72	MEI	+4	32	58	65	68	70	44	66	3★	3★	Dir.
+FI
+Fintelman
+
+Vitória
+68	71	GOL	+3	25	68	72	63	74	48	67	2★	2★	Dir.
+LN
+Léo Naldi
+
+FURIA Novorizontino
+68	71	VOL	+3	25	65	51	56	60	64	72	2★	1★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+IC
+Igor Cariús
+
+Vila Nova-GO
+68	71	LE	+3	33	79	63	70	74	65	67	3★	3★	Esq.
+HM
+Higor Meritão
+
+Vila Nova-GO
+68	71	MC	+3	32	72	63	63	65	67	74	2★	2★	Dir.
+JO
+Jordi
+
+FURIA Novorizontino
+68	70	GOL	+2	33	28	15	17	27	9	37	1★	3★	Dir.
+HA
+Hayner
+
+Vila Nova-GO
+68	70	LD	+2	31	84	55	53	63	62	74	2★	3★	Dir.
+MH
+Marcelo Hermes
+
+FURIA Novorizontino
+68	70	LE	+2	31	69	49	60	69	66	61	3★	2★	Esq.
+AK
+Alan Kardec
+
+Juventude
+68	70	ATA	+2	37	63	71	64	68	56	71	3★	3★	Dir.
+AR
+Alan Ruschel
+
+Juventude
+68	70	LE	+2	37	82	60	61	73	62	67	2★	2★	Esq.
+DB
+Diogo Barbosa
+
+Juventude
+68	70	LE	+2	34	74	55	68	72	66	68	3★	3★	Esq.
+MC
+Manuel Castro
+
+Juventude
+68	70	MD	+2	31	74	64	69	71	54	62	3★	3★	Dir.
+BS
+Bruno Santos
+
+Mirassol
+68	69	ATA	+1	30	67	63	53	63	45	66	3★	4★	Dir.
+ZR
+Zé Roberto
+
+Mirassol
+68	69	ATA	+1	33	73	69	61	69	52	67	3★	3★	Dir.
+RS
+Rodrigo Sam
+
+Juventude
+68	69	ZAG	+1	31	61	47	51	61	69	66	2★	3★	Dir.
+GC
+Gustavo Cazonatti
+
+Mirassol
+68	68	MC	0	30	70	61	65	65	70	56	2★	4★	Dir.
+VP
+Vini Paulista
+
+Coritiba
+68	68	MEI	0	25	70	64	62	61	39	58	2★	3★	Dir.
+CH
+Chiqueti
+
+Athletico-PR
+68	68	MEI	0	21	62	56	63	66	41	60	2★	3★	Dir.
+DG
+Davi Gomes
+
+RB Bragantino
+67	76	PE	+9	21	86	55	55	65	38	56	4★	3★	Dir.
+RI
+Riquelme
+
+Grêmio
+67	76	MEI	+9	20	69	60	62	68	50	60	3★	3★	Dir.
+RY
+Ryan
+
+Fortaleza
+67	76	VOL	+9	23	75	54	59	63	66	60	3★	2★	Esq.
+GU
+Gustavo
+
+Coritiba
+67	75	MEI	+8	24	86	54	66	78	38	56	4★	4★	Dir.
+PA
+Patryck
+
+Juventude
+67	75	LE	+8	23	82	59	68	71	63	65	3★	2★	Esq.
+PS
+Patrick Silva
+
+RB Bragantino
+67	74	VOL	+7	22	71	52	61	64	66	60	2★	2★	Esq.
+JA
+João Ananias
+
+Santos
+67	74	ZAG	+7	19	51	34	35	51	65	80	2★	3★	Esq.
+GS
+Gustavo Santana
+
+São Paulo
+67	74	ATA	+7	21	54	66	49	60	23	59	3★	3★	Dir.
+JF
+Julio Fidelis
+
+Fluminense
+67	74	LD	+7	20	84	54	58	64	62	58	3★	3★	Dir.
+FL
+Fábio Lima
+
+Juventude
+67	74	ME	+7	30	78	53	66	70	57	57	3★	3★	Esq.
+NS
+Nathan Santos
+
+Juventude
+67	74	LD	+7	25	79	56	64	70	62	65	3★	2★	Dir.
+RA
+Ryan Augusto
+
+RB Bragantino
+67	73	LD	+6	19	72	64	67	66	58	58	2★	3★	Dir.
+GC
+Gustavo Caballero
+
+Santos
+67	73	MD	+6	25	89	62	60	68	36	67	3★	4★	Dir.
+FP
+Fabrizio Peralta
+
+Cruzeiro
+67	73	VOL	+6	24	61	60	60	62	63	68	2★	3★	Dir.
+MB
+Matheus Bianqui
+
+FURIA Novorizontino
+67	73	MC	+6	28	62	52	63	67	50	63	2★	2★	Dir.
+GJ
+Gilberto Junior
+
+Athletico-PR
+67	72	LD	+5	21	75	56	64	71	60	56	2★	3★	Dir.
+BX
+Bruno Xavier
+
+Vila Nova-GO
+67	72	MEI	+5	30	74	62	65	67	49	53	3★	3★	Esq.
+VS
+Vinicius Silvestre
+
+Fortaleza
+67	72	GOL	+5	32	69	74	74	71	42	68	1★	2★	Dir.
+NE
+Neris
+
+Fortaleza
+67	72	ZAG	+5	34	67	50	52	63	69	80	2★	2★	Dir.
+FA
+Fabrício
+
+RB Bragantino
+67	70	GOL	+3	26	26	31	30	44	19	40	1★	2★	Dir.
+WA
+Wallisson
+
+Mirassol
+67	69	MC	+2	29	65	56	61	65	55	65	3★	3★	Dir.
+RV
+Renan Viana
+
+Athletico-PR
+67	69	ATA	+2	23	62	67	55	66	57	71	3★	3★	Dir.
+MG
+Marquinhos Gabriel
+
+Vila Nova-GO
+67	69	MEI	+2	36	78	64	66	72	36	55	4★	3★	Esq.
+LM
+Lucas Mineiro
+
+Juventude
+67	69	MC	+2	30	67	62	62	70	72	74	2★	2★	Esq.
+AS
+Alisson Safira
+
+Juventude
+67	69	ATA	+2	31	66	69	52	66	25	65	2★	2★	Dir.
+RM
+Rodrigo Moledo
+
+Coritiba
+67	68	ZAG	+1	39	49	37	46	50	70	75	2★	2★	Dir.
+BA
+Bahia
+
+Corinthians
+67	68	VOL	+1	20	63	52	59	65	66	70	2★	3★	Dir.
+TP
+Tiago Pagnussat
+
+Vila Nova-GO
+67	68	ZAG	+1	36	53	49	45	53	71	67	2★	3★	Dir.
+DE
+Dellatorre
+
+Vila Nova-GO
+67	68	ATA	+1	34	61	52	42	54	17	47	2★	2★	Dir.
+FA
+Fabinho
+
+Coritiba
+67	67	PD	0	27	84	55	54	71	34	57	3★	3★	Esq.
+AA
+Alejandro Almaraz
+
+Vitória
+66	79	MC	+13	20	69	55	60	62	52	62	2★	3★	Dir.
+JF
+Joaquín Freitas
+
+Flamengo
+66	78	ATA	+12	20	76	64	61	73	36	62	2★	3★	Dir.
+LZ
+Lukas Zuccarello
+
+Vasco da Gama
+66	77	MEI	+11	20	67	55	69	66	45	53	4★	3★	Dir.
+ED
+Edenilson
+
+Vitória
+66	76	VOL	+10	21	61	49	57	62	64	65	2★	3★	Dir.
+RO
+Roger
+
+Grêmio
+66	76	PD	+10	18	80	61	59	65	50	55	4★	3★	Esq.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+VL
+Vinicius Lira
+
+Santos
+66	76	LE	+10	19	72	46	52	60	63	57	2★	2★	Esq.
+JO
+Joshua
+
+Flamengo
+66	76	MEI	+10	19	78	62	63	65	43	57	4★	3★	Dir.
+AV
+Anthony Valencia
+
+Flamengo
+66	76	MD	+10	23	82	59	60	73	52	53	4★	1★	Esq.
+CS
+Cauã Soares
+
+Atlético-MG
+66	76	MEI	+10	18	1	1	1	1	1	2	3★	3★	Dir.
+FL
+Felipe Longo
+
+Corinthians
+66	75	GOL	+9	21	70	75	67	71	32	62	1★	1★	Dir.
+MP
+Marcelo Pitaluga
+
+Fluminense
+66	75	GOL	+9	24	69	63	58	74	46	59	1★	3★	Dir.
+BL
+Bruno Lopes
+
+Vasco da Gama
+66	74	ATA	+8	19	63	67	54	62	40	62	3★	3★	Dir.
+DG
+Davi Góes
+
+Juventude
+66	74	VOL	+8	21	56	54	61	60	65	68	2★	3★	Dir.
+LE
+Luis Eduardo
+
+Grêmio
+66	73	ZAG	+7	18	1	1	1	1	1	2	2★	3★	Dir.
+JV
+João Victor
+
+Flamengo
+66	73	ZAG	+7	19	62	47	49	57	67	67	2★	3★	Dir.
+NC
+Nathan Camargo
+
+Vila Nova-GO
+66	73	VOL	+7	21	73	58	61	60	64	63	2★	3★	Dir.
+MP
+Marcos Paulo
+
+Juventude
+66	73	LE	+7	23	75	56	57	71	64	67	3★	1★	Esq.
+RR
+Ramon Rique
+
+Vasco da Gama
+66	72	MC	+6	19	58	52	68	61	48	61	3★	3★	Dir.
+JL
+Jhilmar Lora
+
+FURIA Novorizontino
+66	72	LD	+6	26	84	37	58	65	60	67	3★	3★	Dir.
+PI
+Pierre
+
+Fortaleza
+66	72	VOL	+6	24	54	47	58	65	62	65	2★	3★	Esq.
+PR
+Pablo Roberto
+
+Juventude
+66	72	MC	+6	27	71	64	66	71	59	63	2★	3★	Dir.
+LA
+Léo Aragão
+
+Cruzeiro
+66	71	GOL	+5	24	73	68	58	69	40	72	1★	3★	Dir.
+DO
+Dodô
+
+Vila Nova-GO
+66	70	MEI	+4	32	75	54	67	68	38	56	4★	4★	Dir.
+JM
+Juan Bautista Miritello
+
+Fortaleza
+66	69	ATA	+3	27	65	67	49	62	25	67	2★	3★	Dir.
+MA
+Marlon
+
+FURIA Novorizontino
+66	68	MEI	+2	36	60	59	62	62	43	62	3★	3★	Dir.
+SA
+Sander
+
+FURIA Novorizontino
+66	68	LE	+2	36	69	58	57	62	65	73	2★	3★	Esq.
+CA
+Carlinhos
+
+FURIA Novorizontino
+66	68	ZAG	+2	31	54	41	42	51	71	58	2★	3★	Dir.
+NF
+Nathan Fogaça
+
+Fortaleza
+66	68	ATA	+2	27	66	66	56	62	40	69	2★	3★	Dir.
+TI
+Titi
+
+Juventude
+66	68	ZAG	+2	38	54	54	52	62	71	63	2★	3★	Esq.
+ME
+Messias
+
+Juventude
+66	68	ZAG	+2	32	59	47	48	54	67	74	2★	3★	Dir.
+RP
+Renan Peixoto
+
+Athletico-PR
+66	67	ATA	+1	26	67	63	52	59	46	62	3★	3★	Dir.
+LA
+Loide Augusto
+
+Vasco da Gama
+66	67	MD	+1	26	82	59	61	68	59	66	3★	2★	Dir.
+NC
+Nicolas Careca
+
+FURIA Novorizontino
+66	67	ATA	+1	29	72	62	49	64	45	68	2★	3★	Esq.
+AM
+Ari Moura
+
+Juventude
+66	67	PE	+1	30	74	50	63	63	37	62	3★	4★	Dir.
+MA
+Marcelinho
+
+RB Bragantino
+66	66	MEI	0	22	73	60	56	74	41	56	3★	2★	Esq.
+LR
+Lucas Rodrigues
+
+Vitória
+66	66	ME	0	27	85	62	55	68	24	61	3★	3★	Dir.
+DC
+Diego Caito
+
+Grêmio
+66	66	LD	0	22	82	44	58	54	62	60	3★	3★	Dir.
+EB
+Eduardo Brock
+
+FURIA Novorizontino
+66	66	ZAG	0	35	56	31	35	47	67	71	2★	3★	Esq.
+GÁ
+Gabriel Átila
+
+Vila Nova-GO
+66	66	GOL	0	23	62	66	66	67	44	69	1★	3★	Dir.
+LA
+Luis Amarilla
+
+Juventude
+66	66	ATA	0	31	67	65	56	60	35	64	2★	3★	Dir.
+AF
+Andrey Fernandes
+
+Vasco da Gama
+65	79	ATA	+14	18	63	63	50	62	44	64	3★	3★	Dir.
+TA
+Tiago Augusto
+
+Grêmio
+65	78	MC	+13	18	63	55	60	59	51	60	3★	3★	Dir.
+BZ
+Bernardo Zortea
+
+Grêmio
+65	77	VOL	+12	19	58	50	65	54	63	72	2★	3★	Dir.
+PC
+Pedro Cobra
+
+Atlético-MG
+65	76	GOL	+11	20	1	1	1	1	1	2	1★	3★	Dir.
+MN
+Matheus Nascimento
+
+Grêmio
+65	75	ATA	+10	22	58	65	50	64	27	61	2★	3★	Dir.
+ZG
+Zé Guilherme
+
+Bahia
+65	75	LE	+10	21	63	34	55	57	63	57	2★	2★	Esq.
+RO
+Ronald
+
+Fortaleza
+65	75	VOL	+10	23	71	53	58	62	63	68	3★	2★	Dir.
+WS
+Wendell Santos
+
+Vitória
+65	74	PE	+9	21	76	62	53	61	47	57	4★	3★	Esq.
+TB
+Thiago Beltrame
+
+Grêmio
+65	74	GOL	+9	23	70	63	61	69	42	59	1★	3★	Dir.
+MX
+Mateus Xavier
+
+Santos
+65	74	MEI	+9	19	64	59	58	62	32	50	2★	3★	Dir.
+DA
+Dyogo Alves
+
+Flamengo
+65	74	GOL	+9	22	68	62	61	70	34	66	1★	2★	Dir.
+GU
+Guilherme
+
+Flamengo
+65	74	MC	+9	20	71	49	64	62	51	68	3★	3★	Dir.
+CL
+Claudinho
+
+Athletico-PR
+65	74	LE	+9	21	1	1	1	1	1	2	2★	3★	Esq.
+ÍN
+Índio
+
+Atlético-MG
+65	74	MC	+9	18	66	57	61	68	51	65	3★	5★	Dir.
+WN
+Wesley Natã
+
+Fluminense
+65	74	PE	+9	18	78	58	59	64	23	42	2★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+PB
+Paulo Baya
+
+Fortaleza
+65	74	PE	+9	27	76	63	70	64	55	62	4★	3★	Dir.
+NI
+Nicolas
+
+São Paulo
+65	73	LE	+8	19	71	65	70	66	62	62	2★	3★	Esq.
+GE
+Guilherme Estrella
+
+Vasco da Gama
+65	73	MEI	+8	21	77	60	61	64	46	65	3★	3★	Dir.
+RA
+Robert Alves
+
+Atlético-MG
+65	72	GOL	+7	21	72	64	69	68	34	64	1★	3★	Dir.
+PF
+Pedro Ferreira
+
+São Paulo
+65	72	MEI	+7	19	72	55	62	64	54	52	3★	3★	Dir.
+PA
+Pablo
+
+Vasco da Gama
+65	72	GOL	+7	23	76	66	51	74	28	53	1★	3★	Dir.
+LP
+Luis Pacheco
+
+Palmeiras
+65	72	VOL	+7	18	62	54	64	60	60	53	2★	3★	Dir.
+RI
+Riquelme
+
+Vasco da Gama
+65	71	LE	+6	24	77	63	69	69	56	54	2★	3★	Esq.
+LA
+Larson
+
+Palmeiras
+65	71	VOL	+6	21	67	61	65	67	60	62	3★	3★	Dir.
+JC
+Juan Calligaris
+
+Fortaleza
+65	71	PE	+6	23	1	1	1	1	1	2	2★	3★	Dir.
+YS
+Yuri Sena
+
+Vitória
+65	70	GOL	+5	25	63	62	65	64	41	64	1★	3★	Dir.
+BB
+Bruno Bertinato
+
+Palmeiras
+65	70	GOL	+5	28	65	63	59	64	19	63	1★	3★	Esq.
+LP
+Lucca Prior
+
+Fortaleza
+65	70	MEI	+5	22	74	57	66	62	43	52	3★	2★	Esq.
+LF
+Luan Freitas
+
+Fortaleza
+65	70	ZAG	+5	25	54	44	49	56	68	61	2★	2★	Dir.
+MB
+Matheus Belém
+
+São Paulo
+65	69	ZAG	+4	23	63	39	45	55	64	68	2★	3★	Esq.
+LG
+Lucas Gazal
+
+Fortaleza
+65	69	ZAG	+4	27	72	60	56	65	67	71	2★	3★	Dir.
+AL
+Allanzinho
+
+Juventude
+65	69	PE	+4	26	88	54	58	66	38	54	3★	3★	Dir.
+DM
+Douglas Mendes
+
+Vila Nova-GO
+65	68	ZAG	+3	22	62	42	46	50	66	68	2★	3★	Dir.
+BB
+Breno Bora
+
+Vila Nova-GO
+65	68	ZAG	+3	24	62	39	48	54	66	70	2★	3★	Dir.
+LR
+Lucas Ribeiro
+
+FURIA Novorizontino
+65	68	ZAG	+3	27	68	53	52	61	67	64	2★	3★	Dir.
+PR
+Paulo Roberto
+
+Coritiba
+65	67	ATA	+2	21	68	60	53	62	43	62	2★	3★	Dir.
+GB
+Gabriel Bahia
+
+FURIA Novorizontino
+65	67	ZAG	+2	28	58	46	50	58	66	54	2★	2★	Dir.
+WF
+Willian Formiga
+
+Vila Nova-GO
+65	67	LE	+2	31	70	49	56	63	60	64	2★	3★	Esq.
+AD
+Aderlan
+
+Juventude
+65	67	LD	+2	36	72	55	62	67	64	69	2★	2★	Dir.
+RR
+Rodrigo Rodrigues
+
+Coritiba
+65	66	ATA	+1	30	59	65	50	63	44	61	2★	3★	Dir.
+CA
+Carlão
+
+FURIA Novorizontino
+65	66	ATA	+1	34	66	61	48	61	41	58	2★	3★	Dir.
+JV
+João Vieira
+
+Vila Nova-GO
+65	66	VOL	+1	29	54	49	59	59	64	64	2★	3★	Dir.
+AJ
+Anderson Jesus
+
+Vila Nova-GO
+65	66	ZAG	+1	31	64	43	44	54	66	69	2★	3★	Dir.
+GP
+Gabriel Pires
+
+Juventude
+65	66	MC	+1	33	1	1	1	1	1	2	3★	3★	Esq.
+BE
+Benassi
+
+Coritiba
+65	65	GOL	0	23	29	16	24	31	15	40	1★	2★	Esq.
+RG
+Rodrigo Gelado
+
+Coritiba
+65	65	LE	0	23	78	47	50	57	55	65	2★	3★	Esq.
+MD
+Matheus Dias
+
+Coritiba
+65	65	ATA	0	21	75	72	57	67	35	78	3★	3★	Esq.
+DR
+Diogo Riquelme
+
+Athletico-PR
+65	65	VOL	0	21	59	50	56	60	64	60	2★	3★	Dir.
+JU
+Juninho
+
+FURIA Novorizontino
+65	65	VOL	0	25	67	52	62	63	52	64	3★	3★	Dir.
+WM
+Willian Maranhão
+
+Vila Nova-GO
+65	65	VOL	0	31	46	32	45	46	45	55	2★	3★	Dir.
+MP
+Marcos Paulo
+
+Juventude
+65	65	PE	0	25	76	61	57	69	38	50	2★	3★	Dir.
+RR
+Raí Ramos
+
+Juventude
+65	65	LD	0	32	69	27	42	52	56	62	2★	3★	Dir.
+KF
+Kauê Furquim
+
+Bahia
+64	82	PD	+18	17	77	60	59	66	30	48	3★	2★	Esq.
+LG
+Luiz Gustavo
+
+Bahia
+64	79	ZAG	+15	20	53	35	46	42	65	74	2★	2★	Esq.
+SP
+Samuel Pierri
+
+Santos
+64	76	VOL	+12	18	55	33	60	56	65	76	2★	3★	Dir.
+NA
+Nicolas Azambuja
+
+Athletico-PR
+64	76	ATA	+12	18	79	62	63	64	53	60	3★	3★	Dir.
+TE
+Tetê
+
+São Paulo
+64	76	PE	+12	19	82	56	62	61	51	54	4★	5★	Dir.
+ZH
+Zé Henrique
+
+Juventude
+64	76	GOL	+12	22	68	69	66	68	23	66	1★	2★	Dir.
+JF
+Jéferson Forneck
+
+Grêmio
+64	75	MEI	+11	20	1	1	1	1	1	2	3★	3★	Esq.
+RF
+Rodrigo Falcão
+
+Santos
+64	74	GOL	+10	21	69	65	64	70	24	59	1★	2★	Dir.
+IF
+Igor Felisberto
+
+São Paulo
+64	74	LD	+10	19	64	47	54	58	62	60	3★	3★	Dir.
+GM
+Gabriel Menegon
+
+Grêmio
+64	73	GOL	+9	18	1	1	1	1	1	2	1★	3★	Dir.
+FP
+Fernando Pradella
+
+Santos
+64	72	ATA	+8	18	1	1	1	1	1	2	3★	3★	Esq.
+PA
+Pablo
+
+Flamengo
+64	72	VOL	+8	19	1	1	1	1	1	2	2★	3★	Esq.
+PR
+Paulo Ricardo
+
+Fortaleza
+64	72	LD	+8	21	72	51	59	65	61	65	2★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+IS
+Isac
+
+São Paulo
+64	71	ZAG	+7	20	1	1	1	1	1	2	2★	3★	Dir.
+WF
+Walace Falcão
+
+Vasco da Gama
+64	70	ZAG	+6	21	57	37	45	48	68	63	2★	3★	Esq.
+KH
+Kaio Henrique
+
+Fortaleza
+64	70	LE	+6	20	1	1	1	1	1	2	2★	3★	Esq.
+TA
+Thiago Azaf
+
+Coritiba
+64	69	ATA	+5	21	68	60	47	57	29	52	2★	2★	Dir.
+AP
+Anderson Pato
+
+Vitória
+64	69	PE	+5	24	83	63	51	59	45	57	3★	3★	Dir.
+DS
+Daniel Salles
+
+Flamengo
+64	69	LD	+5	20	1	1	1	1	1	2	3★	3★	Dir.
+LG
+Luís Gustavo
+
+Atlético-MG
+64	69	LD	+5	20	1	1	1	1	1	2	2★	3★	Dir.
+LJ
+Léo Jance
+
+Fluminense
+64	69	LE	+5	21	75	51	58	64	62	66	2★	3★	Esq.
+CN
+Cauê Nascimento
+
+RB Bragantino
+64	68	LE	+4	20	1	1	1	1	1	2	3★	3★	Esq.
+EL
+Elias
+
+Mirassol
+64	68	LD	+4	27	66	43	54	61	61	61	3★	3★	Dir.
+AA
+Alejandro Ararat
+
+Coritiba
+64	68	VOL	+4	20	77	61	61	60	66	65	3★	3★	Dir.
+AB
+Alex Bruno
+
+Vitória
+64	68	ATA	+4	27	67	59	57	63	45	62	2★	3★	Dir.
+JV
+João Vitor
+
+Vasco da Gama
+64	68	LD	+4	21	1	1	1	1	1	2	2★	3★	Dir.
+TI
+Tissi
+
+Coritiba
+64	67	VOL	+3	19	61	48	55	62	59	66	3★	3★	Dir.
+RP
+Ruan Pablo
+
+Bahia
+63	84	PD	+21	18	78	57	58	64	50	57	4★	3★	Dir.
+DE
+Dell
+
+Bahia
+63	82	ATA	+19	18	69	64	46	59	21	50	3★	3★	Dir.
+LG
+Luiz Gabriel
+
+FURIA Novorizontino
+63	82	VOL	+19	21	1	1	1	1	1	2	2★	3★	Dir.
+HB
+Hector Bianchi
+
+FURIA Novorizontino
+63	82	PD	+19	21	1	1	1	1	1	2	3★	3★	Esq.
+NA
+Nadson
+
+Santos
+63	77	PD	+14	17	1	1	1	1	1	2	3★	3★	Dir.
+KA
+Kayke Ayrton
+
+Athletico-PR
+63	76	PD	+13	18	78	57	55	63	42	57	2★	3★	Esq.
+IM
+Iago Machado
+
+Corinthians
+63	75	ZAG	+12	17	1	1	1	1	1	2	2★	3★	Dir.
+RE
+Reidiney
+
+FURIA Novorizontino
+63	73	PD	+10	20	74	58	61	59	50	56	3★	3★	Dir.
+LM
+Luan Martins
+
+Juventude
+63	73	VOL	+10	28	55	48	54	61	62	64	3★	3★	Dir.
+PA
+Pedro Assis
+
+Santos
+63	72	ATA	+9	19	1	1	1	1	1	2	3★	3★	Dir.
+BR
+Bruninho
+
+Fortaleza
+63	72	MC	+9	21	66	52	59	64	51	69	2★	3★	Dir.
+JP
+João Pedro
+
+São Paulo
+63	71	GOL	+8	20	1	1	1	1	1	2	1★	3★	Dir.
+DT
+Douglas Telles
+
+Flamengo
+63	70	PD	+7	19	70	59	45	65	44	48	3★	3★	Esq.
+JE
+Jefferson
+
+FURIA Novorizontino
+63	70	ZAG	+7	23	1	1	1	1	1	2	2★	3★	Dir.
+TA
+Tavinho
+
+FURIA Novorizontino
+63	69	MD	+6	22	74	51	61	63	47	60	3★	3★	Dir.
+LE
+Lucas Emanoel
+
+Fortaleza
+63	69	MEI	+6	20	68	58	57	64	43	61	3★	3★	Esq.
+MJ
+Maykon Jesus
+
+FURIA Novorizontino
+63	68	LE	+5	21	74	47	52	58	60	60	2★	3★	Esq.
+MA
+Mauricio
+
+Fortaleza
+63	68	LE	+5	25	75	47	51	59	62	64	2★	4★	Dir.
+LT
+Lucas Taverna
+
+Coritiba
+63	67	LD	+4	19	71	44	51	58	60	67	2★	3★	Dir.
+JP
+João Pedro
+
+Coritiba
+63	67	ZAG	+4	21	67	43	48	55	64	63	2★	3★	Esq.
+PA
+Paulinho
+
+Vasco da Gama
+63	67	LE	+4	22	74	44	49	58	63	62	3★	2★	Esq.
+LP
+Lucas Pereira
+
+FURIA Novorizontino
+63	67	GOL	+4	28	65	64	68	64	42	63	1★	3★	Dir.
+RC
+Ruan Carneiro
+
+Juventude
+63	67	GOL	+4	36	67	59	64	62	64	65	2★	2★	Dir.
+PA
+Patrick
+
+FURIA Novorizontino
+63	66	ZAG	+3	27	51	29	38	44	67	70	2★	3★	Dir.
+CÉ
+César
+
+FURIA Novorizontino
+63	66	GOL	+3	31	68	41	69	71	45	72	1★	3★	Dir.
+DM
+Diego Mathias
+
+FURIA Novorizontino
+63	66	ATA	+3	27	68	59	57	64	43	64	3★	3★	Esq.
+DA
+Dalberson
+
+Vila Nova-GO
+63	66	GOL	+3	29	67	60	64	73	30	64	1★	2★	Esq.
+GP
+Gabriel Pinheiro
+
+Juventude
+63	65	ZAG	+2	29	60	49	48	52	63	70	2★	3★	Dir.
+GC
+Gustavo Cabral
+
+Vila Nova-GO
+62	74	MEI	+12	25	68	57	54	60	50	52	3★	2★	Dir.
+DU
+Dudu
+
+Vila Nova-GO
+62	71	VOL	+9	25	57	49	55	59	62	65	3★	3★	Dir.
+MV
+Maksym Voronov
+
+Athletico-PR
+62	69	GOL	+7	20	61	64	61	62	48	67	1★	3★	Dir.
+VP
+Vinícius Paiva
+
+FURIA Novorizontino
+62	69	PD	+7	25	83	51	51	71	40	46	4★	3★	Dir.
+DG
+Diego Galo
+
+FURIA Novorizontino
+62	69	MEI	+7	21	70	53	62	62	53	54	3★	3★	Esq.
+EB
+Enzo Bizzotto
+
+Vila Nova-GO
+62	68	VOL	+6	23	1	1	1	1	1	2	2★	3★	Dir.
+KR
+Kauã Rocha
+
+Fortaleza
+62	68	ZAG	+6	19	1	1	1	1	1	2	2★	3★	Dir.
+DG
+Dani Gruber
+
+Coritiba
+62	67	VOL	+5	19	54	53	53	65	54	66	3★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+RE
+Renatinho
+
+Coritiba
+62	67	MEI	+5	21	68	57	56	68	45	66	3★	3★	Dir.
+RB
+Ronald Barcellos
+
+FURIA Novorizontino
+62	66	PD	+4	24	78	54	53	62	39	54	3★	3★	Esq.
+JC
+Jonathan Costa
+
+Vila Nova-GO
+62	66	ZAG	+4	31	54	37	36	43	64	67	2★	2★	Dir.
+WA
+Wadson
+
+Juventude
+62	66	LE	+4	26	70	43	53	59	61	65	2★	3★	Esq.
+HI
+Higor
+
+Vila Nova-GO
+62	65	LE	+3	21	77	50	52	62	58	62	2★	3★	Esq.
+RS
+Rodrigo Santos
+
+Fortaleza
+62	65	MC	+3	26	65	56	61	63	50	60	2★	3★	Dir.
+WE
+Welliton
+
+Fortaleza
+62	65	PD	+3	26	81	57	49	62	50	61	2★	3★	Esq.
+LA
+Lucas Alves
+
+Juventude
+62	65	ATA	+3	24	62	59	52	60	41	64	3★	3★	Dir.
+PR
+Pedro Rocha
+
+Juventude
+62	65	GOL	+3	28	64	59	59	64	40	64	1★	2★	Dir.
+RE
+Renato
+
+FURIA Novorizontino
+62	64	ZAG	+2	35	62	37	33	46	68	64	2★	3★	Dir.
+PH
+Paulo Henrique
+
+FURIA Novorizontino
+62	62	GOL	0	35	70	61	60	64	44	56	1★	3★	Dir.
+RS
+Raí Silva
+
+Juventude
+62	62	MEI	0	24	63	54	59	62	40	61	2★	3★	Esq.
+PF
+Pepê Fermino
+
+Santos
+61	76	ATA	+15	19	57	62	64	71	22	37	3★	3★	Dir.
+KH
+Khensane
+
+Coritiba
+61	73	VOL	+12	17	57	47	54	60	57	59	2★	3★	Dir.
+EB
+Erick Belé
+
+Palmeiras
+61	73	ATA	+12	19	1	1	1	1	1	2	3★	3★	Esq.
+FP
+Felipe Preis
+
+São Paulo
+61	68	GOL	+7	21	64	56	67	66	35	58	1★	3★	Dir.
+GB
+Gabriel Braga
+
+Coritiba
+61	66	LE	+5	22	70	47	52	62	59	60	2★	3★	Esq.
+RS
+Renato Santos
+
+Corinthians
+61	64	ZAG	+3	22	63	45	45	57	60	63	2★	3★	Dir.
+FG
+Fredi Gomes
+
+Bahia
+60	76	ZAG	+16	20	65	30	45	48	62	57	2★	3★	Esq.
+JA
+Jardiel
+
+FURIA Novorizontino
+60	71	ATA	+11	21	64	57	51	58	44	55	3★	3★	Dir.
+JS
+João Scapin
+
+FURIA Novorizontino
+60	67	GOL	+7	22	66	57	65	63	44	60	1★	3★	Dir.
+IL
+Iba Ly
+
+Juventude
+60	67	VOL	+7	23	62	50	52	61	58	61	2★	3★	Dir.
+RB
+Ray Breno
+
+Juventude
+60	67	MEI	+7	22	67	55	54	61	44	39	2★	3★	Dir.
+GP
+Gustavo Puskas
+
+Vila Nova-GO
+60	66	ATA	+6	18	68	60	52	55	35	57	2★	3★	Dir.
+JC
+Juan Christian
+
+Juventude
+60	66	PE	+6	25	66	60	48	60	33	43	3★	3★	Dir.
+RY
+Ryan
+
+Vila Nova-GO
+60	64	PE	+4	25	70	54	49	59	31	52	3★	3★	Esq.
+HB
+Hélio Borges
+
+FURIA Novorizontino
+60	60	PD	0	26	77	55	55	62	40	55	2★	3★	Dir.
+ÉB
+Éberth
+
+Coritiba
+57	66	ATA	+9	23	56	52	35	49	26	56	2★	3★	Esq.
+
+
+
+
+Palmeiras
+Brasileirão
+ATA 77, MEI 78, DEF 78
+78
+
+Flamengo
+Brasileirão
+ATA 78, MEI 79, DEF 76
+78
+
+Fluminense
+Brasileirão
+ATA 77, MEI 76, DEF 75
+76
+
+Cruzeiro
+Brasileirão
+ATA 79, MEI 74, DEF 75
+75
+
+Corinthians
+Brasileirão
+ATA 76, MEI 76, DEF 74
+75
+
+Santos
+Brasileirão
+ATA 78, MEI 75, DEF 74
+75
+
+Vasco da Gama
+Brasileirão
+ATA 74, MEI 74, DEF 74
+74
+
+Atlético-MG
+Brasileirão
+ATA 75, MEI 73, DEF 75
+74
+
+Bahia
+Brasileirão
+ATA 74, MEI 75, DEF 73
+74
+
+São Paulo
+Brasileirão
+ATA 75, MEI 72, DEF 73
+73
+
+Athletico-PR
+Brasileirão
+ATA 75, MEI 73, DEF 73
+73
+
+Grêmio
+Brasileirão
+ATA 74, MEI 73, DEF 72
+72
+
+Vitória
+Brasileirão
+ATA 73, MEI 72, DEF 72
+72
+
+Coritiba
+Brasileirão
+ATA 72, MEI 71, DEF 72
+72
+
+Mirassol
+Brasileirão
+ATA 70, MEI 71, DEF 73
+72
+
+RB Bragantino
+Brasileirão
+ATA 73, MEI 72, DEF 71
+72
+
+Fortaleza
+Brasileirão
+ATA 69, MEI 67, DEF 67
+68
+
+FURIA Novorizontino
+Brasileirão
+ATA 71, MEI 67, DEF 65
+67
+
+Juventude
+Brasileirão
+ATA 67, MEI 66, DEF 66
+66
+
+Vila Nova-GO
+Brasileirão
+ATA 69, MEI 66, DEF 65
+66

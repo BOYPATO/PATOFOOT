@@ -2927,6 +2927,8 @@ export interface GameSave {
   southAmericaStadiumsVersion?: number;
   worldStadiumsVersion?: number;
   december2026TransfersVersion?: number;
+  brasilOverallsVersion?: number;
+  worldOverallsVersion?: number;
   serieD2027ParticipantsVersion?: number;
   serieC2027FormatVersion?: number;
   superMundial2029Version?: number;
