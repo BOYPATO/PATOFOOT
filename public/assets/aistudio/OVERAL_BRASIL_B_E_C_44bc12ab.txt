@@ -1,0 +1,7357 @@
+SERIE B
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+DS
+Danilo Santos
+
+Botafogo
+79	82	MC	+3	25	72	70	75	77	74	71	3★	3★	Esq.
+HZ
+Hakim Ziyech
+
+Botafogo
+78	86	MD	+8	33	70	75	81	78	48	62	4★	2★	Esq.
+AT
+Alex Telles
+
+Botafogo
+76	84	LE	+8	34	73	73	78	75	72	68	3★	2★	Esq.
+SR
+Sergio Rochet
+
+Internacional
+76	78	GOL	+2	33	78	77	67	80	49	76	1★	3★	Dir.
+GM
+Guillermo Maripán
+
+Internacional
+76	78	ZAG	+2	32	31	42	58	53	78	79	2★	2★	Dir.
+AP
+Alan Patrick
+
+Internacional
+76	78	MEI	+2	35	75	73	78	74	65	66	4★	3★	Dir.
+VI
+Vitinho
+
+Botafogo
+76	78	LD	+2	27	85	45	68	75	69	68	3★	4★	Dir.
+ÁM
+Álvaro Montoro
+
+Botafogo
+75	86	ME	+11	19	82	61	74	80	33	51	4★	3★	Dir.
+AC
+Arthur Chaves
+
+Botafogo
+75	80	ZAG	+5	25	78	37	51	52	76	73	2★	4★	Dir.
+CM
+Cristian Medina
+
+Botafogo
+75	79	MC	+4	24	75	63	73	79	69	73	3★	3★	Dir.
+JC
+Johan Carbonero
+
+Internacional
+75	77	PE	+2	27	87	65	62	78	38	62	3★	4★	Dir.
+AB
+Alexandro Bernabei
+
+Internacional
+74	80	LE	+6	26	84	55	66	70	67	68	3★	3★	Esq.
+AC
+Arthur Cabral
+
+Botafogo
+74	80	ATA	+6	28	67	76	63	73	31	78	3★	4★	Dir.
+AS
+Antonio Sanabria
+
+Internacional
+74	79	ATA	+5	30	71	73	68	78	33	52	3★	4★	Dir.
+NE
+Niclas Eliasson
+
+Internacional
+74	75	MD	+1	31	86	65	73	76	41	65	4★	4★	Esq.
+RV
+Rodrigo Villagra
+
+Internacional
+73	80	VOL	+7	25	70	52	64	72	73	73	2★	3★	Dir.
+BG
+Bruno Gomes
+
+Internacional
+73	79	VOL	+6	25	75	68	69	70	71	69	3★	4★	Dir.
+TM
+Thiago Maia
+
+Internacional
+73	76	VOL	+3	29	71	61	66	72	73	76	3★	3★	Esq.
+GB
+Gabriel Batista
+
+Botafogo
+73	76	GOL	+3	28	70	70	77	72	39	72	1★	2★	Dir.
+AL
+Allan
+
+Botafogo
+72	85	VOL	+13	35	68	67	70	75	72	69	4★	3★	Dir.
+ED
+Edenilson
+
+Botafogo
+72	79	MC	+7	37	74	68	71	77	68	72	3★	2★	Dir.
+VI
+Vitinho
+
+Internacional
+72	76	PD	+4	27	80	71	68	73	59	65	3★	2★	Dir.
+BH
+Bruno Henrique
+
+Internacional
+72	75	VOL	+3	37	62	72	73	71	71	73	3★	3★	Dir.
+BA
+Braian Aguirre
+
+Internacional
+72	75	LD	+3	26	75	45	55	65	71	73	2★	3★	Dir.
+GM
+Gabriel Mercado
+
+Internacional
+72	73	ZAG	+1	39	54	54	54	62	76	74	3★	3★	Dir.
+KP
+Kaio Pantaleão
+
+Botafogo
+72	72	ZAG	0	31	54	40	59	66	73	74	2★	2★	Dir.
+TS
+Tiquinho Soares
+
+Botafogo
+71	79	ATA	+8	35	70	72	57	71	47	78	3★	3★	Dir.
+MR
+Marcelo Rangel
+
+Remo
+71	75	GOL	+4	38	70	63	77	71	55	69	1★	3★	Dir.
+AL
+Alerrandro
+
+Internacional
+71	75	ATA	+4	26	73	76	70	73	59	68	3★	3★	Dir.
+DP
+Danilo Pereira
+
+Botafogo
+71	75	ATA	+4	27	74	71	59	74	29	70	3★	4★	Dir.
+DT
+Duplexe Tchamba
+
+Remo
+71	74	ZAG	+3	28	69	35	48	55	70	78	2★	2★	Esq.
+RO
+Ronaldo
+
+Internacional
+71	74	VOL	+3	30	70	65	70	68	70	68	3★	3★	Dir.
+VG
+Victor Gabriel
+
+Internacional
+71	74	ZAG	+3	22	62	49	51	54	71	74	2★	2★	Esq.
+MB
+Matheus Bahia
+
+Internacional
+71	74	LE	+3	27	67	53	61	66	70	69	2★	2★	Esq.
+PA
+Paulinho
+
+Internacional
+71	74	MC	+3	29	78	66	71	68	54	73	3★	3★	Dir.
+FT
+Félix Torres
+
+Internacional
+71	74	ZAG	+3	29	71	52	51	60	75	68	2★	3★	Dir.
+KA
+Kayky
+
+Internacional
+71	74	MD	+3	23	84	59	57	71	29	47	3★	3★	Esq.
+LV
+Lucas Villalba
+
+Botafogo
+71	74	PD	+3	25	87	65	65	69	40	62	3★	3★	Dir.
+NF
+Nahuel Ferraresi
+
+Botafogo
+71	74	ZAG	+3	28	65	26	48	42	71	73	2★	3★	Dir.
+MA
+Marllon
+
+Remo
+71	73	ZAG	+2	34	64	51	48	60	76	64	2★	2★	Dir.
+ZW
+Zé Welison
+
+Remo
+71	73	VOL	+2	31	76	63	64	66	74	75	2★	3★	Dir.
+MA
+Marçal
+
+Botafogo
+71	73	LE	+2	37	70	61	67	71	71	70	3★	2★	Esq.
+ZI
+Zé Ivaldo
+
+Remo
+71	72	ZAG	+1	29	66	56	55	63	74	73	2★	2★	Dir.
+CA
+Calebe
+
+Internacional
+71	72	MD	+1	26	75	66	69	72	60	60	3★	2★	Esq.
+BO
+Boschilia
+
+Operario
+71	71	MEI	0	30	66	70	74	72	53	65	3★	3★	Dir.
+MI
+Mikael
+
+CRB
+71	71	ATA	0	27	66	65	49	63	46	62	3★	3★	Esq.
+IV
+Ivan
+
+Remo
+70	80	GOL	+10	29	75	78	61	77	30	70	1★	2★	Dir.
+DA
+Domingos Andrade
+
+Botafogo
+70	80	VOL	+10	23	65	51	62	62	69	71	2★	2★	Dir.
+MM
+Matheus Martins
+
+Botafogo
+70	79	ME	+9	23	80	69	66	72	28	58	3★	3★	Dir.
+MC
+Matheus Cunha
+
+Internacional
+70	77	GOL	+7	25	66	76	73	68	38	79	1★	1★	Dir.
+AN
+Anthoni
+
+Internacional
+70	77	GOL	+7	24	79	70	63	78	32	66	1★	1★	Dir.
+AG
+Antonio Galeano
+
+Remo
+70	76	MD	+6	26	87	62	56	68	57	60	4★	2★	Dir.
+CB
+Chrystian Barletta
+
+Sport
+70	76	PD	+6	25	76	67	68	73	47	63	4★	4★	Esq.
+JS
+Júnior Santos
+
+Botafogo
+70	74	ATA	+4	32	77	71	53	69	26	70	3★	2★	Dir.
+YP
+Yago Pikachu
+
+Remo
+70	73	MD	+3	34	74	70	72	70	59	64	3★	3★	Dir.
+VB
+Vitor Bueno
+
+Remo
+70	73	MD	+3	32	73	73	72	70	36	61	3★	3★	Dir.
+LP
+Leonel Picco
+
+Remo
+70	73	VOL	+3	28	57	57	61	63	66	80	2★	3★	Dir.
+ZR
+Zé Ricardo
+
+Remo
+70	72	VOL	+2	27	58	48	65	59	68	67	2★	3★	Dir.
+PA
+Patrick
+
+Remo
+70	72	MEI	+2	34	68	66	66	70	49	64	3★	3★	Esq.
+WA
+Warleson
+
+Botafogo
+70	72	GOL	+2	30	70	67	72	73	27	67	1★	3★	Dir.
+GC
+Gustavo Coutinho
+
+Atlético-GO
+70	72	ATA	+2	27	71	65	56	68	46	68	2★	2★	Dir.
+AM
+Alef Manga
+
+Remo
+70	70	PE	0	32	52	39	43	50	46	57	2★	3★	Esq.
+JA
+Jajá
+
+Remo
+70	70	PE	0	28	78	58	56	70	40	49	3★	3★	Dir.
+JU
+Juninho
+
+Internacional
+70	70	ZAG	0	31	73	49	54	62	67	79	2★	2★	Esq.
+VZ
+Vinicius Zanocelo
+
+Ceará
+69	79	MC	+10	25	69	64	62	68	62	69	3★	3★	Dir.
+GJ
+Gabriel Justino
+
+Botafogo
+69	78	ZAG	+9	20	69	44	54	58	71	70	2★	2★	Dir.
+PP
+Patrick de Paula
+
+Sport
+69	76	VOL	+7	27	70	55	63	72	68	67	2★	2★	Esq.
+MA
+Matheus Alexandre
+
+Remo
+69	75	LD	+6	27	68	63	67	69	71	66	2★	2★	Dir.
+DU
+Dudu
+
+Chapecoense
+69	75	LD	+6	29	76	53	64	67	63	69	3★	2★	Dir.
+MP
+Mateo Ponte
+
+Botafogo
+69	75	LD	+6	23	82	35	59	66	63	66	2★	3★	Dir.
+JL
+João Lucas
+
+Remo
+69	74	LD	+5	28	78	54	64	63	68	73	2★	2★	Dir.
+LA
+Léo Andrade
+
+Remo
+69	74	ZAG	+5	28	63	57	63	66	70	74	2★	3★	Esq.
+DB
+Dylan Borrero
+
+Chapecoense
+69	74	ME	+5	24	78	55	63	73	22	57	4★	4★	Dir.
+FS
+Fernando Sobral
+
+Sport
+69	74	MC	+5	32	72	63	70	68	66	71	3★	2★	Dir.
+GT
+Gabriel Taliari
+
+Remo
+69	73	ATA	+4	29	72	64	67	65	48	64	2★	2★	Dir.
+JÁ
+Jáderson
+
+Remo
+69	73	MEI	+4	26	75	68	66	69	61	68	3★	3★	Esq.
+CA
+Camilo
+
+Chapecoense
+69	73	VOL	+4	27	65	53	57	66	64	69	3★	2★	Dir.
+RA
+Raul
+
+Cuiabá
+69	73	VOL	+4	30	72	62	63	70	67	71	3★	3★	Dir.
+DM
+Dudu Miraíma
+
+São Bernardo
+69	73	MC	+4	26	57	54	60	64	52	60	2★	3★	Dir.
+RO
+Ronald
+
+Criciúma
+69	73	VOL	+4	29	80	56	59	68	75	77	2★	3★	Dir.
+PE
+Pepê
+
+Cuiabá
+69	72	MC	+3	28	74	66	68	71	67	69	3★	3★	Dir.
+JE
+Jemerson
+
+São Bernardo
+69	72	ZAG	+3	34	63	56	53	61	73	66	2★	2★	Dir.
+GM
+Guilherme Marques
+
+Atlético-GO
+69	72	MD	+3	35	89	65	66	77	52	69	4★	3★	Esq.
+CL
+Clayson
+
+Sport
+69	72	PD	+3	31	84	63	66	68	41	44	5★	3★	Dir.
+FM
+Fellipe Mateus
+
+Criciúma
+69	72	MEI	+3	35	77	64	78	64	58	68	3★	3★	Esq.
+MA
+Marcelinho
+
+Remo
+69	71	LD	+2	28	70	48	54	61	65	66	3★	3★	Dir.
+AY
+Aylon
+
+Operario
+69	71	ATA	+2	34	73	70	54	66	38	66	3★	3★	Dir.
+DT
+David Terans
+
+Atlético-GO
+69	71	MEI	+2	32	77	70	69	71	31	60	3★	3★	Esq.
+LM
+Lucas Mugni
+
+Ceará
+69	71	MEI	+2	34	70	64	65	67	52	67	3★	3★	Dir.
+VI
+Vina
+
+Ceará
+69	71	MEI	+2	35	72	72	73	70	53	72	4★	4★	Dir.
+MA
+Mancha
+
+Cuiabá
+69	70	LE	+1	25	76	47	55	61	49	70	2★	3★	Esq.
+ED
+Eduardo Doma
+
+Chapecoense
+69	70	ZAG	+1	28	61	57	56	57	71	71	2★	2★	Dir.
+JB
+João Basso
+
+Cuiabá
+69	70	ZAG	+1	29	55	51	50	62	73	69	2★	2★	Dir.
+GA
+Giovanni Augusto
+
+Chapecoense
+69	69	MEI	0	37	70	67	65	66	50	65	3★	3★	Dir.
+HU
+Huguinho
+
+Botafogo
+68	82	VOL	+14	19	74	46	55	67	66	61	3★	3★	Dir.
+DB
+David Braga
+
+Remo
+68	76	MEI	+8	25	74	65	62	62	46	55	3★	2★	Dir.
+MA
+Max
+
+Cuiabá
+68	76	MEI	+8	25	72	64	64	71	45	61	4★	1★	Esq.
+LM
+Lucas Monzón
+
+Botafogo
+68	75	ZAG	+7	25	70	24	40	43	68	74	2★	2★	Esq.
+MA
+Matheus Araújo
+
+Ceará
+68	75	MEI	+7	24	74	61	65	68	44	51	3★	1★	Dir.
+CL
+Claudinho
+
+Sport
+68	75	LD	+7	26	82	44	65	61	67	62	2★	3★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+PA
+Paulinho
+
+Botafogo
+68	74	LE	+6	31	70	64	67	68	63	64	3★	3★	Esq.
+BR
+Brenno
+
+Sport
+68	74	GOL	+6	27	71	75	64	70	47	67	1★	3★	Dir.
+BP
+Bruno Pacheco
+
+Chapecoense
+68	73	LE	+5	35	82	59	69	73	64	69	3★	4★	Esq.
+DL
+De Lucca
+
+CRB
+68	73	MC	+5	26	68	61	64	70	64	70	3★	5★	Dir.
+CP
+Carlos de Pena
+
+Sport
+68	73	ME	+5	34	70	67	72	70	46	52	3★	3★	Esq.
+DH
+Diego Hernández
+
+Sport
+68	73	PD	+5	26	79	68	65	73	45	49	3★	3★	Esq.
+YB
+Yannick Bolasie
+
+Chapecoense
+68	72	PD	+4	37	77	67	63	76	38	76	5★	3★	Dir.
+RT
+Rafael Thyere
+
+Chapecoense
+68	72	ZAG	+4	33	64	53	52	63	72	75	2★	2★	Esq.
+WO
+Willian Oliveira
+
+Sport
+68	72	VOL	+4	33	59	36	54	62	62	59	2★	2★	Dir.
+JR
+Jhonata Robert
+
+Criciúma
+68	72	PE	+4	27	75	65	59	66	44	65	4★	2★	Dir.
+RL
+Romisson Lino
+
+São Bernardo
+68	71	VOL	+3	30	56	51	60	66	68	66	3★	4★	Dir.
+HE
+Hereda
+
+CRB
+68	71	LD	+3	28	69	51	60	59	67	67	2★	5★	Dir.
+JP
+João Pedro
+
+Atlético-GO
+68	71	ATA	+3	30	75	70	66	70	65	78	3★	3★	Dir.
+OB
+Orlando Barreto
+
+Atlético-GO
+68	71	ZAG	+3	28	51	51	55	59	69	73	2★	2★	Dir.
+WL
+Wllien Lepo
+
+Criciúma
+68	71	LD	+3	29	80	36	46	63	65	58	3★	2★	Dir.
+RO
+Romarinho
+
+Criciúma
+68	71	PD	+3	32	81	63	64	74	48	55	4★	3★	Dir.
+TA
+Tadeu
+
+Goiás
+68	71	GOL	+3	34	76	64	66	78	42	61	1★	3★	Dir.
+BT
+Bruno Tubarão
+
+Chapecoense
+68	70	PD	+2	31	85	64	68	70	42	65	3★	2★	Dir.
+PA
+Pablo
+
+Operario
+68	70	ATA	+2	34	72	68	67	72	59	63	3★	3★	Dir.
+AC
+Arthur Caíke
+
+Botafogo-SP
+68	70	PE	+2	34	82	63	62	72	54	68	4★	3★	Dir.
+MA
+Matheusinho
+
+Atlético-GO
+68	70	MEI	+2	28	80	64	60	72	36	47	3★	3★	Dir.
+RL
+Renzo López
+
+Ceará
+68	70	ATA	+2	32	61	71	53	66	26	77	2★	2★	Dir.
+RO
+Romulo Otero
+
+Criciúma
+68	70	MEI	+2	34	69	75	72	73	38	56	4★	4★	Dir.
+WR
+Wellington Rato
+
+Goiás
+68	70	PD	+2	34	72	66	71	68	41	70	3★	3★	Esq.
+LL
+Lucas Lima
+
+Goiás
+68	70	MEI	+2	36	70	64	74	72	39	48	4★	4★	Esq.
+AM
+Adriano Martins
+
+Atlético-GO
+68	69	ZAG	+1	29	51	48	58	58	68	74	2★	2★	Dir.
+JA
+Juan Alano
+
+Sport
+68	69	MD	+1	30	74	62	63	68	48	68	3★	3★	Dir.
+RÉ
+Régis
+
+Santa Cruz
+68	68	MEI	0	34	63	65	72	67	44	46	3★	3★	Esq.
+PA
+Paulinho
+
+Maringá
+68	68	MC	0	28	70	74	73	72	47	79	4★	2★	Esq.
+VI
+Vinícius
+
+Náutico
+68	68	PE	0	33	72	56	61	65	41	48	3★	3★	Dir.
+YN
+Yago Noal
+
+Internacional
+67	79	MEI	+12	19	64	60	65	68	69	62	4★	3★	Dir.
+KA
+Kervin Andrade
+
+Sport
+67	79	MEI	+12	21	77	59	73	66	34	65	3★	2★	Dir.
+RO
+Robert
+
+Chapecoense
+67	77	MEI	+10	23	76	63	59	66	41	67	3★	3★	Dir.
+LU
+Luizão
+
+São Bernardo
+67	77	ZAG	+10	24	60	38	49	52	68	71	2★	2★	Esq.
+JH
+Jhoan Hernández
+
+Botafogo
+67	75	LE	+8	20	74	52	61	60	63	62	2★	3★	Esq.
+GM
+Gustavo Maia
+
+Atlético-GO
+67	75	PE	+8	25	82	59	59	70	41	51	3★	2★	Dir.
+WS
+Wendel Silva
+
+Ceará
+67	74	ATA	+7	26	74	69	56	67	24	63	2★	3★	Dir.
+LL
+Lenny Lobato
+
+Ceará
+67	74	ME	+7	25	86	69	59	73	33	57	4★	4★	Esq.
+GP
+Guilherme Pato
+
+CRB
+67	73	PD	+6	25	73	66	62	70	34	67	1★	2★	Dir.
+MF
+Matheus Felipe
+
+Remo
+67	72	ZAG	+5	28	59	44	38	54	70	68	2★	3★	Dir.
+HE
+Heitor
+
+Chapecoense
+67	72	LD	+5	26	80	40	59	72	63	58	2★	2★	Dir.
+NI
+Nicolas
+
+Goiás
+67	71	LE	+4	29	78	51	59	62	65	66	2★	3★	Esq.
+MA
+Machado
+
+Goiás
+67	71	MC	+4	30	57	50	52	58	50	54	2★	2★	Dir.
+MA
+Mayk
+
+Remo
+67	70	LE	+3	27	81	55	59	67	63	55	3★	2★	Esq.
+YF
+Yago Felipe
+
+Chapecoense
+67	70	MC	+3	31	74	60	67	70	63	64	3★	3★	Dir.
+AN
+Anderson
+
+Chapecoense
+67	70	GOL	+3	28	72	70	53	73	26	60	1★	3★	Dir.
+AE
+Alan Empereur
+
+Remo
+67	70	ZAG	+3	32	64	52	60	64	69	68	2★	1★	Esq.
+PE
+Pedrinho
+
+São Bernardo
+67	70	PE	+3	27	76	59	57	68	28	59	3★	3★	Dir.
+AA
+Alex Alves
+
+São Bernardo
+67	70	GOL	+3	40	72	72	65	75	41	67	1★	3★	Dir.
+FE
+Felipinho
+
+Sport
+67	70	LE	+3	29	80	59	62	70	64	64	2★	3★	Esq.
+WA
+Waguininho
+
+Criciúma
+67	70	PE	+3	36	74	62	64	67	45	55	4★	3★	Dir.
+LO
+Lourenço
+
+Goiás
+67	70	MD	+3	29	76	62	63	68	50	63	2★	3★	Dir.
+CT
+Cristian Tassano
+
+Remo
+67	69	ZAG	+2	30	65	39	51	60	66	68	3★	3★	Dir.
+KR
+Kevin Ramírez
+
+Chapecoense
+67	69	MD	+2	32	82	54	57	71	34	63	3★	3★	Esq.
+ZE
+Zeca
+
+Náutico
+67	69	LE	+2	32	78	64	65	73	61	66	2★	3★	Esq.
+MA
+Maguinho
+
+Operario
+67	69	LD	+2	34	87	56	57	70	63	76	3★	3★	Dir.
+LF
+Lucas Fernandes
+
+São Bernardo
+67	69	MEI	+2	29	71	68	70	72	52	59	4★	3★	Dir.
+RI
+Richard
+
+Ceará
+67	69	GOL	+2	35	69	69	68	68	38	69	1★	2★	Dir.
+RR
+Rafael Ramos
+
+Ceará
+67	69	LD	+2	31	65	56	56	60	67	63	2★	3★	Dir.
+LO
+Luiz Otávio
+
+Ceará
+67	69	ZAG	+2	34	60	46	46	61	72	69	2★	3★	Dir.
+LC
+Luciano Castán
+
+Criciúma
+67	69	ZAG	+2	37	58	50	52	59	73	64	2★	2★	Dir.
+BA
+Bruno Alves
+
+Criciúma
+67	69	ZAG	+2	35	64	54	49	62	71	70	2★	2★	Dir.
+RM
+Ramon Menezes
+
+Goiás
+67	69	ZAG	+2	31	66	48	51	57	69	68	2★	2★	Dir.
+GP
+Gabriel Poveda
+
+Remo
+67	68	ATA	+1	28	66	62	46	62	34	61	2★	4★	Esq.
+EF
+Edson Fernando
+
+Remo
+67	68	MC	+1	28	72	61	61	65	69	69	3★	2★	Dir.
+RC
+Rafael Carvalheira
+
+Chapecoense
+67	68	VOL	+1	27	70	59	64	65	67	71	3★	3★	Esq.
+MA
+Marcinho
+
+Chapecoense
+67	68	PD	+1	31	75	65	59	66	44	67	3★	3★	Dir.
+GB
+Gustavo Busatto
+
+Cuiabá
+67	68	GOL	+1	36	78	56	74	80	49	57	1★	3★	Dir.
+MJ
+Marcos Júnior
+
+Cuiabá
+67	68	MEI	+1	33	83	71	68	74	31	70	3★	4★	Dir.
+VD
+Vinícius Diniz
+
+Operario
+67	68	VOL	+1	27	62	48	59	64	64	66	2★	3★	Dir.
+DA
+Daniel
+
+CRB
+67	68	MC	+1	30	59	57	65	68	59	61	2★	3★	Dir.
+RO
+Rodrigo
+
+Criciúma
+67	68	ZAG	+1	39	59	40	61	59	72	64	2★	2★	Dir.
+JI
+Jean Irmer
+
+Criciúma
+67	68	VOL	+1	32	67	58	63	59	68	65	2★	3★	Dir.
+DG
+Diego Gonçalves
+
+Criciúma
+67	68	PD	+1	32	78	57	62	66	43	52	3★	4★	Dir.
+HY
+Hygor
+
+Botafogo-SP
+67	67	PD	0	34	87	62	61	66	37	65	3★	3★	Esq.
+EM
+Everton Morelli
+
+Botafogo-SP
+67	67	MC	0	29	55	62	63	63	62	68	2★	3★	Dir.
+KA
+Kadu
+
+Goiás
+67	67	PE	0	24	70	56	51	64	34	58	3★	3★	Dir.
+LU
+Lucca
+
+Ceará
+66	78	ATA	+12	23	76	62	59	68	44	54	3★	3★	Dir.
+BA
+Benjamin Arhin
+
+Internacional
+66	77	VOL	+11	20	65	56	59	60	62	65	2★	3★	Dir.
+GU
+Guilherme
+
+Atlético-GO
+66	77	LE	+11	24	78	51	58	68	64	63	3★	2★	Esq.
+KA
+Kauan
+
+Athletic-MG
+66	76	MEI	+10	21	82	66	60	67	42	62	3★	2★	Dir.
+KA
+Kayky Almeida
+
+Sport
+66	76	ZAG	+10	21	66	60	58	66	67	65	2★	2★	Esq.
+KT
+Kauan Toledo
+
+Botafogo
+66	75	PE	+9	20	75	60	58	67	36	59	3★	3★	Dir.
+NA
+Natã
+
+Atlético-GO
+66	75	ZAG	+9	25	73	38	38	56	71	57	2★	3★	Dir.
+MA
+Marcelo Ajul
+
+Sport
+66	75	ZAG	+9	24	65	46	50	58	68	68	2★	3★	Dir.
+CA
+Cadu
+
+Goiás
+66	75	ATA	+9	22	72	64	59	65	52	68	2★	2★	Dir.
+LU
+Luisão
+
+Goiás
+66	75	ZAG	+9	23	66	54	45	50	71	67	1★	3★	Dir.
+FE
+Fernando
+
+Chapecoense
+66	74	LE	+8	27	76	51	62	66	67	62	3★	3★	Esq.
+AL
+Allex
+
+Internacional
+66	74	MEI	+8	20	70	59	65	66	56	53	3★	3★	Esq.
+FN
+Felipe Negrucci
+
+Athletic-MG
+66	74	VOL	+8	22	64	56	59	64	66	68	2★	3★	Dir.
+RR
+Rodrigo Rodrigues
+
+Cuiabá
+66	74	ATA	+8	26	69	66	65	68	52	66	3★	3★	Dir.
+II
+Igor Inocêncio
+
+Cuiabá
+66	74	LD	+8	28	72	57	53	63	37	56	3★	3★	Dir.
+HA
+Habraão
+
+Sport
+66	74	ZAG	+8	25	64	33	32	49	70	66	2★	2★	Dir.
+MR
+Murilo Rhikman
+
+Sport
+66	74	VOL	+8	20	57	54	56	64	64	67	2★	3★	Dir.
+WD
+Wallace Davi
+
+Botafogo
+66	73	VOL	+7	19	67	50	59	63	65	67	2★	3★	Dir.
+KL
+Kauan Lindes
+
+Athletic-MG
+66	73	MEI	+7	23	71	60	61	65	45	59	3★	3★	Dir.
+BE
+Belezi
+
+Athletic-MG
+66	72	ZAG	+6	23	67	57	46	55	70	68	2★	2★	Dir.
+EL
+Eliel
+
+Cuiabá
+66	72	PE	+6	23	76	63	58	65	50	53	3★	2★	Dir.
+RA
+Raylan
+
+Cuiabá
+66	72	LD	+6	26	80	54	62	63	60	60	3★	3★	Dir.
+PV
+Pedro Vilhena
+
+Operario
+66	72	MEI	+6	24	67	58	68	65	49	49	3★	3★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+GP
+Giovanni Pavani
+
+Ceará
+66	72	MEI	+6	30	65	64	66	67	46	73	3★	2★	Dir.
+MV
+Marcos Vinícius
+
+Goiás
+66	72	LD	+6	29	77	61	66	69	65	69	2★	3★	Dir.
+PS
+Philipe Sampaio
+
+Athletic-MG
+66	71	ZAG	+5	32	31	39	43	51	66	74	2★	2★	Dir.
+YT
+Yuri Tanque
+
+Criciúma
+66	71	ATA	+5	28	67	68	60	69	58	74	3★	3★	Dir.
+FC
+Franco Catarozzi
+
+Remo
+66	70	MC	+4	26	67	57	56	67	65	68	2★	3★	Esq.
+JP
+João Paulo
+
+Chapecoense
+66	70	ZAG	+4	29	61	56	54	65	70	70	2★	3★	Esq.
+VM
+Vinicius Mingotti
+
+Operario
+66	70	ATA	+4	26	65	67	52	62	44	58	3★	2★	Dir.
+FD
+Fabrício Daniel
+
+São Bernardo
+66	70	PE	+4	29	74	58	55	64	39	51	3★	2★	Dir.
+HY
+Hyoran
+
+São Bernardo
+66	70	MEI	+4	33	74	64	68	68	50	66	3★	3★	Dir.
+TC
+Thiago Couto
+
+Sport
+66	70	GOL	+4	27	75	68	73	77	32	53	1★	3★	Dir.
+DT
+Dudu Teodora
+
+Sport
+66	70	MD	+4	27	83	62	56	69	35	63	3★	3★	Dir.
+JC
+Jean Carlos
+
+Náutico
+66	70	MEI	+4	34	73	68	72	72	41	64	3★	4★	Esq.
+GG
+Gastón Guruceaga
+
+Náutico
+66	70	GOL	+4	31	67	68	63	67	26	67	1★	3★	Esq.
+JU
+Juninho
+
+Goiás
+66	70	VOL	+4	39	68	65	64	68	65	67	3★	3★	Dir.
+LF
+Luiz Felipe
+
+Goiás
+66	70	ZAG	+4	33	63	57	61	62	67	67	2★	2★	Dir.
+RO
+Robinho
+
+Santa Cruz
+66	69	PD	+3	31	82	53	57	73	39	59	4★	3★	Dir.
+EV
+Everton
+
+Chapecoense
+66	69	LD	+3	31	78	50	51	58	64	54	2★	3★	Dir.
+VB
+Vinicius Balieiro
+
+Chapecoense
+66	69	VOL	+3	27	58	48	58	61	65	64	2★	3★	Dir.
+JZ
+Juan Zuluaga
+
+Operario
+66	69	VOL	+3	33	64	55	63	60	67	69	2★	3★	Dir.
+KL
+Klaus
+
+Operario
+66	69	ZAG	+3	32	62	61	57	65	68	71	2★	3★	Dir.
+MS
+Mário Sérgio
+
+São Bernardo
+66	69	LE	+3	32	66	61	63	59	64	64	2★	3★	Dir.
+RA
+Rodrigo Andrade
+
+São Bernardo
+66	69	MC	+3	29	72	63	66	65	66	70	2★	3★	Dir.
+GI
+Gabriel Inocêncio
+
+Botafogo-SP
+66	69	LD	+3	32	66	57	63	63	64	67	2★	2★	Dir.
+GE
+Geovane
+
+CRB
+66	69	MC	+3	27	72	59	57	69	64	75	2★	3★	Esq.
+CR
+Cristiano
+
+Atlético-GO
+66	69	MEI	+3	26	73	52	63	71	40	57	3★	3★	Dir.
+CF
+Caíque França
+
+Ceará
+66	69	GOL	+3	31	70	72	64	72	44	71	1★	1★	Dir.
+RE
+Reginaldo
+
+Náutico
+66	69	LD	+3	33	72	54	58	71	66	65	3★	3★	Dir.
+GL
+Guilherme Lobo
+
+Criciúma
+66	69	MC	+3	27	58	56	59	63	52	62	3★	3★	Dir.
+AL
+Alisson
+
+Criciúma
+66	69	GOL	+3	31	69	61	58	70	38	63	1★	1★	Dir.
+BS
+Bruno Sávio
+
+Goiás
+66	69	PD	+3	32	70	64	61	67	30	60	4★	3★	Dir.
+RO
+Rafael Oller
+
+Inter de Limeira
+66	68	ATA	+2	31	68	64	51	66	45	63	2★	3★	Esq.
+FS
+Felipe Saraiva
+
+Inter de Limeira
+66	68	PD	+2	28	1	1	1	1	1	2	3★	3★	Dir.
+RS
+Rafael Santos
+
+Chapecoense
+66	68	GOL	+2	37	63	70	57	73	38	67	1★	2★	Dir.
+KC
+Kauan Cristtyan
+
+Cuiabá
+66	68	ATA	+2	20	66	60	52	61	40	57	3★	3★	Dir.
+JC
+João Carlos
+
+Inter de Limeira
+66	68	GOL	+2	38	67	65	72	67	43	64	1★	3★	Dir.
+FG
+Fábio Gomes
+
+Cuiabá
+66	68	ATA	+2	29	66	63	46	66	43	80	3★	4★	Dir.
+EL
+Elias
+
+Operario
+66	68	GOL	+2	31	57	59	58	60	40	58	1★	2★	Dir.
+CD
+Caio Dantas
+
+Operario
+66	68	ATA	+2	33	68	68	64	68	41	66	3★	4★	Dir.
+MA
+Marcão
+
+São Bernardo
+66	68	VOL	+2	35	62	58	56	63	69	78	2★	3★	Dir.
+LJ
+Léo Jabá
+
+São Bernardo
+66	68	PE	+2	28	82	64	58	67	28	61	3★	3★	Dir.
+BR
+Bressan
+
+CRB
+66	68	ZAG	+2	33	64	37	48	59	68	74	2★	2★	Dir.
+GE
+Geovane
+
+Atlético-GO
+66	68	VOL	+2	37	58	56	57	58	65	73	2★	3★	Dir.
+WA
+Warley
+
+Atlético-GO
+66	68	PD	+2	27	79	57	57	70	39	55	4★	2★	Dir.
+ÉD
+Éder
+
+Ceará
+66	68	ZAG	+2	31	54	44	50	56	51	61	2★	3★	Dir.
+RI
+Richardson
+
+Ceará
+66	68	VOL	+2	35	61	53	57	58	66	70	2★	2★	Dir.
+NP
+Neto Pessoa
+
+Sport
+66	68	PD	+2	32	78	63	59	64	34	65	2★	2★	Dir.
+MA
+Marcinho
+
+Criciúma
+66	68	LD	+2	30	66	53	58	62	63	64	2★	3★	Dir.
+CM
+César Martins
+
+Criciúma
+66	68	ZAG	+2	33	58	46	52	59	67	64	2★	3★	Dir.
+AI
+Airton
+
+Criciúma
+66	68	GOL	+2	32	30	16	20	28	12	38	1★	2★	Dir.
+DS
+Denilson Silva
+
+Ferroviária
+66	67	ATA	+1	28	63	68	58	65	58	74	3★	3★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+AL
+Alemão
+
+Inter de Limeira
+66	67	ZAG	+1	36	62	47	45	54	66	72	2★	3★	Dir.
+MG
+Maurício Garcez
+
+Chapecoense
+66	67	PE	+1	29	78	54	49	57	24	49	2★	3★	Esq.
+VÁ
+Vágner
+
+Operario
+66	67	GOL	+1	40	79	61	69	66	45	66	2★	3★	Dir.
+JC
+José Cuenú
+
+Operario
+66	67	ZAG	+1	31	59	27	39	52	68	74	2★	2★	Dir.
+MS
+Matheus Sales
+
+Botafogo-SP
+66	67	VOL	+1	31	71	52	53	67	69	67	2★	2★	Dir.
+JO
+Jonathan
+
+Botafogo-SP
+66	67	LD	+1	34	80	50	58	69	60	73	2★	1★	Dir.
+VL
+Vladimir
+
+Atlético-GO
+66	67	GOL	+1	37	68	68	68	68	32	68	1★	3★	Dir.
+PV
+Paulo Vítor
+
+Atlético-GO
+66	67	GOL	+1	38	69	65	65	67	24	65	1★	3★	Dir.
+LO
+Luiz Otávio
+
+Ceará
+66	67	ZAG	+1	38	56	46	47	54	69	68	2★	2★	Dir.
+BE
+Benevenuto
+
+Sport
+66	67	ZAG	+1	30	50	54	58	60	66	71	2★	3★	Dir.
+NI
+Nicolas
+
+Criciúma
+66	67	ATA	+1	37	71	66	64	68	59	70	3★	3★	Dir.
+ED
+Eduardo
+
+Criciúma
+66	67	MC	+1	29	71	60	61	62	62	68	2★	3★	Dir.
+AN
+Ariel Nahuelpán
+
+Santa Cruz
+66	66	ATA	0	39	47	69	63	62	63	78	3★	3★	Esq.
+LS
+Léo Steffen
+
+Cuiabá
+66	66	GOL	0	36	65	67	62	69	46	67	1★	2★	Dir.
+LP
+Luiz Phellype
+
+CRB
+66	66	ATA	0	33	70	69	59	68	61	73	3★	3★	Dir.
+LT
+Léo Tocantins
+
+Atlético-GO
+66	66	PD	0	27	79	57	58	62	41	57	2★	3★	Esq.
+JB
+João Bezerra
+
+Internacional
+65	76	ATA	+11	17	57	65	51	61	41	57	2★	3★	Dir.
+KB
+Kadir Barría
+
+Botafogo
+65	76	ATA	+11	19	65	67	49	60	22	60	3★	2★	Dir.
+LE
+Lucas Emanuel
+
+Botafogo
+65	76	ATA	+11	17	64	66	50	58	41	58	2★	3★	Dir.
+EM
+Eduardo Melo
+
+Remo
+65	75	PD	+10	25	84	65	65	57	46	54	3★	2★	Dir.
+GC
+Gian Franco Cabezas
+
+Athletic-MG
+65	75	MC	+10	23	78	54	56	67	55	56	2★	2★	Dir.
+FM
+Fábio Matheus
+
+Sport
+65	74	MC	+9	23	70	58	60	64	54	64	3★	3★	Esq.
+RI
+Riquelme
+
+Botafogo
+65	73	ZAG	+8	19	66	46	47	59	64	65	2★	5★	Dir.
+DV
+Dixon Vera
+
+Athletic-MG
+65	73	MD	+8	23	66	62	61	63	57	56	3★	3★	Dir.
+EM
+Edson Miranda
+
+Santa Cruz
+65	71	ZAG	+6	27	54	44	46	52	65	56	2★	3★	Dir.
+WA
+Wilinton Aponza
+
+Athletic-MG
+65	71	ATA	+6	26	55	67	49	59	35	71	3★	3★	Dir.
+RA
+Rafinha
+
+Maringá
+65	70	PE	+5	26	1	1	1	1	1	2	2★	3★	Dir.
+KG
+Kauan Gomes
+
+Chapecoense
+65	70	ZAG	+5	23	1	1	1	1	1	2	2★	3★	Dir.
+VM
+Vitor Mendes
+
+Cuiabá
+65	70	ZAG	+5	27	62	55	61	63	65	68	2★	3★	Dir.
+SM
+Saulo Mineiro
+
+Ceará
+65	70	ATA	+5	29	80	66	57	65	21	76	2★	3★	Dir.
+VC
+Victor Caetano
+
+Chapecoense
+65	69	ZAG	+4	29	60	61	56	66	68	69	2★	3★	Dir.
+CA
+Carlinhos
+
+Athletic-MG
+65	69	ATA	+4	29	73	66	56	63	48	59	3★	2★	Dir.
+FI
+Fabricio Isidoro
+
+Athletic-MG
+65	69	MC	+4	34	72	54	54	75	64	62	2★	3★	Dir.
+IA
+Iván Alexis Alvariño
+
+Remo
+65	69	ZAG	+4	25	69	49	49	55	64	67	2★	2★	Dir.
+EC
+Echaporã
+
+São Bernardo
+65	69	ATA	+4	26	80	66	51	59	41	63	2★	3★	Dir.
+BM
+Bruno Matias
+
+Chapecoense
+65	68	VOL	+3	27	65	58	62	62	64	63	2★	3★	Dir.
+MO
+Moraes
+
+Operario
+65	68	LE	+3	29	80	47	58	63	62	57	2★	3★	Esq.
+DA
+Daniel Amorim
+
+São Bernardo
+65	68	ATA	+3	37	60	64	48	59	42	55	2★	3★	Dir.
+RF
+Rodrigo Ferreira
+
+Ceará
+65	68	LD	+3	31	80	51	52	62	59	67	2★	3★	Dir.
+HM
+Hélder Maciel
+
+São Bernardo
+65	68	ZAG	+3	36	57	44	50	54	67	67	2★	4★	Dir.
+FO
+Foguinho
+
+São Bernardo
+65	68	MC	+3	34	62	50	61	64	50	58	2★	2★	Dir.
+RG
+Rafael Gava
+
+Botafogo-SP
+65	68	MC	+3	33	71	63	62	67	55	57	3★	3★	Dir.
+JC
+Julio César
+
+Ceará
+65	68	ZAG	+3	23	49	36	41	53	67	70	2★	3★	Dir.
+GS
+Gabriel Santiago
+
+Inter de Limeira
+65	67	MEI	+2	26	77	59	59	66	41	60	2★	3★	Esq.
+GB
+Gustavo Bochecha
+
+Inter de Limeira
+65	67	VOL	+2	30	67	49	57	62	63	61	2★	2★	Esq.
+SI
+Sidimar
+
+Athletic-MG
+65	67	ZAG	+2	34	60	45	51	55	68	65	2★	3★	Dir.
+LP
+Luan Polli
+
+Ceará
+65	67	GOL	+2	33	1	1	1	1	1	2	1★	3★	Dir.
+MA
+Marrony
+
+Atlético-GO
+65	67	ATA	+2	27	87	64	53	67	40	62	3★	4★	Esq.
+NE
+Netinho
+
+Atlético-GO
+65	67	VOL	+2	29	54	47	56	61	66	64	2★	3★	Dir.
+PS
+Paulo Sérgio
+
+Náutico
+65	67	ATA	+2	37	72	66	55	66	37	67	2★	3★	Esq.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+TH
+Thiaguinho
+
+Criciúma
+65	67	VOL	+2	20	69	51	53	60	61	67	2★	3★	Dir.
+PA
+Patrick Allan
+
+Santa Cruz
+65	66	MEI	+1	32	65	71	56	69	30	70	2★	2★	Esq.
+EV
+Everaldo
+
+Santa Cruz
+65	66	PE	+1	32	77	52	59	73	47	59	4★	3★	Dir.
+ÁT
+Ángel Torres
+
+Operario
+65	66	PD	+1	26	83	64	61	66	41	70	3★	2★	Esq.
+DP
+Daniel Peixoto
+
+Atlético-GO
+65	66	VOL	+1	29	43	57	53	58	68	56	2★	2★	Dir.
+MU
+Muriel
+
+Náutico
+65	66	GOL	+1	39	63	66	68	63	33	68	1★	3★	Dir.
+AR
+Anselmo Ramón
+
+Goiás
+65	66	ATA	+1	38	61	63	44	60	34	56	2★	3★	Dir.
+AN
+Andrey
+
+Santa Cruz
+65	65	MC	0	28	70	56	60	61	63	66	2★	3★	Dir.
+RI
+Ricardinho
+
+Ferroviária
+65	65	MC	0	37	56	54	60	63	55	66	3★	3★	Dir.
+ES
+Emerson Santos
+
+Inter de Limeira
+65	65	MC	0	34	61	55	52	59	48	63	2★	2★	Dir.
+MI
+Miranda
+
+Ceará
+65	65	ZAG	0	26	50	53	49	60	67	69	2★	2★	Dir.
+PC
+Pedro Castro
+
+CRB
+65	65	MC	0	33	67	62	65	60	64	65	2★	3★	Dir.
+FA
+Fábio Alemão
+
+Goiás
+65	65	ZAG	0	30	36	39	50	45	62	68	2★	3★	Esq.
+HE
+Henri
+
+CRB
+65	65	ZAG	0	24	58	24	31	31	49	66	2★	3★	Dir.
+LL
+Lucas Lovat
+
+CRB
+65	65	LE	0	29	77	48	53	61	61	63	2★	3★	Esq.
+YC
+Ygor Catatau
+
+CRB
+65	65	PD	0	31	80	59	56	65	44	51	2★	3★	Dir.
+BJ
+Bruno José
+
+Atlético-GO
+65	65	PD	0	28	72	55	57	64	35	57	2★	3★	Dir.
+MD
+Marlon Douglas
+
+Sport
+65	65	PE	0	29	72	42	54	60	55	64	3★	3★	Dir.
+DE
+Denis
+
+Sport
+65	65	GOL	0	39	67	69	74	68	37	57	1★	3★	Dir.
+JB
+Jordan Barrera
+
+Botafogo
+64	79	MEI	+15	20	76	51	56	70	32	52	4★	4★	Dir.
+AI
+Aiyran
+
+Cuiabá
+64	75	ATA	+11	17	58	71	49	58	39	61	2★	4★	Dir.
+RA
+Raykkonen
+
+Internacional
+64	74	ATA	+10	18	66	63	51	56	45	58	3★	3★	Dir.
+FI
+Figueiredo
+
+Ceará
+64	73	MC	+9	20	66	58	60	68	67	61	3★	3★	Dir.
+NF
+Nicolás Ferreira
+
+Ceará
+64	73	PD	+9	24	70	61	58	67	30	58	3★	3★	Dir.
+JO
+Jota
+
+Athletic-MG
+64	72	MEI	+8	22	64	55	63	65	61	60	3★	3★	Dir.
+YS
+Yago Santos
+
+Athletic-MG
+64	72	MC	+8	23	73	55	61	64	51	63	3★	1★	Esq.
+GS
+Gabriel Souza
+
+Santa Cruz
+64	71	GOL	+7	22	35	22	28	27	13	33	1★	2★	Dir.
+LR
+Lucas Rodrigues
+
+Ferroviária
+64	71	LD	+7	27	74	43	47	51	59	54	3★	2★	Dir.
+AL
+Alisson
+
+Internacional
+64	71	LE	+7	18	1	1	1	1	1	2	3★	3★	Esq.
+LL
+Lucas Lima
+
+São Bernardo
+64	71	VOL	+7	26	69	56	54	63	67	68	2★	2★	Dir.
+KA
+Kauan
+
+Internacional
+64	70	GOL	+6	23	70	59	62	70	47	62	1★	3★	Dir.
+JV
+João Victor
+
+Internacional
+64	70	PD	+6	19	82	59	52	60	41	60	3★	3★	Dir.
+KA
+Kawan
+
+Botafogo
+64	70	ZAG	+6	23	61	44	47	59	63	63	2★	3★	Dir.
+AI
+Arthur Izaque
+
+Botafogo
+64	70	ATA	+6	19	1	1	1	1	1	2	2★	3★	Dir.
+AN
+Arthur Novaes
+
+Botafogo
+64	70	VOL	+6	18	1	1	1	1	1	2	3★	3★	Esq.
+JO
+Joseph
+
+Operario
+64	70	ZAG	+6	31	55	40	44	52	63	68	2★	3★	Dir.
+KM
+Kauan Maranhão
+
+Náutico
+64	70	PD	+6	22	73	65	62	65	34	60	4★	4★	Dir.
+RO
+Rokenedy
+
+Santa Cruz
+64	69	GOL	+5	24	70	62	67	62	34	67	2★	3★	Dir.
+EN
+Edison Negueba
+
+Maringá
+64	69	PE	+5	26	78	61	57	62	35	62	3★	3★	Dir.
+GS
+Gabriel Souza
+
+Maringá
+64	69	LD	+5	24	72	47	52	58	67	53	2★	3★	Dir.
+KA
+Kadu
+
+Botafogo
+64	69	LD	+5	21	1	1	1	1	1	2	3★	3★	Dir.
+WM
+Wellington Manzoli
+
+São Bernardo
+64	69	ZAG	+5	25	66	54	51	60	65	72	2★	2★	Esq.
+JO
+Jordan
+
+Botafogo-SP
+64	69	GOL	+5	28	65	66	66	67	40	64	1★	2★	Dir.
+VB
+Vinícius Barata
+
+CRB
+64	69	PD	+5	27	76	57	55	65	40	54	2★	3★	Esq.
+JN
+João Neto
+
+CRB
+64	69	ATA	+5	23	1	1	1	1	1	2	3★	3★	Esq.
+DE
+Derek
+
+Náutico
+64	69	ATA	+5	29	74	55	64	66	53	62	2★	2★	Esq.
+RC
+Ryan Carlos
+
+Náutico
+64	69	LE	+5	24	71	37	54	65	60	57	2★	2★	Esq.
+RO
+Ronald
+
+Santa Cruz
+64	68	PD	+4	29	79	63	48	68	29	49	3★	3★	Dir.
+RC
+Ronald Camarão
+
+Maringá
+64	68	PE	+4	26	76	57	52	63	34	56	3★	3★	Esq.
+RR
+Rubens Ricoldi
+
+Chapecoense
+64	68	PD	+4	23	78	56	54	62	40	54	3★	3★	Esq.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+VE
+Vinicius Eduardo
+
+Chapecoense
+64	68	ZAG	+4	21	1	1	1	1	1	2	2★	3★	Dir.
+JS
+Jhonatan Silva
+
+Athletic-MG
+64	68	ZAG	+4	27	60	45	45	54	67	64	2★	3★	Dir.
+GU
+Gustavinho
+
+Athletic-MG
+64	68	MEI	+4	25	77	58	59	67	41	58	3★	2★	Esq.
+MA
+Maxwell
+
+Operario
+64	68	PE	+4	31	83	57	58	68	25	58	3★	3★	Dir.
+TH
+Thiaguinho
+
+CRB
+64	68	PE	+4	25	71	61	56	64	42	58	2★	3★	Esq.
+MN
+Matheus Nogueira
+
+Ceará
+64	68	GOL	+4	29	65	61	67	70	41	63	1★	3★	Dir.
+LÍ
+Léo Índio
+
+Náutico
+64	68	VOL	+4	30	67	46	54	64	64	64	2★	3★	Dir.
+GH
+Gustavo Henrique
+
+Náutico
+64	68	ZAG	+4	21	59	42	47	50	64	67	2★	3★	Dir.
+RO
+Robinho
+
+Inter de Limeira
+64	67	PE	+3	28	66	59	55	60	49	47	3★	3★	Dir.
+SE
+Serginho
+
+Maringá
+64	67	MEI	+3	36	80	70	66	77	40	53	4★	4★	Esq.
+GG
+Giovane Gomez
+
+Maringá
+64	67	ATA	+3	31	1	1	1	1	1	2	2★	3★	Dir.
+MA
+Matheus Aurélio
+
+Chapecoense
+64	67	GOL	+3	27	66	71	64	70	37	65	1★	3★	Dir.
+DP
+Douglas Pelé
+
+Athletic-MG
+64	67	LD	+3	27	76	46	56	63	62	66	3★	1★	Dir.
+LO
+Luiz Otávio
+
+Cuiabá
+64	67	VOL	+3	29	66	49	54	57	61	63	2★	3★	Dir.
+MT
+Matheus Trindade
+
+Operario
+64	67	VOL	+3	30	56	50	57	63	63	62	2★	3★	Dir.
+ER
+Ericson
+
+Botafogo-SP
+64	67	ZAG	+3	27	70	53	55	65	62	68	3★	3★	Dir.
+JN
+Jefferson Nem
+
+Botafogo-SP
+64	67	PE	+3	30	78	57	57	67	41	53	3★	3★	Dir.
+DB
+Dadá Belmonte
+
+CRB
+64	67	PD	+3	29	77	58	53	65	42	57	3★	3★	Dir.
+TH
+Thalisson
+
+Ceará
+64	67	ZAG	+3	24	48	30	34	46	68	62	2★	3★	Esq.
+WE
+Wenderson
+
+Náutico
+64	67	VOL	+3	28	68	52	55	58	67	66	2★	3★	Dir.
+MA
+Maranhão
+
+Ferroviária
+64	66	ATA	+2	30	61	63	49	61	38	70	3★	3★	Dir.
+DJ
+Dênis Júnior
+
+Ferroviária
+64	66	GOL	+2	28	72	60	71	71	41	62	1★	2★	Dir.
+MA
+Marquinhos
+
+Inter de Limeira
+64	66	MEI	+2	29	67	60	62	64	48	62	3★	3★	Dir.
+TR
+Thiago Rosa
+
+Maringá
+64	66	LE	+2	24	53	33	57	54	71	72	3★	3★	Esq.
+IT
+Italo
+
+Remo
+64	66	ATA	+2	30	65	63	45	61	30	67	2★	3★	Esq.
+GL
+Glauco
+
+Athletic-MG
+64	66	GOL	+2	31	69	64	64	70	48	65	1★	3★	Dir.
+MD
+Mikael Doka
+
+Operario
+64	66	LD	+2	26	1	1	1	1	1	2	2★	3★	Dir.
+HI
+Hildeberto
+
+Operario
+64	66	PD	+2	30	76	56	56	63	41	51	3★	3★	Dir.
+FG
+Felipe Garcia
+
+São Bernardo
+64	66	ATA	+2	36	66	64	53	58	41	58	3★	3★	Dir.
+LM
+Leandro Maciel
+
+Botafogo-SP
+64	66	VOL	+2	30	63	56	53	59	65	64	2★	3★	Dir.
+VS
+Victor Souza
+
+Botafogo-SP
+64	66	GOL	+2	34	70	65	65	70	28	65	1★	2★	Dir.
+GQ
+Guilherme Queiróz
+
+Botafogo-SP
+64	66	ATA	+2	36	71	64	47	60	46	63	2★	3★	Dir.
+LC
+Léo Campos
+
+CRB
+64	66	LE	+2	34	73	44	54	57	60	59	2★	3★	Esq.
+CR
+Crystopher Ribeiro
+
+CRB
+64	66	MC	+2	28	63	52	59	62	43	57	2★	3★	Dir.
+SÁ
+Sávio
+
+Ceará
+64	66	LE	+2	31	72	41	53	64	64	62	3★	2★	Esq.
+JT
+Júnior Todinho
+
+Náutico
+64	66	ATA	+2	33	69	61	48	61	45	61	3★	3★	Esq.
+LP
+Luiz Paulo
+
+Náutico
+64	66	LE	+2	33	70	46	51	57	60	65	2★	2★	Esq.
+BB
+Benjamin Borasi
+
+Náutico
+64	66	MD	+2	29	68	65	62	66	48	59	3★	3★	Dir.
+TE
+Thiago Ennes
+
+Santa Cruz
+64	65	LD	+1	30	70	47	54	64	63	62	2★	3★	Dir.
+EL
+Eurico Lima
+
+Santa Cruz
+64	65	ZAG	+1	32	56	40	44	52	62	66	2★	3★	Dir.
+FA
+Fabinho
+
+Santa Cruz
+64	65	VOL	+1	40	64	53	60	62	64	59	2★	4★	Dir.
+MA
+Marlon
+
+Remo
+64	65	LE	+1	32	79	47	54	58	60	56	2★	3★	Esq.
+KE
+Kelvin
+
+Botafogo-SP
+64	65	ME	+1	29	74	57	60	67	27	49	3★	3★	Dir.
+VI
+Vilar
+
+Botafogo-SP
+64	65	ZAG	+1	26	52	50	47	56	65	73	2★	3★	Dir.
+PB
+Patrick Brey
+
+Remo
+64	65	LE	+1	29	65	55	61	57	61	60	2★	3★	Esq.
+FV
+Felipe Vieira
+
+Botafogo-SP
+64	65	LE	+1	27	56	34	43	45	43	54	2★	3★	Esq.
+GM
+Guilherme Mariano
+
+Botafogo-SP
+64	65	ZAG	+1	27	57	45	44	55	67	64	2★	3★	Esq.
+WA
+Wallace
+
+Botafogo-SP
+64	65	ZAG	+1	32	62	48	48	55	65	71	2★	3★	Dir.
+KE
+Kevin
+
+CRB
+64	65	LD	+1	29	63	41	53	63	60	63	2★	3★	Dir.
+JL
+Jean Lucas
+
+Goiás
+64	65	MEI	+1	31	83	60	54	59	26	59	3★	3★	Esq.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+VA
+Victor Andrade
+
+Náutico
+64	65	PD	+1	31	46	55	41	54	17	59	2★	3★	Dir.
+AU
+Auremir
+
+Náutico
+64	65	MC	+1	35	62	47	50	54	54	69	2★	3★	Dir.
+GE
+Gegê
+
+Goiás
+64	65	MC	+1	32	62	56	61	62	52	65	2★	3★	Dir.
+RS
+Rodrigo Soares
+
+Goiás
+64	65	LD	+1	34	62	53	58	55	63	62	2★	3★	Dir.
+DS
+Djalma Silva
+
+Goiás
+64	65	LE	+1	32	69	57	64	68	60	65	3★	2★	Esq.
+AL
+Alencar
+
+Ferroviária
+64	64	MEI	0	24	73	57	59	66	33	52	3★	3★	Dir.
+CA
+Calebe
+
+Cuiabá
+64	64	VOL	0	23	52	52	57	62	64	68	2★	3★	Dir.
+MR
+Matheus Ribeiro
+
+Náutico
+64	64	LD	0	33	73	48	53	61	60	61	2★	3★	Dir.
+YA
+Yarlen
+
+Athletic-MG
+63	78	MD	+15	20	74	59	56	66	29	46	3★	2★	Dir.
+YV
+Ygor Vinhas
+
+Remo
+63	77	GOL	+14	32	65	65	65	65	56	65	1★	3★	Dir.
+GM
+Gustavo Medina
+
+Ferroviária
+63	76	ZAG	+13	25	64	45	49	52	66	60	2★	2★	Dir.
+ME
+Melk
+
+Ceará
+63	73	MC	+10	20	61	55	62	62	50	64	3★	3★	Esq.
+EW
+Ewerthon
+
+Atlético-GO
+63	72	PD	+9	26	81	61	52	62	39	56	2★	3★	Dir.
+FR
+Franco Rossi
+
+Chapecoense
+63	71	ATA	+8	24	61	68	49	55	23	58	2★	3★	Dir.
+DE
+Diego Esser
+
+Internacional
+63	71	GOL	+8	21	1	1	1	1	1	2	1★	3★	Esq.
+BA
+Badaró
+
+Botafogo-SP
+63	71	ZAG	+8	21	1	1	1	1	1	2	2★	3★	Dir.
+TH
+Thales
+
+Criciúma
+63	71	ATA	+8	20	71	65	54	61	44	68	2★	2★	Esq.
+AS
+Assis
+
+Athletic-MG
+63	70	MEI	+7	25	60	55	57	63	42	57	3★	3★	Dir.
+YF
+Yuri Felipe
+
+Botafogo-SP
+63	70	MC	+7	20	60	53	60	62	46	63	3★	3★	Dir.
+YU
+Yuri
+
+Atlético-GO
+63	70	LE	+7	30	60	54	55	60	65	58	1★	2★	Esq.
+KL
+Kahiser Lenis
+
+Atlético-GO
+63	70	PE	+7	25	81	55	58	65	43	56	3★	3★	Dir.
+GI
+Gilmar
+
+Ceará
+63	70	ZAG	+7	20	1	1	1	1	1	2	2★	3★	Dir.
+RC
+Ruan Carvalho
+
+Criciúma
+63	69	ZAG	+6	20	69	46	57	59	61	72	2★	3★	Dir.
+FG
+Felipe Guimarães
+
+Atlético-GO
+63	68	LD	+5	22	72	44	55	63	60	60	2★	4★	Dir.
+JG
+João Gabriel
+
+Ceará
+63	68	VOL	+5	20	64	46	54	61	64	68	3★	3★	Dir.
+BF
+Biel Fonseca
+
+Sport
+63	68	MEI	+5	24	67	59	62	67	49	58	3★	3★	Dir.
+EG
+Esli García
+
+Goiás
+63	68	PE	+5	26	80	58	52	60	35	54	3★	2★	Esq.
+WJ
+Willian Júnior
+
+Santa Cruz
+63	67	MEI	+4	28	69	57	53	63	42	58	3★	3★	Dir.
+IS
+Iago Santana
+
+Maringá
+63	67	MEI	+4	27	66	59	58	64	44	63	3★	3★	Dir.
+DB
+Diogo Batista
+
+Athletic-MG
+63	67	LD	+4	23	71	47	50	60	61	65	2★	3★	Dir.
+PO
+Pedro Oliveira
+
+Athletic-MG
+63	67	MEI	+4	28	1	1	1	1	1	2	3★	3★	Dir.
+PV
+Pedro Vitor
+
+São Bernardo
+63	67	PD	+4	28	1	1	1	1	1	2	3★	3★	Esq.
+ZG
+Zé Gabriel
+
+Sport
+63	67	VOL	+4	27	1	1	1	1	1	2	3★	3★	Dir.
+JC
+João Carlos
+
+Criciúma
+63	67	PD	+4	25	73	60	54	64	41	58	3★	4★	Dir.
+AS
+Alex Sandro
+
+Santa Cruz
+63	66	ATA	+3	31	1	1	1	1	1	2	3★	3★	Esq.
+AL
+Albano
+
+Ferroviária
+63	66	MEI	+3	29	64	60	58	65	43	58	3★	1★	Dir.
+RC
+Rafael Carrilho
+
+Ferroviária
+63	66	VOL	+3	31	53	46	56	58	61	67	2★	3★	Dir.
+VL
+Vitor Leque
+
+Inter de Limeira
+63	66	PE	+3	25	1	1	1	1	1	2	3★	3★	Dir.
+KG
+Kelvi Gomes
+
+Maringá
+63	66	VOL	+3	24	1	1	1	1	1	2	2★	3★	Dir.
+DA
+Danielzinho
+
+Maringá
+63	66	MEI	+3	24	1	1	1	1	1	2	3★	3★	Dir.
+TE
+Tulio Eduardo
+
+Chapecoense
+63	66	ATA	+3	22	62	58	46	57	37	55	3★	3★	Dir.
+AU
+Augusto
+
+São Bernardo
+63	66	ZAG	+3	29	60	41	44	53	67	61	2★	3★	Dir.
+TM
+Thiago Moraes
+
+Botafogo-SP
+63	66	VOL	+3	28	60	46	56	67	60	69	3★	3★	Dir.
+AR
+Alex Ruan
+
+Santa Cruz
+63	65	LE	+2	33	74	46	52	56	63	64	2★	3★	Esq.
+ZM
+Zé Mário
+
+Santa Cruz
+63	65	LE	+2	34	70	54	54	53	63	62	2★	2★	Esq.
+TM
+Tiago Marques
+
+Santa Cruz
+63	65	ATA	+2	38	64	62	52	55	43	66	3★	2★	Dir.
+ER
+Eron
+
+Santa Cruz
+63	65	ATA	+2	28	1	1	1	1	1	2	2★	3★	Dir.
+IH
+Igor Henrique
+
+Ferroviária
+63	65	MC	+2	35	70	56	60	64	50	62	3★	2★	Dir.
+EJ
+Emerson Júnior
+
+Inter de Limeira
+63	65	GOL	+2	26	68	64	69	68	38	64	1★	3★	Dir.
+LB
+Lucas Buchecha
+
+Inter de Limeira
+63	65	VOL	+2	26	1	1	1	1	1	2	2★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+AM
+Adeílson Maranhão
+
+Maringá
+63	65	MC	+2	28	1	1	1	1	1	2	3★	3★	Dir.
+MS
+Matheus Salustiano
+
+São Bernardo
+63	65	ZAG	+2	33	57	45	49	53	64	69	2★	5★	Dir.
+EL
+Edson Lucas
+
+Sport
+63	65	LE	+2	26	82	48	51	56	67	59	3★	3★	Esq.
+AR
+Arnaldo
+
+Náutico
+63	65	LD	+2	34	70	36	62	57	57	65	3★	3★	Dir.
+PF
+Pedro Favela
+
+Santa Cruz
+63	64	VOL	+1	27	64	50	54	62	59	61	2★	3★	Dir.
+FR
+Felipe Rodrigues
+
+Ferroviária
+63	64	LD	+1	31	1	1	1	1	1	2	2★	3★	Dir.
+MB
+Miguel Bianconi
+
+Inter de Limeira
+63	64	ATA	+1	34	1	1	1	1	1	2	2★	3★	Dir.
+LS
+Lucas Santos
+
+Inter de Limeira
+63	64	ZAG	+1	33	60	43	51	52	64	66	2★	3★	Dir.
+RB
+Renan Bragança
+
+Náutico
+63	64	GOL	+1	29	60	66	60	68	26	54	1★	2★	Dir.
+YS
+Yan Silva
+
+Inter de Limeira
+63	64	LD	+1	30	1	1	1	1	1	2	3★	3★	Dir.
+RO
+Romarinho
+
+Inter de Limeira
+63	64	MD	+1	32	1	1	1	1	1	2	3★	3★	Dir.
+WL
+Wendel Lomar
+
+Maringá
+63	64	ZAG	+1	30	69	47	46	51	64	64	2★	2★	Esq.
+RT
+Ronaldo Tavares
+
+Athletic-MG
+63	64	ATA	+1	29	72	63	46	55	25	77	4★	3★	Dir.
+LV
+Leandro Vilela
+
+Atlético-GO
+63	64	VOL	+1	31	55	53	57	65	62	59	2★	3★	Dir.
+SÁ
+Sánchez
+
+Ceará
+63	64	LE	+1	31	60	60	66	66	62	66	3★	3★	Esq.
+WA
+William Alves
+
+Santa Cruz
+63	63	ZAG	0	39	50	50	50	50	50	50	2★	3★	Dir.
+FA
+Felipe Alves
+
+Santa Cruz
+63	63	GOL	0	38	65	60	66	65	30	63	1★	4★	Esq.
+JB
+Jeferson Bahia
+
+Santa Cruz
+63	63	ZAG	0	34	1	1	1	1	1	2	2★	3★	Esq.
+SA
+Saulo
+
+Inter de Limeira
+63	63	GOL	0	41	68	63	61	69	40	65	1★	3★	Dir.
+RÔ
+Rômulo
+
+Criciúma
+62	76	ZAG	+14	22	59	44	46	58	65	63	2★	3★	Dir.
+RI
+Richard
+
+Inter de Limeira
+62	73	PE	+11	25	60	60	66	66	62	66	4★	3★	Dir.
+AN
+Anthony
+
+Botafogo
+62	73	ZAG	+11	21	71	36	46	45	63	62	2★	2★	Esq.
+PS
+Pedro Souza
+
+Botafogo-SP
+62	73	LD	+11	20	1	1	1	1	1	2	3★	3★	Dir.
+BM
+Breno Melo
+
+São Bernardo
+62	72	MEI	+10	21	1	1	1	1	1	2	3★	3★	Dir.
+RA
+Raí
+
+Sport
+62	72	LE	+10	26	60	60	66	66	62	66	5★	3★	Esq.
+LÉ
+Léo
+
+Náutico
+62	72	GOL	+10	22	72	60	69	66	46	60	1★	2★	Dir.
+GL
+Gleidson
+
+Chapecoense
+62	70	ATA	+8	19	60	58	50	60	39	59	3★	3★	Dir.
+JA
+João Araújo
+
+Cuiabá
+62	70	VOL	+8	21	68	59	67	68	60	57	2★	3★	Dir.
+EL
+Enzo Lodovico
+
+Ceará
+62	70	PE	+8	20	83	51	51	75	42	58	3★	3★	Dir.
+MA
+Max
+
+Athletic-MG
+62	69	PE	+7	24	74	59	53	62	39	57	3★	3★	Dir.
+LY
+Lyncon
+
+CRB
+62	69	ZAG	+7	21	52	46	44	54	63	68	2★	3★	Dir.
+LR
+Lucas Rodrigues
+
+Goiás
+62	69	VOL	+7	19	64	50	53	58	61	61	2★	3★	Dir.
+OF
+Otávio Freitas
+
+Athletic-MG
+62	68	PE	+6	19	72	55	54	62	37	54	3★	3★	Dir.
+ÍN
+Índio
+
+Operario
+62	68	VOL	+6	34	65	62	61	63	57	69	3★	2★	Dir.
+HT
+Henrique Teles
+
+Botafogo-SP
+62	68	LE	+6	20	74	51	58	53	63	55	2★	3★	Esq.
+ER
+Erik Rebello
+
+Botafogo-SP
+62	68	VOL	+6	21	59	43	56	60	61	62	2★	2★	Dir.
+AL
+André Lima
+
+Náutico
+62	68	VOL	+6	26	68	50	59	65	59	67	2★	3★	Dir.
+JC
+Jean Carlos
+
+Goiás
+62	68	PD	+6	21	77	53	56	60	38	57	3★	3★	Esq.
+BA
+Baldória
+
+Goiás
+62	68	VOL	+6	21	64	46	52	58	57	62	2★	3★	Dir.
+LG
+Luiz Guilherme
+
+Inter de Limeira
+62	67	MEI	+5	22	1	1	1	1	1	2	3★	3★	Dir.
+CA
+Caio Alberto
+
+Maringá
+62	67	LE	+5	20	73	45	51	61	60	61	2★	3★	Esq.
+PM
+Pedro Mello
+
+Cuiabá
+62	67	GOL	+5	20	66	61	52	65	39	63	2★	3★	Dir.
+DM
+Dudu Mosconi
+
+Operario
+62	67	MEI	+5	20	73	55	56	62	40	60	3★	3★	Dir.
+ZH
+Zé Hugo
+
+Botafogo-SP
+62	67	PE	+5	27	76	55	54	63	41	51	3★	1★	Dir.
+MM
+Márcio Maranhão
+
+Botafogo-SP
+62	67	PE	+5	27	71	56	58	64	51	55	3★	3★	Dir.
+SB
+Stanley Boateng
+
+Ceará
+62	67	ZAG	+5	21	55	46	49	53	63	67	2★	3★	Dir.
+IF
+Igor Fernandes
+
+Náutico
+62	67	LE	+5	34	61	47	54	54	59	58	3★	2★	Esq.
+BC
+Bruno Cheron
+
+Maringá
+62	66	MEI	+4	22	62	59	54	68	49	60	2★	3★	Dir.
+GS
+Gabriel Santos
+
+Maringá
+62	66	ZAG	+4	25	1	1	1	1	1	2	2★	3★	Dir.
+FE
+Felipe
+
+Maringá
+62	66	ZAG	+4	22	1	1	1	1	1	2	2★	3★	Esq.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+EN
+Enzo
+
+Athletic-MG
+62	66	LE	+4	24	78	47	53	61	59	61	3★	3★	Esq.
+FV
+Felipe Vieira
+
+Athletic-MG
+62	66	ZAG	+4	21	52	43	46	50	62	66	2★	3★	Esq.
+WE
+Weverson
+
+Cuiabá
+62	66	VOL	+4	23	63	47	56	64	61	69	2★	3★	Esq.
+JC
+Jean Carlos
+
+Cuiabá
+62	66	GOL	+4	26	69	62	55	65	34	61	2★	3★	Dir.
+LL
+Léo Lang
+
+São Bernardo
+62	66	GOL	+4	28	66	60	60	70	40	62	1★	3★	Dir.
+LR
+Lucas Rian
+
+São Bernardo
+62	66	ATA	+4	26	71	61	51	62	36	61	2★	3★	Dir.
+LU
+Luizão
+
+CRB
+62	66	VOL	+4	28	69	46	56	59	60	71	2★	3★	Dir.
+AP
+Augusto Pucci
+
+Sport
+62	66	VOL	+4	19	62	45	56	63	63	70	2★	3★	Dir.
+BE
+Betão
+
+Náutico
+62	66	ZAG	+4	27	62	47	51	55	62	64	2★	3★	Dir.
+PN
+Patricio Nuñez
+
+Náutico
+62	66	MEI	+4	27	76	54	56	65	41	58	3★	3★	Dir.
+CA
+Cauê
+
+Criciúma
+62	66	ATA	+4	24	69	63	56	60	42	56	2★	3★	Dir.
+BR
+Brayann
+
+Goiás
+62	66	MEI	+4	29	68	53	55	66	40	52	3★	3★	Esq.
+MV
+Matheus Vinícius
+
+Santa Cruz
+62	65	ZAG	+3	27	56	44	44	52	59	65	2★	3★	Esq.
+TC
+Thiago Coelho
+
+Santa Cruz
+62	65	GOL	+3	31	70	61	60	66	42	65	1★	1★	Dir.
+CA
+Carlão
+
+Ferroviária
+62	65	ZAG	+3	26	1	1	1	1	1	2	2★	3★	Dir.
+FD
+Fabricio Dias
+
+Inter de Limeira
+62	65	VOL	+3	22	60	49	54	64	60	68	2★	3★	Dir.
+JV
+João Victor
+
+Inter de Limeira
+62	65	LE	+3	24	74	38	50	57	61	58	2★	3★	Esq.
+HR
+Heitor Roca
+
+Inter de Limeira
+62	65	LE	+3	28	75	46	51	54	62	58	2★	3★	Esq.
+LB
+Lucas Bonifácio
+
+Maringá
+62	65	VOL	+3	25	61	52	53	61	59	68	2★	3★	Dir.
+KE
+Keven
+
+Maringá
+62	65	ZAG	+3	24	1	1	1	1	1	2	2★	3★	Dir.
+RP
+Rian Patric
+
+Maringá
+62	65	MC	+3	20	1	1	1	1	1	2	3★	3★	Dir.
+KA
+Kainã
+
+Chapecoense
+62	65	GOL	+3	21	1	1	1	1	1	2	1★	3★	Dir.
+CH
+Charles
+
+Operario
+62	65	VOL	+3	31	69	48	58	61	58	65	3★	3★	Dir.
+PA
+Pará
+
+São Bernardo
+62	65	LE	+3	31	69	42	53	60	62	60	2★	2★	Esq.
+WS
+Wesley Santos
+
+Botafogo-SP
+62	65	MEI	+3	26	67	59	56	63	43	61	3★	3★	Dir.
+HF
+Henrique Freitas
+
+Atlético-GO
+62	65	VOL	+3	27	1	1	1	1	1	2	3★	3★	Dir.
+PA
+Patrick
+
+Sport
+62	65	ZAG	+3	21	63	45	44	52	61	63	2★	3★	Dir.
+WA
+Wanderson
+
+Náutico
+62	65	ZAG	+3	32	64	44	46	55	62	66	2★	2★	Dir.
+SI
+Silva
+
+Santa Cruz
+62	64	MC	+2	31	64	53	60	65	53	65	3★	3★	Dir.
+LC
+Léo Costa
+
+Santa Cruz
+62	64	VOL	+2	31	65	45	52	65	57	65	2★	3★	Dir.
+RC
+Ronald Carvalho
+
+Maringá
+62	64	ZAG	+2	26	65	44	51	56	61	66	2★	3★	Dir.
+NE
+Neto
+
+Maringá
+62	64	GOL	+2	31	71	61	65	71	35	61	1★	3★	Dir.
+JT
+Jhan Torres
+
+Athletic-MG
+62	64	ZAG	+2	25	64	42	50	54	63	63	2★	2★	Dir.
+RA
+Ramon
+
+Cuiabá
+62	64	ATA	+2	26	66	59	47	61	38	62	3★	3★	Dir.
+PH
+Paulo Henrique
+
+Atlético-GO
+62	64	GOL	+2	32	67	63	72	69	43	60	1★	3★	Dir.
+MS
+Mateus Silva
+
+Náutico
+62	64	ZAG	+2	31	48	36	40	47	63	63	2★	2★	Esq.
+EZ
+Ezequiel
+
+Goiás
+62	64	GOL	+2	23	65	64	66	60	45	66	1★	2★	Esq.
+RH
+Rhuan
+
+Ferroviária
+62	63	LE	+1	26	1	1	1	1	1	2	2★	3★	Esq.
+JU
+Juninho
+
+Ferroviária
+62	63	MEI	+1	31	60	58	58	62	39	51	3★	3★	Dir.
+RH
+Ronaldo Henrique
+
+Inter de Limeira
+62	63	VOL	+1	32	64	55	54	62	61	67	2★	3★	Dir.
+GD
+Gabriel Dias
+
+Inter de Limeira
+62	63	LD	+1	32	1	1	1	1	1	2	2★	3★	Dir.
+TB
+Tony Batista
+
+Athletic-MG
+62	63	GOL	+1	34	65	70	53	68	40	53	1★	3★	Dir.
+HS
+Hugo Sanches
+
+São Bernardo
+62	63	PE	+1	32	69	58	56	67	41	58	3★	3★	Dir.
+JO
+Júnior Oliveira
+
+São Bernardo
+62	63	GOL	+1	36	68	63	64	69	46	66	2★	2★	Dir.
+JA
+Jadson
+
+Botafogo-SP
+62	63	PD	+1	21	77	56	54	66	42	56	2★	3★	Dir.
+CA
+Carlão
+
+Botafogo-SP
+62	63	ZAG	+1	25	67	43	48	56	62	64	2★	3★	Dir.
+FR
+Fábio Rampi
+
+Ferroviária
+62	62	GOL	0	37	50	50	50	50	50	50	2★	3★	Dir.
+GW
+Gabriel Werner
+
+Chapecoense
+62	62	GOL	0	23	66	61	62	68	37	68	2★	3★	Dir.
+DA
+David Antunes
+
+Chapecoense
+62	62	MC	0	21	64	50	61	59	52	58	2★	3★	Dir.
+EM
+Eric Melo
+
+Cuiabá
+62	62	LE	0	26	75	41	49	56	62	55	2★	3★	Esq.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+LS
+Luis Soares
+
+Cuiabá
+62	62	ZAG	0	21	66	45	47	54	62	62	2★	3★	Dir.
+DA
+David
+
+Cuiabá
+62	62	MEI	0	19	68	55	60	61	40	58	2★	3★	Dir.
+MA
+Marco Antônio
+
+Botafogo-SP
+62	62	VOL	0	26	62	49	56	61	60	62	2★	3★	Dir.
+VC
+Vitor Caetano
+
+CRB
+62	62	GOL	0	27	54	58	55	59	29	57	1★	3★	Dir.
+OH
+Octávio Henrique
+
+Criciúma
+62	62	ZAG	0	21	58	46	43	55	63	62	2★	3★	Dir.
+HA
+Hiago Alves
+
+Criciúma
+62	62	LE	0	21	66	47	49	58	65	59	2★	3★	Esq.
+PE
+Pedrinho
+
+Goiás
+62	62	PE	0	22	73	58	52	59	33	55	2★	3★	Dir.
+GJ
+Gustavo Jundi
+
+Ferroviária
+61	69	GOL	+8	22	65	59	61	63	38	67	1★	3★	Dir.
+JU
+Juan
+
+Inter de Limeira
+61	69	LE	+8	24	67	41	43	63	62	56	2★	4★	Esq.
+TI
+Tico
+
+Remo
+61	69	PD	+8	20	1	1	1	1	1	2	3★	3★	Esq.
+AD
+Anderson Dias
+
+CRB
+61	69	VOL	+8	21	1	1	1	1	1	2	2★	3★	Dir.
+DC
+Danilo Cunha
+
+Goiás
+61	69	LE	+8	19	70	46	49	60	58	59	2★	3★	Dir.
+FÁ
+Fábio
+
+Ferroviária
+61	68	PE	+7	22	75	55	51	61	34	59	3★	3★	Dir.
+EF
+Eduardo Freire
+
+Athletic-MG
+61	68	GOL	+7	22	69	62	62	65	42	55	1★	3★	Dir.
+AP
+Alexandre Pena
+
+Athletic-MG
+61	68	MEI	+7	21	68	56	56	62	38	53	3★	3★	Dir.
+NC
+Nathan Cruz
+
+Cuiabá
+61	68	ATA	+7	19	1	1	1	1	1	2	3★	3★	Esq.
+PR
+Pedro Ricardo
+
+Náutico
+61	68	ZAG	+7	18	1	1	1	1	1	2	2★	3★	Dir.
+ER
+Erick
+
+Criciúma
+61	68	ZAG	+7	21	60	28	34	49	63	63	2★	3★	Dir.
+EN
+Erik Nascimento
+
+Ferroviária
+61	67	ZAG	+6	21	65	45	49	53	61	66	2★	3★	Dir.
+RA
+Rai
+
+Maringá
+61	67	ATA	+6	22	62	61	55	60	40	60	3★	3★	Dir.
+JS
+João Silva
+
+Cuiabá
+61	67	ZAG	+6	20	60	39	46	57	60	61	2★	3★	Dir.
+LU
+Lucas
+
+Cuiabá
+61	67	GOL	+6	19	61	63	59	60	43	62	1★	5★	Dir.
+ÍN
+Índio
+
+Náutico
+61	67	ZAG	+6	22	64	44	45	51	62	61	2★	3★	Dir.
+DC
+Denilson Chaves
+
+Ferroviária
+61	66	PE	+5	23	74	57	60	65	47	54	4★	3★	Esq.
+TM
+Thiago Montelo
+
+Ferroviária
+61	66	ATA	+5	21	65	59	51	54	41	59	3★	3★	Dir.
+NA
+Nassom
+
+Inter de Limeira
+61	66	ZAG	+5	23	1	1	1	1	1	2	2★	3★	Esq.
+RU
+Ruy
+
+CRB
+61	66	ZAG	+5	20	1	1	1	1	1	2	2★	3★	Dir.
+HA
+Halerrandrio
+
+Goiás
+61	66	PD	+5	20	78	53	52	62	37	53	2★	3★	Dir.
+GB
+Guilherme Barthel
+
+Santa Cruz
+61	65	PD	+4	20	1	1	1	1	1	2	2★	3★	Esq.
+AR
+Arilson
+
+Santa Cruz
+61	65	VOL	+4	33	1	1	1	1	1	2	2★	3★	Dir.
+RO
+Romário
+
+Maringá
+61	65	GOL	+4	26	65	64	59	62	44	59	2★	3★	Dir.
+JE
+Jesiel
+
+Maringá
+61	65	ZAG	+4	32	58	39	46	48	60	68	2★	3★	Dir.
+WA
+Wallace
+
+Maringá
+61	65	ZAG	+4	22	1	1	1	1	1	2	2★	3★	Dir.
+BP
+Brenno Pereira
+
+Operario
+61	65	MEI	+4	21	1	1	1	1	1	2	3★	3★	Dir.
+RE
+Reverson
+
+CRB
+61	65	LE	+4	29	59	50	54	57	58	61	2★	3★	Esq.
+ES
+Estevão
+
+CRB
+61	65	MEI	+4	24	61	56	60	62	58	60	3★	3★	Esq.
+LR
+Léo Rosa
+
+Atlético-GO
+61	65	GOL	+4	24	65	57	66	65	47	68	1★	3★	Dir.
+AS
+Adriano Sousa
+
+Sport
+61	65	GOL	+4	23	1	1	1	1	1	2	1★	3★	Dir.
+SA
+Samuel
+
+Náutico
+61	65	VOL	+4	22	62	51	52	62	61	63	2★	3★	Dir.
+KA
+Kaik
+
+Criciúma
+61	65	LD	+4	22	1	1	1	1	1	2	2★	3★	Dir.
+NI
+Nilton
+
+Santa Cruz
+61	64	MEI	+3	24	70	54	61	66	43	56	3★	3★	Dir.
+VK
+Vinicius Kauê
+
+Ferroviária
+61	64	LE	+3	23	1	1	1	1	1	2	2★	3★	Esq.
+RO
+Robson
+
+Inter de Limeira
+61	64	ZAG	+3	33	56	46	49	53	59	68	2★	2★	Dir.
+TI
+Tito
+
+Atlético-GO
+61	64	ZAG	+3	26	62	46	49	53	58	74	2★	3★	Dir.
+CL
+Claudinho
+
+Inter de Limeira
+61	63	MEI	+2	26	1	1	1	1	1	2	3★	3★	Dir.
+RO
+Rosivan
+
+Chapecoense
+61	63	VOL	+2	26	53	46	49	58	58	64	2★	3★	Dir.
+GS
+Geovany Soares
+
+Atlético-GO
+61	63	PE	+2	26	67	57	53	59	38	52	2★	3★	Dir.
+AL
+Alef
+
+Inter de Limeira
+61	62	VOL	+1	31	1	1	1	1	1	2	2★	3★	Dir.
+RO
+Rodrigues
+
+Santa Cruz
+61	61	LE	0	26	50	50	50	50	50	50	2★	3★	Esq.
+GF
+Guilherme Ferreira
+
+Ferroviária
+61	61	ZAG	0	26	67	41	50	48	61	62	2★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+VF
+Vinni Faria
+
+Ferroviária
+61	61	ATA	0	27	1	1	1	1	1	2	2★	3★	Dir.
+MH
+Marcelo Henrique
+
+Athletic-MG
+61	61	LE	0	21	74	46	53	57	59	61	2★	3★	Esq.
+PA
+Pablo
+
+CRB
+61	61	GOL	0	22	68	62	59	61	45	60	2★	3★	Dir.
+MA
+Maycon
+
+CRB
+61	61	LE	0	20	74	46	55	61	58	56	2★	3★	Esq.
+GD
+Gustavo Daniel
+
+Atlético-GO
+61	61	LE	0	21	76	42	46	60	59	56	2★	3★	Esq.
+KA
+Kauã
+
+Ceará
+61	61	ATA	0	20	65	56	47	61	37	57	2★	3★	Dir.
+PS
+Pedro Santos
+
+Criciúma
+61	61	GOL	0	21	1	1	1	1	1	2	2★	3★	Dir.
+SA
+Samuel
+
+Athletic-MG
+60	78	MC	+18	18	76	48	51	71	47	54	4★	3★	Dir.
+CL
+Cristhian Loor
+
+Botafogo
+60	77	GOL	+17	20	59	54	56	65	17	59	1★	2★	Dir.
+LO
+Lorenzo
+
+Cuiabá
+60	77	LE	+17	19	74	72	58	83	48	66	2★	3★	Esq.
+KM
+Kauã Moroso
+
+Criciúma
+60	75	GOL	+15	22	23	14	19	31	13	50	1★	2★	Dir.
+DA
+Darlan
+
+Botafogo-SP
+60	69	ZAG	+9	22	68	50	52	59	59	64	2★	3★	Dir.
+RY
+Ryan
+
+Santa Cruz
+60	67	ATA	+7	19	1	1	1	1	1	2	3★	3★	Esq.
+MA
+Marcos Alexandre
+
+Remo
+60	66	GOL	+6	20	59	59	57	65	36	59	1★	2★	Dir.
+BR
+Bruninho
+
+Athletic-MG
+60	66	PD	+6	23	76	57	54	59	40	55	2★	3★	Esq.
+VP
+Vinicius Peixoto
+
+Cuiabá
+60	66	ATA	+6	23	65	63	54	60	37	62	2★	3★	Esq.
+RG
+Renan Gustavo
+
+Operario
+60	66	ZAG	+6	21	57	43	44	46	60	62	2★	3★	Dir.
+JO
+Jota
+
+São Bernardo
+60	66	LE	+6	21	70	42	50	59	60	54	2★	3★	Dir.
+DD
+Daniel Davi
+
+São Bernardo
+60	66	ATA	+6	21	62	60	50	56	41	58	2★	3★	Dir.
+BR
+Brenno
+
+Botafogo-SP
+60	66	GOL	+6	23	67	59	54	57	38	56	1★	3★	Dir.
+KL
+Klebert
+
+Atlético-GO
+60	66	MC	+6	18	1	1	1	1	1	2	3★	3★	Dir.
+LI
+Lipão
+
+Sport
+60	66	ATA	+6	19	1	1	1	1	1	2	2★	3★	Dir.
+AM
+Arthur Maron
+
+Sport
+60	66	ATA	+6	19	1	1	1	1	1	2	2★	3★	Dir.
+RO
+Rosa
+
+Náutico
+60	66	ATA	+6	18	1	1	1	1	1	2	3★	3★	Dir.
+MC
+Matheus Cadorini
+
+Santa Cruz
+60	65	ATA	+5	24	1	1	1	1	1	2	3★	3★	Dir.
+DE
+Denis
+
+Santa Cruz
+60	65	ZAG	+5	21	1	1	1	1	1	2	2★	3★	Esq.
+GA
+Gadu
+
+Ferroviária
+60	65	ZAG	+5	21	1	1	1	1	1	2	2★	3★	Dir.
+DS
+David Souza
+
+Ferroviária
+60	65	MEI	+5	22	1	1	1	1	1	2	3★	3★	Dir.
+JG
+Jhonatan Garcia
+
+Ferroviária
+60	65	MEI	+5	22	1	1	1	1	1	2	3★	3★	Dir.
+JO
+Jonathan
+
+Inter de Limeira
+60	65	GOL	+5	23	1	1	1	1	1	2	1★	3★	Dir.
+GA
+Gabriel Affonso
+
+Maringá
+60	65	GOL	+5	28	1	1	1	1	1	2	1★	3★	Esq.
+JG
+João Gabriel
+
+Operario
+60	65	LD	+5	20	1	1	1	1	1	2	2★	3★	Dir.
+ER
+Erick
+
+Sport
+60	65	GOL	+5	20	1	1	1	1	1	2	1★	3★	Dir.
+RA
+Rafinha
+
+Sport
+60	65	ZAG	+5	20	1	1	1	1	1	2	2★	3★	Esq.
+CM
+Caio Moura
+
+Sport
+60	65	ZAG	+5	18	1	1	1	1	1	2	2★	3★	Dir.
+CL
+Cláudio
+
+Sport
+60	65	MEI	+5	21	1	1	1	1	1	2	3★	3★	Dir.
+JE
+Jefinho
+
+Sport
+60	65	MEI	+5	20	1	1	1	1	1	2	3★	3★	Esq.
+FE
+Fernandinho
+
+Sport
+60	65	MEI	+5	20	1	1	1	1	1	2	3★	3★	Dir.
+FE
+Felipinho
+
+Sport
+60	65	PD	+5	20	1	1	1	1	1	2	2★	3★	Dir.
+AM
+Arthur Moreira
+
+Sport
+60	65	ATA	+5	18	1	1	1	1	1	2	2★	3★	Esq.
+FE
+Fernandinho
+
+Ferroviária
+60	64	VOL	+4	23	1	1	1	1	1	2	2★	3★	Dir.
+PE
+Pedrinho
+
+Maringá
+60	64	PE	+4	23	1	1	1	1	1	2	3★	3★	Dir.
+VI
+Vitão
+
+Cuiabá
+60	64	ZAG	+4	26	60	40	48	50	60	61	2★	3★	Dir.
+DM
+Diego Monteiro
+
+Operario
+60	64	GOL	+4	26	60	61	58	62	48	61	1★	3★	Dir.
+VH
+Victor Hugo
+
+Sport
+60	64	GOL	+4	20	1	1	1	1	1	2	1★	3★	Dir.
+JP
+João Pedro
+
+Santa Cruz
+60	63	MEI	+3	28	50	50	50	50	50	50	2★	3★	Esq.
+JM
+João Miguel
+
+Athletic-MG
+60	63	VOL	+3	22	56	43	46	50	54	68	2★	3★	Dir.
+MM
+Matheus Melo
+
+Santa Cruz
+60	62	MEI	+2	27	69	56	56	63	45	59	2★	3★	Esq.
+JH
+Jhoninha
+
+Santa Cruz
+60	62	PE	+2	24	1	1	1	1	1	2	3★	3★	Dir.
+CA
+Cassiano
+
+Santa Cruz
+60	62	PD	+2	25	1	1	1	1	1	2	3★	3★	Esq.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+LP
+Léo Paraíso
+
+Inter de Limeira
+60	62	ZAG	+2	26	1	1	1	1	1	2	2★	3★	Dir.
+RS
+Rian Santana
+
+Ceará
+60	62	PE	+2	25	1	1	1	1	1	2	3★	3★	Dir.
+RE
+Renato
+
+Santa Cruz
+60	60	PD	0	28	58	50	40	52	27	38	2★	3★	Dir.
+DS
+Douglas Skilo
+
+Ferroviária
+60	60	PD	0	32	50	50	50	50	50	50	2★	3★	Dir.
+GE
+Getúlio
+
+Inter de Limeira
+60	60	ATA	0	29	77	57	48	60	17	56	2★	3★	Dir.
+LM
+Léo Maia
+
+CRB
+60	60	LD	0	23	72	46	53	57	55	59	2★	3★	Dir.
+TA
+Talles
+
+Operario
+60	60	GOL	0	29	60	60	60	60	23	60	1★	2★	Dir.
+GF
+Gabriel Feliciano
+
+Operario
+60	60	LE	0	25	73	33	42	55	49	47	3★	2★	Esq.
+MA
+Matheus Albino
+
+Santa Cruz
+60	60	GOL	0	31	56	55	55	58	21	55	1★	2★	Dir.
+FÁ
+Fábio
+
+CRB
+60	60	GOL	0	24	60	51	45	52	31	46	1★	2★	Dir.
+BB
+Bryan Borges
+
+Ceará
+60	60	LD	0	30	65	24	32	45	50	56	2★	3★	Dir.
+FR
+Felipe Redaelli
+
+Náutico
+60	60	MEI	0	23	59	52	57	66	37	59	2★	3★	Esq.
+LF
+Luiz Felipe
+
+Cuiabá
+60	60	LE	0	28	56	48	53	55	60	68	2★	3★	Dir.
+DA
+Danielzinho
+
+Náutico
+60	60	LD	0	26	50	50	50	50	50	50	2★	3★	Dir.
+FC
+Felipe Clemente
+
+Goiás
+60	60	ATA	0	27	50	50	50	50	50	50	2★	3★	Dir.
+HM
+Henrique Menke
+
+Internacional
+59	74	GOL	+15	19	55	55	54	60	21	58	1★	3★	Dir.
+JR
+Júlio Rodrigues
+
+Maringá
+59	67	ATA	+8	25	60	61	50	61	40	62	3★	3★	Dir.
+JA
+Jhow Alecxander
+
+Maringá
+59	64	ZAG	+5	23	62	43	44	53	57	63	2★	3★	Dir.
+IC
+Igor Carvalho
+
+Ferroviária
+59	63	GOL	+4	20	1	1	1	1	1	2	1★	3★	Dir.
+VM
+Vinicius Meireles
+
+Ferroviária
+59	63	VOL	+4	21	1	1	1	1	1	2	2★	3★	Dir.
+MA
+Marco Antonio
+
+Ferroviária
+59	63	MC	+4	20	1	1	1	1	1	2	3★	3★	Dir.
+AS
+Arthur Schilling
+
+Ferroviária
+59	63	VOL	+4	21	1	1	1	1	1	2	2★	3★	Esq.
+MC
+Mateus Cantarelli
+
+Ferroviária
+59	63	PD	+4	21	80	53	52	60	37	46	2★	3★	Dir.
+AS
+Alan Stence
+
+Ferroviária
+59	63	MEI	+4	24	1	1	1	1	1	2	2★	3★	Esq.
+PN
+Pedro Nagel
+
+Inter de Limeira
+59	63	GOL	+4	24	1	1	1	1	1	2	1★	3★	Dir.
+JV
+João Victor
+
+Remo
+58	68	GOL	+10	21	65	53	54	59	36	56	1★	3★	Dir.
+VB
+Vitor Barreto
+
+Ferroviária
+58	67	MEI	+9	26	54	45	49	49	31	33	3★	2★	Dir.
+PL
+Pedro Lucas
+
+Ferroviária
+58	65	MC	+7	21	57	45	51	59	45	54	2★	3★	Dir.
+EO
+Eduardo Oliveira
+
+Ferroviária
+58	64	LE	+6	19	1	1	1	1	1	2	2★	3★	Esq.
+GT
+Gabriel Ticianelli
+
+Ferroviária
+58	63	ZAG	+5	19	1	1	1	1	1	2	2★	3★	Dir.
+CA
+Cauê Araújo
+
+Ferroviária
+58	63	MEI	+5	21	70	52	51	58	39	55	2★	3★	Dir.
+RA
+Raoni
+
+Ferroviária
+58	62	MC	+4	21	1	1	1	1	1	2	2★	3★	Dir.
+PE
+Pedro Estevam
+
+Ferroviária
+58	62	ATA	+4	21	1	1	1	1	1	2	2★	3★	Dir.
+RR
+Ruan Robert
+
+Santa Cruz
+58	58	ZAG	0	23	50	50	50	50	50	50	2★	3★	Dir.
+MC
+Miguel Carvalho
+
+Chapecoense
+57	69	MC	+12	21	67	46	57	61	52	55	2★	4★	Esq.
+AB
+Abner
+
+Ferroviária
+57	63	MC	+6	17	1	1	1	1	1	2	2★	3★	Esq.
+VH
+Vini Hora
+
+Santa Cruz
+57	62	ATA	+5	21	74	55	46	56	38	57	3★	3★	Dir.
+MI
+Miguel
+
+Inter de Limeira
+57	61	LD	+4	21	1	1	1	1	1	2	2★	3★	Dir.
+TH
+Thiago Henrique
+
+Santa Cruz
+56	57	GOL	+1	23	59	55	57	59	45	54	2★	3★	Esq.
+EC
+Erick Crispim
+
+Chapecoense
+55	56	MEI	+1	20	69	47	48	57	32	48	2★	3★	Esq.
+ZV
+Zé Vitor
+
+Ferroviária
+51	55	ZAG	+4	24	1	1	1	1	1	2	2★	3★	Esq.
+
+
+SERIE C
+
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+NE
+Nenê
+BP
+Botafogo-PB
+73	73	MEI	0	45	63	72	76	73	35	59	4★	3★	Esq.
+YS
+Yan Souto
+BP
+Botafogo-PB
+70	76	ZAG	+6	25	59	36	47	60	70	72	2★	3★	Esq.
+AC
+Alisson Cassiano
+BRU
+Brusque
+69	70	ZAG	+1	32	64	48	43	52	71	69	2★	4★	Dir.
+JO
+Jorginho
+FIG
+Figueirense
+69	69	MEI	0	35	68	58	66	68	43	52	3★	3★	Dir.
+MA
+Magrão
+YR
+Ypiranga-RS
+68	74	GOL	+6	26	71	69	67	74	24	69	1★	2★	Dir.
+RT
+Rafael Tavares
+AMA
+Amazonas
+68	68	MEI	0	35	69	67	68	66	43	60	3★	3★	Dir.
+SA
+Sassá
+NA
+Nacional-AM
+68	68	ATA	0	32	74	62	52	64	29	55	2★	3★	Dir.
+RI
+Rildo
+
+Avaí
+67	74	ME	+7	26	70	65	62	72	37	61	3★	5★	Dir.
+LF
+Luiz Filipe
+VR
+Volta Redonda
+67	71	PE	+4	25	76	60	64	73	46	60	4★	3★	Dir.
+MQ
+Mateus Quaresma
+
+Avaí
+67	70	LE	+3	30	70	33	59	66	66	71	2★	3★	Esq.
+BF
+Bruno Ferreira
+
+Avaí
+67	70	GOL	+3	32	76	70	68	65	42	71	1★	2★	Dir.
+WS
+Wellington Siiva
+VR
+Volta Redonda
+67	67	LD	0	38	76	63	66	69	64	69	2★	3★	Dir.
+PE
+Petterson
+BRU
+Brusque
+66	74	PE	+8	22	74	60	54	68	29	60	3★	3★	Dir.
+KA
+Kayke
+UBE
+UberLÂNDIA
+66	74	ATA	+8	20	68	63	56	66	45	62	3★	3★	Dir.
+CH
+Chumbinho
+
+Londrina
+66	74	MC	+8	23	60	54	61	63	62	64	3★	3★	Dir.
+JG
+Jean Gabriel
+FIG
+Figueirense
+66	72	MC	+6	23	62	53	51	58	56	59	2★	3★	Dir.
+GB
+Gustavo Barreto
+
+América-MG
+66	72	VOL	+6	31	70	58	60	65	64	76	3★	4★	Dir.
+PC
+Patric Calmon
+BP
+Botafogo-PB
+66	71	LE	+5	32	76	36	49	60	63	45	2★	2★	Esq.
+GL
+Gabriel Lacerda
+
+Londrina
+66	71	ZAG	+5	27	70	38	49	60	69	69	2★	2★	Dir.
+DP
+Daniel Penha
+
+Avaí
+66	71	MEI	+5	28	65	63	71	67	68	58	4★	3★	Esq.
+CI
+Cipriano
+BRU
+Brusque
+66	70	ZAG	+4	24	60	36	39	50	65	72	2★	2★	Esq.
+NC
+Neto Costa
+GUA
+Guarani
+66	69	ATA	+3	29	60	64	51	64	48	63	3★	3★	Esq.
+DE
+Dener
+VR
+Volta Redonda
+66	69	MC	+3	34	64	60	62	66	67	76	3★	3★	Dir.
+KO
+Kozlinski
+
+Londrina
+66	69	GOL	+3	35	73	68	51	76	24	58	1★	3★	Dir.
+DB
+Douglas Baggio
+ITU
+Ituano
+66	69	PD	+3	31	76	64	57	65	30	52	2★	3★	Dir.
+GM
+Gonzalo Mastriani
+
+América-MG
+66	69	ATA	+3	33	68	78	57	66	50	65	3★	3★	Esq.
+FV
+Felipe Vizeu
+
+Avaí
+66	69	ATA	+3	29	69	71	58	67	29	69	3★	3★	Esq.
+WF
+Willian Farias
+GUA
+Guarani
+66	68	VOL	+2	37	60	57	62	59	65	68	2★	3★	Dir.
+AC
+Alason Carioca
+ITU
+Ituano
+66	68	MEI	+2	27	72	57	64	66	47	59	4★	3★	Dir.
+MA
+Marquinhos
+VR
+Volta Redonda
+66	68	PE	+2	28	77	57	57	64	43	56	3★	3★	Esq.
+JM
+João Maistro
+BRU
+Brusque
+66	68	ZAG	+2	26	50	31	42	52	66	71	2★	3★	Esq.
+FA
+Fabrício
+VR
+Volta Redonda
+66	68	ZAG	+2	36	63	48	51	59	66	71	2★	3★	Esq.
+LC
+Lucas Cardoso
+
+Londrina
+66	68	MEI	+2	26	70	59	61	62	39	58	2★	3★	Esq.
+VJ
+Vítor Jacaré
+
+Londrina
+66	68	PD	+2	27	73	67	63	67	43	69	3★	3★	Dir.
+GU
+Gustavo
+
+América-MG
+66	68	GOL	+2	33	77	68	72	55	24	73	1★	1★	Dir.
+LH
+Luiz Henrique
+
+Avaí
+66	68	MEI	+2	27	74	57	64	64	55	57	3★	3★	Esq.
+RO
+Ronaldo
+AMA
+Amazonas
+66	67	ATA	+1	35	71	64	58	61	36	58	3★	2★	Dir.
+OP
+Otávio Passos
+
+Avaí
+66	67	GOL	+1	33	68	73	58	70	40	65	2★	3★	Dir.
+IB
+Igor Bohn
+
+Avaí
+66	67	GOL	+1	30	68	66	65	69	30	65	1★	2★	Dir.
+AL
+Axel Lopes
+AMA
+Amazonas
+66	66	GOL	0	34	66	68	66	66	40	68	1★	2★	Dir.
+RE
+Renan
+AMA
+Amazonas
+66	66	GOL	0	37	69	61	65	68	40	66	1★	2★	Dir.
+MA
+Maurício
+GUA
+Guarani
+66	66	ZAG	0	34	55	40	52	49	66	78	2★	3★	Dir.
+HÉ
+Héber
+BRU
+Brusque
+66	66	ATA	0	35	62	68	52	65	35	68	3★	3★	Dir.
+GE
+Geuvânio
+AMA
+Amazonas
+66	66	PD	0	34	61	59	55	60	55	59	1★	1★	Dir.
+LC
+Léo Chú
+
+Avaí
+66	66	ME	0	26	87	64	52	73	28	47	4★	3★	Esq.
+AN
+André
+
+Londrina
+65	75	LD	+10	23	78	54	58	66	61	61	3★	2★	Dir.
+PV
+Paulo Vitor
+
+Avaí
+65	73	VOL	+8	22	68	54	51	61	67	67	2★	3★	Dir.
+LA
+Lawan
+BP
+Botafogo-PB
+65	72	ATA	+7	21	70	67	58	66	57	70	3★	3★	Dir.
+NS
+Nicolás Schiappacasse
+PAY
+Paysandu
+65	70	ATA	+5	27	68	64	59	69	31	56	3★	3★	Dir.
+HE
+Heron
+
+Londrina
+65	70	ZAG	+5	26	71	43	47	57	66	70	3★	3★	Esq.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+LM
+Leandro Mathias
+BP
+Botafogo-PB
+65	69	GOL	+4	22	66	65	62	69	36	66	1★	2★	Esq.
+LW
+Lucas Wingert
+ITU
+Ituano
+65	69	GOL	+4	27	69	62	61	68	42	64	1★	2★	Esq.
+IS
+Isaque
+GUA
+Guarani
+65	69	MEI	+4	29	67	61	60	67	50	60	3★	3★	Dir.
+VH
+Victor Hugo
+ANÁ
+Anápolis
+65	69	GOL	+4	26	68	62	65	72	44	64	1★	3★	Dir.
+FE
+Fernando Elizari
+
+América-MG
+65	69	MC	+4	35	62	55	69	62	37	40	2★	2★	Esq.
+RM
+Rafael Milhorim
+BRU
+Brusque
+65	68	ZAG	+3	27	55	48	46	55	66	64	2★	2★	Esq.
+GF
+Gonzalo Fornari
+ANÁ
+Anápolis
+65	68	ATA	+3	27	1	1	1	1	1	2	3★	3★	Dir.
+FV
+Fabian Volpi
+BS
+Barra-SC
+65	68	GOL	+3	29	67	67	66	66	42	63	1★	3★	Dir.
+MR
+Matheus Régis
+VR
+Volta Redonda
+65	68	ATA	+3	27	65	61	52	62	46	61	3★	3★	Dir.
+HE
+Henrique
+YR
+Ypiranga-RS
+65	68	PD	+3	33	79	58	57	64	42	57	3★	3★	Dir.
+JD
+Jean Dias
+
+Avaí
+65	68	PE	+3	36	70	65	54	65	40	61	2★	3★	Esq.
+LS
+Luca Sosa
+
+América-MG
+65	68	ZAG	+3	32	69	37	58	59	70	76	2★	2★	Esq.
+RP
+Rodrigo Piñeiro
+
+América-MG
+65	68	ME	+3	27	87	59	61	71	45	60	3★	3★	Dir.
+RE
+Reynaldo
+
+Avaí
+65	68	ZAG	+3	29	60	48	49	54	69	70	2★	2★	Esq.
+AL
+Allyson
+
+Avaí
+65	68	ZAG	+3	36	68	54	54	65	66	70	2★	3★	Dir.
+TR
+Thiago Rodrigues
+
+Avaí
+65	68	GOL	+3	38	70	65	63	71	48	65	1★	3★	Dir.
+LS
+Leonan Santos
+FIG
+Figueirense
+65	67	ZAG	+2	26	55	47	48	55	63	68	2★	3★	Esq.
+QU
+Quirino
+CR
+Caxias-RS
+65	67	ATA	+2	33	54	64	47	55	45	78	3★	1★	Dir.
+BC
+Breiner Camilo
+
+Avaí
+65	67	PD	+2	26	76	59	55	60	39	57	3★	3★	Dir.
+GS
+Gabriel Silva
+BS
+Barra-SC
+65	67	PE	+2	27	78	56	65	58	40	53	3★	1★	Dir.
+GI
+Gilberto
+
+Londrina
+65	67	ATA	+2	37	61	68	60	64	35	68	3★	3★	Dir.
+WI
+Willian
+
+América-MG
+65	67	ATA	+2	40	73	70	64	69	35	57	3★	3★	Dir.
+LG
+Léo Gamalho
+
+Avaí
+65	67	ATA	+2	40	65	67	52	63	32	62	2★	3★	Dir.
+VF
+Vavá França
+BS
+Barra-SC
+65	66	ZAG	+1	33	1	1	1	1	1	2	2★	3★	Dir.
+HS
+Henrique Silva
+VR
+Volta Redonda
+65	66	VOL	+1	32	55	60	57	63	66	56	3★	2★	Dir.
+DT
+Diego Torres
+GUA
+Guarani
+65	66	MEI	+1	36	72	60	60	67	43	53	3★	2★	Dir.
+GH
+Gustavo Henrique
+PAY
+Paysandu
+65	66	ZAG	+1	27	55	49	37	50	67	69	2★	2★	Dir.
+LN
+Luciano Naninho
+VR
+Volta Redonda
+65	66	MEI	+1	34	64	61	62	63	48	51	3★	3★	Dir.
+CA
+Calyson
+CR
+Caxias-RS
+65	66	MEI	+1	33	70	62	58	66	44	62	3★	3★	Dir.
+MM
+Matheus Mancini
+ITU
+Ituano
+65	66	ZAG	+1	32	58	49	47	54	65	64	2★	3★	Esq.
+RF
+Rafael Furlan
+AMA
+Amazonas
+65	66	LE	+1	32	1	1	1	1	1	2	2★	3★	Esq.
+RD
+Rafael Donato
+GUA
+Guarani
+65	66	ZAG	+1	37	57	37	36	50	65	69	2★	3★	Dir.
+BR
+Bruno Ramires
+AMA
+Amazonas
+65	66	ZAG	+1	32	1	1	1	1	1	2	2★	3★	Dir.
+JU
+Juninho
+PAY
+Paysandu
+65	66	ATA	+1	22	1	1	1	1	1	2	3★	3★	Dir.
+WP
+William Pottker
+
+Londrina
+65	66	PD	+1	33	75	57	58	64	37	54	2★	3★	Dir.
+FA
+Fabrício
+FIG
+Figueirense
+65	65	GOL	0	40	71	65	48	72	24	60	1★	3★	Dir.
+RA
+Rafinha
+
+Floresta
+65	65	ME	0	34	65	58	66	70	41	56	3★	3★	Dir.
+IP
+Ignacio Panzariello
+AMA
+Amazonas
+65	65	MD	0	36	1	1	1	1	1	2	3★	3★	Dir.
+JP
+João Paulo
+GUA
+Guarani
+65	65	MEI	0	36	70	61	69	67	50	47	3★	3★	Esq.
+GI
+Giovanni
+
+Ponte Preta
+65	65	MEI	0	32	73	59	63	65	43	59	3★	3★	Dir.
+DE
+Dentinho
+
+América-MG
+65	65	PD	0	29	75	58	59	64	37	59	3★	3★	Dir.
+MN
+Matheus Nogueira
+BRU
+Brusque
+65	65	GOL	0	40	66	66	65	64	41	68	1★	3★	Dir.
+SA
+Saimon
+BP
+Botafogo-PB
+65	65	ZAG	0	35	57	44	38	50	68	64	2★	2★	Dir.
+NB
+Neto Berola
+ITU
+Ituano
+65	65	PE	0	39	75	59	58	67	43	59	3★	3★	Esq.
+LU
+Lucca
+GUA
+Guarani
+65	65	ATA	0	36	68	66	42	64	30	62	3★	3★	Dir.
+HD
+Henrique Dourado
+BP
+Botafogo-PB
+65	65	ATA	0	37	61	67	51	59	47	66	3★	3★	Esq.
+MV
+Matheus Vargas
+PAY
+Paysandu
+65	65	MC	0	30	53	56	62	61	53	65	2★	3★	Dir.
+TI
+Tiepo
+
+Floresta
+65	65	GOL	0	28	67	66	57	68	21	64	1★	2★	Dir.
+JV
+Jean Victor
+VR
+Volta Redonda
+65	65	LE	0	32	63	27	26	45	49	51	2★	4★	Esq.
+AH
+Alex Henrique
+
+Goiatuba
+65	65	PD	0	41	83	67	76	79	30	37	3★	4★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+PA
+Pablo
+PAY
+Paysandu
+64	75	MEI	+11	23	66	58	58	64	46	60	3★	2★	Dir.
+VG
+Vitor Gabriel
+CR
+Caxias-RS
+64	74	LD	+10	21	71	49	55	60	60	67	3★	3★	Dir.
+KA
+Kayon
+BP
+Botafogo-PB
+64	74	PD	+10	22	61	57	56	58	41	51	2★	2★	Dir.
+MS
+Matías Segovia
+
+América-MG
+64	74	MD	+10	23	79	59	64	72	41	52	4★	3★	Esq.
+JV
+Jhonata Varela
+BP
+Botafogo-PB
+64	73	VOL	+9	26	68	71	66	70	45	76	3★	3★	Dir.
+GM
+Geovane Meurer
+
+Londrina
+64	72	VOL	+8	24	71	55	58	65	62	62	2★	3★	Esq.
+AT
+Athyrson
+
+Londrina
+64	72	ATA	+8	22	70	65	55	65	42	68	2★	3★	Dir.
+LC
+Lucas Cunha
+
+Ponte Preta
+64	71	ZAG	+7	29	65	51	54	60	67	71	2★	1★	Dir.
+GR
+Gustavo Ramos
+ASA
+ASA
+64	69	PD	+5	30	79	61	58	64	42	54	4★	3★	Dir.
+AV
+Alyson Vinícius
+AMA
+Amazonas
+64	69	LE	+5	30	76	44	67	56	59	63	3★	2★	Esq.
+JE
+Jeferson
+BRU
+Brusque
+64	69	LD	+5	30	70	43	56	66	62	70	3★	2★	Dir.
+PM
+Pedro Martins
+BRU
+Brusque
+64	69	VOL	+5	26	69	48	53	59	61	66	2★	3★	Dir.
+FV
+Fernando Viana
+ANÁ
+Anápolis
+64	69	ATA	+5	34	61	59	49	58	42	64	3★	3★	Dir.
+AL
+Alê
+
+América-MG
+64	69	MC	+5	36	68	63	65	64	57	64	3★	3★	Dir.
+TO
+Tobias Ostchega
+
+América-MG
+64	69	LE	+5	28	78	40	57	63	62	66	2★	3★	Esq.
+IB
+Igor Bolt
+FIG
+Figueirense
+64	68	PD	+4	26	73	61	57	64	38	58	3★	3★	Dir.
+JM
+João Marcos
+FIG
+Figueirense
+64	68	ATA	+4	29	75	61	56	66	51	54	3★	3★	Esq.
+RA
+Raimar
+BRU
+Brusque
+64	68	LE	+4	24	89	48	52	63	58	76	2★	2★	Esq.
+BB
+Bruno Bispo
+PAY
+Paysandu
+64	68	ZAG	+4	30	50	53	51	59	64	65	2★	2★	Dir.
+DF
+Du Fernandes
+VR
+Volta Redonda
+64	68	VOL	+4	25	68	48	58	65	63	69	2★	2★	Dir.
+IU
+Iury
+AMA
+Amazonas
+64	68	LE	+4	34	70	46	54	61	61	60	2★	3★	Esq.
+AN
+André
+CR
+Caxias-RS
+64	68	ZAG	+4	27	59	44	49	53	65	70	2★	3★	Esq.
+RO
+Romarinho
+VR
+Volta Redonda
+64	68	PD	+4	30	75	57	55	63	36	55	4★	3★	Dir.
+RO
+Rodriguinho
+ANÁ
+Anápolis
+64	68	PD	+4	22	82	58	54	61	37	58	3★	3★	Dir.
+WA
+Wallace
+
+Londrina
+64	68	ZAG	+4	39	58	47	46	56	65	68	2★	3★	Dir.
+JJ
+Jorge Jiménez
+BS
+Barra-SC
+64	68	VOL	+4	33	60	53	57	55	63	83	2★	3★	Dir.
+WE
+Wenderson
+
+Avaí
+64	68	MC	+4	27	80	55	62	70	52	69	4★	4★	Dir.
+MG
+Matheus Guilherme
+GUA
+Guarani
+64	67	PD	+3	26	76	61	57	62	41	56	3★	3★	Esq.
+ÁL
+Álvaro
+BRU
+Brusque
+64	67	ATA	+3	29	77	64	54	66	43	60	3★	3★	Dir.
+VP
+Vinicius Popó
+BS
+Barra-SC
+64	67	ATA	+3	25	69	62	54	57	41	58	2★	3★	Dir.
+RC
+Rafael Costa
+ANÁ
+Anápolis
+64	67	ZAG	+3	26	1	1	1	1	1	2	2★	3★	Dir.
+EJ
+Edílson Júnior
+PAY
+Paysandu
+64	67	LD	+3	31	70	43	53	61	60	60	2★	3★	Dir.
+HY
+Hyuri
+FIG
+Figueirense
+64	67	ATA	+3	35	64	63	49	60	42	55	3★	3★	Esq.
+BM
+Bruno Mezenga
+ITU
+Ituano
+64	67	ATA	+3	38	64	68	54	58	41	59	3★	3★	Esq.
+SI
+Silvinho
+FIG
+Figueirense
+64	67	PE	+3	36	88	58	56	61	39	55	4★	3★	Dir.
+AH
+Arthur Henrique
+FIG
+Figueirense
+64	67	LE	+3	32	69	49	58	66	61	68	2★	2★	Esq.
+JL
+João Lopes
+AMA
+Amazonas
+64	67	GOL	+3	30	65	67	58	62	49	67	2★	2★	Dir.
+JL
+Jonatan Lucca
+BRU
+Brusque
+64	67	MC	+3	32	56	56	60	63	49	62	3★	3★	Dir.
+LC
+Léo Coltro
+ITU
+Ituano
+64	67	ZAG	+3	27	1	1	1	1	1	2	2★	3★	Dir.
+NE
+Nelsinho
+ITU
+Ituano
+64	67	MC	+3	32	1	1	1	1	1	2	3★	3★	Dir.
+GE
+Georgemy
+UBE
+UberLÂNDIA
+64	67	GOL	+3	31	68	65	59	71	46	61	1★	3★	Dir.
+LM
+Lucas Marques
+
+Londrina
+64	67	VOL	+3	31	63	51	56	60	65	65	3★	3★	Dir.
+TH
+Thalis
+
+Londrina
+64	67	MEI	+3	30	69	66	69	67	47	57	3★	3★	Dir.
+BB
+Bruno Brígido
+
+América-MG
+64	67	GOL	+3	35	70	66	61	69	43	65	1★	2★	Dir.
+RP
+Romildo Del Piage
+
+Avaí
+64	67	VOL	+3	26	1	1	1	1	1	2	3★	3★	Dir.
+GM
+Gabriel Mesquita
+PAY
+Paysandu
+64	66	GOL	+2	28	70	61	70	71	32	66	1★	3★	Dir.
+GI
+Giva
+ANÁ
+Anápolis
+64	66	VOL	+2	27	63	53	58	64	63	65	2★	3★	Dir.
+EG
+Emerson Galego
+FIG
+Figueirense
+64	66	PD	+2	27	74	59	53	62	38	53	3★	3★	Dir.
+DA
+Danilinho
+GAM
+Gama
+64	66	MEI	+2	27	76	53	56	65	42	56	3★	3★	Dir.
+DI
+Dionísio
+YR
+Ypiranga-RS
+64	66	VOL	+2	32	67	59	60	65	63	71	2★	3★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+KL
+Kleiton
+PAY
+Paysandu
+64	66	PD	+2	27	73	57	52	65	42	60	2★	3★	Dir.
+MA
+Marcondes
+AMA
+Amazonas
+64	66	ZAG	+2	33	59	38	47	51	62	81	2★	2★	Dir.
+JD
+Jean Drosny
+PAY
+Paysandu
+64	66	GOL	+2	32	66	60	65	67	44	63	1★	2★	Dir.
+LE
+Leonan
+ANÁ
+Anápolis
+64	66	LE	+2	31	68	42	43	47	67	59	2★	3★	Esq.
+FC
+Fernando Canesin
+ITU
+Ituano
+64	66	MEI	+2	34	61	59	60	63	48	59	3★	3★	Dir.
+IA
+Ianson
+CR
+Caxias-RS
+64	66	ZAG	+2	31	66	54	54	61	65	70	2★	3★	Dir.
+FB
+Facundo Bonifazi
+PAY
+Paysandu
+64	66	LE	+2	31	70	45	51	61	60	62	2★	3★	Esq.
+MA
+Marcinho
+PAY
+Paysandu
+64	66	MEI	+2	31	64	53	60	61	44	59	3★	3★	Dir.
+FF
+Felipe Ferreira
+YR
+Ypiranga-RS
+64	66	MEI	+2	32	66	68	74	69	38	60	3★	1★	Esq.
+RO
+Rodrigo
+
+Maranhão
+64	66	VOL	+2	32	1	1	1	1	1	2	2★	3★	Dir.
+MA
+Manoel
+
+América-MG
+64	66	ZAG	+2	36	64	57	51	59	68	74	2★	2★	Dir.
+RA
+Radsley
+PAY
+Paysandu
+64	65	MEI	+1	31	73	58	58	66	43	60	3★	4★	Dir.
+BA
+Bruno Alves
+ITU
+Ituano
+64	65	PE	+1	34	71	55	58	64	39	56	3★	3★	Dir.
+FA
+Fabinho
+AMA
+Amazonas
+64	65	MC	+1	30	1	1	1	1	1	2	3★	3★	Dir.
+MW
+Max Walef
+BP
+Botafogo-PB
+64	65	GOL	+1	33	1	1	1	1	1	2	1★	3★	Dir.
+PI
+Pimentinha
+
+Maranhão
+64	65	PD	+1	39	78	69	59	64	35	63	4★	4★	Esq.
+RA
+Ramon
+YR
+Ypiranga-RS
+64	65	MEI	+1	26	71	63	64	67	49	66	2★	3★	Dir.
+SA
+Saulo
+ITU
+Ituano
+64	65	GOL	+1	31	72	67	67	67	42	63	1★	3★	Dir.
+HA
+Henrique Almeida
+GAM
+Gama
+64	65	ATA	+1	35	63	64	57	62	37	63	2★	3★	Dir.
+PM
+Paulinho Moccelin
+
+Londrina
+64	65	PD	+1	32	76	60	56	65	47	62	2★	3★	Dir.
+PD
+Pablo Dyego
+
+Londrina
+64	65	ATA	+1	32	80	60	58	65	55	65	4★	3★	Dir.
+GA
+Gaspar
+
+Avaí
+64	65	ATA	+1	24	58	50	42	53	23	56	2★	3★	Dir.
+WA
+Wallison
+
+Avaí
+64	65	LD	+1	25	57	31	39	42	53	67	2★	3★	Dir.
+NC
+Natan Costa
+
+Floresta
+64	64	VOL	0	31	60	60	66	66	62	66	4★	4★	Dir.
+BB
+Bruno Barra
+VR
+Volta Redonda
+64	64	VOL	0	40	64	52	52	63	61	62	2★	3★	Dir.
+ÍS
+Ítalo Silva
+AMA
+Amazonas
+64	64	LE	0	35	1	1	1	1	1	2	2★	3★	Esq.
+CS
+Cléo Silva
+BS
+Barra-SC
+64	64	PE	0	37	1	1	1	1	1	2	3★	3★	Dir.
+MR
+Maurício Ribeiro
+CR
+Caxias-RS
+64	64	ZAG	0	35	1	1	1	1	1	2	2★	3★	Esq.
+GL
+Gabriel Lima
+GAM
+Gama
+64	64	LE	0	23	69	54	59	60	60	67	2★	3★	Esq.
+JH
+Jhonnathan
+FIG
+Figueirense
+64	64	ZAG	0	25	56	32	39	48	65	69	2★	3★	Dir.
+DB
+Douglas Bacelar
+FIG
+Figueirense
+64	64	ZAG	0	36	64	45	41	54	65	70	2★	3★	Dir.
+JH
+Jhosefer
+ABC
+ABC
+63	82	MD	+19	22	81	53	56	64	51	42	3★	2★	Dir.
+KL
+Kauê Leonardo
+
+Londrina
+63	82	LD	+19	21	1	1	1	1	1	2	2★	3★	Dir.
+IP
+Igor Pereira
+GUA
+Guarani
+63	72	MC	+9	25	72	58	69	63	37	56	3★	3★	Esq.
+RA
+Ravanelli
+CR
+Caxias-RS
+63	70	MEI	+7	29	74	54	55	71	39	56	3★	4★	Dir.
+FA
+Fabiano
+
+Londrina
+63	70	VOL	+7	21	66	50	61	58	66	53	2★	3★	Dir.
+KE
+Kevyson
+
+Ponte Preta
+63	70	LE	+7	22	81	57	58	68	56	64	2★	2★	Dir.
+JC
+Jonathan Cafu
+
+Ponte Preta
+63	70	ME	+7	35	76	58	56	66	41	60	3★	2★	Dir.
+JL
+Jefferson Luis
+UBE
+UberLÂNDIA
+63	69	GOL	+6	32	67	67	64	69	40	64	1★	2★	Dir.
+AV
+Avelino
+VR
+Volta Redonda
+63	69	GOL	+6	28	66	61	66	61	40	66	1★	2★	Dir.
+LM
+Lucas Maticoli
+YR
+Ypiranga-RS
+63	69	GOL	+6	29	29	65	59	60	28	68	1★	3★	Dir.
+GP
+Guilherme Parede
+
+América-MG
+63	69	MD	+6	31	76	51	56	66	46	55	3★	3★	Dir.
+DH
+David da Hora
+
+Ponte Preta
+63	69	MEI	+6	26	76	67	55	70	38	62	4★	2★	Esq.
+EZ
+Ezequiel
+AMA
+Amazonas
+63	68	ATA	+5	23	1	1	1	1	1	2	3★	3★	Dir.
+AG
+Adrien Graffin
+AMA
+Amazonas
+63	68	ATA	+5	22	1	1	1	1	1	2	2★	3★	Esq.
+BA
+Barba
+BS
+Barra-SC
+63	68	VOL	+5	27	65	54	59	66	60	59	3★	2★	Dir.
+MA
+Marlyson
+BRU
+Brusque
+63	68	ATA	+5	29	58	62	51	59	43	61	3★	3★	Dir.
+ÉD
+Édson
+ABC
+ABC
+63	68	VOL	+5	35	70	63	54	61	73	81	2★	2★	Dir.
+BP
+Bernardo Paias
+AMA
+Amazonas
+63	68	MEI	+5	21	66	56	66	62	41	56	3★	3★	Dir.
+VI
+Vitinho
+
+Londrina
+63	68	PD	+5	23	75	57	51	60	37	57	3★	3★	Esq.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+JÚ
+Júlio
+
+Ponte Preta
+63	68	LD	+5	19	68	57	60	63	61	57	2★	3★	Dir.
+GA
+Garraty
+
+Floresta
+63	67	MC	+4	28	62	52	58	61	49	59	2★	2★	Dir.
+VI
+Vitinho
+CR
+Caxias-RS
+63	67	LE	+4	25	75	45	49	58	62	61	3★	3★	Esq.
+RA
+Raphael
+GUA
+Guarani
+63	67	ZAG	+4	27	52	45	43	52	65	67	2★	3★	Dir.
+CM
+Caio Mello
+PAY
+Paysandu
+63	67	MC	+4	27	65	50	63	62	48	60	3★	3★	Dir.
+LR
+Lucas Ramos
+YR
+Ypiranga-RS
+63	67	MC	+4	25	64	54	59	63	52	64	3★	3★	Dir.
+GR
+Grigor
+CR
+Caxias-RS
+63	67	VOL	+4	25	65	45	58	63	57	67	2★	3★	Dir.
+AD
+Adrianinho
+BRU
+Brusque
+63	67	PE	+4	22	76	60	50	62	38	60	3★	3★	Dir.
+WI
+Will
+
+Maranhão
+63	67	ME	+4	27	75	57	61	66	43	59	3★	1★	Dir.
+GP
+Guilherme Dal Pian
+ITU
+Ituano
+63	67	ME	+4	27	78	57	56	65	42	58	3★	3★	Esq.
+VA
+Vander
+
+Maranhão
+63	67	VOL	+4	28	66	46	58	62	57	66	3★	1★	Esq.
+LF
+Luiz Felipe
+ANÁ
+Anápolis
+63	67	MC	+4	22	68	49	59	62	55	64	3★	3★	Dir.
+NP
+Nino Paraíba
+
+Londrina
+63	67	LD	+4	40	78	63	60	60	57	73	3★	2★	Dir.
+RN
+Raí Nascimento
+
+Londrina
+63	67	PE	+4	28	76	56	58	67	42	56	3★	3★	Dir.
+RS
+Ricardo Silva
+
+América-MG
+63	67	ZAG	+4	34	60	49	51	54	67	58	2★	3★	Dir.
+DB
+Danilo Barcelos
+
+Ponte Preta
+63	67	LE	+4	35	66	58	66	58	60	65	2★	2★	Esq.
+VI
+Vidal
+CR
+Caxias-RS
+63	66	LD	+3	30	69	42	53	62	61	63	2★	3★	Dir.
+CA
+Castro
+PAY
+Paysandu
+63	66	ZAG	+3	31	63	40	50	60	60	71	2★	3★	Dir.
+JC
+João Celeri
+
+Floresta
+63	66	ATA	+3	27	68	64	53	59	38	62	2★	3★	Dir.
+AR
+Ariel
+BRU
+Brusque
+63	66	PE	+3	28	75	58	54	63	36	55	3★	3★	Dir.
+AL
+Alan
+VR
+Volta Redonda
+63	66	ZAG	+3	25	59	41	50	51	64	65	2★	3★	Esq.
+JM
+Juninho Monteiro
+VR
+Volta Redonda
+63	66	LE	+3	27	77	50	49	60	61	57	3★	2★	Esq.
+VL
+Vini Locatelli
+ASA
+ASA
+63	66	MEI	+3	28	63	57	60	63	44	53	2★	3★	Dir.
+DM
+Diego Matos
+
+Floresta
+63	66	LE	+3	29	78	43	51	59	60	57	3★	3★	Esq.
+MA
+Matheus Anjos
+CR
+Caxias-RS
+63	66	MEI	+3	28	1	1	1	1	1	2	3★	3★	Dir.
+LA
+Lucas Adell
+VR
+Volta Redonda
+63	66	ZAG	+3	26	64	45	49	54	62	65	2★	2★	Esq.
+LD
+Léo Duarte
+BS
+Barra-SC
+63	66	LD	+3	27	66	44	52	61	63	65	2★	3★	Dir.
+TH
+Thallyson
+BP
+Botafogo-PB
+63	66	MC	+3	30	66	60	59	61	60	63	3★	3★	Dir.
+FE
+Fernandinho
+ANÁ
+Anápolis
+63	66	PE	+3	23	70	57	54	64	40	58	3★	3★	Dir.
+HE
+Heliardo
+VR
+Volta Redonda
+63	66	ATA	+3	35	65	67	48	64	43	70	3★	3★	Esq.
+GA
+Gazão
+BRU
+Brusque
+63	66	VOL	+3	25	54	39	51	65	63	64	2★	3★	Dir.
+RO
+Rodrigo
+NA
+Nacional-AM
+63	66	VOL	+3	24	76	49	52	68	65	77	2★	2★	Dir.
+LS
+Leandro Sergipe
+ITU
+Ituano
+63	66	ZAG	+3	27	1	1	1	1	1	2	2★	3★	Dir.
+LG
+Lipe Gadol
+ITU
+Ituano
+63	66	MC	+3	22	1	1	1	1	1	2	3★	3★	Dir.
+LS
+Lucas Stefanello
+ITU
+Ituano
+63	66	MEI	+3	21	1	1	1	1	1	2	3★	3★	Dir.
+FM
+Felipe Muranga
+ITU
+Ituano
+63	66	MEI	+3	25	1	1	1	1	1	2	3★	3★	Esq.
+GA
+Guilherme Aquino
+
+Avaí
+63	66	ZAG	+3	22	67	34	45	49	66	67	2★	3★	Dir.
+RS
+Rodrigo Souza
+
+Ponte Preta
+63	66	VOL	+3	39	60	47	56	62	60	67	3★	3★	Esq.
+LP
+Léo Príncipe
+ASA
+ASA
+63	65	LD	+2	30	64	44	56	56	64	46	5★	4★	Dir.
+IS
+Igor Souza
+ANÁ
+Anápolis
+63	65	ZAG	+2	30	65	48	48	55	64	64	2★	3★	Dir.
+SA
+Samuel
+ANÁ
+Anápolis
+63	65	VOL	+2	27	60	47	55	64	58	69	2★	3★	Dir.
+DH
+Dheimison
+
+Floresta
+63	65	GOL	+2	37	70	61	66	64	33	63	1★	3★	Dir.
+TH
+Thassio
+ITU
+Ituano
+63	65	LD	+2	26	74	44	53	60	61	66	2★	3★	Dir.
+JR
+Jhonatan Ribeiro
+CR
+Caxias-RS
+63	65	PD	+2	33	81	55	54	60	35	55	2★	3★	Dir.
+JV
+Júlio Vaz
+BP
+Botafogo-PB
+63	65	ZAG	+2	29	57	46	45	53	63	65	2★	3★	Dir.
+RN
+Rodrigo Negueba
+
+Maranhão
+63	65	LD	+2	27	1	1	1	1	1	2	2★	3★	Dir.
+LS
+Lucas Santos
+
+Maranhão
+63	65	LE	+2	29	1	1	1	1	1	2	3★	3★	Esq.
+BE
+Bernardo
+BRU
+Brusque
+63	65	VOL	+2	24	63	47	54	63	62	61	2★	2★	Dir.
+MA
+Marcelinho
+YR
+Ypiranga-RS
+63	65	PD	+2	30	74	58	52	62	37	58	2★	3★	Esq.
+CE
+Cedric
+
+Floresta
+63	65	LD	+2	28	65	47	52	61	60	61	2★	3★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+WA
+Walce
+YR
+Ypiranga-RS
+63	65	ZAG	+2	27	56	44	48	55	63	63	2★	3★	Esq.
+RI
+Riquelme
+AMA
+Amazonas
+63	65	VOL	+2	24	1	1	1	1	1	2	2★	3★	Dir.
+BA
+Bal
+
+Maranhão
+63	65	LD	+2	28	1	1	1	1	1	2	2★	3★	Dir.
+EP
+Eduardo Person
+
+América-MG
+63	65	VOL	+2	29	55	58	63	60	63	67	3★	3★	Dir.
+AS
+Alex Silva
+
+América-MG
+63	65	LD	+2	32	63	57	58	61	63	67	2★	3★	Dir.
+VS
+Val Soares
+
+América-MG
+63	65	MC	+2	29	68	48	58	65	65	71	3★	3★	Dir.
+WI
+William
+
+América-MG
+63	65	GOL	+2	28	33	14	19	29	12	34	1★	2★	Dir.
+DT
+Douglas Teixeira
+
+Avaí
+63	65	LE	+2	25	78	43	56	61	60	53	3★	3★	Esq.
+DM
+Diogo Mora
+
+Ponte Preta
+63	65	MEI	+2	24	72	58	57	65	38	60	3★	3★	Esq.
+LG
+Léo Gomes
+
+Ponte Preta
+63	65	MC	+2	29	63	52	63	57	56	58	2★	3★	Dir.
+MI
+Michel
+GAM
+Gama
+63	64	LD	+1	31	64	49	57	58	60	66	2★	3★	Dir.
+RC
+Renan Castro
+PAY
+Paysandu
+63	64	LE	+1	31	75	46	49	57	60	62	2★	3★	Esq.
+LM
+Lucas Mota
+ITU
+Ituano
+63	64	LD	+1	31	66	46	46	60	63	56	2★	3★	Dir.
+RP
+Ravel Pelegrini
+ANÁ
+Anápolis
+63	64	GOL	+1	31	1	1	1	1	1	2	1★	3★	Dir.
+GB
+Gustavo Balotelli
+BP
+Botafogo-PB
+63	64	ATA	+1	30	1	1	1	1	1	2	2★	3★	Dir.
+WI
+Windson
+CR
+Caxias-RS
+63	64	ZAG	+1	31	1	1	1	1	1	2	2★	3★	Dir.
+VF
+Vitor Feijão
+CR
+Caxias-RS
+63	64	PE	+1	30	1	1	1	1	1	2	3★	3★	Dir.
+ÉA
+Éverton Alemão
+BS
+Barra-SC
+63	64	ZAG	+1	33	57	41	45	56	64	61	2★	3★	Dir.
+BR
+Breno
+FIG
+Figueirense
+63	64	VOL	+1	26	77	37	57	56	61	63	3★	3★	Dir.
+DI
+Diego Ivo
+AMA
+Amazonas
+63	64	ZAG	+1	37	55	46	52	57	62	62	2★	1★	Dir.
+EZ
+Ezequiel
+FIG
+Figueirense
+63	64	LD	+1	33	69	54	60	64	60	66	3★	3★	Dir.
+RR
+Renan Rinaldi
+GAM
+Gama
+63	64	GOL	+1	33	1	1	1	1	1	2	1★	3★	Dir.
+IS
+Igor Silva
+YR
+Ypiranga-RS
+63	64	VOL	+1	30	1	1	1	1	1	2	3★	3★	Dir.
+MC
+Mateus Claus
+GUA
+Guarani
+63	64	GOL	+1	32	1	1	1	1	1	2	1★	3★	Dir.
+KE
+Kevyn
+
+Londrina
+63	64	LE	+1	28	66	47	52	60	60	63	2★	3★	Esq.
+VI
+Vitão
+BS
+Barra-SC
+63	63	ZAG	0	31	65	40	51	51	62	67	2★	2★	Dir.
+RP
+Rafinha Potiguar
+FIG
+Figueirense
+63	63	VOL	0	27	58	44	53	61	61	68	2★	3★	Dir.
+TH
+Thayllon
+PAY
+Paysandu
+63	63	PD	0	25	74	57	56	63	38	56	2★	3★	Esq.
+LA
+Léo Ataíde
+BRU
+Brusque
+63	63	LD	0	22	69	50	53	63	61	66	2★	3★	Dir.
+AC
+Anderson Conceição
+FIG
+Figueirense
+63	63	ZAG	0	37	38	43	46	49	64	65	2★	3★	Esq.
+OM
+Omar
+
+Goiatuba
+63	63	GOL	0	37	1	1	1	1	1	2	1★	3★	Dir.
+JO
+Joílson
+AMA
+Amazonas
+63	63	ZAG	0	35	1	1	1	1	1	2	2★	3★	Dir.
+ZC
+Zé Carlos
+YR
+Ypiranga-RS
+63	63	GOL	0	41	69	64	69	62	44	59	1★	2★	Dir.
+LE
+Leandro
+GAM
+Gama
+63	63	GOL	0	38	1	1	1	1	1	2	1★	3★	Dir.
+LU
+Luan
+GAM
+Gama
+63	63	PE	0	38	1	1	1	1	1	2	3★	3★	Esq.
+RD
+Reinaldo Dutra
+YR
+Ypiranga-RS
+63	63	ZAG	0	37	1	1	1	1	1	2	2★	3★	Dir.
+CS
+Caio Suassuna
+
+Avaí
+62	75	ATA	+13	19	1	1	1	1	1	2	2★	3★	Dir.
+FI
+Filipinho
+
+Avaí
+62	73	PE	+11	20	1	1	1	1	1	2	3★	3★	Dir.
+PH
+Pedro Henrique
+PAY
+Paysandu
+62	72	VOL	+10	19	74	59	60	62	61	61	3★	3★	Dir.
+WI
+Will
+
+Maranhão
+62	72	ATA	+10	27	65	87	78	79	34	77	2★	3★	Dir.
+JA
+João Andrade
+
+Londrina
+62	72	PD	+10	20	1	1	1	1	1	2	3★	3★	Esq.
+SP
+Sergio Palacios
+
+Ponte Preta
+62	72	ZAG	+10	21	64	37	38	45	68	58	2★	2★	Dir.
+NI
+Nicolas
+BS
+Barra-SC
+62	71	ATA	+9	25	67	62	54	62	36	60	4★	3★	Dir.
+KJ
+Kauã Jesus
+GUA
+Guarani
+62	71	PD	+9	23	73	58	51	59	48	53	3★	1★	Esq.
+HY
+Hyan
+
+Avaí
+62	71	MC	+9	22	72	58	52	65	52	56	2★	2★	Dir.
+TH
+Thalys
+
+Ponte Preta
+62	71	LD	+9	26	64	56	60	60	62	67	3★	2★	Dir.
+WE
+Wendel
+AMA
+Amazonas
+62	70	MC	+8	20	1	1	1	1	1	2	3★	3★	Esq.
+RV
+Renato Vischi
+
+Goiatuba
+62	69	ZAG	+7	28	50	49	49	57	62	64	4★	2★	Esq.
+CR
+Caio Rodrigues
+
+Londrina
+62	69	ZAG	+7	22	62	43	48	54	63	68	2★	3★	Dir.
+FA
+Felipe Amaral
+
+América-MG
+62	69	MC	+7	23	56	50	62	66	54	62	3★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+IB
+Italo Brito
+
+América-MG
+62	69	GOL	+7	20	69	53	67	71	40	69	1★	3★	Dir.
+TH
+Thallyson
+
+América-MG
+62	69	ZAG	+7	20	62	43	46	52	63	69	2★	3★	Dir.
+HE
+Heitor
+
+América-MG
+62	69	LD	+7	22	70	45	55	56	65	59	2★	3★	Dir.
+PC
+Pedro Cuiabá
+
+Avaí
+62	69	VOL	+7	24	63	48	57	64	57	63	2★	2★	Dir.
+RA
+Razera
+ITU
+Ituano
+62	68	ATA	+6	22	59	62	53	58	38	67	2★	3★	Dir.
+MM
+Marcos Marciliel
+ANÁ
+Anápolis
+62	68	LD	+6	26	70	44	54	56	61	59	2★	3★	Dir.
+RB
+Rafa Barcelos
+
+América-MG
+62	68	ZAG	+6	22	53	42	46	51	66	64	2★	3★	Dir.
+GS
+Gabriel Simples
+
+Avaí
+62	68	LD	+6	21	65	51	60	66	61	62	2★	3★	Dir.
+ÉL
+Élvis
+
+Ponte Preta
+62	68	MEI	+6	36	64	60	60	64	50	52	3★	3★	Esq.
+MA
+Mailson
+FIG
+Figueirense
+62	67	ATA	+5	23	63	63	55	60	41	63	2★	3★	Dir.
+FS
+Felipe Santiago
+FIG
+Figueirense
+62	67	ZAG	+5	24	50	41	45	55	60	66	2★	3★	Dir.
+MA
+Marco Antônio
+
+Floresta
+62	67	ZAG	+5	26	58	40	46	53	63	60	2★	3★	Dir.
+ZU
+Zulu
+
+Floresta
+62	67	ZAG	+5	28	54	39	42	53	62	63	2★	3★	Dir.
+AP
+Alex Paulino
+BRU
+Brusque
+62	67	VOL	+5	24	65	50	54	60	60	65	2★	3★	Dir.
+AM
+Abdul Mendy
+AMA
+Amazonas
+62	67	GOL	+5	24	1	1	1	1	1	2	1★	3★	Dir.
+NF
+Níkolas Francisco
+BS
+Barra-SC
+62	67	MEI	+5	20	1	1	1	1	1	2	3★	3★	Dir.
+WB
+Wesley Borges
+ITU
+Ituano
+62	67	GOL	+5	24	68	59	58	64	48	63	1★	3★	Dir.
+AF
+Afonso
+
+Floresta
+62	67	ZAG	+5	33	44	42	56	56	65	80	2★	2★	Dir.
+WA
+Wallyson
+ABC
+ABC
+62	67	ATA	+5	38	64	67	67	67	45	66	3★	3★	Dir.
+ED
+Edson
+GUA
+Guarani
+62	67	ZAG	+5	24	50	47	44	52	61	68	2★	3★	Dir.
+DP
+de Paula
+GAM
+Gama
+62	67	PD	+5	27	78	55	53	61	44	50	3★	3★	Esq.
+MB
+Matheus Barbosa
+BS
+Barra-SC
+62	67	VOL	+5	32	59	51	54	60	61	67	2★	3★	Dir.
+MA
+Macário
+BRU
+Brusque
+62	67	ATA	+5	25	70	61	57	60	36	60	2★	3★	Dir.
+VF
+Vitor Fonseca
+ANÁ
+Anápolis
+62	67	MC	+5	21	61	52	58	60	51	65	3★	3★	Dir.
+RM
+Rafael Monteiro
+
+Londrina
+62	67	LE	+5	22	73	44	52	57	64	59	3★	3★	Esq.
+LR
+Luan Ribeiro
+
+Londrina
+62	67	GOL	+5	29	69	62	65	69	42	59	1★	3★	Esq.
+MU
+Murilo
+
+Londrina
+62	67	VOL	+5	21	1	1	1	1	1	2	3★	3★	Dir.
+CM
+Caio Maia
+
+Londrina
+62	67	PE	+5	21	1	1	1	1	1	2	2★	3★	Dir.
+HB
+Henrique Braga
+
+América-MG
+62	67	VOL	+5	21	63	48	54	63	60	63	2★	3★	Dir.
+DP
+Diego Porfírio
+
+Ponte Preta
+62	67	LE	+5	27	68	44	54	57	60	64	3★	3★	Esq.
+LM
+Lucas Mila
+ANÁ
+Anápolis
+62	66	VOL	+4	23	63	50	54	64	61	64	2★	3★	Dir.
+DM
+Diogo Mourão
+
+Floresta
+62	66	PE	+4	22	71	58	53	68	37	58	3★	3★	Dir.
+BU
+Buga
+
+Floresta
+62	66	MC	+4	25	64	50	59	58	50	62	2★	3★	Dir.
+RS
+Ryan Santos
+BRU
+Brusque
+62	66	ZAG	+4	22	1	1	1	1	1	2	2★	3★	Dir.
+YM
+Yaider Mena
+AMA
+Amazonas
+62	66	VOL	+4	22	1	1	1	1	1	2	2★	3★	Dir.
+FC
+Fred Conte
+GUA
+Guarani
+62	66	GOL	+4	23	63	64	67	59	48	65	1★	2★	Dir.
+EL
+Elvinho
+BS
+Barra-SC
+62	66	MEI	+4	34	69	55	58	65	43	62	2★	3★	Dir.
+AP
+Augusto Potiguar
+BS
+Barra-SC
+62	66	LD	+4	31	66	46	52	56	62	55	2★	3★	Dir.
+MA
+Marcelinho
+BS
+Barra-SC
+62	66	PE	+4	27	80	52	52	60	42	57	3★	3★	Dir.
+KG
+Kauan Guilherme
+ANÁ
+Anápolis
+62	66	VOL	+4	21	60	49	52	55	61	64	2★	3★	Dir.
+CG
+Cássio Gabriel
+ANÁ
+Anápolis
+62	66	MEI	+4	34	66	54	58	65	40	55	3★	3★	Dir.
+AL
+Allison
+YR
+Ypiranga-RS
+62	66	MEI	+4	24	1	1	1	1	1	2	3★	3★	Dir.
+DB
+Daniel Baianinho
+
+Floresta
+62	66	PE	+4	27	74	58	52	59	37	56	3★	3★	Dir.
+LD
+Lucas Dias
+ITU
+Ituano
+62	66	LD	+4	21	1	1	1	1	1	2	2★	3★	Dir.
+MA
+Marlinho
+ITU
+Ituano
+62	66	PD	+4	21	1	1	1	1	1	2	3★	3★	Esq.
+MA
+Marcão
+PAY
+Paysandu
+62	66	GOL	+4	23	1	1	1	1	1	2	1★	3★	Dir.
+PC
+Pedro Carrerete
+PAY
+Paysandu
+62	66	ZAG	+4	28	1	1	1	1	1	2	2★	3★	Dir.
+TÍ
+Tiago Índio
+PAY
+Paysandu
+62	66	VOL	+4	24	1	1	1	1	1	2	2★	3★	Dir.
+GC
+Guilherme Cachoeira
+
+Londrina
+62	66	PE	+4	24	72	53	52	63	42	50	3★	3★	Dir.
+GD
+Gabriel Domingos
+
+América-MG
+62	66	VOL	+4	25	64	45	53	64	63	66	2★	3★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+PV
+Paulo Victor
+
+América-MG
+62	66	PD	+4	25	1	1	1	1	1	2	3★	3★	Esq.
+JV
+João Vitor
+
+Avaí
+62	66	LD	+4	24	73	42	55	62	62	61	3★	2★	Dir.
+GC
+Gabriel Cipriano
+
+Avaí
+62	66	PE	+4	26	1	1	1	1	1	2	3★	3★	Dir.
+NA
+Nicolas Araújo
+
+Ponte Preta
+62	66	MEI	+4	21	68	62	56	61	44	52	2★	3★	Dir.
+JU
+Juan
+
+Ponte Preta
+62	66	VOL	+4	20	68	46	62	51	63	57	2★	3★	Dir.
+GT
+Gustavo Telles
+
+Ponte Preta
+62	66	VOL	+4	21	68	59	63	66	60	58	2★	3★	Dir.
+YH
+Yan Henrique
+GUA
+Guarani
+62	65	LD	+3	21	74	45	54	59	59	66	2★	3★	Dir.
+LM
+Lucas Moura
+BRU
+Brusque
+62	65	GOL	+3	22	71	65	65	66	53	61	1★	3★	Esq.
+BS
+Breno Santos
+CR
+Caxias-RS
+62	65	VOL	+3	28	59	47	55	61	59	61	2★	3★	Dir.
+HE
+Helder
+ANÁ
+Anápolis
+62	65	ZAG	+3	26	1	1	1	1	1	2	2★	3★	Esq.
+BU
+Bull
+BP
+Botafogo-PB
+62	65	LE	+3	26	1	1	1	1	1	2	3★	3★	Esq.
+LG
+Luís Gustavo
+
+Maranhão
+62	65	ATA	+3	26	1	1	1	1	1	2	3★	3★	Dir.
+DG
+Davi Gabriel
+BRU
+Brusque
+62	65	LE	+3	29	61	56	54	57	64	47	3★	1★	Esq.
+TB
+Tomas Bastos
+UBE
+UberLÂNDIA
+62	65	MC	+3	34	64	54	60	61	53	61	3★	2★	Dir.
+GV
+Gustavo Vintecinco
+NA
+Nacional-AM
+62	65	ATA	+3	31	71	65	53	62	29	60	3★	3★	Esq.
+AM
+Arthur Martins
+FIG
+Figueirense
+62	65	PE	+3	26	75	61	52	63	41	54	3★	3★	Dir.
+BR
+Bryan
+AMA
+Amazonas
+62	65	ZAG	+3	24	1	1	1	1	1	2	2★	3★	Dir.
+MA
+Marquinho
+BS
+Barra-SC
+62	65	MEI	+3	24	1	1	1	1	1	2	3★	3★	Esq.
+GA
+Gaudencio
+BS
+Barra-SC
+62	65	MC	+3	23	1	1	1	1	1	2	3★	3★	Dir.
+AR
+Artur
+
+Londrina
+62	65	LE	+3	32	73	44	54	58	61	59	2★	3★	Esq.
+TÁ
+Tárik
+
+Londrina
+62	65	VOL	+3	33	60	55	56	60	65	68	2★	3★	Dir.
+GP
+Guilherme Portuga
+
+Londrina
+62	65	MEI	+3	28	64	61	59	63	45	56	2★	3★	Dir.
+MM
+Marcelo Maçola
+
+América-MG
+62	65	ATA	+3	24	66	58	52	59	38	62	2★	3★	Dir.
+ES
+Emerson Santos
+
+América-MG
+62	65	LD	+3	31	63	50	57	63	63	65	2★	3★	Dir.
+MM
+Miguel Morais
+
+Ponte Preta
+62	65	MEI	+3	21	70	54	60	59	42	53	2★	3★	Dir.
+JD
+João Damião
+
+Ponte Preta
+62	65	PE	+3	18	80	57	54	61	40	59	2★	3★	Dir.
+DN
+Dudu Nardini
+BP
+Botafogo-PB
+62	64	VOL	+2	29	58	55	67	59	54	59	3★	4★	Esq.
+JV
+João Vitor
+ANÁ
+Anápolis
+62	64	ATA	+2	28	65	61	51	59	39	68	2★	3★	Dir.
+IM
+Igor Morais
+BP
+Botafogo-PB
+62	64	ZAG	+2	28	57	45	49	56	62	63	2★	3★	Dir.
+CE
+Carlos Eduardo
+GUA
+Guarani
+62	64	VOL	+2	25	57	42	53	59	62	59	2★	3★	Dir.
+VA
+Vavá
+FIG
+Figueirense
+62	64	GOL	+2	27	1	1	1	1	1	2	1★	3★	Dir.
+GH
+Gustavo Henrique
+ANÁ
+Anápolis
+62	64	PD	+2	27	1	1	1	1	1	2	3★	3★	Dir.
+EC
+Ed Carlos
+BP
+Botafogo-PB
+62	64	MC	+2	25	1	1	1	1	1	2	3★	3★	Esq.
+AC
+Anderson Chaves
+BP
+Botafogo-PB
+62	64	ATA	+2	25	1	1	1	1	1	2	2★	3★	Dir.
+LU
+Lucão
+
+Maranhão
+62	64	ZAG	+2	26	1	1	1	1	1	2	2★	3★	Dir.
+GL
+Guilherme Lazaroni
+BS
+Barra-SC
+62	64	LE	+2	34	62	50	56	58	58	64	2★	2★	Esq.
+RO
+Roberto
+CR
+Caxias-RS
+62	64	LE	+2	36	66	47	52	61	63	64	3★	2★	Esq.
+MF
+Marcelo Freitas
+CR
+Caxias-RS
+62	64	MC	+2	32	54	62	63	63	56	67	3★	4★	Dir.
+MK
+Matheus Kayser
+BS
+Barra-SC
+62	64	GOL	+2	31	67	66	65	60	45	60	2★	3★	Dir.
+PV
+Paulo Vitor
+GAM
+Gama
+62	64	ZAG	+2	28	1	1	1	1	1	2	2★	3★	Esq.
+DL
+David Lucas
+GAM
+Gama
+62	64	VOL	+2	28	1	1	1	1	1	2	2★	3★	Esq.
+HS
+Heitor Silva
+VR
+Volta Redonda
+62	64	GOL	+2	27	1	1	1	1	1	2	1★	3★	Dir.
+RC
+Rafael Castro
+
+Goiatuba
+62	64	LE	+2	22	76	51	55	61	60	62	3★	3★	Esq.
+WC
+Wellington Carvalho
+ABC
+ABC
+62	64	ZAG	+2	33	43	32	35	35	66	69	2★	2★	Dir.
+RO
+Robinho
+BRU
+Brusque
+62	64	ATA	+2	22	1	1	1	1	1	2	2★	3★	Dir.
+VL
+Victor Lube
+AMA
+Amazonas
+62	64	GOL	+2	32	1	1	1	1	1	2	1★	3★	Dir.
+RO
+Ronan
+AMA
+Amazonas
+62	64	PE	+2	31	1	1	1	1	1	2	3★	3★	Dir.
+OG
+Otávio Gonçalves
+
+América-MG
+62	64	VOL	+2	20	56	49	52	61	58	65	3★	3★	Dir.
+IM
+Igor Maduro
+BP
+Botafogo-PB
+62	63	MC	+1	25	57	53	60	62	51	57	3★	4★	Dir.
+SA
+Salatiel
+CR
+Caxias-RS
+62	63	ATA	+1	34	1	1	1	1	1	2	3★	3★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+LG
+Léo Gobo
+YR
+Ypiranga-RS
+62	63	ZAG	+1	30	1	1	1	1	1	2	2★	3★	Dir.
+MI
+Michael
+BP
+Botafogo-PB
+62	63	GOL	+1	31	67	66	63	62	45	64	1★	3★	Esq.
+JV
+Junior Viçosa
+ASA
+ASA
+62	63	ATA	+1	37	64	63	57	59	42	66	3★	3★	Dir.
+WE
+Wellington
+GAM
+Gama
+62	63	ZAG	+1	35	58	40	49	49	62	62	2★	3★	Dir.
+LÚ
+Lúcio
+GAM
+Gama
+62	63	VOL	+1	30	1	1	1	1	1	2	2★	3★	Dir.
+RU
+Russo
+GAM
+Gama
+62	63	VOL	+1	30	1	1	1	1	1	2	3★	3★	Dir.
+DG
+Daniel Guerreiro
+GAM
+Gama
+62	63	ATA	+1	33	1	1	1	1	1	2	3★	3★	Dir.
+AS
+Ailton Silva
+ASA
+ASA
+62	63	LE	+1	31	1	1	1	1	1	2	2★	3★	Esq.
+HL
+Higor Leite
+ASA
+ASA
+62	63	MEI	+1	33	1	1	1	1	1	2	3★	3★	Dir.
+JS
+Jeferson Souza
+
+Floresta
+62	63	GOL	+1	32	1	1	1	1	1	2	1★	3★	Esq.
+BI
+Bismark
+
+Floresta
+62	63	MEI	+1	33	1	1	1	1	1	2	3★	3★	Dir.
+CL
+Cleiton
+YR
+Ypiranga-RS
+62	63	LD	+1	33	1	1	1	1	1	2	2★	3★	Dir.
+RL
+Robson Lopes
+YR
+Ypiranga-RS
+62	63	VOL	+1	34	63	46	54	64	59	67	3★	3★	Dir.
+JV
+João Vitor
+
+Londrina
+62	63	MC	+1	28	67	48	61	67	53	62	2★	3★	Dir.
+PG
+Paulo Gianezini
+BRU
+Brusque
+62	62	GOL	0	35	70	62	66	65	45	61	2★	2★	Esq.
+PC
+Pedro Costa
+VR
+Volta Redonda
+62	62	LD	0	33	63	49	56	62	61	68	2★	3★	Dir.
+JV
+João Vithor
+BRU
+Brusque
+62	62	MEI	0	21	62	54	58	62	42	63	2★	3★	Dir.
+DE
+Deivity
+VR
+Volta Redonda
+62	62	GOL	0	35	50	50	50	50	50	50	2★	3★	Dir.
+EV
+Erick Varão
+NA
+Nacional-AM
+62	62	MD	0	30	72	53	54	66	41	57	2★	3★	Dir.
+MO
+Moisés
+GAM
+Gama
+62	62	MC	0	35	1	1	1	1	1	2	3★	3★	Dir.
+CR
+Cris
+ASA
+ASA
+62	62	GOL	0	36	1	1	1	1	1	2	2★	3★	Dir.
+FA
+Fábio Aguiar
+ASA
+ASA
+62	62	ZAG	0	37	1	1	1	1	1	2	2★	3★	Esq.
+MA
+Matheusinho
+
+Floresta
+62	62	MEI	0	28	64	54	62	62	33	55	3★	3★	Esq.
+LM
+Lucas Marques
+ABC
+ABC
+62	62	LD	0	28	74	38	49	62	60	64	5★	3★	Dir.
+RS
+Renan Silva
+
+Goiatuba
+62	62	LD	0	22	71	43	49	61	59	63	2★	3★	Dir.
+DC
+Daniel Costa
+
+Goiatuba
+62	62	MEI	0	38	1	1	1	1	1	2	2★	3★	Dir.
+LS
+Lucas Souza
+ABC
+ABC
+61	69	ZAG	+8	28	63	43	40	52	69	59	2★	2★	Dir.
+CT
+Cayo Tenório
+ABC
+ABC
+61	69	LD	+8	27	77	45	58	60	61	65	3★	4★	Dir.
+ER
+Erick
+BP
+Botafogo-PB
+61	68	LD	+7	23	68	45	50	61	59	59	3★	3★	Esq.
+MA
+Matheus Alves
+ABC
+ABC
+61	68	GOL	+7	32	58	56	70	55	62	62	1★	3★	Dir.
+VR
+Victor Reis
+ITU
+Ituano
+61	67	MEI	+6	22	66	56	56	63	43	60	3★	3★	Dir.
+HE
+Henrico
+PAY
+Paysandu
+61	67	VOL	+6	21	53	47	54	59	61	62	2★	3★	Dir.
+JC
+José Catula
+
+Goiatuba
+61	67	GOL	+6	22	62	65	60	66	39	61	2★	3★	Dir.
+KB
+Kauan Bruno
+YR
+Ypiranga-RS
+61	66	VOL	+5	21	67	56	56	61	61	62	2★	3★	Dir.
+MM
+Marcelo Maia
+
+Floresta
+61	66	LE	+5	20	66	44	52	62	58	61	3★	3★	Esq.
+AR
+Arilson
+
+Floresta
+61	66	VOL	+5	23	68	49	55	63	56	62	2★	3★	Dir.
+MD
+Márcio Defendi
+ANÁ
+Anápolis
+61	66	GOL	+5	22	1	1	1	1	1	2	1★	3★	Dir.
+LV
+Lucas Vargas
+BS
+Barra-SC
+61	66	ATA	+5	21	1	1	1	1	1	2	2★	3★	Esq.
+DT
+Dhônata Tavares
+BP
+Botafogo-PB
+61	66	LE	+5	22	1	1	1	1	1	2	2★	3★	Esq.
+DH
+Dudu Hatamoto
+BP
+Botafogo-PB
+61	66	PE	+5	23	1	1	1	1	1	2	3★	3★	Dir.
+DP
+Danilo Peu
+PAY
+Paysandu
+61	66	PE	+5	23	77	57	48	62	34	53	3★	3★	Dir.
+MA
+Maiky
+FIG
+Figueirense
+61	66	ATA	+5	21	63	61	55	58	28	65	2★	3★	Dir.
+GS
+Gustavo Simões
+YR
+Ypiranga-RS
+61	66	ATA	+5	24	1	1	1	1	1	2	2★	3★	Dir.
+VL
+Vitor Luiz
+ABC
+ABC
+61	66	GOL	+5	30	62	62	62	63	68	63	1★	3★	Dir.
+JV
+João Vinícius
+BS
+Barra-SC
+61	66	LE	+5	22	68	42	47	56	62	59	2★	3★	Dir.
+LG
+Léo Guerra
+AMA
+Amazonas
+61	66	PE	+5	23	71	56	51	62	36	56	3★	3★	Dir.
+FF
+Felipe Felippi
+CR
+Caxias-RS
+61	66	LD	+5	27	68	40	50	60	60	61	2★	3★	Dir.
+JL
+João Lucas
+CR
+Caxias-RS
+61	66	PD	+5	26	74	56	51	59	41	58	3★	3★	Dir.
+RA
+Ranisson
+YR
+Ypiranga-RS
+61	66	LD	+5	24	1	1	1	1	1	2	2★	3★	Dir.
+JT
+João Tavares
+
+Londrina
+61	66	VOL	+5	22	66	43	50	58	62	61	2★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+RS
+Rafael Soares
+
+Londrina
+61	66	LE	+5	21	70	43	47	60	62	54	2★	3★	Esq.
+VF
+Vinicius Ferrari
+
+Ponte Preta
+61	66	GOL	+5	23	62	67	56	66	43	51	1★	3★	Dir.
+PA
+Paulinho
+ASA
+ASA
+61	65	LD	+4	34	73	43	48	56	60	54	2★	3★	Dir.
+UC
+Udeh Clinton
+BRU
+Brusque
+61	65	PD	+4	24	74	56	53	61	45	57	3★	3★	Dir.
+PA
+Patrick
+ANÁ
+Anápolis
+61	65	MC	+4	21	1	1	1	1	1	2	3★	3★	Dir.
+DR
+da Rocha
+BS
+Barra-SC
+61	65	LE	+4	22	1	1	1	1	1	2	2★	3★	Esq.
+KR
+Kayque Ryann
+BS
+Barra-SC
+61	65	LD	+4	22	1	1	1	1	1	2	2★	3★	Dir.
+CG
+Caio Garcia
+BP
+Botafogo-PB
+61	65	VOL	+4	22	1	1	1	1	1	2	2★	3★	Dir.
+LC
+Lucas Couto
+BP
+Botafogo-PB
+61	65	MC	+4	19	57	48	55	62	52	59	3★	3★	Dir.
+GT
+Gabriel Toebe
+CR
+Caxias-RS
+61	65	GOL	+4	24	1	1	1	1	1	2	1★	3★	Esq.
+WR
+Wellington Reis
+ABC
+ABC
+61	65	VOL	+4	35	70	49	57	68	65	65	2★	3★	Dir.
+RE
+Renan
+UBE
+UberLÂNDIA
+61	65	ZAG	+4	25	60	53	49	56	65	57	2★	2★	Dir.
+DA
+Darlan
+GAM
+Gama
+61	65	ZAG	+4	23	1	1	1	1	1	2	2★	3★	Dir.
+ED
+Eduardo
+
+Floresta
+61	65	ZAG	+4	24	1	1	1	1	1	2	2★	3★	Dir.
+GA
+Giovani Albuquerque
+BS
+Barra-SC
+61	65	ATA	+4	25	1	1	1	1	1	2	3★	3★	Dir.
+ED
+Eduardo
+PAY
+Paysandu
+61	65	LD	+4	25	1	1	1	1	1	2	2★	3★	Dir.
+FA
+Fabricio Aguiar
+VR
+Volta Redonda
+61	65	LD	+4	26	1	1	1	1	1	2	2★	3★	Dir.
+VC
+Vinicius Charopem
+YR
+Ypiranga-RS
+61	65	PD	+4	28	1	1	1	1	1	2	3★	3★	Dir.
+GJ
+Gabriel Jesus
+BS
+Barra-SC
+61	65	ZAG	+4	20	60	42	48	51	61	63	2★	3★	Dir.
+FA
+Fabricio
+
+Londrina
+61	65	PE	+4	22	1	1	1	1	1	2	3★	3★	Esq.
+RA
+Randerson
+ABC
+ABC
+61	64	VOL	+3	22	63	54	59	60	57	67	2★	3★	Dir.
+BR
+Brunão
+ABC
+ABC
+61	64	ATA	+3	28	1	1	1	1	1	2	2★	3★	Dir.
+LF
+Luiz Fernando
+ABC
+ABC
+61	64	PD	+3	27	75	56	57	67	42	62	2★	3★	Dir.
+YN
+Ynaiã
+GUA
+Guarani
+61	64	LD	+3	27	71	38	52	56	59	57	2★	3★	Dir.
+JM
+JP Martins
+BRU
+Brusque
+61	64	PE	+3	26	1	1	1	1	1	2	3★	3★	Esq.
+IG
+Igo Gabriel
+FIG
+Figueirense
+61	64	GOL	+3	25	1	1	1	1	1	2	1★	3★	Dir.
+TH
+Thalles
+
+Goiatuba
+61	64	MEI	+3	28	75	51	50	63	35	51	3★	3★	Esq.
+NS
+Nicolas Schulz
+YR
+Ypiranga-RS
+61	64	LE	+3	26	1	1	1	1	1	2	2★	3★	Esq.
+EH
+Erik Henrique
+
+Goiatuba
+61	64	ZAG	+3	29	1	1	1	1	1	2	2★	3★	Dir.
+ER
+Erverson
+
+Maranhão
+61	64	ATA	+3	28	1	1	1	1	1	2	2★	3★	Esq.
+JP
+Jean Pierre
+BS
+Barra-SC
+61	63	ZAG	+2	33	54	51	48	58	64	56	2★	2★	Dir.
+RI
+Rian
+GUA
+Guarani
+61	63	LD	+2	22	66	49	52	54	59	67	2★	3★	Dir.
+RS
+Renato Soares
+GAM
+Gama
+61	63	MEI	+2	27	65	54	57	59	50	60	3★	3★	Dir.
+WA
+Wandson
+ASA
+ASA
+61	63	PD	+2	28	1	1	1	1	1	2	2★	3★	Esq.
+FA
+Fabão
+ABC
+ABC
+61	63	ZAG	+2	27	57	40	45	52	62	62	2★	3★	Dir.
+EU
+Euller
+
+Goiatuba
+61	63	ZAG	+2	31	63	41	48	56	59	62	2★	3★	Dir.
+BN
+Bruno Nunes
+
+Goiatuba
+61	63	ATA	+2	36	67	66	60	55	49	58	2★	3★	Dir.
+ED
+Eduardo
+GAM
+Gama
+61	63	ZAG	+2	31	60	43	31	47	64	69	2★	3★	Dir.
+HE
+Herbert
+
+Londrina
+61	63	PE	+2	27	1	1	1	1	1	2	3★	3★	Dir.
+ED
+Edílson
+BP
+Botafogo-PB
+61	62	GOL	+1	23	58	66	58	64	40	65	1★	3★	Dir.
+AL
+Allef
+ASA
+ASA
+61	62	VOL	+1	32	1	1	1	1	1	2	3★	3★	Dir.
+JL
+Jeferson Lopes
+ASA
+ASA
+61	62	VOL	+1	30	1	1	1	1	1	2	3★	3★	Dir.
+NO
+Nonato
+
+Floresta
+61	62	VOL	+1	30	1	1	1	1	1	2	2★	3★	Dir.
+DU
+Dudu
+FIG
+Figueirense
+61	62	MEI	+1	28	68	47	62	67	48	49	3★	3★	Dir.
+KW
+Kaio Wilker
+NA
+Nacional-AM
+61	62	MEI	+1	33	1	1	1	1	1	2	2★	3★	Dir.
+FS
+Fábio Sá
+
+Goiatuba
+61	62	LD	+1	31	1	1	1	1	1	2	2★	3★	Dir.
+AL
+Alef Leite
+
+Goiatuba
+61	62	PD	+1	32	1	1	1	1	1	2	3★	3★	Dir.
+AN
+Antônio
+FIG
+Figueirense
+61	61	GOL	0	23	62	59	60	65	44	67	1★	3★	Dir.
+HS
+Henrique Salomoni
+PAY
+Paysandu
+61	61	VOL	0	21	68	47	55	63	58	63	2★	3★	Dir.
+GG
+Gabriel Galhardo
+GAM
+Gama
+61	61	VOL	0	32	60	48	55	59	57	68	2★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+VR
+Vitor Ricardo
+FIG
+Figueirense
+61	61	LD	0	26	50	50	50	50	50	50	2★	3★	Dir.
+VA
+Valdo
+
+Floresta
+61	61	ZAG	0	34	1	1	1	1	1	2	2★	3★	Dir.
+RC
+Rafael Conceição
+UBE
+UberLÂNDIA
+61	61	MEI	0	22	61	49	62	58	44	51	2★	3★	Dir.
+VT
+Vinícius Tsumita
+
+Goiatuba
+61	61	VOL	0	28	50	50	50	50	50	50	2★	3★	Esq.
+WA
+Warley
+BS
+Barra-SC
+60	74	MEI	+14	26	65	55	56	61	35	62	3★	2★	Esq.
+TH
+Thalissinho
+ABC
+ABC
+60	72	PE	+12	21	74	62	55	60	32	62	3★	3★	Dir.
+JV
+Júlio Vitor
+
+Goiatuba
+60	72	PE	+12	25	60	60	66	66	62	66	2★	3★	Dir.
+RE
+Renanzinho
+NA
+Nacional-AM
+60	71	PD	+11	25	60	60	66	66	62	66	1★	2★	Dir.
+RB
+Renan Bernabé
+BS
+Barra-SC
+60	70	ATA	+10	23	68	61	44	52	47	49	4★	4★	Dir.
+NA
+Nathan
+UBE
+UberLÂNDIA
+60	69	LE	+9	28	68	52	59	65	65	69	3★	2★	Esq.
+MI
+Michel
+NA
+Nacional-AM
+60	69	ZAG	+9	25	63	28	32	40	58	72	2★	2★	Dir.
+VG
+Vinicius Gugel
+
+Avaí
+60	69	VOL	+9	19	1	1	1	1	1	2	2★	3★	Dir.
+CA
+Caike
+BS
+Barra-SC
+60	68	MC	+8	21	64	51	58	56	52	59	2★	3★	Dir.
+NM
+Nicolas Moreira
+ITU
+Ituano
+60	68	MEI	+8	21	73	56	57	63	39	59	3★	3★	Dir.
+GN
+Guilherme Nogueira
+UBE
+UberLÂNDIA
+60	68	GOL	+8	27	70	61	64	71	38	64	2★	3★	Dir.
+LR
+Léo Reis
+UBE
+UberLÂNDIA
+60	68	PD	+8	25	79	56	57	63	39	53	3★	3★	Dir.
+GA
+Galdino
+GUA
+Guarani
+60	68	VOL	+8	21	1	1	1	1	1	2	2★	3★	Dir.
+OZ
+Oziel
+ABC
+ABC
+60	67	VOL	+7	20	67	49	53	58	59	63	2★	3★	Dir.
+JH
+José Henrique
+ANÁ
+Anápolis
+60	67	MC	+7	19	1	1	1	1	1	2	3★	3★	Dir.
+GC
+Gabriel Costa
+BS
+Barra-SC
+60	67	LE	+7	19	1	1	1	1	1	2	2★	3★	Esq.
+KJ
+Kauã Jonathan
+
+Londrina
+60	67	ATA	+7	19	1	1	1	1	1	2	3★	3★	Dir.
+BL
+Bruno Leite
+ABC
+ABC
+60	66	MEI	+6	26	68	55	57	62	44	63	3★	3★	Dir.
+LI
+Libonati
+PAY
+Paysandu
+60	66	VOL	+6	21	51	49	51	55	62	61	2★	3★	Dir.
+NB
+Nathan Baroni
+AMA
+Amazonas
+60	66	GOL	+6	18	1	1	1	1	1	2	1★	3★	Dir.
+SA
+Saymon
+BS
+Barra-SC
+60	66	ATA	+6	22	71	57	52	58	41	61	2★	3★	Esq.
+LI
+Lima
+ABC
+ABC
+60	66	MC	+6	27	63	54	60	60	50	58	2★	3★	Esq.
+AM
+Alison Matheus
+AMA
+Amazonas
+60	66	ATA	+6	22	72	60	49	54	34	56	2★	3★	Dir.
+RF
+Rafa Fonseca
+BRU
+Brusque
+60	66	MEI	+6	21	67	54	56	60	40	55	3★	3★	Dir.
+GB
+Gabriel Batista
+ANÁ
+Anápolis
+60	66	MEI	+6	22	62	56	56	61	42	51	3★	3★	Dir.
+MA
+Marcelo Augusto
+UBE
+UberLÂNDIA
+60	65	ZAG	+5	33	56	46	48	54	66	67	2★	3★	Dir.
+MM
+Max Miller
+UBE
+UberLÂNDIA
+60	65	ZAG	+5	28	61	41	48	54	63	65	2★	3★	Dir.
+MN
+Matheus Nunes
+CR
+Caxias-RS
+60	65	VOL	+5	23	57	54	54	58	59	60	2★	3★	Dir.
+GF
+Gabriel Ferreira
+UBE
+UberLÂNDIA
+60	65	ZAG	+5	29	58	45	46	53	65	70	2★	3★	Esq.
+IB
+Iarley Brito
+PAY
+Paysandu
+60	65	ZAG	+5	21	1	1	1	1	1	2	2★	3★	Dir.
+LB
+Léo Bahia
+ASA
+ASA
+60	65	VOL	+5	23	1	1	1	1	1	2	3★	3★	Dir.
+JR
+Juninho Ramos
+VR
+Volta Redonda
+60	65	VOL	+5	24	68	51	57	62	54	63	2★	2★	Esq.
+IL
+Italo Lucas
+BRU
+Brusque
+60	65	LD	+5	21	1	1	1	1	1	2	2★	3★	Dir.
+PM
+Pedro Medeiros
+BRU
+Brusque
+60	65	LD	+5	24	1	1	1	1	1	2	2★	3★	Dir.
+WE
+Wendel
+FIG
+Figueirense
+60	65	MEI	+5	20	1	1	1	1	1	2	3★	3★	Dir.
+DU
+Dudu
+YR
+Ypiranga-RS
+60	65	LE	+5	23	1	1	1	1	1	2	2★	3★	Esq.
+ZA
+Zé Adilson
+YR
+Ypiranga-RS
+60	65	ZAG	+5	22	1	1	1	1	1	2	2★	3★	Dir.
+PL
+Pedro Lucas
+YR
+Ypiranga-RS
+60	65	PD	+5	23	1	1	1	1	1	2	3★	3★	Dir.
+TL
+Thiago Lopes
+NA
+Nacional-AM
+60	65	ZAG	+5	24	57	37	44	56	59	60	2★	3★	Dir.
+MA
+Matheuzinho
+BS
+Barra-SC
+60	65	PD	+5	20	74	56	54	61	39	53	3★	3★	Dir.
+ZC
+Zé Carlos
+FIG
+Figueirense
+60	65	PD	+5	23	76	51	52	61	40	51	3★	3★	Dir.
+KC
+Kauã Caveirão
+ANÁ
+Anápolis
+60	65	ATA	+5	21	1	1	1	1	1	2	3★	3★	Dir.
+GU
+Guga
+AMA
+Amazonas
+60	65	MC	+5	20	1	1	1	1	1	2	3★	3★	Dir.
+KV
+Kauan Vitor
+AMA
+Amazonas
+60	65	LE	+5	20	1	1	1	1	1	2	2★	3★	Esq.
+JF
+Juliano Fabro
+VR
+Volta Redonda
+60	65	VOL	+5	27	1	1	1	1	1	2	3★	3★	Dir.
+LR
+Léo Rafael
+YR
+Ypiranga-RS
+60	65	MC	+5	25	1	1	1	1	1	2	2★	3★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+NZ
+Nathan Zamith
+YR
+Ypiranga-RS
+60	65	MEI	+5	21	1	1	1	1	1	2	3★	3★	Dir.
+BR
+Bryam
+YR
+Ypiranga-RS
+60	65	PD	+5	25	1	1	1	1	1	2	3★	3★	Esq.
+CA
+Cainã
+
+Londrina
+60	65	VOL	+5	19	61	48	56	59	58	66	2★	3★	Dir.
+FA
+Fernando Asafe
+
+Londrina
+60	65	ATA	+5	20	69	60	52	58	41	58	3★	3★	Dir.
+GM
+Guilherme Martins
+
+Ponte Preta
+60	65	LD	+5	21	68	41	52	57	56	59	2★	3★	Dir.
+KA
+Kawann
+
+Ponte Preta
+60	65	LD	+5	21	65	42	48	59	58	53	2★	3★	Dir.
+VR
+Vitor Ribeiro
+
+Ponte Preta
+60	65	ATA	+5	27	62	61	45	54	35	60	3★	3★	Dir.
+GA
+Gustavo Almeida
+
+Ponte Preta
+60	65	ZAG	+5	38	74	59	62	65	59	62	2★	3★	Dir.
+MB
+Mateus Bernardo
+ABC
+ABC
+60	64	MC	+4	21	66	48	54	61	53	61	3★	3★	Esq.
+EA
+Edu Araujo
+YR
+Ypiranga-RS
+60	64	GOL	+4	24	46	45	52	53	27	51	1★	2★	Dir.
+DA
+Darlan
+ABC
+ABC
+60	64	ZAG	+4	21	60	40	39	55	58	67	2★	3★	Dir.
+RU
+Rubinho
+ANÁ
+Anápolis
+60	64	LD	+4	23	63	39	50	58	61	57	2★	3★	Dir.
+EV
+Evanderson
+UBE
+UberLÂNDIA
+60	64	VOL	+4	28	54	53	55	64	56	66	2★	5★	Dir.
+RA
+Rayne
+UBE
+UberLÂNDIA
+60	64	ZAG	+4	29	60	49	52	59	62	62	2★	3★	Esq.
+LR
+Lucas Rodrigues
+PAY
+Paysandu
+60	64	ZAG	+4	24	52	44	43	53	60	62	2★	3★	Dir.
+CH
+Choco
+FIG
+Figueirense
+60	64	MEI	+4	25	74	51	56	65	40	54	3★	3★	Dir.
+RP
+Raylison Pacheco
+AMA
+Amazonas
+60	64	LD	+4	20	1	1	1	1	1	2	2★	3★	Dir.
+FA
+Felipe Alves
+ANÁ
+Anápolis
+60	64	MC	+4	20	1	1	1	1	1	2	3★	3★	Dir.
+MA
+Marcelo
+CR
+Caxias-RS
+60	64	GOL	+4	26	62	62	62	62	35	62	1★	3★	Dir.
+JE
+Jean
+
+Maranhão
+60	64	GOL	+4	34	62	57	62	57	40	62	1★	2★	Dir.
+MA
+Miguel Angelo
+PAY
+Paysandu
+60	64	ATA	+4	20	63	62	49	56	38	59	2★	3★	Dir.
+JV
+João Victor
+
+Floresta
+60	64	ZAG	+4	24	1	1	1	1	1	2	2★	3★	Esq.
+CA
+Caetano
+VR
+Volta Redonda
+60	64	VOL	+4	21	1	1	1	1	1	2	2★	3★	Dir.
+ES
+Esquerdinha
+BS
+Barra-SC
+60	64	VOL	+4	23	1	1	1	1	1	2	3★	3★	Esq.
+DM
+Dudu Mandai
+ABC
+ABC
+60	64	LE	+4	33	71	44	49	59	63	60	3★	2★	Esq.
+JR
+Juan Rocha
+
+Avaí
+60	64	ATA	+4	22	64	60	47	50	40	61	2★	3★	Dir.
+GB
+Guilherme Borges
+
+Floresta
+60	63	VOL	+3	27	65	51	56	59	59	61	2★	3★	Dir.
+SA
+Sammuel
+ASA
+ASA
+60	63	MEI	+3	25	66	50	50	59	34	49	3★	3★	Esq.
+AR
+Arthurzinho
+ASA
+ASA
+60	63	LE	+3	26	67	44	46	64	60	63	2★	2★	Esq.
+VL
+Victor Lima
+ASA
+ASA
+60	63	PE	+3	24	1	1	1	1	1	2	3★	3★	Dir.
+RA
+Raynan
+FIG
+Figueirense
+60	63	VOL	+3	25	1	1	1	1	1	2	2★	3★	Dir.
+IA
+Icaro Alves
+NA
+Nacional-AM
+60	63	VOL	+3	29	1	1	1	1	1	2	2★	3★	Dir.
+DA
+Daniel
+
+Goiatuba
+60	63	MC	+3	27	67	55	55	64	40	56	2★	2★	Esq.
+GS
+Gabriel Silva
+
+Goiatuba
+60	63	PD	+3	22	72	53	58	60	37	52	2★	3★	Dir.
+RA
+Renan Areias
+FIG
+Figueirense
+60	63	VOL	+3	28	55	47	51	57	60	61	2★	3★	Dir.
+AL
+Almeida
+
+Maranhão
+60	63	ZAG	+3	20	1	1	1	1	1	2	2★	3★	Dir.
+JU
+Juninho
+
+Londrina
+60	63	MEI	+3	27	68	57	55	64	43	59	3★	3★	Dir.
+IV
+Iverton
+AMA
+Amazonas
+60	62	ZAG	+2	25	59	43	45	54	62	56	2★	2★	Dir.
+LL
+Lucas Lourenço
+GAM
+Gama
+60	62	MEI	+2	25	1	1	1	1	1	2	3★	3★	Dir.
+TH
+Thailor
+
+Floresta
+60	62	ATA	+2	26	1	1	1	1	1	2	3★	3★	Dir.
+DA
+Danrley
+
+Floresta
+60	62	VOL	+2	25	1	1	1	1	1	2	3★	3★	Dir.
+RM
+Rafa Marcos
+
+Floresta
+60	62	MEI	+2	27	1	1	1	1	1	2	2★	3★	Dir.
+DS
+Da Silva
+UBE
+UberLÂNDIA
+60	62	ATA	+2	27	1	1	1	1	1	2	2★	3★	Dir.
+FR
+Frank
+
+Goiatuba
+60	62	LE	+2	25	74	43	52	56	57	58	2★	3★	Esq.
+RI
+Rick
+BS
+Barra-SC
+60	62	MEI	+2	21	1	1	1	1	1	2	2★	3★	Esq.
+RG
+Ryan Gómez
+BS
+Barra-SC
+60	62	PE	+2	20	1	1	1	1	1	2	3★	3★	Dir.
+LC
+Léo Carvalho
+ASA
+ASA
+60	61	VOL	+1	27	64	50	53	57	54	64	2★	3★	Dir.
+FR
+Filipe Ramon
+ASA
+ASA
+60	61	LE	+1	33	71	48	50	60	57	58	2★	3★	Esq.
+PA
+Pablo
+FIG
+Figueirense
+60	61	PD	+1	34	1	1	1	1	1	2	2★	3★	Dir.
+VL
+Vinícius Leite
+AMA
+Amazonas
+60	61	PD	+1	33	1	1	1	1	1	2	2★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+CA
+Carioca
+ANÁ
+Anápolis
+60	61	ZAG	+1	26	62	42	41	48	61	58	2★	3★	Dir.
+MM
+Mateus Müller
+NA
+Nacional-AM
+60	61	LE	+1	31	1	1	1	1	1	2	2★	3★	Esq.
+IS
+Islan
+
+Floresta
+60	61	ZAG	+1	30	56	46	47	49	61	56	2★	3★	Dir.
+JD
+Jhony Douglas
+
+Floresta
+60	61	VOL	+1	29	1	1	1	1	1	2	2★	3★	Dir.
+IB
+Igor Bahia
+
+Londrina
+60	61	ATA	+1	33	1	1	1	1	1	2	2★	3★	Dir.
+JV
+João Victor
+ABC
+ABC
+60	60	ZAG	0	31	50	50	50	50	50	50	2★	3★	Esq.
+BE
+Ben-Hur
+UBE
+UberLÂNDIA
+60	60	LD	0	30	50	50	50	50	50	50	2★	3★	Dir.
+MA
+Marthã
+ITU
+Ituano
+60	60	VOL	0	29	50	50	50	50	50	50	2★	3★	Dir.
+JP
+Jonatas Paulista
+UBE
+UberLÂNDIA
+60	60	VOL	0	32	61	47	58	63	53	62	2★	3★	Dir.
+GX
+Guilherme Xavier
+ITU
+Ituano
+60	60	VOL	0	32	66	39	54	64	58	69	2★	2★	Dir.
+AL
+Alison
+NA
+Nacional-AM
+60	60	ZAG	0	28	67	37	48	50	52	67	2★	2★	Dir.
+FL
+Flávio
+FIG
+Figueirense
+60	60	VOL	0	26	52	41	50	50	57	70	2★	3★	Dir.
+LK
+Lucas Kallyel
+ANÁ
+Anápolis
+60	60	MEI	0	22	60	37	46	52	30	39	2★	2★	Dir.
+NM
+Nathan Melo
+GUA
+Guarani
+60	60	VOL	0	25	69	45	50	61	60	68	2★	3★	Dir.
+ÉB
+Éverton Brito
+GUA
+Guarani
+60	60	PE	0	31	59	49	41	51	29	38	2★	3★	Esq.
+JA
+Jacó
+UBE
+UberLÂNDIA
+60	60	ATA	0	30	50	50	50	50	50	50	2★	3★	Dir.
+NP
+Neto Paraíba
+
+Avaí
+60	60	VOL	0	34	63	34	43	47	44	55	2★	2★	Dir.
+FE
+Fellipinho
+
+Londrina
+60	60	PD	0	22	50	50	50	50	50	50	2★	3★	Esq.
+ZA
+Zanella
+
+Londrina
+60	60	GOL	0	22	50	50	50	50	50	50	2★	3★	Dir.
+VF
+Victor Feitosa
+
+Londrina
+60	60	VOL	0	30	50	50	50	50	50	50	2★	3★	Dir.
+CM
+Cássio Meneses
+
+América-MG
+60	60	GOL	0	24	60	65	60	60	28	60	1★	3★	Dir.
+FÁ
+Fábio
+
+América-MG
+60	60	LD	0	25	63	47	52	55	59	61	2★	3★	Dir.
+ZR
+Zé Ricardo
+
+Avaí
+60	60	VOL	0	30	70	46	53	59	52	63	2★	3★	Dir.
+IS
+Isaías
+
+Avaí
+60	60	PE	0	22	73	52	48	60	32	52	3★	3★	Dir.
+MU
+Murilo
+
+Ponte Preta
+60	60	VOL	0	27	52	46	51	54	55	59	2★	3★	Esq.
+GV
+Guilherme Viana
+
+Ponte Preta
+60	60	GOL	0	23	58	57	58	58	40	58	1★	2★	Dir.
+FS
+Felipe Sales
+
+Maranhão
+59	71	VOL	+12	25	60	60	66	66	62	66	3★	3★	Dir.
+FC
+Felipe Cruz
+
+Maranhão
+59	70	ATA	+11	26	56	59	42	55	25	59	2★	3★	Dir.
+MC
+Matheus Capixaba
+PAY
+Paysandu
+59	66	ATA	+7	20	69	57	47	54	39	57	2★	3★	Dir.
+TD
+Thiago Diniz
+BS
+Barra-SC
+59	66	ZAG	+7	18	58	41	43	56	58	58	2★	3★	Dir.
+JO
+Jonathan
+ABC
+ABC
+59	66	LD	+7	24	75	58	61	63	59	62	3★	2★	Dir.
+BA
+Balão
+UBE
+UberLÂNDIA
+59	65	MC	+6	23	1	1	1	1	1	2	3★	3★	Dir.
+JA
+Jackson
+BS
+Barra-SC
+59	65	ZAG	+6	20	57	42	41	54	59	57	2★	3★	Esq.
+KL
+Kaio Luciano
+AMA
+Amazonas
+59	65	LE	+6	21	73	48	50	56	56	55	2★	3★	Dir.
+LF
+Luis Fernando
+CR
+Caxias-RS
+59	65	VOL	+6	21	54	48	54	58	59	58	2★	3★	Dir.
+YG
+Ygor
+ANÁ
+Anápolis
+59	65	GOL	+6	21	61	60	67	60	46	56	1★	3★	Dir.
+GR
+Gabriel Ribeiro
+ANÁ
+Anápolis
+59	65	GOL	+6	21	68	60	59	57	44	61	1★	3★	Dir.
+DR
+Danilo Regio
+ANÁ
+Anápolis
+59	65	ZAG	+6	23	60	42	46	45	59	62	2★	3★	Dir.
+GF
+Gustavo Filho
+ANÁ
+Anápolis
+59	64	ATA	+5	20	62	56	46	58	40	58	3★	3★	Dir.
+DI
+Dionathan
+BS
+Barra-SC
+59	64	VOL	+5	20	56	50	55	60	57	60	2★	3★	Dir.
+JP
+José Pedro
+ASA
+ASA
+59	64	ZAG	+5	20	1	1	1	1	1	2	2★	3★	Dir.
+RÍ
+Rafael Índio
+
+Floresta
+59	64	ZAG	+5	21	1	1	1	1	1	2	2★	3★	Esq.
+GN
+Guilherme Nunes
+VR
+Volta Redonda
+59	64	GOL	+5	22	1	1	1	1	1	2	1★	3★	Dir.
+CH
+Caio Henrique
+VR
+Volta Redonda
+59	64	VOL	+5	21	1	1	1	1	1	2	2★	3★	Esq.
+JV
+José Vinicius
+BRU
+Brusque
+59	64	GOL	+5	20	1	1	1	1	1	2	1★	3★	Dir.
+WE
+Wendel
+VR
+Volta Redonda
+59	64	PE	+5	23	1	1	1	1	1	2	3★	3★	Dir.
+VI
+Vitinho
+NA
+Nacional-AM
+59	64	ATA	+5	24	1	1	1	1	1	2	2★	3★	Dir.
+TH
+Thálisson
+
+Floresta
+59	64	MEI	+5	24	58	58	59	59	44	55	2★	3★	Dir.
+NI
+Nickollas
+GUA
+Guarani
+59	64	ZAG	+5	20	1	1	1	1	1	2	2★	3★	Dir.
+KC
+Kaio Chrystian
+CR
+Caxias-RS
+59	64	MC	+5	20	58	52	55	55	49	59	2★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+MP
+Matheus Pedro
+VR
+Volta Redonda
+59	64	MEI	+5	20	1	1	1	1	1	2	2★	3★	Dir.
+JP
+Jan Pieter
+ASA
+ASA
+59	63	ZAG	+4	27	60	41	45	56	58	62	2★	3★	Dir.
+JE
+Jhon Echávez
+PAY
+Paysandu
+59	63	MEI	+4	20	74	52	51	61	38	52	2★	3★	Esq.
+KL
+Klayvert
+PAY
+Paysandu
+59	63	PD	+4	21	1	1	1	1	1	2	2★	3★	Dir.
+LE
+Leonardo
+BRU
+Brusque
+59	63	ATA	+4	21	1	1	1	1	1	2	2★	3★	Dir.
+JV
+Jefferson Vinicius
+ABC
+ABC
+59	63	LE	+4	26	72	40	46	58	57	60	3★	2★	Esq.
+RF
+Rafael Freitas
+GUA
+Guarani
+59	63	ATA	+4	21	1	1	1	1	1	2	2★	3★	Esq.
+JR
+Jorge Rocha
+
+Maranhão
+59	62	MEI	+3	29	1	1	1	1	1	2	3★	3★	Dir.
+DF
+Diego Fumaça
+UBE
+UberLÂNDIA
+59	61	VOL	+2	32	60	40	54	54	60	52	2★	3★	Dir.
+DA
+Dudu Albaceta
+UBE
+UberLÂNDIA
+59	61	ATA	+2	27	1	1	1	1	1	2	2★	3★	Dir.
+GE
+Geilson
+ABC
+ABC
+59	61	VOL	+2	25	1	1	1	1	1	2	3★	3★	Dir.
+AD
+Andrey Dias
+VR
+Volta Redonda
+59	61	PE	+2	25	1	1	1	1	1	2	3★	3★	Dir.
+KE
+Keven
+
+Maranhão
+59	60	ZAG	+1	31	1	1	1	1	1	2	2★	3★	Esq.
+MA
+Mardley
+NA
+Nacional-AM
+59	60	VOL	+1	31	1	1	1	1	1	2	3★	3★	Dir.
+JO
+Joãozinho
+NA
+Nacional-AM
+59	60	PD	+1	32	1	1	1	1	1	2	3★	3★	Dir.
+MC
+Marcos Calazans
+UBE
+UberLÂNDIA
+59	60	PE	+1	30	1	1	1	1	1	2	3★	3★	Esq.
+RC
+Rodolfo Castro
+ABC
+ABC
+59	60	GOL	+1	31	1	1	1	1	1	2	1★	3★	Dir.
+RP
+Régis Potiguar
+ABC
+ABC
+59	60	VOL	+1	34	1	1	1	1	1	2	3★	3★	Esq.
+CA
+Caíque
+
+Floresta
+59	60	LE	+1	28	70	42	48	57	57	57	2★	3★	Dir.
+DA
+Darlisson
+ANÁ
+Anápolis
+59	59	ZAG	0	23	58	38	44	56	56	64	2★	3★	Esq.
+EM
+Emanuel
+ABC
+ABC
+59	59	ATA	0	21	61	58	51	57	41	59	2★	3★	Dir.
+WA
+Wagninho
+VR
+Volta Redonda
+59	59	VOL	0	26	59	47	55	60	58	60	2★	3★	Dir.
+DO
+Douglas
+NA
+Nacional-AM
+59	59	PD	0	25	50	50	50	50	50	50	2★	3★	Esq.
+AR
+André Radija
+
+Maranhão
+59	59	LE	0	31	58	47	54	54	56	58	2★	2★	Dir.
+PC
+Pedro Colina
+ASA
+ASA
+59	59	VOL	0	28	61	51	53	61	58	62	2★	3★	Dir.
+TH
+Thalyson
+PAY
+Paysandu
+59	59	ATA	0	20	63	56	48	57	41	56	2★	3★	Esq.
+SP
+Stéfano Pinho
+NA
+Nacional-AM
+59	59	PE	0	35	1	1	1	1	1	2	3★	3★	Esq.
+GH
+Gharib
+ANÁ
+Anápolis
+58	67	VOL	+9	27	60	60	66	66	62	66	4★	4★	Esq.
+KE
+Kessinho
+
+Maranhão
+58	66	ME	+8	23	65	49	58	52	38	53	2★	1★	Esq.
+IR
+Igor Rayan
+NA
+Nacional-AM
+58	66	GOL	+8	33	43	46	57	60	63	76	1★	3★	Dir.
+DA
+Danilo
+ASA
+ASA
+58	64	MC	+6	19	1	1	1	1	1	2	3★	3★	Dir.
+GL
+Gleidson
+ASA
+ASA
+58	64	MC	+6	19	1	1	1	1	1	2	3★	3★	Dir.
+CD
+Cauã Dias
+PAY
+Paysandu
+58	64	LE	+6	20	68	42	48	56	56	56	2★	3★	Esq.
+VP
+Vinicius Preuss
+BRU
+Brusque
+58	64	LE	+6	21	70	47	50	59	57	59	2★	3★	Esq.
+LE
+Leonardo
+GAM
+Gama
+58	63	GOL	+5	23	1	1	1	1	1	2	1★	3★	Esq.
+MO
+Matheus Obina
+
+Goiatuba
+58	63	VOL	+5	24	1	1	1	1	1	2	2★	3★	Dir.
+HY
+Hyan
+GUA
+Guarani
+58	63	GOL	+5	19	1	1	1	1	1	2	1★	3★	Dir.
+GJ
+Guilherme José
+GUA
+Guarani
+58	63	VOL	+5	19	1	1	1	1	1	2	2★	3★	Esq.
+GB
+Guilherme Brito
+AMA
+Amazonas
+58	63	PE	+5	23	1	1	1	1	1	2	3★	3★	Esq.
+MA
+Maxsuel
+VR
+Volta Redonda
+58	63	MC	+5	20	1	1	1	1	1	2	3★	3★	Dir.
+KH
+Kauã Hinkel
+PAY
+Paysandu
+58	62	MEI	+4	20	1	1	1	1	1	2	3★	3★	Dir.
+LE
+Leandro
+VR
+Volta Redonda
+58	62	LD	+4	20	1	1	1	1	1	2	2★	3★	Dir.
+VP
+Vitor Paraná
+VR
+Volta Redonda
+58	62	LD	+4	20	1	1	1	1	1	2	2★	3★	Dir.
+RL
+Ryan Luka
+NA
+Nacional-AM
+58	62	ATA	+4	23	1	1	1	1	1	2	2★	3★	Dir.
+BE
+Betinho
+BS
+Barra-SC
+58	62	PD	+4	24	1	1	1	1	1	2	2★	3★	Dir.
+MP
+Matheus Póvoa
+GUA
+Guarani
+58	62	ZAG	+4	19	1	1	1	1	1	2	2★	3★	Dir.
+KE
+Kewen
+GUA
+Guarani
+58	62	ATA	+4	21	1	1	1	1	1	2	2★	3★	Dir.
+GV
+Guilherme Vieira
+FIG
+Figueirense
+58	62	PE	+4	26	66	53	51	60	34	48	3★	3★	Dir.
+PE
+Pedro
+GUA
+Guarani
+58	62	MC	+4	19	1	1	1	1	1	2	2★	3★	Dir.
+VG
+Victor Guilherme
+
+Maranhão
+58	61	GOL	+3	26	1	1	1	1	1	2	1★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+RA
+Railson
+
+Maranhão
+58	61	VOL	+3	27	1	1	1	1	1	2	2★	3★	Dir.
+ED
+Edson
+
+Maranhão
+58	60	ZAG	+2	26	1	1	1	1	1	2	2★	3★	Dir.
+VA
+Vagalume
+
+Maranhão
+58	60	MEI	+2	27	1	1	1	1	1	2	2★	3★	Dir.
+JB
+João Barbieri
+NA
+Nacional-AM
+58	60	LD	+2	25	1	1	1	1	1	2	2★	3★	Dir.
+BR
+Bruninho
+NA
+Nacional-AM
+58	60	MC	+2	26	1	1	1	1	1	2	2★	3★	Dir.
+MA
+Max
+NA
+Nacional-AM
+58	60	PE	+2	26	1	1	1	1	1	2	2★	3★	Dir.
+RH
+Roger Henrique
+
+Goiatuba
+58	60	ZAG	+2	26	1	1	1	1	1	2	2★	3★	Dir.
+GU
+Gustavinho
+
+Floresta
+58	60	PD	+2	33	72	50	51	62	37	49	3★	3★	Dir.
+MI
+Miliano
+NA
+Nacional-AM
+58	59	LE	+1	31	1	1	1	1	1	2	2★	3★	Esq.
+AD
+Adenilson
+NA
+Nacional-AM
+58	59	VOL	+1	32	1	1	1	1	1	2	2★	3★	Dir.
+EC
+Eliandro Carvalho
+
+Floresta
+58	58	LD	0	28	63	46	49	58	57	61	2★	3★	Dir.
+DI
+Dida
+ASA
+ASA
+58	58	GOL	0	38	50	50	50	50	50	50	2★	3★	Dir.
+WE
+Wendel
+NA
+Nacional-AM
+58	58	PE	0	28	50	50	50	50	50	50	2★	3★	Esq.
+AA
+Anderson Alagoano
+NA
+Nacional-AM
+58	58	ZAG	0	34	1	1	1	1	1	2	2★	3★	Dir.
+JS
+Jean Silva
+
+Goiatuba
+58	58	PD	0	37	50	50	50	50	50	50	2★	3★	Dir.
+PE
+Peu
+
+Maranhão
+57	66	VOL	+9	22	54	60	65	63	62	71	3★	2★	Dir.
+RY
+Ryan
+BRU
+Brusque
+57	64	GOL	+7	18	1	1	1	1	1	2	1★	3★	Dir.
+RO
+Renan Oliveira
+GUA
+Guarani
+57	64	LE	+7	18	1	1	1	1	1	2	2★	3★	Esq.
+KM
+Kauã Mineiro
+GUA
+Guarani
+57	64	MEI	+7	18	1	1	1	1	1	2	2★	3★	Dir.
+DL
+Deyvisson Lira
+ASA
+ASA
+57	63	MC	+6	19	1	1	1	1	1	2	3★	3★	Dir.
+RY
+Ryan
+ASA
+ASA
+57	63	MC	+6	19	1	1	1	1	1	2	2★	3★	Dir.
+ML
+Matheus Lima
+
+Floresta
+57	63	ATA	+6	24	60	58	48	48	37	54	2★	3★	Dir.
+LF
+Luis Felipe
+UBE
+UberLÂNDIA
+57	62	LE	+5	24	1	1	1	1	1	2	2★	3★	Esq.
+SS
+Sérgio Silva
+UBE
+UberLÂNDIA
+57	62	MEI	+5	23	1	1	1	1	1	2	2★	3★	Dir.
+CM
+Carlos Miguel
+UBE
+UberLÂNDIA
+57	62	ATA	+5	21	1	1	1	1	1	2	2★	3★	Dir.
+DA
+Davi
+ABC
+ABC
+57	62	ZAG	+5	21	1	1	1	1	1	2	2★	3★	Dir.
+MS
+Mauricio Schneider
+ABC
+ABC
+57	62	LE	+5	20	1	1	1	1	1	2	2★	3★	Esq.
+CO
+Coppetti
+NA
+Nacional-AM
+57	61	ZAG	+4	21	1	1	1	1	1	2	2★	3★	Dir.
+HM
+Hiago Mendes
+NA
+Nacional-AM
+57	61	MEI	+4	20	1	1	1	1	1	2	2★	3★	Esq.
+BD
+Brayan Díaz
+UBE
+UberLÂNDIA
+57	61	ATA	+4	21	1	1	1	1	1	2	2★	3★	Dir.
+LF
+Luiz Fabiano
+BS
+Barra-SC
+57	61	GOL	+4	21	1	1	1	1	1	2	1★	3★	Dir.
+LF
+Luis Felipe
+ABC
+ABC
+57	61	ATA	+4	22	1	1	1	1	1	2	2★	3★	Dir.
+FÁ
+Fábio
+ABC
+ABC
+57	61	ATA	+4	21	1	1	1	1	1	2	2★	3★	Dir.
+CC
+Carlos Cunha
+NA
+Nacional-AM
+57	61	PD	+4	21	1	1	1	1	1	2	2★	3★	Esq.
+HI
+Higor
+
+Goiatuba
+57	61	PE	+4	21	1	1	1	1	1	2	3★	3★	Esq.
+EM
+Erick Monteiro
+
+Goiatuba
+57	61	ATA	+4	22	1	1	1	1	1	2	2★	3★	Dir.
+KF
+Kauê Fernandes
+AMA
+Amazonas
+57	61	PE	+4	22	1	1	1	1	1	2	3★	3★	Dir.
+PA
+Pablo
+AMA
+Amazonas
+57	61	VOL	+4	22	1	1	1	1	1	2	2★	3★	Dir.
+RM
+Ronald Makalysten
+
+Maranhão
+57	59	ATA	+2	26	1	1	1	1	1	2	2★	3★	Dir.
+VI
+Vitinho
+ANÁ
+Anápolis
+57	58	LD	+1	29	68	44	45	54	57	61	2★	5★	Dir.
+KM
+Kevin Mercado
+NA
+Nacional-AM
+57	57	PE	0	31	50	50	50	50	50	50	2★	3★	Esq.
+RL
+Roni Lobo
+ASA
+ASA
+57	57	ZAG	0	27	50	50	50	50	50	50	2★	3★	Dir.
+FA
+Fagner
+
+Goiatuba
+57	57	VOL	0	37	50	50	50	50	50	50	2★	3★	Dir.
+EM
+Emanuel
+ASA
+ASA
+56	63	MC	+7	18	1	1	1	1	1	2	2★	3★	Dir.
+VH
+Victor Hugo
+
+Goiatuba
+56	62	ZAG	+6	18	1	1	1	1	1	2	2★	3★	Dir.
+JA
+Jaqueta
+
+Goiatuba
+56	62	MC	+6	18	1	1	1	1	1	2	2★	3★	Esq.
+EG
+Enzo Gabriel
+
+Goiatuba
+56	62	ATA	+6	18	1	1	1	1	1	2	2★	3★	Esq.
+JR
+Jhonathan Reis
+FIG
+Figueirense
+56	62	ZAG	+6	20	41	40	45	51	56	63	2★	3★	Dir.
+SA
+Sandro
+PAY
+Paysandu
+56	61	GOL	+5	20	1	1	1	1	1	2	1★	3★	Dir.
+JC
+Julio César
+UBE
+UberLÂNDIA
+56	61	ZAG	+5	21	1	1	1	1	1	2	2★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+JO
+Jonathan
+GAM
+Gama
+56	61	LE	+5	22	1	1	1	1	1	2	2★	3★	Esq.
+LE
+Levi
+PAY
+Paysandu
+56	60	GOL	+4	20	1	1	1	1	1	2	1★	3★	Dir.
+LR
+Lucas Rhuan
+NA
+Nacional-AM
+56	60	GOL	+4	20	1	1	1	1	1	2	1★	3★	Dir.
+AR
+Aranha
+UBE
+UberLÂNDIA
+56	60	GOL	+4	22	1	1	1	1	1	2	1★	3★	Dir.
+FE
+Fernandinho
+UBE
+UberLÂNDIA
+56	60	LD	+4	22	1	1	1	1	1	2	2★	3★	Dir.
+AL
+Arthur Longatto
+UBE
+UberLÂNDIA
+56	59	VOL	+3	21	1	1	1	1	1	2	2★	3★	Dir.
+DC
+Davi Cristóvão
+
+Goiatuba
+56	56	ZAG	0	23	50	50	50	50	50	50	2★	3★	Dir.
+FA
+Felipe Alves
+
+Goiatuba
+56	56	LE	0	25	50	50	50	50	50	50	2★	3★	Dir.
+MD
+Marcos Daniel
+
+Goiatuba
+56	56	GOL	0	28	50	50	50	50	50	50	2★	3★	Dir.
+PH
+Pedro Henrique
+
+Maranhão
+56	56	ATA	0	21	50	50	50	50	50	50	2★	3★	Dir.
+JP
+João Paulo
+ASA
+ASA
+55	61	GOL	+6	21	56	58	57	54	50	58	1★	3★	Dir.
+EL
+Elicacio
+ASA
+ASA
+55	61	MC	+6	20	1	1	1	1	1	2	2★	3★	Esq.
+KE
+Kelyson
+ABC
+ABC
+55	61	GOL	+6	18	1	1	1	1	1	2	1★	3★	Dir.
+KA
+Kauã
+ABC
+ABC
+55	61	ATA	+6	19	1	1	1	1	1	2	2★	3★	Esq.
+GU
+Gui
+GAM
+Gama
+55	61	GOL	+6	19	1	1	1	1	1	2	1★	3★	Dir.
+IA
+Iago
+ASA
+ASA
+55	60	ATA	+5	20	64	53	41	53	36	54	2★	3★	Dir.
+CA
+Cauê
+
+Maranhão
+55	59	GOL	+4	22	1	1	1	1	1	2	1★	3★	Dir.
+BA
+Bartô
+UBE
+UberLÂNDIA
+55	59	GOL	+4	21	1	1	1	1	1	2	1★	3★	Dir.
+VI
+Vinicius
+ASA
+ASA
+55	58	ATA	+3	19	1	1	1	1	1	2	2★	3★	Dir.
+RT
+Rafael Teixeira
+
+Maranhão
+55	55	ATA	0	25	50	50	50	50	50	50	2★	3★	Dir.
+BM
+Brian Macapá
+PAY
+Paysandu
+54	61	VOL	+7	18	56	41	48	56	52	58	2★	3★	Dir.
+PL
+Pedro Lucas
+
+Maranhão
+54	60	MC	+6	19	1	1	1	1	1	2	2★	3★	Dir.
+NN
+Natan Nunes
+ASA
+ASA
+53	60	MC	+7	19	66	46	49	58	45	50	2★	3★	Dir.
+LT
+Lucas Turra
+UBE
+UberLÂNDIA
+53	59	ZAG	+6	16	1	1	1	1	1	2	2★	3★	Dir.
+JV
+João Valença
+VR
+Volta Redonda
+49	53	ZAG	+4	20	1	1	1	1	1	2	2★	3★	Dir.
+JV
+João Victor
+VR
+Volta Redonda
+49	52	LE	+3	20	1	1	1	1	1	2	2★	3★	Esq.

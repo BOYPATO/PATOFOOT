@@ -1,0 +1,2883 @@
+ITALIA
+
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+LM
+Lautaro Martínez
+
+Inter Milan
+87	89	ATA	+2	29	80	88	76	85	51	74	4★	4★	Dir.
+MM
+Mike Maignan
+
+AC Milan
+87	88	GOL	+1	31	83	86	81	89	64	84	1★	4★	Dir.
+NB
+Nicolò Barella
+
+Inter Milan
+87	88	MC	+1	29	77	78	84	86	81	72	3★	4★	Dir.
+MC
+Marco Carnesecchi
+
+Atalanta BC
+86	88	GOL	+2	26	84	85	76	87	30	86	1★	3★	Dir.
+AB
+Alessandro Bastoni
+
+Inter Milan
+86	87	ZAG	+1	27	74	47	76	78	86	82	2★	2★	Esq.
+FD
+Federico Dimarco
+
+Inter Milan
+86	86	LE	0	29	81	78	85	81	80	74	3★	2★	Esq.
+SM
+Scott McTominay
+
+SSC Napoli
+86	86	MC	0	30	80	83	77	82	80	86	3★	3★	Dir.
+BR
+Bremer
+
+Juventus FC
+86	86	ZAG	0	29	85	52	59	68	87	85	2★	2★	Dir.
+LM
+Luka Modrić
+
+AC Milan
+85	91	MC	+6	41	65	75	87	86	73	59	4★	4★	Dir.
+KB
+Kevin De Bruyne
+
+SSC Napoli
+85	91	MEI	+6	35	59	82	89	84	66	67	4★	5★	Dir.
+PD
+Paulo Dybala
+
+AS Roma
+85	89	MEI	+4	33	77	84	85	86	42	62	5★	3★	Esq.
+MS
+Mile Svilar
+
+AS Roma
+85	87	GOL	+2	27	79	81	78	86	58	85	1★	3★	Dir.
+HÇ
+Hakan Çalhanoğlu
+
+Inter Milan
+85	86	VOL	+1	32	68	81	85	82	81	68	3★	5★	Dir.
+AR
+Adrien Rabiot
+
+AC Milan
+85	85	MC	0	31	81	79	81	81	78	85	3★	3★	Esq.
+MT
+Marcus Thuram
+
+Inter Milan
+85	85	ATA	0	29	86	83	75	81	50	81	3★	4★	Dir.
+NP
+Nico Paz
+
+Como 1907
+84	89	MEI	+5	22	81	78	79	84	54	68	4★	3★	Esq.
+KY
+Kenan Yıldız
+
+Juventus FC
+84	89	MEI	+5	21	85	81	79	85	59	70	4★	5★	Dir.
+DM
+Donyell Malen
+
+AS Roma
+84	86	ATA	+2	27	86	85	71	84	38	68	4★	4★	Dir.
+ML
+Manuel Locatelli
+
+Juventus FC
+84	85	VOL	+1	28	56	70	81	75	81	76	3★	4★	Dir.
+WF
+Wladimiro Falcone
+
+US Lecce
+84	84	GOL	0	31	80	79	78	85	27	84	1★	2★	Dir.
+GM
+Gianluca Mancini
+
+AS Roma
+84	84	ZAG	0	30	69	50	61	66	85	82	2★	3★	Dir.
+CP
+Christian Pulisic
+
+AC Milan
+83	85	MEI	+2	28	87	83	81	84	47	60	4★	5★	Dir.
+SL
+Stanislav Lobotka
+
+SSC Napoli
+83	84	MC	+1	32	68	69	81	82	75	62	3★	4★	Dir.
+MA
+Manuel Akanji
+
+Inter Milan
+83	84	ZAG	+1	31	75	48	70	74	84	81	2★	4★	Dir.
+EN
+Evan Ndicka
+
+AS Roma
+83	84	ZAG	+1	27	74	53	69	70	83	84	2★	3★	Esq.
+IP
+Ivan Provedel
+
+Inter Milan
+83	83	GOL	0	32	81	80	82	86	42	83	1★	2★	Dir.
+DG
+De Gea
+
+ACF Fiorentina
+82	91	GOL	+9	36	81	80	76	85	46	84	1★	2★	Dir.
+JS
+John Stones
+
+Inter Milan
+82	85	ZAG	+3	32	54	58	74	74	83	71	3★	4★	Dir.
+DB
+Domenico Berardi
+
+Sassuolo
+82	85	PD	+3	32	81	80	80	83	37	68	4★	3★	Esq.
+GL
+Giovanni Di Lorenzo
+
+SSC Napoli
+82	85	LD	+3	33	83	71	73	72	79	80	3★	4★	Dir.
+MK
+Moise Kean
+
+Como 1907
+82	85	ATA	+3	26	85	82	59	81	41	74	3★	3★	Dir.
+MZ
+Mattia Zaccagni
+
+SS Lazio
+82	84	PE	+2	31	87	78	77	84	57	62	4★	4★	Dir.
+KK
+Kouadio Manu Koné
+
+AS Roma
+82	84	MC	+2	25	74	74	77	83	77	83	4★	3★	Dir.
+PZ
+Piotr Zieliński
+
+Inter Milan
+82	83	MC	+1	32	77	77	81	83	70	63	3★	4★	Dir.
+AA
+André-Franck Zambo Anguissa
+
+SSC Napoli
+82	83	MC	+1	31	72	77	76	81	79	81	3★	3★	Dir.
+RO
+Riccardo Orsolini
+
+Bologna FC
+82	83	MD	+1	29	80	82	78	83	54	69	4★	4★	Esq.
+PG
+Pedro Gonçalves
+
+ACF Fiorentina
+82	83	ME	+1	28	72	82	82	83	63	68	4★	4★	Dir.
+AR
+Amir Rrahmani
+
+SSC Napoli
+82	83	ZAG	+1	32	75	51	61	64	84	80	2★	4★	Dir.
+WE
+Wesley
+
+AS Roma
+81	86	LE	+5	23	90	63	75	81	75	77	3★	3★	Dir.
+HM
+Henrikh Mkhitaryan
+
+Inter Milan
+81	86	MC	+5	37	69	77	81	82	72	72	4★	5★	Dir.
+KT
+Khéphren Thuram
+
+Juventus FC
+81	85	MC	+4	25	79	74	78	79	81	85	3★	4★	Dir.
+CK
+Charles De Ketelaere
+
+Atalanta BC
+81	85	MEI	+4	25	73	78	81	82	57	67	4★	3★	Esq.
+PK
+Pierre Kalulu
+
+Juventus FC
+81	85	ZAG	+4	26	79	53	68	72	83	79	2★	3★	Dir.
+MS
+Matías Soulé
+
+AS Roma
+81	85	MEI	+4	23	82	76	79	81	48	66	4★	4★	Esq.
+KG
+Kamil Grabara
+
+Juventus FC
+81	84	GOL	+3	27	82	79	76	85	42	83	1★	3★	Dir.
+AB
+Alessandro Buongiorno
+
+SSC Napoli
+81	84	ZAG	+3	27	75	47	67	65	83	82	2★	3★	Esq.
+ÉD
+Éderson
+
+Atalanta BC
+81	84	MC	+3	27	81	73	78	80	80	81	3★	3★	Dir.
+MG
+Mario Gila
+
+AC Milan
+81	84	ZAG	+3	26	85	53	68	75	81	79	2★	4★	Dir.
+MH
+Mario Hermoso
+
+AS Roma
+81	82	ZAG	+1	31	71	49	72	69	82	80	2★	3★	Esq.
+DF
+Davide Frattesi
+
+SS Lazio
+81	82	MC	+1	27	80	77	77	80	73	74	3★	4★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+BC
+Bryan Cristante
+
+AS Roma
+81	81	MC	0	31	54	74	79	76	79	82	3★	4★	Dir.
+DN
+David Neres
+
+SSC Napoli
+81	81	PE	0	29	86	76	75	85	46	53	5★	3★	Esq.
+LM
+Luis Milla
+
+Como 1907
+81	81	MC	0	32	68	73	84	78	77	76	3★	3★	Dir.
+DA
+David Alaba
+
+Udinese Calcio
+80	87	ZAG	+7	34	66	71	81	78	81	74	3★	4★	Esq.
+FC
+Francisco Conceição
+
+Juventus FC
+80	86	MEI	+6	24	88	72	76	86	44	55	4★	2★	Esq.
+NW
+Nick Woltemade
+
+Juventus FC
+80	85	ATA	+5	24	67	80	72	81	41	77	4★	3★	Dir.
+BP
+Benjamin Pavard
+
+Inter Milan
+80	84	ZAG	+4	30	75	66	75	70	81	78	2★	3★	Dir.
+FT
+Fikayo Tomori
+
+AC Milan
+80	84	ZAG	+4	29	85	40	63	68	80	80	2★	4★	Dir.
+GV
+Guglielmo Vicario
+
+Juventus FC
+80	84	GOL	+4	30	79	77	77	82	48	79	1★	4★	Dir.
+EC
+Elia Caprile
+
+Cagliari Calcio
+80	84	GOL	+4	25	79	76	76	85	51	80	1★	3★	Dir.
+AM
+Alex Meret
+
+SSC Napoli
+80	83	GOL	+3	29	78	76	75	85	44	82	1★	3★	Esq.
+MG
+Matteo Gabbia
+
+AC Milan
+80	83	ZAG	+3	27	55	35	59	66	82	81	2★	3★	Dir.
+CJ
+Curtis Jones
+
+Inter Milan
+80	83	MC	+3	25	71	74	79	81	73	72	4★	4★	Dir.
+DS
+Djed Spence
+
+Inter Milan
+80	83	LE	+3	26	89	54	71	79	76	75	3★	4★	Dir.
+MR
+Marten de Roon
+
+AS Roma
+80	82	MC	+2	35	52	73	78	76	83	78	3★	3★	Dir.
+MP
+Matteo Politano
+
+SSC Napoli
+80	82	PD	+2	33	79	77	78	84	56	52	4★	4★	Esq.
+TC
+Trevoh Chalobah
+
+Como 1907
+80	82	ZAG	+2	27	65	53	69	69	81	78	3★	3★	Dir.
+AC
+Andrea Cambiaso
+
+Juventus FC
+80	82	LE	+2	26	80	72	78	80	74	72	3★	4★	Esq.
+VM
+Vanja Milinković-Savić
+
+SSC Napoli
+80	81	GOL	+1	29	79	80	80	80	43	81	1★	3★	Dir.
+RS
+Robert Sánchez
+
+Como 1907
+80	81	GOL	+1	29	81	78	78	81	53	79	1★	3★	Dir.
+CA
+Carlos Augusto
+
+Inter Milan
+80	81	LE	+1	27	77	72	77	79	79	74	3★	2★	Esq.
+WM
+Weston McKennie
+
+Juventus FC
+80	80	MC	0	28	78	74	79	79	79	81	3★	4★	Dir.
+NV
+Nikola Vlašić
+
+Torino FC
+80	80	MEI	0	29	71	78	78	82	57	71	3★	5★	Dir.
+AS
+Alexis Saelemaekers
+
+AC Milan
+80	80	LD	0	27	78	67	76	82	74	62	4★	4★	Dir.
+AL
+Armand Laurienté
+
+Sassuolo
+80	80	PE	0	28	91	75	74	82	36	51	4★	3★	Dir.
+DZ
+Duván Zapata
+
+Torino FC
+79	84	ATA	+5	35	70	79	63	76	35	79	3★	4★	Dir.
+FK
+Franck Yannick Kessié
+
+Atalanta BC
+79	84	VOL	+5	30	74	77	72	77	77	87	3★	4★	Dir.
+AD
+Artem Dovbyk
+
+Bologna FC
+79	84	ATA	+5	29	80	79	67	75	33	79	3★	4★	Esq.
+OK
+Odilon Kossounou
+
+Atalanta BC
+79	84	ZAG	+5	25	77	35	62	65	80	79	2★	3★	Dir.
+PS
+Pape Matar Sarr
+
+Juventus FC
+79	84	MC	+5	24	66	66	77	79	78	74	2★	3★	Dir.
+MB
+Martin Baturina
+
+Como 1907
+79	84	MEI	+5	23	76	72	79	83	62	58	3★	4★	Dir.
+MP
+Máximo Perrone
+
+Como 1907
+79	84	VOL	+5	23	68	55	70	77	75	62	2★	3★	Esq.
+DM
+Diego Moreira
+
+AC Milan
+79	84	MD	+5	22	89	69	70	83	64	69	4★	3★	Esq.
+ÁJ
+Álex Jiménez
+
+ACF Fiorentina
+79	84	LD	+5	21	85	55	71	78	76	64	2★	4★	Dir.
+LS
+Leonardo Spinazzola
+
+SSC Napoli
+79	83	LE	+4	33	84	68	76	79	76	67	4★	4★	Dir.
+SP
+Strahinja Pavlović
+
+AC Milan
+79	83	ZAG	+4	25	72	50	60	70	76	86	2★	3★	Esq.
+KT
+Kenneth Taylor
+
+SS Lazio
+79	83	MC	+4	24	69	77	78	80	67	69	3★	5★	Esq.
+GR
+Gonçalo Ramos
+
+AC Milan
+79	83	ATA	+4	25	72	79	65	76	47	79	2★	4★	Dir.
+LB
+Leonardo Balerdi
+
+AS Roma
+79	82	ZAG	+3	27	74	46	65	69	80	79	2★	3★	Dir.
+LC
+Lucas Da Cunha
+
+Como 1907
+79	82	VOL	+3	25	77	72	76	81	75	59	3★	3★	Esq.
+RL
+Ruben Loftus-Cheek
+
+AC Milan
+79	81	MEI	+2	30	80	76	77	79	76	79	4★	4★	Dir.
+NG
+Nico González
+
+Juventus FC
+79	81	ME	+2	28	85	76	74	79	54	67	4★	2★	Esq.
+IH
+Isak Hien
+
+Atalanta BC
+79	81	ZAG	+2	27	65	37	49	59	80	83	2★	3★	Dir.
+FG
+Federico Gatti
+
+Juventus FC
+79	81	ZAG	+2	28	77	42	56	67	80	82	2★	3★	Dir.
+DZ
+Davide Zappacosta
+
+Atalanta BC
+79	80	MD	+1	34	73	73	78	77	75	67	3★	3★	Dir.
+DD
+Danilho Doekhi
+
+SS Lazio
+79	80	ZAG	+1	28	63	42	58	61	80	85	2★	3★	Dir.
+NL
+Noa Lang
+
+SSC Napoli
+79	80	ME	+1	27	80	77	73	84	50	68	5★	3★	Dir.
+YB
+Yann Bisseck
+
+Inter Milan
+79	80	ZAG	+1	26	78	57	64	72	77	80	2★	3★	Dir.
+ZÇ
+Zeki Çelik
+
+Juventus FC
+79	79	LD	0	29	74	59	72	73	76	77	3★	3★	Dir.
+RB
+Raoul Bellanova
+
+Atalanta BC
+79	79	LD	0	26	85	54	71	75	73	77	3★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+YB
+Yoan Bonny
+
+Inter Milan
+78	86	ATA	+8	23	87	76	73	78	33	75	4★	3★	Dir.
+GS
+Giorgio Scalvini
+
+Atalanta BC
+78	85	ZAG	+7	23	73	36	59	62	80	80	2★	3★	Dir.
+LP
+Lorenzo Pellegrini
+
+AS Roma
+78	84	MEI	+6	30	72	77	79	78	71	71	3★	4★	Dir.
+SR
+Samuele Ricci
+
+Como 1907
+78	84	MC	+6	25	75	62	74	80	74	72	3★	3★	Dir.
+FE
+Francesco Pio Esposito
+
+Inter Milan
+78	84	ATA	+6	21	59	78	71	73	38	75	3★	3★	Dir.
+DL
+Douglas Luiz
+
+Juventus FC
+78	83	VOL	+5	28	62	75	81	79	75	68	3★	2★	Dir.
+TK
+Teun Koopmeiners
+
+Juventus FC
+78	83	MEI	+5	28	66	74	82	77	74	71	3★	2★	Esq.
+OS
+Oumar Solet
+
+Udinese Calcio
+78	83	ZAG	+5	26	84	43	62	68	77	81	2★	4★	Dir.
+NR
+Nicolò Rovella
+
+SS Lazio
+78	83	VOL	+5	25	73	63	77	79	75	66	3★	4★	Dir.
+RH
+Rasmus Højlund
+
+SSC Napoli
+78	83	ATA	+5	23	83	78	65	73	42	79	3★	3★	Esq.
+PS
+Petar Sučić
+
+Inter Milan
+78	83	MC	+5	23	73	71	77	81	64	78	3★	4★	Dir.
+LS
+Lazar Samardžić
+
+Atalanta BC
+78	82	MEI	+4	24	71	74	75	79	61	57	4★	3★	Esq.
+AT
+Arthur Theate
+
+Bologna FC
+78	82	ZAG	+4	26	67	40	70	70	78	80	2★	3★	Esq.
+SK
+Sead Kolašinac
+
+Atalanta BC
+78	81	ZAG	+3	33	65	62	68	69	78	80	2★	2★	Esq.
+MP
+Mario Pašalić
+
+Atalanta BC
+78	81	MC	+3	31	63	76	78	77	66	75	4★	4★	Dir.
+RS
+Romano Schmid
+
+Frosinone Calcio
+78	81	MEI	+3	26	81	66	78	83	56	58	3★	3★	Dir.
+SC
+Samuel Chukwueze
+
+AC Milan
+78	81	MD	+3	27	87	73	73	82	36	57	4★	2★	Esq.
+GS
+Gianluca Scamacca
+
+Atalanta BC
+78	80	ATA	+2	27	60	80	66	73	38	72	3★	3★	Dir.
+EZ
+Edon Zhegrova
+
+Juventus FC
+78	80	MD	+2	27	82	67	75	84	34	58	4★	2★	Esq.
+LF
+Lewis Ferguson
+
+Bologna FC
+78	80	VOL	+2	27	68	79	74	77	73	76	3★	4★	Dir.
+MC
+Maxence Caqueret
+
+Como 1907
+78	80	VOL	+2	26	72	67	77	80	75	63	3★	3★	Dir.
+GR
+Giacomo Raspadori
+
+Atalanta BC
+78	80	ATA	+2	26	79	78	72	83	28	61	4★	4★	Dir.
+NZ
+Nicola Zalewski
+
+Atalanta BC
+78	80	ME	+2	24	88	66	74	78	65	64	3★	5★	Dir.
+SB
+Sam Beukema
+
+SSC Napoli
+78	80	ZAG	+2	28	41	55	64	65	80	77	2★	3★	Dir.
+TD
+Tasos Douvikas
+
+Como 1907
+78	79	ATA	+1	27	77	78	67	76	37	70	3★	4★	Dir.
+JB
+Jérémie Boga
+
+Juventus FC
+78	78	MEI	0	29	85	72	73	84	48	68	4★	3★	Dir.
+JB
+Jean Butez
+
+Como 1907
+78	78	GOL	0	31	74	79	84	79	49	76	1★	4★	Dir.
+RM
+Rolando Mandragora
+
+Torino FC
+78	78	MC	0	29	46	74	75	74	76	69	3★	3★	Esq.
+RM
+Rodrigo Mora
+
+AS Roma
+77	88	MEI	+11	19	76	66	75	80	40	41	4★	4★	Dir.
+AD
+Assane Diao
+
+Como 1907
+77	87	MD	+10	21	90	74	67	77	38	67	4★	4★	Dir.
+NM
+Nemanja Matić
+
+Sassuolo
+77	86	VOL	+9	38	30	66	74	71	76	74	3★	3★	Esq.
+FM
+Franco Mastantuono
+
+ACF Fiorentina
+77	86	MD	+9	19	74	71	75	79	50	65	3★	3★	Esq.
+JR
+Jacobo Ramón
+
+Como 1907
+77	84	ZAG	+7	21	69	41	54	59	78	73	2★	3★	Dir.
+SC
+Santiago Castro
+
+AS Roma
+77	84	ATA	+7	22	78	77	64	77	43	74	4★	4★	Dir.
+DC
+Diego Carlos
+
+Parma Calcio
+77	83	ZAG	+6	33	68	46	63	67	79	69	2★	4★	Dir.
+NM
+Nahuel Molina
+
+AS Roma
+77	82	LD	+5	28	80	72	73	74	73	70	3★	3★	Dir.
+LH
+Luis Henrique
+
+Inter Milan
+77	82	LD	+5	25	90	74	72	78	70	76	3★	3★	Dir.
+PE
+Pervis Estupiñán
+
+AC Milan
+77	81	LE	+4	28	73	56	75	77	74	66	3★	3★	Esq.
+BE
+Beto
+
+ACF Fiorentina
+77	81	ATA	+4	28	74	77	60	69	25	83	3★	3★	Dir.
+YC
+Yan Couto
+
+Como 1907
+77	81	LD	+4	24	76	62	78	84	71	59	4★	3★	Dir.
+AM
+Adam Marušić
+
+SS Lazio
+77	80	LD	+3	34	79	66	67	74	74	78	3★	4★	Dir.
+AG
+Albert Guðmundsson
+
+SS Lazio
+77	80	ATA	+3	29	86	77	71	81	37	68	3★	4★	Dir.
+NF
+Nicolò Fagioli
+
+ACF Fiorentina
+77	80	VOL	+3	25	78	65	79	80	71	60	3★	4★	Dir.
+ŁS
+Łukasz Skorupski
+
+Bologna FC
+77	79	GOL	+2	35	78	74	68	79	51	78	1★	3★	Dir.
+FG
+Florian Grillitsch
+
+Frosinone Calcio
+77	79	MC	+2	31	59	61	75	74	73	72	3★	3★	Dir.
+LK
+Lloyd Kelly
+
+Juventus FC
+77	79	ZAG	+2	28	76	48	67	70	77	78	2★	3★	Esq.
+MO
+Mathías Olivera
+
+SSC Napoli
+77	79	LE	+2	29	73	51	69	72	77	70	3★	3★	Esq.
+GI
+Gustav Isaksen
+
+SS Lazio
+77	79	PD	+2	25	88	72	69	77	41	54	3★	4★	Esq.
+DC
+Danilo Cataldi
+
+SS Lazio
+77	78	MC	+1	32	65	72	78	78	73	66	3★	4★	Dir.
+GS
+Giovanni Simeone
+
+Torino FC
+77	78	ATA	+1	31	67	80	63	74	41	72	3★	4★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+CA
+Ché Adams
+
+Torino FC
+77	78	ATA	+1	30	79	80	64	79	43	66	3★	3★	Dir.
+DO
+Dodô
+
+ACF Fiorentina
+77	78	LD	+1	28	85	59	75	79	71	65	3★	3★	Dir.
+JM
+Juan Miranda
+
+Bologna FC
+77	78	LE	+1	26	78	62	74	71	72	70	3★	2★	Esq.
+NT
+Nuno Tavares
+
+SS Lazio
+77	78	LE	+1	26	83	67	72	79	68	72	3★	4★	Esq.
+DB
+Daniel Bragança
+
+Torino FC
+77	78	MC	+1	27	76	71	76	79	66	63	3★	2★	Esq.
+NC
+Nicolò Cambiaghi
+
+Bologna FC
+77	78	ME	+1	25	73	74	72	79	43	60	3★	5★	Dir.
+NK
+Nikola Krstović
+
+Atalanta BC
+77	78	ATA	+1	26	60	78	58	72	27	73	2★	4★	Dir.
+JR
+Jesús Rodríguez
+
+Como 1907
+76	85	ME	+9	21	79	69	72	78	35	52	3★	3★	Dir.
+KK
+Konstantinos Koulierakis
+
+AS Roma
+76	85	ZAG	+9	23	66	44	57	65	76	78	2★	2★	Esq.
+AS
+Aleksandar Stanković
+
+Inter Milan
+76	85	VOL	+9	21	65	67	72	70	74	72	3★	3★	Dir.
+RM
+Randal Kolo Muani
+
+Juventus FC
+76	84	ATA	+8	28	88	77	68	77	38	63	3★	4★	Dir.
+AJ
+Ardon Jashari
+
+AC Milan
+76	84	VOL	+8	24	75	67	75	73	72	76	2★	4★	Esq.
+AM
+Arkadiusz Milik
+
+Juventus FC
+76	83	ATA	+7	32	51	80	71	72	39	63	3★	3★	Esq.
+FB
+Federico Bernardeschi
+
+Bologna FC
+76	83	MD	+7	32	67	74	79	79	52	65	4★	3★	Esq.
+SE
+Sebastiano Esposito
+
+Sassuolo
+76	83	ATA	+7	24	78	78	78	77	50	72	4★	5★	Dir.
+OH
+Omari Hutchinson
+
+AC Milan
+76	83	MD	+7	23	79	73	72	79	55	58	3★	3★	Esq.
+RM
+Rafa Marín
+
+SSC Napoli
+76	83	ZAG	+7	24	70	28	63	63	77	76	2★	3★	Dir.
+KA
+Kaiki
+
+Como 1907
+76	82	LE	+6	23	78	46	66	72	74	75	3★	2★	Esq.
+SS
+Stephan El Shaarawy
+
+Genoa CFC
+76	82	MEI	+6	34	77	74	75	78	52	59	4★	3★	Dir.
+MS
+Marco Sportiello
+
+Atalanta BC
+76	82	GOL	+6	34	75	72	74	76	44	79	1★	2★	Dir.
+JR
+Jonathan Rowe
+
+Atalanta BC
+76	82	ME	+6	23	83	73	69	78	48	60	3★	4★	Dir.
+EZ
+Exequiel Zeballos
+
+AC Monza
+76	81	PE	+5	24	85	67	68	80	30	57	5★	3★	Dir.
+KW
+Koni De Winter
+
+AC Milan
+76	81	ZAG	+5	24	73	40	60	67	76	77	2★	3★	Dir.
+AD
+Andy Diouf
+
+Inter Milan
+76	81	MC	+5	23	77	71	73	77	70	75	3★	3★	Esq.
+YM
+Yerry Mina
+
+Cagliari Calcio
+76	80	ZAG	+4	32	46	50	51	54	76	84	2★	3★	Dir.
+DS
+Djibril Sow
+
+Genoa CFC
+76	80	MC	+4	29	76	73	73	75	74	78	3★	4★	Dir.
+LØ
+Leo Østigård
+
+Genoa CFC
+76	80	ZAG	+4	27	50	37	53	62	75	80	2★	3★	Dir.
+EE
+Eljif Elmas
+
+Atalanta BC
+76	80	MEI	+4	27	68	70	73	79	65	69	4★	4★	Dir.
+BB
+Benoît Badiashile
+
+SSC Napoli
+76	80	ZAG	+4	25	59	45	64	62	76	74	2★	2★	Esq.
+MF
+Morten Frendrup
+
+Genoa CFC
+76	80	VOL	+4	25	76	61	66	75	74	69	3★	3★	Dir.
+AR
+Albion Rrahmani
+
+Venezia FC
+76	80	ATA	+4	26	74	78	65	74	34	74	2★	4★	Dir.
+CM
+Christos Mandas
+
+SS Lazio
+76	80	GOL	+4	25	78	69	75	78	23	74	1★	3★	Dir.
+PT
+Pietro Terracciano
+
+AC Milan
+76	79	GOL	+3	36	76	74	72	78	41	78	1★	2★	Dir.
+DL
+Diogo Leite
+
+SS Lazio
+76	79	ZAG	+3	27	62	38	51	63	78	77	2★	3★	Esq.
+MP
+Matteo Pessina
+
+AC Monza
+76	79	MC	+3	29	67	70	74	75	73	74	3★	3★	Esq.
+AC
+Andrea Colpani
+
+AC Monza
+76	79	MEI	+3	27	76	75	75	76	66	63	3★	3★	Esq.
+AB
+Adrián Bernabé
+
+Parma Calcio
+76	79	MC	+3	25	74	71	75	79	69	57	3★	3★	Esq.
+JŠ
+Josip Šutalo
+
+SS Lazio
+76	79	ZAG	+3	26	72	32	63	71	75	78	2★	3★	Dir.
+JM
+João Mário
+
+ACF Fiorentina
+76	79	LD	+3	26	77	63	72	76	72	55	3★	4★	Dir.
+SC
+Saúl Coco
+
+Torino FC
+76	79	ZAG	+3	27	84	56	59	61	77	82	2★	3★	Dir.
+PE
+Pedraza
+
+SS Lazio
+76	78	LE	+2	30	77	71	72	73	73	71	3★	2★	Esq.
+JE
+Jurgen Ekkelenkamp
+
+Udinese Calcio
+76	78	MC	+2	26	67	69	74	74	67	75	3★	3★	Dir.
+MK
+Marc Oliver Kempf
+
+Como 1907
+76	76	ZAG	0	31	69	46	61	66	76	79	2★	4★	Esq.
+JM
+Josep Martínez
+
+Inter Milan
+76	76	GOL	0	28	78	72	69	77	26	75	1★	3★	Dir.
+AI
+Ardian Ismajli
+
+Torino FC
+76	76	ZAG	0	30	62	30	49	62	79	68	2★	3★	Dir.
+PC
+Pietro Comuzzo
+
+Torino FC
+75	86	ZAG	+11	21	52	31	52	60	77	69	2★	2★	Dir.
+ÁV
+Álex Valle
+
+Como 1907
+75	84	LE	+9	22	85	58	71	72	70	66	3★	3★	Esq.
+NP
+Niccolò Pisilli
+
+AS Roma
+75	84	MC	+9	22	69	67	70	75	72	67	2★	3★	Dir.
+AA
+Arthur Atta
+
+ACF Fiorentina
+75	83	MC	+8	23	78	70	73	78	64	76	4★	3★	Dir.
+CC
+Cesare Casadei
+
+Torino FC
+75	83	MC	+8	23	61	70	75	73	70	71	2★	3★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+PG
+Pierluigi Gollini
+
+AS Roma
+75	82	GOL	+7	31	74	72	71	76	47	74	1★	2★	Dir.
+LP
+Lucas Perri
+
+Torino FC
+75	81	GOL	+6	29	76	77	70	77	41	75	1★	2★	Dir.
+ML
+Manuel Lazzari
+
+SS Lazio
+75	81	LD	+6	33	89	61	75	81	68	51	3★	3★	Dir.
+NZ
+Nicolò Zaniolo
+
+Udinese Calcio
+75	81	ATA	+6	27	74	77	73	75	47	75	4★	2★	Esq.
+GB
+Gianluca Busio
+
+Venezia FC
+75	81	MC	+6	24	75	68	72	77	67	59	3★	4★	Dir.
+DM
+Daniel Maldini
+
+Cagliari Calcio
+75	81	ATA	+6	25	78	71	75	77	42	65	3★	4★	Dir.
+DB
+Davide Bartesaghi
+
+AC Milan
+75	81	LE	+6	20	78	58	67	66	70	76	2★	2★	Esq.
+MD
+Matteo Darmian
+
+Bologna FC
+75	81	LD	+6	37	61	61	73	72	77	62	3★	4★	Dir.
+CB
+Cristiano Biraghi
+
+Torino FC
+75	80	LE	+5	34	68	68	78	75	72	67	3★	3★	Esq.
+FP
+Fabiano Parisi
+
+ACF Fiorentina
+75	80	LE	+5	26	75	66	70	77	73	63	2★	3★	Esq.
+MV
+Martin Vitík
+
+Bologna FC
+75	80	ZAG	+5	23	70	39	57	62	75	75	2★	3★	Dir.
+MK
+Mandela Keita
+
+Parma Calcio
+75	80	VOL	+5	24	75	62	65	77	73	76	3★	3★	Dir.
+TB
+Tommaso Baldanzi
+
+Genoa CFC
+75	80	MEI	+5	23	76	72	72	76	45	42	3★	3★	Esq.
+JJ
+Juan Jesus
+
+Venezia FC
+75	79	ZAG	+4	35	54	33	53	62	78	71	2★	3★	Esq.
+JB
+Justin Bijlow
+
+Genoa CFC
+75	79	GOL	+4	28	75	74	75	76	42	73	1★	2★	Dir.
+NC
+Nicolò Casale
+
+Bologna FC
+75	79	ZAG	+4	28	69	53	66	66	74	73	2★	3★	Dir.
+BG
+Billy Gilmour
+
+SSC Napoli
+75	79	MC	+4	25	55	59	76	77	71	52	3★	3★	Dir.
+DR
+Devyne Rensch
+
+AS Roma
+75	79	MD	+4	23	79	59	70	73	74	66	3★	4★	Dir.
+MC
+Matteo Cancellieri
+
+SS Lazio
+75	79	PD	+4	24	81	73	70	76	41	65	4★	3★	Esq.
+IK
+Ismaël Koné
+
+Sassuolo
+75	79	MC	+4	24	75	66	70	76	67	71	3★	4★	Dir.
+IS
+Ivan Smolčić
+
+Como 1907
+75	78	LD	+3	26	64	56	66	71	77	73	2★	4★	Dir.
+HT
+Hamed Junior Traoré
+
+Genoa CFC
+75	78	ME	+3	26	81	70	71	76	56	61	3★	3★	Dir.
+JV
+Johan Vásquez
+
+Genoa CFC
+75	78	ZAG	+3	28	53	35	60	62	77	74	2★	2★	Esq.
+HC
+Hans Nicolussi Caviglia
+
+Parma Calcio
+75	78	VOL	+3	26	59	68	77	75	69	67	3★	4★	Dir.
+MO
+Maduka Okoye
+
+Udinese Calcio
+75	78	GOL	+3	27	75	76	72	78	24	74	1★	3★	Dir.
+II
+Ivan Ilić
+
+US Lecce
+75	78	MC	+3	25	62	72	76	77	69	64	3★	3★	Esq.
+AO
+Adam Obert
+
+Cagliari Calcio
+75	78	LE	+3	24	72	58	70	69	73	72	2★	2★	Esq.
+LM
+Lorenzo Montipò
+
+Venezia FC
+75	77	GOL	+2	30	74	72	70	79	42	74	1★	3★	Dir.
+JL
+Jhon Lucumí
+
+Juventus FC
+75	77	ZAG	+2	28	74	39	64	61	76	82	2★	3★	Esq.
+KD
+Keinan Davis
+
+Udinese Calcio
+75	77	ATA	+2	28	79	76	56	75	40	68	3★	3★	Esq.
+JO
+Jens Odgaard
+
+Bologna FC
+75	77	MEI	+2	27	70	78	72	74	50	74	3★	3★	Esq.
+TN
+Tijjani Noslin
+
+SS Lazio
+75	77	ATA	+2	27	75	73	66	78	43	60	4★	4★	Dir.
+MV
+Mërgim Vojvoda
+
+Udinese Calcio
+75	76	LD	+1	31	62	54	76	76	75	67	3★	4★	Dir.
+AP
+Andrea Pinamonti
+
+SS Lazio
+75	76	ATA	+1	27	64	77	59	72	29	67	3★	3★	Dir.
+SB
+Samuele Birindelli
+
+AC Monza
+75	76	LD	+1	27	87	55	66	73	69	61	3★	4★	Dir.
+KT
+Kristian Thorstvedt
+
+Sassuolo
+75	76	MC	+1	27	57	72	74	73	68	83	3★	4★	Esq.
+AG
+Antonino Gallo
+
+US Lecce
+75	76	LE	+1	26	84	52	69	67	69	67	2★	2★	Esq.
+EH
+Emil Holm
+
+Bologna FC
+75	76	LD	+1	26	82	62	67	68	71	77	3★	3★	Dir.
+TP
+Tommaso Pobega
+
+Bologna FC
+75	76	VOL	+1	27	70	76	69	76	74	74	3★	4★	Dir.
+KP
+Kike Pérez
+
+Venezia FC
+75	75	MC	0	29	55	65	72	75	64	71	3★	3★	Esq.
+NM
+Nikola Moro
+
+Bologna FC
+75	75	VOL	0	28	60	73	75	74	72	71	3★	4★	Dir.
+TB
+Toma Bašić
+
+Venezia FC
+75	75	MC	0	30	40	71	76	74	74	75	3★	3★	Dir.
+GC
+Giacomo Calò
+
+Frosinone Calcio
+75	75	VOL	0	29	70	56	72	72	67	77	3★	3★	Dir.
+EV
+Emanuele Valeri
+
+Parma Calcio
+75	75	LE	0	28	77	70	73	74	71	67	3★	2★	Esq.
+SM
+Samuel Mbangula
+
+Bologna FC
+74	82	ME	+8	22	83	71	66	77	35	55	4★	3★	Dir.
+AS
+Alisson Santos
+
+SSC Napoli
+74	82	MEI	+8	24	83	67	70	78	39	52	4★	4★	Dir.
+DR
+Daniele Rugani
+
+Juventus FC
+74	82	ZAG	+8	32	31	40	54	59	77	65	2★	3★	Dir.
+TK
+Thomas Kristensen
+
+Atalanta BC
+74	82	ZAG	+8	24	55	26	50	58	75	78	2★	3★	Dir.
+FS
+Filip Stanković
+
+Venezia FC
+74	82	GOL	+8	24	72	74	74	75	50	71	1★	3★	Dir.
+YM
+Yunus Musah
+
+AC Milan
+74	81	MC	+7	24	88	70	71	78	70	69	4★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+DG
+Daniele Ghilardi
+
+AS Roma
+74	81	ZAG	+7	23	61	42	49	54	76	73	2★	2★	Dir.
+WG
+Wilfried Gnonto
+
+ACF Fiorentina
+74	80	PE	+6	23	86	72	66	79	46	67	3★	4★	Dir.
+SS
+Simon Sohm
+
+Venezia FC
+74	79	MC	+5	25	73	70	71	73	71	78	3★	3★	Dir.
+ST
+Stefano Turati
+
+Sassuolo
+74	79	GOL	+5	25	78	71	69	76	35	72	1★	2★	Dir.
+FI
+Franco Israel
+
+Torino FC
+74	79	GOL	+5	26	77	70	70	78	31	73	1★	3★	Dir.
+FL
+Fedde Leysen
+
+Sassuolo
+74	79	ZAG	+5	23	59	40	60	54	73	75	2★	3★	Esq.
+TC
+Thierry Correia
+
+Venezia FC
+74	78	LD	+4	27	89	50	68	72	69	69	3★	4★	Dir.
+AN
+Abdoulaye Ndiaye
+
+Parma Calcio
+74	78	ZAG	+4	24	61	36	51	54	74	72	2★	2★	Esq.
+LL
+Lorenzo Lucca
+
+SSC Napoli
+74	78	ATA	+4	26	61	77	59	65	34	75	2★	3★	Dir.
+FG
+Farès Ghedjemis
+
+Frosinone Calcio
+74	78	PD	+4	24	77	70	66	73	33	53	3★	3★	Esq.
+PC
+Patrick Cutrone
+
+AC Monza
+74	77	ATA	+3	28	74	75	65	72	34	72	3★	3★	Dir.
+YS
+Yukinari Sugawara
+
+Cagliari Calcio
+74	77	LD	+3	26	71	54	73	72	71	71	3★	3★	Dir.
+TH
+Torbjørn Heggem
+
+Bologna FC
+74	77	ZAG	+3	27	69	48	61	66	74	82	2★	4★	Esq.
+RP
+Roberto Piccoli
+
+Bologna FC
+74	77	ATA	+3	25	79	75	56	67	35	78	2★	3★	Dir.
+ED
+Enrico Delprato
+
+Parma Calcio
+74	77	ZAG	+3	27	79	54	66	70	76	75	2★	3★	Dir.
+MA
+Michel Ndary Adopo
+
+Cagliari Calcio
+74	77	MC	+3	26	70	62	69	74	71	80	3★	3★	Dir.
+FD
+Fisayo Dele-Bashiru
+
+SS Lazio
+74	77	MEI	+3	25	84	72	65	76	68	72	3★	3★	Dir.
+JI
+Jay Idzes
+
+Sassuolo
+74	77	ZAG	+3	26	43	47	62	62	75	83	2★	3★	Dir.
+AA
+Akor Jerome Adams
+
+Venezia FC
+74	77	ATA	+3	26	76	76	60	70	30	78	3★	3★	Dir.
+DM
+Dany Mota
+
+AC Monza
+74	76	ATA	+2	28	77	73	66	74	33	65	3★	3★	Dir.
+LR
+Luca Ranieri
+
+ACF Fiorentina
+74	76	ZAG	+2	27	74	42	60	68	75	72	2★	3★	Esq.
+LP
+Luca Pellegrini
+
+SS Lazio
+74	76	LE	+2	27	66	54	66	76	72	55	3★	4★	Esq.
+SW
+Sebastian Walukiewicz
+
+Sassuolo
+74	76	LD	+2	26	64	39	59	65	75	74	2★	2★	Dir.
+RS
+Riccardo Sottil
+
+ACF Fiorentina
+74	76	ME	+2	27	85	66	68	76	34	44	4★	3★	Dir.
+GG
+Gianluca Gaetano
+
+Atalanta BC
+74	76	MEI	+2	26	71	72	74	77	63	60	3★	3★	Dir.
+JC
+Juan David Cabal
+
+Juventus FC
+74	76	LE	+2	25	70	43	67	68	74	65	3★	3★	Esq.
+KS
+Kamaldeen Sulemana
+
+Atalanta BC
+74	76	ME	+2	24	88	67	69	78	30	54	4★	4★	Dir.
+VI
+Vitinha
+
+Genoa CFC
+74	76	ATA	+2	26	73	76	67	77	38	71	3★	3★	Dir.
+MF
+Michael Folorunsho
+
+AC Monza
+74	76	MC	+2	28	76	74	70	72	70	82	3★	4★	Dir.
+JK
+Jesper Karlström
+
+Udinese Calcio
+74	75	VOL	+1	31	68	60	72	71	71	78	2★	3★	Dir.
+ZP
+Zé Pedro
+
+Cagliari Calcio
+74	75	ZAG	+1	29	70	52	66	66	73	75	2★	2★	Dir.
+LC
+Lassana Coulibaly
+
+US Lecce
+74	74	VOL	0	30	69	58	68	71	72	76	3★	3★	Dir.
+RM
+Ricardo Mangas
+
+AC Monza
+74	74	LE	0	28	75	66	67	73	67	75	3★	3★	Esq.
+MA
+Mikel Amondarain
+
+Bologna FC
+73	83	MC	+10	21	75	66	70	73	68	74	2★	3★	Dir.
+NT
+Noel Törnqvist
+
+AC Monza
+73	81	GOL	+8	24	71	71	68	72	46	75	1★	2★	Esq.
+IS
+Ibrahim Sulemana
+
+Sassuolo
+73	80	VOL	+7	23	72	65	65	70	71	72	2★	3★	Dir.
+JR
+Juan Rodríguez
+
+Cagliari Calcio
+73	79	ZAG	+6	21	62	42	52	54	74	77	2★	2★	Esq.
+DĆ
+Duje Ćaleta-Car
+
+Sassuolo
+73	79	ZAG	+6	30	53	40	55	57	73	77	2★	4★	Dir.
+GO
+Gaetano Oristanio
+
+Torino FC
+73	79	MEI	+6	24	84	72	69	76	51	55	3★	4★	Esq.
+MM
+Matías Moreno
+
+Venezia FC
+73	79	ZAG	+6	23	54	31	51	55	73	75	2★	2★	Dir.
+MN
+M'Bala Nzola
+
+Cagliari Calcio
+73	78	ATA	+5	30	79	70	61	70	29	79	2★	3★	Esq.
+LC
+Lorenzo Colombo
+
+Genoa CFC
+73	78	ATA	+5	24	76	76	55	72	30	75	2★	3★	Esq.
+RD
+Radu Drăgușin
+
+ACF Fiorentina
+73	78	ZAG	+5	24	67	38	57	64	75	74	2★	3★	Dir.
+GF
+Giovanni Fabbian
+
+Parma Calcio
+73	78	MC	+5	23	61	70	72	74	67	64	3★	4★	Dir.
+MF
+Matija Frigan
+
+Parma Calcio
+73	78	ATA	+5	23	78	73	60	72	37	70	2★	4★	Esq.
+TB
+Tomáš Bobček
+
+Frosinone Calcio
+73	76	ATA	+3	25	80	72	57	67	38	76	2★	4★	Dir.
+EC
+Eray Cömert
+
+Torino FC
+73	76	ZAG	+3	28	65	49	62	55	72	76	2★	4★	Dir.
+AD
+Alberto Dossena
+
+Como 1907
+73	76	ZAG	+3	28	39	40	53	58	74	72	2★	3★	Dir.
+MP
+Marin Pongračić
+
+ACF Fiorentina
+73	76	ZAG	+3	29	52	27	54	62	72	79	2★	3★	Dir.
+JY
+John Yeboah
+
+Venezia FC
+73	76	ATA	+3	26	92	70	67	79	30	54	4★	3★	Esq.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+ZA
+Zakaria Aboukhlal
+
+Torino FC
+73	76	MEI	+3	26	81	72	69	75	43	67	4★	5★	Esq.
+AA
+Andrea Adorante
+
+Venezia FC
+73	76	ATA	+3	26	72	72	58	71	39	77	2★	4★	Dir.
+KA
+Kevin Akpoguma
+
+Frosinone Calcio
+73	75	ZAG	+2	31	74	48	59	69	73	74	3★	4★	Dir.
+SL
+Sandi Lovrič
+
+Udinese Calcio
+73	75	MC	+2	28	54	64	74	73	66	59	3★	3★	Dir.
+VS
+Vincent Sierro
+
+Parma Calcio
+73	75	MC	+2	31	60	67	74	71	69	77	3★	2★	Dir.
+AM
+Arijanet Murić
+
+Sassuolo
+73	75	GOL	+2	28	70	72	78	76	45	73	1★	2★	Dir.
+NZ
+Nadir Zortea
+
+Bologna FC
+73	74	LD	+1	27	75	68	69	71	69	75	3★	4★	Dir.
+CO
+Christ Ravynel Inao Oulaï
+
+ACF Fiorentina
+72	87	VOL	+15	20	76	59	69	76	66	66	3★	3★	Dir.
+NE
+Neto
+
+Juventus FC
+72	85	GOL	+13	37	72	66	72	75	53	72	1★	2★	Dir.
+RR
+Ricardo Rodríguez
+
+Torino FC
+72	83	LE	+11	34	53	69	77	73	70	71	2★	3★	Esq.
+CN
+Cher Ndour
+
+ACF Fiorentina
+72	83	MC	+11	22	67	65	69	72	64	72	3★	4★	Dir.
+BD
+Benjamín Domínguez
+
+Sassuolo
+72	82	ME	+10	23	82	68	67	75	42	49	4★	3★	Dir.
+JF
+Jacopo Fazzini
+
+Cagliari Calcio
+72	81	MEI	+9	23	62	68	71	76	61	54	3★	3★	Dir.
+WK
+Willy Kambwala
+
+Como 1907
+72	81	ZAG	+9	22	66	30	56	64	71	71	2★	3★	Dir.
+SD
+Sebastiano Desplanches
+
+Frosinone Calcio
+72	81	GOL	+9	23	74	69	70	74	26	70	1★	3★	Dir.
+HW
+Harry Winks
+
+Cagliari Calcio
+72	80	VOL	+8	30	51	60	72	71	68	66	3★	3★	Dir.
+DR
+David Romero
+
+Parma Calcio
+72	80	ATA	+8	23	79	73	55	70	39	63	2★	3★	Dir.
+CV
+Cristian Volpato
+
+Sassuolo
+72	80	PD	+8	23	69	70	68	73	39	59	4★	3★	Esq.
+AR
+Antonio Raimondo
+
+Frosinone Calcio
+72	80	ATA	+8	22	68	72	59	70	31	68	3★	3★	Esq.
+PC
+Patrick Ciurria
+
+AC Monza
+72	79	MEI	+7	31	79	71	72	73	58	52	3★	4★	Esq.
+GG
+Gvidas Gineitis
+
+Torino FC
+72	79	MC	+7	22	42	62	72	71	64	63	2★	3★	Esq.
+TG
+Tiago Gabriel
+
+US Lecce
+72	78	ZAG	+6	22	56	35	46	53	70	78	2★	2★	Dir.
+CK
+Christian Kabasele
+
+Udinese Calcio
+72	78	ZAG	+6	35	45	50	51	58	74	77	2★	3★	Dir.
+JM
+Junior Messias
+
+Genoa CFC
+72	78	MC	+6	35	78	73	70	77	60	49	3★	3★	Esq.
+AB
+Armel Bella-Kotchap
+
+Venezia FC
+72	78	ZAG	+6	25	68	26	53	53	72	76	2★	4★	Dir.
+KF
+Kian Fitz-Jim
+
+Torino FC
+72	78	MC	+6	23	73	59	69	77	63	54	3★	4★	Dir.
+NB
+Nicolò Bertola
+
+Udinese Calcio
+72	78	ZAG	+6	23	64	33	47	52	73	73	2★	2★	Dir.
+HK
+Hassane Kamara
+
+Udinese Calcio
+72	77	LE	+5	32	78	62	67	74	66	60	3★	3★	Esq.
+WG
+Willem Geubbels
+
+US Lecce
+72	77	ATA	+5	25	78	72	60	72	27	67	3★	3★	Dir.
+IB
+Ignace Van der Brempt
+
+Sassuolo
+72	77	LD	+5	24	70	57	68	69	70	67	3★	2★	Dir.
+JD
+Josh Doig
+
+Sassuolo
+72	77	LE	+5	24	76	62	66	69	68	67	3★	4★	Esq.
+GC
+Gabriele Calvani
+
+Frosinone Calcio
+72	76	ZAG	+4	22	58	34	48	53	72	75	2★	3★	Dir.
+AD
+Alfred Duncan
+
+Venezia FC
+72	76	VOL	+4	33	67	62	70	73	69	73	3★	3★	Esq.
+ME
+Mikael Egill Ellertsson
+
+Genoa CFC
+72	76	MC	+4	24	67	70	68	73	68	69	3★	3★	Esq.
+OP
+Oliver Provstgaard
+
+SS Lazio
+72	76	ZAG	+4	23	60	39	54	60	69	77	2★	2★	Esq.
+AZ
+Alessandro Zanoli
+
+Udinese Calcio
+72	76	LD	+4	26	78	54	64	70	69	67	3★	3★	Dir.
+GK
+Giorgi Kvernadze
+
+Frosinone Calcio
+72	76	PE	+4	23	80	65	65	71	35	67	3★	3★	Dir.
+DV
+Devis Vásquez
+
+AS Roma
+72	75	GOL	+3	28	72	68	71	75	38	70	1★	3★	Dir.
+MF
+Mattia Felici
+
+Cagliari Calcio
+72	75	ME	+3	25	90	67	65	75	48	53	3★	3★	Dir.
+MB
+Marco Brescianini
+
+ACF Fiorentina
+72	75	MC	+3	26	56	70	68	72	67	72	2★	3★	Esq.
+DB
+Daniel Bîrligea
+
+Frosinone Calcio
+72	75	ATA	+3	26	87	70	61	71	36	77	3★	4★	Dir.
+AO
+Anthony Oyono
+
+Frosinone Calcio
+72	75	LD	+3	25	73	38	59	65	66	68	2★	3★	Dir.
+AM
+Alessandro Marcandalli
+
+Genoa CFC
+72	75	ZAG	+3	24	61	40	51	52	72	73	2★	3★	Dir.
+EG
+Edoardo Goldaniga
+
+Como 1907
+72	74	ZAG	+2	33	44	34	50	55	74	73	2★	3★	Dir.
+KE
+Kingsley Ehizibue
+
+Genoa CFC
+72	74	LD	+2	31	84	57	65	68	66	72	3★	2★	Dir.
+DT
+Demba Thiam
+
+AC Monza
+72	74	GOL	+2	28	70	72	70	76	62	69	1★	1★	Dir.
+GC
+Giorgi Chakvetadze
+
+Udinese Calcio
+72	74	ME	+2	27	74	68	71	75	41	64	4★	3★	Dir.
+CN
+Cyril Ngonge
+
+AC Monza
+72	74	MD	+2	26	79	72	67	74	35	60	4★	3★	Esq.
+MO
+Milutin Osmajić
+
+Genoa CFC
+72	74	ATA	+2	27	83	72	55	62	37	79	2★	5★	Dir.
+DB
+Daniel Boloca
+
+Sassuolo
+72	74	MC	+2	28	50	61	69	72	67	71	3★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+KG
+Kialonda Gaspar
+
+US Lecce
+72	74	ZAG	+2	29	58	30	42	51	72	84	2★	2★	Dir.
+AZ
+Alessio Zerbin
+
+Frosinone Calcio
+72	73	MD	+1	27	72	67	70	73	69	64	3★	3★	Dir.
+JM
+Joël Almada Monteiro
+
+US Lecce
+72	73	ME	+1	27	81	69	64	73	47	78	3★	3★	Dir.
+AD
+Alessandro Deiola
+
+Cagliari Calcio
+72	72	MC	0	31	61	69	65	68	74	81	2★	3★	Dir.
+JP
+Jakub Piotrowski
+
+Udinese Calcio
+72	72	MC	0	29	66	65	69	72	68	74	3★	4★	Dir.
+KA
+Kerim Alajbegović
+
+Juventus FC
+71	84	MEI	+13	19	73	72	69	75	41	62	3★	4★	Dir.
+JA
+Jayden Addai
+
+Como 1907
+71	83	MD	+12	21	80	65	64	74	33	55	4★	2★	Esq.
+KB
+Keita Baldé
+
+AC Monza
+71	82	ATA	+11	31	82	69	69	74	30	71	4★	4★	Dir.
+FT
+Filippo Terracciano
+
+AC Milan
+71	80	ZAG	+9	23	77	61	71	71	69	73	2★	4★	Dir.
+GI
+Giovane
+
+SSC Napoli
+71	79	ATA	+8	23	74	71	68	75	38	63	4★	2★	Esq.
+LB
+Lorenzo Bernasconi
+
+Atalanta BC
+71	78	LE	+7	23	68	60	67	70	68	63	3★	3★	Esq.
+LP
+Lorenzo Palmisani
+
+Frosinone Calcio
+71	78	GOL	+7	22	68	68	66	74	25	70	1★	3★	Dir.
+RA
+Rahim Alhassane
+
+Bologna FC
+71	77	LE	+6	24	86	45	58	63	65	72	3★	2★	Esq.
+AF
+Alieu Fadera
+
+Cagliari Calcio
+71	77	PE	+6	25	79	64	64	76	58	66	3★	4★	Dir.
+UG
+Unai Gómez
+
+Udinese Calcio
+71	77	MEI	+6	23	76	68	71	70	46	72	3★	3★	Esq.
+RM
+Romano Floriani Mussolini
+
+SS Lazio
+71	76	LD	+5	23	70	56	64	68	65	64	3★	3★	Dir.
+BM
+Bartosz Mrozek
+
+Udinese Calcio
+71	76	GOL	+5	26	71	70	70	71	38	70	1★	3★	Dir.
+AC
+Andrea Carboni
+
+AC Monza
+71	76	ZAG	+5	25	49	38	57	62	74	68	2★	2★	Esq.
+NP
+Nathan Patterson
+
+Torino FC
+71	76	LD	+5	25	68	46	66	69	72	67	2★	2★	Dir.
+MP
+Mateo Pellegrino
+
+ACF Fiorentina
+71	76	ATA	+5	25	46	74	55	68	35	78	2★	4★	Esq.
+IM
+Ilario Monterisi
+
+Frosinone Calcio
+71	76	ZAG	+5	25	49	33	50	51	69	78	2★	3★	Dir.
+AH
+Antoine Hainaut
+
+Venezia FC
+71	76	LD	+5	24	65	56	64	67	70	68	2★	2★	Dir.
+GB
+Gabriele Bracaglia
+
+Frosinone Calcio
+71	75	LE	+4	23	69	41	54	57	70	73	2★	3★	Esq.
+OC
+Oliver Christensen
+
+ACF Fiorentina
+71	74	GOL	+3	27	72	69	69	74	44	69	1★	2★	Dir.
+YM
+Youssef Maleh
+
+US Lecce
+71	74	MC	+3	28	50	65	72	73	67	60	3★	3★	Esq.
+SP
+Santiago Pierotti
+
+US Lecce
+71	74	MD	+3	25	72	68	65	71	60	74	3★	3★	Dir.
+ET
+El Bilal Touré
+
+Parma Calcio
+71	74	ATA	+3	25	81	71	63	73	23	70	3★	3★	Dir.
+RB
+Rafik Belghali
+
+Torino FC
+71	74	LD	+3	24	80	63	65	71	66	62	3★	3★	Dir.
+PM
+Patrizio Masini
+
+Frosinone Calcio
+71	74	VOL	+3	25	62	55	62	67	68	57	2★	3★	Dir.
+OG
+Omri Gandelman
+
+US Lecce
+71	74	MEI	+3	26	56	72	65	69	70	75	3★	3★	Esq.
+SK
+Sandro Kulenović
+
+Torino FC
+71	73	ATA	+2	27	76	72	54	60	41	76	2★	4★	Dir.
+PA
+Pontus Almqvist
+
+Parma Calcio
+71	73	PD	+2	27	75	67	62	74	38	44	4★	4★	Esq.
+PM
+Pasquale Mazzocchi
+
+Venezia FC
+71	73	LD	+2	31	74	59	70	73	68	61	3★	3★	Dir.
+OZ
+Oier Zarraga
+
+Udinese Calcio
+71	73	MC	+2	27	65	61	71	74	64	57	3★	3★	Dir.
+SS
+Stefano Sabelli
+
+Genoa CFC
+71	72	LD	+1	33	65	39	59	61	70	58	3★	3★	Dir.
+IT
+Idrissa Touré
+
+AC Monza
+71	71	MD	0	28	69	62	68	71	62	78	3★	3★	Dir.
+NP
+Nicholas Pierini
+
+Sassuolo
+71	71	ATA	0	28	90	69	64	76	43	59	3★	3★	Dir.
+FC
+Fali Candé
+
+Sassuolo
+71	71	ZAG	0	28	78	56	65	67	70	73	2★	2★	Esq.
+ML
+Mattia Liberali
+
+Como 1907
+70	84	MEI	+14	19	76	64	65	73	48	47	4★	3★	Esq.
+LM
+Lennon Miller
+
+Udinese Calcio
+70	84	MC	+14	20	78	64	70	70	64	62	2★	4★	Dir.
+VI
+Viery
+
+ACF Fiorentina
+70	80	ZAG	+10	21	59	43	60	58	69	73	2★	3★	Esq.
+MT
+Mariano Troilo
+
+Parma Calcio
+70	80	ZAG	+10	23	36	30	48	46	70	76	2★	3★	Dir.
+GV
+Gustavo Varela
+
+AC Monza
+70	79	ATA	+9	21	67	69	51	67	23	62	3★	4★	Dir.
+VA
+Vasilije Adžić
+
+Sassuolo
+70	79	MEI	+9	20	62	69	68	72	58	57	3★	3★	Dir.
+CO
+Christian Ordoñez
+
+Parma Calcio
+70	79	MC	+9	22	79	53	64	73	67	67	2★	3★	Dir.
+RG
+Roberto Gagliardini
+
+Cagliari Calcio
+70	78	VOL	+8	32	32	61	70	69	72	60	3★	3★	Dir.
+JS
+Jamil Siebert
+
+US Lecce
+70	78	ZAG	+8	24	66	33	50	52	68	79	2★	3★	Dir.
+ET
+Enzo Tchato
+
+Frosinone Calcio
+70	78	LD	+8	24	90	45	60	64	65	71	2★	2★	Dir.
+DV
+Danilo Veiga
+
+US Lecce
+70	78	LD	+8	24	68	57	60	68	67	70	2★	3★	Dir.
+JZ
+Jan Ziółkowski
+
+AC Monza
+70	78	ZAG	+8	21	64	28	46	53	71	69	2★	2★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+AC
+Alphadjo Cissè
+
+AC Milan
+70	78	MEI	+8	20	79	62	65	73	49	54	4★	3★	Dir.
+WB
+Warren Bondo
+
+AC Milan
+70	77	VOL	+7	23	71	61	68	75	65	54	3★	2★	Dir.
+RI
+Riyad Idrissi
+
+Cagliari Calcio
+70	76	LE	+6	21	80	59	57	67	66	66	2★	2★	Esq.
+GC
+Giorgio Cittadini
+
+Frosinone Calcio
+70	76	ZAG	+6	24	40	31	44	50	72	67	2★	3★	Dir.
+KC
+Kevin Carlos
+
+Cagliari Calcio
+70	75	ATA	+5	25	60	69	52	68	27	82	2★	3★	Dir.
+RC
+Riccardo Ciervo
+
+Cagliari Calcio
+70	75	MD	+5	24	80	62	64	70	54	68	3★	3★	Dir.
+OA
+Oussama El Azzouzi
+
+Bologna FC
+70	75	VOL	+5	25	62	61	67	72	65	64	3★	3★	Dir.
+Eİ
+Emirhan İlkhan
+
+Torino FC
+70	74	MC	+4	22	59	58	67	76	61	45	3★	3★	Dir.
+LL
+Lion Lauberbach
+
+Venezia FC
+70	72	ATA	+2	28	80	65	59	68	40	79	3★	4★	Dir.
+AG
+Andrea Ghion
+
+Sassuolo
+70	72	MC	+2	26	66	56	69	72	66	64	2★	2★	Dir.
+CO
+Cas Odenthal
+
+Sassuolo
+70	72	ZAG	+2	26	60	36	52	58	70	75	2★	3★	Dir.
+MŠ
+Marin Šverko
+
+Venezia FC
+70	71	ZAG	+1	28	66	39	55	61	68	78	2★	3★	Esq.
+SD
+Sankhoun Diawara
+
+AC Milan
+69	81	ZAG	+12	20	58	34	44	52	68	71	2★	2★	Esq.
+EL
+Emanuele Lulli
+
+AS Roma
+69	81	LD	+12	19	72	41	58	58	64	63	3★	3★	Dir.
+EA
+Ebenezer Akinsanmiro
+
+AC Monza
+69	80	MC	+11	22	73	67	67	68	61	66	2★	3★	Dir.
+AN
+Alieu Njie
+
+ACF Fiorentina
+69	78	ME	+9	21	75	65	58	72	23	50	3★	3★	Dir.
+MD
+Matteo Dagasso
+
+Venezia FC
+69	78	MC	+9	22	63	60	66	74	55	56	2★	2★	Esq.
+JA
+James Abankwah
+
+Udinese Calcio
+69	78	ZAG	+9	22	69	35	52	62	68	70	2★	2★	Dir.
+MB
+Medon Berisha
+
+US Lecce
+69	78	MC	+9	23	43	59	68	67	61	57	2★	4★	Dir.
+LS
+Lorenzo De Silvestri
+
+Bologna FC
+69	77	LD	+8	38	48	63	70	65	70	71	2★	3★	Dir.
+RH
+Ridgeciano Haps
+
+Venezia FC
+69	77	LE	+8	33	82	63	66	69	62	65	3★	3★	Esq.
+MM
+Mario Mitaj
+
+Genoa CFC
+69	77	LE	+8	23	77	35	65	69	62	68	2★	3★	Esq.
+RO
+Rafael Obrador
+
+Sassuolo
+69	77	LE	+8	22	79	43	61	63	65	61	3★	2★	Esq.
+LL
+Luca Lipani
+
+Sassuolo
+69	77	MC	+8	21	46	55	66	68	67	64	2★	3★	Dir.
+RS
+Richie Sagrado
+
+Venezia FC
+69	77	LE	+8	22	81	55	59	68	63	68	2★	3★	Dir.
+CF
+Costantino Favasuli
+
+SSC Napoli
+69	77	MD	+8	22	76	57	67	70	67	54	3★	2★	Dir.
+LH
+Luis Hasa
+
+Frosinone Calcio
+69	76	MC	+7	22	75	63	65	74	56	55	2★	3★	Dir.
+MC
+Matteo Cichella
+
+Frosinone Calcio
+69	76	MC	+7	21	57	59	65	69	61	54	2★	3★	Dir.
+CD
+Cody Drameh
+
+Genoa CFC
+69	76	LD	+7	25	82	37	58	69	66	72	2★	3★	Dir.
+RB
+Reda Belahyane
+
+SS Lazio
+69	76	MC	+7	22	59	50	64	76	67	45	2★	3★	Dir.
+EH
+Elias Havel
+
+Genoa CFC
+69	76	ATA	+7	23	89	67	62	67	28	67	3★	3★	Dir.
+EM
+Edoardo Motta
+
+SS Lazio
+69	76	GOL	+7	21	74	67	68	68	20	66	1★	2★	Dir.
+RK
+Raphael Kofler
+
+Cagliari Calcio
+69	76	ZAG	+7	21	56	50	61	62	67	82	2★	4★	Dir.
+NŠ
+Nikola Štulić
+
+US Lecce
+69	75	ATA	+6	25	48	73	60	66	28	74	2★	3★	Dir.
+AA
+Anouar El Azzouzi
+
+Frosinone Calcio
+69	75	VOL	+6	25	63	45	61	64	64	77	2★	3★	Dir.
+AV
+Antonio Vergara
+
+SSC Napoli
+69	75	MEI	+6	23	74	66	68	70	49	64	3★	3★	Esq.
+JS
+Joël Marcel Schingtienne
+
+Venezia FC
+69	75	ZAG	+6	24	53	29	50	52	70	80	2★	3★	Dir.
+MK
+Mohamed Kaba
+
+US Lecce
+69	74	VOL	+5	25	58	56	58	69	67	71	2★	3★	Dir.
+SG
+Simone Ghidotti
+
+Parma Calcio
+69	74	GOL	+5	26	69	68	67	69	35	68	1★	1★	Dir.
+GJ
+Gaby Jean
+
+US Lecce
+69	74	ZAG	+5	26	46	33	46	50	70	72	2★	3★	Esq.
+BF
+Bartol Franjić
+
+Venezia FC
+69	72	ZAG	+3	26	70	51	66	62	68	73	2★	3★	Esq.
+EC
+Edoardo Corvi
+
+Parma Calcio
+69	72	GOL	+3	25	69	66	66	69	25	67	1★	1★	Dir.
+GA
+Giuseppe Aurelio
+
+Cagliari Calcio
+69	72	LE	+3	26	88	63	62	63	62	78	3★	3★	Esq.
+BR
+Boris Radunović
+
+Cagliari Calcio
+69	71	GOL	+2	30	69	68	69	71	40	68	1★	3★	Dir.
+LV
+Lautaro Valenti
+
+Parma Calcio
+69	71	ZAG	+2	27	64	51	55	59	69	75	2★	4★	Esq.
+KN
+Konan N'Dri
+
+US Lecce
+69	71	MD	+2	26	86	66	61	73	51	53	3★	3★	Esq.
+LL
+Luca Lezzerini
+
+ACF Fiorentina
+69	70	GOL	+1	31	70	67	62	71	48	70	1★	2★	Dir.
+MB
+Marco Bleve
+
+US Lecce
+69	69	GOL	0	31	72	69	74	74	19	66	1★	3★	Dir.
+MP
+Matteo Palma
+
+Udinese Calcio
+68	82	ZAG	+14	18	60	29	42	49	67	70	2★	3★	Dir.
+FM
+Franz-Ethan Meichtry
+
+Genoa CFC
+68	82	MEI	+14	21	70	67	59	71	48	60	3★	3★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+BC
+Benjamin Cremaschi
+
+Parma Calcio
+68	79	MC	+11	21	73	57	64	72	60	55	3★	3★	Dir.
+LM
+Luca Marianucci
+
+SSC Napoli
+68	79	ZAG	+11	22	35	26	48	56	70	59	2★	3★	Dir.
+EH
+Eivind Helland
+
+Bologna FC
+68	79	ZAG	+11	21	69	48	54	57	67	70	2★	2★	Dir.
+JE
+Jeff Ekhator
+
+Juventus FC
+68	78	ATA	+10	20	67	66	49	69	24	61	2★	3★	Dir.
+IG
+Idrissa Gueye
+
+Udinese Calcio
+68	78	ATA	+10	20	62	68	49	68	24	54	3★	3★	Dir.
+DP
+David Puczka
+
+Genoa CFC
+68	78	LE	+10	21	63	61	67	64	64	59	2★	3★	Esq.
+SG
+Saba Goglichidze
+
+AC Monza
+68	77	ZAG	+9	22	53	25	44	50	69	71	2★	3★	Dir.
+PM
+Paul Mendy
+
+Cagliari Calcio
+68	77	ATA	+9	19	76	65	53	65	26	68	3★	3★	Esq.
+AC
+Alessio Cacciamani
+
+Torino FC
+68	76	LE	+8	19	78	50	60	66	60	57	3★	3★	Esq.
+YM
+Yanis Massolin
+
+Cagliari Calcio
+68	76	MC	+8	24	72	62	67	67	62	79	3★	3★	Esq.
+JE
+Jay Enem
+
+Bologna FC
+68	76	ATA	+8	23	61	68	48	64	21	63	2★	3★	Dir.
+LL
+Lorenzo Lucchesi
+
+AC Monza
+68	76	ZAG	+8	23	55	35	47	55	68	75	2★	3★	Esq.
+AM
+Amorim
+
+Genoa CFC
+68	75	MC	+7	21	61	60	63	74	59	58	3★	3★	Dir.
+KB
+Kieron Bowie
+
+Sassuolo
+68	75	ATA	+7	24	69	67	58	64	41	80	2★	3★	Esq.
+SO
+Sebastian Otoa
+
+Genoa CFC
+68	74	ZAG	+6	22	58	35	49	50	68	69	2★	3★	Dir.
+CP
+Carlo Pinsoglio
+
+Juventus FC
+68	73	GOL	+5	36	68	68	61	68	42	67	1★	2★	Esq.
+AT
+Aleksa Terzić
+
+Frosinone Calcio
+68	73	LE	+5	27	78	46	62	67	64	64	3★	2★	Esq.
+ÞH
+Þórir Jóhann Helgason
+
+Venezia FC
+68	73	MC	+5	26	63	64	68	68	53	63	2★	3★	Dir.
+PP
+Pietro Pellegri
+
+Torino FC
+68	72	ATA	+4	25	54	68	54	67	21	70	3★	3★	Dir.
+EE
+Enzo Ebosse
+
+Udinese Calcio
+68	71	ZAG	+3	27	44	35	54	61	70	67	2★	3★	Esq.
+RG
+Raffaele Di Gennaro
+
+Inter Milan
+68	70	GOL	+2	33	71	67	62	69	43	65	1★	2★	Dir.
+VB
+Vakoun Issouf Bayo
+
+Udinese Calcio
+68	70	ATA	+2	29	74	68	54	67	25	67	3★	3★	Dir.
+FG
+Francesco Gelli
+
+Frosinone Calcio
+68	68	MC	0	30	60	60	66	73	54	48	2★	3★	Dir.
+DB
+Darryl Bakola
+
+Sassuolo
+67	81	MEI	+14	19	57	57	66	71	53	60	3★	3★	Dir.
+NF
+Niccolò Fortini
+
+Torino FC
+67	80	LE	+13	20	69	56	63	70	61	59	3★	4★	Dir.
+AR
+Alessandro Romano
+
+Cagliari Calcio
+67	79	VOL	+12	20	67	64	68	66	64	64	2★	3★	Esq.
+AF
+Amar Fatah
+
+US Lecce
+67	77	ME	+10	22	78	58	58	70	28	53	3★	3★	Dir.
+RH
+Redouane Halhal
+
+Venezia FC
+67	76	ZAG	+9	23	57	30	44	50	66	67	2★	3★	Dir.
+LF
+Lamine Fanne
+
+Venezia FC
+67	76	VOL	+9	22	78	42	58	64	66	72	2★	3★	Dir.
+GD
+Giovanni Daffara
+
+Parma Calcio
+67	76	GOL	+9	22	66	67	66	67	29	66	1★	3★	Dir.
+VA
+Valentin Antov
+
+AC Monza
+67	74	ZAG	+7	26	55	38	49	59	67	66	2★	3★	Dir.
+ON
+Oumar Ngom
+
+US Lecce
+67	74	VOL	+7	22	53	49	59	66	62	65	2★	3★	Dir.
+YP
+Yeferson Paz
+
+Sassuolo
+67	73	LD	+6	24	73	51	63	68	63	57	2★	3★	Dir.
+FS
+Franz Stolz
+
+Genoa CFC
+67	71	GOL	+4	25	68	65	64	66	33	66	1★	3★	Dir.
+EP
+Edoardo Pieragnolo
+
+Sassuolo
+67	71	LE	+4	23	66	34	60	62	64	64	2★	4★	Esq.
+NC
+Nikita Contini
+
+SSC Napoli
+67	68	GOL	+1	30	68	66	61	69	48	64	1★	2★	Dir.
+BK
+Ben Lhassine Kone
+
+Frosinone Calcio
+67	68	MC	+1	26	80	62	65	72	60	62	3★	3★	Esq.
+FC
+Francesco Camarda
+
+AC Milan
+66	87	ATA	+21	18	76	66	51	66	24	63	3★	3★	Dir.
+VV
+Víctor Valdepeñas
+
+ACF Fiorentina
+66	81	ZAG	+15	20	70	41	56	57	64	69	2★	2★	Esq.
+JR
+Jay Robinson
+
+AC Monza
+66	80	MEI	+14	19	75	65	59	68	28	54	3★	4★	Dir.
+SL
+Simone Lontani
+
+Parma Calcio
+66	79	ME	+13	18	71	64	59	66	21	56	3★	3★	Dir.
+ML
+Matteo Lavelli
+
+Inter Milan
+66	79	ATA	+13	20	72	65	58	65	34	61	3★	3★	Dir.
+RM
+Rufai Mohammed
+
+Venezia FC
+66	78	ZAG	+12	20	64	29	46	57	65	73	2★	2★	Dir.
+AP
+Adrian Przyborek
+
+SS Lazio
+66	78	MEI	+12	19	73	57	63	68	29	57	3★	3★	Dir.
+FB
+Filipe Bordon
+
+SS Lazio
+66	75	ZAG	+9	21	58	39	50	49	63	76	2★	3★	Dir.
+AB
+Adam Bakoune
+
+AC Monza
+66	75	LD	+9	20	64	40	50	58	63	63	2★	3★	Dir.
+SC
+Simone Cinquegrano
+
+Sassuolo
+66	75	LD	+9	22	66	43	59	60	63	71	2★	3★	Dir.
+JL
+Joseph Liteta
+
+Cagliari Calcio
+66	74	MC	+8	20	63	53	61	68	65	65	3★	3★	Dir.
+LS
+Laurs Skjellerup
+
+Sassuolo
+66	72	ATA	+6	24	83	62	56	61	35	71	2★	3★	Dir.
+GS
+Giacomo Satalino
+
+Sassuolo
+66	69	GOL	+3	27	68	64	56	69	21	66	1★	2★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+AS
+Alen Sherri
+
+Cagliari Calcio
+66	68	GOL	+2	29	69	63	67	65	44	64	1★	3★	Dir.
+CN
+Corrie Ndaba
+
+US Lecce
+66	67	LE	+1	27	69	28	55	60	64	73	2★	3★	Esq.
+TF
+Toni Fernández
+
+Venezia FC
+65	84	PD	+19	18	74	60	58	67	23	49	4★	2★	Esq.
+CC
+Christian Comotto
+
+AC Milan
+65	83	MC	+18	18	69	55	65	69	59	64	2★	3★	Dir.
+AG
+Ale Gomes
+
+Venezia FC
+65	81	ZAG	+16	18	66	41	65	67	65	67	2★	4★	Dir.
+SF
+Seydou Fini
+
+Frosinone Calcio
+65	79	MD	+14	20	80	57	56	68	31	64	3★	3★	Dir.
+DP
+Daniele Padelli
+
+Udinese Calcio
+65	77	GOL	+12	41	62	65	56	62	45	70	1★	2★	Dir.
+LC
+Leonardo Colombo
+
+AC Monza
+65	76	MC	+11	21	69	53	59	65	64	67	3★	3★	Dir.
+LV
+Lorenzo Venturino
+
+Genoa CFC
+65	76	MD	+11	20	69	53	58	65	23	54	3★	2★	Dir.
+JO
+Justin Oke Oboavwoduo
+
+Juventus FC
+65	76	ATA	+11	20	73	63	54	64	32	57	2★	3★	Dir.
+AD
+Ali Bina Dembélé
+
+US Lecce
+65	76	ZAG	+11	22	67	42	56	62	65	64	2★	3★	Dir.
+SB
+Sascha Britschgi
+
+Parma Calcio
+65	75	LD	+10	20	61	30	54	58	64	58	2★	2★	Dir.
+OF
+Omar Fayed
+
+Frosinone Calcio
+65	75	ZAG	+10	23	52	34	50	57	65	70	2★	3★	Dir.
+DM
+Diego Mascardi
+
+Torino FC
+65	75	GOL	+10	20	65	63	63	66	31	62	1★	3★	Dir.
+OF
+Omari Forson
+
+AC Monza
+65	74	MD	+9	22	72	60	63	69	31	48	3★	4★	Esq.
+SF
+Sadik Fofana
+
+US Lecce
+65	72	VOL	+7	23	64	45	56	61	65	69	2★	3★	Dir.
+SP
+Simone Panada
+
+Venezia FC
+65	72	VOL	+7	24	70	55	62	59	61	65	3★	3★	Dir.
+NE
+Nesta Elphege
+
+Parma Calcio
+65	68	ATA	+3	25	52	64	47	59	30	73	2★	3★	Esq.
+MP
+Matteo Pisseri
+
+Frosinone Calcio
+65	66	GOL	+1	35	64	66	67	63	49	65	1★	2★	Dir.
+LJ
+Lazar Jovanović
+
+Udinese Calcio
+64	82	MD	+18	20	75	56	57	70	28	46	3★	3★	Esq.
+MP
+Massimo Pessina
+
+Bologna FC
+64	80	GOL	+16	19	64	61	65	65	28	66	1★	3★	Dir.
+EK
+Eddy Kouadio
+
+AC Monza
+64	76	ZAG	+12	20	61	30	41	49	63	61	2★	3★	Dir.
+SW
+Samuel Wiafe
+
+Genoa CFC
+64	76	MC	+12	18	66	58	59	66	51	58	2★	3★	Dir.
+RO
+Relja Obrić
+
+Atalanta BC
+64	75	ZAG	+11	20	40	29	42	41	64	65	2★	3★	Esq.
+TP
+Thomas Pompei
+
+Atalanta BC
+64	74	GOL	+10	20	61	65	66	62	26	65	1★	3★	Dir.
+AR
+Alessandro Russo
+
+Sassuolo
+64	72	GOL	+8	25	68	62	57	64	31	61	1★	1★	Dir.
+MV
+Mauro Vigorito
+
+Como 1907
+64	69	GOL	+5	36	63	63	60	65	39	65	1★	2★	Dir.
+AA
+Antonio Arena
+
+AS Roma
+63	81	ATA	+18	17	62	60	50	61	24	62	2★	2★	Esq.
+JA
+Juan David Arizala
+
+Udinese Calcio
+63	78	ME	+15	21	84	52	51	65	25	45	3★	3★	Esq.
+KL
+Kornel Lisman
+
+Venezia FC
+63	75	ME	+12	20	79	57	58	63	41	57	3★	3★	Dir.
+YT
+Yael Trepy
+
+Cagliari Calcio
+63	75	ATA	+12	20	76	63	58	66	23	66	3★	2★	Esq.
+FC
+Franco Carboni
+
+Parma Calcio
+63	68	LE	+5	23	54	40	55	58	62	61	2★	2★	Esq.
+LT
+Lorenzo Torriani
+
+AC Milan
+62	76	GOL	+14	21	59	56	66	65	20	62	1★	4★	Dir.
+YM
+Yvan Maye
+
+AC Monza
+62	76	ZAG	+14	20	46	33	48	52	61	66	2★	3★	Esq.
+MM
+Mathis Mout
+
+AC Monza
+62	76	MC	+14	19	66	59	56	65	53	54	2★	3★	Esq.
+RJ
+Robinho Junior
+
+Genoa CFC
+62	76	PD	+14	19	74	51	56	68	21	44	4★	3★	Dir.
+AN
+Alessandro Di Nunzio
+
+AS Roma
+62	76	MC	+14	19	65	56	57	65	58	50	2★	3★	Esq.
+MO
+Manga Foe Ondoa
+
+AC Monza
+62	75	MC	+13	21	70	58	54	66	53	66	3★	3★	Dir.
+KM
+Kevin Martins
+
+AC Monza
+62	74	MD	+12	21	85	54	53	66	33	53	3★	3★	Dir.
+PE
+Paco Esteban
+
+US Lecce
+62	74	ATA	+12	20	57	63	46	60	22	63	2★	3★	Dir.
+RB
+Ricardo Bordon
+
+SS Lazio
+62	74	ZAG	+12	20	51	43	49	47	61	71	2★	3★	Dir.
+GK
+Gabriel Kulla
+
+Sassuolo
+62	74	ATA	+12	18	68	62	45	62	25	61	2★	3★	Dir.
+JI
+Javison Idele
+
+Atalanta BC
+62	74	LD	+12	19	66	45	55	57	60	59	2★	3★	Dir.
+OG
+Olaf Gorter
+
+US Lecce
+62	71	VOL	+9	21	49	51	60	58	59	58	2★	3★	Dir.
+DR
+Davide Renzetti
+
+SS Lazio
+62	69	GOL	+7	20	59	60	61	62	22	62	1★	3★	Dir.
+AB
+Alexandru Borbei
+
+US Lecce
+62	68	GOL	+6	23	60	61	60	62	33	62	1★	2★	Dir.
+DS
+Daniele Sommariva
+
+Genoa CFC
+62	65	GOL	+3	29	64	56	62	68	42	59	1★	2★	Dir.
+ES
+Elijah Scott
+
+US Lecce
+61	76	ZAG	+15	20	67	23	43	50	60	61	2★	3★	Dir.
+AK
+Abdou-Salam Konate
+
+Parma Calcio
+61	76	VOL	+15	20	56	47	53	50	57	71	2★	3★	Dir.
+DD
+Dominik Drobnič
+
+Parma Calcio
+61	75	ZAG	+14	19	45	26	39	39	60	67	2★	3★	Esq.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+VF
+Valerio Farcomeni
+
+SS Lazio
+61	74	MC	+13	20	59	53	57	64	55	47	2★	3★	Dir.
+FS
+Federico Serra
+
+SS Lazio
+61	74	ATA	+13	20	66	61	48	62	21	56	2★	3★	Dir.
+WA
+Wisdom Amey
+
+Frosinone Calcio
+61	74	ZAG	+13	21	57	35	43	48	59	69	2★	3★	Dir.
+AF
+Alessio Furlanetto
+
+SS Lazio
+61	66	GOL	+5	24	63	60	58	65	39	55	1★	2★	Dir.
+AL
+Adrian Lahdo
+
+Como 1907
+60	77	MC	+17	19	57	55	58	59	48	48	2★	3★	Dir.
+JN
+Joi Nuredini
+
+Genoa CFC
+60	76	ATA	+16	19	47	61	45	60	22	61	2★	3★	Dir.
+VV
+Valeri Ivanov Vladimirov
+
+AC Milan
+60	75	ZAG	+15	18	49	34	42	43	59	67	2★	3★	Dir.
+GM
+Giorgio De Marzi
+
+AS Roma
+60	74	GOL	+14	19	56	59	61	61	23	62	1★	3★	Dir.
+BG
+Bruno Galassi
+
+SS Lazio
+60	74	VOL	+14	19	62	49	53	52	57	63	2★	3★	Dir.
+LB
+Lorenzo Berardi
+
+Venezia FC
+60	69	ME	+9	20	68	50	54	61	36	52	3★	3★	Esq.
+AP
+Alessio Pozzi
+
+Venezia FC
+60	64	GOL	+4	26	61	56	55	63	36	58	1★	3★	Dir.
+MG
+Matteo Grandi
+
+Venezia FC
+60	61	GOL	+1	34	58	60	59	56	45	61	1★	3★	Dir.
+OD
+Ousmane Diallo
+
+Parma Calcio
+59	78	ME	+19	19	75	49	51	65	26	45	3★	3★	Dir.
+IS
+Ivan Sulev
+
+Cagliari Calcio
+59	74	MC	+15	20	66	47	59	59	48	56	2★	3★	Dir.
+AS
+Alessandro Sugamele
+
+Cagliari Calcio
+59	74	ATA	+15	19	62	61	49	59	27	57	2★	2★	Esq.
+MP
+Matteo Papaccioli
+
+Como 1907
+59	74	MC	+15	18	56	54	56	61	47	52	2★	3★	Esq.
+GV
+Giulio Vinciati
+
+Udinese Calcio
+59	69	ATA	+10	19	58	59	45	60	19	47	2★	3★	Dir.
+PP
+Plamen Penev
+
+US Lecce
+59	69	GOL	+10	18	56	52	59	62	25	61	1★	3★	Esq.
+UH
+Ukko Happonen
+
+Bologna FC
+58	68	GOL	+10	19	56	56	54	59	24	59	1★	3★	Dir.
+ML
+Marco Libra
+
+Bologna FC
+58	68	MC	+10	18	57	51	54	59	48	50	2★	3★	Dir.
+AA
+Ademide Akarakiri
+
+Cagliari Calcio
+57	74	MC	+17	19	67	51	51	61	43	72	2★	3★	Dir.
+TM
+Thomas De Martis
+
+Parma Calcio
+56	75	ATA	+19	18	60	54	44	59	21	51	2★	3★	Dir.
+LS
+Lapo Siviero
+
+Torino FC
+56	74	GOL	+18	20	51	56	52	60	29	56	1★	3★	Dir.
+NG
+Nicola Grandu
+
+Cagliari Calcio
+56	69	LE	+13	20	70	38	50	53	50	51	2★	2★	Dir.
+AS
+Aljaž Strajnar
+
+AC Monza
+56	66	GOL	+10	19	52	56	52	59	29	56	1★	3★	Dir.

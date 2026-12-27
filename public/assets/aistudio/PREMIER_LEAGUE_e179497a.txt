@@ -1,0 +1,2781 @@
+PREMIER LEAGUE
+
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+EH
+Erling Haaland
+
+Manchester City
+91	93	ATA	+2	26	87	92	71	80	47	89	3★	3★	Esq.
+GA
+Gabriel
+
+Arsenal
+89	90	ZAG	+1	29	64	44	64	66	91	84	2★	2★	Esq.
+VD
+Virgil van Dijk
+
+Liverpool
+88	91	ZAG	+3	35	70	60	72	70	89	85	2★	3★	Dir.
+WS
+William Saliba
+
+Arsenal
+88	90	ZAG	+2	25	77	41	68	73	90	82	2★	3★	Dir.
+BF
+Bruno Fernandes
+
+Man Utd
+88	89	MEI	+1	32	67	85	92	85	68	75	4★	4★	Dir.
+GD
+Gianluigi Donnarumma
+
+Manchester City
+88	89	GOL	+1	27	90	83	72	90	46	88	1★	3★	Dir.
+DR
+Declan Rice
+
+Arsenal
+88	89	VOL	+1	27	72	75	86	81	85	84	3★	3★	Dir.
+DR
+David Raya
+
+Arsenal
+88	88	GOL	0	31	87	86	88	88	58	86	1★	3★	Dir.
+AL
+Alisson
+
+Liverpool
+87	90	GOL	+3	34	85	87	82	86	50	86	1★	3★	Dir.
+BS
+Bukayo Saka
+
+Arsenal
+87	89	PD	+2	25	79	82	85	87	60	73	3★	4★	Esq.
+RC
+Rayan Cherki
+
+Manchester City
+86	90	PD	+4	23	74	79	85	91	41	67	5★	5★	Dir.
+MØ
+Martin Ødegaard
+
+Arsenal
+86	89	MC	+3	28	65	78	88	87	66	63	5★	2★	Esq.
+RD
+Rúben Dias
+
+Manchester City
+86	89	ZAG	+3	29	58	44	69	69	87	83	2★	4★	Dir.
+AI
+Alexander Isak
+
+Liverpool
+86	88	ATA	+2	27	81	87	72	82	39	72	4★	4★	Dir.
+DS
+Dominik Szoboszlai
+
+Liverpool
+86	88	MEI	+2	26	82	83	86	84	74	77	4★	4★	Dir.
+EF
+Enzo Fernández
+
+Manchester City
+86	88	MC	+2	25	68	78	86	83	74	76	3★	4★	Dir.
+MC
+Moisés Caicedo
+
+Chelsea
+86	88	VOL	+2	25	69	68	77	81	84	82	3★	3★	Dir.
+BG
+Bruno Guimarães
+
+Arsenal
+86	87	MC	+1	29	59	75	85	84	80	80	3★	3★	Dir.
+FW
+Florian Wirtz
+
+Liverpool
+85	89	MEI	+4	23	77	79	86	88	54	61	4★	4★	Dir.
+BB
+Bradley Barcola
+
+Liverpool
+85	89	PE	+4	24	92	76	78	84	39	67	4★	4★	Dir.
+RG
+Ryan Gravenberch
+
+Liverpool
+85	88	VOL	+3	24	79	76	81	83	80	80	4★	4★	Dir.
+JG
+Joško Gvardiol
+
+Manchester City
+85	88	ZAG	+3	24	78	70	76	77	85	82	3★	5★	Esq.
+EA
+Elliot Anderson
+
+Manchester City
+85	88	VOL	+3	24	68	71	83	82	81	78	3★	4★	Dir.
+HE
+Hugo Ekitiké
+
+Liverpool
+85	88	ATA	+3	24	86	83	72	84	33	73	4★	3★	Dir.
+CP
+Cole Palmer
+
+Chelsea
+85	88	MEI	+3	24	75	83	85	85	50	64	4★	3★	Esq.
+MR
+Morgan Rogers
+
+Chelsea
+85	88	MEI	+3	24	76	82	82	84	67	78	4★	4★	Dir.
+ST
+Sandro Tonali
+
+Spurs
+85	87	VOL	+2	26	79	74	82	80	81	84	3★	4★	Dir.
+VG
+Viktor Gyökeres
+
+Arsenal
+85	87	ATA	+2	28	81	87	72	78	44	87	3★	4★	Dir.
+GX
+Granit Xhaka
+
+Sunderland
+85	86	VOL	+1	34	45	75	85	74	78	81	3★	3★	Esq.
+MG
+Marc Guéhi
+
+Manchester City
+85	86	ZAG	+1	26	69	46	70	72	85	82	2★	5★	Dir.
+AS
+Antoine Semenyo
+
+Manchester City
+85	86	PD	+1	26	82	85	79	84	46	80	3★	5★	Dir.
+JP
+Jordan Pickford
+
+Everton
+85	85	GOL	0	32	84	80	89	87	57	82	1★	4★	Esq.
+YT
+Youri Tielemans
+
+Man Utd
+85	85	MC	0	29	53	79	85	80	76	70	4★	4★	Dir.
+PF
+Phil Foden
+
+Manchester City
+84	88	MEI	+4	26	77	82	82	88	57	53	4★	2★	Esq.
+EM
+Emiliano Martínez
+
+Chelsea
+84	87	GOL	+3	34	83	81	82	85	50	85	1★	4★	Dir.
+AA
+Alexis Mac Allister
+
+Liverpool
+84	87	MC	+3	28	61	81	83	82	77	74	3★	3★	Dir.
+JD
+Jérémy Doku
+
+Manchester City
+84	87	PE	+3	24	91	75	78	88	40	72	4★	4★	Dir.
+JT
+Jurriën Timber
+
+Arsenal
+84	87	LD	+3	25	76	48	76	78	83	78	3★	3★	Dir.
+JP
+João Pedro
+
+Chelsea
+84	87	ATA	+3	25	77	83	74	84	38	74	4★	4★	Dir.
+PH
+Piero Hincapié
+
+Arsenal
+84	87	LE	+3	24	83	48	71	72	84	81	3★	2★	Esq.
+BK
+Boubacar Kamara
+
+Aston Villa
+84	86	VOL	+2	27	64	56	78	78	83	78	3★	3★	Dir.
+RJ
+Reece James
+
+Chelsea
+84	86	LD	+2	27	76	71	83	78	83	82	3★	4★	Dir.
+ZU
+Zubimendi
+
+Arsenal
+84	86	VOL	+2	27	65	71	82	80	80	75	3★	4★	Dir.
+EK
+Ezri Konsa
+
+Arsenal
+84	85	ZAG	+1	29	71	55	72	75	86	80	2★	3★	Dir.
+MC
+Matheus Cunha
+
+Man Utd
+84	85	ME	+1	27	77	86	79	84	44	73	4★	4★	Dir.
+BM
+Bryan Mbeumo
+
+Man Utd
+84	85	MD	+1	27	89	83	78	86	49	75	4★	2★	Esq.
+EE
+Eberechi Eze
+
+Arsenal
+84	84	MEI	0	28	74	80	82	87	57	68	4★	4★	Dir.
+LH
+Lewis Hall
+
+Newcastle Utd
+83	87	LE	+4	22	78	64	81	82	80	68	3★	3★	Esq.
+NO
+Nico O'Reilly
+
+Manchester City
+83	87	LE	+4	21	83	70	78	79	81	81	3★	2★	Esq.
+RC
+Riccardo Calafiori
+
+Arsenal
+83	86	LE	+3	24	71	68	76	77	80	78	3★	5★	Esq.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+GM
+Giorgi Mamardashvili
+
+Liverpool
+83	86	GOL	+3	26	82	81	75	83	47	82	1★	3★	Esq.
+MM
+Mikel Merino
+
+Arsenal
+83	85	MC	+2	30	51	79	80	79	81	79	3★	3★	Esq.
+MG
+Morgan Gibbs-White
+
+Nott'm Forest
+83	85	MEI	+2	26	75	78	83	85	63	74	4★	3★	Dir.
+PP
+Pedro Porro
+
+Spurs
+83	85	LD	+2	27	76	73	82	79	78	75	3★	3★	Dir.
+EP
+Exequiel Palacios
+
+Ipswich Town
+83	84	MC	+1	28	62	76	79	82	81	71	3★	4★	Dir.
+MN
+Matheus Nunes
+
+Manchester City
+83	84	LD	+1	28	87	70	80	79	78	75	3★	3★	Dir.
+JM
+John McGinn
+
+Aston Villa
+83	83	MD	0	32	69	80	81	82	78	84	3★	2★	Esq.
+LV
+Luka Vušković
+
+Brighton
+82	89	ZAG	+7	19	54	62	62	65	83	82	2★	3★	Dir.
+CT
+Christos Tzolis
+
+Arsenal
+82	88	PE	+6	24	82	80	79	83	38	71	4★	4★	Dir.
+BV
+Bart Verbruggen
+
+Brighton
+82	87	GOL	+5	24	80	77	81	84	50	81	1★	4★	Dir.
+BŠ
+Benjamin Šeško
+
+Man Utd
+82	87	ATA	+5	23	85	82	67	78	46	77	4★	4★	Dir.
+AK
+Abdukodir Khusanov
+
+Manchester City
+82	87	ZAG	+5	22	88	39	64	68	83	80	2★	3★	Dir.
+ML
+Matthijs de Ligt
+
+Man Utd
+82	86	ZAG	+4	27	60	59	66	67	82	81	2★	3★	Dir.
+MU
+Murillo
+
+Nott'm Forest
+82	86	ZAG	+4	24	79	55	67	71	82	83	2★	3★	Esq.
+JG
+Jack Grealish
+
+Everton
+82	85	ME	+3	31	69	76	82	86	53	67	4★	3★	Dir.
+JM
+James Maddison
+
+Spurs
+82	85	MC	+3	30	65	81	86	84	57	53	4★	4★	Dir.
+KH
+Kai Havertz
+
+Arsenal
+82	85	ATA	+3	27	69	79	77	80	48	72	4★	4★	Esq.
+ML
+Maxence Lacroix
+
+Chelsea
+82	85	ZAG	+3	26	86	45	61	67	83	82	2★	4★	Dir.
+IT
+Igor Thiago
+
+Brentford
+82	85	ATA	+3	25	74	83	67	75	44	85	2★	4★	Dir.
+CG
+Cody Gakpo
+
+Liverpool
+82	84	ME	+2	27	77	83	80	81	47	74	4★	4★	Dir.
+JG
+James Garner
+
+Everton
+82	84	VOL	+2	25	64	71	82	77	80	77	3★	3★	Dir.
+OM
+Omar Marmoush
+
+Spurs
+82	84	PE	+2	27	87	83	76	83	34	69	4★	3★	Dir.
+DH
+Dean Henderson
+
+Crystal Palace
+82	83	GOL	+1	29	83	79	79	82	55	81	1★	3★	Dir.
+IN
+Iliman Ndiaye
+
+Manchester City
+82	83	ME	+1	26	86	77	74	86	44	65	4★	4★	Dir.
+MS
+Marcos Senesi
+
+Spurs
+82	82	ZAG	0	29	58	43	73	71	83	80	3★	4★	Esq.
+DM
+Daniel Muñoz
+
+Nott'm Forest
+82	82	LD	0	30	76	70	73	77	80	77	3★	3★	Dir.
+SL
+Senne Lammens
+
+Man Utd
+81	87	GOL	+6	24	80	83	77	83	45	82	1★	4★	Dir.
+MS
+Mamadou Sangaré
+
+Brentford
+81	87	MC	+6	24	80	67	76	81	78	72	3★	4★	Esq.
+AW
+Adam Wharton
+
+Crystal Palace
+81	87	MC	+6	22	54	63	85	80	77	69	3★	3★	Esq.
+KM
+Kobbie Mainoo
+
+Man Utd
+81	87	VOL	+6	21	66	70	77	83	78	75	3★	3★	Dir.
+RA
+Ronald Araujo
+
+Liverpool
+81	86	ZAG	+5	27	79	54	64	59	78	81	2★	3★	Dir.
+AS
+Alex Scott
+
+AFC Bournemouth
+81	86	MC	+5	23	68	71	80	82	76	73	3★	3★	Dir.
+TL
+Tino Livramento
+
+Newcastle Utd
+81	86	LD	+5	24	82	51	73	79	78	73	3★	4★	Dir.
+RR
+Robin Roefs
+
+Sunderland
+81	86	GOL	+5	23	81	79	77	83	54	81	1★	3★	Esq.
+MR
+Marcus Rashford
+
+Man Utd
+81	85	PE	+4	29	92	83	78	81	33	68	5★	3★	Dir.
+NG
+Nico González
+
+Newcastle Utd
+81	85	VOL	+4	24	65	70	79	77	78	77	3★	2★	Dir.
+MT
+Malick Thiaw
+
+Newcastle Utd
+81	85	ZAG	+4	25	70	47	70	71	82	80	2★	4★	Dir.
+MK
+Milos Kerkez
+
+Liverpool
+81	85	LE	+4	23	84	59	75	78	76	79	3★	3★	Esq.
+MK
+Michael Kayode
+
+Brentford
+81	85	LD	+4	22	81	49	72	76	78	80	3★	3★	Dir.
+HM
+Harry Maguire
+
+Man Utd
+81	84	ZAG	+3	33	35	57	69	65	83	83	2★	3★	Dir.
+MK
+Mateo Kovačić
+
+Manchester City
+81	84	MC	+3	32	57	74	80	81	73	68	3★	4★	Dir.
+BW
+Benjamin White
+
+Arsenal
+81	84	LD	+3	29	68	49	75	75	81	77	2★	4★	Dir.
+LM
+Lisandro Martínez
+
+Man Utd
+81	84	ZAG	+3	28	66	59	76	75	82	75	3★	3★	Esq.
+CK
+Caoimhín Kelleher
+
+Brentford
+81	84	GOL	+3	28	80	77	79	82	51	80	1★	4★	Dir.
+MK
+Mohammed Kudus
+
+Spurs
+81	84	MD	+3	26	88	76	74	86	60	74	4★	3★	Esq.
+XS
+Xavi Simons
+
+Spurs
+81	84	MEI	+3	23	75	76	79	84	61	66	4★	3★	Dir.
+DK
+Dejan Kulusevski
+
+Spurs
+81	84	MC	+3	26	69	79	83	84	63	70	4★	3★	Esq.
+NM
+Noni Madueke
+
+Arsenal
+81	84	PD	+3	24	88	75	74	83	45	69	4★	3★	Esq.
+AO
+Amadou Onana
+
+Aston Villa
+81	84	VOL	+3	25	73	68	74	74	81	82	3★	4★	Dir.
+JH
+Jan Paul van Hecke
+
+Spurs
+81	84	ZAG	+3	26	54	47	75	70	82	80	2★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+MV
+Micky van de Ven
+
+Spurs
+81	84	ZAG	+3	25	90	60	65	72	80	81	3★	3★	Esq.
+PT
+Pau Torres
+
+Aston Villa
+81	83	ZAG	+2	29	66	41	75	69	83	74	2★	2★	Esq.
+FS
+Fabian Schär
+
+Newcastle Utd
+81	82	ZAG	+1	35	49	68	76	73	83	76	2★	3★	Dir.
+IS
+Ismaïla Sarr
+
+Crystal Palace
+81	82	PD	+1	28	87	80	76	80	40	69	3★	2★	Dir.
+JM
+Jean-Philippe Mateta
+
+Crystal Palace
+81	82	ATA	+1	29	75	82	69	76	42	81	3★	5★	Dir.
+KD
+Kiernan Dewsbury-Hall
+
+Everton
+81	82	MEI	+1	28	68	77	82	81	70	71	3★	3★	Esq.
+PN
+Pedro Neto
+
+Chelsea
+81	82	MD	+1	26	91	76	77	82	40	70	4★	4★	Esq.
+KM
+Kaoru Mitoma
+
+Brighton
+81	82	ME	+1	29	83	76	76	86	57	63	4★	4★	Dir.
+HW
+Harry Wilson
+
+Leeds United
+81	81	PD	0	29	76	82	81	82	46	59	3★	2★	Esq.
+NM
+Nordi Mukiele
+
+Sunderland
+81	81	LD	0	29	71	50	71	73	81	80	3★	3★	Dir.
+MC
+Matty Cash
+
+Aston Villa
+81	81	LD	0	29	70	67	75	76	78	76	2★	3★	Dir.
+ES
+Estêvão
+
+Chelsea
+80	90	MD	+10	19	89	76	75	84	33	57	4★	3★	Esq.
+LG
+Leon Goretzka
+
+Aston Villa
+80	88	VOL	+8	31	68	78	79	79	80	80	3★	4★	Dir.
+EK
+Eli Junior Kroupi
+
+AFC Bournemouth
+80	88	ATA	+8	20	83	83	71	81	48	65	3★	3★	Dir.
+AB
+Ayyoub Bouaddi
+
+Manchester City
+80	88	VOL	+8	19	75	56	74	79	75	76	3★	3★	Dir.
+AR
+Andrew Robertson
+
+Spurs
+80	87	LE	+7	32	72	62	78	76	77	73	3★	2★	Esq.
+AS
+Andrey Santos
+
+Man Utd
+80	87	MC	+7	22	69	70	76	79	80	78	3★	3★	Dir.
+JJ
+Jérémy Jacquet
+
+Liverpool
+80	87	ZAG	+7	21	68	38	61	65	79	77	2★	2★	Dir.
+VM
+Víctor Muñoz
+
+Liverpool
+80	86	ME	+6	23	94	74	70	80	50	65	3★	3★	Dir.
+NS
+Noah Sadiki
+
+Sunderland
+80	86	VOL	+6	22	79	67	75	80	75	75	3★	3★	Dir.
+OD
+Ousmane Diomande
+
+Nott'm Forest
+80	86	ZAG	+6	23	80	35	57	70	80	88	2★	3★	Dir.
+YM
+Yankuba Minteh
+
+Brighton
+80	86	MD	+6	22	93	72	73	84	57	57	4★	3★	Esq.
+CB
+Carlos Baleba
+
+Man Utd
+80	86	VOL	+6	22	74	70	76	79	78	78	3★	3★	Esq.
+JM
+Johan Manzambi
+
+Aston Villa
+80	86	MC	+6	21	71	74	73	83	70	71	4★	3★	Dir.
+JT
+James Trafford
+
+Leeds United
+80	85	GOL	+5	24	79	77	78	80	48	78	1★	3★	Dir.
+SÁ
+Sávio
+
+Spurs
+80	85	PD	+5	22	87	72	76	84	34	52	4★	2★	Esq.
+MF
+Mateus Fernandes
+
+Spurs
+80	85	MC	+5	22	67	73	79	80	75	73	4★	4★	Dir.
+JB
+Jarrad Branthwaite
+
+Everton
+80	84	ZAG	+4	24	71	40	62	59	80	76	2★	5★	Esq.
+JF
+Jeremie Frimpong
+
+Liverpool
+80	84	LD	+4	26	94	62	74	82	72	62	3★	3★	Dir.
+AT
+Adrien Truffert
+
+AFC Bournemouth
+80	84	LE	+4	25	83	57	73	75	76	73	3★	3★	Esq.
+MS
+Matz Sels
+
+Nott'm Forest
+80	83	GOL	+3	34	82	79	78	82	44	81	1★	2★	Dir.
+GR
+Gerónimo Rulli
+
+Manchester City
+80	83	GOL	+3	34	81	77	80	85	54	75	1★	3★	Dir.
+MD
+Mikkel Damsgaard
+
+Brentford
+80	83	MEI	+3	26	66	73	82	81	66	65	4★	3★	Dir.
+RA
+Rayan Aït-Nouri
+
+Manchester City
+80	83	LE	+3	25	84	52	76	84	77	69	5★	3★	Esq.
+SB
+Sven Botman
+
+Newcastle Utd
+80	83	ZAG	+3	26	56	37	62	65	82	80	2★	3★	Esq.
+NJ
+Nicolas Jackson
+
+Aston Villa
+80	83	ATA	+3	25	76	77	69	79	40	76	3★	3★	Dir.
+CW
+Chris Wood
+
+Nott'm Forest
+80	82	ATA	+2	35	53	82	67	71	40	80	2★	3★	Dir.
+JO
+Joelinton
+
+Newcastle Utd
+80	82	MC	+2	30	68	72	76	79	82	90	3★	3★	Dir.
+AR
+Antonee Robinson
+
+Fulham
+80	82	LE	+2	29	88	57	74	76	76	76	3★	3★	Esq.
+FK
+Ferdi Kadıoğlu
+
+Brighton
+80	82	LE	+2	27	79	68	76	80	76	67	3★	4★	Dir.
+EA
+Ethan Ampadu
+
+Leeds United
+80	82	VOL	+2	26	68	55	75	73	78	79	2★	4★	Dir.
+NW
+Neco Williams
+
+Nott'm Forest
+80	82	LE	+2	25	71	52	73	75	79	72	2★	4★	Dir.
+EF
+Enzo Le Fée
+
+Sunderland
+80	82	MEI	+2	26	64	72	81	82	69	64	4★	3★	Dir.
+CR
+Chris Richards
+
+Crystal Palace
+80	82	ZAG	+2	26	65	27	60	66	81	78	2★	3★	Dir.
+PG
+Pascal Groß
+
+Brighton
+80	81	VOL	+1	35	37	74	84	78	71	71	3★	4★	Dir.
+JT
+James Tarkowski
+
+Everton
+80	81	ZAG	+1	34	41	47	64	59	81	84	2★	4★	Dir.
+DC
+Dominic Calvert-Lewin
+
+Leeds United
+80	81	ATA	+1	29	73	77	65	73	39	83	3★	2★	Dir.
+HB
+Harvey Barnes
+
+Newcastle Utd
+80	81	PE	+1	29	82	81	75	81	43	66	3★	4★	Dir.
+RE
+Reinildo
+
+Sunderland
+80	81	LE	+1	32	78	57	69	74	79	77	3★	3★	Esq.
+MT
+Marcus Tavernier
+
+AFC Bournemouth
+80	81	ME	+1	27	80	78	77	79	60	67	3★	3★	Esq.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+OA
+Omar Alderete
+
+Sunderland
+80	81	ZAG	+1	30	58	61	63	70	81	80	2★	3★	Esq.
+EV
+Evanilson
+
+AFC Bournemouth
+80	81	ATA	+1	27	75	78	69	77	37	75	3★	4★	Dir.
+AS
+Anton Stach
+
+Leeds United
+80	81	MC	+1	28	67	72	81	76	78	79	3★	4★	Dir.
+DW
+Danny Welbeck
+
+Chelsea
+80	80	ATA	0	36	54	82	73	77	45	77	3★	4★	Dir.
+AI
+Alex Iwobi
+
+Fulham
+80	80	ME	0	30	68	77	79	82	63	72	4★	3★	Dir.
+EB
+Emiliano Buendía
+
+Aston Villa
+80	80	ME	0	30	65	78	81	84	66	60	4★	4★	Dir.
+MJ
+Mathias Jensen
+
+Brentford
+80	80	MC	0	30	63	72	82	78	70	72	3★	4★	Dir.
+RA
+Rayan
+
+AFC Bournemouth
+79	88	MD	+9	20	85	78	74	80	35	74	3★	3★	Esq.
+ML
+Myles Lewis-Skelly
+
+Arsenal
+79	87	LE	+8	20	71	60	75	77	76	77	3★	3★	Esq.
+BL
+Bernd Leno
+
+Fulham
+79	86	GOL	+7	34	78	79	75	79	47	80	1★	3★	Dir.
+KT
+Konstantinos Tzolakis
+
+Hull City
+79	86	GOL	+7	24	78	76	76	83	54	78	1★	3★	Dir.
+YA
+Yasin Ayari
+
+Brighton
+79	85	VOL	+6	23	69	76	77	80	74	64	3★	3★	Dir.
+LS
+Luke Shaw
+
+Man Utd
+79	84	LE	+5	31	66	58	78	75	79	80	3★	2★	Esq.
+FC
+Federico Chiesa
+
+Liverpool
+79	84	MD	+5	29	87	79	75	83	44	68	4★	4★	Dir.
+QT
+Quinten Timber
+
+Crystal Palace
+79	84	MC	+5	25	76	77	75	79	74	83	3★	3★	Dir.
+AM
+Amad
+
+Man Utd
+79	84	MD	+5	24	83	75	74	83	54	53	4★	4★	Esq.
+ZS
+Zion Suzuki
+
+Aston Villa
+79	84	GOL	+5	24	76	75	80	76	56	78	1★	4★	Dir.
+MG
+Malo Gusto
+
+Chelsea
+79	84	LD	+5	23	82	55	75	79	75	73	3★	3★	Dir.
+YP
+Yeremy Pino
+
+Crystal Palace
+79	84	PE	+5	24	75	74	80	81	38	51	3★	4★	Dir.
+VB
+Valentín Barco
+
+Chelsea
+79	84	MC	+5	22	77	52	81	80	73	63	3★	3★	Esq.
+CB
+Conor Bradley
+
+Liverpool
+79	84	LD	+5	23	79	62	71	75	76	73	3★	3★	Dir.
+JG
+Joe Gomez
+
+Liverpool
+79	83	ZAG	+4	29	70	29	70	71	80	73	3★	3★	Dir.
+NM
+Nikola Milenković
+
+Nott'm Forest
+79	83	ZAG	+4	29	53	46	62	60	81	84	2★	3★	Dir.
+IM
+Ian Maatsen
+
+Aston Villa
+79	83	LE	+4	24	87	65	75	81	73	63	3★	2★	Esq.
+DU
+Destiny Udogie
+
+Spurs
+79	83	LE	+4	24	88	64	73	77	75	75	3★	3★	Esq.
+KS
+Kevin Schade
+
+Brentford
+79	83	ME	+4	25	92	75	71	78	30	73	3★	4★	Dir.
+LC
+Levi Colwill
+
+Chelsea
+79	83	ZAG	+4	23	68	43	71	71	81	78	2★	3★	Esq.
+DO
+Dango Ouattara
+
+Brentford
+79	83	MD	+4	24	85	74	73	80	54	66	4★	3★	Esq.
+RB
+Rodrigo Bentancur
+
+Spurs
+79	82	VOL	+3	29	59	68	77	76	78	72	3★	4★	Dir.
+YW
+Yoane Wissa
+
+Newcastle Utd
+79	82	ATA	+3	30	80	81	70	78	31	70	3★	3★	Dir.
+NM
+Noussair Mazraoui
+
+Man Utd
+79	82	LD	+3	29	74	64	76	78	78	71	3★	3★	Dir.
+CB
+Calvin Bassey
+
+Fulham
+79	82	ZAG	+3	26	77	44	63	68	77	85	2★	3★	Esq.
+NC
+Nathan Collins
+
+Brentford
+79	82	ZAG	+3	25	54	31	58	64	80	81	2★	3★	Dir.
+JH
+James Hill
+
+AFC Bournemouth
+79	82	ZAG	+3	24	71	40	62	67	78	75	2★	3★	Dir.
+WF
+Wesley Fofana
+
+Chelsea
+79	82	ZAG	+3	26	77	41	62	71	80	77	2★	3★	Dir.
+MC
+Maxim De Cuyper
+
+Brighton
+79	82	LE	+3	26	76	73	80	77	73	72	2★	4★	Esq.
+AE
+Anthony Elanga
+
+Newcastle Utd
+79	82	PD	+3	24	94	70	74	80	39	65	3★	5★	Dir.
+ĐP
+Đorđe Petrović
+
+AFC Bournemouth
+79	82	GOL	+3	27	80	78	73	81	49	77	1★	2★	Dir.
+DS
+Dominic Solanke
+
+Spurs
+79	81	ATA	+2	29	70	79	66	76	42	75	3★	2★	Dir.
+DK
+Daichi Kamada
+
+Crystal Palace
+79	81	MC	+2	30	68	75	79	80	67	66	3★	3★	Dir.
+TA
+Tyler Adams
+
+AFC Bournemouth
+79	81	VOL	+2	27	77	60	73	76	79	75	3★	3★	Dir.
+MG
+Michele Di Gregorio
+
+AFC Bournemouth
+79	81	GOL	+2	29	81	80	78	84	56	79	1★	3★	Dir.
+MW
+Mats Wieffer
+
+Brighton
+79	81	LD	+2	27	67	67	76	75	78	76	3★	3★	Dir.
+DB
+Dan Burn
+
+Newcastle Utd
+79	80	ZAG	+1	34	42	36	66	63	79	84	2★	3★	Esq.
+CN
+Christian Nørgaard
+
+Everton
+79	80	VOL	+1	32	44	65	75	71	77	76	3★	3★	Dir.
+OA
+Ola Aina
+
+Nott'm Forest
+79	80	LD	+1	30	87	62	71	74	77	75	3★	4★	Dir.
+SB
+Sander Berge
+
+Fulham
+79	80	VOL	+1	28	55	64	75	70	75	84	2★	3★	Dir.
+VJ
+Vitaly Janelt
+
+Brentford
+79	80	VOL	+1	28	53	70	74	73	76	76	3★	3★	Esq.
+JK
+Justin Kluivert
+
+AFC Bournemouth
+79	80	MEI	+1	27	86	78	77	81	42	60	4★	4★	Dir.
+TM
+Tyrick Mitchell
+
+Crystal Palace
+79	80	LE	+1	27	75	54	69	74	77	73	2★	3★	Esq.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+MI
+Mingueza
+
+Crystal Palace
+79	80	LD	+1	27	78	69	79	77	76	76	3★	3★	Dir.
+PC
+Pep Chavarría
+
+Chelsea
+79	79	LE	0	28	86	70	74	75	74	77	3★	1★	Esq.
+LB
+Lucas Bergvall
+
+Spurs
+78	87	MC	+9	20	74	68	77	78	72	71	3★	3★	Dir.
+BT
+Bazoumana Touré
+
+Newcastle Utd
+78	86	PE	+8	20	91	70	71	82	29	52	4★	3★	Esq.
+JH
+Jordan Henderson
+
+Chelsea
+78	86	VOL	+8	36	53	71	80	74	75	71	3★	3★	Dir.
+JE
+Julio César Enciso
+
+Ipswich Town
+78	86	MEI	+8	22	78	74	72	83	33	53	3★	3★	Dir.
+MP
+Mike Penders
+
+Chelsea
+78	86	GOL	+8	21	80	77	80	78	33	75	1★	2★	Esq.
+JH
+Jorrel Hato
+
+Chelsea
+78	86	LE	+8	20	85	42	70	74	76	74	2★	3★	Esq.
+MP
+Marco Palestra
+
+Chelsea
+78	86	LD	+8	21	90	65	69	80	70	81	3★	4★	Dir.
+AK
+Anan Khalaili
+
+Crystal Palace
+78	85	MD	+7	22	84	72	71	80	66	72	4★	4★	Dir.
+RL
+Roméo Lavia
+
+Chelsea
+78	85	VOL	+7	22	66	52	74	78	77	72	3★	3★	Dir.
+CM
+Cristhian Mosquera
+
+Arsenal
+78	85	ZAG	+7	22	74	48	65	66	79	77	2★	3★	Dir.
+LY
+Leny Yoro
+
+Man Utd
+78	85	ZAG	+7	21	69	41	60	65	79	73	2★	3★	Dir.
+DG
+Diego Gómez
+
+Brighton
+78	85	MC	+7	23	70	76	76	77	73	76	3★	3★	Dir.
+PD
+Patrick Dorgu
+
+Man Utd
+78	85	ME	+7	22	86	73	72	77	72	73	3★	2★	Esq.
+KE
+Kepa
+
+Arsenal
+78	84	GOL	+6	32	77	77	82	80	47	76	1★	4★	Dir.
+MM
+Mason Mount
+
+Man Utd
+78	84	MEI	+6	27	66	76	80	79	62	61	3★	4★	Dir.
+MT
+Mathys Tel
+
+Spurs
+78	84	ME	+6	21	86	80	70	79	29	64	4★	4★	Dir.
+WO
+Wilson Odobert
+
+Spurs
+78	84	ME	+6	22	86	73	72	80	30	51	3★	4★	Dir.
+YY
+Yehor Yarmoliuk
+
+Brentford
+78	84	VOL	+6	22	66	65	75	76	74	73	3★	3★	Dir.
+ED
+El Hadji Malick Diouf
+
+Brentford
+78	84	LE	+6	21	79	67	73	75	74	75	3★	2★	Esq.
+MF
+Matias Fernandez-Pardo
+
+Newcastle Utd
+78	84	ATA	+6	21	91	77	70	82	43	76	3★	3★	Dir.
+AW
+Aaron Wan-Bissaka
+
+Aston Villa
+78	83	LD	+5	29	79	51	68	73	76	73	3★	2★	Dir.
+SB
+Sepp van den Berg
+
+Brentford
+78	83	ZAG	+5	25	72	38	64	67	79	76	2★	3★	Dir.
+BD
+Bafodé Diakité
+
+AFC Bournemouth
+78	83	ZAG	+5	25	69	46	66	70	80	78	2★	4★	Dir.
+BB
+Brian Brobbey
+
+Sunderland
+78	83	ATA	+5	24	83	75	61	73	30	85	3★	4★	Dir.
+EE
+Emanuel Emegha
+
+Chelsea
+78	83	ATA	+5	23	88	76	60	69	31	78	3★	5★	Esq.
+JG
+João Gomes
+
+Aston Villa
+78	83	VOL	+5	25	54	66	74	75	76	76	3★	3★	Dir.
+TM
+Thomas Meunier
+
+Sunderland
+78	82	LD	+4	35	59	74	73	71	78	82	3★	4★	Dir.
+RI
+Richarlison
+
+Spurs
+78	82	ATA	+4	29	71	78	72	78	53	76	4★	4★	Dir.
+DD
+Diogo Dalot
+
+Man Utd
+78	82	LD	+4	27	78	63	73	74	74	78	4★	4★	Dir.
+JR
+Jacob Ramsey
+
+Newcastle Utd
+78	82	MC	+4	25	78	75	76	81	69	71	3★	4★	Dir.
+AK
+Arnaud Kalimuendo
+
+Nott'm Forest
+78	82	ATA	+4	24	79	79	65	79	34	72	3★	4★	Dir.
+MR
+Matteo Ruggeri
+
+Aston Villa
+78	82	LE	+4	24	78	61	74	71	73	75	3★	2★	Esq.
+LD
+Lewis Dunk
+
+Brighton
+78	81	ZAG	+3	35	36	52	66	64	78	79	2★	2★	Dir.
+JM
+Jacob Murphy
+
+Newcastle Utd
+78	81	PD	+3	31	76	77	78	79	60	66	3★	4★	Dir.
+WB
+Walter Benítez
+
+Crystal Palace
+78	81	GOL	+3	33	78	77	72	79	40	78	1★	2★	Dir.
+XS
+Xaver Schlager
+
+Nott'm Forest
+78	81	VOL	+3	29	66	69	72	76	74	78	3★	3★	Esq.
+IS
+Ibrahim Sangaré
+
+Nott'm Forest
+78	81	VOL	+3	29	58	66	73	72	77	82	3★	4★	Dir.
+CG
+Conor Gallagher
+
+Spurs
+78	81	MC	+3	26	68	73	77	76	78	79	3★	4★	Dir.
+CH
+Callum Hudson-Odoi
+
+Nott'm Forest
+78	81	ME	+3	26	77	75	75	80	50	63	4★	3★	Dir.
+TH
+Trai Hume
+
+Sunderland
+78	81	LD	+3	24	75	52	67	70	76	76	2★	3★	Dir.
+JA
+Joachim Andersen
+
+Fulham
+78	80	ZAG	+2	30	39	57	71	65	80	83	2★	4★	Dir.
+OB
+Olivier Boscagli
+
+Brighton
+78	80	ZAG	+2	29	60	53	75	75	78	73	3★	3★	Esq.
+WE
+Wataru Endo
+
+Liverpool
+78	80	VOL	+2	33	56	68	71	74	78	71	3★	4★	Dir.
+KD
+Kevin Danso
+
+Sunderland
+78	80	ZAG	+2	28	69	32	57	62	78	81	2★	3★	Dir.
+NO
+Noah Okafor
+
+Leeds United
+78	80	PE	+2	26	88	76	70	78	32	68	4★	4★	Dir.
+KL
+Keane Lewis-Potter
+
+Brentford
+78	80	LE	+2	25	77	70	74	78	72	64	3★	4★	Dir.
+DB
+Daniel Ballard
+
+Sunderland
+78	80	ZAG	+2	27	60	43	58	60	78	82	2★	3★	Dir.
+RC
+Ryan Christie
+
+AFC Bournemouth
+78	79	VOL	+1	31	66	71	76	77	73	74	3★	4★	Esq.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+NE
+Nico Elvedi
+
+Leeds United
+78	79	ZAG	+1	30	70	39	62	64	79	78	2★	3★	Dir.
+LC
+Lewis Cook
+
+AFC Bournemouth
+78	79	VOL	+1	29	68	63	76	77	75	70	3★	4★	Dir.
+GG
+Gabriel Gudmundsson
+
+Leeds United
+78	79	LE	+1	27	87	64	73	77	72	75	3★	3★	Esq.
+ND
+Nicolás Domínguez
+
+Nott'm Forest
+78	79	VOL	+1	28	67	65	75	76	76	74	3★	4★	Dir.
+DM
+Daizen Maeda
+
+Ipswich Town
+78	79	ME	+1	29	92	77	70	76	64	77	2★	4★	Dir.
+KT
+Kenny Tete
+
+Fulham
+78	78	LD	0	31	73	48	69	73	78	75	2★	2★	Dir.
+KA
+Kristoffer Ajer
+
+Brentford
+78	78	ZAG	0	28	67	56	65	68	76	79	3★	3★	Dir.
+SL
+Saša Lukić
+
+Ipswich Town
+78	78	VOL	0	30	75	65	76	73	75	79	2★	3★	Dir.
+AG
+Archie Gray
+
+Spurs
+77	86	VOL	+9	20	68	61	73	75	75	72	2★	4★	Dir.
+LM
+Lewis Miley
+
+Newcastle Utd
+77	86	MC	+9	20	68	66	76	75	76	69	3★	4★	Dir.
+MF
+Malick Fofana
+
+Sunderland
+77	85	ME	+8	21	85	69	70	83	40	46	4★	5★	Dir.
+LH
+Lukáš Horníček
+
+Newcastle Utd
+77	85	GOL	+8	24	76	76	74	78	28	76	1★	2★	Dir.
+AS
+António Silva
+
+AFC Bournemouth
+77	85	ZAG	+8	23	77	37	64	69	77	80	2★	2★	Dir.
+CT
+Chemsdine Talbi
+
+Sunderland
+77	85	MD	+8	21	88	72	71	80	51	55	3★	4★	Dir.
+AL
+Allan
+
+Manchester City
+77	84	PD	+7	22	82	75	72	80	60	69	4★	4★	Esq.
+NP
+Nick Pope
+
+Newcastle Utd
+77	84	GOL	+7	34	78	77	64	80	44	76	1★	3★	Dir.
+HL
+Hugo Larsson
+
+Fulham
+77	84	MC	+7	22	72	72	71	77	71	76	3★	3★	Dir.
+JH
+Jack Hinshelwood
+
+Brighton
+77	84	VOL	+7	21	66	71	76	76	74	72	3★	4★	Dir.
+OB
+Oscar Bobb
+
+Fulham
+77	84	MD	+7	23	81	66	73	81	35	43	4★	3★	Esq.
+AK
+Antonín Kinský
+
+Spurs
+77	83	GOL	+6	23	77	76	76	78	45	76	1★	4★	Dir.
+MD
+Martin Dúbravka
+
+Spurs
+77	83	GOL	+6	37	77	76	76	77	49	77	1★	2★	Dir.
+BC
+Ben Chilwell
+
+Crystal Palace
+77	83	LE	+6	30	68	60	77	74	76	69	3★	3★	Esq.
+HH
+Hayden Hackney
+
+Everton
+77	83	MC	+6	24	67	68	74	77	70	74	3★	3★	Dir.
+LD
+Liam Delap
+
+Nott'm Forest
+77	83	ATA	+6	23	76	77	60	75	30	79	3★	5★	Dir.
+TM
+Tarik Muharemović
+
+Leeds United
+77	83	ZAG	+6	23	57	23	54	61	76	78	2★	3★	Esq.
+HD
+Habib Diarra
+
+Sunderland
+77	83	MC	+6	22	70	70	75	77	71	71	2★	2★	Dir.
+JG
+Jamie Gittens
+
+Chelsea
+77	83	ME	+6	22	92	72	66	82	27	55	4★	3★	Dir.
+RL
+Rico Lewis
+
+Manchester City
+77	83	LD	+6	22	75	55	74	79	74	58	3★	3★	Dir.
+TB
+Thierno Barry
+
+Everton
+77	83	ATA	+6	24	80	75	65	73	25	73	3★	4★	Dir.
+TA
+Tammy Abraham
+
+Aston Villa
+77	82	ATA	+5	29	72	76	65	72	36	72	3★	3★	Dir.
+GR
+Georginio Rutter
+
+Brighton
+77	82	MEI	+5	24	75	75	75	79	61	71	5★	5★	Esq.
+AG
+Alejandro Garnacho
+
+Aston Villa
+77	82	ME	+5	22	86	77	72	79	37	53	3★	4★	Dir.
+IJ
+Igor Jesus
+
+Nott'm Forest
+77	81	ATA	+4	25	68	77	65	72	36	76	3★	3★	Dir.
+RB
+Ross Barkley
+
+Aston Villa
+77	81	MC	+4	33	53	77	78	77	65	66	4★	5★	Dir.
+VL
+Victor Lindelöf
+
+Aston Villa
+77	81	ZAG	+4	32	50	51	71	68	77	71	2★	4★	Dir.
+YG
+Yann Gboho
+
+Coventry City
+77	81	PE	+4	25	79	70	71	82	36	65	4★	3★	Dir.
+MU
+Manuel Ugarte
+
+Man Utd
+77	81	VOL	+4	25	59	64	71	73	76	75	3★	3★	Dir.
+EG
+Evann Guessand
+
+Crystal Palace
+77	81	PD	+4	25	78	76	73	78	36	72	3★	3★	Dir.
+FL
+Florentino
+
+Ipswich Town
+77	80	VOL	+3	27	48	53	68	72	78	74	2★	3★	Dir.
+JL
+Jørgen Strand Larsen
+
+Crystal Palace
+77	80	ATA	+3	26	73	79	62	70	32	80	3★	3★	Dir.
+HM
+Hidemasa Morita
+
+Hull City
+77	80	MC	+3	31	68	71	75	78	72	78	3★	5★	Dir.
+JB
+Jayden Bogle
+
+Leeds United
+77	80	LD	+3	26	77	56	70	75	71	72	3★	3★	Dir.
+JZ
+Joshua Zirkzee
+
+Man Utd
+77	80	ATA	+3	25	67	76	73	80	42	75	4★	3★	Dir.
+BJ
+Brennan Johnson
+
+Everton
+77	80	PD	+3	25	85	76	73	77	43	58	3★	4★	Dir.
+DN
+Dan Ndoye
+
+Nott'm Forest
+77	80	ME	+3	26	88	72	70	79	62	65	3★	3★	Dir.
+MB
+Marco Bizot
+
+Aston Villa
+77	79	GOL	+2	35	77	74	71	77	44	78	1★	2★	Dir.
+TM
+Tyrone Mings
+
+Aston Villa
+77	79	ZAG	+2	33	57	44	67	61	76	77	2★	2★	Esq.
+AD
+Axel Disasi
+
+Crystal Palace
+77	79	ZAG	+2	28	52	48	60	58	77	78	2★	2★	Dir.
+RS
+Ryan Sessegnon
+
+Fulham
+77	79	LE	+2	26	78	68	74	78	73	64	4★	3★	Esq.
+MO
+Matt O'Riley
+
+Brighton
+77	79	MEI	+2	26	61	77	79	76	67	69	3★	4★	Esq.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+JB
+Jaka Bijol
+
+Leeds United
+77	79	ZAG	+2	27	63	59	64	62	78	81	2★	3★	Dir.
+TA
+Tosin Adarabioyo
+
+Spurs
+77	78	ZAG	+1	29	67	46	63	63	77	78	2★	3★	Dir.
+JR
+Joe Rodon
+
+Leeds United
+77	78	ZAG	+1	29	76	40	58	59	77	79	2★	3★	Dir.
+AT
+Ao Tanaka
+
+Leeds United
+77	78	MC	+1	28	67	70	74	77	72	68	3★	3★	Dir.
+VM
+Vitaliy Mykolenko
+
+Everton
+77	78	LE	+1	27	73	55	70	71	75	72	2★	2★	Esq.
+AA
+Amine Adli
+
+AFC Bournemouth
+77	78	ME	+1	26	78	75	72	81	46	69	4★	3★	Esq.
+AM
+Ainsley Maitland-Niles
+
+Everton
+77	77	LD	0	29	79	69	74	76	72	74	3★	3★	Dir.
+JJ
+James Justin
+
+Leeds United
+77	77	LD	0	28	75	53	70	72	73	72	3★	4★	Dir.
+RN
+Rio Ngumoha
+
+Liverpool
+76	88	ME	+12	18	90	71	68	79	37	49	4★	3★	Dir.
+GQ
+Geovany Quenda
+
+Chelsea
+76	88	MD	+12	19	86	64	72	79	41	68	4★	4★	Esq.
+JA
+Josh Acheampong
+
+Chelsea
+76	86	ZAG	+10	20	75	50	67	69	75	73	2★	3★	Dir.
+JC
+Jaydee Canvot
+
+Crystal Palace
+76	86	ZAG	+10	20	75	32	62	68	76	76	2★	3★	Dir.
+IM
+Ibrahim Mbaye
+
+Aston Villa
+76	86	PD	+10	18	90	70	64	80	28	52	3★	3★	Dir.
+VR
+Vitor Reis
+
+Manchester City
+76	86	ZAG	+10	20	73	33	60	68	76	75	2★	3★	Dir.
+NM
+Nobel Mendy
+
+Hull City
+76	85	ZAG	+9	22	80	52	58	62	73	82	2★	3★	Esq.
+CA
+Chema Andrés
+
+Brighton
+76	84	VOL	+8	21	62	47	67	69	73	69	3★	3★	Dir.
+JB
+Jean-Mattéo Bahoya
+
+Leeds United
+76	84	ME	+8	21	94	67	68	78	46	59	4★	3★	Dir.
+DA
+David Affengruber
+
+Fulham
+76	83	ZAG	+7	25	73	43	57	69	76	83	2★	3★	Dir.
+CR
+Carl Rushworth
+
+Coventry City
+76	83	GOL	+7	25	76	75	75	77	55	75	1★	2★	Esq.
+JC
+Jair Cunha
+
+Nott'm Forest
+76	82	ZAG	+6	21	67	38	59	58	74	79	2★	4★	Dir.
+CW
+Callum Wilson
+
+Brentford
+76	82	ATA	+6	34	65	78	66	75	42	62	3★	3★	Dir.
+AD
+Amar Dedić
+
+Newcastle Utd
+76	82	LD	+6	24	83	62	72	80	68	78	3★	4★	Dir.
+JP
+Jaden Philogene
+
+Ipswich Town
+76	82	ME	+6	24	84	73	71	79	41	66	4★	5★	Dir.
+JS
+Juanlu Sánchez
+
+AFC Bournemouth
+76	82	LD	+6	23	80	68	73	75	71	73	3★	3★	Dir.
+KE
+Kevin
+
+Fulham
+76	81	ME	+5	23	82	70	70	82	33	58	4★	3★	Dir.
+PD
+Promise David
+
+Brighton
+76	81	ATA	+5	25	71	79	62	67	29	85	2★	3★	Dir.
+MK
+Michael Keane
+
+Everton
+76	81	ZAG	+5	33	42	58	62	59	77	76	2★	3★	Dir.
+ER
+Emile Smith Rowe
+
+Fulham
+76	80	MEI	+4	26	67	73	76	80	53	60	4★	4★	Dir.
+JO
+Jake O'Brien
+
+Everton
+76	80	LD	+4	25	75	50	67	62	76	80	2★	3★	Dir.
+MB
+Melvin Bard
+
+Leeds United
+76	80	LE	+4	26	83	52	68	73	72	75	3★	3★	Esq.
+RM
+Rodrigo Muniz
+
+Fulham
+76	80	ATA	+4	25	67	77	60	73	42	76	3★	3★	Dir.
+TI
+Tim Iroegbunam
+
+Hull City
+76	80	VOL	+4	23	65	58	68	74	75	72	3★	4★	Dir.
+JL
+Jefferson Lerma
+
+Crystal Palace
+76	79	VOL	+3	32	66	70	69	73	76	76	3★	3★	Dir.
+TT
+Takehiro Tomiyasu
+
+Crystal Palace
+76	79	LE	+3	28	67	33	67	71	78	76	2★	5★	Dir.
+JC
+Jorge Cuenca
+
+Fulham
+76	79	ZAG	+3	27	60	37	60	60	77	73	2★	3★	Esq.
+CD
+Cheick Doucouré
+
+Crystal Palace
+76	79	VOL	+3	26	54	55	72	74	74	70	3★	3★	Dir.
+BA
+Brenden Aaronson
+
+Leeds United
+76	79	PD	+3	26	78	71	74	77	60	62	3★	3★	Dir.
+WH
+Will Hughes
+
+Crystal Palace
+76	78	VOL	+2	31	36	62	76	75	73	67	3★	3★	Esq.
+LN
+Lukas Nmecha
+
+Leeds United
+76	78	ATA	+2	28	77	76	66	73	40	74	3★	4★	Dir.
+KT
+Kostas Tsimikas
+
+Liverpool
+76	78	LE	+2	30	78	56	73	73	74	72	3★	3★	Esq.
+SL
+Sean Longstaff
+
+Leeds United
+76	78	MC	+2	29	55	69	77	73	72	67	2★	4★	Dir.
+JW
+Joe Willock
+
+Newcastle Utd
+76	78	MC	+2	27	75	72	74	78	72	68	3★	3★	Dir.
+PS
+Pascal Struijk
+
+Brighton
+76	78	ZAG	+2	27	60	46	61	64	76	79	2★	4★	Esq.
+DM
+Dwight McNeil
+
+Crystal Palace
+76	78	MD	+2	27	67	76	77	77	55	65	3★	2★	Esq.
+LD
+Leif Davis
+
+Ipswich Town
+76	78	LE	+2	26	79	54	76	73	70	72	3★	2★	Esq.
+DB
+David Brooks
+
+AFC Bournemouth
+76	77	MD	+1	29	70	71	77	78	49	57	4★	3★	Esq.
+ZF
+Zian Flemming
+
+Ipswich Town
+76	77	ATA	+1	28	66	79	71	72	55	82	3★	4★	Dir.
+JA
+Jaidon Anthony
+
+Brentford
+76	77	ME	+1	27	78	72	70	76	39	67	3★	3★	Dir.
+KD
+Karl Darlow
+
+Man Utd
+76	76	GOL	0	36	76	74	70	77	47	75	1★	2★	Dir.
+MG
+Matt Grimes
+
+Coventry City
+76	76	VOL	0	31	56	61	77	75	70	71	3★	4★	Esq.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+OM
+Oli McBurnie
+
+Hull City
+76	76	ATA	0	30	59	76	66	71	36	84	3★	3★	Dir.
+CK
+Charalampos Kostoulas
+
+Brighton
+75	85	ATA	+10	19	79	74	61	74	41	72	3★	3★	Dir.
+HA
+Harrison Armstrong
+
+Everton
+75	85	MC	+10	19	67	64	73	72	70	71	2★	3★	Dir.
+AH
+Ayden Heaven
+
+Man Utd
+75	85	ZAG	+10	20	69	31	59	67	76	74	2★	3★	Esq.
+JK
+Josh King
+
+Fulham
+75	84	MEI	+9	19	69	66	73	78	61	52	3★	4★	Dir.
+DM
+Dayann Methalie
+
+Sunderland
+75	84	LE	+9	20	89	50	65	71	71	78	3★	3★	Esq.
+ÁR
+Álvaro Rodríguez
+
+AFC Bournemouth
+75	84	ATA	+9	22	82	72	64	76	38	77	3★	3★	Esq.
+GO
+Gonzalo
+
+Fulham
+75	84	ATA	+9	22	72	76	64	71	46	73	3★	4★	Dir.
+WO
+William Osula
+
+Newcastle Utd
+75	83	ATA	+8	23	88	73	60	76	25	71	3★	4★	Dir.
+JB
+Jack Butland
+
+Hull City
+75	82	GOL	+7	33	76	74	72	76	49	75	1★	4★	Dir.
+CA
+Carlos Alcaraz
+
+Everton
+75	82	MEI	+7	24	71	71	73	78	46	63	4★	3★	Dir.
+AF
+Abdul Fatawu
+
+Ipswich Town
+75	82	MD	+7	22	84	74	72	78	47	67	4★	4★	Esq.
+NS
+Nicolò Savona
+
+Nott'm Forest
+75	81	LD	+6	23	68	53	69	69	74	71	2★	4★	Dir.
+TH
+Taylor Harwood-Bellis
+
+Aston Villa
+75	81	ZAG	+6	24	65	43	62	66	75	79	2★	3★	Dir.
+JM
+James McAtee
+
+Nott'm Forest
+75	81	MD	+6	24	70	69	70	75	41	56	3★	3★	Esq.
+ME
+Milan van Ewijk
+
+Coventry City
+75	80	LD	+5	26	92	58	67	73	68	72	3★	3★	Dir.
+BN
+Brooke Norton-Cuffy
+
+Hull City
+75	80	LD	+5	22	82	49	66	75	70	68	3★	3★	Dir.
+MB
+Mohamed Belloumi
+
+Hull City
+75	80	MD	+5	24	80	72	72	76	37	60	4★	3★	Esq.
+TC
+Timothy Castagne
+
+Fulham
+75	79	LD	+4	31	66	56	70	72	73	71	2★	3★	Dir.
+EP
+Ethan Pinnock
+
+Coventry City
+75	79	ZAG	+4	33	52	36	55	59	77	69	2★	3★	Esq.
+KS
+Kjell Scherpen
+
+Ipswich Town
+75	79	GOL	+4	26	78	72	71	78	42	75	1★	4★	Dir.
+MM
+Mykhailo Mudryk
+
+Spurs
+75	79	ME	+4	25	92	71	71	78	38	57	4★	4★	Dir.
+AH
+Aaron Hickey
+
+Brentford
+75	79	LD	+4	24	69	56	70	74	74	64	2★	5★	Dir.
+JR
+Jack Rudoni
+
+Coventry City
+75	79	MEI	+4	25	71	71	74	77	64	74	3★	4★	Esq.
+BT
+Bobby Thomas
+
+Coventry City
+75	79	ZAG	+4	25	64	51	51	57	73	83	2★	3★	Dir.
+RH
+Rico Henry
+
+Brentford
+75	78	LE	+3	29	80	45	66	75	74	62	3★	2★	Esq.
+ID
+Issa Diop
+
+Ipswich Town
+75	78	ZAG	+3	29	57	37	55	57	75	78	2★	3★	Dir.
+DO
+Dara O'Shea
+
+Ipswich Town
+75	78	ZAG	+3	27	69	33	56	58	75	79	2★	3★	Dir.
+JC
+Jack Clarke
+
+Ipswich Town
+75	78	ME	+3	26	78	73	70	78	42	63	4★	4★	Dir.
+CO
+Costinha
+
+Brighton
+75	78	LD	+3	26	78	65	72	74	70	77	3★	3★	Dir.
+FA
+Femi Azeez
+
+Brighton
+75	78	MD	+3	25	78	70	73	75	41	68	3★	3★	Esq.
+DJ
+Daniel James
+
+Leeds United
+75	77	PD	+2	29	89	71	69	76	50	58	3★	4★	Dir.
+GH
+Gustavo Hamer
+
+Coventry City
+75	77	ME	+2	29	70	73	78	75	72	74	3★	3★	Dir.
+RY
+Ryan Yates
+
+Nott'm Forest
+75	77	VOL	+2	29	47	61	67	67	75	75	2★	3★	Dir.
+WI
+Wilson Isidor
+
+Sunderland
+75	77	ATA	+2	26	76	74	62	72	32	73	3★	3★	Dir.
+IG
+Ilia Gruev
+
+Leeds United
+75	77	VOL	+2	26	64	57	74	72	72	69	3★	3★	Esq.
+MZ
+Michael Zetterer
+
+Leeds United
+75	76	GOL	+1	31	74	71	81	77	41	74	1★	5★	Dir.
+EM
+Ephron Mason-Clark
+
+Coventry City
+75	76	ME	+1	27	86	71	69	76	36	78	4★	4★	Dir.
+EN
+Eddie Nketiah
+
+Crystal Palace
+75	76	ATA	+1	27	80	75	64	76	25	64	3★	3★	Dir.
+AM
+Azor Matusiwa
+
+Ipswich Town
+75	76	VOL	+1	28	57	53	67	69	73	79	3★	3★	Dir.
+FO
+Frank Onyeka
+
+Coventry City
+75	76	VOL	+1	28	75	66	68	74	73	79	3★	3★	Dir.
+ST
+Sorba Thomas
+
+Hull City
+75	76	ME	+1	27	87	71	74	73	48	70	3★	2★	Dir.
+KP
+Kendry Páez
+
+Chelsea
+74	85	MEI	+11	19	79	69	71	78	47	57	5★	3★	Esq.
+HA
+Honest Ahanor
+
+Crystal Palace
+74	84	ZAG	+10	18	66	43	58	66	76	67	2★	3★	Esq.
+CR
+Chris Rigg
+
+Sunderland
+74	84	MEI	+10	19	68	68	74	76	60	56	3★	3★	Esq.
+TD
+Tyler Dibling
+
+Everton
+74	84	MD	+10	20	76	67	71	77	38	64	3★	3★	Esq.
+EM
+Emersonn
+
+Ipswich Town
+74	83	ATA	+9	22	81	72	61	76	30	73	3★	3★	Dir.
+CR
+Chadi Riad
+
+Crystal Palace
+74	82	ZAG	+8	23	61	32	63	63	74	73	2★	3★	Esq.
+EF
+Evan Ferguson
+
+Brighton
+74	82	ATA	+8	22	68	75	60	71	21	72	3★	3★	Dir.
+MR
+Merlin Röhl
+
+Everton
+74	82	MEI	+8	24	76	65	71	75	63	66	3★	4★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+CH
+Charlie Hughes
+
+Hull City
+74	82	ZAG	+8	23	68	40	63	65	73	80	2★	3★	Dir.
+SC
+Shea Charles
+
+Fulham
+74	82	VOL	+8	23	64	64	72	71	69	76	3★	3★	Dir.
+DO
+Darío Osorio
+
+Crystal Palace
+74	82	MD	+8	22	90	68	69	74	51	69	3★	3★	Esq.
+BD
+Ben Davies
+
+Spurs
+74	81	ZAG	+7	33	52	58	70	70	75	67	3★	3★	Esq.
+MC
+Mohamed-Ali Cho
+
+Hull City
+74	81	PD	+7	22	80	68	69	76	26	59	3★	3★	Esq.
+FC
+Fábio Carvalho
+
+Brentford
+74	81	MEI	+7	24	74	69	70	77	46	41	4★	4★	Dir.
+LB
+Lamare Bogarde
+
+Aston Villa
+74	80	VOL	+6	22	66	53	67	70	72	69	2★	4★	Dir.
+AA
+Aurèle Amenda
+
+Coventry City
+74	80	ZAG	+6	23	68	28	59	54	73	79	2★	3★	Dir.
+TC
+Tom Cairney
+
+Fulham
+74	79	MC	+5	35	45	71	76	73	66	62	3★	2★	Esq.
+JA
+Julián Araujo
+
+AFC Bournemouth
+74	79	LD	+5	25	83	35	64	70	71	72	2★	2★	Dir.
+JG
+Jacob Greaves
+
+Ipswich Town
+74	79	ZAG	+5	26	66	40	63	64	74	78	2★	2★	Esq.
+ES
+Elliot Stroud
+
+Hull City
+74	79	LE	+5	24	86	67	69	71	68	76	4★	3★	Esq.
+TA
+Taiwo Awoniyi
+
+Coventry City
+74	77	ATA	+3	29	66	73	60	69	32	73	3★	2★	Dir.
+AS
+Adam Smith
+
+AFC Bournemouth
+74	76	LD	+2	35	56	59	72	70	73	68	3★	3★	Dir.
+CK
+Cédric Kipré
+
+Ipswich Town
+74	75	ZAG	+1	30	68	36	50	55	72	87	2★	2★	Dir.
+SA
+Semi Ajayi
+
+Hull City
+74	74	ZAG	0	33	67	48	52	60	71	78	2★	2★	Dir.
+HW
+Haji Wright
+
+Coventry City
+74	74	ATA	0	28	83	73	61	71	33	75	3★	4★	Dir.
+TS
+Tatsuhiro Sakamoto
+
+Coventry City
+74	74	MD	0	30	75	66	71	78	62	64	3★	4★	Esq.
+CM
+Christos Mouzakitis
+
+Hull City
+73	85	MC	+12	20	70	63	74	74	62	66	3★	3★	Esq.
+AT
+Alex Tóth
+
+AFC Bournemouth
+73	84	MC	+11	21	67	68	74	72	70	63	2★	3★	Dir.
+TG
+Tyrique George
+
+Everton
+73	84	ME	+11	20	78	70	68	75	37	55	4★	4★	Dir.
+CY
+Caleb Yirenkyi
+
+Coventry City
+73	84	MC	+11	20	75	65	67	73	70	89	3★	4★	Dir.
+AL
+Alysson
+
+Aston Villa
+73	83	MD	+10	20	76	65	65	74	34	60	4★	2★	Esq.
+AM
+Antoni Milambo
+
+Brentford
+73	83	MC	+10	21	70	68	70	75	62	59	4★	3★	Dir.
+IA
+Ilyas Ansah
+
+Hull City
+73	83	ATA	+10	22	79	71	60	73	27	73	4★	3★	Dir.
+BL
+Benjamin Lecomte
+
+Fulham
+73	82	GOL	+9	35	71	72	74	74	41	72	1★	3★	Esq.
+ST
+Stefanos Tzimas
+
+Brighton
+73	82	ATA	+9	20	75	72	56	70	31	70	3★	3★	Dir.
+MY
+Malick Yalcouyé
+
+Brighton
+73	81	MC	+8	21	81	64	69	75	65	67	3★	2★	Dir.
+NA
+Nilson Angulo
+
+Sunderland
+73	81	ME	+8	23	78	69	70	74	38	59	4★	4★	Dir.
+AO
+Abdoul Ouattara
+
+Ipswich Town
+73	80	MD	+7	21	76	59	69	74	47	64	3★	4★	Dir.
+JG
+Joe Gelhardt
+
+Hull City
+73	79	MEI	+6	24	76	73	69	75	41	71	3★	3★	Esq.
+JE
+John Egan
+
+Hull City
+73	78	ZAG	+5	34	50	46	52	59	73	76	2★	3★	Dir.
+LT
+Loum Tchaouna
+
+Coventry City
+73	78	MD	+5	23	86	73	66	72	37	63	3★	3★	Esq.
+LN
+Luca Netz
+
+Nott'm Forest
+73	77	LE	+4	23	71	49	70	73	70	66	2★	3★	Esq.
+VT
+Victor Torp
+
+Coventry City
+73	76	VOL	+3	27	61	73	75	73	68	67	3★	4★	Dir.
+RS
+Regan Slater
+
+Hull City
+73	76	VOL	+3	27	71	62	70	74	68	70	3★	3★	Dir.
+RG
+Ryan Giles
+
+Hull City
+73	76	LE	+3	26	86	60	71	73	65	67	3★	2★	Esq.
+MN
+Marcelino Núñez
+
+Ipswich Town
+73	76	MEI	+3	26	62	71	74	74	64	70	3★	4★	Dir.
+JS
+Jason Steele
+
+Brighton
+73	75	GOL	+2	36	74	72	78	72	39	73	1★	2★	Dir.
+CW
+Christian Walton
+
+Ipswich Town
+73	74	GOL	+1	31	74	72	72	73	38	72	1★	2★	Esq.
+BT
+Brandon Thomas-Asante
+
+Coventry City
+73	74	ATA	+1	27	83	71	64	72	45	80	3★	4★	Dir.
+LO
+Luke O'Nien
+
+Sunderland
+73	73	ZAG	0	32	66	58	65	67	72	74	2★	4★	Dir.
+DF
+Darnell Furlong
+
+Ipswich Town
+73	73	LD	0	31	73	45	61	70	69	78	3★	3★	Dir.
+JD
+Jay Dasilva
+
+Coventry City
+73	73	LE	0	28	77	48	70	76	67	63	3★	3★	Esq.
+SS
+Sean Steur
+
+Newcastle Utd
+72	86	MC	+14	18	71	53	71	75	64	67	3★	4★	Dir.
+SM
+Stephen Mfuni
+
+Coventry City
+72	85	ZAG	+13	18	74	37	57	66	68	69	2★	2★	Esq.
+SC
+Sidiki Chérif
+
+Coventry City
+72	85	ATA	+13	20	86	71	60	72	35	78	3★	3★	Dir.
+TN
+Trey Nyoni
+
+Liverpool
+72	85	MC	+13	19	67	57	68	70	65	64	3★	3★	Dir.
+VM
+Veljko Milosavljević
+
+AFC Bournemouth
+72	84	ZAG	+12	19	53	39	55	55	71	76	2★	2★	Dir.
+AB
+Aladji Bamba
+
+Newcastle Utd
+72	82	MC	+10	20	59	57	67	70	67	75	2★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+IO
+Ibrahim Osman
+
+Brighton
+72	82	ME	+10	22	91	64	63	76	28	57	3★	2★	Dir.
+MJ
+Mateo Joseph
+
+Leeds United
+72	81	ATA	+9	23	82	73	59	70	45	72	2★	3★	Dir.
+VJ
+Vítězslav Jaroš
+
+Liverpool
+72	79	GOL	+7	25	72	70	71	73	39	71	1★	3★	Dir.
+JH
+Jaouen Hadjam
+
+Brighton
+72	79	LE	+7	23	79	54	59	69	65	75	3★	3★	Esq.
+RM
+Romaine Mundle
+
+Sunderland
+72	79	ME	+7	23	78	71	68	74	38	53	3★	3★	Dir.
+KK
+Kaine Kesler-Hayden
+
+Coventry City
+72	78	LD	+6	24	88	55	66	71	65	65	3★	4★	Dir.
+AA
+Aarón Anselmino
+
+Chelsea
+72	78	ZAG	+6	21	72	45	62	63	73	70	3★	4★	Dir.
+MT
+Matt Targett
+
+Hull City
+72	77	LE	+5	31	60	51	70	69	72	68	3★	2★	Esq.
+HR
+Harrison Reed
+
+Fulham
+72	76	VOL	+4	31	51	62	71	68	71	61	2★	3★	Dir.
+MT
+Mark Travers
+
+Everton
+72	75	GOL	+3	27	73	69	69	74	40	72	1★	2★	Dir.
+AM
+Anis Mehmeti
+
+Ipswich Town
+72	75	MEI	+3	25	76	70	68	74	54	66	3★	3★	Dir.
+AB
+Alan Browne
+
+Sunderland
+72	74	MC	+2	31	69	69	70	72	69	78	3★	3★	Dir.
+LW
+Luke Woolfenden
+
+Coventry City
+72	74	ZAG	+2	28	63	34	61	62	72	75	2★	3★	Dir.
+PM
+Paddy McNair
+
+Hull City
+72	73	ZAG	+1	31	60	62	67	67	73	75	3★	3★	Dir.
+JT
+Jack Taylor
+
+Ipswich Town
+72	73	VOL	+1	28	69	68	68	70	69	74	3★	4★	Dir.
+MS
+Michael Svoboda
+
+Brighton
+72	73	ZAG	+1	28	56	47	53	55	71	83	2★	3★	Dir.
+MC
+Matt Crooks
+
+Hull City
+72	72	MEI	0	32	54	69	68	69	67	85	3★	2★	Dir.
+LC
+Lewie Coyle
+
+Hull City
+72	72	LD	0	31	69	53	66	68	68	75	2★	3★	Dir.
+RV
+Robinio Vaz
+
+Hull City
+71	84	ATA	+13	19	84	70	56	67	31	66	3★	3★	Dir.
+BG
+Ben Gannon-Doak
+
+AFC Bournemouth
+71	84	MD	+13	21	88	66	67	75	28	52	4★	4★	Dir.
+GL
+Giovanni Leoni
+
+Liverpool
+71	83	ZAG	+12	20	57	30	54	58	72	68	2★	4★	Dir.
+LH
+Lucas Herrington
+
+Hull City
+71	83	ZAG	+12	19	65	32	46	53	63	83	2★	3★	Dir.
+ZG
+Zavier Gozo
+
+Crystal Palace
+71	83	MD	+12	19	88	65	59	74	48	65	4★	3★	Dir.
+LK
+Lewis Koumas
+
+Liverpool
+71	82	ME	+11	21	80	67	63	72	40	65	3★	4★	Dir.
+LG
+Lucas Gourna-Douath
+
+Hull City
+71	80	VOL	+9	23	75	56	64	70	69	72	2★	3★	Dir.
+FF
+Fraser Forster
+
+AFC Bournemouth
+71	78	GOL	+7	38	70	69	67	71	27	71	1★	5★	Dir.
+IM
+Illan Meslier
+
+Arsenal
+71	77	GOL	+6	26	69	70	68	71	38	70	1★	3★	Esq.
+CA
+Chuba Akpom
+
+Ipswich Town
+71	76	ATA	+5	31	74	70	59	70	31	73	3★	3★	Dir.
+FW
+Freddie Woodman
+
+Liverpool
+71	75	GOL	+4	29	72	69	62	71	46	68	1★	2★	Dir.
+ES
+Ellis Simms
+
+Coventry City
+71	75	ATA	+4	25	71	72	56	65	34	78	3★	4★	Dir.
+KM
+Kasey McAteer
+
+Ipswich Town
+71	75	MD	+4	25	81	67	66	71	54	64	3★	3★	Dir.
+JL
+Joel Latibeaudiere
+
+Coventry City
+71	74	ZAG	+3	26	53	38	57	61	71	76	2★	3★	Dir.
+JE
+Josh Eccles
+
+Coventry City
+71	74	VOL	+3	26	69	65	69	69	69	71	2★	3★	Dir.
+AP
+Alex Palmer
+
+Ipswich Town
+71	73	GOL	+2	30	72	70	70	71	38	70	1★	3★	Dir.
+JD
+Josh Dasilva
+
+Brentford
+71	73	MC	+2	28	64	71	72	74	64	61	3★	3★	Esq.
+JV
+John Victor
+
+Nott'm Forest
+71	71	GOL	0	30	74	67	66	76	38	68	1★	1★	Dir.
+LW
+Luca Williams-Barnett
+
+Spurs
+70	86	MEI	+16	18	79	63	65	72	43	53	4★	4★	Dir.
+SE
+Sindre Walle Egeli
+
+Ipswich Town
+70	82	MD	+12	20	84	62	62	71	25	64	3★	3★	Esq.
+EJ
+Ewen Jaouen
+
+Newcastle Utd
+70	82	GOL	+12	20	71	70	68	70	32	70	1★	2★	Dir.
+ÓZ
+Óscar Zambrano
+
+Hull City
+70	78	VOL	+8	22	69	59	68	70	67	69	2★	3★	Dir.
+OD
+Oliver Dovin
+
+Coventry City
+70	77	GOL	+7	24	70	68	68	71	47	68	1★	2★	Dir.
+EM
+Eliot Matazo
+
+Hull City
+70	76	VOL	+6	24	68	60	67	73	67	72	3★	3★	Dir.
+MA
+Max Aarons
+
+AFC Bournemouth
+70	75	LD	+5	26	76	42	64	71	65	70	3★	3★	Dir.
+DB
+Daniel Bentley
+
+Coventry City
+70	73	GOL	+3	33	71	67	68	71	46	70	1★	3★	Dir.
+ZY
+Zadok Yohanna
+
+Brighton
+69	83	MD	+14	19	84	63	58	70	40	58	4★	3★	Esq.
+CP
+César Palacios
+
+Fulham
+69	82	MEI	+13	22	67	65	68	71	45	56	3★	3★	Dir.
+HA
+Harry Amass
+
+Man Utd
+69	82	LE	+13	19	77	42	62	70	65	59	3★	4★	Esq.
+JS
+Jannik Schuster
+
+Brentford
+69	81	ZAG	+12	20	59	40	51	55	71	68	2★	2★	Dir.
+JB
+Jocelin Ta Bi
+
+Sunderland
+69	80	MD	+11	21	88	68	62	74	39	53	4★	4★	Esq.
+HV
+Hákon Valdimarsson
+
+Brentford
+69	77	GOL	+8	25	68	66	70	70	40	68	1★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+AÖ
+Abdülkadir Ömür
+
+Hull City
+69	75	MD	+6	27	78	63	68	71	53	56	4★	3★	Esq.
+MB
+Marcus Bettinelli
+
+Manchester City
+69	73	GOL	+4	34	69	69	69	69	30	70	1★	3★	Dir.
+SL
+Shea Lacey
+
+Man Utd
+68	85	MD	+17	19	82	59	60	70	35	41	4★	3★	Esq.
+MC
+Modou Kéba Cissé
+
+Aston Villa
+68	81	ZAG	+13	21	69	38	53	53	69	69	2★	2★	Dir.
+JH
+Jens Hjertø-Dahl
+
+Hull City
+68	81	MC	+13	21	62	63	63	68	64	76	2★	2★	Dir.
+GS
+Gabriel Slonina
+
+Chelsea
+68	80	GOL	+12	22	70	64	63	70	45	65	1★	2★	Dir.
+JS
+Julio Soler
+
+AFC Bournemouth
+68	79	LE	+11	21	73	47	60	67	67	58	2★	3★	Esq.
+DG
+Darko Gyabi
+
+Hull City
+68	79	MC	+11	22	69	60	65	70	65	73	2★	3★	Dir.
+JM
+James McConnell
+
+Liverpool
+68	78	VOL	+10	22	64	57	68	67	61	64	2★	3★	Dir.
+ME
+Melker Ellborg
+
+Sunderland
+68	75	GOL	+7	23	69	67	66	68	45	67	1★	1★	Dir.
+DJ
+Daniel Jebbison
+
+AFC Bournemouth
+68	75	ATA	+7	23	85	65	51	62	30	76	2★	2★	Dir.
+JB
+Jake Bidwell
+
+Coventry City
+68	72	LE	+4	33	56	47	63	61	67	73	2★	2★	Esq.
+KD
+Kieran Dowell
+
+Hull City
+68	72	MD	+4	29	60	67	71	71	45	55	3★	3★	Esq.
+SB
+Steven Benda
+
+Nott'm Forest
+68	71	GOL	+3	28	68	65	63	70	37	66	1★	3★	Dir.
+BW
+Ben Wilson
+
+Coventry City
+68	69	GOL	+1	34	70	67	62	71	41	65	1★	3★	Dir.
+BM
+Brian Madjo
+
+Aston Villa
+67	84	ATA	+17	17	70	65	50	58	22	74	3★	3★	Dir.
+GN
+Gustavo Nunes
+
+Brentford
+67	82	ME	+15	21	81	61	61	69	31	48	3★	3★	Dir.
+TH
+Tom Heaton
+
+Man Utd
+67	81	GOL	+14	40	68	66	65	67	37	68	1★	3★	Dir.
+GH
+George Hemmings
+
+Aston Villa
+67	80	VOL	+13	19	70	57	68	69	62	65	3★	5★	Dir.
+BA
+Brandon Austin
+
+Spurs
+67	70	GOL	+3	27	69	65	64	66	41	65	1★	2★	Dir.
+RM
+Ryan McAidoo
+
+Manchester City
+66	84	PD	+18	18	83	62	58	70	32	55	3★	3★	Esq.
+JA
+Jules Ahoka
+
+Sunderland
+66	79	VOL	+13	20	66	48	58	60	63	64	2★	3★	Dir.
+DP
+Dillon Phillips
+
+Hull City
+66	71	GOL	+5	31	66	65	62	66	46	65	1★	3★	Dir.
+KF
+Kaye Furo
+
+Brentford
+65	83	ATA	+18	19	67	65	54	62	29	67	2★	4★	Dir.
+KB
+Kaden Braithwaite
+
+Manchester City
+65	83	ZAG	+18	18	68	31	50	56	64	69	2★	3★	Esq.
+TF
+Tyler Fletcher
+
+Man Utd
+65	82	MC	+17	19	66	54	67	65	63	64	2★	3★	Dir.
+MÁ
+Manuel Ángel
+
+Fulham
+65	78	MC	+13	22	68	53	64	67	50	49	3★	5★	Dir.
+KS
+Kim Ji Soo
+
+Brentford
+65	78	ZAG	+13	22	52	29	47	46	65	71	2★	4★	Dir.
+TT
+Timur Tutierov
+
+Sunderland
+65	76	ATA	+11	21	74	63	51	64	20	59	3★	2★	Dir.
+SM
+Simon Moore
+
+Sunderland
+65	70	GOL	+5	36	66	64	65	65	47	64	1★	3★	Dir.
+FS
+Floyd Samba
+
+Manchester City
+64	83	MC	+19	17	69	62	64	67	57	62	3★	4★	Dir.
+TS
+Teddy Sharman-Lowe
+
+Chelsea
+64	74	GOL	+10	23	63	63	63	64	40	63	1★	3★	Dir.
+TK
+Tom King
+
+Everton
+64	64	GOL	0	31	64	63	61	64	42	63	1★	3★	Dir.
+JF
+Jack Fletcher
+
+Man Utd
+63	81	MC	+18	19	67	57	63	65	56	60	3★	4★	Esq.
+BF
+Benjamin Fredrick
+
+Brentford
+63	77	ZAG	+14	21	70	32	49	58	62	67	2★	3★	Dir.
+RM
+Remi Matthews
+
+Crystal Palace
+63	69	GOL	+6	32	64	63	62	63	45	62	1★	3★	Dir.
+EB
+Ellery Balcombe
+
+Brentford
+63	67	GOL	+4	27	64	62	61	64	39	60	1★	3★	Dir.
+JK
+Jonah Kusi-Asare
+
+Fulham
+62	82	ATA	+20	19	63	59	44	60	26	65	2★	3★	Dir.
+OS
+Olutayo Subuloye
+
+Chelsea
+62	81	ZAG	+19	19	67	30	47	52	61	68	2★	3★	Dir.
+JA
+Juan Riquelme Angulo
+
+Sunderland
+62	78	ATA	+16	18	79	61	40	57	19	61	3★	3★	Dir.
+MG
+Mark Gillespie
+
+Newcastle Utd
+62	71	GOL	+9	34	63	61	60	64	32	61	1★	3★	Dir.
+DB
+David Button
+
+Ipswich Town
+62	69	GOL	+7	37	62	60	59	61	39	61	1★	3★	Dir.
+TM
+Tom McGill
+
+Brighton
+62	67	GOL	+5	26	62	60	63	63	31	61	1★	2★	Dir.
+AC
+Alex Cairns
+
+Leeds United
+62	66	GOL	+4	33	63	61	61	62	49	62	1★	3★	Esq.
+BG
+Braiden Graham
+
+Everton
+61	79	ATA	+18	19	79	61	46	61	29	56	2★	4★	Dir.
+JW
+James Wright
+
+Aston Villa
+61	74	GOL	+13	22	61	60	60	61	38	59	1★	2★	Dir.
+HD
+Harvey Davies
+
+Liverpool
+61	72	GOL	+11	23	60	63	57	60	29	59	1★	2★	Dir.
+JL
+Jayden Lienou
+
+Leeds United
+60	79	LE	+19	18	78	37	48	59	56	54	2★	2★	Esq.
+CM
+Callum Mills
+
+Leeds United
+60	78	MEI	+18	18	70	53	60	63	47	53	3★	3★	Dir.
+AC
+Alfie Cresswell
+
+Leeds United
+60	77	VOL	+17	19	68	49	60	62	55	62	2★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+RC
+Rhys Chadwick
+
+Leeds United
+60	76	MC	+16	19	66	48	58	60	58	62	2★	3★	Dir.
+RM
+Rory Mahady
+
+Leeds United
+59	75	GOL	+16	20	60	58	59	60	27	58	1★	2★	Dir.
+AB
+Alex Borto
+
+Fulham
+59	71	GOL	+12	23	59	58	57	59	29	59	1★	2★	Dir.
+DM
+Dermot Mee
+
+Man Utd
+59	69	GOL	+10	24	60	58	57	59	33	58	1★	3★	Dir.

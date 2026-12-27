@@ -1,0 +1,2827 @@
+ESPANHA
+
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+KM
+Kylian Mbappé
+
+Real Madrid
+91	94	ATA	+3	28	96	91	80	92	29	76	5★	4★	Dir.
+LY
+Lamine Yamal
+
+FC Barcelona
+90	95	PD	+5	19	86	84	87	93	38	61	5★	3★	Esq.
+PE
+Pedri
+
+FC Barcelona
+90	93	MC	+3	24	76	75	89	91	77	75	4★	4★	Dir.
+JB
+Jude Bellingham
+
+Real Madrid
+90	93	MEI	+3	23	79	86	83	88	79	85	4★	4★	Dir.
+RO
+Rodri
+
+FC Barcelona
+90	91	VOL	+1	30	62	78	86	81	85	81	3★	4★	Dir.
+TC
+Thibaut Courtois
+
+Real Madrid
+90	90	GOL	0	34	87	89	78	90	46	90	1★	3★	Esq.
+RA
+Raphinha
+
+FC Barcelona
+89	90	PE	+1	30	91	87	85	87	55	77	4★	4★	Esq.
+VJ
+Vini Jr.
+
+Real Madrid
+88	92	PE	+4	26	93	85	80	91	31	71	5★	4★	Dir.
+JO
+Jan Oblak
+
+Atlético de Madrid
+88	91	GOL	+3	33	85	90	79	87	46	86	1★	3★	Dir.
+FV
+Federico Valverde
+
+Real Madrid
+87	89	MC	+2	28	90	84	84	81	81	85	3★	4★	Dir.
+PC
+Pau Cubarsí
+
+FC Barcelona
+86	91	ZAG	+5	19	78	52	69	77	85	81	2★	4★	Dir.
+JA
+Julián Alvarez
+
+Atlético de Madrid
+86	89	ATA	+3	26	86	86	82	87	58	77	4★	4★	Dir.
+JG
+Joan García
+
+FC Barcelona
+86	89	GOL	+3	25	85	85	80	88	46	84	1★	3★	Dir.
+FJ
+Frenkie de Jong
+
+FC Barcelona
+86	87	MC	+1	29	77	70	85	84	77	77	4★	3★	Dir.
+CU
+Cucurella
+
+Real Madrid
+86	86	LE	0	28	75	64	79	78	84	78	3★	3★	Esq.
+AG
+Arda Güler
+
+Real Madrid
+85	90	MD	+5	21	77	79	85	84	55	57	4★	3★	Esq.
+FE
+Fermín
+
+FC Barcelona
+85	88	MEI	+3	23	81	84	80	84	63	72	3★	5★	Dir.
+JK
+Jules Koundé
+
+FC Barcelona
+85	87	LD	+2	28	79	53	74	78	83	83	3★	3★	Dir.
+GR
+Grimaldo
+
+Atlético de Madrid
+85	86	ME	+1	31	74	77	87	84	71	65	4★	2★	Esq.
+ML
+Marcos Llorente
+
+Atlético de Madrid
+85	86	LD	+1	31	91	79	80	82	79	83	3★	4★	Dir.
+US
+Unai Simón
+
+Athletic Bilbao
+85	86	GOL	+1	29	84	81	78	85	49	82	1★	3★	Dir.
+EG
+Eric García
+
+FC Barcelona
+85	86	ZAG	+1	25	79	58	77	76	86	82	2★	3★	Dir.
+YD
+Yan Diomande
+
+Real Madrid
+84	90	PD	+6	20	93	77	75	87	47	70	4★	4★	Dir.
+BS
+Bernardo Silva
+
+Real Madrid
+84	88	MC	+4	32	50	77	84	87	71	65	4★	2★	Esq.
+NW
+Nico Williams
+
+Athletic Bilbao
+84	88	PE	+4	24	93	77	78	86	38	68	4★	5★	Dir.
+TA
+Trent Alexander-Arnold
+
+Real Madrid
+84	87	LD	+3	28	75	72	89	80	77	72	3★	4★	Dir.
+AT
+Aurélien Tchouaméni
+
+Real Madrid
+84	87	VOL	+3	26	74	70	79	77	83	82	3★	3★	Dir.
+RO
+Rodrygo
+
+Real Madrid
+84	87	PE	+3	25	87	77	79	87	33	63	4★	4★	Dir.
+IK
+Ibrahima Konaté
+
+Real Madrid
+84	86	ZAG	+2	27	77	34	65	68	84	85	3★	3★	Dir.
+ÉM
+Éder Militão
+
+Real Madrid
+84	86	ZAG	+2	28	79	54	71	72	85	82	2★	3★	Dir.
+ÁB
+Álex Baena
+
+Atlético de Madrid
+84	86	ME	+2	25	78	76	84	82	66	68	3★	4★	Dir.
+OY
+Oyarzabal
+
+Real Sociedad
+84	85	ATA	+1	29	71	86	81	84	45	74	3★	3★	Esq.
+DO
+Dani Olmo
+
+FC Barcelona
+84	85	MEI	+1	28	74	79	82	85	51	59	4★	4★	Dir.
+IS
+Isco
+
+Real Betis
+83	89	MEI	+6	34	57	78	85	86	59	60	5★	4★	Dir.
+AR
+Antonio Rüdiger
+
+Real Madrid
+83	88	ZAG	+5	33	75	54	71	68	83	85	2★	3★	Dir.
+JC
+João Cancelo
+
+FC Barcelona
+83	88	LE	+5	32	84	72	84	85	77	72	4★	4★	Dir.
+AL
+Aymeric Laporte
+
+Athletic Bilbao
+83	87	ZAG	+4	32	55	52	76	70	85	80	2★	3★	Esq.
+PB
+Pablo Barrios
+
+Atlético de Madrid
+83	87	MC	+4	23	80	71	78	83	75	78	3★	3★	Dir.
+MH
+Morten Hjulmand
+
+Atlético de Madrid
+83	86	VOL	+3	27	70	76	78	77	80	84	3★	4★	Dir.
+DD
+Denzel Dumfries
+
+Real Madrid
+83	84	LD	+1	30	82	70	74	79	78	87	2★	3★	Dir.
+DH
+Dávid Hancko
+
+Atlético de Madrid
+83	83	ZAG	0	29	77	67	74	75	83	84	2★	3★	Esq.
+MO
+Moleiro
+
+Villarreal CF
+82	87	ME	+5	23	86	76	77	84	51	68	4★	4★	Dir.
+DH
+Dean Huijsen
+
+Real Madrid
+82	87	ZAG	+5	21	72	55	73	72	82	77	2★	5★	Dir.
+CA
+Carvajal
+
+Getafe CF
+82	86	LD	+4	34	73	58	78	78	80	78	3★	3★	Dir.
+PG
+Péter Gulácsi
+
+Villarreal CF
+82	85	GOL	+3	36	81	81	71	81	43	85	1★	2★	Dir.
+JG
+José María Giménez
+
+RC Deportivo
+82	85	ZAG	+3	31	68	46	60	62	83	80	2★	3★	Dir.
+AG
+Anthony Gordon
+
+FC Barcelona
+82	85	PE	+3	25	91	78	77	82	50	71	3★	3★	Dir.
+SA
+Sancet
+
+Athletic Bilbao
+82	85	MEI	+3	26	75	80	79	85	69	79	4★	4★	Dir.
+KA
+Karim Adeyemi
+
+FC Barcelona
+82	85	PE	+3	24	95	80	72	82	36	69	4★	4★	Esq.
+GI
+Giuliano
+
+Atlético de Madrid
+82	85	MD	+3	24	92	76	75	80	57	83	3★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+GA
+Gavi
+
+FC Barcelona
+82	85	MC	+3	22	76	66	78	85	68	71	3★	3★	Dir.
+AB
+Abde
+
+Real Betis
+82	85	PE	+3	25	89	75	73	85	37	70	4★	3★	Dir.
+AS
+Alexander Sørloth
+
+Atlético de Madrid
+82	84	ATA	+2	31	75	83	71	74	37	83	3★	4★	Esq.
+AL
+Ademola Lookman
+
+Atlético de Madrid
+82	84	ATA	+2	29	86	82	73	83	32	68	4★	4★	Dir.
+CR
+Cristian Romero
+
+Atlético de Madrid
+82	84	ZAG	+2	28	64	48	62	64	83	81	3★	2★	Dir.
+VI
+Vivian
+
+Athletic Bilbao
+82	84	ZAG	+2	27	76	50	61	68	82	83	2★	2★	Dir.
+AB
+Ante Budimir
+
+CA Osasuna
+82	82	ATA	0	35	65	83	63	74	36	81	3★	4★	Esq.
+JM
+Juan Musso
+
+Atlético de Madrid
+82	82	GOL	0	32	80	82	73	83	46	81	1★	3★	Dir.
+PU
+Pubill
+
+Atlético de Madrid
+81	88	ZAG	+7	23	79	58	71	74	81	82	2★	3★	Dir.
+KO
+Koke
+
+Atlético de Madrid
+81	86	MC	+5	34	50	72	84	77	77	77	3★	4★	Dir.
+GM
+Gerard Moreno
+
+Villarreal CF
+81	86	ATA	+5	34	76	82	77	80	48	73	3★	4★	Esq.
+IA
+Iago Aspas
+
+Celta
+81	85	PD	+4	39	72	84	81	83	37	62	4★	4★	Esq.
+EC
+Eduardo Camavinga
+
+Real Madrid
+81	85	MC	+4	24	79	67	80	82	78	80	4★	3★	Esq.
+AN
+Antony
+
+Real Betis
+81	85	PD	+4	26	85	81	79	82	48	71	5★	2★	Esq.
+BA
+Balde
+
+FC Barcelona
+81	85	LE	+4	23	89	52	75	79	77	69	3★	4★	Esq.
+ÁC
+Álvaro Carreras
+
+Real Madrid
+81	85	LE	+4	23	86	66	77	80	75	81	3★	4★	Esq.
+ÁR
+Álex Remiro
+
+Real Sociedad
+81	84	GOL	+3	31	81	78	80	81	45	79	1★	4★	Dir.
+BR
+Brahim
+
+Real Madrid
+81	84	MD	+3	27	80	73	78	84	33	64	4★	5★	Dir.
+LI
+Lee Kang In
+
+Atlético de Madrid
+81	84	PD	+3	25	75	78	82	84	52	63	4★	3★	Esq.
+FO
+Fornals
+
+Real Betis
+81	82	MC	+1	30	66	75	83	80	74	72	4★	3★	Dir.
+DF
+De Frutos
+
+Rayo Vallecano
+81	82	PD	+1	29	82	81	76	81	47	72	4★	4★	Dir.
+ÁG
+Álvaro García
+
+Rayo Vallecano
+81	81	PE	0	34	88	77	78	79	51	45	3★	4★	Esq.
+NA
+Natan
+
+Real Betis
+80	85	ZAG	+5	25	66	33	59	66	79	80	2★	2★	Esq.
+JC
+Johnny Cardoso
+
+Atlético de Madrid
+80	84	VOL	+4	25	74	67	75	77	79	78	3★	2★	Dir.
+CR
+Carlos Romero
+
+Villarreal CF
+80	84	LE	+4	25	81	75	77	80	77	74	3★	4★	Esq.
+AY
+Ayoze
+
+Villarreal CF
+80	83	ATA	+3	33	81	81	78	81	59	66	4★	4★	Dir.
+BI
+Borja Iglesias
+
+Celta
+80	83	ATA	+3	33	62	83	71	74	40	77	3★	3★	Dir.
+GU
+Guedes
+
+Real Sociedad
+80	83	PE	+3	30	81	82	77	78	37	68	4★	4★	Dir.
+NP
+Nicolas Pépé
+
+Villarreal CF
+80	83	PD	+3	31	87	80	75	84	37	69	4★	2★	Esq.
+GC
+Giovani Lo Celso
+
+Real Betis
+80	83	MEI	+3	30	74	77	82	81	67	68	4★	3★	Esq.
+RN
+Robin Le Normand
+
+Atlético de Madrid
+80	83	ZAG	+3	30	66	31	60	63	81	78	2★	3★	Dir.
+JD
+Jonathan David
+
+Atlético de Madrid
+80	83	ATA	+3	26	79	79	71	79	38	73	3★	5★	Dir.
+AL
+Andriy Lunin
+
+Real Madrid
+80	83	GOL	+3	27	80	78	79	81	37	79	1★	3★	Dir.
+ÁV
+Álvaro Valles
+
+Real Betis
+80	82	GOL	+2	29	78	76	78	82	41	77	1★	4★	Dir.
+PG
+Pape Gueye
+
+Villarreal CF
+80	81	MC	+1	27	72	73	75	78	78	82	2★	3★	Esq.
+YF
+Youssouf Fofana
+
+Sevilla FC
+80	81	MC	+1	27	75	69	76	79	78	74	3★	3★	Dir.
+AR
+Andrei Rațiu
+
+Rayo Vallecano
+80	81	LD	+1	28	94	68	74	81	74	72	4★	3★	Dir.
+PA
+Pierre-Emerick Aubameyang
+
+RC Deportivo
+79	88	ATA	+9	37	82	81	71	78	36	63	4★	4★	Dir.
+EN
+Endrick
+
+Real Madrid
+79	88	ATA	+9	20	87	81	66	80	30	73	4★	2★	Esq.
+WS
+Wojciech Szczęsny
+
+FC Barcelona
+79	87	GOL	+8	36	78	79	74	80	36	81	1★	3★	Dir.
+GM
+Gerard Martín
+
+FC Barcelona
+79	84	ZAG	+5	24	74	53	75	70	80	79	3★	3★	Esq.
+FM
+Ferland Mendy
+
+Real Madrid
+79	84	LE	+5	31	80	62	74	75	78	81	3★	5★	Esq.
+GJ
+Gabriel Jesus
+
+FC Barcelona
+79	84	ATA	+5	29	78	79	74	84	39	68	4★	3★	Dir.
+BA
+Barrenetxea
+
+Real Sociedad
+79	84	PE	+5	25	84	75	75	81	36	72	3★	4★	Dir.
+GM
+Georges Mikautadze
+
+Villarreal CF
+79	84	ATA	+5	26	83	80	74	82	41	74	4★	4★	Dir.
+EB
+Enzo Boyomo
+
+CA Osasuna
+79	84	ZAG	+5	25	77	38	59	57	78	86	2★	2★	Dir.
+YB
+Yuri Berchiche
+
+Athletic Bilbao
+79	83	LE	+4	36	76	68	75	74	77	81	3★	3★	Esq.
+BA
+Bartra
+
+Real Betis
+79	83	ZAG	+4	35	67	59	70	71	80	76	3★	3★	Dir.
+AC
+Andreas Christensen
+
+FC Barcelona
+79	83	ZAG	+4	30	72	32	67	69	81	71	2★	3★	Dir.
+CS
+Carlos Soler
+
+Real Sociedad
+79	83	MC	+4	29	70	76	81	78	71	70	3★	4★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+TK
+Takefusa Kubo
+
+Real Sociedad
+79	83	MD	+4	25	85	74	76	83	43	65	4★	4★	Esq.
+OV
+Odysseas Vlachodimos
+
+Sevilla FC
+79	82	GOL	+3	32	78	78	74	80	44	78	1★	3★	Dir.
+DS
+David Soria
+
+Getafe CF
+79	82	GOL	+3	33	82	79	74	80	41	79	1★	3★	Dir.
+BE
+Berenguer
+
+Athletic Bilbao
+79	82	PD	+3	31	81	78	76	80	67	68	3★	4★	Dir.
+IS
+Isi
+
+Rayo Vallecano
+79	82	MEI	+3	32	80	77	80	82	40	65	3★	3★	Esq.
+AP
+Aitor Paredes
+
+Athletic Bilbao
+79	82	ZAG	+3	26	63	42	53	57	79	77	2★	3★	Dir.
+SC
+Sergi Cardona
+
+Villarreal CF
+79	82	LE	+3	27	82	56	75	76	75	75	3★	3★	Esq.
+DC
+Dani Ceballos
+
+Real Betis
+79	81	MC	+2	30	60	70	79	81	70	65	4★	3★	Dir.
+YE
+Yeray
+
+Athletic Bilbao
+79	81	ZAG	+2	31	64	49	73	66	82	75	2★	3★	Dir.
+CH
+Cucho Hernández
+
+Real Betis
+79	81	ATA	+2	27	81	78	75	81	45	78	4★	4★	Dir.
+MR
+Mathew Ryan
+
+Levante UD
+79	80	GOL	+1	34	78	78	79	80	52	78	1★	4★	Dir.
+DL
+Diego Llorente
+
+Real Betis
+79	80	ZAG	+1	33	59	41	63	68	81	76	2★	3★	Dir.
+AB
+Augusto Batalla
+
+Rayo Vallecano
+79	80	GOL	+1	30	78	78	81	81	43	77	1★	3★	Dir.
+IR
+Ionuț Andrei Radu
+
+Celta
+79	80	GOL	+1	29	79	77	75	80	53	76	1★	2★	Dir.
+JF
+Juan Foyth
+
+Villarreal CF
+79	80	ZAG	+1	28	66	47	72	71	80	76	3★	3★	Dir.
+FL
+Florian Lejeune
+
+Rayo Vallecano
+79	79	ZAG	0	35	53	65	71	66	79	81	2★	3★	Dir.
+EA
+Emil Audero
+
+Rayo Vallecano
+79	79	GOL	0	29	81	76	74	81	53	78	1★	3★	Dir.
+SC
+Santi Comesaña
+
+Villarreal CF
+79	79	MC	0	30	59	72	74	75	77	77	3★	4★	Dir.
+MR
+Marc Roca
+
+Real Betis
+79	79	VOL	0	30	55	66	75	74	76	73	3★	3★	Esq.
+MB
+Marc Bernal
+
+FC Barcelona
+78	88	VOL	+10	19	71	62	73	77	73	79	3★	3★	Esq.
+JM
+Jon Martín
+
+Real Sociedad
+78	87	ZAG	+9	20	68	31	57	67	78	77	2★	3★	Dir.
+MS
+Mamadou Sarr
+
+Real Sociedad
+78	85	ZAG	+7	21	68	38	58	57	78	75	2★	3★	Dir.
+SM
+Santiago Mouriño
+
+Villarreal CF
+78	85	LD	+7	24	78	41	65	73	79	82	2★	3★	Dir.
+GO
+Gorrotxa
+
+Real Sociedad
+78	84	VOL	+6	24	70	60	70	72	75	80	2★	3★	Dir.
+SC
+Sergio Canales
+
+R. Racing Club
+78	84	MD	+6	35	77	76	80	77	63	70	4★	3★	Esq.
+IM
+Ilaix Moriba
+
+Celta
+78	84	MC	+6	23	72	71	73	76	76	79	4★	4★	Dir.
+RV
+Renato Veiga
+
+Villarreal CF
+78	84	ZAG	+6	23	78	60	73	72	77	82	2★	3★	Esq.
+AS
+Asencio
+
+Real Madrid
+78	83	ZAG	+5	23	84	43	61	71	77	79	2★	3★	Dir.
+MA
+Marcos Alonso
+
+Celta
+78	83	ZAG	+5	35	54	74	81	74	79	77	3★	3★	Esq.
+IW
+Iñaki Williams
+
+Athletic Bilbao
+78	83	PD	+5	32	92	77	74	76	47	83	4★	3★	Dir.
+AN
+Angeliño
+
+RC Deportivo
+78	83	LE	+5	29	70	70	79	80	74	65	4★	3★	Esq.
+GR
+Guido Rodríguez
+
+Valencia CF
+78	83	VOL	+5	32	42	62	71	69	78	73	2★	4★	Dir.
+MC
+Marc Casadó
+
+RC Deportivo
+78	83	VOL	+5	23	59	64	72	77	76	63	3★	4★	Dir.
+YH
+Yangel Herrera
+
+Real Sociedad
+78	82	MC	+4	28	68	75	75	77	78	79	3★	3★	Dir.
+DL
+Dominik Livaković
+
+FC Barcelona
+78	82	GOL	+4	31	78	75	70	80	56	78	1★	2★	Dir.
+TP
+Troy Parrott
+
+Real Betis
+78	82	ATA	+4	24	74	78	66	77	45	74	3★	4★	Dir.
+AB
+Antonio Blanco
+
+D. Alavés
+78	82	VOL	+4	26	49	59	74	73	76	68	3★	3★	Dir.
+MD
+Marko Dmitrović
+
+RCD Espanyol
+78	81	GOL	+3	34	78	78	78	79	37	78	1★	2★	Esq.
+SG
+Sergio Gómez
+
+Real Sociedad
+78	81	LE	+3	26	79	75	80	81	71	69	4★	3★	Esq.
+AM
+Aïssa Mandi
+
+Levante UD
+78	80	ZAG	+2	35	55	46	71	68	80	75	2★	3★	Dir.
+RG
+Ruiz de Galarreta
+
+Athletic Bilbao
+78	80	VOL	+2	33	48	65	79	80	75	70	3★	3★	Dir.
+LB
+Lucas Boyé
+
+D. Alavés
+78	80	ATA	+2	30	69	80	67	79	54	81	4★	2★	Dir.
+SH
+Sergio Herrera
+
+CA Osasuna
+78	79	GOL	+1	33	79	79	75	80	47	77	1★	3★	Dir.
+GU
+Guruzeta
+
+Athletic Bilbao
+78	79	ATA	+1	30	71	78	73	78	52	79	3★	4★	Dir.
+AF
+Aleix Febas
+
+Celta
+78	79	MC	+1	30	74	68	78	82	70	71	3★	3★	Dir.
+CS
+Carl Starfelt
+
+Celta
+78	78	ZAG	0	31	73	31	58	69	78	80	2★	3★	Dir.
+EE
+Edu Expósito
+
+RCD Espanyol
+78	78	MC	0	30	68	74	80	79	73	70	3★	5★	Dir.
+VR
+Valentin Rosier
+
+CA Osasuna
+78	78	LD	0	30	80	60	72	77	75	76	3★	2★	Dir.
+RV
+Rubén Vargas
+
+Sevilla FC
+78	78	PE	0	28	87	72	73	80	56	67	4★	4★	Dir.
+CE
+Carlos Espí
+
+Real Madrid
+77	86	ATA	+9	21	77	77	60	69	38	80	3★	4★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+YE
+Yeremay
+
+RC Deportivo
+77	86	ME	+9	24	86	74	73	80	22	55	4★	3★	Dir.
+JG
+Javi Guerra
+
+Valencia CF
+77	84	MC	+7	23	74	73	75	76	74	75	3★	4★	Dir.
+JR
+Javi Rueda
+
+Celta
+77	83	LD	+6	24	88	64	71	74	71	69	2★	2★	Dir.
+AF
+Aitor Fernández
+
+CA Osasuna
+77	83	GOL	+6	35	77	74	68	80	56	76	1★	2★	Dir.
+GA
+Gayà
+
+Valencia CF
+77	83	LE	+6	31	76	61	74	75	74	71	4★	3★	Esq.
+TL
+Thomas Lemar
+
+Elche CF
+77	83	MC	+6	31	72	74	78	79	67	61	4★	3★	Esq.
+JA
+Jon Mikel Aramburu
+
+Real Sociedad
+77	83	LD	+6	24	76	55	71	71	77	75	2★	3★	Dir.
+KS
+Kike Salas
+
+Sevilla FC
+77	83	ZAG	+6	24	67	51	62	62	76	77	2★	3★	Esq.
+JR
+Javi Rodríguez
+
+Celta
+77	83	ZAG	+6	23	73	50	68	71	76	76	3★	3★	Dir.
+JG
+Javi Galán
+
+Celta
+77	82	LE	+5	32	77	57	75	77	74	72	4★	2★	Esq.
+HE
+Harvey Elliott
+
+Valencia CF
+77	82	MEI	+5	23	72	71	76	81	50	44	3★	3★	Esq.
+LA
+Lucien Agoumé
+
+Sevilla FC
+77	82	VOL	+5	24	71	62	71	74	74	79	3★	3★	Dir.
+RN
+Robert Navarro
+
+Athletic Bilbao
+77	82	PD	+5	24	84	72	71	79	45	65	4★	3★	Dir.
+LR
+Leo Román
+
+RC Deportivo
+77	82	GOL	+5	26	78	74	73	78	49	75	1★	3★	Dir.
+AM
+Arnau Martínez
+
+Valencia CF
+77	82	LD	+5	23	78	55	72	72	75	72	2★	3★	Dir.
+DL
+Diego López
+
+Valencia CF
+77	82	PE	+5	24	83	74	72	76	37	62	3★	4★	Dir.
+BZ
+Bryan Zaragoza
+
+RCD Espanyol
+77	82	PE	+5	25	82	72	72	82	30	44	4★	4★	Dir.
+JA
+Jauregizar
+
+Athletic Bilbao
+77	82	MC	+5	23	75	72	74	76	77	80	3★	4★	Dir.
+AM
+Andrés Martín
+
+R. Racing Club
+77	81	PD	+4	27	84	76	74	77	35	73	3★	5★	Esq.
+LS
+Luka Sučić
+
+Real Sociedad
+77	81	MC	+4	24	77	74	75	77	68	72	4★	3★	Esq.
+ZR
+Zaid Romero
+
+Getafe CF
+77	81	ZAG	+4	27	74	30	53	62	77	87	2★	3★	Esq.
+BP
+Beñat Prados
+
+Athletic Bilbao
+77	81	VOL	+4	25	67	62	71	75	76	75	2★	3★	Dir.
+MS
+Martín Satriano
+
+Getafe CF
+77	81	ATA	+4	25	74	76	66	74	45	79	3★	3★	Dir.
+SD
+Stole Dimitrievski
+
+Valencia CF
+77	80	GOL	+3	33	75	77	72	77	36	75	1★	2★	Dir.
+ZU
+Zubeldia
+
+Real Sociedad
+77	80	ZAG	+3	29	72	63	73	71	77	81	2★	3★	Dir.
+IV
+Iñigo Vicente
+
+R. Racing Club
+77	80	ME	+3	28	79	71	77	77	47	70	4★	4★	Dir.
+PU
+Puado
+
+RCD Espanyol
+77	80	PE	+3	28	78	77	71	77	51	74	4★	3★	Dir.
+FG
+Fran García
+
+Real Betis
+77	80	LE	+3	27	87	50	69	75	71	74	3★	3★	Esq.
+IM
+Iván Martín
+
+R. Racing Club
+77	80	MC	+3	27	70	71	78	78	69	63	3★	3★	Esq.
+CA
+Carreira
+
+Celta
+77	80	LE	+3	26	78	61	73	76	72	68	3★	3★	Dir.
+LJ
+Luiz Júnior
+
+Villarreal CF
+77	80	GOL	+3	25	78	76	70	77	30	76	1★	3★	Esq.
+RG
+Rubén García
+
+CA Osasuna
+77	79	MD	+2	33	73	75	79	77	47	53	4★	2★	Esq.
+TM
+Toni Martínez
+
+D. Alavés
+77	79	ATA	+2	29	75	80	62	72	31	79	3★	3★	Dir.
+CA
+Catena
+
+CA Osasuna
+77	79	ZAG	+2	32	58	39	61	54	77	78	2★	3★	Dir.
+TB
+Tajon Buchanan
+
+Villarreal CF
+77	79	MD	+2	27	90	70	68	77	67	73	3★	3★	Dir.
+SI
+Sivera
+
+D. Alavés
+77	78	GOL	+1	30	77	76	77	80	57	76	1★	3★	Dir.
+MO
+Moncayola
+
+CA Osasuna
+77	78	VOL	+1	28	63	70	76	75	73	76	3★	4★	Dir.
+PC
+Pathé Ciss
+
+Rayo Vallecano
+77	78	VOL	+1	32	63	57	64	65	76	83	2★	3★	Dir.
+JI
+Juan Iglesias
+
+Sevilla FC
+77	78	LD	+1	28	83	39	65	69	75	74	3★	4★	Dir.
+MD
+Matías Dituro
+
+Elche CF
+77	77	GOL	0	39	75	73	78	77	38	74	1★	3★	Dir.
+NT
+Nahuel Tenaglia
+
+D. Alavés
+77	77	ZAG	0	30	69	44	65	74	78	79	3★	3★	Dir.
+AR
+Aitor Ruibal
+
+Real Betis
+77	77	MD	0	30	80	76	73	75	69	70	3★	3★	Dir.
+DD
+Dakonam Djené
+
+Getafe CF
+76	83	ZAG	+7	34	64	43	67	68	77	77	2★	4★	Dir.
+EÜ
+Enes Ünal
+
+Getafe CF
+76	82	ATA	+6	29	65	78	68	74	40	74	3★	4★	Dir.
+TU
+Turrientes
+
+Real Sociedad
+76	82	VOL	+6	24	65	67	74	76	73	71	2★	4★	Dir.
+WS
+Williot Swedberg
+
+Celta
+76	82	PE	+6	22	75	71	76	78	61	62	3★	4★	Dir.
+IA
+Ilias Akhomach
+
+Villarreal CF
+76	82	PD	+6	22	77	71	72	78	33	61	4★	4★	Esq.
+HÁ
+Hugo Álvarez
+
+Celta
+76	82	ME	+6	23	74	69	75	77	62	59	3★	3★	Dir.
+VG
+Valentín Gómez
+
+Real Betis
+76	82	ZAG	+6	23	78	33	64	71	76	76	2★	2★	Esq.
+HB
+Héctor Bellerín
+
+Real Betis
+76	81	LD	+5	31	78	54	70	74	72	65	3★	2★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+JO
+Jonny
+
+D. Alavés
+76	81	LD	+5	32	72	53	72	74	76	69	3★	4★	Dir.
+LC
+Logan Costa
+
+Villarreal CF
+76	81	ZAG	+5	25	56	40	59	67	77	77	2★	3★	Dir.
+JH
+Justin de Haas
+
+Valencia CF
+76	81	ZAG	+5	26	62	37	46	59	75	81	2★	3★	Esq.
+UG
+Urko González
+
+RCD Espanyol
+76	81	VOL	+5	25	63	45	67	68	76	75	2★	3★	Dir.
+OH
+Omar El Hilali
+
+RCD Espanyol
+76	81	LD	+5	23	82	41	65	67	73	78	3★	2★	Dir.
+HR
+Hugo Rincón
+
+Athletic Bilbao
+76	81	LD	+5	23	83	64	69	72	69	75	2★	2★	Dir.
+PE
+Pepelu
+
+Valencia CF
+76	80	MC	+4	28	64	70	77	74	73	76	3★	3★	Dir.
+SC
+Sergio Camello
+
+Rayo Vallecano
+76	80	ATA	+4	25	76	76	68	75	38	62	4★	4★	Dir.
+VA
+Valera
+
+Elche CF
+76	80	ME	+4	24	88	67	72	76	66	62	3★	3★	Esq.
+AO
+Aimar Oroz
+
+CA Osasuna
+76	80	MEI	+4	25	67	73	76	78	65	67	3★	3★	Dir.
+CA
+Carmona
+
+Sevilla FC
+76	80	LD	+4	24	85	66	70	71	74	77	3★	3★	Dir.
+ÁN
+Álvaro Núñez
+
+Celta
+76	80	LD	+4	26	75	53	74	74	73	74	3★	3★	Dir.
+LC
+Leandro Cabrera
+
+RCD Espanyol
+76	79	ZAG	+3	35	49	45	59	52	77	78	2★	2★	Esq.
+MG
+Moi Gómez
+
+CA Osasuna
+76	79	MC	+3	32	65	71	78	77	66	62	4★	5★	Dir.
+MA
+Maffeo
+
+Valencia CF
+76	79	LD	+3	29	78	58	70	77	74	73	3★	3★	Dir.
+BM
+Borja Mayoral
+
+Getafe CF
+76	79	ATA	+3	29	62	77	70	75	39	64	3★	4★	Dir.
+RC
+Romain Del Castillo
+
+CA Osasuna
+76	79	MD	+3	30	82	72	75	79	41	66	3★	3★	Esq.
+HD
+Hugo Duro
+
+Valencia CF
+76	79	ATA	+3	27	73	78	69	74	50	76	3★	4★	Esq.
+DE
+Dela
+
+Levante UD
+76	79	ZAG	+3	27	68	63	70	64	74	76	2★	3★	Dir.
+AG
+Agirrezabala
+
+R. Racing Club
+76	79	GOL	+3	26	76	75	77	76	35	75	1★	3★	Esq.
+AB
+Abel Bretones
+
+CA Osasuna
+76	79	LE	+3	26	77	68	71	71	72	80	3★	3★	Esq.
+JM
+Johan Mojica
+
+Getafe CF
+76	78	LE	+2	34	86	65	74	74	70	72	3★	2★	Esq.
+UL
+Unai López
+
+Rayo Vallecano
+76	78	VOL	+2	31	67	72	77	77	70	70	3★	3★	Dir.
+LR
+Luis Rioja
+
+Valencia CF
+76	78	MD	+2	33	81	73	74	76	53	58	3★	4★	Esq.
+AH
+Alfonso Herrero
+
+Málaga CF
+76	78	GOL	+2	32	74	74	71	78	49	74	1★	3★	Dir.
+CE
+Chidera Ejuke
+
+Sevilla FC
+76	78	PE	+2	28	89	68	69	83	40	62	5★	2★	Dir.
+AR
+Areso
+
+Athletic Bilbao
+76	78	LD	+2	27	80	45	71	74	70	77	3★	2★	Dir.
+ÓV
+Óscar Valentín
+
+Rayo Vallecano
+76	78	VOL	+2	32	64	53	68	68	76	76	2★	3★	Dir.
+RI
+Riquelme
+
+Real Betis
+76	78	ME	+2	26	80	72	73	76	50	58	3★	3★	Dir.
+MS
+Manu Sánchez
+
+Levante UD
+76	78	LE	+2	26	78	45	67	70	72	67	3★	3★	Esq.
+DC
+Diego Conde
+
+Real Betis
+76	78	GOL	+2	28	74	74	68	77	43	75	1★	3★	Dir.
+MD
+Mouctar Diakhaby
+
+Valencia CF
+76	77	ZAG	+1	30	59	39	55	59	77	75	2★	3★	Dir.
+US
+Umar Sadiq
+
+Valencia CF
+76	77	ATA	+1	29	80	76	62	71	36	75	3★	3★	Dir.
+GO
+Gorosabel
+
+RCD Espanyol
+76	77	LD	+1	30	76	51	70	72	74	68	2★	2★	Dir.
+FI
+Fidalgo
+
+Real Betis
+76	77	MC	+1	29	77	66	76	79	60	64	4★	4★	Dir.
+BR
+Brugui
+
+Levante UD
+76	76	ATA	0	30	86	70	64	75	43	69	3★	3★	Esq.
+PC
+Peio Canales
+
+Athletic Bilbao
+75	86	MEI	+11	21	68	71	72	72	64	73	3★	4★	Dir.
+KE
+Karl Edouard Etta Eyong
+
+Levante UD
+75	85	ATA	+10	23	77	74	61	70	45	76	3★	3★	Dir.
+CU
+Christantus Uche
+
+Getafe CF
+75	82	ATA	+7	23	67	74	68	72	61	78	3★	3★	Dir.
+AD
+Arnaut Danjuma
+
+Valencia CF
+75	82	PE	+7	29	83	75	71	76	44	68	4★	4★	Dir.
+TF
+Thiago Fernández
+
+Levante UD
+75	82	PE	+7	22	83	67	68	78	52	55	3★	2★	Dir.
+JH
+Javi Hernández
+
+RCD Espanyol
+75	82	MD	+7	22	74	71	74	76	40	53	3★	4★	Esq.
+MR
+Miguel Román
+
+Celta
+75	82	MC	+7	24	63	66	77	72	70	65	3★	3★	Dir.
+ÁP
+Ángel Pérez
+
+D. Alavés
+75	81	MD	+6	24	88	63	67	74	67	71	3★	3★	Dir.
+SC
+Sebastián Cáceres
+
+Celta
+75	81	ZAG	+6	27	60	41	54	61	78	78	2★	3★	Dir.
+MS
+Mario Soriano
+
+RC Deportivo
+75	81	MEI	+6	24	81	72	72	77	54	72	3★	3★	Dir.
+RF
+Roberto Fernández
+
+RCD Espanyol
+75	81	ATA	+6	24	77	74	65	71	53	78	3★	3★	Dir.
+OÓ
+Orri Óskarsson
+
+Real Sociedad
+75	81	ATA	+6	22	74	75	63	70	31	73	2★	3★	Dir.
+KG
+Kike García
+
+RCD Espanyol
+75	80	ATA	+5	37	45	78	66	69	44	73	3★	4★	Dir.
+NG
+Nemanja Gudelj
+
+Getafe CF
+75	80	ZAG	+5	35	40	73	74	69	74	82	3★	2★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+LF
+Luiz Felipe
+
+Rayo Vallecano
+75	80	ZAG	+5	29	69	29	61	67	75	73	3★	4★	Dir.
+MU
+Mujaid
+
+Rayo Vallecano
+75	80	ZAG	+5	26	56	41	63	59	73	80	2★	3★	Dir.
+RM
+Raúl Moro
+
+CA Osasuna
+75	80	PE	+5	24	84	66	70	78	27	51	3★	3★	Dir.
+LA
+Larrubia
+
+Málaga CF
+75	80	PD	+5	24	84	67	69	80	38	59	3★	4★	Esq.
+CT
+César Tárrega
+
+Valencia CF
+75	80	ZAG	+5	24	60	45	60	66	75	80	2★	3★	Dir.
+ND
+Nelson Deossa
+
+Real Betis
+75	80	VOL	+5	26	77	76	72	74	73	78	3★	3★	Esq.
+RG
+Raúl García
+
+CA Osasuna
+75	79	ATA	+4	26	68	76	63	71	29	70	3★	3★	Dir.
+IR
+Iván Romero
+
+Levante UD
+75	79	ATA	+4	25	84	73	65	78	44	68	3★	3★	Dir.
+QH
+Quilindschy Hartman
+
+RCD Espanyol
+75	79	LE	+4	25	76	57	75	74	71	73	3★	3★	Esq.
+BI
+Bigas
+
+Elche CF
+75	78	ZAG	+3	36	57	54	66	65	76	79	2★	4★	Esq.
+LT
+Lucas Torró
+
+CA Osasuna
+75	78	VOL	+3	32	45	64	68	68	75	76	2★	3★	Dir.
+DR
+Diego Rico
+
+CA Osasuna
+75	78	LE	+3	33	69	57	75	71	74	76	2★	2★	Esq.
+CA
+Calero
+
+Málaga CF
+75	78	ZAG	+3	31	53	42	66	67	76	70	2★	3★	Dir.
+PM
+Pablo Martínez
+
+Málaga CF
+75	78	MC	+3	28	69	72	76	75	63	71	3★	3★	Dir.
+AB
+Altay Bayındır
+
+Celta
+75	78	GOL	+3	28	77	72	70	77	30	75	1★	2★	Dir.
+MK
+Marash Kumbulla
+
+Rayo Vallecano
+75	78	ZAG	+3	26	54	35	55	58	77	74	2★	3★	Dir.
+FC
+Félix Correia
+
+Sevilla FC
+75	78	PE	+3	25	84	70	69	76	42	64	4★	2★	Dir.
+FJ
+Ferran Jutglà
+
+Celta
+75	78	ATA	+3	27	77	76	66	77	29	77	3★	4★	Dir.
+PM
+Pere Milla
+
+RCD Espanyol
+75	77	ME	+2	34	73	75	73	74	55	70	3★	3★	Esq.
+OM
+Orel Mangala
+
+Getafe CF
+75	77	VOL	+2	28	58	57	70	77	71	72	3★	3★	Dir.
+PL
+Pol Lozano
+
+RCD Espanyol
+75	77	VOL	+2	27	64	60	72	68	72	71	3★	3★	Dir.
+PD
+Pedro Díaz
+
+Rayo Vallecano
+75	76	MC	+1	28	65	75	75	74	69	73	3★	4★	Dir.
+FU
+Filip Ugrinić
+
+Valencia CF
+75	76	MC	+1	27	76	73	75	75	70	85	3★	4★	Dir.
+RB
+Roony Bardghji
+
+FC Barcelona
+74	84	PD	+10	21	76	71	70	78	27	58	4★	4★	Esq.
+PN
+Pau Navarro
+
+Villarreal CF
+74	83	ZAG	+9	21	62	40	62	67	77	66	2★	3★	Dir.
+CH
+Chupe
+
+Málaga CF
+74	82	ATA	+8	22	72	76	60	72	24	76	2★	3★	Dir.
+RE
+Rego
+
+Athletic Bilbao
+74	82	VOL	+8	23	61	55	65	67	73	75	2★	3★	Dir.
+LS
+Lucas Stassin
+
+Sevilla FC
+74	81	ATA	+7	22	79	76	67	76	35	70	2★	3★	Dir.
+HS
+Hugo Sotelo
+
+Levante UD
+74	81	MC	+7	23	67	66	76	73	68	66	3★	3★	Dir.
+AC
+Andrés Castrín
+
+Sevilla FC
+74	81	ZAG	+7	23	65	37	50	57	73	75	2★	3★	Dir.
+FB
+Facundo Bernal
+
+Real Betis
+74	81	VOL	+7	23	70	59	69	70	70	76	2★	3★	Dir.
+MM
+Mario Martín
+
+Getafe CF
+74	81	MC	+7	22	66	63	70	73	71	78	3★	3★	Dir.
+DS
+Denis Suárez
+
+D. Alavés
+74	80	MC	+6	32	63	70	77	75	64	57	3★	3★	Dir.
+UN
+Unai Núñez
+
+RCD Espanyol
+74	80	ZAG	+6	29	61	24	50	50	74	75	2★	2★	Dir.
+KL
+Kevin Lomónaco
+
+Elche CF
+74	80	ZAG	+6	24	72	49	67	71	74	75	2★	3★	Dir.
+AS
+Arouna Sangante
+
+Sevilla FC
+74	80	ZAG	+6	24	62	34	60	59	74	77	2★	3★	Dir.
+AF
+Alex Freeman
+
+Villarreal CF
+74	80	LD	+6	22	82	66	69	71	69	74	2★	3★	Dir.
+FB
+Facundo Buonanotte
+
+Elche CF
+74	80	MEI	+6	22	74	70	73	75	30	45	3★	3★	Esq.
+PE
+Peque
+
+Sevilla FC
+74	80	MEI	+6	24	76	72	71	75	41	51	3★	4★	Dir.
+CA
+Cala
+
+RCD Espanyol
+74	79	MEI	+5	26	77	74	75	76	62	67	3★	3★	Esq.
+AT
+Adama Traoré
+
+RC Deportivo
+74	79	PD	+5	30	92	65	67	77	37	75	4★	3★	Dir.
+JF
+Junior Firpo
+
+Real Betis
+74	79	LE	+5	30	76	61	70	70	72	73	3★	3★	Esq.
+MA
+Marc Aguado
+
+Elche CF
+74	79	VOL	+5	26	64	54	72	71	69	69	2★	3★	Dir.
+PA
+Pacheco
+
+Real Sociedad
+74	79	ZAG	+5	25	49	23	52	55	75	71	2★	3★	Esq.
+TD
+Tyrhys Dolan
+
+RCD Espanyol
+74	79	PD	+5	24	79	67	71	76	55	63	4★	3★	Dir.
+UM
+Unai Marrero
+
+Real Sociedad
+74	79	GOL	+5	25	73	74	65	74	31	72	1★	3★	Dir.
+FP
+Fran Pérez
+
+Rayo Vallecano
+74	79	PD	+5	24	78	71	69	74	42	56	4★	3★	Dir.
+AM
+Aarón Martín
+
+R. Racing Club
+74	78	LE	+4	29	50	54	75	75	73	59	3★	3★	Esq.
+AA
+André Almeida
+
+R. Racing Club
+74	78	MEI	+4	26	68	67	75	76	67	63	3★	3★	Dir.
+FN
+Fer Niño
+
+Elche CF
+74	78	ATA	+4	26	74	74	59	69	34	78	3★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+VC
+Víctor Chust
+
+Elche CF
+74	78	ZAG	+4	26	69	41	62	62	76	71	2★	5★	Dir.
+PD
+Pablo Durán
+
+Celta
+74	78	ATA	+4	25	71	75	65	73	36	67	3★	3★	Dir.
+SB
+Sebastián Boselli
+
+Getafe CF
+74	78	ZAG	+4	23	74	52	63	66	73	78	2★	3★	Dir.
+IR
+Isaac Romero
+
+Sevilla FC
+74	77	ATA	+3	26	82	72	68	73	26	75	3★	3★	Esq.
+IB
+Iván Balliu
+
+Rayo Vallecano
+74	77	LD	+3	34	75	52	68	73	70	69	3★	3★	Dir.
+ÁF
+Álvaro Ferllo
+
+RC Deportivo
+74	77	GOL	+3	28	73	71	69	74	47	74	1★	3★	Dir.
+GT
+Giorgi Tsitaishvili
+
+Rayo Vallecano
+74	77	ME	+3	26	85	63	68	77	36	50	4★	4★	Esq.
+AA
+Abdelkabir Abqar
+
+Getafe CF
+74	77	ZAG	+3	27	53	31	53	59	74	76	2★	3★	Dir.
+AP
+Adrià Pedrosa
+
+Rayo Vallecano
+74	77	LE	+3	28	86	61	69	74	66	72	3★	3★	Esq.
+TE
+Terrats
+
+Getafe CF
+74	77	MD	+3	26	64	69	76	75	69	68	3★	3★	Esq.
+OL
+Olasagasti
+
+Levante UD
+74	77	MC	+3	26	59	65	74	71	70	73	2★	3★	Esq.
+DU
+Dubasin
+
+CA Osasuna
+74	77	PD	+3	26	81	74	69	73	36	64	4★	4★	Dir.
+PI
+Pablo Ibáñez
+
+D. Alavés
+74	77	MC	+3	28	69	64	70	73	68	67	2★	3★	Dir.
+HE
+Herrando
+
+CA Osasuna
+74	77	ZAG	+3	25	45	37	57	65	75	73	2★	3★	Esq.
+LC
+Luismi Cruz
+
+RC Deportivo
+74	77	PD	+3	25	88	62	71	77	48	60	3★	3★	Esq.
+KF
+Kiko Femenía
+
+Getafe CF
+74	76	LD	+2	35	67	58	69	69	74	66	3★	3★	Dir.
+AL
+Aleñá
+
+D. Alavés
+74	76	ME	+2	28	67	69	74	74	58	64	4★	2★	Esq.
+DC
+Dani Cárdenas
+
+Rayo Vallecano
+74	76	GOL	+2	29	72	72	71	74	44	73	1★	3★	Dir.
+AG
+Ander Guevara
+
+D. Alavés
+74	76	VOL	+2	29	41	63	70	71	71	70	3★	3★	Dir.
+DR
+Dani Raba
+
+Valencia CF
+74	76	PD	+2	31	70	72	74	73	44	64	4★	3★	Esq.
+AL
+Alfon
+
+Sevilla FC
+74	76	PE	+2	27	76	73	71	77	38	66	3★	3★	Dir.
+GK
+Giorgi Kochorashvili
+
+Sevilla FC
+74	76	MC	+2	27	71	71	72	75	68	77	2★	3★	Dir.
+CO
+Copete
+
+Valencia CF
+74	76	ZAG	+2	27	54	33	56	60	75	72	2★	2★	Esq.
+VI
+Villalibre
+
+R. Racing Club
+74	75	ATA	+1	29	70	76	56	70	39	83	3★	3★	Esq.
+JT
+Jeremy Toljan
+
+Levante UD
+74	75	LD	+1	32	84	53	69	71	67	71	3★	5★	Dir.
+GS
+Gabriel Suazo
+
+Sevilla FC
+74	75	LE	+1	29	74	59	70	71	70	75	3★	2★	Esq.
+VI
+Villares
+
+RC Deportivo
+74	74	MC	0	30	74	66	70	70	71	79	3★	3★	Dir.
+AL
+Alemão
+
+Rayo Vallecano
+74	74	ATA	0	28	72	74	63	71	29	84	3★	5★	Dir.
+XE
+Xavi Espart
+
+FC Barcelona
+73	86	LD	+13	19	78	46	67	69	66	63	3★	4★	Dir.
+LN
+Lucas Noubi
+
+RC Deportivo
+73	83	ZAG	+10	21	74	26	55	65	71	79	2★	3★	Dir.
+ME
+Mella
+
+RC Deportivo
+73	83	PD	+10	21	92	68	64	74	25	56	4★	4★	Esq.
+LA
+Lorenzo Amatucci
+
+RC Deportivo
+73	83	MC	+10	22	72	55	72	74	72	72	2★	3★	Dir.
+AZ
+Arsen Zakharyan
+
+Real Sociedad
+73	81	MD	+8	23	76	71	73	72	53	58	3★	4★	Dir.
+PM
+Pablo Marín
+
+Real Sociedad
+73	81	MC	+8	23	70	69	72	74	64	61	3★	3★	Dir.
+AG
+Andrés García
+
+Getafe CF
+73	81	LD	+8	23	75	64	69	73	71	64	3★	4★	Dir.
+AN
+Adrián Niño
+
+Málaga CF
+73	81	ATA	+8	22	81	69	59	75	27	61	3★	3★	Dir.
+OD
+Odriozola
+
+Real Sociedad
+73	80	LD	+7	31	72	55	68	73	71	65	3★	3★	Dir.
+YL
+Yoel Lago
+
+Celta
+73	79	ZAG	+6	22	61	26	57	58	73	71	2★	3★	Dir.
+JC
+Jens-Lys Cajuste
+
+Málaga CF
+73	79	VOL	+6	27	64	63	68	73	71	75	3★	4★	Dir.
+NV
+Nicolás Valentini
+
+D. Alavés
+73	79	ZAG	+6	25	69	35	59	62	75	73	2★	3★	Esq.
+EB
+Enzo Bardeli
+
+Levante UD
+73	78	MC	+5	25	69	67	72	76	54	53	3★	3★	Dir.
+IM
+Iker Muñoz
+
+CA Osasuna
+73	78	VOL	+5	24	54	64	66	70	71	70	3★	3★	Dir.
+SS
+Saba Sazonov
+
+Getafe CF
+73	78	ZAG	+5	24	51	40	58	60	73	68	2★	3★	Dir.
+AL
+Alti
+
+RC Deportivo
+73	77	LD	+4	25	76	66	71	73	68	68	3★	3★	Dir.
+AR
+Abde Rebbach
+
+D. Alavés
+73	77	PE	+4	28	79	71	70	75	55	71	3★	3★	Dir.
+ÁD
+Álvaro Djaló
+
+Athletic Bilbao
+73	77	PD	+4	27	87	68	69	77	50	54	3★	3★	Dir.
+CP
+Carlos Protesoni
+
+D. Alavés
+73	76	VOL	+3	28	65	49	66	69	72	71	2★	3★	Dir.
+GQ
+Giacomo Quagliata
+
+RC Deportivo
+73	76	LE	+3	26	81	53	66	69	66	72	2★	3★	Esq.
+KB
+Kike Barja
+
+CA Osasuna
+73	75	PE	+2	29	76	69	70	74	37	59	3★	3★	Dir.
+AM
+Aihen Muñoz
+
+Real Sociedad
+73	75	LE	+2	29	73	56	68	72	71	68	3★	3★	Esq.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+JO
+Jofre
+
+RCD Espanyol
+73	75	PD	+2	25	80	71	70	73	41	61	3★	3★	Dir.
+GU
+Guridi
+
+Sevilla FC
+73	74	MC	+1	31	54	70	71	74	68	61	3★	3★	Esq.
+LO
+Loureiro
+
+RC Deportivo
+73	74	ZAG	+1	30	72	51	57	69	73	79	2★	3★	Dir.
+AD
+Aliou Dieng
+
+Valencia CF
+73	74	VOL	+1	29	74	55	63	69	70	80	2★	3★	Dir.
+OR
+Oriol Rey
+
+Levante UD
+73	73	MC	0	28	54	61	72	72	70	74	2★	4★	Esq.
+JS
+Jorge Salinas
+
+R. Racing Club
+72	83	LE	+11	19	73	49	68	68	69	73	3★	2★	Esq.
+OV
+Obed Vargas
+
+Atlético de Madrid
+72	83	VOL	+11	21	73	54	67	72	67	64	3★	3★	Dir.
+HF
+Héctor Fort
+
+Real Sociedad
+72	83	LD	+11	20	84	60	66	70	67	66	3★	3★	Dir.
+YZ
+Yassir Zabiri
+
+R. Racing Club
+72	82	ATA	+10	21	72	68	58	73	26	52	3★	3★	Esq.
+ÁO
+Ángel Ortiz
+
+Real Betis
+72	82	LD	+10	22	81	49	64	68	64	64	2★	3★	Dir.
+RM
+Rodri Mendoza
+
+Atlético de Madrid
+72	82	MC	+10	21	69	64	73	73	66	66	3★	3★	Dir.
+RU
+Robbie Ure
+
+Sevilla FC
+72	81	ATA	+9	22	75	70	57	69	30	75	2★	3★	Dir.
+JE
+Jones El-Abdellaoui
+
+Celta
+72	81	PD	+9	20	86	66	64	72	30	60	3★	2★	Dir.
+SB
+Stefan Bajcetic
+
+Celta
+72	81	VOL	+9	22	69	52	67	73	71	62	3★	3★	Dir.
+MP
+Matteo Prati
+
+R. Racing Club
+72	81	VOL	+9	22	53	67	72	71	68	66	3★	3★	Dir.
+GM
+Gabriel Moscardo
+
+RCD Espanyol
+72	81	VOL	+9	21	64	53	62	71	71	78	3★	3★	Dir.
+MF
+Marcos Fernández
+
+RCD Espanyol
+72	80	ATA	+8	23	76	72	62	72	32	74	3★	3★	Dir.
+MA
+Mariano
+
+D. Alavés
+72	80	ATA	+8	33	70	73	60	68	43	71	3★	4★	Dir.
+NS
+Nathan-Dylan Saliba
+
+Villarreal CF
+72	80	MC	+8	22	66	66	69	76	58	64	2★	5★	Dir.
+MN
+Martim Neto
+
+Elche CF
+72	80	MC	+8	23	76	69	70	75	60	69	3★	3★	Dir.
+MU
+Murillo
+
+Málaga CF
+72	79	ZAG	+7	25	66	34	56	62	72	78	2★	3★	Dir.
+GE
+Gerenabarrena
+
+Athletic Bilbao
+72	79	VOL	+7	23	72	57	67	70	66	71	2★	3★	Dir.
+VK
+Ville Koski
+
+D. Alavés
+72	79	ZAG	+7	24	66	28	52	48	72	69	2★	3★	Dir.
+MA
+Marcão
+
+Sevilla FC
+72	79	ZAG	+7	30	54	36	57	65	72	78	2★	3★	Esq.
+MR
+Miguel Rodríguez
+
+D. Alavés
+72	79	PD	+7	23	81	67	67	73	55	66	3★	3★	Esq.
+DL
+Dani Lorenzo
+
+Málaga CF
+72	79	MEI	+7	23	83	60	68	74	58	59	3★	3★	Dir.
+PU
+Puga
+
+Málaga CF
+72	78	LD	+6	26	84	38	59	74	65	65	2★	3★	Dir.
+FS
+Francho Serrano
+
+Getafe CF
+72	78	MC	+6	25	87	59	70	72	69	79	2★	4★	Dir.
+RR
+Roy Revivo
+
+Elche CF
+72	77	LE	+5	23	74	41	60	62	65	58	2★	2★	Esq.
+DF
+Dimitri Foulquier
+
+Valencia CF
+72	77	LD	+5	33	72	59	65	66	70	74	3★	3★	Dir.
+FC
+Fábio Cardoso
+
+Sevilla FC
+72	77	ZAG	+5	32	55	32	53	64	73	77	2★	2★	Dir.
+IL
+Iker Losada
+
+Real Betis
+72	77	MEI	+5	25	69	71	70	73	40	58	3★	3★	Dir.
+CD
+Couhaib Driouech
+
+Celta
+72	77	PE	+5	24	92	67	63	75	26	63	3★	3★	Dir.
+FG
+Facundo Garcés
+
+D. Alavés
+72	77	ZAG	+5	27	52	37	53	60	73	76	2★	4★	Dir.
+XN
+Ximo Navarro
+
+RC Deportivo
+72	76	LD	+4	36	73	58	63	69	71	77	3★	3★	Dir.
+GV
+Gonzalo Villar
+
+Elche CF
+72	76	MC	+4	28	53	60	72	73	69	68	3★	3★	Dir.
+EP
+Ezequiel Ponce
+
+Elche CF
+72	75	ATA	+3	29	74	71	60	72	37	76	3★	3★	Dir.
+IV
+Iván Villar
+
+Celta
+72	75	GOL	+3	29	70	70	70	73	32	70	1★	2★	Dir.
+ZE
+Zakaria Eddahchouri
+
+RC Deportivo
+72	75	ATA	+3	26	65	72	66	67	43	73	3★	3★	Dir.
+TO
+Tani Oluwaseyi
+
+Villarreal CF
+72	75	ATA	+3	26	85	72	56	66	31	69	3★	4★	Esq.
+JO
+Josan
+
+Elche CF
+72	73	MD	+1	37	77	69	67	72	66	48	4★	3★	Dir.
+VG
+Víctor García
+
+Levante UD
+72	72	MD	0	29	77	68	69	71	58	66	3★	3★	Dir.
+RI
+Riki
+
+RC Deportivo
+72	72	MC	0	29	68	66	70	72	59	63	3★	3★	Dir.
+PG
+Pablo García
+
+R. Racing Club
+71	83	PD	+12	20	79	70	66	71	43	67	3★	3★	Esq.
+RT
+Raúl De Tomás
+
+Rayo Vallecano
+71	83	ATA	+12	32	65	73	71	69	39	70	4★	4★	Dir.
+BN
+Bil Nsongo
+
+RC Deportivo
+71	82	ATA	+11	22	73	68	56	69	29	77	3★	3★	Dir.
+IM
+Izan Merino
+
+Málaga CF
+71	81	VOL	+10	20	68	52	64	68	67	76	2★	3★	Dir.
+MS
+Miguel Sierra
+
+Sevilla FC
+71	81	PD	+10	22	78	63	64	69	30	49	3★	3★	Esq.
+RS
+Ryunosuke Sato
+
+Valencia CF
+71	81	ME	+10	20	72	62	68	72	38	54	3★	3★	Dir.
+AF
+Abdoulaye Faye
+
+Celta
+71	81	ZAG	+10	22	76	34	52	64	71	72	2★	3★	Esq.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+RA
+Rafita
+
+Málaga CF
+71	80	LD	+9	22	83	35	60	69	65	61	2★	4★	Dir.
+JB
+Jeanuël Belocian
+
+R. Racing Club
+71	80	ZAG	+9	21	71	41	64	66	71	68	2★	3★	Esq.
+HG
+Hugo González
+
+Celta
+71	80	PD	+9	23	79	68	67	70	36	57	3★	4★	Dir.
+BS
+Buba Sangaré
+
+Elche CF
+71	80	LD	+9	19	83	44	61	67	66	63	2★	3★	Dir.
+LC
+Lucas Cepeda
+
+Elche CF
+71	79	PE	+8	24	81	72	64	71	50	75	3★	2★	Esq.
+JU
+Juanmi
+
+Getafe CF
+71	79	ATA	+8	33	70	71	67	73	33	58	3★	3★	Dir.
+NS
+Nico Serrano
+
+Athletic Bilbao
+71	79	PE	+8	23	82	64	64	77	27	54	3★	2★	Esq.
+AO
+Arnau Ortiz
+
+Atlético de Madrid
+71	79	PE	+8	25	82	68	65	72	31	56	3★	3★	Dir.
+DR
+Dani Requena
+
+Levante UD
+71	79	MC	+8	22	67	62	69	74	59	70	3★	3★	Dir.
+JV
+Jesús Vázquez
+
+Valencia CF
+71	77	LE	+6	23	76	50	66	67	68	65	2★	2★	Esq.
+DB
+Dani Barcia
+
+RC Deportivo
+71	77	ZAG	+6	23	58	51	51	62	70	73	2★	3★	Esq.
+MA
+Maroan
+
+Athletic Bilbao
+71	76	ATA	+5	25	68	70	58	65	33	82	3★	3★	Dir.
+VD
+Vanja Drkušić
+
+RCD Espanyol
+71	76	ZAG	+5	27	71	32	50	48	69	76	2★	3★	Dir.
+SA
+Salinas
+
+Málaga CF
+71	76	LE	+5	26	76	56	65	67	67	66	2★	2★	Esq.
+RS
+Rubén Sánchez
+
+Elche CF
+71	76	LD	+5	25	83	60	64	68	65	70	3★	3★	Dir.
+DO
+Dotor
+
+Málaga CF
+71	76	MEI	+5	25	51	66	68	71	62	64	3★	3★	Dir.
+MA
+Mantilla
+
+R. Racing Club
+71	74	LD	+3	26	80	26	59	62	67	75	2★	3★	Dir.
+TM
+Tete Morente
+
+Elche CF
+71	73	ME	+2	30	77	67	69	70	45	65	3★	3★	Dir.
+JM
+Joaquín Muñoz
+
+Málaga CF
+71	73	PE	+2	27	88	63	64	73	24	60	3★	5★	Dir.
+TP
+Thiago Pitarch
+
+Real Madrid
+70	84	MC	+14	19	66	57	66	67	58	67	3★	3★	Dir.
+RH
+Roger Hinojo
+
+RCD Espanyol
+70	81	LE	+11	21	78	44	67	66	63	64	2★	3★	Esq.
+PF
+Pedro Felipe
+
+R. Racing Club
+70	79	ZAG	+9	22	72	49	56	63	67	71	2★	3★	Dir.
+YS
+Yago Santiago
+
+Elche CF
+70	79	PE	+9	23	86	61	65	71	33	54	3★	3★	Dir.
+YU
+Yusi
+
+D. Alavés
+70	79	LE	+9	21	79	45	63	69	66	59	2★	3★	Esq.
+IA
+Iván Azón
+
+Getafe CF
+70	78	ATA	+8	24	73	68	58	64	38	79	3★	2★	Dir.
+CR
+Clemens Riedel
+
+RCD Espanyol
+70	78	ZAG	+8	23	60	30	58	58	70	70	2★	3★	Dir.
+PR
+Petar Ratkov
+
+Levante UD
+70	78	ATA	+8	23	63	69	52	67	31	67	2★	3★	Dir.
+JO
+Job Ochieng
+
+Real Sociedad
+70	77	PE	+7	23	87	68	60	67	26	69	3★	2★	Dir.
+FO
+Fortuño
+
+RCD Espanyol
+70	77	GOL	+7	25	63	64	64	65	42	65	1★	3★	Dir.
+FR
+Federico Redondo
+
+Elche CF
+70	77	MC	+7	23	72	61	67	70	66	76	2★	3★	Dir.
+AR
+Arana
+
+R. Racing Club
+70	77	ATA	+7	26	70	69	55	70	33	69	3★	3★	Dir.
+EG
+Egiluz
+
+Athletic Bilbao
+70	77	ZAG	+7	24	53	40	46	45	71	73	2★	3★	Dir.
+GD
+Grady Diangana
+
+Elche CF
+70	74	MEI	+4	28	81	64	64	71	34	62	4★	3★	Esq.
+RN
+Randy Nteka
+
+Rayo Vallecano
+70	73	ATA	+3	29	70	70	65	67	54	84	3★	3★	Esq.
+SE
+Simon Eriksson
+
+R. Racing Club
+69	84	GOL	+15	20	68	70	67	69	29	70	1★	3★	Dir.
+NP
+Nacho Pérez
+
+Levante UD
+69	83	LD	+14	18	78	37	59	62	62	57	2★	3★	Dir.
+JA
+Jonathan Asp-Jensen
+
+RC Deportivo
+69	82	PE	+13	20	70	64	69	69	54	59	3★	5★	Dir.
+DA
+Davinchi
+
+Getafe CF
+69	81	LE	+12	19	76	49	58	67	64	64	2★	2★	Esq.
+RB
+Rafa Bauza
+
+RCD Espanyol
+69	80	VOL	+11	21	66	63	68	66	66	71	2★	3★	Dir.
+MG
+Maguette Gueye
+
+R. Racing Club
+69	79	VOL	+10	23	53	52	59	62	68	70	2★	2★	Esq.
+ÁP
+Álex Padilla
+
+Athletic Bilbao
+69	79	GOL	+10	23	71	68	63	71	34	68	1★	3★	Dir.
+AR
+Arguibide
+
+CA Osasuna
+69	78	LD	+9	21	72	49	59	64	63	62	3★	3★	Dir.
+KO
+Kayne van Oevelen
+
+Valencia CF
+69	78	GOL	+9	23	69	65	74	68	30	69	1★	4★	Dir.
+FG
+Facundo González
+
+R. Racing Club
+69	78	ZAG	+9	23	45	32	51	48	69	73	2★	3★	Esq.
+MO
+Morcillo
+
+Elche CF
+69	77	VOL	+8	20	55	45	57	61	64	68	2★	3★	Dir.
+PR
+Pablo Ramón
+
+R. Racing Club
+69	77	ZAG	+8	25	60	40	59	62	69	71	2★	3★	Dir.
+JC
+Juan Cruz
+
+Málaga CF
+69	76	MD	+7	26	73	69	69	70	32	48	3★	3★	Esq.
+PC
+Pablo Campos
+
+Levante UD
+69	76	GOL	+7	24	70	67	65	73	26	66	1★	4★	Dir.
+ÁR
+Ángel Recio
+
+Málaga CF
+69	75	ZAG	+6	23	66	27	47	50	67	72	2★	3★	Dir.
+GG
+Giorgi Guliashvili
+
+R. Racing Club
+69	74	ATA	+5	25	73	70	63	70	31	62	2★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+JL
+Jiří Letáček
+
+Getafe CF
+69	73	GOL	+4	27	70	68	65	71	37	69	1★	2★	Dir.
+BE
+Berrocal
+
+Málaga CF
+69	72	ZAG	+3	27	58	38	50	53	70	74	2★	2★	Dir.
+MH
+Manu Hernando
+
+R. Racing Club
+69	72	ZAG	+3	28	59	42	50	63	69	74	2★	3★	Dir.
+CM
+Carlos Macià
+
+Villarreal CF
+68	84	MC	+16	18	65	53	60	65	60	62	2★	3★	Dir.
+JD
+Julio Díaz
+
+Sevilla FC
+68	82	LE	+14	21	73	41	61	66	63	59	3★	2★	Esq.
+MB
+Matia Barzić
+
+Elche CF
+68	81	ZAG	+13	22	60	36	47	45	66	77	2★	3★	Dir.
+AM
+Aaron Mayol
+
+Valencia CF
+68	81	VOL	+13	18	64	56	58	63	66	69	2★	3★	Dir.
+YM
+Yanis Kasonga Musuayi
+
+Levante UD
+68	81	ATA	+13	19	74	67	55	63	30	72	3★	4★	Dir.
+PC
+Paco Cortés
+
+Levante UD
+68	80	PE	+12	19	76	60	62	73	31	44	4★	3★	Dir.
+OS
+Osambela
+
+CA Osasuna
+68	78	ZAG	+10	22	62	55	60	64	65	70	2★	3★	Dir.
+JV
+Jozhua Vertrouwd
+
+Rayo Vallecano
+68	77	ZAG	+9	22	74	45	60	63	67	72	2★	3★	Esq.
+GB
+Gnangoro Bouare
+
+Rayo Vallecano
+68	77	VOL	+9	22	63	51	56	63	65	70	2★	3★	Esq.
+AR
+Adrián Rodríguez
+
+D. Alavés
+68	77	GOL	+9	26	75	60	50	75	30	62	1★	2★	Dir.
+RR
+Rafa Rodríguez
+
+Málaga CF
+68	76	MEI	+8	23	73	67	61	67	48	67	3★	3★	Dir.
+AO
+Abiel Osorio
+
+Elche CF
+68	75	ATA	+7	24	79	66	53	65	35	81	4★	4★	Dir.
+SC
+Sergi Canós
+
+Valencia CF
+68	73	ME	+5	29	68	68	68	69	58	71	3★	3★	Dir.
+AC
+Arnau Comas
+
+RC Deportivo
+68	72	ZAG	+4	26	64	35	57	54	68	73	2★	3★	Dir.
+EG
+Einar Galilea
+
+Málaga CF
+68	70	ZAG	+2	32	45	33	44	48	67	77	2★	2★	Esq.
+JA
+Jauregi
+
+Málaga CF
+68	70	ATA	+2	30	61	69	52	62	25	74	2★	3★	Dir.
+GP
+Germán Parreño
+
+RC Deportivo
+68	69	GOL	+1	33	66	69	64	67	36	68	1★	3★	Dir.
+JB
+Jesse Eugen Bisiwu
+
+FC Barcelona
+67	85	PE	+18	18	86	62	59	72	32	59	4★	4★	Dir.
+JG
+Joselillo Gaitán
+
+Villarreal CF
+67	85	PE	+18	19	84	61	60	69	30	50	3★	3★	Dir.
+AT
+Axel Tape
+
+Levante UD
+67	84	ZAG	+17	19	71	42	59	65	69	59	3★	3★	Dir.
+BE
+Bright Ede
+
+RC Deportivo
+67	82	ZAG	+15	19	75	37	50	51	65	72	2★	3★	Esq.
+HB
+Hugo Burcio
+
+Celta
+67	82	VOL	+15	20	63	48	62	62	65	70	3★	3★	Dir.
+BF
+Brian Fariñas
+
+FC Barcelona
+67	82	MC	+15	20	65	63	68	67	56	56	3★	3★	Dir.
+FG
+Fran González
+
+Sevilla FC
+67	82	GOL	+15	21	67	66	64	68	36	66	1★	3★	Dir.
+LB
+Luken Beitia
+
+Real Sociedad
+67	81	ZAG	+14	22	50	31	56	50	66	73	2★	3★	Dir.
+DO
+David Otorbi
+
+Valencia CF
+67	81	PD	+14	19	77	61	60	67	32	70	3★	3★	Dir.
+AA
+Adam Aznou
+
+Málaga CF
+67	80	LE	+13	20	76	52	63	70	65	49	3★	3★	Esq.
+AH
+Ali Houary
+
+Elche CF
+67	80	MEI	+13	21	70	58	63	71	41	54	3★	3★	Dir.
+IL
+Iker Luque
+
+R. Racing Club
+67	79	PD	+12	21	76	61	59	64	36	50	3★	3★	Dir.
+CA
+Cabello
+
+Levante UD
+67	78	ZAG	+11	22	68	39	56	54	68	69	2★	3★	Esq.
+MB
+Manu Bueno
+
+Sevilla FC
+67	78	MC	+11	22	59	62	67	68	62	57	3★	3★	Esq.
+MR
+Mikel Rodríguez
+
+D. Alavés
+67	74	MC	+7	24	71	62	67	70	53	64	2★	4★	Dir.
+ÁP
+Álex Pastor
+
+Málaga CF
+67	70	ZAG	+3	27	49	27	51	53	66	73	2★	3★	Dir.
+BD
+Bambo Diaby
+
+Elche CF
+67	68	ZAG	+1	29	64	35	54	54	63	80	2★	3★	Dir.
+ÍS
+Íñigo Sainz-Maza
+
+R. Racing Club
+67	68	VOL	+1	28	71	36	58	64	63	76	2★	3★	Dir.
+MO
+Morante
+
+Real Betis
+66	83	PE	+17	19	78	61	61	65	25	47	3★	5★	Esq.
+SE
+Selton
+
+Athletic Bilbao
+66	83	MEI	+17	19	65	52	59	67	52	43	3★	3★	Dir.
+JV
+Jean Ives Valou
+
+Getafe CF
+66	82	ZAG	+16	21	62	31	54	57	66	70	2★	3★	Esq.
+AM
+Aitor Mañas
+
+D. Alavés
+66	77	ATA	+11	23	56	64	47	61	30	57	2★	3★	Esq.
+RY
+Rockson Yeboah
+
+CA Osasuna
+66	77	ZAG	+11	22	73	36	45	53	64	72	2★	3★	Dir.
+AO
+Aarón Ochoa
+
+Málaga CF
+66	77	ME	+11	19	60	61	63	72	40	54	3★	3★	Dir.
+IT
+Iturbe
+
+Elche CF
+66	76	GOL	+10	23	66	64	66	69	50	65	1★	3★	Dir.
+LO
+Lobete
+
+Málaga CF
+66	72	PE	+6	26	75	65	58	67	23	61	3★	4★	Dir.
+HA
+Hamza Abdelkarim
+
+FC Barcelona
+65	85	ATA	+20	18	75	62	52	63	23	69	3★	4★	Esq.
+IN
+Ifeanyi Ndukwe
+
+Levante UD
+65	81	ZAG	+16	18	68	24	48	59	59	66	2★	4★	Dir.
+AS
+Alejandro Santiago
+
+RCD Espanyol
+65	80	MD	+15	19	77	55	60	67	34	51	3★	3★	Esq.
+IC
+Iker Córdoba
+
+Valencia CF
+65	78	ZAG	+13	21	54	40	51	56	65	71	2★	2★	Esq.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+AC
+Alexis Ciria
+
+Real Madrid
+65	78	PE	+13	18	73	63	58	68	18	48	3★	3★	Dir.
+DM
+Dani Martinez
+
+Atlético de Madrid
+65	77	ZAG	+12	22	65	34	57	58	63	63	2★	2★	Esq.
+PF
+Pelayo Fernández
+
+Rayo Vallecano
+65	72	ZAG	+7	23	48	44	56	50	65	71	2★	3★	Dir.
+RE
+Ramón Enríquez
+
+Málaga CF
+65	70	MC	+5	25	56	61	68	67	58	55	3★	3★	Dir.
+CR
+Cristian Rivero
+
+Valencia CF
+65	69	GOL	+4	28	65	62	63	66	27	62	1★	3★	Dir.
+CE
+Cestero
+
+Real Madrid
+64	82	MC	+18	20	63	52	59	60	56	63	2★	3★	Dir.
+MG
+Manu González
+
+Real Betis
+64	81	GOL	+17	19	63	60	60	68	24	60	1★	3★	Dir.
+AA
+Andrés Antañón
+
+Celta
+64	81	MC	+17	19	65	62	63	62	61	57	3★	3★	Dir.
+SM
+Sergio Martínez
+
+Real Madrid
+64	79	VOL	+15	19	59	49	57	58	63	70	2★	3★	Dir.
+DY
+Daniel Yáñez
+
+Real Madrid
+64	78	PD	+14	19	72	62	57	65	33	57	3★	2★	Esq.
+SE
+Salvi Esquivel
+
+Atlético de Madrid
+64	78	GOL	+14	21	63	63	60	63	15	62	1★	1★	Esq.
+AB
+Adam Boayar
+
+Elche CF
+64	78	ATA	+14	21	71	64	48	64	27	53	3★	3★	Dir.
+RB
+Rayane Belaid
+
+Rayo Vallecano
+64	77	MEI	+13	21	67	58	61	67	55	58	3★	4★	Dir.
+AD
+Alassane Diatta
+
+Villarreal CF
+64	76	VOL	+12	21	53	42	54	52	64	61	2★	3★	Esq.
+AT
+Adama Timera
+
+RCD Espanyol
+64	76	ZAG	+12	21	59	35	46	47	63	69	2★	2★	Esq.
+US
+Unai Santos
+
+CA Osasuna
+64	76	ZAG	+12	21	63	37	43	48	63	69	2★	3★	Esq.
+JN
+Jairo Noriega
+
+RC Deportivo
+64	74	MEI	+10	23	68	58	63	65	54	59	3★	3★	Esq.
+SD
+Selu Diallo
+
+D. Alavés
+64	73	MC	+9	23	77	61	61	68	59	78	2★	3★	Dir.
+HN
+Hugo Novoa
+
+D. Alavés
+64	71	MD	+7	23	79	60	59	67	50	54	3★	3★	Dir.
+CL
+Carlos López
+
+Málaga CF
+64	71	GOL	+7	22	64	62	62	67	36	62	1★	3★	Dir.
+NC
+Noé Carrillo
+
+RC Deportivo
+63	81	MC	+18	19	64	60	62	64	55	64	3★	3★	Dir.
+NG
+Nico Guillén
+
+Sevilla FC
+63	81	MC	+18	18	67	56	64	64	57	59	3★	3★	Esq.
+MC
+Miguel Cubo
+
+Atlético de Madrid
+63	80	ATA	+17	18	66	63	53	61	26	60	3★	3★	Dir.
+FO
+Fortea
+
+Real Madrid
+63	79	LD	+16	19	64	33	60	65	56	65	3★	3★	Dir.
+JP
+Jan Peries
+
+RCD Espanyol
+63	78	MEI	+15	19	75	51	61	67	43	48	3★	3★	Esq.
+LS
+Llorenç Serred
+
+RCD Espanyol
+63	77	GOL	+14	21	62	61	59	63	34	61	1★	3★	Dir.
+JÁ
+José Ángel
+
+RCD Espanyol
+63	77	LD	+14	20	80	52	58	63	57	58	2★	3★	Dir.
+IM
+Iker Monreal
+
+Athletic Bilbao
+63	77	ZAG	+14	21	65	28	47	48	63	63	2★	2★	Esq.
+XO
+Xanet Oláiz
+
+D. Alavés
+63	77	ZAG	+14	21	63	35	44	48	64	63	2★	2★	Esq.
+MS
+Mikel Santos
+
+Athletic Bilbao
+63	75	GOL	+12	22	65	64	60	63	33	66	1★	2★	Esq.
+JO
+Johaneko
+
+Athletic Bilbao
+63	74	LD	+11	22	77	39	52	60	58	53	2★	3★	Dir.
+RF
+Rafa Fernández
+
+CA Osasuna
+63	73	GOL	+10	22	62	63	61	62	31	61	1★	1★	Esq.
+ME
+Mauro Echegoyen
+
+CA Osasuna
+63	73	VOL	+10	21	65	48	55	59	61	63	2★	3★	Esq.
+KS
+Kevin Sánchez
+
+RC Deportivo
+63	71	ATA	+8	21	65	65	52	63	23	53	3★	3★	Dir.
+RG
+Rubén Gómez
+
+Villarreal CF
+63	70	GOL	+7	24	63	62	61	61	29	63	1★	3★	Dir.
+HA
+Haitam Abaida
+
+Málaga CF
+63	69	PD	+6	24	73	54	57	67	25	39	3★	3★	Esq.
+IM
+Imga
+
+Athletic Bilbao
+62	86	PE	+24	17	80	57	52	64	24	52	3★	3★	Dir.
+OJ
+Otu Jr.
+
+Málaga CF
+62	78	VOL	+16	21	58	41	56	57	61	68	2★	2★	Dir.
+CA
+Calatrava
+
+Levante UD
+62	78	VOL	+16	21	61	42	59	60	58	63	2★	4★	Dir.
+AB
+Aimar Blázquez
+
+Valencia CF
+62	77	ATA	+15	20	58	63	49	60	22	62	2★	3★	Dir.
+ÁS
+Álex Sánchez
+
+Elche CF
+62	76	MD	+14	20	66	54	61	63	38	38	3★	3★	Esq.
+RI
+Risco
+
+Getafe CF
+62	75	MEI	+13	21	54	57	62	63	42	44	3★	2★	Esq.
+RR
+Rafa Romero
+
+Sevilla FC
+62	72	GOL	+10	23	60	60	62	65	33	60	1★	2★	Esq.
+RL
+Rubén López
+
+RC Deportivo
+62	71	MC	+9	22	62	51	64	64	58	54	2★	2★	Esq.
+NÍ
+Nízar
+
+Villarreal CF
+62	71	PE	+9	22	74	53	56	63	24	42	3★	5★	Dir.
+GS
+Grégoire Swiderski
+
+D. Alavés
+61	77	GOL	+16	21	63	61	60	63	25	61	1★	3★	Dir.
+HP
+Hugo Pérez
+
+R. Racing Club
+61	76	LD	+15	19	67	52	52	55	57	60	3★	3★	Dir.
+SM
+Sergio Mestre
+
+Real Madrid
+61	75	GOL	+14	21	62	60	59	65	44	63	1★	2★	Dir.
+SB
+Samu Becerra
+
+Rayo Vallecano
+61	74	MC	+13	20	67	54	61	64	54	54	2★	2★	Dir.
+JF
+Juani Fernández
+
+Málaga CF
+61	74	PD	+13	19	82	48	56	65	46	43	3★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+ÓL
+Óscar López
+
+Getafe CF
+61	74	VOL	+13	20	66	47	55	58	59	61	2★	3★	Dir.
+MU
+Manel Usedo
+
+Levante UD
+60	79	MC	+19	19	63	37	59	62	51	63	2★	3★	Dir.
+LG
+Laro Gómez
+
+R. Racing Club
+60	78	GOL	+18	20	56	59	56	61	26	62	1★	2★	Dir.
+TV
+Txus Vizcay
+
+Athletic Bilbao
+60	76	ATA	+16	21	63	59	46	52	28	65	2★	2★	Dir.
+AV
+Andrés Vallecillo
+
+R. Racing Club
+60	75	MC	+15	20	61	51	58	58	59	67	2★	3★	Dir.
+ÁP
+Álvaro Padilla
+
+Elche CF
+60	74	PE	+14	20	72	56	54	61	33	56	3★	3★	Esq.
+DF
+Diego Ferrer
+
+Getafe CF
+60	74	GOL	+14	19	62	60	58	60	35	58	1★	2★	Dir.
+ÁP
+Álex Primo
+
+Levante UD
+60	72	GOL	+12	22	61	60	55	61	36	58	1★	2★	Dir.
+JP
+Joselu Pérez
+
+Getafe CF
+60	71	ATA	+11	22	66	60	47	57	30	52	2★	3★	Dir.
+AM
+Adrián Molina
+
+Rayo Vallecano
+60	70	GOL	+10	21	59	58	61	60	20	58	1★	3★	Dir.
+OB
+Owen Bosch
+
+Elche CF
+59	74	GOL	+15	19	62	58	57	61	24	55	1★	1★	Dir.
+DS
+De las Sías
+
+Rayo Vallecano
+59	69	ZAG	+10	20	52	45	43	48	58	64	2★	3★	Dir.
+AC
+Andrés Céspedes
+
+Málaga CF
+58	68	GOL	+10	22	59	58	48	57	26	56	1★	2★	Dir.

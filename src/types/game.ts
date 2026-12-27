@@ -2929,6 +2929,12 @@ export interface GameSave {
   december2026TransfersVersion?: number;
   brasilOverallsVersion?: number;
   worldOverallsVersion?: number;
+  brasilBCOverallsVersion?: number;
+  premierLeagueOverallsVersion?: number;
+  franceOverallsVersion?: number;
+  italyOverallsVersion?: number;
+  spainOverallsVersion?: number;
+  germanyOverallsVersion?: number;
   serieD2027ParticipantsVersion?: number;
   serieC2027FormatVersion?: number;
   superMundial2029Version?: number;

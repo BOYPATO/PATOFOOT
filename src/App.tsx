@@ -231,6 +231,31 @@ import {
   applyWorldOverallsToClubs,
 } from './data/worldOverallsOverride';
 import {
+  BRASIL_BC_OVERALLS_VERSION,
+  applyBrasilBCOverallsToClubs,
+  applyBrasilBCOverallsToFreeAgents,
+} from './data/brasilBCOverallsOverride';
+import {
+  PREMIER_LEAGUE_OVERALLS_VERSION,
+  applyPremierLeagueOverallsToClubs,
+} from './data/premierLeagueOverallsOverride';
+import {
+  FRANCE_OVERALLS_VERSION,
+  applyFranceOverallsToClubs,
+} from './data/franceOverallsOverride';
+import {
+  ITALY_OVERALLS_VERSION,
+  applyItalyOverallsToClubs,
+} from './data/italyOverallsOverride';
+import {
+  SPAIN_OVERALLS_VERSION,
+  applySpainOverallsToClubs,
+} from './data/spainOverallsOverride';
+import {
+  GERMANY_OVERALLS_VERSION,
+  applyGermanyOverallsToClubs,
+} from './data/germanyOverallsOverride';
+import {
   CURRENT_SOCCERWIKI_BRASIL_VERSION,
   upgradeSaveWithSoccerWikiBrasil,
 } from './utils/soccerWikiBrazilEngine';
@@ -1497,6 +1522,18 @@ function sanitizeSave(save: GameSave): GameSave {
     (save.brasilOverallsVersion ?? 0) < BRASIL_OVERALLS_VERSION;
   const needsWorldOverallsMigration =
     (save.worldOverallsVersion ?? 0) < WORLD_OVERALLS_VERSION;
+  const needsBrasilBCOverallsMigration =
+    (save.brasilBCOverallsVersion ?? 0) < BRASIL_BC_OVERALLS_VERSION;
+  const needsPremierLeagueOverallsMigration =
+    (save.premierLeagueOverallsVersion ?? 0) < PREMIER_LEAGUE_OVERALLS_VERSION;
+  const needsFranceOverallsMigration =
+    (save.franceOverallsVersion ?? 0) < FRANCE_OVERALLS_VERSION;
+  const needsItalyOverallsMigration =
+    (save.italyOverallsVersion ?? 0) < ITALY_OVERALLS_VERSION;
+  const needsSpainOverallsMigration =
+    (save.spainOverallsVersion ?? 0) < SPAIN_OVERALLS_VERSION;
+  const needsGermanyOverallsMigration =
+    (save.germanyOverallsVersion ?? 0) < GERMANY_OVERALLS_VERSION;
   const needsSerieD2027ParticipantsMigration =
     (save.serieD2027ParticipantsVersion ?? 0) < CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION &&
     saSeasonYear <= 2027;
@@ -4605,12 +4642,48 @@ function sanitizeSave(save: GameSave): GameSave {
     needsWorldOverallsMigration || needsRatingsMigration
       ? applyWorldOverallsToClubs(dec2026HydratedClubs)
       : dec2026HydratedClubs;
-  const oct2026HydratedClubs =
+  const brasilAHydratedClubs =
     needsBrasilOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
       ? applyBrasilOverallsToClubs(worldCalibratedClubs, {
           skipLineupForClubId: resolvedSaveUserClubId,
         })
       : worldCalibratedClubs;
+  const brasilBCHydratedClubs =
+    needsBrasilBCOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
+      ? applyBrasilBCOverallsToClubs(brasilAHydratedClubs, {
+          skipLineupForClubId: resolvedSaveUserClubId,
+        })
+      : brasilAHydratedClubs;
+  const premierLeagueHydratedClubs =
+    needsPremierLeagueOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
+      ? applyPremierLeagueOverallsToClubs(brasilBCHydratedClubs, {
+          skipLineupForClubId: resolvedSaveUserClubId,
+        })
+      : brasilBCHydratedClubs;
+  const franceHydratedClubs =
+    needsFranceOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
+      ? applyFranceOverallsToClubs(premierLeagueHydratedClubs, {
+          skipLineupForClubId: resolvedSaveUserClubId,
+        })
+      : premierLeagueHydratedClubs;
+  const italyHydratedClubs =
+    needsItalyOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
+      ? applyItalyOverallsToClubs(franceHydratedClubs, {
+          skipLineupForClubId: resolvedSaveUserClubId,
+        })
+      : franceHydratedClubs;
+  const spainHydratedClubs =
+    needsSpainOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
+      ? applySpainOverallsToClubs(italyHydratedClubs, {
+          skipLineupForClubId: resolvedSaveUserClubId,
+        })
+      : italyHydratedClubs;
+  const oct2026HydratedClubs =
+    needsGermanyOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
+      ? applyGermanyOverallsToClubs(spainHydratedClubs, {
+          skipLineupForClubId: resolvedSaveUserClubId,
+        })
+      : spainHydratedClubs;
 
   const hydratedUserClub =
     oct2026HydratedClubs.find((c) => c.id === resolvedSaveUserClubId) || oct2026HydratedClubs[0];
@@ -4649,6 +4722,12 @@ function sanitizeSave(save: GameSave): GameSave {
     december2026TransfersVersion: DECEMBER_2026_TRANSFERS_VERSION,
     brasilOverallsVersion: BRASIL_OVERALLS_VERSION,
     worldOverallsVersion: WORLD_OVERALLS_VERSION,
+    brasilBCOverallsVersion: BRASIL_BC_OVERALLS_VERSION,
+    premierLeagueOverallsVersion: PREMIER_LEAGUE_OVERALLS_VERSION,
+    franceOverallsVersion: FRANCE_OVERALLS_VERSION,
+    italyOverallsVersion: ITALY_OVERALLS_VERSION,
+    spainOverallsVersion: SPAIN_OVERALLS_VERSION,
+    germanyOverallsVersion: GERMANY_OVERALLS_VERSION,
     serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
     serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
     ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,
@@ -4752,6 +4831,9 @@ function sanitizeSave(save: GameSave): GameSave {
       }
       if (needsBrasilOverallsMigration || needsRatingsMigration) {
         baseMarket = applyBrasilOverallsToFreeAgents(baseMarket);
+      }
+      if (needsBrasilBCOverallsMigration || needsRatingsMigration) {
+        baseMarket = applyBrasilBCOverallsToFreeAgents(baseMarket);
       }
       const activeMarketYear = save.currentSeasonYear || 2026;
       const youthPrefix = `youth_market_${activeMarketYear}_`;
@@ -6846,6 +6928,12 @@ export default function App() {
       december2026TransfersVersion: DECEMBER_2026_TRANSFERS_VERSION,
       brasilOverallsVersion: BRASIL_OVERALLS_VERSION,
       worldOverallsVersion: WORLD_OVERALLS_VERSION,
+      brasilBCOverallsVersion: BRASIL_BC_OVERALLS_VERSION,
+      premierLeagueOverallsVersion: PREMIER_LEAGUE_OVERALLS_VERSION,
+      franceOverallsVersion: FRANCE_OVERALLS_VERSION,
+      italyOverallsVersion: ITALY_OVERALLS_VERSION,
+      spainOverallsVersion: SPAIN_OVERALLS_VERSION,
+      germanyOverallsVersion: GERMANY_OVERALLS_VERSION,
       serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
       serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
       ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,
@@ -14131,6 +14219,12 @@ export default function App() {
         december2026TransfersVersion: DECEMBER_2026_TRANSFERS_VERSION,
         brasilOverallsVersion: BRASIL_OVERALLS_VERSION,
         worldOverallsVersion: WORLD_OVERALLS_VERSION,
+        brasilBCOverallsVersion: BRASIL_BC_OVERALLS_VERSION,
+        premierLeagueOverallsVersion: PREMIER_LEAGUE_OVERALLS_VERSION,
+        franceOverallsVersion: FRANCE_OVERALLS_VERSION,
+        italyOverallsVersion: ITALY_OVERALLS_VERSION,
+        spainOverallsVersion: SPAIN_OVERALLS_VERSION,
+        germanyOverallsVersion: GERMANY_OVERALLS_VERSION,
         serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
         serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
         ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,

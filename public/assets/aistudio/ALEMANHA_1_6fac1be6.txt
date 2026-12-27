@@ -1,0 +1,2732 @@
+ALEMANHA
+
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+MO
+Michael Olise
+
+FC Bayern München
+90	93	MD	+3	25	83	82	89	91	47	69	5★	3★	Esq.
+HK
+Harry Kane
+
+FC Bayern München
+90	90	ATA	0	33	62	94	83	82	49	83	3★	4★	Dir.
+JK
+Joshua Kimmich
+
+FC Bayern München
+88	89	VOL	+1	31	71	73	90	84	81	79	3★	4★	Dir.
+DU
+Dayot Upamecano
+
+FC Bayern München
+88	88	ZAG	0	28	80	45	65	75	86	83	3★	3★	Dir.
+LD
+Luis Díaz
+
+FC Bayern München
+88	88	ME	0	29	82	82	83	87	44	74	4★	3★	Dir.
+GK
+Gregor Kobel
+
+Borussia Dortmund
+87	89	GOL	+2	29	88	85	64	88	44	86	1★	3★	Dir.
+NS
+Nico Schlotterbeck
+
+Borussia Dortmund
+87	89	ZAG	+2	27	81	60	76	74	86	84	2★	2★	Esq.
+JM
+Jamal Musiala
+
+FC Bayern München
+86	90	MEI	+4	23	79	81	79	90	62	64	5★	4★	Dir.
+JT
+Jonathan Tah
+
+FC Bayern München
+86	87	ZAG	+1	30	62	38	60	63	87	86	2★	3★	Dir.
+FN
+Felix Nmecha
+
+Borussia Dortmund
+85	88	MC	+3	26	83	78	78	84	82	88	4★	2★	Dir.
+SG
+Serhou Guirassy
+
+Borussia Dortmund
+85	87	ATA	+2	30	72	85	75	81	45	83	3★	4★	Dir.
+KL
+Konrad Laimer
+
+FC Bayern München
+85	86	LD	+1	29	86	69	78	77	81	77	3★	3★	Dir.
+AG
+Aleix García
+
+Leverkusen
+84	85	MC	+1	29	76	75	85	85	75	69	3★	4★	Dir.
+PS
+Patrik Schick
+
+Leverkusen
+84	85	ATA	+1	30	70	83	71	81	38	78	3★	3★	Esq.
+DU
+Deniz Undav
+
+VfB Stuttgart
+84	85	ATA	+1	30	67	86	76	83	33	81	3★	5★	Dir.
+OB
+Oliver Baumann
+
+TSG Hoffenheim
+84	84	GOL	0	36	85	81	80	84	39	81	1★	2★	Dir.
+WA
+Waldemar Anton
+
+Borussia Dortmund
+84	84	ZAG	0	30	69	47	68	67	85	85	2★	3★	Dir.
+SG
+Serge Gnabry
+
+FC Bayern München
+83	86	MEI	+3	31	77	83	79	84	43	65	4★	4★	Dir.
+AS
+Angelo Stiller
+
+VfB Stuttgart
+83	86	VOL	+3	25	59	59	84	84	76	72	3★	3★	Esq.
+IS
+Ismael Saibari
+
+FC Bayern München
+83	86	MEI	+3	25	82	78	77	83	55	82	4★	4★	Dir.
+AP
+Aleksandar Pavlović
+
+FC Bayern München
+83	86	VOL	+3	22	66	68	82	82	79	79	3★	4★	Dir.
+WO
+Willi Orbán
+
+RB Leipzig
+83	84	ZAG	+1	34	54	40	56	56	86	83	2★	3★	Dir.
+MG
+Matthias Ginter
+
+SC Freiburg
+83	84	ZAG	+1	32	55	58	71	66	86	77	2★	3★	Dir.
+DR
+David Raum
+
+RB Leipzig
+83	84	LE	+1	28	83	62	82	81	76	79	3★	2★	Esq.
+KJ
+Kim Min Jae
+
+FC Bayern München
+83	84	ZAG	+1	30	73	32	58	63	84	82	2★	3★	Dir.
+MM
+Maximilian Mittelstädt
+
+VfB Stuttgart
+83	83	LE	0	29	76	63	79	78	80	74	3★	2★	Esq.
+IM
+Ibrahim Maza
+
+Leverkusen
+82	88	MEI	+6	21	74	69	77	85	64	66	4★	4★	Dir.
+JB
+Jonathan Burkardt
+
+Frankfurt
+82	85	ATA	+3	26	80	83	67	81	44	76	3★	4★	Dir.
+AD
+Alphonso Davies
+
+FC Bayern München
+82	84	LE	+2	26	93	66	78	84	74	76	4★	3★	Esq.
+MD
+Moussa Diaby
+
+Leverkusen
+82	84	MD	+2	27	94	69	76	85	44	58	4★	3★	Esq.
+CB
+Christoph Baumgartner
+
+RB Leipzig
+82	84	MEI	+2	27	73	79	77	83	57	68	4★	3★	Dir.
+ET
+Edmond Tapsoba
+
+Leverkusen
+82	84	ZAG	+2	27	74	58	73	72	82	80	2★	4★	Dir.
+JV
+Joey Veerman
+
+Borussia Dortmund
+82	83	MC	+1	28	48	74	84	77	66	71	3★	2★	Dir.
+JR
+Julian Ryerson
+
+Borussia Dortmund
+82	82	LD	0	29	75	63	76	77	78	82	2★	3★	Dir.
+CL
+Castello Lukeba
+
+RB Leipzig
+81	87	ZAG	+6	24	79	43	70	74	82	76	2★	2★	Esq.
+NB
+Nathaniel Brown
+
+FC Bayern München
+81	86	LE	+5	23	90	60	76	83	73	59	4★	3★	Esq.
+KS
+Kaishū Sano
+
+1. FSV Mainz 05
+81	85	VOL	+4	25	81	59	68	81	83	76	3★	4★	Dir.
+MB
+Maximilian Beier
+
+Borussia Dortmund
+81	85	MEI	+4	24	86	80	74	81	56	65	3★	3★	Dir.
+MS
+Marcel Sabitzer
+
+Borussia Dortmund
+81	84	MC	+3	32	74	79	80	80	78	77	3★	4★	Dir.
+EC
+Emre Can
+
+Borussia Dortmund
+81	83	ZAG	+2	32	70	76	71	72	81	82	3★	4★	Dir.
+AK
+Andrej Kramarić
+
+TSG Hoffenheim
+81	83	MEI	+2	35	67	83	78	84	33	72	4★	4★	Dir.
+ED
+Ermedin Demirović
+
+VfB Stuttgart
+81	82	ATA	+1	28	67	82	73	78	42	78	3★	3★	Dir.
+JC
+Julian Chabot
+
+VfB Stuttgart
+81	82	ZAG	+1	28	50	38	52	56	83	85	2★	2★	Esq.
+MN
+Manuel Neuer
+
+FC Bayern München
+80	92	GOL	+12	40	80	80	87	78	31	82	1★	4★	Dir.
+AN
+Antonio Nusa
+
+RB Leipzig
+80	88	PE	+8	21	85	73	70	85	42	64	5★	3★	Dir.
+CN
+Christopher Nkunku
+
+RB Leipzig
+80	86	ATA	+6	29	75	83	79	82	41	56	4★	3★	Dir.
+TB
+Tom Bischof
+
+FC Bayern München
+80	86	MC	+6	21	57	72	80	80	67	68	3★	3★	Esq.
+NS
+Nicolas Seiwald
+
+RB Leipzig
+80	84	VOL	+4	25	78	62	77	74	80	79	2★	3★	Dir.
+MG
+Miguel Gutiérrez
+
+Leverkusen
+80	84	LE	+4	25	79	71	80	78	76	67	2★	3★	Esq.
+FM
+Facundo Medina
+
+Leverkusen
+80	83	ZAG	+3	27	73	44	70	72	79	81	3★	3★	Esq.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+RD
+Ritsu Doan
+
+Frankfurt
+80	82	MD	+2	28	76	71	77	84	44	64	4★	3★	Esq.
+NA
+Nadiem Amiri
+
+1. FSV Mainz 05
+80	81	MC	+1	30	68	80	83	82	61	73	4★	3★	Dir.
+VC
+Vladimír Coufal
+
+TSG Hoffenheim
+80	80	LD	0	34	73	57	74	74	77	78	3★	3★	Dir.
+SM
+Saïd El Mala
+
+1. FC Köln
+79	87	ME	+8	20	89	78	68	84	41	67	4★	3★	Dir.
+BG
+Brajan Gruda
+
+RB Leipzig
+79	87	MEI	+8	22	83	72	74	82	32	64	4★	3★	Esq.
+JU
+Jonas Urbig
+
+FC Bayern München
+79	86	GOL	+7	23	79	76	85	79	32	77	1★	4★	Dir.
+MV
+Maarten Vandevoordt
+
+RB Leipzig
+79	85	GOL	+6	24	80	77	82	78	55	76	1★	3★	Dir.
+NA
+Noah Atubolu
+
+Frankfurt
+79	85	GOL	+6	24	79	74	79	80	55	76	1★	3★	Dir.
+LA
+Leon Avdullahu
+
+TSG Hoffenheim
+79	85	VOL	+6	22	69	61	79	78	72	75	2★	4★	Dir.
+GK
+Giannis Konstantelias
+
+Borussia Dortmund
+79	84	MEI	+5	23	80	72	76	84	38	63	4★	4★	Dir.
+FA
+Fisnik Asllani
+
+TSG Hoffenheim
+79	84	ATA	+5	24	65	80	65	78	29	76	3★	4★	Dir.
+FS
+Fábio Silva
+
+Borussia Dortmund
+79	83	ATA	+4	24	76	75	67	81	33	76	4★	3★	Dir.
+CC
+Carney Chukwuemeka
+
+Borussia Dortmund
+79	83	MEI	+4	23	74	69	75	83	65	70	4★	3★	Dir.
+RK
+Robin Koch
+
+Frankfurt
+79	82	ZAG	+3	30	63	44	62	65	80	82	2★	4★	Dir.
+DS
+Daniel Svensson
+
+Borussia Dortmund
+79	82	LE	+3	24	75	60	76	77	75	75	3★	4★	Esq.
+TK
+Tim Kleindienst
+
+M'gladbach
+79	81	ATA	+2	31	64	80	62	70	44	86	2★	5★	Esq.
+JS
+Jens Stage
+
+SV Werder Bremen
+79	81	MC	+2	30	61	76	74	77	77	80	3★	3★	Dir.
+JS
+Josip Stanišić
+
+FC Bayern München
+79	81	LD	+2	26	76	46	69	71	81	75	2★	4★	Dir.
+RB
+Ramy Bensebaini
+
+Borussia Dortmund
+79	80	ZAG	+1	31	73	70	70	77	79	78	3★	4★	Esq.
+RB
+Ridle Baku
+
+RB Leipzig
+79	80	LD	+1	28	83	72	75	80	75	76	3★	4★	Dir.
+DF
+Daniel Heuer Fernandes
+
+Hamburger SV
+79	79	GOL	0	34	79	77	84	80	41	79	1★	4★	Dir.
+PL
+Philipp Lienhart
+
+SC Freiburg
+79	79	ZAG	0	30	65	28	59	64	80	77	2★	3★	Dir.
+JQ
+Jarell Quansah
+
+Leverkusen
+78	85	ZAG	+7	23	80	48	62	69	77	76	2★	3★	Dir.
+CU
+Can Uzun
+
+Frankfurt
+78	85	MEI	+7	21	73	81	72	81	38	64	4★	4★	Dir.
+AM
+Afonso Moreira
+
+Leverkusen
+78	85	ME	+7	21	89	71	70	78	50	70	3★	3★	Dir.
+BK
+Bilal El Khannouss
+
+VfB Stuttgart
+78	84	MEI	+6	22	81	66	76	83	38	56	4★	3★	Dir.
+RO
+Raphael Onyedika
+
+Frankfurt
+78	84	VOL	+6	25	73	64	69	72	75	84	2★	3★	Dir.
+JB
+Jobe Bellingham
+
+Borussia Dortmund
+78	84	MC	+6	21	70	69	73	74	80	84	3★	3★	Dir.
+ZO
+Zakaria El Ouahdi
+
+Hamburger SV
+78	84	LD	+6	24	82	66	71	78	69	72	3★	3★	Dir.
+RÔ
+Rômulo
+
+RB Leipzig
+78	83	ATA	+5	24	72	78	69	77	37	81	3★	3★	Dir.
+RA
+Robert Andrich
+
+Leverkusen
+78	83	ZAG	+5	32	57	72	75	67	77	81	2★	4★	Dir.
+RG
+Robin Gosens
+
+FC Schalke 04
+78	83	LE	+5	32	68	73	72	74	76	75	3★	3★	Esq.
+IM
+Igor Matanović
+
+SC Freiburg
+78	83	ATA	+5	23	67	74	56	68	35	84	2★	4★	Dir.
+NA
+Neil El Aynaoui
+
+RB Leipzig
+78	83	MC	+5	25	64	63	76	76	72	75	3★	3★	Dir.
+NF
+Niclas Füllkrug
+
+SV Werder Bremen
+78	82	ATA	+4	33	46	79	70	71	43	73	3★	4★	Dir.
+VG
+Vincenzo Grifo
+
+SC Freiburg
+78	82	ME	+4	33	66	74	81	80	43	66	4★	2★	Dir.
+MT
+Malik Tillman
+
+Leverkusen
+78	82	MEI	+4	24	67	77	77	80	67	76	4★	3★	Dir.
+GD
+Guéla Doué
+
+Leverkusen
+78	82	LD	+4	24	72	52	71	72	76	78	3★	3★	Dir.
+FH
+Franck Honorat
+
+M'gladbach
+78	81	MD	+3	30	82	75	77	76	54	63	4★	3★	Dir.
+BH
+Benjamin Henrichs
+
+RB Leipzig
+78	81	LD	+3	29	68	54	75	76	77	70	3★	4★	Dir.
+HI
+Hiroki Ito
+
+FC Bayern München
+78	81	ZAG	+3	27	74	57	71	72	80	72	2★	3★	Esq.
+MN
+Moritz Nicolas
+
+M'gladbach
+78	81	GOL	+3	29	84	80	77	79	21	78	1★	2★	Dir.
+WB
+Wouter Burger
+
+TSG Hoffenheim
+78	81	MC	+3	25	71	68	77	75	76	83	3★	4★	Esq.
+JL
+Jamie Leweling
+
+VfB Stuttgart
+78	81	MD	+3	25	83	73	68	81	46	76	4★	4★	Dir.
+FV
+Fábio Vieira
+
+Hamburger SV
+78	81	MEI	+3	26	75	74	79	79	57	57	3★	3★	Esq.
+FR
+Frederik Rønnow
+
+Union Berlin
+78	80	GOL	+2	34	78	78	69	79	47	77	1★	2★	Dir.
+NT
+Nathan Tella
+
+Leverkusen
+78	80	MD	+2	27	90	74	71	80	46	60	3★	3★	Dir.
+OK
+Ozan Kabak
+
+TSG Hoffenheim
+78	80	ZAG	+2	26	68	37	59	66	76	80	2★	3★	Dir.
+MS
+Marvin Schwäbe
+
+1. FC Köln
+78	79	GOL	+1	31	76	74	77	81	47	78	1★	3★	Dir.
+CF
+Chris Führich
+
+VfB Stuttgart
+78	79	ME	+1	28	86	72	72	82	51	58	4★	4★	Dir.Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+LK
+Lennart Karl
+
+FC Bayern München
+77	88	MD	+11	18	73	73	73	84	34	43	4★	2★	Esq.
+CK
+Christian Kofane
+
+Leverkusen
+77	86	ATA	+9	20	81	76	62	73	33	74	3★	3★	Dir.
+ED
+Edin Džeko
+
+FC Schalke 04
+77	85	ATA	+8	40	47	81	73	76	40	75	3★	5★	Dir.
+MG
+Mario Götze
+
+Frankfurt
+77	85	MC	+8	34	52	73	82	82	53	64	4★	4★	Dir.
+CM
+Chrislain Matsima
+
+FC Augsburg
+77	85	ZAG	+8	24	80	34	52	58	79	78	2★	3★	Dir.
+MB
+Mio Backhaus
+
+SC Freiburg
+77	85	GOL	+8	22	78	71	71	82	23	76	1★	4★	Dir.
+PN
+Paul Nebel
+
+1. FSV Mainz 05
+77	82	MEI	+5	24	75	74	72	81	49	60	4★	4★	Dir.
+RR
+Rocco Reitz
+
+RB Leipzig
+77	82	MC	+5	24	72	70	74	78	77	72	3★	4★	Dir.
+FR
+Fabian Rieder
+
+FC Augsburg
+77	82	MEI	+5	24	75	71	73	76	55	67	3★	3★	Esq.
+DS
+Derry Scherhant
+
+SC Freiburg
+77	82	ME	+5	24	80	69	67	78	29	69	4★	3★	Dir.
+FC
+Farès Chaïbi
+
+Frankfurt
+77	82	MEI	+5	24	70	68	79	77	70	72	4★	3★	Dir.
+MT
+Martin Terrier
+
+Leverkusen
+77	81	MEI	+4	29	73	77	75	78	36	71	3★	3★	Dir.
+PW
+Patrick Wimmer
+
+TSG Hoffenheim
+77	81	ME	+4	25	80	69	71	81	49	72	5★	4★	Dir.
+TL
+Tim Lemperle
+
+TSG Hoffenheim
+77	81	ATA	+4	24	81	75	67	76	40	78	3★	3★	Dir.
+ME
+Maximilian Eggestein
+
+SC Freiburg
+77	80	VOL	+3	30	61	62	69	71	73	79	3★	4★	Dir.
+LB
+Loïc Badé
+
+Leverkusen
+77	80	ZAG	+3	26	61	45	57	67	77	78	2★	3★	Dir.
+MG
+Michael Gregoritsch
+
+FC Augsburg
+77	79	ATA	+2	32	51	78	68	69	42	75	3★	3★	Esq.
+GP
+Grischa Prömel
+
+VfB Stuttgart
+77	79	MC	+2	31	65	75	72	74	75	79	3★	4★	Dir.
+AL
+Albert Sambi Lokonga
+
+Hamburger SV
+77	79	MC	+2	27	67	67	75	77	70	72	3★	3★	Dir.
+FD
+Finn Dahmen
+
+FC Augsburg
+77	79	GOL	+2	28	76	70	80	79	52	75	1★	3★	Dir.
+YS
+Yuito Suzuki
+
+SC Freiburg
+77	79	MEI	+2	25	85	68	71	79	48	57	3★	4★	Dir.
+PT
+Philipp Treu
+
+SC Freiburg
+77	79	LD	+2	26	78	46	68	78	68	67	3★	3★	Dir.
+MW
+Mitchell Weiser
+
+SV Werder Bremen
+77	78	LD	+1	32	72	63	74	80	72	68	4★	4★	Dir.
+RZ
+Robin Zentner
+
+1. FSV Mainz 05
+77	78	GOL	+1	32	80	72	59	82	62	72	1★	3★	Dir.
+AC
+Alexis Claude-Maurice
+
+FC Augsburg
+77	78	MEI	+1	28	75	73	73	82	68	66	4★	3★	Dir.
+AC
+Anthony Caci
+
+1. FSV Mainz 05
+77	78	LD	+1	29	71	56	72	72	74	75	3★	5★	Dir.
+MF
+Marco Friedl
+
+SV Werder Bremen
+77	78	ZAG	+1	28	73	44	64	69	79	77	2★	2★	Esq.
+SL
+Senne Lynen
+
+SV Werder Bremen
+77	78	VOL	+1	27	67	62	72	67	75	78	2★	3★	Dir.
+KK
+Konstantinos Karetsas
+
+Borussia Dortmund
+76	87	MEI	+11	19	76	72	75	81	28	48	4★	4★	Esq.
+AO
+Assan Ouédraogo
+
+RB Leipzig
+76	86	MC	+10	20	82	72	76	82	59	71	4★	4★	Dir.
+JH
+Jonas Hofmann
+
+Leverkusen
+76	83	MEI	+7	34	61	75	77	78	64	68	3★	4★	Dir.
+LQ
+Leopold Querfeld
+
+Union Berlin
+76	83	ZAG	+7	23	57	50	58	57	78	78	2★	3★	Dir.
+MF
+Mark Flekken
+
+Leverkusen
+76	82	GOL	+6	33	78	75	81	77	32	76	1★	4★	Dir.
+AH
+Adam Hložek
+
+TSG Hoffenheim
+76	82	ATA	+6	24	76	77	72	77	30	78	3★	4★	Dir.
+VB
+Victor Boniface
+
+Leverkusen
+76	82	ATA	+6	26	55	78	65	77	38	76	4★	3★	Dir.
+ME
+Maxime Estève
+
+RB Leipzig
+76	82	ZAG	+6	24	74	40	57	63	76	79	2★	3★	Esq.
+EF
+Ezequiel Fernández
+
+Leverkusen
+76	82	VOL	+6	24	61	47	67	72	73	78	3★	5★	Esq.
+AK
+Anton Kade
+
+FC Augsburg
+76	82	MD	+6	22	81	73	71	75	41	69	3★	3★	Dir.
+ES
+Ellyes Skhiri
+
+1. FC Köln
+76	81	VOL	+5	31	62	72	71	74	75	74	3★	3★	Dir.
+HM
+Han-Noah Massengo
+
+FC Augsburg
+76	80	VOL	+4	25	69	53	70	75	73	75	3★	3★	Dir.
+RH
+Ramon Hendriks
+
+VfB Stuttgart
+76	80	ZAG	+4	25	82	33	59	66	77	76	2★	4★	Esq.
+SP
+Stefan Posch
+
+1. FSV Mainz 05
+76	79	ZAG	+3	29	70	55	68	67	79	74	2★	3★	Dir.
+LB
+Lilian Brassier
+
+Frankfurt
+76	79	ZAG	+3	27	67	37	63	69	76	76	2★	2★	Esq.
+EM
+Eric Martel
+
+1. FSV Mainz 05
+76	79	VOL	+3	24	58	51	64	70	76	82	2★	3★	Dir.
+TT
+Tiago Tomás
+
+VfB Stuttgart
+76	79	ME	+3	24	85	74	67	79	39	68	4★	3★	Dir.
+AK
+Ansgar Knauff
+
+Frankfurt
+76	79	ME	+3	24	89	71	69	76	57	64	3★	3★	Dir.
+AH
+Albian Hajdari
+
+TSG Hoffenheim
+76	79	ZAG	+3	23	60	32	56	55	77	79	2★	3★	Esq.
+AP
+Alexander Prass
+
+TSG Hoffenheim
+76	79	LE	+3	25	75	67	74	76	71	76	3★	2★	Esq.
+RH
+Robin Hranáč
+
+TSG Hoffenheim
+76	79	ZAG	+3	26	70	38	52	53	76	78	2★	2★	Dir.
+KD
+Kevin Diks
+
+M'gladbach
+76	78	ZAG	+2	30	79	67	70	72	77	78	3★	4★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+NK
+Nicolas Kühn
+
+M'gladbach
+76	78	MD	+2	26	90	71	68	80	47	63	4★	4★	Esq.
+JB
+Jan-Niklas Beste
+
+SC Freiburg
+76	78	MD	+2	27	76	67	78	78	61	62	3★	3★	Esq.
+RA
+Ragnar Ache
+
+1. FC Köln
+76	77	ATA	+1	28	77	75	53	68	29	78	3★	3★	Dir.
+RH
+Robin Hack
+
+M'gladbach
+76	77	ME	+1	28	77	76	71	80	33	60	4★	4★	Dir.
+AP
+Amos Pieper
+
+SV Werder Bremen
+76	77	ZAG	+1	28	65	32	54	53	80	73	2★	3★	Dir.
+RK
+Rani Khedira
+
+Union Berlin
+76	76	VOL	0	32	63	44	58	62	79	83	2★	3★	Dir.
+JG
+Joane Gadou
+
+Borussia Dortmund
+75	88	ZAG	+13	19	82	34	49	55	69	74	2★	2★	Dir.
+EB
+Ezechiel Banzuzi
+
+RB Leipzig
+75	87	MC	+12	21	69	63	69	71	66	74	2★	3★	Dir.
+FJ
+Finn Jeltsch
+
+VfB Stuttgart
+75	87	ZAG	+12	20	72	38	60	65	75	73	2★	4★	Dir.
+EN
+Ethan Nwaneri
+
+Borussia Dortmund
+75	85	PD	+10	19	81	69	74	77	50	54	3★	3★	Esq.
+ZB
+Zeno Van den Bosch
+
+Union Berlin
+75	84	ZAG	+9	23	54	28	66	53	75	73	2★	4★	Dir.
+AI
+Arijon Ibrahimović
+
+FC Augsburg
+75	84	ME	+9	21	85	68	71	77	30	58	3★	3★	Dir.
+DP
+Dženan Pejčinović
+
+VfB Stuttgart
+75	83	ATA	+8	21	76	75	59	73	31	73	3★	3★	Esq.
+LK
+Loris Karius
+
+FC Schalke 04
+75	82	GOL	+7	33	74	70	70	76	55	74	1★	3★	Dir.
+JC
+Jens Castrop
+
+M'gladbach
+75	81	ME	+6	23	80	66	71	77	66	71	3★	3★	Dir.
+SB
+Sacha Boey
+
+FC Bayern München
+75	80	LD	+5	26	70	55	66	74	75	76	3★	3★	Dir.
+JG
+Jeffrey Gouweleeuw
+
+FC Augsburg
+75	79	ZAG	+4	35	68	58	66	64	78	73	2★	2★	Dir.
+DC
+Danny da Costa
+
+1. FSV Mainz 05
+75	79	ZAG	+4	33	78	56	64	68	75	78	3★	3★	Dir.
+TD
+Thijs Dallinga
+
+1. FC Köln
+75	79	ATA	+4	26	67	74	67	72	38	64	2★	4★	Dir.
+BH
+Benedict Hollerbach
+
+1. FSV Mainz 05
+75	79	ATA	+4	25	83	76	66	79	28	76	4★	4★	Dir.
+JB
+Johan Bakayoko
+
+RB Leipzig
+75	79	PD	+4	23	80	72	69	80	33	63	4★	3★	Esq.
+LS
+Lee Jae Sung
+
+1. FSV Mainz 05
+75	78	MC	+3	34	65	71	73	78	66	66	3★	3★	Esq.
+SB
+Sheraldo Becker
+
+1. FSV Mainz 05
+75	78	ATA	+3	31	88	72	69	76	35	71	3★	4★	Dir.
+JV
+Josha Vagnoman
+
+VfB Stuttgart
+75	78	LD	+3	26	85	61	69	73	69	82	3★	4★	Dir.
+NC
+Nicolás Capaldo
+
+Hamburger SV
+75	78	ZAG	+3	28	82	68	68	73	75	77	3★	2★	Dir.
+NR
+Nicolai Remberg
+
+Hamburger SV
+75	78	VOL	+3	26	66	59	65	71	74	85	2★	3★	Dir.
+DK
+Dominik Kohr
+
+1. FSV Mainz 05
+75	77	ZAG	+2	32	72	63	60	69	74	81	2★	3★	Dir.
+KM
+Koki Machida
+
+TSG Hoffenheim
+75	77	ZAG	+2	29	72	40	60	56	75	77	2★	3★	Esq.
+KI
+Ko Itakura
+
+M'gladbach
+75	77	ZAG	+2	29	65	56	62	73	76	75	3★	4★	Dir.
+SB
+Sebastiaan Bornauw
+
+Hamburger SV
+75	77	ZAG	+2	27	64	45	61	57	75	73	2★	3★	Dir.
+PS
+Philipp Sander
+
+M'gladbach
+75	77	ZAG	+2	28	70	67	73	74	77	72	2★	3★	Dir.
+YE
+Yannik Engelhardt
+
+SC Freiburg
+75	77	VOL	+2	25	78	51	65	64	73	78	2★	3★	Dir.
+RF
+Robin Fellhauer
+
+FC Augsburg
+75	77	MD	+2	28	80	60	70	73	72	76	2★	3★	Dir.
+AI
+Andrej Ilić
+
+Union Berlin
+75	77	ATA	+2	26	71	71	58	69	31	81	2★	3★	Dir.
+DB
+Daniel Batz
+
+M'gladbach
+75	76	GOL	+1	35	76	73	67	78	35	75	1★	3★	Dir.
+BE
+Bernardo
+
+TSG Hoffenheim
+75	76	LE	+1	31	66	53	63	68	75	76	3★	3★	Esq.
+MM
+Miro Muheim
+
+Hamburger SV
+75	76	LE	+1	28	77	66	73	73	71	73	3★	3★	Esq.
+AK
+Atakan Karazor
+
+VfB Stuttgart
+75	76	VOL	+1	30	45	36	63	68	77	73	2★	3★	Dir.
+LK
+Lukas Kübler
+
+SC Freiburg
+75	75	LD	0	34	76	54	61	67	73	76	2★	2★	Dir.
+PT
+Phillip Tietz
+
+1. FSV Mainz 05
+75	75	ATA	0	29	52	76	57	68	34	83	3★	3★	Dir.
+MM
+Mikey Moore
+
+1. FC Köln
+74	87	PE	+13	19	76	68	72	77	35	54	3★	4★	Dir.
+MR
+Mats Rots
+
+TSG Hoffenheim
+74	85	LE	+11	20	80	60	71	73	67	75	3★	3★	Esq.
+NA
+Noël Aséko
+
+Frankfurt
+74	85	MC	+11	21	69	61	67	74	68	67	2★	3★	Dir.
+HB
+Hennes Behrens
+
+FC Augsburg
+74	83	LE	+9	21	70	39	62	73	71	63	2★	4★	Esq.
+LV
+Lucas Vázquez
+
+Leverkusen
+74	83	LD	+9	35	62	73	79	79	70	65	4★	4★	Dir.
+NC
+Nnamdi Collins
+
+Frankfurt
+74	83	ZAG	+9	22	84	30	64	68	74	75	2★	3★	Dir.
+KH
+Karl Hein
+
+SV Werder Bremen
+74	82	GOL	+8	24	72	71	69	76	35	73	1★	3★	Dir.
+ES
+Eliesse Ben Seghir
+
+Leverkusen
+74	82	MEI	+8	21	73	72	71	78	28	61	4★	3★	Dir.
+LK
+Lukas Klostermann
+
+RB Leipzig
+74	81	ZAG	+7	30	76	49	62	67	75	72	2★	3★	Dir.
+YR
+Youri Regeer
+
+SV Werder Bremen
+74	81	VOL	+7	23	69	57	71	72	71	69	3★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+AD
+Adam Daghim
+
+TSG Hoffenheim
+74	81	MD	+7	21	92	67	64	74	51	72	3★	4★	Esq.
+OH
+Oscar Højlund
+
+Frankfurt
+74	81	MC	+7	21	73	66	69	75	75	73	3★	3★	Dir.
+CG
+Christian Günter
+
+SC Freiburg
+74	80	LE	+6	33	76	59	68	70	71	80	3★	2★	Esq.
+ÍJ
+Ísak Bergmann Jóhannesson
+
+1. FC Köln
+74	80	MC	+6	23	72	64	74	74	63	71	3★	3★	Esq.
+TR
+Tom Rothe
+
+Union Berlin
+74	80	LE	+6	22	63	50	70	68	71	76	3★	3★	Esq.
+AR
+Arthur
+
+SV Werder Bremen
+74	79	MD	+5	23	84	46	69	75	65	58	4★	3★	Dir.
+JB
+Janis Blaswich
+
+Leverkusen
+74	78	GOL	+4	35	76	68	59	77	43	76	1★	3★	Dir.
+AG
+Albert Grønbæk
+
+Hamburger SV
+74	78	MEI	+4	25	73	67	72	76	62	66	4★	3★	Dir.
+EL
+Enzo Leopold
+
+M'gladbach
+74	78	MC	+4	26	68	60	73	76	65	70	3★	3★	Dir.
+AK
+Aljoscha Kemlein
+
+Union Berlin
+74	78	MC	+4	22	59	61	70	74	71	73	3★	3★	Dir.
+CT
+Christopher Trimmel
+
+Union Berlin
+74	77	LD	+3	39	61	65	74	68	74	79	3★	3★	Dir.
+FU
+Felix Uduokhai
+
+Union Berlin
+74	77	ZAG	+3	29	69	39	55	61	74	78	2★	3★	Esq.
+AC
+Alessio Castro-Montes
+
+1. FC Köln
+74	77	MD	+3	29	69	69	74	74	70	69	3★	4★	Dir.
+NN
+Nikolas Nartey
+
+VfB Stuttgart
+74	77	MEI	+3	26	73	61	71	78	69	74	3★	3★	Esq.
+JS
+Joe Scally
+
+M'gladbach
+74	77	LD	+3	23	79	54	60	69	73	77	2★	3★	Dir.
+FA
+Felix Agu
+
+SV Werder Bremen
+74	77	LE	+3	27	87	56	64	76	70	62	3★	3★	Dir.
+VG
+Valentin Gendrey
+
+TSG Hoffenheim
+74	77	LD	+3	26	74	37	60	67	72	72	3★	2★	Dir.
+TK
+Tom Krauß
+
+1. FC Köln
+74	77	VOL	+3	25	74	65	65	71	72	78	2★	3★	Dir.
+SS
+Sebastian Sebulonsen
+
+1. FC Köln
+74	77	LD	+3	26	83	66	65	69	70	77	2★	2★	Dir.
+LA
+Lorenz Assignon
+
+VfB Stuttgart
+74	77	LD	+3	26	76	53	64	73	73	72	3★	3★	Dir.
+ØN
+Ørjan Nyland
+
+RB Leipzig
+74	76	GOL	+2	36	73	73	75	74	45	73	1★	4★	Dir.
+PM
+Phillipp Mwene
+
+1. FSV Mainz 05
+74	76	LE	+2	32	75	55	69	75	69	69	3★	4★	Dir.
+MA
+Michel Aebischer
+
+Union Berlin
+74	76	MC	+2	29	59	67	72	75	74	70	3★	4★	Dir.
+MB
+Marius Bülter
+
+1. FC Köln
+74	76	ATA	+2	33	70	77	67	70	48	76	3★	3★	Dir.
+DK
+Derrick Köhn
+
+Union Berlin
+74	76	LE	+2	27	84	69	71	77	69	70	4★	3★	Esq.
+AM
+Alexander Meyer
+
+Borussia Dortmund
+74	75	GOL	+1	35	72	71	79	75	41	74	1★	3★	Dir.
+LM
+Linton Maina
+
+1. FC Köln
+74	75	ME	+1	27	87	62	66	73	30	56	3★	4★	Dir.
+AS
+András Schäfer
+
+Union Berlin
+74	75	MC	+1	27	71	62	69	76	65	70	4★	4★	Dir.
+GM
+Gideon Mensah
+
+1. FC Köln
+74	75	LE	+1	28	76	57	65	72	69	67	3★	2★	Esq.
+PO
+Patrick Osterhage
+
+SC Freiburg
+74	75	VOL	+1	26	74	56	62	68	76	73	3★	3★	Esq.
+MG
+Marco Grüll
+
+SV Werder Bremen
+74	75	ME	+1	28	82	74	68	73	36	68	3★	4★	Dir.
+KK
+Kenan Karaman
+
+FC Schalke 04
+74	74	MEI	0	32	73	73	70	75	32	74	3★	3★	Dir.
+DS
+Dennis Seimen
+
+VfB Stuttgart
+73	87	GOL	+14	21	72	68	75	76	40	67	1★	4★	Esq.
+WM
+Wael Mohya
+
+M'gladbach
+73	86	MEI	+13	17	72	65	64	78	38	38	4★	4★	Dir.
+TG
+Tidiam Gomis
+
+RB Leipzig
+73	86	ME	+13	20	82	63	62	73	33	58	4★	3★	Dir.
+KG
+Keisuke Gotō
+
+SC Freiburg
+73	85	ATA	+12	21	68	72	52	67	30	68	2★	3★	Dir.
+YE
+Younes Ebnoutalib
+
+Frankfurt
+73	82	ATA	+9	23	76	68	53	68	24	71	3★	3★	Dir.
+FN
+Florian Neuhaus
+
+M'gladbach
+73	82	MC	+9	29	59	69	74	72	65	67	4★	3★	Dir.
+LS
+Leo Sauer
+
+VfB Stuttgart
+73	82	PE	+9	21	88	64	66	76	40	63	4★	3★	Dir.
+JB
+Juma Bah
+
+FC Augsburg
+73	81	ZAG	+8	20	65	25	53	54	73	75	2★	2★	Dir.
+RZ
+Ron-Robert Zieler
+
+1. FC Köln
+73	81	GOL	+8	37	71	70	69	73	48	76	1★	3★	Dir.
+SE
+Soufiane El-Faouzi
+
+FC Schalke 04
+73	81	MC	+8	24	74	61	69	75	67	72	3★	4★	Dir.
+MA
+Martin Adeline
+
+Hamburger SV
+73	81	MC	+8	23	69	67	70	73	62	66	3★	4★	Dir.
+MK
+Mert Kömür
+
+FC Augsburg
+73	81	MEI	+8	21	71	67	66	76	38	53	3★	4★	Dir.
+SU
+Sven Ulreich
+
+FC Bayern München
+73	80	GOL	+7	38	74	69	62	74	41	73	1★	2★	Dir.
+AS
+Alexander Schwolow
+
+1. FSV Mainz 05
+73	79	GOL	+6	34	73	72	70	73	37	73	1★	3★	Dir.
+NS
+Niklas Stark
+
+SV Werder Bremen
+73	79	ZAG	+6	31	75	50	62	66	72	75	2★	3★	Dir.
+DZ
+Dan-Axel Zagadou
+
+VfB Stuttgart
+73	79	ZAG	+6	27	46	34	57	50	73	72	2★	3★	Esq.
+ED
+Eren Dinkçi
+
+SV Werder Bremen
+73	79	MEI	+6	25	85	73	68	74	31	60	4★	3★	Dir.
+MR
+Max Rosenfelder
+
+SC Freiburg
+73	79	ZAG	+6	23	80	30	56	67	75	67	3★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+HB
+Hugo Bolin
+
+M'gladbach
+73	79	ME	+6	23	74	71	65	76	46	58	3★	3★	Dir.
+MW
+Marius Wolf
+
+FC Augsburg
+73	78	LD	+5	31	73	70	70	71	69	76	2★	4★	Dir.
+HC
+Hwang Hee Chan
+
+FC Schalke 04
+73	78	ATA	+5	30	74	74	69	74	39	67	3★	4★	Dir.
+DW
+David Møller Wolfe
+
+Hamburger SV
+73	78	LE	+5	24	75	53	66	69	67	73	2★	2★	Esq.
+MN
+Moussa N'Diaye
+
+SV Werder Bremen
+73	78	LE	+5	24	81	27	63	73	69	69	2★	3★	Esq.
+SB
+Stefan Bell
+
+1. FSV Mainz 05
+73	77	ZAG	+4	35	42	38	52	48	76	71	2★	2★	Dir.
+KS
+Kevin Stöger
+
+M'gladbach
+73	77	MEI	+4	33	51	72	79	76	64	61	3★	3★	Esq.
+SW
+Silvan Widmer
+
+1. FSV Mainz 05
+73	77	LD	+4	33	75	62	69	71	72	72	3★	3★	Dir.
+LW
+Luca Waldschmidt
+
+1. FC Köln
+73	77	MEI	+4	30	70	78	68	74	29	59	3★	2★	Esq.
+MW
+Maximilian Wöber
+
+FC Schalke 04
+73	77	ZAG	+4	28	54	52	66	64	73	70	2★	2★	Esq.
+FM
+Florian Müller
+
+SC Freiburg
+73	77	GOL	+4	29	73	68	72	79	43	70	1★	4★	Esq.
+TM
+Terem Moffi
+
+Hamburger SV
+73	77	ATA	+4	27	81	72	54	68	25	72	2★	3★	Esq.
+JJ
+Josip Juranović
+
+Union Berlin
+73	77	LD	+4	31	75	64	75	74	69	65	3★	4★	Dir.
+JM
+Jordy Makengo
+
+SC Freiburg
+73	77	LE	+4	25	78	36	62	66	69	74	2★	3★	Esq.
+BN
+Bilal Nadir
+
+Hamburger SV
+73	77	MC	+4	23	56	64	69	75	61	66	3★	3★	Esq.
+DL
+Dejan Ljubičić
+
+FC Schalke 04
+73	76	MC	+3	29	68	68	70	73	69	76	3★	4★	Dir.
+OD
+Olivier Deman
+
+SV Werder Bremen
+73	76	LE	+3	26	77	63	70	72	68	72	3★	3★	Esq.
+JH
+Janik Haberer
+
+Union Berlin
+73	75	MC	+2	32	64	67	70	73	63	70	3★	3★	Dir.
+JT
+Jordan Torunarigha
+
+Hamburger SV
+73	75	ZAG	+2	29	79	39	60	63	73	81	2★	2★	Esq.
+JY
+Jeong Woo Yeong
+
+Union Berlin
+73	75	MEI	+2	27	75	62	68	78	36	61	3★	4★	Dir.
+SI
+Silas
+
+1. FSV Mainz 05
+73	75	ATA	+2	28	78	68	60	78	49	70	5★	2★	Dir.
+LP
+Lukas Petkov
+
+SV Elversberg
+73	75	MD	+2	26	82	70	68	72	56	64	3★	4★	Dir.
+YK
+Yukhym Konoplia
+
+M'gladbach
+73	75	LD	+2	27	82	47	71	69	66	71	2★	2★	Dir.
+IL
+Isac Lidberg
+
+M'gladbach
+73	74	ATA	+1	28	79	71	58	69	40	81	3★	4★	Dir.
+SW
+Seol Young Woo
+
+FC Augsburg
+73	74	LD	+1	28	81	55	65	69	66	74	3★	4★	Dir.
+HK
+Hasan Kuruçay
+
+FC Schalke 04
+73	73	ZAG	0	29	64	49	55	55	70	80	2★	4★	Dir.
+OB
+Oliver Burke
+
+Union Berlin
+73	73	ATA	0	29	95	70	64	67	41	73	3★	3★	Dir.
+BO
+Bruno Ogbus
+
+SC Freiburg
+72	85	ZAG	+13	21	80	27	55	65	72	70	2★	3★	Dir.
+EB
+Elias Baum
+
+Frankfurt
+72	84	LD	+12	21	75	50	61	68	67	68	2★	3★	Dir.
+NB
+Noahkai Banks
+
+FC Augsburg
+72	83	ZAG	+11	20	66	35	54	59	73	73	2★	3★	Dir.
+JS
+Jahmai Simpson-Pusey
+
+1. FC Köln
+72	83	ZAG	+11	21	67	28	59	65	72	70	2★	3★	Dir.
+AA
+Ayoube Amaimouni
+
+Frankfurt
+72	83	MD	+11	22	82	71	63	77	25	56	4★	3★	Esq.
+CH
+Chuki
+
+SV Werder Bremen
+72	81	MEI	+9	22	71	68	69	74	36	47	3★	3★	Esq.
+MF
+Max Finkgräfe
+
+RB Leipzig
+72	81	LE	+9	22	75	54	67	75	67	68	3★	3★	Esq.
+TO
+Tim Oermann
+
+Leverkusen
+72	80	ZAG	+8	23	77	34	55	62	72	76	2★	2★	Dir.
+NF
+Noel Futkeu
+
+SV Elversberg
+72	80	ATA	+8	24	74	72	53	72	29	70	3★	3★	Dir.
+BY
+Berkay Yilmaz
+
+SC Freiburg
+72	80	LE	+8	21	75	35	61	70	67	62	2★	3★	Esq.
+AA
+Adil Aouchiche
+
+FC Schalke 04
+72	79	MEI	+7	24	75	65	71	76	54	57	4★	3★	Dir.
+LJ
+Luca Jaquez
+
+VfB Stuttgart
+72	79	ZAG	+7	23	71	42	53	63	72	73	2★	3★	Dir.
+BC
+Bambasé Conté
+
+TSG Hoffenheim
+72	79	MEI	+7	23	75	64	64	72	34	61	3★	4★	Esq.
+RY
+Rihito Yamamoto
+
+SC Freiburg
+72	79	MC	+7	25	60	64	65	71	68	64	2★	3★	Esq.
+LB
+Livan Burcu
+
+Union Berlin
+72	79	ME	+7	22	72	67	67	75	52	58	3★	3★	Dir.
+MF
+Marvin Friedrich
+
+Union Berlin
+72	78	ZAG	+6	31	58	41	54	50	74	71	2★	2★	Dir.
+BS
+Borna Sosa
+
+1. FC Köln
+72	78	LE	+6	28	68	53	75	73	70	66	3★	3★	Esq.
+LU
+Lukas Ullrich
+
+M'gladbach
+72	78	LE	+6	22	68	56	63	72	71	70	2★	2★	Esq.
+TH
+Timo Hübers
+
+1. FC Köln
+72	77	ZAG	+5	30	61	40	56	57	72	70	2★	3★	Dir.
+JN
+Justin Njinmah
+
+SV Werder Bremen
+72	77	ATA	+5	26	92	72	63	73	30	60	3★	3★	Dir.
+LC
+Laurin Curda
+
+SC Paderborn 07
+72	77	MD	+5	25	82	62	70	66	68	84	3★	3★	Dir.
+JT
+Jan Thielmann
+
+1. FC Köln
+72	76	MD	+4	24	78	69	66	72	55	67	3★	3★	Dir.
+WO
+Warmed Omari
+
+Hamburger SV
+72	76	ZAG	+4	26	73	34	57	61	72	74	2★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+LS
+Luca Sirch
+
+SV Elversberg
+72	75	ZAG	+3	27	70	46	65	63	73	73	2★	3★	Dir.
+RS
+Robert Skov
+
+Union Berlin
+72	75	LE	+3	30	67	77	76	74	67	66	3★	3★	Esq.
+AS
+Alexander Schlager
+
+SV Werder Bremen
+72	75	GOL	+3	30	71	70	69	75	46	72	1★	3★	Dir.
+MS
+Moussa Sylla
+
+FC Schalke 04
+72	75	ATA	+3	27	85	71	59	72	25	67	3★	3★	Dir.
+SM
+Shuto Machino
+
+M'gladbach
+72	75	ATA	+3	27	76	73	67	72	40	71	3★	4★	Dir.
+RP
+Rayan Philippe
+
+SC Paderborn 07
+72	75	ATA	+3	26	85	70	58	73	22	66	3★	2★	Esq.
+MP
+Marvin Pieringer
+
+SC Paderborn 07
+72	75	ATA	+3	27	57	71	59	70	35	79	3★	3★	Dir.
+LH
+Lucas Höler
+
+SC Freiburg
+72	74	ATA	+2	32	65	71	56	63	51	79	2★	2★	Dir.
+JS
+Joël Schmied
+
+1. FC Köln
+72	74	ZAG	+2	28	72	33	43	43	73	73	2★	2★	Dir.
+NK
+Nicolas Kristof
+
+SV Elversberg
+72	74	GOL	+2	27	72	72	71	73	28	71	1★	5★	Dir.
+NL
+Nediljko Labrović
+
+FC Augsburg
+72	74	GOL	+2	27	73	67	63	75	40	72	1★	2★	Dir.
+TS
+Tim Skarke
+
+Union Berlin
+72	73	ATA	+1	30	85	73	63	74	47	65	3★	3★	Dir.
+LM
+Lennard Maloney
+
+1. FSV Mainz 05
+72	73	VOL	+1	27	61	44	56	60	74	84	2★	2★	Dir.
+FB
+Fabian Bredlow
+
+VfB Stuttgart
+72	72	GOL	0	31	71	67	66	74	39	68	1★	4★	Esq.
+RO
+Raphael Obermair
+
+SC Paderborn 07
+72	72	ME	0	30	83	64	67	71	65	71	3★	4★	Dir.
+NK
+Nikola Katić
+
+FC Schalke 04
+72	72	ZAG	0	30	58	35	46	53	70	86	2★	2★	Dir.
+TB
+Timo Becker
+
+FC Schalke 04
+72	72	LD	0	29	74	58	60	65	71	79	2★	3★	Dir.
+FO
+Francis Onyeka
+
+SV Elversberg
+71	88	MEI	+17	19	67	69	64	72	48	58	3★	4★	Esq.
+NC
+Nathan De Cat
+
+TSG Hoffenheim
+71	88	VOL	+17	18	58	50	67	67	68	68	2★	3★	Dir.
+KP
+Kacper Potulski
+
+1. FSV Mainz 05
+71	85	ZAG	+14	19	68	29	47	53	71	74	2★	4★	Dir.
+MG
+Marc Guiu
+
+RB Leipzig
+71	83	ATA	+12	20	71	70	55	69	36	72	3★	4★	Dir.
+CI
+Cyriaque Irié
+
+SC Freiburg
+71	81	MD	+10	21	85	62	62	71	27	70	3★	2★	Esq.
+AM
+Andrija Maksimović
+
+RB Leipzig
+71	81	PD	+10	19	70	70	72	70	37	58	4★	3★	Esq.
+YP
+Yussuf Poulsen
+
+Hamburger SV
+71	81	ATA	+10	32	65	67	66	69	58	76	3★	3★	Dir.
+LU
+Laurin Ulrich
+
+SC Paderborn 07
+71	81	MC	+10	21	69	61	69	74	60	64	4★	4★	Dir.
+SC
+Santiago Castañeda
+
+SC Paderborn 07
+71	81	VOL	+10	22	66	49	65	68	67	68	2★	4★	Dir.
+ST
+Sander Tangvik
+
+Hamburger SV
+71	80	GOL	+9	24	73	68	68	70	57	70	1★	2★	Dir.
+KS
+Kauã Santos
+
+Frankfurt
+71	80	GOL	+9	23	76	65	63	77	37	62	1★	1★	Dir.
+ZU
+Zento Uno
+
+M'gladbach
+71	79	VOL	+8	23	65	39	62	70	71	66	2★	3★	Dir.
+RK
+Ransford-Yeboah Königsdörffer
+
+1. FSV Mainz 05
+71	78	ATA	+7	25	87	68	64	73	42	66	3★	3★	Dir.
+NN
+Nahuel Noll
+
+SC Paderborn 07
+71	78	GOL	+7	23	70	65	74	72	57	69	1★	4★	Dir.
+FC
+Fabio Chiarodia
+
+M'gladbach
+71	78	ZAG	+7	21	65	33	50	58	72	68	2★	2★	Esq.
+GV
+Gabriel Vidović
+
+SC Paderborn 07
+71	78	ME	+7	23	70	70	64	75	28	57	4★	3★	Dir.
+LS
+Leonidas Stergiou
+
+VfB Stuttgart
+71	77	LD	+6	24	78	42	59	67	70	74	2★	3★	Dir.
+AD
+Ameen Al Dakhil
+
+VfB Stuttgart
+71	77	ZAG	+6	24	77	27	51	61	71	71	2★	3★	Dir.
+DH
+David Herold
+
+M'gladbach
+71	77	LE	+6	23	69	37	62	68	67	74	3★	2★	Esq.
+JE
+Junior Dina Ebimbe
+
+FC Schalke 04
+71	76	MD	+5	26	79	64	69	73	69	74	3★	3★	Dir.
+TS
+Tjark Scheller
+
+SC Paderborn 07
+71	76	ZAG	+5	24	58	36	53	54	71	74	2★	3★	Dir.
+ŁP
+Łukasz Poręba
+
+SV Elversberg
+71	75	VOL	+4	26	67	53	64	67	68	72	2★	3★	Dir.
+SK
+Sota Kawasaki
+
+1. FSV Mainz 05
+71	75	MC	+4	25	70	62	65	75	61	63	3★	4★	Dir.
+CB
+Calvin Brackelmann
+
+FC Augsburg
+71	75	ZAG	+4	27	80	47	59	53	69	80	2★	3★	Esq.
+LR
+Ludovit Reis
+
+SV Werder Bremen
+71	74	MC	+3	26	73	63	66	72	67	71	3★	4★	Dir.
+SN
+Stanley Nsoki
+
+Union Berlin
+71	74	ZAG	+3	27	79	38	62	66	70	76	2★	2★	Esq.
+PD
+Patrick Drewes
+
+Borussia Dortmund
+71	73	GOL	+2	33	73	70	67	70	30	71	1★	2★	Dir.
+CI
+Cedric Itten
+
+SV Werder Bremen
+71	73	ATA	+2	30	68	74	62	67	36	79	3★	3★	Dir.
+FM
+Florent Muslija
+
+SC Freiburg
+71	73	MEI	+2	28	73	66	73	75	34	44	4★	3★	Dir.
+LL
+Luka Lochoshvili
+
+1. FC Köln
+71	73	ZAG	+2	28	46	28	40	49	71	82	2★	2★	Esq.
+LP
+Lukas Pinckert
+
+SV Elversberg
+71	73	ZAG	+2	26	75	41	57	61	69	78	2★	2★	Dir.
+FG
+Felix Götze
+
+SC Paderborn 07
+71	72	ZAG	+1	28	68	51	64	67	72	73	3★	2★	Dir.
+MR
+Maximilian Rohr
+
+SV Elversberg
+71	71	ZAG	0	31	55	53	64	61	70	76	2★	4★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+SI
+Samuele Inácio
+
+Borussia Dortmund
+70	86	MEI	+16	18	73	58	67	77	36	49	4★	3★	Dir.
+MC
+Montrell Culbreath
+
+Leverkusen
+70	84	MD	+14	19	82	59	63	74	50	49	3★	3★	Dir.
+MK
+Maurice Krattenmacher
+
+SV Elversberg
+70	82	MEI	+12	21	74	64	61	73	45	57	3★	5★	Dir.
+RR
+Rodrigo Ribeiro
+
+FC Augsburg
+70	80	ATA	+10	21	72	66	58	71	22	61	3★	3★	Dir.
+FK
+Felix Keidel
+
+SV Elversberg
+70	79	LE	+9	23	74	49	72	72	63	66	2★	3★	Dir.
+RB
+Rav van den Berg
+
+1. FC Köln
+70	78	ZAG	+8	22	71	35	52	61	71	71	2★	3★	Dir.
+MH
+Mattes Hansen
+
+SC Paderborn 07
+70	78	ZAG	+8	22	63	40	63	63	69	70	2★	3★	Dir.
+ST
+Satoshi Tanaka
+
+FC Schalke 04
+70	77	VOL	+7	24	69	57	65	69	66	67	2★	4★	Esq.
+LG
+Lasse Günther
+
+SV Elversberg
+70	77	LE	+7	23	85	62	63	69	63	66	2★	3★	Esq.
+SM
+Steve Mounié
+
+FC Augsburg
+70	76	ATA	+6	32	62	70	64	66	44	79	2★	3★	Dir.
+FG
+Fabio Gruber
+
+1. FSV Mainz 05
+70	76	ZAG	+6	24	62	36	53	54	70	71	2★	3★	Dir.
+MV
+Mario Vušković
+
+Hamburger SV
+70	76	ZAG	+6	25	61	35	43	48	70	70	2★	3★	Dir.
+KM
+Kevin Müller
+
+FC Schalke 04
+70	75	GOL	+5	35	70	66	65	71	48	70	1★	2★	Dir.
+OM
+Oliver Batista Meier
+
+SC Paderborn 07
+70	74	MEI	+4	25	73	66	68	75	32	54	3★	3★	Dir.
+JA
+Junior Adamu
+
+FC Schalke 04
+70	74	ATA	+4	25	78	70	55	70	26	61	3★	3★	Dir.
+AJ
+Anthony Jung
+
+SC Freiburg
+70	73	ZAG	+3	35	53	56	59	60	71	72	2★	3★	Esq.
+EL
+Emmanuel Latte Lath
+
+Union Berlin
+70	73	ATA	+3	27	86	67	61	71	37	68	3★	3★	Dir.
+RS
+Ron Schallenberg
+
+FC Schalke 04
+70	73	VOL	+3	28	66	49	59	63	68	75	2★	3★	Dir.
+YK
+Yannik Keitel
+
+FC Augsburg
+70	73	VOL	+3	26	62	48	63	65	69	72	2★	4★	Dir.
+MR
+Matheo Raab
+
+Union Berlin
+70	73	GOL	+3	28	70	69	67	70	25	70	1★	3★	Dir.
+BJ
+Bakery Jatta
+
+Hamburger SV
+70	72	MD	+2	28	84	66	66	66	47	73	3★	3★	Dir.
+JG
+Jan Gyamerah
+
+SV Elversberg
+70	71	LD	+1	31	80	48	58	65	64	70	3★	4★	Dir.
+DH
+Daiki Hashioka
+
+M'gladbach
+70	71	LD	+1	27	69	59	65	68	65	76	3★	3★	Dir.
+TZ
+Tom Zimmerschied
+
+SV Elversberg
+70	71	ME	+1	28	76	61	67	71	39	62	3★	4★	Dir.
+MA
+Mertcan Ayhan
+
+FC Schalke 04
+69	83	ZAG	+14	20	71	54	64	63	68	71	2★	3★	Dir.
+KK
+Keita Kosugi
+
+Frankfurt
+69	82	LE	+13	20	81	40	56	67	65	61	3★	2★	Esq.
+CC
+Cole Campbell
+
+SV Elversberg
+69	82	MD	+13	20	82	57	60	72	26	42	4★	3★	Esq.
+AK
+Abdoul Koné
+
+RB Leipzig
+69	81	ZAG	+12	21	82	43	56	59	67	78	2★	3★	Dir.
+CL
+Cajetan Lenz
+
+TSG Hoffenheim
+69	81	VOL	+12	20	60	54	64	65	67	71	2★	3★	Dir.
+KA
+Kofi Jeremy Amoako
+
+Hamburger SV
+69	81	VOL	+12	21	72	49	60	70	67	68	2★	3★	Dir.
+MM
+Max Moerstedt
+
+TSG Hoffenheim
+69	81	ATA	+12	20	64	67	50	63	30	63	3★	3★	Dir.
+OW
+Oskar Wójcik
+
+SV Werder Bremen
+69	78	ZAG	+9	23	66	33	50	51	70	75	2★	2★	Dir.
+DM
+David Mokwa
+
+SV Elversberg
+69	76	ATA	+7	22	68	70	53	66	28	58	3★	3★	Dir.
+ML
+Marin Ljubičić
+
+Union Berlin
+69	75	ATA	+6	24	72	70	58	70	24	73	3★	4★	Dir.
+IP
+Immanuël Pherai
+
+Hamburger SV
+69	74	MEI	+5	25	81	58	65	73	38	50	4★	3★	Dir.
+JH
+Jano ter Horst
+
+SC Paderborn 07
+69	74	LD	+5	24	73	37	54	61	67	68	2★	3★	Dir.
+LZ
+Leopold Zingerle
+
+RB Leipzig
+69	72	GOL	+3	32	70	66	66	71	42	68	1★	3★	Dir.
+KI
+Kastriot Imeri
+
+Union Berlin
+69	72	MEI	+3	26	72	71	68	71	59	66	3★	4★	Dir.
+JH
+Jannik Huth
+
+SC Freiburg
+69	71	GOL	+2	32	71	64	74	71	59	67	1★	4★	Dir.
+FJ
+Florian Le Joncour
+
+SV Elversberg
+69	69	ZAG	0	31	58	38	42	41	70	76	2★	2★	Esq.
+AC
+Amara Condé
+
+SV Elversberg
+69	69	VOL	0	29	61	59	67	71	64	68	3★	4★	Dir.
+KE
+Kennet Eichhorn
+
+Leverkusen
+68	88	VOL	+20	17	62	49	63	71	65	62	3★	3★	Dir.
+ND
+Noah Darvich
+
+SV Elversberg
+68	83	MD	+15	20	76	63	60	73	34	58	4★	4★	Esq.
+FM
+Filippo Mané
+
+Borussia Dortmund
+68	80	ZAG	+12	21	67	25	46	57	65	61	2★	3★	Dir.
+PO
+Paul Okon-Engstler
+
+1. FC Köln
+68	80	VOL	+12	21	64	39	58	58	60	63	2★	2★	Esq.
+VB
+Vitalie Becker
+
+FC Schalke 04
+68	79	LE	+11	21	76	59	66	65	61	65	2★	1★	Esq.
+KT
+Keke Topp
+
+SV Werder Bremen
+68	79	ATA	+11	22	63	68	51	62	30	77	2★	4★	Dir.
+DZ
+Deniz Zeitler
+
+SC Paderborn 07
+68	79	ATA	+11	20	75	68	56	69	40	56	3★	4★	Dir.
+KQ
+Kenny Quetant
+
+SV Werder Bremen
+68	78	ATA	+10	20	69	67	50	66	31	63	3★	3★	Dir.
+SM
+Stefano Marino
+
+SC Paderborn 07
+68	78	ATA	+10	22	74	64	49	68	23	65	3★	4★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+PD
+Patson Daka
+
+Hamburger SV
+68	77	ATA	+9	28	86	66	58	69	26	64	3★	3★	Dir.
+FS
+Frederik Schmahl
+
+SV Elversberg
+68	75	MC	+7	24	63	59	67	68	57	67	3★	3★	Dir.
+TK
+Tomáš Kalas
+
+FC Schalke 04
+68	74	ZAG	+6	33	66	47	52	54	66	74	2★	3★	Dir.
+SA
+Skelly Alvero
+
+SV Werder Bremen
+68	74	VOL	+6	24	53	52	62	67	64	81	3★	3★	Dir.
+TB
+Tim Breithaupt
+
+FC Augsburg
+68	73	VOL	+5	24	53	44	60	60	69	68	2★	3★	Dir.
+FP
+Finn Porath
+
+FC Schalke 04
+68	72	MD	+4	29	75	63	66	71	63	68	3★	4★	Dir.
+JN
+Jessic Ngankam
+
+Frankfurt
+68	72	ATA	+4	26	80	67	59	69	27	74	3★	4★	Dir.
+LP
+Luca Philipp
+
+TSG Hoffenheim
+68	72	GOL	+4	26	68	64	64	70	26	69	1★	2★	Dir.
+ST
+Steffen Tigges
+
+SC Paderborn 07
+68	69	ATA	+1	28	59	66	57	56	45	80	2★	3★	Esq.
+MF
+Marius Funk
+
+VfB Stuttgart
+68	68	GOL	0	30	68	68	62	67	39	68	1★	3★	Dir.
+SK
+Sebastian Klaas
+
+SC Paderborn 07
+68	68	MC	0	28	73	62	69	70	49	53	3★	3★	Dir.
+CK
+Carl Klaus
+
+Union Berlin
+68	68	GOL	0	32	68	69	66	71	29	66	1★	2★	Dir.
+MA
+Mathis Albert
+
+Borussia Dortmund
+67	88	ME	+21	17	76	59	61	70	29	37	4★	4★	Dir.
+KP
+Kauã Prates
+
+Borussia Dortmund
+67	85	LE	+18	18	76	37	59	66	61	64	3★	3★	Esq.
+LR
+Luca Reggiani
+
+Borussia Dortmund
+67	81	ZAG	+14	18	62	30	48	60	68	65	2★	3★	Dir.
+RM
+Ruben Müller
+
+SC Paderborn 07
+67	78	MEI	+11	21	77	57	65	66	55	54	3★	3★	Dir.
+JO
+Jan Olschowsky
+
+M'gladbach
+67	74	GOL	+7	25	69	68	68	68	20	66	1★	3★	Dir.
+SM
+Sven Michel
+
+SC Paderborn 07
+67	73	ATA	+6	36	66	69	63	70	33	69	3★	3★	Esq.
+LĐ
+Luka Đurić
+
+SC Paderborn 07
+67	72	MC	+5	23	60	58	65	66	58	61	3★	3★	Dir.
+NA
+Nyamekye Awortwie-Grant
+
+SC Paderborn 07
+67	72	ZAG	+5	26	75	27	41	48	66	76	2★	3★	Dir.
+AG
+Adrian Gantenbein
+
+FC Schalke 04
+67	71	LD	+4	25	77	48	59	64	60	71	2★	3★	Dir.
+MH
+Marcel Hoffmeier
+
+SC Paderborn 07
+67	70	ZAG	+3	27	75	44	61	65	66	73	2★	3★	Dir.
+BL
+Bryan Lasme
+
+FC Schalke 04
+67	69	ATA	+2	28	90	64	53	62	24	75	3★	3★	Dir.
+LS
+Luca Schnellbacher
+
+SV Elversberg
+67	69	ATA	+2	32	65	66	53	67	41	71	3★	4★	Dir.
+TB
+Tom Baack
+
+SC Paderborn 07
+67	68	MC	+1	27	64	57	62	64	65	76	2★	4★	Dir.
+TG
+Timur Gayret
+
+SC Paderborn 07
+67	67	MC	0	28	70	58	63	71	55	62	4★	3★	Esq.
+JL
+Justin Lerma
+
+Borussia Dortmund
+66	86	MEI	+20	18	77	59	62	69	58	60	4★	3★	Dir.
+OS
+Otto Stange
+
+Hamburger SV
+66	82	ATA	+16	19	76	66	53	66	22	64	3★	3★	Dir.
+JD
+Justin Diehl
+
+VfB Stuttgart
+66	80	ME	+14	22	88	65	55	70	22	44	3★	3★	Dir.
+SD
+Sean Dulić
+
+TSG Hoffenheim
+66	79	ZAG	+13	21	73	25	47	56	64	76	2★	4★	Dir.
+SS
+Sima Suso
+
+FC Augsburg
+66	79	VOL	+13	21	63	46	63	65	65	67	2★	3★	Esq.
+UO
+Uchenna Ogundu
+
+FC Augsburg
+66	78	ATA	+12	20	92	64	48	59	25	64	3★	3★	Dir.
+OR
+Otto Ruoppi
+
+1. FSV Mainz 05
+66	78	MEI	+12	20	75	53	64	70	41	58	3★	3★	Dir.
+YZ
+Yasin Zor
+
+TSG Hoffenheim
+66	78	MEI	+12	21	59	61	62	65	34	52	3★	3★	Dir.
+JM
+Jeremiaha Maluze
+
+Frankfurt
+66	75	ZAG	+9	22	71	32	58	40	64	71	2★	3★	Dir.
+DS
+Dariusz Stalmach
+
+SV Werder Bremen
+66	75	MC	+9	21	63	57	63	70	58	63	2★	2★	Dir.
+JS
+Jonah Sticker
+
+SC Paderborn 07
+66	75	LE	+9	22	72	30	61	66	61	63	2★	2★	Dir.
+MK
+Markus Kolke
+
+SV Werder Bremen
+66	72	GOL	+6	36	66	65	61	68	45	69	1★	2★	Dir.
+LP
+Luca Pfeiffer
+
+SV Elversberg
+66	71	ATA	+5	30	34	66	50	59	33	78	2★	3★	Dir.
+SD
+Stefan Drljača
+
+VfB Stuttgart
+66	70	GOL	+4	27	68	62	55	71	31	64	1★	3★	Dir.
+JB
+Janik Bachmann
+
+FC Schalke 04
+66	69	VOL	+3	30	54	57	59	56	62	80	2★	2★	Dir.
+NM
+Nicholas Mickelson
+
+SV Elversberg
+66	69	LE	+3	27	72	33	52	62	61	70	2★	4★	Dir.
+NL
+Niklas Lomb
+
+Leverkusen
+66	68	GOL	+2	33	68	58	64	70	38	63	1★	3★	Dir.
+IR
+Imad Rondić
+
+1. FC Köln
+66	67	ATA	+1	27	58	65	47	61	28	72	2★	3★	Esq.
+LL
+Louis Lemke
+
+Hamburger SV
+65	84	LE	+19	17	68	47	60	67	62	52	2★	3★	Esq.
+LE
+Luis Engelns
+
+TSG Hoffenheim
+65	80	MC	+15	19	59	53	62	65	59	61	2★	3★	Dir.
+AR
+Alexander Røssing-Lelesiit
+
+Hamburger SV
+65	80	PE	+15	19	75	55	55	67	23	44	4★	3★	Dir.
+JM
+Jarzinho Malanga
+
+VfB Stuttgart
+65	80	ME	+15	20	72	57	59	67	26	59	4★	3★	Dir.
+LA
+Love Arrhov
+
+Frankfurt
+65	80	MEI	+15	18	70	59	59	66	50	59	3★	3★	Dir.
+MN
+Mathieu Nguefack
+
+M'gladbach
+65	80	VOL	+15	18	60	46	61	62	60	63	2★	4★	Esq.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+YS
+Yanik Spalt
+
+VfB Stuttgart
+65	78	VOL	+13	19	65	43	57	62	59	51	2★	2★	Esq.
+MG
+Max Grüger
+
+FC Schalke 04
+65	75	VOL	+10	21	57	49	60	62	63	66	2★	3★	Dir.
+TZ
+Tristan Zobel
+
+SC Paderborn 07
+65	73	ZAG	+8	23	58	27	41	48	65	74	2★	3★	Esq.
+VL
+Valentin Lässig
+
+TSG Hoffenheim
+65	71	ZAG	+6	23	62	39	57	53	65	69	2★	3★	Esq.
+LP
+Lúkas Petersson
+
+TSG Hoffenheim
+65	70	GOL	+5	22	70	60	59	69	35	64	1★	2★	Dir.
+MS
+Markus Schubert
+
+SC Paderborn 07
+65	70	GOL	+5	28	67	63	62	67	39	60	1★	3★	Dir.
+RH
+Reigan Heskey
+
+1. FC Köln
+64	82	PE	+18	18	78	55	57	66	23	59	3★	3★	Dir.
+BN
+Bara Sapoko Ndiaye
+
+FC Bayern München
+64	82	MC	+18	18	81	55	61	70	62	57	3★	3★	Dir.
+MP
+Malik Pimpong
+
+Frankfurt
+64	82	ATA	+18	18	72	63	53	64	30	60	3★	3★	Dir.
+SM
+Salim Musah
+
+SV Werder Bremen
+64	80	ATA	+16	20	67	63	52	59	27	67	3★	3★	Dir.
+PE
+Paul Erevbenagie
+
+SV Werder Bremen
+64	78	MD	+14	19	78	60	57	64	34	52	3★	4★	Dir.
+TS
+Tobias Sippel
+
+M'gladbach
+64	74	GOL	+10	38	60	60	74	62	47	64	1★	2★	Dir.
+AD
+Anton Donkor
+
+FC Schalke 04
+64	68	LE	+4	29	82	60	57	64	57	78	3★	4★	Esq.
+TB
+Tim Boss
+
+SV Elversberg
+64	67	GOL	+3	33	67	62	60	64	48	62	1★	3★	Dir.
+VG
+Viggo Gebel
+
+RB Leipzig
+63	80	MEI	+17	19	71	57	61	69	43	47	3★	4★	Dir.
+MS
+Mick Schmetgens
+
+SV Werder Bremen
+63	80	ZAG	+17	19	54	34	47	39	63	61	2★	2★	Dir.
+AM
+Andrik Markgraf
+
+Union Berlin
+63	78	LE	+15	20	71	39	51	61	61	52	2★	3★	Esq.
+FF
+Fritz Fleck
+
+M'gladbach
+63	78	PD	+15	19	67	59	59	68	35	45	3★	2★	Esq.
+TC
+Timmy Chandler
+
+Frankfurt
+63	77	LD	+14	36	34	67	68	61	68	65	2★	4★	Dir.
+OT
+Otávio
+
+Frankfurt
+63	75	ZAG	+12	21	50	23	48	58	62	64	2★	2★	Esq.
+SO
+Silas Ostrzinski
+
+Borussia Dortmund
+63	75	GOL	+12	23	65	60	59	65	29	62	1★	2★	Dir.
+JG
+Jens Grahl
+
+Frankfurt
+63	71	GOL	+8	38	65	60	58	64	44	62	1★	2★	Dir.
+DN
+Dominik Nothnagel
+
+VfB Stuttgart
+63	63	ZAG	0	31	69	42	53	56	63	71	2★	3★	Esq.
+MK
+Mussa Kaba
+
+Borussia Dortmund
+62	85	VOL	+23	18	55	35	59	57	61	62	2★	3★	Dir.
+AH
+Alynho Haidara
+
+1. FSV Mainz 05
+62	83	ATA	+21	18	67	62	47	61	23	67	2★	3★	Dir.
+TB
+Tim Binder
+
+FC Bayern München
+62	81	MD	+19	19	70	55	57	65	36	52	3★	3★	Esq.
+NC
+Noah Codjo-Evora
+
+FC Bayern München
+62	81	ATA	+19	19	57	64	43	56	30	65	3★	3★	Dir.
+FH
+Fayssal Harchaoui
+
+1. FC Köln
+62	79	VOL	+17	20	63	36	55	63	59	55	2★	3★	Dir.
+MG
+Mekhi Gray
+
+Union Berlin
+62	79	ATA	+17	19	52	60	43	57	29	69	2★	3★	Dir.
+RN
+Rael Nakuzola
+
+1. FSV Mainz 05
+62	79	LE	+17	19	68	42	51	59	60	69	2★	4★	Esq.
+DS
+Darwin Soylu
+
+SV Werder Bremen
+62	79	MEI	+17	19	65	43	63	65	39	49	3★	3★	Esq.
+JL
+Jan Leszczyński
+
+M'gladbach
+62	77	ZAG	+15	19	57	38	50	54	62	66	2★	3★	Dir.
+RA
+Raif Adam
+
+SV Elversberg
+62	76	MD	+14	21	71	59	56	65	31	47	3★	3★	Esq.
+MM
+Malek El Mala
+
+1. FC Köln
+62	74	ATA	+12	21	56	58	48	58	49	59	3★	3★	Dir.
+CL
+Clemens Lippmann
+
+SC Paderborn 07
+62	70	LD	+8	20	82	33	52	63	58	67	2★	3★	Dir.
+AM
+Albert Millgramm
+
+SC Paderborn 07
+62	69	PE	+7	22	74	63	52	67	30	50	3★	3★	Dir.
+AG
+Alexander Groiß
+
+VfB Stuttgart
+62	66	ZAG	+4	28	53	45	47	50	60	72	2★	3★	Dir.
+ES
+Enzo dos Santos
+
+Borussia Dortmund
+61	85	MC	+24	17	69	40	61	66	51	58	4★	3★	Dir.
+KD
+Kenan Doganay
+
+Leverkusen
+61	82	VOL	+21	17	62	44	56	59	60	59	2★	4★	Dir.
+TP
+Tiago Poller
+
+TSG Hoffenheim
+61	81	MEI	+20	19	64	53	57	64	40	42	4★	4★	Dir.
+MJ
+Martin James
+
+1. FC Köln
+61	81	GOL	+20	18	60	55	62	65	35	58	1★	3★	Dir.
+SD
+Santos Daiber
+
+FC Bayern München
+61	80	VOL	+19	19	57	49	58	59	58	47	2★	3★	Dir.
+DB
+Dustin Buck
+
+Leverkusen
+61	79	MD	+18	18	78	55	56	62	31	55	3★	3★	Dir.
+DA
+Danfa
+
+M'gladbach
+61	77	ATA	+16	19	69	63	51	61	33	54	3★	2★	Dir.
+AR
+Arian Römers
+
+SV Werder Bremen
+61	77	MC	+16	19	66	51	61	58	54	55	2★	3★	Dir.
+JU
+Josiah Kaled Uwakhonye
+
+M'gladbach
+61	75	PE	+14	19	76	58	54	61	26	47	3★	4★	Dir.
+EH
+Emil Højlund
+
+FC Schalke 04
+61	73	ATA	+12	21	72	57	48	59	28	67	2★	3★	Dir.
+NM
+Niklas Mohr
+
+SC Paderborn 07
+61	68	LE	+7	22	62	46	51	56	59	55	2★	3★	Esq.
+LS
+Lion Schweers
+
+M'gladbach
+61	67	ZAG	+6	30	51	31	45	42	59	66	2★	2★	Dir.
+FL
+Frank Lehmann
+
+SV Elversberg
+61	62	GOL	+1	37	63	62	65	60	33	57	1★	3★	Dir.
+Jogador	OVR	POT	POS	EVOL.	IDADE	RIT	FIN	PAS	DRI	DEF	FÍS	SKILLS	P. FRACO	PÉ
+TS
+Tim Schnitzer
+
+FC Augsburg
+60	80	VOL	+20	18	54	46	54	60	56	56	2★	3★	Dir.
+BH
+Ben Hawighorst
+
+Leverkusen
+60	79	ZAG	+19	18	53	30	45	47	62	60	2★	3★	Esq.
+AŠ
+Amil Šiljević
+
+Frankfurt
+60	78	GOL	+18	19	61	54	60	65	18	56	1★	3★	Dir.
+TS
+Tristan Spranger
+
+TSG Hoffenheim
+60	78	ZAG	+18	19	64	26	34	40	57	61	2★	3★	Esq.
+FP
+Florian Pruhs
+
+SC Paderborn 07
+60	77	GOL	+17	20	61	58	57	66	32	50	1★	3★	Dir.
+JF
+Jonathan Friemel
+
+1. FC Köln
+60	76	LE	+16	19	67	32	50	62	56	50	2★	4★	Esq.
+NA
+Natnael Abraha
+
+TSG Hoffenheim
+60	75	LD	+15	18	63	26	48	49	58	57	2★	2★	Dir.
+RT
+Rouven Tarnutzer
+
+SC Freiburg
+60	75	MC	+15	19	62	44	59	61	56	55	2★	3★	Dir.
+AK
+Assad Kotya-Fofana
+
+1. FC Köln
+60	75	ZAG	+15	18	63	35	43	48	61	63	2★	3★	Dir.
+JS
+Johannes Siebeking
+
+FC Schalke 04
+60	74	GOL	+14	20	59	56	55	62	27	58	1★	3★	Esq.
+JF
+Julien Friedrich
+
+Union Berlin
+60	74	PE	+14	20	67	60	56	63	52	41	3★	3★	Esq.
+JA
+Joel Agyekum
+
+Hamburger SV
+60	73	ZAG	+13	21	54	29	46	39	62	64	2★	3★	Esq.
+SN
+Shafiq Nandja
+
+Hamburger SV
+60	73	ZAG	+13	19	54	33	39	41	60	61	2★	2★	Dir.
+EG
+Edion Gashi
+
+FC Schalke 04
+60	73	MEI	+13	20	63	57	57	61	44	49	3★	4★	Dir.
+MK
+Mahmut Kücüksahin
+
+FC Augsburg
+60	72	VOL	+12	22	46	36	55	58	60	47	2★	3★	Dir.
+EE
+Elias Etringer
+
+SV Elversberg
+60	72	GOL	+12	19	61	58	59	61	45	60	1★	3★	Dir.
+CK
+Cassiano Kiala
+
+FC Bayern München
+59	83	ZAG	+24	17	58	26	39	40	64	44	2★	3★	Dir.
+SK
+Samba Konaté
+
+RB Leipzig
+59	82	ATA	+23	17	68	58	51	57	29	60	2★	3★	Dir.
+DS
+Duje Slišković
+
+Union Berlin
+59	80	MC	+21	18	68	47	59	60	52	63	2★	3★	Dir.
+BK
+Benno Kaltefleiter
+
+RB Leipzig
+59	79	VOL	+20	18	52	46	55	56	59	58	2★	3★	Dir.
+MC
+Maycon Cardozo
+
+FC Bayern München
+59	79	MD	+20	18	66	52	55	67	35	37	3★	3★	Dir.
+SS
+Stefan Smarkalev
+
+SV Werder Bremen
+59	77	GOL	+18	19	60	57	60	62	33	55	1★	3★	Dir.
+LV
+Luca Vozar
+
+FC Schalke 04
+59	76	VOL	+17	19	67	48	54	60	52	55	2★	3★	Esq.
+JF
+Jykese Fields
+
+TSG Hoffenheim
+59	76	ATA	+17	19	71	58	36	61	25	54	2★	3★	Dir.
+LE
+Lasse Eickel
+
+SC Paderborn 07
+59	76	ATA	+17	18	63	60	47	56	28	57	2★	4★	Dir.
+VW
+Vigo Wernet
+
+SC Paderborn 07
+59	76	MC	+17	17	66	42	58	60	52	52	2★	3★	Dir.
+KO
+Kelvin Ojo
+
+Hamburger SV
+59	75	PE	+16	19	76	58	55	58	30	64	2★	2★	Dir.
+JB
+Jannis Bärtl
+
+FC Bayern München
+59	74	GOL	+15	20	61	59	57	59	33	62	1★	3★	Dir.
+MK
+Maximilian Kinzig
+
+1. FSV Mainz 05
+59	72	GOL	+13	23	58	58	57	60	33	59	1★	3★	Dir.
+JE
+Julian Etse
+
+Frankfurt
+59	70	ZAG	+11	20	63	29	38	40	60	60	2★	2★	Esq.
+FS
+Faik Sakar
+
+FC Augsburg
+58	80	MEI	+22	18	62	51	56	63	34	49	3★	3★	Dir.
+GN
+Gil Neves
+
+1. FC Köln
+58	80	VOL	+22	18	56	47	55	56	55	62	2★	2★	Dir.
+EY
+Ertugrul Yigit
+
+VfB Stuttgart
+58	78	MC	+20	17	68	47	55	59	53	61	2★	3★	Dir.
+JB
+Jason Bissi-Mouelle
+
+Hamburger SV
+58	75	ZAG	+17	18	59	33	36	39	59	60	2★	2★	Dir.
+ZT
+Zaid Tchibara
+
+FC Schalke 04
+58	72	PD	+14	20	65	57	54	60	26	51	3★	3★	Dir.
+LS
+Luis Seifert
+
+SV Elversberg
+58	71	ZAG	+13	22	56	32	42	46	60	57	2★	3★	Dir.
+JD
+Jannes von Diczelski
+
+Hamburger SV
+57	79	ATA	+22	17	59	59	51	57	21	49	2★	3★	Dir.
+FD
+Fernando Dickes
+
+Hamburger SV
+57	77	GOL	+20	19	60	56	55	59	34	52	1★	3★	Esq.
+FG
+Fritz Gagzow
+
+Union Berlin
+57	77	GOL	+20	17	58	56	55	56	28	53	1★	3★	Dir.
+MH
+Mats Heitmann
+
+SV Werder Bremen
+57	74	ZAG	+17	20	53	32	41	35	56	66	2★	3★	Dir.
+EL
+Elias Lahti
+
+Hamburger SV
+56	75	GOL	+19	17	58	54	53	58	30	53	1★	2★	Dir.
+TW
+Tom Wisbereit
+
+FC Augsburg
+56	72	GOL	+16	19	60	54	51	57	24	55	1★	3★	Dir.
+LW
+Lion Wagenbach
+
+TSG Hoffenheim
+56	70	PD	+14	19	65	52	50	57	30	46	2★	3★	Dir.
+MK
+Matthias Köbbing
+
+1. FC Köln
+56	59	GOL	+3	29	61	57	52	56	32	51	1★	3★	Dir.

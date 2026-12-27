@@ -50,6 +50,15 @@ import {
 } from './brasilOverallsOverride';
 import { applyWorldOverallsToClubs } from './worldOverallsOverride';
 import {
+  applyBrasilBCOverallsToClubs,
+  applyBrasilBCOverallsToFreeAgents,
+} from './brasilBCOverallsOverride';
+import { applyPremierLeagueOverallsToClubs } from './premierLeagueOverallsOverride';
+import { applyFranceOverallsToClubs } from './franceOverallsOverride';
+import { applyItalyOverallsToClubs } from './italyOverallsOverride';
+import { applySpainOverallsToClubs } from './spainOverallsOverride';
+import { applyGermanyOverallsToClubs } from './germanyOverallsOverride';
+import {
   BRAZIL_SERIES_A_B_C_META,
   BRAZIL_SERIE_D_META,
   BRAZIL_ESTADUAIS_EXTRA_META,
@@ -3692,8 +3701,20 @@ export function generateInitialClubs(): Club[] {
     consumedFreeAgentIds: dec2026Transfers.consumedFreeAgentIds,
     consumedFreeAgentNames: dec2026Transfers.consumedFreeAgentNames,
   };
-  return applyBrasilOverallsToClubs(
-    applyWorldOverallsToClubs(calibrateAllClubsRealism(dec2026Transfers.clubs))
+  return applyGermanyOverallsToClubs(
+    applySpainOverallsToClubs(
+      applyItalyOverallsToClubs(
+        applyFranceOverallsToClubs(
+          applyPremierLeagueOverallsToClubs(
+            applyBrasilBCOverallsToClubs(
+              applyBrasilOverallsToClubs(
+                applyWorldOverallsToClubs(calibrateAllClubsRealism(dec2026Transfers.clubs))
+              )
+            )
+          )
+        )
+      )
+    )
   );
 }
 
@@ -4095,14 +4116,16 @@ export function generateFreeAgents(): Player[] {
   const baseFreeAgents = buildBaseFreeAgents();
   const clubsAfter = getBaseInitialClubsReadonly();
   const delta = cachedDec2026TransfersDelta;
-  if (!delta) return applyBrasilOverallsToFreeAgents(baseFreeAgents);
-  return applyBrasilOverallsToFreeAgents(
-    applyDecember2026TransfersToFreeAgents(
-      baseFreeAgents,
-      clubsAfter,
-      delta.releasedToFreeAgents,
-      delta.consumedFreeAgentIds,
-      delta.consumedFreeAgentNames
+  if (!delta) return applyBrasilBCOverallsToFreeAgents(applyBrasilOverallsToFreeAgents(baseFreeAgents));
+  return applyBrasilBCOverallsToFreeAgents(
+    applyBrasilOverallsToFreeAgents(
+      applyDecember2026TransfersToFreeAgents(
+        baseFreeAgents,
+        clubsAfter,
+        delta.releasedToFreeAgents,
+        delta.consumedFreeAgentIds,
+        delta.consumedFreeAgentNames
+      )
     )
   );
 }
