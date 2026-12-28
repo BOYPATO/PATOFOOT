@@ -3616,7 +3616,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                           Principais Atletas
                         </span>
                         <p className="text-xs text-slate-300 leading-relaxed tabular-nums">
-                          {selectedClub.squad
+                          {[...selectedClub.squad]
+                            .sort((a, b) => b.overall - a.overall)
                             .slice(0, 4)
                             .map((p) => `${p.name} (${p.overall})`)
                             .join(' · ')}

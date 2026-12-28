@@ -833,7 +833,6 @@ import {
   filterAndPrioritizeClubsForOct2026Sync,
   getCachedOct2026SquadProfiles,
   getCurrentRealWorldSyncPeriod,
-  hydrateOct2026CacheFromServer,
   Oct2026BatchProgress,
   Oct2026ClubSquadProfile,
   Oct2026GroundingSource,
@@ -1281,6 +1280,57 @@ const CURRENT_SHAKHTAR_SP1_VERSION = 3;
 const CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION = 1;
 const CURRENT_SERIE_C_2027_FORMAT_VERSION = 1;
 
+const OFFICIAL_DB_SIGNATURE = [
+  `r${CURRENT_RATINGS_VERSION}`,
+  `brA${BRASIL_OVERALLS_VERSION}`,
+  `brBC${BRASIL_BC_OVERALLS_VERSION}`,
+  `pl${PREMIER_LEAGUE_OVERALLS_VERSION}`,
+  `fr${FRANCE_OVERALLS_VERSION}`,
+  `it${ITALY_OVERALLS_VERSION}`,
+  `es${SPAIN_OVERALLS_VERSION}`,
+  `de${GERMANY_OVERALLS_VERSION}`,
+  `w${WORLD_OVERALLS_VERSION}`,
+  `row${REST_OF_WORLD_OVERALLS_VERSION}`,
+  `tr${DECEMBER_2026_TRANSFERS_VERSION}`,
+  `stBr${BRAZIL_STADIUMS_VERSION}`,
+  `stEu${EUROPE_STADIUMS_VERSION}`,
+  `stSa${SOUTH_AMERICA_STADIUMS_VERSION}`,
+  `stWl${WORLD_STADIUMS_VERSION}`,
+  `fa${CURRENT_FREE_AGENTS_2026_VERSION}`,
+  `fla${CURRENT_FLAMENGO_ROSTER_VERSION}`,
+  `pal${CURRENT_PALMEIRAS_ROSTER_VERSION}`,
+  `sa${CURRENT_SERIE_A_2026_ROSTER_VERSION}`,
+  `sb${CURRENT_SERIE_B_2026_ROSTER_VERSION}`,
+  `sc${CURRENT_SERIE_C_2026_ROSTER_VERSION}`,
+  `est${CURRENT_ESTADUAIS_2026_VERSION}`,
+  `plR${CURRENT_PREMIER_LEAGUE_2026_ROSTER_VERSION}`,
+  `llR${CURRENT_LALIGA_2026_ROSTER_VERSION}`,
+  `blR${CURRENT_BUNDESLIGA_2026_ROSTER_VERSION}`,
+].join('|');
+
+const OFFICIAL_DB_SIG_STORAGE_KEY = 'patofoot_official_db_sig_v1';
+const STALE_AI_CACHE_STORAGE_KEYS = [
+  'patofoot_ai_oct2026_squads_v1',
+  'patofoot_sa_leagues_ai_v1',
+  'patofoot_eu_leagues_ai_v1',
+  'patofoot_world_leagues_ai_2026_v1',
+  'patofoot_ai_overalls_v1',
+] as const;
+
+function purgeStaleAiCachesIfDbUpdated(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const prevSig = window.localStorage.getItem(OFFICIAL_DB_SIG_STORAGE_KEY);
+    if (prevSig === OFFICIAL_DB_SIGNATURE) return;
+    for (const key of STALE_AI_CACHE_STORAGE_KEYS) {
+      window.localStorage.removeItem(key);
+    }
+    window.localStorage.setItem(OFFICIAL_DB_SIG_STORAGE_KEY, OFFICIAL_DB_SIGNATURE);
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
 function sanitizeSave(save: GameSave): GameSave {
   const initialClubs = generateInitialClubs();
   const initialClubById = new Map<string, Club>(initialClubs.map((c) => [c.id, c]));
@@ -1541,6 +1591,7 @@ function sanitizeSave(save: GameSave): GameSave {
     (save.germanyOverallsVersion ?? 0) < GERMANY_OVERALLS_VERSION;
   const needsRestOfWorldOverallsMigration =
     (save.restOfWorldOverallsVersion ?? 0) < REST_OF_WORLD_OVERALLS_VERSION;
+  const needsOfficialDbSync = save.officialDbSignature !== OFFICIAL_DB_SIGNATURE;
   const needsSerieD2027ParticipantsMigration =
     (save.serieD2027ParticipantsVersion ?? 0) < CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION &&
     saSeasonYear <= 2027;
@@ -1966,42 +2017,68 @@ function sanitizeSave(save: GameSave): GameSave {
                     : clubWorking.stadium.capacity,
               }
             : clubWorking.stadium;
-        if (needsBrazilStadiumsMigration && BRAZIL_STADIUMS_OVERRIDE[clubWorking.id]) {
+        if (
+          (needsBrazilStadiumsMigration || needsOfficialDbSync) &&
+          BRAZIL_STADIUMS_OVERRIDE[clubWorking.id]
+        ) {
           const ov = BRAZIL_STADIUMS_OVERRIDE[clubWorking.id];
           return {
             ...baseStadium,
             name: ov.name,
-            capacity: ov.capacity,
+            capacity:
+              (baseStadium?.level ?? 1) <= 1
+                ? ov.capacity
+                : Math.max(baseStadium.capacity, ov.capacity),
           };
         }
-        if (needsEuropeStadiumsMigration && EUROPE_STADIUMS_OVERRIDE[clubWorking.id]) {
+        if (
+          (needsEuropeStadiumsMigration || needsOfficialDbSync) &&
+          EUROPE_STADIUMS_OVERRIDE[clubWorking.id]
+        ) {
           const ov = EUROPE_STADIUMS_OVERRIDE[clubWorking.id];
           return {
             ...baseStadium,
             name: ov.name,
-            capacity: ov.capacity,
+            capacity:
+              (baseStadium?.level ?? 1) <= 1
+                ? ov.capacity
+                : Math.max(baseStadium.capacity, ov.capacity),
           };
         }
-        if (needsSouthAmericaStadiumsMigration && SOUTH_AMERICA_STADIUMS_OVERRIDE[clubWorking.id]) {
+        if (
+          (needsSouthAmericaStadiumsMigration || needsOfficialDbSync) &&
+          SOUTH_AMERICA_STADIUMS_OVERRIDE[clubWorking.id]
+        ) {
           const ov = SOUTH_AMERICA_STADIUMS_OVERRIDE[clubWorking.id];
           return {
             ...baseStadium,
             name: ov.name,
-            capacity: ov.capacity,
+            capacity:
+              (baseStadium?.level ?? 1) <= 1
+                ? ov.capacity
+                : Math.max(baseStadium.capacity, ov.capacity),
           };
         }
-        if (needsWorldStadiumsMigration && WORLD_STADIUMS_OVERRIDE[clubWorking.id]) {
+        if (
+          (needsWorldStadiumsMigration || needsOfficialDbSync) &&
+          WORLD_STADIUMS_OVERRIDE[clubWorking.id]
+        ) {
           const ov = WORLD_STADIUMS_OVERRIDE[clubWorking.id];
           return {
             ...baseStadium,
             name: ov.name,
-            capacity: ov.capacity,
+            capacity:
+              (baseStadium?.level ?? 1) <= 1
+                ? ov.capacity
+                : Math.max(baseStadium.capacity, ov.capacity),
           };
         }
         return baseStadium;
       })(),
       managerName:
-        (!save.coachingCarousel || shouldSyncGoiatubaMeta) &&
+        (!save.coachingCarousel ||
+          shouldSyncGoiatubaMeta ||
+          (needsOfficialDbSync && (save.coachingCarousel.movementHistory?.length ?? 0) === 0)) &&
         clubWorking.id !== resolvedSaveUserClubId &&
         templateClub?.managerName
           ? templateClub.managerName
@@ -4609,25 +4686,10 @@ function sanitizeSave(save: GameSave): GameSave {
   };
 
   const needsRatingsMigration = (save.ratingsVersion ?? 0) < CURRENT_RATINGS_VERSION;
-  const saCalibratedClubs = applyCalibratedSouthAmericaProfilesToClubs(
-    sanitizedClubs,
-    getCachedSouthAmericaAiProfiles()
-  );
-  const euCalibratedClubs = applyCalibratedEuropeProfilesToClubs(
-    saCalibratedClubs,
-    getCachedEuropeAiProfiles()
-  );
-  const calibratedClubs = applyCalibratedWorldProfilesToClubs(
-    euCalibratedClubs,
-    getCachedWorldAiProfiles()
-  );
 
-  const rawOct2026HydratedClubs = applyInvalidPlayersCleanup(
-    applyCachedOct2026SquadsToClubs(
-      calibratedClubs,
-      getCachedOct2026SquadProfiles()
-    )
-  );
+  // Preserve official curated database values (overalls, managers, stadiums, transfers):
+  // never overwrite loaded saves with stale browser AI caches on boot/load.
+  const rawOct2026HydratedClubs = applyInvalidPlayersCleanup(sanitizedClubs);
   const preCalibratedClubs = needsRatingsMigration
     ? calibrateAllClubsRealism(rawOct2026HydratedClubs, {
         preserveUserProgress: true,
@@ -4646,53 +4708,77 @@ function sanitizeSave(save: GameSave): GameSave {
     ? dec2026TransfersResult.clubs
     : preCalibratedClubs;
   const worldCalibratedClubs =
-    needsWorldOverallsMigration || needsRatingsMigration
+    needsWorldOverallsMigration || needsRatingsMigration || needsOfficialDbSync
       ? applyWorldOverallsToClubs(dec2026HydratedClubs)
       : dec2026HydratedClubs;
   const brasilAHydratedClubs =
-    needsBrasilOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
+    needsBrasilOverallsMigration ||
+    needsWorldOverallsMigration ||
+    needsRatingsMigration ||
+    needsOfficialDbSync
       ? applyBrasilOverallsToClubs(worldCalibratedClubs, {
           skipLineupForClubId: resolvedSaveUserClubId,
         })
       : worldCalibratedClubs;
   const brasilBCHydratedClubs =
-    needsBrasilBCOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
+    needsBrasilBCOverallsMigration ||
+    needsWorldOverallsMigration ||
+    needsRatingsMigration ||
+    needsOfficialDbSync
       ? applyBrasilBCOverallsToClubs(brasilAHydratedClubs, {
           skipLineupForClubId: resolvedSaveUserClubId,
         })
       : brasilAHydratedClubs;
   const premierLeagueHydratedClubs =
-    needsPremierLeagueOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
+    needsPremierLeagueOverallsMigration ||
+    needsWorldOverallsMigration ||
+    needsRatingsMigration ||
+    needsOfficialDbSync
       ? applyPremierLeagueOverallsToClubs(brasilBCHydratedClubs, {
           skipLineupForClubId: resolvedSaveUserClubId,
         })
       : brasilBCHydratedClubs;
   const franceHydratedClubs =
-    needsFranceOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
+    needsFranceOverallsMigration ||
+    needsWorldOverallsMigration ||
+    needsRatingsMigration ||
+    needsOfficialDbSync
       ? applyFranceOverallsToClubs(premierLeagueHydratedClubs, {
           skipLineupForClubId: resolvedSaveUserClubId,
         })
       : premierLeagueHydratedClubs;
   const italyHydratedClubs =
-    needsItalyOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
+    needsItalyOverallsMigration ||
+    needsWorldOverallsMigration ||
+    needsRatingsMigration ||
+    needsOfficialDbSync
       ? applyItalyOverallsToClubs(franceHydratedClubs, {
           skipLineupForClubId: resolvedSaveUserClubId,
         })
       : franceHydratedClubs;
   const spainHydratedClubs =
-    needsSpainOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
+    needsSpainOverallsMigration ||
+    needsWorldOverallsMigration ||
+    needsRatingsMigration ||
+    needsOfficialDbSync
       ? applySpainOverallsToClubs(italyHydratedClubs, {
           skipLineupForClubId: resolvedSaveUserClubId,
         })
       : italyHydratedClubs;
   const germanyHydratedClubs =
-    needsGermanyOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
+    needsGermanyOverallsMigration ||
+    needsWorldOverallsMigration ||
+    needsRatingsMigration ||
+    needsOfficialDbSync
       ? applyGermanyOverallsToClubs(spainHydratedClubs, {
           skipLineupForClubId: resolvedSaveUserClubId,
         })
       : spainHydratedClubs;
   const restOfWorldHydratedClubs =
-    needsRestOfWorldOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
+    needsRestOfWorldOverallsMigration ||
+    needsWorldOverallsMigration ||
+    needsRatingsMigration ||
+    needsOfficialDbSync
       ? applyRestOfWorldOverallsToClubs(germanyHydratedClubs, {
           skipLineupForClubId: resolvedSaveUserClubId,
         })
@@ -4701,7 +4787,8 @@ function sanitizeSave(save: GameSave): GameSave {
     needsDecember2026TransfersMigration ||
     needsRestOfWorldOverallsMigration ||
     needsWorldOverallsMigration ||
-    needsRatingsMigration
+    needsRatingsMigration ||
+    needsOfficialDbSync
       ? applyDecember2026TransferredOveralls(restOfWorldHydratedClubs)
       : restOfWorldHydratedClubs;
 
@@ -4749,6 +4836,7 @@ function sanitizeSave(save: GameSave): GameSave {
     spainOverallsVersion: SPAIN_OVERALLS_VERSION,
     germanyOverallsVersion: GERMANY_OVERALLS_VERSION,
     restOfWorldOverallsVersion: REST_OF_WORLD_OVERALLS_VERSION,
+    officialDbSignature: OFFICIAL_DB_SIGNATURE,
     serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
     serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
     ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,
@@ -5149,7 +5237,7 @@ function sanitizeSave(save: GameSave): GameSave {
       save.managerCareer ||
       createInitialManagerCareer(
         hydratedUserClub,
-        calibratedClubs,
+        oct2026HydratedClubs,
         seasonYear,
         currentDate,
         fixturesCopaBrasil,
@@ -5166,16 +5254,16 @@ function sanitizeSave(save: GameSave): GameSave {
       ),
     nationalTeam: ensureUpgradedNationalTeamState(
       save.nationalTeam,
-      calibratedClubs,
+      oct2026HydratedClubs,
       Number(currentDate.slice(0, 4)) || seasonYear
     ),
     coachingCarousel: ensureCoachingCarouselState({
       ...save,
-      clubs: calibratedClubs,
+      clubs: oct2026HydratedClubs,
     }),
     lockerRoom: ensureLockerRoomState({
       ...save,
-      clubs: calibratedClubs,
+      clubs: oct2026HydratedClubs,
     }),
     drawnCompetitions: save.drawnCompetitions || [],
     aiDirectorAutoNegotiate: Boolean(save.aiDirectorAutoNegotiate),
@@ -6071,86 +6159,8 @@ export default function App() {
       })
       .catch(() => {});
 
-    void syncOverallsWithGeminiAI(gameState, {
-      targetClubId: gameState.userClubId,
-      forceRefresh: false,
-      maxPlayers: 40,
-    })
-      .then((ovrRes) => {
-        if (cancelled || Object.keys(ovrRes.resolvedById).length === 0) return;
-        setGameState((prev) => {
-          if (!prev) return prev;
-          return applyAiOverallsToSave(prev, ovrRes.resolvedById);
-        });
-      })
-      .catch(() => {});
-
-    const userSaLeague = getClubSouthAmericanLeagueId(
-      gameState.clubs.find((c) => c.id === gameState.userClubId)
-    );
-    if (userSaLeague) {
-      void calibrateSouthAmericanLeagueWithAI(gameState.clubs, userSaLeague, false)
-        .then((saRes) => {
-          if (cancelled || saRes.calibratedCount === 0) return;
-          setGameState((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  clubs: applyCalibratedSouthAmericaProfilesToClubs(
-                    prev.clubs,
-                    getCachedSouthAmericaAiProfiles()
-                  ),
-                }
-              : prev
-          );
-        })
-        .catch(() => {});
-    }
-
-    const userEuLeague = getClubEuropeanLeagueId(
-      gameState.clubs.find((c) => c.id === gameState.userClubId)
-    );
-    if (userEuLeague) {
-      void calibrateEuropeanLeagueWithAI(gameState.clubs, userEuLeague, false)
-        .then((euRes) => {
-          if (cancelled || euRes.calibratedCount === 0) return;
-          setGameState((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  clubs: applyCalibratedEuropeProfilesToClubs(
-                    prev.clubs,
-                    getCachedEuropeAiProfiles()
-                  ),
-                }
-              : prev
-          );
-        })
-        .catch(() => {});
-    }
-
-    const userWlLeague = getClubWorldLeagueId(
-      gameState.clubs.find((c) => c.id === gameState.userClubId)
-    );
-    if (userWlLeague) {
-      void calibrateWorldLeagueWithAI(gameState.clubs, userWlLeague, false)
-        .then((wlRes) => {
-          if (cancelled || wlRes.calibratedCount === 0) return;
-          setGameState((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  clubs: applyCalibratedWorldProfilesToClubs(
-                    prev.clubs,
-                    getCachedWorldAiProfiles()
-                  ),
-                }
-              : prev
-          );
-        })
-        .catch(() => {});
-    }
-
+    // Automatic AI overall/manager overwrites intentionally disabled so curated database
+    // updates (overalls, real managers, stadiums, transfers) always remain intact.
     return () => {
       cancelled = true;
     };
@@ -6174,20 +6184,10 @@ export default function App() {
   const latestGameStateForOctRef = useRef<GameSave | null>(gameState);
   latestGameStateForOctRef.current = gameState;
 
-  // Hydrate persistent server-side AI/API squad cache on boot (for Title Screen & new careers)
+  // Purge stale browser AI caches whenever the official curated database updates
+  // (never silently download old server squad cache over the official database on boot)
   useEffect(() => {
-    let active = true;
-    void hydrateOct2026CacheFromServer()
-      .then((serverRes) => {
-        if (!active) return;
-        const syncedIds = Object.keys(serverRes.profilesByClubId);
-        if (syncedIds.length === 0) return;
-        setOct2026CacheVersion((v) => v + 1);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
+    purgeStaleAiCachesIfDbUpdated();
   }, []);
 
   const handleCalibrateSouthAmericaLeagueWithAI = useCallback(
@@ -6668,24 +6668,9 @@ export default function App() {
             : 1.0;
         const budgetMultiplier = difficultyBudgetMult * chosenChallenge.budgetMultiplier;
 
-        const baseClubs = getBaseInitialClubsReadonly();
-        const withOverrides = applyCachedOct2026SquadsToClubs(
-          applyCalibratedWorldProfilesToClubs(
-            applyCalibratedEuropeProfilesToClubs(
-              applyCalibratedSouthAmericaProfilesToClubs(
-                baseClubs,
-                getCachedSouthAmericaAiProfiles()
-              ),
-              getCachedEuropeAiProfiles()
-            ),
-            getCachedWorldAiProfiles()
-          ),
-          getCachedOct2026SquadProfiles()
-        );
-        const clubs =
-          withOverrides === baseClubs
-            ? baseClubs
-            : calibrateAllClubsRealism(withOverrides, { preserveUserProgress: false });
+        // Always start new careers from the exact official curated database so overalls,
+        // managers, stadiums, and transfers match the team picker 1:1.
+        const clubs = getBaseInitialClubsReadonly();
         const customClub = options?.customClub;
         const updatedClubs = clubs.map((baseClub) => {
       const c = customClub && baseClub.id === customClub.id ? customClub : baseClub;
@@ -6956,6 +6941,7 @@ export default function App() {
       spainOverallsVersion: SPAIN_OVERALLS_VERSION,
       germanyOverallsVersion: GERMANY_OVERALLS_VERSION,
       restOfWorldOverallsVersion: REST_OF_WORLD_OVERALLS_VERSION,
+      officialDbSignature: OFFICIAL_DB_SIGNATURE,
       serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
       serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
       ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,
@@ -7428,13 +7414,7 @@ export default function App() {
   const titleInitialClubs = useMemo(() => {
     if (!needsTitleCatalog) return [];
     void oct2026CacheVersion;
-    const cachedProfiles = getCachedOct2026SquadProfiles();
-    const base = getBaseInitialClubsReadonly();
-    return Object.keys(cachedProfiles).length > 0
-      ? calibrateAllClubsRealism(applyCachedOct2026SquadsToClubs(base, cachedProfiles), {
-          preserveUserProgress: false,
-        })
-      : base;
+    return getBaseInitialClubsReadonly();
   }, [needsTitleCatalog, oct2026CacheVersion]);
 
   const titleCoverage = useMemo(() => {
@@ -14248,6 +14228,7 @@ export default function App() {
         spainOverallsVersion: SPAIN_OVERALLS_VERSION,
         germanyOverallsVersion: GERMANY_OVERALLS_VERSION,
         restOfWorldOverallsVersion: REST_OF_WORLD_OVERALLS_VERSION,
+        officialDbSignature: OFFICIAL_DB_SIGNATURE,
         serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
         serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
         ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,
