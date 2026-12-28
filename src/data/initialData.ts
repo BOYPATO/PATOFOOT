@@ -40,6 +40,7 @@ import { applyBrazilStadiumsOverride } from './brazilStadiumsOverride';
 import { applyEuropeStadiumsOverride } from './europeStadiumsOverride';
 import { applySouthAmericaStadiumsOverride } from './southAmericaStadiumsOverride';
 import { applyWorldStadiumsOverride } from './worldStadiumsOverride';
+import { applyEuropeTop5ManagersOverride } from './europeTop5ManagersOverride';
 import {
   applyDecember2026TransfersToClubs,
   applyDecember2026TransfersToFreeAgents,
@@ -3685,11 +3686,13 @@ export function generateInitialClubs(): Club[] {
     seen.add(club.id);
     uniqueClubs.push(club);
   }
-  const clubsBeforeDecTransfers = applyWorldStadiumsOverride(
-    applySouthAmericaStadiumsOverride(
-      applyEuropeStadiumsOverride(
-        applyBrazilStadiumsOverride(
-          applyVerifiedClubCrestsToClubs(ensureArgentina2027ClubTiers(uniqueClubs))
+  const clubsBeforeDecTransfers = applyEuropeTop5ManagersOverride(
+    applyWorldStadiumsOverride(
+      applySouthAmericaStadiumsOverride(
+        applyEuropeStadiumsOverride(
+          applyBrazilStadiumsOverride(
+            applyVerifiedClubCrestsToClubs(ensureArgentina2027ClubTiers(uniqueClubs))
+          )
         )
       )
     )
@@ -3730,11 +3733,24 @@ let cachedDec2026TransfersDelta: {
   consumedFreeAgentNames: Set<string>;
 } | null = null;
 
+let cachedReadonlyClubByIdMap: Map<string, Club> | null = null;
+let cachedFreeAgents: Player[] | null = null;
+
 export function getBaseInitialClubsReadonly(): Club[] {
   if (!cachedReadonlyClubs) {
     cachedReadonlyClubs = generateInitialClubs();
+    cachedReadonlyClubByIdMap = null;
+    cachedFreeAgents = null;
   }
   return cachedReadonlyClubs;
+}
+
+export function getBaseInitialClubByIdMapReadonly(): Map<string, Club> {
+  const clubs = getBaseInitialClubsReadonly();
+  if (!cachedReadonlyClubByIdMap) {
+    cachedReadonlyClubByIdMap = new Map<string, Club>(clubs.map((c) => [c.id, c]));
+  }
+  return cachedReadonlyClubByIdMap;
 }
 
 // === LEAGUE SCHEDULE & STANDINGS ===
@@ -4139,8 +4155,11 @@ function dedupeFreeAgentsAgainstClubs(freeAgents: Player[], clubs: Club[]): Play
 }
 
 export function generateFreeAgents(): Player[] {
-  const baseFreeAgents = buildBaseFreeAgents();
   const clubsAfter = getBaseInitialClubsReadonly();
+  if (cachedFreeAgents) {
+    return cachedFreeAgents.slice();
+  }
+  const baseFreeAgents = buildBaseFreeAgents();
   const delta = cachedDec2026TransfersDelta;
   const combined = !delta
     ? baseFreeAgents
@@ -4151,8 +4170,9 @@ export function generateFreeAgents(): Player[] {
         delta.consumedFreeAgentIds,
         delta.consumedFreeAgentNames
       );
-  return dedupeFreeAgentsAgainstClubs(
+  cachedFreeAgents = dedupeFreeAgentsAgainstClubs(
     applyBrasilBCOverallsToFreeAgents(applyBrasilOverallsToFreeAgents(combined)),
     clubsAfter
   );
+  return cachedFreeAgents.slice();
 }

@@ -116,6 +116,7 @@ import {
 import { 
   generateInitialClubs, 
   getBaseInitialClubsReadonly,
+  getBaseInitialClubByIdMapReadonly,
   generateLeagueSchedule, 
   buildSerieBPlayoffFixtures,
   generateInitialStandings, 
@@ -215,6 +216,10 @@ import {
   WORLD_STADIUMS_OVERRIDE,
   WORLD_STADIUMS_VERSION,
 } from './data/worldStadiumsOverride';
+import {
+  EUROPE_TOP5_MANAGERS_VERSION,
+  EUROPE_TOP5_MANAGERS_OVERRIDE,
+} from './data/europeTop5ManagersOverride';
 import {
   DECEMBER_2026_TRANSFERS_VERSION,
   applyDecember2026TransfersToClubs,
@@ -1296,6 +1301,7 @@ const OFFICIAL_DB_SIGNATURE = [
   `stEu${EUROPE_STADIUMS_VERSION}`,
   `stSa${SOUTH_AMERICA_STADIUMS_VERSION}`,
   `stWl${WORLD_STADIUMS_VERSION}`,
+  `mgrEu5${EUROPE_TOP5_MANAGERS_VERSION}`,
   `fa${CURRENT_FREE_AGENTS_2026_VERSION}`,
   `fla${CURRENT_FLAMENGO_ROSTER_VERSION}`,
   `pal${CURRENT_PALMEIRAS_ROSTER_VERSION}`,
@@ -1332,8 +1338,8 @@ function purgeStaleAiCachesIfDbUpdated(): void {
 }
 
 function sanitizeSave(save: GameSave): GameSave {
-  const initialClubs = generateInitialClubs();
-  const initialClubById = new Map<string, Club>(initialClubs.map((c) => [c.id, c]));
+  const initialClubs = getBaseInitialClubsReadonly();
+  const initialClubById = getBaseInitialClubByIdMapReadonly();
   const seenIds = new Set<string>();
   const needsCalendarMigration = (save.calendarVersion || 0) < 5;
   const needsDomesticCupsAndEuScheduleV6 = (save.calendarVersion || 0) < 6;
@@ -1592,6 +1598,8 @@ function sanitizeSave(save: GameSave): GameSave {
   const needsRestOfWorldOverallsMigration =
     (save.restOfWorldOverallsVersion ?? 0) < REST_OF_WORLD_OVERALLS_VERSION;
   const needsOfficialDbSync = save.officialDbSignature !== OFFICIAL_DB_SIGNATURE;
+  const needsEuropeTop5ManagersMigration =
+    (save.europeTop5ManagersVersion ?? 0) < EUROPE_TOP5_MANAGERS_VERSION;
   const needsSerieD2027ParticipantsMigration =
     (save.serieD2027ParticipantsVersion ?? 0) < CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION &&
     saSeasonYear <= 2027;
@@ -2076,11 +2084,15 @@ function sanitizeSave(save: GameSave): GameSave {
         return baseStadium;
       })(),
       managerName:
-        (!save.coachingCarousel ||
-          shouldSyncGoiatubaMeta ||
-          (needsOfficialDbSync && (save.coachingCarousel.movementHistory?.length ?? 0) === 0)) &&
         clubWorking.id !== resolvedSaveUserClubId &&
-        templateClub?.managerName
+        needsEuropeTop5ManagersMigration &&
+        EUROPE_TOP5_MANAGERS_OVERRIDE[clubWorking.id]
+          ? EUROPE_TOP5_MANAGERS_OVERRIDE[clubWorking.id]
+          : (!save.coachingCarousel ||
+              shouldSyncGoiatubaMeta ||
+              (needsOfficialDbSync && (save.coachingCarousel.movementHistory?.length ?? 0) === 0)) &&
+            clubWorking.id !== resolvedSaveUserClubId &&
+            templateClub?.managerName
           ? templateClub.managerName
           : clubWorking.managerName,
       division: resolvedDivision,
@@ -4837,6 +4849,7 @@ function sanitizeSave(save: GameSave): GameSave {
     germanyOverallsVersion: GERMANY_OVERALLS_VERSION,
     restOfWorldOverallsVersion: REST_OF_WORLD_OVERALLS_VERSION,
     officialDbSignature: OFFICIAL_DB_SIGNATURE,
+    europeTop5ManagersVersion: EUROPE_TOP5_MANAGERS_VERSION,
     serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
     serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
     ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,
@@ -6188,6 +6201,27 @@ export default function App() {
   // (never silently download old server squad cache over the official database on boot)
   useEffect(() => {
     purgeStaleAiCachesIfDbUpdated();
+    // Pre-warm the curated clubs & free agents cache during idle time so opening
+    // the team picker or starting a new career happens instantaneously.
+    if (typeof window === 'undefined') return;
+    const warm = () => {
+      try {
+        getBaseInitialClubsReadonly();
+        generateFreeAgents();
+      } catch {
+        // Ignore idle warm errors
+      }
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(warm, { timeout: 1500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(warm, 600);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const handleCalibrateSouthAmericaLeagueWithAI = useCallback(
@@ -6474,7 +6508,7 @@ export default function App() {
       oct2026AbortRef.current = controller;
 
       const sourceClubs = applyCachedOct2026SquadsToClubs(
-        generateInitialClubs(),
+        getBaseInitialClubsReadonly(),
         getCachedOct2026SquadProfiles()
       );
 
@@ -6651,7 +6685,7 @@ export default function App() {
 
     const yieldToUi = () =>
       new Promise<void>((resolve) => {
-        setTimeout(resolve, 16);
+        setTimeout(resolve, 0);
       });
 
     void (async () => {
@@ -6942,6 +6976,7 @@ export default function App() {
       germanyOverallsVersion: GERMANY_OVERALLS_VERSION,
       restOfWorldOverallsVersion: REST_OF_WORLD_OVERALLS_VERSION,
       officialDbSignature: OFFICIAL_DB_SIGNATURE,
+      europeTop5ManagersVersion: EUROPE_TOP5_MANAGERS_VERSION,
       serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
       serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
       ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,
@@ -7377,13 +7412,13 @@ export default function App() {
   }, [upcomingUserFixture, gameState, isShowingTitleScreen]);
 
   const upcomingOpponentClub = useMemo(() => {
-    if (!upcomingUserFixture || !activeUserClub || !gameState || isShowingTitleScreen) return null;
+    if (!upcomingUserFixture || !activeUserClub || isShowingTitleScreen) return null;
     const oppId =
       upcomingUserFixture.homeTeamId === activeUserClub.id
         ? upcomingUserFixture.awayTeamId
         : upcomingUserFixture.homeTeamId;
     return clubsWithWorldGuests.find((c) => c.id === oppId) || null;
-  }, [upcomingUserFixture, activeUserClub, gameState, clubsWithWorldGuests, isShowingTitleScreen]);
+  }, [upcomingUserFixture, activeUserClub, clubsWithWorldGuests, isShowingTitleScreen]);
 
   const upcomingRivalry = useMemo(
     () => (isShowingTitleScreen ? null : getMatchRivalryInfo(activeUserClub, upcomingOpponentClub)),
@@ -7391,13 +7426,13 @@ export default function App() {
   );
 
   const watchlistPlayerIds = useMemo(() => {
-    if (!gameState || isShowingTitleScreen) return [];
-    return (gameState.watchlist || []).map((entry) => entry.playerId);
-  }, [gameState, isShowingTitleScreen]);
+    if (!gameState?.watchlist || isShowingTitleScreen) return [];
+    return gameState.watchlist.map((entry) => entry.playerId);
+  }, [gameState?.watchlist, isShowingTitleScreen]);
 
   const oct2026Coverage = useMemo(() => {
     void oct2026CacheVersion;
-    if (!gameState || isShowingTitleScreen) {
+    if (!isOct2026ModalOpen || !gameState || isShowingTitleScreen) {
       return { totalClubs: 0, syncedClubs: 0, pendingClubs: 0, percentage: 0, regions: [] };
     }
     return computeOct2026CoverageSummary(
@@ -7405,7 +7440,55 @@ export default function App() {
       gameState.aiOct2026SquadSyncedClubIds || [],
       getCachedOct2026SquadProfiles()
     );
-  }, [gameState, oct2026CacheVersion, isShowingTitleScreen]);
+  }, [isOct2026ModalOpen, gameState?.clubs, gameState?.aiOct2026SquadSyncedClubIds, oct2026CacheVersion, isShowingTitleScreen]);
+
+  // Preload the most frequently visited lazy tab chunks quietly on idle after entering a career
+  useEffect(() => {
+    if (isShowingTitleScreen || typeof window === 'undefined') return;
+    let cancelled = false;
+    const preloaders = [
+      () => import('./components/ClubHubDashboard'),
+      () => import('./components/PitchTacticsView'),
+      () => import('./components/SquadTable'),
+      () => import('./components/TacticsPanel'),
+      () => import('./components/StandingsView'),
+      () => import('./components/TransferMarketView'),
+      () => import('./components/MyPlayersView'),
+      () => import('./components/CalendarView'),
+      () => import('./components/FinancesStadiumView'),
+      () => import('./components/InboxNewsView'),
+      () => import('./components/BoardCareerView'),
+      () => import('./components/WorldClubsExplorer'),
+      () => import('./components/CompetitionStatsHubView'),
+      () => import('./components/TrainingCenterView'),
+      () => import('./components/ScoutingView'),
+      () => import('./components/NationalTeamView'),
+      () => import('./components/TrophyCabinetView'),
+      () => import('./components/SquadManagementView'),
+      () => import('./components/ContractManagementView'),
+      () => import('./components/SponsorsView'),
+      () => import('./components/ClubAwardsHubView'),
+      () => import('./components/MatchSimulatorModal'),
+    ];
+    let idx = 0;
+    const timers: number[] = [];
+    const pump = () => {
+      if (cancelled || idx >= preloaders.length) return;
+      const batch = preloaders.slice(idx, idx + 3);
+      idx += 3;
+      for (const load of batch) {
+        void load().catch(() => {});
+      }
+      if (idx < preloaders.length) {
+        timers.push(window.setTimeout(pump, 180));
+      }
+    };
+    timers.push(window.setTimeout(pump, 250));
+    return () => {
+      cancelled = true;
+      timers.forEach((t) => window.clearTimeout(t));
+    };
+  }, [isShowingTitleScreen]);
 
   const needsTitleCatalog =
     isShowingTitleScreen &&
@@ -14229,6 +14312,7 @@ export default function App() {
         germanyOverallsVersion: GERMANY_OVERALLS_VERSION,
         restOfWorldOverallsVersion: REST_OF_WORLD_OVERALLS_VERSION,
         officialDbSignature: OFFICIAL_DB_SIGNATURE,
+        europeTop5ManagersVersion: EUROPE_TOP5_MANAGERS_VERSION,
         serieD2027ParticipantsVersion: CURRENT_SERIE_D_2027_PARTICIPANTS_VERSION,
         serieC2027FormatVersion: CURRENT_SERIE_C_2027_FORMAT_VERSION,
         ecuador2026RosterVersion: CURRENT_ECUADOR_2026_ROSTER_VERSION,
@@ -17038,7 +17122,7 @@ export default function App() {
             </div>
           )}
 
-          <TabErrorBoundary resetKey={activeTab} onRecoverToHub={() => setActiveTab('hub')}>
+          <TabErrorBoundary resetKey={activeTab} onRecoverToHub={() => handleNavigateTab('hub')}>
           <Suspense fallback={<LazyViewFallback />}>
           {/* Tab: Central do Clube (Executive Hub Dashboard) */}
           {activeTab === 'hub' && (
@@ -17053,35 +17137,35 @@ export default function App() {
                 if (tab === 'standings') {
                   setStandingsInitialSubTab(undefined);
                 }
-                setActiveTab(tab);
+                handleNavigateTab(tab);
               }}
               onOpenStandingsSubTab={(subTab) => {
                 setStandingsInitialComp(undefined);
                 setStandingsInitialSubTab(subTab);
                 setStandingsCompNonce((n) => n + 1);
-                setActiveTab('standings');
+                handleNavigateTab('standings');
               }}
               onOpenContracts={() => {
                 setSquadSubView('contracts');
-                setActiveTab('squad');
+                handleNavigateTab('squad');
               }}
               onInspectClub={(clubId) => {
                 setInspectedClubId(clubId);
                 setInspectedPlayerId(undefined);
                 setClubInspectNonce((n) => n + 1);
-                setActiveTab('clubs');
+                handleNavigateTab('clubs');
               }}
               onInspectClubPlayer={(clubId, playerId) => {
                 setInspectedClubId(clubId);
                 setInspectedPlayerId(playerId);
                 setClubInspectNonce((n) => n + 1);
-                setActiveTab('clubs');
+                handleNavigateTab('clubs');
               }}
               onOpenMarketTarget={(tab, searchQuery) => {
                 setMarketInitialTab(tab);
                 setMarketInitialSearch(searchQuery || '');
                 setMarketSearchNonce((n) => n + 1);
-                setActiveTab('market');
+                handleNavigateTab('market');
               }}
               onToggleWatchlistPlayer={handleToggleWatchlistPlayer}
               onUpdateTactics={handleUpdateTactics}
@@ -17113,26 +17197,26 @@ export default function App() {
               onToggleClassicFastMode={handleToggleClassicFastMode}
               onOpenFanFeed={() => {
                 setInboxInitialSubTab('fan_feed');
-                setActiveTab('inbox');
+                handleNavigateTab('inbox');
               }}
               onOpenDilemmasModal={() => setIsDilemmaModalOpen(true)}
               onOpenPreSeason={() => {
                 setCalendarInitialMode('preseason');
-                setActiveTab('calendar');
+                handleNavigateTab('calendar');
               }}
               onDeclinePreSeason={handleDeclinePreSeason}
               onOpenBoardRequests={() => {
                 setBoardSubTab('requests');
-                setActiveTab('board');
+                handleNavigateTab('board');
               }}
               onOpenLoanedPlayers={() => {
                 setSquadSubView('loans');
-                setActiveTab('squad');
+                handleNavigateTab('squad');
               }}
               allFixtures={allCompetitionsFixtures}
               onOpenClubPantheon={() => {
                 setTrophiesSubTab('pantheon');
-                setActiveTab('trophies');
+                handleNavigateTab('trophies');
               }}
             />
           )}
@@ -17148,7 +17232,7 @@ export default function App() {
               onComparePlayer={(player, club) =>
                 setComparingGlobalPlayer({ player, club: club ?? userClub })
               }
-              onNavigateTab={(tab) => setActiveTab(tab)}
+              onNavigateTab={(tab) => handleNavigateTab(tab)}
               onNavigateSquadSubView={(subView) => {
                 setSquadSubView(subView);
                 setActiveTab('squad');

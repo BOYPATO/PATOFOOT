@@ -43,10 +43,10 @@ const OPENING_CHAPTERS: OpeningChapter[] = [
     id: 'world',
     indexLabel: '01',
     tag: 'UNIVERSO GLOBAL',
-    title: '1.370 Clubes e 72 Ligas Reais',
+    title: '2.587 Clubes e 95 Ligas Reais',
     description:
-      'Do Brasileirão Séries A, B, C e D e todos os 27 Estaduais às ligas da Europa, Américas, Ásia e África com escudos oficiais.',
-    highlights: ['27 Estaduais Completos', '72 Ligas Jogáveis', '1.370 Escudos Oficiais'],
+      'Do Brasileirão Séries A, B, C e D e todos os 27 Estaduais às ligas da Europa, Américas, Ásia e África em 98 países.',
+    highlights: ['27 Estaduais Completos', '95 Ligas Jogáveis', '2.315 Escudos Oficiais'],
     accentText: 'text-emerald-300',
     accentBar: 'bg-emerald-400',
     icon: Globe2,

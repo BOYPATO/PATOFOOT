@@ -198,6 +198,15 @@ export default defineConfig(() => {
             ) {
               return 'data-world-rosters';
             }
+            if (id.includes('OverallsOverride') || id.includes('clubEloOveralls')) {
+              return 'data-overalls';
+            }
+            if (id.includes('StadiumsOverride') || id.includes('europeTop5ManagersOverride')) {
+              return 'data-meta-overrides';
+            }
+            if (id.includes('december2026TransfersOverride')) {
+              return 'data-transfers';
+            }
             return undefined;
           },
         },

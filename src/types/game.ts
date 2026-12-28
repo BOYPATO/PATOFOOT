@@ -2937,6 +2937,7 @@ export interface GameSave {
   germanyOverallsVersion?: number;
   restOfWorldOverallsVersion?: number;
   officialDbSignature?: string;
+  europeTop5ManagersVersion?: number;
   serieD2027ParticipantsVersion?: number;
   serieC2027FormatVersion?: number;
   superMundial2029Version?: number;
