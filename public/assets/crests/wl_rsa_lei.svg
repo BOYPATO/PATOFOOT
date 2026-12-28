@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Leicesterford City FC">
+  <defs>
+    <clipPath id="clip_wlrsalei"><path d="M24 25 Q42 15 60 26 Q78 15 96 25 L92 67 C89 86 75 99 60 107 C45 99 31 86 28 67 Z"/></clipPath>
+    <linearGradient id="grd_wlrsalei" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.24"/>
+    </linearGradient>
+  </defs>
+  <path d="M18 20 Q39 8 60 20 Q81 8 102 20 L98 68 C94 90 78 105 60 114 C42 105 26 90 22 68 Z" fill="#4e74e0" stroke="#d4af37" stroke-width="2.2"/>
+  <g clip-path="url(#clip_wlrsalei)">
+    <rect x="0" y="0" width="60" height="120" fill="#1d4ed8"/><rect x="60" y="0" width="60" height="120" fill="#facc15"/>
+    <rect x="0" y="0" width="120" height="120" fill="url(#grd_wlrsalei)"/>
+    <circle cx="60" cy="32" r="7.5" fill="#d4af37" opacity="0.95" stroke="#00000044" stroke-width="0.8"/>
+    <rect x="12" y="45" width="96" height="29" rx="4" fill="#1d4ed8" stroke="#d4af37" stroke-width="2"/>
+    <text x="60" y="60.5" text-anchor="middle" dominant-baseline="central" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="19" letter-spacing="1.2" fill="#ffffff">LEI</text>
+    <path d="M46 84 L60 95 L74 84" fill="none" stroke="#d4af37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M24 25 Q42 15 60 26 Q78 15 96 25 L92 67 C89 86 75 99 60 107 C45 99 31 86 28 67 Z" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1"/>
+</svg>

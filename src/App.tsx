@@ -305,7 +305,7 @@ import { applySoccerWikiGhanaPackToSave } from './utils/soccerWikiGhanaEngine';
 import { applySoccerWikiIvoryCoastPackToSave } from './utils/soccerWikiIvoryCoastEngine';
 import { applySoccerWikiCameroonPackToSave } from './utils/soccerWikiCameroonEngine';
 import { applySoccerWikiNewZealandPackToSave } from './utils/soccerWikiNewZealandEngine';
-import { applyVerifiedClubCrestsToClubs } from './data/clubCrestsCatalog';
+import { applyVerifiedClubCrestsToClubs, CLUB_CRESTS_VERSION } from './data/clubCrestsCatalog';
 import { soundEngine } from './services/soundEngine';
 import { Header } from './components/Header';
 import { GameSidebar } from './components/GameSidebar';
@@ -1302,6 +1302,7 @@ const OFFICIAL_DB_SIGNATURE = [
   `stSa${SOUTH_AMERICA_STADIUMS_VERSION}`,
   `stWl${WORLD_STADIUMS_VERSION}`,
   `mgrEu5${EUROPE_TOP5_MANAGERS_VERSION}`,
+  `cr${CLUB_CRESTS_VERSION}`,
   `fa${CURRENT_FREE_AGENTS_2026_VERSION}`,
   `fla${CURRENT_FLAMENGO_ROSTER_VERSION}`,
   `pal${CURRENT_PALMEIRAS_ROSTER_VERSION}`,

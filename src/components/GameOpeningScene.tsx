@@ -46,7 +46,7 @@ const OPENING_CHAPTERS: OpeningChapter[] = [
     title: '2.587 Clubes e 95 Ligas Reais',
     description:
       'Do Brasileirão Séries A, B, C e D e todos os 27 Estaduais às ligas da Europa, Américas, Ásia e África em 98 países.',
-    highlights: ['27 Estaduais Completos', '95 Ligas Jogáveis', '2.315 Escudos Oficiais'],
+    highlights: ['27 Estaduais Completos', '95 Ligas Jogáveis', '2.587 Clubes com Escudo'],
     accentText: 'text-emerald-300',
     accentBar: 'bg-emerald-400',
     icon: Globe2,
