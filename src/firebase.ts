@@ -22,10 +22,7 @@ function createFirestoreInstance(): Firestore {
     return initializeFirestore(
       app,
       {
-        experimentalForceLongPolling: true,
-        experimentalLongPollingOptions: {
-          timeoutSeconds: 20,
-        },
+        experimentalAutoDetectLongPolling: true,
         ignoreUndefinedProperties: true,
       },
       firebaseConfig.firestoreDatabaseId
@@ -44,18 +41,45 @@ setPersistence(auth, browserLocalPersistence).catch((err) => {
   console.warn('[Firebase Auth Persistence Warning]:', err);
 });
 
-async function testConnection(): Promise<void> {
+let connectionRetryTimer: ReturnType<typeof setTimeout> | null = null;
+
+async function testConnection(attempt = 0): Promise<void> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     return;
   }
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
+    const code =
+      error && typeof error === 'object' && 'code' in error
+        ? String((error as { code?: unknown }).code || '')
+        : '';
+    // A permission-denied response confirms the Firestore backend is reachable and rules are active
+    if (code === 'permission-denied') {
+      return;
+    }
+
     const message = error instanceof Error ? error.message : String(error);
+    const isOfflineError =
+      code === 'unavailable' ||
+      message.includes('the client is offline') ||
+      message.includes('Could not reach Cloud Firestore backend');
+
     if (
-      message.includes('the client is offline') &&
+      isOfflineError &&
       (typeof navigator === 'undefined' || navigator.onLine !== false)
     ) {
+      if (attempt < 1) {
+        await enableNetwork(db).catch(() => {});
+        if (connectionRetryTimer) {
+          clearTimeout(connectionRetryTimer);
+        }
+        connectionRetryTimer = setTimeout(() => {
+          connectionRetryTimer = null;
+          void testConnection(attempt + 1);
+        }, 3000);
+        return;
+      }
       console.error('Please check your Firebase configuration.');
     }
   }
@@ -63,9 +87,14 @@ async function testConnection(): Promise<void> {
 
 if (typeof window !== 'undefined') {
   const scheduleConnectionCheck = () => {
-    setTimeout(() => {
-      void testConnection();
-    }, 1000);
+    const run = () => {
+      void testConnection(0);
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(run, { timeout: 4000 });
+    } else {
+      setTimeout(run, 2500);
+    }
   };
 
   if (document.readyState === 'complete') {
@@ -75,10 +104,8 @@ if (typeof window !== 'undefined') {
   }
 
   window.addEventListener('online', () => {
-    void enableNetwork(db).catch(() => {});
+    void enableNetwork(db).then(() => testConnection(0)).catch(() => {});
   });
-} else {
-  void testConnection();
 }
 
 export enum OperationType {
