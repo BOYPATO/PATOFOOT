@@ -14,7 +14,7 @@ export const SA_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPlaye
         "Argentina"
       ],
       [
-        "Ezequiel Centurião",
+        "Ezequiel Centurión",
         "GOL",
         77,
         29,
@@ -780,7 +780,7 @@ export const SA_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPlaye
         "Argentina"
       ],
       [
-        "Gastão Lodico",
+        "Gastón Lodico",
         "MEI",
         76,
         28,
@@ -958,7 +958,7 @@ export const SA_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPlaye
         "Paraguai"
       ],
       [
-        "Gastão Benedetti",
+        "Gastón Benedetti",
         "LAT",
         76,
         25,
@@ -22076,7 +22076,7 @@ export const SA_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPlaye
   "paraguai": {
     "oli": [
       [
-        "Gastão Olveira",
+        "Gastón Olveira",
         "GOL",
         71,
         33,
@@ -24850,7 +24850,7 @@ export const SA_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPlaye
         "Paraguai"
       ],
       [
-        "Gastão Gerzel",
+        "Gastón Gerzel",
         "ATA",
         65,
         26,
@@ -29150,7 +29150,7 @@ export const SA_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPlaye
         "Uruguai"
       ],
       [
-        "Gastão Martirena",
+        "Gastón Martirena",
         "LAT",
         76,
         26,
@@ -29940,7 +29940,7 @@ export const SA_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPlaye
         "Uruguai"
       ],
       [
-        "Gastão Pereira",
+        "Gastón Pereira",
         "MEI",
         68,
         31,
@@ -31394,7 +31394,7 @@ export const SA_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPlaye
         "Peru"
       ],
       [
-        "Gastão Silva",
+        "Gastón Silva",
         "ZAG",
         68,
         32,

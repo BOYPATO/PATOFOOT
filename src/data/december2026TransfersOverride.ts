@@ -2,7 +2,7 @@ import { Club, DetailedRole, Division, Player, Position } from '../types/game';
 import { getClubEconomyProfile } from '../utils/clubEconomyScale';
 import { computeRealisticPotential, recalculatePlayerEconomics } from '../utils/clubRatingsEngine';
 
-export const DECEMBER_2026_TRANSFERS_VERSION = 3;
+export const DECEMBER_2026_TRANSFERS_VERSION = 4;
 
 interface ClubToClubTransferSpec {
   name: string;
@@ -123,6 +123,22 @@ const CLUB_TO_CLUB_TRANSFERS: readonly ClubToClubTransferSpec[] = [
   { name: 'Richarlison', fromClubId: 'eu_tot', toClubId: 'eu_tra_tr', age: 29, detailedRole: 'ATA' },
   { name: 'Richet Gómez', fromClubId: 'alw', toClubId: 'bol', age: 28, detailedRole: 'ZAG' },
   { name: 'Juan David Cuesta', fromClubId: 'onc', toClubId: 'jun', age: 29, detailedRole: 'LAT' },
+  // Lote 3 (Dezembro 2026)
+  { name: 'Wagner Leonardo', fromClubId: 'gre', toClubId: 'bah', age: 27, detailedRole: 'ZAG' },
+  { name: 'Rafael Santos', fromClubId: 'wl_usa_stl', toClubId: 'vil', age: 28, detailedRole: 'LAT' },
+  { name: 'Adu Ares', fromClubId: 'eu_eib', toClubId: 'wl_rus_krs', age: 25, detailedRole: 'ATA' },
+  { name: 'Marlon Ruidías', fromClubId: 'cus', toClubId: 'shu', age: 27, detailedRole: 'LAT' },
+  { name: 'Julián Araújo', fromClubId: 'eu_bou', toClubId: 'wl_mex_mty', age: 25, detailedRole: 'LAT' },
+  { name: 'Gu-rum Choi', fromClubId: 'cus', toClubId: 'per_moq', age: 28, detailedRole: 'ZAG' },
+  { name: 'Luan Cândido', fromClubId: 'vit', toClubId: 'cap', age: 25, detailedRole: 'LAT' },
+  { name: 'Juan Carlos Arana', fromClubId: 'eu_rcs', toClubId: 'eu_ovi', age: 26, detailedRole: 'ATA' },
+  { name: 'Dominik Prpić', fromClubId: 'eu_fcp', toClubId: 'eu_lev', age: 22, detailedRole: 'ZAG' },
+  { name: 'Maximiliano Falcón', fromClubId: 'wl_usa_mia', toClubId: 'eve_cl', age: 29, detailedRole: 'ZAG' },
+  { name: 'Salvador Reyes', fromClubId: 'wl_mex_leo', toClubId: 'wl_mex_nec', age: 28, detailedRole: 'LAT' },
+  { name: 'Fernando Martínez', fromClubId: 'cco', toClubId: 'arg_arj', age: 26, detailedRole: 'LAT' },
+  { name: 'Robert Santos', fromClubId: 'cha', toClubId: 'crb', age: 23, detailedRole: 'MEI' },
+  { name: 'Fabinho', fromClubId: 'cfc', toClubId: 'vil', age: 26, detailedRole: 'ATA' },
+  { name: 'Kevin Silva', fromClubId: 'mct', toClubId: 'wl_mex_jua', age: 23, detailedRole: 'ZAG' },
 ];
 
 // Grupo 2: Agentes livres já presentes no mercado → Clube do jogo
@@ -138,6 +154,8 @@ const FREE_AGENT_SIGNINGS: readonly FreeAgentSigningSpec[] = [
   { name: 'Alef Manga', toClubId: 'sbe', age: 32, detailedRole: 'ATA', overall: 72, nationality: 'Brasil' },
   { name: 'Oleksandr Zinchenko', toClubId: 'eu_ant', age: 30, detailedRole: 'LAT', overall: 79, nationality: 'Ucrânia' },
   { name: 'Rodrigo Schlegel', toClubId: 'wl_mex_jua', age: 29, detailedRole: 'ZAG', overall: 75, nationality: 'Argentina' },
+  // Lote 3 (Dezembro 2026)
+  { name: 'Marouan Azarkan', toClubId: 'wl_uae_kho', age: 25, detailedRole: 'ATA', overall: 72, nationality: 'Marrocos' },
 ];
 
 // Grupo 3A: Aposentadorias (remove do clube, não vai para agentes livres)
@@ -247,6 +265,12 @@ const RELEASES_TO_FREE_AGENTS: readonly ClubDepartureSpec[] = [
   { name: 'Santiago Kubiszyn', fromClubId: 'sa_arg2_moron', age: 24 },
   { name: 'Bård Finne', fromClubId: 'eu_bra_no', age: 31 },
   { name: 'Fabrício Daniel', fromClubId: 'sbe', age: 29 },
+  // Lote 3 (Dezembro 2026)
+  { name: 'Joshuan Berríos', fromClubId: 'cbb', age: 29 },
+  { name: 'Agustín Pérez', fromClubId: 'ven_dtv', age: 26 },
+  { name: 'Estalin Segura', fromClubId: 'eme', age: 26 },
+  { name: 'Arnór Sigurdsson', fromClubId: 'eu_kal_gr', age: 27 },
+  { name: 'Leonel Bucca', fromClubId: 'irv', age: 27 },
 ];
 
 // Grupo 3C: Empréstimos para clubes fora do jogo (remove do clube de origem)
@@ -283,6 +307,8 @@ const NEW_SIGNINGS: readonly NewSigningSpec[] = [
   { idSuffix: 'jose_martines', name: 'José Martines', toClubId: 'gua_bo', age: 24, detailedRole: 'ATA', overall: 61, nationality: 'Bolívia' },
   { idSuffix: 'elio_rufener', name: 'Elio Rufener', toClubId: 'eu_vad_ch', age: 19, detailedRole: 'MEI', overall: 62, nationality: 'Suíça' },
   { idSuffix: 'andre_bava', name: 'André Bava', toClubId: 'stc', age: 29, detailedRole: 'ATA', overall: 65, nationality: 'Brasil' },
+  // Lote 3 (Dezembro 2026)
+  { idSuffix: 'matias_esquivel', name: 'Matías Esquivel', toClubId: 'sa_arg2_ferro', age: 27, detailedRole: 'MEI', overall: 66, nationality: 'Argentina' },
 ];
 
 export const DECEMBER_2026_CONSUMED_FREE_AGENT_NAMES = new Set<string>(
@@ -874,3 +900,78 @@ export function applyInvalidPlayersCleanup(clubs: Club[]): Club[] {
   });
   return changed ? next : clubs;
 }
+
+// Preserva o overall e potencial reais exatos dos jogadores transferidos no Lote 3
+// quando a tabela de overalls de origem (ou o nivelamento de clubes menores) rodaria depois da transferência.
+const PINNED_BATCH3_OVERALLS_BY_CLUB: Record<
+  string,
+  ReadonlyArray<readonly [string, number, number, number]>
+> = {
+  bah: [['Wagner Leonardo', 73, 75, 27]],
+  cap: [['Luan Cândido', 72, 74, 25]],
+  crb: [['Robert Santos', 67, 77, 23]],
+  vil: [
+    ['Rafael Santos', 66, 66, 28],
+    ['Fabinho', 67, 67, 26],
+  ],
+  wl_rus_krs: [['Adu Ares', 67, 73, 25]],
+  wl_mex_mty: [['Julián Araújo', 74, 79, 25]],
+  eu_ovi: [['Juan Carlos Arana', 70, 77, 26]],
+  eu_lev: [['Dominik Prpić', 73, 83, 22]],
+  eve_cl: [['Maximiliano Falcón', 67, 70, 29]],
+  wl_mex_nec: [['Salvador Reyes', 66, 68, 28]],
+  wl_uae_kho: [['Marouan Azarkan', 72, 76, 25]],
+  shu: [['Marlon Ruidías', 67, 69, 27]],
+  per_moq: [['Gu-rum Choi', 65, 67, 28]],
+  arg_arj: [['Fernando Martínez', 64, 68, 26]],
+  wl_mex_jua: [['Kevin Silva', 67, 73, 23]],
+};
+
+export function applyDecember2026TransferredOveralls(clubs: Club[]): Club[] {
+  let anyChanged = false;
+  const nextClubs = clubs.map((club) => {
+    const tuples = PINNED_BATCH3_OVERALLS_BY_CLUB[club.id];
+    if (!tuples || tuples.length === 0) return club;
+
+    let clubChanged = false;
+    const updatedSquad = club.squad.map((p) => {
+      const nk = normPlayerName(p.name);
+      const match = tuples.find(
+        ([name, , , age]) => normPlayerName(name) === nk && Math.abs((p.age || 0) - age) <= 2
+      );
+      if (!match) return p;
+      const safeOvr = Math.max(46, Math.min(96, Math.round(match[1])));
+      const safePot = Math.max(safeOvr, Math.min(97, Math.round(match[2])));
+      if (
+        p.overall === safeOvr &&
+        p.potential === safePot &&
+        p.seasonStartOverall === safeOvr
+      ) {
+        return p;
+      }
+      clubChanged = true;
+      return {
+        ...adaptPlayerEconomicsForClub(
+          {
+            ...p,
+            overall: safeOvr,
+            seasonStartOverall: safeOvr,
+            potential: safePot,
+          },
+          club
+        ),
+        potential: safePot,
+      };
+    });
+
+    if (!clubChanged) return club;
+    anyChanged = true;
+    return recalcClubOverallSummary({
+      ...club,
+      squad: updatedSquad,
+    });
+  });
+
+  return anyChanged ? nextClubs : clubs;
+}
+

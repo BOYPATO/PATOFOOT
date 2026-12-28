@@ -3298,7 +3298,7 @@ export const WORLD_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPl
         "Ucrânia"
       ],
       [
-        "Príncipe Owusu",
+        "Prince Owusu",
         "ATA",
         71,
         29,
@@ -12572,7 +12572,7 @@ export const WORLD_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPl
         "Arábia Saudita"
       ],
       [
-        "Sultão Mandash",
+        "Sultan Mandash",
         "ATA",
         75,
         32,
@@ -13380,7 +13380,7 @@ export const WORLD_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPl
         "Arábia Saudita"
       ],
       [
-        "Sultão Al-Ghannam",
+        "Sultan Al-Ghannam",
         "LAT",
         77,
         32,
@@ -13752,7 +13752,7 @@ export const WORLD_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPl
         "Albânia"
       ],
       [
-        "Chancelaria Mbemba",
+        "Chancel Mbemba",
         "ZAG",
         72,
         32,
@@ -13912,7 +13912,7 @@ export const WORLD_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPl
         "Arábia Saudita"
       ],
       [
-        "Sultão Al-Farhan",
+        "Sultan Al-Farhan",
         "VOL",
         67,
         30,
@@ -14348,7 +14348,7 @@ export const WORLD_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPl
         "Arábia Saudita"
       ],
       [
-        "Riade Sharahili",
+        "Riyad Sharahili",
         "VOL",
         69,
         33,
@@ -14356,7 +14356,7 @@ export const WORLD_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPl
         "Arábia Saudita"
       ],
       [
-        "Abdalllah Hawsawi",
+        "Abdullah Hawsawi",
         "MEI",
         69,
         25,
@@ -14396,7 +14396,7 @@ export const WORLD_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPl
         "Arábia Saudita"
       ],
       [
-        "Sultão Harun",
+        "Sultan Harun",
         "ATA",
         67,
         20,
@@ -15752,7 +15752,7 @@ export const WORLD_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPl
         "Arábia Saudita"
       ],
       [
-        "Sultão Al-Jabri",
+        "Sultan Al-Jabri",
         "ATA",
         67,
         27,
@@ -16270,7 +16270,7 @@ export const WORLD_CURATED_ROSTERS_2026: Record<string, Record<string, CuratedPl
         "Guiné"
       ],
       [
-        "Sultão Tunkar",
+        "Sultan Tunkar",
         "ZAG",
         68,
         28,

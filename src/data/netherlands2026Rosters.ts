@@ -683,7 +683,7 @@ export const NETHERLANDS_LEAGUE_2026: NetherlandsClubData[] = [
       ["Yamano Olfers", "ZAG", 68, 20, 25, "Suriname"],
       ["Jeff Hardeveld", "LAT", 68, 31, 2, "Holanda"],
       ["Marvin Peersman", "LAT", 66, 35, 43, "Bélgica"],
-      ["Príncipe Aning", "LAT", 66, 22, 5, "Holanda"],
+      ["Prince Aning", "LAT", 66, 22, 5, "Holanda"],
       ["Nigel Ogidi Nwankwo", "LAT", 66, 28, 15, "Holanda"],
       ["Gerald Alders", "LAT", 70, 21, 3, "Holanda"],
       ["Gabi Caschili", "LAT", 66, 23, 18, "Holanda"],

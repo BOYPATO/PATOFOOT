@@ -219,6 +219,7 @@ import {
   DECEMBER_2026_TRANSFERS_VERSION,
   applyDecember2026TransfersToClubs,
   applyDecember2026TransfersToFreeAgents,
+  applyDecember2026TransferredOveralls,
   applyInvalidPlayersCleanup,
 } from './data/december2026TransfersOverride';
 import {
@@ -4690,12 +4691,19 @@ function sanitizeSave(save: GameSave): GameSave {
           skipLineupForClubId: resolvedSaveUserClubId,
         })
       : spainHydratedClubs;
-  const oct2026HydratedClubs =
+  const restOfWorldHydratedClubs =
     needsRestOfWorldOverallsMigration || needsWorldOverallsMigration || needsRatingsMigration
       ? applyRestOfWorldOverallsToClubs(germanyHydratedClubs, {
           skipLineupForClubId: resolvedSaveUserClubId,
         })
       : germanyHydratedClubs;
+  const oct2026HydratedClubs =
+    needsDecember2026TransfersMigration ||
+    needsRestOfWorldOverallsMigration ||
+    needsWorldOverallsMigration ||
+    needsRatingsMigration
+      ? applyDecember2026TransferredOveralls(restOfWorldHydratedClubs)
+      : restOfWorldHydratedClubs;
 
   const hydratedUserClub =
     oct2026HydratedClubs.find((c) => c.id === resolvedSaveUserClubId) || oct2026HydratedClubs[0];

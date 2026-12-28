@@ -43,6 +43,7 @@ import { applyWorldStadiumsOverride } from './worldStadiumsOverride';
 import {
   applyDecember2026TransfersToClubs,
   applyDecember2026TransfersToFreeAgents,
+  applyDecember2026TransferredOveralls,
 } from './december2026TransfersOverride';
 import {
   applyBrasilOverallsToClubs,
@@ -3702,15 +3703,17 @@ export function generateInitialClubs(): Club[] {
     consumedFreeAgentIds: dec2026Transfers.consumedFreeAgentIds,
     consumedFreeAgentNames: dec2026Transfers.consumedFreeAgentNames,
   };
-  return applyRestOfWorldOverallsToClubs(
-    applyGermanyOverallsToClubs(
-      applySpainOverallsToClubs(
-        applyItalyOverallsToClubs(
-          applyFranceOverallsToClubs(
-            applyPremierLeagueOverallsToClubs(
-              applyBrasilBCOverallsToClubs(
-                applyBrasilOverallsToClubs(
-                  applyWorldOverallsToClubs(calibrateAllClubsRealism(dec2026Transfers.clubs))
+  return applyDecember2026TransferredOveralls(
+    applyRestOfWorldOverallsToClubs(
+      applyGermanyOverallsToClubs(
+        applySpainOverallsToClubs(
+          applyItalyOverallsToClubs(
+            applyFranceOverallsToClubs(
+              applyPremierLeagueOverallsToClubs(
+                applyBrasilBCOverallsToClubs(
+                  applyBrasilOverallsToClubs(
+                    applyWorldOverallsToClubs(calibrateAllClubsRealism(dec2026Transfers.clubs))
+                  )
                 )
               )
             )
@@ -4115,20 +4118,41 @@ function buildBaseFreeAgents(): Player[] {
   });
 }
 
+function dedupeFreeAgentsAgainstClubs(freeAgents: Player[], clubs: Club[]): Player[] {
+  const norm = (s: string) =>
+    s
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  const activeKeys = new Set<string>();
+  for (const club of clubs) {
+    for (const p of club.squad) {
+      if (p.name.startsWith('Goleiro Reserva (')) continue;
+      activeKeys.add(`${norm(p.name)}::${p.age}::${p.position}::${norm(p.nationality || '')}`);
+    }
+  }
+  return freeAgents.filter((fa) => {
+    const key = `${norm(fa.name)}::${fa.age}::${fa.position}::${norm(fa.nationality || '')}`;
+    return !activeKeys.has(key);
+  });
+}
+
 export function generateFreeAgents(): Player[] {
   const baseFreeAgents = buildBaseFreeAgents();
   const clubsAfter = getBaseInitialClubsReadonly();
   const delta = cachedDec2026TransfersDelta;
-  if (!delta) return applyBrasilBCOverallsToFreeAgents(applyBrasilOverallsToFreeAgents(baseFreeAgents));
-  return applyBrasilBCOverallsToFreeAgents(
-    applyBrasilOverallsToFreeAgents(
-      applyDecember2026TransfersToFreeAgents(
+  const combined = !delta
+    ? baseFreeAgents
+    : applyDecember2026TransfersToFreeAgents(
         baseFreeAgents,
         clubsAfter,
         delta.releasedToFreeAgents,
         delta.consumedFreeAgentIds,
         delta.consumedFreeAgentNames
-      )
-    )
+      );
+  return dedupeFreeAgentsAgainstClubs(
+    applyBrasilBCOverallsToFreeAgents(applyBrasilOverallsToFreeAgents(combined)),
+    clubsAfter
   );
 }

@@ -905,7 +905,16 @@ export function applyBrasilOverallsToClubs(
       };
     });
 
-    if (!squadChanged && !teamTarget) return club;
+    const currentSSR = club.seasonStartSectorRatings;
+    const sectorChanged =
+      Boolean(teamTarget) &&
+      (!currentSSR ||
+        currentSSR.overall !== teamTarget.overall ||
+        currentSSR.defense !== teamTarget.defense ||
+        currentSSR.midfield !== teamTarget.midfield ||
+        currentSSR.attack !== teamTarget.attack);
+
+    if (!squadChanged && !sectorChanged) return club;
     anyChanged = true;
 
     let finalSquad = updatedSquad;
