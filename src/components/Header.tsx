@@ -756,7 +756,9 @@ export const Header: React.FC<HeaderProps> = React.memo(({
                 soundEngine.playClick();
                 onOpenMatchModal();
               }}
-              className="ml-0.5 sm:ml-1 flex items-center gap-1.5 px-3.5 sm:px-5 min-h-[38px] rounded-xl lime-cta-btn font-black text-xs sm:text-sm tracking-tight transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259]"
+              className={`ml-0.5 sm:ml-1 items-center gap-1.5 px-3.5 sm:px-5 min-h-[38px] rounded-xl lime-cta-btn font-black text-xs sm:text-sm tracking-tight transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee259] ${
+                activeTab === 'hub' ? 'hidden sm:flex' : 'flex'
+              }`}
             >
               <PlayCircle className="w-4 h-4 shrink-0" />
               <span>{isTodayMatchDay ? 'Jogar' : 'Próximo Jogo'}</span>

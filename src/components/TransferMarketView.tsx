@@ -708,6 +708,14 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
 
   const activeTransferClauses = gameState?.transferClauses || [];
   const activeTransferInstallments = gameState?.transferInstallments || [];
+  const seasonPayableInstallments = (userClub.finances.transferInstallments || [])
+    .filter((it) => it.direction === 'PAYABLE' && it.remainingSeasons > 0 && it.annualInstallment > 0)
+    .reduce((acc, it) => acc + it.annualInstallment * it.remainingSeasons, 0);
+  const pendingInstallmentDebt =
+    activeTransferInstallments
+      .filter((i) => !i.paid && i.installmentAmount > 0)
+      .reduce((acc, i) => acc + i.installmentAmount, 0) + seasonPayableInstallments;
+  const safeInvestableBalance = userClub.finances.balance - pendingInstallmentDebt;
 
   // Bosman Pre-Contract Negotiation Modal
   const [preContractModalPlayer, setPreContractModalPlayer] = useState<{ player: Player; club: Club } | null>(null);
@@ -2223,6 +2231,23 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                   <DollarSign className="w-3.5 h-3.5 text-[#7ee259]" />
                   <span>{formatCurrency(userClub.finances.balance)}</span>
                 </div>
+
+                {pendingInstallmentDebt > 0 && (
+                  <div
+                    title={`Você possui ${formatCurrency(pendingInstallmentDebt)} em compras parceladas (2–3 anos) a pagar. Saldo real livre para investir sem comprometer as parcelas: ${formatCurrency(safeInvestableBalance)}.`}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono text-[11px] font-bold tabular-nums whitespace-nowrap ${
+                      safeInvestableBalance < 0
+                        ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                        : 'bg-amber-500/12 border-amber-500/35 text-amber-200'
+                    }`}
+                  >
+                    <span>Dív. -{formatCurrency(pendingInstallmentDebt)}</span>
+                    <span className="opacity-50">|</span>
+                    <span className={safeInvestableBalance < 0 ? 'text-rose-300' : 'text-[#8fea6c]'}>
+                      Livre {formatCurrency(safeInvestableBalance)}
+                    </span>
+                  </div>
+                )}
 
                 {isDeadlineWindow && activeTab !== 'deadline_day' && (
                   <button
@@ -4881,13 +4906,17 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                             {player.isListedForSale && (
                               <>
                                 <span className="text-slate-600">·</span>
-                                <span className="text-amber-300 font-semibold">Listado p/ Venda</span>
+                                <span className="text-amber-300 font-semibold">
+                                  Listado p/ Venda (proposta em até 3 dias)
+                                </span>
                               </>
                             )}
                             {player.isListedForLoan && (
                               <>
                                 <span className="text-slate-600">·</span>
-                                <span className="text-emerald-300 font-semibold">Disponível p/ Empréstimo</span>
+                                <span className="text-emerald-300 font-semibold">
+                                  Disponível p/ Empréstimo (proposta em até 3 dias)
+                                </span>
                               </>
                             )}
                             {player.isLoan && (
@@ -8960,16 +8989,47 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                     ))}
                   </div>
                   {instBreakdown.futureInstallments.length > 0 && (
-                    <div className="text-[11px] text-slate-400 flex flex-wrap justify-between gap-1 pt-1 border-t border-slate-800">
-                      <span>Total c/ juros: {formatCurrency(instBreakdown.totalWithPlan)}</span>
-                      <span>
-                        {instBreakdown.futureInstallments
-                          .map(
-                            (fi) =>
-                              `P${fi.installmentNumber}: ${formatCurrency(fi.amount)} (${formatDateShortBR(fi.dueDate)})`
-                          )
-                          .join(' · ')}
-                      </span>
+                    <div className="text-[11px] text-slate-400 space-y-1 pt-1 border-t border-slate-800">
+                      <div className="flex flex-wrap justify-between gap-1">
+                        <span>Total c/ juros: {formatCurrency(instBreakdown.totalWithPlan)}</span>
+                        <span>
+                          {instBreakdown.futureInstallments
+                            .map(
+                              (fi) =>
+                                `P${fi.installmentNumber}: ${formatCurrency(fi.amount)} (${formatDateShortBR(fi.dueDate)})`
+                            )
+                            .join(' · ')}
+                        </span>
+                      </div>
+                      {(() => {
+                        const newDebt = instBreakdown.futureInstallments.reduce(
+                          (s, fi) => s + fi.amount,
+                          0
+                        );
+                        const projectedFree =
+                          userClub.finances.balance -
+                          instBreakdown.upfrontAmount -
+                          signingBonus -
+                          pendingInstallmentDebt -
+                          newDebt;
+                        return (
+                          <div className="flex flex-wrap justify-between gap-1 font-mono text-[10px]">
+                            <span className="text-slate-400">
+                              Dívida total c/ esta compra:{' '}
+                              <strong className="text-amber-300">
+                                {formatCurrency(pendingInstallmentDebt + newDebt)}
+                              </strong>
+                            </span>
+                            <span
+                              className={
+                                projectedFree < 0 ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold'
+                              }
+                            >
+                              Livre p/ investir depois: {formatCurrency(projectedFree)}
+                            </span>
+                          </div>
+                        );
+                      })()}
                     </div>
                   )}
                 </div>

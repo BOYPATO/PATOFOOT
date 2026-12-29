@@ -35,6 +35,7 @@ import { COMPETITIONS_CATALOG } from '../utils/competitionsEngine';
 import { getMatchRivalryInfo } from '../utils/rivalryEngine';
 import { countActiveSponsors } from '../utils/sponsorEngine';
 import { getTransferWindowStatus } from '../utils/transferWindowEngine';
+import { computeUnifiedInstallmentDebtSummary } from '../utils/clubCashflowTools';
 import { getClubSectorRatings } from '../utils/clubRatingsEngine';
 import { buildOpponentScoutReport } from '../utils/opponentScoutEngine';
 import {
@@ -212,6 +213,8 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
   const [showMatchScoutDetails, setShowMatchScoutDetails] = useState(false);
   const [showToolsDrawer, setShowToolsDrawer] = useState(false);
   const [showSeasonClubLife, setShowSeasonClubLife] = useState(false);
+  const [mobileSectionTab, setMobileSectionTab] = useState<'table' | 'club' | 'news'>('table');
+  const [showMobileSummary, setShowMobileSummary] = useState(false);
   const clubKits = useMemo(() => resolveClubKitConfig(userClub), [userClub]);
   const heroSeasonLabel = isSplitCalendarClub(userClub)
     ? formatEuropeanSeason(gameState.europeSeasonYear ?? gameState.currentSeasonYear)
@@ -495,8 +498,8 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
     <div className="space-y-5">
       {/* HERO HEADER: Bold Club Identity + Split Dual-Gradient Match Card + Pulso do Clube */}
       <section className="space-y-4">
-        {/* Clean Club Display Header */}
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        {/* Clean Club Display Header (hidden on mobile where Header already shows club info) */}
+        <div className="hidden sm:flex flex-wrap items-end justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
             <button
               type="button"
@@ -572,7 +575,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
 
                 return (
                   <div
-                    className="relative flex-1 overflow-hidden rounded-2xl border border-white/[0.1] p-5 sm:p-6 flex flex-col justify-between min-h-[230px]"
+                    className="relative flex-1 overflow-hidden rounded-2xl border border-white/[0.1] p-4 sm:p-6 flex flex-col justify-between min-h-[210px] sm:min-h-[230px]"
                     style={{
                       background: `linear-gradient(108deg, ${homePrimary}d9 0%, ${homePrimary}70 34%, #11151d 50%, ${awayPrimary}70 66%, ${awayPrimary}d9 100%)`,
                     }}
@@ -587,16 +590,16 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                       }}
                     />
 
-                    {/* Giant subtle watermark initials */}
+                    {/* Giant subtle watermark initials (desktop/tablet only) */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute -left-3 top-6 text-[110px] sm:text-[140px] font-black font-display leading-none text-white/[0.06] select-none uppercase"
+                      className="hidden sm:block pointer-events-none absolute -left-3 top-6 text-[110px] sm:text-[140px] font-black font-display leading-none text-white/[0.06] select-none uppercase"
                     >
                       {homeClub.initials.slice(0, 3)}
                     </div>
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute -right-3 top-6 text-[110px] sm:text-[140px] font-black font-display leading-none text-white/[0.06] select-none uppercase"
+                      className="hidden sm:block pointer-events-none absolute -right-3 top-6 text-[110px] sm:text-[140px] font-black font-display leading-none text-white/[0.06] select-none uppercase"
                     >
                       {awayClub.initials.slice(0, 3)}
                     </div>
@@ -617,17 +620,22 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                     </div>
 
                     {/* Teams Confrontation Center */}
-                    <div className="relative z-10 grid grid-cols-11 items-center gap-2 my-5">
+                    <div className="relative z-10 grid grid-cols-11 items-center gap-2 my-3.5 sm:my-5">
                       <button
                         type="button"
                         onClick={() => {
                           soundEngine.playClick();
                           onInspectClub(homeClub.id);
                         }}
-                        className="col-span-4 flex flex-col items-center text-center gap-2 group cursor-pointer"
+                        className="col-span-4 flex flex-col items-center text-center gap-1.5 sm:gap-2 group cursor-pointer"
                       >
                         <div className="transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)]">
-                          <ClubCrest club={homeClub} size="xl" rounded="2xl" />
+                          <span className="sm:hidden inline-flex">
+                            <ClubCrest club={homeClub} size="lg" rounded="xl" />
+                          </span>
+                          <span className="hidden sm:inline-flex">
+                            <ClubCrest club={homeClub} size="xl" rounded="2xl" />
+                          </span>
                         </div>
                         <div className="min-w-0 w-full">
                           <div className="text-sm sm:text-xl font-black font-display uppercase tracking-tight text-white truncate drop-shadow">
@@ -670,10 +678,15 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                           soundEngine.playClick();
                           onInspectClub(awayClub.id);
                         }}
-                        className="col-span-4 flex flex-col items-center text-center gap-2 group cursor-pointer"
+                        className="col-span-4 flex flex-col items-center text-center gap-1.5 sm:gap-2 group cursor-pointer"
                       >
                         <div className="transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)]">
-                          <ClubCrest club={awayClub} size="xl" rounded="2xl" />
+                          <span className="sm:hidden inline-flex">
+                            <ClubCrest club={awayClub} size="lg" rounded="xl" />
+                          </span>
+                          <span className="hidden sm:inline-flex">
+                            <ClubCrest club={awayClub} size="xl" rounded="2xl" />
+                          </span>
                         </div>
                         <div className="min-w-0 w-full">
                           <div className="text-sm sm:text-xl font-black font-display uppercase tracking-tight text-white truncate drop-shadow">
@@ -754,8 +767,8 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                     )}
 
                     {/* Bottom Stadium + Action Controls */}
-                    <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-white/10">
-                      <div className="text-[11px] text-white/80 font-medium truncate">
+                    <div className="relative z-10 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 pt-3 border-t border-white/10">
+                      <div className="text-[11px] text-white/80 font-medium truncate text-center sm:text-left">
                         {matchStadium}
                         {matchCap > 0 && (
                           <span className="font-mono tabular-nums text-white/60">
@@ -764,49 +777,51 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            soundEngine.playClick();
-                            setShowMatchScoutDetails((prev) => !prev);
-                          }}
-                          className={`px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                            showMatchScoutDetails
-                              ? 'bg-[#7ee259]/25 border-[#7ee259]/50 text-[#b6f79c]'
-                              : 'bg-black/55 hover:bg-black/75 border-white/15 text-white'
-                          }`}
-                        >
-                          <Eye className="w-3.5 h-3.5 shrink-0" />
-                          <span>Dossiê</span>
-                        </button>
-
-                        {!isTodayMatchDay && daysUntilNextMatch > 0 && (
-                          <button
-                            type="button"
-                            onClick={onAdvanceToMatch}
-                            title="Avança dia a dia até o jogo e pausa em propostas ou lesões graves"
-                            className="px-3 py-1.5 rounded-lg bg-black/55 hover:bg-black/75 border border-white/15 text-white text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-                          >
-                            <FastForward className="w-3.5 h-3.5 text-[#7ee259] shrink-0" />
-                            <span>Avançar</span>
-                          </button>
-                        )}
-
-                        {onInstantResult && (
+                      <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+                        <div className="flex items-center gap-2 w-full sm:w-auto">
                           <button
                             type="button"
                             onClick={() => {
                               soundEngine.playClick();
-                              onInstantResult();
+                              setShowMatchScoutDetails((prev) => !prev);
                             }}
-                            title="Simular a partida em 1 clique"
-                            className="px-3 py-1.5 rounded-lg bg-black/55 hover:bg-black/75 border border-white/15 text-amber-200 text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                            className={`flex-1 sm:flex-none justify-center px-3 py-2 sm:py-1.5 rounded-lg border text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                              showMatchScoutDetails
+                                ? 'bg-[#7ee259]/25 border-[#7ee259]/50 text-[#b6f79c]'
+                                : 'bg-black/55 hover:bg-black/75 border-white/15 text-white'
+                            }`}
                           >
-                            <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                            <span>Simular</span>
+                            <Eye className="w-3.5 h-3.5 shrink-0" />
+                            <span>Dossiê</span>
                           </button>
-                        )}
+
+                          {!isTodayMatchDay && daysUntilNextMatch > 0 && (
+                            <button
+                              type="button"
+                              onClick={onAdvanceToMatch}
+                              title="Avança dia a dia até o jogo e pausa em propostas ou lesões graves"
+                              className="flex-1 sm:flex-none justify-center px-3 py-2 sm:py-1.5 rounded-lg bg-black/55 hover:bg-black/75 border border-white/15 text-white text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                            >
+                              <FastForward className="w-3.5 h-3.5 text-[#7ee259] shrink-0" />
+                              <span>Avançar</span>
+                            </button>
+                          )}
+
+                          {onInstantResult && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                soundEngine.playClick();
+                                onInstantResult();
+                              }}
+                              title="Simular a partida em 1 clique"
+                              className="flex-1 sm:flex-none justify-center px-3 py-2 sm:py-1.5 rounded-lg bg-black/55 hover:bg-black/75 border border-white/15 text-amber-200 text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                            >
+                              <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                              <span>Simular</span>
+                            </button>
+                          )}
+                        </div>
 
                         <button
                           type="button"
@@ -814,7 +829,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                             soundEngine.playClick();
                             onPlayMatch();
                           }}
-                          className="lime-cta-btn px-4 py-1.5 rounded-lg font-black text-xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all"
+                          className="lime-cta-btn w-full sm:w-auto justify-center px-4 py-2.5 sm:py-1.5 rounded-lg font-black text-xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all"
                         >
                           <PlayCircle className="w-4 h-4 shrink-0" />
                           <span>{isTodayMatchDay ? 'Jogar Agora' : 'Ir p/ Jogo'}</span>
@@ -850,8 +865,8 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
             )}
           </div>
 
-          {/* Right 4 cols: Pulso do Clube card */}
-          <div className="lg:col-span-4 obsidian-panel rounded-2xl p-5 flex flex-col justify-between gap-4">
+          {/* Right 4 cols: Pulso do Clube card (desktop only to avoid repeating club stats on mobile) */}
+          <div className="hidden lg:flex lg:col-span-4 obsidian-panel rounded-2xl p-5 flex-col justify-between gap-4">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.06]">
               <div className="flex items-center gap-2">
                 <span className="w-1 h-4 rounded-full bg-[#7ee259]" aria-hidden="true" />
@@ -966,7 +981,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                   soundEngine.playClick();
                   onNavigateTab('standings');
                 }}
-                className="text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3.5 py-3 transition-colors cursor-pointer"
+                className="text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3 py-2.5 sm:px-3.5 sm:py-3 transition-colors cursor-pointer"
               >
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <span>Posição</span>
@@ -986,7 +1001,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                   soundEngine.playClick();
                   onNavigateTab('standings');
                 }}
-                className="text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3.5 py-3 transition-colors cursor-pointer"
+                className="text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3 py-2.5 sm:px-3.5 sm:py-3 transition-colors cursor-pointer"
               >
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <span>Pontos</span>
@@ -1008,7 +1023,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                   soundEngine.playClick();
                   onNavigateTab('tactics');
                 }}
-                className="text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3.5 py-3 transition-colors cursor-pointer"
+                className="text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3 py-2.5 sm:px-3.5 sm:py-3 transition-colors cursor-pointer"
               >
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <span>Força</span>
@@ -1041,7 +1056,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                   soundEngine.playClick();
                   onNavigateTab('finances');
                 }}
-                className="text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3.5 py-3 transition-colors cursor-pointer"
+                className="hidden sm:block text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3 py-2.5 sm:px-3.5 sm:py-3 transition-colors cursor-pointer"
               >
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <span>Caixa</span>
@@ -1054,9 +1069,28 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                 >
                   {formatCompact(userClub.finances.balance)}
                 </div>
-                <div className="text-[10px] text-slate-500 truncate mt-0.5">
-                  Orçamento livre
-                </div>
+                {(() => {
+                  const hubDebt = computeUnifiedInstallmentDebtSummary({
+                    club: userClub,
+                    transferInstallments: gameState.transferInstallments,
+                    currentDate: gameState.currentDate,
+                  });
+                  return (
+                    <div
+                      className={`text-[10px] truncate mt-0.5 tabular-nums ${
+                        hubDebt.hasDebt
+                          ? hubDebt.safeAvailableToInvest < 0
+                            ? 'text-rose-400 font-semibold'
+                            : 'text-amber-300 font-semibold'
+                          : 'text-slate-500'
+                      }`}
+                    >
+                      {hubDebt.hasDebt
+                        ? `Livre: ${formatCompact(hubDebt.safeAvailableToInvest)}`
+                        : 'Orçamento livre'}
+                    </div>
+                  );
+                })()}
               </button>
 
               <button
@@ -1065,7 +1099,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                   soundEngine.playClick();
                   onNavigateTab('squad');
                 }}
-                className="text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3.5 py-3 transition-colors cursor-pointer"
+                className="text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3 py-2.5 sm:px-3.5 sm:py-3 transition-colors cursor-pointer"
               >
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <span>DM</span>
@@ -1085,7 +1119,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                   soundEngine.playClick();
                   onNavigateTab('finances');
                 }}
-                className="text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3.5 py-3 transition-colors cursor-pointer"
+                className="hidden sm:block text-left obsidian-panel hover:border-white/[0.15] rounded-xl px-3 py-2.5 sm:px-3.5 sm:py-3 transition-colors cursor-pointer"
               >
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <span>Estádio</span>
@@ -1481,22 +1515,46 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
         );
       })()}
 
-      {/* Contextual Coach Tip (Compact 1-line bar) */}
-      <CoachTipsBar
-        userClub={userClub}
-        gameState={gameState}
-        upcomingFixture={upcomingFixture}
-        upcomingOpponent={upcomingOpponent}
-        userPosition={leagueSlice.userPosition}
-        classicFastMode={classicFastMode}
-        onAction={handleCoachTipAction}
-      />
+      {/* Mobile Collapsible Toggle for Coach Tips + Financial/Window Strip */}
+      <button
+        type="button"
+        onClick={() => {
+          soundEngine.playClick();
+          setShowMobileSummary((prev) => !prev);
+        }}
+        className="sm:hidden w-full obsidian-panel rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-slate-200 cursor-pointer"
+      >
+        <span className="truncate">
+          Janela{' '}
+          <strong className={windowStatus.isOpen ? 'text-[#8fea6c]' : 'text-amber-300'}>
+            {windowStatus.isOpen ? 'aberta' : 'fechada'}
+          </strong>
+          {' '}· Patroc. {activeSponsorsCount}/4 · Dicas
+        </span>
+        {showMobileSummary ? (
+          <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" />
+        ) : (
+          <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+        )}
+      </button>
 
-      {/* COMPACT FINANCIAL & WINDOW STRIP (Clean single-elevation obsidian bar) */}
-      <section className="obsidian-panel rounded-2xl px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
-          <div>
-            <span className="text-slate-500 text-[11px] block">Folha Mensal</span>
+      <div className={`${showMobileSummary ? 'block space-y-3' : 'hidden'} sm:block sm:space-y-5`}>
+        {/* Contextual Coach Tip (Compact 1-line bar) */}
+        <CoachTipsBar
+          userClub={userClub}
+          gameState={gameState}
+          upcomingFixture={upcomingFixture}
+          upcomingOpponent={upcomingOpponent}
+          userPosition={leagueSlice.userPosition}
+          classicFastMode={classicFastMode}
+          onAction={handleCoachTipAction}
+        />
+
+        {/* COMPACT FINANCIAL & WINDOW STRIP (Clean single-elevation obsidian bar) */}
+        <section className="obsidian-panel rounded-2xl px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+            <div>
+              <span className="text-slate-500 text-[11px] block">Folha Mensal</span>
             <strong className="font-mono tabular-nums text-white font-bold">
               {formatCompact(monthlyPayroll)}
             </strong>
@@ -1564,12 +1622,50 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
             <span>Mercado</span>
           </button>
         </div>
-      </section>
+        </section>
+      </div>
+
+      {/* Mobile 3-Tab Segmented Switcher for Standings / Club Panel / News */}
+      <div className="lg:hidden grid grid-cols-3 gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+        {(
+          [
+            { id: 'table', label: 'Tabela' },
+            { id: 'club', label: 'Clube' },
+            {
+              id: 'news',
+              label:
+                recentInbox.filter((m) => !m.read).length > 0
+                  ? `Notícias (${recentInbox.filter((m) => !m.read).length})`
+                  : 'Notícias',
+            },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              setMobileSectionTab(tab.id);
+            }}
+            className={`py-2 px-2 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap truncate ${
+              mobileSectionTab === tab.id
+                ? 'bg-[#7ee259] text-[#081206]'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
       {/* SECOND ROW: League Standings Slice (5 cols) + Department Status (4 cols) + Inbox (3 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Column 1: Compact League Standings */}
-        <section className="lg:col-span-5 obsidian-panel rounded-2xl overflow-hidden">
+        <section
+          className={`${
+            mobileSectionTab === 'table' ? 'block' : 'hidden lg:block'
+          } lg:col-span-5 obsidian-panel rounded-2xl overflow-hidden`}
+        >
           <div className="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-bold text-white">{leagueSlice.compLabel}</h3>
@@ -1668,7 +1764,11 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
         </section>
 
         {/* Column 2: Alertas Práticos & Confiança */}
-        <section className="lg:col-span-4 obsidian-panel rounded-2xl overflow-hidden">
+        <section
+          className={`${
+            mobileSectionTab === 'club' ? 'block' : 'hidden lg:block'
+          } lg:col-span-4 obsidian-panel rounded-2xl overflow-hidden`}
+        >
           <div className="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-white">Painel do Treinador</h3>
@@ -1801,7 +1901,11 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
         </section>
 
         {/* Column 3: Últimas Notícias */}
-        <section className="lg:col-span-3 obsidian-panel rounded-2xl overflow-hidden">
+        <section
+          className={`${
+            mobileSectionTab === 'news' ? 'block' : 'hidden lg:block'
+          } lg:col-span-3 obsidian-panel rounded-2xl overflow-hidden`}
+        >
           <div className="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-bold text-white">Notícias</h3>

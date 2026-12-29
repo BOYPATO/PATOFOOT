@@ -102,7 +102,7 @@ export const YOUTH_FACILITY_LEVELS: Record<number, YouthFacilitySpecs> = {
   1: {
     level: 1,
     title: 'Campo de Terra & Alojamento Simples',
-    maxPlayers: 4,
+    maxPlayers: 32,
     allowedTiers: ['COMUNITARIA'],
     candidatesRange: [2, 2],
     allowedAutoFrequencies: ['OFF'],
@@ -114,7 +114,7 @@ export const YOUTH_FACILITY_LEVELS: Record<number, YouthFacilitySpecs> = {
   2: {
     level: 2,
     title: 'Alojamento Regional',
-    maxPlayers: 7,
+    maxPlayers: 32,
     allowedTiers: ['COMUNITARIA', 'ESTADUAL'],
     candidatesRange: [3, 3],
     allowedAutoFrequencies: ['OFF', 'ANNUAL'],
@@ -126,7 +126,7 @@ export const YOUTH_FACILITY_LEVELS: Record<number, YouthFacilitySpecs> = {
   3: {
     level: 3,
     title: 'Centro de Formação Oficial',
-    maxPlayers: 10,
+    maxPlayers: 32,
     allowedTiers: ['COMUNITARIA', 'ESTADUAL'],
     candidatesRange: [3, 4],
     allowedAutoFrequencies: ['OFF', 'ANNUAL', 'QUARTERLY'],
@@ -138,7 +138,7 @@ export const YOUTH_FACILITY_LEVELS: Record<number, YouthFacilitySpecs> = {
   4: {
     level: 4,
     title: 'Academia de Excelência',
-    maxPlayers: 13,
+    maxPlayers: 32,
     allowedTiers: ['COMUNITARIA', 'ESTADUAL', 'NACIONAL'],
     candidatesRange: [4, 5],
     allowedAutoFrequencies: ['OFF', 'ANNUAL', 'QUARTERLY', 'MONTHLY'],
@@ -150,7 +150,7 @@ export const YOUTH_FACILITY_LEVELS: Record<number, YouthFacilitySpecs> = {
   5: {
     level: 5,
     title: 'Academia Classe Mundial',
-    maxPlayers: 16,
+    maxPlayers: 32,
     allowedTiers: ['COMUNITARIA', 'ESTADUAL', 'NACIONAL'],
     candidatesRange: [5, 6],
     allowedAutoFrequencies: ['OFF', 'ANNUAL', 'QUARTERLY', 'MONTHLY'],
@@ -458,7 +458,7 @@ export function getStadiumFacilitySpecs(level: number): StadiumFacilitySpecs {
 }
 
 export function getClubMaxYouthPlayers(club?: Club): number {
-  if (!club) return 10;
+  if (!club) return 32;
   return getYouthFacilitySpecs(getEffectiveFacilityLevel(club, 'youth')).maxPlayers;
 }
 

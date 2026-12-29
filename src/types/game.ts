@@ -354,8 +354,11 @@ export interface Player {
   loanRatingSum?: number; // Soma das notas durante o empréstimo atual
   loanFeePaid?: number; // Upfront compensation fee paid to parent club
   isListedForLoan?: boolean; // Listed as available for loan
+  listedForLoanDate?: string; // YYYY-MM-DD when listed for loan
   listedLoanBuyOptionFee?: number; // Suggested/fixed buyout option configured when listing for loan
   isListedForSale?: boolean; // Listed as available for transfer sale
+  listedForSaleDate?: string; // YYYY-MM-DD when listed for sale
+  listedOfferDueDays?: number; // Target max days (1-3) for guaranteed incoming offer
   askingPrice?: number; // Custom price set by manager when listed for sale
 
   // Contract Lifecycle, Release Clause, Bosman Pre-Contract & Retirement
@@ -933,7 +936,7 @@ export interface Club {
   europeanLeagueId?: EuropeanLeagueId; // Liga europeia específica (ex: 4 divisões da Inglaterra)
   worldLeagueId?: WorldLeagueId; // Liga da América do Norte, Ásia/Rússia ou África
   rivals?: string[]; // IDs dos clubes rivais históricos e diretos
-  youthAcademy?: YouthAcademyState; // Base do clube (limite de até 10 atletas) & Peneiras
+  youthAcademy?: YouthAcademyState; // Base do clube (até 16 Sub-17 + 16 Sub-20 = 32 atletas) & Peneiras
   isCustomClub?: boolean; // Criado pelo usuário no modo "Criar Meu Clube"
   chemistryState?: SquadChemistryState;
   mentorshipPairs?: MentorshipPair[];

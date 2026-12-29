@@ -1,4 +1,10 @@
-import type { Club, GameSave, SeasonTransferInstallment } from '../types/game';
+import type {
+  Club,
+  GameSave,
+  SeasonTransferInstallment,
+  TransferInstallmentObligation,
+} from '../types/game';
+import { daysBetween } from './calendarUtils';
 import { MAX_SEASON_BUDGET_CAP } from './seasonBudgetEngine';
 import { getClubEconomyProfile } from './clubEconomyScale';
 
@@ -133,6 +139,73 @@ export function getInstallmentSummary(club: Club): InstallmentSummary {
     nextSeasonPayable,
     nextSeasonReceivable,
     nextSeasonNet: nextSeasonReceivable - nextSeasonPayable,
+  };
+}
+
+export interface UnifiedInstallmentDebtSummary {
+  pendingObligations: TransferInstallmentObligation[];
+  seasonPayableRemaining: number;
+  seasonReceivableRemaining: number;
+  obligationsTotalRemaining: number;
+  dueWithin12Months: number;
+  dueBeyond12Months: number;
+  totalPayableRemaining: number;
+  totalReceivableRemaining: number;
+  safeAvailableToInvest: number;
+  nextDueObligation: TransferInstallmentObligation | null;
+  hasDebt: boolean;
+}
+
+/**
+ * Consolida todas as parcelas futuras de compras parceladas em 2x/3x anos
+ * (tanto `gameState.transferInstallments` quanto `club.finances.transferInstallments`)
+ * e calcula quanto do caixa atual está realmente livre para investir.
+ */
+export function computeUnifiedInstallmentDebtSummary(params: {
+  club: Club;
+  transferInstallments?: TransferInstallmentObligation[];
+  currentDate?: string;
+}): UnifiedInstallmentDebtSummary {
+  const { club, transferInstallments = [], currentDate = '2027-01-10' } = params;
+  const seasonSummary = getInstallmentSummary(club);
+
+  const pendingObligations = transferInstallments
+    .filter((item) => !item.paid && item.installmentAmount > 0)
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+  let obligationsTotalRemaining = 0;
+  let dueWithin12Months = seasonSummary.nextSeasonPayable;
+  let dueBeyond12Months = Math.max(
+    0,
+    seasonSummary.totalPayableRemaining - seasonSummary.nextSeasonPayable
+  );
+
+  for (const item of pendingObligations) {
+    obligationsTotalRemaining += item.installmentAmount;
+    const daysLeft = currentDate && item.dueDate ? daysBetween(currentDate, item.dueDate) : 365;
+    if (daysLeft <= 370) {
+      dueWithin12Months += item.installmentAmount;
+    } else {
+      dueBeyond12Months += item.installmentAmount;
+    }
+  }
+
+  const totalPayableRemaining = seasonSummary.totalPayableRemaining + obligationsTotalRemaining;
+  const totalReceivableRemaining = seasonSummary.totalReceivableRemaining;
+  const safeAvailableToInvest = Math.round((club.finances.balance || 0) - totalPayableRemaining);
+
+  return {
+    pendingObligations,
+    seasonPayableRemaining: seasonSummary.totalPayableRemaining,
+    seasonReceivableRemaining: seasonSummary.totalReceivableRemaining,
+    obligationsTotalRemaining,
+    dueWithin12Months,
+    dueBeyond12Months,
+    totalPayableRemaining,
+    totalReceivableRemaining,
+    safeAvailableToInvest,
+    nextDueObligation: pendingObligations[0] || null,
+    hasDebt: totalPayableRemaining > 0,
   };
 }
 

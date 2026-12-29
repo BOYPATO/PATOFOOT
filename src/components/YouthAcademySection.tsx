@@ -12,6 +12,7 @@ import {
   YouthTryoutTier,
 } from '../types/game';
 import {
+  MAX_YOUTH_CATEGORY_PLAYERS,
   MIN_YOUTH_PROMOTION_AGE,
   YOUTH_TRAINING_COOLDOWN_DAYS,
   YOUTH_TRAINING_FOCUSES,
@@ -314,6 +315,15 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
 
   const handleMoveCategory = (boyId: string, target: YouthCategoryDivision) => {
     const boy = academy.players.find((b) => b.id === boyId);
+    const targetCount = target === 'U17' ? u17Players.length : u20Players.length;
+    if (boy && resolveYouthCategory(boy) !== target && targetCount >= MAX_YOUTH_CATEGORY_PLAYERS) {
+      soundEngine.playWhistle(false);
+      setFeedback({
+        type: 'error',
+        text: `O ${getYouthCategoryDivisionLabel(target)} já está cheio (${targetCount}/${MAX_YOUTH_CATEGORY_PLAYERS}). Promova ou dispense um atleta antes de mover.`,
+      });
+      return;
+    }
     if (onMoveBoyCategory) {
       onMoveBoyCategory(boyId, target);
       setFeedback({
@@ -438,7 +448,7 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
                   <br className="hidden sm:block" /> profissional
                 </div>
                 <div className="text-xs text-slate-400 mt-1 tabular-nums">
-                  {academy.players.length}/{maxYouthPlayers} atletas em formação
+                  {academy.players.length}/{maxYouthPlayers} atletas ({MAX_YOUTH_CATEGORY_PLAYERS} Sub-17 · {MAX_YOUTH_CATEGORY_PLAYERS} Sub-20)
                 </div>
               </div>
             </div>
@@ -456,6 +466,7 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
             <div className="text-xs text-slate-400 font-medium">Sub-17</div>
             <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono tabular-nums mt-1">
               {u17Players.length}
+              <span className="text-sm sm:text-base font-bold text-slate-500">/{MAX_YOUTH_CATEGORY_PLAYERS}</span>
             </div>
             <div className="text-[11px] text-slate-500 mt-0.5">atletas</div>
           </button>
@@ -472,6 +483,7 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
             <div className="text-xs text-slate-400 font-medium">Sub-20</div>
             <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono tabular-nums mt-1">
               {u20Players.length}
+              <span className="text-sm sm:text-base font-bold text-slate-500">/{MAX_YOUTH_CATEGORY_PLAYERS}</span>
             </div>
             <div className="text-[11px] text-slate-500 mt-0.5">atletas</div>
           </button>
@@ -911,12 +923,18 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
                       <h4 className="font-bold text-white">
                         Candidatos da última peneira ({pendingTryoutCandidates.length} pendentes)
                       </h4>
-                      <span className="text-slate-400 tabular-nums">Vagas abertas: {openSlots}</span>
+                      <span className="text-slate-400 tabular-nums">
+                        Vagas: Sub-17 ({Math.max(0, MAX_YOUTH_CATEGORY_PLAYERS - u17Players.length)}) · Sub-20 ({Math.max(0, MAX_YOUTH_CATEGORY_PLAYERS - u20Players.length)})
+                      </span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       {activeTryoutCandidates.map((cand) => {
                         const p = cand.player;
                         const pot = p.potential || p.overall + 8;
+                        const candCat = resolveYouthCategory(cand);
+                        const candCatCount = candCat === 'U17' ? u17Players.length : u20Players.length;
+                        const isCandCatFull = candCatCount >= MAX_YOUTH_CATEGORY_PLAYERS;
+                        const approveBlocked = isAcademyFull || isCandCatFull;
                         return (
                           <div
                             key={cand.id}
@@ -957,16 +975,22 @@ export const YouthAcademySection: React.FC<YouthAcademySectionProps> = ({
                                   </button>
                                   <button
                                     type="button"
-                                    disabled={isAcademyFull}
+                                    disabled={approveBlocked}
                                     onClick={() => handleApproveBoy(cand.id)}
                                     className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
-                                      isAcademyFull
+                                      approveBlocked
                                         ? 'bg-white/[0.06] text-slate-500 cursor-not-allowed'
                                         : 'bg-[#d4f35c] hover:bg-[#e1fb75] text-[#0b0d0f] cursor-pointer'
                                     }`}
                                   >
                                     <UserPlus className="w-3.5 h-3.5" />
-                                    <span>{isAcademyFull ? 'Base cheia' : 'Aprovar'}</span>
+                                    <span>
+                                      {isAcademyFull
+                                        ? 'Base cheia'
+                                        : isCandCatFull
+                                        ? `${getYouthCategoryDivisionLabel(candCat)} cheia`
+                                        : 'Aprovar'}
+                                    </span>
                                   </button>
                                 </>
                               )}

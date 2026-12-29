@@ -11,7 +11,7 @@ import {
   TransferHistoryRecord,
   TransferOffer,
 } from '../types/game';
-import { addDays, formatShortDate } from './calendarUtils';
+import { addDays, daysBetween, formatShortDate } from './calendarUtils';
 import { formatCurrency } from './individualAwardsEngine';
 import {
   findPendingTransferForPlayer,
@@ -2064,13 +2064,14 @@ export function processRoundAiTransferMarket(
   const userClub = clubs.find((c) => c.id === state.userClubId);
   const pendingUserOffers = offers.filter((o) => o.status === 'PENDING');
   const userWindowOpen = userClub ? isClubRegionTransferWindowOpen(userClub, matchDate) : false;
-  const maxPendingOffers = userWindowOpen ? 4 : 3;
+  const maxPendingOffers = userWindowOpen ? 8 : 6;
 
   if (userClub && userClub.squad.length >= 18 && pendingUserOffers.length < maxPendingOffers) {
     const listedPlayers = userClub.squad.filter(
       (p) =>
         (p.isListedForSale || p.isListedForLoan) &&
         !p.isLoan &&
+        !pendingUserOffers.some((o) => o.playerId === p.id) &&
         !findPendingTransferForPlayer(state.pendingTransfers, p.id)
     );
     const lowMinuteU23Candidates = userClub.squad.filter(
@@ -2096,9 +2097,9 @@ export function processRoundAiTransferMarket(
     let isListedBid = false;
     let isProactiveLoanBid = false;
 
-    const listedChance = userWindowOpen ? 0.65 : 0.45;
-    const loanChance = userWindowOpen ? 0.42 : 0.25;
-    const standoutChance = userWindowOpen ? 0.34 : 0.2;
+    const listedChance = userWindowOpen ? 0.95 : 0.85;
+    const loanChance = userWindowOpen ? 0.45 : 0.28;
+    const standoutChance = userWindowOpen ? 0.36 : 0.22;
 
     if (listedPlayers.length > 0 && Math.random() < listedChance) {
       targetPlayer = listedPlayers[Math.floor(Math.random() * listedPlayers.length)];
@@ -2298,6 +2299,217 @@ export function processRoundAiTransferMarket(
     lastAiMarketSyncDate: matchDate,
     transferOffers: offers,
     transferHistory: trimTransferHistory([...newDeals, ...(state.transferHistory || [])]),
+    inbox: [...newInbox, ...state.inbox],
+  };
+}
+
+/**
+ * Garante propostas rápidas (no máximo 2 a 3 dias após a listagem) para jogadores
+ * que o técnico colocou explicitamente à venda ou para empréstimo.
+ */
+export function processFastOffersForListedPlayers(
+  state: GameSave,
+  currentDate: string
+): GameSave {
+  const userClub = state.clubs.find((c) => c.id === state.userClubId);
+  if (!userClub || userClub.squad.length <= 16) return state;
+
+  const existingOffers = [...(state.transferOffers || [])];
+  const pendingPlayerIds = new Set(
+    existingOffers.filter((o) => o.status === 'PENDING').map((o) => o.playerId)
+  );
+  const existingClubPlayerPairs = new Set(
+    existingOffers
+      .filter((o) => o.status === 'PENDING')
+      .map((o) => `${o.fromClubId}::${o.playerId}`)
+  );
+
+  // Pick up to 2 listed players per day whose 1–3 day timer is due and have no pending offer
+  const dueListed = userClub.squad
+    .filter((p) => {
+      if (p.isLoan) return false;
+      if (!p.isListedForSale && !p.isListedForLoan) return false;
+      if (pendingPlayerIds.has(p.id)) return false;
+      if (findPendingTransferForPlayer(state.pendingTransfers, p.id)) return false;
+      const listedAt = p.isListedForSale
+        ? p.listedForSaleDate || p.listedForLoanDate
+        : p.listedForLoanDate || p.listedForSaleDate;
+      const dueDays = Math.min(3, Math.max(1, p.listedOfferDueDays ?? 2));
+      if (!listedAt) return true; // Backfill legacy listed players immediately
+      return daysBetween(listedAt, currentDate) >= dueDays;
+    })
+    .slice(0, 2);
+
+  if (dueListed.length === 0) return state;
+
+  const userLoanCounts = getClubSeasonLoanCounts({
+    club: userClub,
+    transferHistory: state.transferHistory,
+    currentSeasonYear: state.currentSeasonYear,
+    saSeasonYear: state.saSeasonYear,
+    europeSeasonYear: state.europeSeasonYear,
+  });
+
+  const newOffers: TransferOffer[] = [];
+  const newInbox: InboxMessage[] = [];
+  const rivalIds = new Set(userClub.rivals || []);
+
+  // Precompute lightweight candidate club list (avoid scanning all 2500 clubs heavily when large)
+  const candidatePool = state.clubs.filter(
+    (c) => c.id !== userClub.id && c.squad.length < MAX_SQUAD_SIZE
+  );
+
+  for (const player of dueListed) {
+    const wantLoanOnly = Boolean(player.isListedForLoan && !player.isListedForSale);
+    const loanQuotaBlocked = wantLoanOnly && userLoanCounts.loansOutCount >= MAX_SEASON_LOANS_OUT;
+    if (loanQuotaBlocked) continue;
+
+    const basePrice = Math.max(50_000, player.askingPrice || player.marketValue || 250_000);
+    const feeStep = basePrice < 250_000 ? 10_000 : 50_000;
+    const wageStep = player.wage < 15_000 ? 500 : 1_000;
+
+    // Pass 1: ideal sport/budget match
+    const scoredPass1: Array<{ club: Club; score: number }> = [];
+    // Pass 2: fallback so listed players ALWAYS receive a realistic proposal within 2-3 days
+    const scoredPass2: Array<{ club: Club; score: number }> = [];
+
+    for (let i = 0; i < candidatePool.length; i++) {
+      const c = candidatePool[i];
+      if (existingClubPlayerPairs.has(`${c.id}::${player.id}`)) continue;
+      const clubLevel = getClubEffectiveLevelOvr(c);
+      const ovrGap = player.overall - clubLevel;
+      const isRival = rivalIds.has(c.id);
+
+      if (wantLoanOnly) {
+        if (c.finances.balance < player.wage * 2) continue;
+        if (ovrGap < -10 || ovrGap > 14) continue;
+        const score =
+          (isRival ? -30 : 0) +
+          (c.division === userClub.division ? 20 : 0) +
+          (10 - Math.abs(ovrGap - 2)) * 2 +
+          (c.finances.balance >= player.wage * 10 ? 12 : 0);
+        if (
+          ovrGap >= -6 &&
+          ovrGap <= 10 &&
+          evaluatePlayerClubWillingness(c, player, {
+            dealType: 'LOAN',
+            sellerClub: userClub,
+          }).willing
+        ) {
+          scoredPass1.push({ club: c, score });
+        } else if (!isRival) {
+          scoredPass2.push({ club: c, score });
+        }
+      } else {
+        const canAffordIdeal = c.finances.balance >= basePrice * 0.78;
+        const canAffordFallback = c.finances.balance >= basePrice * 0.42;
+        if (!canAffordFallback) continue;
+        if (ovrGap < -10 || ovrGap > 14) continue;
+        const score =
+          (isRival ? -35 : 0) +
+          (c.division === userClub.division ? 18 : 0) +
+          (canAffordIdeal ? 28 : 0) +
+          (10 - Math.abs(ovrGap - 1)) * 2;
+        if (
+          canAffordIdeal &&
+          evaluatePlayerClubWillingness(c, player, {
+            dealType: 'PURCHASE',
+            sellerClub: userClub,
+          }).willing
+        ) {
+          scoredPass1.push({ club: c, score });
+        } else if (!isRival) {
+          scoredPass2.push({ club: c, score });
+        }
+      }
+    }
+
+    const chosenList = scoredPass1.length > 0 ? scoredPass1 : scoredPass2;
+    chosenList.sort((a, b) => b.score - a.score);
+    const chosenBuyer = chosenList[0]?.club;
+    if (!chosenBuyer) continue;
+
+    existingClubPlayerPairs.add(`${chosenBuyer.id}::${player.id}`);
+    const isFallbackOffer = scoredPass1.length === 0;
+    const mult = wantLoanOnly
+      ? 0
+      : isFallbackOffer
+      ? 0.80 + Math.random() * 0.14
+      : 0.94 + Math.random() * 0.16;
+    const rawFee = wantLoanOnly ? 0 : Math.round((basePrice * mult) / feeStep) * feeStep;
+    const maxSafeSpend = Math.round(chosenBuyer.finances.balance * 0.78);
+    const finalOfferFee = wantLoanOnly
+      ? chosenBuyer.finances.balance >= basePrice * 0.5 && player.overall >= 72
+        ? Math.max(feeStep, Math.round((basePrice * 0.05) / feeStep) * feeStep)
+        : 0
+      : Math.max(feeStep, Math.min(rawFee, maxSafeSpend));
+
+    const loanDuration: 19 | 38 = player.age <= 22 && Math.random() < 0.5 ? 38 : 19;
+    const loanWageSharePct =
+      chosenBuyer.finances.balance >= player.wage * 12 ? 90 : chosenBuyer.finances.balance >= player.wage * 6 ? 75 : 60;
+
+    const newOffer: TransferOffer = {
+      id: `toff_fast_${chosenBuyer.id}_${player.id}_${currentDate}_${newOffers.length}`,
+      playerId: player.id,
+      playerName: player.name,
+      playerRole: player.detailedRole,
+      playerOverall: player.overall,
+      playerAge: player.age,
+      fromClubId: chosenBuyer.id,
+      fromClubName: chosenBuyer.name,
+      toClubId: userClub.id,
+      toClubName: userClub.name,
+      transferFee: finalOfferFee,
+      offeredWage: Math.round((player.wage * 1.12) / wageStep) * wageStep,
+      status: 'PENDING',
+      date: formatShortDate(currentDate),
+      offerType: wantLoanOnly ? 'LOAN' : 'PERMANENT',
+      loanWageSharePct: wantLoanOnly ? loanWageSharePct : undefined,
+      loanDurationRounds: wantLoanOnly ? loanDuration : undefined,
+      loanBuyOptionFee: wantLoanOnly
+        ? Math.round((player.marketValue * 1.12) / feeStep) * feeStep
+        : undefined,
+      reason: wantLoanOnly
+        ? `Proposta rápida após disponibilizar para empréstimo (${loanDuration === 38 ? '1 ano' : '6 meses'} · ${loanWageSharePct}% sal.)`
+        : isFallbackOffer
+        ? `Sondagem oficial após listagem de venda — oferta abaixo da pedida, mas negociável`
+        : `Proposta oficial rápida após colocar ${player.name} na lista de vendas`,
+      aiRecommendedPrice: Math.round((player.marketValue * 1.08) / feeStep) * feeStep,
+      counterCount: 0,
+    };
+
+    newOffers.push(newOffer);
+    newInbox.push({
+      id: `msg_fast_bid_${newOffer.id}`,
+      title:
+        newOffer.offerType === 'LOAN'
+          ? `Proposta Rápida (Empréstimo): ${chosenBuyer.shortName} quer ${player.name}`
+          : `Proposta Rápida Recebida: ${chosenBuyer.shortName} oferece ${formatCurrency(
+              finalOfferFee
+            )} por ${player.name}`,
+      message:
+        newOffer.offerType === 'LOAN'
+          ? `Em resposta à listagem no mercado, o ${chosenBuyer.name} enviou proposta formal para ter ${player.name} (${player.detailedRole}, OVR ${player.overall}) por empréstimo de ${
+              loanDuration === 38 ? '1 ano (38 rodadas)' : '6 meses (19 rodadas)'
+            } pagando ${loanWageSharePct}% do salário${
+              finalOfferFee > 0 ? ` + taxa à vista de ${formatCurrency(finalOfferFee)}` : ''
+            }. Abra o Mercado da Bola > Propostas para responder!`
+          : `Em resposta à listagem no mercado, o ${chosenBuyer.name} formalizou proposta de ${formatCurrency(
+              finalOfferFee
+            )} por ${player.name} (${player.detailedRole}, OVR ${player.overall}). Abra o Mercado da Bola > Propostas para aceitar, recusar ou contrapropor!`,
+      date: formatShortDate(currentDate),
+      round: state.currentRound,
+      read: false,
+      type: 'TRANSFER',
+      offerId: newOffer.id,
+    });
+  }
+
+  if (newOffers.length === 0) return state;
+
+  return {
+    ...state,
+    transferOffers: [...newOffers, ...existingOffers].slice(0, 30),
     inbox: [...newInbox, ...state.inbox],
   };
 }

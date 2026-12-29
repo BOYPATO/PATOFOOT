@@ -15,6 +15,7 @@ import {
   FacilityType,
   FinanceCategory,
   MonthlyFinanceEntry,
+  TransferInstallmentObligation,
 } from '../types/game';
 import { soundEngine } from '../services/soundEngine';
 import { CommercialRevenueHub } from './CommercialRevenueHub';
@@ -117,6 +118,7 @@ import { getClubLeaguePrizePreview } from '../utils/seasonPrizeSettlementEngine'
 import {
   clampTransferBudgetRatio,
   computeCashflowHealthXRay,
+  computeUnifiedInstallmentDebtSummary,
   getInstallmentSummary,
   getSplitBudgetAllocation,
 } from '../utils/clubCashflowTools';
@@ -132,6 +134,7 @@ interface FinancesStadiumViewProps {
   scoutingWeeklyWages?: number;
   managerMonthlySalary?: number;
   transferClauses?: ActiveTransferClause[];
+  transferInstallments?: TransferInstallmentObligation[];
   onUpdateFinancesAndStadium: (updatedClub: Club) => void;
   onNavigateToSponsors?: () => void;
 }
@@ -168,6 +171,7 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
   scoutingWeeklyWages = 0,
   managerMonthlySalary = 45000,
   transferClauses = [],
+  transferInstallments = [],
   onUpdateFinancesAndStadium,
   onNavigateToSponsors,
 }) => {
@@ -686,6 +690,15 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
 
   const splitBudget = useMemo(() => getSplitBudgetAllocation(club), [club]);
   const installmentSummary = useMemo(() => getInstallmentSummary(club), [club]);
+  const debtSummary = useMemo(
+    () =>
+      computeUnifiedInstallmentDebtSummary({
+        club,
+        transferInstallments,
+        currentDate,
+      }),
+    [club, transferInstallments, currentDate]
+  );
   const cashflowXRay = useMemo(
     () =>
       computeCashflowHealthXRay({
@@ -806,16 +819,36 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
           </div>
           <div className="rounded-xl bg-slate-900/70 border border-slate-800/80 p-3">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Parcelas Próx. Temporada
+              {debtSummary.hasDebt ? 'Dívida Parcelada (2–3 anos)' : 'Parcelas Próx. Temporada'}
             </span>
             <p
               className={`text-lg font-black font-mono tabular-nums mt-0.5 ${
-                installmentSummary.nextSeasonNet >= 0 ? 'text-sky-300' : 'text-amber-300'
+                debtSummary.hasDebt
+                  ? 'text-amber-300'
+                  : installmentSummary.nextSeasonNet >= 0
+                  ? 'text-sky-300'
+                  : 'text-amber-300'
               }`}
             >
-              {installmentSummary.nextSeasonNet >= 0 ? '+' : '-'}
-              {formatBrlCompact(Math.abs(installmentSummary.nextSeasonNet))}
+              {debtSummary.hasDebt
+                ? `-${formatBrlCompact(debtSummary.totalPayableRemaining)}`
+                : `${installmentSummary.nextSeasonNet >= 0 ? '+' : '-'}${formatBrlCompact(
+                    Math.abs(installmentSummary.nextSeasonNet)
+                  )}`}
             </p>
+            {debtSummary.hasDebt && (
+              <p className="text-[10px] font-mono tabular-nums mt-0.5 text-slate-400 truncate">
+                Livre p/ investir:{' '}
+                <strong
+                  className={
+                    debtSummary.safeAvailableToInvest < 0 ? 'text-rose-400' : 'text-[#7ee259]'
+                  }
+                >
+                  {debtSummary.safeAvailableToInvest < 0 ? '-' : ''}
+                  {formatBrlCompact(Math.abs(debtSummary.safeAvailableToInvest))}
+                </strong>
+              </p>
+            )}
           </div>
         </div>
 
@@ -866,16 +899,81 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
           </div>
         </div>
 
-        {/* Active Installments Quick Preview */}
-        {installmentSummary.items.length > 0 && (
-          <div className="text-[11px] text-slate-300 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/70">
-            <span>
-              Parcelas ativas: <strong>{installmentSummary.items.length}</strong> contrato(s)
-            </span>
-            <span className="font-mono">
-              A receber: <strong className="text-emerald-300">{formatBrlCompact(installmentSummary.totalReceivableRemaining)}</strong> ·{' '}
-              A pagar: <strong className="text-rose-300">{formatBrlCompact(installmentSummary.totalPayableRemaining)}</strong>
-            </span>
+        {/* Active Installments Breakdown (2x/3x purchases + season commitments) */}
+        {(installmentSummary.items.length > 0 || debtSummary.pendingObligations.length > 0) && (
+          <div className="rounded-xl bg-amber-500/[0.06] border border-amber-500/25 p-3.5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 font-bold text-amber-200">
+                <CreditCard className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>
+                  Compromissos de Compras Parceladas (
+                  {debtSummary.pendingObligations.length + installmentSummary.items.length})
+                </span>
+              </div>
+              <div className="font-mono text-[11px] tabular-nums text-slate-300">
+                A pagar:{' '}
+                <strong className="text-rose-300">
+                  -{formatBrlCompact(debtSummary.totalPayableRemaining)}
+                </strong>
+                {debtSummary.totalReceivableRemaining > 0 && (
+                  <>
+                    {' '}· A receber:{' '}
+                    <strong className="text-emerald-300">
+                      +{formatBrlCompact(debtSummary.totalReceivableRemaining)}
+                    </strong>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] tabular-nums">
+              <div className="rounded-lg bg-black/30 px-2.5 py-2 border border-white/[0.06]">
+                <span className="text-slate-400 block">Próx. 12 meses</span>
+                <strong className="font-mono text-amber-300">
+                  -{formatBrlCompact(debtSummary.dueWithin12Months)}
+                </strong>
+              </div>
+              <div className="rounded-lg bg-black/30 px-2.5 py-2 border border-white/[0.06]">
+                <span className="text-slate-400 block">Anos 2 e 3</span>
+                <strong className="font-mono text-orange-300">
+                  -{formatBrlCompact(debtSummary.dueBeyond12Months)}
+                </strong>
+              </div>
+              <div className="rounded-lg bg-black/30 px-2.5 py-2 border border-white/[0.06]">
+                <span className="text-slate-400 block">Livre após dívidas</span>
+                <strong
+                  className={`font-mono ${
+                    debtSummary.safeAvailableToInvest < 0 ? 'text-rose-400' : 'text-[#7ee259]'
+                  }`}
+                >
+                  {debtSummary.safeAvailableToInvest < 0 ? '-' : ''}
+                  {formatBrlCompact(Math.abs(debtSummary.safeAvailableToInvest))}
+                </strong>
+              </div>
+            </div>
+
+            {debtSummary.pendingObligations.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1 text-[11px] tabular-nums">
+                {debtSummary.pendingObligations.slice(0, 8).map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/60 border border-slate-800/80"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-semibold text-white truncate block">
+                        {item.playerName} · P{item.installmentNumber}/{item.totalInstallments}
+                      </span>
+                      <span className="text-[10px] text-slate-400 truncate block">
+                        {item.sellerClubName} · venc. {formatCalendarDate(item.dueDate)}
+                      </span>
+                    </div>
+                    <strong className="font-mono text-amber-300 shrink-0">
+                      -{formatBrlCompact(item.installmentAmount)}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>

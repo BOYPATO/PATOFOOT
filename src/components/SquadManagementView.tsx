@@ -47,6 +47,7 @@ import {
   Sparkles,
   Percent,
   Clock,
+  SlidersHorizontal,
 } from 'lucide-react';
 
 interface SquadManagementViewProps {
@@ -116,6 +117,7 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
   const [filterRole, setFilterRole] = useState<string>('ALL');
   const [filterStatus, setFilterStatus] = useState<'ALL' | 'FOR_SALE' | 'FOR_LOAN' | 'STARTERS' | 'RESERVES'>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   const effectiveGameState: GameSave = useMemo(
     () =>
@@ -503,22 +505,22 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 w-full md:w-auto">
-            <div className="bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800 text-center">
+            <div className="bg-slate-950/80 px-2.5 py-2 sm:px-3 rounded-xl border border-slate-800 text-center">
               <span className="text-[10px] text-slate-500 uppercase font-semibold block">Total Elenco</span>
               <span className="text-sm font-black text-white font-mono">{userClub.squad.length} atletas</span>
             </div>
 
-            <div className="bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800 text-center">
+            <div className="bg-slate-950/80 px-2.5 py-2 sm:px-3 rounded-xl border border-slate-800 text-center">
               <span className="text-[10px] text-emerald-400 uppercase font-semibold block">À Venda</span>
               <span className="text-sm font-black text-emerald-300 font-mono">{forSaleCount}</span>
             </div>
 
-            <div className="bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800 text-center">
+            <div className="hidden sm:block bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800 text-center">
               <span className="text-[10px] text-amber-400 uppercase font-semibold block">P/ Empréstimo</span>
               <span className="text-sm font-black text-amber-300 font-mono">{forLoanCount}</span>
             </div>
 
-            <div className="bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800 text-center tabular-nums">
+            <div className="hidden sm:block bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800 text-center tabular-nums">
               <span className="text-[10px] text-sky-400 uppercase font-semibold block">Cedidos (Temp.)</span>
               <span
                 className={`text-sm font-black font-mono ${
@@ -531,7 +533,7 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
               </span>
             </div>
 
-            <div className="bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800 text-center">
+            <div className="col-span-2 sm:col-span-1 bg-slate-950/80 px-2.5 py-2 sm:px-3 rounded-xl border border-slate-800 text-center">
               <span className="text-[10px] text-slate-500 uppercase font-semibold block">Folha Mensal</span>
               <span className="text-sm font-black text-rose-400 font-mono">{formatCurrency(totalPayroll)}</span>
             </div>
@@ -540,9 +542,42 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
       </div>
 
       {/* Filters & Search Toolbar */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-3">
+        {/* Mobile Search + Filtros Toggle Row */}
+        <div className="flex items-center gap-2 w-full sm:w-auto sm:order-3">
+          <div className="relative flex-1 sm:w-64">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            <input
+              type="text"
+              placeholder="Buscar por jogador..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full bg-slate-950 sm:bg-slate-900 border border-slate-800 rounded-lg pl-9 pr-3 py-2 sm:py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              setShowMobileFilters((prev) => !prev);
+            }}
+            className={`sm:hidden shrink-0 px-3 py-2 rounded-lg border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
+              showMobileFilters || filterRole !== 'ALL' || filterStatus !== 'ALL'
+                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                : 'bg-slate-950 border-slate-800 text-slate-300'
+            }`}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>Filtros</span>
+          </button>
+        </div>
+
         {/* Role Filters */}
-        <div className="flex items-center gap-1.5 overflow-x-auto">
+        <div
+          className={`${
+            showMobileFilters ? 'flex' : 'hidden'
+          } sm:flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 sm:order-1`}
+        >
           {CANONICAL_SECTOR_FILTER_OPTIONS.map((opt) => (
             <button
               key={opt.id}
@@ -562,13 +597,17 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
         </div>
 
         {/* Status Filters */}
-        <div className="flex items-center gap-1.5 overflow-x-auto">
+        <div
+          className={`${
+            showMobileFilters ? 'flex' : 'hidden'
+          } sm:flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 sm:order-2`}
+        >
           <button
             onClick={() => {
               soundEngine.playClick();
               setFilterStatus('ALL');
             }}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
               filterStatus === 'ALL'
                 ? 'bg-slate-800 text-white border border-slate-700'
                 : 'text-slate-400 hover:text-white bg-slate-900'
@@ -581,7 +620,7 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
               soundEngine.playClick();
               setFilterStatus('FOR_SALE');
             }}
-            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
               filterStatus === 'FOR_SALE'
                 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/50'
                 : 'text-slate-400 hover:text-emerald-300 bg-slate-900'
@@ -595,7 +634,7 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
               soundEngine.playClick();
               setFilterStatus('FOR_LOAN');
             }}
-            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
               filterStatus === 'FOR_LOAN'
                 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50'
                 : 'text-slate-400 hover:text-amber-300 bg-slate-900'
@@ -609,7 +648,7 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
               soundEngine.playClick();
               setFilterStatus('RESERVES');
             }}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
               filterStatus === 'RESERVES'
                 ? 'bg-slate-800 text-white border border-slate-700'
                 : 'text-slate-400 hover:text-white bg-slate-900'
@@ -617,18 +656,6 @@ export const SquadManagementView: React.FC<SquadManagementViewProps> = ({
           >
             Reservas
           </button>
-        </div>
-
-        {/* Search */}
-        <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-          <input
-            type="text"
-            placeholder="Buscar por jogador..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-9 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
-          />
         </div>
       </div>
 

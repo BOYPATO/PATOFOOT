@@ -912,6 +912,7 @@ import {
   scheduleFriendlyTourFixtures,
 } from './utils/friendlyTourEngine';
 import {
+  processFastOffersForListedPlayers,
   processRoundAiTransferMarket,
   respondToIncomingTransferOffer,
   shopPlayerViaAiDirector,
@@ -1193,7 +1194,7 @@ function advanceWorldCalendarWithRollover(
   const lastSyncRef = baseEvaluatedState.lastAiMarketSyncDate || prevDate;
   const daysSinceMarketSync =
     lastSyncRef && effectiveMarketDate ? daysBetween(lastSyncRef, effectiveMarketDate) : 0;
-  const evaluatedState =
+  const marketSyncedState =
     daysSinceMarketSync >= 3
       ? evaluateActiveTransferClausesProgress(
           processRoundAiTransferMarket(baseEvaluatedState, effectiveMarketDate, {
@@ -1201,6 +1202,10 @@ function advanceWorldCalendarWithRollover(
           })
         )
       : baseEvaluatedState;
+  const evaluatedState = processFastOffersForListedPlayers(
+    marketSyncedState,
+    effectiveMarketDate
+  );
   const upcomingCtxFix = getUpcomingClubFixture(
     getAllFixturesFromSave(evaluatedState),
     evaluatedState.userClubId,
@@ -10082,13 +10087,20 @@ export default function App() {
   const handleListPlayerForSale = (playerId: string, askingPrice?: number) => {
     setGameState((prev) => {
       if (!prev) return null;
+      const dueDays = 1 + Math.floor(Math.random() * 3); // 1–3 days max
       const updatedClubs = prev.clubs.map((c) => {
         if (c.id === userClub.id) {
           return {
             ...c,
             squad: c.squad.map((p) =>
               p.id === playerId
-                ? { ...p, isListedForSale: true, askingPrice: askingPrice || p.marketValue }
+                ? {
+                    ...p,
+                    isListedForSale: true,
+                    askingPrice: askingPrice || p.marketValue,
+                    listedForSaleDate: prev.currentDate,
+                    listedOfferDueDays: dueDays,
+                  }
                 : p
             ),
           };
@@ -10108,7 +10120,15 @@ export default function App() {
           return {
             ...c,
             squad: c.squad.map((p) =>
-              p.id === playerId ? { ...p, isListedForSale: false, askingPrice: undefined } : p
+              p.id === playerId
+                ? {
+                    ...p,
+                    isListedForSale: false,
+                    askingPrice: undefined,
+                    listedForSaleDate: undefined,
+                    listedOfferDueDays: p.isListedForLoan ? p.listedOfferDueDays : undefined,
+                  }
+                : p
             ),
           };
         }
@@ -10122,12 +10142,24 @@ export default function App() {
   const handleTogglePlayerForLoan = (playerId: string, list: boolean) => {
     setGameState((prev) => {
       if (!prev) return null;
+      const dueDays = 1 + Math.floor(Math.random() * 3); // 1–3 days max
       const updatedClubs = prev.clubs.map((c) => {
         if (c.id === userClub.id) {
           return {
             ...c,
             squad: c.squad.map((p) =>
-              p.id === playerId ? { ...p, isListedForLoan: list } : p
+              p.id === playerId
+                ? {
+                    ...p,
+                    isListedForLoan: list,
+                    listedForLoanDate: list ? prev.currentDate : undefined,
+                    listedOfferDueDays: list
+                      ? dueDays
+                      : p.isListedForSale
+                      ? p.listedOfferDueDays
+                      : undefined,
+                  }
+                : p
             ),
           };
         }
@@ -17794,6 +17826,7 @@ export default function App() {
             )}
             managerMonthlySalary={gameState.managerCareer?.monthlySalary || 45000}
             transferClauses={gameState.transferClauses || []}
+            transferInstallments={gameState.transferInstallments || []}
             onUpdateFinancesAndStadium={handleUpdateFinancesAndStadium}
             onNavigateToSponsors={() => setActiveTab('sponsors')}
           />

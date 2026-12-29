@@ -91,6 +91,7 @@ import {
   Trophy,
   Zap,
   MessageSquareHeart,
+  Menu,
 } from 'lucide-react';
 import {
   useTrainerAuth,
@@ -430,6 +431,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
   );
   const [showIntroVideo, setShowIntroVideo] = useState<boolean>(false);
   const [showCreateClubModal, setShowCreateClubModal] = useState<boolean>(false);
+  const [mobileHeaderMenuOpen, setMobileHeaderMenuOpen] = useState<boolean>(false);
   const [targetCareerSlot, setTargetCareerSlot] = useState<SaveSlotNumber>(() =>
     findFirstAvailableSlotSync()
   );
@@ -1293,12 +1295,33 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
           </div>
         )}
 
-        <div className="flex items-center flex-wrap sm:flex-nowrap justify-end gap-1.5 sm:gap-2.5 ml-auto">
+        {/* Mobile Right Controls: Single Clean Menu Trigger */}
+        <div className="flex sm:hidden items-center gap-2 ml-auto shrink-0">
+          {authSession && (
+            <span className="text-[11px] font-semibold text-emerald-300 max-w-[110px] truncate">
+              {authSession.displayName}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              setMobileHeaderMenuOpen(true);
+            }}
+            aria-label="Abrir menu"
+            className="min-h-[40px] min-w-[40px] rounded-xl bg-[#0c1424] hover:bg-slate-800/80 border border-slate-800 text-slate-200 flex items-center justify-center cursor-pointer transition-colors"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Desktop / Tablet Right Controls (unchanged) */}
+        <div className="hidden sm:flex items-center flex-nowrap justify-end gap-2.5 ml-auto">
           <LanguageSwitcher compact />
           {authSession && (
-            <div className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-[#0c1424] border border-slate-800">
-              <UserCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 shrink-0" />
-              <div className="text-left leading-tight hidden sm:block">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0c1424] border border-slate-800">
+              <UserCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+              <div className="text-left leading-tight">
                 <span className="text-xs font-bold text-white block max-w-[140px] truncate">
                   {authSession.displayName}
                 </span>
@@ -1314,7 +1337,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
                   handleLogoutTrainer();
                 }}
                 title="Sair da conta atual"
-                className="sm:ml-1 px-2 sm:px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-950/60 border border-slate-800 hover:border-rose-500/40 text-[11px] font-semibold text-slate-300 hover:text-rose-300 flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                className="ml-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-950/60 border border-slate-800 hover:border-rose-500/40 text-[11px] font-semibold text-slate-300 hover:text-rose-300 flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
                 <span>Sair</span>
@@ -1333,10 +1356,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
               }}
               title="Abrir Site Oficial, Baixar App e Link para Convidar Amigos"
               aria-label="Site Oficial e Convidar Amigos"
-              className="p-2 sm:px-3 sm:py-2 rounded-xl bg-[#0c1424] hover:bg-slate-800/80 border border-slate-800 text-xs font-semibold text-sky-300 hover:text-sky-200 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="px-3 py-2 rounded-xl bg-[#0c1424] hover:bg-slate-800/80 border border-slate-800 text-xs font-semibold text-sky-300 hover:text-sky-200 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
             >
               <Globe className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline">Site &amp; Baixar</span>
+              <span>Site &amp; Baixar</span>
             </button>
           )}
 
@@ -1349,10 +1372,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
               }}
               title="Manual · Como Jogar & Novidades v1.0"
               aria-label="Manual"
-              className="p-2 sm:px-3 sm:py-2 rounded-xl bg-[#0c1424] hover:bg-slate-800/80 border border-slate-800 text-xs font-semibold text-emerald-300 hover:text-emerald-200 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="px-3 py-2 rounded-xl bg-[#0c1424] hover:bg-slate-800/80 border border-slate-800 text-xs font-semibold text-emerald-300 hover:text-emerald-200 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
             >
               <BookOpen className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline">Manual</span>
+              <span>Manual</span>
             </button>
           )}
 
@@ -1364,28 +1387,154 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
             }}
             title="Configurações"
             aria-label="Configurações"
-            className="p-2 sm:px-3.5 sm:py-2 rounded-xl bg-[#0c1424] hover:bg-slate-800/80 border border-slate-800 text-xs font-semibold text-slate-200 hover:text-white flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            className="px-3.5 py-2 rounded-xl bg-[#0c1424] hover:bg-slate-800/80 border border-slate-800 text-xs font-semibold text-slate-200 hover:text-white flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
           >
             <Settings className="w-4 h-4 text-sky-400 shrink-0" />
-            <span className="hidden sm:inline">Configurações</span>
+            <span>Configurações</span>
           </button>
         </div>
       </header>
 
-      {/* Main Title Hub */}
-      <main className="relative z-10 max-w-6xl mx-auto w-full px-3.5 sm:px-6 py-4 sm:py-6 flex flex-col items-center">
-        {/* Compact Brand Strip */}
-        <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3 mb-5">
-          <div className="flex items-center gap-3.5 text-center sm:text-left">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black border border-sky-400/50 overflow-hidden flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/15">
-              <PatoLogo size={60} className="rounded-none" />
+      {/* Mobile Title Header Bottom Sheet Menu */}
+      {mobileHeaderMenuOpen && (
+        <div
+          className="fixed inset-0 z-50 sm:hidden flex flex-col justify-end"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu da tela inicial"
+        >
+          <div
+            className="fixed inset-0 bg-slate-950/75 backdrop-blur-xs"
+            onClick={() => setMobileHeaderMenuOpen(false)}
+          />
+          <div className="relative z-10 w-full rounded-t-3xl bg-[#0c1424] border-t border-white/[0.1] shadow-[0_-16px_48px_rgba(0,0,0,0.75)] px-4 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3">
+            <div className="flex justify-center" aria-hidden="true">
+              <div className="w-10 h-1 rounded-full bg-white/20" />
             </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-white leading-none">
+
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.07]">
+              <span className="text-sm font-bold text-white">Menu</span>
+              <button
+                type="button"
+                onClick={() => setMobileHeaderMenuOpen(false)}
+                aria-label="Fechar menu"
+                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {authSession && (
+              <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white/[0.04]">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <UserCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-white truncate">{authSession.displayName}</div>
+                    <div className="text-[11px] text-emerald-400">Conta conectada</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setMobileHeaderMenuOpen(false);
+                    setShowClubPicker(false);
+                    handleLogoutTrainer();
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Sair</span>
+                </button>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-2">
+              {onOpenGuide && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setMobileHeaderMenuOpen(false);
+                    onOpenGuide('guide');
+                  }}
+                  className="min-h-[44px] px-3 py-2 rounded-xl bg-white/[0.04] text-emerald-300 text-xs font-semibold flex items-center gap-2 cursor-pointer"
+                >
+                  <BookOpen className="w-4 h-4 shrink-0" />
+                  <span>Manual</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setMobileHeaderMenuOpen(false);
+                  onOpenSettings();
+                }}
+                className="min-h-[44px] px-3 py-2 rounded-xl bg-white/[0.04] text-slate-200 text-xs font-semibold flex items-center gap-2 cursor-pointer"
+              >
+                <Settings className="w-4 h-4 text-sky-400 shrink-0" />
+                <span>Configurações</span>
+              </button>
+
+              {onOpenOfficialSite && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setMobileHeaderMenuOpen(false);
+                    onOpenOfficialSite();
+                  }}
+                  className="min-h-[44px] px-3 py-2 rounded-xl bg-white/[0.04] text-sky-300 text-xs font-semibold flex items-center gap-2 cursor-pointer"
+                >
+                  <Globe className="w-4 h-4 shrink-0" />
+                  <span>Site &amp; Baixar</span>
+                </button>
+              )}
+
+              {authSession && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setMobileHeaderMenuOpen(false);
+                    setShowIntroVideo(true);
+                  }}
+                  className="min-h-[44px] px-3 py-2 rounded-xl bg-white/[0.04] text-slate-200 text-xs font-semibold flex items-center gap-2 cursor-pointer"
+                >
+                  <Play className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>Vídeo (48s)</span>
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.07]">
+              <LanguageSwitcher compact />
+              <PWAInstallButton alwaysShow compact />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Main Title Hub */}
+      <main className="relative z-10 max-w-6xl mx-auto w-full px-3.5 sm:px-6 py-3 sm:py-6 flex flex-col items-center">
+        {/* Compact Brand Strip */}
+        <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-3 mb-3.5 sm:mb-5">
+          <div className="flex items-center gap-3 sm:gap-3.5 text-left w-full sm:w-auto">
+            <div className="w-11 h-11 sm:w-16 sm:h-16 rounded-2xl bg-black border border-sky-400/50 overflow-hidden flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/15">
+              <PatoLogo size={44} className="rounded-none sm:hidden" />
+              <PatoLogo size={60} className="rounded-none hidden sm:block" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-3xl font-extrabold font-display tracking-tight text-white leading-none">
                 PATO<span className="text-sky-400">FOOT</span>
               </h1>
-              <p className="mt-1 text-xs text-slate-400">
-                2.587 clubes · 95 ligas · 27 estaduais · 241 competições · 195 seleções · 5 espaços de carreira
+              <p className="mt-1 text-[11px] sm:text-xs text-slate-400 truncate sm:whitespace-normal">
+                <span className="sm:hidden">2.587 clubes · 95 ligas · 195 seleções</span>
+                <span className="hidden sm:inline">
+                  2.587 clubes · 95 ligas · 27 estaduais · 241 competições · 195 seleções · 5 espaços de carreira
+                </span>
               </p>
             </div>
           </div>

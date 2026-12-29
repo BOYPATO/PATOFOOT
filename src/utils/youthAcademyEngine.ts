@@ -29,7 +29,8 @@ import {
   getYouthFacilitySpecs,
 } from './clubFacilitiesEngine';
 
-export const MAX_YOUTH_ACADEMY_PLAYERS = 16;
+export const MAX_YOUTH_CATEGORY_PLAYERS = 16;
+export const MAX_YOUTH_ACADEMY_PLAYERS = MAX_YOUTH_CATEGORY_PLAYERS * 2; // 16 Sub-17 + 16 Sub-20
 export const MIN_YOUTH_PROMOTION_AGE = 16;
 export const YOUTH_TRAINING_COOLDOWN_DAYS = 14;
 
@@ -1057,6 +1058,17 @@ export function recruitCandidateToAcademy(
     };
   }
 
+  const targetCategory = resolveYouthCategory(candidate);
+  const categoryCount = academy.players.filter((b) => resolveYouthCategory(b) === targetCategory).length;
+  if (categoryCount >= MAX_YOUTH_CATEGORY_PLAYERS) {
+    const catLabel = getYouthCategoryDivisionLabel(targetCategory);
+    return {
+      success: false,
+      errorMessage: `A categoria ${catLabel} atingiu o limite de ${MAX_YOUTH_CATEGORY_PLAYERS} jogadores (${categoryCount}/${MAX_YOUTH_CATEGORY_PLAYERS}). Promova, mova de categoria ou dispense um garoto para abrir vaga.`,
+      updatedClub: club,
+    };
+  }
+
   const newBoy: YouthAcademyBoy = {
     id: candidate.id,
     player: candidate.player,
@@ -1105,6 +1117,12 @@ export function moveYouthBoyCategory(
 ): Club {
   const ensured = ensureClubYouthAcademy(club, currentDate);
   const academy = ensured.youthAcademy!;
+  const targetCount = academy.players.filter(
+    (b) => b.id !== boyId && resolveYouthCategory(b) === targetCategory
+  ).length;
+  if (targetCount >= MAX_YOUTH_CATEGORY_PLAYERS) {
+    return ensured;
+  }
   const label = getYouthCategoryDivisionLabel(targetCategory);
   return {
     ...ensured,

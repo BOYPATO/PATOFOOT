@@ -182,13 +182,22 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
 
   const renderNavContent = (isCompact: boolean, isMobileDrawer: boolean) => (
     <div
-      className={`flex flex-col h-full bg-[#0b0e14] border-r border-white/[0.07] text-slate-200 select-none ${
-        isMobileDrawer ? 'pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]' : ''
-      }`}
+      className={`flex flex-col h-full bg-[#0b0e14] ${
+        isMobileDrawer
+          ? 'rounded-t-3xl pb-[env(safe-area-inset-bottom)]'
+          : 'border-r border-white/[0.07]'
+      } text-slate-200 select-none`}
     >
+      {/* Mobile Bottom Sheet Handle */}
+      {isMobileDrawer && (
+        <div className="pt-2.5 pb-1 flex justify-center shrink-0" aria-hidden="true">
+          <div className="w-10 h-1 rounded-full bg-white/20" />
+        </div>
+      )}
+
       {/* Brand Header */}
       <div
-        className={`${isMobileDrawer ? 'h-14' : 'h-[62px]'} px-4 border-b border-white/[0.06] flex items-center ${
+        className={`${isMobileDrawer ? 'h-12' : 'h-[62px]'} px-4 border-b border-white/[0.06] flex items-center ${
           isCompact ? 'justify-center' : 'justify-between'
         } shrink-0`}
       >
@@ -550,14 +559,19 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
         {renderNavContent(collapsed, false)}
       </aside>
 
-      {/* Mobile Drawer Overlay */}
+      {/* Mobile Bottom Sheet Overlay */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div
+          className="fixed inset-0 z-50 lg:hidden flex flex-col justify-end"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu completo do jogo"
+        >
           <div
-            className="fixed inset-0 bg-slate-950/80 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-950/75 backdrop-blur-xs"
             onClick={onCloseMobile}
           />
-          <div className="relative w-72 max-w-[85vw] h-[100dvh] z-10 border-r border-slate-800">
+          <div className="relative w-full max-w-lg mx-auto h-[82dvh] max-h-[680px] z-10 rounded-t-3xl border-t border-x border-white/[0.1] shadow-[0_-16px_48px_rgba(0,0,0,0.7)] overflow-hidden">
             {renderNavContent(false, true)}
           </div>
         </div>
