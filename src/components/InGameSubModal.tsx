@@ -11,6 +11,7 @@ import {
   Wand2,
   Trash2,
 } from 'lucide-react';
+import { resolvePlayerSpecificPosition } from '../utils/tacticalPositioningEngine';
 
 export interface SubstitutionPair {
   outPlayer: Player;
@@ -561,7 +562,7 @@ export const InGameSubModal: React.FC<InGameSubModalProps> = ({
                         </div>
                         <div className="text-xs text-slate-400 mt-0.5 tabular-nums">
                           <span className={`font-bold ${getRoleColorText(player.detailedRole)}`}>
-                            {player.detailedRole}
+                            {resolvePlayerSpecificPosition(player)}
                           </span>
                           <span> · OVR {player.overall}</span>
                           {liveRatingsMap?.get(player.id) && (
@@ -666,7 +667,7 @@ export const InGameSubModal: React.FC<InGameSubModalProps> = ({
                           </div>
                           <div className="text-xs text-slate-400 mt-0.5 tabular-nums">
                             <span className={`font-bold ${getRoleColorText(player.detailedRole)}`}>
-                              {player.detailedRole}
+                              {resolvePlayerSpecificPosition(player)}
                             </span>
                             <span> · OVR {player.overall}</span>
                             {isSameRole && (

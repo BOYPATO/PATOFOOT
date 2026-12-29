@@ -22,9 +22,9 @@ export interface TacticalPitchZone {
 export const TACTICAL_PITCH_ZONES: TacticalPitchZone[] = [
   // Attacking Line (Ponta / Centroavante)
   { id: 'zone-pe', code: 'PE', label: 'Ponta Esquerda', role: 'ATA', sector: 'FW', x: 16, y: 19 },
-  { id: 'zone-cae', code: 'ATA', label: 'Atacante Esquerdo', role: 'ATA', sector: 'FW', x: 35, y: 16 },
+  { id: 'zone-cae', code: 'PE', label: 'Atacante Esquerdo', role: 'ATA', sector: 'FW', x: 35, y: 16 },
   { id: 'zone-ca', code: 'CA', label: 'Centroavante', role: 'ATA', sector: 'FW', x: 50, y: 14 },
-  { id: 'zone-cad', code: 'ATA', label: 'Atacante Direito', role: 'ATA', sector: 'FW', x: 65, y: 16 },
+  { id: 'zone-cad', code: 'PD', label: 'Atacante Direito', role: 'ATA', sector: 'FW', x: 65, y: 16 },
   { id: 'zone-pd', code: 'PD', label: 'Ponta Direita', role: 'ATA', sector: 'FW', x: 84, y: 19 },
 
   // Second Strikers / Shadow Forwards
@@ -35,36 +35,36 @@ export const TACTICAL_PITCH_ZONES: TacticalPitchZone[] = [
   // Attacking Midfield (Meias Ofensivos / Abertos)
   { id: 'zone-me', code: 'ME', label: 'Meia Esquerda', role: 'MEI', sector: 'MF', x: 15, y: 37 },
   { id: 'zone-mae', code: 'MEI', label: 'Meia-Atacante Esq.', role: 'MEI', sector: 'MF', x: 34, y: 35 },
-  { id: 'zone-mac', code: 'MEI', label: 'Meia Armador (10)', role: 'MEI', sector: 'MF', x: 50, y: 34 },
+  { id: 'zone-mac', code: 'MEI', label: 'Meia-Atacante', role: 'MEI', sector: 'MF', x: 50, y: 34 },
   { id: 'zone-mad', code: 'MEI', label: 'Meia-Atacante Dir.', role: 'MEI', sector: 'MF', x: 66, y: 35 },
   { id: 'zone-md', code: 'MD', label: 'Meia Direita', role: 'MEI', sector: 'MF', x: 85, y: 37 },
 
-  // Central Midfield & Wingbacks (Meias Centrais & Alas)
-  { id: 'zone-ale', code: 'ALA', label: 'Ala Esquerdo', role: 'LAT', sector: 'MF', x: 12, y: 50 },
+  // Central Midfield & Wingbacks (Meias Centrais & Laterais)
+  { id: 'zone-ale', code: 'LE', label: 'Lateral Esquerdo', role: 'LAT', sector: 'MF', x: 12, y: 50 },
   { id: 'zone-mce', code: 'MC', label: 'Meia Central Esq.', role: 'MEI', sector: 'MF', x: 32, y: 46 },
   { id: 'zone-mc', code: 'MC', label: 'Meia Central', role: 'MEI', sector: 'MF', x: 50, y: 46 },
   { id: 'zone-mcd', code: 'MC', label: 'Meia Central Dir.', role: 'MEI', sector: 'MF', x: 68, y: 46 },
-  { id: 'zone-ald', code: 'ALA', label: 'Ala Direito', role: 'LAT', sector: 'MF', x: 88, y: 50 },
+  { id: 'zone-ald', code: 'LD', label: 'Lateral Direito', role: 'LAT', sector: 'MF', x: 88, y: 50 },
 
   // Defensive Midfield (Volantes)
   { id: 'zone-vle', code: 'VOL', label: 'Volante Esquerdo', role: 'VOL', sector: 'MF', x: 35, y: 57 },
-  { id: 'zone-vol', code: 'VOL', label: 'Primeiro Volante', role: 'VOL', sector: 'MF', x: 50, y: 58 },
+  { id: 'zone-vol', code: 'VOL', label: 'Volante', role: 'VOL', sector: 'MF', x: 50, y: 58 },
   { id: 'zone-vld', code: 'VOL', label: 'Volante Direito', role: 'VOL', sector: 'MF', x: 65, y: 57 },
 
-  // Defensive Line (Laterais, Zagueiros & Líbero)
+  // Defensive Line (Laterais & Zagueiros)
   { id: 'zone-le', code: 'LE', label: 'Lateral Esquerdo', role: 'LAT', sector: 'DF', x: 14, y: 70 },
   { id: 'zone-zae', code: 'ZAG', label: 'Zagueiro Esquerdo', role: 'ZAG', sector: 'DF', x: 31, y: 73 },
-  { id: 'zone-zac', code: 'ZAG', label: 'Zagueiro Central / Líbero', role: 'ZAG', sector: 'DF', x: 50, y: 75 },
+  { id: 'zone-zac', code: 'ZAG', label: 'Zagueiro Central', role: 'ZAG', sector: 'DF', x: 50, y: 75 },
   { id: 'zone-zad', code: 'ZAG', label: 'Zagueiro Direito', role: 'ZAG', sector: 'DF', x: 69, y: 73 },
   { id: 'zone-ld', code: 'LD', label: 'Lateral Direito', role: 'LAT', sector: 'DF', x: 86, y: 70 },
 
   // Goalkeeper
-  { id: 'zone-gol', code: 'GOL', label: 'Goleiro', role: 'GOL', sector: 'GK', x: 50, y: 88 },
+  { id: 'zone-gol', code: 'G', label: 'Goleiro', role: 'GOL', sector: 'GK', x: 50, y: 88 },
 ];
 
 /**
- * Dynamically infers the tactical role, short badge code, and full Portuguese label
- * for ANY custom (x, y) coordinate on the vertical tactical pitch.
+ * Dynamically infers the tactical role, short badge code (from the 13 official positions),
+ * and full Portuguese label for ANY custom (x, y) coordinate on the vertical tactical pitch.
  */
 export function inferTacticalZoneFromCoords(
   x: number,
@@ -72,7 +72,7 @@ export function inferTacticalZoneFromCoords(
 ): { code: string; label: string; role: DetailedRole } {
   // Goalkeeper box
   if (y >= 82 && x >= 28 && x <= 72) {
-    return { code: 'GOL', label: 'Goleiro', role: 'GOL' };
+    return { code: 'G', label: 'Goleiro', role: 'GOL' };
   }
 
   // Defensive Third (y >= 63)
@@ -86,11 +86,11 @@ export function inferTacticalZoneFromCoords(
 
   // Defensive Midfield & Wingbacks (51 <= y < 63)
   if (y >= 51) {
-    if (x < 24) return { code: 'ALA', label: 'Ala Esquerdo', role: 'LAT' };
-    if (x > 76) return { code: 'ALA', label: 'Ala Direito', role: 'LAT' };
+    if (x < 24) return { code: 'LE', label: 'Lateral Esquerdo', role: 'LAT' };
+    if (x > 76) return { code: 'LD', label: 'Lateral Direito', role: 'LAT' };
     if (x < 41) return { code: 'VOL', label: 'Volante Esquerdo', role: 'VOL' };
     if (x > 59) return { code: 'VOL', label: 'Volante Direito', role: 'VOL' };
-    return { code: 'VOL', label: 'Primeiro Volante', role: 'VOL' };
+    return { code: 'VOL', label: 'Volante', role: 'VOL' };
   }
 
   // Central & Attacking Midfield (31 <= y < 51)
@@ -102,11 +102,11 @@ export function inferTacticalZoneFromCoords(
       if (x > 59) return { code: 'MC', label: 'Meia Central Dir.', role: 'MEI' };
       return { code: 'MC', label: 'Meia Central', role: 'MEI' };
     }
-    if (x < 25) return { code: 'ME', label: 'Meia-Aberto Esq.', role: 'MEI' };
-    if (x > 75) return { code: 'MD', label: 'Meia-Aberto Dir.', role: 'MEI' };
+    if (x < 25) return { code: 'ME', label: 'Meia Esquerda', role: 'MEI' };
+    if (x > 75) return { code: 'MD', label: 'Meia Direita', role: 'MEI' };
     if (x < 41) return { code: 'MEI', label: 'Meia-Atacante Esq.', role: 'MEI' };
     if (x > 59) return { code: 'MEI', label: 'Meia-Atacante Dir.', role: 'MEI' };
-    return { code: 'MEI', label: 'Meia Armador (10)', role: 'MEI' };
+    return { code: 'MEI', label: 'Meia-Atacante', role: 'MEI' };
   }
 
   // Attacking Third (y < 31)
@@ -117,8 +117,6 @@ export function inferTacticalZoneFromCoords(
     if (x > 59) return { code: 'SA', label: 'Seg. Atacante Dir.', role: 'ATA' };
     return { code: 'SA', label: 'Segundo Atacante', role: 'ATA' };
   }
-  if (x < 41) return { code: 'ATA', label: 'Atacante Esquerdo', role: 'ATA' };
-  if (x > 59) return { code: 'ATA', label: 'Atacante Direito', role: 'ATA' };
   return { code: 'CA', label: 'Centroavante', role: 'ATA' };
 }
 

@@ -26,7 +26,8 @@ export type AgentIntent =
   | 'SWEEP_GK'
   | 'DIVE_GK'
   | 'SET_PIECE'
-  | 'CELEBRATE';
+  | 'CELEBRATE'
+  | 'CONFRONT';
 
 export type PlayPhase =
   | 'KICKOFF'
@@ -37,7 +38,49 @@ export type PlayPhase =
   | 'THROWIN_SEQUENCE'
   | 'OFFSIDE_SEQUENCE'
   | 'PENALTY_SEQUENCE'
+  | 'CONFRONTATION_SEQUENCE'
   | 'GOAL_CELEBRATION';
+
+export type PitchEffectKind = 'PASS_PULSE' | 'SHOT_BLAST' | 'TACKLE_DUST' | 'FOUL_SPARK';
+
+export interface PitchEffect {
+  id: number;
+  kind: PitchEffectKind;
+  x: number;
+  y: number;
+  age: number;
+  maxAge: number;
+  color: string;
+}
+
+export interface RefereeState {
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  heading: number;
+  cardShown: 'NONE' | 'YELLOW' | 'RED';
+  cardTimer: number;
+  sprintToConfront: boolean;
+}
+
+export interface ActiveConfrontation {
+  id: string;
+  spotX: number;
+  spotY: number;
+  aggressorId: string | null;
+  victimId: string | null;
+  aggressorTeam: TeamSide;
+  victimTeam: TeamSide;
+  card: 'NONE' | 'YELLOW' | 'RED';
+  isDangerousFk: boolean;
+  fkSpotX: number;
+  fkSpotY: number;
+  awardedTeam: TeamSide;
+  takerId: string | null;
+  elapsed: number;
+  duration: number;
+}
 
 export type InteractiveSetPieceKind = 'CORNER' | 'FREEKICK' | 'THROWIN';
 
@@ -236,6 +279,10 @@ export interface LiveEngineState {
     takerId: string | null;
   } | null;
   activeOffside: ActiveOffsideSnapshot | null;
+  activeConfrontation: ActiveConfrontation | null;
+  referee: RefereeState;
+  pitchEffects: PitchEffect[];
+  nextEffectId: number;
   setPieceCooldown: number;
   clockSec: number;
   recentPasses: RecentPassSegment[];
@@ -306,6 +353,8 @@ export function snapshotPrevPositions(state: LiveEngineState): void {
   state.ball.prevX = state.ball.x;
   state.ball.prevY = state.ball.y;
   state.ball.prevZ = state.ball.z;
+  state.referee.prevX = state.referee.x;
+  state.referee.prevY = state.referee.y;
   state.agents.forEach((ag) => {
     ag.prevX = ag.x;
     ag.prevY = ag.y;
@@ -586,6 +635,19 @@ export function createInitialLiveEngineState(
     activeSetPiece: null,
     pendingSetPieceShot: null,
     activeOffside: null,
+    activeConfrontation: null,
+    referee: {
+      x: 50,
+      y: 38,
+      prevX: 50,
+      prevY: 38,
+      heading: Math.PI * 0.5,
+      cardShown: 'NONE',
+      cardTimer: 0,
+      sprintToConfront: false,
+    },
+    pitchEffects: [],
+    nextEffectId: 1,
     setPieceCooldown: 2.0,
     clockSec: 0,
     recentPasses: [],
@@ -805,6 +867,11 @@ export function resetToKickoff(
   state.activeSetPiece = null;
   state.pendingSetPieceShot = null;
   state.activeOffside = null;
+  state.activeConfrontation = null;
+  state.referee.cardShown = 'NONE';
+  state.referee.cardTimer = 0;
+  state.referee.sprintToConfront = false;
+  state.pitchEffects.length = 0;
   state.setPieceCooldown = 2.5;
   state.recentPasses.length = 0;
   state.possessionPassCount = 0;
@@ -812,6 +879,214 @@ export function resetToKickoff(
   state.counterAttackTimer = 0;
   state.presserId = null;
   state.coverId = null;
+}
+
+function spawnPitchEffect(
+  state: LiveEngineState,
+  kind: PitchEffectKind,
+  x: number,
+  y: number,
+  maxAge: number,
+  color: string
+): void {
+  if (state.pitchEffects.length >= 12) {
+    state.pitchEffects.shift();
+  }
+  state.pitchEffects.push({
+    id: state.nextEffectId++,
+    kind,
+    x: clamp(x, 2, 98),
+    y: clamp(y, 4, 96),
+    age: 0,
+    maxAge,
+    color,
+  });
+}
+
+function tickPitchEffects(state: LiveEngineState, dt: number): void {
+  let writeIdx = 0;
+  for (let i = 0; i < state.pitchEffects.length; i++) {
+    const fx = state.pitchEffects[i];
+    fx.age += dt;
+    if (fx.age < fx.maxAge) {
+      state.pitchEffects[writeIdx++] = fx;
+    }
+  }
+  state.pitchEffects.length = writeIdx;
+}
+
+function updateRefereeMovement(
+  state: LiveEngineState,
+  dt: number,
+  ctx: EngineStepContext
+): void {
+  const ref = state.referee;
+  if (ref.cardTimer > 0) {
+    ref.cardTimer = Math.max(0, ref.cardTimer - dt);
+    if (ref.cardTimer <= 0 && state.phase !== 'CONFRONTATION_SEQUENCE') {
+      ref.cardShown = 'NONE';
+    }
+  }
+
+  let targetX = state.ball.x;
+  let targetY = state.ball.y;
+  let speed = 13.5;
+
+  if (state.phase === 'CONFRONTATION_SEQUENCE' && state.activeConfrontation) {
+    const c = state.activeConfrontation;
+    targetX = c.spotX;
+    targetY = clamp(c.spotY - 2.1, 8, 92);
+    speed = 21.5;
+    if (c.elapsed >= 0.95 && c.card !== 'NONE') {
+      ref.cardShown = c.card;
+      ref.cardTimer = 1.9;
+    }
+  } else if (state.phase === 'PENALTY_SEQUENCE') {
+    const spotX = state.pendingSetPieceShot?.fromX ?? state.ball.x;
+    const isRight = spotX > 50;
+    targetX = isRight ? spotX - 5.2 : spotX + 5.2;
+    targetY = 36.5;
+    speed = 16;
+  } else if (state.phase === 'CORNER_SEQUENCE' || state.phase === 'FREEKICK_SEQUENCE' || state.phase === 'THROWIN_SEQUENCE') {
+    const sx = state.activeSetPiece?.spotX ?? state.ball.x;
+    const sy = state.activeSetPiece?.spotY ?? state.ball.y;
+    targetX = clamp(sx + (sx > 50 ? -9 : 9), 12, 88);
+    targetY = clamp(sy + (sy > 50 ? -9 : 9), 12, 88);
+    speed = 14;
+  } else if (state.phase === 'GOAL_CELEBRATION' && state.celebrationOrigin) {
+    targetX = clamp(state.celebrationOrigin.x + (state.celebrationOrigin.x > 50 ? -12 : 12), 16, 84);
+    targetY = clamp(state.celebrationOrigin.y + (state.celebrationOrigin.y > 50 ? -11 : 11), 16, 84);
+    speed = 9.5;
+  } else {
+    // Classic FIFA diagonal referee system tracking the play from a clean sightline
+    const bx = state.ball.x;
+    const by = state.ball.y;
+    const offsetX = bx > 50 ? -11.5 : 11.5;
+    const offsetY = by > 50 ? -10.5 : 10.5;
+    const baseRight = ctx.homeDefendsLeft ? 1 : -1;
+    targetX = clamp(bx + offsetX + baseRight * 1.2, 11, 89);
+    targetY = clamp(by + offsetY, 12, 88);
+  }
+
+  const dx = targetX - ref.x;
+  const dy = targetY - ref.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist > 0.25) {
+    const step = Math.min(dist, speed * dt);
+    ref.x = clamp(ref.x + (dx / dist) * step, 6, 94);
+    ref.y = clamp(ref.y + (dy / dist) * step, 7, 93);
+    ref.heading = Math.atan2(dy, dx);
+  } else if (state.phase === 'CONFRONTATION_SEQUENCE' && state.activeConfrontation) {
+    ref.heading = Math.PI * 0.5;
+  }
+}
+
+function findClosestOutfieldAgent(
+  state: LiveEngineState,
+  team: TeamSide,
+  x: number,
+  y: number,
+  excludeId?: string | null
+): LivePitchAgent | null {
+  let best: LivePitchAgent | null = null;
+  let bestD = Infinity;
+  state.agents.forEach((ag) => {
+    if (ag.team !== team || ag.isGk || ag.id === excludeId) return;
+    const d = Math.hypot(ag.x - x, ag.y - y);
+    if (d < bestD) {
+      bestD = d;
+      best = ag;
+    }
+  });
+  return best;
+}
+
+function startConfrontationSequence(
+  state: LiveEngineState,
+  opts: {
+    id: string;
+    aggressorTeam: TeamSide;
+    aggressorId?: string | null;
+    card: 'NONE' | 'YELLOW' | 'RED';
+    isDangerousFk: boolean;
+    fkSpotX: number;
+    fkSpotY: number;
+    awardedTeam: TeamSide;
+    takerId: string | null;
+    duration: number;
+  }
+): void {
+  const spotX = clamp(opts.fkSpotX, 14, 86);
+  const spotY = clamp(opts.fkSpotY, 14, 86);
+  const aggressor =
+    (opts.aggressorId && state.agents.get(opts.aggressorId)) ||
+    findClosestOutfieldAgent(state, opts.aggressorTeam, spotX, spotY);
+  const victimTeam: TeamSide = opts.aggressorTeam === 'home' ? 'away' : 'home';
+  const victim = findClosestOutfieldAgent(state, victimTeam, spotX, spotY, aggressor?.id);
+
+  // Stop the ball cleanly at the foul spot so the focus is on the confrontation
+  state.activeSetPiece = null;
+  state.setPieceOrigin = null;
+  state.pendingSetPieceShot = null;
+  state.ball.carrierId = null;
+  state.ball.passFromId = null;
+  state.ball.passTargetId = null;
+  state.ball.passTargetPos = null;
+  state.ball.passKind = null;
+  state.ball.x = spotX;
+  state.ball.y = spotY;
+  state.ball.vx = 0;
+  state.ball.vy = 0;
+  state.ball.z = 0;
+  state.ball.vz = 0;
+
+  if (aggressor) {
+    aggressor.x = clamp(spotX - 1.15, 10, 90);
+    aggressor.y = spotY;
+    aggressor.vx = 0;
+    aggressor.vy = 0;
+    aggressor.heading = 0;
+  }
+  if (victim) {
+    victim.x = clamp(spotX + 1.15, 10, 90);
+    victim.y = spotY;
+    victim.vx = 0;
+    victim.vy = 0;
+    victim.heading = Math.PI;
+  }
+
+  state.activeConfrontation = {
+    id: opts.id,
+    spotX,
+    spotY,
+    aggressorId: aggressor?.id || null,
+    victimId: victim?.id || null,
+    aggressorTeam: opts.aggressorTeam,
+    victimTeam,
+    card: opts.card,
+    isDangerousFk: opts.isDangerousFk,
+    fkSpotX: spotX,
+    fkSpotY: spotY,
+    awardedTeam: opts.awardedTeam,
+    takerId: opts.takerId,
+    elapsed: 0,
+    duration: opts.duration,
+  };
+  state.referee.cardShown = 'NONE';
+  state.referee.cardTimer = 0;
+  state.referee.sprintToConfront = true;
+  state.phase = 'CONFRONTATION_SEQUENCE';
+  state.phaseTimer = opts.duration;
+  state.setPieceCooldown = 5.5;
+  spawnPitchEffect(
+    state,
+    'FOUL_SPARK',
+    spotX,
+    spotY,
+    0.75,
+    opts.card === 'RED' ? '#ef4444' : '#f59e0b'
+  );
+  spawnPitchEffect(state, 'TACKLE_DUST', spotX, spotY, 0.55, '#cbd5e1');
 }
 
 function resolveTakerAgent(
@@ -1368,10 +1643,10 @@ export function executeStagedSetPiece(
       ];
     }
     state.phase = 'GOAL_CELEBRATION';
-    state.phaseTimer = 1.45;
+    state.phaseTimer = 3.4;
     state.celebrationOrigin = {
-      x: attacksRight ? 91 : 9,
-      y: fromY < 50 ? 14 : 86,
+      x: attacksRight ? 90 : 10,
+      y: fromY < 50 ? 15 : 85,
       scorerId: taker?.id || null,
       team: atkTeam,
     };
@@ -1533,6 +1808,24 @@ function processIncomingMatchEvent(state: LiveEngineState, ctx: EngineStepContex
     const prefFkTaker =
       ev.playerId || (evTeam === 'home' ? ctx.homeFreekickTakerId : ctx.awayFreekickTakerId);
     const taker = resolveTakerAgent(state, evTeam, prefFkTaker, fkX, fkY, false);
+    const committingTeam: TeamSide = evTeam === 'home' ? 'away' : 'home';
+
+    if (Math.random() < 0.48) {
+      startConfrontationSequence(state, {
+        id: ev.id,
+        aggressorTeam: committingTeam,
+        card: 'YELLOW',
+        isDangerousFk: true,
+        fkSpotX: fkX,
+        fkSpotY: fkY,
+        awardedTeam: evTeam,
+        takerId: taker?.id || null,
+        duration: 2.55,
+      });
+      return;
+    }
+
+    spawnPitchEffect(state, 'FOUL_SPARK', fkX, fkY, 0.58, '#f59e0b');
     stageInteractiveSetPiece(
       state,
       {
@@ -1568,6 +1861,47 @@ function processIncomingMatchEvent(state: LiveEngineState, ctx: EngineStepContex
     const awardedTeam: TeamSide = evTeam === 'home' ? 'away' : 'home';
     const spotX = clamp(state.ball.x, 16, 84);
     const spotY = clamp(state.ball.y, 12, 88);
+
+    const scuffleChance =
+      ev.type === 'CARTAO_VERMELHO' ? 1.0 : ev.type === 'CARTAO_AMARELO' ? 0.68 : 0.3;
+
+    if (Math.random() < scuffleChance) {
+      startConfrontationSequence(state, {
+        id: ev.id,
+        aggressorTeam: evTeam,
+        aggressorId: ev.playerId || null,
+        card:
+          ev.type === 'CARTAO_VERMELHO'
+            ? 'RED'
+            : ev.type === 'CARTAO_AMARELO'
+            ? 'YELLOW'
+            : 'NONE',
+        isDangerousFk: false,
+        fkSpotX: spotX,
+        fkSpotY: spotY,
+        awardedTeam,
+        takerId: null,
+        duration:
+          ev.type === 'CARTAO_VERMELHO' ? 2.95 : ev.type === 'CARTAO_AMARELO' ? 2.55 : 2.1,
+      });
+      return;
+    }
+
+    spawnPitchEffect(
+      state,
+      'FOUL_SPARK',
+      spotX,
+      spotY,
+      0.55,
+      ev.type === 'CARTAO_VERMELHO' ? '#ef4444' : '#f59e0b'
+    );
+    spawnPitchEffect(state, 'TACKLE_DUST', spotX, spotY, 0.48, '#cbd5e1');
+
+    if (ev.type === 'CARTAO_AMARELO' || ev.type === 'CARTAO_VERMELHO') {
+      state.referee.cardShown = ev.type === 'CARTAO_VERMELHO' ? 'RED' : 'YELLOW';
+      state.referee.cardTimer = 1.65;
+    }
+
     stageInteractiveSetPiece(
       state,
       {
@@ -1702,10 +2036,10 @@ function processIncomingMatchEvent(state: LiveEngineState, ctx: EngineStepContex
       const topCornerY = fkY < 50 ? 43.2 : 56.8;
       launchShotBall(state, fkX, fkY, goalX, topCornerY, evTeam, true, 0.52);
       state.phase = 'GOAL_CELEBRATION';
-      state.phaseTimer = 1.45;
+      state.phaseTimer = 3.4;
       state.celebrationOrigin = {
-        x: attacksRight ? 90 : 10,
-        y: fkY < 50 ? 14 : 86,
+        x: attacksRight ? 89 : 11,
+        y: fkY < 50 ? 17 : 83,
         scorerId: shooter?.id || null,
         team: evTeam,
       };
@@ -1741,10 +2075,10 @@ function processIncomingMatchEvent(state: LiveEngineState, ctx: EngineStepContex
         { x: headerX, y: headerY, z: 0.32, isShot: true },
       ];
       state.phase = 'GOAL_CELEBRATION';
-      state.phaseTimer = 1.45;
+      state.phaseTimer = 3.4;
       state.celebrationOrigin = {
-        x: attacksRight ? 91 : 9,
-        y: cornerY < 50 ? 14 : 86,
+        x: attacksRight ? 89 : 11,
+        y: cornerY < 50 ? 17 : 83,
         scorerId: shooter?.id || null,
         team: evTeam,
       };
@@ -1777,10 +2111,10 @@ function processIncomingMatchEvent(state: LiveEngineState, ctx: EngineStepContex
 
     launchShotBall(state, shotStartX, shotStartY, goalX, targetY, evTeam, true, 0.22);
     state.phase = 'GOAL_CELEBRATION';
-    state.phaseTimer = 1.45;
+    state.phaseTimer = 3.4;
     state.celebrationOrigin = {
-      x: attacksRight ? 91 : 9,
-      y: shotStartY < 50 ? 13 : 87,
+      x: attacksRight ? 89 : 11,
+      y: shotStartY < 50 ? 16 : 84,
       scorerId: shooter?.id || null,
       team: evTeam,
     };
@@ -1861,6 +2195,7 @@ function launchShotBall(
   state.ball.decisionCooldown = isGoal ? 1.4 : 0.65;
   if (team === 'home') state.liveStats.homeShots += 1;
   else state.liveStats.awayShots += 1;
+  spawnPitchEffect(state, 'SHOT_BLAST', fromX, fromY, 0.45, isGoal ? '#fde047' : '#fb923c');
   pushBallTrailPoint(state.ball.trail, fromX, fromY, 0.05, true, 5);
   pushBallTrailPoint(state.ball.trail, toX, toY, loft, true, 5);
 }
@@ -2005,6 +2340,14 @@ function executePass(
   // Live telemetry pass attempt
   if (passer.team === 'home') state.liveStats.homePasses += 1;
   else state.liveStats.awayPasses += 1;
+  spawnPitchEffect(
+    state,
+    'PASS_PULSE',
+    fromX,
+    fromY,
+    0.34,
+    isLofted ? 'rgba(250, 204, 21, 0.85)' : 'rgba(255, 255, 255, 0.72)'
+  );
 
   passer.heading = Math.atan2(dy, dx);
   receiver.intent = 'RECEIVE_PASS';
@@ -2074,6 +2417,8 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
   const dt = clamp(ctx.dt, 0.004, 0.045) * speedScale;
   state.clockSec += dt;
   state.setPieceCooldown = Math.max(0, state.setPieceCooldown - dt);
+  tickPitchEffects(state, dt);
+  updateRefereeMovement(state, dt, ctx);
 
   // Handle Active Staged Penalty Kick (all outfield players held outside box & D-arc)
   if (state.phase === 'PENALTY_SEQUENCE') {
@@ -2095,10 +2440,10 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
       );
       if (shot.isGoal) {
         state.phase = 'GOAL_CELEBRATION';
-        state.phaseTimer = 1.45;
+        state.phaseTimer = 3.4;
         state.celebrationOrigin = {
-          x: attacksRight ? 92 : 8,
-          y: shot.targetY < 50 ? 14 : 86,
+          x: attacksRight ? 89 : 11,
+          y: shot.targetY < 50 ? 17 : 83,
           scorerId: shot.takerId,
           team: shot.team,
         };
@@ -2235,7 +2580,114 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
     return;
   }
 
-  // Handle Goal Celebration phase before resetting smoothly to kickoff
+  // Handle On-Pitch Scuffle / Argument Sequence after hard fouls or cards!
+  if (state.phase === 'CONFRONTATION_SEQUENCE' && state.activeConfrontation) {
+    const conf = state.activeConfrontation;
+    conf.elapsed += dt;
+    state.phaseTimer -= dt;
+
+    // Select up to 4 closest teammates from each side to rush in and separate / defend
+    const aggMates: Array<{ ag: LivePitchAgent; d: number }> = [];
+    const vicMates: Array<{ ag: LivePitchAgent; d: number }> = [];
+    state.agents.forEach((ag) => {
+      if (ag.isGk || ag.id === conf.aggressorId || ag.id === conf.victimId) return;
+      const d = Math.hypot(ag.x - conf.spotX, ag.y - conf.spotY);
+      if (ag.team === conf.aggressorTeam) aggMates.push({ ag, d });
+      else vicMates.push({ ag, d });
+    });
+    aggMates.sort((a, b) => a.d - b.d);
+    vicMates.sort((a, b) => a.d - b.d);
+
+    const aggPack = new Set(aggMates.slice(0, 4).map((m) => m.ag.id));
+    const vicPack = new Set(vicMates.slice(0, 4).map((m) => m.ag.id));
+    const shoveWave = Math.sin(conf.elapsed * 16) * 0.28;
+
+    state.agents.forEach((ag) => {
+      if (ag.id === conf.aggressorId) {
+        ag.intent = 'CONFRONT';
+        ag.targetX = clamp(conf.spotX - 1.05 + shoveWave, 8, 92);
+        ag.targetY = conf.spotY + Math.cos(conf.elapsed * 11) * 0.22;
+        ag.sprintRatio = 0.85;
+        ag.heading = 0;
+      } else if (ag.id === conf.victimId) {
+        ag.intent = 'CONFRONT';
+        ag.targetX = clamp(conf.spotX + 1.05 - shoveWave, 8, 92);
+        ag.targetY = conf.spotY - Math.cos(conf.elapsed * 12) * 0.22;
+        ag.sprintRatio = 0.85;
+        ag.heading = Math.PI;
+      } else if (aggPack.has(ag.id)) {
+        const idx = aggMates.findIndex((m) => m.ag.id === ag.id);
+        const ang = Math.PI * (0.68 + idx * 0.21);
+        const rad = 2.6 + (idx % 2) * 0.85;
+        ag.intent = 'CONFRONT';
+        ag.targetX = clamp(conf.spotX + Math.cos(ang) * rad, 8, 92);
+        ag.targetY = clamp(conf.spotY + Math.sin(ang) * rad, 10, 90);
+        ag.sprintRatio = 1.0;
+        ag.heading = Math.atan2(conf.spotY - ag.y, conf.spotX - ag.x);
+      } else if (vicPack.has(ag.id)) {
+        const idx = vicMates.findIndex((m) => m.ag.id === ag.id);
+        const ang = -Math.PI * 0.32 + idx * Math.PI * 0.21;
+        const rad = 2.6 + (idx % 2) * 0.85;
+        ag.intent = 'CONFRONT';
+        ag.targetX = clamp(conf.spotX + Math.cos(ang) * rad, 8, 92);
+        ag.targetY = clamp(conf.spotY + Math.sin(ang) * rad, 10, 90);
+        ag.sprintRatio = 1.0;
+        ag.heading = Math.atan2(conf.spotY - ag.y, conf.spotX - ag.x);
+      } else if (ag.isGk) {
+        const defLeft = ag.team === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft;
+        ag.targetX = defLeft ? 5.5 : 94.5;
+        ag.targetY = 50;
+        ag.sprintRatio = 0.15;
+      } else {
+        // Rest of pitch watches intently and inches slightly toward the scuffle
+        ag.targetX = ag.x + (conf.spotX - ag.x) * 0.08;
+        ag.targetY = ag.y + (conf.spotY - ag.y) * 0.08;
+        ag.sprintRatio = 0.22;
+      }
+    });
+
+    integrateAgentPhysics(state, dt, ctx);
+
+    if (state.phaseTimer <= 0) {
+      const done = conf;
+      state.activeConfrontation = null;
+      state.referee.sprintToConfront = false;
+      const attacksRightFk =
+        done.awardedTeam === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft;
+      stageInteractiveSetPiece(
+        state,
+        {
+          id: `${done.id}_fk`,
+          kind: 'FREEKICK',
+          attackingTeam: done.awardedTeam,
+          spotX: done.fkSpotX,
+          spotY: done.fkSpotY,
+          takerId: done.takerId,
+          waitingForUser: false,
+        },
+        ctx.homeDefendsLeft
+      );
+      if (done.isDangerousFk) {
+        state.pendingSetPieceShot = {
+          kind: 'FREEKICK',
+          fromX: done.fkSpotX,
+          fromY: done.fkSpotY,
+          endX: attacksRightFk ? 98 : 2,
+          targetY: done.fkSpotY < 50 ? 39 : 61,
+          team: done.awardedTeam,
+          isGoal: false,
+          loft: 0.55,
+          takerId: done.takerId,
+        };
+        state.phaseTimer = 1.2;
+      } else {
+        state.phaseTimer = 1.15;
+      }
+    }
+    return;
+  }
+
+  // Handle Group-Hug Goal Celebration phase before resetting smoothly to kickoff
   if (state.phase === 'GOAL_CELEBRATION') {
     state.phaseTimer -= dt;
     // Decelerate ball inside the net
@@ -2247,24 +2699,50 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
 
     const cel = state.celebrationOrigin;
     if (cel) {
+      // Pick up to 8 closest teammates to sprint into a tight hugging circle around the scorer!
+      const scorer = cel.scorerId ? state.agents.get(cel.scorerId) || null : null;
+      const hugCenterX = scorer ? clamp(cel.x + (scorer.x - cel.x) * 0.2, 10, 90) : cel.x;
+      const hugCenterY = scorer ? clamp(cel.y + (scorer.y - cel.y) * 0.2, 14, 86) : cel.y;
+
+      const mates: Array<{ ag: LivePitchAgent; d: number }> = [];
+      state.agents.forEach((ag) => {
+        if (ag.team === cel.team && !ag.isGk && ag.id !== cel.scorerId) {
+          mates.push({ ag, d: Math.hypot(ag.x - hugCenterX, ag.y - hugCenterY) });
+        }
+      });
+      mates.sort((a, b) => a.d - b.d);
+      const hugSlotMap = new Map<string, number>();
+      mates.slice(0, 8).forEach((m, idx) => hugSlotMap.set(m.ag.id, idx));
+
       state.agents.forEach((ag) => {
         if (ag.team === cel.team && !ag.isGk) {
           ag.intent = 'CELEBRATE';
           const isScorer = ag.id === cel.scorerId;
-          const distToCel = Math.hypot(ag.x - cel.x, ag.y - cel.y);
-          if (isScorer || distToCel < 34) {
-            ag.targetX = cel.x + Math.cos(ag.seed * Math.PI * 2) * (isScorer ? 0 : 3.2);
-            ag.targetY = cel.y + Math.sin(ag.seed * Math.PI * 2) * (isScorer ? 0 : 3.2);
-            ag.sprintRatio = 0.95;
+          const hugIdx = hugSlotMap.get(ag.id);
+          if (isScorer) {
+            ag.targetX = hugCenterX;
+            ag.targetY = hugCenterY;
+            ag.sprintRatio = 1.0;
+          } else if (hugIdx !== undefined) {
+            // Tight concentric hug circle right around the scorer (inner 4 + outer 4 arms-linked!)
+            const isInner = hugIdx < 4;
+            const ringIdx = isInner ? hugIdx : hugIdx - 4;
+            const ringCount = isInner ? Math.min(4, hugSlotMap.size) : Math.max(1, hugSlotMap.size - 4);
+            const ang = (ringIdx / Math.max(1, ringCount)) * Math.PI * 2 + (isInner ? 0 : Math.PI / 4);
+            const radius = isInner ? 1.85 : 3.15;
+            ag.targetX = clamp(hugCenterX + Math.cos(ang) * radius, 7, 93);
+            ag.targetY = clamp(hugCenterY + Math.sin(ang) * radius, 9, 91);
+            ag.sprintRatio = 1.0;
+            ag.heading = Math.atan2(hugCenterY - ag.y, hugCenterX - ag.x);
           } else {
-            // Jog back toward own half
+            // Remaining deeper defender jogs up smiling toward midfield
             const defLeft = ag.team === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft;
-            ag.targetX = defLeft ? clamp(ag.baseX * 0.8, 15, 47) : clamp(100 - (100 - ag.baseX) * 0.8, 53, 85);
+            ag.targetX = defLeft ? clamp(ag.baseX * 0.9, 18, 48) : clamp(100 - (100 - ag.baseX) * 0.9, 52, 82);
             ag.targetY = ag.baseY;
-            ag.sprintRatio = 0.3;
+            ag.sprintRatio = 0.35;
           }
         } else {
-          // Conceding team walks back to their kickoff positions
+          // Conceding team walks slumped back to their kickoff positions
           const defLeft = ag.team === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft;
           ag.targetX = ag.isGk
             ? defLeft
@@ -2274,7 +2752,7 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
             ? clamp(ag.baseX * 0.78, 14, 48)
             : clamp(100 - (100 - ag.baseX) * 0.78, 52, 86);
           ag.targetY = ag.isGk ? 50 : ag.baseY;
-          ag.sprintRatio = 0.25;
+          ag.sprintRatio = 0.22;
         }
       });
     }
@@ -2801,12 +3279,14 @@ function integrateAgentPhysics(
   }
 
   // Pairwise soft repulsion so players keep crisp spacing and never clump;
-  // during set pieces, tighten spacing so box markers, defensive walls, and penalty-lineups hold shape!
+  // tighten spacing during set pieces, group-hug goal celebrations, and post-foul scuffles!
   const isSetPiecePhase =
     state.phase === 'CORNER_SEQUENCE' ||
     state.phase === 'FREEKICK_SEQUENCE' ||
     state.phase === 'THROWIN_SEQUENCE' ||
     state.phase === 'PENALTY_SEQUENCE';
+  const isHugPhase = state.phase === 'GOAL_CELEBRATION';
+  const isConfrontPhase = state.phase === 'CONFRONTATION_SEQUENCE';
   for (let i = 0; i < count; i++) {
     const a = _scratchAgents[i];
     if (a.isGk || a.intent === 'SET_PIECE') continue;
@@ -2814,7 +3294,13 @@ function integrateAgentPhysics(
       const b = _scratchAgents[j];
       if (b.isGk || b.intent === 'SET_PIECE') continue;
       const sameTeam = a.team === b.team;
-      const minSpacing = isSetPiecePhase
+      const minSpacing = isHugPhase
+        ? sameTeam
+          ? 1.45
+          : 2.2
+        : isConfrontPhase
+        ? 1.6
+        : isSetPiecePhase
         ? sameTeam
           ? 2.2
           : 1.9
@@ -2828,9 +3314,16 @@ function integrateAgentPhysics(
         const dist = Math.sqrt(distSq);
         const nx = dist > 0.01 ? dx / dist : Math.cos(a.seed * 6.28);
         const ny = dist > 0.01 ? dy / dist : Math.sin(a.seed * 6.28);
-        const push =
-          ((minSpacing - dist) / minSpacing) *
-          (isSetPiecePhase ? 4.5 : sameTeam ? 14.5 : 8.2);
+        const pushStrength = isHugPhase
+          ? 2.1
+          : isConfrontPhase
+          ? 2.9
+          : isSetPiecePhase
+          ? 4.5
+          : sameTeam
+          ? 14.5
+          : 8.2;
+        const push = ((minSpacing - dist) / minSpacing) * pushStrength;
         _scratchSepFx[i] += nx * push;
         _scratchSepFy[i] += ny * push;
         _scratchSepFx[j] -= nx * push;
@@ -3482,6 +3975,7 @@ function stepBallAndDecisions(
       state.ball.vz = 0;
 
       if (isInterception) {
+        spawnPitchEffect(state, 'TACKLE_DUST', state.ball.x, state.ball.y, 0.42, '#cbd5e1');
         // Assign realistic human reaction delay to nearby opponents caught in transition
         state.agents.forEach((ag) => {
           if (ag.team !== ctrl.team) {

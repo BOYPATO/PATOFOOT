@@ -31,7 +31,7 @@ import {
   SELECAO_FORMATION_SLOTS,
   SELECAO_ROLE_ORDER,
 } from '../utils/nationalTeamEngine';
-import type { PlayerSlotFitEvaluation } from '../utils/tacticalPositioningEngine';
+import { resolvePlayerSpecificPosition, type PlayerSlotFitEvaluation } from '../utils/tacticalPositioningEngine';
 import {
   computeLiveFormationShape,
   inferTacticalZoneFromCoords,
@@ -910,7 +910,7 @@ export const SelecaoTacticalBoard: React.FC<SelecaoTacticalBoardProps> = ({
               >
                 <span className="font-sans font-bold text-white">{shortSurname(player.name)}</span>
                 <span className="opacity-80">
-                  {player.detailedRole} → {coord.code}
+                  {resolvePlayerSpecificPosition(player)} → {coord.code}
                 </span>
                 <span className="font-black">
                   {fit.baseOverall} → {fit.effectiveOverall} (-{fit.overallPenalty})
@@ -928,7 +928,7 @@ export const SelecaoTacticalBoard: React.FC<SelecaoTacticalBoardProps> = ({
             <ArrowLeftRight className="w-4 h-4 text-sky-400 shrink-0" />
             <span>
               Selecionado: <strong className="text-white">{selectedPlayer.name}</strong> (
-              {selectedPlayer.detailedRole} · OVR {selectedPlayer.overall}). Clique em outro jogador para trocar{' '}
+              {resolvePlayerSpecificPosition(selectedPlayer)} · OVR {selectedPlayer.overall}). Clique em outro jogador para trocar{' '}
               {onMovePlayerToPitchCoords ? 'ou clique direto no gramado/zona para posicionar!' : '!'}
             </span>
           </div>
@@ -1243,7 +1243,7 @@ export const SelecaoTacticalBoard: React.FC<SelecaoTacticalBoardProps> = ({
                     top: `${coord.y}%`,
                     transform: 'translate(-50%, -50%)',
                   }}
-                  title={`${coord.label} (${coord.code}): ${player.name} · Nat. ${player.detailedRole} · OVR Efetivo ${slotFit.effectiveOverall}${
+                  title={`${coord.label} (${coord.code}): ${player.name} · Nat. ${resolvePlayerSpecificPosition(player)} · OVR Efetivo ${slotFit.effectiveOverall}${
                     slotFit.overallPenalty > 0
                       ? ` (Base ${slotFit.baseOverall}, -${slotFit.overallPenalty})`
                       : ''
@@ -1364,7 +1364,7 @@ export const SelecaoTacticalBoard: React.FC<SelecaoTacticalBoardProps> = ({
                             slotFit.isWrongPosition ? 'text-rose-400' : 'text-amber-400'
                           }`}
                         >
-                          {player.detailedRole} → {coord.code} · {slotFit.shortStatusLabel}
+                          {resolvePlayerSpecificPosition(player)} → {coord.code} · {slotFit.shortStatusLabel}
                         </div>
                       ) : (
                         <div className="text-[9px] font-mono tabular-nums text-slate-400 leading-tight truncate">
@@ -1447,7 +1447,7 @@ export const SelecaoTacticalBoard: React.FC<SelecaoTacticalBoardProps> = ({
                   .filter((p): p is ResolvedNationalPlayer => Boolean(p))
                   .map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name} ({p.detailedRole} · OVR {p.overall})
+                      {p.name} ({resolvePlayerSpecificPosition(p)} · OVR {p.overall})
                     </option>
                   ))}
               </select>
@@ -1555,7 +1555,7 @@ export const SelecaoTacticalBoard: React.FC<SelecaoTacticalBoardProps> = ({
                           disableInspection={!inspection}
                         />
                         <span className="w-8 text-center font-mono text-[11px] font-bold text-slate-300 shrink-0">
-                          {player.detailedRole}
+                          {resolvePlayerSpecificPosition(player)}
                         </span>
                         <div className="min-w-0">
                           <div

@@ -30,6 +30,8 @@ import { COMPETITIONS_CATALOG } from '../utils/competitionsEngine';
 import {
   getPlayerVersatilityProfile,
   resolveClubLineupTacticalReport,
+  resolvePlayerSpecificPosition,
+  SPECIFIC_POSITION_LABELS,
 } from '../utils/tacticalPositioningEngine';
 import { ROLE_FULL_LABEL_PT } from '../utils/playerOrdering';
 import {
@@ -109,12 +111,19 @@ function getStarCountFromOverall(overall: number): number {
 
 function getPitchCoordsForRole(role: DetailedRole, pitchRoleCode?: string): { x: number; y: number } {
   const code = (pitchRoleCode || '').toUpperCase();
-  if (code === 'PE' || code === 'ME') return { x: 82, y: 20 };
-  if (code === 'PD' || code === 'MD') return { x: 82, y: 80 };
-  if (code === 'LE' || code === 'ALA-E') return { x: 38, y: 18 };
-  if (code === 'LD' || code === 'ALA-D') return { x: 38, y: 82 };
+  if (code === 'G' || code === 'GOL') return { x: 14, y: 50 };
+  if (code === 'ZAG') return { x: 31, y: 50 };
+  if (code === 'LE' || code === 'ALA-E') return { x: 36, y: 18 };
+  if (code === 'LD' || code === 'ALA-D') return { x: 36, y: 82 };
+  if (code === 'VOL') return { x: 49, y: 50 };
+  if (code === 'MC') return { x: 61, y: 50 };
+  if (code === 'ME') return { x: 66, y: 18 };
+  if (code === 'MD') return { x: 66, y: 82 };
+  if (code === 'MAC' || code === 'MEI') return { x: 74, y: 50 };
+  if (code === 'PE') return { x: 88, y: 20 };
+  if (code === 'PD') return { x: 88, y: 80 };
   if (code === 'SA') return { x: 84, y: 50 };
-  if (code === 'MAC' || code === 'MEI') return { x: 68, y: 50 };
+  if (code === 'CA') return { x: 96, y: 50 };
 
   switch (role) {
     case 'GOL':
@@ -122,11 +131,11 @@ function getPitchCoordsForRole(role: DetailedRole, pitchRoleCode?: string): { x:
     case 'ZAG':
       return { x: 31, y: 50 };
     case 'LAT':
-      return { x: 38, y: 80 };
+      return { x: 36, y: 82 };
     case 'VOL':
       return { x: 49, y: 50 };
     case 'MEI':
-      return { x: 65, y: 50 };
+      return { x: 74, y: 50 };
     case 'ATA':
     default:
       return { x: 96, y: 50 };
@@ -429,10 +438,35 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
   const estimatedMinutes =
     (livePlayer.matches || 0) * (livePlayer.isStarter ? 82 : 34);
 
-  const roleLabel = ROLE_FULL_LABEL_PT[livePlayer.detailedRole] || livePlayer.detailedRole;
+  const primarySpecificCode = useMemo(
+    () => resolvePlayerSpecificPosition(livePlayer),
+    [
+      livePlayer.id,
+      livePlayer.name,
+      livePlayer.detailedRole,
+      livePlayer.pitchRoleCode,
+      livePlayer.preferredFoot,
+      livePlayer.playStyle,
+      livePlayer.attributes,
+    ]
+  );
+  const roleLabel =
+    SPECIFIC_POSITION_LABELS[primarySpecificCode] ||
+    ROLE_FULL_LABEL_PT[livePlayer.detailedRole] ||
+    livePlayer.detailedRole;
   const versatilityProfile = useMemo(
     () => getPlayerVersatilityProfile(livePlayer),
-    [livePlayer.overall, livePlayer.detailedRole, livePlayer.secondaryRoles]
+    [
+      livePlayer.overall,
+      livePlayer.detailedRole,
+      livePlayer.secondaryRoles,
+      livePlayer.pitchRoleCode,
+      livePlayer.preferredFoot,
+      livePlayer.attributes,
+      livePlayer.id,
+      livePlayer.name,
+      livePlayer.playStyle,
+    ]
   );
 
   const loanSchedule = useMemo(
@@ -849,18 +883,16 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
                     </h3>
                     <MiniPitchPosition
                       role={livePlayer.detailedRole}
-                      pitchRoleCode={livePlayer.pitchRoleCode}
+                      pitchRoleCode={primarySpecificCode}
                       secondaryRoles={livePlayer.secondaryRoles}
                     />
                     <div className="space-y-1.5 pt-1 mt-auto">
                       <div className="text-[11px] text-slate-300">
-                        <strong className="text-white font-mono">{livePlayer.detailedRole}</strong> · posição natural
+                        <strong className="text-white font-mono">{primarySpecificCode}</strong> · {roleLabel}
                       </div>
-                      {versatilityProfile.learnedRoles.length > 0 && (
-                        <div className="text-[10px] text-slate-400 truncate">
-                          Secundárias: {versatilityProfile.learnedRoles.join(' · ')}
-                        </div>
-                      )}
+                      <div className="text-[10px] text-emerald-300/90 truncate">
+                        Área ({versatilityProfile.sectorName}): {versatilityProfile.allZeroPenaltyCodes.join(' · ')}
+                      </div>
                       <StarRating rating={getStarCountFromOverall(livePlayer.overall)} />
                     </div>
                   </div>
@@ -910,7 +942,7 @@ export const PlayerDetailsModal: React.FC<PlayerDetailsModalProps> = ({
                     <dl className="space-y-2 text-[11px] tabular-nums">
                       <div className="flex items-center justify-between gap-2">
                         <dt className="text-slate-400">Posição natural</dt>
-                        <dd className="font-mono font-bold text-white">{livePlayer.detailedRole}</dd>
+                        <dd className="font-mono font-bold text-white">{primarySpecificCode}</dd>
                       </div>
                       <div className="flex items-center justify-between gap-2">
                         <dt className="text-slate-400">Nacionalidade</dt>

@@ -8,6 +8,7 @@ import {
   Player,
 } from '../types/game';
 import { PitchPosition, getPlayerShortName } from '../utils/matchPitchLayout';
+import { resolvePlayerSpecificPosition } from '../utils/tacticalPositioningEngine';
 import { ClubCrest } from './ClubCrest';
 import {
   ActiveSetPieceSetup,
@@ -246,20 +247,25 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
   // Subtle camera follow shifted via DOM transform directly (zero React re-renders!)
   const cameraWrapperRef = useRef<HTMLDivElement | null>(null);
 
-  // Lightweight React HUD telemetry synced every ~450ms (NOT every frame!)
+  // Lightweight React HUD telemetry synced every ~450ms (or immediately on dramatic phase changes!)
   const [hudSnapshot, setHudSnapshot] = useState<{
     possSide: TeamSide;
     phaseLabel: string;
     passCount: number;
     offsidePos: { x: number; y: number } | null;
     waitingSetPiece: ActiveSetPieceSetup | null;
+    phase: string;
+    confrontCard: 'NONE' | 'YELLOW' | 'RED';
   }>({
     possSide: 'home',
     phaseLabel: 'Construção',
     passCount: 0,
     offsidePos: null,
     waitingSetPiece: null,
+    phase: 'OPEN_PLAY',
+    confrontCard: 'NONE',
   });
+  const lastHudPhaseRef = useRef<string>('OPEN_PLAY');
 
   // Tunnel entrance / exit animation state
   const [tunnelAnim, setTunnelAnim] = useState<'NONE' | 'ENTER' | 'EXIT'>(() =>
@@ -799,10 +805,12 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
           p.onLiveTelemetrySample(b.x, poss);
         }
 
-        // Update minimal React HUD overlay only twice per second
+        // Update minimal React HUD overlay twice per second — or instantly on scuffle/goal phase flip
         hudAccum += rawDt;
-        if (hudAccum >= 0.45) {
+        const currPhase = engineRef.current.phase;
+        if (hudAccum >= 0.45 || currPhase !== lastHudPhaseRef.current) {
           hudAccum = 0;
+          lastHudPhaseRef.current = currPhase;
           const st = engineRef.current;
           const carrier = st.ball.carrierId ? st.agents.get(st.ball.carrierId) : null;
           const possSide: TeamSide = carrier ? carrier.team : st.ball.lastTouchTeam;
@@ -814,6 +822,8 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
               ? { x: st.activeOffside.offenderX, y: st.activeOffside.offenderY }
               : null,
             waitingSetPiece: st.activeSetPiece?.waitingForUser ? st.activeSetPiece : null,
+            phase: st.phase,
+            confrontCard: st.activeConfrontation?.card ?? 'NONE',
           });
         }
       } else {
@@ -1243,7 +1253,7 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
                       </div>
                       <ul className="space-y-0.5 text-[10px] sm:text-[10.5px] leading-tight">
                         {homeStarters.slice(0, 11).map((p, idx) => {
-                          const pos = (p.detailedRole || p.position || '').slice(0, 3).toUpperCase();
+                          const pos = resolvePlayerSpecificPosition(p);
                           const isCap = homeCaptainId === p.id;
                           return (
                             <li
@@ -1288,7 +1298,7 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
                       </div>
                       <ul className="space-y-0.5 text-[10px] sm:text-[10.5px] leading-tight">
                         {awayStarters.slice(0, 11).map((p, idx) => {
-                          const pos = (p.detailedRole || p.position || '').slice(0, 3).toUpperCase();
+                          const pos = resolvePlayerSpecificPosition(p);
                           const isCap = awayCaptainId === p.id;
                           return (
                             <li
@@ -1372,6 +1382,42 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
                 : 'Fim de jogo · Saída para os vestiários'}
             </div>
           )}
+
+          {/* Live Scuffle / Argument Broadcast Pill */}
+          {hudSnapshot.phase === 'CONFRONTATION_SEQUENCE' &&
+            tunnelAnim === 'NONE' &&
+            !showPreMatchLineups &&
+            !showTrophyCeremony && (
+              <div
+                className={`absolute top-11 left-1/2 -translate-x-1/2 z-40 pointer-events-none flex items-center gap-2 px-3.5 py-1.5 rounded-lg border text-[11px] font-black uppercase tracking-wider text-white shadow-2xl whitespace-nowrap ${
+                  hudSnapshot.confrontCard === 'RED'
+                    ? 'bg-red-950/92 border-red-400/70'
+                    : 'bg-amber-950/92 border-amber-400/70'
+                }`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full animate-pulse ${
+                    hudSnapshot.confrontCard === 'RED' ? 'bg-red-400' : 'bg-amber-400'
+                  }`}
+                />
+                <span>
+                  {hudSnapshot.confrontCard === 'RED'
+                    ? 'Clima quente · Empurra-empurra após expulsão!'
+                    : 'Confusão em campo · Empurra-empurra!'}
+                </span>
+              </div>
+            )}
+
+          {/* Live Group-Hug Goal Celebration Pill */}
+          {hudSnapshot.phase === 'GOAL_CELEBRATION' &&
+            tunnelAnim === 'NONE' &&
+            !showPreMatchLineups &&
+            !showTrophyCeremony && (
+              <div className="absolute top-11 left-1/2 -translate-x-1/2 z-40 pointer-events-none flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-950/90 border border-amber-300/70 text-[11px] font-black uppercase tracking-wider text-amber-200 shadow-2xl whitespace-nowrap">
+                <span className="w-2 h-2 rounded-full bg-amber-300 animate-ping" />
+                <span>Comemoração coletiva!</span>
+              </div>
+            )}
 
           {/* Champion Trophy-Lift Ceremony & Confetti Overlay */}
           {showTrophyCeremony && (

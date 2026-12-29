@@ -24,6 +24,7 @@ import {
 import {
   getPlayerVersatilityProfile,
   resolveClubLineupTacticalReport,
+  resolvePlayerSpecificPosition,
 } from '../utils/tacticalPositioningEngine';
 import {
   formatLoanDurationLabel,
@@ -781,14 +782,7 @@ export const SquadTable: React.FC<SquadTableProps> = ({
                     const natInfo = getNationalityInfo(
                       resolvePlayerNationality(player, clubCountry)
                     );
-                    const roleCode =
-                      (player.detailedRole === 'LAT' &&
-                        (player.pitchRoleCode === 'LD' || player.pitchRoleCode === 'LE')) ||
-                      (player.detailedRole === 'MEI' && player.pitchRoleCode === 'MC') ||
-                      (player.detailedRole === 'ATA' &&
-                        (player.pitchRoleCode === 'PE' || player.pitchRoleCode === 'PD'))
-                        ? player.pitchRoleCode
-                        : player.detailedRole;
+                    const roleCode = resolvePlayerSpecificPosition(player);
                     const loanSched = player.isLoan
                       ? resolveLoanScheduleInfo(player, currentDate)
                       : null;
@@ -1359,7 +1353,7 @@ export const SquadTable: React.FC<SquadTableProps> = ({
                           >
                             <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
                             <span>
-                              {player.detailedRole} → {starterFit.assignedCode}
+                              {resolvePlayerSpecificPosition(player)} → {starterFit.assignedCode}
                             </span>
                           </span>
                           <span
@@ -1375,17 +1369,11 @@ export const SquadTable: React.FC<SquadTableProps> = ({
                           const versatility = getPlayerVersatilityProfile(player);
                           return (
                             <div
-                              title={`Setor ${versatility.sectorName} · Sem perda de OVR: ${versatility.allZeroPenaltyCodes.join(' · ')}`}
+                              title={`Área ${versatility.sectorName} · Sem perda de OVR: ${versatility.allZeroPenaltyCodes.join(' · ')}`}
                               className="inline-flex flex-col items-center leading-tight"
                             >
                               <span className="text-sky-300">
-                                {(player.detailedRole === 'LAT' &&
-                                  (player.pitchRoleCode === 'LD' || player.pitchRoleCode === 'LE')) ||
-                                (player.detailedRole === 'MEI' && player.pitchRoleCode === 'MC') ||
-                                (player.detailedRole === 'ATA' &&
-                                  (player.pitchRoleCode === 'PE' || player.pitchRoleCode === 'PD'))
-                                  ? player.pitchRoleCode
-                                  : player.detailedRole}
+                                {versatility.primarySpecificCode}
                               </span>
                               {versatility.compactSecondaryHint && (
                                 <span className="text-[9px] font-mono font-semibold text-slate-400">

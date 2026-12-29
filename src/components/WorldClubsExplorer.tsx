@@ -17,6 +17,7 @@ import {
   getClubOverdraftLimit,
   isClubUnderTransferBan,
 } from '../utils/financialFairPlayEngine';
+import { resolvePlayerSpecificPosition } from '../utils/tacticalPositioningEngine';
 import {
   Building2,
   Calendar,
@@ -2414,7 +2415,7 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
                               left: `${pos.baseX}%`,
                               top: `${pos.baseY}%`,
                             }}
-                            title={`${p.name} (${p.detailedRole} · OVR ${p.overall}) — Clique para ver ficha`}
+                            title={`${p.name} (${resolvePlayerSpecificPosition(p)} · OVR ${p.overall}) — Clique para ver ficha`}
                             className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer"
                           >
                             <div
@@ -2608,7 +2609,7 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
                                     player.detailedRole
                                   )}`}
                                 >
-                                  {player.detailedRole}
+                                  {resolvePlayerSpecificPosition(player)}
                                 </span>
                                 {player.isStarter && (
                                   <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
@@ -3080,7 +3081,7 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
                               {idx + 1}. {p.name}
                             </div>
                             <div className="text-[10px] text-slate-400 tabular-nums">
-                              {p.detailedRole} · {p.age} anos · OVR {p.overall}
+                              {resolvePlayerSpecificPosition(p)} · {p.age} anos · OVR {p.overall}
                             </div>
                           </div>
                           <span className="font-mono font-bold text-xs text-emerald-400 tabular-nums shrink-0">
@@ -3112,7 +3113,7 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
                               {idx + 1}. {p.name}
                             </div>
                             <div className="text-[10px] text-slate-400 tabular-nums">
-                              {p.detailedRole} · OVR {p.overall} · Contrato {p.contractYears}a
+                              {resolvePlayerSpecificPosition(p)} · OVR {p.overall} · Contrato {p.contractYears}a
                             </div>
                           </div>
                           <span className="font-mono font-bold text-xs text-rose-300 tabular-nums shrink-0">
@@ -3320,7 +3321,7 @@ export const WorldClubsExplorer: React.FC<WorldClubsExplorerProps> = ({
                     {inspectedPlayer.overall}
                   </span>
                   <span className="text-[9px] font-sans uppercase tracking-wider opacity-90 mt-0.5">
-                    {inspectedPlayer.detailedRole}
+                    {resolvePlayerSpecificPosition(inspectedPlayer)}
                   </span>
                 </div>
 

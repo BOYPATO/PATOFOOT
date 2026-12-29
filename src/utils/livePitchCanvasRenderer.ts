@@ -901,6 +901,153 @@ export function renderLivePitchFrame(opts: RenderPitchFrameOptions): void {
     ctx.restore();
   }
 
+  // 11b. Lightweight dynamic pitch VFX (pass pulses, shot blasts, tackle dust, foul sparks)
+  if (!showTrophyCeremony && tunnelAnim === 'NONE' && state.pitchEffects.length > 0) {
+    ctx.save();
+    for (let i = 0; i < state.pitchEffects.length; i++) {
+      const fx = state.pitchEffects[i];
+      const t = Math.max(0, Math.min(1, fx.age / fx.maxAge));
+      const inv = 1 - t;
+      const fxx = fx.x * sx;
+      const fxy = fx.y * sy;
+      if (fx.kind === 'PASS_PULSE') {
+        ctx.strokeStyle = fx.color;
+        ctx.globalAlpha = inv * 0.6;
+        ctx.lineWidth = 1.6 * inv + 0.5;
+        ctx.beginPath();
+        ctx.arc(fxx, fxy, baseR * (0.5 + t * 1.45), 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (fx.kind === 'SHOT_BLAST') {
+        const rad = baseR * (0.7 + t * 2.5);
+        const blast = ctx.createRadialGradient(fxx, fxy, 1, fxx, fxy, rad);
+        blast.addColorStop(0, 'rgba(254, 240, 138, 0.72)');
+        blast.addColorStop(0.5, 'rgba(251, 146, 60, 0.35)');
+        blast.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        ctx.globalAlpha = inv;
+        ctx.fillStyle = blast;
+        ctx.beginPath();
+        ctx.arc(fxx, fxy, rad, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (fx.kind === 'TACKLE_DUST') {
+        ctx.fillStyle = fx.color;
+        ctx.globalAlpha = inv * 0.38;
+        for (let dIdx = 0; dIdx < 4; dIdx++) {
+          const ang = dIdx * (Math.PI / 2) + (fx.id % 5) * 0.35;
+          const dist = baseR * (0.35 + t * 1.35);
+          ctx.beginPath();
+          ctx.arc(
+            fxx + Math.cos(ang) * dist,
+            fxy + Math.sin(ang) * dist * 0.7,
+            baseR * (0.32 + t * 0.25),
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+        }
+      } else if (fx.kind === 'FOUL_SPARK') {
+        ctx.strokeStyle = fx.color;
+        ctx.globalAlpha = inv * 0.9;
+        ctx.lineWidth = 2.0;
+        for (let sIdx = 0; sIdx < 6; sIdx++) {
+          const ang = (sIdx / 6) * Math.PI * 2 + (fx.id % 7) * 0.2;
+          const r1 = baseR * (0.5 + t * 0.8);
+          const r2 = baseR * (1.05 + t * 1.85);
+          ctx.beginPath();
+          ctx.moveTo(fxx + Math.cos(ang) * r1, fxy + Math.sin(ang) * r1);
+          ctx.lineTo(fxx + Math.cos(ang) * r2, fxy + Math.sin(ang) * r2);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  // 11c. Pulsing under-ring & hugging connectors during Group-Hug Goal Celebrations!
+  const isGoalCel = state.phase === 'GOAL_CELEBRATION' && !showTrophyCeremony && tunnelAnim === 'NONE';
+  let hugAnchor: { x: number; y: number; team: TeamSide } | null = null;
+  if (isGoalCel && state.celebrationOrigin) {
+    const cel = state.celebrationOrigin;
+    const scorerAg = cel.scorerId ? state.agents.get(cel.scorerId) || null : null;
+    const hxPct = scorerAg ? lerp(scorerAg.prevX, scorerAg.x, alpha) : cel.x;
+    const hyPct = scorerAg ? lerp(scorerAg.prevY, scorerAg.y, alpha) : cel.y;
+    hugAnchor = { x: hxPct * sx, y: hyPct * sy, team: cel.team };
+
+    const pulseR = baseR * (3.2 + (prefersReducedMotion ? 0 : Math.sin(animT * 6.5) * 0.35));
+    ctx.save();
+    const ringGrad = ctx.createRadialGradient(hugAnchor.x, hugAnchor.y, baseR * 0.5, hugAnchor.x, hugAnchor.y, pulseR * 1.25);
+    ringGrad.addColorStop(0, 'rgba(250, 204, 21, 0.38)');
+    ringGrad.addColorStop(0.65, 'rgba(250, 204, 21, 0.14)');
+    ringGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+    ctx.fillStyle = ringGrad;
+    ctx.beginPath();
+    ctx.arc(hugAnchor.x, hugAnchor.y, pulseR * 1.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Draw warm hugging arm-link arcs connecting nearby celebrating teammates around the scorer!
+    const huggerPoints: Array<{ x: number; y: number; color: string }> = [];
+    state.agents.forEach((ag) => {
+      if (ag.team !== cel.team || ag.isGk || ag.intent !== 'CELEBRATE') return;
+      const ax = lerp(ag.prevX, ag.x, alpha) * sx;
+      const ay = lerp(ag.prevY, ag.y, alpha) * sy;
+      if (Math.hypot(ax - hugAnchor!.x, ay - hugAnchor!.y) < baseR * 5.2) {
+        const vis = visualCache.get(ag.id);
+        huggerPoints.push({ x: ax, y: ay, color: vis?.fill || '#fde047' });
+      }
+    });
+    if (huggerPoints.length >= 2) {
+      ctx.strokeStyle = 'rgba(254, 249, 195, 0.72)';
+      ctx.lineWidth = Math.max(2.6, baseR * 0.28);
+      ctx.lineCap = 'round';
+      for (let i = 0; i < huggerPoints.length; i++) {
+        for (let j = i + 1; j < huggerPoints.length; j++) {
+          const d = Math.hypot(
+            huggerPoints[i].x - huggerPoints[j].x,
+            huggerPoints[i].y - huggerPoints[j].y
+          );
+          if (d < baseR * 3.15) {
+            ctx.beginPath();
+            ctx.moveTo(huggerPoints[i].x, huggerPoints[i].y);
+            ctx.lineTo(huggerPoints[j].x, huggerPoints[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  // 11d. Pulsing Tension Ring during On-Pitch Scuffles / Arguments!
+  const activeConf =
+    state.phase === 'CONFRONTATION_SEQUENCE' && !showTrophyCeremony && tunnelAnim === 'NONE'
+      ? state.activeConfrontation
+      : null;
+  if (activeConf) {
+    const cxConf = activeConf.spotX * sx;
+    const cyConf = activeConf.spotY * sy;
+    const pulse = prefersReducedMotion ? 1 : 0.92 + Math.sin(animT * 10.5) * 0.14;
+    const rad = baseR * 4.2 * pulse;
+    ctx.save();
+    const glow = ctx.createRadialGradient(cxConf, cyConf, baseR * 0.3, cxConf, cyConf, rad);
+    glow.addColorStop(
+      0,
+      activeConf.card === 'RED' ? 'rgba(239, 68, 68, 0.45)' : 'rgba(245, 158, 11, 0.42)'
+    );
+    glow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cxConf, cyConf, rad, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = activeConf.card === 'RED' ? 'rgba(248, 113, 113, 0.85)' : 'rgba(251, 191, 36, 0.82)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.arc(cxConf, cyConf, baseR * 3.15 * pulse, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
   // Track captain coordinates so we draw the raised golden trophy right in their hands ABOVE the huddle
   let trophyLiftAnchor: { x: number; y: number; r: number } | null = null;
 
@@ -1028,7 +1175,25 @@ export function renderLivePitchFrame(opts: RenderPitchFrameOptions): void {
         jumpLiftPx = bob;
       }
 
-      const cx = pxPct * sx;
+      // Goal-celebration bouncing hop & slight jitter when hugging teammates!
+      const isGoalHugger =
+        isGoalCel &&
+        ag.intent === 'CELEBRATE' &&
+        hugAnchor !== null &&
+        ag.team === hugAnchor.team &&
+        Math.hypot(pxPct * sx - hugAnchor.x, pyPct * sy - hugAnchor.y) < baseR * 5.8;
+      const isConfronting = Boolean(activeConf) && ag.intent === 'CONFRONT';
+      const isMainDuelist =
+        Boolean(activeConf) &&
+        (p.id === activeConf?.aggressorId || p.id === activeConf?.victimId);
+
+      if (isGoalHugger && !prefersReducedMotion) {
+        jumpLiftPx = Math.abs(Math.sin(animT * 9.5 + idx * 1.15)) * (baseR * 0.62);
+      }
+
+      const cx =
+        pxPct * sx +
+        (isMainDuelist && !prefersReducedMotion ? Math.sin(animT * 24 + idx) * 1.35 : 0);
       const groundCy = pyPct * sy;
       const cy = groundCy - jumpLiftPx;
       const isCarrier = ball.carrierId === p.id && !showTrophyCeremony && tunnelAnim === 'NONE';
@@ -1049,7 +1214,8 @@ export function renderLivePitchFrame(opts: RenderPitchFrameOptions): void {
       ctx.globalAlpha = opacity;
 
       // Ground contact shadow (shrinks realistically as player jumps higher!)
-      const shadowScale = isChamp ? Math.max(0.55, 1 - jumpLiftPx / (baseR * 3.2)) : 1;
+      const shadowScale =
+        isChamp || isGoalHugger ? Math.max(0.55, 1 - jumpLiftPx / (baseR * 3.2)) : 1;
       ctx.fillStyle = isChamp ? 'rgba(0, 0, 0, 0.45)' : 'rgba(0, 0, 0, 0.42)';
       ctx.beginPath();
       ctx.ellipse(
@@ -1063,10 +1229,19 @@ export function renderLivePitchFrame(opts: RenderPitchFrameOptions): void {
       );
       ctx.fill();
 
-      // Joyful raised celebrating arms for champions!
-      if (isChamp) {
-        const armLift = isLiftingCaptain ? r * 1.48 : r * (1.05 + Math.abs(wavePhase) * 0.22);
-        const armSpread = isLiftingCaptain ? r * 0.74 : r * (0.86 + wavePhase * 0.14);
+      // Joyful raised celebrating arms for champions OR hugging goal celebration!
+      if (isChamp || isGoalHugger) {
+        const celWave = prefersReducedMotion ? 0 : Math.sin(animT * 11 + idx * 1.3);
+        const armLift = isLiftingCaptain
+          ? r * 1.48
+          : isGoalHugger
+          ? r * (0.72 + Math.abs(celWave) * 0.25)
+          : r * (1.05 + Math.abs(wavePhase) * 0.22);
+        const armSpread = isLiftingCaptain
+          ? r * 0.74
+          : isGoalHugger
+          ? r * (1.05 + celWave * 0.1)
+          : r * (0.86 + wavePhase * 0.14);
         ctx.strokeStyle = vis.border;
         ctx.lineWidth = Math.max(2.4, r * 0.28);
         ctx.lineCap = 'round';
@@ -1086,6 +1261,22 @@ export function renderLivePitchFrame(opts: RenderPitchFrameOptions): void {
         ctx.arc(cx - armSpread, cy - armLift, Math.max(2.1, r * 0.2), 0, Math.PI * 2);
         ctx.arc(cx + armSpread, cy - armLift, Math.max(2.1, r * 0.2), 0, Math.PI * 2);
         ctx.fill();
+      } else if (isConfronting) {
+        // Outstretched shoving / separating arms during scuffles!
+        const ang = lerpAngle(ag.prevHeading, ag.heading, alpha);
+        const shoveExt =
+          r * (isMainDuelist ? 1.25 + (prefersReducedMotion ? 0 : Math.abs(Math.sin(animT * 18)) * 0.28) : 1.02);
+        const perpX = -Math.sin(ang) * r * 0.48;
+        const perpY = Math.cos(ang) * r * 0.48;
+        ctx.strokeStyle = vis.border;
+        ctx.lineWidth = Math.max(2.2, r * 0.24);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx + perpX, cy + perpY);
+        ctx.lineTo(cx + perpX * 0.55 + Math.cos(ang) * shoveExt, cy + perpY * 0.55 + Math.sin(ang) * shoveExt);
+        ctx.moveTo(cx - perpX, cy - perpY);
+        ctx.lineTo(cx - perpX * 0.55 + Math.cos(ang) * shoveExt, cy - perpY * 0.55 + Math.sin(ang) * shoveExt);
+        ctx.stroke();
       }
 
       // Directional heading chevron when moving
@@ -1306,6 +1497,110 @@ export function renderLivePitchFrame(opts: RenderPitchFrameOptions): void {
       ctx.restore();
     }
 
+    ctx.restore();
+  }
+
+  // 12c. Always-Active Referee Token (with raised Yellow / Red card during fouls & scuffles!)
+  if (!showTrophyCeremony && tunnelAnim === 'NONE') {
+    const ref = state.referee;
+    const rx = lerp(ref.prevX, ref.x, alpha) * sx;
+    const ry = lerp(ref.prevY, ref.y, alpha) * sy;
+    const refR = Math.max(6.8, baseR * 0.78);
+    ctx.save();
+    // Soft ground shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+    ctx.beginPath();
+    ctx.ellipse(rx, ry + refR * 0.68, refR * 0.85, refR * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Referee black-and-yellow kit disc
+    ctx.fillStyle = '#111827';
+    ctx.beginPath();
+    ctx.arc(rx, ry, refR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(rx, ry, refR, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(rx - refR * 0.28, ry - refR, refR * 0.56, refR * 2);
+    ctx.restore();
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(rx, ry, refR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Subtle "J" / referee collar dot
+    ctx.fillStyle = '#0f172a';
+    ctx.font = `900 ${Math.max(5.5, refR * 0.78).toFixed(1)}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('A', rx, ry + 0.5);
+
+    // Raised Yellow or Red Card above referee's head!
+    if (ref.cardShown !== 'NONE') {
+      const cardPop = prefersReducedMotion ? 1 : 0.92 + Math.abs(Math.sin(animT * 10)) * 0.16;
+      const cw = Math.max(6.2, refR * 0.88) * cardPop;
+      const ch = Math.max(8.4, refR * 1.18) * cardPop;
+      const cardX = rx + refR * 0.62;
+      const cardY = ry - refR * 1.65;
+      ctx.fillStyle = ref.cardShown === 'RED' ? '#ef4444' : '#facc15';
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(cardX - cw * 0.5, cardY - ch * 0.5, cw, ch, 1.5);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 12d. Golden Celebratory Sparks above Hugging Goal Cluster
+  if (isGoalCel && hugAnchor) {
+    ctx.save();
+    for (let sp = 0; sp < 6; sp++) {
+      const ang = animT * 2.1 + (sp / 6) * Math.PI * 2;
+      const dist = baseR * (1.85 + Math.sin(animT * 7 + sp * 1.4) * 0.45);
+      const spx = hugAnchor.x + Math.cos(ang) * dist;
+      const spy = hugAnchor.y - baseR * 0.85 + Math.sin(ang) * dist * 0.55;
+      const sR = Math.max(2.2, baseR * 0.24);
+      ctx.globalAlpha = prefersReducedMotion ? 0.75 : 0.4 + Math.abs(Math.sin(animT * 9 + sp)) * 0.6;
+      ctx.fillStyle = sp % 2 === 0 ? '#fef08a' : '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(spx, spy - sR);
+      ctx.lineTo(spx + sR * 0.35, spy - sR * 0.35);
+      ctx.lineTo(spx + sR, spy);
+      ctx.lineTo(spx + sR * 0.35, spy + sR * 0.35);
+      ctx.lineTo(spx, spy + sR);
+      ctx.lineTo(spx - sR * 0.35, spy + sR * 0.35);
+      ctx.lineTo(spx - sR, spy);
+      ctx.lineTo(spx - sR * 0.35, spy - sR * 0.35);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 12e. Animated Conflict Sparks above the Confrontation Face-Off!
+  if (activeConf) {
+    const cxConf = activeConf.spotX * sx;
+    const cyConf = activeConf.spotY * sy - baseR * 1.95;
+    const bob = prefersReducedMotion ? 0 : Math.sin(animT * 14) * 2.2;
+    ctx.save();
+    ctx.translate(cxConf, cyConf + bob);
+    ctx.fillStyle = activeConf.card === 'RED' ? '#dc2626' : '#f59e0b';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(7.2, baseR * 0.72), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `900 ${Math.max(8, baseR * 0.85).toFixed(1)}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('!', 0, 0.5);
     ctx.restore();
   }
 

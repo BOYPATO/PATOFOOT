@@ -53,7 +53,9 @@ import {
   evaluatePlayerSlotFit,
   FORMATION_PITCH_SLOTS,
   getPlayerVersatilityProfile,
+  normalizeSpecificPositionCode,
   resolveClubLineupTacticalReport,
+  resolvePlayerSpecificPosition,
 } from '../utils/tacticalPositioningEngine';
 import { getClubSectorRatings } from '../utils/clubRatingsEngine';
 import { comparePlayersByPosition } from '../utils/playerOrdering';
@@ -127,11 +129,12 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
       const occupant = starterSlots[slotIdx];
       if (occupant && typeof occupant.pitchX === 'number' && typeof occupant.pitchY === 'number') {
         const inferred = inferTacticalZoneFromCoords(occupant.pitchX, occupant.pitchY);
+        const rawCode = occupant.pitchRoleCode || inferred.code;
         return {
           x: occupant.pitchX,
           y: occupant.pitchY,
           role: inferred.role,
-          code: occupant.pitchRoleCode || inferred.code,
+          code: normalizeSpecificPositionCode(rawCode) || inferred.code,
           label: inferred.label,
           isCustom: true,
         };
@@ -1488,7 +1491,7 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
                 >
                   <span className="font-bold truncate max-w-[130px]">{item.player.name}</span>
                   <span className="font-mono text-[11px] text-slate-300">
-                    {item.fit.naturalRole} → {item.fit.assignedCode}
+                    {resolvePlayerSpecificPosition(item.player)} → {item.fit.assignedCode}
                   </span>
                   <span className="font-mono text-[11px] font-bold">
                     <span className="text-slate-400 line-through">{item.fit.baseOverall}</span>{' '}
@@ -1527,7 +1530,7 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
             <ArrowLeftRight className="w-4 h-4 shrink-0" />
             <span>
               Selecionado: <strong>#{selectedPlayer.squadNumber} {selectedPlayer.name}</strong> (
-              <strong>{selectedPlayer.detailedRole}</strong> · Sem perda:{' '}
+              <strong>{resolvePlayerSpecificPosition(selectedPlayer)}</strong> · Sem perda:{' '}
               <strong className="text-emerald-300">
                 {getPlayerVersatilityProfile(selectedPlayer).allZeroPenaltyCodes.join(' · ')}
               </strong>{' '}
@@ -2050,12 +2053,12 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
                               }`}
                               title={fit.reasonText}
                             >
-                              {fit.naturalRole}→{coord.code}
+                              {resolvePlayerSpecificPosition(player)}→{coord.code}
                             </span>
                           ) : (
                             <span
                               className="text-[9px] font-bold font-mono px-1 rounded text-sky-300 bg-sky-950"
-                              title={`Posição em campo: ${coord.label} (${coord.code}) | Função de origem: ${player.detailedRole} | Nacionalidade: ${formatPlayerNationalityFull(player, club.country)}`}
+                              title={`Posição em campo: ${coord.label} (${coord.code}) | Principal: ${resolvePlayerSpecificPosition(player)} | Nacionalidade: ${formatPlayerNationalityFull(player, club.country)}`}
                             >
                               {coord.code}
                             </span>
@@ -2216,7 +2219,7 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
                           {player.name}
                         </button>
                         <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
-                          <span className="text-sky-400 font-semibold">{player.detailedRole}</span>
+                          <span className="text-sky-400 font-semibold">{resolvePlayerSpecificPosition(player)}</span>
                           <span>·</span>
                           <span className="font-mono">{formatPlayerNationalityShort(player, club.country)}</span>
                           <span>·</span>
@@ -2445,7 +2448,7 @@ export const PitchTacticsView: React.FC<PitchTacticsViewProps> = ({
                           {player.name}
                         </button>
                         <span className="text-[10px] text-slate-400 font-semibold shrink-0">
-                          · {player.detailedRole} · {formatPlayerNationalityShort(player, club.country)}
+                          · {resolvePlayerSpecificPosition(player)} · {formatPlayerNationalityShort(player, club.country)}
                           {fitInSelectedSlot?.status === 'EXACT' && (
                             <span className="text-emerald-300 font-bold">
                               {' '}· Encaixa {selectedPlayerAssignment!.fit.assignedCode}

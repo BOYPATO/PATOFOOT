@@ -2,6 +2,7 @@ import React from 'react';
 import { Club, Player } from '../types/game';
 import { soundEngine } from '../services/soundEngine';
 import { ArrowLeftRight, Users, CheckCircle2, Clock } from 'lucide-react';
+import { resolvePlayerSpecificPosition } from '../utils/tacticalPositioningEngine';
 
 interface MatchBenchBarProps {
   userClub: Club;
@@ -244,7 +245,7 @@ export const MatchBenchBar: React.FC<MatchBenchBarProps> = ({
                           player.detailedRole
                         )}`}
                       >
-                        {player.detailedRole}
+                        {resolvePlayerSpecificPosition(player)}
                       </span>
                       <span className="text-[10px] text-slate-400 font-semibold">
                         OVR {player.overall}

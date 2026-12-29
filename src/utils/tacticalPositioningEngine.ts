@@ -7,35 +7,231 @@ import {
 } from '../types/game';
 import { inferTacticalZoneFromCoords } from './matchPitchLayout';
 
+export type SpecificPositionCode =
+  | 'G'
+  | 'LE'
+  | 'LD'
+  | 'ZAG'
+  | 'VOL'
+  | 'MC'
+  | 'MEI'
+  | 'ME'
+  | 'MD'
+  | 'PE'
+  | 'PD'
+  | 'SA'
+  | 'CA';
+
+export type PositionAreaKey = 'GOL' | 'DEF' | 'MEI' | 'ATA';
+
+export const ALL_SPECIFIC_POSITIONS: SpecificPositionCode[] = [
+  'G',
+  'LE',
+  'LD',
+  'ZAG',
+  'VOL',
+  'MC',
+  'MEI',
+  'ME',
+  'MD',
+  'PE',
+  'PD',
+  'SA',
+  'CA',
+];
+
+export const AREA_POSITION_CODES: Record<PositionAreaKey, SpecificPositionCode[]> = {
+  GOL: ['G'],
+  DEF: ['LE', 'LD', 'ZAG'],
+  MEI: ['VOL', 'MC', 'MEI', 'ME', 'MD'],
+  ATA: ['PE', 'PD', 'SA', 'CA'],
+};
+
+export const AREA_NAME_PT: Record<PositionAreaKey, string> = {
+  GOL: 'Gol',
+  DEF: 'Defesa',
+  MEI: 'Meio-Campo',
+  ATA: 'Ataque',
+};
+
+export const SPECIFIC_POSITION_LABELS: Record<SpecificPositionCode, string> = {
+  G: 'Goleiro',
+  LE: 'Lateral Esquerdo',
+  LD: 'Lateral Direito',
+  ZAG: 'Zagueiro',
+  VOL: 'Volante',
+  MC: 'Meia Central',
+  MEI: 'Meia-Atacante',
+  ME: 'Meia Esquerda',
+  MD: 'Meia Direita',
+  PE: 'Ponta Esquerda',
+  PD: 'Ponta Direita',
+  SA: 'Segundo Atacante',
+  CA: 'Centroavante',
+};
+
+export function normalizeSpecificPositionCode(
+  code: string | undefined | null
+): SpecificPositionCode | null {
+  if (!code) return null;
+  const up = code.trim().toUpperCase();
+  if (up === 'G' || up === 'GOL' || up === 'GK') return 'G';
+  if (up === 'LE' || up === 'ALA-E' || up === 'LB' || up === 'LWB') return 'LE';
+  if (up === 'LD' || up === 'ALA-D' || up === 'RB' || up === 'RWB') return 'LD';
+  if (up === 'ZAG' || up === 'ZAQ' || up === 'ZAE' || up === 'ZAD' || up === 'ZAC' || up === 'CB') return 'ZAG';
+  if (up === 'VOL' || up === 'CDM' || up === 'VL') return 'VOL';
+  if (up === 'MC' || up === 'CM' || up === 'MCE' || up === 'MCD') return 'MC';
+  if (up === 'MEI' || up === 'MAC' || up === 'CAM' || up === 'MAE' || up === 'MAD') return 'MEI';
+  if (up === 'ME' || up === 'LM') return 'ME';
+  if (up === 'MD' || up === 'RM') return 'MD';
+  if (up === 'PE' || up === 'LW') return 'PE';
+  if (up === 'PD' || up === 'RW') return 'PD';
+  if (up === 'SA' || up === 'SS' || up === 'CF' || up === 'SAE' || up === 'SAD') return 'SA';
+  if (up === 'CA' || up === 'ATA' || up === 'ST' || up === 'CAE' || up === 'CAD') return 'CA';
+  return null;
+}
+
+export function getAreaFromSpecificPosition(code: SpecificPositionCode): PositionAreaKey {
+  if (code === 'G') return 'GOL';
+  if (code === 'LE' || code === 'LD' || code === 'ZAG') return 'DEF';
+  if (code === 'VOL' || code === 'MC' || code === 'MEI' || code === 'ME' || code === 'MD') return 'MEI';
+  return 'ATA';
+}
+
+export function getAreaFromDetailedRole(role: DetailedRole): PositionAreaKey {
+  if (role === 'GOL') return 'GOL';
+  if (role === 'ZAG' || role === 'LAT') return 'DEF';
+  if (role === 'VOL' || role === 'MEI') return 'MEI';
+  return 'ATA';
+}
+
+function stableStringHash(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+/**
+ * Resolves a player's true primary specific position among the 13 official codes:
+ * G, LE, LD, ZAG, VOL, MC, MEI, ME, MD, PE, PD, SA, CA.
+ * Never lets a temporary out-of-position pitchRoleCode overwrite the player's real area.
+ */
+export function resolvePlayerSpecificPosition(
+  player: Pick<Player, 'detailedRole' | 'pitchRoleCode' | 'attributes'> & {
+    preferredFoot?: Player['preferredFoot'];
+    id?: string;
+    name?: string;
+    playStyle?: string;
+  }
+): SpecificPositionCode {
+  const roleArea = getAreaFromDetailedRole(player.detailedRole);
+  const rawNormalized = normalizeSpecificPositionCode(player.pitchRoleCode);
+
+  // Respect explicit pitchRoleCode only when it is specific and belongs to the player's natural area
+  if (rawNormalized && getAreaFromSpecificPosition(rawNormalized) === roleArea) {
+    // Skip overly generic fallback 'CA' when the player might actually be PE/PD/SA
+    const rawUp = (player.pitchRoleCode || '').trim().toUpperCase();
+    if (rawUp !== 'ATA' && rawUp !== 'LAT' && rawUp !== 'ALA' && rawUp !== 'MEI') {
+      return rawNormalized;
+    }
+    if (rawUp === 'MEI') return 'MEI';
+  }
+
+  const foot = player.preferredFoot;
+  const attrs = player.attributes;
+  const h = stableStringHash(`${player.id || ''}:${player.name || ''}`);
+  const style = (player.playStyle || '').toUpperCase();
+
+  if (player.detailedRole === 'GOL') return 'G';
+  if (player.detailedRole === 'ZAG') return 'ZAG';
+  if (player.detailedRole === 'VOL') return 'VOL';
+
+  if (player.detailedRole === 'LAT') {
+    if (foot === 'Canhoto') return 'LE';
+    if (foot === 'Destro') return 'LD';
+    return h % 2 === 0 ? 'LE' : 'LD';
+  }
+
+  if (player.detailedRole === 'MEI') {
+    if (style.includes('BOX') || style.includes('MOTOR') || style.includes('ORGANIZADOR')) {
+      return 'MC';
+    }
+    if (style.includes('ARMADOR') || style.includes('CAMISA_10') || style.includes('ENGANCHE')) {
+      return 'MEI';
+    }
+    if (style.includes('ALA') || style.includes('PONTA') || style.includes('EXTREMO')) {
+      return foot === 'Canhoto' ? 'ME' : foot === 'Destro' ? 'MD' : h % 2 === 0 ? 'ME' : 'MD';
+    }
+    if (attrs) {
+      if (attrs.defending >= attrs.shooting + 6) return 'MC';
+      if (attrs.pace >= 78 && attrs.passing >= 72 && attrs.pace >= attrs.defending + 10) {
+        return foot === 'Canhoto' ? 'ME' : foot === 'Destro' ? 'MD' : h % 2 === 0 ? 'ME' : 'MD';
+      }
+      if (attrs.passing >= attrs.shooting + 5 && h % 2 === 0) return 'MC';
+    }
+    const r = h % 10;
+    if (r < 4) return 'MEI';
+    if (r < 7) return 'MC';
+    return foot === 'Canhoto' ? 'ME' : r % 2 === 0 ? 'MD' : 'ME';
+  }
+
+  // ATA -> PE, PD, SA, CA
+  if (style.includes('PONTA') || style.includes('EXTREMO') || style.includes('DRIBLADOR')) {
+    return foot === 'Canhoto' ? (h % 3 === 0 ? 'PD' : 'PE') : h % 2 === 0 ? 'PE' : 'PD';
+  }
+  if (style.includes('SEGUNDO') || style.includes('FALSO') || style.includes('SOMBRA')) {
+    return 'SA';
+  }
+  if (style.includes('CENTROAVANTE') || style.includes('PIVO') || style.includes('MATADOR') || style.includes('AREA')) {
+    return 'CA';
+  }
+  if (attrs) {
+    if (attrs.pace >= attrs.shooting + 6 || (attrs.pace >= 78 && attrs.pace >= attrs.physical + 8)) {
+      return foot === 'Canhoto' ? (h % 3 === 0 ? 'PD' : 'PE') : h % 2 === 0 ? 'PD' : 'PE';
+    }
+    if (attrs.passing >= attrs.shooting - 3 && attrs.passing >= attrs.physical) {
+      return 'SA';
+    }
+  }
+  const r = h % 10;
+  if (r < 4) return 'CA';
+  if (r < 6) return 'SA';
+  if (r < 8) return 'PE';
+  return 'PD';
+}
+
 export interface FormationPitchSlot {
   slotIndex: number;
   x: number;
   y: number;
   role: DetailedRole;
-  code: string;
+  code: SpecificPositionCode;
   label: string;
 }
 
 export const FORMATION_PITCH_SLOTS: Record<FormationType, FormationPitchSlot[]> = {
   '4-3-3': [
-    { slotIndex: 0, x: 50, y: 88, role: 'GOL', code: 'GOL', label: 'Goleiro' },
-    { slotIndex: 1, x: 14, y: 70, role: 'LAT', code: 'LE', label: 'Lat. Esquerdo' },
-    { slotIndex: 2, x: 38, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro Central' },
-    { slotIndex: 3, x: 62, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro Central' },
-    { slotIndex: 4, x: 86, y: 70, role: 'LAT', code: 'LD', label: 'Lat. Direito' },
-    { slotIndex: 5, x: 50, y: 57, role: 'VOL', code: 'VOL', label: 'Primeiro Volante' },
-    { slotIndex: 6, x: 32, y: 45, role: 'MEI', code: 'MC', label: 'Meia Central Esq.' },
-    { slotIndex: 7, x: 68, y: 45, role: 'MEI', code: 'MC', label: 'Meia Central Dir.' },
+    { slotIndex: 0, x: 50, y: 88, role: 'GOL', code: 'G', label: 'Goleiro' },
+    { slotIndex: 1, x: 14, y: 70, role: 'LAT', code: 'LE', label: 'Lateral Esquerdo' },
+    { slotIndex: 2, x: 38, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
+    { slotIndex: 3, x: 62, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
+    { slotIndex: 4, x: 86, y: 70, role: 'LAT', code: 'LD', label: 'Lateral Direito' },
+    { slotIndex: 5, x: 50, y: 57, role: 'VOL', code: 'VOL', label: 'Volante' },
+    { slotIndex: 6, x: 32, y: 45, role: 'MEI', code: 'MC', label: 'Meia Central' },
+    { slotIndex: 7, x: 68, y: 45, role: 'MEI', code: 'MC', label: 'Meia Central' },
     { slotIndex: 8, x: 16, y: 20, role: 'ATA', code: 'PE', label: 'Ponta Esquerda' },
     { slotIndex: 9, x: 50, y: 15, role: 'ATA', code: 'CA', label: 'Centroavante' },
     { slotIndex: 10, x: 84, y: 20, role: 'ATA', code: 'PD', label: 'Ponta Direita' },
   ],
   '4-4-2': [
-    { slotIndex: 0, x: 50, y: 88, role: 'GOL', code: 'GOL', label: 'Goleiro' },
-    { slotIndex: 1, x: 14, y: 70, role: 'LAT', code: 'LE', label: 'Lat. Esquerdo' },
-    { slotIndex: 2, x: 38, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro Central' },
-    { slotIndex: 3, x: 62, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro Central' },
-    { slotIndex: 4, x: 86, y: 70, role: 'LAT', code: 'LD', label: 'Lat. Direito' },
+    { slotIndex: 0, x: 50, y: 88, role: 'GOL', code: 'G', label: 'Goleiro' },
+    { slotIndex: 1, x: 14, y: 70, role: 'LAT', code: 'LE', label: 'Lateral Esquerdo' },
+    { slotIndex: 2, x: 38, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
+    { slotIndex: 3, x: 62, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
+    { slotIndex: 4, x: 86, y: 70, role: 'LAT', code: 'LD', label: 'Lateral Direito' },
     { slotIndex: 5, x: 16, y: 46, role: 'MEI', code: 'ME', label: 'Meia Esquerda' },
     { slotIndex: 6, x: 39, y: 54, role: 'VOL', code: 'VOL', label: 'Volante' },
     { slotIndex: 7, x: 61, y: 54, role: 'VOL', code: 'VOL', label: 'Volante' },
@@ -44,38 +240,38 @@ export const FORMATION_PITCH_SLOTS: Record<FormationType, FormationPitchSlot[]> 
     { slotIndex: 10, x: 64, y: 18, role: 'ATA', code: 'CA', label: 'Centroavante' },
   ],
   '3-5-2': [
-    { slotIndex: 0, x: 50, y: 88, role: 'GOL', code: 'GOL', label: 'Goleiro' },
-    { slotIndex: 1, x: 28, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro Esquerdo' },
-    { slotIndex: 2, x: 50, y: 75, role: 'ZAG', code: 'ZAG', label: 'Líbero / Central' },
-    { slotIndex: 3, x: 72, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro Direito' },
-    { slotIndex: 4, x: 12, y: 50, role: 'LAT', code: 'ALA', label: 'Ala Esquerdo' },
+    { slotIndex: 0, x: 50, y: 88, role: 'GOL', code: 'G', label: 'Goleiro' },
+    { slotIndex: 1, x: 28, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
+    { slotIndex: 2, x: 50, y: 75, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
+    { slotIndex: 3, x: 72, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
+    { slotIndex: 4, x: 12, y: 50, role: 'LAT', code: 'LE', label: 'Lateral Esquerdo' },
     { slotIndex: 5, x: 36, y: 55, role: 'VOL', code: 'VOL', label: 'Volante' },
     { slotIndex: 6, x: 64, y: 55, role: 'VOL', code: 'VOL', label: 'Volante' },
-    { slotIndex: 7, x: 88, y: 50, role: 'LAT', code: 'ALA', label: 'Ala Direito' },
-    { slotIndex: 8, x: 50, y: 35, role: 'MEI', code: 'MEI', label: 'Meia Armador (10)' },
+    { slotIndex: 7, x: 88, y: 50, role: 'LAT', code: 'LD', label: 'Lateral Direito' },
+    { slotIndex: 8, x: 50, y: 35, role: 'MEI', code: 'MEI', label: 'Meia-Atacante' },
     { slotIndex: 9, x: 36, y: 18, role: 'ATA', code: 'SA', label: 'Segundo Atacante' },
     { slotIndex: 10, x: 64, y: 16, role: 'ATA', code: 'CA', label: 'Centroavante' },
   ],
   '4-2-3-1': [
-    { slotIndex: 0, x: 50, y: 88, role: 'GOL', code: 'GOL', label: 'Goleiro' },
-    { slotIndex: 1, x: 14, y: 70, role: 'LAT', code: 'LE', label: 'Lat. Esquerdo' },
-    { slotIndex: 2, x: 38, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro Central' },
-    { slotIndex: 3, x: 62, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro Central' },
-    { slotIndex: 4, x: 86, y: 70, role: 'LAT', code: 'LD', label: 'Lat. Direito' },
-    { slotIndex: 5, x: 36, y: 56, role: 'VOL', code: 'VOL', label: 'Primeiro Volante' },
-    { slotIndex: 6, x: 64, y: 56, role: 'VOL', code: 'VOL', label: 'Segundo Volante' },
+    { slotIndex: 0, x: 50, y: 88, role: 'GOL', code: 'G', label: 'Goleiro' },
+    { slotIndex: 1, x: 14, y: 70, role: 'LAT', code: 'LE', label: 'Lateral Esquerdo' },
+    { slotIndex: 2, x: 38, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
+    { slotIndex: 3, x: 62, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
+    { slotIndex: 4, x: 86, y: 70, role: 'LAT', code: 'LD', label: 'Lateral Direito' },
+    { slotIndex: 5, x: 36, y: 56, role: 'VOL', code: 'VOL', label: 'Volante' },
+    { slotIndex: 6, x: 64, y: 56, role: 'VOL', code: 'VOL', label: 'Volante' },
     { slotIndex: 7, x: 18, y: 36, role: 'MEI', code: 'ME', label: 'Meia Esquerda' },
-    { slotIndex: 8, x: 50, y: 34, role: 'MEI', code: 'MEI', label: 'Meia Armador (10)' },
+    { slotIndex: 8, x: 50, y: 34, role: 'MEI', code: 'MEI', label: 'Meia-Atacante' },
     { slotIndex: 9, x: 82, y: 36, role: 'MEI', code: 'MD', label: 'Meia Direita' },
     { slotIndex: 10, x: 50, y: 16, role: 'ATA', code: 'CA', label: 'Centroavante' },
   ],
   '5-3-2': [
-    { slotIndex: 0, x: 50, y: 88, role: 'GOL', code: 'GOL', label: 'Goleiro' },
-    { slotIndex: 1, x: 12, y: 66, role: 'LAT', code: 'ALA', label: 'Ala Esquerdo' },
-    { slotIndex: 2, x: 31, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro Esquerdo' },
-    { slotIndex: 3, x: 50, y: 75, role: 'ZAG', code: 'ZAG', label: 'Líbero Central' },
-    { slotIndex: 4, x: 69, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro Direito' },
-    { slotIndex: 5, x: 88, y: 66, role: 'LAT', code: 'ALA', label: 'Ala Direito' },
+    { slotIndex: 0, x: 50, y: 88, role: 'GOL', code: 'G', label: 'Goleiro' },
+    { slotIndex: 1, x: 12, y: 66, role: 'LAT', code: 'LE', label: 'Lateral Esquerdo' },
+    { slotIndex: 2, x: 31, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
+    { slotIndex: 3, x: 50, y: 75, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
+    { slotIndex: 4, x: 69, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
+    { slotIndex: 5, x: 88, y: 66, role: 'LAT', code: 'LD', label: 'Lateral Direito' },
     { slotIndex: 6, x: 32, y: 50, role: 'VOL', code: 'VOL', label: 'Volante' },
     { slotIndex: 7, x: 50, y: 44, role: 'MEI', code: 'MC', label: 'Meia Central' },
     { slotIndex: 8, x: 68, y: 50, role: 'VOL', code: 'VOL', label: 'Volante' },
@@ -83,27 +279,27 @@ export const FORMATION_PITCH_SLOTS: Record<FormationType, FormationPitchSlot[]> 
     { slotIndex: 10, x: 64, y: 18, role: 'ATA', code: 'CA', label: 'Centroavante' },
   ],
   '4-1-4-1': [
-    { slotIndex: 0, x: 50, y: 88, role: 'GOL', code: 'GOL', label: 'Goleiro' },
-    { slotIndex: 1, x: 14, y: 70, role: 'LAT', code: 'LE', label: 'Lat. Esquerdo' },
+    { slotIndex: 0, x: 50, y: 88, role: 'GOL', code: 'G', label: 'Goleiro' },
+    { slotIndex: 1, x: 14, y: 70, role: 'LAT', code: 'LE', label: 'Lateral Esquerdo' },
     { slotIndex: 2, x: 38, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
     { slotIndex: 3, x: 62, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
-    { slotIndex: 4, x: 86, y: 70, role: 'LAT', code: 'LD', label: 'Lat. Direito' },
-    { slotIndex: 5, x: 50, y: 58, role: 'VOL', code: 'VOL', label: 'Primeiro Volante' },
+    { slotIndex: 4, x: 86, y: 70, role: 'LAT', code: 'LD', label: 'Lateral Direito' },
+    { slotIndex: 5, x: 50, y: 58, role: 'VOL', code: 'VOL', label: 'Volante' },
     { slotIndex: 6, x: 16, y: 40, role: 'MEI', code: 'ME', label: 'Meia Esquerda' },
     { slotIndex: 7, x: 39, y: 44, role: 'MEI', code: 'MC', label: 'Meia Central' },
     { slotIndex: 8, x: 61, y: 44, role: 'MEI', code: 'MC', label: 'Meia Central' },
     { slotIndex: 9, x: 84, y: 40, role: 'MEI', code: 'MD', label: 'Meia Direita' },
-    { slotIndex: 10, x: 50, y: 17, role: 'ATA', code: 'CA', label: 'Centroavante Isolado' },
+    { slotIndex: 10, x: 50, y: 17, role: 'ATA', code: 'CA', label: 'Centroavante' },
   ],
   '3-4-3': [
-    { slotIndex: 0, x: 50, y: 88, role: 'GOL', code: 'GOL', label: 'Goleiro' },
-    { slotIndex: 1, x: 28, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro Esquerdo' },
-    { slotIndex: 2, x: 50, y: 75, role: 'ZAG', code: 'ZAG', label: 'Zagueiro Central' },
-    { slotIndex: 3, x: 72, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro Direito' },
-    { slotIndex: 4, x: 14, y: 49, role: 'LAT', code: 'ALA', label: 'Ala Esquerdo' },
+    { slotIndex: 0, x: 50, y: 88, role: 'GOL', code: 'G', label: 'Goleiro' },
+    { slotIndex: 1, x: 28, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
+    { slotIndex: 2, x: 50, y: 75, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
+    { slotIndex: 3, x: 72, y: 73, role: 'ZAG', code: 'ZAG', label: 'Zagueiro' },
+    { slotIndex: 4, x: 14, y: 49, role: 'LAT', code: 'LE', label: 'Lateral Esquerdo' },
     { slotIndex: 5, x: 38, y: 54, role: 'VOL', code: 'VOL', label: 'Volante' },
     { slotIndex: 6, x: 62, y: 54, role: 'VOL', code: 'VOL', label: 'Volante' },
-    { slotIndex: 7, x: 86, y: 49, role: 'LAT', code: 'ALA', label: 'Ala Direito' },
+    { slotIndex: 7, x: 86, y: 49, role: 'LAT', code: 'LD', label: 'Lateral Direito' },
     { slotIndex: 8, x: 18, y: 20, role: 'ATA', code: 'PE', label: 'Ponta Esquerda' },
     { slotIndex: 9, x: 50, y: 15, role: 'ATA', code: 'CA', label: 'Centroavante' },
     { slotIndex: 10, x: 82, y: 20, role: 'ATA', code: 'PD', label: 'Ponta Direita' },
@@ -159,46 +355,46 @@ export interface ClubLineupTacticalReport {
 const ROLE_NAME_PT: Record<DetailedRole, string> = {
   GOL: 'Goleiro',
   ZAG: 'Zagueiro',
-  LAT: 'Lateral/Ala',
+  LAT: 'Lateral',
   VOL: 'Volante',
   MEI: 'Meia',
   ATA: 'Atacante',
 };
 
 const PENALTY_MATRIX: Record<DetailedRole, Record<DetailedRole, number>> = {
-  GOL: { GOL: 0, ZAG: 26, LAT: 28, VOL: 28, MEI: 29, ATA: 30 },
-  ZAG: { GOL: 25, ZAG: 0, LAT: 0, VOL: 3, MEI: 9, ATA: 13 },
-  LAT: { GOL: 26, ZAG: 0, LAT: 0, VOL: 3, MEI: 4, ATA: 8 },
-  VOL: { GOL: 26, ZAG: 4, LAT: 3, VOL: 0, MEI: 0, ATA: 10 },
-  MEI: { GOL: 27, ZAG: 10, LAT: 4, VOL: 0, MEI: 0, ATA: 3 },
-  ATA: { GOL: 27, ZAG: 13, LAT: 8, VOL: 10, MEI: 3, ATA: 0 },
+  GOL: { GOL: 0, ZAG: 28, LAT: 28, VOL: 29, MEI: 29, ATA: 30 },
+  ZAG: { GOL: 27, ZAG: 0, LAT: 0, VOL: 4, MEI: 8, ATA: 13 },
+  LAT: { GOL: 27, ZAG: 0, LAT: 0, VOL: 4, MEI: 6, ATA: 12 },
+  VOL: { GOL: 28, ZAG: 6, LAT: 6, VOL: 0, MEI: 0, ATA: 10 },
+  MEI: { GOL: 28, ZAG: 9, LAT: 6, VOL: 0, MEI: 0, ATA: 5 },
+  ATA: { GOL: 29, ZAG: 13, LAT: 11, VOL: 11, MEI: 4, ATA: 0 },
 };
 
-const ROLE_CODES_UNLOCKED: Record<DetailedRole, string[]> = {
-  GOL: ['GOL'],
-  ZAG: ['ZAG', 'LE', 'LD', 'ALA'],
-  LAT: ['LE', 'LD', 'ALA', 'ZAG'],
-  VOL: ['VOL', 'MC', 'ME', 'MD', 'MEI'],
-  MEI: ['MEI', 'MC', 'ME', 'MD', 'VOL'],
-  ATA: ['CA', 'SA', 'PE', 'PD', 'ME', 'MD'],
+const ROLE_CODES_UNLOCKED: Record<DetailedRole, SpecificPositionCode[]> = {
+  GOL: ['G'],
+  ZAG: ['LE', 'LD', 'ZAG'],
+  LAT: ['LE', 'LD', 'ZAG'],
+  VOL: ['VOL', 'MC', 'MEI', 'ME', 'MD'],
+  MEI: ['VOL', 'MC', 'MEI', 'ME', 'MD'],
+  ATA: ['PE', 'PD', 'SA', 'CA'],
 };
 
 const ROLE_SECTOR_NAME_PT: Record<DetailedRole, string> = {
   GOL: 'Gol',
   ZAG: 'Defesa',
-  LAT: 'Defesa / Corredor',
+  LAT: 'Defesa',
   VOL: 'Meio-Campo',
   MEI: 'Meio-Campo',
-  ATA: 'Ataque / Pontas',
+  ATA: 'Ataque',
 };
 
 const ROLE_COMPACT_VERSATILITY_HINT: Record<DetailedRole, string> = {
   GOL: '',
-  ZAG: 'LE·LD·ALA',
+  ZAG: 'LE·LD',
   LAT: 'LE·LD·ZAG',
-  VOL: 'MC·ME·MD',
-  MEI: 'MC·ME·MD·VOL',
-  ATA: 'CA·PE·PD·ME/MD',
+  VOL: 'MC·MEI·ME·MD',
+  MEI: 'VOL·MC·ME·MD',
+  ATA: 'PE·PD·SA·CA',
 };
 
 export interface PlayerSectorFitPreview {
@@ -206,7 +402,7 @@ export interface PlayerSectorFitPreview {
   label: string;
   codes: string;
   targetRole: DetailedRole;
-  targetCode: string;
+  targetCode: SpecificPositionCode;
   effectiveOverall: number;
   penalty: number;
   status: TacticalFitStatus;
@@ -214,10 +410,11 @@ export interface PlayerSectorFitPreview {
 
 export interface PlayerVersatilityProfile {
   primaryRole: DetailedRole;
+  primarySpecificCode: SpecificPositionCode;
   sectorName: string;
-  naturalCodes: string[];
+  naturalCodes: SpecificPositionCode[];
   learnedRoles: DetailedRole[];
-  allZeroPenaltyCodes: string[];
+  allZeroPenaltyCodes: SpecificPositionCode[];
   compactSecondaryHint: string;
   sectorFitPreviews: PlayerSectorFitPreview[];
 }
@@ -236,56 +433,30 @@ export function getSectorBucketFromRole(role: DetailedRole): 'DEF' | 'MEI' | 'AT
 }
 
 /**
- * Returns true when a player naturally dominates the target tactical position
- * within their field sector (0 OVR penalty):
- * - Defesa: ZAG ↔ LAT (LE / LD / ALA / ZAG)
- * - Meio-Campo: VOL ↔ MEI (VOL / MC / ME / MD / MEI)
- * - Ataque / Pontas: ATA (CA / SA / PE / PD) + Meias Abertos (ME / MD)
+ * Strict 4-area natural position compatibility (0 OVR penalty inside the player's area):
+ * - Gol: G
+ * - Defesa: LE, LD, ZAG
+ * - Meio-Campo: VOL, MC, MEI, ME, MD
+ * - Ataque: PE, PD, SA, CA
+ * Playing outside your area applies a real OVR penalty (e.g., ZAG in CA loses -13 OVR).
  */
 export function isSameSectorNaturalRoleFit(
   naturalRole: DetailedRole,
   targetRole: DetailedRole,
   targetCode?: string
 ): { compatible: boolean; shortLabel: string; reasonText: string } {
-  const code = (targetCode || targetRole).toUpperCase();
+  const natArea = getAreaFromDetailedRole(naturalRole);
+  const normTarget = normalizeSpecificPositionCode(targetCode);
+  const targetArea = normTarget
+    ? getAreaFromSpecificPosition(normTarget)
+    : getAreaFromDetailedRole(targetRole);
+  const displayCode = normTarget || targetCode || targetRole;
 
-  if (naturalRole === 'ZAG' && targetRole === 'LAT') {
+  if (natArea === targetArea) {
     return {
       compatible: true,
-      shortLabel: 'Setor Natural',
-      reasonText: `Zagueiro versátil atua no setor defensivo como ${code} sem perda de OVR`,
-    };
-  }
-  if (naturalRole === 'LAT' && targetRole === 'ZAG') {
-    return {
-      compatible: true,
-      shortLabel: 'Setor Natural',
-      reasonText: `Lateral versátil atua no setor defensivo como Zagueiro (ZAG) sem perda de OVR`,
-    };
-  }
-  if (naturalRole === 'VOL' && targetRole === 'MEI') {
-    return {
-      compatible: true,
-      shortLabel: 'Setor Natural',
-      reasonText: `Volante versátil atua no meio-campo como ${code} sem perda de OVR`,
-    };
-  }
-  if (naturalRole === 'MEI' && targetRole === 'VOL') {
-    return {
-      compatible: true,
-      shortLabel: 'Setor Natural',
-      reasonText: `Meia versátil recua no setor de meio-campo como Volante (VOL) sem perda de OVR`,
-    };
-  }
-  if (
-    naturalRole === 'ATA' &&
-    targetRole === 'MEI' &&
-    (code === 'ME' || code === 'MD')
-  ) {
-    return {
-      compatible: true,
-      shortLabel: 'Setor Natural',
-      reasonText: `Ponta / Atacante atua aberto como ${code === 'ME' ? 'Meia Esquerda (ME)' : 'Meia Direita (MD)'} sem perda de OVR`,
+      shortLabel: 'Mesma Área',
+      reasonText: `Atua na sua área (${AREA_NAME_PT[natArea]}) como ${displayCode} sem perda de OVR`,
     };
   }
 
@@ -313,8 +484,12 @@ export function evaluatePlayerRoleFit(params: {
     targetLabel,
   } = params;
 
-  const assignedCode = targetCode || targetRole;
-  const assignedLabel = targetLabel || ROLE_NAME_PT[targetRole] || targetRole;
+  const assignedCode = normalizeSpecificPositionCode(targetCode) || normalizeSpecificPositionCode(targetRole) || targetCode || targetRole;
+  const assignedLabel =
+    targetLabel ||
+    (normalizeSpecificPositionCode(assignedCode)
+      ? SPECIFIC_POSITION_LABELS[normalizeSpecificPositionCode(assignedCode)!]
+      : ROLE_NAME_PT[targetRole] || targetRole);
 
   if (naturalRole === targetRole) {
     return {
@@ -330,7 +505,7 @@ export function evaluatePlayerRoleFit(params: {
       assignedCode,
       assignedLabel,
       shortStatusLabel: 'Ideal',
-      reasonText: `Função natural (${naturalRole} · ${assignedCode})`,
+      reasonText: `Função natural (${assignedCode})`,
     };
   }
 
@@ -352,7 +527,7 @@ export function evaluatePlayerRoleFit(params: {
     };
   }
 
-  // Same-sector multi-position versatility (0 OVR penalty)
+  // Same-area multi-position versatility (0 OVR penalty inside G / DEF / MEI / ATA)
   const sectorFit = isSameSectorNaturalRoleFit(naturalRole, targetRole, assignedCode);
   if (sectorFit.compatible) {
     return {
@@ -372,19 +547,32 @@ export function evaluatePlayerRoleFit(params: {
     };
   }
 
-  // Cross-sector penalty with fine-grained role-code awareness
+  // Cross-area penalty with fine-grained 13-position awareness
   let rawPenalty = PENALTY_MATRIX[naturalRole]?.[targetRole] ?? 10;
   const codeUpper = assignedCode.toUpperCase();
 
-  // Wide corridor adjustments for adjacent sectors
-  if (naturalRole === 'LAT' && targetRole === 'MEI' && (codeUpper === 'ME' || codeUpper === 'MD')) {
-    rawPenalty = 2; // Lateral acting as wide midfielder (ME/MD)
-  } else if (
-    naturalRole === 'MEI' &&
-    targetRole === 'ATA' &&
-    (codeUpper === 'PE' || codeUpper === 'PD' || codeUpper === 'SA')
-  ) {
-    rawPenalty = 2; // Attacking midfielder acting as winger / second striker
+  if (naturalRole === 'LAT' && (codeUpper === 'ME' || codeUpper === 'MD')) {
+    rawPenalty = 5;
+  } else if (naturalRole === 'ZAG' && codeUpper === 'VOL') {
+    rawPenalty = 4;
+  } else if (naturalRole === 'ZAG' && (codeUpper === 'PE' || codeUpper === 'PD' || codeUpper === 'SA' || codeUpper === 'CA')) {
+    rawPenalty = 13;
+  } else if (naturalRole === 'VOL' && codeUpper === 'ZAG') {
+    rawPenalty = 5;
+  } else if (naturalRole === 'MEI' && (codeUpper === 'PE' || codeUpper === 'PD' || codeUpper === 'SA')) {
+    rawPenalty = 4;
+  } else if (naturalRole === 'MEI' && codeUpper === 'CA') {
+    rawPenalty = 6;
+  } else if (naturalRole === 'ATA' && (codeUpper === 'ME' || codeUpper === 'MD')) {
+    rawPenalty = 3;
+  } else if (naturalRole === 'ATA' && codeUpper === 'MEI') {
+    rawPenalty = 4;
+  } else if (naturalRole === 'ATA' && codeUpper === 'MC') {
+    rawPenalty = 7;
+  } else if (naturalRole === 'ATA' && codeUpper === 'VOL') {
+    rawPenalty = 11;
+  } else if (naturalRole === 'ATA' && (codeUpper === 'LE' || codeUpper === 'LD')) {
+    rawPenalty = 10;
   }
 
   const effectiveOverall = Math.max(30, baseOverall - rawPenalty);
@@ -393,22 +581,22 @@ export function evaluatePlayerRoleFit(params: {
   let status: TacticalFitStatus = 'ADAPTED';
   let shortStatusLabel = 'Adaptado';
 
-  if (naturalRole === 'GOL' || targetRole === 'GOL') {
+  if (naturalRole === 'GOL' || targetRole === 'GOL' || codeUpper === 'G') {
     status = 'CRITICAL_MISMATCH';
     shortStatusLabel = 'Crítico';
   } else if (rawPenalty >= 7) {
     status = 'WRONG_POSITION';
-    shortStatusLabel = 'Fora de Setor';
+    shortStatusLabel = 'Fora da Área';
   }
 
   const reasonText =
     status === 'CRITICAL_MISMATCH'
       ? naturalRole === 'GOL'
-        ? `Goleiro (GOL) atuando na linha em ${assignedCode}: -${actualPenalty} OVR`
-        : `Jogador de linha (${naturalRole}) improvisado no gol (GOL): -${actualPenalty} OVR`
+        ? `Goleiro (G) atuando na linha em ${assignedCode}: -${actualPenalty} OVR`
+        : `Jogador de linha improvisado no gol (G): -${actualPenalty} OVR`
       : status === 'WRONG_POSITION'
-      ? `${ROLE_NAME_PT[naturalRole]} (${naturalRole}) fora do setor em ${assignedLabel} (${assignedCode}): -${actualPenalty} OVR`
-      : `${ROLE_NAME_PT[naturalRole]} (${naturalRole}) adaptado em ${assignedLabel} (${assignedCode}): -${actualPenalty} OVR`;
+      ? `${ROLE_NAME_PT[naturalRole]} fora da sua área em ${assignedLabel} (${assignedCode}): -${actualPenalty} OVR`
+      : `${ROLE_NAME_PT[naturalRole]} adaptado fora da sua área em ${assignedLabel} (${assignedCode}): -${actualPenalty} OVR`;
 
   return {
     status,
@@ -449,56 +637,48 @@ export function evaluatePlayerSlotFit(
  * - Real effective Overall breakdown across every sector of the pitch
  */
 export function getPlayerVersatilityProfile(
-  player: Pick<Player, 'overall' | 'detailedRole' | 'secondaryRoles'>
+  player: Pick<Player, 'overall' | 'detailedRole' | 'secondaryRoles' | 'pitchRoleCode' | 'attributes'> & {
+    preferredFoot?: Player['preferredFoot'];
+    id?: string;
+    name?: string;
+    playStyle?: string;
+  }
 ): PlayerVersatilityProfile {
   const primaryRole = player.detailedRole;
-  const naturalCodes = ROLE_CODES_UNLOCKED[primaryRole] || [primaryRole];
+  const primarySpecificCode = resolvePlayerSpecificPosition(player);
+  const naturalCodes: SpecificPositionCode[] = ROLE_CODES_UNLOCKED[primaryRole] || [primarySpecificCode];
   const learnedRoles = (player.secondaryRoles || []).filter(
     (r) => r !== primaryRole && !isSameSectorNaturalRoleFit(primaryRole, r).compatible
   );
 
-  const codeSet = new Set<string>(naturalCodes);
+  const codeSet = new Set<SpecificPositionCode>(naturalCodes);
   for (const lr of learnedRoles) {
-    if (lr === 'ZAG') codeSet.add('ZAG');
-    else if (lr === 'LAT') {
-      codeSet.add('LE');
-      codeSet.add('LD');
-      codeSet.add('ALA');
-    } else if (lr === 'VOL') codeSet.add('VOL');
-    else if (lr === 'MEI') {
-      codeSet.add('MC');
-      codeSet.add('ME');
-      codeSet.add('MD');
-      codeSet.add('MEI');
-    } else if (lr === 'ATA') {
-      codeSet.add('PE');
-      codeSet.add('PD');
-      codeSet.add('SA');
-      codeSet.add('CA');
-    }
+    const area = getAreaFromDetailedRole(lr);
+    AREA_POSITION_CODES[area].forEach((c) => codeSet.add(c));
   }
 
-  const baseHint = ROLE_COMPACT_VERSATILITY_HINT[primaryRole] || '';
+  const otherNaturalCodes = naturalCodes.filter((c) => c !== primarySpecificCode);
+  const baseHint = otherNaturalCodes.join('·');
   const compactSecondaryHint =
     learnedRoles.length > 0
       ? baseHint
         ? `${baseHint} +${learnedRoles.join(',')}`
         : `+${learnedRoles.join(',')}`
-      : baseHint;
+      : baseHint || ROLE_COMPACT_VERSATILITY_HINT[primaryRole] || '';
 
   const probeDefs: Array<{
     id: string;
     label: string;
     codes: string;
     targetRole: DetailedRole;
-    targetCode: string;
+    targetCode: SpecificPositionCode;
   }> = [
-    { id: 'zag', label: 'Zagueiro', codes: 'ZAG', targetRole: 'ZAG', targetCode: 'ZAG' },
-    { id: 'lat', label: 'Lateral / Ala', codes: 'LE · LD · ALA', targetRole: 'LAT', targetCode: 'LD' },
-    { id: 'vol', label: 'Volante', codes: 'VOL', targetRole: 'VOL', targetCode: 'VOL' },
-    { id: 'mc', label: 'Meia Central / 10', codes: 'MC · MEI', targetRole: 'MEI', targetCode: 'MC' },
-    { id: 'memd', label: 'Meia Aberto', codes: 'ME · MD', targetRole: 'MEI', targetCode: 'ME' },
-    { id: 'ata', label: 'Ponta / Centroavante', codes: 'PE · PD · SA · CA', targetRole: 'ATA', targetCode: 'CA' },
+    { id: 'gol', label: 'Gol', codes: 'G', targetRole: 'GOL', targetCode: 'G' },
+    { id: 'def', label: 'Defesa', codes: 'LE · LD · ZAG', targetRole: 'ZAG', targetCode: 'ZAG' },
+    { id: 'mei_vol', label: 'Meio (Volante / Central)', codes: 'VOL · MC', targetRole: 'VOL', targetCode: 'VOL' },
+    { id: 'mei_ofa', label: 'Meio (Armador / Aberto)', codes: 'MEI · ME · MD', targetRole: 'MEI', targetCode: 'MEI' },
+    { id: 'ata_pnt', label: 'Ataque (Pontas / SA)', codes: 'PE · PD · SA', targetRole: 'ATA', targetCode: 'PE' },
+    { id: 'ata_ca', label: 'Ataque (Centroavante)', codes: 'CA', targetRole: 'ATA', targetCode: 'CA' },
   ];
 
   const sectorFitPreviews: PlayerSectorFitPreview[] = probeDefs.map((probe) => {
@@ -515,22 +695,9 @@ export function getPlayerVersatilityProfile(
     };
   });
 
-  if (primaryRole === 'GOL') {
-    const gkFit = evaluatePlayerSlotFit(player, 'GOL', 'GOL', 'Goleiro');
-    sectorFitPreviews.unshift({
-      id: 'gol',
-      label: 'Goleiro',
-      codes: 'GOL',
-      targetRole: 'GOL',
-      targetCode: 'GOL',
-      effectiveOverall: gkFit.effectiveOverall,
-      penalty: gkFit.overallPenalty,
-      status: gkFit.status,
-    });
-  }
-
   return {
     primaryRole,
+    primarySpecificCode,
     sectorName: ROLE_SECTOR_NAME_PT[primaryRole] || primaryRole,
     naturalCodes,
     learnedRoles,
@@ -649,10 +816,11 @@ export function resolveClubLineupTacticalReport(club: Club): ClubLineupTacticalR
     const inferred = isCustom ? inferTacticalZoneFromCoords(x, y) : null;
 
     const assignedRole = inferred ? inferred.role : preset.role;
-    const assignedCode = isCustom
+    const rawAssignedCode = isCustom
       ? player.pitchRoleCode || inferred!.code
       : preset.code;
-    const assignedLabel = inferred ? inferred.label : preset.label;
+    const assignedCode = normalizeSpecificPositionCode(rawAssignedCode) || preset.code;
+    const assignedLabel = SPECIFIC_POSITION_LABELS[assignedCode] || (inferred ? inferred.label : preset.label);
 
     const fit = evaluatePlayerSlotFit(player, assignedRole, assignedCode, assignedLabel);
     const entry: ResolvedStarterAssignment = {
