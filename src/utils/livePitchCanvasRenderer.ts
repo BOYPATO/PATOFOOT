@@ -860,15 +860,93 @@ export function renderLivePitchFrame(opts: RenderPitchFrameOptions): void {
   const numFontPx = Math.max(7.5, Math.min(10.5, baseR * 0.85));
   const labelFontPx = Math.max(6.8, Math.min(8.5, baseR * 0.68));
   const carrierCallout = { active: false, x: 0, y: 0, text: '' };
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const animT = prefersReducedMotion ? 0 : nowSec;
+
+  // Golden celebratory stadium spotlight behind the champion trophy-lift huddle
+  if (showTrophyCeremony && championTeamId) {
+    const podX = w * 0.5;
+    const podY = h * 0.49;
+    ctx.save();
+    const glowR = Math.min(w, h) * 0.34;
+    const spot = ctx.createRadialGradient(podX, podY, glowR * 0.06, podX, podY, glowR);
+    spot.addColorStop(0, 'rgba(250, 204, 21, 0.46)');
+    spot.addColorStop(0.45, 'rgba(251, 191, 36, 0.18)');
+    spot.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    ctx.fillStyle = spot;
+    ctx.beginPath();
+    ctx.arc(podX, podY, glowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft rotating sunbeams radiating from the trophy lift
+    const rayCount = 10;
+    const rotBase = animT * 0.28;
+    ctx.translate(podX, podY - baseR * 0.9);
+    for (let rIdx = 0; rIdx < rayCount; rIdx++) {
+      const a = rotBase + (rIdx / rayCount) * Math.PI * 2;
+      ctx.save();
+      ctx.rotate(a);
+      ctx.fillStyle = rIdx % 2 === 0 ? 'rgba(254, 240, 138, 0.12)' : 'rgba(251, 191, 36, 0.07)';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-glowR * 0.09, -glowR * 0.92);
+      ctx.lineTo(glowR * 0.09, -glowR * 0.92);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // Track captain coordinates so we draw the raised golden trophy right in their hands ABOVE the huddle
+  let trophyLiftAnchor: { x: number; y: number; r: number } | null = null;
 
   const drawTeam = (starters: Player[], club: Club, team: TeamSide) => {
     const captainId = team === 'home' ? homeCaptainId : awayCaptainId;
     const isChamp = showTrophyCeremony && championTeamId === club.id;
     const isLoser = showTrophyCeremony && championTeamId !== club.id;
 
-    for (let idx = 0; idx < starters.length; idx++) {
-      const p = starters[idx];
-      if (redCardPlayerIds.has(p.id)) continue;
+    // Pre-assign huddle slots for the celebrating squad so the captain stands front-and-center!
+    const huddleOffsets: Array<{ dx: number; dy: number; order: number; isCaptainSlot?: boolean }> = [
+      // Back row (behind captain, hugging tight)
+      { dx: -9.8, dy: -3.2, order: 0 },
+      { dx: -5.4, dy: -4.4, order: 1 },
+      { dx: -1.8, dy: -4.8, order: 2 },
+      { dx: 1.8, dy: -4.8, order: 3 },
+      { dx: 5.4, dy: -4.4, order: 4 },
+      { dx: 9.8, dy: -3.2, order: 5 },
+      // Front flanks (shoulder-to-shoulder flanking the captain)
+      { dx: -7.6, dy: 2.2, order: 6 },
+      { dx: -3.8, dy: 3.1, order: 7 },
+      { dx: 3.8, dy: 3.1, order: 8 },
+      { dx: 7.6, dy: 2.2, order: 9 },
+      // Captain front-and-center lifting the trophy!
+      { dx: 0, dy: 4.0, order: 10, isCaptainSlot: true },
+    ];
+
+    const renderList: Array<{ p: Player; idx: number; slotIdx: number; order: number }> = [];
+    if (isChamp) {
+      const capIndex = starters.findIndex((s) => s.id === captainId);
+      const chosenCapIdx = capIndex >= 0 ? capIndex : Math.floor(starters.length / 2);
+      let nextSlot = 0;
+      for (let i = 0; i < starters.length; i++) {
+        if (redCardPlayerIds.has(starters[i].id)) continue;
+        const slotIdx = i === chosenCapIdx ? huddleOffsets.length - 1 : Math.min(nextSlot++, huddleOffsets.length - 2);
+        renderList.push({ p: starters[i], idx: i, slotIdx, order: huddleOffsets[slotIdx].order });
+      }
+      renderList.sort((a, b) => a.order - b.order);
+    } else {
+      for (let i = 0; i < starters.length; i++) {
+        if (redCardPlayerIds.has(starters[i].id)) continue;
+        renderList.push({ p: starters[i], idx: i, slotIdx: i, order: i });
+      }
+    }
+
+    for (let k = 0; k < renderList.length; k++) {
+      const { p, idx, slotIdx } = renderList[k];
       const ag = state.agents.get(p.id);
       if (!ag) continue;
       const vis = visualCache.get(p.id);
@@ -877,45 +955,138 @@ export function renderLivePitchFrame(opts: RenderPitchFrameOptions): void {
       let pxPct = lerp(ag.prevX, ag.x, alpha);
       let pyPct = lerp(ag.prevY, ag.y, alpha);
       let opacity = 1;
+      let jumpLiftPx = 0;
+      let isLiftingCaptain = false;
+      let wavePhase = 0;
 
       if (isChamp) {
-        const angle = Math.PI * 0.12 + (idx / Math.max(1, starters.length - 1)) * Math.PI * 0.76;
-        pxPct = 50 + Math.cos(angle) * 14.5;
-        pyPct = 56 + Math.sin(angle) * 15.5;
+        const slot = huddleOffsets[slotIdx % huddleOffsets.length];
+        isLiftingCaptain = Boolean(slot.isCaptainSlot);
+        const hopSpeed = isLiftingCaptain ? 5.6 : 6.2 + (idx % 3) * 0.85;
+        const phaseOffset = idx * 0.92;
+        const hopWave = prefersReducedMotion ? 0 : Math.abs(Math.sin(animT * hopSpeed + phaseOffset));
+        const swayX = prefersReducedMotion ? 0 : Math.sin(animT * 3.1 + idx * 1.1) * (isLiftingCaptain ? 0.18 : 0.35);
+        pxPct = 50 + slot.dx + swayX;
+        pyPct = 51 + slot.dy;
+        jumpLiftPx = hopWave * (isLiftingCaptain ? baseR * 1.25 : baseR * 0.95);
+        wavePhase = prefersReducedMotion ? 0 : Math.sin(animT * 11 + idx * 1.3);
       } else if (isLoser) {
-        pxPct = team === 'home' ? 22 + (idx % 4) * 3 : 78 - (idx % 4) * 3;
-        pyPct = 92;
-        opacity = 0.28;
+        pxPct = team === 'home' ? 20 + (idx % 5) * 3.2 : 80 - (idx % 5) * 3.2;
+        pyPct = 91;
+        opacity = 0.24;
       } else if (tunnelAnim === 'EXIT') {
-        const tunX = team === 'home' ? 48.2 : 51.8;
-        pxPct = lerp(pxPct, tunX, tunnelProgress);
-        pyPct = lerp(pyPct, 97.5, tunnelProgress);
-        opacity = 1 - tunnelProgress * 0.85;
+        const tunX = team === 'home' ? 48.0 : 52.0;
+        const tunY = 98.2;
+        // Staggered reverse march back down into the players' tunnel
+        const delay = idx * 0.036;
+        const rawT = Math.max(0, Math.min(1, (tunnelProgress - delay) / 0.56));
+        const ease = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+        const corridorY = Math.min(82, Math.max(pyPct, 74));
+        if (ease < 0.62) {
+          const p1 = ease / 0.62;
+          pxPct = lerp(pxPct, tunX, p1);
+          pyPct = lerp(pyPct, corridorY, p1);
+        } else {
+          const p2 = (ease - 0.62) / 0.38;
+          pxPct = tunX;
+          pyPct = lerp(corridorY, tunY, p2);
+        }
+        const bob =
+          prefersReducedMotion || rawT <= 0.02 || rawT >= 0.98
+            ? 0
+            : Math.abs(Math.sin(animT * 13 + idx * 0.8)) * (baseR * 0.22);
+        jumpLiftPx = bob;
+        opacity = rawT > 0.8 ? Math.max(0.08, 1 - ((rawT - 0.8) / 0.2) * 0.92) : 1;
       } else if (tunnelAnim === 'ENTER') {
-        const tunX = team === 'home' ? 48.2 : 51.8;
-        pxPct = lerp(tunX, pxPct, tunnelProgress);
-        pyPct = lerp(97.5, pyPct, tunnelProgress);
-        opacity = 0.25 + tunnelProgress * 0.75;
+        const tunX = team === 'home' ? 48.0 : 52.0;
+        const tunY = 98.2;
+        // Staggered single-file walk out of the tunnel, up into the pitch, then fanning out into formation!
+        const delay = idx * 0.038;
+        const rawT = Math.max(0, Math.min(1, (tunnelProgress - delay) / 0.56));
+        const easeOut = 1 - Math.pow(1 - rawT, 3);
+        const exitMouthY = 79;
+        if (easeOut <= 0.01) {
+          pxPct = tunX;
+          pyPct = tunY;
+          opacity = 0;
+        } else if (easeOut < 0.36) {
+          const p1 = easeOut / 0.36;
+          pxPct = tunX;
+          pyPct = lerp(tunY, exitMouthY, p1);
+          opacity = Math.min(1, 0.3 + p1 * 0.7);
+        } else {
+          const p2 = (easeOut - 0.36) / 0.64;
+          const smoothP2 = p2 * p2 * (3 - 2 * p2);
+          pxPct = lerp(tunX, pxPct, smoothP2);
+          pyPct = lerp(exitMouthY, pyPct, smoothP2);
+          opacity = 1;
+        }
+        const bob =
+          prefersReducedMotion || rawT <= 0.03 || rawT >= 0.97
+            ? 0
+            : Math.abs(Math.sin(animT * 13 + idx * 0.9)) * (baseR * 0.24);
+        jumpLiftPx = bob;
       }
 
       const cx = pxPct * sx;
-      const cy = pyPct * sy;
+      const groundCy = pyPct * sy;
+      const cy = groundCy - jumpLiftPx;
       const isCarrier = ball.carrierId === p.id && !showTrophyCeremony && tunnelAnim === 'NONE';
       const isPassTarget = ball.passTargetId === p.id && !showTrophyCeremony;
       const isPresser = ag.intent === 'PRESS_BALL' && !showTrophyCeremony;
       const isCover = ag.intent === 'COVER_BALL' && !showTrophyCeremony;
       const isInjured = p.injuryWeeks > 0 || Boolean(p.injuryDetails);
       const isDivingGk = activeKeeperDive?.keeperId === p.id;
-      const r = isDivingGk ? baseR * 1.18 : isCarrier ? baseR * 1.09 : baseR;
+      const r = isDivingGk
+        ? baseR * 1.18
+        : isLiftingCaptain
+        ? baseR * 1.14
+        : isCarrier
+        ? baseR * 1.09
+        : baseR;
 
       ctx.save();
       ctx.globalAlpha = opacity;
 
-      // Ground contact shadow
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      // Ground contact shadow (shrinks realistically as player jumps higher!)
+      const shadowScale = isChamp ? Math.max(0.55, 1 - jumpLiftPx / (baseR * 3.2)) : 1;
+      ctx.fillStyle = isChamp ? 'rgba(0, 0, 0, 0.45)' : 'rgba(0, 0, 0, 0.42)';
       ctx.beginPath();
-      ctx.ellipse(cx, cy + r * 0.65, r * 0.88, r * 0.42, 0, 0, Math.PI * 2);
+      ctx.ellipse(
+        cx,
+        groundCy + r * 0.65,
+        r * 0.88 * shadowScale,
+        r * 0.42 * shadowScale,
+        0,
+        0,
+        Math.PI * 2
+      );
       ctx.fill();
+
+      // Joyful raised celebrating arms for champions!
+      if (isChamp) {
+        const armLift = isLiftingCaptain ? r * 1.48 : r * (1.05 + Math.abs(wavePhase) * 0.22);
+        const armSpread = isLiftingCaptain ? r * 0.74 : r * (0.86 + wavePhase * 0.14);
+        ctx.strokeStyle = vis.border;
+        ctx.lineWidth = Math.max(2.4, r * 0.28);
+        ctx.lineCap = 'round';
+        // Left arm
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.62, cy - r * 0.12);
+        ctx.lineTo(cx - armSpread, cy - armLift);
+        ctx.stroke();
+        // Right arm
+        ctx.beginPath();
+        ctx.moveTo(cx + r * 0.62, cy - r * 0.12);
+        ctx.lineTo(cx + armSpread, cy - armLift);
+        ctx.stroke();
+        // Small fists/hands
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(cx - armSpread, cy - armLift, Math.max(2.1, r * 0.2), 0, Math.PI * 2);
+        ctx.arc(cx + armSpread, cy - armLift, Math.max(2.1, r * 0.2), 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Directional heading chevron when moving
       if (ag.sprintRatio > 0.28 && !isDivingGk && !showTrophyCeremony && tunnelAnim === 'NONE') {
@@ -935,9 +1106,11 @@ export function renderLivePitchFrame(opts: RenderPitchFrameOptions): void {
         ctx.fill();
       }
 
-      // Status halo ring
-      if (isInjured || isDivingGk || isCarrier || isPassTarget || isPresser) {
-        ctx.strokeStyle = isInjured
+      // Status halo ring (or golden halo on the trophy-lifting captain!)
+      if (isLiftingCaptain || isInjured || isDivingGk || isCarrier || isPassTarget || isPresser) {
+        ctx.strokeStyle = isLiftingCaptain
+          ? '#fde047'
+          : isInjured
           ? '#f43f5e'
           : isDivingGk
           ? '#67e8f9'
@@ -946,7 +1119,7 @@ export function renderLivePitchFrame(opts: RenderPitchFrameOptions): void {
           : isPassTarget
           ? 'rgba(125, 211, 252, 0.85)'
           : 'rgba(251, 191, 36, 0.85)';
-        ctx.lineWidth = isCarrier || isDivingGk || isInjured ? 2.4 : 1.4;
+        ctx.lineWidth = isLiftingCaptain || isCarrier || isDivingGk || isInjured ? 2.4 : 1.4;
         ctx.beginPath();
         ctx.arc(cx, cy, r + 2.5, 0, Math.PI * 2);
         ctx.stroke();
@@ -983,7 +1156,7 @@ export function renderLivePitchFrame(opts: RenderPitchFrameOptions): void {
       ctx.fillText(vis.numberStr, cx, cy + 0.5);
 
       // Small yellow card / goal / captain dots on token edge
-      if (captainId === p.id) {
+      if (captainId === p.id || isLiftingCaptain) {
         ctx.fillStyle = '#fbbf24';
         ctx.beginPath();
         ctx.arc(cx - r * 0.72, cy - r * 0.72, 3.8, 0, Math.PI * 2);
@@ -1019,6 +1192,11 @@ export function renderLivePitchFrame(opts: RenderPitchFrameOptions): void {
         ctx.fillText(vis.shortName, cx, ly, lwText - 3);
       }
 
+      // Save captain trophy-lift anchor
+      if (isLiftingCaptain) {
+        trophyLiftAnchor = { x: cx, y: cy - r * 1.48, r };
+      }
+
       // Defer carrier callout so it renders ABOVE every player token
       if (isCarrier) {
         carrierCallout.active = true;
@@ -1034,50 +1212,160 @@ export function renderLivePitchFrame(opts: RenderPitchFrameOptions): void {
   drawTeam(homeStarters, homeClub, 'home');
   drawTeam(awayStarters, awayClub, 'away');
 
+  // 12b. Animated Golden Trophy Held Overhead by the Jumping Captain!
+  if (showTrophyCeremony && trophyLiftAnchor) {
+    const anchor = trophyLiftAnchor as { x: number; y: number; r: number };
+    const tSize = Math.max(15, anchor.r * 1.55);
+    const sway = prefersReducedMotion ? 0 : Math.sin(animT * 2.8) * 0.08;
+    const pulse = prefersReducedMotion ? 1 : 0.94 + Math.sin(animT * 7.2) * 0.08;
+    ctx.save();
+    ctx.translate(anchor.x, anchor.y - tSize * 0.55);
+    ctx.rotate(sway);
+    ctx.scale(pulse, pulse);
+
+    // Radiant trophy aura
+    const aura = ctx.createRadialGradient(0, -tSize * 0.25, 2, 0, -tSize * 0.25, tSize * 1.4);
+    aura.addColorStop(0, 'rgba(254, 249, 195, 0.85)');
+    aura.addColorStop(0.5, 'rgba(250, 204, 21, 0.35)');
+    aura.addColorStop(1, 'rgba(250, 204, 21, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, -tSize * 0.25, tSize * 1.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    const goldGrad = ctx.createLinearGradient(-tSize * 0.5, -tSize, tSize * 0.5, tSize * 0.3);
+    goldGrad.addColorStop(0, '#fef08a');
+    goldGrad.addColorStop(0.35, '#facc15');
+    goldGrad.addColorStop(0.7, '#d97706');
+    goldGrad.addColorStop(1, '#92400e');
+
+    // Handles
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = Math.max(2, tSize * 0.14);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(-tSize * 0.44, -tSize * 0.48, tSize * 0.24, Math.PI * 0.55, Math.PI * 1.55);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(tSize * 0.44, -tSize * 0.48, tSize * 0.24, -Math.PI * 0.55, Math.PI * 0.45);
+    ctx.stroke();
+
+    // Cup Bowl
+    ctx.fillStyle = goldGrad;
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-tSize * 0.46, -tSize * 0.82);
+    ctx.lineTo(tSize * 0.46, -tSize * 0.82);
+    ctx.quadraticCurveTo(tSize * 0.44, -tSize * 0.12, 0, -tSize * 0.04);
+    ctx.quadraticCurveTo(-tSize * 0.44, -tSize * 0.12, -tSize * 0.46, -tSize * 0.82);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Specular rim shine
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(-tSize * 0.12, -tSize * 0.54, tSize * 0.1, tSize * 0.2, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stem & Base
+    ctx.fillStyle = '#eab308';
+    ctx.fillRect(-tSize * 0.11, -tSize * 0.06, tSize * 0.22, tSize * 0.34);
+    ctx.strokeRect(-tSize * 0.11, -tSize * 0.06, tSize * 0.22, tSize * 0.34);
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath();
+    ctx.roundRect(-tSize * 0.34, tSize * 0.24, tSize * 0.68, tSize * 0.22, 3);
+    ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(-tSize * 0.22, tSize * 0.29, tSize * 0.44, tSize * 0.06);
+
+    // Floating sparkling glints around the cup
+    for (let sp = 0; sp < 5; sp++) {
+      const spAng = animT * 2.4 + (sp / 5) * Math.PI * 2;
+      const dist = tSize * (0.95 + Math.sin(animT * 5 + sp * 2) * 0.18);
+      const spx = Math.cos(spAng) * dist;
+      const spy = -tSize * 0.4 + Math.sin(spAng) * dist * 0.68;
+      const sparkAlpha = prefersReducedMotion ? 0.7 : 0.35 + Math.abs(Math.sin(animT * 8 + sp * 1.7)) * 0.65;
+      const sR = Math.max(1.8, tSize * 0.12);
+      ctx.save();
+      ctx.translate(spx, spy);
+      ctx.globalAlpha = sparkAlpha;
+      ctx.fillStyle = sp % 2 === 0 ? '#fef9c3' : '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(0, -sR);
+      ctx.lineTo(sR * 0.35, -sR * 0.35);
+      ctx.lineTo(sR, 0);
+      ctx.lineTo(sR * 0.35, sR * 0.35);
+      ctx.lineTo(0, sR);
+      ctx.lineTo(-sR * 0.35, sR * 0.35);
+      ctx.lineTo(-sR, 0);
+      ctx.lineTo(-sR * 0.35, -sR * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
   // 13. The Football (Interpolated X/Y/Z with dynamic ground shadow & scale)
-  const bx = liveBallX * sx;
-  const by = liveBallY * sy;
-  const ballScale = 1 + Math.min(0.55, liveBallZ * 0.58);
-  const ballR = Math.max(4.6, Math.min(6.8, baseR * 0.52)) * ballScale;
-  const ballLiftPx = liveBallZ * 12;
+  if (!showTrophyCeremony && tunnelAnim !== 'EXIT') {
+    const bx = liveBallX * sx;
+    const by = liveBallY * sy;
+    const ballScale = 1 + Math.min(0.55, liveBallZ * 0.58);
+    const ballR = Math.max(4.6, Math.min(6.8, baseR * 0.52)) * ballScale;
+    const ballLiftPx = liveBallZ * 12;
 
-  // Ground shadow
-  ctx.save();
-  ctx.fillStyle = liveBallZ > 0.04 ? 'rgba(0, 0, 0, 0.44)' : 'rgba(0, 0, 0, 0.5)';
-  ctx.beginPath();
-  ctx.ellipse(
-    bx,
-    by + 2.5 + Math.min(9, liveBallZ * 11),
-    ballR * (liveBallZ > 0.04 ? 0.92 : 0.85),
-    ballR * 0.48,
-    0,
-    0,
-    Math.PI * 2
-  );
-  ctx.fill();
+    // Ground shadow
+    ctx.save();
+    ctx.fillStyle = liveBallZ > 0.04 ? 'rgba(0, 0, 0, 0.44)' : 'rgba(0, 0, 0, 0.5)';
+    ctx.beginPath();
+    ctx.ellipse(
+      bx,
+      by + 2.5 + Math.min(9, liveBallZ * 11),
+      ballR * (liveBallZ > 0.04 ? 0.92 : 0.85),
+      ballR * 0.48,
+      0,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
 
-  // Ball body
-  ctx.fillStyle =
-    activeShot?.type === 'GOL'
-      ? '#fcd34d'
-      : activeShot?.type === 'DEFESAÇA'
-      ? '#a5f3fc'
-      : activeShot?.type === 'CHUTE_TRAVE'
-      ? '#fb923c'
-      : '#ffffff';
-  ctx.strokeStyle = activeShot ? '#ffffff' : '#0f172a';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.arc(bx, by - ballLiftPx, ballR, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
+    // Subtle penalty spot focus ring when staged for a penalty kick
+    if (state.phase === 'PENALTY_SEQUENCE') {
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.arc(bx, by, 13, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
 
-  // Center pentagon dot
-  ctx.fillStyle = activeShot ? '#b45309' : '#0f172a';
-  ctx.beginPath();
-  ctx.arc(bx, by - ballLiftPx, ballR * 0.34, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+    // Ball body
+    ctx.fillStyle =
+      activeShot?.type === 'GOL'
+        ? '#fcd34d'
+        : activeShot?.type === 'DEFESAÇA'
+        ? '#a5f3fc'
+        : activeShot?.type === 'CHUTE_TRAVE'
+        ? '#fb923c'
+        : '#ffffff';
+    ctx.strokeStyle = activeShot ? '#ffffff' : '#0f172a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(bx, by - ballLiftPx, ballR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Center pentagon dot
+    ctx.fillStyle = activeShot ? '#b45309' : '#0f172a';
+    ctx.beginPath();
+    ctx.arc(bx, by - ballLiftPx, ballR * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 
   // 14. Top-Layer Carrier Broadcast Callout Pill
   if (carrierCallout.active) {

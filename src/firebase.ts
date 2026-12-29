@@ -18,11 +18,17 @@ import firebaseConfig from '../firebase-applet-config.json';
 export const app = initializeApp(firebaseConfig);
 
 function createFirestoreInstance(): Firestore {
+  const isBrowser = typeof window !== 'undefined';
   try {
     return initializeFirestore(
       app,
       {
-        experimentalAutoDetectLongPolling: true,
+        ...(isBrowser
+          ? {
+              experimentalForceLongPolling: true,
+              experimentalLongPollingOptions: { timeoutSeconds: 15 },
+            }
+          : {}),
         ignoreUndefinedProperties: true,
       },
       firebaseConfig.firestoreDatabaseId

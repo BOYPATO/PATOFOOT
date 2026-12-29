@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
   ActiveVarReview,
   Club,
@@ -256,7 +256,9 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
 
   // Match Simulation State
   const [minute, setMinute] = useState<number>(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [showPreMatchLineups, setShowPreMatchLineups] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const preMatchKickoffTimerRef = useRef<number | null>(null);
   const [isHalftime, setIsHalftime] = useState<boolean>(false);
   const [speed, setSpeed] = useState<number>(gameSettings.defaultMatchSpeed); // 1 = 1x, 2 = 2x, 4 = 4x
   const [isFinished, setIsFinished] = useState<boolean>(false);
@@ -862,6 +864,46 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
     () => currentAwayClub.squad.filter((p) => p.isStarter),
     [currentAwayClub.squad]
   );
+  const homeBench = useMemo(
+    () =>
+      currentHomeClub.squad
+        .filter((p) => !p.isStarter)
+        .sort((a, b) => (a.injuryWeeks > 0 ? 1 : 0) - (b.injuryWeeks > 0 ? 1 : 0) || b.overall - a.overall)
+        .slice(0, 7),
+    [currentHomeClub.squad]
+  );
+  const awayBench = useMemo(
+    () =>
+      currentAwayClub.squad
+        .filter((p) => !p.isStarter)
+        .sort((a, b) => (a.injuryWeeks > 0 ? 1 : 0) - (b.injuryWeeks > 0 ? 1 : 0) || b.overall - a.overall)
+        .slice(0, 7),
+    [currentAwayClub.squad]
+  );
+
+  const handleDismissPreMatchLineups = useCallback(() => {
+    setShowPreMatchLineups((prev) => {
+      if (!prev) return false;
+      if (preMatchKickoffTimerRef.current) {
+        window.clearTimeout(preMatchKickoffTimerRef.current);
+      }
+      // Give teams 2.35s to finish marching out of the tunnel onto their spots before blowing kickoff
+      preMatchKickoffTimerRef.current = window.setTimeout(() => {
+        preMatchKickoffTimerRef.current = null;
+        soundEngine.playWhistle(false);
+        setIsPlaying(true);
+      }, 2350);
+      return false;
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (preMatchKickoffTimerRef.current) {
+        window.clearTimeout(preMatchKickoffTimerRef.current);
+      }
+    };
+  }, []);
 
   const homeBaseSlots = useMemo(
     () => calculatePitchSlots(homeStarters, homeDefendsLeft),
@@ -5035,6 +5077,14 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
                       setIsPlaying(true);
                       return;
                     }
+                    if (showPreMatchLineups) {
+                      handleDismissPreMatchLineups();
+                      return;
+                    }
+                    if (preMatchKickoffTimerRef.current) {
+                      window.clearTimeout(preMatchKickoffTimerRef.current);
+                      preMatchKickoffTimerRef.current = null;
+                    }
                     setIsPlaying(!isPlaying);
                   }}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white border border-slate-800 cursor-pointer whitespace-nowrap shrink-0"
@@ -5365,6 +5415,12 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
                 awayClub={currentAwayClub}
                 homeStarters={homeStarters}
                 awayStarters={awayStarters}
+                homeBench={homeBench}
+                awayBench={awayBench}
+                homeFormation={currentHomeClub.tactics?.formation}
+                awayFormation={currentAwayClub.tactics?.formation}
+                showPreMatchLineups={showPreMatchLineups}
+                onDismissPreMatchLineups={handleDismissPreMatchLineups}
                 homeBaseSlots={homeBaseSlots}
                 awayBaseSlots={awayBaseSlots}
                 homeDefendsLeft={homeDefendsLeft}

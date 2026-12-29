@@ -7,7 +7,8 @@ import {
   MatchWeatherProfile,
   Player,
 } from '../types/game';
-import { PitchPosition } from '../utils/matchPitchLayout';
+import { PitchPosition, getPlayerShortName } from '../utils/matchPitchLayout';
+import { ClubCrest } from './ClubCrest';
 import {
   ActiveSetPieceSetup,
   FIXED_SIM_TICK_SEC,
@@ -103,6 +104,12 @@ interface LiveMatchPitch2DProps {
     midThirdPct: number;
     awayThirdPct: number;
   };
+  homeBench?: Player[];
+  awayBench?: Player[];
+  homeFormation?: string;
+  awayFormation?: string;
+  showPreMatchLineups?: boolean;
+  onDismissPreMatchLineups?: () => void;
   championTeamId?: string | null;
   championClubName?: string;
   isFinalMatch?: boolean;
@@ -209,6 +216,12 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
   cameraMode = '2d',
   followBall = false,
   sectorPercentages,
+  homeBench = [],
+  awayBench = [],
+  homeFormation,
+  awayFormation,
+  showPreMatchLineups = false,
+  onDismissPreMatchLineups,
   championTeamId = null,
   championClubName,
   onSelectStarterOnPitch,
@@ -250,19 +263,30 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
 
   // Tunnel entrance / exit animation state
   const [tunnelAnim, setTunnelAnim] = useState<'NONE' | 'ENTER' | 'EXIT'>(() =>
-    !isHalftime && !isFinished && minute <= 1 ? 'ENTER' : 'NONE'
+    !isHalftime && !isFinished && (showPreMatchLineups || minute <= 1) ? 'ENTER' : 'NONE'
   );
   const tunnelStartRef = useRef<number>(performance.now());
   const prevHalftimeRef = useRef<boolean>(isHalftime);
   const prevSecondHalfRef = useRef<boolean>(isSecondHalf);
   const prevFinishedRef = useRef<boolean>(isFinished);
+  const prevShowLineupsRef = useRef<boolean>(showPreMatchLineups);
+
+  // Hold players neatly inside the tunnel while the pre-match ESCALAÇÃO card is open,
+  // then launch the staggered march onto the field as soon as it closes!
+  useEffect(() => {
+    if (prevShowLineupsRef.current && !showPreMatchLineups && !isHalftime && !isFinished) {
+      tunnelStartRef.current = performance.now();
+      setTunnelAnim('ENTER');
+    }
+    prevShowLineupsRef.current = showPreMatchLineups;
+  }, [showPreMatchLineups, isHalftime, isFinished]);
 
   useEffect(() => {
-    if (tunnelAnim === 'NONE') return;
+    if (tunnelAnim === 'NONE' || showPreMatchLineups) return;
     tunnelStartRef.current = performance.now();
-    const timer = window.setTimeout(() => setTunnelAnim('NONE'), 2200);
+    const timer = window.setTimeout(() => setTunnelAnim('NONE'), 2550);
     return () => window.clearTimeout(timer);
-  }, [tunnelAnim]);
+  }, [tunnelAnim, showPreMatchLineups]);
 
   useEffect(() => {
     if (!prevHalftimeRef.current && isHalftime) setTunnelAnim('EXIT');
@@ -280,6 +304,15 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
     }
     prevFinishedRef.current = isFinished;
   }, [isFinished, championTeamId]);
+
+  // Auto-advance the pre-match ESCALAÇÃO broadcast card after 4.5s (matches TV / classic manager flow)
+  useEffect(() => {
+    if (!showPreMatchLineups || !onDismissPreMatchLineups || isHalftime || isFinished) return;
+    const autoTimer = window.setTimeout(() => {
+      onDismissPreMatchLineups();
+    }, 4500);
+    return () => window.clearTimeout(autoTimer);
+  }, [showPreMatchLineups, onDismissPreMatchLineups, isHalftime, isFinished]);
 
   const showTrophyCeremony = Boolean(isFinished && championTeamId);
 
@@ -428,6 +461,7 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
     cameraMode,
     followBall,
     tunnelAnim,
+    showPreMatchLineups,
     onPitchRestart,
     onLiveTelemetrySample,
   });
@@ -477,6 +511,7 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
     cameraMode,
     followBall,
     tunnelAnim,
+    showPreMatchLineups,
     onPitchRestart,
     onLiveTelemetrySample,
   };
@@ -511,10 +546,11 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
     const staticCache = ensureStaticCache(width, height, dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const tunnelProgress =
-      p.tunnelAnim === 'NONE'
-        ? 1
-        : Math.min(1, Math.max(0, (nowMs - tunnelStartRef.current) / 1450));
+    const tunnelProgress = p.showPreMatchLineups
+      ? 0
+      : p.tunnelAnim === 'NONE'
+      ? 1
+      : Math.min(1, Math.max(0, (nowMs - tunnelStartRef.current) / 2400));
 
     renderLivePitchFrame({
       ctx,
@@ -1153,8 +1189,179 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
             </div>
           )}
 
+          {/* Pre-Match Broadcast ESCALAÇÃO Overlay (classic 2-column starters + reservas over the pitch) */}
+          {showPreMatchLineups && !isHalftime && !isFinished && (
+            <div className="absolute inset-0 z-40 flex items-center justify-center p-2 sm:p-4 bg-slate-950/60 backdrop-blur-[2px]">
+              <style>{`
+                @keyframes preMatchProgressBar {
+                  from { transform: scaleX(1); }
+                  to { transform: scaleX(0); }
+                }
+                @media (prefers-reduced-motion: reduce) {
+                  .prematch-progress-fill { animation: none !important; }
+                }
+              `}</style>
+              <div className="relative w-full max-w-[540px] max-h-[92%] flex flex-col rounded-xl bg-[#0b1019]/96 border border-amber-400/50 shadow-[0_24px_60px_rgba(0,0,0,0.85)] overflow-hidden">
+                {/* Header */}
+                <div className="px-3.5 py-2 bg-gradient-to-r from-slate-900 via-[#151e2f] to-slate-900 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-[11px] sm:text-xs font-black tracking-[0.22em] uppercase text-amber-300">
+                      Escalação
+                    </span>
+                    <span className="text-[10px] font-semibold text-slate-400 truncate hidden sm:inline">
+                      · {homeClub.shortName || homeClub.name} x {awayClub.shortName || awayClub.name}
+                    </span>
+                  </div>
+                  {onDismissPreMatchLineups && (
+                    <button
+                      type="button"
+                      onClick={onDismissPreMatchLineups}
+                      className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[10px] sm:text-[11px] tracking-wide uppercase cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                    >
+                      Entrar em Campo
+                    </button>
+                  )}
+                </div>
+
+                {/* Scrollable Body: Starters + Reserves */}
+                <div className="overflow-y-auto px-3 py-2.5 space-y-2.5">
+                  <div className="grid grid-cols-2 gap-3">
+                    {/* Home Starters */}
+                    <div className="min-w-0">
+                      <div className="flex items-center justify-between gap-1.5 pb-1 mb-1 border-b border-white/15">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <ClubCrest club={homeClub} size="xs" />
+                          <span className="text-[11px] font-black text-white truncate">
+                            {homeClub.shortName || homeClub.name}
+                          </span>
+                        </div>
+                        {homeFormation && (
+                          <span className="text-[9px] font-mono font-bold text-amber-300/90 shrink-0">
+                            {homeFormation}
+                          </span>
+                        )}
+                      </div>
+                      <ul className="space-y-0.5 text-[10px] sm:text-[10.5px] leading-tight">
+                        {homeStarters.slice(0, 11).map((p, idx) => {
+                          const pos = (p.detailedRole || p.position || '').slice(0, 3).toUpperCase();
+                          const isCap = homeCaptainId === p.id;
+                          return (
+                            <li
+                              key={p.id}
+                              className="flex items-center gap-1 py-[1.5px] text-slate-100"
+                            >
+                              <span className="w-4 text-right font-mono font-bold text-amber-300/90 shrink-0">
+                                {p.squadNumber ?? idx + 1}
+                              </span>
+                              <span className="text-slate-500 shrink-0">-</span>
+                              <span className="truncate font-semibold">
+                                {getPlayerShortName(p)}
+                              </span>
+                              {isCap && (
+                                <span className="px-1 rounded bg-amber-400 text-slate-950 font-black text-[8px] leading-tight shrink-0">
+                                  C
+                                </span>
+                              )}
+                              <span className="ml-auto font-mono text-[9px] text-slate-400 shrink-0">
+                                {pos}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+
+                    {/* Away Starters */}
+                    <div className="min-w-0">
+                      <div className="flex items-center justify-between gap-1.5 pb-1 mb-1 border-b border-white/15">
+                        {awayFormation && (
+                          <span className="text-[9px] font-mono font-bold text-sky-300/90 shrink-0">
+                            {awayFormation}
+                          </span>
+                        )}
+                        <div className="flex items-center gap-1.5 min-w-0 ml-auto">
+                          <span className="text-[11px] font-black text-white truncate">
+                            {awayClub.shortName || awayClub.name}
+                          </span>
+                          <ClubCrest club={awayClub} size="xs" />
+                        </div>
+                      </div>
+                      <ul className="space-y-0.5 text-[10px] sm:text-[10.5px] leading-tight">
+                        {awayStarters.slice(0, 11).map((p, idx) => {
+                          const pos = (p.detailedRole || p.position || '').slice(0, 3).toUpperCase();
+                          const isCap = awayCaptainId === p.id;
+                          return (
+                            <li
+                              key={p.id}
+                              className="flex items-center justify-end gap-1 py-[1.5px] text-slate-100"
+                            >
+                              <span className="mr-auto font-mono text-[9px] text-slate-400 shrink-0">
+                                {pos}
+                              </span>
+                              {isCap && (
+                                <span className="px-1 rounded bg-amber-400 text-slate-950 font-black text-[8px] leading-tight shrink-0">
+                                  C
+                                </span>
+                              )}
+                              <span className="truncate font-semibold">
+                                {getPlayerShortName(p)}
+                              </span>
+                              <span className="text-slate-500 shrink-0">-</span>
+                              <span className="w-4 text-left font-mono font-bold text-sky-300/90 shrink-0">
+                                {p.squadNumber ?? idx + 1}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Reserves Strip */}
+                  {(homeBench.length > 0 || awayBench.length > 0) && (
+                    <div className="pt-2 border-t border-white/10">
+                      <div className="text-center text-[9px] sm:text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1.5">
+                        Reservas
+                      </div>
+                      <div className="grid grid-cols-2 gap-3 text-[9.5px] sm:text-[10px] text-slate-300">
+                        <div className="flex flex-wrap gap-x-2 gap-y-0.5">
+                          {homeBench.slice(0, 7).map((p) => (
+                            <span key={p.id} className="truncate max-w-[110px]">
+                              <span className="font-mono text-slate-500 mr-0.5">
+                                {p.squadNumber ?? '–'}
+                              </span>
+                              {getPlayerShortName(p)}
+                            </span>
+                          ))}
+                        </div>
+                        <div className="flex flex-wrap justify-end gap-x-2 gap-y-0.5 text-right">
+                          {awayBench.slice(0, 7).map((p) => (
+                            <span key={p.id} className="truncate max-w-[110px]">
+                              {getPlayerShortName(p)}
+                              <span className="font-mono text-slate-500 ml-0.5">
+                                {p.squadNumber ?? '–'}
+                              </span>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Subtle Auto-Start Countdown Progress Bar */}
+                <div className="h-[3px] w-full bg-white/10 overflow-hidden shrink-0">
+                  <div
+                    className="prematch-progress-fill h-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 origin-left"
+                    style={{ animation: 'preMatchProgressBar 4.5s linear forwards' }}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Tunnel Entrance / Exit Broadcast Pill */}
-          {tunnelAnim !== 'NONE' && !showTrophyCeremony && (
+          {tunnelAnim !== 'NONE' && !showPreMatchLineups && !showTrophyCeremony && (
             <div className="absolute top-11 left-1/2 -translate-x-1/2 z-40 pointer-events-none px-3 py-1 rounded-lg bg-slate-950/90 border border-white/20 text-[11px] font-black uppercase tracking-wider text-white shadow-xl whitespace-nowrap">
               {tunnelAnim === 'ENTER'
                 ? isSecondHalf
@@ -1192,11 +1399,8 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
                   }}
                 />
               ))}
-              <div className="absolute left-1/2 top-[43%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
-                <div className="text-4xl sm:text-5xl drop-shadow-[0_0_20px_rgba(250,204,21,0.9)] animate-bounce">
-                  🏆
-                </div>
-                <div className="mt-1 px-4 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-black text-xs sm:text-sm tracking-[0.16em] uppercase border-2 border-white shadow-2xl whitespace-nowrap">
+              <div className="absolute left-1/2 top-[73%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+                <div className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 text-slate-950 font-black text-xs sm:text-sm tracking-[0.16em] uppercase border-2 border-white shadow-[0_0_28px_rgba(250,204,21,0.75)] whitespace-nowrap">
                   {championClubName || (championTeamId === homeClub.id ? homeClub.name : awayClub.name)} · CAMPEÃO!
                 </div>
               </div>
