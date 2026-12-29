@@ -21,6 +21,7 @@ import {
   TacticalBuildUpPhase,
   TeamSide,
   createInitialLiveEngineState,
+  dismissGoalCelebrationPhase,
   executeStagedSetPiece,
   resetToKickoff,
   snapshotPrevPositions,
@@ -43,7 +44,7 @@ import {
 
 export interface ActiveRefereeCallout {
   id: string;
-  kind: 'FALTA' | 'FALTA_PERIGOSA' | 'IMPEDIMENTO' | 'ESCANTEIO' | 'LATERAL';
+  kind: 'FALTA' | 'FALTA_PERIGOSA' | 'IMPEDIMENTO' | 'ESCANTEIO' | 'LATERAL' | 'TIRO_DE_META';
   title: string;
   subtitle: string;
   accentHex?: string;
@@ -1063,6 +1064,8 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
                         ? '#38bdf8'
                         : activeRefereeCallout.kind === 'LATERAL'
                         ? '#34d399'
+                        : activeRefereeCallout.kind === 'TIRO_DE_META'
+                        ? '#60a5fa'
                         : '#eab308',
                   }}
                 />
@@ -1146,9 +1149,12 @@ export const LiveMatchPitch2D: React.FC<LiveMatchPitch2DProps> = React.memo(({
           {/* Confetti & Fireworks Goal Celebration Overlay */}
           <GoalCelebrationOverlay
             celebration={activeGoalCelebration}
-            onComplete={(eventId) =>
-              setActiveGoalCelebration((prev) => (prev?.eventId === eventId ? null : prev))
-            }
+            onComplete={(eventId) => {
+              setActiveGoalCelebration((prev) => (prev?.eventId === eventId ? null : prev));
+              if (engineRef.current) {
+                dismissGoalCelebrationPhase(engineRef.current);
+              }
+            }}
           />
 
           {/* Broadcast Interactive VAR Monitor Overlay */}

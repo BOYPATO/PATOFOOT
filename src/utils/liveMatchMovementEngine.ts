@@ -138,7 +138,7 @@ export interface ActiveOffsideSnapshot {
 }
 
 export interface PitchRestartEvent {
-  kind: 'THROWIN' | 'CORNER' | 'OFFSIDE';
+  kind: 'THROWIN' | 'CORNER' | 'OFFSIDE' | 'GOAL_KICK';
   awardedTeam: TeamSide;
   offendingTeam?: TeamSide;
   spotX: number;
@@ -881,6 +881,15 @@ export function resetToKickoff(
   state.coverId = null;
 }
 
+/**
+ * Lets the player dismiss the goal banner early and briskly transition the pitch back to kickoff.
+ */
+export function dismissGoalCelebrationPhase(state: LiveEngineState): void {
+  if (state.phase === 'GOAL_CELEBRATION' && state.phaseTimer > 0.25) {
+    state.phaseTimer = 0.25;
+  }
+}
+
 function spawnPitchEffect(
   state: LiveEngineState,
   kind: PitchEffectKind,
@@ -1139,6 +1148,131 @@ function snapAgentToSpot(
     ag.prevHeading = heading;
   }
   ag.intent = 'SET_PIECE';
+}
+
+/**
+ * Moves an agent smoothly toward a set-piece spot via physics steering instead of teleporting in 1 frame.
+ * Falls back to snapping only if the player is extremely far (>46 units) to avoid empty boxes on corners.
+ */
+function smoothMoveAgentToSpot(
+  ag: LivePitchAgent,
+  x: number,
+  y: number,
+  heading?: number,
+  snapThreshold = 46
+): void {
+  const cx = clamp(x, 3.4, 96.6);
+  const cy = clamp(y, 4.1, 95.9);
+  const d = Math.hypot(cx - ag.x, cy - ag.y);
+  if (d > snapThreshold) {
+    snapAgentToSpot(ag, cx, cy, heading);
+    return;
+  }
+  ag.targetX = cx;
+  ag.targetY = cy;
+  ag.sprintRatio = d > 10 ? 1.0 : d > 3 ? 0.72 : 0.2;
+  if (heading !== undefined && d <= 3.5) {
+    ag.heading = heading;
+  }
+  ag.intent = 'SET_PIECE';
+}
+
+/**
+ * Stages an authentic Goal Kick (Tiro de Meta) at the exact goal line where the ball went behind.
+ */
+function stageGoalKickRestart(
+  state: LiveEngineState,
+  defendingTeam: TeamSide,
+  isRightEnd: boolean,
+  exitY: number,
+  homeDefendsLeft: boolean
+): LivePitchAgent | null {
+  const atkTeam: TeamSide = defendingTeam === 'home' ? 'away' : 'home';
+  const dir = isRightEnd ? -1 : 1; // direction GK plays the ball out
+  const spotX = isRightEnd ? 92.2 : 7.8;
+  const spotY = exitY < 50 ? 45.2 : 54.8;
+
+  let gk: LivePitchAgent | null = null;
+  const defOut: LivePitchAgent[] = [];
+  const atkOut: LivePitchAgent[] = [];
+  state.agents.forEach((ag) => {
+    if (ag.team === defendingTeam) {
+      if (ag.isGk) gk = ag;
+      else defOut.push(ag);
+    } else if (!ag.isGk) {
+      atkOut.push(ag);
+    }
+  });
+
+  state.activeSetPiece = {
+    id: `goalkick_${Math.round(state.clockSec * 100)}`,
+    kind: 'FREEKICK',
+    attackingTeam: defendingTeam,
+    spotX,
+    spotY,
+    takerId: gk ? (gk as LivePitchAgent).id : null,
+    waitingForUser: false,
+  };
+  state.setPieceOrigin = {
+    x: spotX,
+    y: spotY,
+    takerId: gk ? (gk as LivePitchAgent).id : null,
+    attackingTeam: defendingTeam,
+  };
+  state.pendingSetPieceShot = null;
+  state.activeOffside = null;
+
+  state.ball.carrierId = null;
+  state.ball.passFromId = null;
+  state.ball.passTargetId = null;
+  state.ball.passTargetPos = null;
+  state.ball.x = spotX;
+  state.ball.y = spotY;
+  state.ball.vx = 0;
+  state.ball.vy = 0;
+  state.ball.z = 0;
+  state.ball.vz = 0;
+  state.ball.lastTouchTeam = defendingTeam;
+  state.ball.trail = [{ x: spotX, y: spotY, z: 0 }];
+
+  if (gk) {
+    const gkAg = gk as LivePitchAgent;
+    smoothMoveAgentToSpot(gkAg, spotX - dir * 1.4, spotY, isRightEnd ? Math.PI : 0, 18);
+  }
+
+  // Split defending CBs wide on the box edges, push fullbacks & midfielders forward cleanly
+  const cbSlots = [
+    { x: isRightEnd ? 87.5 : 12.5, y: 31.0 },
+    { x: isRightEnd ? 87.5 : 12.5, y: 69.0 },
+  ];
+  const outByDist = [...defOut].sort((a, b) => Math.abs(a.baseX - (isRightEnd ? 90 : 10)) - Math.abs(b.baseX - (isRightEnd ? 90 : 10)));
+  outByDist.forEach((ag, idx) => {
+    if (idx < 2) {
+      smoothMoveAgentToSpot(ag, cbSlots[idx].x, cbSlots[idx].y, Math.atan2(spotY - cbSlots[idx].y, spotX - cbSlots[idx].x), 36);
+    } else {
+      const targetX = clamp((isRightEnd ? 82 : 18) + dir * (12 + (idx - 2) * 5.2), 14, 86);
+      const targetY = clamp(ag.baseY * 0.85 + 7.5, 10, 90);
+      smoothMoveAgentToSpot(ag, targetX, targetY, undefined, 48);
+    }
+  });
+
+  // Opponents must stay outside the 18-yard box on goal kicks
+  atkOut.forEach((ag) => {
+    const minOutX = isRightEnd ? 79 : 21;
+    const clampedX = isRightEnd ? Math.min(ag.baseX, minOutX) : Math.max(ag.baseX, minOutX);
+    const targetX = clamp(clampedX * 0.55 + (isRightEnd ? 64 : 36) * 0.45, 18, 82);
+    const targetY = clamp(ag.baseY * 0.88 + 6, 12, 88);
+    smoothMoveAgentToSpot(ag, targetX, targetY, undefined, 48);
+  });
+
+  // Ensure defending side is recognized correctly
+  void atkTeam;
+  void homeDefendsLeft;
+
+  state.phase = 'FREEKICK_SEQUENCE';
+  state.phaseTimer = 1.15;
+  state.setPieceCooldown = 5.5;
+  return gk;
 }
 
 /**
@@ -1469,17 +1603,17 @@ export function stageInteractiveSetPiece(
         { id: 'FK_SHORT_ROUTINE', x: shortPartnerX, y: shortPartnerY, label: 'Ensaiada' },
       ];
     } else {
-      // Midfield/deep free kick: shift BOTH teams compactly around the ball's line & push opponents back 9.15m
+      // Midfield/deep free kick: shift BOTH teams smoothly around the ball's line & push opponents back 9.15m
       const shiftX = fkX - 50;
       atkOutfield.forEach((aAg, idx) => {
         if (idx === 0) {
-          snapAgentToSpot(aAg, fkX - dir * 6.5, clamp(fkY + (fkY < 50 ? 10 : -10), 12, 88));
+          smoothMoveAgentToSpot(aAg, fkX - dir * 6.5, clamp(fkY + (fkY < 50 ? 10 : -10), 12, 88));
         } else if (idx === 1) {
-          snapAgentToSpot(aAg, fkX + dir * 10.0, clamp(fkY + (fkY < 50 ? 8 : -8), 12, 88));
+          smoothMoveAgentToSpot(aAg, fkX + dir * 10.0, clamp(fkY + (fkY < 50 ? 8 : -8), 12, 88));
         } else {
           const sx = clamp(aAg.baseX + shiftX * 0.45, 8, 92);
           const sy = clamp(aAg.baseY * 0.72 + fkY * 0.28, 10, 90);
-          snapAgentToSpot(aAg, sx, sy, Math.atan2(fkY - sy, fkX - sx));
+          smoothMoveAgentToSpot(aAg, sx, sy, Math.atan2(fkY - sy, fkX - sx));
         }
       });
       defOutfield.forEach((dAg) => {
@@ -1491,12 +1625,12 @@ export function stageInteractiveSetPiece(
           sx = clamp(fkX + Math.cos(pushAngle) * 11.5, 6, 94);
           sy = clamp(fkY + Math.sin(pushAngle) * 11.5, 8, 92);
         }
-        snapAgentToSpot(dAg, sx, sy, Math.atan2(fkY - sy, fkX - sx));
+        smoothMoveAgentToSpot(dAg, sx, sy, Math.atan2(fkY - sy, fkX - sx));
       });
     }
 
     state.phase = 'FREEKICK_SEQUENCE';
-    state.phaseTimer = setup.waitingForUser ? 99 : 1.45;
+    state.phaseTimer = setup.waitingForUser ? 99 : 1.35;
   } else if (setup.kind === 'THROWIN') {
     const isTopTouch = setup.spotY < 50;
     const thX = clamp(setup.spotX, 9, 91);
@@ -1506,11 +1640,12 @@ export function stageInteractiveSetPiece(
     state.ball.y = thY;
 
     if (taker) {
-      snapAgentToSpot(
+      smoothMoveAgentToSpot(
         taker,
         thX,
         isTopTouch ? 4.1 : 95.9,
-        isTopTouch ? Math.PI / 2 : -Math.PI / 2
+        isTopTouch ? Math.PI / 2 : -Math.PI / 2,
+        24
       );
     }
 
@@ -1529,7 +1664,7 @@ export function stageInteractiveSetPiece(
       { id: 'THROW_SHORT_SAFE', x: shortTargetX, y: shortTargetY, label: 'Curto Seguro' },
     ];
 
-    // Pull 4 nearby attackers around the throw-in zone & shift EVERY other teammate horizontally with the ball!
+    // Pull 4 nearby attackers around the throw-in zone & shift EVERY other teammate smoothly with the ball!
     const nearMates = [...atkOutfield].sort(
       (a, b) => Math.hypot(a.x - thX, a.y - thY) - Math.hypot(b.x - thX, b.y - thY)
     );
@@ -1542,30 +1677,28 @@ export function stageInteractiveSetPiece(
     nearMates.forEach((m, idx) => {
       if (idx < throwMateSpots.length) {
         const sp = throwMateSpots[idx];
-        snapAgentToSpot(m, sp.x, sp.y, Math.atan2(thY - sp.y, thX - sp.x));
+        smoothMoveAgentToSpot(m, sp.x, sp.y, Math.atan2(thY - sp.y, thX - sp.x), 38);
       } else {
-        // Shift rest of the team block tightly into the ball's corridor!
         const shiftedX = clamp(thX + (m.baseX - 50) * 0.58, 9, 91);
         const shiftedY = clamp(
           (isTopTouch ? 36 : 64) + (m.baseY - 50) * 0.58,
           10,
           90
         );
-        snapAgentToSpot(m, shiftedX, shiftedY, Math.atan2(thY - shiftedY, thX - shiftedX));
+        smoothMoveAgentToSpot(m, shiftedX, shiftedY, Math.atan2(thY - shiftedY, thX - shiftedX));
       }
     });
 
-    // Pull 4 opposing markers TIGHT on the throw-in receivers & shift defending block across too!
+    // Pull 4 opposing markers TIGHT on the throw-in receivers & shift defending block smoothly across!
     const nearDefs = [...defOutfield].sort(
       (a, b) => Math.hypot(a.x - thX, a.y - thY) - Math.hypot(b.x - thX, b.y - thY)
     );
     nearDefs.forEach((d, idx) => {
       if (idx < throwMateSpots.length) {
         const mateSpot = throwMateSpots[idx];
-        // Position goal-side of the attacking option
         const markX = clamp(mateSpot.x + dir * 2.2, 6, 94);
         const markY = clamp(mateSpot.y + inDir * 1.4, 8, 92);
-        snapAgentToSpot(d, markX, markY, Math.atan2(thY - markY, thX - markX));
+        smoothMoveAgentToSpot(d, markX, markY, Math.atan2(thY - markY, thX - markX), 38);
       } else {
         const shiftedX = clamp(thX + (d.baseX - 50) * 0.58, 9, 91);
         const shiftedY = clamp(
@@ -1573,12 +1706,12 @@ export function stageInteractiveSetPiece(
           10,
           90
         );
-        snapAgentToSpot(d, shiftedX, shiftedY, Math.atan2(thY - shiftedY, thX - shiftedX));
+        smoothMoveAgentToSpot(d, shiftedX, shiftedY, Math.atan2(thY - shiftedY, thX - shiftedX));
       }
     });
 
     state.phase = 'THROWIN_SEQUENCE';
-    state.phaseTimer = setup.waitingForUser ? 99 : 1.35;
+    state.phaseTimer = setup.waitingForUser ? 99 : 1.15;
   }
 
   state.setPieceOrigin = {
@@ -1643,7 +1776,7 @@ export function executeStagedSetPiece(
       ];
     }
     state.phase = 'GOAL_CELEBRATION';
-    state.phaseTimer = 3.4;
+    state.phaseTimer = 2.3;
     state.celebrationOrigin = {
       x: attacksRight ? 90 : 10,
       y: fromY < 50 ? 15 : 85,
@@ -1730,6 +1863,15 @@ function processIncomingMatchEvent(state: LiveEngineState, ctx: EngineStepContex
   if (!ev || ev.id === state.lastProcessedEventId) return;
   state.lastProcessedEventId = ev.id;
 
+  // Ignore echo events emitted by the live physics engine itself (already staged at the true ball spot!)
+  if (
+    ev.id.startsWith('ev_corner_live_') ||
+    ev.id.startsWith('ev_throw_') ||
+    ev.id.startsWith('ev_offside_live_')
+  ) {
+    return;
+  }
+
   const isHomeEvent = Boolean(ev.isHomeTeam);
   const evTeam: TeamSide = isHomeEvent ? 'home' : 'away';
   const attackerDefendsLeft = evTeam === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft;
@@ -1740,6 +1882,42 @@ function processIncomingMatchEvent(state: LiveEngineState, ctx: EngineStepContex
     resetToKickoff(state, ev.type === 'INICIO_SEGUNDO_TEMPO' ? 'away' : 'home', ctx.homeDefendsLeft);
     return;
   }
+
+  // Never let lower-priority scripted restarts interrupt an active real-pitch restart or sequence
+  const isBusyLiveSequence =
+    state.phase === 'CORNER_SEQUENCE' ||
+    state.phase === 'FREEKICK_SEQUENCE' ||
+    state.phase === 'THROWIN_SEQUENCE' ||
+    state.phase === 'OFFSIDE_SEQUENCE' ||
+    state.phase === 'PENALTY_SEQUENCE' ||
+    state.phase === 'CONFRONTATION_SEQUENCE' ||
+    state.phase === 'GOAL_CELEBRATION' ||
+    state.phase === 'SHOT_SEQUENCE';
+
+  const isLowPriorityRestart =
+    ev.type === 'LATERAL' ||
+    ev.type === 'ESCANTEIO' ||
+    ev.type === 'IMPEDIMENTO' ||
+    ev.type === 'FALTA';
+
+  if (isBusyLiveSequence && isLowPriorityRestart) {
+    return;
+  }
+
+  // Cohesively bring both teams' lines into the attacking third when a scripted shot/goal arrives
+  // while play was still near the opposite half, preventing lone-player teleports across the pitch.
+  const alignTeamsForFinalThirdAction = (atkTeam: TeamSide, atkRight: boolean) => {
+    const ballAdv = atkRight ? state.ball.x : 100 - state.ball.x;
+    if (ballAdv >= 52) return;
+    const shift = atkRight ? 74 - state.ball.x : 26 - state.ball.x;
+    state.agents.forEach((ag) => {
+      if (ag.isGk) return;
+      const factor = ag.team === atkTeam ? 0.55 : 0.45;
+      ag.x = clamp(ag.x + shift * factor, 8, 92);
+      ag.prevX = ag.x;
+    });
+    state.ball.x = clamp(state.ball.x + shift * 0.72, 10, 90);
+  };
 
   // Locate primary actor (shooter / taker / keeper)
   const findAgentOrClosestForward = (playerId: string | undefined, team: TeamSide): LivePitchAgent | null => {
@@ -2036,7 +2214,7 @@ function processIncomingMatchEvent(state: LiveEngineState, ctx: EngineStepContex
       const topCornerY = fkY < 50 ? 43.2 : 56.8;
       launchShotBall(state, fkX, fkY, goalX, topCornerY, evTeam, true, 0.52);
       state.phase = 'GOAL_CELEBRATION';
-      state.phaseTimer = 3.4;
+      state.phaseTimer = 2.3;
       state.celebrationOrigin = {
         x: attacksRight ? 89 : 11,
         y: fkY < 50 ? 17 : 83,
@@ -2048,7 +2226,7 @@ function processIncomingMatchEvent(state: LiveEngineState, ctx: EngineStepContex
 
     if (isCornerGoal) {
       const cornerX = attacksRight ? 96.2 : 3.8;
-      const cornerY = Math.random() < 0.5 ? 5.0 : 95.0;
+      const cornerY = state.ball.y < 50 ? 5.0 : 95.0;
       stageInteractiveSetPiece(
         state,
         {
@@ -2075,7 +2253,7 @@ function processIncomingMatchEvent(state: LiveEngineState, ctx: EngineStepContex
         { x: headerX, y: headerY, z: 0.32, isShot: true },
       ];
       state.phase = 'GOAL_CELEBRATION';
-      state.phaseTimer = 3.4;
+      state.phaseTimer = 2.3;
       state.celebrationOrigin = {
         x: attacksRight ? 89 : 11,
         y: cornerY < 50 ? 17 : 83,
@@ -2085,7 +2263,8 @@ function processIncomingMatchEvent(state: LiveEngineState, ctx: EngineStepContex
       return;
     }
 
-    // Open-play Goal: ensure shooter is in a believable striking position
+    // Open-play Goal: align attacking shape smoothly if play was far from goal
+    alignTeamsForFinalThirdAction(evTeam, attacksRight);
     let shotStartX = shooter ? shooter.x : attacksRight ? 83 : 17;
     let shotStartY = shooter ? shooter.y : 48;
     const shooterAdvance = attacksRight ? shotStartX : 100 - shotStartX;
@@ -2111,7 +2290,7 @@ function processIncomingMatchEvent(state: LiveEngineState, ctx: EngineStepContex
 
     launchShotBall(state, shotStartX, shotStartY, goalX, targetY, evTeam, true, 0.22);
     state.phase = 'GOAL_CELEBRATION';
-    state.phaseTimer = 3.4;
+    state.phaseTimer = 2.3;
     state.celebrationOrigin = {
       x: attacksRight ? 89 : 11,
       y: shotStartY < 50 ? 16 : 84,
@@ -2122,8 +2301,10 @@ function processIncomingMatchEvent(state: LiveEngineState, ctx: EngineStepContex
   }
 
   if (ev.type === 'DEFESAÇA') {
+    if (state.phase === 'GOAL_CELEBRATION' || state.phase === 'CONFRONTATION_SEQUENCE') return;
     const atkTeam: TeamSide = evTeam === 'home' ? 'away' : 'home';
     const atkRight = (atkTeam === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft);
+    alignTeamsForFinalThirdAction(atkTeam, atkRight);
     const shooter = findAgentOrClosestForward(undefined, atkTeam);
     let shotStartX = shooter ? shooter.x : atkRight ? 80 : 20;
     let shotStartY = shooter ? shooter.y : 50;
@@ -2139,11 +2320,13 @@ function processIncomingMatchEvent(state: LiveEngineState, ctx: EngineStepContex
     const saveY = ctx.activeKeeperDive ? clamp(ctx.activeKeeperDive.targetY, 39, 61) : 45;
     launchShotBall(state, shotStartX, shotStartY, saveX, saveY, atkTeam, false, 0.25);
     state.phase = 'SHOT_SEQUENCE';
-    state.phaseTimer = 0.75;
+    state.phaseTimer = 0.72;
     return;
   }
 
   if (ev.type === 'CHUTE_TRAVE') {
+    if (state.phase === 'GOAL_CELEBRATION' || state.phase === 'CONFRONTATION_SEQUENCE') return;
+    alignTeamsForFinalThirdAction(evTeam, attacksRight);
     const shooter = findAgentOrClosestForward(ev.playerId, evTeam);
     let shotStartX = shooter ? shooter.x : attacksRight ? 79 : 21;
     let shotStartY = shooter ? shooter.y : 50;
@@ -2159,7 +2342,7 @@ function processIncomingMatchEvent(state: LiveEngineState, ctx: EngineStepContex
     const postY = Math.random() < 0.5 ? 42 : 58;
     launchShotBall(state, shotStartX, shotStartY, postX, postY, evTeam, false, 0.35);
     state.phase = 'SHOT_SEQUENCE';
-    state.phaseTimer = 0.75;
+    state.phaseTimer = 0.72;
   }
 }
 
@@ -2440,7 +2623,7 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
       );
       if (shot.isGoal) {
         state.phase = 'GOAL_CELEBRATION';
-        state.phaseTimer = 3.4;
+        state.phaseTimer = 2.3;
         state.celebrationOrigin = {
           x: attacksRight ? 89 : 11,
           y: shot.targetY < 50 ? 17 : 83,
@@ -2771,6 +2954,34 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
     if (state.phaseTimer <= 0) {
       state.phase = 'OPEN_PLAY';
       state.ball.passTargetPos = null;
+      // When a shot ends inside either penalty mouth, let the defending GK claim & distribute naturally
+      if (state.ball.x < 12.5 || state.ball.x > 87.5) {
+        const isRightGoal = state.ball.x > 50;
+        const defTeamAtGoal: TeamSide = isRightGoal
+          ? ctx.homeDefendsLeft
+            ? 'away'
+            : 'home'
+          : ctx.homeDefendsLeft
+          ? 'home'
+          : 'away';
+        let defGk: LivePitchAgent | null = null;
+        state.agents.forEach((ag) => {
+          if (ag.isGk && ag.team === defTeamAtGoal) defGk = ag;
+        });
+        if (defGk) {
+          const gk = defGk as LivePitchAgent;
+          if (Math.hypot(gk.x - state.ball.x, gk.y - state.ball.y) < 12) {
+            state.ball.carrierId = gk.id;
+            state.ball.vx = 0;
+            state.ball.vy = 0;
+            state.ball.z = 0;
+            state.ball.vz = 0;
+            state.ball.lastTouchTeam = defTeamAtGoal;
+            state.ball.decisionCooldown = 0.55;
+            state.ball.carrierHoldTime = 0;
+          }
+        }
+      }
     }
   }
 
@@ -3853,33 +4064,52 @@ function stepBallAndDecisions(
       const attackingTeamAtEnd: TeamSide = defendingTeamAtEnd === 'home' ? 'away' : 'home';
       const outsidePosts = state.ball.y < 41 || state.ball.y > 59;
 
-      if (outsidePosts && state.setPieceCooldown <= 0 && state.ball.lastTouchTeam === defendingTeamAtEnd) {
-        // Deflected behind by defender -> CORNER KICK!
-        const cornerX = isRightEnd ? 96.2 : 3.8;
-        const cornerY = state.ball.y < 50 ? 5.0 : 95.0;
-        const prefCornerTaker =
-          attackingTeamAtEnd === 'home' ? ctx.homeCornerTakerId : ctx.awayCornerTakerId;
-        const taker = resolveTakerAgent(state, attackingTeamAtEnd, prefCornerTaker, cornerX, cornerY);
-        stageInteractiveSetPiece(
-          state,
-          {
-            id: `corner_${Math.round(state.clockSec * 100)}`,
+      if (outsidePosts && state.setPieceCooldown <= 0) {
+        if (state.ball.lastTouchTeam === defendingTeamAtEnd) {
+          // Deflected behind by defender -> CORNER KICK at THAT exact end!
+          const cornerX = isRightEnd ? 96.2 : 3.8;
+          const cornerY = state.ball.y < 50 ? 5.0 : 95.0;
+          const prefCornerTaker =
+            attackingTeamAtEnd === 'home' ? ctx.homeCornerTakerId : ctx.awayCornerTakerId;
+          const taker = resolveTakerAgent(state, attackingTeamAtEnd, prefCornerTaker, cornerX, cornerY);
+          stageInteractiveSetPiece(
+            state,
+            {
+              id: `corner_${Math.round(state.clockSec * 100)}`,
+              kind: 'CORNER',
+              attackingTeam: attackingTeamAtEnd,
+              spotX: cornerX,
+              spotY: cornerY,
+              takerId: taker?.id || null,
+              waitingForUser: false,
+            },
+            ctx.homeDefendsLeft
+          );
+          state.setPieceCooldown = 6.5;
+          ctx.onPitchRestart?.({
             kind: 'CORNER',
-            attackingTeam: attackingTeamAtEnd,
+            awardedTeam: attackingTeamAtEnd,
             spotX: cornerX,
             spotY: cornerY,
-            takerId: taker?.id || null,
-            waitingForUser: false,
-          },
+            playerId: taker?.id,
+          });
+          return;
+        }
+
+        // Last touched by attacking team -> genuine GOAL KICK (Tiro de Meta) from that exact 6-yard box!
+        const gk = stageGoalKickRestart(
+          state,
+          defendingTeamAtEnd,
+          isRightEnd,
+          state.ball.y,
           ctx.homeDefendsLeft
         );
-        state.setPieceCooldown = 6.5;
         ctx.onPitchRestart?.({
-          kind: 'CORNER',
-          awardedTeam: attackingTeamAtEnd,
-          spotX: cornerX,
-          spotY: cornerY,
-          playerId: taker?.id,
+          kind: 'GOAL_KICK',
+          awardedTeam: defendingTeamAtEnd,
+          spotX: state.ball.x,
+          spotY: state.ball.y,
+          playerId: gk?.id,
         });
         return;
       }

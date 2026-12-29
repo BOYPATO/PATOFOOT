@@ -54,7 +54,8 @@ interface FireworkSpark {
   gravity: number;
 }
 
-const CELEBRATION_DURATION_MS = 4400;
+const CELEBRATION_DURATION_MS = 2100;
+const REDUCED_MOTION_DURATION_MS = 1600;
 
 export const GoalCelebrationOverlay: React.FC<GoalCelebrationOverlayProps> = ({
   celebration,
@@ -66,12 +67,44 @@ export const GoalCelebrationOverlay: React.FC<GoalCelebrationOverlayProps> = ({
 
   useEffect(() => {
     if (!celebration) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
     const eventId = celebration.eventId;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
+        onCompleteRef.current(eventId);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      const t = window.setTimeout(() => onCompleteRef.current(eventId), REDUCED_MOTION_DURATION_MS);
+      return () => {
+        window.clearTimeout(t);
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    }
+
+    const canvas = canvasRef.current;
+    if (!canvas) {
+      const t = window.setTimeout(() => onCompleteRef.current(eventId), CELEBRATION_DURATION_MS);
+      return () => {
+        window.clearTimeout(t);
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      const t = window.setTimeout(() => onCompleteRef.current(eventId), CELEBRATION_DURATION_MS);
+      return () => {
+        window.clearTimeout(t);
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    }
+
     const palette = [
       celebration.primaryColor || '#10b981',
       celebration.secondaryColor || '#f8fafc',
@@ -106,7 +139,7 @@ export const GoalCelebrationOverlay: React.FC<GoalCelebrationOverlayProps> = ({
     const spawnConfettiBurst = (originX: number, originY: number, dirX: number, count: number) => {
       for (let i = 0; i < count; i++) {
         const angle = (dirX > 0 ? -Math.PI * 0.34 : -Math.PI * 0.66) + (Math.random() - 0.5) * 0.85;
-        const speed = 5.2 + Math.random() * 6.8;
+        const speed = 5.4 + Math.random() * 6.8;
         confetti.push({
           x: originX + (Math.random() - 0.5) * 18,
           y: originY + (Math.random() - 0.5) * 12,
@@ -118,7 +151,7 @@ export const GoalCelebrationOverlay: React.FC<GoalCelebrationOverlayProps> = ({
           vr: (Math.random() - 0.5) * 0.25,
           color: palette[Math.floor(Math.random() * palette.length)],
           life: 0,
-          maxLife: 135 + Math.random() * 85,
+          maxLife: 88 + Math.random() * 48,
           wobble: Math.random() * Math.PI * 2,
           wobbleSpeed: 0.08 + Math.random() * 0.09,
         });
@@ -129,16 +162,16 @@ export const GoalCelebrationOverlay: React.FC<GoalCelebrationOverlayProps> = ({
       for (let i = 0; i < count; i++) {
         confetti.push({
           x: Math.random() * width,
-          y: -15 - Math.random() * 90,
+          y: -15 - Math.random() * 80,
           vx: (Math.random() - 0.5) * 2.2,
-          vy: 1.6 + Math.random() * 2.6,
+          vy: 1.9 + Math.random() * 2.8,
           size: 4 + Math.random() * 5.5,
           aspect: 0.45 + Math.random() * 0.45,
           rotation: Math.random() * Math.PI * 2,
           vr: (Math.random() - 0.5) * 0.2,
           color: palette[Math.floor(Math.random() * palette.length)],
           life: 0,
-          maxLife: 150 + Math.random() * 90,
+          maxLife: 92 + Math.random() * 48,
           wobble: Math.random() * Math.PI * 2,
           wobbleSpeed: 0.06 + Math.random() * 0.08,
         });
@@ -150,7 +183,7 @@ export const GoalCelebrationOverlay: React.FC<GoalCelebrationOverlayProps> = ({
         x: width * xRatio,
         y: height + 10,
         vx: (Math.random() - 0.5) * 1.6,
-        vy: -(8.2 + Math.random() * 2.8),
+        vy: -(8.8 + Math.random() * 2.8),
         targetY: height * targetYRatio,
         color: palette[Math.floor(Math.random() * palette.length)],
         trail: [],
@@ -159,7 +192,7 @@ export const GoalCelebrationOverlay: React.FC<GoalCelebrationOverlayProps> = ({
 
     const explodeFirework = (x: number, y: number, baseColor: string) => {
       const secondary = palette[Math.floor(Math.random() * palette.length)];
-      const count = 42 + Math.floor(Math.random() * 18);
+      const count = 38 + Math.floor(Math.random() * 16);
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
         const speed = 1.8 + Math.random() * 4.4;
@@ -171,40 +204,32 @@ export const GoalCelebrationOverlay: React.FC<GoalCelebrationOverlayProps> = ({
           color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? baseColor : secondary,
           size: 1.8 + Math.random() * 2.2,
           life: 0,
-          maxLife: 48 + Math.random() * 34,
-          gravity: 0.065 + Math.random() * 0.03,
+          maxLife: 38 + Math.random() * 24,
+          gravity: 0.07 + Math.random() * 0.03,
         });
       }
     };
 
-    // Initial celebratory cannons & fireworks
-    spawnConfettiBurst(width * 0.06, height * 0.96, 1, 56);
-    spawnConfettiBurst(width * 0.94, height * 0.96, -1, 56);
-    spawnTopConfettiShower(45);
+    // Punchy initial celebratory cannons & fireworks
+    spawnConfettiBurst(width * 0.06, height * 0.96, 1, 52);
+    spawnConfettiBurst(width * 0.94, height * 0.96, -1, 52);
+    spawnTopConfettiShower(42);
     spawnFireworkRocket(0.22, 0.24);
     spawnFireworkRocket(0.78, 0.22);
 
     const startTime = performance.now();
     let wave2Fired = false;
-    let wave3Fired = false;
 
     const tick = (now: number) => {
       const elapsed = now - startTime;
 
-      if (!wave2Fired && elapsed >= 680) {
+      if (!wave2Fired && elapsed >= 520) {
         wave2Fired = true;
-        spawnFireworkRocket(0.5, 0.19);
-        spawnFireworkRocket(0.16, 0.34);
-        spawnFireworkRocket(0.84, 0.32);
-        spawnConfettiBurst(width * 0.12, height * 0.96, 1, 28);
-        spawnConfettiBurst(width * 0.88, height * 0.96, -1, 28);
-      }
-
-      if (!wave3Fired && elapsed >= 1550) {
-        wave3Fired = true;
-        spawnFireworkRocket(0.35, 0.26);
-        spawnFireworkRocket(0.65, 0.25);
-        spawnTopConfettiShower(32);
+        spawnFireworkRocket(0.5, 0.2);
+        spawnFireworkRocket(0.18, 0.34);
+        spawnFireworkRocket(0.82, 0.32);
+        spawnConfettiBurst(width * 0.12, height * 0.96, 1, 24);
+        spawnConfettiBurst(width * 0.88, height * 0.96, -1, 24);
       }
 
       ctx.clearRect(0, 0, width, height);
@@ -274,7 +299,7 @@ export const GoalCelebrationOverlay: React.FC<GoalCelebrationOverlayProps> = ({
         }
         p.wobble += p.wobbleSpeed;
         p.vx *= 0.985;
-        p.vy = Math.min(4.6, p.vy * 0.992 + 0.11);
+        p.vy = Math.min(4.8, p.vy * 0.992 + 0.12);
         p.x += p.vx + Math.sin(p.wobble) * 0.7;
         p.y += p.vy;
         p.rotation += p.vr;
@@ -311,34 +336,49 @@ export const GoalCelebrationOverlay: React.FC<GoalCelebrationOverlayProps> = ({
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, [celebration]);
 
   if (!celebration) return null;
 
+  const handleDismiss = () => onComplete(celebration.eventId);
+
   return (
     <div
-      className="absolute inset-0 z-40 pointer-events-none flex items-center justify-center overflow-hidden"
+      className="absolute inset-0 z-40 flex items-center justify-center overflow-hidden cursor-pointer"
       aria-live="polite"
+      onClick={handleDismiss}
+      title="Clique para fechar"
     >
       {/* Fireworks & Confetti Canvas */}
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />
 
       {/* Wide Translucent Broadcast GOOOL! Ribbon */}
       <div
-        className="relative w-[94%] max-w-2xl px-6 py-4 sm:py-5 text-center animate-in zoom-in-95 fade-in duration-300 border-y-2 shadow-[0_12px_48px_rgba(0,0,0,0.65)] backdrop-blur-[3px]"
+        className="relative w-[94%] max-w-2xl px-6 py-3.5 sm:py-4 text-center animate-in zoom-in-95 fade-in duration-200 border-y-2 shadow-[0_12px_48px_rgba(0,0,0,0.65)] backdrop-blur-[3px]"
         style={{
           background: `linear-gradient(90deg, transparent 0%, ${celebration.primaryColor || '#b91c1c'}c8 18%, ${celebration.primaryColor || '#b91c1c'}e6 50%, ${celebration.primaryColor || '#b91c1c'}c8 82%, transparent 100%)`,
           borderColor: celebration.secondaryColor || '#facc15',
         }}
       >
-        <div
-          className="text-4xl sm:text-6xl font-black font-display italic tracking-[0.18em] text-white leading-none drop-shadow-[0_4px_14px_rgba(0,0,0,0.7)]"
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleDismiss();
+          }}
+          aria-label="Fechar aviso de gol"
+          className="absolute top-2 right-3 sm:right-6 px-2.5 py-0.5 rounded-full bg-black/50 hover:bg-black/75 border border-white/25 text-white text-[10px] sm:text-[11px] font-bold tracking-wide cursor-pointer transition-colors"
         >
+          Fechar ×
+        </button>
+
+        <div className="text-4xl sm:text-5xl font-black font-display italic tracking-[0.18em] text-white leading-none drop-shadow-[0_4px_14px_rgba(0,0,0,0.7)]">
           {celebration.isPenalty ? 'GOL!' : 'GOOOL!'}
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-xs sm:text-sm font-extrabold text-white drop-shadow">
+        <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-xs sm:text-sm font-extrabold text-white drop-shadow">
           <span className="font-mono tabular-nums px-1.5 py-0.5 rounded bg-black/45 text-amber-300 text-[11px]">
             {celebration.minute}&apos;
           </span>

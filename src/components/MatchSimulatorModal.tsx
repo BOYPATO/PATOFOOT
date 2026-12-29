@@ -1628,6 +1628,13 @@ export const MatchSimulatorModal: React.FC<MatchSimulatorModalProps> = ({
           isHomeTeam: isHomeAwarded,
         });
       }
+      return;
+    }
+
+    if (ev.kind === 'GOAL_KICK') {
+      const isHomeAwarded = ev.awardedTeam === 'home';
+      const club = isHomeAwarded ? currentHomeClub : currentAwayClub;
+      showRefereeCallout('TIRO_DE_META', `TIRO DE META · ${club.shortName}`, 'Reposição pela pequena área', 1650);
     }
   };
 
