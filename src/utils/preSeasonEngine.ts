@@ -6,6 +6,7 @@ import {
   PreSeasonFixture,
   PreSeasonHistoryRecord,
   PreSeasonMode,
+  PreSeasonRegion,
   PreSeasonTeamStanding,
   PreSeasonTournamentState,
 } from '../types/game';
@@ -19,7 +20,7 @@ export interface PreSeasonCupCatalogEntry {
   locationLabel: string;
   hemisphere: 'EU' | 'SA';
   mode: PreSeasonMode;
-  matchCount: 2 | 3;
+  matchCount: 1 | 2 | 3;
   difficultyLabel: 'Regional' | 'Continental' | 'Internacional' | 'Elite Mundial';
   description: string;
   prizeChampion: number;
@@ -41,7 +42,7 @@ export const PRESEASON_TOURNAMENTS_CATALOG: PreSeasonCupCatalogEntry[] = [
     matchCount: 3,
     difficultyLabel: 'Continental',
     description:
-      'Quadrangular europeu de 3 jogos em julho antes da abertura das ligas oficiais. Ótimo ritmo competitivo e oportunidade de rodar jovens da base.',
+      'Série ou quadrangular europeu de pré-temporada (1, 2 ou 3 jogos) entre 20 e 31 de julho antes da abertura das ligas oficiais. Ótimo ritmo competitivo e espaço para jovens da base.',
     prizeChampion: 5_200_000,
     prizeRunnerUp: 2_600_000,
     prizeParticipation: 1_300_000,
@@ -56,7 +57,7 @@ export const PRESEASON_TOURNAMENTS_CATALOG: PreSeasonCupCatalogEntry[] = [
     matchCount: 3,
     difficultyLabel: 'Internacional',
     description:
-      'Torneio amistoso de 3 jogos em julho nos EUA com grande exposição comercial, premiação elevada e confrontos internacionais.',
+      'Série internacional de 1, 2 ou 3 jogos entre 20 e 31 de julho nos EUA com grande exposição comercial, premiação elevada e confrontos de peso.',
     prizeChampion: 7_500_000,
     prizeRunnerUp: 3_800_000,
     prizeParticipation: 2_000_000,
@@ -71,7 +72,7 @@ export const PRESEASON_TOURNAMENTS_CATALOG: PreSeasonCupCatalogEntry[] = [
     matchCount: 3,
     difficultyLabel: 'Elite Mundial',
     description:
-      'Quadrangular de altíssimo nível técnico em julho (3 jogos) contra potências europeias antes do início dos campeonatos oficiais.',
+      'Preparação de altíssimo nível técnico (1, 2 ou 3 jogos) entre 20 e 31 de julho contra potências europeias antes do início dos campeonatos oficiais.',
     prizeChampion: 12_000_000,
     prizeRunnerUp: 6_200_000,
     prizeParticipation: 3_400_000,
@@ -79,18 +80,18 @@ export const PRESEASON_TOURNAMENTS_CATALOG: PreSeasonCupCatalogEntry[] = [
   },
 
   // =========================================================================
-  // AMÉRICA DO SUL & BRASIL (INÍCIO 01/01 · 2 AMISTOSOS EM JANEIRO)
+  // AMÉRICA DO SUL, BRASIL & DEMAIS REGIÕES (1, 2 OU 3 AMISTOSOS)
   // =========================================================================
   {
     cupId: 'amistosos_sa_nacional',
     cupName: 'Série Preparatória Nacional',
-    locationLabel: 'Em Casa & CT (Janeiro)',
+    locationLabel: 'Em Casa & CT (Janela Regional)',
     hemisphere: 'SA',
     mode: 'FRIENDLIES_2',
     matchCount: 2,
     difficultyLabel: 'Regional',
     description:
-      'Dois amistosos preparatórios no início de janeiro contra clubes nacionais para ajustar a formação e dar ritmo antes da estreia oficial.',
+      'Escolha disputar 1, 2 ou 3 amistosos preparatórios contra clubes nacionais dentro da janela regional para ajustar a formação antes da estreia oficial.',
     prizeChampion: 1_600_000,
     prizeRunnerUp: 1_100_000,
     prizeParticipation: 800_000,
@@ -99,13 +100,13 @@ export const PRESEASON_TOURNAMENTS_CATALOG: PreSeasonCupCatalogEntry[] = [
   {
     cupId: 'amistosos_sa_continental',
     cupName: 'Amistosos Internacionais de Verão',
-    locationLabel: 'América do Sul (Janeiro)',
+    locationLabel: 'Internacional (Janela Regional)',
     hemisphere: 'SA',
     mode: 'FRIENDLIES_2',
     matchCount: 2,
     difficultyLabel: 'Continental',
     description:
-      'Dois amistosos internacionais no início de janeiro contra rivais tradicionais da América do Sul, com maior cota comercial e teste de alto nível.',
+      'Escolha disputar 1, 2 ou 3 amistosos internacionais contra rivais tradicionais dentro da janela regional, com maior cota comercial e teste de alto nível.',
     prizeChampion: 3_200_000,
     prizeRunnerUp: 2_100_000,
     prizeParticipation: 1_400_000,
@@ -145,12 +146,131 @@ const LEGACY_CATALOG_FALLBACK: Record<string, PreSeasonCupCatalogEntry> = {
   },
 };
 
+const EUROPEAN_COUNTRIES_NORM = new Set([
+  'inglaterra', 'pais de gales', 'escocia', 'irlanda', 'espanha', 'portugal',
+  'italia', 'franca', 'alemanha', 'austria', 'suica', 'holanda', 'paises baixos',
+  'belgica', 'dinamarca', 'noruega', 'suecia', 'polonia', 'republica tcheca',
+  'eslovaquia', 'eslovenia', 'croacia', 'servia', 'hungria', 'romenia', 'grecia',
+  'turquia', 'ucrania', 'georgia',
+]);
+
+const SOUTH_AMERICA_OTHER_COUNTRIES_NORM = new Set([
+  'argentina', 'uruguai', 'colombia', 'equador', 'chile', 'paraguai',
+  'peru', 'bolivia', 'venezuela',
+]);
+
+function normalizePreSeasonCountry(country?: string): string {
+  return (country || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+/**
+ * Classifies every club into its exact pre-season calendar region:
+ * - EU: July 20 to July 31
+ * - BR: February 10 to February 15
+ * - SA_OTHER (rest of South America): January 15 to January 25
+ * - OTHER (all other countries/continents): last match 7 days before season start
+ */
+export function getClubPreSeasonRegion(club?: Club | null): PreSeasonRegion {
+  if (!club) return 'BR';
+  const normCountry = normalizePreSeasonCountry(club.country);
+  if (club.division === 'EU' || EUROPEAN_COUNTRIES_NORM.has(normCountry)) {
+    return 'EU';
+  }
+  if (
+    normCountry === 'brasil' ||
+    normCountry === 'brazil' ||
+    club.division === 'A' ||
+    club.division === 'B' ||
+    club.division === 'C' ||
+    club.division === 'D' ||
+    club.division === 'EST'
+  ) {
+    return 'BR';
+  }
+  if (SOUTH_AMERICA_OTHER_COUNTRIES_NORM.has(normCountry) || club.division === 'SA') {
+    return 'SA_OTHER';
+  }
+  return 'OTHER';
+}
+
+export function getPreSeasonRegionTitle(region: PreSeasonRegion): string {
+  if (region === 'EU') return 'Pré-Temporada Europeia (20 a 31 de Julho)';
+  if (region === 'BR') return 'Pré-Temporada no Brasil (10 a 15 de Fevereiro)';
+  if (region === 'SA_OTHER') return 'Pré-Temporada Sul-Americana (15 a 25 de Janeiro)';
+  return 'Pré-Temporada (Último jogo 1 semana antes da estreia)';
+}
+
+export function getPreSeasonWindowLabel(
+  region: PreSeasonRegion,
+  firstOfficialDate?: string | null
+): string {
+  if (region === 'EU') return '20 a 31 de Julho';
+  if (region === 'BR') return '10 a 15 de Fevereiro';
+  if (region === 'SA_OTHER') return '15 a 25 de Janeiro';
+  if (firstOfficialDate) {
+    const targetLast = addDays(firstOfficialDate, -7);
+    return `Último jogo em ${formatCalendarDate(targetLast)} (7 dias antes da estreia)`;
+  }
+  return 'Último jogo 7 dias antes do início da temporada';
+}
+
+export function getPreSeasonWindowBounds(params: {
+  region: PreSeasonRegion;
+  seasonYear: number;
+  currentDate: string;
+  firstOfficialDate: string | null;
+}): { startDate: string; endDate: string } | null {
+  const { region, seasonYear, currentDate, firstOfficialDate } = params;
+  const year = Number(currentDate.slice(0, 4)) || seasonYear;
+
+  if (region === 'EU') {
+    // Next upcoming July window if current year's July 31 already passed
+    const targetYear = currentDate > `${year}-07-31` ? year + 1 : year;
+    return {
+      startDate: `${targetYear}-07-20`,
+      endDate: `${targetYear}-07-31`,
+    };
+  }
+  if (region === 'BR') {
+    const targetYear = currentDate > `${year}-02-15` ? year + 1 : year;
+    return {
+      startDate: `${targetYear}-02-10`,
+      endDate: `${targetYear}-02-15`,
+    };
+  }
+  if (region === 'SA_OTHER') {
+    const targetYear = currentDate > `${year}-01-25` ? year + 1 : year;
+    return {
+      startDate: `${targetYear}-01-15`,
+      endDate: `${targetYear}-01-25`,
+    };
+  }
+
+  // OTHER: anchor endDate exactly 7 days (1 week) before the first official match
+  if (firstOfficialDate) {
+    const endDate = addDays(firstOfficialDate, -7);
+    if (endDate < addDays(currentDate, 1)) return null;
+    const startDate = addDays(endDate, -14);
+    return {
+      startDate: startDate < addDays(currentDate, 1) ? addDays(currentDate, 1) : startDate,
+      endDate,
+    };
+  }
+
+  return null;
+}
+
 export function getPreSeasonHemisphere(club?: Club | null): 'EU' | 'SA' {
   return isSplitCalendarClub(club) ? 'EU' : 'SA';
 }
 
 export function getPreSeasonCatalogForClub(club?: Club | null): PreSeasonCupCatalogEntry[] {
-  const hemisphere = getPreSeasonHemisphere(club);
+  const region = getClubPreSeasonRegion(club);
+  const hemisphere = region === 'EU' ? 'EU' : region === 'OTHER' ? getPreSeasonHemisphere(club) : 'SA';
   return PRESEASON_TOURNAMENTS_CATALOG.filter((entry) => entry.hemisphere === hemisphere);
 }
 
@@ -181,100 +301,230 @@ export function getEarliestOfficialClubFixtureDate(
 }
 
 /**
- * Computes valid pre-season match dates strictly BEFORE the club's first official fixture:
- * - Europe (July): 3 dates in July (e.g. Jul 8, Jul 14, Jul 20 — or compressed to Jul 5, 11, 17 if Russia starts Jul 24)
- * - South America / Brazil (January): 2 dates in January (e.g. Jan 4 & Jan 7 before Estaduais on Jan 10+)
+ * Computes valid pre-season match dates honoring exact regional rules:
+ * - Europe (EU): July 20 to July 31
+ * - Brazil (BR): February 10 to February 15
+ * - Rest of South America (SA_OTHER): January 15 to January 25
+ * - All other countries (OTHER): last match always anchored 7 days before the season opener
+ * Supports choosing 1, 2, or 3 friendlies.
  */
 export function computePreSeasonScheduleDates(params: {
   hemisphere: 'EU' | 'SA';
+  region?: PreSeasonRegion;
+  matchCount?: 1 | 2 | 3;
   currentDate: string;
   firstOfficialDate: string | null;
   existingBusyDates?: Set<string>;
+  allowFutureWindow?: boolean;
 }): string[] {
-  const { hemisphere, currentDate, firstOfficialDate, existingBusyDates } = params;
+  const {
+    hemisphere,
+    region = hemisphere === 'EU' ? 'EU' : 'BR',
+    matchCount,
+    currentDate,
+    firstOfficialDate,
+    existingBusyDates,
+    allowFutureWindow = false,
+  } = params;
   const year = Number(currentDate.slice(0, 4)) || 2026;
-  const month = Number(currentDate.slice(5, 7)) || (hemisphere === 'EU' ? 7 : 1);
   const busy = existingBusyDates || new Set<string>();
+  const targetCount: 1 | 2 | 3 = matchCount || (region === 'EU' ? 3 : 2);
 
-  const targetCount = hemisphere === 'EU' ? 3 : 2;
-  const expectedMonth = hemisphere === 'EU' ? 7 : 1;
-  if (month !== expectedMonth) return [];
+  const bounds = getPreSeasonWindowBounds({
+    region,
+    seasonYear: year,
+    currentDate,
+    firstOfficialDate,
+  });
 
-  const monthEnd = hemisphere === 'EU' ? `${year}-07-31` : `${year}-01-31`;
-  // Keep at least 2 days before the first official fixture when possible, fallback to 1 day if very tight
-  const hardCeiling =
-    firstOfficialDate && firstOfficialDate <= monthEnd
-      ? addDays(firstOfficialDate, -2)
-      : firstOfficialDate && firstOfficialDate > monthEnd
-      ? monthEnd
-      : monthEnd;
+  if (!bounds) return [];
 
-  const fallbackCeiling =
-    firstOfficialDate && firstOfficialDate <= monthEnd
-      ? addDays(firstOfficialDate, -1)
-      : monthEnd;
+  // Unless allowFutureWindow is true (tours), only open pre-season in the active pre-season lead-in period
+  if (!allowFutureWindow) {
+    const daysUntilStart = daysBetween(currentDate, bounds.startDate);
+    if (region === 'EU') {
+      const month = Number(currentDate.slice(5, 7));
+      if (month !== 7 && !(month === 6 && daysUntilStart <= 25)) return [];
+    } else if (region === 'BR') {
+      const month = Number(currentDate.slice(5, 7));
+      if (month !== 1 && month !== 2) return [];
+      if (currentDate > bounds.endDate) return [];
+    } else if (region === 'SA_OTHER') {
+      const month = Number(currentDate.slice(5, 7));
+      if (month !== 1) return [];
+      if (currentDate > bounds.endDate) return [];
+    } else if (daysUntilStart > 35) {
+      return [];
+    }
+  }
 
-  const minDate = addDays(currentDate, 1);
-  if (minDate > fallbackCeiling) return [];
+  const targetYear = Number(bounds.startDate.slice(0, 4)) || year;
+  const minDate =
+    addDays(currentDate, 1) > bounds.startDate ? addDays(currentDate, 1) : bounds.startDate;
+  const windowEnd = bounds.endDate;
 
-  // Preferred template dates for clean spacing
-  const preferredTemplates: string[][] =
-    hemisphere === 'EU'
-      ? [
-          [`${year}-07-08`, `${year}-07-14`, `${year}-07-20`],
-          [`${year}-07-06`, `${year}-07-12`, `${year}-07-18`],
-          [`${year}-07-05`, `${year}-07-10`, `${year}-07-16`],
-          [`${year}-07-04`, `${year}-07-09`, `${year}-07-14`],
-        ]
-      : [
-          [`${year}-01-04`, `${year}-01-07`],
-          [`${year}-01-03`, `${year}-01-06`],
-          [`${year}-01-05`, `${year}-01-08`],
-          [`${year}-01-02`, `${year}-01-05`],
-        ];
+  if (minDate > windowEnd) return [];
+
+  const preferredTemplates: string[][] = [];
+  if (region === 'EU') {
+    if (targetCount === 3) {
+      preferredTemplates.push(
+        [`${targetYear}-07-20`, `${targetYear}-07-25`, `${targetYear}-07-30`],
+        [`${targetYear}-07-21`, `${targetYear}-07-26`, `${targetYear}-07-31`],
+        [`${targetYear}-07-20`, `${targetYear}-07-24`, `${targetYear}-07-29`],
+        [`${targetYear}-07-20`, `${targetYear}-07-23`, `${targetYear}-07-27`],
+        [`${targetYear}-07-22`, `${targetYear}-07-26`, `${targetYear}-07-30`],
+        [`${targetYear}-07-23`, `${targetYear}-07-27`, `${targetYear}-07-31`]
+      );
+    } else if (targetCount === 2) {
+      preferredTemplates.push(
+        [`${targetYear}-07-22`, `${targetYear}-07-28`],
+        [`${targetYear}-07-20`, `${targetYear}-07-26`],
+        [`${targetYear}-07-24`, `${targetYear}-07-30`],
+        [`${targetYear}-07-25`, `${targetYear}-07-31`],
+        [`${targetYear}-07-21`, `${targetYear}-07-27`]
+      );
+    } else {
+      preferredTemplates.push(
+        [`${targetYear}-07-26`],
+        [`${targetYear}-07-25`],
+        [`${targetYear}-07-27`],
+        [`${targetYear}-07-24`],
+        [`${targetYear}-07-28`],
+        [`${targetYear}-07-30`],
+        [`${targetYear}-07-22`]
+      );
+    }
+  } else if (region === 'BR') {
+    if (targetCount === 3) {
+      preferredTemplates.push(
+        [`${targetYear}-02-10`, `${targetYear}-02-12`, `${targetYear}-02-15`],
+        [`${targetYear}-02-10`, `${targetYear}-02-13`, `${targetYear}-02-15`],
+        [`${targetYear}-02-11`, `${targetYear}-02-13`, `${targetYear}-02-15`],
+        [`${targetYear}-02-10`, `${targetYear}-02-12`, `${targetYear}-02-14`]
+      );
+    } else if (targetCount === 2) {
+      preferredTemplates.push(
+        [`${targetYear}-02-10`, `${targetYear}-02-14`],
+        [`${targetYear}-02-11`, `${targetYear}-02-15`],
+        [`${targetYear}-02-10`, `${targetYear}-02-13`],
+        [`${targetYear}-02-12`, `${targetYear}-02-15`]
+      );
+    } else {
+      preferredTemplates.push(
+        [`${targetYear}-02-13`],
+        [`${targetYear}-02-12`],
+        [`${targetYear}-02-14`],
+        [`${targetYear}-02-11`],
+        [`${targetYear}-02-15`],
+        [`${targetYear}-02-10`]
+      );
+    }
+  } else if (region === 'SA_OTHER') {
+    if (targetCount === 3) {
+      preferredTemplates.push(
+        [`${targetYear}-01-15`, `${targetYear}-01-20`, `${targetYear}-01-25`],
+        [`${targetYear}-01-16`, `${targetYear}-01-20`, `${targetYear}-01-24`],
+        [`${targetYear}-01-15`, `${targetYear}-01-19`, `${targetYear}-01-23`],
+        [`${targetYear}-01-17`, `${targetYear}-01-21`, `${targetYear}-01-25`]
+      );
+    } else if (targetCount === 2) {
+      preferredTemplates.push(
+        [`${targetYear}-01-17`, `${targetYear}-01-23`],
+        [`${targetYear}-01-16`, `${targetYear}-01-22`],
+        [`${targetYear}-01-18`, `${targetYear}-01-24`],
+        [`${targetYear}-01-15`, `${targetYear}-01-21`]
+      );
+    } else {
+      preferredTemplates.push(
+        [`${targetYear}-01-20`],
+        [`${targetYear}-01-19`],
+        [`${targetYear}-01-21`],
+        [`${targetYear}-01-18`],
+        [`${targetYear}-01-22`],
+        [`${targetYear}-01-24`]
+      );
+    }
+  } else {
+    // OTHER: anchor strictly so the LAST match is 7 days before firstOfficialDate (windowEnd)
+    const lastDate = windowEnd;
+    if (targetCount === 3) {
+      preferredTemplates.push(
+        [addDays(lastDate, -10), addDays(lastDate, -5), lastDate],
+        [addDays(lastDate, -8), addDays(lastDate, -4), lastDate],
+        [addDays(lastDate, -6), addDays(lastDate, -3), lastDate],
+        [addDays(lastDate, -5), addDays(lastDate, -2), lastDate]
+      );
+    } else if (targetCount === 2) {
+      preferredTemplates.push(
+        [addDays(lastDate, -5), lastDate],
+        [addDays(lastDate, -4), lastDate],
+        [addDays(lastDate, -3), lastDate],
+        [addDays(lastDate, -6), lastDate]
+      );
+    } else {
+      preferredTemplates.push([lastDate]);
+    }
+  }
 
   for (const template of preferredTemplates) {
     const valid = template.every(
-      (d) => d >= minDate && d <= hardCeiling && !busy.has(d)
+      (d) => d >= minDate && d <= windowEnd && !busy.has(d)
     );
     if (valid) return template;
   }
 
-  // Dynamic fallback spacing between minDate and hardCeiling (then fallbackCeiling)
-  const tryPack = (ceiling: string, minGapDays: number): string[] => {
-    const span = daysBetween(minDate, ceiling);
-    if (span < (targetCount - 1) * minGapDays) return [];
-    const step = Math.max(minGapDays, Math.floor(span / targetCount));
-    const picked: string[] = [];
+  // Dynamic fallback packing inside [minDate, windowEnd]
+  const tryPack = (minGapDays: number): string[] => {
+    const available: string[] = [];
     let cursor = minDate;
-    for (let i = 0; i < targetCount; i++) {
-      let candidate = i === 0 ? cursor : addDays(picked[i - 1], step);
-      while (candidate <= ceiling && busy.has(candidate)) {
-        candidate = addDays(candidate, 1);
+    let safety = 0;
+    while (cursor <= windowEnd && safety < 40) {
+      if (!busy.has(cursor)) {
+        available.push(cursor);
       }
-      if (candidate > ceiling) return [];
-      picked.push(candidate);
-      cursor = addDays(candidate, minGapDays);
+      cursor = addDays(cursor, 1);
+      safety++;
     }
-    return picked;
+    if (available.length < targetCount) return [];
+    if (targetCount === 1) {
+      return [region === 'OTHER' ? available[available.length - 1] : available[Math.floor(available.length / 2)]];
+    }
+
+    // For OTHER, anchor from the END so last match stays as close to firstOfficialDate - 7 as possible
+    if (region === 'OTHER') {
+      const picked: string[] = [available[available.length - 1]];
+      for (let i = available.length - 2; i >= 0 && picked.length < targetCount; i--) {
+        if (daysBetween(available[i], picked[0]) >= minGapDays) {
+          picked.unshift(available[i]);
+        }
+      }
+      return picked.length === targetCount ? picked : [];
+    }
+
+    const picked: string[] = [available[0]];
+    for (let i = 1; i < available.length && picked.length < targetCount; i++) {
+      if (daysBetween(picked[picked.length - 1], available[i]) >= minGapDays) {
+        picked.push(available[i]);
+      }
+    }
+    return picked.length === targetCount ? picked : [];
   };
 
-  const packed =
-    tryPack(hardCeiling, hemisphere === 'EU' ? 4 : 3) ||
-    [];
-  if (packed.length === targetCount) return packed;
+  for (const gap of region === 'BR' ? [2, 1] : [4, 3, 2, 1]) {
+    const packed = tryPack(gap);
+    if (packed.length === targetCount) return packed;
+  }
 
-  const packedTight = tryPack(hardCeiling, 2);
-  if (packedTight.length === targetCount) return packedTight;
-
-  const packedLastResort = tryPack(fallbackCeiling, 2);
-  return packedLastResort.length === targetCount ? packedLastResort : [];
+  return [];
 }
 
 export interface PreSeasonWindowAvailability {
   isOpen: boolean;
   hemisphere: 'EU' | 'SA';
-  requiredMatches: 2 | 3;
+  region: PreSeasonRegion;
+  windowLabel: string;
+  requiredMatches: 1 | 2 | 3;
   firstOfficialDate: string | null;
   scheduledDates: string[];
   reasonClosed?: string;
@@ -287,15 +537,26 @@ export function getPreSeasonWindowAvailability(params: {
   allFixtures: Fixture[];
   tournament?: PreSeasonTournamentState | null;
   history?: PreSeasonHistoryRecord[];
+  desiredMatchCount?: 1 | 2 | 3;
 }): PreSeasonWindowAvailability {
-  const { userClub, currentDate, seasonYear, allFixtures, tournament, history = [] } = params;
-  const hemisphere = getPreSeasonHemisphere(userClub);
-  const requiredMatches: 2 | 3 = hemisphere === 'EU' ? 3 : 2;
+  const {
+    userClub,
+    currentDate,
+    seasonYear,
+    allFixtures,
+    tournament,
+    history = [],
+    desiredMatchCount,
+  } = params;
+  const region = getClubPreSeasonRegion(userClub);
+  const hemisphere = region === 'EU' ? 'EU' : region === 'OTHER' ? getPreSeasonHemisphere(userClub) : 'SA';
+  const requiredMatches: 1 | 2 | 3 = desiredMatchCount || (region === 'EU' ? 3 : 2);
   const firstOfficialDate = getEarliestOfficialClubFixtureDate(
     userClub.id,
     allFixtures,
     currentDate
   );
+  const windowLabel = getPreSeasonWindowLabel(region, firstOfficialDate);
 
   const alreadyCompleted =
     (tournament && tournament.year === seasonYear && tournament.completed) ||
@@ -305,6 +566,8 @@ export function getPreSeasonWindowAvailability(params: {
     return {
       isOpen: false,
       hemisphere,
+      region,
+      windowLabel,
       requiredMatches,
       firstOfficialDate,
       scheduledDates: [],
@@ -316,6 +579,8 @@ export function getPreSeasonWindowAvailability(params: {
     return {
       isOpen: false,
       hemisphere,
+      region,
+      windowLabel,
       requiredMatches,
       firstOfficialDate,
       scheduledDates: tournament.scheduledDates || [],
@@ -331,33 +596,41 @@ export function getPreSeasonWindowAvailability(params: {
 
   const scheduledDates = computePreSeasonScheduleDates({
     hemisphere,
+    region,
+    matchCount: requiredMatches,
     currentDate,
     firstOfficialDate,
     existingBusyDates: busyDates,
   });
 
   if (scheduledDates.length < requiredMatches) {
-    const windowMonthLabel = hemisphere === 'EU' ? 'Julho' : 'Janeiro';
+    const nextOpenDate =
+      region === 'EU'
+        ? `20/07/${seasonYear + 1}`
+        : region === 'BR'
+        ? `10/02/${seasonYear + 1}`
+        : region === 'SA_OTHER'
+        ? `15/01/${seasonYear + 1}`
+        : 'próxima pré-temporada';
     return {
       isOpen: false,
       hemisphere,
+      region,
+      windowLabel,
       requiredMatches,
       firstOfficialDate,
       scheduledDates: [],
-      reasonClosed:
-        firstOfficialDate && currentDate >= firstOfficialDate
-          ? `Os campeonatos oficiais já começaram. Novos convites de pré-temporada abrirão em ${
-              hemisphere === 'EU' ? `01/07/${seasonYear + 1}` : `01/01/${seasonYear + 1}`
-            }.`
-          : `Não há datas livres suficientes em ${windowMonthLabel} antes da estreia oficial (${
-              firstOfficialDate ? formatCalendarDate(firstOfficialDate) : 'em breve'
-            }) para agendar ${requiredMatches} jogos.`,
+      reasonClosed: `Janela de pré-temporada (${windowLabel}) indisponível para agendar ${requiredMatches} ${
+        requiredMatches === 1 ? 'amistoso' : 'amistosos'
+      }. Próxima abertura prevista: ${nextOpenDate}.`,
     };
   }
 
   return {
     isOpen: true,
     hemisphere,
+    region,
+    windowLabel,
     requiredMatches,
     firstOfficialDate,
     scheduledDates,
@@ -434,6 +707,7 @@ export function startPreSeasonTournament(params: {
   useYouthAndReserves: boolean;
   scheduledDates?: string[];
   currentDate?: string;
+  matchCount?: 1 | 2 | 3;
 }): {
   tournament: PreSeasonTournamentState;
   calendarFixtures: Fixture[];
@@ -447,23 +721,37 @@ export function startPreSeasonTournament(params: {
     useYouthAndReserves,
     scheduledDates = [],
     currentDate,
+    matchCount,
   } = params;
   const meta = getPreSeasonCatalogEntry(cupId);
-  const mode: PreSeasonMode = meta.mode;
+  const region = getClubPreSeasonRegion(userClub);
   const hemisphere = meta.hemisphere;
-  const totalMatches = meta.matchCount;
+  const totalMatches: 1 | 2 | 3 = matchCount || meta.matchCount;
+  const mode: PreSeasonMode =
+    totalMatches === 1 ? 'FRIENDLIES_1' : totalMatches === 2 ? 'FRIENDLIES_2' : 'TOURNAMENT_3';
 
-  const opponentsCount = mode === 'TOURNAMENT_3' ? 3 : 2;
+  const opponentsCount = mode === 'TOURNAMENT_3' ? 3 : mode === 'FRIENDLIES_2' ? 2 : 1;
   const opponents = selectOpponentsForCup(cupId, userClub, allClubs, opponentsCount);
   const participants = [userClub, ...opponents];
   const ids = participants.map((c) => c.id);
 
+  const regionalFallbackAll: string[] =
+    region === 'EU'
+      ? [`${year}-07-20`, `${year}-07-25`, `${year}-07-30`]
+      : region === 'BR'
+      ? [`${year}-02-10`, `${year}-02-12`, `${year}-02-15`]
+      : region === 'SA_OTHER'
+      ? [`${year}-01-15`, `${year}-01-20`, `${year}-01-25`]
+      : [`${year}-07-20`, `${year}-07-25`, `${year}-07-30`];
+
   const fallbackDates =
     scheduledDates.length >= totalMatches
       ? scheduledDates.slice(0, totalMatches)
-      : hemisphere === 'EU'
-      ? [`${year}-07-08`, `${year}-07-14`, `${year}-07-20`]
-      : [`${year}-01-04`, `${year}-01-07`];
+      : totalMatches === 1
+      ? [regionalFallbackAll[1] || regionalFallbackAll[0]]
+      : totalMatches === 2
+      ? [regionalFallbackAll[0], regionalFallbackAll[2] || regionalFallbackAll[1]]
+      : regionalFallbackAll;
 
   const pairings: Array<{ round: 1 | 2 | 3; h: number; a: number }> =
     mode === 'TOURNAMENT_3'
@@ -475,10 +763,12 @@ export function startPreSeasonTournament(params: {
           { round: 3, h: 3, a: 0 },
           { round: 3, h: 1, a: 2 },
         ]
-      : [
+      : mode === 'FRIENDLIES_2'
+      ? [
           { round: 1, h: 0, a: 1 },
           { round: 2, h: 2, a: 0 },
-        ];
+        ]
+      : [{ round: 1, h: 0, a: 1 }];
 
   const clubMap = new Map(participants.map((c) => [c.id, c]));
   const calendarFixtures: Fixture[] = [];
@@ -495,10 +785,7 @@ export function startPreSeasonTournament(params: {
 
     if (involvesUser && calFixId) {
       const homeClub = clubMap.get(homeId);
-      const perMatchFee =
-        mode === 'FRIENDLIES_2'
-          ? Math.round(meta.prizeParticipation / 2)
-          : Math.round(meta.prizeParticipation / 3);
+      const perMatchFee = Math.round(meta.prizeParticipation / totalMatches);
       calendarFixtures.push({
         id: calFixId,
         round: pair.round,
@@ -514,7 +801,7 @@ export function startPreSeasonTournament(params: {
         cupPhase:
           mode === 'TOURNAMENT_3'
             ? `Pré-Temporada · Rodada ${pair.round}/3`
-            : `Amistoso de Pré-Temporada ${pair.round}/2`,
+            : `Amistoso de Pré-Temporada ${pair.round}/${totalMatches}`,
         friendlyCommercialFee: perMatchFee,
         friendlyTourId: tourId,
         friendlyTourTitle: meta.cupName,
@@ -569,20 +856,19 @@ export function startPreSeasonTournament(params: {
 
   const oppNames = opponents.map((c) => c.shortName).join(', ');
   const datesSummary = fallbackDates.map((d) => formatCalendarDate(d)).join(' • ');
+  const windowLabel = getPreSeasonWindowLabel(region);
   const inboxDate = currentDate
     ? formatCalendarDate(currentDate)
     : formatCalendarDate(fallbackDates[0]);
 
   const inboxMessage: InboxMessage = {
     id: `msg_preseason_sched_${year}_${Date.now()}`,
-    title:
-      mode === 'TOURNAMENT_3'
-        ? `Pré-Temporada Confirmada: ${meta.cupName} (3 Jogos em Julho)`
-        : `Pré-Temporada Confirmada: 2 Amistosos em Janeiro (${meta.cupName})`,
-    message:
-      mode === 'TOURNAMENT_3'
-        ? `O ${userClub.shortName} confirmou participação na ${meta.cupName} (${meta.locationLabel}) com 3 jogos no calendário de julho antes dos campeonatos oficiais! Adversários: ${oppNames}. Datas agendadas: ${datesSummary}. Os jogos já aparecem no seu calendário — você pode jogá-los normalmente no dia da partida ou simular pela aba Pré-Temporada.`
-        : `O ${userClub.shortName} agendou 2 amistosos preparatórios em janeiro antes da estreia oficial! Adversários: ${oppNames}. Datas agendadas: ${datesSummary}. Os jogos já estão no seu calendário de janeiro — você pode disputá-los no dia da partida ou acompanhar pela aba Pré-Temporada.`,
+    title: `Pré-Temporada Confirmada: ${meta.cupName} (${totalMatches} ${
+      totalMatches === 1 ? 'Jogo' : 'Jogos'
+    })`,
+    message: `O ${userClub.shortName} agendou ${totalMatches} ${
+      totalMatches === 1 ? 'amistoso preparatório' : 'jogos preparatórios'
+    } na janela oficial (${windowLabel})! Adversários: ${oppNames}. Datas: ${datesSummary}. Os jogos já estão no seu calendário — você pode disputá-los normalmente ou simular pela aba Pré-Temporada.`,
     date: inboxDate,
     round: 1,
     read: false,
@@ -682,7 +968,8 @@ function finalizePreSeasonCampaign(params: {
 } {
   const { tournament, nextFixtures, sortedStandings, userClub, date, userResultLine } = params;
   const mode: PreSeasonMode = tournament.mode || 'TOURNAMENT_3';
-  const totalMatches = tournament.totalMatches || (mode === 'FRIENDLIES_2' ? 2 : 3);
+  const totalMatches =
+    tournament.totalMatches || (mode === 'FRIENDLIES_1' ? 1 : mode === 'FRIENDLIES_2' ? 2 : 3);
   const developedYouthNames: string[] = [...(tournament.developedYouthNames || [])];
 
   // Realistic pre-season rhythm & U-22 training progress boost (respects realistic OVR caps — no free instant +1 OVR)
@@ -716,7 +1003,7 @@ function finalizePreSeasonCampaign(params: {
   let summaryText: string | undefined;
   let userWon = false;
 
-  if (mode === 'FRIENDLIES_2') {
+  if (mode === 'FRIENDLIES_2' || mode === 'FRIENDLIES_1') {
     const userFixes = nextFixtures.filter(
       (f) => f.played && (f.homeClubId === userClub.id || f.awayClubId === userClub.id)
     );
@@ -731,14 +1018,23 @@ function finalizePreSeasonCampaign(params: {
       else if (gf === ga) draws += 1;
       else losses += 1;
     }
-    userWon = wins === 2;
-    userFinalRank = wins === 2 ? 1 : wins === 1 ? 2 : 3;
-    prizeAwarded =
-      wins === 2
-        ? tournament.prizeChampion
-        : wins === 1
-        ? tournament.prizeRunnerUp
-        : tournament.prizeParticipation;
+    if (mode === 'FRIENDLIES_1') {
+      userWon = wins === 1;
+      userFinalRank = wins === 1 ? 1 : draws === 1 ? 2 : 3;
+      prizeAwarded =
+        wins === 1
+          ? Math.round(tournament.prizeRunnerUp * 0.75)
+          : Math.round(tournament.prizeParticipation * 0.6);
+    } else {
+      userWon = wins === 2;
+      userFinalRank = wins === 2 ? 1 : wins === 1 ? 2 : 3;
+      prizeAwarded =
+        wins === 2
+          ? tournament.prizeChampion
+          : wins === 1
+          ? tournament.prizeRunnerUp
+          : tournament.prizeParticipation;
+    }
     summaryText = `${wins}V ${draws}E ${losses}D`;
     championClubId = userWon ? userClub.id : undefined;
   } else {
@@ -762,7 +1058,7 @@ function finalizePreSeasonCampaign(params: {
       type: 'INCOME',
       amount: prizeAwarded,
       description:
-        mode === 'FRIENDLIES_2'
+        mode === 'FRIENDLIES_2' || mode === 'FRIENDLIES_1'
           ? `Cota & Bônus de Pré-Temporada (${tournament.cupName} · ${summaryText})`
           : `Premiação ${tournament.cupName} (${userFinalRank}º lugar)`,
       applyToBalance: true,
@@ -776,7 +1072,7 @@ function finalizePreSeasonCampaign(params: {
     mode,
     championClubId: championClubId || userClub.id,
     championClubName:
-      mode === 'FRIENDLIES_2'
+      mode === 'FRIENDLIES_2' || mode === 'FRIENDLIES_1'
         ? `${userClub.shortName} (${summaryText})`
         : sortedStandings[0]?.clubName || userClub.name,
     userRank: userFinalRank || 1,
@@ -798,8 +1094,8 @@ function finalizePreSeasonCampaign(params: {
   };
 
   const roundHeadline =
-    mode === 'FRIENDLIES_2'
-      ? `Pré-Temporada de Janeiro concluída (${summaryText})! Último jogo: ${userResultLine} · +R$ ${(
+    mode === 'FRIENDLIES_2' || mode === 'FRIENDLIES_1'
+      ? `Pré-Temporada concluída (${summaryText})! Último jogo: ${userResultLine} · +R$ ${(
           prizeAwarded / 1_000_000
         ).toFixed(2)}M em cotas comerciais.`
       : `${tournament.cupName} encerrada! ${userResultLine} — ${
@@ -974,7 +1270,8 @@ export function simulateNextPreSeasonRound(params: {
 } {
   const { tournament, userClub, allClubs, date } = params;
   const mode: PreSeasonMode = tournament.mode || 'TOURNAMENT_3';
-  const totalMatches = tournament.totalMatches || (mode === 'FRIENDLIES_2' ? 2 : 3);
+  const totalMatches =
+    tournament.totalMatches || (mode === 'FRIENDLIES_1' ? 1 : mode === 'FRIENDLIES_2' ? 2 : 3);
 
   if (tournament.completed || tournament.currentRound > totalMatches) {
     return {

@@ -837,13 +837,18 @@ interface CalendarViewProps {
   simulationSummary?: SmartAdvanceSummary | null;
   onDismissSimulationSummary?: () => void;
   onScheduleFriendlyTour?: (
-    pkgId: FriendlyPackageId
+    pkgId: FriendlyPackageId,
+    matchCount?: 1 | 2 | 3
   ) => { success: boolean; message: string };
   preSeasonTournament?: PreSeasonTournamentState | null;
   preSeasonHistory?: PreSeasonHistoryRecord[];
   preSeasonDecision?: PreSeasonDecisionState | null;
   initialDisplayMode?: 'calendar' | 'list' | 'preseason';
-  onStartPreSeason?: (cupId: PreSeasonCupId, useYouthAndReserves: boolean) => void;
+  onStartPreSeason?: (
+    cupId: PreSeasonCupId,
+    useYouthAndReserves: boolean,
+    matchCount?: 1 | 2 | 3
+  ) => void;
   onPlayPreSeasonRound?: () => void;
   onDeclinePreSeason?: () => void;
   onReconsiderPreSeason?: () => void;
@@ -905,6 +910,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     [currentDate, userClub]
   );
   const [showFriendlyModal, setShowFriendlyModal] = useState<boolean>(false);
+  const [tourMatchCount, setTourMatchCount] = useState<1 | 2 | 3>(2);
   const [showFifaScheduleModal, setShowFifaScheduleModal] = useState<boolean>(false);
   const [selectedMatchDetailFixture, setSelectedMatchDetailFixture] = useState<Fixture | null>(null);
   const [fifaModalRegion, setFifaModalRegion] = useState<'ALL' | 'CONMEBOL' | 'UEFA' | 'GLOBAL'>('ALL');
@@ -3222,8 +3228,29 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   Excursões de Pré-Temporada & Amistosos Lucrativos
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Agende amistosos internacionais em datas livres da sua agenda (mínimo de 3 dias de descanso entre jogos oficiais) para faturar cotas comerciais garantidas e acelerar o ritmo do elenco.
+                  As excursões e amistosos respeitam a janela oficial do seu clube (Europa: 20 a 31 de julho · Brasil: 10 a 15 de fevereiro · Resto da América do Sul: 15 a 25 de janeiro · Demais países: último jogo 7 dias antes da estreia).
                 </p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-semibold text-slate-300">
+                    Quantidade de amistosos:
+                  </span>
+                  <div className="inline-flex rounded-lg bg-slate-950 border border-slate-700 p-0.5">
+                    {([1, 2, 3] as const).map((cnt) => (
+                      <button
+                        key={cnt}
+                        type="button"
+                        onClick={() => setTourMatchCount(cnt)}
+                        className={`px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                          tourMatchCount === cnt
+                            ? 'bg-emerald-500 text-slate-950'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {cnt} {cnt === 1 ? 'Jogo' : 'Jogos'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
               <button
                 type="button"
@@ -3248,7 +3275,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {friendlyPackages.map((pkg) => {
-                const totalFee = pkg.commercialFeePerMatch * pkg.matchesCount;
+                const totalFee = pkg.commercialFeePerMatch * tourMatchCount;
                 const fmtMoney = (v: number) =>
                   new Intl.NumberFormat('pt-BR', {
                     style: 'currency',
@@ -3265,7 +3292,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="text-xs text-slate-400 tabular-nums">
-                            {pkg.matchesCount} {pkg.matchesCount === 1 ? 'jogo' : 'jogos'} · {pkg.staminaNote}
+                            {tourMatchCount} {tourMatchCount === 1 ? 'jogo' : 'jogos'} · {pkg.staminaNote}
                           </div>
                           <h4 className="text-sm font-black text-white mt-0.5">
                             {pkg.badge} {pkg.title}
@@ -3292,12 +3319,12 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       type="button"
                       onClick={() => {
                         soundEngine.playClick();
-                        const res = onScheduleFriendlyTour(pkg.id);
+                        const res = onScheduleFriendlyTour(pkg.id, tourMatchCount);
                         setFriendlyFeedback({ ok: res.success, text: res.message });
                       }}
                       className="w-full py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition-colors cursor-pointer tabular-nums"
                     >
-                      Agendar no Calendário (+{fmtMoney(totalFee)})
+                      Agendar {tourMatchCount} {tourMatchCount === 1 ? 'Jogo' : 'Jogos'} (+{fmtMoney(totalFee)})
                     </button>
                   </div>
                 );

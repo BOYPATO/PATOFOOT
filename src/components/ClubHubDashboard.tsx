@@ -39,8 +39,10 @@ import { computeUnifiedInstallmentDebtSummary } from '../utils/clubCashflowTools
 import { getClubSectorRatings } from '../utils/clubRatingsEngine';
 import { buildOpponentScoutReport } from '../utils/opponentScoutEngine';
 import {
+  getClubPreSeasonRegion,
   getPreSeasonHemisphere,
   getPreSeasonWindowAvailability,
+  getPreSeasonWindowLabel,
 } from '../utils/preSeasonEngine';
 import {
   SOUTH_AMERICAN_LEAGUES_META,
@@ -1467,13 +1469,11 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
               <div className="min-w-0">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
                   {isEuPre
-                    ? 'Pré-Temporada Europeia (Julho)'
-                    : 'Pré-Temporada Sul-Americana (Janeiro)'}
+                    ? 'Pré-Temporada Europeia (20 a 31 de Julho)'
+                    : `Pré-Temporada (${psAvail.windowLabel})`}
                 </div>
                 <div className="text-sm font-bold text-white mt-0.5">
-                  {isEuPre
-                    ? 'Disputar torneio amistoso de 3 jogos antes das ligas oficiais?'
-                    : 'Agendar 2 amistosos preparatórios antes da estreia oficial?'}
+                  Escolha disputar 1, 2 ou 3 amistosos antes da temporada oficial!
                 </div>
                 <div className="text-xs text-slate-400 mt-1">
                   Datas: <strong className="text-[#8fea6c]">{datesPreview}</strong>
@@ -1494,9 +1494,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                 className="px-4 py-2 rounded-xl lime-cta-btn font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>
-                  {isEuPre ? 'Escolher Torneio (3 Jogos)' : 'Agendar 2 Amistosos'}
-                </span>
+                <span>Escolher Amistosos (1–3)</span>
               </button>
               {onDeclinePreSeason && (
                 <button
@@ -2281,11 +2279,21 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
             )}
 
             {onOpenPreSeason && (() => {
-              const psIsEu = getPreSeasonHemisphere(userClub) === 'EU';
+              const psRegion = getClubPreSeasonRegion(userClub);
+              const psWindowShort =
+                psRegion === 'EU'
+                  ? '20–31 Jul'
+                  : psRegion === 'BR'
+                  ? '10–15 Fev'
+                  : psRegion === 'SA_OTHER'
+                  ? '15–25 Jan'
+                  : '1 sem. antes';
               const psDeclined =
                 gameState.preSeasonDecision?.seasonYear === gameState.currentSeasonYear &&
                 gameState.preSeasonDecision?.status === 'DECLINED';
-              const psTotal = preSeason?.totalMatches || (psIsEu ? 3 : 2);
+              const psTotal = preSeason?.totalMatches || (psRegion === 'EU' ? 3 : 2);
+              const psIsFriendly =
+                preSeason?.mode === 'FRIENDLIES_1' || preSeason?.mode === 'FRIENDLIES_2';
               return (
                 <button
                   type="button"
@@ -2303,15 +2311,13 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                     <span className="text-slate-300">
                       {preSeason
                         ? preSeason.completed
-                          ? preSeason.mode === 'FRIENDLIES_2'
+                          ? psIsFriendly
                             ? 'Concluída'
                             : `${preSeason.userFinalRank}º lugar`
                           : `Jogo ${Math.min(preSeason.currentRound, psTotal)}/${psTotal}`
                         : psDeclined
                         ? 'Dispensada'
-                        : psIsEu
-                        ? '3 Jogos (Jul)'
-                        : '2 Amistosos (Jan)'}
+                        : `1–3 Jogos (${psWindowShort})`}
                     </span>
                   </div>
                   <p className="text-xs text-slate-400 mt-1.5 line-clamp-2">
@@ -2319,9 +2325,7 @@ export const ClubHubDashboard: React.FC<ClubHubDashboardProps> = ({
                       ? `${preSeason.cupName} (${preSeason.locationLabel})`
                       : psDeclined
                       ? 'Optou por focar apenas nos treinos no CT antes da estreia oficial.'
-                      : psIsEu
-                      ? 'Opcional em julho: dispute um torneio amistoso de 3 jogos antes das ligas oficiais.'
-                      : 'Opcional em janeiro: agende 2 amistosos preparatórios antes da estreia oficial.'}
+                      : `Opcional (${getPreSeasonWindowLabel(psRegion)}): escolha 1, 2 ou 3 amistosos antes da estreia oficial.`}
                   </p>
                 </button>
               );

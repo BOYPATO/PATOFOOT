@@ -5,6 +5,14 @@ import {
   getDefaultKickoffTimeForDate,
   meetsMinRestInterval,
 } from './scheduleConflictResolver';
+import {
+  computePreSeasonScheduleDates,
+  getClubPreSeasonRegion,
+  getEarliestOfficialClubFixtureDate,
+  getPreSeasonHemisphere,
+  getPreSeasonWindowBounds,
+  getPreSeasonWindowLabel,
+} from './preSeasonEngine';
 
 export type FriendlyPackageId = 'USA_TOUR' | 'ASIA_TOUR' | 'EURO_CHALLENGE' | 'HOME_FESTIVAL';
 
@@ -13,7 +21,7 @@ export interface FriendlyTourPackage {
   title: string;
   subtitle: string;
   badge: string;
-  matchesCount: 1 | 2;
+  matchesCount: 1 | 2 | 3;
   commercialFeePerMatch: number;
   xpBonusLabel: string;
   staminaNote: string;
@@ -125,6 +133,7 @@ export function scheduleFriendlyTourFixtures(params: {
   currentDate: string;
   currentRound: number;
   preferredOpponentId?: string;
+  matchCountOverride?: 1 | 2 | 3;
 }): {
   success: boolean;
   errorMessage?: string;
@@ -139,7 +148,10 @@ export function scheduleFriendlyTourFixtures(params: {
     currentDate,
     currentRound,
     preferredOpponentId,
+    matchCountOverride,
   } = params;
+
+  const desiredCount: 1 | 2 | 3 = matchCountOverride || pkg.matchesCount;
 
   const existingUnplayedFriendlies = allFixtures.filter(
     (f) =>
@@ -147,7 +159,7 @@ export function scheduleFriendlyTourFixtures(params: {
       !f.played &&
       (f.homeTeamId === userClub.id || f.awayTeamId === userClub.id)
   );
-  if (existingUnplayedFriendlies.length >= 3) {
+  if (existingUnplayedFriendlies.length + desiredCount > 3 && existingUnplayedFriendlies.length >= 3) {
     return {
       success: false,
       errorMessage:
@@ -157,19 +169,59 @@ export function scheduleFriendlyTourFixtures(params: {
   }
 
   const kickoffTime = pkg.id === 'HOME_FESTIVAL' ? '20:00' : '21:30';
-  const freeDates = findAvailableFriendlyDates({
-    currentDate,
-    userClubId: userClub.id,
+  const region = getClubPreSeasonRegion(userClub);
+  const hemisphere = getPreSeasonHemisphere(userClub);
+  const firstOfficialDate = getEarliestOfficialClubFixtureDate(
+    userClub.id,
     allFixtures,
-    neededCount: pkg.matchesCount,
-    kickoffTime,
-  });
+    currentDate
+  );
+  const seasonYear = Number(currentDate.slice(0, 4)) || 2026;
+  const busyDates = new Set<string>();
+  for (const fx of allFixtures) {
+    if (fx.date && (fx.homeTeamId === userClub.id || fx.awayTeamId === userClub.id)) {
+      busyDates.add(fx.date);
+    }
+  }
 
-  if (freeDates.length < pkg.matchesCount) {
+  // Strictly prefer the club's regional pre-season window for tours:
+  // EU: Jul 20-31 | BR: Feb 10-15 | Rest of SA: Jan 15-25 | Others: last match 7 days before season opener
+  const bounds = getPreSeasonWindowBounds({
+    region,
+    seasonYear,
+    currentDate,
+    firstOfficialDate,
+  });
+  let freeDates: string[] = [];
+  if (bounds) {
+    freeDates = computePreSeasonScheduleDates({
+      hemisphere,
+      region,
+      matchCount: desiredCount,
+      currentDate,
+      firstOfficialDate,
+      existingBusyDates: busyDates,
+      allowFutureWindow: true,
+    });
+  }
+
+  if (freeDates.length < desiredCount) {
+    freeDates = findAvailableFriendlyDates({
+      currentDate,
+      userClubId: userClub.id,
+      allFixtures,
+      neededCount: desiredCount,
+      kickoffTime,
+    });
+  }
+
+  if (freeDates.length < desiredCount) {
+    const wLabel = getPreSeasonWindowLabel(region, firstOfficialDate);
     return {
       success: false,
-      errorMessage:
-        'Não há datas livres suficientes nos próximos meses respeitando o intervalo mínimo regulamentar de 66 horas entre partidas.',
+      errorMessage: `Não há datas livres suficientes na janela de pré-temporada (${wLabel}) para agendar ${desiredCount} ${
+        desiredCount === 1 ? 'amistoso' : 'amistosos'
+      }.`,
       createdFixtures: [],
     };
   }

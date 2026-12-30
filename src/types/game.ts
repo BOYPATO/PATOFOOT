@@ -2704,7 +2704,8 @@ export type PreSeasonCupId =
   | 'amistosos_sa_nacional'
   | 'amistosos_sa_continental';
 
-export type PreSeasonMode = 'TOURNAMENT_3' | 'FRIENDLIES_2';
+export type PreSeasonMode = 'TOURNAMENT_3' | 'FRIENDLIES_2' | 'FRIENDLIES_1';
+export type PreSeasonRegion = 'EU' | 'BR' | 'SA_OTHER' | 'OTHER';
 
 export interface PreSeasonDecisionState {
   seasonYear: number;

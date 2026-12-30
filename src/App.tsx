@@ -83,8 +83,10 @@ import {
   resolveDynamicDilemmaChoice,
 } from './utils/fanPulseAndDilemmasEngine';
 import {
+  getClubPreSeasonRegion,
   getPreSeasonHemisphere,
   getPreSeasonWindowAvailability,
+  getPreSeasonWindowLabel,
   simulateNextPreSeasonRound,
   startPreSeasonTournament,
   syncPreSeasonAfterPlayedFixture,
@@ -10044,7 +10046,8 @@ export default function App() {
 
   // Schedule Pre-Season / Mid-Season Commercial Tour or Friendly
   const handleScheduleFriendlyTour = (
-    pkgId: FriendlyPackageId
+    pkgId: FriendlyPackageId,
+    matchCount?: 1 | 2 | 3
   ): { success: boolean; message: string } => {
     if (!gameState) return { success: false, message: 'Carreira não iniciada.' };
     const packages = getFriendlyPackagesForClub(userClub);
@@ -10058,6 +10061,7 @@ export default function App() {
       allFixtures: allCompetitionsFixtures,
       currentDate: gameState.currentDate,
       currentRound: gameState.currentRound,
+      matchCountOverride: matchCount,
     });
 
     if (!res.success) {
@@ -16573,7 +16577,11 @@ export default function App() {
     });
   };
 
-  const handleStartPreSeason = (cupId: PreSeasonCupId, useYouthAndReserves: boolean) => {
+  const handleStartPreSeason = (
+    cupId: PreSeasonCupId,
+    useYouthAndReserves: boolean,
+    matchCount?: 1 | 2 | 3
+  ) => {
     soundEngine.playClick();
     setGameState((prev) => {
       if (!prev) return prev;
@@ -16587,6 +16595,7 @@ export default function App() {
         allFixtures: allSaveFixtures,
         tournament: prev.preSeasonTournament ?? null,
         history: prev.preSeasonHistory || [],
+        desiredMatchCount: matchCount,
       });
       const started = startPreSeasonTournament({
         cupId,
@@ -16596,6 +16605,7 @@ export default function App() {
         useYouthAndReserves,
         scheduledDates: availability.scheduledDates,
         currentDate: prev.currentDate,
+        matchCount,
       });
       return {
         ...prev,
@@ -16619,13 +16629,11 @@ export default function App() {
       const activeClub = prev.clubs.find((c) => c.id === prev.userClubId);
       if (!activeClub) return prev;
       const hemisphere = getPreSeasonHemisphere(activeClub);
+      const windowLabel = getPreSeasonWindowLabel(getClubPreSeasonRegion(activeClub));
       const note: InboxMessage = {
         id: `msg_preseason_declined_${prev.currentSeasonYear}_${Date.now()}`,
         title: `Pré-Temporada ${prev.currentSeasonYear}: Foco Exclusivo em Treinos no CT`,
-        message:
-          hemisphere === 'EU'
-            ? `A comissão técnica decidiu dispensar o torneio amistoso de 3 jogos em julho para concentrar o elenco exclusivamente na preparação física e tática no CT antes dos campeonatos oficiais.`
-            : `A comissão técnica decidiu dispensar os 2 amistosos preparatórios em janeiro para concentrar o elenco exclusivamente nos treinos no CT antes da estreia oficial.`,
+        message: `A comissão técnica decidiu dispensar os amistosos preparatórios da janela (${windowLabel}) para concentrar o elenco exclusivamente na preparação física e tática no CT antes da estreia oficial.`,
         date: prev.currentDate,
         round: prev.currentRound,
         read: false,
@@ -17827,6 +17835,7 @@ export default function App() {
             managerMonthlySalary={gameState.managerCareer?.monthlySalary || 45000}
             transferClauses={gameState.transferClauses || []}
             transferInstallments={gameState.transferInstallments || []}
+            transferHistory={gameState.transferHistory || []}
             onUpdateFinancesAndStadium={handleUpdateFinancesAndStadium}
             onNavigateToSponsors={() => setActiveTab('sponsors')}
           />

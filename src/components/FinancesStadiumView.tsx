@@ -15,6 +15,7 @@ import {
   FacilityType,
   FinanceCategory,
   MonthlyFinanceEntry,
+  TransferHistoryRecord,
   TransferInstallmentObligation,
 } from '../types/game';
 import { soundEngine } from '../services/soundEngine';
@@ -135,6 +136,7 @@ interface FinancesStadiumViewProps {
   managerMonthlySalary?: number;
   transferClauses?: ActiveTransferClause[];
   transferInstallments?: TransferInstallmentObligation[];
+  transferHistory?: TransferHistoryRecord[];
   onUpdateFinancesAndStadium: (updatedClub: Club) => void;
   onNavigateToSponsors?: () => void;
 }
@@ -172,6 +174,7 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
   managerMonthlySalary = 45000,
   transferClauses = [],
   transferInstallments = [],
+  transferHistory = [],
   onUpdateFinancesAndStadium,
   onNavigateToSponsors,
 }) => {
@@ -433,6 +436,43 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
       legacyExpenseGap,
     };
   }, [club.finances.seasonBreakdown, totalIncomeSeason, totalExpensesSeason]);
+
+  // Season transfer market summary (actual cash-flow from seasonBreakdown + history counts/list)
+  const transferMarketSummary = useMemo(() => {
+    const bd = club.finances.seasonBreakdown || {};
+    const seasonDeals = transferHistory.filter(
+      (item) =>
+        item.seasonYear === seasonYear &&
+        (item.toClubId === club.id || item.fromClubId === club.id)
+    );
+    const signings = seasonDeals.filter((item) => item.toClubId === club.id);
+    const sales = seasonDeals.filter((item) => item.fromClubId === club.id);
+    const contractedSpent = signings.reduce((acc, item) => acc + (item.fee || 0), 0);
+    const contractedEarned = sales.reduce((acc, item) => acc + (item.fee || 0), 0);
+
+    const spentCash = bd.TRANSFERS_OUT ?? 0;
+    const earnedCash = bd.TRANSFERS_IN ?? 0;
+
+    // Fallback to history totals only when seasonBreakdown has no transfer cash entries yet
+    const totalSpent = spentCash > 0 ? spentCash : contractedSpent;
+    const totalEarned = earnedCash > 0 ? earnedCash : contractedEarned;
+    const netBalance = totalEarned - totalSpent;
+
+    const recentDeals = [...seasonDeals]
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+      .slice(0, 8);
+
+    return {
+      totalSpent,
+      totalEarned,
+      netBalance,
+      contractedSpent,
+      contractedEarned,
+      signingsCount: signings.length,
+      salesCount: sales.length,
+      recentDeals,
+    };
+  }, [club.finances.seasonBreakdown, club.id, seasonYear, transferHistory]);
 
   // Top earners in squad
   const topEarners = useMemo(() => {
@@ -897,6 +937,55 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
               </span>
             </div>
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2.5 border-t border-slate-800/80 tabular-nums">
+            <div className="rounded-lg bg-slate-950/60 border border-slate-800/80 px-3 py-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                Gasto em Contratações ({seasonYear})
+              </span>
+              <span className="font-mono font-black text-rose-400 text-sm">
+                {transferMarketSummary.totalSpent > 0 ? '-' : ''}
+                {formatBrlCompact(transferMarketSummary.totalSpent)}
+              </span>
+              <span className="text-[10px] text-slate-500 block">
+                {transferMarketSummary.signingsCount}{' '}
+                {transferMarketSummary.signingsCount === 1 ? 'chegada' : 'chegadas'}
+              </span>
+            </div>
+            <div className="rounded-lg bg-slate-950/60 border border-slate-800/80 px-3 py-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                Arrecadado com Vendas ({seasonYear})
+              </span>
+              <span className="font-mono font-black text-emerald-400 text-sm">
+                {transferMarketSummary.totalEarned > 0 ? '+' : ''}
+                {formatBrlCompact(transferMarketSummary.totalEarned)}
+              </span>
+              <span className="text-[10px] text-slate-500 block">
+                {transferMarketSummary.salesCount}{' '}
+                {transferMarketSummary.salesCount === 1 ? 'saída' : 'saídas'}
+              </span>
+            </div>
+            <div className="rounded-lg bg-slate-950/60 border border-slate-800/80 px-3 py-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                Saldo de Contratações
+              </span>
+              <span
+                className={`font-mono font-black text-sm ${
+                  transferMarketSummary.netBalance >= 0 ? 'text-emerald-300' : 'text-amber-300'
+                }`}
+              >
+                {transferMarketSummary.netBalance > 0
+                  ? '+'
+                  : transferMarketSummary.netBalance < 0
+                  ? '-'
+                  : ''}
+                {formatBrlCompact(Math.abs(transferMarketSummary.netBalance))}
+              </span>
+              <span className="text-[10px] text-slate-500 block">
+                Vendas menos compras no caixa
+              </span>
+            </div>
+          </div>
         </div>
 
         {/* Active Installments Breakdown (2x/3x purchases + season commitments) */}
@@ -1212,7 +1301,7 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
                       }`}
                     >
                       <Ticket className="w-3.5 h-3.5 text-[#7ee259]" />
-                      <span>Sócios, Bilheteria & Patrocínios</span>
+                      <span>Sócios, Bilheteria, Patrocínios & Mercado</span>
                     </button>
                     <button
                       type="button"
@@ -2683,6 +2772,147 @@ export const FinancesStadiumView: React.FC<FinancesStadiumViewProps> = ({
                 );
               })}
             </div>
+          </div>
+
+          {/* 4. Movimentação em Contratações & Vendas (Temporada) */}
+          <div className="bg-[#0c1424] border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                  <ArrowUpRight className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-extrabold font-display text-white">
+                    Contratações & Vendas de Atletas · Temporada {seasonYear}
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Resumo do que entrou no caixa com vendas/empréstimos e do que saiu com contratações na temporada.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 tabular-nums">
+              <div className="bg-[#070c16] border border-slate-800 rounded-xl p-4">
+                <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
+                  <span className="font-bold uppercase tracking-wider text-[10px]">
+                    Arrecadado com Contratações / Vendas
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-emerald-400 shrink-0" />
+                </div>
+                <strong className="text-lg font-black font-mono text-emerald-400 block">
+                  {transferMarketSummary.totalEarned > 0 ? '+' : ''}
+                  {formatCurrency(transferMarketSummary.totalEarned)}
+                </strong>
+                <span className="text-[11px] text-slate-500 block mt-0.5">
+                  {transferMarketSummary.salesCount}{' '}
+                  {transferMarketSummary.salesCount === 1 ? 'saída registrada' : 'saídas registradas'}
+                  {transferMarketSummary.contractedEarned > 0 &&
+                    transferMarketSummary.contractedEarned !== transferMarketSummary.totalEarned &&
+                    ` · negociado ${formatBrlCompact(transferMarketSummary.contractedEarned)}`}
+                </span>
+              </div>
+
+              <div className="bg-[#070c16] border border-slate-800 rounded-xl p-4">
+                <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
+                  <span className="font-bold uppercase tracking-wider text-[10px]">
+                    Gasto com Contratações
+                  </span>
+                  <ArrowDownRight className="w-4 h-4 text-rose-400 shrink-0" />
+                </div>
+                <strong className="text-lg font-black font-mono text-rose-400 block">
+                  {transferMarketSummary.totalSpent > 0 ? '-' : ''}
+                  {formatCurrency(transferMarketSummary.totalSpent)}
+                </strong>
+                <span className="text-[11px] text-slate-500 block mt-0.5">
+                  {transferMarketSummary.signingsCount}{' '}
+                  {transferMarketSummary.signingsCount === 1
+                    ? 'chegada registrada'
+                    : 'chegadas registradas'}
+                  {transferMarketSummary.contractedSpent > 0 &&
+                    transferMarketSummary.contractedSpent !== transferMarketSummary.totalSpent &&
+                    ` · negociado ${formatBrlCompact(transferMarketSummary.contractedSpent)}`}
+                </span>
+              </div>
+
+              <div className="bg-[#070c16] border border-slate-800 rounded-xl p-4">
+                <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
+                  <span className="font-bold uppercase tracking-wider text-[10px]">
+                    Balanço Líquido do Mercado
+                  </span>
+                  {transferMarketSummary.netBalance >= 0 ? (
+                    <TrendingUp className="w-4 h-4 text-emerald-400 shrink-0" />
+                  ) : (
+                    <TrendingDown className="w-4 h-4 text-amber-400 shrink-0" />
+                  )}
+                </div>
+                <strong
+                  className={`text-lg font-black font-mono block ${
+                    transferMarketSummary.netBalance >= 0 ? 'text-emerald-300' : 'text-amber-300'
+                  }`}
+                >
+                  {transferMarketSummary.netBalance > 0
+                    ? '+'
+                    : transferMarketSummary.netBalance < 0
+                    ? '-'
+                    : ''}
+                  {formatCurrency(Math.abs(transferMarketSummary.netBalance))}
+                </strong>
+                <span className="text-[11px] text-slate-500 block mt-0.5">
+                  Arrecadação menos gastos em transferências
+                </span>
+              </div>
+            </div>
+
+            {transferMarketSummary.recentDeals.length > 0 ? (
+              <div className="mt-4 pt-3 border-t border-slate-800/80 space-y-1.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                  Últimas Movimentações ({seasonYear})
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  {transferMarketSummary.recentDeals.map((deal) => {
+                    const isSale = deal.fromClubId === club.id;
+                    return (
+                      <div
+                        key={deal.id}
+                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#070c16] border border-slate-800/80 text-xs tabular-nums"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`text-[10px] font-bold uppercase ${
+                                isSale ? 'text-emerald-400' : 'text-rose-400'
+                              }`}
+                            >
+                              {isSale ? 'Venda' : 'Compra'}
+                            </span>
+                            <span className="font-semibold text-white truncate">
+                              {deal.playerName}
+                            </span>
+                          </div>
+                          <span className="text-[10px] text-slate-500 truncate block">
+                            {isSale ? `→ ${deal.toClubName}` : `← ${deal.fromClubName}`} ·{' '}
+                            {formatCalendarDate(deal.date)}
+                          </span>
+                        </div>
+                        <strong
+                          className={`font-mono shrink-0 ${
+                            isSale ? 'text-emerald-400' : 'text-rose-400'
+                          }`}
+                        >
+                          {isSale ? '+' : '-'}
+                          {formatBrlCompact(deal.fee || 0)}
+                        </strong>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500 mt-4 pt-3 border-t border-slate-800/80">
+                Nenhuma contratação ou venda concluída nesta temporada até o momento.
+              </p>
+            )}
           </div>
         </div>
       )}

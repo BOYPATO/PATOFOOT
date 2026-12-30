@@ -9,8 +9,10 @@ import {
 } from '../types/game';
 import { formatCalendarDate } from '../utils/calendarUtils';
 import {
+  getClubPreSeasonRegion,
   getPreSeasonCatalogForClub,
   getPreSeasonHemisphere,
+  getPreSeasonRegionTitle,
   getPreSeasonWindowAvailability,
 } from '../utils/preSeasonEngine';
 import {
@@ -37,7 +39,11 @@ interface PreSeasonTournamentPanelProps {
   tournament: PreSeasonTournamentState | null;
   history: PreSeasonHistoryRecord[];
   decision?: PreSeasonDecisionState | null;
-  onStartTournament: (cupId: PreSeasonCupId, useYouthAndReserves: boolean) => void;
+  onStartTournament: (
+    cupId: PreSeasonCupId,
+    useYouthAndReserves: boolean,
+    matchCount?: 1 | 2 | 3
+  ) => void;
   onPlayNextRound: () => void;
   onDeclinePreSeason?: () => void;
   onReconsiderPreSeason?: () => void;
@@ -69,8 +75,10 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
     return m;
   }, [allClubs, userClub]);
 
+  const region = getClubPreSeasonRegion(userClub);
   const hemisphere = getPreSeasonHemisphere(userClub);
-  const isEurope = hemisphere === 'EU';
+  const isEurope = region === 'EU';
+  const [selectedMatchCount, setSelectedMatchCount] = useState<1 | 2 | 3>(isEurope ? 3 : 2);
   const catalog = useMemo(() => getPreSeasonCatalogForClub(userClub), [userClub]);
 
   const availability = useMemo(
@@ -82,15 +90,25 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
         allFixtures,
         tournament,
         history,
+        desiredMatchCount: selectedMatchCount,
       }),
-    [userClub, currentDate, year, allFixtures, tournament, history]
+    [userClub, currentDate, year, allFixtures, tournament, history, selectedMatchCount]
   );
 
   const isDeclinedThisSeason = Boolean(
     decision && decision.seasonYear === year && decision.status === 'DECLINED'
   );
-  const activeMode = tournament?.mode || (isEurope ? 'TOURNAMENT_3' : 'FRIENDLIES_2');
-  const totalMatches = tournament?.totalMatches || (activeMode === 'FRIENDLIES_2' ? 2 : 3);
+  const activeMode =
+    tournament?.mode ||
+    (selectedMatchCount === 1
+      ? 'FRIENDLIES_1'
+      : selectedMatchCount === 2
+      ? 'FRIENDLIES_2'
+      : 'TOURNAMENT_3');
+  const totalMatches =
+    tournament?.totalMatches ||
+    (activeMode === 'FRIENDLIES_1' ? 1 : activeMode === 'FRIENDLIES_2' ? 2 : 3);
+  const isFriendlySeriesMode = activeMode === 'FRIENDLIES_1' || activeMode === 'FRIENDLIES_2';
   const alreadyCompletedThisYear =
     (tournament && tournament.year === year && tournament.completed) ||
     history.some((h) => h.year === year);
@@ -98,7 +116,16 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
   const canChooseNow =
     !tournament && !alreadyCompletedThisYear && availability.isOpen && !isDeclinedThisSeason;
 
-  const seasonLabel = isEurope ? `${year}/${String((year + 1) % 100).padStart(2, '0')}` : String(year);
+  const seasonLabel = hemisphere === 'EU' ? `${year}/${String((year + 1) % 100).padStart(2, '0')}` : String(year);
+  const regionWindowTitle = getPreSeasonRegionTitle(region);
+  const nextWindowOpenLabel =
+    region === 'EU'
+      ? `20/07/${year + 1}`
+      : region === 'BR'
+      ? `10/02/${year + 1}`
+      : region === 'SA_OTHER'
+      ? `15/01/${year + 1}`
+      : `próxima pré-temporada`;
 
   return (
     <div className="space-y-6 tabular-nums">
@@ -109,22 +136,24 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
             <div className="flex items-center gap-2 text-xs font-semibold text-amber-400 uppercase tracking-wider">
               <Globe className="w-4 h-4" />
               <span>
-                {isEurope
-                  ? `Pré-Temporada Europeia (Julho) · ${seasonLabel}`
-                  : `Pré-Temporada Sul-Americana (Janeiro) · ${seasonLabel}`}
+                {regionWindowTitle} · {seasonLabel}
               </span>
             </div>
             <h2 className="text-xl font-black text-white mt-1">
               {tournament
                 ? tournament.cupName
-                : isEurope
-                ? 'Torneio Amistoso de Pré-Temporada (3 Jogos em Julho)'
-                : 'Amistosos de Pré-Temporada (2 Jogos em Janeiro)'}
+                : `Pré-Temporada (${selectedMatchCount} ${
+                    selectedMatchCount === 1 ? 'Amistoso' : 'Amistosos'
+                  })`}
             </h2>
             <p className="text-xs text-slate-400 mt-1 max-w-2xl">
-              {isEurope
-                ? 'A temporada europeia começa em 01/07. Você decide se deseja disputar um torneio amistoso de 3 jogos em julho antes dos campeonatos oficiais ou focar apenas em treinos no CT.'
-                : 'A temporada sul-americana começa em 01/01. Você decide se deseja agendar 2 amistosos preparatórios em janeiro antes da estreia oficial ou focar apenas em treinos no CT.'}
+              {region === 'EU'
+                ? 'Na Europa, amistosos e turnês acontecem entre 20 e 31 de julho. Escolha disputar 1, 2 ou 3 jogos preparatórios antes da temporada ou focar apenas nos treinos.'
+                : region === 'BR'
+                ? 'No Brasil, amistosos e turnês acontecem entre 10 e 15 de fevereiro. Escolha disputar 1, 2 ou 3 jogos preparatórios ou focar apenas nos treinos.'
+                : region === 'SA_OTHER'
+                ? 'No restante da América do Sul, amistosos e turnês acontecem entre 15 e 25 de janeiro. Escolha disputar 1, 2 ou 3 jogos preparatórios ou focar apenas nos treinos.'
+                : 'O último amistoso da pré-temporada é agendado sempre 1 semana antes do início da temporada oficial. Escolha disputar 1, 2 ou 3 jogos ou focar nos treinos.'}
             </p>
             {availability.firstOfficialDate && !tournament && (
               <div className="mt-2 inline-flex flex-wrap items-center gap-2 text-[11px] text-slate-300 bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-1.5">
@@ -155,7 +184,7 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
             >
               <Play className="w-4 h-4 fill-current" />
               <span>
-                {activeMode === 'FRIENDLIES_2'
+                {isFriendlySeriesMode
                   ? `Simular Amistoso ${tournament.currentRound} / ${totalMatches}`
                   : `Simular Rodada ${tournament.currentRound} / ${totalMatches}`}
               </span>
@@ -171,8 +200,8 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
             <div className="bg-sky-950/30 border border-sky-500/35 rounded-xl px-4 py-3 text-xs text-sky-200 flex items-center gap-2.5">
               <Calendar className="w-4 h-4 text-sky-400 shrink-0" />
               <span>
-                Os jogos já estão agendados no seu calendário de{' '}
-                <strong>{isEurope ? 'Julho' : 'Janeiro'}</strong>! Você pode avançar os dias e
+                Os jogos já estão agendados na janela{' '}
+                <strong>{availability.windowLabel}</strong>! Você pode avançar os dias e
                 disputá-los normalmente no motor de partida, ou usar o botão{' '}
                 <strong>Simular</strong> acima para avançar rapidamente.
               </span>
@@ -189,8 +218,8 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
                     Encerramento · {tournament.cupName} {seasonLabel}
                   </div>
                   <div className="text-lg font-black text-white mt-0.5">
-                    {activeMode === 'FRIENDLIES_2'
-                      ? `${userClub.name} concluiu os 2 amistosos de Janeiro!`
+                    {isFriendlySeriesMode
+                      ? `${userClub.name} concluiu ${totalMatches === 1 ? 'o amistoso' : `os ${totalMatches} amistosos`} de pré-temporada!`
                       : tournament.userFinalRank === 1
                       ? `${userClub.name} Campeão da Pré-Temporada!`
                       : `${userClub.name} terminou em ${tournament.userFinalRank}º lugar`}
@@ -213,12 +242,12 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
             </div>
           )}
 
-          {activeMode === 'FRIENDLIES_2' ? (
-            /* South America 2-Friendly Card Layout */
+          {isFriendlySeriesMode ? (
+            /* 1 or 2 Friendly Card Layout */
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-bold text-white">
-                  Agenda dos 2 Amistosos de Janeiro
+                  Agenda dos {totalMatches} {totalMatches === 1 ? 'Amistoso' : 'Amistosos'} de Pré-Temporada
                 </h3>
                 <span className="text-xs text-slate-400">
                   {tournament.locationLabel} ·{' '}
@@ -226,7 +255,7 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className={`grid grid-cols-1 ${totalMatches > 1 ? 'md:grid-cols-2' : ''} gap-4`}>
                 {tournament.fixtures.map((fix) => {
                   const home = clubMap.get(fix.homeClubId);
                   const away = clubMap.get(fix.awayClubId);
@@ -241,10 +270,10 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
                     >
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="font-bold text-amber-300 uppercase">
-                          Amistoso {fix.round} / 2
+                          Amistoso {fix.round} / {totalMatches}
                         </span>
                         <span className="text-slate-400 font-mono">
-                          {fix.date ? formatCalendarDate(fix.date) : 'Janeiro'}
+                          {fix.date ? formatCalendarDate(fix.date) : availability.windowLabel}
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-3 pt-1">
@@ -419,11 +448,9 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
                 Pré-Temporada Dispensada — Foco Total em Treinos no CT
               </div>
               <p className="text-xs text-slate-400 mt-1 max-w-xl">
-                Você optou por não disputar{' '}
-                {isEurope
-                  ? 'o torneio amistoso de 3 jogos em julho'
-                  : 'os 2 amistosos preparatórios em janeiro'}
-                . O elenco chegará descansado e focado para a estreia nos campeonatos oficiais.
+                Você optou por não disputar amistosos preparatórios na janela (
+                {availability.windowLabel}). O elenco chegará descansado e focado para a estreia
+                nos campeonatos oficiais.
               </p>
             </div>
           </div>
@@ -442,21 +469,38 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
       ) : canChooseNow ? (
         /* Case 3: Selection Catalog + Optional Decline */
         <div className="space-y-4">
-          {/* Youth & Reserves + Decline Bar */}
+          {/* Youth & Reserves + Match Count (1/2/3) + Decline Bar */}
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <Users className="w-5 h-5 text-sky-400 mt-0.5 shrink-0" />
               <div>
                 <div className="text-sm font-bold text-white">
-                  Dar rodagem para Base & Reservas na Pré-Temporada
+                  Quantidade de Amistosos & Elenco da Pré-Temporada
                 </div>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Ativando esta opção, seus titulares chegam mais descansados e até 2 promessas
-                  Sub-22 recebem bônus acelerado de progresso no CT ao final da pré-temporada.
+                  Escolha jogar 1, 2 ou 3 amistosos na janela ({availability.windowLabel}) e se
+                  deseja dar rodagem para promessas Sub-22.
                 </p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-lg bg-slate-950 border border-slate-700 p-0.5">
+                {([1, 2, 3] as const).map((cnt) => (
+                  <button
+                    key={cnt}
+                    type="button"
+                    onClick={() => setSelectedMatchCount(cnt)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                      selectedMatchCount === cnt
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {cnt} {cnt === 1 ? 'Jogo' : 'Jogos'}
+                  </button>
+                ))}
+              </div>
+
               <button
                 type="button"
                 onClick={() => setUseYouthAndReserves((v) => !v)}
@@ -492,7 +536,9 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-amber-400">{cup.difficultyLabel}</span>
-                    <span className="text-slate-400">{cup.matchCount} jogos</span>
+                    <span className="text-slate-400">
+                      {selectedMatchCount} {selectedMatchCount === 1 ? 'jogo' : 'jogos'}
+                    </span>
                   </div>
                   <h3 className="text-base font-black text-white mt-1">{cup.cupName}</h3>
                   <div className="text-[11px] text-slate-500 mt-0.5">{cup.locationLabel}</div>
@@ -503,7 +549,7 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
                   <div className="grid grid-cols-3 gap-2 bg-slate-950/70 border border-slate-800 rounded-lg p-2.5 text-center">
                     <div>
                       <div className="text-[10px] text-slate-500">
-                        {cup.mode === 'FRIENDLIES_2' ? '2 Vitórias' : 'Campeão'}
+                        {selectedMatchCount === 3 ? 'Campeão' : selectedMatchCount === 2 ? '2 Vitórias' : 'Vitória'}
                       </div>
                       <div className="text-xs font-bold text-emerald-400 mt-0.5">
                         {formatMoneyM(cup.prizeChampion)}
@@ -511,7 +557,7 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
                     </div>
                     <div>
                       <div className="text-[10px] text-slate-500">
-                        {cup.mode === 'FRIENDLIES_2' ? '1 Vitória' : 'Vice'}
+                        {selectedMatchCount === 3 ? 'Vice' : selectedMatchCount === 2 ? '1 Vitória' : 'Empate'}
                       </div>
                       <div className="text-xs font-bold text-sky-300 mt-0.5">
                         {formatMoneyM(cup.prizeRunnerUp)}
@@ -527,14 +573,18 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
 
                   <button
                     type="button"
-                    onClick={() => onStartTournament(cup.cupId, useYouthAndReserves)}
+                    onClick={() =>
+                      onStartTournament(cup.cupId, useYouthAndReserves, selectedMatchCount)
+                    }
                     className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition-colors cursor-pointer"
                   >
                     <Sparkles className="w-4 h-4" />
                     <span>
-                      {cup.mode === 'FRIENDLIES_2'
-                        ? 'Agendar 2 Amistosos em Janeiro'
-                        : 'Aceitar Torneio (3 Jogos em Julho)'}
+                      {selectedMatchCount === 3
+                        ? 'Aceitar Torneio (3 Jogos)'
+                        : `Agendar ${selectedMatchCount} ${
+                            selectedMatchCount === 1 ? 'Amistoso' : 'Amistosos'
+                          }`}
                     </span>
                   </button>
                 </div>
@@ -547,9 +597,7 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
           <Calendar className="w-5 h-5 text-slate-400 shrink-0" />
           <span>
             {availability.reasonClosed ||
-              `Novos convites de pré-temporada abrirão no início da próxima temporada (${
-                isEurope ? `01/07/${year + 1}` : `01/01/${year + 1}`
-              }).`}
+              `Novos convites de pré-temporada abrirão na próxima janela (${nextWindowOpenLabel}).`}
           </span>
         </div>
       )}
@@ -575,14 +623,14 @@ export const PreSeasonTournamentPanel: React.FC<PreSeasonTournamentPanelProps> =
                     {rec.year} · {rec.cupName}
                   </span>
                   <span className="text-slate-400">
-                    {rec.mode === 'FRIENDLIES_2' && rec.summaryText
+                    {(rec.mode === 'FRIENDLIES_1' || rec.mode === 'FRIENDLIES_2') && rec.summaryText
                       ? `· Desempenho: ${rec.summaryText}`
                       : `· Campeão: ${rec.championClubName}`}
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className={rec.userWon ? 'text-amber-300 font-bold' : 'text-slate-400'}>
-                    {rec.mode === 'FRIENDLIES_2'
+                    {rec.mode === 'FRIENDLIES_1' || rec.mode === 'FRIENDLIES_2'
                       ? rec.summaryText || 'Concluído'
                       : `${rec.userRank}º lugar`}
                   </span>
