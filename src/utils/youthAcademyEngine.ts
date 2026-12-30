@@ -21,6 +21,7 @@ import {
 import { ensurePlayerContractFields } from './contractLifecycleEngine';
 import { recordFinanceLedgerMutation } from './financialFairPlayEngine';
 import { getClubEconomyProfile } from './clubEconomyScale';
+import { computeDeterministicMarketValue } from './clubRatingsEngine';
 import {
   getClubMaxYouthPlayers,
   getEffectiveFacilityLevel,
@@ -636,18 +637,18 @@ function calculateYouthMarketValue(
   overall: number,
   potential: number,
   age: number,
-  club?: Club
+  club?: Club,
+  role?: DetailedRole
 ): number {
-  const profile = getClubEconomyProfile(club);
-  const valScale = Math.max(0.28, profile.playerValueScale);
-  const base = Math.max(45_000, (overall - 50) * 180_000 * valScale);
-  const potPremium = Math.max(0, potential - 72) * 140_000 * valScale;
-  const ageFactor = age <= 16 ? 1.2 : age === 17 ? 1.1 : 1.0;
-  const step = base < 200_000 ? 10_000 : 25_000;
-  return Math.max(
-    profile.playerValueFloor,
-    Math.round(((base + potPremium) * ageFactor) / step) * step
-  );
+  return computeDeterministicMarketValue({
+    overall,
+    age,
+    division: club?.division,
+    clubContext: club,
+    potential,
+    detailedRole: role,
+    contractYears: 3,
+  });
 }
 
 function calculateYouthRookieWage(overall: number, club: Club): number {
@@ -724,7 +725,7 @@ function buildGeneratedYouthBoy(params: {
   const preferredFoot: 'Destro' | 'Canhoto' | 'Ambidestro' =
     footRoll > 0.92 ? 'Ambidestro' : footRoll > 0.28 ? 'Destro' : 'Canhoto';
 
-  const marketValue = calculateYouthMarketValue(overall, potential, age, club);
+  const marketValue = calculateYouthMarketValue(overall, potential, age, club, role);
   const wage = calculateYouthRookieWage(overall, club);
 
   const player: Player = ensurePlayerContractFields(

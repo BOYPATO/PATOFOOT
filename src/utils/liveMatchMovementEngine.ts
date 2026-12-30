@@ -223,8 +223,17 @@ export interface LivePitchAgent {
   lane: 'TOP' | 'HALF_TOP' | 'CENTER' | 'HALF_BOTTOM' | 'BOTTOM';
   overall: number;
   condition: number;
+  passing: number;
+  shooting: number;
+  pace: number;
+  defending: number;
+  physical: number;
+  preferredFoot: 'Destro' | 'Canhoto' | 'Ambidestro';
+  matchStamina: number; // 0..1 continuous match energy tank
+  sprintEnergy: number; // 0..1 short-burst sprint energy (recovers when jogging)
   fatigue: number; // 0 (fresh) .. 1 (exhausted late game)
   reactionTimer: number; // 0.15s..0.35s human reaction delay before intercepting/claiming
+  readDelay: number; // 0.18s..0.45s scanning/reading delay before passing on receipt
   intent: AgentIntent;
   sprintRatio: number; // 0..1 visual & physics sprint intensity
   burstTimer: number;
@@ -343,6 +352,87 @@ function humanReactionDelaySec(overall: number, fatigue: number): number {
   // 150 ms for elite fresh players up to 350 ms for lower-OVR / fatigued players
   const skillFactor = clamp((95 - overall) / 38, 0, 1);
   return clamp(0.15 + skillFactor * 0.11 + fatigue * 0.09, 0.15, 0.35);
+}
+
+/**
+ * Reading / scanning time before executing a pass (0.18s for elite playmakers .. 0.45s for low-OVR/tired players).
+ */
+function computeReadingDelaySec(ag: LivePitchAgent, minute: number): number {
+  const passRating = clamp(ag.passing * 0.65 + ag.overall * 0.35, 50, 96);
+  const skillFactor = clamp((94 - passRating) / 42, 0, 1);
+  const post65Penalty = minute >= 65 ? clamp((minute - 65) / 25, 0, 1) * ag.fatigue * 0.06 : 0;
+  return clamp(0.18 + skillFactor * 0.18 + ag.fatigue * 0.07 + post65Penalty, 0.18, 0.45);
+}
+
+function resolveAgentAttrs(p: Player): {
+  passing: number;
+  shooting: number;
+  pace: number;
+  defending: number;
+  physical: number;
+  preferredFoot: 'Destro' | 'Canhoto' | 'Ambidestro';
+} {
+  const ovr = p.overall || 72;
+  const attr = p.attributes;
+  return {
+    passing: attr?.passing ?? clamp(ovr + (p.detailedRole === 'MEI' ? 4 : p.detailedRole === 'ZAG' ? -4 : 0), 42, 96),
+    shooting: attr?.shooting ?? clamp(ovr + (p.detailedRole === 'ATA' ? 5 : p.detailedRole === 'ZAG' ? -14 : -4), 38, 96),
+    pace: attr?.pace ?? clamp(ovr + (p.detailedRole === 'LAT' || p.detailedRole === 'ATA' ? 4 : p.detailedRole === 'GOL' ? -18 : 0), 42, 97),
+    defending: attr?.defending ?? clamp(ovr + (p.detailedRole === 'ZAG' ? 6 : p.detailedRole === 'ATA' ? -18 : -4), 38, 96),
+    physical: attr?.physical ?? clamp(ovr + (p.detailedRole === 'ZAG' ? 5 : 0), 42, 96),
+    preferredFoot: p.preferredFoot || 'Destro',
+  };
+}
+
+/**
+ * Estimates weak-foot error multiplier (1.0 = strong/ambidestro, up to 1.48 on sharp off-foot angles).
+ */
+function computeWeakFootMultiplier(
+  ag: LivePitchAgent,
+  fromX: number,
+  fromY: number,
+  toX: number,
+  toY: number,
+  defLeft: boolean
+): number {
+  if (ag.preferredFoot === 'Ambidestro') return 1.0;
+  const dir = defLeft ? 1 : -1;
+  // Local lateral angle relative to attacking direction (+ = player's right side when attacking)
+  const localDx = (toX - fromX) * dir;
+  const localDy = (toY - fromY) * dir;
+  if (localDx < -4) return 1.15;
+  const lateralAngle = Math.atan2(localDy, Math.max(2, localDx));
+  // Shooting/passing strongly across to the left side favours Canhoto; strongly right favours Destro
+  const isStrongSide =
+    ag.preferredFoot === 'Destro' ? lateralAngle >= -0.22 : lateralAngle <= 0.22;
+  if (isStrongSide) return 1.0;
+  return clamp(1.12 + Math.abs(lateralAngle) * 0.34, 1.12, 1.48);
+}
+
+/**
+ * Counts opposing defenders positioned tightly inside the shot corridor toward the goal mouth.
+ */
+function countShotBlockers(
+  state: LiveEngineState,
+  shooter: LivePitchAgent,
+  goalX: number,
+  goalY: number
+): number {
+  const sdx = goalX - shooter.x;
+  const sdy = goalY - shooter.y;
+  const lenSq = Math.max(1, sdx * sdx + sdy * sdy);
+  let blockers = 0;
+  state.agents.forEach((opp) => {
+    if (opp.team === shooter.team || opp.isGk) return;
+    const proj = ((opp.x - shooter.x) * sdx + (opp.y - shooter.y) * sdy) / lenSq;
+    if (proj <= 0.04 || proj >= 0.92) return;
+    const lx = shooter.x + proj * sdx;
+    const ly = shooter.y + proj * sdy;
+    if (Math.hypot(opp.x - lx, opp.y - ly) < 3.6) {
+      blockers += 1;
+    }
+  });
+  return blockers;
 }
 
 /**
@@ -547,6 +637,8 @@ export function createInitialLiveEngineState(
         : clamp(100 - (100 - slot.baseX) * 0.78, 51.5, 88);
       const startY = clamp(slot.baseY, 10, 90);
 
+      const attrs = resolveAgentAttrs(p);
+      const initCond = p.condition ?? 100;
       agents.set(p.id, {
         id: p.id,
         team,
@@ -567,9 +659,18 @@ export function createInitialLiveEngineState(
         isGk,
         lane: inferAgentLane(slot.baseY),
         overall: p.overall || 72,
-        condition: p.condition ?? 100,
-        fatigue: 0,
+        condition: initCond,
+        passing: attrs.passing,
+        shooting: attrs.shooting,
+        pace: attrs.pace,
+        defending: attrs.defending,
+        physical: attrs.physical,
+        preferredFoot: attrs.preferredFoot,
+        matchStamina: clamp(initCond / 100, 0.35, 1),
+        sprintEnergy: 1.0,
+        fatigue: clamp((100 - initCond) / 95, 0, 0.45),
         reactionTimer: 0,
+        readDelay: 0.24,
         intent: isGk ? 'SWEEP_GK' : 'SUPPORT',
         sprintRatio: 0,
         burstTimer: 0.4 + seed * 1.8,
@@ -718,11 +819,13 @@ function syncAgentsRoster(state: LiveEngineState, ctx: EngineStepContext): void 
       const { role, isGk } = resolveEffectiveRole(p);
       const existing = state.agents.get(p.id);
 
+      const attrs = resolveAgentAttrs(p);
       if (!existing) {
         // Newly substituted-in player runs onto the pitch from the touchline at halfway!
         const seed = hashPlayerSeed(p.id);
         const entryX = 50 + (defendsLeft ? -2 : 2);
         const entryY = 95;
+        const initCond = p.condition ?? 100;
         state.agents.set(p.id, {
           id: p.id,
           team,
@@ -743,9 +846,18 @@ function syncAgentsRoster(state: LiveEngineState, ctx: EngineStepContext): void 
           isGk,
           lane: inferAgentLane(slot.baseY),
           overall: p.overall || 72,
-          condition: p.condition ?? 100,
-          fatigue: clamp((100 - (p.condition ?? 95)) / 75, 0, 0.5),
+          condition: initCond,
+          passing: attrs.passing,
+          shooting: attrs.shooting,
+          pace: attrs.pace,
+          defending: attrs.defending,
+          physical: attrs.physical,
+          preferredFoot: attrs.preferredFoot,
+          matchStamina: clamp(initCond / 100, 0.35, 1),
+          sprintEnergy: 1.0,
+          fatigue: clamp((100 - initCond) / 90, 0, 0.5),
           reactionTimer: 0.18,
+          readDelay: 0.24,
           intent: isGk ? 'SWEEP_GK' : 'SUPPORT',
           sprintRatio: 0.7,
           burstTimer: 0.8 + seed * 1.4,
@@ -762,6 +874,12 @@ function syncAgentsRoster(state: LiveEngineState, ctx: EngineStepContext): void 
         existing.lane = inferAgentLane(slot.baseY);
         existing.overall = p.overall || existing.overall;
         existing.condition = p.condition ?? existing.condition;
+        existing.passing = attrs.passing;
+        existing.shooting = attrs.shooting;
+        existing.pace = attrs.pace;
+        existing.defending = attrs.defending;
+        existing.physical = attrs.physical;
+        existing.preferredFoot = attrs.preferredFoot;
 
         if (halfSwitched) {
           existing.x = isGk
@@ -2354,15 +2472,30 @@ function launchShotBall(
   toY: number,
   team: TeamSide,
   isGoal: boolean,
-  loft: number = 0.18
+  loft: number = 0.18,
+  shooter?: LivePitchAgent | null,
+  defLeft?: boolean,
+  minute: number = 45
 ): void {
+  let finalToY = toY;
+  // Combine distance, player speed, preferred foot, shooting attr, and late-game fatigue on open-play shots
+  if (!isGoal && shooter && defLeft !== undefined) {
+    const dist = Math.hypot(toX - fromX, toY - fromY);
+    const speedMag = Math.hypot(shooter.vx, shooter.vy);
+    const wfMult = computeWeakFootMultiplier(shooter, fromX, fromY, toX, toY, defLeft);
+    const post65Err = minute >= 65 ? clamp((minute - 65) / 25, 0, 1) * shooter.fatigue * 1.8 : 0;
+    const skillInv = clamp((92 - shooter.shooting) / 48, 0.08, 1);
+    const scatter =
+      (dist * 0.055 + speedMag * 0.075 + shooter.fatigue * 1.9 + post65Err) * skillInv * wfMult;
+    finalToY = clamp(toY + (Math.random() - 0.5) * scatter * 2.1, 36.5, 63.5);
+  }
   const dx = toX - fromX;
-  const dy = toY - fromY;
-  const flightTime = 0.24;
+  const dy = finalToY - fromY;
+  const flightTime = 0.25;
   state.ball.carrierId = null;
   state.ball.passFromId = null;
   state.ball.passTargetId = null;
-  state.ball.passTargetPos = { x: toX, y: toY };
+  state.ball.passTargetPos = { x: toX, y: finalToY };
   state.ball.x = fromX;
   state.ball.y = fromY;
   state.ball.prevX = fromX;
@@ -2372,7 +2505,7 @@ function launchShotBall(
   state.ball.z = 0.05;
   state.ball.prevZ = 0.05;
   state.ball.vz = loft * 3.2;
-  state.ball.spin = clamp((toY - fromY) * 0.012, -0.55, 0.55);
+  state.ball.spin = clamp((finalToY - fromY) * 0.012, -0.55, 0.55);
   state.ball.reboundHandled = false;
   state.ball.lastTouchTeam = team;
   state.ball.decisionCooldown = isGoal ? 1.4 : 0.65;
@@ -2380,7 +2513,7 @@ function launchShotBall(
   else state.liveStats.awayShots += 1;
   spawnPitchEffect(state, 'SHOT_BLAST', fromX, fromY, 0.45, isGoal ? '#fde047' : '#fb923c');
   pushBallTrailPoint(state.ball.trail, fromX, fromY, 0.05, true, 5);
-  pushBallTrailPoint(state.ball.trail, toX, toY, loft, true, 5);
+  pushBallTrailPoint(state.ball.trail, toX, finalToY, loft, true, 5);
 }
 
 /**
@@ -2470,9 +2603,27 @@ function executePass(
   const fromX = state.ball.x;
   const fromY = state.ball.y;
 
-  // Fatigue + pressure + OVR subtly affect pass precision in the final minutes
-  const passFatigueErr = passer.fatigue * 2.1 + clamp((82 - passer.overall) * 0.04, 0, 1.4);
-  const errSpread = passKind === 'SHORT' || passKind === 'ONE_TWO' ? passFatigueErr * 0.45 : passFatigueErr;
+  // Combined human pass inaccuracy: distance + passer speed + preferred foot + fatigue (post-65 ramp) + pressure
+  const rawDx = receiver.x + leadX - fromX;
+  const rawDy = receiver.y + leadY - fromY;
+  const rawDist = Math.max(1, Math.hypot(rawDx, rawDy));
+  const passerSpeed = Math.hypot(passer.vx, passer.vy);
+  const passerDefLeft = ctx ? (passer.team === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft) : true;
+  const wfMult = computeWeakFootMultiplier(passer, fromX, fromY, receiver.x + leadX, receiver.y + leadY, passerDefLeft);
+  const post65Err = ctx && ctx.minute >= 65 ? clamp((ctx.minute - 65) / 25, 0, 1) * passer.fatigue * 1.15 : 0;
+  let nearbyPressErr = 0;
+  state.agents.forEach((opp) => {
+    if (opp.team !== passer.team && !opp.isGk) {
+      const d = Math.hypot(opp.x - passer.x, opp.y - passer.y);
+      if (d < 5.0) nearbyPressErr = Math.max(nearbyPressErr, (5.0 - d) * 0.28);
+    }
+  });
+  const passSkillInv = clamp((95 - passer.passing) / 48, 0.14, 1.05);
+  const distErr = rawDist * 0.032;
+  const speedErr = passerSpeed * 0.045;
+  const fatigueErr = passer.fatigue * 1.65 + post65Err;
+  const baseErr = (distErr + speedErr + fatigueErr + nearbyPressErr) * passSkillInv * wfMult;
+  const errSpread = passKind === 'SHORT' || passKind === 'ONE_TWO' ? baseErr * 0.55 : baseErr * 1.1;
   const errX = (Math.random() - 0.5) * errSpread;
   const errY = (Math.random() - 0.5) * errSpread;
 
@@ -3008,23 +3159,24 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
     let attProg: number;
 
     if (hasBall) {
-      // In possession: shape stretches organically (width + vertical depth between lines ~17-20%)
+      // In possession: structured stretch while staying connected (~30-42m total length)
       defProg = clamp(0.16 + ballProg * 0.37 + prof.lineHeightBias * 0.42, 0.13, 0.54);
-      const midGap = state.counterAttackTimer > 0 ? 0.21 : 0.175;
-      midProg = clamp(Math.max(defProg + midGap, ballProg + 0.01), 0.31, 0.76);
-      const attGap = state.counterAttackTimer > 0 ? 0.20 : 0.165;
-      attProg = clamp(Math.max(midProg + attGap, ballProg + 0.16), 0.50, 0.90);
+      const midGap = state.counterAttackTimer > 0 ? 0.19 : 0.165;
+      midProg = clamp(Math.max(defProg + midGap, ballProg + 0.01), 0.30, 0.74);
+      const attGap = state.counterAttackTimer > 0 ? 0.19 : 0.16;
+      attProg = clamp(Math.min(defProg + 0.40, Math.max(midProg + attGap, ballProg + 0.15)), 0.48, 0.90);
     } else {
-      // Out of possession: disciplined real-world compact block (total team length ~27-31% of pitch!)
-      defProg = clamp(0.11 + ballProg * 0.40 + prof.lineHeightBias * 0.50, 0.10, 0.49);
-      midProg = clamp(defProg + 0.135, 0.24, 0.65);
-      attProg = clamp(midProg + (prof.directness > 0.65 ? 0.165 : 0.135), 0.38, 0.80);
+      // Out of possession: strict real-world 25m-38m compactness (0.24..0.36 of pitch length!)
+      defProg = clamp(0.11 + ballProg * 0.40 + prof.lineHeightBias * 0.46, 0.10, 0.49);
+      const compactTargetLen = clamp(0.24 + prof.directness * 0.10 + (state.counterAttackTimer > 0 ? 0.02 : 0), 0.24, 0.36);
+      midProg = clamp(defProg + compactTargetLen * 0.48, 0.23, 0.66);
+      attProg = clamp(defProg + compactTargetLen, 0.35, 0.82);
     }
 
     const toPitchX = (prog: number) => (defLeft ? prog * 100 : (1 - prog) * 100);
     const blockCenterY = hasBall
       ? clamp(50 + (state.ball.y - 50) * 0.24, 34, 66)
-      : clamp(50 + (state.ball.y - 50) * 0.46, 26, 74);
+      : clamp(50 + (state.ball.y - 50) * 0.48, 25, 75);
 
     return {
       defLineX: toPitchX(defProg),
@@ -3043,11 +3195,29 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
   const homeDefLineX = homeLines.defLineX;
   const awayDefLineX = awayLines.defLineX;
 
-  // Strictly cap direct ball pressing to MAX 1 presser + MAX 1 nearby cover defender (zero swarming!)
+  // Strictly cap direct ball pressing to MAX 1 presser + MAX 1 diagonal cover defender (zero swarming!)
   const defendingTeam: TeamSide = livePossTeam === 'home' ? 'away' : 'home';
   const defProfile = defendingTeam === 'home' ? homeProfile : awayProfile;
   if (livePossTeam === 'home') state.liveStats.homePossTicks += 1;
   else state.liveStats.awayPossTicks += 1;
+
+  // Slow down counter-attack transitions automatically once defending team has >= 6 outfield players set goal-side!
+  if (state.counterAttackTimer > 0) {
+    const atkDefLeft = livePossTeam === 'home' ? ctx.homeDefendsLeft : !ctx.homeDefendsLeft;
+    let settledDefsBehindBall = 0;
+    state.agents.forEach((ag) => {
+      if (ag.team === defendingTeam && !ag.isGk) {
+        const isGoalSide = atkDefLeft ? ag.x > state.ball.x + 2.5 : ag.x < state.ball.x - 2.5;
+        if (isGoalSide) settledDefsBehindBall += 1;
+      }
+    });
+    if (settledDefsBehindBall >= 6) {
+      state.counterAttackTimer = Math.max(0, state.counterAttackTimer - dt * 2.8);
+      if (state.counterAttackTimer <= 0.1) {
+        state.buildUpPhase = 'CONSTRUCAO';
+      }
+    }
+  }
 
   _scratchDefOutfield.length = 0;
   let closestDef1: LivePitchAgent | null = null;
@@ -3056,10 +3226,29 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
   let minD2 = Infinity;
 
   state.agents.forEach((a) => {
-    // Progressive fatigue driven by match minute, current condition, and work rate
-    const minuteFatigue = clamp((ctx.minute / 92) * 0.58, 0, 0.62);
-    const condFatigue = clamp((100 - a.condition) / 90, 0, 0.55);
-    a.fatigue = clamp(Math.max(minuteFatigue * (a.isGk ? 0.3 : 1), condFatigue), 0, 1);
+    // Separated energy model: continuous matchStamina vs short-burst sprintEnergy
+    const physFactor = clamp((a.physical - 50) / 50, 0, 1); // higher physical = slower drain & faster recovery
+    const post65Mult = ctx.minute >= 65 ? 1 + clamp((ctx.minute - 65) / 25, 0, 1) * 0.65 : 1;
+    const isGkMult = a.isGk ? 0.25 : 1;
+
+    // Drain continuous match stamina gently over time + sprint work
+    const baseMinuteDrain = (ctx.minute / 95) * 0.56 * isGkMult;
+    const condCeiling = clamp(a.condition / 100, 0.35, 1);
+    const workDrain = (a.sprintRatio > 0.7 ? 0.0028 : 0.0007) * post65Mult * (1.15 - physFactor * 0.35) * isGkMult * dt;
+    a.matchStamina = clamp(Math.min(condCeiling, Math.max(a.matchStamina - workDrain, 1 - baseMinuteDrain)), 0.18, 1);
+
+    // Sprint burst tank drains during hard sprints and recovers during jogging/standing (slower after 65')
+    if (a.sprintRatio > 0.76 && !a.isGk) {
+      const drainRate = (0.14 - physFactor * 0.035) * post65Mult;
+      a.sprintEnergy = clamp(a.sprintEnergy - drainRate * dt, 0, 1);
+    } else {
+      const recovRate = (0.16 + physFactor * 0.05) / (ctx.minute >= 65 ? 1.38 : 1.0);
+      a.sprintEnergy = clamp(a.sprintEnergy + recovRate * dt, 0, 1);
+    }
+
+    // Combined fatigue index drives top speed, recovery, reading time, and technical errors
+    a.fatigue = clamp((1 - a.matchStamina) * 0.72 + (1 - a.sprintEnergy) * 0.28, 0, 1);
+
     if (a.reactionTimer > 0) {
       a.reactionTimer = Math.max(0, a.reactionTimer - dt);
     }
@@ -3081,7 +3270,7 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
 
   state.presserId = closestDef1 ? (closestDef1 as LivePitchAgent).id : null;
   state.coverId =
-    closestDef2 && (minD2 < 19 || defProfile.pressCount >= 2)
+    closestDef2 && (minD2 < 20 || defProfile.pressCount >= 2)
       ? (closestDef2 as LivePitchAgent).id
       : null;
 
@@ -3388,22 +3577,47 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
     }
 
     if (ag.id === state.coverId) {
-      // Single nearby cover defender guards the goal-side shadow & cuts diagonal pass lane (never swarms ball!)
+      // Single diagonal cover defender protects goal-side shadow & closes angled forward pass lane!
       ag.intent = 'COVER_BALL';
       const goalDx = ownGoalX - state.ball.x;
       const goalDy = 50 - state.ball.y;
       const gDist = Math.max(1, Math.hypot(goalDx, goalDy));
-      const coverOffset = defProfile.pressCount >= 2 ? 6.2 : 8.5;
-      ag.targetX = clamp(state.ball.x + (goalDx / gDist) * coverOffset, 6, 94);
-      ag.targetY = clamp(state.ball.y + (goalDy / gDist) * coverOffset + (ag.baseY < state.ball.y ? -3.2 : 3.2), 8, 92);
+      const coverOffset = defProfile.pressCount >= 2 ? 6.8 : 9.2;
+      const perpX = -goalDy / gDist;
+      const perpY = goalDx / gDist;
+      const sideSign = ag.baseY < state.ball.y ? -1 : 1;
+      ag.targetX = clamp(state.ball.x + (goalDx / gDist) * coverOffset + perpX * sideSign * 4.2, 6, 94);
+      ag.targetY = clamp(state.ball.y + (goalDy / gDist) * coverOffset + perpY * sideSign * 4.6, 9, 91);
       ag.sprintRatio = 0.72;
       return;
     }
 
-    // Unified Lateral Basculação: the whole defending team compresses horizontally toward the ball corridor!
-    const lateralShift = (ownLines.blockCenterY - 50) * 0.82;
-    const compressedWidthY = 50 + (ag.baseY - 50) * 0.76 + lateralShift;
-    const compactY = clamp(compressedWidthY + ag.roamDy * 0.16, 11, 89);
+    // Unified Lateral Basculação: fullbacks & wingers tuck decisively inside out of possession!
+    const lateralShift = (ownLines.blockCenterY - 50) * 0.85;
+    const widthCompression = ag.lane === 'TOP' || ag.lane === 'BOTTOM' ? 0.66 : 0.74;
+    const compressedWidthY = 50 + (ag.baseY - 50) * widthCompression + lateralShift;
+    const compactY = clamp(compressedWidthY + ag.roamDy * 0.14, 13, 87);
+
+    // Helper: shift midfielder slightly onto the passing lane connecting the ball to the nearest opposing forward
+    const findLaneShadowTarget = (baseX: number, baseY: number): { x: number; y: number } => {
+      let closestThreat: LivePitchAgent | null = null;
+      let bestThreatDist = 22;
+      state.agents.forEach((opp) => {
+        if (opp.team !== ag.team && !opp.isGk && opp.id !== state.ball.carrierId) {
+          const d = Math.hypot(opp.x - baseX, opp.y - baseY);
+          if (d < bestThreatDist) {
+            bestThreatDist = d;
+            closestThreat = opp;
+          }
+        }
+      });
+      if (!closestThreat) return { x: baseX, y: baseY };
+      const t = closestThreat as LivePitchAgent;
+      return {
+        x: baseX * 0.62 + (state.ball.x * 0.35 + t.x * 0.65) * 0.38,
+        y: baseY * 0.62 + (state.ball.y * 0.35 + t.y * 0.65) * 0.38,
+      };
+    };
 
     if (ag.role === 'ZAG' || ag.role === 'LAT') {
       // Only break the flat defensive line if an attacker is making a dangerous run inside or near the box!
@@ -3437,33 +3651,40 @@ export function stepLiveMatchEngine(state: LiveEngineState, ctx: EngineStepConte
         // Crisp, real-world flat defensive line!
         ag.intent = 'HOLD_LINE';
         const lateralTuck =
-          ag.role === 'LAT' && Math.abs(state.ball.y - ag.baseY) > 34
-            ? (50 - ag.baseY) * 0.22 // Far-side fullback tucks in to close back post
+          ag.role === 'LAT' && Math.abs(state.ball.y - ag.baseY) > 28
+            ? (50 - ag.baseY) * 0.28 // Far-side fullback tucks inside to protect half-space/back post
             : 0;
         const latStepOut =
-          ag.role === 'LAT' && Math.abs(state.ball.y - ag.baseY) < 20 ? dir * 2.2 : 0;
+          ag.role === 'LAT' && Math.abs(state.ball.y - ag.baseY) < 20 ? dir * 2.0 : 0;
         ag.targetX = clamp(ownDefLineX + latStepOut + ag.roamDx * 0.14, 5.5, 94.5);
-        ag.targetY = clamp(compactY + lateralTuck, 10, 90);
+        ag.targetY = clamp(compactY + lateralTuck, 12, 88);
         ag.sprintRatio = 0.56;
       }
       return;
     }
 
     if (ag.role === 'VOL' || ag.role === 'MEI') {
-      // Compact Midfield Line directly screening central lanes ~13.5% ahead of the backline!
+      // Compact Midfield Line actively closing passing lanes between ball & opposing receivers!
       ag.intent = 'COVER_SHADOW';
-      const roleStagger = ag.role === 'VOL' ? -dir * 2.2 : dir * 2.2;
-      ag.targetX = clamp(ownLines.midLineX + roleStagger + ag.roamDx * 0.22, 10, 90);
-      ag.targetY = clamp(compactY + (state.ball.y - compressedWidthY) * 0.14, 12, 88);
+      const roleStagger = ag.role === 'VOL' ? -dir * 2.0 : dir * 2.0;
+      const rawX = clamp(ownLines.midLineX + roleStagger + ag.roamDx * 0.18, 10, 90);
+      const rawY = clamp(compactY + (state.ball.y - compressedWidthY) * 0.14, 14, 86);
+      const shadowed = findLaneShadowTarget(rawX, rawY);
+      ag.targetX = clamp(shadowed.x, 10, 90);
+      ag.targetY = clamp(shadowed.y, 13, 87);
       ag.sprintRatio = 0.62;
       return;
     }
 
-    // Attacking Line (ATA) out of possession: holds top block line, closes CB lanes, stays ready for counter!
-    ag.intent = 'SUPPORT';
-    ag.targetX = clamp(ownLines.attLineX + ag.roamDx * 0.30, 16, 84);
-    ag.targetY = clamp(50 + (ag.baseY - 50) * 0.80 + lateralShift * 0.72, 14, 86);
-    ag.sprintRatio = 0.50;
+    // Attacking Line (ATA) out of possession: wingers tuck inside, forwards screen CBs & wait for transition
+    ag.intent = 'COVER_SHADOW';
+    const rawAttX = clamp(ownLines.attLineX + ag.roamDx * 0.24, 16, 84);
+    const attWidth = ag.lane === 'TOP' || ag.lane === 'BOTTOM' ? 0.64 : 0.78;
+    const rawAttY = clamp(50 + (ag.baseY - 50) * attWidth + lateralShift * 0.75, 16, 84);
+    const attShadow = findLaneShadowTarget(rawAttX, rawAttY);
+    ag.targetX = clamp(attShadow.x, 16, 84);
+    ag.targetY = clamp(attShadow.y, 15, 85);
+    ag.sprintRatio = 0.52;
   });
 
   // Step 2: Integrate smooth velocity/inertia steering & pairwise player separation
@@ -3545,19 +3766,20 @@ function integrateAgentPhysics(
 
   for (let i = 0; i < count; i++) {
     const ag = _scratchAgents[i];
-    // Speed & acceleration reduced progressively by fatigue in late-game minutes
-    const staminaFactor = (0.80 + clamp(ag.condition, 35, 100) * 0.0022) * (1 - ag.fatigue * 0.22);
-    const ovrFactor = 0.88 + clamp(ag.overall - 60, 0, 38) * 0.0055;
+    // Separated energy impact: matchStamina limits sustained pace; depleted sprintEnergy throttles explosive bursts!
+    const staminaFactor = (0.78 + ag.matchStamina * 0.24) * (0.86 + ag.sprintEnergy * 0.14);
+    const paceFactor = 0.84 + clamp(ag.pace - 55, 0, 44) * 0.0062;
     const rolePace =
       ag.role === 'LAT' || ag.role === 'ATA'
-        ? 1.08
+        ? 1.07
         : ag.role === 'MEI'
-        ? 1.03
+        ? 1.02
         : ag.isGk
-        ? 0.95
+        ? 0.94
         : 0.97;
 
-    const topSpeed = (9.5 + ag.sprintRatio * 8.2) * staminaFactor * ovrFactor * rolePace;
+    const effectiveSprint = ag.sprintEnergy > 0.08 ? ag.sprintRatio : Math.min(ag.sprintRatio, 0.52);
+    const topSpeed = (9.4 + effectiveSprint * 8.1) * staminaFactor * paceFactor * rolePace;
     const dx = ag.targetX - ag.x;
     const dy = ag.targetY - ag.y;
     const dist = Math.hypot(dx, dy);
@@ -3694,8 +3916,9 @@ function stepBallAndDecisions(
         state.ball.decisionCooldown = 0.34;
         state.recentPasses = [];
         state.possessionPassCount = 0;
-        if (tacklerProg < 0.58) {
-          state.counterAttackTimer = 3.5;
+        if (tacklerProg > 0.22 && tacklerProg < 0.74) {
+          // 4s–8s dynamic counter-attack window after winning the ball in midfield!
+          state.counterAttackTimer = 4.5 + Math.random() * 3.0;
           state.buildUpPhase = 'CONTRA_ATAQUE';
         }
         return;
@@ -3711,26 +3934,27 @@ function stepBallAndDecisions(
     const underHeavyPressure = closestDefDist < 5.4;
     const quickComboReady =
       state.possessionPassCount >= 2 && carrierProg > 0.54 && prof.directness < 0.5;
+    // Respect scanning / reading delay (0.18s..0.45s scaled by passing/OVR/fatigue)
     const minHold = carrier.isGk
-      ? 0.42
+      ? 0.36
       : underHeavyPressure
-      ? 0.24
+      ? Math.max(0.18, carrier.readDelay * 0.78)
       : quickComboReady
-      ? 0.26
-      : 0.46;
+      ? Math.max(0.20, carrier.readDelay * 0.85)
+      : Math.max(carrier.readDelay, 0.34);
     const maxHold = carrier.isGk
       ? 0.85
       : carrier.role === 'ZAG' || carrier.role === 'VOL'
-      ? 0.98
+      ? 1.02
       : carrier.role === 'ATA' || carrier.role === 'LAT'
-      ? 1.48
-      : 1.15;
+      ? 1.52
+      : 1.18;
 
     if (
       state.ball.decisionCooldown <= 0 &&
       (state.ball.carrierHoldTime >= maxHold ||
         (state.ball.carrierHoldTime >= minHold &&
-          (underHeavyPressure || state.counterAttackTimer > 0 || Math.random() < 0.46)))
+          (underHeavyPressure || state.counterAttackTimer > 0 || Math.random() < 0.44)))
     ) {
       let bestTeammate: LivePitchAgent | null = null;
       let bestLeadX = 0;
@@ -3883,9 +4107,13 @@ function stepBallAndDecisions(
           }
         }
 
-        // Safe recycling back-pass when heavily pressed instead of forcing a turnover!
-        if (underHeavyPressure && forwardGain < 0 && minOppToTarget > 9 && laneBlockedPenalty < 4) {
-          score += 13;
+        // Safe recycling back-pass through CB/DM when pressed or when forward lanes are clogged!
+        if (forwardGain <= 2 && minOppToTarget > 8.5 && laneBlockedPenalty < 5) {
+          if (underHeavyPressure) {
+            score += mate.role === 'ZAG' || mate.role === 'VOL' ? 18 : 13;
+          } else if (mate.role === 'ZAG' || mate.role === 'VOL') {
+            score += 6;
+          }
         }
 
         // Short-passing triangles & rhythm
@@ -3924,10 +4152,17 @@ function stepBallAndDecisions(
         }
       });
 
-      // Utility competition: compare best pass vs continuing to dribble/take-on vs opportunistic visual shot!
+      // Explicit 4-option contextual utility scoring: Safe Pass, Vertical Pass, Dribble Space, Shot!
       const oppGoalX = defLeft ? 96.5 : 3.5;
       const distToGoal = Math.hypot(oppGoalX - carrier.x, 50 - carrier.y);
       const ovrBonus = clamp((carrier.overall - 65) / 30, 0, 1);
+      const shootBonus = clamp((carrier.shooting - 65) / 30, 0, 1);
+      const shotBlockers = distToGoal < 30 ? countShotBlockers(state, carrier, oppGoalX, 50) : 0;
+      const absAngleY = Math.abs(carrier.y - 50);
+      const outsideBoxPenalty = distToGoal > 19 ? (distToGoal - 19) * 2.1 : 0;
+      const narrowAnglePenalty = absAngleY > 15 ? (absAngleY - 15) * 1.35 : 0;
+      const blockerPenalty = shotBlockers * 16;
+
       const dribbleUtility =
         !carrier.isGk && closestDefDist > 4.6
           ? 14 + ovrBonus * 8 + (carrier.role === 'ATA' || carrier.role === 'LAT' ? 8 : 0) - carrier.fatigue * 6
@@ -3937,15 +4172,34 @@ function stepBallAndDecisions(
           ? 10 + ovrBonus * 14 - nearbyDefCount * 3.5 - carrier.fatigue * 7
           : -15;
       const shotUtility =
-        !carrier.isGk && distToGoal < 24 && Math.abs(carrier.y - 50) < 22 && state.setPieceCooldown <= 0
-          ? 16 + (24 - distToGoal) * 1.15 + ovrBonus * 10 - (underHeavyPressure ? 10 : 0) - carrier.fatigue * 5
+        !carrier.isGk && distToGoal < 26 && absAngleY < 24 && state.setPieceCooldown <= 0
+          ? 18 +
+            (26 - distToGoal) * 1.05 +
+            shootBonus * 10 -
+            outsideBoxPenalty -
+            narrowAnglePenalty -
+            blockerPenalty -
+            (underHeavyPressure ? 9 : 0) -
+            carrier.fatigue * 5
           : -99;
 
-      if (shotUtility > bestScore && shotUtility > dribbleUtility && Math.random() < 0.22) {
+      if (shotUtility > bestScore && shotUtility > dribbleUtility && Math.random() < 0.24) {
         const goalTargetY = 44.5 + Math.random() * 11;
-        launchShotBall(state, carrier.x, carrier.y, oppGoalX, goalTargetY, carrier.team, false, 0.22);
+        launchShotBall(
+          state,
+          carrier.x,
+          carrier.y,
+          oppGoalX,
+          goalTargetY,
+          carrier.team,
+          false,
+          0.22,
+          carrier,
+          defLeft,
+          ctx.minute
+        );
         state.phase = 'SHOT_SEQUENCE';
-        state.phaseTimer = 0.6;
+        state.phaseTimer = 0.62;
         state.setPieceCooldown = 5.0;
       } else if (bestTeammate && bestScore >= Math.max(dribbleUtility, takeOnUtility) - 2) {
         executePass(state, carrier, bestTeammate, bestLeadX, bestLeadY, bestLoft, ctx, bestKind);
@@ -3979,33 +4233,58 @@ function stepBallAndDecisions(
     state.ball.spin *= Math.pow(0.42, dt);
   }
 
-  // Vertical arc physics for lofted balls
+  // Vertical arc physics for lofted balls (calibrated gravity, bounce restitution & wet grass skid)
   if (state.ball.z > 0 || state.ball.vz !== 0) {
     state.ball.z += state.ball.vz * dt;
-    state.ball.vz -= 5.8 * dt;
+    state.ball.vz -= 6.2 * dt;
     if (state.ball.z <= 0) {
       state.ball.z = 0;
-      const restitution = ctx.isWetPitch ? 0.36 : 0.29;
-      state.ball.vz = Math.abs(state.ball.vz) > 1.1 ? Math.abs(state.ball.vz) * restitution : 0;
+      const restitution = ctx.isWetPitch ? 0.37 : 0.28;
+      state.ball.vz = Math.abs(state.ball.vz) > 1.05 ? Math.abs(state.ball.vz) * restitution : 0;
       if (ctx.isWetPitch) {
-        // Wet turf skip acceleration slightly
-        state.ball.vx *= 1.03;
-        state.ball.vy *= 1.03;
+        // Wet turf skids noticeably faster on bounce
+        state.ball.vx *= 1.04;
+        state.ball.vy *= 1.04;
+      } else {
+        state.ball.vx *= 0.94;
+        state.ball.vy *= 0.94;
       }
     }
   }
 
-  // Realistic rebound impulse off goalposts or diving goalkeeper during shots!
+  // Realistic defender deflections/blocks & live goalpost/keeper rebounds inside the penalty box!
   if (state.phase === 'SHOT_SEQUENCE' && !state.ball.reboundHandled) {
     const nearLeftGoal = state.ball.x <= 4.3 && state.ball.vx < 0;
     const nearRightGoal = state.ball.x >= 95.7 && state.ball.vx > 0;
     if ((nearLeftGoal || nearRightGoal) && state.ball.y >= 40 && state.ball.y <= 60) {
       const hitPost = Math.abs(state.ball.y - 42) < 2.2 || Math.abs(state.ball.y - 58) < 2.2;
       state.ball.vx *= hitPost ? -0.62 : -0.44;
-      state.ball.vy += (Math.random() - 0.5) * 18;
-      state.ball.vz = hitPost ? 1.45 : 0.85;
-      state.ball.spin = (Math.random() - 0.5) * 0.6;
+      state.ball.vy += (Math.random() - 0.5) * 20;
+      state.ball.vz = hitPost ? 1.55 : 0.9;
+      state.ball.spin = (Math.random() - 0.5) * 0.65;
       state.ball.reboundHandled = true;
+      state.phase = 'OPEN_PLAY';
+      state.ball.decisionCooldown = 0.2;
+    } else if (state.ball.z < 0.55) {
+      // Check for defender deflecting/blocking an incoming shot inside the box
+      const defTeamShot: TeamSide = state.ball.lastTouchTeam === 'home' ? 'away' : 'home';
+      let deflected = false;
+      state.agents.forEach((opp) => {
+        if (deflected || opp.team !== defTeamShot || opp.isGk) return;
+        const d = Math.hypot(opp.x - state.ball.x, opp.y - state.ball.y);
+        if (d < 2.0 && Math.random() < 0.34) {
+          deflected = true;
+          state.ball.vx = -state.ball.vx * 0.38 + (Math.random() - 0.5) * 18;
+          state.ball.vy = state.ball.vy * 0.32 + (Math.random() - 0.5) * 22;
+          state.ball.vz = 0.65 + Math.random() * 0.55;
+          state.ball.spin = (Math.random() - 0.5) * 0.7;
+          state.ball.lastTouchTeam = defTeamShot;
+          state.ball.reboundHandled = true;
+          state.phase = 'OPEN_PLAY';
+          state.ball.decisionCooldown = 0.22;
+          spawnPitchEffect(state, 'TACKLE_DUST', state.ball.x, state.ball.y, 0.38, '#e2e8f0');
+        }
+      });
     }
   }
 
@@ -4135,15 +4414,13 @@ function stepBallAndDecisions(
     );
   }
 
-  // Check if a player controls/intercepts the ball! (Respects Z height & 150-350ms human reaction timer)
-  if (state.phase === 'OPEN_PLAY' && state.ball.z < 0.55) {
-    let winner: LivePitchAgent | null = null;
-    let bestPickDist = Infinity;
+  // Check if a player controls/intercepts the ball! (Height-gated, 50/50 duels by physical & reach, first-touch error!)
+  if (state.phase === 'OPEN_PLAY' && state.ball.z < 0.62) {
+    const candidates: Array<{ ag: LivePitchAgent; dist: number; duelScore: number }> = [];
 
     state.agents.forEach((ag) => {
       // Passer doesn't immediately re-collect their own pass in the first 0.2s
       if (ag.id === state.ball.passFromId && state.ball.decisionCooldown > 0.04) return;
-      // Enforce human reaction window (150ms–350ms) before intercepting sudden deflections or turnovers
       const isExpectedTarget = ag.id === state.ball.passTargetId;
       if (!isExpectedTarget && ag.reactionTimer > 0) return;
 
@@ -4152,18 +4429,21 @@ function stepBallAndDecisions(
         : ag.isGk
         ? 3.1
         : ag.team === ctx.preferredPossession
-        ? 2.2
-        : 1.75;
+        ? 2.25
+        : 1.85;
       const d = Math.hypot(ag.x - state.ball.x, ag.y - state.ball.y);
-      if (d <= controlRadius && d < bestPickDist) {
-        bestPickDist = d;
-        winner = ag;
+      if (d <= controlRadius) {
+        // Resolve contested 50/50 balls using body strength (physical), reach, stamina & touch anticipation
+        const bodyFactor = ag.physical * 0.38 + (isExpectedTarget ? 14 : 0) + ag.matchStamina * 12;
+        const reachScore = (controlRadius - d) * 18;
+        const duelScore = bodyFactor + reachScore + (Math.random() - 0.5) * 14;
+        candidates.push({ ag, dist: d, duelScore });
       }
     });
 
     // If ball rolled nearly to a stop with nobody in control, nearest player sprints & collects it
     const ballSpeed = Math.hypot(state.ball.vx, state.ball.vy);
-    if (!winner && ballSpeed < 3.5) {
+    if (candidates.length === 0 && ballSpeed < 3.5) {
       let closestAny: LivePitchAgent | null = null;
       let minAnyDist = Infinity;
       state.agents.forEach((ag) => {
@@ -4179,18 +4459,65 @@ function stepBallAndDecisions(
         collector.targetY = state.ball.y;
         collector.sprintRatio = 0.92;
         if (minAnyDist < 2.9) {
-          winner = collector;
+          candidates.push({ ag: collector, dist: minAnyDist, duelScore: 100 });
         }
       }
     }
 
-    if (winner) {
-      const ctrl = winner as LivePitchAgent;
+    if (candidates.length > 0) {
+      candidates.sort((a, b) => b.duelScore - a.duelScore);
+      const ctrl = candidates[0].ag;
+      const isContested = candidates.length > 1 && candidates[1].ag.team !== ctrl.team;
       const isInterception = ctrl.team !== state.ball.lastTouchTeam;
       if (!isInterception && state.ball.passFromId) {
         if (ctrl.team === 'home') state.liveStats.homePassesOk += 1;
         else state.liveStats.awayPassesOk += 1;
       }
+
+      // Compute nearest opponent pressure for realistic first-touch ("toque de domínio") control error!
+      let nearestOppDist = Infinity;
+      state.agents.forEach((opp) => {
+        if (opp.team !== ctrl.team && !opp.isGk) {
+          const d = Math.hypot(opp.x - state.ball.x, opp.y - state.ball.y);
+          if (d < nearestOppDist) nearestOppDist = d;
+        }
+      });
+      const wasFastPass = ballSpeed > 28 || state.ball.z > 0.2;
+      const underCloseMark = nearestOppDist < 4.5;
+      const controlRating = clamp(ctrl.passing * 0.6 + ctrl.overall * 0.4, 50, 96);
+      const touchMissChance =
+        !ctrl.isGk && (wasFastPass || underCloseMark || isContested)
+          ? clamp(
+              ((100 - controlRating) / 145) *
+                (underCloseMark ? 1.4 : 0.7) *
+                (wasFastPass ? 1.3 : 0.85) *
+                (1 + ctrl.fatigue * 0.55) *
+                (ctx.minute >= 65 ? 1.2 : 1),
+              0.01,
+              0.24
+            )
+          : 0;
+
+      if (touchMissChance > 0 && Math.random() < touchMissChance) {
+        // Heavy first touch! Ball bounces slightly ahead into contested space instead of sticking to feet
+        const pushAngle = Math.atan2(state.ball.vy || Math.sin(ctrl.heading), state.ball.vx || Math.cos(ctrl.heading)) + (Math.random() - 0.5) * 0.85;
+        const knockSpeed = 6.5 + Math.random() * 6.5;
+        state.ball.carrierId = null;
+        state.ball.passFromId = ctrl.id;
+        state.ball.passTargetId = null;
+        state.ball.passTargetPos = null;
+        state.ball.vx = Math.cos(pushAngle) * knockSpeed;
+        state.ball.vy = Math.sin(pushAngle) * knockSpeed;
+        state.ball.z = 0.08;
+        state.ball.vz = 0.45;
+        state.ball.lastTouchTeam = ctrl.team;
+        state.ball.decisionCooldown = 0.22;
+        ctrl.reactionTimer = 0.22;
+        spawnPitchEffect(state, 'TACKLE_DUST', state.ball.x, state.ball.y, 0.34, '#cbd5e1');
+        return;
+      }
+
+      ctrl.readDelay = computeReadingDelaySec(ctrl, ctx.minute);
       state.ball.carrierId = ctrl.id;
       state.ball.passFromId = null;
       state.ball.passTargetId = null;
@@ -4200,11 +4527,11 @@ function stepBallAndDecisions(
       state.ball.reboundHandled = false;
       state.ball.lastTouchTeam = ctrl.team;
       state.ball.carrierHoldTime = 0;
-      state.ball.decisionCooldown = isInterception ? 0.34 : 0.24;
+      state.ball.decisionCooldown = isInterception ? Math.max(0.24, ctrl.readDelay) : ctrl.readDelay;
       state.ball.z = 0;
       state.ball.vz = 0;
 
-      if (isInterception) {
+      if (isInterception || isContested) {
         spawnPitchEffect(state, 'TACKLE_DUST', state.ball.x, state.ball.y, 0.42, '#cbd5e1');
         // Assign realistic human reaction delay to nearby opponents caught in transition
         state.agents.forEach((ag) => {
@@ -4217,8 +4544,9 @@ function stepBallAndDecisions(
         state.ball.lastPasserId = null;
         state.recentPasses.length = 0;
         state.possessionPassCount = 0;
-        if (ctrlProg < 0.58) {
-          state.counterAttackTimer = 3.5;
+        if (ctrlProg > 0.22 && ctrlProg < 0.74) {
+          // 4s–8s rapid transition window after winning possession in midfield!
+          state.counterAttackTimer = 4.5 + Math.random() * 3.0;
           state.buildUpPhase = 'CONTRA_ATAQUE';
         }
       }

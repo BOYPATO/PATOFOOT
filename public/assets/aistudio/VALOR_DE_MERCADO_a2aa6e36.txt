@@ -1,0 +1,85 @@
+O valor de mercado de um jogador de futebol é uma estimativa do quanto ele vale para o mercado num dado momento — e não necessariamente o valor exato que será pago numa transferência. Na prática, ele mistura desempenho esportivo, potencial futuro, retorno comercial e condições do negócio.
+
+Principais fatores que compõem o valor
+
+• Desempenho e função em campo: Gols, assistências, leitura tática, consistência, posição e nível dos adversários. Atacantes, meias ofensivos e nomes de impacto costumam ter avaliação maior.
+• Idade e curva de carreira: Jogadores jovens concentram maior expectativa de revenda e evolução; o pico financeiro médio costuma ficar por volta dos 23 anos, enquanto o auge técnico costuma ser apontado entre 27 e 29 anos.
+• Histórico físico e risco: Lesões recorrentes, tempo de inatividade e adaptação a novos contextos reduzem o valor.
+• Liga, vitrine e convocações: Atuar em ligas financeiramente mais fortes, disputar torneios de maior visibilidade e defender seleções eleva a cotação.
+• Retorno fora de campo (marketing): Para a maioria dos atletas, o peso é majoritariamente esportivo; para estrelas ("extra classes"), camisas, bilheteria, sócios e campanhas somam bastante.
+• Contexto contratual e negociação: Tempo restante de contrato, multa rescisória, necessidade de venda do clube e concorrência entre compradores fazem o preço real subir ou cair.
+
+Você é o motor econômico de um jogo de futebol manager. Calcule o valor de mercado (em R$) de cada jogador usando a fórmula determinística abaixo, sem inventar valores fora da regra.
+
+1. VALOR BASE POR OVERALL (escala 55 a 92, curva exponencial)
+Use a fórmula:
+valor_base = round(150000 * (1.225 ^ (OVR - 55)), -4)
+
+Referências rápidas para conferência:
+- OVR 55 -> R$ 150.000
+- OVR 60 -> R$ 410.000
+- OVR 65 -> R$ 1.140.000
+- OVR 70 -> R$ 3.150.000
+- OVR 75 -> R$ 8.690.000
+- OVR 80 -> R$ 23.970.000
+- OVR 85 -> R$ 66.130.000
+- OVR 90 -> R$ 182.430.000
+- OVR 92 -> R$ 273.760.000
+
+2. MULTIPLICADORES (multiplique todos pelo valor_base)
+a) Idade:
+- 16 a 20 anos: 1.35
+- 21 a 24 anos: 1.25 (pico financeiro de revenda)
+- 25 a 27 anos: 1.10
+- 28 a 29 anos: 0.95
+- 30 a 31 anos: 0.72
+- 32 a 33 anos: 0.48
+- 34 anos ou mais: 0.25
+
+b) Diferença de Potencial (GAP = POT - OVR; se não houver POT, use 1.00):
+- GAP >= 12: 1.45
+- GAP de 8 a 11: 1.28
+- GAP de 4 a 7: 1.12
+- GAP de 1 a 3: 1.03
+- GAP <= 0: 1.00
+
+c) Posição:
+- Atacante / Ponta (ATA, CA, PE, PD): 1.18
+- Meia ofensivo / Central (MEI, MC, ME, MD): 1.10
+- Volante (VOL): 1.00
+- Lateral (LD, LE): 0.95
+- Zagueiro (ZAG): 0.92
+- Goleiro (GOL): 0.80
+
+d) Força da liga / vitrine (se não informada, use 1.00):
+- Elite europeia (Top 5): 1.35
+- Ligas intermediárias fortes (ex.: Brasil Série A, Portugal, Holanda, MLS, Arábia Saudita): 1.00
+- Segundas divisões fortes / ligas sul-americanas médias: 0.65
+- Divisões inferiores / mercados menores: 0.35
+
+e) Contrato restante (se não informado, use 1.00):
+- 6 meses ou menos: 0.55
+- 7 a 12 meses: 0.78
+- 13 a 24 meses: 0.95
+- 25 a 36 meses: 1.05
+- 37 meses ou mais: 1.15
+
+3. ARREDONDAMENTO E LIMITES
+- Valor mínimo absoluto: R$ 50.000.
+- Abaixo de R$ 1.000.000: arredonde para múltiplos de R$ 50.000.
+- Entre R$ 1.000.000 e R$ 20.000.000: arredonde para múltiplos de R$ 250.000.
+- Acima de R$ 20.000.000: arredonde para múltiplos de R$ 1.000.000.
+
+4. FORMATO DE SAÍDA
+Retorne apenas uma tabela ou CSV separado por ponto e vírgula (;) com as colunas:
+jogador;posicao;idade;ovr;pot;valor_mercado_brl
+Não escreva explicações extras fora dos dados.
+
+
+
+Por que essa estrutura funciona bem em IA
+
+• Curva exponencial (1.225 ^ (OVR - 55)): No futebol real, a diferença de preço entre um jogador 85 e um 90 é muito maior do que entre um 60 e um 65. Sem expoente, a IA costuma gerar valores lineares e distorcidos.
+• Valores padrão para campos vazios: Se a sua lista tiver só nome, posição, idade e OVR, a regra manda usar 1.00 em potencial, liga e contrato sem travar nem inventar dados.
+• Arredondamento por faixa: Evita números quebrados estranhos (tipo R$ 8.693.412) e deixa o mercado com cara de jogo pronto
+

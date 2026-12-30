@@ -1,6 +1,7 @@
 import { Club, DetailedRole, Division, EuropeanLeagueId, Player, Position } from '../types/game';
 import { pickOptimalSetPieceTakers } from './matchExperienceEngine';
 import { BrazilianStateUF } from '../data/estaduais2026Config';
+import { computeDeterministicMarketValue } from './clubRatingsEngine';
 
 export type CustomCrestPattern =
   | 'VERTICAL_STRIPES'
@@ -227,9 +228,16 @@ export function buildCustomClubFromTemplate(
     const age = slot.role === 'GOL' ? Math.min(34, ageBase + 2) : ageBase;
 
     const wageBase = Math.round(Math.pow(Math.max(1, overall - 48), 2.15) * (isEng ? 260 : 145));
-    const marketValue = Math.round(
-      wageBase * (age <= 22 ? 42 : age <= 27 ? 32 : 18)
-    );
+    const contractYears = age <= 22 ? 4 : 2 + (idx % 2);
+    const marketValue = computeDeterministicMarketValue({
+      overall,
+      age,
+      division: templateClub.division,
+      clubContext: templateClub,
+      detailedRole: slot.role,
+      position: slot.pos,
+      contractYears,
+    });
     const skills = ROLE_SKILLS[slot.role];
     const specialSkill = skills[(seedBase + idx) % skills.length];
 
@@ -244,8 +252,8 @@ export function buildCustomClubFromTemplate(
       condition: 96,
       morale: 'Boa',
       wage: Math.max(8_000, Math.round(wageBase / 1000) * 1000),
-      marketValue: Math.max(120_000, Math.round(marketValue / 10_000) * 10_000),
-      contractYears: age <= 22 ? 4 : 2 + (idx % 2),
+      marketValue,
+      contractYears,
       preferredFoot: idx % 4 === 0 ? 'Canhoto' : idx % 9 === 0 ? 'Ambidestro' : 'Destro',
       specialSkill,
       matches: 0,

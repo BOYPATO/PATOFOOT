@@ -373,6 +373,160 @@ export function getBaselineClubSectorTarget(
  * Recalcula valor de mercado e salário mensal de forma contínua e coerente com Overall,
  * idade e prateleira econômica da divisão (evitando folha inflada na Série D / Estadual / Série C).
  */
+export interface PlayerMarketValueContext {
+  potential?: number | null;
+  detailedRole?: string | null;
+  position?: string | null;
+  contractYears?: number | null;
+  contractMonths?: number | null;
+}
+
+function getAgeMarketValueMultiplier(age: number): number {
+  if (age <= 20) return 1.35;
+  if (age <= 24) return 1.25; // Pico financeiro de revenda
+  if (age <= 27) return 1.10;
+  if (age <= 29) return 0.95;
+  if (age <= 31) return 0.72;
+  if (age <= 33) return 0.48;
+  return 0.25;
+}
+
+function getPotentialGapMultiplier(overall: number, potential?: number | null): number {
+  if (potential === undefined || potential === null || Number.isNaN(potential)) return 1.0;
+  const gap = Math.round(potential) - Math.round(overall);
+  if (gap >= 12) return 1.45;
+  if (gap >= 8) return 1.28;
+  if (gap >= 4) return 1.12;
+  if (gap >= 1) return 1.03;
+  return 1.0;
+}
+
+function getPositionMarketValueMultiplier(
+  detailedRole?: string | null,
+  position?: string | null
+): number {
+  const code = (detailedRole || position || '').toUpperCase().trim();
+  if (code === 'ATA' || code === 'CA' || code === 'SA' || code === 'PE' || code === 'PD') {
+    return 1.18;
+  }
+  if (code === 'MEI' || code === 'MC' || code === 'ME' || code === 'MD' || code === 'MEIA') {
+    return 1.10;
+  }
+  if (code === 'VOL') {
+    return 1.0;
+  }
+  if (code === 'LAT' || code === 'LD' || code === 'LE' || code === 'ALA') {
+    return 0.95;
+  }
+  if (code === 'ZAG' || code === 'DEF') {
+    return 0.92;
+  }
+  if (code === 'GOL' || code === 'G') {
+    return 0.80;
+  }
+  return 1.0;
+}
+
+function getLeagueStrengthMultiplier(tierId?: EconomyTierId): number {
+  if (!tierId) return 1.0;
+  if (tierId === 'EU_TOP5') return 1.35; // Elite europeia Top 5
+  if (
+    tierId === 'BR_A' ||
+    tierId === 'SA_TOP' ||
+    tierId === 'WL_ELITE' ||
+    tierId === 'EU_2'
+  ) {
+    return 1.0; // Ligas intermediárias fortes (Brasil A, Portugal, Holanda, MLS, Arábia Saudita)
+  }
+  if (
+    tierId === 'BR_B' ||
+    tierId === 'EU_3' ||
+    tierId === 'SA_MID' ||
+    tierId === 'WL_HIGH'
+  ) {
+    return 0.65; // Segundas divisões fortes / ligas sul-americanas médias
+  }
+  return 0.35; // Divisões inferiores / mercados menores
+}
+
+function getContractRemainingMultiplier(
+  contractYears?: number | null,
+  contractMonths?: number | null
+): number {
+  const totalMonths =
+    contractMonths !== undefined && contractMonths !== null && !Number.isNaN(contractMonths)
+      ? contractMonths
+      : contractYears !== undefined && contractYears !== null && !Number.isNaN(contractYears)
+      ? contractYears * 12
+      : null;
+  if (totalMonths === null) return 1.0;
+  if (totalMonths <= 6) return 0.55;
+  if (totalMonths <= 12) return 0.78;
+  if (totalMonths <= 24) return 0.95;
+  if (totalMonths <= 36) return 1.05;
+  return 1.15;
+}
+
+function roundMarketValueByTier(raw: number): number {
+  if (raw <= 50_000) return 50_000;
+  if (raw < 1_000_000) {
+    return Math.max(50_000, Math.round(raw / 50_000) * 50_000);
+  }
+  if (raw <= 20_000_000) {
+    return Math.round(raw / 250_000) * 250_000;
+  }
+  return Math.round(raw / 1_000_000) * 1_000_000;
+}
+
+/**
+ * Deterministic football market valuation engine (R$):
+ * valor_base = round(150000 * (1.225 ^ (OVR - 55)), -4)
+ * multiplied by Age, Potential GAP, Position, League Strength, and Remaining Contract,
+ * then rounded cleanly by tier (50k / 250k / 1M) with a R$ 50.000 floor.
+ */
+export function computeDeterministicMarketValue(params: {
+  overall: number;
+  age: number;
+  division?: Division;
+  clubContext?: {
+    id?: string;
+    division?: Division;
+    reputation?: number;
+    country?: string;
+    europeanLeagueId?: Club['europeanLeagueId'];
+    southAmericanLeagueId?: Club['southAmericanLeagueId'];
+    worldLeagueId?: Club['worldLeagueId'];
+  };
+  potential?: number | null;
+  detailedRole?: string | null;
+  position?: string | null;
+  contractYears?: number | null;
+  contractMonths?: number | null;
+}): number {
+  const clampedOvr = Math.max(46, Math.min(94, Math.round(params.overall)));
+  const valorBase = Math.round((150_000 * Math.pow(1.225, clampedOvr - 55)) / 10_000) * 10_000;
+
+  const hasLeagueInfo = Boolean(params.clubContext || params.division);
+  const resolvedTierId = hasLeagueInfo
+    ? getClubEconomyProfile({
+        ...(params.clubContext || {}),
+        division: params.clubContext?.division || params.division,
+      }).tierId
+    : undefined;
+
+  const ageMult = getAgeMarketValueMultiplier(params.age);
+  const potMult = getPotentialGapMultiplier(clampedOvr, params.potential);
+  const posMult = getPositionMarketValueMultiplier(params.detailedRole, params.position);
+  const leagueMult = getLeagueStrengthMultiplier(resolvedTierId);
+  const contractMult = getContractRemainingMultiplier(
+    params.contractYears,
+    params.contractMonths
+  );
+
+  const rawValue = valorBase * ageMult * potMult * posMult * leagueMult * contractMult;
+  return roundMarketValueByTier(rawValue);
+}
+
 export function recalculatePlayerEconomics(
   overall: number,
   age: number,
@@ -385,11 +539,10 @@ export function recalculatePlayerEconomics(
     europeanLeagueId?: Club['europeanLeagueId'];
     southAmericanLeagueId?: Club['southAmericanLeagueId'];
     worldLeagueId?: Club['worldLeagueId'];
-  }
+  },
+  playerContext?: PlayerMarketValueContext
 ): { marketValue: number; wage: number } {
   const clampedOvr = Math.max(46, Math.min(94, Math.round(overall)));
-  const ageValueFactor =
-    age <= 21 ? 1.32 : age <= 25 ? 1.24 : age <= 29 ? 1.12 : age <= 32 ? 0.82 : 0.52;
   const ageWageFactor =
     age <= 20 ? 0.8 : age <= 24 ? 0.95 : age <= 30 ? 1.08 : age <= 33 ? 0.95 : 0.78;
 
@@ -398,31 +551,17 @@ export function recalculatePlayerEconomics(
     ? getClubEconomyProfile({ ...clubContext, division: resolvedDiv })
     : getClubEconomyProfile({ division: resolvedDiv });
 
-  const divValueMod =
-    resolvedTier.tierId === 'EST'
-      ? 0.58
-      : resolvedTier.tierId === 'BR_D'
-      ? 0.72
-      : resolvedTier.tierId === 'BR_C' || resolvedTier.tierId === 'EU_4'
-      ? 0.84
-      : resolvedTier.tierId === 'TIER_LOWER_PRO'
-      ? 0.88
-      : resolvedTier.tierId === 'BR_B' || resolvedTier.tierId === 'EU_3' || resolvedTier.tierId === 'SA_MID'
-      ? 0.94
-      : resolvedTier.tierId === 'EU_TOP5' || resolvedTier.tierId === 'WL_ELITE'
-      ? 1.08
-      : 1.0;
-
-  const rawValue =
-    35_000 * Math.pow(1.205, Math.max(0, clampedOvr - 48)) * ageValueFactor * divValueMod;
-  const roundStep = rawValue < 200_000 ? 10_000 : rawValue < 2_000_000 ? 50_000 : 100_000;
-  const marketValue = Math.min(
-    220_000_000,
-    Math.max(
-      resolvedTier.playerValueFloor,
-      Math.round(rawValue / roundStep) * roundStep
-    )
-  );
+  const marketValue = computeDeterministicMarketValue({
+    overall: clampedOvr,
+    age,
+    division,
+    clubContext,
+    potential: playerContext?.potential,
+    detailedRole: playerContext?.detailedRole,
+    position: playerContext?.position,
+    contractYears: playerContext?.contractYears,
+    contractMonths: playerContext?.contractMonths,
+  });
 
   const defaultRepByTier: Record<EconomyTierId, number> = {
     EST: 1,
@@ -934,11 +1073,16 @@ export function calibrateClubSquadRealism(
     const effectiveMaxDiv = isAnchored ? Math.max(maxDiv, baseOvr) : maxDiv;
     newOverall = Math.max(minDiv, Math.min(effectiveMaxDiv, Math.round(newOverall)));
 
-    const econ = recalculatePlayerEconomics(newOverall, player.age, club.division, club);
     const potential =
       typeof sofifaPotential === 'number'
         ? Math.max(newOverall, sofifaPotential)
         : Math.max(newOverall, computeRealisticPotential(newOverall, player.age, club.division));
+    const econ = recalculatePlayerEconomics(newOverall, player.age, club.division, club, {
+      potential,
+      detailedRole: player.detailedRole,
+      position: player.position,
+      contractYears: player.contractYears,
+    });
 
     return {
       ...player,
@@ -1635,7 +1779,12 @@ export function evaluateSeasonEndPlayerProgression(
   let newMarketValue = player.marketValue;
   let newWage = player.wage;
   if (deltaOvr !== 0) {
-    const updatedEcon = recalculatePlayerEconomics(newOverall, newAge, club.division, club);
+    const updatedEcon = recalculatePlayerEconomics(newOverall, newAge, club.division, club, {
+      potential: player.potential,
+      detailedRole: player.detailedRole,
+      position: player.position,
+      contractYears: player.contractYears,
+    });
     if (deltaOvr > 0) {
       newMarketValue = Math.max(newMarketValue, updatedEcon.marketValue);
       if (!isUserClub) {

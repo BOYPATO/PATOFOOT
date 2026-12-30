@@ -9,7 +9,7 @@ import {
 } from './coachingCarouselEngine';
 import { getScoutWeeklySalaryForClub } from './scoutingEngine';
 
-export const CURRENT_ECONOMY_BALANCE_VERSION = 2;
+export const CURRENT_ECONOMY_BALANCE_VERSION = 3;
 
 function inferFreeAgentTierDivision(overall: number): Division {
   if (overall <= 62) return 'EST';
@@ -98,7 +98,13 @@ function rebalanceClubPlayer(rawPlayer: Player, club: Club): Player {
     player.overall,
     player.age,
     club.division,
-    club
+    club,
+    {
+      potential: player.potential,
+      detailedRole: player.detailedRole,
+      position: player.position,
+      contractYears: player.contractYears,
+    }
   );
 
   const wage =
@@ -181,7 +187,12 @@ export function rebalanceSaveEconomy(save: GameSave): GameSave {
 
   const rebalancedFreeAgents = (save.transferMarket || []).map((player) => {
     const div = inferFreeAgentTierDivision(player.overall);
-    const econ = recalculatePlayerEconomics(player.overall, player.age, div);
+    const econ = recalculatePlayerEconomics(player.overall, player.age, div, undefined, {
+      potential: player.potential,
+      detailedRole: player.detailedRole,
+      position: player.position,
+      contractYears: player.contractYears,
+    });
     return {
       ...player,
       marketValue: econ.marketValue,
@@ -220,7 +231,14 @@ export function rebalanceSaveEconomy(save: GameSave): GameSave {
           const econ = recalculatePlayerEconomics(
             prospect.player.overall,
             prospect.player.age,
-            tierDiv
+            tierDiv,
+            undefined,
+            {
+              potential: prospect.player.potential,
+              detailedRole: prospect.player.detailedRole,
+              position: prospect.player.position,
+              contractYears: prospect.player.contractYears,
+            }
           );
           const step = econ.marketValue < 250_000 ? 10_000 : 50_000;
           const askingFee = Math.max(

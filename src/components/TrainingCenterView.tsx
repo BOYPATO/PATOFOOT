@@ -706,7 +706,13 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
           newOverall,
           player.age,
           baseClub.division,
-          baseClub
+          baseClub,
+          {
+            potential: player.potential,
+            detailedRole: player.detailedRole,
+            position: player.position,
+            contractYears: player.contractYears,
+          }
         ).marketValue;
         newlyEvolved.push(`${player.name} (Força ${newOverall})`);
       } else if (newProgress >= 100) {
@@ -930,7 +936,13 @@ export const TrainingCenterView: React.FC<TrainingCenterViewProps> = ({
         newOverall,
         player.age,
         club.division,
-        club
+        club,
+        {
+          potential: player.potential,
+          detailedRole: player.detailedRole,
+          position: player.position,
+          contractYears: player.contractYears,
+        }
       ).marketValue;
       didEvolve = true;
     } else if (newProgress >= 100) {
