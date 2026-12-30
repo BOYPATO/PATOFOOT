@@ -2,7 +2,7 @@ import { Club, DetailedRole, Division, Player, Position } from '../types/game';
 import { getClubEconomyProfile } from '../utils/clubEconomyScale';
 import { computeRealisticPotential, recalculatePlayerEconomics } from '../utils/clubRatingsEngine';
 
-export const DECEMBER_2026_TRANSFERS_VERSION = 4;
+export const DECEMBER_2026_TRANSFERS_VERSION = 7;
 
 interface ClubToClubTransferSpec {
   name: string;
@@ -139,6 +139,39 @@ const CLUB_TO_CLUB_TRANSFERS: readonly ClubToClubTransferSpec[] = [
   { name: 'Robert Santos', fromClubId: 'cha', toClubId: 'crb', age: 23, detailedRole: 'MEI' },
   { name: 'Fabinho', fromClubId: 'cfc', toClubId: 'vil', age: 26, detailedRole: 'ATA' },
   { name: 'Kevin Silva', fromClubId: 'mct', toClubId: 'wl_mex_jua', age: 23, detailedRole: 'ZAG' },
+  // Lote 4 (Dezembro 2026)
+  { name: 'Nemanja Tekijaski', fromClubId: 'eu_sp2_jab', toClubId: 'eu_sp1_spa', age: 29, detailedRole: 'ZAG', nationality: 'Sérvia' },
+  { name: 'Germán Barrios', fromClubId: 'def', toClubId: 'wl_mex_jua', age: 22, detailedRole: 'MEI', nationality: 'Uruguai' },
+  { name: 'Adrián Quiroz', fromClubId: 'uni', toClubId: 'jpa', age: 27, detailedRole: 'MEI', nationality: 'Peru' },
+  { name: 'Alexis Peña', fromClubId: 'wl_mex_nec', toClubId: 'wl_mex_pum', age: 30, detailedRole: 'ZAG', nationality: 'México' },
+  { name: 'Alejandro García', fromClubId: 'cap', toClubId: 'cea', age: 25, detailedRole: 'MEI', nationality: 'Colômbia' },
+  { name: 'Aarón Mejía', fromClubId: 'wl_mex_tij', toClubId: 'wl_mex_pue', age: 25, detailedRole: 'LAT', nationality: 'México' },
+  { name: 'Paulo Vitor', fromClubId: 'ava', toClubId: 'cri', age: 22, detailedRole: 'VOL', nationality: 'Brasil' },
+  { name: 'Ilyes Hamache', fromClubId: 'eu_cam_nl', toClubId: 'eu_vil', age: 23, detailedRole: 'ATA', nationality: 'França' },
+  { name: 'Álvaro Campuzano', fromClubId: 'lib', toClubId: 'cer', age: 31, detailedRole: 'VOL', nationality: 'Paraguai' },
+  { name: 'Sebastián Ferreira', fromClubId: 'oli', toClubId: 'lib', age: 28, detailedRole: 'ATA', nationality: 'Paraguai' },
+  { name: 'Ariel Gauto', fromClubId: 'tri', toClubId: 'lib', age: 23, detailedRole: 'VOL', nationality: 'Paraguai' },
+  { name: 'Paulos Abraham', fromClubId: 'eu_ham_se', toClubId: 'eu_fro', age: 24, detailedRole: 'ATA', nationality: 'Suécia' },
+  { name: 'David Zec', fromClubId: 'eu_ksv', toClubId: 'eu_sp2_est', age: 26, detailedRole: 'ZAG', nationality: 'Eslovênia' },
+  { name: 'Matías Núñez', fromClubId: 'cbb', toClubId: 'pas', age: 26, detailedRole: 'VOL', nationality: 'Argentina' },
+  { name: 'Kauê Leonardo', fromClubId: 'lon', toClubId: 'cea', age: 21, detailedRole: 'LAT', nationality: 'Brasil' },
+  { name: 'Vitor Bueno', fromClubId: 'rem', toClubId: 'juv', age: 32, detailedRole: 'MEI', nationality: 'Brasil' },
+  { name: 'Thiago Pitarch', fromClubId: 'eu_rma', toClubId: 'eu_rcs', age: 19, detailedRole: 'MEI', nationality: 'Espanha' },
+  { name: 'Johnatan Candia', fromClubId: 'bac', toClubId: 'sa_arg2_madryn', age: 31, detailedRole: 'ATA', nationality: 'Uruguai' },
+  { name: 'Mathías Bernatene', fromClubId: 'liv_uy', toClubId: 'eme', age: 26, detailedRole: 'GOL', nationality: 'Uruguai' },
+  { name: 'Juan Pintado', fromClubId: 'uni_sf', toClubId: 'juy', age: 29, detailedRole: 'LAT', nationality: 'Uruguai' },
+  { name: 'Ronald', fromClubId: 'eu_swa', toClubId: 'wl_mex_nec', age: 25, detailedRole: 'ATA', nationality: 'Brasil' },
+  // Lote 5 (Dezembro 2026)
+  { name: 'Ryunosuke Sato', fromClubId: 'eu_val', toClubId: 'eu_eld', age: 20, detailedRole: 'ATA', nationality: 'Japão' },
+  { name: 'Miguel García', fromClubId: 'wl_mex_slp', toClubId: 'wl_mex_tij', age: 25, detailedRole: 'ZAG', nationality: 'México' },
+  { name: 'Cade Cowell', fromClubId: 'wl_usa_nyrb', toClubId: 'wl_mex_atl', age: 23, detailedRole: 'ATA', nationality: 'Estados Unidos' },
+  { name: 'Jhegson Méndez', fromClubId: 'idv', toClubId: 'wl_rsa_sun', age: 29, detailedRole: 'VOL', nationality: 'Equador' },
+  { name: 'Braian Cufré', fromClubId: 'ald', toClubId: 'sa_arg2_godoy_cruz', age: 30, detailedRole: 'LAT', nationality: 'Argentina' },
+  { name: 'Facundo Mansilla', fromClubId: 'cco', toClubId: 'sa_arg2_madryn', age: 27, detailedRole: 'ZAG', nationality: 'Argentina' },
+  { name: 'Rodrigo Saravia', fromClubId: 'bor', toClubId: 'sfe', age: 26, detailedRole: 'VOL', nationality: 'Uruguai' },
+  { name: 'Roberto Hinojoza', fromClubId: 'blo', toClubId: 'cie', age: 27, detailedRole: 'MEI', nationality: 'Colômbia' },
+  { name: 'Ilias Akhomach', fromClubId: 'eu_vil', toClubId: 'eu_val', age: 22, detailedRole: 'ATA', nationality: 'Marrocos' },
+  { name: 'Tadeu', fromClubId: 'goi', toClubId: 'int', age: 34, detailedRole: 'GOL', nationality: 'Brasil' },
 ];
 
 // Grupo 2: Agentes livres já presentes no mercado → Clube do jogo
@@ -156,6 +189,8 @@ const FREE_AGENT_SIGNINGS: readonly FreeAgentSigningSpec[] = [
   { name: 'Rodrigo Schlegel', toClubId: 'wl_mex_jua', age: 29, detailedRole: 'ZAG', overall: 75, nationality: 'Argentina' },
   // Lote 3 (Dezembro 2026)
   { name: 'Marouan Azarkan', toClubId: 'wl_uae_kho', age: 25, detailedRole: 'ATA', overall: 72, nationality: 'Marrocos' },
+  // Corrige saves que aplicaram a v6 (Tadeu liberado do Goiás -> Internacional RS)
+  { name: 'Tadeu', toClubId: 'int', age: 34, detailedRole: 'GOL', overall: 73, nationality: 'Brasil' },
 ];
 
 // Grupo 3A: Aposentadorias (remove do clube, não vai para agentes livres)
@@ -271,6 +306,28 @@ const RELEASES_TO_FREE_AGENTS: readonly ClubDepartureSpec[] = [
   { name: 'Estalin Segura', fromClubId: 'eme', age: 26 },
   { name: 'Arnór Sigurdsson', fromClubId: 'eu_kal_gr', age: 27 },
   { name: 'Leonel Bucca', fromClubId: 'irv', age: 27 },
+  // Lote 4 (Dezembro 2026)
+  { name: 'Allan', fromClubId: 'bot', age: 35 },
+  { name: 'Tiquinho Soares', fromClubId: 'bot', age: 35 },
+  { name: 'Fabri', fromClubId: 'vit', age: 26 },
+  { name: 'Lucas Vera', fromClubId: 'wl_rus_lok', age: 29 },
+  { name: 'Tiago Volpi', fromClubId: 'rbb', age: 36 },
+  { name: 'Melk', fromClubId: 'cea', age: 20 },
+  { name: 'Emerson Negueba', fromClubId: 'wl_kor_jej', age: 26 },
+  { name: 'Sava Petrov', fromClubId: 'wl_kor_hwa', age: 28 },
+  { name: 'Antonijs Cernomordijs', fromClubId: 'eu_sp2_rig', age: 30 },
+  { name: 'Abdelhamid Sabiri', fromClubId: 'eu_eyu', age: 30 },
+  { name: 'Carl Lundahl Persson', fromClubId: 'eu_swe2_oster', age: 26 },
+  // Lote 5 (Dezembro 2026)
+  { name: 'Bjarne Pudel', fromClubId: 'eu_den2_aab', age: 25 },
+  { name: 'Sang-woo Kang', fromClubId: 'wl_kor_uls', age: 33 },
+  { name: 'Naeem Mohammed', fromClubId: 'wl_kor_asa', age: 30 },
+  { name: 'Jae-won Hwang', fromClubId: 'wl_kor_dae', age: 24 },
+  { name: 'Ilizat Akhmetov', fromClubId: 'wl_rus_kry', age: 28 },
+  { name: 'Cristian Ramírez', fromClubId: 'wl_rus_lok', age: 32 },
+  { name: 'André Carrillo', fromClubId: 'cor', age: 35 },
+  { name: 'Lucca', fromClubId: 'cea', age: 23 },
+  { name: 'Cristian Cuevas', fromClubId: 'uca', age: 31 },
 ];
 
 // Grupo 3C: Empréstimos para clubes fora do jogo (remove do clube de origem)
@@ -309,6 +366,17 @@ const NEW_SIGNINGS: readonly NewSigningSpec[] = [
   { idSuffix: 'andre_bava', name: 'André Bava', toClubId: 'stc', age: 29, detailedRole: 'ATA', overall: 65, nationality: 'Brasil' },
   // Lote 3 (Dezembro 2026)
   { idSuffix: 'matias_esquivel', name: 'Matías Esquivel', toClubId: 'sa_arg2_ferro', age: 27, detailedRole: 'MEI', overall: 66, nationality: 'Argentina' },
+  // Lote 4 (Dezembro 2026)
+  { idSuffix: 'hoyeon_jung', name: 'Ho-yeon Jung', toClubId: 'wl_kor_ssb', age: 26, detailedRole: 'MEI', overall: 69, nationality: 'Coreia do Sul' },
+  { idSuffix: 'cornelius_olsson', name: 'Cornelius Olsson', toClubId: 'eu_nor2_sandnes_ulf', age: 20, detailedRole: 'ZAG', overall: 60, nationality: 'Dinamarca' },
+  { idSuffix: 'giovanni_herbert', name: 'Giovanni Herbert', toClubId: 'eu_ukr_kry', age: 21, detailedRole: 'MEI', overall: 64, nationality: 'Panamá' },
+  { idSuffix: 'tigran_avanesyan', name: 'Tigran Avanesyan', toClubId: 'wl_rus_vol', age: 24, detailedRole: 'VOL', overall: 62, nationality: 'Armênia' },
+  { idSuffix: 'franco_fagundez', name: 'Franco Fagúndez', toClubId: 'sfe', age: 26, detailedRole: 'ATA', overall: 71, nationality: 'Uruguai' },
+  { idSuffix: 'formose_mendy', name: 'Formose Mendy', toClubId: 'eu_sco', age: 25, detailedRole: 'ZAG', overall: 73, nationality: 'Senegal' },
+  // Lote 5 (Dezembro 2026)
+  { idSuffix: 'joon_hyuck_kang', name: 'Joon-hyuck Kang', toClubId: 'wl_kor_ssb', age: 27, detailedRole: 'LAT', overall: 68, nationality: 'Coreia do Sul' },
+  { idSuffix: 'hyun_taek_cho', name: 'Hyun-taek Cho', toClubId: 'wl_jpn_okg', age: 25, detailedRole: 'LAT', overall: 68, nationality: 'Coreia do Sul' },
+  { idSuffix: 'tae_seok_lee', name: 'Tae-seok Lee', toClubId: 'wl_kor_ssb', age: 24, detailedRole: 'LAT', overall: 70, nationality: 'Coreia do Sul' },
 ];
 
 export const DECEMBER_2026_CONSUMED_FREE_AGENT_NAMES = new Set<string>(
