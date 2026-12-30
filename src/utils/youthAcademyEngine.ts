@@ -22,6 +22,7 @@ import { ensurePlayerContractFields } from './contractLifecycleEngine';
 import { recordFinanceLedgerMutation } from './financialFairPlayEngine';
 import { getClubEconomyProfile } from './clubEconomyScale';
 import { computeDeterministicMarketValue } from './clubRatingsEngine';
+import { generateLocalizedYouthIdentity } from './localizedPlayerNames';
 import {
   getClubMaxYouthPlayers,
   getEffectiveFacilityLevel,
@@ -377,68 +378,6 @@ const STATE_CITIES: Record<string, string[]> = {
   DF: ['Taguatinga-DF', 'Ceilândia-DF', 'Gama-DF'],
 };
 
-const ALL_BRAZIL_CITIES: string[] = Object.values(STATE_CITIES).flat();
-
-const FIRST_NAMES_YOUTH = [
-  'Kauã',
-  'Estevão',
-  'Rayan',
-  'Lorran',
-  'Endrick',
-  'Breno',
-  'Riquelme',
-  'Matheus',
-  'João Pedro',
-  'Luis Guilherme',
-  'Kayky',
-  'Vitor',
-  'Pedrinho',
-  'Gabriel',
-  'Davi',
-  'Yago',
-  'Thalles',
-  'Kauan',
-  'Ryan',
-  'Luan',
-  'Arthur',
-  'Bernardo',
-  'Otávio',
-  'Murilo',
-  'Enzo',
-  'Pietro',
-  'Calebe',
-  'Ítalo',
-  'Weskley',
-  'Bruno',
-];
-
-const LAST_NAMES_YOUTH = [
-  'Nogueira',
-  'Andrade',
-  'Gonçalves',
-  'Teixeira',
-  'Prado',
-  'Monteiro',
-  'Rezende',
-  'Sampaio',
-  'Cavalcanti',
-  'Bezerra',
-  'Fagundes',
-  'Machado',
-  'Silveira',
-  'Pacheco',
-  'França',
-  'Araújo',
-  'Dantas',
-  'Ribeiro',
-  'Moraes',
-  'Cardoso',
-  'Bastos',
-  'Queiroz',
-  'Menezes',
-  'Siqueira',
-];
-
 const ROLE_TO_POS: Record<DetailedRole, Position> = {
   GOL: 'GK',
   ZAG: 'DF',
@@ -667,6 +606,7 @@ function buildGeneratedYouthBoy(params: {
   potBonus: number;
   tryoutSource: string;
   isNationalOrigin?: boolean;
+  isRegionalOrigin?: boolean;
   currentDate: string;
   usedNames: Set<string>;
   indexSeed: number;
@@ -679,18 +619,20 @@ function buildGeneratedYouthBoy(params: {
     potBonus,
     tryoutSource,
     isNationalOrigin,
+    isRegionalOrigin,
     currentDate,
     usedNames,
     indexSeed,
   } = params;
 
-  let fullName = `${pickRandom(FIRST_NAMES_YOUTH)} ${pickRandom(LAST_NAMES_YOUTH)}`;
-  let guard = 0;
-  while (usedNames.has(fullName) && guard < 15) {
-    fullName = `${pickRandom(FIRST_NAMES_YOUTH)} ${pickRandom(LAST_NAMES_YOUTH)}`;
-    guard++;
-  }
-  usedNames.add(fullName);
+  const localizedIdentity = generateLocalizedYouthIdentity({
+    club,
+    isNationalOrigin,
+    isRegionalOrigin,
+    usedNames,
+    brazilStateCities: STATE_CITIES,
+  });
+  const fullName = localizedIdentity.fullName;
 
   const academyLevel = Math.max(1, Math.min(5, club.finances.youthAcademyLevel || 1));
   const divOffset =
@@ -718,8 +660,7 @@ function buildGeneratedYouthBoy(params: {
   const potential = Math.max(overall + 6, Math.min(94, rawPot));
 
   const potentialTier = getPotentialTier(potential);
-  const statePool = STATE_CITIES[club.state] || ALL_BRAZIL_CITIES;
-  const originCity = isNationalOrigin ? pickRandom(ALL_BRAZIL_CITIES) : pickRandom(statePool);
+  const originCity = localizedIdentity.originCity;
 
   const footRoll = Math.random();
   const preferredFoot: 'Destro' | 'Canhoto' | 'Ambidestro' =
@@ -732,7 +673,7 @@ function buildGeneratedYouthBoy(params: {
     {
       id: `youth_${club.id}_${Date.now()}_${indexSeed}_${Math.floor(Math.random() * 9999)}`,
       name: fullName,
-      nationality: club.country || 'Brasil',
+      nationality: localizedIdentity.nationality,
       position: ROLE_TO_POS[role],
       detailedRole: role,
     overall,
@@ -759,7 +700,7 @@ function buildGeneratedYouthBoy(params: {
       squadNumber: 40 + (indexSeed % 50),
       ratingAverage: 0,
     },
-    club.country || 'Brasil'
+    localizedIdentity.nationality
   );
 
   const refYear = /^\d{4}/.test(currentDate) ? Number(currentDate.slice(0, 4)) : 2027;
@@ -965,6 +906,7 @@ export function runClubYouthTryout(params: {
       potBonus: tierMeta.potentialBonus + youthSpecs.potentialBonus,
       tryoutSource: tierMeta.shortLabel,
       isNationalOrigin: tier === 'NACIONAL',
+      isRegionalOrigin: tier === 'ESTADUAL',
       currentDate,
       usedNames,
       indexSeed: idx + 10,

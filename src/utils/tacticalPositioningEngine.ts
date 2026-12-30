@@ -6,6 +6,7 @@ import {
   Position,
 } from '../types/game';
 import { inferTacticalZoneFromCoords } from './matchPitchLayout';
+import { lookupExactPlayerPosition } from '../data/exactPlayerPositionsCatalog';
 
 export type SpecificPositionCode =
   | 'G'
@@ -46,6 +47,17 @@ export const AREA_POSITION_CODES: Record<PositionAreaKey, SpecificPositionCode[]
   MEI: ['VOL', 'MC', 'MEI', 'ME', 'MD'],
   ATA: ['PE', 'PD', 'SA', 'CA'],
 };
+
+/**
+ * The 4 wide wing / wide-midfield roles that share 0 OVR penalty among themselves.
+ * Any ME, MD, PE, or PD player can operate in ME, MD, PE, or PD without losing Overall.
+ */
+export const WIDE_WING_CODES: ReadonlySet<SpecificPositionCode> = new Set([
+  'ME',
+  'MD',
+  'PE',
+  'PD',
+]);
 
 export const AREA_NAME_PT: Record<PositionAreaKey, string> = {
   GOL: 'Gol',
@@ -146,6 +158,13 @@ export function resolvePlayerSpecificPosition(
   const style = (player.playStyle || '').toUpperCase();
 
   if (player.detailedRole === 'GOL') return 'G';
+
+  // Consult uploaded real-player catalog (FC27 Top-5, FC26 CSV, Transfermarkt) before heuristic fallback
+  const catalogMatch = lookupExactPlayerPosition(player.name, player.detailedRole);
+  if (catalogMatch) {
+    return catalogMatch.code;
+  }
+
   if (player.detailedRole === 'ZAG') return 'ZAG';
   if (player.detailedRole === 'VOL') return 'VOL';
 
@@ -443,14 +462,30 @@ export function getSectorBucketFromRole(role: DetailedRole): 'DEF' | 'MEI' | 'AT
 export function isSameSectorNaturalRoleFit(
   naturalRole: DetailedRole,
   targetRole: DetailedRole,
-  targetCode?: string
+  targetCode?: string,
+  naturalCode?: string
 ): { compatible: boolean; shortLabel: string; reasonText: string } {
   const natArea = getAreaFromDetailedRole(naturalRole);
+  const normNat = normalizeSpecificPositionCode(naturalCode);
   const normTarget = normalizeSpecificPositionCode(targetCode);
   const targetArea = normTarget
     ? getAreaFromSpecificPosition(normTarget)
     : getAreaFromDetailedRole(targetRole);
   const displayCode = normTarget || targetCode || targetRole;
+
+  // All 4 wide positions (ME, MD, PE, PD) are freely interchangeable with 0 OVR penalty
+  if (
+    normNat &&
+    normTarget &&
+    WIDE_WING_CODES.has(normNat) &&
+    WIDE_WING_CODES.has(normTarget)
+  ) {
+    return {
+      compatible: true,
+      shortLabel: 'Ponta/Lado',
+      reasonText: `Atua nas 4 pontas (ME·MD·PE·PD) como ${displayCode} sem perda de OVR`,
+    };
+  }
 
   if (natArea === targetArea) {
     return {
@@ -470,6 +505,7 @@ export function isSameSectorNaturalRoleFit(
 export function evaluatePlayerRoleFit(params: {
   baseOverall: number;
   naturalRole: DetailedRole;
+  naturalCode?: string;
   secondaryRoles?: DetailedRole[];
   targetRole: DetailedRole;
   targetCode?: string;
@@ -478,6 +514,7 @@ export function evaluatePlayerRoleFit(params: {
   const {
     baseOverall,
     naturalRole,
+    naturalCode,
     secondaryRoles = [],
     targetRole,
     targetCode,
@@ -527,8 +564,8 @@ export function evaluatePlayerRoleFit(params: {
     };
   }
 
-  // Same-area multi-position versatility (0 OVR penalty inside G / DEF / MEI / ATA)
-  const sectorFit = isSameSectorNaturalRoleFit(naturalRole, targetRole, assignedCode);
+  // Same-area multi-position versatility (0 OVR penalty inside G / DEF / MEI / ATA and across ME·MD·PE·PD)
+  const sectorFit = isSameSectorNaturalRoleFit(naturalRole, targetRole, assignedCode, naturalCode);
   if (sectorFit.compatible) {
     return {
       status: 'EXACT',
@@ -616,14 +653,17 @@ export function evaluatePlayerRoleFit(params: {
 }
 
 export function evaluatePlayerSlotFit(
-  player: Pick<Player, 'overall' | 'detailedRole' | 'secondaryRoles'>,
+  player: Pick<Player, 'overall' | 'detailedRole' | 'secondaryRoles'> &
+    Partial<Pick<Player, 'pitchRoleCode' | 'attributes' | 'preferredFoot' | 'id' | 'name'>>,
   targetRole: DetailedRole,
   targetCode?: string,
   targetLabel?: string
 ): PlayerSlotFitEvaluation {
+  const naturalCode = resolvePlayerSpecificPosition(player);
   return evaluatePlayerRoleFit({
     baseOverall: player.overall,
     naturalRole: player.detailedRole,
+    naturalCode,
     secondaryRoles: player.secondaryRoles,
     targetRole,
     targetCode,
@@ -652,13 +692,16 @@ export function getPlayerVersatilityProfile(
   );
 
   const codeSet = new Set<SpecificPositionCode>(naturalCodes);
+  if (WIDE_WING_CODES.has(primarySpecificCode)) {
+    WIDE_WING_CODES.forEach((c) => codeSet.add(c));
+  }
   for (const lr of learnedRoles) {
     const area = getAreaFromDetailedRole(lr);
     AREA_POSITION_CODES[area].forEach((c) => codeSet.add(c));
   }
 
-  const otherNaturalCodes = naturalCodes.filter((c) => c !== primarySpecificCode);
-  const baseHint = otherNaturalCodes.join('·');
+  const otherZeroPenaltyCodes = Array.from(codeSet).filter((c) => c !== primarySpecificCode);
+  const baseHint = otherZeroPenaltyCodes.join('·');
   const compactSecondaryHint =
     learnedRoles.length > 0
       ? baseHint
@@ -676,9 +719,9 @@ export function getPlayerVersatilityProfile(
     { id: 'gol', label: 'Gol', codes: 'G', targetRole: 'GOL', targetCode: 'G' },
     { id: 'def', label: 'Defesa', codes: 'LE · LD · ZAG', targetRole: 'ZAG', targetCode: 'ZAG' },
     { id: 'mei_vol', label: 'Meio (Volante / Central)', codes: 'VOL · MC', targetRole: 'VOL', targetCode: 'VOL' },
-    { id: 'mei_ofa', label: 'Meio (Armador / Aberto)', codes: 'MEI · ME · MD', targetRole: 'MEI', targetCode: 'MEI' },
-    { id: 'ata_pnt', label: 'Ataque (Pontas / SA)', codes: 'PE · PD · SA', targetRole: 'ATA', targetCode: 'PE' },
-    { id: 'ata_ca', label: 'Ataque (Centroavante)', codes: 'CA', targetRole: 'ATA', targetCode: 'CA' },
+    { id: 'mei_ofa', label: 'Meio (Armador)', codes: 'MEI', targetRole: 'MEI', targetCode: 'MEI' },
+    { id: 'pontas', label: 'Pontas / Lados', codes: 'ME · MD · PE · PD', targetRole: 'ATA', targetCode: 'PE' },
+    { id: 'ata_ca', label: 'Ataque (SA / CA)', codes: 'SA · CA', targetRole: 'ATA', targetCode: 'CA' },
   ];
 
   const sectorFitPreviews: PlayerSectorFitPreview[] = probeDefs.map((probe) => {

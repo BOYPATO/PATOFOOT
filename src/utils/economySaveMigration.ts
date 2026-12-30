@@ -2,6 +2,7 @@ import { Club, Division, GameSave, Player } from '../types/game';
 import { BRAZIL_CURATED_ROSTERS_2026 } from '../data/brazilCuratedRosters2026';
 import { getClubEconomyProfile } from './clubEconomyScale';
 import { computeRealisticPotential, recalculatePlayerEconomics } from './clubRatingsEngine';
+import { lookupExactPlayerPosition } from '../data/exactPlayerPositionsCatalog';
 import { computeDefaultReleaseClause } from './contractLifecycleEngine';
 import {
   AVAILABLE_TECHNICAL_STAFF_POOL,
@@ -9,7 +10,7 @@ import {
 } from './coachingCarouselEngine';
 import { getScoutWeeklySalaryForClub } from './scoutingEngine';
 
-export const CURRENT_ECONOMY_BALANCE_VERSION = 3;
+export const CURRENT_ECONOMY_BALANCE_VERSION = 4;
 
 function inferFreeAgentTierDivision(overall: number): Division {
   if (overall <= 62) return 'EST';
@@ -125,8 +126,26 @@ function rebalanceClubPlayer(rawPlayer: Player, club: Club): Player {
       ? Math.max(10_000, Math.round((marketValue * 1.1) / askStep) * askStep)
       : undefined;
 
+  const isGenerated =
+    player.id.includes('_gen_') ||
+    player.id.includes('_depth_') ||
+    player.id.includes('_p_') ||
+    player.id.startsWith('regen_') ||
+    player.id.startsWith('youth_');
+  const exactPos = !isGenerated
+    ? lookupExactPlayerPosition(player.name, player.detailedRole)
+    : null;
+  const resolvedRole = exactPos ? exactPos.detailedRole : player.detailedRole;
+  const resolvedPos = exactPos ? exactPos.position : player.position;
+  const resolvedFoot = exactPos?.preferredFoot ?? player.preferredFoot;
+  const resolvedPitchCode = exactPos?.code ?? player.pitchRoleCode;
+
   return {
     ...player,
+    position: resolvedPos,
+    detailedRole: resolvedRole,
+    pitchRoleCode: resolvedPitchCode,
+    preferredFoot: resolvedFoot,
     marketValue,
     wage,
     loanOriginalWage,
@@ -186,19 +205,28 @@ export function rebalanceSaveEconomy(save: GameSave): GameSave {
   });
 
   const rebalancedFreeAgents = (save.transferMarket || []).map((player) => {
+    const exactPos = lookupExactPlayerPosition(player.name, player.detailedRole);
+    const resolvedRole = exactPos ? exactPos.detailedRole : player.detailedRole;
+    const resolvedPos = exactPos ? exactPos.position : player.position;
     const div = inferFreeAgentTierDivision(player.overall);
     const econ = recalculatePlayerEconomics(player.overall, player.age, div, undefined, {
       potential: player.potential,
-      detailedRole: player.detailedRole,
-      position: player.position,
+      detailedRole: resolvedRole,
+      position: resolvedPos,
       contractYears: player.contractYears,
     });
     return {
       ...player,
+      position: resolvedPos,
+      detailedRole: resolvedRole,
+      pitchRoleCode: exactPos?.code ?? player.pitchRoleCode,
+      preferredFoot: exactPos?.preferredFoot ?? player.preferredFoot,
       marketValue: econ.marketValue,
       wage: econ.wage,
       releaseClause: computeDefaultReleaseClause({
         ...player,
+        position: resolvedPos,
+        detailedRole: resolvedRole,
         marketValue: econ.marketValue,
       }),
     };

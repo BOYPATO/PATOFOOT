@@ -23,6 +23,7 @@ import {
 } from './transferWindowEngine';
 import { resolvePlayerNationality } from './nationalityUtils';
 import { getCachedAiNationality } from '../services/nationalityAiService';
+import { generateDeterministicLocalizedPlayer } from './localizedPlayerNames';
 import { isSplitCalendarClub } from './worldLeaguesEngine';
 import { recordFinanceLedgerMutation } from './financialFairPlayEngine';
 import { getClubEconomyProfile } from './clubEconomyScale';
@@ -1444,8 +1445,6 @@ export function processAnnualSquadLifecycle(
   const coachFormations: FormationType[] = ['4-3-3', '4-2-3-1', '4-4-2', '3-5-2', '4-1-4-1'];
   const coachMentalities: TacticalMentality[] = ['Ofensivo', 'Equilibrado', 'Pressão Total', 'Defensivo'];
   const coachPassings: PassingStyle[] = ['Curto (Posse)', 'Misto', 'Longo (Contra-ataque)'];
-  const regenFirstNames = ['Kauã', 'Breno', 'Estêvão', 'Ryan', 'Vitor', 'Riquelme', 'Matheus', 'Arthur', 'Luighi', 'Lorran'];
-  const regenLastNames = ['Conceição', 'Almeida', 'Teixeira', 'Nogueira', 'Santana', 'Borges', 'Gomes', 'Pacheco', 'Menezes', 'Ferreira'];
   const userPreContractArrivals: string[] = [];
   const userPreContractDepartures: string[] = [];
   const userExpiredDepartures: string[] = [];
@@ -1517,38 +1516,40 @@ export function processAnnualSquadLifecycle(
           const hRegen = hashPlayerId(`regen_${rawPlayer.id}_${endingYear}`);
           const regenOvr = Math.max(62, Math.min(73, rawPlayer.overall - 12));
           const regenPot = Math.min(92, Math.max(80, rawPlayer.overall + 4));
-          const rName = `${regenFirstNames[hRegen % regenFirstNames.length]} ${
-            regenLastNames[(hRegen >> 3) % regenLastNames.length]
-          }`;
+          const regenIdentity = generateDeterministicLocalizedPlayer(club, hRegen);
           const regenEcon = recalculatePlayerEconomics(regenOvr, 17, club.division, club);
           survivingSquad.push(
-            ensurePlayerContractFields({
-              id: `regen_${endingYear + 1}_${club.id}_${rawPlayer.id}`,
-              name: rName,
-              position: rawPlayer.position,
-              detailedRole: rawPlayer.detailedRole,
-              overall: regenOvr,
-              potential: regenPot,
-              age: 17,
-              condition: 100,
-              morale: 'Excelente',
-              wage: regenEcon.wage,
-              marketValue: regenEcon.marketValue,
-              contractYears: 4,
-              preferredFoot: hRegen % 3 === 0 ? 'Canhoto' : 'Destro',
-              specialSkill: 'Joia da Base (Regen)',
-              matches: 0,
-              goals: 0,
-              assists: 0,
-              yellowCards: 0,
-              redCards: 0,
-              isSuspended: false,
-              injuryWeeks: 0,
-              isStarter: false,
-              isSubstitute: true,
-              squadNumber: rawPlayer.squadNumber || 30,
-              ratingAverage: 6.7,
-            })
+            ensurePlayerContractFields(
+              {
+                id: `regen_${endingYear + 1}_${club.id}_${rawPlayer.id}`,
+                name: regenIdentity.name,
+                nationality: regenIdentity.nationality,
+                position: rawPlayer.position,
+                detailedRole: rawPlayer.detailedRole,
+                overall: regenOvr,
+                potential: regenPot,
+                age: 17,
+                condition: 100,
+                morale: 'Excelente',
+                wage: regenEcon.wage,
+                marketValue: regenEcon.marketValue,
+                contractYears: 4,
+                preferredFoot: hRegen % 3 === 0 ? 'Canhoto' : 'Destro',
+                specialSkill: 'Joia da Base (Regen)',
+                matches: 0,
+                goals: 0,
+                assists: 0,
+                yellowCards: 0,
+                redCards: 0,
+                isSuspended: false,
+                injuryWeeks: 0,
+                isStarter: false,
+                isSubstitute: true,
+                squadNumber: rawPlayer.squadNumber || 30,
+                ratingAverage: 6.7,
+              },
+              regenIdentity.nationality
+            )
           );
         }
 

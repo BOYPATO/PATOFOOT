@@ -17,8 +17,9 @@ import {
   resolveSofifaFc27ClubRating,
   resolveSofifaFc27PlayerRating,
 } from '../data/sofifaFc27Ratings';
+import { lookupExactPlayerPosition } from '../data/exactPlayerPositionsCatalog';
 
-export const CURRENT_RATINGS_VERSION = 11;
+export const CURRENT_RATINGS_VERSION = 12;
 
 interface OfficialPlayerMeta {
   name?: string;
@@ -912,6 +913,17 @@ export function calibrateClubSquadRealism(
   const pass1 = club.squad.map((rawPlayer) => {
     const rawNormName = normalizePlayerLookupKey(rawPlayer.name);
     const flaMeta = club.id === 'fla' ? FLAMENGO_OFFICIAL_PLAYER_META[rawNormName] : undefined;
+    const isGenericGenerated =
+      rawPlayer.id.startsWith(`${club.id}_gen_`) ||
+      rawPlayer.id.startsWith(`${club.id}_depth_`) ||
+      rawPlayer.id.startsWith(`${club.id}_p_`) ||
+      rawPlayer.id.startsWith('regen_');
+
+    const exactPos =
+      !flaMeta && !isGenericGenerated
+        ? lookupExactPlayerPosition(rawPlayer.name, rawPlayer.detailedRole)
+        : null;
+
     const player: Player = flaMeta
       ? {
           ...rawPlayer,
@@ -923,15 +935,17 @@ export function calibrateClubSquadRealism(
           squadNumber: flaMeta.squadNumber ?? rawPlayer.squadNumber,
           nationality: flaMeta.nationality ?? rawPlayer.nationality,
         }
+      : exactPos
+      ? {
+          ...rawPlayer,
+          position: exactPos.position,
+          detailedRole: exactPos.detailedRole,
+          pitchRoleCode: exactPos.code,
+          preferredFoot: exactPos.preferredFoot ?? rawPlayer.preferredFoot,
+        }
       : rawPlayer;
     const aiKey = makeAiOverallLookupKey(club.id, player.name);
     const normName = normalizePlayerLookupKey(player.name);
-
-    const isGenericGenerated =
-      player.id.startsWith(`${club.id}_gen_`) ||
-      player.id.startsWith(`${club.id}_depth_`) ||
-      player.id.startsWith(`${club.id}_p_`) ||
-      player.id.startsWith('regen_');
 
     const sofifaFc27Player = !isGenericGenerated
       ? resolveSofifaFc27PlayerRating(club.id, player.name, player.age, player.overall)
