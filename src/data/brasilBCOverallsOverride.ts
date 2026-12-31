@@ -646,7 +646,7 @@ export const BRASIL_BC_PLAYER_OVERALLS_BY_CLUB: Record<
   ],
   "goi": [
     ["Tadeu",68,71,34],
-    ["Juninho",66,70,38],
+    ["Juninho",65,65,39],
     ["Thiago Rodrigues",65,68,37],
   ],
   "gtb": [

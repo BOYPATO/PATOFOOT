@@ -2,7 +2,7 @@ import { Club, DetailedRole, Division, Player, Position } from '../types/game';
 import { getClubEconomyProfile } from '../utils/clubEconomyScale';
 import { computeRealisticPotential, recalculatePlayerEconomics } from '../utils/clubRatingsEngine';
 
-export const DECEMBER_2026_TRANSFERS_VERSION = 9;
+export const DECEMBER_2026_TRANSFERS_VERSION = 11;
 
 interface ClubToClubTransferSpec {
   name: string;
@@ -11,6 +11,7 @@ interface ClubToClubTransferSpec {
   age?: number;
   detailedRole?: DetailedRole;
   nationality?: string;
+  targetName?: string;
 }
 
 interface FreeAgentSigningSpec {
@@ -38,6 +39,8 @@ interface NewSigningSpec {
   nationality: string;
   pitchRoleCode?: string;
   preferredFoot?: Player['preferredFoot'];
+  injuryWeeks?: number;
+  injuryDetails?: Player['injuryDetails'];
 }
 
 // Grupo 1: Transferências Clube → Clube (atletas reais presentes no clube de origem no jogo)
@@ -190,6 +193,16 @@ const CLUB_TO_CLUB_TRANSFERS: readonly ClubToClubTransferSpec[] = [
   { name: 'Morten Bjørlo', fromClubId: 'eu_tro_no', toClubId: 'eu_gen_tr', age: 31, detailedRole: 'MEI', nationality: 'Noruega' },
   { name: 'Abdihakim Ali', fromClubId: 'eu_aik_se', toClubId: 'eu_spa', age: 24, detailedRole: 'MEI', nationality: 'Suécia' },
   { name: 'Guilherme Lobo', fromClubId: 'cri', toClubId: 'cha', age: 27, detailedRole: 'MEI', nationality: 'Brasil' },
+  // Lote 8 — Atualização oficial do elenco do Goiás EC (Técnico: Roger Silva)
+  { name: 'Fábio Alemão', fromClubId: 'crb', toClubId: 'goi', age: 30, detailedRole: 'ZAG', nationality: 'Brasil' },
+  { name: 'Igor Cariús', fromClubId: 'vil', toClubId: 'goi', age: 33, detailedRole: 'LAT', nationality: 'Brasil' },
+  { name: 'Moraes', targetName: 'Moraes Jr', fromClubId: 'ope', toClubId: 'goi', age: 29, detailedRole: 'LAT', nationality: 'Brasil' },
+  { name: 'Jean Lucas', fromClubId: 'ava', toClubId: 'goi', age: 31, detailedRole: 'MEI', nationality: 'Brasil' },
+  // Lote 9 — Atualização do elenco do Liverpool FC Montevideo (liv_uy)
+  { name: 'Francisco Bregante', fromClubId: 'cer_uy', toClubId: 'liv_uy', age: 22, detailedRole: 'LAT', nationality: 'Uruguai' },
+  { name: 'Franco Nicola', fromClubId: 'aat', toClubId: 'liv_uy', age: 24, detailedRole: 'ATA', nationality: 'Uruguai' },
+  { name: 'Alfonso de Luca', fromClubId: 'uru_cla', toClubId: 'liv_uy', age: 21, detailedRole: 'ATA', nationality: 'Uruguai' },
+  { name: 'Sérgio Núñez', targetName: 'Sergio Núñez', fromClubId: 'hua', toClubId: 'liv_uy', age: 26, detailedRole: 'ATA', nationality: 'Uruguai' },
 ];
 
 // Grupo 2: Agentes livres já presentes no mercado → Clube do jogo
@@ -211,6 +224,8 @@ const FREE_AGENT_SIGNINGS: readonly FreeAgentSigningSpec[] = [
   { name: 'Tadeu', toClubId: 'int', age: 34, detailedRole: 'GOL', overall: 73, nationality: 'Brasil' },
   // Lote 7 (Dezembro 2026)
   { name: 'Idrissa Doumbia', toClubId: 'eu_mar', age: 28, detailedRole: 'VOL', overall: 72, nationality: 'Costa do Marfim' },
+  // Lote 8 — Goiás EC
+  { name: 'Patrick de Paula', toClubId: 'goi', age: 27, detailedRole: 'VOL', overall: 69, nationality: 'Brasil' },
 ];
 
 // Grupo 3A: Aposentadorias (remove do clube, não vai para agentes livres)
@@ -359,6 +374,18 @@ const RELEASES_TO_FREE_AGENTS: readonly ClubDepartureSpec[] = [
   { name: 'David Ramírez', fromClubId: 'wl_mex_leo', age: 31 },
   { name: 'Frederik Elkær', fromClubId: 'eu_lil_no', age: 25 },
   { name: 'Josip Juranovic', fromClubId: 'eu_fcu', age: 31 },
+  // Lote 8 — Saídas do elenco antigo do Goiás EC para agentes livres
+  { name: 'Thiago Rodrigues', fromClubId: 'goi', age: 37 },
+  { name: 'Messias', fromClubId: 'goi', age: 31 },
+  { name: 'Sander', fromClubId: 'goi', age: 35 },
+  { name: 'Marcão Silva', fromClubId: 'goi', age: 35 },
+  { name: 'Vitinho', fromClubId: 'goi', age: 25 },
+  { name: 'Régis', fromClubId: 'goi', age: 33 },
+  { name: 'Welliton Matheus', fromClubId: 'goi', age: 25 },
+  { name: 'Edu', fromClubId: 'goi', age: 33 },
+  { name: 'Thiago Galhardo', fromClubId: 'goi', age: 36 },
+  { name: 'Paulo Baya', fromClubId: 'goi', age: 26 },
+  { name: 'Breno Herculano', fromClubId: 'goi', age: 27 },
 ];
 
 // Grupo 3C: Empréstimos para clubes fora do jogo (remove do clube de origem)
@@ -374,6 +401,13 @@ const REMOVED_INVALID_PLAYERS: readonly ClubDepartureSpec[] = [
   { name: 'Luiz da Silva', fromClubId: 'fla' },
   // Remove duplicata de Diego Caito no Goiás (mantém no Grêmio)
   { name: 'Diego Caito', fromClubId: 'goi', age: 22 },
+  // Remove duplicatas de transferências já aplicadas no Lote 2
+  { name: 'Lucas Lovat', fromClubId: 'goi', age: 29 },
+  { name: 'Nathan Camargo', fromClubId: 'vil', age: 21 },
+  // Remove duplicata de Rafael Gava no Goiás (mantém no Botafogo-SP) e entradas antigas substituídas no Lote 8
+  { name: 'Rafael Gava', fromClubId: 'goi', age: 33 },
+  { name: 'Luis Felipe', fromClubId: 'goi', age: 25 },
+  { name: 'Juninho', fromClubId: 'goi', age: 38 },
 ];
 
 // Grupo 4: Contratações para clubes existentes no jogo (atleta ainda não presente no clube)
@@ -503,6 +537,46 @@ const NEW_SIGNINGS: readonly NewSigningSpec[] = [
   { idSuffix: 'dean_lico', name: 'Dean Lico', toClubId: 'eu_tur2_sariyer', age: 26, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 63, nationality: 'Albânia' },
   { idSuffix: 'ismael_govea', name: 'Ismael Govea', toClubId: 'wl_mxe_jai', age: 29, detailedRole: 'LAT', pitchRoleCode: 'LD', preferredFoot: 'Destro', overall: 62, nationality: 'México' },
   { idSuffix: 'ismael_maiga', name: 'Ismael Maiga', toClubId: 'wl_usa_aus', age: 23, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 65, nationality: 'Burkina Faso' },
+  // Lote 8 — Elenco atualizado do Goiás EC (Roger Silva)
+  { idSuffix: 'ezequiel_gk', name: 'Ezequiel', toClubId: 'goi', age: 23, detailedRole: 'GOL', pitchRoleCode: 'G', overall: 63, nationality: 'Brasil' },
+  { idSuffix: 'murillo_gk', name: 'Murillo', toClubId: 'goi', age: 20, detailedRole: 'GOL', pitchRoleCode: 'G', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'danilo_cunha', name: 'Danilo Cunha', toClubId: 'goi', age: 19, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 59, nationality: 'Brasil' },
+  { idSuffix: 'julio_cesar_def', name: 'Julio César', toClubId: 'goi', age: 21, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 61, nationality: 'Brasil' },
+  { idSuffix: 'rodrigo_soares', name: 'Rodrigo Soares', toClubId: 'goi', age: 34, detailedRole: 'LAT', pitchRoleCode: 'LD', preferredFoot: 'Destro', overall: 67, nationality: 'Brasil' },
+  { idSuffix: 'murilo_camara', name: 'Murilo Camara', toClubId: 'goi', age: 20, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'luiz_felipe_def', name: 'Luiz Felipe', toClubId: 'goi', age: 33, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 66, nationality: 'Brasil' },
+  { idSuffix: 'baldoria', name: 'Baldória', toClubId: 'goi', age: 21, detailedRole: 'MEI', pitchRoleCode: 'MEI', overall: 61, nationality: 'Brasil' },
+  { idSuffix: 'juninho_39', name: 'Juninho', toClubId: 'goi', age: 39, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 65, nationality: 'Brasil' },
+  { idSuffix: 'jean_carlos_mei', name: 'Jean Carlos', toClubId: 'goi', age: 21, detailedRole: 'MEI', pitchRoleCode: 'MEI', overall: 61, nationality: 'Brasil' },
+  { idSuffix: 'vitor_fonseca', name: 'Vitor Fonseca', toClubId: 'goi', age: 21, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 61, nationality: 'Brasil' },
+  {
+    idSuffix: 'lucas_rodrigues',
+    name: 'Lucas Rodrigues',
+    toClubId: 'goi',
+    age: 19,
+    detailedRole: 'MEI',
+    pitchRoleCode: 'MEI',
+    overall: 70,
+    nationality: 'Brasil',
+    injuryWeeks: 12,
+    injuryDetails: {
+      injuryType: 'Lesão no Joelho',
+      diagnosisDate: '2026-12-01',
+      severity: 'Grave',
+      initialDays: 84,
+      remainingDays: 84,
+      stage: 'Fisioterapia',
+      doctorNotes: 'Em recuperação de lesão no joelho.',
+      treatmentPlan: 'Fisioterapia intensiva e fortalecimento articular.',
+    },
+  },
+  { idSuffix: 'kadu_sousa', name: 'Kadu Sousa', toClubId: 'goi', age: 24, detailedRole: 'ATA', pitchRoleCode: 'CA', overall: 63, nationality: 'Brasil' },
+  { idSuffix: 'halerrandrio', name: 'Halerrandrio', toClubId: 'goi', age: 20, detailedRole: 'ATA', pitchRoleCode: 'PE', overall: 62, nationality: 'Brasil' },
+  { idSuffix: 'pedrinho_ata', name: 'Pedrinho', toClubId: 'goi', age: 22, detailedRole: 'ATA', pitchRoleCode: 'PD', overall: 63, nationality: 'Brasil' },
+  // Lote 9 — Liverpool FC Montevideo (liv_uy)
+  { idSuffix: 'diego_cabrera_gk', name: 'Diego Cabrera', toClubId: 'liv_uy', age: 23, detailedRole: 'GOL', pitchRoleCode: 'G', overall: 62, nationality: 'Uruguai' },
+  { idSuffix: 'joaquin_pintos', name: 'Joaquín Pintos', toClubId: 'liv_uy', age: 22, detailedRole: 'MEI', pitchRoleCode: 'MEI', overall: 62, nationality: 'Uruguai' },
+  { idSuffix: 'hebert_vergara', name: 'Hebert Vergara', toClubId: 'liv_uy', age: 21, detailedRole: 'ATA', pitchRoleCode: 'CA', overall: 62, nationality: 'Uruguai' },
 ];
 
 export const DECEMBER_2026_CONSUMED_FREE_AGENT_NAMES = new Set<string>(
@@ -829,7 +903,8 @@ export function applyDecember2026TransfersToClubs(
       setClub(updatedFrom);
     }
 
-    if (hasPlayerByName(toClub, spec.name)) {
+    const destinationName = spec.targetName || spec.name;
+    if (hasPlayerByName(toClub, destinationName)) {
       continue;
     }
 
@@ -837,7 +912,7 @@ export function applyDecember2026TransfersToClubs(
       const targetRole = spec.detailedRole || removedPlayer.detailedRole;
       const movedBase: Player = {
         ...removedPlayer,
-        name: removedPlayer.name,
+        name: destinationName,
         age: spec.age ?? removedPlayer.age,
         detailedRole: targetRole,
         position: getPositionFromRole(targetRole),
@@ -1001,7 +1076,7 @@ export function applyDecember2026TransfersToClubs(
     if (!toClub) continue;
     if (hasPlayerByName(toClub, spec.name)) continue;
 
-    const signedPlayer = createSignedPlayer(
+    const createdPlayer = createSignedPlayer(
       `dec2026_${spec.toClubId}_${spec.idSuffix}`,
       spec.name,
       spec.detailedRole,
@@ -1012,10 +1087,53 @@ export function applyDecember2026TransfersToClubs(
       spec.pitchRoleCode,
       spec.preferredFoot
     );
+    const signedPlayer: Player =
+      spec.injuryWeeks && spec.injuryWeeks > 0
+        ? {
+            ...createdPlayer,
+            injuryWeeks: spec.injuryWeeks,
+            injuryDetails: spec.injuryDetails,
+          }
+        : createdPlayer;
     setClub({
       ...toClub,
       squad: [...toClub.squad, signedPlayer],
     });
+  }
+
+  // Atualiza técnico oficial do Goiás EC
+  const goiClub = getClub('goi');
+  if (goiClub && goiClub.managerName !== 'Roger Silva') {
+    setClub({
+      ...goiClub,
+      managerName: 'Roger Silva',
+    });
+  }
+
+  // Ajusta função/nome pontuais no elenco do Liverpool FC Montevideo (liv_uy)
+  const livClub = getClub('liv_uy');
+  if (livClub) {
+    let livChanged = false;
+    const adjustedSquad = livClub.squad.map((p) => {
+      const nk = normPlayerName(p.name);
+      if (nk === 'thiago brizuela' && p.detailedRole !== 'ATA') {
+        livChanged = true;
+        return {
+          ...p,
+          detailedRole: 'ATA' as DetailedRole,
+          position: getPositionFromRole('ATA'),
+          pitchRoleCode: 'PD',
+        };
+      }
+      if (nk === 'santiago milao' && p.name !== 'Santiago Milano') {
+        livChanged = true;
+        return { ...p, name: 'Santiago Milano' };
+      }
+      return p;
+    });
+    if (livChanged) {
+      setClub({ ...livClub, squad: adjustedSquad });
+    }
   }
 
   // Recalculate summary ratings/wages for touched clubs
@@ -1125,6 +1243,48 @@ const PINNED_BATCH3_OVERALLS_BY_CLUB: Record<
   per_moq: [['Gu-rum Choi', 65, 67, 28]],
   arg_arj: [['Fernando Martínez', 64, 68, 26]],
   wl_mex_jua: [['Kevin Silva', 67, 73, 23]],
+  goi: [
+    ['Ezequiel', 63, 70, 23],
+    ['Murillo', 60, 71, 20],
+    ['Fábio Alemão', 66, 66, 30],
+    ['Danilo Cunha', 59, 71, 19],
+    ['Julio César', 61, 71, 21],
+    ['Rodrigo Soares', 67, 67, 34],
+    ['Murilo Camara', 60, 71, 20],
+    ['Igor Cariús', 68, 68, 33],
+    ['Luiz Felipe', 66, 66, 33],
+    ['Moraes Jr', 66, 67, 29],
+    ['Jean Lucas', 64, 64, 31],
+    ['Baldória', 61, 71, 21],
+    ['Juninho', 65, 65, 39],
+    ['Jean Carlos', 61, 71, 21],
+    ['Vitor Fonseca', 61, 71, 21],
+    ['Patrick de Paula', 69, 72, 27],
+    ['Lucas Rodrigues', 70, 81, 19],
+    ['Kadu Sousa', 64, 69, 24],
+    ['Halerrandrio', 63, 74, 20],
+    ['Pedrinho', 63, 72, 22],
+  ],
+  liv_uy: [['Franco Nicola', 70, 77, 24]],
+};
+
+const PINNED_GOIAS_ROLES_AND_VALUES: Record<
+  string,
+  { role?: DetailedRole; pitchRoleCode?: string; marketValue?: number }
+> = {
+  'julio cesar': { role: 'ZAG', pitchRoleCode: 'ZAG' },
+  'rodrigo soares': { role: 'LAT', pitchRoleCode: 'LD', marketValue: 625_000 },
+  'luiz felipe': { role: 'ZAG', pitchRoleCode: 'ZAG', marketValue: 250_000 },
+  'moraes jr': { role: 'LAT', pitchRoleCode: 'LE', marketValue: 325_000 },
+  'jean lucas': { role: 'MEI', pitchRoleCode: 'MC', marketValue: 150_000 },
+  juninho: { role: 'VOL', pitchRoleCode: 'VOL', marketValue: 25_000 },
+  'patrick de paula': { role: 'VOL', pitchRoleCode: 'VOL', marketValue: 1_500_000 },
+  'lucas rodrigues': { role: 'MEI', pitchRoleCode: 'MEI', marketValue: 3_600_000 },
+  pedrinho: { role: 'ATA', pitchRoleCode: 'PD' },
+};
+
+const PINNED_LIV_UY_ROLES: Record<string, { role: DetailedRole; pitchRoleCode?: string }> = {
+  'franco nicola': { role: 'ATA', pitchRoleCode: 'PD' },
 };
 
 export function applyDecember2026TransferredOveralls(clubs: Club[]): Club[] {
@@ -1134,6 +1294,8 @@ export function applyDecember2026TransferredOveralls(clubs: Club[]): Club[] {
     if (!tuples || tuples.length === 0) return club;
 
     let clubChanged = false;
+    const isGoi = club.id === 'goi';
+    const isLiv = club.id === 'liv_uy';
     const updatedSquad = club.squad.map((p) => {
       const nk = normPlayerName(p.name);
       const match = tuples.find(
@@ -1142,25 +1304,41 @@ export function applyDecember2026TransferredOveralls(clubs: Club[]): Club[] {
       if (!match) return p;
       const safeOvr = Math.max(46, Math.min(96, Math.round(match[1])));
       const safePot = Math.max(safeOvr, Math.min(97, Math.round(match[2])));
+      const goiPin = isGoi ? PINNED_GOIAS_ROLES_AND_VALUES[nk] : undefined;
+      const livPin = isLiv ? PINNED_LIV_UY_ROLES[nk] : undefined;
+      const targetRole = goiPin?.role ?? livPin?.role ?? p.detailedRole;
+      const targetPos = getPositionFromRole(targetRole);
+      const targetPitch = goiPin?.pitchRoleCode ?? livPin?.pitchRoleCode ?? p.pitchRoleCode;
+      const targetMv = goiPin?.marketValue;
+
       if (
         p.overall === safeOvr &&
         p.potential === safePot &&
-        p.seasonStartOverall === safeOvr
+        p.seasonStartOverall === safeOvr &&
+        p.detailedRole === targetRole &&
+        p.position === targetPos &&
+        p.pitchRoleCode === targetPitch &&
+        (targetMv === undefined || p.marketValue === targetMv)
       ) {
         return p;
       }
       clubChanged = true;
+      const adapted = adaptPlayerEconomicsForClub(
+        {
+          ...p,
+          detailedRole: targetRole,
+          position: targetPos,
+          pitchRoleCode: targetPitch,
+          overall: safeOvr,
+          seasonStartOverall: safeOvr,
+          potential: safePot,
+        },
+        club
+      );
       return {
-        ...adaptPlayerEconomicsForClub(
-          {
-            ...p,
-            overall: safeOvr,
-            seasonStartOverall: safeOvr,
-            potential: safePot,
-          },
-          club
-        ),
+        ...adapted,
         potential: safePot,
+        ...(targetMv !== undefined ? { marketValue: targetMv } : {}),
       };
     });
 

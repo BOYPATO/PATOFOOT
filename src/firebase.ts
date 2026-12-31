@@ -25,7 +25,7 @@ function createFirestoreInstance(): Firestore {
       {
         ...(isBrowser
           ? {
-              experimentalAutoDetectLongPolling: true,
+              experimentalForceLongPolling: true,
             }
           : {}),
         ignoreUndefinedProperties: true,
@@ -47,13 +47,39 @@ setPersistence(auth, browserLocalPersistence).catch((err) => {
 });
 
 let connectionRetryTimer: ReturnType<typeof setTimeout> | null = null;
+let connectionCheckResolved = false;
+const connectionWaiters: Array<() => void> = [];
+
+function markConnectionCheckSettled(): void {
+  if (connectionCheckResolved) return;
+  connectionCheckResolved = true;
+  while (connectionWaiters.length > 0) {
+    connectionWaiters.shift()?.();
+  }
+}
+
+export function waitForInitialFirestoreCheck(maxWaitMs = 2500): Promise<void> {
+  if (connectionCheckResolved || typeof window === 'undefined') {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    const done = () => {
+      window.clearTimeout(timer);
+      resolve();
+    };
+    const timer = window.setTimeout(done, maxWaitMs);
+    connectionWaiters.push(done);
+  });
+}
 
 async function testConnection(attempt = 0): Promise<void> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    markConnectionCheckSettled();
     return;
   }
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
+    markConnectionCheckSettled();
   } catch (error) {
     const code =
       error && typeof error === 'object' && 'code' in error
@@ -61,6 +87,7 @@ async function testConnection(attempt = 0): Promise<void> {
         : '';
     // A permission-denied response confirms the Firestore backend is reachable and rules are active
     if (code === 'permission-denied') {
+      markConnectionCheckSettled();
       return;
     }
 
@@ -88,6 +115,7 @@ async function testConnection(attempt = 0): Promise<void> {
       }
       console.error('Please check your Firebase configuration.');
     }
+    markConnectionCheckSettled();
   }
 }
 
@@ -95,7 +123,7 @@ if (typeof window !== 'undefined') {
   const scheduleConnectionCheck = () => {
     setTimeout(() => {
       void testConnection(0);
-    }, 300);
+    }, 100);
   };
 
   if (document.readyState === 'complete') {

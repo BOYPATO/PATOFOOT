@@ -233,6 +233,7 @@ import {
   applySerieA2026PositionsOverride,
   applySerieA2026PositionsToFreeAgents,
 } from './data/serieA2026PositionsOverride';
+import { waitForInitialFirestoreCheck } from './firebase';
 import {
   BRASIL_OVERALLS_VERSION,
   applyBrasilOverallsToClubs,
@@ -6230,6 +6231,8 @@ export default function App() {
     if (typeof window === 'undefined') return;
     let cancelled = false;
     let secondaryTimer: number | null = null;
+    let idleId: number | null = null;
+    let startTimer: number | null = null;
     const warm = () => {
       if (cancelled) return;
       try {
@@ -6250,18 +6253,23 @@ export default function App() {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
-    if (typeof w.requestIdleCallback === 'function') {
-      const id = w.requestIdleCallback(warm, { timeout: 4000 });
-      return () => {
-        cancelled = true;
-        w.cancelIdleCallback?.(id);
-        if (secondaryTimer !== null) window.clearTimeout(secondaryTimer);
-      };
-    }
-    const timer = window.setTimeout(warm, 3000);
+    // Wait until Firestore's fast initial reachability probe settles so the
+    // synchronous club catalog build never starves the event loop on boot.
+    void waitForInitialFirestoreCheck(3500).then(() => {
+      if (cancelled) return;
+      startTimer = window.setTimeout(() => {
+        if (cancelled) return;
+        if (typeof w.requestIdleCallback === 'function') {
+          idleId = w.requestIdleCallback(warm, { timeout: 2500 });
+        } else {
+          warm();
+        }
+      }, 250);
+    });
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
+      if (idleId !== null) w.cancelIdleCallback?.(idleId);
+      if (startTimer !== null) window.clearTimeout(startTimer);
       if (secondaryTimer !== null) window.clearTimeout(secondaryTimer);
     };
   }, []);

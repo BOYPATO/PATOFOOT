@@ -3710,7 +3710,7 @@ export function generateInitialClubs(): Club[] {
     consumedFreeAgentIds: dec2026Transfers.consumedFreeAgentIds,
     consumedFreeAgentNames: dec2026Transfers.consumedFreeAgentNames,
   };
-  return applySerieA2026PositionsOverride(
+  const rawFinalClubs = applySerieA2026PositionsOverride(
     applyDecember2026TransferredOveralls(
       applyRestOfWorldOverallsToClubs(
         applyGermanyOverallsToClubs(
@@ -3731,6 +3731,93 @@ export function generateInitialClubs(): Club[] {
       )
     )
   );
+  // Garante profundidade mínima real pós-transferências e pós-overrides de posição
+  // (evita clubes com apenas 1 goleiro, <18 jogadores ou 0/1 zagueiro/lateral/atacante)
+  // sem remover atletas reais de elencos cheios.
+  return rawFinalClubs.map((club) => {
+    const squad = club.squad;
+    const roleCounts: Record<DetailedRole, number> = {
+      GOL: 0,
+      ZAG: 0,
+      LAT: 0,
+      VOL: 0,
+      MEI: 0,
+      ATA: 0,
+    };
+    for (const p of squad) {
+      roleCounts[p.detailedRole] = (roleCounts[p.detailedRole] || 0) + 1;
+    }
+    const needRoles: DetailedRole[] = [];
+    for (const r of ['GOL', 'ZAG', 'LAT', 'ATA'] as const) {
+      while (roleCounts[r] < 2) {
+        needRoles.push(r);
+        roleCounts[r] += 1;
+      }
+    }
+    const fillOrder: DetailedRole[] = ['ZAG', 'LAT', 'VOL', 'MEI', 'ATA'];
+    while (squad.length + needRoles.length < 18) {
+      const least = fillOrder.reduce((minR, r) => (roleCounts[r] < roleCounts[minR] ? r : minR));
+      needRoles.push(least);
+      roleCounts[least] += 1;
+    }
+    if (needRoles.length === 0) return club;
+
+    const usedIds = new Set(squad.map((p) => p.id));
+    const usedNums = new Set(squad.map((p) => p.squadNumber));
+    const avgOvr =
+      squad.length > 0
+        ? Math.round(squad.reduce((acc, p) => acc + p.overall, 0) / squad.length)
+        : 60;
+    const clubCountry = club.country || 'Brasil';
+    const additions: Player[] = [];
+    needRoles.forEach((role, idx) => {
+      let nonce = 0;
+      let seed = stableHash(`${club.id}_post_tr_depth_${role}_${idx}_${nonce}`);
+      let id = `${club.id}_acad_${role.toLowerCase()}_${idx}_${seed % 99999}`;
+      while (usedIds.has(id)) {
+        nonce += 1;
+        seed = stableHash(`${club.id}_post_tr_depth_${role}_${idx}_${nonce}`);
+        id = `${club.id}_acad_${role.toLowerCase()}_${idx}_${seed % 99999}`;
+      }
+      usedIds.add(id);
+      let num = role === 'GOL' ? 12 + idx : 31 + idx;
+      while (usedNums.has(num) || num < 1 || num > 99) {
+        num = (num % 98) + 1;
+      }
+      usedNums.add(num);
+      const age = 18 + (seed % 4);
+      const ovr = Math.max(50, Math.min(82, avgOvr - 4 + (seed % 5)));
+      additions.push(
+        createPlayer(
+          id,
+          generateDeterministicPlayerName(seed, clubCountry),
+          role,
+          ovr,
+          age,
+          num,
+          false,
+          squad.length + additions.length < 18,
+          '',
+          clubCountry,
+          clubCountry,
+          {
+            id: club.id,
+            division: club.division,
+            reputation: club.reputation,
+            country: clubCountry,
+            europeanLeagueId: club.europeanLeagueId,
+            southAmericanLeagueId: club.southAmericanLeagueId,
+            worldLeagueId: club.worldLeagueId,
+          }
+        )
+      );
+    });
+    const nextSquad = [...squad, ...additions];
+    return {
+      ...club,
+      squad: nextSquad,
+    };
+  });
 }
 
 let cachedDec2026TransfersDelta: {
