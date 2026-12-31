@@ -98,9 +98,9 @@ function resolveEuLeagueId(club?: ClubEconomyContext | null): EuropeanLeagueId |
     club.id?.startsWith('eu_fra3_') ||
     club.id?.startsWith('eu_ger3_') ||
     club.id?.startsWith('eu_eng5_') ||
-    club.id?.startsWith('eu_por2_') ||
-    club.id?.startsWith('eu_ned2_') ||
-    club.id?.startsWith('eu_bel2_') ||
+    (club.id?.startsWith('eu_por2_') && club.europeanLeagueId !== 'por_liga2') ||
+    (club.id?.startsWith('eu_ned2_') && club.europeanLeagueId !== 'ned_eerste') ||
+    (club.id?.startsWith('eu_bel2_') && club.europeanLeagueId !== 'bel_challenger_pro') ||
     club.id?.startsWith('eu_tur2_') ||
     club.id?.startsWith('eu_gre2_') ||
     club.id?.startsWith('eu_nor2_') ||

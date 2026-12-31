@@ -25,8 +25,7 @@ function createFirestoreInstance(): Firestore {
       {
         ...(isBrowser
           ? {
-              experimentalForceLongPolling: true,
-              experimentalLongPollingOptions: { timeoutSeconds: 15 },
+              experimentalAutoDetectLongPolling: true,
             }
           : {}),
         ignoreUndefinedProperties: true,
@@ -75,15 +74,16 @@ async function testConnection(attempt = 0): Promise<void> {
       isOfflineError &&
       (typeof navigator === 'undefined' || navigator.onLine !== false)
     ) {
-      if (attempt < 1) {
+      if (attempt < 2) {
         await enableNetwork(db).catch(() => {});
         if (connectionRetryTimer) {
           clearTimeout(connectionRetryTimer);
         }
+        const delayMs = attempt === 0 ? 2500 : 5000;
         connectionRetryTimer = setTimeout(() => {
           connectionRetryTimer = null;
           void testConnection(attempt + 1);
-        }, 3000);
+        }, delayMs);
         return;
       }
       console.error('Please check your Firebase configuration.');
@@ -93,14 +93,9 @@ async function testConnection(attempt = 0): Promise<void> {
 
 if (typeof window !== 'undefined') {
   const scheduleConnectionCheck = () => {
-    const run = () => {
+    setTimeout(() => {
       void testConnection(0);
-    };
-    if (typeof window.requestIdleCallback === 'function') {
-      window.requestIdleCallback(run, { timeout: 4000 });
-    } else {
-      setTimeout(run, 2500);
-    }
+    }, 300);
   };
 
   if (document.readyState === 'complete') {

@@ -2,7 +2,7 @@ import { Club, DetailedRole, Division, Player, Position } from '../types/game';
 import { getClubEconomyProfile } from '../utils/clubEconomyScale';
 import { computeRealisticPotential, recalculatePlayerEconomics } from '../utils/clubRatingsEngine';
 
-export const DECEMBER_2026_TRANSFERS_VERSION = 7;
+export const DECEMBER_2026_TRANSFERS_VERSION = 9;
 
 interface ClubToClubTransferSpec {
   name: string;
@@ -36,6 +36,8 @@ interface NewSigningSpec {
   detailedRole: DetailedRole;
   overall: number;
   nationality: string;
+  pitchRoleCode?: string;
+  preferredFoot?: Player['preferredFoot'];
 }
 
 // Grupo 1: Transferências Clube → Clube (atletas reais presentes no clube de origem no jogo)
@@ -172,6 +174,22 @@ const CLUB_TO_CLUB_TRANSFERS: readonly ClubToClubTransferSpec[] = [
   { name: 'Roberto Hinojoza', fromClubId: 'blo', toClubId: 'cie', age: 27, detailedRole: 'MEI', nationality: 'Colômbia' },
   { name: 'Ilias Akhomach', fromClubId: 'eu_vil', toClubId: 'eu_val', age: 22, detailedRole: 'ATA', nationality: 'Marrocos' },
   { name: 'Tadeu', fromClubId: 'goi', toClubId: 'int', age: 34, detailedRole: 'GOL', nationality: 'Brasil' },
+  // Lote 7 (Dezembro 2026)
+  { name: 'André', fromClubId: 'cor', toClubId: 'eu_nap', age: 20, detailedRole: 'MEI', nationality: 'Brasil' },
+  { name: 'Mailton', fromClubId: 'for', toClubId: 'vil', age: 28, detailedRole: 'LAT', nationality: 'Brasil' },
+  { name: 'David Strelec', fromClubId: 'eu_mid', toClubId: 'eu_sp1_plz', age: 25, detailedRole: 'ATA', nationality: 'Eslováquia' },
+  { name: 'Federico Martínez', fromClubId: 'liv_uy', toClubId: 'scr', age: 30, detailedRole: 'ATA', nationality: 'Uruguai' },
+  { name: 'Martín Pino', fromClubId: 'sa_arg2_godoy_cruz', toClubId: 'eu_eld', age: 28, detailedRole: 'ATA', nationality: 'Argentina' },
+  { name: 'Francisco Salinas', fromClubId: 'coq', toClubId: 'uca', age: 27, detailedRole: 'LAT', nationality: 'Chile' },
+  { name: 'Mateo Peralta', fromClubId: 'dan', toClubId: 'bot', age: 20, detailedRole: 'MEI', nationality: 'Uruguai' },
+  { name: 'Sérgio Aguayo', fromClubId: 'tol', toClubId: 'wl_mex_nec', age: 24, detailedRole: 'ATA', nationality: 'México' },
+  { name: 'Víctor Guzmán', fromClubId: 'wl_mex_tol', toClubId: 'wl_mex_san', age: 31, detailedRole: 'MEI', nationality: 'México' },
+  { name: 'Mitja Ilenic', fromClubId: 'wl_usa_nyc', toClubId: 'eu_cze_sig', age: 22, detailedRole: 'LAT', nationality: 'Eslovênia' },
+  { name: 'Yilmar Velásquez', fromClubId: 'sfe', toClubId: 'wl_usa_dc', age: 27, detailedRole: 'VOL', nationality: 'Colômbia' },
+  { name: 'Juan Torres', fromClubId: 'wl_mex_nec', toClubId: 'jun', age: 22, detailedRole: 'MEI', nationality: 'Colômbia' },
+  { name: 'Morten Bjørlo', fromClubId: 'eu_tro_no', toClubId: 'eu_gen_tr', age: 31, detailedRole: 'MEI', nationality: 'Noruega' },
+  { name: 'Abdihakim Ali', fromClubId: 'eu_aik_se', toClubId: 'eu_spa', age: 24, detailedRole: 'MEI', nationality: 'Suécia' },
+  { name: 'Guilherme Lobo', fromClubId: 'cri', toClubId: 'cha', age: 27, detailedRole: 'MEI', nationality: 'Brasil' },
 ];
 
 // Grupo 2: Agentes livres já presentes no mercado → Clube do jogo
@@ -191,6 +209,8 @@ const FREE_AGENT_SIGNINGS: readonly FreeAgentSigningSpec[] = [
   { name: 'Marouan Azarkan', toClubId: 'wl_uae_kho', age: 25, detailedRole: 'ATA', overall: 72, nationality: 'Marrocos' },
   // Corrige saves que aplicaram a v6 (Tadeu liberado do Goiás -> Internacional RS)
   { name: 'Tadeu', toClubId: 'int', age: 34, detailedRole: 'GOL', overall: 73, nationality: 'Brasil' },
+  // Lote 7 (Dezembro 2026)
+  { name: 'Idrissa Doumbia', toClubId: 'eu_mar', age: 28, detailedRole: 'VOL', overall: 72, nationality: 'Costa do Marfim' },
 ];
 
 // Grupo 3A: Aposentadorias (remove do clube, não vai para agentes livres)
@@ -328,6 +348,17 @@ const RELEASES_TO_FREE_AGENTS: readonly ClubDepartureSpec[] = [
   { name: 'André Carrillo', fromClubId: 'cor', age: 35 },
   { name: 'Lucca', fromClubId: 'cea', age: 23 },
   { name: 'Cristian Cuevas', fromClubId: 'uca', age: 31 },
+  // Lote 7 (Dezembro 2026)
+  { name: 'Ramon Pascal Lundqvist', fromClubId: 'eu_ifk_se', age: 29 },
+  { name: 'Alejo Cruz', fromClubId: 'juy', age: 26 },
+  { name: 'Sander Moen Foss', fromClubId: 'eu_lil_no', age: 28 },
+  { name: 'Félix Vá', fromClubId: 'eu_lil_no', age: 28 },
+  { name: 'Eric Kitolano', fromClubId: 'eu_lil_no', age: 29 },
+  { name: 'Andrés Reyes', fromClubId: 'atn', age: 27 },
+  { name: 'Alonso Ramírez', fromClubId: 'wl_mex_pue', age: 25 },
+  { name: 'David Ramírez', fromClubId: 'wl_mex_leo', age: 31 },
+  { name: 'Frederik Elkær', fromClubId: 'eu_lil_no', age: 25 },
+  { name: 'Josip Juranovic', fromClubId: 'eu_fcu', age: 31 },
 ];
 
 // Grupo 3C: Empréstimos para clubes fora do jogo (remove do clube de origem)
@@ -341,6 +372,8 @@ const EXTERNAL_LOANS_OUT: readonly ClubDepartureSpec[] = [
 // Remoções de atletas inexistentes/inválidos em elencos específicos (sem enviar para agentes livres)
 const REMOVED_INVALID_PLAYERS: readonly ClubDepartureSpec[] = [
   { name: 'Luiz da Silva', fromClubId: 'fla' },
+  // Remove duplicata de Diego Caito no Goiás (mantém no Grêmio)
+  { name: 'Diego Caito', fromClubId: 'goi', age: 22 },
 ];
 
 // Grupo 4: Contratações para clubes existentes no jogo (atleta ainda não presente no clube)
@@ -377,6 +410,99 @@ const NEW_SIGNINGS: readonly NewSigningSpec[] = [
   { idSuffix: 'joon_hyuck_kang', name: 'Joon-hyuck Kang', toClubId: 'wl_kor_ssb', age: 27, detailedRole: 'LAT', overall: 68, nationality: 'Coreia do Sul' },
   { idSuffix: 'hyun_taek_cho', name: 'Hyun-taek Cho', toClubId: 'wl_jpn_okg', age: 25, detailedRole: 'LAT', overall: 68, nationality: 'Coreia do Sul' },
   { idSuffix: 'tae_seok_lee', name: 'Tae-seok Lee', toClubId: 'wl_kor_ssb', age: 24, detailedRole: 'LAT', overall: 70, nationality: 'Coreia do Sul' },
+  // Lote 6 — Jogadores ausentes do arquivo POSI_OES_455abeca.txt (sem duplicar atletas existentes ou transferidos)
+  // Bahia
+  { idSuffix: 'iuri_gk', name: 'Iuri', toClubId: 'bah', age: 20, detailedRole: 'GOL', pitchRoleCode: 'G', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'fredi_lippert', name: 'Fredi Lippert', toClubId: 'bah', age: 19, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 61, nationality: 'Brasil' },
+  { idSuffix: 'sidney', name: 'Sidney', toClubId: 'bah', age: 20, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 63, nationality: 'Brasil' },
+  { idSuffix: 'wendel_passos', name: 'Wendel Passos', toClubId: 'bah', age: 19, detailedRole: 'MEI', pitchRoleCode: 'MEI', overall: 61, nationality: 'Brasil' },
+  // Corinthians
+  { idSuffix: 'matheus_donelli', name: 'Matheus Donelli', toClubId: 'cor', age: 24, detailedRole: 'GOL', pitchRoleCode: 'G', overall: 69, nationality: 'Brasil' },
+  { idSuffix: 'yago_melo', name: 'Yago Melo', toClubId: 'cor', age: 19, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 60, nationality: 'Brasil' },
+  // Coritiba
+  { idSuffix: 'alejandro_ararat', name: 'Alejandro Ararat', toClubId: 'cfc', age: 22, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 64, nationality: 'Colômbia' },
+  // Cruzeiro
+  { idSuffix: 'vitor_lamonier', name: 'Vítor Lamonier', toClubId: 'cru', age: 19, detailedRole: 'GOL', pitchRoleCode: 'G', overall: 59, nationality: 'Brasil' },
+  { idSuffix: 'militao_base', name: 'Militão', toClubId: 'cru', age: 19, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'dayvinho', name: 'Dayvinho', toClubId: 'cru', age: 19, detailedRole: 'LAT', pitchRoleCode: 'LD', preferredFoot: 'Destro', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'eduardo_pape', name: 'Eduardo Pape', toClubId: 'cru', age: 19, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'alessandro_base', name: 'Alessandro', toClubId: 'cru', age: 19, detailedRole: 'MEI', pitchRoleCode: 'MEI', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'rhuan_gabriel', name: 'Rhuan Gabriel', toClubId: 'cru', age: 20, detailedRole: 'MEI', pitchRoleCode: 'MEI', overall: 61, nationality: 'Brasil' },
+  // Flamengo
+  { idSuffix: 'leo_nannetti', name: 'Léo Nannetti', toClubId: 'fla', age: 19, detailedRole: 'GOL', pitchRoleCode: 'G', overall: 61, nationality: 'Brasil' },
+  { idSuffix: 'gabriel_werneck', name: 'Gabriel Werneck', toClubId: 'fla', age: 19, detailedRole: 'GOL', pitchRoleCode: 'G', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'johnny_goes', name: 'Johnny Góes', toClubId: 'fla', age: 19, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 61, nationality: 'Brasil' },
+  { idSuffix: 'daniel_sales', name: 'Daniel Sales', toClubId: 'fla', age: 20, detailedRole: 'LAT', pitchRoleCode: 'LD', preferredFoot: 'Destro', overall: 63, nationality: 'Brasil' },
+  { idSuffix: 'joshua', name: 'Joshua', toClubId: 'fla', age: 19, detailedRole: 'MEI', pitchRoleCode: 'MEI', overall: 62, nationality: 'Brasil' },
+  { idSuffix: 'josmar', name: 'Josmar', toClubId: 'fla', age: 19, detailedRole: 'ATA', pitchRoleCode: 'CA', overall: 61, nationality: 'Brasil' },
+  // Fluminense
+  { idSuffix: 'g_felix', name: 'G. Félix', toClubId: 'flu', age: 20, detailedRole: 'GOL', pitchRoleCode: 'G', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'kayk_almeida', name: 'Kayk Almeida', toClubId: 'flu', age: 19, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 61, nationality: 'Brasil' },
+  { idSuffix: 'jhonny_lat', name: 'Jhonny', toClubId: 'flu', age: 19, detailedRole: 'LAT', pitchRoleCode: 'LD', preferredFoot: 'Destro', overall: 61, nationality: 'Brasil' },
+  // Fortaleza
+  { idSuffix: 'benjamin_kuscevic', name: 'Benjamín Kuscevic', toClubId: 'for', age: 30, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 72, nationality: 'Chile' },
+  { idSuffix: 'matheus_rossetto', name: 'Matheus Rossetto', toClubId: 'for', age: 30, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 69, nationality: 'Brasil' },
+  // Juventude
+  { idSuffix: 'wilker_angel', name: 'Wilker Ángel', toClubId: 'juv', age: 33, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 69, nationality: 'Venezuela' },
+  { idSuffix: 'cipriano_zag', name: 'Cipriano', toClubId: 'juv', age: 23, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 63, nationality: 'Brasil' },
+  { idSuffix: 'reginaldo_ld', name: 'Reginaldo', toClubId: 'juv', age: 33, detailedRole: 'LAT', pitchRoleCode: 'LD', preferredFoot: 'Destro', overall: 66, nationality: 'Brasil' },
+  { idSuffix: 'enio_pe', name: 'Ênio', toClubId: 'juv', age: 25, detailedRole: 'ATA', pitchRoleCode: 'PE', overall: 67, nationality: 'Brasil' },
+  // Mirassol
+  { idSuffix: 'ph_le', name: 'PH', toClubId: 'mir', age: 23, detailedRole: 'LAT', pitchRoleCode: 'LE', preferredFoot: 'Canhoto', overall: 63, nationality: 'Brasil' },
+  { idSuffix: 'jose_aldo', name: 'José Aldo', toClubId: 'mir', age: 28, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 68, nationality: 'Brasil' },
+  { idSuffix: 'iury_castilho', name: 'Iury Castilho', toClubId: 'mir', age: 31, detailedRole: 'ATA', pitchRoleCode: 'PD', overall: 68, nationality: 'Brasil' },
+  { idSuffix: 'leo_gamalho', name: 'Léo Gamalho', toClubId: 'mir', age: 40, detailedRole: 'ATA', pitchRoleCode: 'CA', overall: 67, nationality: 'Brasil' },
+  // Novorizontino
+  { idSuffix: 'p_fagundes', name: 'P. Fagundes', toClubId: 'nov', age: 20, detailedRole: 'GOL', pitchRoleCode: 'G', overall: 59, nationality: 'Brasil' },
+  { idSuffix: 'k_alemao', name: 'K. Alemão', toClubId: 'nov', age: 22, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 61, nationality: 'Brasil' },
+  { idSuffix: 'jefferson_maciel', name: 'Jefferson Maciel', toClubId: 'nov', age: 23, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 63, nationality: 'Brasil' },
+  // Palmeiras
+  { idSuffix: 'luiz_sa', name: 'Luiz Sá', toClubId: 'pal', age: 19, detailedRole: 'GOL', pitchRoleCode: 'G', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'kaua_lima', name: 'Kauã Lima', toClubId: 'pal', age: 19, detailedRole: 'GOL', pitchRoleCode: 'G', overall: 59, nationality: 'Brasil' },
+  { idSuffix: 'geovanne', name: 'Geovanne', toClubId: 'pal', age: 20, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 61, nationality: 'Brasil' },
+  { idSuffix: 'kone_zie_mohamed', name: 'Koné Zie Mohamed', toClubId: 'pal', age: 19, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 61, nationality: 'Costa do Marfim' },
+  { idSuffix: 'robson_zag', name: 'Robson', toClubId: 'pal', age: 19, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'andre_lucas', name: 'André Lucas', toClubId: 'pal', age: 19, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'gilberto_ld', name: 'Gilberto', toClubId: 'pal', age: 21, detailedRole: 'LAT', pitchRoleCode: 'LD', preferredFoot: 'Destro', overall: 64, nationality: 'Brasil' },
+  { idSuffix: 'rafael_coutinho', name: 'Rafael Coutinho', toClubId: 'pal', age: 20, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 62, nationality: 'Brasil' },
+  { idSuffix: 'heittor', name: 'Heittor', toClubId: 'pal', age: 19, detailedRole: 'ATA', pitchRoleCode: 'PD', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'eduardo_conceicao', name: 'Eduardo Conceição', toClubId: 'pal', age: 18, detailedRole: 'ATA', pitchRoleCode: 'PD', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'joao_vitor_oliveira', name: 'João Vitor Oliveira', toClubId: 'pal', age: 19, detailedRole: 'ATA', pitchRoleCode: 'PD', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'miguel_bilong', name: 'Miguel Bilong', toClubId: 'pal', age: 19, detailedRole: 'ATA', pitchRoleCode: 'CA', overall: 61, nationality: 'Camarões' },
+  // Santos
+  { idSuffix: 'gil_zag', name: 'Gil', toClubId: 'san', age: 39, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 71, nationality: 'Brasil' },
+  // São Paulo
+  { idSuffix: 'n_bosshardt', name: 'N. Bosshardt', toClubId: 'sao', age: 19, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'luan_santos', name: 'Luan Santos', toClubId: 'sao', age: 27, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 70, nationality: 'Brasil' },
+  { idSuffix: 'f_negrucci', name: 'F. Negrucci', toClubId: 'sao', age: 22, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 64, nationality: 'Brasil' },
+  { idSuffix: 'i_ly', name: 'I. Ly', toClubId: 'sao', age: 19, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'hugo_leonardo', name: 'Hugo Leonardo', toClubId: 'sao', age: 19, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'm_gomes', name: 'M. Gomes', toClubId: 'sao', age: 19, detailedRole: 'MEI', pitchRoleCode: 'MEI', overall: 61, nationality: 'Brasil' },
+  { idSuffix: 'pedro_bezerra', name: 'Pedro Bezerra', toClubId: 'sao', age: 19, detailedRole: 'MEI', pitchRoleCode: 'MEI', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'l_marques', name: 'L. Marques', toClubId: 'sao', age: 19, detailedRole: 'ATA', pitchRoleCode: 'PE', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'artur_guimaraes', name: 'Artur Guimarães', toClubId: 'sao', age: 19, detailedRole: 'ATA', pitchRoleCode: 'PD', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'p_sergio', name: 'P. Sérgio', toClubId: 'sao', age: 19, detailedRole: 'ATA', pitchRoleCode: 'CA', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'd_junior', name: 'D. Junior', toClubId: 'sao', age: 19, detailedRole: 'ATA', pitchRoleCode: 'CA', overall: 60, nationality: 'Brasil' },
+  // Vasco da Gama
+  { idSuffix: 'phillipe_gabriel', name: 'Phillipe Gabriel', toClubId: 'vas', age: 20, detailedRole: 'GOL', pitchRoleCode: 'G', overall: 61, nationality: 'Brasil' },
+  { idSuffix: 'walace_fernandes', name: 'Walace Fernandes', toClubId: 'vas', age: 19, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 60, nationality: 'Brasil' },
+  { idSuffix: 'lukas_zuccarello', name: 'Lukas Zuccarello', toClubId: 'vas', age: 20, detailedRole: 'MEI', pitchRoleCode: 'MEI', overall: 62, nationality: 'Brasil' },
+  { idSuffix: 'bruno_lopes_ca', name: 'Bruno Lopes', toClubId: 'vas', age: 19, detailedRole: 'ATA', pitchRoleCode: 'CA', overall: 60, nationality: 'Brasil' },
+  // Vila Nova
+  { idSuffix: 'halls_gk', name: 'Halls', toClubId: 'vil', age: 27, detailedRole: 'GOL', pitchRoleCode: 'G', overall: 66, nationality: 'Brasil' },
+  { idSuffix: 'walisson_maia', name: 'Walisson Maia', toClubId: 'vil', age: 35, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 65, nationality: 'Brasil' },
+  { idSuffix: 'ralf_vol', name: 'Ralf', toClubId: 'vil', age: 42, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 65, nationality: 'Brasil' },
+  { idSuffix: 'jean_mota', name: 'Jean Mota', toClubId: 'vil', age: 33, detailedRole: 'MEI', pitchRoleCode: 'MEI', overall: 68, nationality: 'Brasil' },
+  // Vitória
+  { idSuffix: 'willian_oliveira', name: 'Willian Oliveira', toClubId: 'vit', age: 33, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 70, nationality: 'Brasil' },
+  { idSuffix: 'ricardo_ryller', name: 'Ricardo Ryller', toClubId: 'vit', age: 32, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 68, nationality: 'Brasil' },
+  { idSuffix: 'wellington_rato', name: 'Wellington Rato', toClubId: 'vit', age: 34, detailedRole: 'MEI', pitchRoleCode: 'MEI', overall: 70, nationality: 'Brasil' },
+  // Lote 7 (Dezembro 2026) — atletas ausentes no elenco de origem
+  { idSuffix: 'leonardo_farah_shahin', name: 'Leonardo Farah Shahin', toClubId: 'eu_pol2_miedz', age: 23, detailedRole: 'ATA', pitchRoleCode: 'CA', overall: 63, nationality: 'Líbano' },
+  { idSuffix: 'joao_vitor_stc', name: 'João Vitor', toClubId: 'stc', age: 28, detailedRole: 'MEI', pitchRoleCode: 'MC', overall: 62, nationality: 'Brasil' },
+  { idSuffix: 'dean_lico', name: 'Dean Lico', toClubId: 'eu_tur2_sariyer', age: 26, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 63, nationality: 'Albânia' },
+  { idSuffix: 'ismael_govea', name: 'Ismael Govea', toClubId: 'wl_mxe_jai', age: 29, detailedRole: 'LAT', pitchRoleCode: 'LD', preferredFoot: 'Destro', overall: 62, nationality: 'México' },
+  { idSuffix: 'ismael_maiga', name: 'Ismael Maiga', toClubId: 'wl_usa_aus', age: 23, detailedRole: 'ZAG', pitchRoleCode: 'ZAG', overall: 65, nationality: 'Burkina Faso' },
 ];
 
 export const DECEMBER_2026_CONSUMED_FREE_AGENT_NAMES = new Set<string>(
@@ -488,7 +614,9 @@ function createSignedPlayer(
   overall: number,
   age: number,
   nationality: string,
-  club: Club
+  club: Club,
+  pitchRoleCode?: string,
+  preferredFootOverride?: Player['preferredFoot']
 ): Player {
   const seed = stableHash(`${id}_${name}_${club.id}`);
   const safeOvr = Math.max(48, Math.min(96, Math.round(overall)));
@@ -504,7 +632,8 @@ function createSignedPlayer(
   const contractYears =
     safeAge <= 21 ? 3 + (seed % 2) : safeAge >= 33 ? 1 + (seed % 2) : 2 + (seed % 3);
   const preferredFoot: Player['preferredFoot'] =
-    seed % 11 === 0 ? 'Ambidestro' : seed % 4 === 0 ? 'Canhoto' : 'Destro';
+    preferredFootOverride ??
+    (seed % 11 === 0 ? 'Ambidestro' : seed % 4 === 0 ? 'Canhoto' : 'Destro');
 
   return {
     id,
@@ -512,6 +641,7 @@ function createSignedPlayer(
     nationality,
     position: getPositionFromRole(detailedRole),
     detailedRole,
+    pitchRoleCode,
     overall: safeOvr,
     age: safeAge,
     condition: 96 + (seed % 5),
@@ -878,7 +1008,9 @@ export function applyDecember2026TransfersToClubs(
       spec.overall,
       spec.age,
       spec.nationality,
-      toClub
+      toClub,
+      spec.pitchRoleCode,
+      spec.preferredFoot
     );
     setClub({
       ...toClub,

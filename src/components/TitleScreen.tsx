@@ -736,7 +736,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = React.memo(({
         });
       }
     }
-    const priorityOrder = ['Inglaterra', 'Espanha', 'Itália', 'Alemanha', 'França', 'Portugal', 'Holanda'];
+    const priorityOrder = ['Inglaterra', 'Espanha', 'Itália', 'Alemanha', 'França', 'Portugal', 'Holanda', 'Bélgica'];
     return Array.from(map.values()).sort((a, b) => {
       const ia = priorityOrder.indexOf(a.country);
       const ib = priorityOrder.indexOf(b.country);

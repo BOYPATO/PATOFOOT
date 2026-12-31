@@ -47,6 +47,10 @@ import {
   applyDecember2026TransferredOveralls,
 } from './december2026TransfersOverride';
 import {
+  applySerieA2026PositionsOverride,
+  applySerieA2026PositionsToFreeAgents,
+} from './serieA2026PositionsOverride';
+import {
   applyBrasilOverallsToClubs,
   applyBrasilOverallsToFreeAgents,
 } from './brasilOverallsOverride';
@@ -3706,16 +3710,18 @@ export function generateInitialClubs(): Club[] {
     consumedFreeAgentIds: dec2026Transfers.consumedFreeAgentIds,
     consumedFreeAgentNames: dec2026Transfers.consumedFreeAgentNames,
   };
-  return applyDecember2026TransferredOveralls(
-    applyRestOfWorldOverallsToClubs(
-      applyGermanyOverallsToClubs(
-        applySpainOverallsToClubs(
-          applyItalyOverallsToClubs(
-            applyFranceOverallsToClubs(
-              applyPremierLeagueOverallsToClubs(
-                applyBrasilBCOverallsToClubs(
-                  applyBrasilOverallsToClubs(
-                    applyWorldOverallsToClubs(calibrateAllClubsRealism(dec2026Transfers.clubs))
+  return applySerieA2026PositionsOverride(
+    applyDecember2026TransferredOveralls(
+      applyRestOfWorldOverallsToClubs(
+        applyGermanyOverallsToClubs(
+          applySpainOverallsToClubs(
+            applyItalyOverallsToClubs(
+              applyFranceOverallsToClubs(
+                applyPremierLeagueOverallsToClubs(
+                  applyBrasilBCOverallsToClubs(
+                    applyBrasilOverallsToClubs(
+                      applyWorldOverallsToClubs(calibrateAllClubsRealism(dec2026Transfers.clubs))
+                    )
                   )
                 )
               )
@@ -4170,9 +4176,11 @@ export function generateFreeAgents(): Player[] {
         delta.consumedFreeAgentIds,
         delta.consumedFreeAgentNames
       );
-  cachedFreeAgents = dedupeFreeAgentsAgainstClubs(
-    applyBrasilBCOverallsToFreeAgents(applyBrasilOverallsToFreeAgents(combined)),
-    clubsAfter
+  cachedFreeAgents = applySerieA2026PositionsToFreeAgents(
+    dedupeFreeAgentsAgainstClubs(
+      applyBrasilBCOverallsToFreeAgents(applyBrasilOverallsToFreeAgents(combined)),
+      clubsAfter
+    )
   );
   return cachedFreeAgents.slice();
 }

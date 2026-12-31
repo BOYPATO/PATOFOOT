@@ -49,9 +49,9 @@ const FLAMENGO_OFFICIAL_PLAYER_META: Record<string, OfficialPlayerMeta> = {
   'evertton araujo': { position: 'MF', detailedRole: 'VOL', pitchRoleCode: 'VOL', age: 23, squadNumber: 52, nationality: 'Brasil' },
   'erick pulgar': { position: 'MF', detailedRole: 'VOL', pitchRoleCode: 'VOL', age: 32, squadNumber: 5, nationality: 'Chile' },
   'jorginho': { position: 'MF', detailedRole: 'VOL', pitchRoleCode: 'VOL', age: 34, squadNumber: 21, nationality: 'Itália' },
-  'nicolas de la cruz': { position: 'MF', detailedRole: 'MEI', pitchRoleCode: 'MC', age: 29, squadNumber: 18, nationality: 'Uruguai' },
-  'saul niguez': { name: 'Saúl Ñíguez', position: 'MF', detailedRole: 'MEI', pitchRoleCode: 'MC', age: 32, squadNumber: 8, nationality: 'Espanha' },
-  'saul': { name: 'Saúl Ñíguez', position: 'MF', detailedRole: 'MEI', pitchRoleCode: 'MC', age: 32, squadNumber: 8, nationality: 'Espanha' },
+  'nicolas de la cruz': { position: 'MF', detailedRole: 'VOL', pitchRoleCode: 'VOL', age: 29, squadNumber: 18, nationality: 'Uruguai' },
+  'saul niguez': { name: 'Saúl Ñíguez', position: 'MF', detailedRole: 'VOL', pitchRoleCode: 'VOL', age: 32, squadNumber: 8, nationality: 'Espanha' },
+  'saul': { name: 'Saúl Ñíguez', position: 'MF', detailedRole: 'VOL', pitchRoleCode: 'VOL', age: 32, squadNumber: 8, nationality: 'Espanha' },
   'lucas paqueta': { position: 'MF', detailedRole: 'MEI', pitchRoleCode: 'MEI', age: 29, squadNumber: 11, nationality: 'Brasil' },
   'jorge carrascal': { position: 'MF', detailedRole: 'MEI', pitchRoleCode: 'MEI', age: 28, squadNumber: 15, nationality: 'Colômbia' },
   'giorgian de arrascaeta': { position: 'MF', detailedRole: 'MEI', pitchRoleCode: 'MEI', age: 32, squadNumber: 10, nationality: 'Uruguai' },
@@ -59,9 +59,9 @@ const FLAMENGO_OFFICIAL_PLAYER_META: Record<string, OfficialPlayerMeta> = {
   'gonzalo plata': { position: 'FW', detailedRole: 'ATA', pitchRoleCode: 'PD', age: 26, squadNumber: 19, nationality: 'Equador' },
   'luiz araujo': { position: 'FW', detailedRole: 'ATA', pitchRoleCode: 'PD', age: 30, squadNumber: 7, nationality: 'Brasil' },
   'anthony valencia': { position: 'FW', detailedRole: 'ATA', pitchRoleCode: 'PD', age: 23, squadNumber: 14, nationality: 'Equador' },
-  'pedro': { position: 'FW', detailedRole: 'ATA', pitchRoleCode: 'ATA', age: 29, squadNumber: 9, nationality: 'Brasil' },
-  'joaquin freitas': { position: 'FW', detailedRole: 'ATA', pitchRoleCode: 'ATA', age: 20, squadNumber: 30, nationality: 'Argentina' },
-  'bruno henrique': { position: 'FW', detailedRole: 'ATA', pitchRoleCode: 'ATA', age: 35, squadNumber: 27, nationality: 'Brasil' },
+  'pedro': { position: 'FW', detailedRole: 'ATA', pitchRoleCode: 'CA', age: 29, squadNumber: 9, nationality: 'Brasil' },
+  'joaquin freitas': { position: 'FW', detailedRole: 'ATA', pitchRoleCode: 'CA', age: 20, squadNumber: 30, nationality: 'Argentina' },
+  'bruno henrique': { position: 'FW', detailedRole: 'ATA', pitchRoleCode: 'PE', age: 35, squadNumber: 27, nationality: 'Brasil' },
 };
 export const AI_OVERALL_CACHE_STORAGE_KEY = 'patofoot_ai_overalls_v1';
 

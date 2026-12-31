@@ -230,6 +230,10 @@ import {
   applyInvalidPlayersCleanup,
 } from './data/december2026TransfersOverride';
 import {
+  applySerieA2026PositionsOverride,
+  applySerieA2026PositionsToFreeAgents,
+} from './data/serieA2026PositionsOverride';
+import {
   BRASIL_OVERALLS_VERSION,
   applyBrasilOverallsToClubs,
   applyBrasilOverallsToFreeAgents,
@@ -2114,9 +2118,12 @@ function sanitizeSave(save: GameSave): GameSave {
         clubWorking.id.startsWith('eu_fra3_') ||
         clubWorking.id.startsWith('eu_ger3_') ||
         clubWorking.id.startsWith('eu_eng5_') ||
-        clubWorking.id.startsWith('eu_por2_') ||
-        clubWorking.id.startsWith('eu_ned2_') ||
-        clubWorking.id.startsWith('eu_bel2_') ||
+        (clubWorking.id.startsWith('eu_por2_') &&
+          (clubWorking.europeanLeagueId || templateClub?.europeanLeagueId) !== 'por_liga2') ||
+        (clubWorking.id.startsWith('eu_ned2_') &&
+          (clubWorking.europeanLeagueId || templateClub?.europeanLeagueId) !== 'ned_eerste') ||
+        (clubWorking.id.startsWith('eu_bel2_') &&
+          (clubWorking.europeanLeagueId || templateClub?.europeanLeagueId) !== 'bel_challenger_pro') ||
         clubWorking.id.startsWith('eu_tur2_') ||
         clubWorking.id.startsWith('eu_gre2_') ||
         clubWorking.id.startsWith('eu_nor2_') ||
@@ -4803,7 +4810,7 @@ function sanitizeSave(save: GameSave): GameSave {
           skipLineupForClubId: resolvedSaveUserClubId,
         })
       : germanyHydratedClubs;
-  const oct2026HydratedClubs =
+  const oct2026HydratedClubsBase =
     needsDecember2026TransfersMigration ||
     needsRestOfWorldOverallsMigration ||
     needsWorldOverallsMigration ||
@@ -4811,6 +4818,12 @@ function sanitizeSave(save: GameSave): GameSave {
     needsOfficialDbSync
       ? applyDecember2026TransferredOveralls(restOfWorldHydratedClubs)
       : restOfWorldHydratedClubs;
+  const oct2026HydratedClubs =
+    needsDecember2026TransfersMigration ||
+    needsRatingsMigration ||
+    needsOfficialDbSync
+      ? applySerieA2026PositionsOverride(oct2026HydratedClubsBase)
+      : oct2026HydratedClubsBase;
 
   const hydratedUserClub =
     oct2026HydratedClubs.find((c) => c.id === resolvedSaveUserClubId) || oct2026HydratedClubs[0];
@@ -4964,6 +4977,9 @@ function sanitizeSave(save: GameSave): GameSave {
       }
       if (needsBrasilBCOverallsMigration || needsRatingsMigration) {
         baseMarket = applyBrasilBCOverallsToFreeAgents(baseMarket);
+      }
+      if (needsDecember2026TransfersMigration || needsRatingsMigration || needsOfficialDbSync) {
+        baseMarket = applySerieA2026PositionsToFreeAgents(baseMarket);
       }
       const activeMarketYear = save.currentSeasonYear || 2026;
       const youthPrefix = `youth_market_${activeMarketYear}_`;
@@ -6212,10 +6228,20 @@ export default function App() {
     // Pre-warm the curated clubs & free agents cache during idle time so opening
     // the team picker or starting a new career happens instantaneously.
     if (typeof window === 'undefined') return;
+    let cancelled = false;
+    let secondaryTimer: number | null = null;
     const warm = () => {
+      if (cancelled) return;
       try {
         getBaseInitialClubsReadonly();
-        generateFreeAgents();
+        secondaryTimer = window.setTimeout(() => {
+          if (cancelled) return;
+          try {
+            generateFreeAgents();
+          } catch {
+            // Ignore idle warm errors
+          }
+        }, 120);
       } catch {
         // Ignore idle warm errors
       }
@@ -6225,11 +6251,19 @@ export default function App() {
       cancelIdleCallback?: (id: number) => void;
     };
     if (typeof w.requestIdleCallback === 'function') {
-      const id = w.requestIdleCallback(warm, { timeout: 1500 });
-      return () => w.cancelIdleCallback?.(id);
+      const id = w.requestIdleCallback(warm, { timeout: 4000 });
+      return () => {
+        cancelled = true;
+        w.cancelIdleCallback?.(id);
+        if (secondaryTimer !== null) window.clearTimeout(secondaryTimer);
+      };
     }
-    const timer = window.setTimeout(warm, 600);
-    return () => window.clearTimeout(timer);
+    const timer = window.setTimeout(warm, 3000);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      if (secondaryTimer !== null) window.clearTimeout(secondaryTimer);
+    };
   }, []);
 
   const handleCalibrateSouthAmericaLeagueWithAI = useCallback(
