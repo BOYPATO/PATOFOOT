@@ -228,7 +228,7 @@ export function generatePeruLigaSchedule(
   const claRounds = apeRounds.map((rm) => rm.map(([a, b]) => [b, a] as [string, string]));
   const totalRounds = apeRounds.length + claRounds.length;
 
-  const apeStart = `${seasonYear}-01-30`;
+  const apeStart = seasonYear === 2027 ? '2027-01-29' : `${seasonYear}-01-30`;
   const apeEnd = `${seasonYear}-06-27`;
   const claStart = `${seasonYear}-07-17`;
   const claEnd = `${seasonYear}-11-28`;
@@ -247,6 +247,7 @@ export function generatePeruLigaSchedule(
     maxDate: string
   ) => {
     const label = tournament === 'ape' ? 'Apertura' : 'Clausura';
+    const openingDates2027 = ['2027-01-29', '2027-01-30', '2027-01-31'];
     rounds.forEach((matches, rIdx) => {
       const actualRound = roundOffset + rIdx + 1;
       const baseDate = baseDates[rIdx];
@@ -268,6 +269,10 @@ export function generatePeruLigaSchedule(
             fallbackTime: mIdx % 2 === 0 ? '15:30' : '20:00',
           }
         );
+        const matchDate =
+          seasonYear === 2027 && tournament === 'ape' && rIdx === 0
+            ? openingDates2027[mIdx % openingDates2027.length]
+            : slot.date;
         fixtures.push({
           id: `liga_per_${seasonYear}_${tournament}_r${rIdx + 1}_m${mIdx}`,
           round: actualRound,
@@ -278,7 +283,7 @@ export function generatePeruLigaSchedule(
           homeScore: null,
           awayScore: null,
           played: false,
-          date: slot.date,
+          date: matchDate,
           time: slot.time,
           stadiumName: clubMap.get(homeId)?.stadium?.name || 'Estádio a definir',
         });

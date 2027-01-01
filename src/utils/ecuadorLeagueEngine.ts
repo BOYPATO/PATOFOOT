@@ -322,7 +322,9 @@ export function generateEcuadorLigaSchedule(
 
   // R1–15: Fim de janeiro a abril
   const firstHalfDates = buildDateSequence(seasonYear, [
-    [1, 24], [1, 31], [2, 7], [2, 14], [2, 21], [2, 28],
+    [1, seasonYear === 2027 ? 29 : 24], [seasonYear === 2027 ? 2 : 1, seasonYear === 2027 ? 5 : 31],
+    [2, seasonYear === 2027 ? 12 : 7], [2, seasonYear === 2027 ? 19 : 14],
+    [2, seasonYear === 2027 ? 24 : 21], [2, 28],
     [3, 7], [3, 14], [3, 21], [3, 28],
     [4, 4], [4, 11], [4, 15], [4, 19], [4, 25],
   ]);
@@ -334,17 +336,22 @@ export function generateEcuadorLigaSchedule(
     [10, 3], [10, 10], [10, 18],
   ]);
 
+  const openingDates2027 = ['2027-01-29', '2027-01-30', '2027-01-31'];
   for (let r = 0; r < halfRounds; r++) {
     const baseDate = firstHalfDates[r] || `${seasonYear}-04-25`;
     firstHalfRounds[r].forEach(([a, b], m) => {
       const slot = assignVariedMatchDaySlot(baseDate, m, r + 1, 45, `liga_equ_h1_${seasonYear}`, {
-        minDate: `${seasonYear}-01-20`,
+        minDate: seasonYear === 2027 ? '2027-01-29' : `${seasonYear}-01-20`,
         maxDate: `${seasonYear}-04-28`,
         prevRoundBaseDate: r > 0 ? firstHalfDates[r - 1] : undefined,
         nextRoundBaseDate: r < halfRounds - 1 ? firstHalfDates[r + 1] : undefined,
         region: 'south_america',
         fallbackTime: m % 2 === 0 ? '16:30' : '19:00',
       });
+      const matchDate =
+        seasonYear === 2027 && r === 0
+          ? openingDates2027[m % openingDates2027.length]
+          : slot.date;
       fixtures.push({
         id: `liga_equ_${seasonYear}_r${r + 1}_m${m}`,
         round: r + 1,
@@ -355,7 +362,7 @@ export function generateEcuadorLigaSchedule(
         homeScore: null,
         awayScore: null,
         played: false,
-        date: slot.date,
+        date: matchDate,
         time: slot.time,
         stadiumName: clubMap.get(a)?.stadium?.name || 'Estádio a definir',
       });
@@ -559,7 +566,7 @@ export function generateEcuadorLigaSchedule(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-10-26`,
+      date: seasonYear === 2027 ? '2027-11-07' : `${seasonYear}-10-26`,
       time: m % 2 === 0 ? '17:30' : '20:00',
       stadiumName: 'Estádio a definir',
     });
@@ -580,7 +587,7 @@ export function generateEcuadorLigaSchedule(
         homeScore: null,
         awayScore: null,
         played: false,
-        date: `${seasonYear}-11-01`,
+        date: seasonYear === 2027 ? '2027-11-14' : `${seasonYear}-11-01`,
         time: m % 2 === 0 ? '17:30' : '20:00',
         stadiumName: 'Estádio a definir',
       },
@@ -596,7 +603,7 @@ export function generateEcuadorLigaSchedule(
         homeScore: null,
         awayScore: null,
         played: false,
-        date: `${seasonYear}-11-08`,
+        date: seasonYear === 2027 ? '2027-11-21' : `${seasonYear}-11-08`,
         time: m % 2 === 0 ? '17:30' : '20:00',
         stadiumName: 'Estádio a definir',
       }
@@ -618,7 +625,7 @@ export function generateEcuadorLigaSchedule(
         homeScore: null,
         awayScore: null,
         played: false,
-        date: `${seasonYear}-11-15`,
+        date: seasonYear === 2027 ? '2027-11-28' : `${seasonYear}-11-15`,
         time: '19:30',
         stadiumName: 'Estádio a definir',
       },
@@ -634,7 +641,7 @@ export function generateEcuadorLigaSchedule(
         homeScore: null,
         awayScore: null,
         played: false,
-        date: `${seasonYear}-11-22`,
+        date: seasonYear === 2027 ? '2027-12-05' : `${seasonYear}-11-22`,
         time: '19:30',
         stadiumName: 'Estádio a definir',
       }
@@ -655,7 +662,7 @@ export function generateEcuadorLigaSchedule(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-11-29`,
+      date: seasonYear === 2027 ? '2027-12-12' : `${seasonYear}-11-29`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
     },
@@ -671,16 +678,19 @@ export function generateEcuadorLigaSchedule(
       homeScore: null,
       awayScore: null,
       played: false,
-      date: `${seasonYear}-12-06`,
+      date: seasonYear === 2027 ? '2027-12-19' : `${seasonYear}-12-06`,
       time: '19:30',
       stadiumName: 'Estádio a definir',
     }
   );
 
   // === QUADRANGULAR DA PERMANÊNCIA (R38–43, 13º–16º, carregando pontos e gols) ===
-  const quadDates = buildDateSequence(seasonYear, [
-    [10, 29], [11, 5], [11, 12], [11, 19], [11, 26], [12, 3],
-  ]);
+  const quadDates = buildDateSequence(
+    seasonYear,
+    seasonYear === 2027
+      ? [[11, 7], [11, 14], [11, 21], [11, 28], [12, 5], [12, 12]]
+      : [[10, 29], [11, 5], [11, 12], [11, 19], [11, 26], [12, 3]]
+  );
   cdlGrpSchedule.forEach((pairs, qi) => {
     pairs.forEach(([hi, ai], mi) => {
       fixtures.push({

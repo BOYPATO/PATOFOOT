@@ -314,6 +314,7 @@ export function generateVenezuelaLigaSchedule(
   ) => {
     const dates = interpolateDates(startIso, endIso, rounds.length);
     const label = split === 'ape' ? 'Apertura' : 'Clausura';
+    const openingDates2027 = ['2027-01-22', '2027-01-23', '2027-01-24'];
     rounds.forEach((matches, rIdx) => {
       const actualRound = offset + rIdx + 1;
       const baseDate = dates[rIdx];
@@ -335,6 +336,10 @@ export function generateVenezuelaLigaSchedule(
             fallbackTime: mIdx % 2 === 0 ? '17:00' : '19:30',
           }
         );
+        const matchDate =
+          seasonYear === 2027 && split === 'ape' && rIdx === 0
+            ? openingDates2027[mIdx % openingDates2027.length]
+            : slot.date;
         fixtures.push({
           id: `liga_ven_${seasonYear}_${split}_r${rIdx + 1}_m${mIdx}`,
           round: actualRound,
@@ -345,7 +350,7 @@ export function generateVenezuelaLigaSchedule(
           homeScore: null,
           awayScore: null,
           played: false,
-          date: slot.date,
+          date: matchDate,
           time: slot.time,
           stadiumName: clubMap.get(homeId)?.stadium?.name || 'Estádio a definir',
         });
@@ -492,9 +497,9 @@ export function generateVenezuelaLigaSchedule(
   emitSplitKnockout(
     'cla',
     claOffset + claRounds.length + 1,
-    [`${seasonYear}-10-09`, `${seasonYear}-10-16`],
-    [`${seasonYear}-10-23`, `${seasonYear}-10-30`],
-    [`${seasonYear}-11-06`, `${seasonYear}-11-13`]
+    seasonYear === 2027 ? ['2027-10-16', '2027-10-23'] : [`${seasonYear}-10-09`, `${seasonYear}-10-16`],
+    seasonYear === 2027 ? ['2027-10-30', '2027-11-06'] : [`${seasonYear}-10-23`, `${seasonYear}-10-30`],
+    seasonYear === 2027 ? ['2027-11-13', '2027-11-20'] : [`${seasonYear}-11-06`, `${seasonYear}-11-13`]
   );
 
   // Final Absoluta (ida e volta, R39–R40)
@@ -503,8 +508,8 @@ export function generateVenezuelaLigaSchedule(
     `liga_ven_${seasonYear}_abs_fin`,
     absRound,
     absRound + 1,
-    `${seasonYear}-11-20`,
-    `${seasonYear}-11-27`,
+    seasonYear === 2027 ? '2027-11-28' : `${seasonYear}-11-20`,
+    seasonYear === 2027 ? '2027-12-05' : `${seasonYear}-11-27`,
     'Final Absoluta',
     'Final Absoluta',
     'TBD_ABS_CLA',

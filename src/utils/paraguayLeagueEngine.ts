@@ -367,6 +367,7 @@ export function generateParaguayLigaSchedule(
     maxDate: string
   ) => {
     const label = tournament === 'ape' ? 'Apertura' : 'Clausura';
+    const openingDates2027 = ['2027-01-29', '2027-01-30', '2027-01-31'];
     rounds.forEach((matches, rIdx) => {
       const actualRound = roundOffset + rIdx + 1;
       const baseDate = baseDates[rIdx];
@@ -388,6 +389,12 @@ export function generateParaguayLigaSchedule(
             fallbackTime: mIdx % 2 === 0 ? '18:00' : '20:30',
           }
         );
+        let matchDate = slot.date;
+        if (seasonYear === 2027 && tournament === 'ape' && rIdx === 0) {
+          matchDate = openingDates2027[mIdx % openingDates2027.length];
+        } else if (seasonYear === 2027 && rIdx === rounds.length - 1) {
+          matchDate = maxDate;
+        }
         fixtures.push({
           id: `liga_par_${seasonYear}_${tournament}_r${rIdx + 1}_m${mIdx}`,
           round: actualRound,
@@ -398,7 +405,7 @@ export function generateParaguayLigaSchedule(
           homeScore: null,
           awayScore: null,
           played: false,
-          date: slot.date,
+          date: matchDate,
           time: slot.time,
           stadiumName: clubMap.get(homeId)?.stadium?.name || 'Estádio a definir',
         });

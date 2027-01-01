@@ -477,6 +477,7 @@ export function generateUruguayLigaSchedule(
 
   const fixtures: Fixture[] = [];
 
+  const iniOpeningDates2027 = ['2027-01-22', '2027-01-23', '2027-01-24'];
   for (let rIdx = 0; rIdx < iniCount; rIdx++) {
     const round = rIdx + 1;
     const baseDate = iniDates[rIdx];
@@ -485,9 +486,10 @@ export function generateUruguayLigaSchedule(
     let mCounter = 0;
     const emitGroup = (matches: Array<[string, string]>, grp: 'A' | 'B') => {
       matches.forEach(([homeId, awayId], localIdx) => {
+        const orderIdx = mCounter++;
         const slot = assignVariedMatchDaySlot(
           baseDate,
-          mCounter++,
+          orderIdx,
           round,
           40,
           `liga_uru_ini_${seasonYear}`,
@@ -500,6 +502,10 @@ export function generateUruguayLigaSchedule(
             fallbackTime: localIdx % 2 === 0 ? '17:00' : '20:00',
           }
         );
+        const matchDate =
+          seasonYear === 2027 && rIdx === 0
+            ? iniOpeningDates2027[orderIdx % iniOpeningDates2027.length]
+            : slot.date;
         fixtures.push({
           id: `liga_uru_${seasonYear}_ini_g${grp}_r${round}_m${localIdx}`,
           round,
@@ -510,7 +516,7 @@ export function generateUruguayLigaSchedule(
           homeScore: null,
           awayScore: null,
           played: false,
-          date: slot.date,
+          date: matchDate,
           time: slot.time,
           stadiumName: clubMap.get(homeId)?.stadium?.name || 'Estádio a definir',
         });
@@ -631,7 +637,7 @@ export function generateUruguayLigaSchedule(
     homeScore: null,
     awayScore: null,
     played: false,
-    date: `${seasonYear}-12-05`,
+    date: seasonYear === 2027 ? '2027-12-01' : `${seasonYear}-12-05`,
     time: '18:00',
     stadiumName: 'Estadio Centenario (Montevidéu)',
     cupPhase: 'Grande Final',

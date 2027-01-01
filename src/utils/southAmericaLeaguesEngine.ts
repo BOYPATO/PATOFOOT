@@ -1017,9 +1017,22 @@ export function generateSouthAmericanLeagueSchedule(
   evenTeams.forEach((c) => clubMap.set(c.id, c));
 
   const fixtures: Fixture[] = [];
-  const minSeasonDate = getSeasonStartDate(seasonYear);
-  const maxSeasonDate = `${seasonYear}-12-20`;
+  const custom2027Window =
+    seasonYear === 2027 && leagueId === 'liga_bol'
+      ? { start: '2027-01-31', end: '2027-12-12' }
+      : seasonYear === 2027 && leagueId === 'liga_chi'
+      ? { start: '2027-01-31', end: '2027-12-05' }
+      : null;
+  const minSeasonDate = custom2027Window ? custom2027Window.start : getSeasonStartDate(seasonYear);
+  const maxSeasonDate = custom2027Window ? custom2027Window.end : `${seasonYear}-12-20`;
   const roundBaseDates: string[] = Array.from({ length: totalRounds }, (_, idx) => {
+    if (custom2027Window) {
+      if (totalRounds <= 1) return custom2027Window.start;
+      const startMs = Date.parse(`${custom2027Window.start}T12:00:00Z`);
+      const endMs = Date.parse(`${custom2027Window.end}T12:00:00Z`);
+      const d = new Date(startMs + ((endMs - startMs) * idx) / (totalRounds - 1));
+      return d.toISOString().slice(0, 10);
+    }
     const rNum = idx + 1;
     const slotIdx =
       totalRounds <= 1
@@ -1066,6 +1079,12 @@ export function generateSouthAmericanLeagueSchedule(
           fallbackTime: match % 2 === 0 ? '18:30' : '21:00',
         }
       );
+      const firstDate =
+        custom2027Window && firstHalfRound === 1
+          ? custom2027Window.start
+          : custom2027Window && singleRoundOnly && firstHalfRound === totalRounds
+          ? custom2027Window.end
+          : firstSlotInfo.date;
 
       fixtures.push({
         id: `${leagueId}_${seasonYear}_r${firstHalfRound}_m${match}`,
@@ -1077,7 +1096,7 @@ export function generateSouthAmericanLeagueSchedule(
         homeScore: null,
         awayScore: null,
         played: false,
-        date: firstSlotInfo.date,
+        date: firstDate,
         time: firstSlotInfo.time,
         stadiumName: clubMap.get(t1)?.stadium.name,
       });
@@ -1098,6 +1117,10 @@ export function generateSouthAmericanLeagueSchedule(
             fallbackTime: match % 2 === 0 ? '18:30' : '21:00',
           }
         );
+        const secondDate =
+          custom2027Window && secondHalfRound === totalRounds
+            ? custom2027Window.end
+            : secondSlotInfo.date;
 
         fixtures.push({
           id: `${leagueId}_${seasonYear}_r${secondHalfRound}_m${match}`,
@@ -1109,7 +1132,7 @@ export function generateSouthAmericanLeagueSchedule(
           homeScore: null,
           awayScore: null,
           played: false,
-          date: secondSlotInfo.date,
+          date: secondDate,
           time: secondSlotInfo.time,
           stadiumName: clubMap.get(t2)?.stadium.name,
         });

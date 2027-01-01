@@ -183,30 +183,56 @@ export function generateArgentinaPlayoffTemplate(seasonYear: number): Fixture[] 
     label: string;
     dates: { r16: string; qf: string; sf: string; final: string };
     roundBase: number;
-  }> = [
-    {
-      prefix: 'arg_ap',
-      label: 'Apertura',
-      dates: {
-        r16: `${seasonYear}-06-14`,
-        qf: `${seasonYear}-06-21`,
-        sf: `${seasonYear}-06-28`,
-        final: `${seasonYear}-07-05`,
-      },
-      roundBase: 16,
-    },
-    {
-      prefix: 'arg_cl',
-      label: 'Clausura',
-      dates: {
-        r16: `${seasonYear}-11-26`,
-        qf: `${seasonYear}-12-03`,
-        sf: `${seasonYear}-12-10`,
-        final: `${seasonYear}-12-17`,
-      },
-      roundBase: 31,
-    },
-  ];
+  }> =
+    seasonYear === 2027
+      ? [
+          {
+            prefix: 'arg_ap',
+            label: 'Apertura',
+            dates: {
+              r16: '2027-05-16',
+              qf: '2027-05-23',
+              sf: '2027-05-30',
+              final: '2027-06-06',
+            },
+            roundBase: 16,
+          },
+          {
+            prefix: 'arg_cl',
+            label: 'Clausura',
+            dates: {
+              r16: '2027-11-21',
+              qf: '2027-11-28',
+              sf: '2027-12-05',
+              final: '2027-12-12',
+            },
+            roundBase: 31,
+          },
+        ]
+      : [
+          {
+            prefix: 'arg_ap',
+            label: 'Apertura',
+            dates: {
+              r16: `${seasonYear}-06-14`,
+              qf: `${seasonYear}-06-21`,
+              sf: `${seasonYear}-06-28`,
+              final: `${seasonYear}-07-05`,
+            },
+            roundBase: 16,
+          },
+          {
+            prefix: 'arg_cl',
+            label: 'Clausura',
+            dates: {
+              r16: `${seasonYear}-11-26`,
+              qf: `${seasonYear}-12-03`,
+              sf: `${seasonYear}-12-10`,
+              final: `${seasonYear}-12-17`,
+            },
+            roundBase: 31,
+          },
+        ];
 
   const r16BracketOrder: Array<[number, number]> = [
     [1, 16], // m0
@@ -328,12 +354,25 @@ export function generateArgentina30RoundSchedule(
   evenTeams.forEach((c) => clubMap.set(c.id, c));
 
   const fixtures: Fixture[] = [];
-  const minSeasonDate = getSeasonStartDate(seasonYear);
-  const maxSeasonDate = `${seasonYear}-11-22`;
+  const minSeasonDate = seasonYear === 2027 ? '2027-01-24' : getSeasonStartDate(seasonYear);
+  const maxSeasonDate = seasonYear === 2027 ? '2027-11-14' : `${seasonYear}-11-22`;
 
-  // Distribui rodadas 1..15 entre fev e início de jun; rodadas 16..30 entre jul e fim de nov
+  const interpolateIsoDate = (startIso: string, endIso: string, idx: number, count: number): string => {
+    if (count <= 1) return startIso;
+    const sMs = Date.parse(`${startIso}T12:00:00Z`);
+    const eMs = Date.parse(`${endIso}T12:00:00Z`);
+    return new Date(sMs + ((eMs - sMs) * idx) / (count - 1)).toISOString().slice(0, 10);
+  };
+
+  // Distribui rodadas 1..15 entre fev e início de jun (em 2027: 24/jan a 12/mai); rodadas 16..30 entre jul e nov
   const roundBaseDates: string[] = Array.from({ length: totalRegularRounds }, (_, idx) => {
     const rNum = idx + 1;
+    if (seasonYear === 2027) {
+      if (rNum <= 15) {
+        return interpolateIsoDate('2027-01-24', '2027-05-12', rNum - 1, 15);
+      }
+      return interpolateIsoDate('2027-07-11', '2027-11-14', rNum - 16, 15);
+    }
     if (rNum <= 15) {
       // Slots 1..16 (fev -> início jun)
       const slot = Math.max(1, Math.min(16, Math.round(1 + ((rNum - 1) * 15) / 14)));
@@ -378,6 +417,9 @@ export function generateArgentina30RoundSchedule(
         }
       );
 
+      const matchDate =
+        seasonYear === 2027 && rNum === 1 ? '2027-01-24' : slotInfo.date;
+
       fixtures.push({
         id: `liga_arg_${seasonYear}_r${rNum}_m${match}`,
         round: rNum,
@@ -388,9 +430,9 @@ export function generateArgentina30RoundSchedule(
         homeScore: null,
         awayScore: null,
         played: false,
-        date: slotInfo.date,
+        date: matchDate,
         time: slotInfo.time,
-        stadiumName: clubMap.get(t1)?.stadium.name,
+        stadiumName: clubMap.get(t1)?.stadium?.name,
       });
     }
   }

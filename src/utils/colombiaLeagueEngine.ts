@@ -283,7 +283,8 @@ export function generateColombiaLigaSchedule(
   }
 
   const fixtures: Fixture[] = [];
-  const minSeasonDate = getSeasonStartDate(seasonYear);
+  const minSeasonDate = seasonYear === 2027 ? '2027-01-22' : getSeasonStartDate(seasonYear);
+  const openingDates2027 = ['2027-01-22', '2027-01-23', '2027-01-24'];
 
   const buildSemester = (semester: 'ape' | 'fin') => {
     const isApe = semester === 'ape';
@@ -292,6 +293,9 @@ export function generateColombiaLigaSchedule(
     const roundOffset = isApe ? 0 : 27;
     const maxDate = isApe ? `${seasonYear}-05-18` : `${seasonYear}-11-12`;
     const roundBaseDates = Array.from({ length: halfRounds }, (_, i) => {
+      if (isApe && seasonYear === 2027 && i === 0) {
+        return '2027-01-22';
+      }
       const slotIdx = Math.max(
         1,
         Math.min(38, Math.round(baseStartSlot + (i * 15) / Math.max(1, halfRounds - 1)))
@@ -302,7 +306,7 @@ export function generateColombiaLigaSchedule(
     for (let r = 0; r < halfRounds; r++) {
       const actualRound = roundOffset + r + 1;
       const baseDate = roundBaseDates[r];
-      const prevDate = r > 0 ? roundBaseDates[r - 1] : undefined;
+      const prevDate = r > 0 ? (isApe && seasonYear === 2027 && r === 1 ? '2027-01-24' : roundBaseDates[r - 1]) : undefined;
       const nextDate = r < halfRounds - 1 ? roundBaseDates[r + 1] : undefined;
       firstHalfRounds[r].forEach(([a, b], m) => {
         const homeId = isApe ? a : b;
@@ -322,6 +326,10 @@ export function generateColombiaLigaSchedule(
             fallbackTime: m % 2 === 0 ? '18:00' : '20:30',
           }
         );
+        const isExactOpeningRound2027 = isApe && seasonYear === 2027 && r === 0;
+        const matchDate = isExactOpeningRound2027
+          ? openingDates2027[m % openingDates2027.length]
+          : slot.date;
         fixtures.push({
           id: `liga_col_${seasonYear}_${semester}_r${r + 1}_m${m}`,
           round: actualRound,
@@ -332,7 +340,7 @@ export function generateColombiaLigaSchedule(
           homeScore: null,
           awayScore: null,
           played: false,
-          date: slot.date,
+          date: matchDate,
           time: slot.time,
           stadiumName: clubMap.get(homeId)?.stadium?.name || 'Estádio a definir',
         });
