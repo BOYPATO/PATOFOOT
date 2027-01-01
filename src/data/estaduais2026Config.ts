@@ -140,7 +140,7 @@ export interface PaulistaoOfficialRoundSpec {
 export const PAULISTAO_2027_OFFICIAL_ROUNDS: PaulistaoOfficialRoundSpec[] = [
   {
     round: 1,
-    date2027: '2027-01-10',
+    date2027: '2027-01-09',
     matches: [
       ['sp_juv', 'sbe'],
       ['sp_cap', 'pal'],
@@ -394,7 +394,7 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
     sfLegs: 2,
     finalLegs: 2,
     defaultClubIds: ['cap', 'cfc', 'ope', 'lon', 'mga', 'prc', 'cia', 'cas', 'azu', 'pr_foz', 'sjs', 'pr_pva'],
-    formatSummary: '12 clubes em 2 grupos cruzados (6 rodadas · 06/01–23/01 · Desafio de Vídeo) · Quartas (31/01–06/02), Semifinais (14 e 21/02) e Finais (28/02 e 07/03) em Ida e Volta · Playoffs de Descenso (Z-2)',
+    formatSummary: '12 clubes em 2 grupos cruzados (6 rodadas · 06/01–31/01) · Quartas, Semifinais e Finais (28/02 e 07/03) em Ida e Volta · Playoffs de Descenso (Z-2)',
     championPrize: 2_600_000,
     runnerUpPrize: 1_200_000,
     rnfRank: 5,
@@ -471,7 +471,7 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
     finalLegs: 2,
     defaultClubIds: ['spo', 'nau', 'stc', 'ret', 'mgy', 'dec', 'cen', 'pet', 'pe_ibi', 'pe_vit'],
     formatSummary:
-      '10 clubes · 15 datas (09/01 a março) · Turno único (9 rodadas) · 1º–2º Semifinais, 3º–6º Quartas (Ida e Volta) · Semifinais e Final Ida e Volta (mando melhor campanha geral) · 10º rebaixado',
+      '10 clubes · 15 datas (02/01 a 13/03) · Turno único (9 rodadas) · 1º–2º Semifinais, 3º–6º Quartas (Ida e Volta) · Semifinais e Final Ida e Volta (mando melhor campanha geral) · 10º rebaixado',
     championPrize: 2_100_000,
     runnerUpPrize: 950_000,
     rnfRank: 10,
@@ -496,7 +496,7 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
     sfLegs: 1,
     finalLegs: 2,
     defaultClubIds: ['for', 'cea', 'flo', 'fer', 'igu', 'est_ce_mar', 'est_ce_hcr', 'ce_mgp', 'ce_ica', 'ce_ita'],
-    formatSummary: '10 clubes em grupo único (9 rodadas, 05/01 a 14/02) · Top 4 Semifinal e 3º Lugar (jogo único, pênaltis) · Final Ida e Volta (28/02 e 07/03) · 9º–10º Rebaixados',
+    formatSummary: '10 clubes em grupo único (9 rodadas, 03/01 a 14/02) · Top 4 Semifinal e 3º Lugar (jogo único, pênaltis) · Final Ida e Volta (28/02 e 07/03) · 9º–10º Rebaixados',
     championPrize: 2_100_000,
     runnerUpPrize: 950_000,
     rnfRank: 6,
@@ -520,12 +520,13 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
     qfLegs: 2,
     sfLegs: 2,
     finalLegs: 2,
+    finalStadiumName: 'Arena das Dunas (Natal)',
     defaultClubIds: [
       'abc', 'arn', 'rn_scn', 'rn_lag', 'rn_pot', 'rn_glo',
       'rn_brn', 'rn_qfc', 'rn_pcn', 'rn_ale', 'rn_ass', 'rn_mos',
     ],
     formatSummary:
-      '12 clubes oficiais (FNF) · 09/01 a 21/03 · 11 rodadas em turno único · Top 8 Quartas (20–28/02), Semifinal (03–07/03) e Final (14 e 21/03) em Ida e Volta',
+      '12 clubes oficiais (FNF) · 09/01 a 21/03 · 11 rodadas em turno único · Top 8 Quartas, Semifinal e Final Ida e Volta (Arena das Dunas)',
     championPrize: 1_500_000,
     runnerUpPrize: 700_000,
     rnfRank: 15,
@@ -646,7 +647,7 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
       'trz', 'est_pb_atp', 'est_pb_esp', 'pb_asr', 'pb_cru',
     ],
     formatSummary:
-      '10 clubes · Turno único (9 rodadas, início 16/01) · 5 mandos (Botafogo-PB/Sousa/Campinense/Serra Branca/Nacional) · Top 4 Semifinais Ida e Volta · Final Única (melhor campanha geral, renda dividida) · 2 rebaixados',
+      '10 clubes · Turno único (9 rodadas, 16/01 a 21/03) · Top 4 Semifinais Ida e Volta · Final Única (melhor campanha geral, renda dividida) · 2 rebaixados',
     championPrize: 1_200_000,
     runnerUpPrize: 550_000,
     rnfRank: 16,
@@ -803,7 +804,7 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
       'ms_cra', 'est_ms_dou', 'est_ms_ivr', 'ms_mis', 'est_ms_nav',
     ],
     formatSummary:
-      '16/01 a 21/03 · 10 clubes em turno único (9 rodadas, 5 mandos/4 mandos) · 1º e 2º na Semifinal, 3º ao 6º na 2ª Fase (Ida e Volta) · Semi e Final Ida e Volta · 9º e 10º rebaixados',
+      '16/01 a 21/03 · 10 clubes em turno único (9 rodadas até 24/02) · 1º e 2º na Semifinal, 3º ao 6º na 2ª Fase (Ida e Volta) · Semi e Final Ida e Volta · 9º e 10º rebaixados',
     championPrize: 900_000,
     runnerUpPrize: 420_000,
     rnfRank: 26,
@@ -863,7 +864,7 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
       'est_es_pno', 'est_es_ser', 'est_es_vil', 'es_vit', 'est_es_rea',
       'es_for', 'des', 'rbr', 'est_es_est', 'es_lin',
     ],
-    formatSummary: '10 clubes · Turno único (9 rodadas · 13/01 a 21/03) · Top 8 Quartas, Semi e Final Ida/Volta · Z-2 Série B ES',
+    formatSummary: '10 clubes · Turno único (9 rodadas · 12/01 a 28/03) · Top 8 Quartas, Semi e Final Ida/Volta · Z-2 Série B ES',
     championPrize: 1_050_000,
     runnerUpPrize: 480_000,
     rnfRank: 21,
@@ -944,7 +945,7 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
     finalStadiumName: 'Arena da Floresta (Rio Branco)',
     defaultClubIds: ['ac_ade', 'cpo', 'est_ac_gal', 'est_ac_hum', 'est_ac_ind', 'est_ac_pld', 'rba', 'ac_scr'],
     formatSummary:
-      '09/01 a 13/03 (34 jogos) · 8 clubes em turno único (7 rodadas até 27/02) · Top 4 Semifinais Ida e Volta (vantagem 1º/2º) · 3º Lugar (vaga CdB) e Final Jogo Único · 7º e 8º rebaixados',
+      '09/01 a 22/03 (34 jogos) · 8 clubes em turno único (7 rodadas até 27/02) · Top 4 Semifinais Ida e Volta · 3º Lugar (vaga CdB) e Final Jogo Único (pênaltis se empatar) · 7º e 8º rebaixados',
     championPrize: 750_000,
     runnerUpPrize: 350_000,
     rnfRank: 23,
@@ -995,11 +996,11 @@ export const ESTADUAIS_2026_CONFIG: EstadualCompetitionConfig[] = [
     knockoutModel: 'TOP4_OVERALL_SF',
     qfLegs: 0,
     sfLegs: 2,
-    finalLegs: 2,
+    finalLegs: 1,
     finalStadiumName: 'Estádio Canarinho (Boa Vista)',
     defaultClubIds: ['srr', 'est_rr_mon', 'est_rr_gas', 'est_rr_bar', 'rr_riv', 'rr_pro', 'est_rr_rio', 'est_rr_nau'],
     formatSummary:
-      '16/01 a 14/03 · 8 clubes em turno único (7 rodadas) · Top 4 Semifinal e Final Ida e Volta · 8º colocado rebaixado',
+      '16/01 a 06/03 · 8 clubes em turno único (7 rodadas) · Top 4 Semifinal Ida e Volta · Final em Jogo Único às 19h · 8º colocado rebaixado',
     championPrize: 700_000,
     runnerUpPrize: 320_000,
     rnfRank: 25,

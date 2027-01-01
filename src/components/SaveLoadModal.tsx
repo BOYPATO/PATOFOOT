@@ -8,13 +8,17 @@ import {
   buildSaveSummary,
   deleteCareerSave,
   downloadSaveAsJsonFile,
-  exportSlotAsJsonFile,
   getAllSlotSummariesSync,
   loadCareerSave,
   persistCareerSave,
   refreshSaveSlotSummaries,
-  validateAndParseImportedSaveJson,
 } from '../utils/saveStorageEngine';
+import {
+  downloadSaveAsCompactBackup,
+  exportSlotAsCompactBackup,
+  formatBackupByteSize,
+  readAndParsePortableBackupFile,
+} from '../utils/portableBackupEngine';
 import {
   CloudSaveSummary,
   CloudSlotId,
@@ -236,6 +240,32 @@ export const SaveLoadModal: React.FC<SaveLoadModalProps> = ({
     }
   };
 
+  const [isExportingCompact, setIsExportingCompact] = useState<boolean>(false);
+
+  const handleExportCompact = async () => {
+    if (!currentSave || isExportingCompact) return;
+    soundEngine.playClick();
+    setIsExportingCompact(true);
+    const res = await downloadSaveAsCompactBackup(currentSave);
+    setIsExportingCompact(false);
+    if (res.ok) {
+      if (res.compressed) {
+        const savingsPct = Math.max(
+          0,
+          Math.round((1 - res.exportedBytes / Math.max(1, res.originalBytes)) * 100)
+        );
+        showMessage(
+          'ok',
+          `Backup compacto salvo: ${formatBackupByteSize(res.originalBytes)} → ${formatBackupByteSize(res.exportedBytes)} (-${savingsPct}%)`
+        );
+      } else {
+        showMessage('ok', `Backup exportado (${formatBackupByteSize(res.exportedBytes)}).`);
+      }
+    } else {
+      showMessage('err', 'Não foi possível gerar o backup compacto.');
+    }
+  };
+
   const handleExportJSON = () => {
     if (!currentSave) return;
     soundEngine.playClick();
@@ -251,42 +281,41 @@ export const SaveLoadModal: React.FC<SaveLoadModalProps> = ({
     if (busySlot !== null) return;
     soundEngine.playClick();
     setBusySlot(slotNum);
-    const ok = await exportSlotAsJsonFile(`brasfoot_slot_${slotNum}`);
+    const res = await exportSlotAsCompactBackup(`brasfoot_slot_${slotNum}`);
     setBusySlot(null);
-    if (ok) {
-      showMessage('ok', `Backup do Espaço ${slotNum} exportado em .json com sucesso!`);
+    if (res.ok) {
+      if (res.compressed) {
+        showMessage(
+          'ok',
+          `Espaço ${slotNum} exportado em .json.gz (${formatBackupByteSize(res.exportedBytes)}).`
+        );
+      } else {
+        showMessage('ok', `Backup do Espaço ${slotNum} exportado em .json com sucesso!`);
+      }
     } else {
       showMessage('err', `Não foi possível exportar o Espaço ${slotNum}.`);
     }
   };
 
-  const handleImportJSON = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImportJSON = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    if (file.size > 20 * 1024 * 1024) {
-      showMessage('err', 'Arquivo muito grande. O limite máximo de backup .json é 20 MB.');
-      e.target.value = '';
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const validation = validateAndParseImportedSaveJson(String(event.target?.result || ''));
-      if (validation.ok && validation.save) {
-        onLoadSave(validation.save);
-        soundEngine.playFanfare();
-        showMessage('ok', 'Backup .json validado e carregado com sucesso!');
-        setTimeout(() => onClose(), 800);
-      } else {
-        showMessage('err', validation.error || 'Arquivo de save inválido ou incompatível.');
-      }
-    };
-    reader.onerror = () => {
-      showMessage('err', 'Falha ao ler o arquivo selecionado do dispositivo.');
-    };
-    reader.readAsText(file);
     e.target.value = '';
+
+    const validation = await readAndParsePortableBackupFile(file);
+    if (validation.ok && validation.save) {
+      onLoadSave(validation.save);
+      soundEngine.playFanfare();
+      showMessage(
+        'ok',
+        validation.wasCompressed
+          ? 'Backup compacto (.json.gz) restaurado com sucesso!'
+          : 'Backup .json validado e carregado com sucesso!'
+      );
+      setTimeout(() => onClose(), 800);
+    } else {
+      showMessage('err', validation.error || 'Arquivo de save inválido ou incompatível.');
+    }
   };
 
   const renderSlot = (slotNum: SaveSlotNumber, slotData: SaveSlotSummary | null) => {
@@ -357,7 +386,7 @@ export const SaveLoadModal: React.FC<SaveLoadModalProps> = ({
                 disabled={isBusy}
                 onClick={() => void handleExportSlotJSON(slotNum)}
                 className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-500/40 text-sky-400 hover:text-sky-300 transition-colors cursor-pointer"
-                title={`Exportar Slot ${slotNum} como arquivo .json`}
+                title={`Exportar Slot ${slotNum} em backup compacto (.json.gz)`}
               >
                 <Download className="w-3.5 h-3.5" />
               </button>
@@ -495,7 +524,7 @@ export const SaveLoadModal: React.FC<SaveLoadModalProps> = ({
                 {currentSave ? 'Menu da Carreira & Saves' : 'Carregar Carreira Salva'}
               </h3>
               <p className="text-xs text-slate-400">
-                Gerencie slots locais, sincronização em nuvem ou backups .json
+                Gerencie slots locais, nuvem ou backups compactos (.json.gz / .json)
               </p>
             </div>
           </div>
@@ -629,19 +658,41 @@ export const SaveLoadModal: React.FC<SaveLoadModalProps> = ({
             )}
           </div>
 
-          {/* JSON Export & Import */}
+          {/* Compact (.json.gz) & Plain (.json) Export & Import */}
           <div className="bg-slate-900/50 p-4 rounded-xl border border-slate-800 space-y-3 text-xs">
-            <h4 className="font-semibold text-slate-300">Backup Externo (.json)</h4>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="font-semibold text-slate-300">
+                Backup Externo (.json.gz / .json)
+              </h4>
+              <span className="text-[11px] text-slate-500">
+                Compactação nativa ~80–85% menor
+              </span>
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               {currentSave && (
-                <button
-                  type="button"
-                  onClick={handleExportJSON}
-                  className="flex-1 py-2.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold flex items-center justify-center gap-1.5 transition-colors border border-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5 text-sky-400" />
-                  <span>Exportar Save (.json)</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    disabled={isExportingCompact}
+                    onClick={() => void handleExportCompact()}
+                    className="flex-1 py-2.5 px-3 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 disabled:opacity-60 text-sky-200 font-semibold flex items-center justify-center gap-1.5 transition-colors border border-sky-500/40 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5 text-sky-400" />
+                    <span>
+                      {isExportingCompact ? 'Compactando...' : 'Exportar Compacto (.gz)'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleExportJSON}
+                    className="py-2.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold flex items-center justify-center gap-1.5 transition-colors border border-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
+                    title="Exportar arquivo sem compactação (.json)"
+                  >
+                    <Download className="w-3.5 h-3.5 text-slate-400" />
+                    <span>.json</span>
+                  </button>
+                </>
               )}
 
               <button
@@ -650,13 +701,13 @@ export const SaveLoadModal: React.FC<SaveLoadModalProps> = ({
                 className="flex-1 py-2.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold flex items-center justify-center gap-1.5 transition-colors border border-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5 text-amber-400" />
-                <span>Importar Arquivo (.json)</span>
+                <span>Importar (.gz / .json)</span>
               </button>
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".json"
-                onChange={handleImportJSON}
+                accept=".json,.gz,.json.gz"
+                onChange={(e) => void handleImportJSON(e)}
                 className="hidden"
               />
             </div>

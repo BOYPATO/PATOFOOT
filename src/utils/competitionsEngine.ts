@@ -8081,9 +8081,9 @@ export function generateEstadualFixtures(
                 '2027-02-14',
                 '2027-02-18',
               ],
-              qfDates: ['2027-02-21', '2027-02-25'],
-              sfDates: ['2027-02-28', '2027-03-07'],
-              finalDates: ['2027-03-13', '2027-03-21'],
+              qfDates: ['2027-02-21', '2027-02-28'],
+              sfDates: ['2027-03-07', '2027-03-14'],
+              finalDates: ['2027-03-21', '2027-03-28'],
             }
           : {
               groupDates: [
@@ -8119,7 +8119,7 @@ export function generateEstadualFixtures(
         ? year === 2027
           ? {
               groupDates: [
-                '2027-01-03',
+                '2027-01-06',
                 '2027-01-13',
                 '2027-01-17',
                 '2027-01-20',
@@ -8212,22 +8212,39 @@ export function generateEstadualFixtures(
             finalDates: [`${year}-03-07`, `${year}-03-14`],
           }
         : cfg.key === 'sulmatogrossense'
-        ? {
-            groupDates: [
-              year === 2027 ? '2027-01-09' : `${year}-01-16`,
-              `${year}-01-20`,
-              year === 2027 ? '2027-01-23' : `${year}-01-24`,
-              `${year}-01-31`,
-              `${year}-02-04`,
-              `${year}-02-07`,
-              `${year}-02-14`,
-              `${year}-02-20`,
-              year === 2027 ? '2027-02-23' : `${year}-02-24`,
-            ],
-            qfDates: [`${year}-02-27`, `${year}-03-03`],
-            sfDates: [`${year}-03-06`, `${year}-03-10`],
-            finalDates: [`${year}-03-13`, `${year}-03-21`],
-          }
+        ? year === 2027
+          ? {
+              groupDates: [
+                '2027-01-16',
+                '2027-01-20',
+                '2027-01-24',
+                '2027-01-31',
+                '2027-02-04',
+                '2027-02-07',
+                '2027-02-14',
+                '2027-02-20',
+                '2027-02-24',
+              ],
+              qfDates: ['2027-02-28', '2027-03-03'],
+              sfDates: ['2027-03-07', '2027-03-10'],
+              finalDates: ['2027-03-14', '2027-03-21'],
+            }
+          : {
+              groupDates: [
+                `${year}-01-16`,
+                `${year}-01-20`,
+                `${year}-01-24`,
+                `${year}-01-31`,
+                `${year}-02-04`,
+                `${year}-02-07`,
+                `${year}-02-14`,
+                `${year}-02-20`,
+                `${year}-02-24`,
+              ],
+              qfDates: [`${year}-02-27`, `${year}-03-03`],
+              sfDates: [`${year}-03-06`, `${year}-03-10`],
+              finalDates: [`${year}-03-13`, `${year}-03-21`],
+            }
         : cfg.key === 'rondoniense'
         ? {
             groupDates: [
@@ -8244,35 +8261,65 @@ export function generateEstadualFixtures(
             finalDates: [`${year}-03-07`, `${year}-03-13`],
           }
         : cfg.key === 'roraimense'
-        ? {
-            groupDates: [
-              `${year}-01-16`,
-              `${year}-01-20`,
-              year === 2027 ? '2027-01-23' : `${year}-01-24`,
-              `${year}-01-31`,
-              `${year}-02-07`,
-              `${year}-02-14`,
-              `${year}-02-21`,
-            ],
-            qfDates: [],
-            sfDates: [`${year}-02-28`, `${year}-03-04`],
-            finalDates: [`${year}-03-07`, `${year}-03-14`],
-          }
+        ? year === 2027
+          ? {
+              groupDates: [
+                '2027-01-16',
+                '2027-01-20',
+                '2027-01-24',
+                '2027-01-31',
+                '2027-02-07',
+                '2027-02-14',
+                '2027-02-20',
+              ],
+              qfDates: [],
+              sfDates: ['2027-02-24', '2027-02-28'],
+              finalDates: ['2027-03-06'],
+            }
+          : {
+              groupDates: [
+                `${year}-01-16`,
+                `${year}-01-20`,
+                `${year}-01-24`,
+                `${year}-01-31`,
+                `${year}-02-07`,
+                `${year}-02-14`,
+                `${year}-02-21`,
+              ],
+              qfDates: [],
+              sfDates: [`${year}-02-28`, `${year}-03-04`],
+              finalDates: [`${year}-03-07`],
+            }
         : cfg.key === 'acreano'
-        ? {
-            groupDates: [
-              `${year}-01-09`,
-              `${year}-01-17`,
-              year === 2027 ? '2027-01-23' : `${year}-01-24`,
-              `${year}-01-31`,
-              `${year}-02-07`,
-              `${year}-02-14`,
-              `${year}-02-27`,
-            ],
-            qfDates: [],
-            sfDates: [`${year}-03-04`, `${year}-03-07`],
-            finalDates: [`${year}-03-13`],
-          }
+        ? year === 2027
+          ? {
+              groupDates: [
+                '2027-01-09',
+                '2027-01-17',
+                '2027-01-23',
+                '2027-01-31',
+                '2027-02-07',
+                '2027-02-14',
+                '2027-02-27',
+              ],
+              qfDates: [],
+              sfDates: ['2027-03-07', '2027-03-14'],
+              finalDates: ['2027-03-22'],
+            }
+          : {
+              groupDates: [
+                `${year}-01-09`,
+                `${year}-01-17`,
+                `${year}-01-24`,
+                `${year}-01-31`,
+                `${year}-02-07`,
+                `${year}-02-14`,
+                `${year}-02-27`,
+              ],
+              qfDates: [],
+              sfDates: [`${year}-03-04`, `${year}-03-07`],
+              finalDates: [`${year}-03-13`],
+            }
         : cfg.key === 'amapaense'
         ? {
             groupDates: [
@@ -8366,22 +8413,39 @@ export function generateEstadualFixtures(
             finalDates: [`${year}-03-13`, `${year}-03-20`],
           }
         : cfg.key === 'paraibano'
-        ? {
-            groupDates: [
-              `${year}-01-16`,
-              `${year}-01-20`,
-              year === 2027 ? '2027-01-23' : `${year}-01-24`,
-              `${year}-01-31`,
-              `${year}-02-04`,
-              `${year}-02-07`,
-              `${year}-02-14`,
-              `${year}-02-20`,
-              year === 2027 ? '2027-02-25' : `${year}-02-24`,
-            ],
-            qfDates: [],
-            sfDates: [`${year}-02-28`, `${year}-03-07`],
-            finalDates: [`${year}-03-14`],
-          }
+        ? year === 2027
+          ? {
+              groupDates: [
+                '2027-01-16',
+                '2027-01-20',
+                '2027-01-23',
+                '2027-01-31',
+                '2027-02-04',
+                '2027-02-07',
+                '2027-02-14',
+                '2027-02-20',
+                '2027-02-25',
+              ],
+              qfDates: [],
+              sfDates: ['2027-03-07', '2027-03-14'],
+              finalDates: ['2027-03-21'],
+            }
+          : {
+              groupDates: [
+                `${year}-01-16`,
+                `${year}-01-20`,
+                `${year}-01-24`,
+                `${year}-01-31`,
+                `${year}-02-04`,
+                `${year}-02-07`,
+                `${year}-02-14`,
+                `${year}-02-20`,
+                `${year}-02-24`,
+              ],
+              qfDates: [],
+              sfDates: [`${year}-02-28`, `${year}-03-07`],
+              finalDates: [`${year}-03-14`],
+            }
         : cfg.key === 'pernambucano'
         ? {
             groupDates: [
@@ -8397,7 +8461,7 @@ export function generateEstadualFixtures(
             ],
             qfDates: [`${year}-02-20`, year === 2027 ? '2027-02-25' : `${year}-02-24`],
             sfDates: [`${year}-02-28`, `${year}-03-04`],
-            finalDates: [`${year}-03-07`, `${year}-03-14`],
+            finalDates: year === 2027 ? ['2027-03-07', '2027-03-13'] : [`${year}-03-07`, `${year}-03-14`],
           }
         : cfg.key === 'alagoano'
         ? {
@@ -8468,6 +8532,27 @@ export function generateEstadualFixtures(
             sfDates: [`${year}-03-03`, `${year}-03-06`],
             finalDates: [`${year}-03-14`, `${year}-03-21`],
           }
+        : cfg.key === 'goiano' && year === 2027
+        ? {
+            groupDates: ['2027-01-03', '2027-01-10', '2027-01-17', '2027-01-24', '2027-01-31'],
+            qfDates: ['2027-02-07', '2027-02-14'],
+            sfDates: ['2027-02-18', '2027-02-21'],
+            finalDates: ['2027-02-28', '2027-03-07'],
+          }
+        : cfg.key === 'carioca' && year === 2027
+        ? {
+            groupDates: ['2027-01-12', '2027-01-17', '2027-01-20', '2027-01-24', '2027-01-31', '2027-02-07'],
+            qfDates: ['2027-02-14'],
+            sfDates: ['2027-02-21'],
+            finalDates: ['2027-03-07'],
+          }
+        : cfg.key === 'paraense' && year === 2027
+        ? {
+            groupDates: ['2027-01-09', '2027-01-17', '2027-01-23', '2027-01-31', '2027-02-07', '2027-02-14'],
+            qfDates: ['2027-02-21'],
+            sfDates: ['2027-02-28'],
+            finalDates: ['2027-03-07', '2027-03-14'],
+          }
         : getEstadualTournamentScheduleDates(
             year,
             cfg.firstPhaseRounds,
@@ -8477,21 +8562,20 @@ export function generateEstadualFixtures(
             { tier: estadualTier }
           );
 
-    // Garante exatamente as datas oficiais de abertura dos Estaduais 2027 (mapa fornecido)
+    // Garante exatamente as datas oficiais de abertura dos Estaduais 2027 (Sr. Goool / FBF / FPF / FERJ)
     if (year === 2027 && sched.groupDates.length > 0) {
       const official2027OpeningDates: Record<string, string> = {
         pernambucano: '2027-01-02',
         cearense: '2027-01-03',
         goiano: '2027-01-03',
         mineiro: '2027-01-03',
-        paranaense: '2027-01-03',
+        paranaense: '2027-01-06',
         acreano: '2027-01-09',
         alagoano: '2027-01-09',
         amazonense: '2027-01-09',
         baiano: '2027-01-09',
         brasiliense: '2027-01-09',
         maranhense: '2027-01-09',
-        sulmatogrossense: '2027-01-09',
         matogrossense: '2027-01-09',
         paraense: '2027-01-09',
         piauiense: '2027-01-09',
@@ -8499,9 +8583,10 @@ export function generateEstadualFixtures(
         gaucho: '2027-01-09',
         catarinense: '2027-01-09',
         sergipano: '2027-01-09',
-        paulistao: '2027-01-10',
+        paulistao: '2027-01-09',
         capixaba: '2027-01-12',
-        carioca: '2027-01-13',
+        carioca: '2027-01-12',
+        sulmatogrossense: '2027-01-16',
         paraibano: '2027-01-16',
         rondoniense: '2027-01-16',
         roraimense: '2027-01-16',
@@ -8521,7 +8606,9 @@ export function generateEstadualFixtures(
         ? year === 2027
           ? '2027-01-03'
           : `${year}-01-05`
-        : cfg.key === 'paranaense' || cfg.key === 'mineiro' || (cfg.key === 'goiano' && year === 2027)
+        : cfg.key === 'paranaense'
+        ? `${year}-01-06`
+        : cfg.key === 'mineiro' || (cfg.key === 'goiano' && year === 2027)
         ? year === 2027
           ? '2027-01-03'
           : `${year}-01-06`
@@ -8535,12 +8622,13 @@ export function generateEstadualFixtures(
           cfg.key === 'potiguar' ||
           cfg.key === 'gaucho' ||
           cfg.key === 'paraense' ||
-          cfg.key === 'sulmatogrossense'
+          (cfg.key === 'paulistao' && year === 2027) ||
+          (cfg.key === 'sulmatogrossense' && year !== 2027)
         ? `${year}-01-09`
-        : cfg.key === 'capixaba' && year === 2027
+        : (cfg.key === 'capixaba' || cfg.key === 'carioca') && year === 2027
         ? '2027-01-12'
-        : cfg.key === 'carioca' && year === 2027
-        ? '2027-01-13'
+        : cfg.key === 'sulmatogrossense' && year === 2027
+        ? '2027-01-16'
         : getSeasonStartDate(year);
     const getSafeEstadualTimeForDate = (isoDate: string, idx: number, isClassicMatch: boolean = false): string => {
       const [yy, mm, dd] = isoDate.split('-').map(Number);
@@ -9296,7 +9384,7 @@ export function generateEstadualFixtures(
         played: false,
         stadiumName: cfg.finalStadiumName,
         date: sched.finalDates[0],
-        time: cfg.key === 'brasiliense' ? '15:30' : '16:00',
+        time: cfg.key === 'brasiliense' ? '15:30' : cfg.key === 'roraimense' ? '19:00' : '16:00',
       });
     } else {
       fixtures.push({
@@ -9513,7 +9601,7 @@ export function generateEstadualFixtures(
         awayScore: null,
         played: false,
         stadiumName: cfg.finalStadiumName,
-        date: `${year}-03-11`,
+        date: year === 2027 ? '2027-03-20' : `${year}-03-11`,
         time: '19:00',
       });
     }

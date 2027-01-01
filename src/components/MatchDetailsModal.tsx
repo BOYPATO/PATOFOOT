@@ -7,6 +7,7 @@ import {
   Standing,
 } from '../types/game';
 import { ClubCrest } from './ClubCrest';
+import { PostMatchShotMapTimeline } from './PostMatchShotMapTimeline';
 import { COMPETITIONS_CATALOG } from '../utils/competitionsEngine';
 import {
   X,
@@ -810,6 +811,14 @@ export const MatchDetailsModal: React.FC<MatchDetailsModalProps> = ({
                   })}
                 </div>
               </div>
+
+              {homeClub && awayClub && (
+                <PostMatchShotMapTimeline
+                  fixture={fixture}
+                  homeClub={homeClub}
+                  awayClub={awayClub}
+                />
+              )}
 
               {/* Bottom Split: MELHOR EM CAMPO + Mini Standings Table */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">

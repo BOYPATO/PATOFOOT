@@ -19,6 +19,7 @@ import {
   getClubOverdraftLimit,
   isClubUnderTransferBan,
 } from '../utils/financialFairPlayEngine';
+import { evaluateTransferFinancialImpact } from '../utils/transferImpactEngine';
 import { 
   ShoppingBag, 
   Search, 
@@ -9433,6 +9434,131 @@ export const TransferMarketView: React.FC<TransferMarketViewProps> = ({
                 </div>
               </div>
             )}
+
+            {/* LIVE FINANCIAL IMPACT, FFP & PERFORMANCE BONUSES PREVIEW */}
+            {(() => {
+              const effectiveFeeForImpact = isDirectClause
+                ? releaseClauseVal
+                : negotiatingPlayer.club
+                ? Math.max(0, offerFee)
+                : 0;
+              const impact = evaluateTransferFinancialImpact({
+                buyerClub: userClub,
+                targetPlayer: negotiatingPlayer.player,
+                transferFee: effectiveFeeForImpact,
+                offeredWage: offerWage,
+                outgoingWageOffset: selectedSwapPlayer?.wage || 0,
+              });
+              const ffpColor =
+                impact.ffpStatus === 'OK'
+                  ? 'text-emerald-400'
+                  : impact.ffpStatus === 'WARNING'
+                  ? 'text-amber-300'
+                  : 'text-rose-400';
+
+              return (
+                <div className="mb-4 p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2.5 text-xs tabular-nums">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                      Impacto Financeiro e FFP
+                    </span>
+                    <span className={`text-[11px] font-bold ${ffpColor}`}>
+                      {impact.ffpLabel}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5 text-[11px]">
+                    <div className="space-y-0.5">
+                      <span className="text-slate-400 block">Caixa projetado</span>
+                      <span
+                        className={`font-mono font-bold ${
+                          impact.projectedBalance < 0 ? 'text-rose-400' : 'text-white'
+                        }`}
+                      >
+                        {formatCurrency(impact.projectedBalance)}
+                      </span>
+                      <span className="text-[10px] text-slate-500 block">
+                        Atual: {formatCurrency(impact.currentBalance)}
+                      </span>
+                    </div>
+
+                    <div className="space-y-0.5">
+                      <span className="text-slate-400 block">Folha mensal</span>
+                      <span className="font-mono font-bold text-white">
+                        {formatCurrency(impact.projectedMonthlyWage)}
+                      </span>
+                      <span
+                        className={`text-[10px] font-mono block ${
+                          impact.wageDeltaPct > 10 ? 'text-amber-300' : 'text-slate-400'
+                        }`}
+                      >
+                        {impact.wageDeltaPct > 0 ? `+${impact.wageDeltaPct}%` : `${impact.wageDeltaPct}%`} no elenco
+                      </span>
+                    </div>
+
+                    <div className="space-y-0.5">
+                      <span className="text-slate-400 block">Comprometimento</span>
+                      <span className={`font-mono font-bold ${ffpColor}`}>
+                        {impact.wageToRevenuePct}% da receita
+                      </span>
+                      <span className="text-[10px] text-slate-500 block">
+                        Est.: {formatCurrency(impact.estimatedMonthlyRevenue)}/mês
+                      </span>
+                    </div>
+                  </div>
+
+                  {impact.preContractEligible && negotiatingPlayer.club && (
+                    <div className="pt-2 border-t border-slate-800/80 text-[11px] text-sky-300">
+                      Pré-contrato disponível: contrato atual no último ano (pode tentar chegada sem taxa de transferência na próxima janela).
+                    </div>
+                  )}
+
+                  {!isDirectClause && negotiatingPlayer.club && impact.bonusOptions.length > 1 && (
+                    <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+                      <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        Bônus por metas (estimativa variável)
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {impact.bonusOptions.map((opt) => {
+                          const isActive =
+                            opt.id === 'NONE'
+                              ? !purchaseGoalBonus && !purchaseTitleBonus
+                              : opt.id === 'TITLE'
+                              ? purchaseTitleBonus
+                              : purchaseGoalBonus;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => {
+                                soundEngine.playClick();
+                                if (opt.id === 'NONE') {
+                                  setPurchaseGoalBonus(false);
+                                  setPurchaseTitleBonus(false);
+                                } else if (opt.id === 'TITLE') {
+                                  setPurchaseTitleBonus((prev) => !prev);
+                                } else {
+                                  setPurchaseGoalBonus((prev) => !prev);
+                                }
+                              }}
+                              title={opt.shortRule}
+                              className={`px-2.5 py-1 rounded-md border text-[11px] font-medium transition-colors cursor-pointer ${
+                                isActive
+                                  ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
+                                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'
+                              }`}
+                            >
+                              {opt.label}
+                              {opt.estimatedCost > 0 ? ` · ${formatCurrency(opt.estimatedCost)}` : ''}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* Feedback message */}
             {negotiationFeedback && (

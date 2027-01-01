@@ -115,6 +115,10 @@ import {
   generateDeadlineDaySession,
   getDeadlineDayWindowKey,
 } from './utils/deadlineDayEngine';
+import {
+  getHydratedClubsCatalogIfReady,
+  loadBaseClubsCatalogFast,
+} from './utils/clubCatalogCache';
 import { 
   generateInitialClubs, 
   getBaseInitialClubsReadonly,
@@ -2798,7 +2802,7 @@ function sanitizeSave(save: GameSave): GameSave {
         f.id === 'est_paulistao_r1_m0' &&
         f.homeTeamId === 'sp_juv' &&
         f.awayTeamId === 'sbe' &&
-        f.date === '2027-01-10'
+        f.date === '2027-01-09'
     ) &&
     savedPaulistaoFixtures.some(
       (f) =>
@@ -2829,7 +2833,9 @@ function sanitizeSave(save: GameSave): GameSave {
     ['fla', 'vas', 'rj_ban', 'vre', 'srj', 'nig'].every((id) => savedCariocaGroupA.has(id)) &&
     ['flu', 'bot', 'mad', 'prj', 'boa', 'rj_ame'].every((id) => savedCariocaGroupB.has(id)) &&
     savedCariocaFixtures.some((f) => f.id === 'est_semi_carioca_m0') &&
-    !savedCariocaFixtures.some((f) => f.id === 'est_semi_carioca_m0_ida');
+    !savedCariocaFixtures.some((f) => f.id === 'est_semi_carioca_m0_ida') &&
+    (saSeasonYear !== 2027 ||
+      savedCariocaFixtures.some((f) => f.id === 'est_carioca_r1_m0' && f.date === '2027-01-12'));
   const needsCarioca2027Update = !savedCariocaPlayed && !hasUpdatedCariocaFormat;
 
   const savedMineiroFixtures = (save.fixturesEstadual || []).filter(
@@ -2849,7 +2855,9 @@ function sanitizeSave(save: GameSave): GameSave {
     ['cam', 'pou', 'mg_nor', 'tom', 'bet', 'vnm'].every((id) => savedMineiroGroupA.has(id)) &&
     ['cru', 'ame', 'urt', 'ube', 'itb', 'mg_dsl'].every((id) => savedMineiroGroupB.has(id)) &&
     savedMineiroFixtures.some(
-      (f) => f.id === 'est_mineiro_r1_m0' && f.date === `${saSeasonYear}-01-10`
+      (f) =>
+        f.id === 'est_mineiro_r1_m0' &&
+        f.date === (saSeasonYear === 2027 ? '2027-01-03' : `${saSeasonYear}-01-10`)
     ) &&
     savedMineiroFixtures.some(
       (f) => f.id === 'est_final_mineiro_volta' && f.date === `${saSeasonYear}-03-07`
@@ -2879,12 +2887,12 @@ function sanitizeSave(save: GameSave): GameSave {
       'es_lin',
     ].every((id) => savedCapixabaTeamIds.has(id)) &&
     savedCapixabaFixtures.some(
-      (f) => f.id === 'est_capixaba_r1_m0' && f.date === `${saSeasonYear}-01-13`
+      (f) =>
+        f.id === 'est_capixaba_r1_m0' &&
+        f.date === (saSeasonYear === 2027 ? '2027-01-12' : `${saSeasonYear}-01-13`)
     ) &&
     savedCapixabaFixtures.some(
-      (f) =>
-        f.id === 'est_final_capixaba_volta' &&
-        f.date === (saSeasonYear === 2027 ? '2027-03-21' : `${saSeasonYear}-03-28`)
+      (f) => f.id === 'est_final_capixaba_volta' && f.date === `${saSeasonYear}-03-28`
     );
   const needsCapixaba2027Update = !savedCapixabaPlayed && !hasUpdatedCapixaba2027;
 
@@ -2949,7 +2957,9 @@ function sanitizeSave(save: GameSave): GameSave {
       savedScTeamIds.has(id)
     ) &&
     savedCatarinenseFixtures.some(
-      (f) => f.id === 'est_catarinense_r1_m0' && f.date === `${saSeasonYear}-01-10`
+      (f) =>
+        f.id === 'est_catarinense_r1_m0' &&
+        f.date === (saSeasonYear === 2027 ? '2027-01-09' : `${saSeasonYear}-01-10`)
     ) &&
     savedCatarinenseFixtures.some((f) => f.id === 'est_3rd_catarinense_volta');
   const needsCatarinense2027Update = !savedCatarinensePlayed && !hasUpdatedCatarinense2027;
@@ -3111,7 +3121,9 @@ function sanitizeSave(save: GameSave): GameSave {
       (f) => f.id === 'est_roraimense_r1_m0' && f.date === `${saSeasonYear}-01-16`
     ) &&
     savedRoraimenseFixtures.some(
-      (f) => f.id === 'est_final_roraimense_volta' && f.date === `${saSeasonYear}-03-14`
+      (f) =>
+        f.id === 'est_final_roraimense' &&
+        f.date === (saSeasonYear === 2027 ? '2027-03-06' : `${saSeasonYear}-03-07`)
     );
   const needsRoraimense2027Update = !savedRoraimensePlayed && !hasUpdatedRoraimense2027;
 
@@ -3134,7 +3146,9 @@ function sanitizeSave(save: GameSave): GameSave {
     ) &&
     savedAcreanoFixtures.some((f) => f.id === 'est_3rd_acreano') &&
     savedAcreanoFixtures.some(
-      (f) => f.id === 'est_final_acreano' && f.date === `${saSeasonYear}-03-13`
+      (f) =>
+        f.id === 'est_final_acreano' &&
+        f.date === (saSeasonYear === 2027 ? '2027-03-22' : `${saSeasonYear}-03-13`)
     );
   const needsAcreano2027Update = !savedAcreanoPlayed && !hasUpdatedAcreano2027;
 
@@ -3222,7 +3236,9 @@ function sanitizeSave(save: GameSave): GameSave {
     savedCeStandings.every((s) => !s.subGroup) &&
     savedCearenseFixtures.length === 50 &&
     savedCearenseFixtures.some(
-      (f) => f.id === 'est_cearense_r1_m0' && f.date === `${saSeasonYear}-01-05`
+      (f) =>
+        f.id === 'est_cearense_r1_m0' &&
+        f.date === (saSeasonYear === 2027 ? '2027-01-03' : `${saSeasonYear}-01-05`)
     ) &&
     savedCearenseFixtures.some(
       (f) => f.id === 'est_semi_cearense_m0' && f.date === `${saSeasonYear}-02-21`
@@ -3293,7 +3309,9 @@ function sanitizeSave(save: GameSave): GameSave {
       (f) => f.id === 'est_paraibano_r1_m0' && f.date === `${saSeasonYear}-01-16`
     ) &&
     savedParaibanoFixtures.some(
-      (f) => f.id === 'est_final_paraibano' && f.date === `${saSeasonYear}-03-14`
+      (f) =>
+        f.id === 'est_final_paraibano' &&
+        f.date === (saSeasonYear === 2027 ? '2027-03-21' : `${saSeasonYear}-03-14`)
     );
   const needsParaibano2027Update = !savedParaibanoPlayed && !hasUpdatedParaibano2027;
 
@@ -3312,11 +3330,15 @@ function sanitizeSave(save: GameSave): GameSave {
     ].every((id) => savedPeTeamIds.has(id)) &&
     savedPernambucanoFixtures.length === 55 &&
     savedPernambucanoFixtures.some(
-      (f) => f.id === 'est_pernambucano_r1_m0' && f.date === `${saSeasonYear}-01-09`
+      (f) =>
+        f.id === 'est_pernambucano_r1_m0' &&
+        f.date === (saSeasonYear === 2027 ? '2027-01-02' : `${saSeasonYear}-01-09`)
     ) &&
     savedPernambucanoFixtures.some((f) => f.id === 'est_qf_pernambucano_m0_volta') &&
     savedPernambucanoFixtures.some(
-      (f) => f.id === 'est_final_pernambucano_volta' && f.date === `${saSeasonYear}-03-14`
+      (f) =>
+        f.id === 'est_final_pernambucano_volta' &&
+        f.date === (saSeasonYear === 2027 ? '2027-03-13' : `${saSeasonYear}-03-14`)
     );
   const needsPernambucano2027Update = !savedPernambucanoPlayed && !hasUpdatedPernambucano2027;
 
@@ -7516,11 +7538,28 @@ export default function App() {
     isShowingTitleScreen &&
     (isTitleCatalogRequested || openClubPickerOnTitle || openCreateClubOnTitle || isOct2026ModalOpen);
 
+  const [cachedCatalogClubs, setCachedCatalogClubs] = useState<Club[] | null>(() =>
+    getHydratedClubsCatalogIfReady()
+  );
+
+  useEffect(() => {
+    if (!needsTitleCatalog || cachedCatalogClubs) return;
+    let active = true;
+    void loadBaseClubsCatalogFast().then((clubs) => {
+      if (active) {
+        setCachedCatalogClubs(clubs);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [needsTitleCatalog, cachedCatalogClubs]);
+
   const titleInitialClubs = useMemo(() => {
     if (!needsTitleCatalog) return [];
     void oct2026CacheVersion;
-    return getBaseInitialClubsReadonly();
-  }, [needsTitleCatalog, oct2026CacheVersion]);
+    return cachedCatalogClubs || [];
+  }, [needsTitleCatalog, cachedCatalogClubs, oct2026CacheVersion]);
 
   const titleCoverage = useMemo(() => {
     if (!needsTitleCatalog) {

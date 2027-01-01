@@ -1,8 +1,10 @@
 import React, { useMemo } from 'react';
 import {
   Club,
+  CornerRoutineType,
   Fixture,
   FormationType,
+  FreekickRoutineType,
   Player,
   SavedLineupProfile,
   TacticalMentality,
@@ -17,12 +19,19 @@ import {
   buildFixedUnavailableLineup,
   inspectPreMatchReadiness,
 } from '../utils/quickLineupEngine';
+import {
+  buildPreMatchGameplan,
+  pickBestSetPieceTaker,
+} from '../utils/preMatchGameplanEngine';
 import { soundEngine } from '../services/soundEngine';
 import {
   AlertTriangle,
+  Check,
+  Crosshair,
   FastForward,
   Play,
   Shield,
+  Target,
   Wand2,
   X,
 } from 'lucide-react';
@@ -94,6 +103,36 @@ export const PreMatchLineupModal: React.FC<PreMatchLineupModalProps> = ({
     readiness.injuredStarters.length > 0 || readiness.suspendedStarters.length > 0;
   const hasInvalidStarterCount = starters.length !== 11;
   const canKickoff = !hasUnavailableStarters && !hasInvalidStarterCount;
+
+  const gameplan = useMemo(
+    () => buildPreMatchGameplan(userClub, opponentClub),
+    [userClub, opponentClub]
+  );
+
+  const [gameplanAppliedNotice, setGameplanAppliedNotice] = React.useState(false);
+
+  const handleApplyGameplan = () => {
+    soundEngine.playClick();
+    onUpdateTactics({
+      ...userClub.tactics,
+      ...gameplan.patch,
+    });
+    setGameplanAppliedNotice(true);
+    window.setTimeout(() => setGameplanAppliedNotice(false), 2600);
+  };
+
+  const defaultPenTaker = useMemo(
+    () => pickBestSetPieceTaker(starters, 'penalty')?.id || '',
+    [starters]
+  );
+  const defaultFkTaker = useMemo(
+    () => pickBestSetPieceTaker(starters, 'freekick')?.id || '',
+    [starters]
+  );
+  const defaultCornerTaker = useMemo(
+    () => pickBestSetPieceTaker(starters, 'corner')?.id || '',
+    [starters]
+  );
 
   const handleAutoFixLineup = () => {
     soundEngine.playClick();
@@ -242,7 +281,156 @@ export const PreMatchLineupModal: React.FC<PreMatchLineupModalProps> = ({
         </div>
 
         {/* Scrollable Interactive Tactical Pitch Body */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-5 bg-[#090b0f]">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-5 bg-[#090b0f] space-y-3">
+          {/* 1-Click Opponent Gameplan + Quick Set-Piece Bar */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <div className="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <Target className="w-3.5 h-3.5 text-[#7ee259] shrink-0" />
+                  <span className="font-bold text-white">Plano de Jogo: {gameplan.title}</span>
+                  <span className="text-slate-400">
+                    · Risco {gameplan.threatLevel.toLowerCase()} · Ponto fraco rival: {gameplan.weakestSector}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  {gameplan.summary}
+                </p>
+                {gameplan.changes.length > 0 && (
+                  <p className="text-[11px] text-sky-300/90">
+                    Sugestão: {gameplan.changes.join(' · ')}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleApplyGameplan}
+                disabled={gameplan.changes.length === 0 && !gameplanAppliedNotice}
+                className={`px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  gameplanAppliedNotice
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                    : gameplan.changes.length === 0
+                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                    : 'bg-[#7ee259] hover:bg-[#6fd04a] text-slate-950'
+                }`}
+              >
+                {gameplanAppliedNotice ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Aplicado</span>
+                  </>
+                ) : gameplan.changes.length === 0 ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Já otimizado</span>
+                  </>
+                ) : (
+                  <>
+                    <Wand2 className="w-3.5 h-3.5" />
+                    <span>Aplicar Ajuste</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-white">
+                <Crosshair className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                <span>Bolas Paradas Rápidas</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-[11px]">
+                <label className="space-y-1">
+                  <span className="text-slate-400 block">Pênalti</span>
+                  <select
+                    value={userClub.tactics.penaltyTakerId || defaultPenTaker}
+                    onChange={(e) =>
+                      onUpdateTactics({ ...userClub.tactics, penaltyTakerId: e.target.value })
+                    }
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white text-[11px] focus:outline-none focus:border-sky-400"
+                  >
+                    {starters.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} ({p.attributes?.setPieces ?? p.overall})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-slate-400 block">Falta</span>
+                  <select
+                    value={userClub.tactics.freekickTakerId || defaultFkTaker}
+                    onChange={(e) =>
+                      onUpdateTactics({ ...userClub.tactics, freekickTakerId: e.target.value })
+                    }
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white text-[11px] focus:outline-none focus:border-sky-400"
+                  >
+                    {starters.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} ({p.attributes?.setPieces ?? p.overall})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="space-y-1">
+                  <span className="text-slate-400 block">Escanteio</span>
+                  <select
+                    value={userClub.tactics.cornerLeftTakerId || defaultCornerTaker}
+                    onChange={(e) =>
+                      onUpdateTactics({
+                        ...userClub.tactics,
+                        cornerTakerId: e.target.value,
+                        cornerLeftTakerId: e.target.value,
+                        cornerRightTakerId: e.target.value,
+                      })
+                    }
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white text-[11px] focus:outline-none focus:border-sky-400"
+                  >
+                    {starters.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} ({p.attributes?.setPieces ?? p.overall})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-[11px]">
+                <select
+                  aria-label="Rotina de escanteio"
+                  value={userClub.tactics.cornerRoutine || 'SEGUNDO_PAU'}
+                  onChange={(e) =>
+                    onUpdateTactics({
+                      ...userClub.tactics,
+                      cornerRoutine: e.target.value as CornerRoutineType,
+                    })
+                  }
+                  className="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-slate-200 text-[11px] focus:outline-none focus:border-sky-400"
+                >
+                  <option value="PRIMEIRO_PAU">Escanteio: Primeiro pau</option>
+                  <option value="SEGUNDO_PAU">Escanteio: Segundo pau</option>
+                  <option value="CURTO_ENSAIADO">Escanteio: Curto ensaiado</option>
+                </select>
+                <select
+                  aria-label="Rotina de falta"
+                  value={userClub.tactics.freekickRoutine || 'DIRETO_BARREIRA'}
+                  onChange={(e) =>
+                    onUpdateTactics({
+                      ...userClub.tactics,
+                      freekickRoutine: e.target.value as FreekickRoutineType,
+                    })
+                  }
+                  className="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-slate-200 text-[11px] focus:outline-none focus:border-sky-400"
+                >
+                  <option value="DIRETO_BARREIRA">Falta: Chute direto</option>
+                  <option value="CHUVEIRO_AREA">Falta: Cruzamento na área</option>
+                  <option value="JOGADA_ENSAIADA">Falta: Jogada ensaiada</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
           <PitchTacticsView
             club={userClub}
             upcomingCompetition={fixture.competition}

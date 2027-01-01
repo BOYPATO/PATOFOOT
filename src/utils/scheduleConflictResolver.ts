@@ -1107,14 +1107,37 @@ function getEffectiveScopesForFixture(
   ) {
     return ['BRA_MS'];
   }
-  // Final (Volta) do Roraimense 2027 (14/03): RR não tem clubes na Série A,
-  // então coexiste com a 6ª rodada da Série A (14/03) sem sobreposição de clubes (descanso de 66h mantido).
+  // Final única do Roraimense 2027 (06/03 às 19h): RR não tem clubes nas Séries A/B.
   if (
     meta.compKey === 'estadual' &&
-    f.id === 'est_final_roraimense_volta' &&
-    f.date === '2027-03-14'
+    f.id === 'est_final_roraimense' &&
+    f.date === '2027-03-06'
   ) {
     return ['BRA_RR'];
+  }
+  // Final única do Acreano 2027 (22/03): AC não tem clubes nas Séries A/B.
+  if (
+    meta.compKey === 'estadual' &&
+    f.id === 'est_final_acreano' &&
+    f.date === '2027-03-22'
+  ) {
+    return ['BRA_AC'];
+  }
+  // Final única do Paraibano 2027 (21/03): PB não tem clubes nas Séries A/B.
+  if (
+    meta.compKey === 'estadual' &&
+    f.id === 'est_final_paraibano' &&
+    f.date === '2027-03-21'
+  ) {
+    return ['BRA_PB'];
+  }
+  // Final (Volta) do Capixaba 2027 (28/03): ES não tem clubes nas Séries A/B.
+  if (
+    meta.compKey === 'estadual' &&
+    f.id === 'est_final_capixaba_volta' &&
+    f.date === '2027-03-28'
+  ) {
+    return ['BRA_ES'];
   }
   if (meta.scopes.length > 0) return meta.scopes;
   // Friendlies: resolve dynamically from both clubs' country scopes

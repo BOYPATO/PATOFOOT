@@ -4,6 +4,7 @@ import { COMPETITIONS_CATALOG } from '../utils/competitionsEngine';
 import { formatCalendarDate } from '../utils/calendarUtils';
 import { soundEngine } from '../services/soundEngine';
 import { ClubCrest, CompetitionCrest } from './ClubCrest';
+import { PostMatchShotMapTimeline } from './PostMatchShotMapTimeline';
 import { Award, CheckCircle2, DollarSign, MapPin, Users, X } from 'lucide-react';
 
 export interface InstantMatchSummaryData {
@@ -404,6 +405,13 @@ export const InstantMatchResultModal: React.FC<InstantMatchResultModalProps> = (
               </div>
             )}
           </div>
+
+          {/* Visual Shot Map & Interactive Timeline */}
+          <PostMatchShotMapTimeline
+            fixture={fixture}
+            homeClub={homeClub}
+            awayClub={awayClub}
+          />
 
           {/* Melhor em Campo Spotlight Card */}
           <div className="bg-white/[0.03] border border-amber-400/25 rounded-xl px-4 py-3.5 flex items-center justify-between gap-3">

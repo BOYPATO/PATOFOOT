@@ -29,6 +29,7 @@ import {
   getSerieCPlayoffDates,
   getSerieCRoundDate,
 } from '../utils/calendarUtils';
+import { applyBroadcastWindowsToFixtures } from '../utils/calendar2027BroadcastEngine';
 import { resolvePlayerNationality } from '../utils/nationalityUtils';
 
 import { BRAZIL_CURATED_ROSTERS_2026, CuratedPlayerTuple } from './brazilCuratedRosters2026';
@@ -4124,7 +4125,7 @@ export function generateLeagueSchedule(
     fixtures.push(...buildSerieBPlayoffFixtures(seasonYear, totalRounds));
   }
 
-  return fixtures;
+  return applyBroadcastWindowsToFixtures(fixtures, competition, seasonYear);
 }
 
 /**
