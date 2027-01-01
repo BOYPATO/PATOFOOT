@@ -38,6 +38,10 @@ import { ESTADUAIS_2026_CONFIG } from './estaduais2026Config';
 import { applyVerifiedClubCrestsToClubs } from './clubCrestsCatalog';
 import { applyBrazilStadiumsOverride } from './brazilStadiumsOverride';
 import { applyEuropeStadiumsOverride } from './europeStadiumsOverride';
+import {
+  buildOfficialSerieA2027Fixtures,
+  isOfficialSerieA2027ClubSet,
+} from './serieA2027OfficialSchedule';
 import { applySouthAmericaStadiumsOverride } from './southAmericaStadiumsOverride';
 import { applyWorldStadiumsOverride } from './worldStadiumsOverride';
 import { applyEuropeTop5ManagersOverride } from './europeTop5ManagersOverride';
@@ -3862,6 +3866,13 @@ export function generateLeagueSchedule(
   seasonYear: number = 2026
 ): Fixture[] {
   if (clubIds.length < 2) return [];
+  if (
+    competition === 'serie_a' &&
+    seasonYear === 2027 &&
+    isOfficialSerieA2027ClubSet(clubIds)
+  ) {
+    return buildOfficialSerieA2027Fixtures();
+  }
   const teams = shuffleLeagueTeamIds(clubIds);
   if (teams.length % 2 !== 0) {
     teams.push('BYE');

@@ -2,7 +2,7 @@ import { Club, DetailedRole, Division, Player, Position } from '../types/game';
 import { getClubEconomyProfile } from '../utils/clubEconomyScale';
 import { computeRealisticPotential, recalculatePlayerEconomics } from '../utils/clubRatingsEngine';
 
-export const DECEMBER_2026_TRANSFERS_VERSION = 11;
+export const DECEMBER_2026_TRANSFERS_VERSION = 12;
 
 interface ClubToClubTransferSpec {
   name: string;
@@ -203,6 +203,11 @@ const CLUB_TO_CLUB_TRANSFERS: readonly ClubToClubTransferSpec[] = [
   { name: 'Franco Nicola', fromClubId: 'aat', toClubId: 'liv_uy', age: 24, detailedRole: 'ATA', nationality: 'Uruguai' },
   { name: 'Alfonso de Luca', fromClubId: 'uru_cla', toClubId: 'liv_uy', age: 21, detailedRole: 'ATA', nationality: 'Uruguai' },
   { name: 'Sérgio Núñez', targetName: 'Sergio Núñez', fromClubId: 'hua', toClubId: 'liv_uy', age: 26, detailedRole: 'ATA', nationality: 'Uruguai' },
+  // Lote 10 (Dezembro 2026)
+  { name: 'Marco Rente', fromClubId: 'eu_gro', toClubId: 'wl_chn_shs', age: 29, detailedRole: 'ZAG', nationality: 'Alemanha' },
+  { name: 'Ademir', fromClubId: 'bah', toClubId: 'bot', age: 31, detailedRole: 'ATA', nationality: 'Brasil' },
+  { name: 'Gastón Benedetti', fromClubId: 'est', toClubId: 'bot', age: 25, detailedRole: 'LAT', nationality: 'Argentina' },
+  { name: 'Marco Collao', fromClubId: 'aud', toClubId: 'sa_chi2_cobreloa', age: 28, detailedRole: 'MEI', nationality: 'Chile' },
 ];
 
 // Grupo 2: Agentes livres já presentes no mercado → Clube do jogo
@@ -386,6 +391,10 @@ const RELEASES_TO_FREE_AGENTS: readonly ClubDepartureSpec[] = [
   { name: 'Thiago Galhardo', fromClubId: 'goi', age: 36 },
   { name: 'Paulo Baya', fromClubId: 'goi', age: 26 },
   { name: 'Breno Herculano', fromClubId: 'goi', age: 27 },
+  // Lote 10 (Dezembro 2026)
+  { name: 'Tomás Cardona', fromClubId: 'for', age: 31 },
+  { name: 'Henrik Udahl', fromClubId: 'eu_ham_no', age: 29 },
+  { name: 'Sigurd Kvile', fromClubId: 'eu_fre_no', age: 26 },
 ];
 
 // Grupo 3C: Empréstimos para clubes fora do jogo (remove do clube de origem)
@@ -577,6 +586,9 @@ const NEW_SIGNINGS: readonly NewSigningSpec[] = [
   { idSuffix: 'diego_cabrera_gk', name: 'Diego Cabrera', toClubId: 'liv_uy', age: 23, detailedRole: 'GOL', pitchRoleCode: 'G', overall: 62, nationality: 'Uruguai' },
   { idSuffix: 'joaquin_pintos', name: 'Joaquín Pintos', toClubId: 'liv_uy', age: 22, detailedRole: 'MEI', pitchRoleCode: 'MEI', overall: 62, nationality: 'Uruguai' },
   { idSuffix: 'hebert_vergara', name: 'Hebert Vergara', toClubId: 'liv_uy', age: 21, detailedRole: 'ATA', pitchRoleCode: 'CA', overall: 62, nationality: 'Uruguai' },
+  // Lote 10 (Dezembro 2026) — atletas ausentes no elenco de origem
+  { idSuffix: 'sharof_mukhitdinov', name: 'Sharof Mukhitdinov', toClubId: 'wl_uzb_nav', age: 29, detailedRole: 'MEI', pitchRoleCode: 'MEI', overall: 64, nationality: 'Uzbequistão' },
+  { idSuffix: 'khozhimat_erkinov', name: 'Khozhimat Erkinov', toClubId: 'wl_uzb_nav', age: 25, detailedRole: 'ATA', pitchRoleCode: 'PE', overall: 66, nationality: 'Uzbequistão' },
 ];
 
 export const DECEMBER_2026_CONSUMED_FREE_AGENT_NAMES = new Set<string>(
@@ -1266,6 +1278,17 @@ const PINNED_BATCH3_OVERALLS_BY_CLUB: Record<
     ['Pedrinho', 63, 72, 22],
   ],
   liv_uy: [['Franco Nicola', 70, 77, 24]],
+  // Lote 10 (Dezembro 2026)
+  bot: [
+    ['Ademir', 72, 73, 31],
+    ['Gastón Benedetti', 74, 77, 25],
+  ],
+  wl_chn_shs: [['Marco Rente', 68, 68, 29]],
+  sa_chi2_cobreloa: [['Marco Collao', 68, 69, 28]],
+  wl_uzb_nav: [
+    ['Sharof Mukhitdinov', 64, 64, 29],
+    ['Khozhimat Erkinov', 66, 70, 25],
+  ],
 };
 
 const PINNED_GOIAS_ROLES_AND_VALUES: Record<
@@ -1287,6 +1310,16 @@ const PINNED_LIV_UY_ROLES: Record<string, { role: DetailedRole; pitchRoleCode?: 
   'franco nicola': { role: 'ATA', pitchRoleCode: 'PD' },
 };
 
+const PINNED_BATCH10_ROLES: Record<string, Record<string, { role: DetailedRole; pitchRoleCode?: string }>> = {
+  wl_chn_shs: {
+    'marco rente': { role: 'ZAG', pitchRoleCode: 'ZAG' },
+  },
+  wl_uzb_nav: {
+    'khozhimat erkinov': { role: 'ATA', pitchRoleCode: 'PE' },
+    'sharof mukhitdinov': { role: 'MEI', pitchRoleCode: 'MEI' },
+  },
+};
+
 export function applyDecember2026TransferredOveralls(clubs: Club[]): Club[] {
   let anyChanged = false;
   const nextClubs = clubs.map((club) => {
@@ -1296,6 +1329,7 @@ export function applyDecember2026TransferredOveralls(clubs: Club[]): Club[] {
     let clubChanged = false;
     const isGoi = club.id === 'goi';
     const isLiv = club.id === 'liv_uy';
+    const batch10Roles = PINNED_BATCH10_ROLES[club.id];
     const updatedSquad = club.squad.map((p) => {
       const nk = normPlayerName(p.name);
       const match = tuples.find(
@@ -1306,9 +1340,10 @@ export function applyDecember2026TransferredOveralls(clubs: Club[]): Club[] {
       const safePot = Math.max(safeOvr, Math.min(97, Math.round(match[2])));
       const goiPin = isGoi ? PINNED_GOIAS_ROLES_AND_VALUES[nk] : undefined;
       const livPin = isLiv ? PINNED_LIV_UY_ROLES[nk] : undefined;
-      const targetRole = goiPin?.role ?? livPin?.role ?? p.detailedRole;
+      const batch10Pin = batch10Roles?.[nk];
+      const targetRole = goiPin?.role ?? livPin?.role ?? batch10Pin?.role ?? p.detailedRole;
       const targetPos = getPositionFromRole(targetRole);
-      const targetPitch = goiPin?.pitchRoleCode ?? livPin?.pitchRoleCode ?? p.pitchRoleCode;
+      const targetPitch = goiPin?.pitchRoleCode ?? livPin?.pitchRoleCode ?? batch10Pin?.pitchRoleCode ?? p.pitchRoleCode;
       const targetMv = goiPin?.marketValue;
 
       if (

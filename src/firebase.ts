@@ -26,6 +26,9 @@ function createFirestoreInstance(): Firestore {
         ...(isBrowser
           ? {
               experimentalForceLongPolling: true,
+              experimentalLongPollingOptions: {
+                timeoutSeconds: 20,
+              },
             }
           : {}),
         ignoreUndefinedProperties: true,
@@ -48,6 +51,7 @@ setPersistence(auth, browserLocalPersistence).catch((err) => {
 
 let connectionRetryTimer: ReturnType<typeof setTimeout> | null = null;
 let connectionCheckResolved = false;
+let isConnectionCheckInFlight = false;
 const connectionWaiters: Array<() => void> = [];
 
 function markConnectionCheckSettled(): void {
@@ -58,7 +62,24 @@ function markConnectionCheckSettled(): void {
   }
 }
 
-export function waitForInitialFirestoreCheck(maxWaitMs = 2500): Promise<void> {
+function waitForAuthReadyWithCap(maxWaitMs = 2000): Promise<void> {
+  if (typeof window === 'undefined' || typeof auth.authStateReady !== 'function') {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      resolve();
+    };
+    const timer = window.setTimeout(done, maxWaitMs);
+    auth.authStateReady().then(done, done);
+  });
+}
+
+export function waitForInitialFirestoreCheck(maxWaitMs = 12000): Promise<void> {
   if (connectionCheckResolved || typeof window === 'undefined') {
     return Promise.resolve();
   }
@@ -73,11 +94,18 @@ export function waitForInitialFirestoreCheck(maxWaitMs = 2500): Promise<void> {
 }
 
 async function testConnection(attempt = 0): Promise<void> {
+  if (isConnectionCheckInFlight) return;
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     markConnectionCheckSettled();
     return;
   }
+  isConnectionCheckInFlight = true;
   try {
+    // Wait briefly for persisted Auth credentials so Firestore does not open
+    // an unauthenticated Listen stream only to immediately tear it down on credential change.
+    if (attempt === 0) {
+      await waitForAuthReadyWithCap(1200);
+    }
     await getDocFromServer(doc(db, 'test', 'connection'));
     markConnectionCheckSettled();
   } catch (error) {
@@ -101,21 +129,21 @@ async function testConnection(attempt = 0): Promise<void> {
       isOfflineError &&
       (typeof navigator === 'undefined' || navigator.onLine !== false)
     ) {
-      if (attempt < 2) {
-        await enableNetwork(db).catch(() => {});
+      if (attempt < 1) {
         if (connectionRetryTimer) {
           clearTimeout(connectionRetryTimer);
         }
-        const delayMs = attempt === 0 ? 2500 : 5000;
         connectionRetryTimer = setTimeout(() => {
           connectionRetryTimer = null;
           void testConnection(attempt + 1);
-        }, delayMs);
+        }, 3000);
         return;
       }
       console.error('Please check your Firebase configuration.');
     }
     markConnectionCheckSettled();
+  } finally {
+    isConnectionCheckInFlight = false;
   }
 }
 
@@ -123,7 +151,7 @@ if (typeof window !== 'undefined') {
   const scheduleConnectionCheck = () => {
     setTimeout(() => {
       void testConnection(0);
-    }, 100);
+    }, 150);
   };
 
   if (document.readyState === 'complete') {
@@ -133,6 +161,7 @@ if (typeof window !== 'undefined') {
   }
 
   window.addEventListener('online', () => {
+    if (!connectionCheckResolved || isConnectionCheckInFlight) return;
     void enableNetwork(db).then(() => testConnection(0)).catch(() => {});
   });
 }

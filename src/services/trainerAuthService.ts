@@ -22,6 +22,7 @@ import {
   googleProvider,
   OperationType,
   handleFirestoreError,
+  waitForInitialFirestoreCheck,
 } from '../firebase';
 
 export interface TrainerAuthSession {
@@ -983,6 +984,7 @@ export function useTrainerAuth() {
   const [isCheckingAuth, setIsCheckingAuth] = useState<boolean>(false);
 
   useEffect(() => {
+    let active = true;
     const handleSessionChange: SessionListener = (next) => {
       setSession(next);
     };
@@ -991,12 +993,19 @@ export function useTrainerAuth() {
     const unsubscribeFirebase = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
         try {
+          // Let startup testConnection() own the initial Listen stream so auth hydration
+          // does not compete with or tear down the first Firestore handshake.
+          await waitForInitialFirestoreCheck(15000);
+          if (!active || !auth.currentUser || auth.currentUser.uid !== firebaseUser.uid) {
+            return;
+          }
           const existingLocal = loadStoredTrainerSession();
           const profile = await syncTrainerProfileToFirestore(
             firebaseUser,
             existingLocal?.uid === firebaseUser.uid ? existingLocal.displayName : undefined,
             existingLocal?.uid === firebaseUser.uid ? existingLocal.favoriteClubId : undefined
           );
+          if (!active) return;
           const providerType: TrainerAuthSession['provider'] = firebaseUser.providerData.some(
             (p) => p.providerId === 'google.com'
           )
@@ -1016,10 +1025,13 @@ export function useTrainerAuth() {
           console.error('[Trainer Profile Sync Error]:', err);
         }
       }
-      setIsCheckingAuth(false);
+      if (active) {
+        setIsCheckingAuth(false);
+      }
     });
 
     return () => {
+      active = false;
       sessionListeners.delete(handleSessionChange);
       unsubscribeFirebase();
     };

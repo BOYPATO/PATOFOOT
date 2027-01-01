@@ -233,7 +233,6 @@ import {
   applySerieA2026PositionsOverride,
   applySerieA2026PositionsToFreeAgents,
 } from './data/serieA2026PositionsOverride';
-import { waitForInitialFirestoreCheck } from './firebase';
 import {
   BRASIL_OVERALLS_VERSION,
   applyBrasilOverallsToClubs,
@@ -2464,8 +2463,23 @@ function sanitizeSave(save: GameSave): GameSave {
       (f) => (f.id === 'cdb_final_unica' || f.id === 'cdb_final') && f.date === '2027-12-05'
     ) &&
     (save.fixturesSupercopa || []).some((f) => f.date === '2027-01-24') &&
+    (save.fixturesA || []).some(
+      (f) =>
+        f.round === 1 &&
+        f.homeTeamId === 'flu' &&
+        f.awayTeamId === 'mir' &&
+        (f.date === '2027-01-27' || f.date === '2027-01-28')
+    ) &&
+    (save.fixturesA || []).some(
+      (f) =>
+        f.round === 38 &&
+        f.homeTeamId === 'bah' &&
+        f.awayTeamId === 'pal' &&
+        f.date === '2027-12-01' &&
+        f.time === '21:30'
+    ) &&
     !(save.fixturesA || []).some(
-      (f) => Boolean(f.date) && f.date! >= '2027-06-17' && f.date! <= '2027-07-28'
+      (f) => Boolean(f.date) && f.date! >= '2027-06-18' && f.date! <= '2027-07-27'
     );
   const needsCbf2027CalendarSync =
     saSeasonYear === 2027 && !hasAnyPlayedBr2027Match && !hasCbf2027FullCalendar;
@@ -6226,52 +6240,10 @@ export default function App() {
   // (never silently download old server squad cache over the official database on boot)
   useEffect(() => {
     purgeStaleAiCachesIfDbUpdated();
-    // Pre-warm the curated clubs & free agents cache during idle time so opening
-    // the team picker or starting a new career happens instantaneously.
-    if (typeof window === 'undefined') return;
-    let cancelled = false;
-    let secondaryTimer: number | null = null;
-    let idleId: number | null = null;
-    let startTimer: number | null = null;
-    const warm = () => {
-      if (cancelled) return;
-      try {
-        getBaseInitialClubsReadonly();
-        secondaryTimer = window.setTimeout(() => {
-          if (cancelled) return;
-          try {
-            generateFreeAgents();
-          } catch {
-            // Ignore idle warm errors
-          }
-        }, 120);
-      } catch {
-        // Ignore idle warm errors
-      }
-    };
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    // Wait until Firestore's fast initial reachability probe settles so the
-    // synchronous club catalog build never starves the event loop on boot.
-    void waitForInitialFirestoreCheck(3500).then(() => {
-      if (cancelled) return;
-      startTimer = window.setTimeout(() => {
-        if (cancelled) return;
-        if (typeof w.requestIdleCallback === 'function') {
-          idleId = w.requestIdleCallback(warm, { timeout: 2500 });
-        } else {
-          warm();
-        }
-      }, 250);
-    });
-    return () => {
-      cancelled = true;
-      if (idleId !== null) w.cancelIdleCallback?.(idleId);
-      if (startTimer !== null) window.clearTimeout(startTimer);
-      if (secondaryTimer !== null) window.clearTimeout(secondaryTimer);
-    };
+    // Avoid eagerly building the 2,587-club catalog on boot: it blocks the main thread
+    // synchronously (~5-6s+ on desktop, longer on mobile) and can starve Firestore's
+    // 10s OnlineStateTracker timer as well as title-screen interactions. It is built
+    // lazily and cached in memory when opening the club picker or starting/loading a career.
   }, []);
 
   const handleCalibrateSouthAmericaLeagueWithAI = useCallback(
@@ -7524,16 +7496,16 @@ export default function App() {
     const timers: number[] = [];
     const pump = () => {
       if (cancelled || idx >= preloaders.length) return;
-      const batch = preloaders.slice(idx, idx + 3);
-      idx += 3;
+      const batch = preloaders.slice(idx, idx + 2);
+      idx += 2;
       for (const load of batch) {
         void load().catch(() => {});
       }
       if (idx < preloaders.length) {
-        timers.push(window.setTimeout(pump, 180));
+        timers.push(window.setTimeout(pump, 220));
       }
     };
-    timers.push(window.setTimeout(pump, 250));
+    timers.push(window.setTimeout(pump, 800));
     return () => {
       cancelled = true;
       timers.forEach((t) => window.clearTimeout(t));

@@ -19,6 +19,7 @@ import {
   handleFirestoreError,
   OperationType,
   registerFirestoreErrorReporter,
+  waitForInitialFirestoreCheck,
 } from '../firebase';
 
 export type ErrorLogSeverity = 'critical' | 'error' | 'warning';
@@ -453,7 +454,7 @@ export function installGlobalErrorMonitoring(): void {
 
   onAuthStateChanged(auth, (user) => {
     if (user) {
-      void flushQueuedErrorLogs();
+      void waitForInitialFirestoreCheck(15000).then(() => flushQueuedErrorLogs());
     }
   });
 }
