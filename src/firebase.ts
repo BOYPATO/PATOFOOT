@@ -25,9 +25,9 @@ function createFirestoreInstance(): Firestore {
       {
         ...(isBrowser
           ? {
-              experimentalForceLongPolling: true,
+              experimentalAutoDetectLongPolling: true,
               experimentalLongPollingOptions: {
-                timeoutSeconds: 20,
+                timeoutSeconds: 8,
               },
             }
           : {}),
@@ -149,9 +149,22 @@ async function testConnection(attempt = 0): Promise<void> {
 
 if (typeof window !== 'undefined') {
   const scheduleConnectionCheck = () => {
-    setTimeout(() => {
+    const startCheck = () => {
       void testConnection(0);
-    }, 150);
+    };
+    const runWhenIdle = () => {
+      const idle = (
+        window as Window & {
+          requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        }
+      ).requestIdleCallback;
+      if (typeof idle === 'function') {
+        idle(startCheck, { timeout: 2500 });
+      } else {
+        setTimeout(startCheck, 600);
+      }
+    };
+    setTimeout(runWhenIdle, 1000);
   };
 
   if (document.readyState === 'complete') {

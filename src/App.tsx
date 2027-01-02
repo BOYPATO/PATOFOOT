@@ -146,6 +146,16 @@ import {
   SERIE_C_2026_CURATED_CLUB_IDS,
   applyOfficialPotiguar2026RosterToClub,
   CURRENT_POTIGUAR_2026_ROSTER_VERSION,
+  applyOfficialPernambuco2027ToClubs,
+  PERNAMBUCO_2027_ROSTERS_VERSION,
+  applyOfficialCeara2027ToClubs,
+  CEARA_2027_ROSTERS_VERSION,
+  applyOfficialGoias2027ToClubs,
+  GOIAS_2027_ROSTERS_VERSION,
+  applyOfficialMineiro2027ToClubs,
+  MINEIRO_2027_ROSTERS_VERSION,
+  applyOfficialParana2027ToClubs,
+  PARANA_2027_ROSTERS_VERSION,
   POTIGUAR_2026_CURATED_CLUB_IDS,
   CURRENT_ESTADUAIS_2026_VERSION,
   ESTADUAIS_2026_CURATED_CLUB_IDS,
@@ -1328,6 +1338,11 @@ const OFFICIAL_DB_SIGNATURE = [
   `plR${CURRENT_PREMIER_LEAGUE_2026_ROSTER_VERSION}`,
   `llR${CURRENT_LALIGA_2026_ROSTER_VERSION}`,
   `blR${CURRENT_BUNDESLIGA_2026_ROSTER_VERSION}`,
+  `pe${PERNAMBUCO_2027_ROSTERS_VERSION}`,
+  `ce${CEARA_2027_ROSTERS_VERSION}`,
+  `go${GOIAS_2027_ROSTERS_VERSION}`,
+  `mg${MINEIRO_2027_ROSTERS_VERSION}`,
+  `pr${PARANA_2027_ROSTERS_VERSION}`,
 ].join('|');
 
 const OFFICIAL_DB_SIG_STORAGE_KEY = 'patofoot_official_db_sig_v1';
@@ -1595,6 +1610,16 @@ function sanitizeSave(save: GameSave): GameSave {
     (save.worldStadiumsVersion ?? 0) < WORLD_STADIUMS_VERSION;
   const needsDecember2026TransfersMigration =
     (save.december2026TransfersVersion ?? 0) < DECEMBER_2026_TRANSFERS_VERSION;
+  const needsPernambuco2027Migration =
+    (save.pernambuco2027Version ?? 0) < PERNAMBUCO_2027_ROSTERS_VERSION;
+  const needsCeara2027Migration =
+    (save.ceara2027Version ?? 0) < CEARA_2027_ROSTERS_VERSION;
+  const needsGoias2027Migration =
+    (save.goias2027Version ?? 0) < GOIAS_2027_ROSTERS_VERSION;
+  const needsMineiro2027Migration =
+    (save.mineiro2027Version ?? 0) < MINEIRO_2027_ROSTERS_VERSION;
+  const needsParana2027Migration =
+    (save.parana2027Version ?? 0) < PARANA_2027_ROSTERS_VERSION;
   const needsBrasilOverallsMigration =
     (save.brasilOverallsVersion ?? 0) < BRASIL_OVERALLS_VERSION;
   const needsWorldOverallsMigration =
@@ -4855,12 +4880,27 @@ function sanitizeSave(save: GameSave): GameSave {
     needsOfficialDbSync
       ? applyDecember2026TransferredOveralls(restOfWorldHydratedClubs)
       : restOfWorldHydratedClubs;
-  const oct2026HydratedClubs =
+  const oct2026HydratedClubsPrePe =
     needsDecember2026TransfersMigration ||
     needsRatingsMigration ||
     needsOfficialDbSync
       ? applySerieA2026PositionsOverride(oct2026HydratedClubsBase)
       : oct2026HydratedClubsBase;
+  const oct2026HydratedClubsPreCe = needsPernambuco2027Migration
+    ? applyOfficialPernambuco2027ToClubs(oct2026HydratedClubsPrePe)
+    : oct2026HydratedClubsPrePe;
+  const oct2026HydratedClubsPreGo = needsCeara2027Migration
+    ? applyOfficialCeara2027ToClubs(oct2026HydratedClubsPreCe)
+    : oct2026HydratedClubsPreCe;
+  const oct2026HydratedClubsPreMg = needsGoias2027Migration
+    ? applyOfficialGoias2027ToClubs(oct2026HydratedClubsPreGo)
+    : oct2026HydratedClubsPreGo;
+  const oct2026HydratedClubsPrePr = needsMineiro2027Migration
+    ? applyOfficialMineiro2027ToClubs(oct2026HydratedClubsPreMg)
+    : oct2026HydratedClubsPreMg;
+  const oct2026HydratedClubs = needsParana2027Migration
+    ? applyOfficialParana2027ToClubs(oct2026HydratedClubsPrePr)
+    : oct2026HydratedClubsPrePr;
 
   const hydratedUserClub =
     oct2026HydratedClubs.find((c) => c.id === resolvedSaveUserClubId) || oct2026HydratedClubs[0];
@@ -4897,6 +4937,11 @@ function sanitizeSave(save: GameSave): GameSave {
     southAmericaStadiumsVersion: SOUTH_AMERICA_STADIUMS_VERSION,
     worldStadiumsVersion: WORLD_STADIUMS_VERSION,
     december2026TransfersVersion: DECEMBER_2026_TRANSFERS_VERSION,
+    pernambuco2027Version: PERNAMBUCO_2027_ROSTERS_VERSION,
+    ceara2027Version: CEARA_2027_ROSTERS_VERSION,
+    goias2027Version: GOIAS_2027_ROSTERS_VERSION,
+    mineiro2027Version: MINEIRO_2027_ROSTERS_VERSION,
+    parana2027Version: PARANA_2027_ROSTERS_VERSION,
     brasilOverallsVersion: BRASIL_OVERALLS_VERSION,
     worldOverallsVersion: WORLD_OVERALLS_VERSION,
     brasilBCOverallsVersion: BRASIL_BC_OVERALLS_VERSION,
@@ -7010,6 +7055,11 @@ export default function App() {
       southAmericaStadiumsVersion: SOUTH_AMERICA_STADIUMS_VERSION,
       worldStadiumsVersion: WORLD_STADIUMS_VERSION,
       december2026TransfersVersion: DECEMBER_2026_TRANSFERS_VERSION,
+      pernambuco2027Version: PERNAMBUCO_2027_ROSTERS_VERSION,
+      ceara2027Version: CEARA_2027_ROSTERS_VERSION,
+      goias2027Version: GOIAS_2027_ROSTERS_VERSION,
+      mineiro2027Version: MINEIRO_2027_ROSTERS_VERSION,
+      parana2027Version: PARANA_2027_ROSTERS_VERSION,
       brasilOverallsVersion: BRASIL_OVERALLS_VERSION,
       worldOverallsVersion: WORLD_OVERALLS_VERSION,
       brasilBCOverallsVersion: BRASIL_BC_OVERALLS_VERSION,
@@ -14392,6 +14442,11 @@ export default function App() {
         southAmericaStadiumsVersion: SOUTH_AMERICA_STADIUMS_VERSION,
         worldStadiumsVersion: WORLD_STADIUMS_VERSION,
         december2026TransfersVersion: DECEMBER_2026_TRANSFERS_VERSION,
+        pernambuco2027Version: PERNAMBUCO_2027_ROSTERS_VERSION,
+        ceara2027Version: CEARA_2027_ROSTERS_VERSION,
+        goias2027Version: GOIAS_2027_ROSTERS_VERSION,
+        mineiro2027Version: MINEIRO_2027_ROSTERS_VERSION,
+        parana2027Version: PARANA_2027_ROSTERS_VERSION,
         brasilOverallsVersion: BRASIL_OVERALLS_VERSION,
         worldOverallsVersion: WORLD_OVERALLS_VERSION,
         brasilBCOverallsVersion: BRASIL_BC_OVERALLS_VERSION,

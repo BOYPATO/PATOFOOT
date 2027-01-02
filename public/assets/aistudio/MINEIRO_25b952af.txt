@@ -1,0 +1,1630 @@
+MINEIRO
+
+CRUZEIRO
+1	
+Otávio	Otávio
+Goleiro
+27/12/2005 (21)	Brasil	€15,00mi
+41	Avaí FC
+Leão Aragão	Leão Aragão
+Goleiro
+19/04/2002 (24)	Brasil	800 milhões
+1	
+Cássio	Cássio
+Goleiro
+06/06/1987 (39)	Brasil	150 milhões
+34	
+Jônatas Jesus	Jônatas Jesus
+Zagueiro
+27/05/2004 (22)	Brasil	€20,00mi
+15	
+Fabrício Bruno	Fabrício Bruno
+Zagueiro
+12/02/1996 (30)	Brasil	€9,00mi
+43	
+João Marcelo	João Marcelo
+Zagueiro
+13/06/2000 (26)	Brasil	€3,00mi
+25	
+Lucas Villalba	Lucas Villalba
+Zagueiro
+19/08/1994 (32)	Argentina	€ 1,50 mil
+27	Clube de Corridas
+Gabriel Rojas	Gabriel Rojas
+Esq. Lateral
+22/06/1997 (29)	Argentina	€4,00mi
+2	
+Kauã Moraes	Kauã Moraes
+Diretor Lateral
+29/09/2006 (20)	Brasil	€3,00mi
+12	
+William	William
+Diretor Lateral
+03/04/1995 (31)	Brasil	€ 2,00 milhões
+5	Esporte Recife
+Zé Lucas	Zé Lucas
+Volante
+23/03/2008 (18)	Brasil	€12,00mi
+29	
+Lucas Romero	Lucas Romero
+Volante
+18/04/1994 (32)	Argentina
+Itália	€ 2,00 milhões
+-	EC Vitória
+Walace	Walace
+Volante
+04/04/1995 (31)	Brasil	€ 1,50 mil
+-	Esporte Recife
+Murilo Rhikman	Murilo Rhikman
+Volante
+13/03/2006 (20)	Brasil	500 milhões
+16	
+Lucas Silva	Lucas Silva 
+Volante
+16/02/1993 (33)	Brasil	350 milhões
+8	
+Gerson	Gerson
+Meia Central
+20/05/1997 (29)	Brasil	€16,00mi
+7	
+Matheus Henrique	Matheus Henrique
+Meia Central
+19/12/1997 (29)	Brasil	€5,00mi
+-	Mirasol FC
+Japão	Japão
+Meia Central
+02/01/2004 (22)	Brasil	€ 1,00 mil
+-	Clube Cerro Porteño
+Fabrizio Peralta	Fabrizio Peralta 
+Meia Central
+02/08/2002 (24)	Paraguai	800 milhões
+10	
+Matheus Pereira	Matheus Pereira
+Meia Ofensivo
+05/05/1996 (30)	Brasil
+Portugal	14,00 milhas
+38	Cruzeiro EC Sub-20
+Felipe Morais	Felipe Morais
+Meia Ofensivo
+29/08/2008 (18)	Brasil	€6,00mi
+17	AFC Bournemouth
+Luís Sinisterra	Luís Sinisterra 
+Ponta-Esquerda
+17/06/1999 (27)	Colômbia	€9,00mi
+20	Al-Nassr FC
+Wesley	Wesley
+Ponta-Esquerda
+05/03/2005 (21)	Brasil	€ 3,50 milhões
+70	
+Kaique Kenji	Kaique Kenji
+Ponta-Esquerda
+29/01/2006 (20)	Brasil
+Japão	€3,00mi
+94	
+Wanderson	Wanderson
+Ponta-Esquerda
+07/10/1994 (32)	Brasil
+Bélgica	€ 2,50 milhões
+-	Fortaleza EC
+Rodriguinho	Rodriguinho
+Ponta-Esquerda
+05/06/2003 (23)	Brasil	€ 1,20 mil
+99	
+Keny Arroyo	Keny Arroyo
+Ponta Direita
+14/02/2006 (20)	Equador	14,00 milhas
+77	Los Angeles Galaxy
+Gabriel Pec	Gabriel Pec 
+Ponta Direita
+11/02/2001 (25)	Brasil
+Portugal	€7,00mi
+11	
+Marquinhos	Marquinhos
+Ponta Direita
+07/04/2003 (23)	Brasil	€ 2,50 milhões
+67	Al-Ettifaq FC
+João Costa	João Costa
+Ponta Direita
+28/03/2005 (21)	Portugal
+Brasil	€ 2,50 milhões
+19	
+Kaio Jorge	Kaio Jorge
+Centroavante
+24/01/2002 (24)	Brasil	€28,00mi
+97	NEOM SC
+Luciano Rodríguez	Luciano Rodríguez
+Centroavante
+16/07/2003 (23)	Uruguai	€8,00mi
+-	Santos FC
+Gabriel Barbosa	Gabriel Barbosa
+Centroavante
+30/08/1996 (30)	Brasil	€5,00mi
+22	
+Néiser Villarreal	Néiser Villarreal
+Centroavante
+24/04/2005 (21)	Colômbia	€4,00mi
+-	Fortaleza EC
+Chico da Costa	Chico da Costa
+Centroavante
+05/05/1995 (31)	Brasil	800 milhões
+
+
+ATLETICO MINEIRO
+1	
+Gabriel Delfim	Gabriel Delfim
+Goleiro
+10/07/2002 (24)	Brasil	€5,00mi
+22	
+Everson	Everson 
+Goleiro
+22/07/1990 (36)	Brasil	700 milhões
+46	
+Pedro Cobra	Pedro Cobra
+Goleiro
+15/05/2006 (20)	Brasil	600 milhões
+31	
+Roberto	Roberto
+Goleiro
+03/02/2005 (21)	Brasil	-
+40	
+Vitão	Vitão
+Zagueiro
+04/03/2008 (18)	Brasil	€10,00mi
+4	EUA Sassuolo
+Ruan	Ruan
+Zagueiro
+07/06/1999 (27)	Brasil	€4,00mi
+13	
+Lyanco	Lyanco
+Zagueiro
+01/02/1997 (29)	Brasil
+Servia	€3,00mi
+3	Basaksehir FK
+Leo Duarte	Leo Duarte
+Zagueiro
+17/07/1996 (30)	Brasil	€ 1,50 mil
+14	
+Vitor Hugo	Vitor Hugo
+Zagueiro
+20/05/1991 (35)	Brasil	400 milhões
+6	
+Renan Lodi	Renan Lodi
+Esq. Lateral
+08/04/1998 (28)	Brasil
+Itália	€11,00mi
+36	
+Kauã Pascini	Kauã Pascini
+Esq. Lateral
+05/03/2008 (18)	Brasil	€4,00mi
+-	Grêmio Novorizontino
+Maykon Jesus	Maykon Jesus
+Esq. Lateral
+07/12/2005 (21)	Brasil	€ 1,50 mil
+-	Santos FC
+Gabriel Menino	Gabriel Menino
+Diretor Lateral
+29/09/2000 (26)	Brasil	€6,00mi
+2	
+Natanael	Natanael
+Diretor Lateral
+05/01/2002 (24)	Brasil	€4,50 milhões
+23	
+Angelo Preciado	Angelo Preciado
+Diretor Lateral
+18/02/1998 (28)	Equador	€3,00mi
+-	SER Caxias do Sul
+Vitor Gabriel	Vitor Gabriel
+Diretor Lateral
+11/03/2006 (20)	Brasil	-
+5	
+Alexandre	Alexandre
+Volante
+08/10/2003 (23)	Brasil	€4,50 milhões
+15	Prato do Rio CA
+Kevin Castaño	Kevin Castaño
+Volante
+29/09/2000 (26)	Colômbia	€4,50 milhões
+-	Prato do Rio CA
+Fausto Vera	Fausto Vera
+Volante
+26/03/2000 (26)	Argentina
+Paraguai	€4,00mi  
+30	
+Victor Hugo	Victor Hugo
+Meia Central
+11/05/2004 (22)	Brasil	€8,00mi
+21	
+Alan Franco	Alan Franco
+Meia Central
+21/08/1998 (28)	Equador	€4,00mi
+7	Fenerbahçe
+Fred	Fred
+Meia Central
+05/03/1993 (33)	Brasil	€ 3,50 milhões
+39	
+Mamady Cissé	Mamady Cissé
+Meia Central
+01/07/2007 (19)	Guiné	€ 2,50 milhões
+8	
+Maycon	Maycon 
+Meia Central
+15/07/1997 (29)	Brasil	€ 2,00 milhões
+38	
+indiano	indiano
+Meia Central
+03/04/2008 (18)	Brasil	-
+19	
+Reinier	Reinier 
+Meia Ofensivo
+19/01/2002 (24)	Brasil	€4,00mi
+10	
+Gustavo Scarpa	Gustavo Scarpa
+Meia Ofensivo
+05/01/1994 (32)	Brasil
+Itália	€ 3,50 milhões
+17	
+Igor Gomes	Igor Gomes
+Meia Ofensivo
+17/03/1999 (27)	Brasil	€ 2,50 milhões
+28	
+Tomás Cuello	Tomás Cuello
+Ponta-Esquerda
+05/03/2000 (26)	Argentina	€8,00mi
+92	
+Dudu	Dudu
+Ponta-Esquerda
+07/01/1992 (34)	Brasil	600 milhões
+11	
+Bernard	Bernard
+Ponta-Esquerda
+08/09/1992 (34)	Brasil	500 milhões
+-	Londrina EC
+Caio Maia	Caio Maia
+Ponta-Esquerda
+01/04/2005 (21)	Brasil	100 milhões
+27	
+Alan Minda	Alan Minda 
+Ponta Direita
+14/05/2003 (23)	Equador	€6,00mi
+-	Botafogo FR
+Júnior Santos	Júnior Santos
+Ponta Direita
+11/10/1994 (32)	Brasil	€ 2,50 milhões
+9	
+Mateo Cassierra	Mateo Cassierra
+Centroavante
+13/04/1997 (29)	Colômbia	€6,00mi
+-	Clube Shabab Al-Ahli
+João Marcelo	João Marcelo
+Centroavante
+15/04/2005 (21)	Brasil	€ 1,50 mil  
+29	
+Cauã Soares	Cauã Soares
+Centroavante
+30/06/2008 (18)	Brasil	€ 1,50 mil
+-	Goiás EC
+Cadu	Cadu
+Centroavante
+24/05/2004 (22)	Brasil	800 milhões
+
+
+AMERICA MINEIRO
+-	Amazonas FC
+Marcão	Marcão
+Goleiro
+06/03/1992 (34)	Brasil	50 milhões
+52	
+Italo Brito	Italo Brito
+Goleiro
+29/05/2006 (20)	Brasil	-
+3	Barcelona SC Guayaquil
+Luca Sosa	Luca Sosa
+Zagueiro
+11/06/1994 (32)	Argentina
+Equador	450 milhões
+4	
+Rafa Barcelos	Rafa Barcelos
+Zagueiro
+25/01/2004 (22)	Brasil	300 milhões
+26	
+Manoel	Manoel
+Zagueiro
+26/02/1990 (36)	Brasil	50 milhões
+2	Dragões de Jeonnam
+Emerson	Emerson
+Zagueiro
+05/04/1995 (31)	Brasil	25 milhões
+-	Paysandu SC
+Bruno Bispo	Bruno Bispo
+Zagueiro
+06/06/1996 (30)	Brasil	-
+-	Ferroviária
+Carlão	Carlão
+Zagueiro
+24/07/2000 (26)	Brasil	-
+-	Floresta EC
+zulu	zulu
+Zagueiro
+16/02/1998 (28)	Brasil	-
+44	
+Tallyson	Tallyson
+Zagueiro
+11/04/2006 (20)	Brasil	-
+25	AA Estudiantes (Rio Cuarto)
+Tobias Ostchega	Tobias Ostchega
+Esq. Lateral
+26/08/1998 (28)	Argentina	250 milhões
+-	Figueiresen FC
+Vitor Ricardo	Vitor Ricardo
+Diretor Lateral
+14/04/2000 (26)	Brasil	-
+-	Uberlândia EC
+Samuel Alves	Samuel Alves
+Diretor Lateral
+08/01/2004 (22)	Brasil	-
+31	Anápolis FC
+Fábio	Fábio
+Diretor Lateral
+31/07/2001 (25)	Brasil	-
+13	
+Heitor	Heitor
+Diretor Lateral
+19/04/2004 (22)	Brasil	-
+97	
+Val Soares	Val Soares
+Volante
+12/03/1997 (29)	Brasil	300 milhões
+16	
+Ale	Ale
+Volante
+06/06/1990 (36)	Brasil	50 milhões
+-	Santa Cruz FC
+Pedro Favela	Pedro Favela
+Volante
+10/07/1999 (27)	Brasil	-
+8	
+Felipe Amaral	Felipe Amaral
+Meia Central
+08/07/2003 (23)	Brasil	400 milhões
+55	
+Otávio Gonçalves	Otávio Gonçalves
+Meia Central
+22/03/2006 (20)	Brasil	150 milhões
+6	Amazonas FC
+Gabriel Domingos	Gabriel Domingos
+Meia Central
+09/02/2001 (25)	Brasil	-
+-	EC Vitória
+Pablo	Pablo
+Meia Ofensivo
+03/08/2003 (23)	Brasil	200 milhões
+5	
+Fernando Elisari	Fernando Elisari
+Meia Ofensivo
+05/04/1991 (35)	Argentina	200 milhões
+-	Joinville EC
+Yann Rolim	Yann Rolim
+Meia Ofensivo
+15/03/1995 (31)	Brasil	-
+-	Guarani FC
+Lucca	Lucca
+Ponta-Esquerda
+14/02/1990 (36)	Brasil	-
+-	SER Caxias do Sul
+Dentinho	Dentinho
+Ponta-Esquerda
+07/05/1997 (29)	Brasil	-
+99	Democrata FC
+Marcelo Maçola	Marcelo Maçola
+Centroavante
+23/10/2002 (24)	Brasil	-
+
+
+TOMBENSE FC
+-	GE Brasil
+Davi Schneider	Davi Schneider
+Goleiro
+10/10/2002 (24)	Brasil	-
+-	
+Jorge Pazetti	Jorge Pazetti
+Goleiro
+18/04/2001 (25)	Brasil	-
+-	
+Pedro Duarte	Pedro Duarte
+Goleiro
+10/04/2005 (21)	Brasil	-
+-	
+Pedro Gaviolle	Pedro Gaviolle
+Defensores
+20/11/2007 (19)	Brasil	-
+-	Joinville EC
+Wesley	Wesley
+Zagueiro
+25/03/2000 (26)	Brasil	-
+-	Joinville EC
+Diego Leandro	Diego Leandro
+Zagueiro
+06/11/2002 (24)	Brasil	-
+-	EC Água Santa
+Thiaguinho	Thiaguinho
+Lateral Esq.
+06/03/2003 (23)	Brasil	-
+-	AO Itabaiana
+Júlio Henrique	Júlio Henrique
+Lateral Dir.
+01/08/2002 (24)	Brasil	-
+-	AO Itabaiana
+Dyego	Dyego
+Volante
+02/01/2003 (23)	Brasil	-
+-	Joinville EC
+Wanderson Barros	Wanderson Barros
+Volante
+14/04/2004 (22)	Brasil	-
+-	
+João Vitor	João Vitor
+Volante
+08/12/2003 (23)	Brasil	-
+-	Suwon FC
+Matheus Frizzo	Matheus Frizzo
+Meia Ofensivo
+24/07/1998 (28)	Brasil	€1.60mi  
+-	Athletic Club
+Pedro Oliveira	Pedro Oliveira
+Meia Ofensivo
+11/07/1998 (28)	Brasil	€200mil
+-	Joinville EC
+Jefferson Renan	Jefferson Renan
+Meia Ofensivo
+18/03/1993 (33)	Brasil	-
+-	
+David Braw	David Braw
+Meia Ofensivo
+23/04/2003 (23)	Brasil	-
+-	Fortaleza EC U20
+Peterson	Peterson
+Meia Ofensivo
+15/05/2006 (20)	Brasil	-
+-	
+Vitinho	Vitinho
+Meia Ofensivo
+03/07/2001 (25)	Brasil	-
+-	Avaí FC
+Juan Rocha	Juan Rocha
+Ponta-Esquerda
+05/09/2004 (22)	Brasil	€50mil
+-	Barra FC
+Marcelinho	Marcelinho
+Ponta-Esquerda
+13/01/1999 (27)	Brasil	-
+-	Joinville EC
+Felipinho	Felipinho
+Ponta-Esquerda
+18/07/2002 (24)	Brasil	-
+-	Goiânia EC
+Keliton	Keliton
+Ponta-Direita
+12/06/2000 (26)	Brasil	-
+-	Joinville EC
+Júlio César	Júlio César
+Seg. Atacante
+04/08/2001 (25)	Brasil	-
+-	
+Luiz Felipe	Luiz Felipe
+Centroavante
+04/12/2004 (22)	Brasil	-
+
+
+NORTH EC
+-	Guarani FC
+Andrey Ventura	Andrey Ventura
+Goleiro
+17/07/1993 (33)	Brasil	-
+-	Feira FC
+Rafael Pin	Rafael Pin
+Goleiro
+12/08/1992 (34)	Brasil	-
+-	CSA
+Yago Oliveira	Yago Oliveira
+Goleiro
+08/06/2000 (26)	Brasil	-
+-	São Paulo FC
+Matheus Belém	Matheus Belém
+Zagueiro
+13/03/2003 (23)	Brasil	€500mil
+-	Sem clube
+Ian	Ian
+Zagueiro
+19/05/1998 (28)	Brasil	€125mil
+-	Sem clube
+Jamerson	Jamerson
+Zagueiro
+23/06/1994 (32)	Brasil	-
+-	Goiatuba EC
+Renato Vischi	Renato Vischi
+Zagueiro
+30/05/1998 (28)	Brasil	-
+-	AA Portuguesa
+Lucas Costa	Lucas Costa
+Zagueiro
+02/04/1995 (31)	Brasil	-
+-	
+Zanella	Zanella
+Zagueiro
+10/09/2004 (22)	Brasil	-
+-	Anápolis FC
+Leonan	Leonan
+Lateral Esq.
+28/10/1995 (31)	Brasil	-
+-	CSA
+Ailton Santos	Ailton Santos
+Lateral Esq.
+22/06/1997 (29)	Brasil	-
+-	
+Sávio	Sávio
+Lateral Esq.
+01/06/2001 (25)	Brasil	-
+-	Ituano FC
+Lucas Mota	Lucas Mota
+Lateral Dir.
+09/07/1995 (31)	Brasil	-
+-	
+Wellisson	Wellisson
+Lateral Dir.
+01/03/1999 (27)	Brasil	-
+-	Bom Jesus EC
+Patrick Santos	Patrick Santos
+Volante
+30/09/1993 (33)	Brasil	-
+-	AO Itabaiana
+Gustavo Crecci	Gustavo Crecci
+Volante
+06/01/1995 (31)	Brasil	-
+-	Uberlândia EC
+Evanderson	Evanderson
+Volante
+15/12/1998 (28)	Brasil	-
+-	
+Fiel	Fiel
+Meia Central
+14/06/1989 (37)	Brasil
+Portugal	-
+-	Ituano FC
+Nelsinho	Nelsinho
+Meia Central
+24/06/1994 (32)	Brasil	-
+-	Feira FC
+Ferreira	Ferreira
+Meia Ofensivo
+15/07/1986 (40)	Brasil
+Bolívia	-
+-	Volta Redonda FC
+PK	PK
+Meia Ofensivo
+23/11/1998 (28)	Brasil	-
+-	Volta Redonda FC
+Luciano Naninho	Luciano Naninho
+Meia Ofensivo
+03/07/1992 (34)	Brasil	-
+-	Niteroiense
+Chay	Chay
+Meia Ofensivo
+29/09/1990 (36)	Brasil	-
+-	Sportivo Ameliano
+Luis Olmedo	Luis Olmedo
+Ponta-Esquerda
+14/04/2000 (26)	Paraguai
+Argentina	€200mil
+-	Criciúma EC
+Romarinho	Romarinho
+Ponta-Direita
+01/03/1994 (32)	Brasil	€450mil
+-	Zhenis Astana
+Adílio Santos	Adílio Santos
+Ponta-Direita
+05/07/1993 (33)	Brasil	€250mil
+-	EC Pelotas
+Gustavo Ermel	Gustavo Ermel
+Ponta-Direita
+29/03/1995 (31)	Brasil	-
+-	EC XV de Piracicaba
+Josiel	Josiel
+Ponta-Direita
+13/03/1999 (27)	Brasil	-
+-	União Frederiquense
+Gabriel Rossetto	Gabriel Rossetto
+Ponta-Direita
+27/07/2000 (26)	Brasil	-
+-	Amazonas FC
+Ronaldo	Ronaldo
+Centroavante
+10/04/1991 (35)	Brasil	-
+-	
+Adriel Martínez	Adriel Martínez
+Centroavante
+07/05/2005 (21)	Argentina	-
+
+
+UBERLANDIA EC
+-	Mirasol FC
+Georgemy	Georgemy
+Goleiro
+15/08/1995 (31)	Brasil
+Itália	50 milhões
+1	
+Jefferson Luís	Jefferson Luís
+Goleiro
+14/07/1994 (32)	Brasil	-
+-	Forte FC Sub-20
+Bartô	Bartô
+Goleiro
+12/06/2005 (21)	Brasil	-
+-	CE Democrata
+Thiago Lenza	Thiago Lenza
+Goleiro
+17/05/2005 (21)	Brasil
+Itália	-
+-	
+Aranha	Aranha
+Goleiro
+29/10/2004 (22)	Brasil	-
+-	
+Júlio César	Júlio César
+Defensores
+09/10/2005 (21)	Brasil	-
+-	SE Itapirense
+Abner Rojas	Abner Rojas
+Defensores
+03/03/2006 (20)	Colômbia	-
+-	Ceará SC
+Luiz Otávio	Luiz Otávio
+Zagueiro
+14/09/1988 (38)	Brasil	25 milhões
+-	
+Marcelo Augusto	Marcelo Augusto
+Zagueiro
+19/03/1993 (33)	Brasil	-
+-	Botafogo FC Sub-20
+italiano	italiano
+Zagueiro
+06/03/2006 (20)	Brasil	-
+4	
+Max Miller	Max Miller
+Zagueiro
+11/07/1998 (28)	Brasil	-
+6	
+Nathan	Nathan
+Esq. Lateral
+14/05/1998 (28)	Brasil	-
+-	
+Luís Felipe	Luís Felipe
+Esq. Lateral
+05/10/2002 (24)	Brasil	-
+-	Clube Atlético
+Douglas Pelé	Douglas Pelé
+Diretor Lateral
+25/08/1999 (27)	Brasil	250 milhões
+-	
+Guilherme Carneiro	Guilherme Carneiro
+Diretor Lateral
+12/03/2000 (26)	Brasil	-
+-	
+Fernandinho	Fernandinho
+Diretor Lateral
+17/03/2004 (22)	Brasil	-
+-	
+Diego Fumaça	Diego Fumaça
+Volante
+18/12/1994 (32)	Brasil	-
+-	
+Rafina	Rafina
+Volante
+05/09/1996 (30)	Brasil	-
+-	AA Dimensão Saúde
+Kayllan	Kayllan
+Volante
+15/06/2001 (25)	Brasil	-
+-	
+Vinício	Vinício
+Meio-Campo
+23/04/2007 (19)	Brasil	-
+-	Botafogo FC Sub-20
+Lucas Couto	Lucas Couto
+Meio-Campo
+14/04/2007 (19)	Brasil	-
+15	
+Longato	Longato
+Volante
+31/05/2005 (21)	Brasil	-
+-	Clube Atlético
+Gustavinho	Gustavinho
+Meia Ofensivo
+29/10/2001 (25)	Brasil	300 milhões
+8	
+Rafael Conceição	Rafael Conceição
+Meia Ofensivo
+09/02/2004 (22)	Brasil	-
+20	
+Tomas Bastos	Tomas Bastos
+Meia Ofensivo
+30/04/1992 (34)	Brasil	-
+-	América Mineiro
+Jhonatan Lima	Jhonatan Lima
+Meia Ofensivo
+03/06/2005 (21)	Brasil	-
+-	Valeriodoce EC
+Sérgio Silva	Sérgio Silva
+Meia Ofensivo
+12/05/2003 (23)	Brasil	-
+-	
+Netinho	Netinho
+Meia Ofensivo
+20/01/2006 (20)	Brasil	-
+17	
+Marcos Calazans	Marcos Calazans
+Ponta-Esquerda
+14/06/1996 (30)	Brasil	-
+-	EC XV de Piracicaba
+Igor Bolt	Igor Bolt
+Ponta Direita
+30/09/2000 (26)	Brasil	-
+11	
+Leo Reis	Leo Reis
+Ponta Direita
+09/03/2001 (25)	Brasil	-
+-	Ituano FC
+Alason Carioca	Alason Carioca
+Seg. Atacante
+15/01/1999 (27)	Brasil	-
+19	
+Brayan Diaz	Brayan Diaz
+Seg. Atacante
+09/04/2005 (21)	Colômbia	-
+-	
+Caiaque	Caiaque
+Centroavante
+01/04/1988 (38)	Brasil	-
+-	Maricá FC
+Pablo Thomas	Pablo Thomas
+Centroavante
+07/09/1999 (27)	Brasil	-
+-	
+Da Silva	Da Silva
+Centroavante
+11/03/1999 (27)	Brasil	-
+-	Boa EC
+Patrick	Patrick
+Centroavante
+09/03/2000 (26)	Brasil	-
+-	Operatório FC
+italiano	italiano
+Atacante
+29/11/2008 (18)	Brasil	-
+-	Operatório FC
+Arthur Silva	Arthur Silva
+Atacante
+12/04/2006 (20)	Brasil	-
+
+
+VILA NOVA AC
+-	GD Prudente
+Pegorari	Pegorari
+Goleiro
+12/07/1991 (35)	Brasil	-
+-	
+Vinícius	Vinícius
+Goleiro
+09/10/2003 (23)	Brasil	-
+-	
+Pavani	Pavani
+Zagueiro
+16/01/1997 (29)	Brasil
+Itália	-
+-	
+Flávio Nunes	Flávio Nunes
+Zagueiro
+20/08/1999 (27)	Brasil	-
+-	
+Jean	Jean
+Zagueiro
+13/01/2001 (25)	Brasil	-
+-	AA Portuguesa
+Leo Cruz	Leo Cruz
+Zagueiro
+12/02/1998 (28)	Brasil	-
+-	
+Cesinha	Cesinha
+Esq. Lateral
+21/01/1998 (28)	Brasil	-
+-	Ferroviária U20
+Fellipe Teixeira	Fellipe Teixeira
+Esq. Lateral
+12/05/2004 (22)	Brasil	-
+-	
+Leandro Silva	Leandro Silva
+Diretor Lateral
+22/09/1988 (38)	Brasil	-
+-	GE Brasil
+Gedeilson	Gedeilson
+Diretor Lateral
+25/08/1992 (34)	Brasil	-
+-	
+Bonilha	Bonilha
+Volante
+26/01/1996 (30)	Brasil	-
+-	
+Ítalo Isaac	Ítalo Isaac
+Volante
+20/02/2004 (22)	Brasil	-
+-	Blumenau EC
+Emerson Silva	Emerson Silva
+Volante
+13/01/2002 (24)	Brasil	-
+-	Guarany de Bagé FC
+Pedro Rodrigues	Pedro Rodrigues
+Meia Central
+05/01/1999 (27)	Brasil	-
+-	
+Luiz Felipe	Luiz Felipe
+Meia Central
+15/06/2000 (26)	Brasil	-
+-	Blumenau EC
+Diego Jardel	Diego Jardel
+Meia Ofensivo
+26/12/1989 (37)	Brasil	-
+-	Futebol de Betim
+Jhemerson	Jhemerson
+Meia Ofensivo
+27/01/1997 (29)	Brasil	-
+-	
+Michel	Michel
+Meia Ofensivo
+23/12/1999 (27)	Brasil	-
+-	
+Bruninho	Bruninho
+Meia Ofensivo
+17/05/1997 (29)	Brasil	-
+-	
+Láério	Láério
+Ponta Direita
+17/11/1998 (28)	Brasil	-
+-	Sem galinheiro
+Adelilson	Adelilson
+Centroavante
+09/01/1994 (32)	Brasil	250 milhões
+-	AA Portuguesa
+Uelber	Uelber
+Centroavante
+04/05/1998 (28)	Brasil	-
+-	Tupã FC Sub-20
+Raglan	Raglan
+Atacante
+06/09/2007 (19)	Brasil	-
+-	Portuguesa Santista U20
+David Henrique	David Henrique
+Atacante
+03/08/2006 (20)	Brasil	-
+
+
+POUSO ALEGRE FC
+-	Internacional de Lages
+Anderson	Anderson
+Goleiro
+01/04/1994 (32)	Brasil	-
+-	VOCÊ
+Análise de Lucas	Análise de Lucas
+Goleiro
+05/05/2005 (21)	Brasil	-
+12	
+Nathan	Nathan
+Goleiro
+16/11/2004 (22)	Brasil	-
+30	
+Felipe	Felipe
+Goleiro
+06/01/2004 (22)	Brasil	-
+-	AD Confiança
+Eduardo Moura	Eduardo Moura
+Zagueiro
+05/04/1993 (33)	Brasil	-
+-	Porto Vitória FC
+Lucas Peres	Lucas Peres
+Zagueiro
+27/04/2002 (24)	Brasil
+Itália	-
+-	Capivariano FC
+Lailton	Lailton
+Zagueiro
+08/08/2001 (25)	Brasil	-
+3	
+Victão	Victão
+Zagueiro
+11/02/2004 (22)	Brasil	-
+25	
+Guilherme Buscarioli	Guilherme Buscarioli
+Zagueiro
+30/01/2006 (20)	Brasil	-
+-	AA Ponte Preta
+Diego Porfírio	Diego Porfírio
+Esq. Lateral
+01/08/1999 (27)	Brasil	250 milhões
+-	Nacional FC
+Mateus Müller	Mateus Müller
+Esq. Lateral
+18/11/1995 (31)	Brasil	-
+16	
+Enzo	Enzo
+Esq. Lateral
+25/10/2002 (24)	Brasil	-
+-	Boa EC
+Ryan	Ryan
+Diretor Lateral
+21/06/2003 (23)	Brasil	-
+-	Fortaleza EC U20
+Rafael Vaz	Rafael Vaz
+Diretor Lateral
+11/01/2006 (20)	Brasil	-
+-	Cianorte FC
+Dener	Dener
+Volante
+12/04/1995 (31)	Brasil	-
+-	
+Albert	Albert
+Volante
+02/09/1996 (30)	Brasil	-
+-	ABC FC
+Ramires	Ramires
+Volante
+03/03/1999 (27)	Brasil	-
+-	AC Paranavaí
+Robson Alemão	Robson Alemão
+Volante
+12/12/1994 (32)	Brasil	-
+21	
+Thomas Agustín	Thomas Agustín
+Volante
+06/03/2004 (22)	Argentina	-
+-	
+Ítalo Henrique	Ítalo Henrique
+Meia Central
+12/07/1998 (28)	Brasil	-
+-	Niteróiense
+Ruan	Ruan
+Meia Central
+08/05/1999 (27)	Brasil	-
+-	Atlético Mineiro Sub-20
+David Kauã	David Kauã
+Meia Central
+12/03/2005 (21)	Brasil	-
+-	Guarani FC B
+Ryuta Takahashi	Ryuta Takahashi
+Meia Direita
+30/10/2004 (22)	Japão	-
+-	
+André Anderson	André Anderson
+Meia Ofensivo
+23/09/1999 (27)	Itália
+Brasil	-
+-	
+Bruno Oliveira	Bruno Oliveira
+Meia Ofensivo
+01/02/1998 (28)	Brasil	-
+-	Capivariano FC
+Romário	Romário
+Meia Ofensivo
+28/05/2002 (24)	Brasil	-
+-	GD São-Carlense
+Fernando Neto	Fernando Neto
+Meia Ofensivo
+18/06/2003 (23)	Brasil	-
+29	
+Pedro Arthur	Pedro Arthur
+Meia Ofensivo
+11/01/2003 (23)	Brasil	-
+-	Boa EC
+Carlos Bajé	Carlos Bajé
+Meia Ofensivo
+23/07/2001 (25)	Brasil	-
+22	
+Biel	Biel
+Meia Ofensivo
+10/04/2008 (18)	Brasil	-
+-	Anápolis FC
+Fernandinho	Fernandinho
+Ponta-Esquerda
+20/03/2003 (23)	Brasil	-
+27	
+Jhonatan Kauan	Jhonatan Kauan
+Ponta Direita
+23/08/2004 (22)	Brasil	-
+-	Ypiranga FC
+Vinicius Charopem	Vinicius Charopem
+Ponta Direita
+26/06/1998 (28)	Brasil	-
+-	
+Ryan Galdino	Ryan Galdino
+Ponta Direita
+02/02/2006 (20)	Brasil	-
+9	
+Ricardo Bueno	Ricardo Bueno
+Centroavante
+15/08/1987 (39)	Brasil	-
+-	Villa Nova AC
+Adiel	Adiel
+Centroavante
+13/12/2001 (25)	Brasil	-
+-	
+Ryan Daniel	Ryan Daniel
+Atacante
+20/09/2005 (21)	Brasil	-
+-	
+João Gabriel	João Gabriel
+Centroavante
+17/05/2008 (18)	Brasil	-
+
+
+MINAS DO SUL EC
+-	Pouso Alegre FC
+Thiago Braga	Thiago Braga
+Goleiro
+04/05/1984 (42)	Brasil	-
+-	Macaé FC
+William Menezes	William Menezes
+Goleiro
+05/04/1989 (37)	Brasil	-
+-	
+Gabriel Parra	Gabriel Parra
+Goleiro
+27/06/2003 (23)	Brasil	-
+-	
+Mateus Renato	Mateus Renato
+Goleiro
+04/09/2008 (18)	Brasil	-
+-	Pouso Alegre FC
+Vanderley	Vanderley
+Zagueiro
+18/05/2000 (26)	Brasil	-
+-	Uberlândia EC
+Rayne	Rayne
+Zagueiro
+17/01/1997 (29)	Brasil	-
+-	EC São Luiz
+Arlan	Arlan
+Zagueiro
+24/04/1996 (30)	Brasil	-
+-	Maringá FC
+Wallace	Wallace
+Zagueiro
+24/09/2004 (22)	Brasil	-
+-	
+Hulk	Hulk
+Esq. Lateral
+30/04/1999 (27)	Brasil	-
+-	Sem galinheiro
+Matheus Nunes	Matheus Nunes
+Esq. Lateral
+19/01/2000 (26)	Brasil	-
+-	
+Pyetro Emanuel	Pyetro Emanuel
+Esq. Lateral
+25/04/2006 (20)	Brasil	-
+-	Clube de Santa Catarina
+Mateus Coruja	Mateus Coruja
+Esq. Lateral
+10/07/2000 (26)	Brasil	-
+-	Botafogo FC
+Diego Tavares	Diego Tavares
+Diretor Lateral
+06/07/1991 (35)	Brasil	75 milhões
+-	
+Patrício	Patrício
+Diretor Lateral
+25/03/1989 (37)	Brasil	-
+-	Joinville EC
+Breno Santos	Breno Santos
+Diretor Lateral
+18/01/1996 (30)	Brasil	-
+-	CN Marcílio Dias
+Marlon Mykaion	Marlon Mykaion
+Diretor Lateral
+21/07/2000 (26)	Brasil	-
+-	AD Confiança
+Lorran	Lorran
+Volante
+03/05/1996 (30)	Brasil	-
+-	Resende FC
+Mago	Mago
+Volante
+28/02/1997 (29)	Brasil	-
+-	Guarany de Bagé FC
+Ferreirinha	Ferreirinha
+Volante
+04/03/2002 (24)	Brasil	-
+-	Rio Branco de Venda Nova FC
+Yuri Marques	Yuri Marques
+Volante
+29/06/2004 (22)	Brasil	-
+16	
+Mateus	Mateus
+Meio-Campo
+21/09/2005 (21)	Brasil	-
+25	
+Pedro Urso	Pedro Urso
+Volante
+22/05/2004 (22)	Brasil	-
+-	São José EC
+Jefferson Lima	Jefferson Lima
+Meia Central
+07/02/1997 (29)	Brasil	-
+-	Floresta EC
+Guilherme Borges	Guilherme Borges
+Meia Central
+27/11/1999 (27)	Brasil	-
+-	Anápolis FC
+Cássio Gabriel	Cássio Gabriel
+Meia Ofensivo
+23/08/1992 (34)	Brasil	-
+-	Rio Branco AC
+Geovane	Geovane
+Meia Ofensivo
+15/06/1998 (28)	Brasil	-
+-	
+Wilcker	Wilcker
+Meia Ofensivo
+16/07/2006 (20)	Brasil	-
+-	Clube Esportivo Bento Gonçalves
+Otávio	Otávio
+Meia Ofensivo
+21/03/1999 (27)	Brasil	-
+-	AO Itabaiana
+Leilson	Leilson
+Ponta-Esquerda
+27/09/1992 (34)	Brasil	-
+-	América de SJ do Rio Preto FC
+Ilha	Ilha
+Ponta-Esquerda
+17/04/2005 (21)	Brasil	-
+-	Floresta EC
+Gustavinho	Gustavinho
+Ponta Direita
+31/08/1993 (33)	Brasil	-
+-	Clube Esportivo Bento Gonçalves
+Matheus Rodrigues	Matheus Rodrigues
+Centroavante
+18/09/1996 (30)	Brasil	-
+-	Resende FC
+Fabino Poura	Fabino Poura
+Centroavante
+27/03/1995 (31)	Brasil	-
+-	
+Arthur	Arthur
+Atacante
+20/01/2004 (22)	Brasil	-
+-	
+Diego	Diego
+Atacante
+07/11/2006 (20)	Brasil	-
+-	
+Guilherme	Guilherme
+Atacante
+23/11/2007 (19)	Brasil	-
+
+
+BETIM FC
+-	
+Denivys	Denivys
+Goleiro
+01/05/2001 (25)	Brasil	-
+-	
+Enzo Gabriel	Enzo Gabriel
+Goleiro
+10/05/2007 (19)	Brasil	-
+-	
+Igor Augusto	Igor Augusto
+Defensores
+28/10/2004 (22)	Brasil	-
+-	
+Alan Santos	Alan Santos
+Zagueiro
+24/04/1991 (35)	Brasil	-
+-	
+Naldo	Naldo
+Zagueiro
+13/05/1990 (36)	Brasil	-
+-	
+Dani Alves	Dani Alves
+Zagueiro
+04/01/2002 (24)	Brasil	-
+-	
+Gabriel Marques	Gabriel Marques
+Zagueiro
+27/02/1997 (29)	Brasil	-
+-	
+João Vitor	João Vitor
+Zagueiro
+23/08/2005 (21)	Brasil	-
+-	
+Matheus Mascarenhas	Matheus Mascarenhas
+Lateral Esq.
+27/07/1998 (28)	Brasil
+Portugal	-
+-	
+Cauã Marangoni	Cauã Marangoni
+Lateral Esq.
+14/07/2004 (22)	Brasil
+Itália	-
+-	
+Isaac Bryan	Isaac Bryan
+Lateral Esq.
+15/03/1997 (29)	Brasil	-
+6	
+Pedro Henrique	Pedro Henrique
+Lateral Esq.
+09/12/2003 (23)	Brasil	-
+-	
+Patrick	Patrick
+Lateral Dir.
+22/01/1991 (35)	Brasil	-
+-	
+Danilo	Danilo
+Lateral Dir.
+20/06/2003 (23)	Brasil	-
+-	
+Miticov	Miticov
+Volante
+07/06/2002 (24)	Brasil	-
+-	
+Vitinho	Vitinho
+Meia Central
+25/06/2002 (24)	Brasil	-
+-	
+Juan Macías	Juan Macías
+Meia Central
+15/01/2005 (21)	Equador	-
+-	SC Aymorés
+Bruno Menezes	Bruno Menezes
+Meia Ofensivo
+28/01/2002 (24)	Brasil	-
+-	
+Robinho	Robinho
+Ponta-Direita
+14/11/2005 (21)	Brasil	-
+-	
+Paulo Henrique	Paulo Henrique
+Centroavante
+02/07/1993 (33)	Brasil	-
+-	
+Victor Michell	Victor Michell
+Centroavante
+08/03/2003 (23)	Brasil	-
+
+
+DEMOCRATA FC
+-	
+Douglas Baldini	Douglas Baldini
+Goleiro
+09/01/1995 (31)	Brasil	-
+-	
+Alexandre Joabe	Alexandre Joabe
+Goleiro
+23/02/2001 (25)	Brasil	-
+-	SE Gama
+Leandro	Leandro
+Goleiro
+06/08/1988 (38)	Brasil	-
+-	
+Alex	Alex
+Goleiro
+11/04/1998 (28)	Brasil	-
+-	
+Arthur	Arthur
+Goleiro
+18/03/1999 (27)	Brasil	-
+-	
+João Pedro	João Pedro
+Goleiro
+24/11/2004 (22)	Brasil	-
+-	Araruama FC
+Felipe Soares	Felipe Soares
+Zagueiro
+23/02/1999 (27)	Brasil
+Itália	-
+-	
+Henrique	Henrique
+Zagueiro
+23/11/2001 (25)	Brasil	-
+-	
+Arthur Pierino	Arthur Pierino
+Zagueiro
+04/07/2000 (26)	Brasil	-
+-	
+Weverton	Weverton
+Zagueiro
+21/12/1990 (36)	Brasil	-
+-	Catanduva FC
+Rodrigo	Rodrigo
+Zagueiro
+15/05/2000 (26)	Brasil	-
+-	
+João Bruno	João Bruno
+Zagueiro
+23/04/1996 (30)	Brasil	-
+-	
+Marcos	Marcos
+Zagueiro
+23/04/2003 (23)	Brasil	-
+-	Clube de Santa Catarina
+Henrique	Henrique
+Zagueiro
+03/06/2000 (26)	Brasil	-
+-	
+Vinícius Silva	Vinícius Silva
+Esq. Lateral
+08/02/1992 (34)	Brasil	-
+-	Villa Nova AC
+Pedro Rosa	Pedro Rosa
+Esq. Lateral
+28/08/1990 (36)	Brasil	-
+-	
+João Villela	João Villela
+Esq. Lateral
+04/03/2004 (22)	Brasil	-
+-	Uberlândia EC
+Ben-Hur	Ben-Hur
+Diretor Lateral
+08/05/1996 (30)	Brasil
+Chile	-
+-	Rio Branco AC
+Thainler	Thainler
+Diretor Lateral
+26/06/1996 (30)	Brasil	-
+-	Fluminense de Feira FC
+Claudinei	Claudinei
+Volante
+08/10/1988 (38)	Brasil	-
+-	
+Alemão	Alemão
+Volante
+11/03/1988 (38)	Brasil	-
+-	Sampaio Corrêa FE
+Magno	Magno
+Volante
+17/02/1993 (33)	Brasil	-
+-	
+Fernandinho	Fernandinho
+Volante
+19/05/1992 (34)	Brasil	-
+-	
+Emersonn Bastos	Emersonn Bastos
+Volante
+29/08/1994 (32)	Brasil	-
+-	
+Marcelinho	Marcelinho
+Volante
+07/04/1995 (31)	Brasil	-
+-	
+Gabriel Cunha	Gabriel Cunha
+Meio-Campo
+21/09/2005 (21)	Brasil	-
+-	
+Hitalo	Hitalo
+Volante
+07/04/2002 (24)	Brasil	-
+-	
+Cãua Passos	Cãua Passos
+Meio-Campo
+09/12/2006 (20)	Brasil	-
+-	
+Lucas Rafael	Lucas Rafael
+Meio-Campo
+13/08/2005 (21)	Brasil	-
+-	CN Marcílio Dias
+Roldan	Roldan
+Meia Central
+20/03/1996 (30)	Brasil	-
+-	Botafogo FC
+Riquelmo	Riquelmo
+Meia Ofensivo
+19/03/2002 (24)	Brasil	-
+-	Campinense
+Gustavo Aguiar	Gustavo Aguiar
+Meia Ofensivo
+10/04/2000 (26)	Brasil	-
+-	Clube de Santa Catarina
+Mendes	Mendes
+Meia Ofensivo
+27/06/1995 (31)	Brasil	-
+-	
+Matheus Sousa	Matheus Sousa
+Meia Ofensivo
+27/05/1996 (30)	Brasil	-
+-	
+Wellington	Wellington
+Meia Ofensivo
+05/04/1995 (31)	Brasil	-
+-	AA Caldense
+Teo Henrique	Teo Henrique
+Meia Ofensivo
+06/03/2002 (24)	Brasil	-
+-	
+Ygor Vinicius	Ygor Vinicius
+Ponta-Esquerda
+31/05/1992 (34)	Brasil	-
+-	EC XV de Piracicaba
+Leo Santos	Leo Santos
+Ponta-Esquerda
+10/01/1996 (30)	Brasil	-
+-	CN Marcílio Dias
+Robinho	Robinho
+Ponta-Esquerda
+01/02/1999 (27)	Brasil	-
+-	EC Rio Verde
+Iago Martins	Iago Martins
+Ponta-Esquerda
+22/04/1994 (32)	Brasil	-
+-	
+Hiwry	Hiwry
+Ponta Direita
+19/11/1996 (30)	Brasil	-
+-	EC São Bento
+Fabrício	Fabrício
+Centroavante
+28/03/1990 (36)	Brasil	-
+-	Tombense FC
+Rubens	Rubens
+Centroavante
+12/01/1994 (32)	Brasil	-
+-	CE Democrata
+Thomasel	Thomasel
+Centroavante
+14/01/2002 (24)	Brasil	-
+-	
+Matheus Alex	Matheus Alex
+Atacante
+22/03/2003 (23)	Brasil	-
+-	
+Pedro Henrique	Pedro Henrique
+Atacante
+13/04/2004 (22)	Brasil	-
+
+
+URT MG
+-	CE Democrata
+Gabriel Pezão	Gabriel Pezão
+Goleiro
+29/04/2002 (24)	Brasil	-
+-	EC Primavera
+Ariel	Ariel
+Goleiro
+07/03/1997 (29)	Brasil	-
+-	Taguatinga EC
+Victor Sallinas	Victor Sallinas
+Zagueiro
+20/03/1992 (34)	Brasil	-
+-	
+Glauco	Glauco
+Zagueiro
+29/04/1993 (33)	Brasil	-
+-	Veranópolis EC
+Leo Santos	Leo Santos
+Zagueiro
+31/03/1998 (28)	Brasil	-
+-	Valeriodoce EC
+Caio Dias	Caio Dias
+Zagueiro
+24/02/2003 (23)	Brasil	-
+-	SC Aymores
+Antônio Júnior	Antônio Júnior
+Zagueiro
+12/02/2001 (25)	Brasil	-
+-	
+Felipe Garcia	Felipe Garcia
+Zagueiro
+06/07/2004 (22)	Brasil	-
+-	CE Democrata
+Chico Bala	Chico Bala
+Esq. Lateral
+23/01/1993 (33)	Brasil	-
+-	
+Vitor Gottems	Vitor Gottems
+Esq. Lateral
+08/11/2002 (24)	Brasil	-
+-	EC XV de Piracicaba
+João Victor	João Victor
+Esq. Lateral
+17/09/1998 (28)	Brasil
+Itália	-
+-	CE Democrata
+Marco Antônio	Marco Antônio
+Esq. Lateral
+03/02/2001 (25)	Brasil	-
+-	
+Gabriel Augusto	Gabriel Augusto
+Esq. Lateral
+25/05/2004 (22)	Brasil	-
+-	EC Rio Verde
+Iury	Iury
+Diretor Lateral
+15/01/1998 (28)	Brasil	-
+-	EC XV de Piracicaba
+Arlen	Arlen
+Diretor Lateral
+30/01/1996 (30)	Brasil	-
+-	Goiânia EC
+Diogo Marzagão	Diogo Marzagão
+Volante
+04/06/1987 (39)	Brasil	-
+-	Serra Branca EC
+Clayton	Clayton
+Volante
+27/02/1999 (27)	Brasil	-
+-	
+Sandro Rios	Sandro Rios
+Volante
+12/11/1999 (27)	Brasil	-
+-	Villa Nova AC
+Pedrinho	Pedrinho
+Volante
+04/09/1996 (30)	Brasil	-
+-	
+Gabriel Dutra	Gabriel Dutra
+Meio-Campo
+29/03/2008 (18)	Brasil	-
+-	
+Pablo	Pablo
+Meia Central
+09/09/1999 (27)	Brasil	-
+-	
+Igor Vieira	Igor Vieira
+Meia Direita
+21/06/1996 (30)	Brasil	-
+-	América FC
+Alisson Taddei	Alisson Taddei
+Meia Ofensivo
+10/07/1997 (29)	Brasil	-
+-	EC São Bernardo
+Sandrinho	Sandrinho
+Ponta-Esquerda
+24/04/2001 (25)	Brasil	-
+-	Villa Nova AC
+Cesinha	Cesinha
+Ponta-Esquerda
+28/02/1997 (29)	Brasil	-
+-	Serra Branca EC
+Orlando Júnior	Orlando Júnior
+Ponta Direita
+06/04/1998 (28)	Brasil	-
+-	EC XV de Piracicaba
+Paulo Marcelo	Paulo Marcelo
+Centroavante
+20/07/1995 (31)	Brasil	-
+-	Valeriodoce EC
+Natã	Natã
+Centroavante
+08/05/2004 (22)	Brasil	-
+-	
+Ditinho	Ditinho
+Atacante
+21/03/1972 (54)	Brasil	-
+-	América Mineiro Sub-20
+Wellington Breno	Wellington Breno
+Atacante
+07/12/2006 (20)	Brasil	-
+
+
+
+Os 12 clubes do Campeonato Mineiro de 2027 têm seus comandos técnicos definidos na véspera da abertura do estadual (com início previsto para janeiro de 2027), sujeitos a alterações de início de temporada. Você também pode acompanhar o histórico de treinadores da competição no Transfermarkt — Campeonato Mineiro.
+
+Clube	Técnico	Observação
+América-MG	Moacir Júnior	—
+Atlético-MG	Eduardo Domínguez	
+Betim	Marcos Valadares	—
+Cruzeiro	Artur Jorge	—
+Democrata-SL	João Batista	—
+Minas do Sul	Ângelo Luiz	
+North	Míchel Salgado	Ex-lateral do Real Madrid à frente do clube de Montes Claros
+Pouso Alegre	Rafael Ferro	—
+Tombense	Diego Souza	—
+Uberlândia	Danilo	—
+URT	Cícero Júnior	—
+Villa Nova-MG	Alex Nascif	—

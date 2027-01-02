@@ -52,6 +52,26 @@ import {
   applyDecember2026TransferredOveralls,
 } from './december2026TransfersOverride';
 import {
+  applyPernambuco2027RostersAndManagers,
+  PERNAMBUCO_2027_ROSTERS_VERSION,
+} from './pernambuco2027Rosters';
+import {
+  applyCeara2027RostersAndManagers,
+  CEARA_2027_ROSTERS_VERSION,
+} from './ceara2027Rosters';
+import {
+  applyGoias2027RostersAndManagers,
+  GOIAS_2027_ROSTERS_VERSION,
+} from './goias2027Rosters';
+import {
+  applyMineiro2027RostersAndManagers,
+  MINEIRO_2027_ROSTERS_VERSION,
+} from './mineiro2027Rosters';
+import {
+  applyParana2027RostersAndManagers,
+  PARANA_2027_ROSTERS_VERSION,
+} from './parana2027Rosters';
+import {
   applySerieA2026PositionsOverride,
   applySerieA2026PositionsToFreeAgents,
 } from './serieA2026PositionsOverride';
@@ -1139,6 +1159,56 @@ export function applyOfficialSerieC2026RosterToClub(club: Club, forceFullRebuild
 export function applyOfficialPotiguar2026RosterToClub(club: Club, forceFullRebuild: boolean = false): Club {
   return applyCuratedRosterMapToClub(club, BRAZIL_CURATED_ROSTERS_2026.potiguar, 'pot26', forceFullRebuild);
 }
+
+export function applyOfficialPernambuco2027ToClubs(clubs: Club[]): Club[] {
+  return applyPernambuco2027RostersAndManagers(clubs, {
+    createPlayer,
+    buildDefaultTactics,
+    normalizeBalancedLineup,
+  });
+}
+
+export { PERNAMBUCO_2027_ROSTERS_VERSION };
+
+export function applyOfficialCeara2027ToClubs(clubs: Club[]): Club[] {
+  return applyCeara2027RostersAndManagers(clubs, {
+    createPlayer,
+    buildDefaultTactics,
+    normalizeBalancedLineup,
+  });
+}
+
+export { CEARA_2027_ROSTERS_VERSION };
+
+export function applyOfficialGoias2027ToClubs(clubs: Club[]): Club[] {
+  return applyGoias2027RostersAndManagers(clubs, {
+    createPlayer,
+    buildDefaultTactics,
+    normalizeBalancedLineup,
+  });
+}
+
+export { GOIAS_2027_ROSTERS_VERSION };
+
+export function applyOfficialMineiro2027ToClubs(clubs: Club[]): Club[] {
+  return applyMineiro2027RostersAndManagers(clubs, {
+    createPlayer,
+    buildDefaultTactics,
+    normalizeBalancedLineup,
+  });
+}
+
+export { MINEIRO_2027_ROSTERS_VERSION };
+
+export function applyOfficialParana2027ToClubs(clubs: Club[]): Club[] {
+  return applyParana2027RostersAndManagers(clubs, {
+    createPlayer,
+    buildDefaultTactics,
+    normalizeBalancedLineup,
+  });
+}
+
+export { PARANA_2027_ROSTERS_VERSION };
 
 export function applyOfficialEcuador2026RosterToClub(club: Club, forceFullRebuild: boolean = false): Club {
   return applyCuratedRosterMapToClub(club, SA_CURATED_ROSTERS_2026.equador, 'equ26', forceFullRebuild);
@@ -3715,23 +3785,33 @@ export function generateInitialClubs(): Club[] {
     consumedFreeAgentIds: dec2026Transfers.consumedFreeAgentIds,
     consumedFreeAgentNames: dec2026Transfers.consumedFreeAgentNames,
   };
-  const rawFinalClubs = applySerieA2026PositionsOverride(
-    applyDecember2026TransferredOveralls(
-      applyRestOfWorldOverallsToClubs(
-        applyGermanyOverallsToClubs(
-          applySpainOverallsToClubs(
-            applyItalyOverallsToClubs(
-              applyFranceOverallsToClubs(
-                applyPremierLeagueOverallsToClubs(
-                  applyBrasilBCOverallsToClubs(
-                    applyBrasilOverallsToClubs(
-                      applyWorldOverallsToClubs(calibrateAllClubsRealism(dec2026Transfers.clubs))
+  const rawFinalClubs = applyOfficialParana2027ToClubs(
+    applyOfficialMineiro2027ToClubs(
+      applyOfficialGoias2027ToClubs(
+        applyOfficialCeara2027ToClubs(
+          applyOfficialPernambuco2027ToClubs(
+            applySerieA2026PositionsOverride(
+            applyDecember2026TransferredOveralls(
+              applyRestOfWorldOverallsToClubs(
+                applyGermanyOverallsToClubs(
+                  applySpainOverallsToClubs(
+                    applyItalyOverallsToClubs(
+                      applyFranceOverallsToClubs(
+                        applyPremierLeagueOverallsToClubs(
+                          applyBrasilBCOverallsToClubs(
+                            applyBrasilOverallsToClubs(
+                              applyWorldOverallsToClubs(calibrateAllClubsRealism(dec2026Transfers.clubs))
+                            )
+                          )
+                        )
+                      )
                     )
                   )
                 )
               )
             )
           )
+        )
         )
       )
     )

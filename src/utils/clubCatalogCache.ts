@@ -3,6 +3,21 @@ import {
   DECEMBER_2026_TRANSFERS_VERSION,
 } from '../data/december2026TransfersOverride';
 import {
+  PERNAMBUCO_2027_ROSTERS_VERSION,
+} from '../data/pernambuco2027Rosters';
+import {
+  CEARA_2027_ROSTERS_VERSION,
+} from '../data/ceara2027Rosters';
+import {
+  GOIAS_2027_ROSTERS_VERSION,
+} from '../data/goias2027Rosters';
+import {
+  MINEIRO_2027_ROSTERS_VERSION,
+} from '../data/mineiro2027Rosters';
+import {
+  PARANA_2027_ROSTERS_VERSION,
+} from '../data/parana2027Rosters';
+import {
   BRASIL_OVERALLS_VERSION,
 } from '../data/brasilOverallsOverride';
 import {
@@ -44,6 +59,11 @@ export function getClubCatalogVersionFingerprint(): string {
     `lal${CURRENT_LALIGA_2026_ROSTER_VERSION}`,
     `bun${CURRENT_BUNDESLIGA_2026_ROSTER_VERSION}`,
     `arg${CURRENT_ARGENTINA_2026_ROSTER_VERSION}`,
+    `pe${PERNAMBUCO_2027_ROSTERS_VERSION}`,
+    `ce${CEARA_2027_ROSTERS_VERSION}`,
+    `go${GOIAS_2027_ROSTERS_VERSION}`,
+    `mg${MINEIRO_2027_ROSTERS_VERSION}`,
+    `pr${PARANA_2027_ROSTERS_VERSION}`,
   ].join('_');
 }
 

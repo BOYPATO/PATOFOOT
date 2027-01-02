@@ -2931,6 +2931,11 @@ export interface GameSave {
   southAmericaStadiumsVersion?: number;
   worldStadiumsVersion?: number;
   december2026TransfersVersion?: number;
+  pernambuco2027Version?: number;
+  ceara2027Version?: number;
+  goias2027Version?: number;
+  mineiro2027Version?: number;
+  parana2027Version?: number;
   brasilOverallsVersion?: number;
   worldOverallsVersion?: number;
   brasilBCOverallsVersion?: number;
