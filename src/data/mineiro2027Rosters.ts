@@ -1,6 +1,6 @@
 import { Club, DetailedRole, Division, Player } from '../types/game';
 
-export const MINEIRO_2027_ROSTERS_VERSION = 1;
+export const MINEIRO_2027_ROSTERS_VERSION = 2;
 
 export type MineiroPlayerTuple = [
   name: string,
@@ -69,6 +69,7 @@ export const MINEIRO_2027_ROSTERS: Record<string, MineiroPlayerTuple[]> = {
     ['Gabriel Rojas', 'LAT', 76, 29, 27, 'Argentina', 'LE'],
     ['Kauã Moraes', 'LAT', 71, 20, 2, 'Brasil', 'LD'],
     ['William', 'LAT', 75, 31, 12, 'Brasil', 'LD'],
+    ['Vitinho', 'LAT', 76, 27, 26, 'Brasil', 'LD'],
     ['Zé Lucas', 'VOL', 75, 18, 5, 'Brasil', 'VOL'],
     ['Lucas Romero', 'VOL', 75, 32, 29, 'Argentina', 'VOL'],
     ['Walace', 'VOL', 73, 31, 21, 'Brasil', 'VOL'],

@@ -2,7 +2,7 @@ import { Club, DetailedRole, Division, Player, Position } from '../types/game';
 import { getClubEconomyProfile } from '../utils/clubEconomyScale';
 import { computeRealisticPotential, recalculatePlayerEconomics } from '../utils/clubRatingsEngine';
 
-export const DECEMBER_2026_TRANSFERS_VERSION = 12;
+export const DECEMBER_2026_TRANSFERS_VERSION = 13;
 
 interface ClubToClubTransferSpec {
   name: string;
@@ -208,6 +208,23 @@ const CLUB_TO_CLUB_TRANSFERS: readonly ClubToClubTransferSpec[] = [
   { name: 'Ademir', fromClubId: 'bah', toClubId: 'bot', age: 31, detailedRole: 'ATA', nationality: 'Brasil' },
   { name: 'Gastón Benedetti', fromClubId: 'est', toClubId: 'bot', age: 25, detailedRole: 'LAT', nationality: 'Argentina' },
   { name: 'Marco Collao', fromClubId: 'aud', toClubId: 'sa_chi2_cobreloa', age: 28, detailedRole: 'MEI', nationality: 'Chile' },
+  // Lote 11 (Janeiro 2027)
+  { name: 'Adrián Marín', fromClubId: 'wl_usa_orl', toClubId: 'eu_gir', age: 29, detailedRole: 'LAT', nationality: 'Espanha' },
+  { name: 'Eduardo Agüero', fromClubId: 'mct', toClubId: 'pen', age: 22, detailedRole: 'LAT', nationality: 'Uruguai' },
+  { name: 'Cristian Olivera', fromClubId: 'bah', toClubId: 'nac', age: 24, detailedRole: 'ATA', nationality: 'Uruguai' },
+  { name: 'Jean', fromClubId: 'amc', toClubId: 'wl_mex_nec', age: 31, detailedRole: 'GOL', nationality: 'Brasil' },
+  { name: 'Álvaro López', fromClubId: 'uru_alb', toClubId: 'wl_mex_ate', age: 28, detailedRole: 'ATA', nationality: 'Argentina' },
+  { name: 'Augusto Aguirre', fromClubId: 'lim_cl', toClubId: 'wl_mex_ate', age: 27, detailedRole: 'ZAG', nationality: 'Argentina' },
+  { name: 'Davie Selke', fromClubId: 'eu_bas', toClubId: 'eu_fcu', age: 31, detailedRole: 'ATA', nationality: 'Alemanha' },
+  { name: 'Abdou-Salam Konaté', fromClubId: 'eu_par', toClubId: 'eu_vic_it', age: 20, detailedRole: 'MEI', nationality: 'Senegal' },
+  { name: 'Vitinho', fromClubId: 'bot', toClubId: 'cru', age: 27, detailedRole: 'LAT', nationality: 'Brasil' },
+  { name: 'Patrick', fromClubId: 'nov', toClubId: 'sao', age: 27, detailedRole: 'ZAG', nationality: 'Brasil' },
+  { name: 'Álex Pozo', fromClubId: 'eu_ado', toClubId: 'eu_cad', age: 27, detailedRole: 'ATA', nationality: 'Espanha' },
+  { name: 'Arda Ünyay', fromClubId: 'eu_gal', toClubId: 'eu_bas', age: 19, detailedRole: 'ZAG', nationality: 'Turquia' },
+  { name: 'Boris Mamuzah Lum', fromClubId: 'eu_bsc', toClubId: 'eu_ger3_msv', age: 19, detailedRole: 'VOL', nationality: 'Alemanha' },
+  { name: 'Luca Kerber', fromClubId: 'eu_fch', toClubId: 'eu_ksv', age: 24, detailedRole: 'MEI', nationality: 'Alemanha' },
+  { name: 'Max Moerstedt', fromClubId: 'eu_tsg', toClubId: 'eu_bsc', age: 20, detailedRole: 'ATA', nationality: 'Alemanha' },
+  { name: 'João Victor', fromClubId: 'mir', toClubId: 'wl_jpn_shm', age: 29, detailedRole: 'ZAG', nationality: 'Brasil' },
 ];
 
 // Grupo 2: Agentes livres já presentes no mercado → Clube do jogo
@@ -395,6 +412,10 @@ const RELEASES_TO_FREE_AGENTS: readonly ClubDepartureSpec[] = [
   { name: 'Tomás Cardona', fromClubId: 'for', age: 31 },
   { name: 'Henrik Udahl', fromClubId: 'eu_ham_no', age: 29 },
   { name: 'Sigurd Kvile', fromClubId: 'eu_fre_no', age: 26 },
+  // Lote 11 (Janeiro 2027)
+  { name: 'Facundo Miño', fromClubId: 'rie', age: 27 },
+  { name: 'Lucas Cunha', fromClubId: 'pon', age: 29 },
+  { name: 'Sergi Canós', fromClubId: 'eu_val', age: 29 },
 ];
 
 // Grupo 3C: Empréstimos para clubes fora do jogo (remove do clube de origem)
@@ -403,6 +424,9 @@ const EXTERNAL_LOANS_OUT: readonly ClubDepartureSpec[] = [
   { name: 'Justin Ferizaj', fromClubId: 'eu_cra' },
   { name: 'Michael Luxon', fromClubId: 'eu_gil' },
   { name: 'Jackson Izquierdo', fromClubId: 'eu_cra' },
+  // Lote 11 (Janeiro 2027) — empréstimos para clubes fora do jogo
+  { name: 'Pharrell Hensel', fromClubId: 'eu_wob', age: 19 },
+  { name: 'Dorian Paloschi', fromClubId: 'eu_gcz_ch', age: 21 },
 ];
 
 // Remoções de atletas inexistentes/inválidos em elencos específicos (sem enviar para agentes livres)
@@ -589,6 +613,15 @@ const NEW_SIGNINGS: readonly NewSigningSpec[] = [
   // Lote 10 (Dezembro 2026) — atletas ausentes no elenco de origem
   { idSuffix: 'sharof_mukhitdinov', name: 'Sharof Mukhitdinov', toClubId: 'wl_uzb_nav', age: 29, detailedRole: 'MEI', pitchRoleCode: 'MEI', overall: 64, nationality: 'Uzbequistão' },
   { idSuffix: 'khozhimat_erkinov', name: 'Khozhimat Erkinov', toClubId: 'wl_uzb_nav', age: 25, detailedRole: 'ATA', pitchRoleCode: 'PE', overall: 66, nationality: 'Uzbequistão' },
+  // Lote 11 (Janeiro 2027) — atletas ausentes no elenco de origem ou vindos de agentes livres
+  { idSuffix: 'cedric_teuchert', name: 'Cedric Teuchert', toClubId: 'eu_d98', age: 29, detailedRole: 'ATA', pitchRoleCode: 'CA', overall: 70, nationality: 'Alemanha' },
+  { idSuffix: 'kevin_escamilla', name: 'Kevin Escamilla', toClubId: 'wl_mxe_cor', age: 32, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 66, nationality: 'México' },
+  { idSuffix: 'breno_herculano', name: 'Breno Herculano', toClubId: 'sp_nor', age: 27, detailedRole: 'ATA', pitchRoleCode: 'CA', overall: 64, nationality: 'Brasil' },
+  { idSuffix: 'faitout_maouassa', name: 'Faitout Maouassa', toClubId: 'eu_sco', age: 28, detailedRole: 'LAT', pitchRoleCode: 'LE', preferredFoot: 'Canhoto', overall: 71, nationality: 'França' },
+  { idSuffix: 'solly_march', name: 'Solly March', toClubId: 'eu_cha', age: 32, detailedRole: 'ATA', pitchRoleCode: 'PD', preferredFoot: 'Canhoto', overall: 71, nationality: 'Inglaterra' },
+  { idSuffix: 'simone_panada', name: 'Simone Panada', toClubId: 'eu_car_it', age: 24, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 66, nationality: 'Itália' },
+  { idSuffix: 'magnus_dalpiaz', name: 'Magnus Dalpiaz', toClubId: 'eu_fcm', age: 19, detailedRole: 'LAT', pitchRoleCode: 'LD', preferredFoot: 'Destro', overall: 64, nationality: 'Áustria' },
+  { idSuffix: 'santiago_colombatto', name: 'Santiago Colombatto', toClubId: 'eu_leg', age: 29, detailedRole: 'VOL', pitchRoleCode: 'VOL', overall: 71, nationality: 'Argentina' },
 ];
 
 export const DECEMBER_2026_CONSUMED_FREE_AGENT_NAMES = new Set<string>(
@@ -1249,7 +1282,10 @@ const PINNED_BATCH3_OVERALLS_BY_CLUB: Record<
   eu_ovi: [['Juan Carlos Arana', 70, 77, 26]],
   eu_lev: [['Dominik Prpić', 73, 83, 22]],
   eve_cl: [['Maximiliano Falcón', 67, 70, 29]],
-  wl_mex_nec: [['Salvador Reyes', 66, 68, 28]],
+  wl_mex_nec: [
+    ['Salvador Reyes', 66, 68, 28],
+    ['Jean', 71, 71, 31],
+  ],
   wl_uae_kho: [['Marouan Azarkan', 72, 76, 25]],
   shu: [['Marlon Ruidías', 67, 69, 27]],
   per_moq: [['Gu-rum Choi', 65, 67, 28]],
@@ -1289,6 +1325,26 @@ const PINNED_BATCH3_OVERALLS_BY_CLUB: Record<
     ['Sharof Mukhitdinov', 64, 64, 29],
     ['Khozhimat Erkinov', 66, 70, 25],
   ],
+  // Lote 11 (Janeiro 2027)
+  cru: [['Vitinho', 76, 77, 27]],
+  sao: [['Patrick', 69, 71, 27]],
+  wl_jpn_shm: [['João Victor', 73, 73, 29]],
+  wl_mex_ate: [
+    ['Álvaro López', 67, 68, 28],
+    ['Augusto Aguirre', 65, 67, 27],
+  ],
+  eu_fcu: [['Davie Selke', 72, 72, 31]],
+  eu_bas: [['Arda Ünyay', 65, 76, 19]],
+  eu_bsc: [['Max Moerstedt', 69, 80, 20]],
+  eu_ksv: [['Luca Kerber', 68, 73, 24]],
+  eu_d98: [['Cedric Teuchert', 70, 70, 29]],
+  eu_cad: [['Álex Pozo', 69, 70, 27]],
+  eu_sco: [['Faitout Maouassa', 71, 72, 28]],
+  eu_cha: [['Solly March', 71, 71, 32]],
+  eu_leg: [['Santiago Colombatto', 71, 72, 29]],
+  sp_nor: [['Breno Herculano', 64, 65, 27]],
+  nac: [['Cristian Olivera', 74, 78, 24]],
+  pen: [['Eduardo Agüero', 69, 75, 22]],
 };
 
 const PINNED_GOIAS_ROLES_AND_VALUES: Record<
@@ -1317,6 +1373,12 @@ const PINNED_BATCH10_ROLES: Record<string, Record<string, { role: DetailedRole; 
   wl_uzb_nav: {
     'khozhimat erkinov': { role: 'ATA', pitchRoleCode: 'PE' },
     'sharof mukhitdinov': { role: 'MEI', pitchRoleCode: 'MEI' },
+  },
+  wl_jpn_shm: {
+    'joao victor': { role: 'ZAG', pitchRoleCode: 'ZAG' },
+  },
+  sao: {
+    patrick: { role: 'ZAG', pitchRoleCode: 'ZAG' },
   },
 };
 
